@@ -36,12 +36,13 @@ const ExploreCanvas = dynamic(() => import('./ExploreCanvas').then((mod) => mod.
 type Member = { kind: ItemKind; id: string };
 
 const BASEMAP_KEY = 'bannquet:map-basemap';
+const BASEMAP_CHOSEN_KEY = 'bannquet:map-basemap-chosen';
 const DEFAULT_BASEMAP: BasemapId = 'topo';
 
 function savedBasemap(): BasemapId {
   try {
-    const value = window.localStorage.getItem(BASEMAP_KEY);
-    return normalizeBasemap(value) ?? DEFAULT_BASEMAP;
+    if (window.localStorage.getItem(BASEMAP_CHOSEN_KEY) !== '1') return DEFAULT_BASEMAP;
+    return normalizeBasemap(window.localStorage.getItem(BASEMAP_KEY)) ?? DEFAULT_BASEMAP;
   } catch {
     return DEFAULT_BASEMAP;
   }
@@ -88,19 +89,17 @@ export function MapExplorer({ points, lines, initialSelection }: {
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [panelHeight, setPanelHeight] = useState(0);
   const [scrub, setScrub] = useState<RouteScrubPoint | null>(null);
-  const [basemap, setBasemapState] = useState<BasemapId>(DEFAULT_BASEMAP);
+  const [basemap, setBasemapState] = useState<BasemapId>(() =>
+    typeof window === 'undefined' ? DEFAULT_BASEMAP : savedBasemap(),
+  );
   const [layersOpen, setLayersOpen] = useState(false);
   const controlsRef = useRef<HTMLDivElement | null>(null);
 
-  // The saved basemap is read after the first paint (the server can't know it).
-  useEffect(() => {
-    const saved = savedBasemap();
-    if (saved !== DEFAULT_BASEMAP) queueMicrotask(() => setBasemapState(saved));
-  }, []);
   const setBasemap = (next: BasemapId) => {
     setBasemapState(next);
     try {
       window.localStorage.setItem(BASEMAP_KEY, next);
+      window.localStorage.setItem(BASEMAP_CHOSEN_KEY, '1');
     } catch {
       /* private mode */
     }

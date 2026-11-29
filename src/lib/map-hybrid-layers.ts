@@ -1,13 +1,20 @@
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import { MAP_LOADING_BACKGROUND } from './map';
 
 const WATER_BLUE = '#2c5f8a';
-const TRAIL_BROWN = '#5c4830';
+const TRAIL_BROWN = '#6f5338';
 
-/** Only fills and backgrounds — the OpenFreeMap fallback outside USGS imagery bounds. */
+/** Land/water fills and paper background under USGS imagery (global fallback). */
 export function hybridUnderlayLayers(style: StyleSpecification): LayerSpecification[] {
-  return (style.layers ?? []).filter(
-    (layer) => layer.type === 'fill' || layer.type === 'background',
-  ) as LayerSpecification[];
+  return (style.layers ?? [])
+    .filter((layer) => layer.type === 'fill' || layer.type === 'background')
+    .map((layer) => {
+      const copy = structuredClone(layer) as LayerSpecification;
+      if (copy.type === 'background') {
+        copy.paint = { ...(copy.paint ?? {}), 'background-color': MAP_LOADING_BACKGROUND };
+      }
+      return copy;
+    }) as LayerSpecification[];
 }
 
 /** Trails, streams, and water names only. */
@@ -20,6 +27,35 @@ export const HYBRID_OSM_LAYER_IDS = new Set([
   'waterway_line_label',
   'highway-name-path',
 ]);
+
+export function hybridTrailLayer(source: string): LayerSpecification {
+  return {
+    id: 'bannquet-hybrid-trails',
+    type: 'line',
+    source,
+    'source-layer': 'transportation',
+    minzoom: 10,
+    filter: [
+      'all',
+      ['==', '$type', 'LineString'],
+      [
+        'match',
+        ['get', 'class'],
+        ['path', 'track', 'footway', 'pedestrian', 'hiking', 'cycleway', 'bridleway'],
+        true,
+        false,
+      ],
+      ['match', ['get', 'brunnel'], ['bridge', 'tunnel'], false, true],
+    ],
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+      'line-color': TRAIL_BROWN,
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.9, 13, 1.3, 15, 1.8],
+      'line-opacity': 0.92,
+      'line-dasharray': [2.2, 1.1],
+    },
+  };
+}
 
 export function pickHybridOsmLayers(style: StyleSpecification): LayerSpecification[] {
   return (style.layers ?? [])
@@ -51,9 +87,9 @@ function rethemeHybridVectorLayer(layer: LayerSpecification): LayerSpecification
       paint: {
         ...(layer.paint ?? {}),
         'line-color': TRAIL_BROWN,
-        'line-width': 0.85,
-        'line-opacity': 0.75,
-        'line-dasharray': [2, 1.2],
+        'line-width': 1.1,
+        'line-opacity': 0.88,
+        'line-dasharray': [2.2, 1.1],
       },
     };
   }
@@ -66,14 +102,17 @@ function rethemeHybridVectorLayer(layer: LayerSpecification): LayerSpecification
       layout: {
         ...(layer.layout ?? {}),
         'text-font': isWater ? ['Noto Sans Italic'] : ['Noto Sans Regular'],
-        'text-size': isWater ? 11 : 10,
+        'text-size': isWater
+          ? (['interpolate', ['linear'], ['zoom'], 11, 12, 14, 14] as const)
+          : (['interpolate', ['linear'], ['zoom'], 11, 11, 14, 13] as const),
+        'text-optional': true,
       },
       paint: {
         ...(layer.paint ?? {}),
-        'text-color': isWater ? WATER_BLUE : '#1c1c1c',
-        'text-halo-color': 'rgba(248, 244, 236, 0.9)',
-        'text-halo-width': 1.2,
-        'text-opacity': 0.95,
+        'text-color': isWater ? WATER_BLUE : '#141414',
+        'text-halo-color': 'rgba(252, 246, 236, 0.95)',
+        'text-halo-width': 2,
+        'text-opacity': 0.98,
       },
     };
   }
@@ -100,15 +139,16 @@ export function osmMountainPeakLayer(source: string): LayerSpecification {
         ],
         ['coalesce', ['get', 'name:latin'], ['get', 'name'], ['get', 'name_en']],
       ],
-      'text-size': ['interpolate', ['linear'], ['zoom'], 11, 10, 14, 12],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11, 13, 13, 15, 15],
       'text-font': ['Noto Sans Bold'],
       'text-anchor': 'top',
       'text-offset': [0, 0.3],
+      'text-optional': true,
     },
     paint: {
-      'text-color': '#1a1a1a',
-      'text-halo-color': 'rgba(248, 244, 236, 0.92)',
-      'text-halo-width': 1.5,
+      'text-color': '#141414',
+      'text-halo-color': 'rgba(252, 246, 236, 0.96)',
+      'text-halo-width': 2.2,
     },
   };
 }
@@ -128,15 +168,16 @@ export function catalogPeakLayer(): LayerSpecification {
         ['concat', ['get', 'name'], ' ', ['to-string', ['get', 'elevFt']], "'"],
         ['get', 'name'],
       ],
-      'text-size': ['interpolate', ['linear'], ['zoom'], 8, 10, 13, 12],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 8, 10, 13, 13, 15, 15],
       'text-font': ['Noto Sans Bold'],
       'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
       'text-radial-offset': 0.35,
+      'text-optional': true,
     },
     paint: {
-      'text-color': '#1a1a1a',
-      'text-halo-color': 'rgba(248, 244, 236, 0.92)',
-      'text-halo-width': 1.5,
+      'text-color': '#141414',
+      'text-halo-color': 'rgba(252, 246, 236, 0.96)',
+      'text-halo-width': 2.2,
     },
   };
 }

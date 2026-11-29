@@ -32,6 +32,7 @@ import { ensureContourDem } from '@/lib/map-contour';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
 import { hybridBasemapWithoutLabels, styleForBasemap } from '@/lib/map-style';
 import { fitNortheastHomeView } from '@/lib/map-view';
+import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { LayersIcon } from '@/components/hub/Icons';
 import { leafFromProps, leafMeta, type MapLeaf } from '@/lib/map-leaf';
 import type { MapFeatureCollection } from '@/lib/posts';
@@ -194,6 +195,7 @@ export default function GroupMap({
       doubleClickZoom: !preview,
       touchZoomRotate: !preview,
       touchPitch: !preview,
+      transformRequest: (url, resourceType) => usgsRasterTransformRequest(url, resourceType) ?? { url },
       });
     } catch {
       queueMicrotask(() => setMapFailed(true));
@@ -201,6 +203,7 @@ export default function GroupMap({
     }
     if (!preview) map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
     mapRef.current = map;
+    map.setRenderWorldCopies(false);
     map.on('error', (event) => {
       const msg = event.error?.message ?? String(event.error ?? '');
       if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
@@ -304,7 +307,7 @@ export default function GroupMap({
           maxzoom: 15,
           attribution: TERRAIN_ATTRIBUTION,
         });
-        map.setTerrain({ source: 'terrain', exaggeration: 1.4 });
+        map.setTerrain({ source: 'terrain', exaggeration: 1.15 });
         map.easeTo({ pitch: 62, duration: 600 });
         map.dragRotate.enable();
         map.touchZoomRotate.enableRotation();

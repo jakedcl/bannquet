@@ -66,7 +66,12 @@ export function styleForBasemap(
     [RASTER_ID]: rasterSource(usgsTiles, true),
   };
 
-  const rasterLayer: StyleLayer = { id: RASTER_ID, type: 'raster', source: RASTER_ID };
+  const rasterLayer: StyleLayer = {
+    id: RASTER_ID,
+    type: 'raster',
+    source: RASTER_ID,
+    paint: { 'raster-fade-duration': 0 },
+  };
 
   if (basemap === 'satellite') {
     const underlays = hybridUnderlayLayers(openFreeMapStyle as never);
@@ -86,7 +91,7 @@ export function styleForBasemap(
         'hillshade-highlight-color': '#FFFFFF',
         'hillshade-accent-color': '#715C38',
         'hillshade-illumination-direction': 315,
-        'hillshade-exaggeration': 0.28,
+        'hillshade-exaggeration': 0.22,
       },
     };
     style.layers = [...underlays, rasterLayer, hillshade];
@@ -121,7 +126,7 @@ export function hybridBasemapWithoutLabels(
           'hillshade-highlight-color': '#FFFFFF',
           'hillshade-accent-color': '#715C38',
           'hillshade-illumination-direction': 315,
-          'hillshade-exaggeration': 0.28,
+          'hillshade-exaggeration': 0.22,
         },
       },
     ],

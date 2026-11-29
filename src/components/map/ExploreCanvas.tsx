@@ -21,7 +21,8 @@ import {
   type BasemapId,
 } from '@/lib/map';
 import { fitNortheastHomeView } from '@/lib/map-view';
-import { ensureContourDem } from '@/lib/map-contour';
+import { CONTOUR_HALO, CONTOUR_LABELS, CONTOUR_LINES, ensureContourDem } from '@/lib/map-contour';
+import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
 import { hybridBasemapWithoutLabels, styleForBasemap } from '@/lib/map-style';
 import { canUseWebGl2 } from '@/lib/map-webgl';
@@ -194,7 +195,7 @@ function applyTerrain(map: MlMap, on: boolean, ease: boolean) {
         attribution: TERRAIN_ATTRIBUTION,
       });
     }
-    map.setTerrain({ source: DEM, exaggeration: 1.4 });
+    map.setTerrain({ source: DEM, exaggeration: 1.15 });
     map.setSky(SKY);
     if (ease) map.easeTo({ pitch: TILT_PITCH, duration: 900 });
     return;
@@ -416,12 +417,22 @@ export function ExploreCanvas(props: Props) {
         zoom: 6.5,
         maxPitch: 80,
         attributionControl: { compact: true },
+        transformRequest: (url, resourceType) => usgsRasterTransformRequest(url, resourceType) ?? { url },
       });
     } catch {
       latest.current.onMapError();
       return;
     }
     mapRef.current = map;
+    map.setRenderWorldCopies(false);
+    const syncContourPerf = () => {
+      const steep = map.getPitch() > 28;
+      const visibility = steep ? 'none' : 'visible';
+      for (const id of [CONTOUR_LABELS, CONTOUR_LINES, CONTOUR_HALO]) {
+        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visibility);
+      }
+    };
+    map.on('pitch', syncContourPerf);
     map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
     map.on('error', (event) => {
       const msg = event.error?.message ?? String(event.error ?? '');

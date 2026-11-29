@@ -1,9 +1,11 @@
 import type { Map as MlMap, StyleSpecification } from 'maplibre-gl';
 import { catalogPeaksGeoJson } from '@/lib/map-catalog-peaks';
 import {
+  CONTOUR_HALO,
   CONTOUR_LABELS,
   CONTOUR_LINES,
   CONTOUR_SOURCE,
+  contourHaloLayer,
   contourLabelLayer,
   contourLineLayer,
   contourVectorSource,
@@ -12,6 +14,7 @@ import {
 import {
   CATALOG_PEAKS_SOURCE,
   catalogPeakLayer,
+  hybridTrailLayer,
   osmMountainPeakLayer,
   pickHybridOsmLayers,
 } from '@/lib/map-hybrid-layers';
@@ -22,6 +25,7 @@ function removeHybridOverlays(map: MlMap) {
   for (const layer of map.getStyle().layers ?? []) {
     const { id } = layer;
     if (
+      id === CONTOUR_HALO ||
       id === CONTOUR_LABELS ||
       id === CONTOUR_LINES ||
       id.startsWith(HYBRID_OS_PREFIX) ||
@@ -51,11 +55,15 @@ export function applyHybridTopoOverlays(
     map.getLayer('explore-route-casing')?.id ??
     map.getStyle().layers?.find((l) => l.type === 'symbol' || l.id.startsWith('explore-'))?.id;
 
+  map.addLayer(contourHaloLayer(), before);
   map.addLayer(contourLineLayer(), before);
   map.addLayer(contourLabelLayer(), before);
 
   const openmaptiles = libertyStyle?.sources?.openmaptiles ? 'openmaptiles' : null;
   if (openmaptiles && libertyStyle) {
+    if (!map.getLayer('bannquet-hybrid-trails')) {
+      map.addLayer(hybridTrailLayer(openmaptiles), before);
+    }
     for (const layer of pickHybridOsmLayers(libertyStyle)) {
       const id = `${HYBRID_OS_PREFIX}${layer.id}`;
       if (map.getLayer(id)) continue;
