@@ -7,6 +7,7 @@ import { PhotoFields } from '@/components/posts/PhotoFields';
 import { HideEndsToggle } from '@/components/routes/HideEndsToggle';
 import type { UploadedPhoto } from '@/components/posts/prepare-photo';
 import { FileInput } from '@/components/ui/FileInput';
+import { PublicPostNotice } from '@/components/hub/PublicPostNotice';
 import { SubmitButton } from '@/components/ui/SubmitButton';
 import { ACTIVITIES, ACTIVITY_META } from '@/lib/activities';
 import { formatFeetGain, formatMiles, packTrack } from '@/lib/gpx';
@@ -144,6 +145,7 @@ export function RouteUpload({
           Route saved. It is on the map.
         </p>
       ) : null}
+      <PublicPostNotice />
       <SubmitButton pendingLabel="Saving…" disabled={!trackJson}>
         Save route
       </SubmitButton>
@@ -190,6 +192,7 @@ export function PhotoUpload({
       <PhotoFields key={fieldsKey} photos={photos} onChange={setPhotos} />
       {state?.error ? <p className="text-sm font-bold text-red-700">{state.error}</p> : null}
       {state?.saved && photos.length === 0 ? <p className="text-sm">Photos saved.</p> : null}
+      <PublicPostNotice />
       <SubmitButton pendingLabel="Saving…" disabled={photos.length === 0}>
         Save photos
       </SubmitButton>
