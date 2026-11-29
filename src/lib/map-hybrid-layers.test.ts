@@ -29,5 +29,5 @@ test('hybrid picks trails and water labels but not motorways or boundaries', () 
   assert.equal(HYBRID_OSM_LAYER_IDS.has('road_path_pedestrian'), true);
   const waterLine = picked.find((l) => l.id === 'waterway_river');
   const paint = waterLine?.paint as Record<string, unknown> | undefined;
-  assert.match(String(paint?.['line-color']), /rgba/);
+  assert.equal(paint?.['line-color'], '#2c5f8a');
 });

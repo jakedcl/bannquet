@@ -1,10 +1,7 @@
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
 
-const HALO_TEXT = {
-  'text-color': '#f5f1e8',
-  'text-halo-color': 'rgba(0,0,0,0.8)',
-  'text-halo-width': 1.5,
-} as const;
+const WATER_BLUE = '#2c5f8a';
+const TRAIL_BROWN = '#5c4830';
 
 /** Only fills and backgrounds — the OpenFreeMap fallback outside USGS imagery bounds. */
 export function hybridUnderlayLayers(style: StyleSpecification): LayerSpecification[] {
@@ -13,13 +10,11 @@ export function hybridUnderlayLayers(style: StyleSpecification): LayerSpecificat
   ) as LayerSpecification[];
 }
 
-/** OSM layers to keep on Hybrid: trails, water, and peak names — not roads or boundaries. */
+/** Trails, streams, and water names only. */
 export const HYBRID_OSM_LAYER_IDS = new Set([
   'waterway_river',
   'waterway_other',
   'road_path_pedestrian',
-  'tunnel_path_pedestrian',
-  'bridge_path_pedestrian',
   'water_name_point_label',
   'water_name_line_label',
   'waterway_line_label',
@@ -35,23 +30,50 @@ export function pickHybridOsmLayers(style: StyleSpecification): LayerSpecificati
 function rethemeHybridVectorLayer(layer: LayerSpecification): LayerSpecification {
   if (layer.type === 'line') {
     const isWater = layer.id.startsWith('waterway');
+    if (isWater) {
+      return {
+        ...layer,
+        paint: {
+          ...(layer.paint ?? {}),
+          'line-color': WATER_BLUE,
+          'line-width': 1.1,
+          'line-opacity': 0.65,
+        },
+      };
+    }
     return {
       ...layer,
+      layout: {
+        ...(layer.layout ?? {}),
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
       paint: {
         ...(layer.paint ?? {}),
-        'line-color': isWater ? 'rgba(120, 200, 255, 0.85)' : 'rgba(255, 255, 255, 0.72)',
-        'line-width': isWater ? 1.25 : 0.9,
-        'line-opacity': isWater ? 0.9 : 0.85,
+        'line-color': TRAIL_BROWN,
+        'line-width': 0.85,
+        'line-opacity': 0.75,
+        'line-dasharray': [2, 1.2],
       },
     };
   }
   if (layer.type === 'symbol') {
+    const isWater =
+      layer.id.startsWith('water') || layer.id.includes('waterway') || layer.id.includes('water_name');
     return {
       ...layer,
+      minzoom: Math.max((layer as { minzoom?: number }).minzoom ?? 0, 9),
+      layout: {
+        ...(layer.layout ?? {}),
+        'text-font': isWater ? ['Noto Sans Italic'] : ['Noto Sans Regular'],
+        'text-size': isWater ? 11 : 10,
+      },
       paint: {
         ...(layer.paint ?? {}),
-        ...HALO_TEXT,
-        'text-opacity': 1,
+        'text-color': isWater ? WATER_BLUE : '#1c1c1c',
+        'text-halo-color': 'rgba(248, 244, 236, 0.9)',
+        'text-halo-width': 1.2,
+        'text-opacity': 0.95,
       },
     };
   }
@@ -64,20 +86,30 @@ export function osmMountainPeakLayer(source: string): LayerSpecification {
     type: 'symbol',
     source,
     'source-layer': 'mountain_peak',
-    minzoom: 9,
+    minzoom: 11,
     layout: {
       'text-field': [
-        'coalesce',
-        ['get', 'name:latin'],
-        ['get', 'name'],
-        ['get', 'name_en'],
+        'case',
+        ['!=', ['get', 'ele_ft'], null],
+        [
+          'concat',
+          ['coalesce', ['get', 'name:latin'], ['get', 'name'], ['get', 'name_en']],
+          ' ',
+          ['to-string', ['get', 'ele_ft']],
+          "'",
+        ],
+        ['coalesce', ['get', 'name:latin'], ['get', 'name'], ['get', 'name_en']],
       ],
-      'text-size': ['interpolate', ['linear'], ['zoom'], 9, 10, 14, 13],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 11, 10, 14, 12],
       'text-font': ['Noto Sans Bold'],
       'text-anchor': 'top',
-      'text-offset': [0, 0.35],
+      'text-offset': [0, 0.3],
     },
-    paint: HALO_TEXT,
+    paint: {
+      'text-color': '#1a1a1a',
+      'text-halo-color': 'rgba(248, 244, 236, 0.92)',
+      'text-halo-width': 1.5,
+    },
   };
 }
 
@@ -88,18 +120,23 @@ export function catalogPeakLayer(): LayerSpecification {
     id: 'bannquet-hybrid-catalog-peaks',
     type: 'symbol',
     source: CATALOG_PEAKS_SOURCE,
-    minzoom: 7,
+    minzoom: 8,
     layout: {
-      'text-field': ['get', 'name'],
-      'text-size': ['interpolate', ['linear'], ['zoom'], 7, 11, 12, 13],
+      'text-field': [
+        'case',
+        ['!=', ['get', 'elevFt'], null],
+        ['concat', ['get', 'name'], ' ', ['to-string', ['get', 'elevFt']], "'"],
+        ['get', 'name'],
+      ],
+      'text-size': ['interpolate', ['linear'], ['zoom'], 8, 10, 13, 12],
       'text-font': ['Noto Sans Bold'],
       'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
-      'text-radial-offset': 0.4,
+      'text-radial-offset': 0.35,
     },
     paint: {
-      'text-color': '#fff8e8',
-      'text-halo-color': 'rgba(0,0,0,0.9)',
-      'text-halo-width': 2,
+      'text-color': '#1a1a1a',
+      'text-halo-color': 'rgba(248, 244, 236, 0.92)',
+      'text-halo-width': 1.5,
     },
   };
 }

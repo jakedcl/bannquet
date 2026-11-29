@@ -8,13 +8,18 @@ export const CONTOUR_LABELS = 'bannquet-contour-labels';
 
 const FEET = 3.28084;
 
+/** Minor and index contour spacing in feet, thinned toward lower zoom (USGS-quad style). */
 export const CONTOUR_THRESHOLDS_FT: Record<number, [number, number]> = {
   11: [200, 1000],
   12: [100, 500],
-  13: [100, 500],
-  14: [50, 200],
-  15: [20, 100],
+  13: [100, 200],
+  14: [40, 200],
+  15: [40, 200],
+  16: [40, 200],
 };
+
+const CONTOUR_BROWN = '#8b6914';
+const CONTOUR_INDEX = '#6b4f10';
 
 type DemSource = InstanceType<typeof mlcontour.DemSource>;
 
@@ -48,7 +53,7 @@ export function contourVectorSource(dem: DemSource): VectorSourceSpecification {
         contourLayer: 'contours',
       }),
     ],
-    maxzoom: 15,
+    maxzoom: 16,
   };
 }
 
@@ -60,14 +65,9 @@ export function contourLineLayer(): LineLayerSpecification {
     'source-layer': 'contours',
     layout: { 'line-join': 'round', 'line-cap': 'round' },
     paint: {
-      'line-color': [
-        'match',
-        ['get', 'level'],
-        1,
-        'rgba(255, 245, 210, 0.9)',
-        'rgba(255, 255, 255, 0.45)',
-      ],
-      'line-width': ['match', ['get', 'level'], 1, 1.25, 0.65],
+      'line-color': ['match', ['get', 'level'], 1, CONTOUR_INDEX, CONTOUR_BROWN],
+      'line-width': ['match', ['get', 'level'], 1, 1.1, 0.55],
+      'line-opacity': ['match', ['get', 'level'], 1, 0.72, 0.42],
     },
   };
 }
@@ -78,17 +78,19 @@ export function contourLabelLayer(): SymbolLayerSpecification {
     type: 'symbol',
     source: CONTOUR_SOURCE,
     'source-layer': 'contours',
-    filter: ['>', ['get', 'level'], 0],
+    minzoom: 12,
+    filter: ['==', ['get', 'level'], 1],
     layout: {
       'symbol-placement': 'line',
-      'text-size': 10,
-      'text-font': ['Noto Sans Bold'],
+      'symbol-spacing': 320,
+      'text-size': 9,
+      'text-font': ['Noto Sans Regular'],
       'text-field': ['concat', ['number-format', ['get', 'ele'], { 'max-fraction-digits': 0 }], "'"],
     },
     paint: {
-      'text-color': '#f8f4ec',
-      'text-halo-color': 'rgba(0,0,0,0.85)',
-      'text-halo-width': 1.5,
+      'text-color': '#4a3820',
+      'text-halo-color': 'rgba(245, 240, 232, 0.85)',
+      'text-halo-width': 1.2,
     },
   };
 }

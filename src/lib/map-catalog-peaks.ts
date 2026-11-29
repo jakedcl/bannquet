@@ -10,7 +10,7 @@ export function catalogPeaksGeoJson(): FeatureCollection<Point> {
         features.push({
           type: 'Feature',
           geometry: { type: 'Point', coordinates: [place.lon, place.lat] },
-          properties: { name: place.name },
+          properties: { name: place.name, elevFt: place.elevationFt },
         });
       }
     }
