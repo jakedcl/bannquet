@@ -17,6 +17,36 @@ export const TERRAIN_TILE_PATH = '/api/terrain/{z}/{x}/{y}';
 
 export const MAP_CENTER = { lng: -73.95, lat: 44.15 };
 
+/** Default /map landing: Mid-Atlantic through Maine and the Adirondacks (west, south, east, north). */
+export const NORTHEAST_VIEW_BOUNDS: [number, number, number, number] = [-80.75, 36.75, -66.25, 47.75];
+
+export function pointInUsgsBounds(lng: number, lat: number): boolean {
+  const [west, south, east, north] = USGS_TILE_BOUNDS;
+  return lng >= west && lng <= east && lat >= south && lat <= north;
+}
+
+/** Map credit for the point the view is centered on (USGS raster vs OpenFreeMap fallback). */
+export function mapCreditLine(
+  basemap: BasemapId,
+  center: { lng: number; lat: number },
+  opts?: { terrain3d?: boolean },
+): string {
+  const inUs = pointInUsgsBounds(center.lng, center.lat);
+  let line: string;
+  if (!inUs) {
+    line =
+      basemap === 'hybrid'
+        ? `Contours and hillshade: AWS Terrain Tiles (Terrarium). ${OPENFREEMAP_ATTRIBUTION}`
+        : OPENFREEMAP_ATTRIBUTION;
+  } else if (basemap === 'topo' || basemap === 'satellite') {
+    line = `${BASEMAP_ATTRIBUTION[basemap]} | ${OPENFREEMAP_ATTRIBUTION}`;
+  } else {
+    line = BASEMAP_ATTRIBUTION.hybrid;
+  }
+  if (opts?.terrain3d) line = `${line}. ${TERRAIN_ATTRIBUTION}`;
+  return line;
+}
+
 export const BASEMAPS = ['satellite', 'topo', 'hybrid'] as const;
 export type BasemapId = (typeof BASEMAPS)[number];
 
@@ -32,7 +62,7 @@ export const BASEMAP_ATTRIBUTION: Record<BasemapId, string> = {
   satellite: 'Imagery: USGS The National Map',
   topo: 'Map: USGS The National Map',
   hybrid:
-    'Imagery: USGS The National Map. Hillshade: AWS Terrain Tiles (Terrarium). Labels: OpenFreeMap and OpenStreetMap contributors',
+    'Imagery: USGS The National Map. Contours and hillshade: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors',
 };
 
 export const TERRAIN_ATTRIBUTION = 'Terrain: AWS Terrain Tiles (Terrarium)';
