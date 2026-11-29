@@ -13,7 +13,8 @@ import {
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   BASEMAP_ATTRIBUTION,
-  USGS_IMAGERY_TOPO_TILES,
+  USGS_IMAGERY_TILES,
+  USGS_TILE_BOUNDS,
   USGS_TOPO_TILES,
 } from '@/lib/map';
 import { OFFLINE_MAX_RADIUS_M, OFFLINE_MIN_RADIUS_M } from '@/lib/peak-finder/constants';
@@ -34,6 +35,7 @@ function rasterStyle(tiles: string, attribution: string): StyleSpecification {
         tiles: [tiles],
         tileSize: 256,
         maxzoom: 16,
+        bounds: USGS_TILE_BOUNDS,
         attribution,
       },
     },
@@ -41,7 +43,7 @@ function rasterStyle(tiles: string, attribution: string): StyleSpecification {
   };
 }
 
-const SATELLITE_STYLE = rasterStyle(USGS_IMAGERY_TOPO_TILES, 'Map and imagery: USGS National Map (public domain)');
+const SATELLITE_STYLE = rasterStyle(USGS_IMAGERY_TILES, BASEMAP_ATTRIBUTION.satellite);
 const TOPO_STYLE = rasterStyle(USGS_TOPO_TILES, BASEMAP_ATTRIBUTION.topo);
 
 function collapseAttribution(map: MlMap) {

@@ -13,7 +13,8 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { PEAK_FINDER_BACK_BUTTON_CLASS } from './PeakFinderBackButton';
 import {
   BASEMAP_ATTRIBUTION,
-  USGS_IMAGERY_TOPO_TILES,
+  USGS_IMAGERY_TILES,
+  USGS_TILE_BOUNDS,
   USGS_TOPO_TILES,
 } from '@/lib/map';
 
@@ -30,6 +31,7 @@ function rasterStyle(tiles: string, attribution: string): StyleSpecification {
         tiles: [tiles],
         tileSize: 256,
         maxzoom: 16,
+        bounds: USGS_TILE_BOUNDS,
         attribution,
       },
     },
@@ -37,8 +39,7 @@ function rasterStyle(tiles: string, attribution: string): StyleSpecification {
   };
 }
 
-const USGS_SPOT_ATTRIBUTION = 'Map and imagery: USGS National Map (public domain)';
-const SATELLITE_STYLE = rasterStyle(USGS_IMAGERY_TOPO_TILES, USGS_SPOT_ATTRIBUTION);
+const SATELLITE_STYLE = rasterStyle(USGS_IMAGERY_TILES, BASEMAP_ATTRIBUTION.satellite);
 const TOPO_STYLE = rasterStyle(USGS_TOPO_TILES, BASEMAP_ATTRIBUTION.topo);
 
 /** MapLibre opens compact attribution on wide canvases; keep the (i) only until tap. */
