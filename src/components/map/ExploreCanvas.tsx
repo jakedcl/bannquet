@@ -18,7 +18,6 @@ import {
   OPENFREEMAP_STYLE_URL,
   TERRAIN_ATTRIBUTION,
   mapCreditLine,
-  usgsImageryProxyTiles,
   type BasemapId,
 } from '@/lib/map';
 import { fitNortheastHomeView } from '@/lib/map-view';
@@ -98,7 +97,6 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
   const cached = styleCache.get(basemap);
   if (cached) return cached;
   const terrainTiles = terrainTileUrl();
-  const imageryTiles = usgsImageryProxyTiles(window.location.origin);
   const next = fetch(OPENFREEMAP_STYLE_URL)
     .then((response) => {
       if (!response.ok) throw new Error(`OpenFreeMap ${response.status}`);
@@ -108,19 +106,13 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
       libertyStyleCache.set(basemap, raw);
       const sharedDem =
         basemap === 'hybrid' ? ensureContourDem(terrainTiles).sharedDemProtocolUrl : undefined;
-      return styleForBasemap(
-        raw as never,
-        basemap,
-        terrainTiles,
-        sharedDem,
-        imageryTiles,
-      ) as unknown as StyleSpecification;
+      return styleForBasemap(raw as never, basemap, terrainTiles, sharedDem) as unknown as StyleSpecification;
     })
     .catch(() => {
       styleCache.delete(basemap);
       if (basemap === 'hybrid') {
         const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
-        return hybridBasemapWithoutLabels(terrainTiles, sharedDem, imageryTiles) as unknown as StyleSpecification;
+        return hybridBasemapWithoutLabels(terrainTiles, sharedDem) as unknown as StyleSpecification;
       }
       return OPENFREEMAP_STYLE_URL;
     });

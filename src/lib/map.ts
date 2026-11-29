@@ -8,10 +8,6 @@ export const USGS_IMAGERY_TILES =
 
 export const MAP_LOADING_BACKGROUND = '#d4cfc4';
 
-export function usgsImageryProxyTiles(origin: string): string {
-  return `${origin}/api/usgs-imagery/{z}/{x}/{y}`;
-}
-
 export const TERRARIUM_TILES =
   'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 

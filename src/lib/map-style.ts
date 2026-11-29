@@ -56,19 +56,23 @@ export function styleForBasemap(
   basemap: BasemapId,
   terrainTiles: string = TERRAIN_TILE_PATH,
   sharedDemTiles?: string,
-  imageryTiles: string = USGS_IMAGERY_TILES,
 ): StyleSpec {
   const style = cloneStyle(openFreeMapStyle);
   const baseLayers = style.layers ?? [];
-  const usgsTiles = basemap === 'topo' ? USGS_TOPO_TILES : imageryTiles;
-  const boundRaster = basemap === 'topo';
+  const usgsTiles = basemap === 'topo' ? USGS_TOPO_TILES : USGS_IMAGERY_TILES;
 
   style.sources = {
     ...(style.sources ?? {}),
-    [RASTER_ID]: rasterSource(usgsTiles, boundRaster),
+    [RASTER_ID]: rasterSource(usgsTiles, true),
   };
 
   const rasterLayer: StyleLayer = { id: RASTER_ID, type: 'raster', source: RASTER_ID };
+
+  if (basemap === 'satellite') {
+    const underlays = hybridUnderlayLayers(openFreeMapStyle as never);
+    style.layers = [...underlays, rasterLayer];
+    return style;
+  }
 
   if (basemap === 'hybrid') {
     style.sources[DEM_ID] = demSource(sharedDemTiles ?? terrainTiles);
@@ -98,12 +102,11 @@ export function styleForBasemap(
 export function hybridBasemapWithoutLabels(
   terrainTiles: string = TERRAIN_TILE_PATH,
   sharedDemTiles?: string,
-  imageryTiles: string = USGS_IMAGERY_TILES,
 ): StyleSpec {
   return {
     version: 8,
     sources: {
-      [RASTER_ID]: rasterSource(imageryTiles, false),
+      [RASTER_ID]: rasterSource(USGS_IMAGERY_TILES, true),
       [DEM_ID]: demSource(sharedDemTiles ?? terrainTiles),
     },
     layers: [

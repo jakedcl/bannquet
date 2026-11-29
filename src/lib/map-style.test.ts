@@ -24,7 +24,10 @@ test('basemap styles use USGS rasters with OpenFreeMap fallback and hybrid hills
 
   const satellite = styleForBasemap(STYLE, 'satellite');
   assert.equal(satellite.layers?.at(-1)?.type, 'raster');
+  assert.equal(satellite.layers?.some((layer) => layer.id === 'water'), true);
+  assert.equal(satellite.layers?.some((layer) => layer.id === 'road'), false);
   assert.equal(JSON.stringify(satellite.sources).includes('USGSImageryOnly'), true);
+  assert.equal(JSON.stringify(satellite.sources?.['bannquet-raster']).includes(String(USGS_TILE_BOUNDS[0])), true);
   assert.equal(BASEMAP_ATTRIBUTION.satellite.includes('The National Map'), true);
 
   const hybrid = styleForBasemap(STYLE, 'hybrid');
