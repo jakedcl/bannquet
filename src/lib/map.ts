@@ -6,39 +6,60 @@ export const USGS_TOPO_TILES =
 export const USGS_IMAGERY_TILES =
   'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}';
 
-/** Satellite plus USGS labels, contours, and peak names. */
-export const USGS_IMAGERY_TOPO_TILES =
-  'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}';
-
 export const TERRARIUM_TILES =
   'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 
+/** West, south, east, north — USGS National Map rasters are only meaningful over the U.S. */
+export const USGS_TILE_BOUNDS: [number, number, number, number] = [-170, 18, -64, 72];
+
+/** Proxied in the browser so Terrarium can be cached and CORS stays simple. */
+export const TERRAIN_TILE_PATH = '/api/terrain/{z}/{x}/{y}';
+
 export const MAP_CENTER = { lng: -73.95, lat: 44.15 };
 
-export const BASEMAPS = ['standard', 'topo', 'satellite', 'hybrid'] as const;
+export const BASEMAPS = ['satellite', 'topo', 'hybrid'] as const;
 export type BasemapId = (typeof BASEMAPS)[number];
 
 export const BASEMAP_LABELS: Record<BasemapId, string> = {
-  standard: 'Standard',
-  topo: 'Topo',
   satellite: 'Satellite',
+  topo: 'Topo',
   hybrid: 'Hybrid',
 };
 
+export const OPENFREEMAP_ATTRIBUTION = 'Map: OpenFreeMap and OpenStreetMap contributors';
+
 export const BASEMAP_ATTRIBUTION: Record<BasemapId, string> = {
-  standard: 'Map: OpenFreeMap and OpenStreetMap contributors',
-  topo: 'Map: USGS National Map, public domain',
-  satellite: 'Imagery: USGS National Map, public domain',
-  hybrid: 'Imagery: USGS National Map. Labels: OpenFreeMap and OpenStreetMap contributors',
+  satellite: 'Imagery: USGS The National Map',
+  topo: 'Map: USGS The National Map',
+  hybrid:
+    'Imagery: USGS The National Map. Hillshade: AWS Terrain Tiles (Terrarium). Labels: OpenFreeMap and OpenStreetMap contributors',
 };
 
 export const TERRAIN_ATTRIBUTION = 'Terrain: AWS Terrain Tiles (Terrarium)';
+
+/**
+ * Optional keyed backups — not wired yet. Pass a URL from env when adding Esri / Thunderforest.
+ * @see https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer
+ */
+export const OPTIONAL_RASTER_BACKUPS = {
+  esriWorldImagery:
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  /** Set to `https://tile.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey=…` when a key exists. */
+  thunderforestOutdoors: null as string | null,
+} as const;
 
 /** Pins that are not an activity. Kept off the old green. */
 export const NEUTRAL_PIN_COLOR = '#444444';
 
 export function isBasemap(value: string): value is BasemapId {
   return (BASEMAPS as readonly string[]).includes(value);
+}
+
+/** Older clients may still have `standard` in localStorage — map it to topo. */
+export function normalizeBasemap(value: string | null | undefined): BasemapId | null {
+  if (!value) return null;
+  if (value === 'standard') return 'topo';
+  return isBasemap(value) ? value : null;
 }
 
 const CLUSTER_KIND_ORDER = ['route', 'pin', 'photo'] as const;
