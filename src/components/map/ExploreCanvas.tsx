@@ -19,7 +19,7 @@ import {
   TERRAIN_ATTRIBUTION,
   type BasemapId,
 } from '@/lib/map';
-import { styleForBasemap } from '@/lib/map-style';
+import { hybridBasemapWithoutLabels, styleForBasemap } from '@/lib/map-style';
 import { canUseWebGl2 } from '@/lib/map-webgl';
 import { nearestTrack, type TrackCandidate } from '@/lib/nearest-line';
 import {
@@ -85,16 +85,26 @@ const SKY = {
 
 const styleCache = new Map<BasemapId, Promise<StyleSpecification | string>>();
 
-/** The basemap style. Standard is OpenFreeMap as is; the others swap in USGS rasters (fetched once). */
+const terrainTileUrl = () => `${window.location.origin}/api/terrain/{z}/{x}/{y}`;
+
+/** Fetches OpenFreeMap once, then composes Satellite / Topo / Hybrid (cached). */
 function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> {
-  if (basemap === 'standard') return Promise.resolve(OPENFREEMAP_STYLE_URL);
   const cached = styleCache.get(basemap);
   if (cached) return cached;
+  const terrainTiles = terrainTileUrl();
   const next = fetch(OPENFREEMAP_STYLE_URL)
-    .then((response) => response.json() as Promise<StyleSpecification>)
-    .then((raw) => styleForBasemap(raw as never, basemap) as unknown as StyleSpecification)
+    .then((response) => {
+      if (!response.ok) throw new Error(`OpenFreeMap ${response.status}`);
+      return response.json() as Promise<StyleSpecification>;
+    })
+    .then((raw) =>
+      styleForBasemap(raw as never, basemap, terrainTiles) as unknown as StyleSpecification,
+    )
     .catch(() => {
       styleCache.delete(basemap);
+      if (basemap === 'hybrid') {
+        return hybridBasemapWithoutLabels(terrainTiles) as unknown as StyleSpecification;
+      }
       return OPENFREEMAP_STYLE_URL;
     });
   styleCache.set(basemap, next);
@@ -390,8 +400,8 @@ export function ExploreCanvas(props: Props) {
     try {
       map = new MlMap({
         container,
-        // A non-standard basemap is swapped in right away (see the basemap effect), so start blank.
-        style: latest.current.basemap === 'standard' ? OPENFREEMAP_STYLE_URL : { version: 8, sources: {}, layers: [] },
+        // The basemap effect swaps in the composed style immediately after mount.
+        style: { version: 8, sources: {}, layers: [] },
         center: [MAP_CENTER.lng, MAP_CENTER.lat],
         zoom: 7,
         maxPitch: 80,
@@ -485,15 +495,9 @@ export function ExploreCanvas(props: Props) {
   }, []);
 
   // Basemap.
-  const firstBasemap = useRef(true);
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    if (firstBasemap.current && basemap === 'standard') {
-      firstBasemap.current = false;
-      return;
-    }
-    firstBasemap.current = false;
     let cancelled = false;
     void basemapStyle(basemap).then((style) => {
       if (cancelled || !mapRef.current) return;

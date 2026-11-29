@@ -22,6 +22,7 @@ import {
   BASEMAP_ATTRIBUTION,
   BASEMAP_LABELS,
   MAP_CENTER,
+  OPENFREEMAP_ATTRIBUTION,
   OPENFREEMAP_STYLE_URL,
   TERRAIN_ATTRIBUTION,
   clusterHeading,
@@ -137,7 +138,7 @@ export default function GroupMap({
   const pickingRef = useRef(picking);
   const onPickRef = useRef(onPick);
   const onSelectRef = useRef(onSelect);
-  const [basemap, setBasemap] = useState<BasemapId>('standard');
+  const [basemap, setBasemap] = useState<BasemapId>('topo');
   const [layersOpen, setLayersOpen] = useState(false);
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const [terrain, setTerrain] = useState(false);
@@ -219,14 +220,17 @@ export default function GroupMap({
 
     async function applyStyle() {
       if (!map) return;
-      if (basemap === 'standard') {
+      const terrainTiles = `${window.location.origin}/api/terrain/{z}/{x}/{y}`;
+      try {
+        const response = await fetch(OPENFREEMAP_STYLE_URL);
+        if (!response.ok) throw new Error(`OpenFreeMap ${response.status}`);
+        const raw = (await response.json()) as StyleSpecification;
+        if (cancelled) return;
+        map.setStyle(styleForBasemap(raw, basemap, terrainTiles) as StyleSpecification);
+      } catch {
+        if (cancelled) return;
         map.setStyle(OPENFREEMAP_STYLE_URL);
-        return;
       }
-      const response = await fetch(OPENFREEMAP_STYLE_URL);
-      const raw = (await response.json()) as StyleSpecification;
-      if (cancelled) return;
-      map.setStyle(styleForBasemap(raw, basemap) as StyleSpecification);
     }
 
     void applyStyle();
@@ -502,7 +506,7 @@ export default function GroupMap({
       <div ref={containerRef} className={`h-full w-full ${picking ? 'cursor-crosshair' : ''}`} />
       {preview ? (
         <p className="pointer-events-none absolute bottom-1 left-1 z-10 max-w-[70%] truncate text-xs text-ink">
-          {BASEMAP_ATTRIBUTION.standard}
+          {OPENFREEMAP_ATTRIBUTION}
         </p>
       ) : null}
       {preview ? null : (

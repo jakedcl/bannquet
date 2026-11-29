@@ -3,7 +3,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { LayersIcon } from '@/components/hub/Icons';
-import { BASEMAPS, BASEMAP_LABELS, isBasemap, type BasemapId } from '@/lib/map';
+import { BASEMAPS, BASEMAP_LABELS, normalizeBasemap, type BasemapId } from '@/lib/map';
 import {
   emptyFilters,
   exploreData,
@@ -36,12 +36,12 @@ const ExploreCanvas = dynamic(() => import('./ExploreCanvas').then((mod) => mod.
 type Member = { kind: ItemKind; id: string };
 
 const BASEMAP_KEY = 'bannquet:map-basemap';
-const DEFAULT_BASEMAP: BasemapId = 'hybrid';
+const DEFAULT_BASEMAP: BasemapId = 'topo';
 
 function savedBasemap(): BasemapId {
   try {
     const value = window.localStorage.getItem(BASEMAP_KEY);
-    return value && isBasemap(value) ? value : DEFAULT_BASEMAP;
+    return normalizeBasemap(value) ?? DEFAULT_BASEMAP;
   } catch {
     return DEFAULT_BASEMAP;
   }
