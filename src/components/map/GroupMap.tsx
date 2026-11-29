@@ -26,6 +26,7 @@ import {
   TERRAIN_ATTRIBUTION,
   clusterHeading,
   mapCreditLine,
+  usgsImageryProxyTiles,
   type BasemapId,
 } from '@/lib/map';
 import { ensureContourDem } from '@/lib/map-contour';
@@ -240,7 +241,9 @@ export default function GroupMap({
 
     async function applyStyle() {
       if (!map) return;
-      const terrainTiles = `${window.location.origin}/api/terrain/{z}/{x}/{y}`;
+      const origin = window.location.origin;
+      const terrainTiles = `${origin}/api/terrain/{z}/{x}/{y}`;
+      const imageryTiles = usgsImageryProxyTiles(origin);
       try {
         const response = await fetch(OPENFREEMAP_STYLE_URL);
         if (!response.ok) throw new Error(`OpenFreeMap ${response.status}`);
@@ -249,13 +252,21 @@ export default function GroupMap({
         libertyStyleRef.current = raw;
         const sharedDem =
           basemap === 'hybrid' ? ensureContourDem(terrainTiles).sharedDemProtocolUrl : undefined;
-        map.setStyle(styleForBasemap(raw, basemap, terrainTiles, sharedDem) as StyleSpecification);
+        map.setStyle(
+          styleForBasemap(
+            raw,
+            basemap,
+            terrainTiles,
+            sharedDem,
+            imageryTiles,
+          ) as StyleSpecification,
+        );
       } catch {
         if (cancelled) return;
         if (basemap === 'hybrid') {
           const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
           libertyStyleRef.current = null;
-          map.setStyle(hybridBasemapWithoutLabels(terrainTiles, sharedDem) as StyleSpecification);
+          map.setStyle(hybridBasemapWithoutLabels(terrainTiles, sharedDem, imageryTiles) as StyleSpecification);
           return;
         }
         map.setStyle(OPENFREEMAP_STYLE_URL);

@@ -6,6 +6,12 @@ export const USGS_TOPO_TILES =
 export const USGS_IMAGERY_TILES =
   'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}';
 
+export const MAP_LOADING_BACKGROUND = '#d4cfc4';
+
+export function usgsImageryProxyTiles(origin: string): string {
+  return `${origin}/api/usgs-imagery/{z}/{x}/{y}`;
+}
+
 export const TERRARIUM_TILES =
   'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 

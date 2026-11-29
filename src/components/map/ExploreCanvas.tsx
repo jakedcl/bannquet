@@ -14,10 +14,11 @@ import {
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
-  MAP_CENTER,
+  MAP_LOADING_BACKGROUND,
   OPENFREEMAP_STYLE_URL,
   TERRAIN_ATTRIBUTION,
   mapCreditLine,
+  usgsImageryProxyTiles,
   type BasemapId,
 } from '@/lib/map';
 import { fitNortheastHomeView } from '@/lib/map-view';
@@ -97,6 +98,7 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
   const cached = styleCache.get(basemap);
   if (cached) return cached;
   const terrainTiles = terrainTileUrl();
+  const imageryTiles = usgsImageryProxyTiles(window.location.origin);
   const next = fetch(OPENFREEMAP_STYLE_URL)
     .then((response) => {
       if (!response.ok) throw new Error(`OpenFreeMap ${response.status}`);
@@ -106,13 +108,19 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
       libertyStyleCache.set(basemap, raw);
       const sharedDem =
         basemap === 'hybrid' ? ensureContourDem(terrainTiles).sharedDemProtocolUrl : undefined;
-      return styleForBasemap(raw as never, basemap, terrainTiles, sharedDem) as unknown as StyleSpecification;
+      return styleForBasemap(
+        raw as never,
+        basemap,
+        terrainTiles,
+        sharedDem,
+        imageryTiles,
+      ) as unknown as StyleSpecification;
     })
     .catch(() => {
       styleCache.delete(basemap);
       if (basemap === 'hybrid') {
         const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
-        return hybridBasemapWithoutLabels(terrainTiles, sharedDem) as unknown as StyleSpecification;
+        return hybridBasemapWithoutLabels(terrainTiles, sharedDem, imageryTiles) as unknown as StyleSpecification;
       }
       return OPENFREEMAP_STYLE_URL;
     });
@@ -407,9 +415,13 @@ export function ExploreCanvas(props: Props) {
       map = new MlMap({
         container,
         // The basemap effect swaps in the composed style immediately after mount.
-        style: { version: 8, sources: {}, layers: [] },
-        center: [MAP_CENTER.lng, MAP_CENTER.lat],
-        zoom: 7,
+        style: {
+          version: 8,
+          sources: {},
+          layers: [{ id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } }],
+        },
+        center: [-73.2, 42.85],
+        zoom: 6.5,
         maxPitch: 80,
         attributionControl: { compact: true },
       });

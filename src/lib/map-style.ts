@@ -2,6 +2,7 @@ import {
   OPENFREEMAP_ATTRIBUTION,
   TERRAIN_ATTRIBUTION,
   TERRAIN_TILE_PATH,
+  MAP_LOADING_BACKGROUND,
   USGS_IMAGERY_TILES,
   USGS_TILE_BOUNDS,
   USGS_TOPO_TILES,
@@ -25,13 +26,13 @@ function cloneStyle(style: StyleSpec): StyleSpec {
   return JSON.parse(JSON.stringify(style)) as StyleSpec;
 }
 
-function rasterSource(tiles: string) {
+function rasterSource(tiles: string, useBounds = true) {
   return {
     type: 'raster',
     tiles: [tiles],
     tileSize: 256,
     maxzoom: 16,
-    bounds: USGS_TILE_BOUNDS,
+    ...(useBounds ? { bounds: USGS_TILE_BOUNDS } : {}),
   };
 }
 
@@ -55,14 +56,16 @@ export function styleForBasemap(
   basemap: BasemapId,
   terrainTiles: string = TERRAIN_TILE_PATH,
   sharedDemTiles?: string,
+  imageryTiles: string = USGS_IMAGERY_TILES,
 ): StyleSpec {
   const style = cloneStyle(openFreeMapStyle);
   const baseLayers = style.layers ?? [];
-  const usgsTiles = basemap === 'topo' ? USGS_TOPO_TILES : USGS_IMAGERY_TILES;
+  const usgsTiles = basemap === 'topo' ? USGS_TOPO_TILES : imageryTiles;
+  const boundRaster = basemap === 'topo';
 
   style.sources = {
     ...(style.sources ?? {}),
-    [RASTER_ID]: rasterSource(usgsTiles),
+    [RASTER_ID]: rasterSource(usgsTiles, boundRaster),
   };
 
   const rasterLayer: StyleLayer = { id: RASTER_ID, type: 'raster', source: RASTER_ID };
@@ -79,7 +82,7 @@ export function styleForBasemap(
         'hillshade-highlight-color': '#FFFFFF',
         'hillshade-accent-color': '#715C38',
         'hillshade-illumination-direction': 315,
-        'hillshade-exaggeration': 0.35,
+        'hillshade-exaggeration': 0.28,
       },
     };
     style.layers = [...underlays, rasterLayer, hillshade];
@@ -95,15 +98,16 @@ export function styleForBasemap(
 export function hybridBasemapWithoutLabels(
   terrainTiles: string = TERRAIN_TILE_PATH,
   sharedDemTiles?: string,
+  imageryTiles: string = USGS_IMAGERY_TILES,
 ): StyleSpec {
   return {
     version: 8,
     sources: {
-      [RASTER_ID]: rasterSource(USGS_IMAGERY_TILES),
+      [RASTER_ID]: rasterSource(imageryTiles, false),
       [DEM_ID]: demSource(sharedDemTiles ?? terrainTiles),
     },
     layers: [
-      { id: 'background', type: 'background', paint: { 'background-color': '#e8eef0' } },
+      { id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } },
       { id: RASTER_ID, type: 'raster', source: RASTER_ID },
       {
         id: HILLSHADE_ID,
@@ -114,7 +118,7 @@ export function hybridBasemapWithoutLabels(
           'hillshade-highlight-color': '#FFFFFF',
           'hillshade-accent-color': '#715C38',
           'hillshade-illumination-direction': 315,
-          'hillshade-exaggeration': 0.35,
+          'hillshade-exaggeration': 0.28,
         },
       },
     ],
