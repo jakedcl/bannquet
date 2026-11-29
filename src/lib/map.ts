@@ -17,8 +17,8 @@ export const TERRAIN_TILE_PATH = '/api/terrain/{z}/{x}/{y}';
 
 export const MAP_CENTER = { lng: -73.95, lat: 44.15 };
 
-/** Default /map landing: Mid-Atlantic through Maine and the Adirondacks (west, south, east, north). */
-export const NORTHEAST_VIEW_BOUNDS: [number, number, number, number] = [-80.75, 36.75, -66.25, 47.75];
+/** Default /map landing: NY, New England, and the nearby Mid-Atlantic (west, south, east, north). */
+export const NORTHEAST_VIEW_BOUNDS: [number, number, number, number] = [-76.5, 40.2, -69.8, 45.85];
 
 export function pointInUsgsBounds(lng: number, lat: number): boolean {
   const [west, south, east, north] = USGS_TILE_BOUNDS;

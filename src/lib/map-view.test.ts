@@ -4,11 +4,13 @@ import type { Map as MlMap } from 'maplibre-gl';
 import { NORTHEAST_VIEW_BOUNDS, OPENFREEMAP_ATTRIBUTION, mapCreditLine, pointInUsgsBounds } from './map';
 import { fitNortheastHomeView } from './map-view';
 
-test('Northeast home bounds cover the crew region without world-fit', () => {
+test('Northeast home bounds frame NY and New England without Michigan', () => {
   const [west, south, east, north] = NORTHEAST_VIEW_BOUNDS;
-  assert.ok(west < -74 && east > -70, 'Adirondacks should sit inside the home frame');
-  assert.ok(south < 44 && north > 45, 'High Peaks latitudes should be inside');
-  assert.ok(west <= -74.5 && east >= -73);
+  assert.ok(west > -78 && west < -75, 'West edge should be near Hudson/PA, not Michigan');
+  assert.ok(east > -71 && east < -69, 'East edge should be Maine or Cape Cod');
+  assert.ok(south > 40 && south < 41, 'South edge should include NYC / NJ');
+  assert.ok(north > 45 && north < 46.5, 'North edge should reach the Whites');
+  assert.ok(west <= -74.5 && east >= -73, 'Adirondacks sit inside');
   assert.ok(south <= 44.1 && north >= 44.2);
 });
 
@@ -35,7 +37,7 @@ test('fitNortheastHomeView passes padded bounds to the map', () => {
       return map;
       assert.equal(bounds[0][0], NORTHEAST_VIEW_BOUNDS[0]);
       assert.equal(bounds[1][1], NORTHEAST_VIEW_BOUNDS[3]);
-      assert.equal(options?.maxZoom, 8);
+      assert.equal(options?.maxZoom, 7);
     },
   };
   fitNortheastHomeView(map as Pick<MlMap, 'fitBounds'>);

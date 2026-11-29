@@ -11,7 +11,7 @@ export function fitNortheastHomeView(map: Pick<MlMap, 'fitBounds'>, bottomInset 
     ],
     {
       padding: { top: 48, bottom: Math.max(56, bottomInset + 40), left: 40, right: 40 },
-      maxZoom: 8,
+      maxZoom: 7,
       duration: 0,
     } satisfies FitBoundsOptions,
   );
