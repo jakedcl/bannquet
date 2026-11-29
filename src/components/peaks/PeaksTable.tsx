@@ -21,9 +21,12 @@ const STATE_ORDER = ['NY', 'NH', 'VT', 'ME'];
 export function PeaksTable({
   rows,
   canMark,
+  signedIn,
 }: {
   rows: PeakTableRow[];
   canMark: boolean;
+  /** Signed-out visitors have no "been" list, so the Mine filter and column are left out. */
+  signedIn: boolean;
 }) {
   const [query, setQuery] = useState('');
   const [state, setState] = useState('all');
@@ -71,16 +74,18 @@ export function PeaksTable({
         </>
       ),
     },
-    {
-      id: 'you',
-      header: 'You',
-      sortValue: (row) => row.mine,
-      cell: (row) => canMark ? (
-        <PeakCheck peakSlug={row.slug} count={row.mine} />
-      ) : (
-        <span>{row.mine > 1 ? `✓ ×${row.mine}` : row.mine ? '✓' : '—'}</span>
-      ),
-    },
+    ...(signedIn
+      ? [{
+          id: 'you',
+          header: 'You',
+          sortValue: (row: PeakTableRow) => row.mine,
+          cell: (row: PeakTableRow) => canMark ? (
+            <PeakCheck peakSlug={row.slug} count={row.mine} />
+          ) : (
+            <span>{row.mine > 1 ? `✓ ×${row.mine}` : row.mine ? '✓' : '—'}</span>
+          ),
+        } satisfies DataColumn<PeakTableRow>]
+      : []),
   ];
 
   return (
@@ -92,16 +97,18 @@ export function PeaksTable({
         onChange={setState}
         options={[{ id: 'all', label: 'All' }, ...states.map((code) => ({ id: code, label: code }))]}
       />
-      <FilterPills
-        label="Mine"
-        value={been}
-        onChange={setBeen}
-        options={[
-          { id: 'all', label: 'All' },
-          { id: 'yes', label: 'Been' },
-          { id: 'no', label: 'Not yet' },
-        ]}
-      />
+      {signedIn ? (
+        <FilterPills
+          label="Mine"
+          value={been}
+          onChange={setBeen}
+          options={[
+            { id: 'all', label: 'All' },
+            { id: 'yes', label: 'Been' },
+            { id: 'no', label: 'Not yet' },
+          ]}
+        />
+      ) : null}
       <DataTable
         rows={shown}
         columns={columns}

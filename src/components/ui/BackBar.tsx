@@ -47,32 +47,26 @@ export function BackBar({ leaf = null }: { leaf?: string | null }) {
     </svg>
   );
 
-  // Back goes up one level (the route map in the design handoff). Upload is
-  // the exception: it returns to wherever the upload was started from.
+  // Back returns to the page you came from when that page is inside the app,
+  // so a pin or route opened from the map goes back to the map. With nothing
+  // to return to (a shared link, a fresh tab) it goes up one level instead.
   return (
     <nav aria-label="Page" className="back-bar">
-      {pathname === '/upload' ? (
-        <button
-          type="button"
-          className="btn btn-sm back-bar-button"
-          onClick={() => {
-            if (canGoBackInApp()) {
-              router.back();
-              return;
-            }
-            noteFallback(trail.parentHref);
-            router.push(trail.parentHref);
-          }}
-        >
-          {arrow}
-          Back
-        </button>
-      ) : (
-        <Link href={trail.parentHref} className="btn btn-sm back-bar-button">
-          {arrow}
-          Back
-        </Link>
-      )}
+      <button
+        type="button"
+        className="btn btn-sm back-bar-button"
+        onClick={() => {
+          if (canGoBackInApp()) {
+            router.back();
+            return;
+          }
+          noteFallback(trail.parentHref);
+          router.push(trail.parentHref);
+        }}
+      >
+        {arrow}
+        Back
+      </button>
       {crumbs && crumbs.length > 0 ? (
         <p className="crumb-trail">
           <span className="crumb-wide">

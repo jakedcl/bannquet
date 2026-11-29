@@ -12,6 +12,7 @@ import { listPeakVisitors, type PeakRow } from '@/lib/summits';
 import { isDatabaseConfigured } from '@/db';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
+import { PeakFinderLink } from '@/components/peaks/PeakFinderLink';
 
 // Dynamic because it reads the viewer's cookie; the visitor list itself is cached (listPeakVisitors).
 export const dynamic = 'force-dynamic';
@@ -74,6 +75,8 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
         ) : mine ? (
           <p className="text-meta font-bold">✓ In your peaks{mine > 1 ? ` ×${mine}` : ''}</p>
         ) : null}
+
+        <PeakFinderLink subtitle="See this peak and the others around you through your phone camera" />
 
         <Card title="Who has been here">
           {visitors.length === 0 ? (

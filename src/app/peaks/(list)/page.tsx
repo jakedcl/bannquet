@@ -9,6 +9,7 @@ import { listPeakRows } from '@/lib/summits';
 import { isDatabaseConfigured } from '@/db';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
+import { PeakFinderLink } from '@/components/peaks/PeakFinderLink';
 
 export const metadata = { title: 'Peaks' };
 
@@ -50,8 +51,9 @@ export default async function PeaksPage() {
     <PageWrapper>
       <HubPage title="Peaks" width="5xl">
         {error ? <Notice tone="error">{error}</Notice> : null}
+        <PeakFinderLink />
         <Card>
-          <PeaksTable rows={rows} canMark={Boolean(!error && viewerCanContribute(viewer))} />
+          <PeaksTable rows={rows} canMark={Boolean(!error && viewerCanContribute(viewer))} signedIn={Boolean(viewer)} />
         </Card>
       </HubPage>
     </PageWrapper>

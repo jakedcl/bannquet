@@ -8,6 +8,7 @@ import { AttachPicker, type AttachPickerHandle } from '@/components/posts/Attach
 import type { ChatCatalogItem } from '@/lib/chat-view';
 import type { DraftItem } from '@/lib/trip-draft';
 import { buttonClass } from '@/components/hub/Button';
+import { CloseIcon } from '@/components/hub/Icons';
 
 const ATTACH_BUTTON = buttonClass('gray', 'md', 'w-full');
 
@@ -151,21 +152,23 @@ export function PostAttachmentsEditor({
       <dialog
         ref={createRef}
         aria-label={createKind ? CREATE_LABEL[createKind] : 'New'}
-        className="m-auto w-[min(40rem,calc(100%-2rem))] max-h-[min(40rem,calc(100%-2rem))] overflow-y-auto border-4 border-brown bg-surface-gray p-4 shadow-[0_16px_40px_rgba(0,0,0,0.22)] backdrop:bg-black/40"
+        className="dialog"
         onClose={() => setCreateKind(null)}
         onClick={(event) => {
           if (event.target === createRef.current) createRef.current.close();
         }}
       >
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-sm font-bold uppercase">{createKind ? CREATE_LABEL[createKind] : 'New'}</p>
-          <button type="button" aria-label="Close" className="flex h-11 w-11 items-center justify-center text-xl font-bold leading-none" onClick={() => createRef.current?.close()}>
-            ×
+        <div className="panel-bar !py-1.5">
+          <h2 className="min-w-0 flex-1">{createKind ? CREATE_LABEL[createKind] : 'New'}</h2>
+          <button type="button" aria-label="Close" className={buttonClass('gray', 'icon')} onClick={() => createRef.current?.close()}>
+            <CloseIcon className="h-4 w-4" />
           </button>
         </div>
+        <div className="dialog-body">
         {createKind === 'pin' ? <PinForm key={formKey} inline onCreated={addItems} /> : null}
         {createKind === 'route' ? <RouteUpload key={formKey} inline onCreated={addItems} /> : null}
         {createKind === 'photo' ? <PhotoUpload key={formKey} inline onCreated={addItems} /> : null}
+        </div>
       </dialog>
     </>
   );
