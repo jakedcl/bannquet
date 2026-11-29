@@ -31,9 +31,9 @@ test('basemap styles use USGS rasters with OpenFreeMap fallback and hybrid hills
   const ids = hybrid.layers?.map((layer) => layer.id) ?? [];
   assert.equal(ids.includes('bannquet-raster'), true);
   assert.equal(ids.includes('bannquet-hillshade'), true);
-  assert.equal(ids.includes('place'), true);
-  assert.equal(ids.includes('road'), true);
   assert.equal(ids.includes('water'), true);
+  assert.equal(ids.includes('road'), false);
+  assert.equal(ids.includes('place'), false);
   assert.equal(BASEMAP_ATTRIBUTION.hybrid.includes('OpenStreetMap'), true);
   assert.equal(TERRAIN_ATTRIBUTION.includes('Terrarium'), true);
 
