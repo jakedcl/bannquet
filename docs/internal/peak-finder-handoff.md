@@ -11,7 +11,7 @@ The App Router page (`src/app/peak-finder/page.tsx`) renders `PeakFinder`. A web
 | Piece | Role |
 | --- | --- |
 | `PeakFinder.tsx` | Modes (start, pick, explore, offline hub), GPS, compass, worker, controls, status |
-| `SpotPicker.tsx` | Map pin; USGS satellite with OpenFreeMap style toggle |
+| `SpotPicker.tsx` | Map pin; USGS Imagery Only / USGS Topo toggle |
 | `DrawnView.tsx` / `CameraView.tsx` | Drawn skyline or phone camera with overlays |
 | `SkylineStage.tsx` | Canvas ridges, labels and tick marks, gestures, centered heading readout |
 | `LineUp.tsx` | Short caption during line-up mode |
