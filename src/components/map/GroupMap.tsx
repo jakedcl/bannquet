@@ -296,18 +296,15 @@ export default function GroupMap({
       if (map.getSource('terrain')) map.removeSource('terrain');
 
       if (terrain) {
-        const hybridDem = map.getSource('bannquet-dem') ? 'bannquet-dem' : null;
-        if (!hybridDem) {
-          map.addSource('terrain', {
-            type: 'raster-dem',
-            tiles: [`${origin}/api/terrain/{z}/{x}/{y}`],
-            encoding: 'terrarium',
-            tileSize: 256,
-            maxzoom: 15,
-            attribution: TERRAIN_ATTRIBUTION,
-          });
-        }
-        map.setTerrain({ source: hybridDem ?? 'terrain', exaggeration: 1.4 });
+        map.addSource('terrain', {
+          type: 'raster-dem',
+          tiles: [`${origin}/api/terrain/{z}/{x}/{y}`],
+          encoding: 'terrarium',
+          tileSize: 256,
+          maxzoom: 15,
+          attribution: TERRAIN_ATTRIBUTION,
+        });
+        map.setTerrain({ source: 'terrain', exaggeration: 1.4 });
         map.easeTo({ pitch: 62, duration: 600 });
         map.dragRotate.enable();
         map.touchZoomRotate.enableRotation();

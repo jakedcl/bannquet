@@ -17,8 +17,6 @@ import {
 } from '@/lib/map-hybrid-layers';
 
 const HYBRID_OS_PREFIX = 'bannquet-hybrid-osm-';
-const RASTER_ID = 'bannquet-raster';
-const HILLSHADE_ID = 'bannquet-hillshade';
 
 function removeHybridOverlays(map: MlMap) {
   for (const layer of map.getStyle().layers ?? []) {
@@ -74,8 +72,4 @@ export function applyHybridTopoOverlays(
   if (!map.getLayer('bannquet-hybrid-catalog-peaks')) {
     map.addLayer(catalogPeakLayer(), before);
   }
-
-  // Keep imagery above OFM underlay fills; contours stack above hillshade.
-  if (map.getLayer(RASTER_ID)) map.moveLayer(RASTER_ID);
-  if (map.getLayer(HILLSHADE_ID)) map.moveLayer(HILLSHADE_ID);
 }

@@ -184,8 +184,7 @@ function addOverlay(map: MlMap, lines: MapFeatureCollection, threeD: boolean) {
 
 function applyTerrain(map: MlMap, on: boolean, ease: boolean) {
   if (on) {
-    const hybridDem = map.getSource('bannquet-dem') ? 'bannquet-dem' : null;
-    if (!hybridDem && !map.getSource(DEM)) {
+    if (!map.getSource(DEM)) {
       map.addSource(DEM, {
         type: 'raster-dem',
         tiles: [`${window.location.origin}/api/terrain/{z}/{x}/{y}`],
@@ -195,7 +194,7 @@ function applyTerrain(map: MlMap, on: boolean, ease: boolean) {
         attribution: TERRAIN_ATTRIBUTION,
       });
     }
-    map.setTerrain({ source: hybridDem ?? DEM, exaggeration: 1.4 });
+    map.setTerrain({ source: DEM, exaggeration: 1.4 });
     map.setSky(SKY);
     if (ease) map.easeTo({ pitch: TILT_PITCH, duration: 900 });
     return;
