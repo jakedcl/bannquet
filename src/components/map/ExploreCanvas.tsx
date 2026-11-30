@@ -33,6 +33,17 @@ import {
   usgsRasterOnlyStyle,
 } from '@/lib/map-style';
 import { canUseWebGl2 } from '@/lib/map-webgl';
+import {
+  mapPinDotFill,
+  mapPinDotHitRadius,
+  mapPinDotRadiusActive,
+  mapPinDotStrokeWidth,
+} from '@/lib/map-pin-dot';
+import {
+  exploreRouteCasingWidth,
+  exploreRouteHitWidth,
+  exploreRouteLineWidth,
+} from '@/lib/map-route-line-width';
 import { nearestTrack, type TrackCandidate } from '@/lib/nearest-line';
 import {
   findItem,
@@ -82,6 +93,7 @@ type Props = {
 };
 
 const ROUTES = 'explore-routes';
+const PINS = 'explore-pins';
 const DEM = 'explore-dem';
 const TILT_PITCH = 62;
 const GESTURE_TILT_DEGREES = 6;
@@ -130,6 +142,42 @@ function clickReach(): number {
   return window.matchMedia('(pointer: coarse)').matches ? 24 : 12;
 }
 
+function pinsGeoJson(items: MapItem[]): GeoJSON.FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: items
+      .filter((item) => item.kind === 'pin')
+      .map((item) => ({
+        type: 'Feature',
+        id: item.id,
+        geometry: { type: 'Point', coordinates: [item.lng, item.lat] },
+        properties: { id: item.id, color: item.color },
+      })),
+  };
+}
+
+function addPinLayers(map: MlMap) {
+  if (map.getSource(PINS)) return;
+  map.addSource(PINS, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' });
+  map.addLayer({
+    id: 'explore-pin-hit',
+    type: 'circle',
+    source: PINS,
+    paint: { 'circle-radius': mapPinDotHitRadius(), 'circle-opacity': 0, 'circle-color': '#000000' },
+  });
+  map.addLayer({
+    id: 'explore-pin-dot',
+    type: 'circle',
+    source: PINS,
+    paint: {
+      'circle-color': mapPinDotFill(),
+      'circle-radius': mapPinDotRadiusActive(),
+      'circle-stroke-width': mapPinDotStrokeWidth(),
+      'circle-stroke-color': '#ffffff',
+    },
+  });
+}
+
 function addOverlay(map: MlMap, lines: MapFeatureCollection, threeD: boolean) {
   if (!map.getSource(ROUTES)) {
     map.addSource(ROUTES, { type: 'geojson', data: lines, promoteId: 'trackId' });
@@ -145,7 +193,7 @@ function addOverlay(map: MlMap, lines: MapFeatureCollection, threeD: boolean) {
     paint: {
       'line-color': '#ffffff',
       'line-opacity': 0.9,
-      'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 9, 6],
+      'line-width': exploreRouteCasingWidth(),
     },
   });
   map.addLayer({
@@ -154,7 +202,7 @@ function addOverlay(map: MlMap, lines: MapFeatureCollection, threeD: boolean) {
     source: ROUTES,
     filter: isLine as never,
     layout: { 'line-join': 'round', 'line-cap': 'round' },
-    paint: { 'line-color': '#000000', 'line-opacity': 0, 'line-width': 20 },
+    paint: { 'line-color': '#000000', 'line-opacity': 0, 'line-width': exploreRouteHitWidth() },
   });
   map.addLayer({
     id: 'explore-route-line',
@@ -164,9 +212,10 @@ function addOverlay(map: MlMap, lines: MapFeatureCollection, threeD: boolean) {
     layout: { 'line-join': 'round', 'line-cap': 'round' },
     paint: {
       'line-color': ['get', 'color'],
-      'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 5, 3],
+      'line-width': exploreRouteLineWidth(),
     },
   });
+  addPinLayers(map);
   applyTerrain(map, threeD, false);
 }
 
@@ -287,14 +336,11 @@ function markerElement(item: MapItem, index: number, ctx: MarkerCtx): HTMLButton
   el.style.zIndex = String(index);
   el.style.setProperty('--pin-color', item.color);
   const thumb = thumbSrc(item, 96);
+  if (!thumb) return el;
   const face = document.createElement('span');
   face.className = 'explore-marker-face';
-  if (thumb) {
-    el.className = `explore-marker explore-marker-photo${item.kind === 'pin' ? ' explore-marker-pin-photo' : ''}`;
-    face.style.backgroundImage = `url("${thumb}")`;
-  } else {
-    el.className = 'explore-marker explore-marker-pin';
-  }
+  el.className = 'explore-marker explore-marker-photo';
+  face.style.backgroundImage = `url("${thumb}")`;
   el.append(face);
   el.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -303,7 +349,7 @@ function markerElement(item: MapItem, index: number, ctx: MarkerCtx): HTMLButton
   return el;
 }
 
-/** Draws a marker for every photo and pin in (or near) the view, and drops the rest. */
+/** Photo thumbnails only; pins use the circle layer. */
 function renderMarkers(map: MlMap, ctx: MarkerCtx, markers: Map<string, Marker>, force: boolean) {
   if (force) {
     markers.forEach((marker) => marker.remove());
@@ -314,7 +360,7 @@ function renderMarkers(map: MlMap, ctx: MarkerCtx, markers: Map<string, Marker>,
   const padLat = (view.getNorth() - view.getSouth()) * 0.25;
   const wanted = new Set<string>();
   ctx.items.forEach((item, index) => {
-    if (item.kind === 'route') return;
+    if (item.kind !== 'photo' || !thumbSrc(item, 96)) return;
     if (item.lng < view.getWest() - padLng || item.lng > view.getEast() + padLng) return;
     if (item.lat < view.getSouth() - padLat || item.lat > view.getNorth() + padLat) return;
     const key = itemKey(item);
@@ -351,6 +397,7 @@ export function ExploreCanvas(props: Props) {
   const scrubMarkerRef = useRef<Marker | null>(null);
   const gestureRef = useRef(false);
   const selectedRouteRef = useRef<string | null>(null);
+  const activePinRef = useRef<string | null>(null);
   const latest = useRef(props);
   useEffect(() => {
     latest.current = props;
@@ -457,8 +504,11 @@ export function ExploreCanvas(props: Props) {
         map.once('idle', runOverlays);
       }
       addOverlay(map, p.lines, p.threeD);
+      (map.getSource(PINS) as GeoJSONSource | undefined)?.setData(pinsGeoJson(p.items));
       selectedRouteRef.current = null;
+      activePinRef.current = null;
       syncSelectedRoute(map, p.selection);
+      syncActivePin(map, p.selection, p.highlight);
       readyRef.current = true;
       syncAttribution(map, p.basemap, p.threeD);
       map.once('idle', () => {
@@ -485,7 +535,29 @@ export function ExploreCanvas(props: Props) {
       attrib?.removeAttribute('open');
     });
 
+    const onPinTap = (event: { point: { x: number; y: number }; features?: GeoJSON.Feature[] }) => {
+      const feature = event.features?.[0];
+      const id = feature?.id ?? feature?.properties?.id;
+      if (typeof id !== 'string') return;
+      const p = latest.current;
+      const item = findItem(p.data, { kind: 'pin', id });
+      if (!item) return;
+      const members = pileAt(
+        event.point,
+        { kind: 'pin', id },
+        screenItems(map, p.items),
+        pileTolerancePx(map.getZoom()),
+      );
+      if (members.length > 1) {
+        p.onPile(members);
+        fitPile(map, p.data, members, p.bottomInset);
+        return;
+      }
+      p.onSelect({ kind: 'pin', id });
+    };
+    map.on('click', 'explore-pin-hit', onPinTap);
     map.on('click', (event) => {
+      if (map.queryRenderedFeatures(event.point, { layers: ['explore-pin-hit'] }).length > 0) return;
       const p = latest.current;
       const reach = clickReach();
       const hit = nearestTrack(event.point, routeCandidates(map, p.data, event.point, reach), reach);
@@ -507,10 +579,13 @@ export function ExploreCanvas(props: Props) {
       p.onSelect({ kind: 'route', id: hit.id });
     });
     map.on('mousemove', (event) => {
-      if (!map.getLayer('explore-route-hit')) return;
-      const hovering = map.queryRenderedFeatures(event.point, { layers: ['explore-route-hit'] }).length > 0;
+      const layers = ['explore-route-hit', 'explore-pin-hit'].filter((id) => Boolean(map.getLayer(id)));
+      if (layers.length === 0) return;
+      const hovering = map.queryRenderedFeatures(event.point, { layers }).length > 0;
       map.getCanvas().style.cursor = hovering ? 'pointer' : '';
     });
+    map.on('mouseenter', 'explore-pin-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', 'explore-pin-hit', () => { map.getCanvas().style.cursor = ''; });
     map.on('moveend', () => {
       renderMarkers(map, markerCtx(), markersRef.current, false);
       const now = latest.current;
@@ -593,10 +668,13 @@ export function ExploreCanvas(props: Props) {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
     (map.getSource(ROUTES) as GeoJSONSource | undefined)?.setData(lines);
+    (map.getSource(PINS) as GeoJSONSource | undefined)?.setData(pinsGeoJson(items));
     selectedRouteRef.current = null;
+    activePinRef.current = null;
     syncSelectedRoute(map, latest.current.selection);
+    syncActivePin(map, latest.current.selection, latest.current.highlight);
     renderMarkers(map, markerCtx(), markersRef.current, true);
-     
+
   }, [lines, items]);
 
   // Selected route draws thicker; the selected or highlighted marker lifts.
@@ -609,9 +687,25 @@ export function ExploreCanvas(props: Props) {
     selectedRouteRef.current = id;
   }
 
+  function syncActivePin(map: MlMap, selection: Selection | null, highlight: PileMember | null) {
+    if (!map.getSource(PINS)) return;
+    const activeId = selection?.kind === 'pin'
+      ? selection.id
+      : highlight?.kind === 'pin'
+        ? highlight.id
+        : null;
+    if (activePinRef.current === activeId) return;
+    if (activePinRef.current) map.setFeatureState({ source: PINS, id: activePinRef.current }, { active: false });
+    if (activeId) map.setFeatureState({ source: PINS, id: activeId }, { active: true });
+    activePinRef.current = activeId;
+  }
+
   useEffect(() => {
     const map = mapRef.current;
-    if (map && readyRef.current) syncSelectedRoute(map, selection);
+    if (map && readyRef.current) {
+      syncSelectedRoute(map, selection);
+      syncActivePin(map, selection, highlight);
+    }
     const ctx = markerCtx();
     markersRef.current.forEach((marker, key) => {
       const el = marker.getElement();
