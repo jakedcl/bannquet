@@ -170,6 +170,7 @@ function vtLabelLayer(): SymbolLayerSpecification {
 
 function overlayBeforeId(map: MlMap): string | undefined {
   return (
+    map.getLayer('explore-pin-hit')?.id ??
     map.getLayer('explore-route-casing')?.id ??
     map.getStyle().layers?.find((layer) => layer.id.startsWith('explore-'))?.id
   );

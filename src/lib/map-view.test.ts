@@ -2,7 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Map as MlMap } from 'maplibre-gl';
 import { NORTHEAST_VIEW_BOUNDS, OPENFREEMAP_ATTRIBUTION, mapCreditLine, pointInUsgsBounds } from './map';
-import { fitNortheastHomeView } from './map-view';
+import { fitNortheastHomeView, mapViewFromSearchParams } from './map-view';
+
+test('mapViewFromSearchParams ignores absent lng/lat/zoom query keys', () => {
+  assert.equal(mapViewFromSearchParams(new URLSearchParams()), null);
+  assert.equal(mapViewFromSearchParams(new URLSearchParams('lng=-73.9&lat=44.1')), null);
+  assert.deepEqual(
+    mapViewFromSearchParams(new URLSearchParams('lng=-73.9&lat=44.1&zoom=8')),
+    { lng: -73.9, lat: 44.1, zoom: 8 },
+  );
+});
 
 test('Northeast home bounds frame NY and New England without Michigan', () => {
   const [west, south, east, north] = NORTHEAST_VIEW_BOUNDS;

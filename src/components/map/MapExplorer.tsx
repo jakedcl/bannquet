@@ -4,6 +4,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import dynamic from 'next/dynamic';
 import { LayersIcon } from '@/components/hub/Icons';
 import { BASEMAPS, BASEMAP_LABELS, normalizeBasemap, type BasemapId } from '@/lib/map';
+import { mapViewFromSearchParams } from '@/lib/map-view';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import { FishingLegend } from '@/lib/map-layers/fishing';
@@ -55,19 +56,6 @@ function savedBasemap(): BasemapId {
   }
 }
 
-function mapViewFromQuery(): { lng: number; lat: number; zoom: number } | null {
-  try {
-    const url = new URL(window.location.href);
-    const lng = Number(url.searchParams.get('lng'));
-    const lat = Number(url.searchParams.get('lat'));
-    const zoom = Number(url.searchParams.get('zoom'));
-    if (!Number.isFinite(lng) || !Number.isFinite(lat) || !Number.isFinite(zoom)) return null;
-    return { lng, lat, zoom };
-  } catch {
-    return null;
-  }
-}
-
 /**
  * The /map page: the crew's routes, photos and pins on a full-screen map, with a sidebar (desktop) or a bottom
  * sheet (phone) holding search, filter pills, the results list and the details of whatever is open.
@@ -114,10 +102,14 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
   const [basemap, setBasemapState] = useState<BasemapId>(() =>
     typeof window === 'undefined' ? DEFAULT_BASEMAP : savedBasemap(),
   );
-  const mapViewQuery = useMemo(
-    () => (typeof window === 'undefined' ? null : mapViewFromQuery()),
-    [],
-  );
+  const mapViewQuery = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return mapViewFromSearchParams(new URL(window.location.href).searchParams);
+    } catch {
+      return null;
+    }
+  }, []);
   const [layersOpen, setLayersOpen] = useState(false);
   const controlsRef = useRef<HTMLDivElement | null>(null);
 

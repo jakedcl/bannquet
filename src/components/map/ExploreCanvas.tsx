@@ -27,6 +27,7 @@ import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
+import { FISHING_INTERACTIVE_LAYER_IDS } from '@/lib/map-layers/fishing-meta';
 import { syncFishingMapLayer } from '@/lib/map-layers/fishing';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
 import {
@@ -395,6 +396,21 @@ function openDefaultView(map: MlMap, bottomInset: number) {
   fitNortheastHomeView(map, bottomInset);
 }
 
+function isBootPlaceholderStyle(map: MlMap): boolean {
+  const layers = map.getStyle().layers ?? [];
+  return layers.length <= 1 && layers.every((layer) => layer.type === 'background');
+}
+
+function fishingLayersOnMap(map: MlMap): string[] {
+  return FISHING_INTERACTIVE_LAYER_IDS.filter((id) => Boolean(map.getLayer(id)));
+}
+
+function clickHitsFishingLayer(map: MlMap, point: { x: number; y: number }): boolean {
+  const layers = fishingLayersOnMap(map);
+  if (layers.length === 0) return false;
+  return map.queryRenderedFeatures([point.x, point.y], { layers }).length > 0;
+}
+
 export function ExploreCanvas(props: Props) {
   const { items, lines, selection, highlight, pile, basemap, fishingPlaces, fishingParking, threeD, bottomInset, scrub } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -492,6 +508,7 @@ export function ExploreCanvas(props: Props) {
     let firstLoad = true;
     map.on('style.load', () => {
       const p = latest.current;
+      if (isBootPlaceholderStyle(map)) return;
       try {
         ensureUsgsRasterOnMap(map, p.basemap);
       } catch {
@@ -508,6 +525,7 @@ export function ExploreCanvas(props: Props) {
         runOverlays();
         map.once('idle', runOverlays);
       }
+      addOverlay(map, p.lines, p.threeD);
       try {
         syncFishingMapLayer(map, p.basemap === 'fishing', {
           origin: window.location.origin,
@@ -517,7 +535,6 @@ export function ExploreCanvas(props: Props) {
       } catch {
         /* optional */
       }
-      addOverlay(map, p.lines, p.threeD);
       (map.getSource(PINS) as GeoJSONSource | undefined)?.setData(pinsGeoJson(p.items));
       selectedRouteRef.current = null;
       activePinRef.current = null;
@@ -531,6 +548,7 @@ export function ExploreCanvas(props: Props) {
           syncFishingMapLayer(map, latest.current.basemap === 'fishing', {
             origin: window.location.origin,
             places: latest.current.fishingPlaces,
+            parking: latest.current.fishingParking,
           });
         } catch {
           /* optional */
@@ -578,6 +596,7 @@ export function ExploreCanvas(props: Props) {
     map.on('click', 'explore-pin-hit', onPinTap);
     map.on('click', (event) => {
       if (map.queryRenderedFeatures(event.point, { layers: ['explore-pin-hit'] }).length > 0) return;
+      if (clickHitsFishingLayer(map, event.point)) return;
       const p = latest.current;
       const reach = clickReach();
       const hit = nearestTrack(event.point, routeCandidates(map, p.data, event.point, reach), reach);
@@ -599,7 +618,11 @@ export function ExploreCanvas(props: Props) {
       p.onSelect({ kind: 'route', id: hit.id });
     });
     map.on('mousemove', (event) => {
-      const layers = ['explore-route-hit', 'explore-pin-hit'].filter((id) => Boolean(map.getLayer(id)));
+      const layers = [
+        ...fishingLayersOnMap(map),
+        'explore-route-hit',
+        'explore-pin-hit',
+      ].filter((id) => Boolean(map.getLayer(id)));
       if (layers.length === 0) return;
       const hovering = map.queryRenderedFeatures(event.point, { layers }).length > 0;
       map.getCanvas().style.cursor = hovering ? 'pointer' : '';

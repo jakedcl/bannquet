@@ -41,3 +41,5 @@ export function sourceId(kind: FreshwaterKind): string {
 export function layerId(kind: FreshwaterKind): string {
   return `bannquet-fishing-${kind.toLowerCase()}`;
 }
+
+export const FISHING_INTERACTIVE_LAYER_IDS = [...FISHING_PLACE_LAYER_IDS];

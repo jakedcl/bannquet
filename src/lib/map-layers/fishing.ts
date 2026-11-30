@@ -62,7 +62,10 @@ function placePoints(places: FishingMapPlace[], kind: FreshwaterKind): PointColl
           kind: place.kind,
           name: place.name,
           status: place.status ?? '',
-          href: place.href ?? '',
+          href:
+            place.kind === 'River' && place.site
+              ? `/fishing/${place.site}`
+              : (place.href ?? ''),
           external: place.external ? 'true' : 'false',
           site: place.site ?? '',
         },
@@ -149,6 +152,7 @@ function placePopup(properties: Record<string, string>): HTMLElement {
 
 function overlayBeforeId(map: MlMap): string | undefined {
   return (
+    map.getLayer('explore-pin-hit')?.id ??
     map.getLayer('explore-route-casing')?.id ??
     map.getStyle().layers?.find((layer) => layer.id.startsWith('explore-'))?.id
   )
@@ -255,11 +259,15 @@ export function addFishingMapLayer(
   detachHooks(map)
   const popup = new MlPopup({ closeButton: true, maxWidth: '18rem', className: 'bnqt-popup', offset: 8 })
   const river = (event: MapLayerMouseEvent) => {
-    const site = event.features?.[0]?.properties?.site
-    if (typeof site === 'string' && site) {
-      if (options.onRiverSite) options.onRiverSite(site)
-      else window.location.assign(`/fishing/${site}`)
+    const properties = event.features?.[0]?.properties
+    if (!properties) return
+    const site = properties.site
+    if (typeof site === 'string' && site && options.onRiverSite) {
+      options.onRiverSite(site)
+      return
     }
+    popup.remove()
+    popup.setLngLat(event.lngLat).setDOMContent(placePopup(properties as Record<string, string>)).addTo(map)
   }
   const place = (event: MapLayerMouseEvent) => {
     const properties = event.features?.[0]?.properties
