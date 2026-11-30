@@ -75,3 +75,21 @@ test('every configured mesonet station has a name and a known tag', () => {
   }
   assert.equal(configs.find((c) => c.stationId === 'SUMT')?.tag, 'Summit');
 });
+
+test('snow depth arrives in millimetres and becomes inches; no sensor means null', () => {
+  const feed = JSON.stringify([
+    {
+      stationId: 'HEAD',
+      metadata: { stationLongName: 'Tuckerman Headwall', elevationMasl: 1597, stationDecommissionDate: null },
+      latest: { date: '2026-11-30T15:45:00Z', measurements: [{ measurement_key: 'snow_depth', unitSymbol: 'mm', sensors: [{ value: 37.6, qa_flag: 0 }] }] },
+    },
+    {
+      stationId: 'CANN',
+      metadata: { stationLongName: 'Cannon Mountain', elevationMasl: 1232, stationDecommissionDate: null },
+      latest: { date: '2026-11-30T15:45:00Z', measurements: [{ measurement_key: 'air_temperature', unitSymbol: 'degC', sensors: [{ value: 2, qa_flag: 0 }] }] },
+    },
+  ]);
+  const [head, cann] = parseMesonetLatest(feed);
+  assert.equal(head.snowDepthIn, 1.5);
+  assert.equal(cann.snowDepthIn, null);
+});

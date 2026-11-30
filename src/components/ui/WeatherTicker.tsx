@@ -63,7 +63,7 @@ export default function WeatherTicker() {
       ) : error || stats.length === 0 ? (
         <p className="px-3.5 pb-3 pt-2 text-caption font-bold text-on-dark/80">{error ?? 'No live readings yet.'}</p>
       ) : (
-        <ul className="grid min-w-0 gap-px px-3.5 pb-3 pt-2 sm:grid-cols-3 sm:gap-3">
+        <ul className="grid min-w-0 gap-px px-3.5 pb-3 pt-2 sm:grid-cols-2 md:grid-cols-4 sm:gap-3">
           {stats.map((stat) => (
             <li
               key={`${stat.label}-${stat.location}`}

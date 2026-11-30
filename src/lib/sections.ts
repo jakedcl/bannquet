@@ -350,6 +350,17 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     };
   }
 
+  if (/^\/weather\/stations\/[^/]+$/.test(pathname)) {
+    return {
+      parentHref: '/weather/conditions',
+      crumbs: [
+        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather/conditions', label: 'Conditions' },
+        { href: pathname, label: decodeURIComponent(pathname.split('/').pop() ?? 'Station') },
+      ],
+    };
+  }
+
   if (pathname === '/weather/conditions') {
     return {
       parentHref: '/weather',

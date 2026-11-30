@@ -97,3 +97,34 @@ test('a stale station never reaches the headline numbers, even with the stronges
   assert.match(stats['COLDEST FEELS-LIKE'].location, /Saranac Lake/);
   assert.deepEqual(extremeStatsFromStations([stale]), []);
 });
+
+const snowy = (id: string, depth: number | null, extra: Partial<ExtremeStation> = {}): ExtremeStation => ({
+  stationId: id, name: id, tag: 'Weather station', state: 'NY', elevationFt: 1000,
+  temperature: 30, windChill: 25, windSpeed: 5, windGust: null, snowDepthIn: depth, ageMinutes: 5, ...extra,
+});
+
+test('deepest snow comes from stations with a snow sensor, and names the station', () => {
+  const stations = [snowy('A', 0), snowy('B', 4.5), snowy('C', 1), snowy('D', 0), snowy('E', 2)];
+  const stat = extremeStatsFromStations(stations).find((s) => s.label === 'DEEPEST SNOW');
+  assert.equal(stat?.value, '4.5 in');
+  assert.equal(stat?.stationId, 'B');
+});
+
+test('when no sensor station has snow the stat says so, without naming a station', () => {
+  const stations = ['A', 'B', 'C', 'D', 'E'].map((id) => snowy(id, 0));
+  const stat = extremeStatsFromStations(stations).find((s) => s.label === 'DEEPEST SNOW');
+  assert.equal(stat?.value, 'No snow');
+  assert.equal(stat?.stationId, undefined);
+  assert.match(stat?.location ?? '', /5 stations/);
+});
+
+test('with fewer than five snow sensors reporting there is no snow stat at all', () => {
+  const stations = [snowy('A', 3), snowy('B', 2), snowy('C', null), snowy('D', null)];
+  assert.equal(extremeStatsFromStations(stations).some((s) => s.label === 'DEEPEST SNOW'), false);
+});
+
+test('an old or undated snow reading cannot be the deepest', () => {
+  const stations = [snowy('A', 1), snowy('B', 0), snowy('C', 0), snowy('D', 0), snowy('E', 0), snowy('OLD', 30, { stale: true, ageMinutes: 400 }), snowy('UNDATED', 40, { undated: true, ageMinutes: null })];
+  const stat = extremeStatsFromStations(stations).find((s) => s.label === 'DEEPEST SNOW');
+  assert.equal(stat?.stationId, 'A');
+});

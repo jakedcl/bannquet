@@ -1,0 +1,283 @@
+{
+    "stationId": "SUMT",
+    "metadata": {
+        "stationId": 37,
+        "stationName": "SUMT",
+        "stationLongName": "Observatory Tower",
+        "synopticID": "SUMTM",
+        "stationStartDate": "1935-01-01T00:00:00Z",
+        "stationDecommissionDate": null,
+        "latitude": 44.270815,
+        "longitude": -71.303525,
+        "elevationMasl": 1923,
+        "geographicalDescription": null,
+        "notes": null,
+        "fipsIdentifier": null,
+        "nwsWfoCounty": null,
+        "nwsStationId": null,
+        "vegetationType": null,
+        "landUse": null,
+        "roughnessClassifcation": null,
+        "temp1HeightM": 10,
+        "temp2HeightM": 10,
+        "stationStructure": "Concrete Tower",
+        "rhHeightM": 10,
+        "wind1HeightM": 12,
+        "wind2HeightM": 12,
+        "raingaugeHeightM": 1,
+        "raingaugeStructure": "Manual Collection Can",
+        "negativeSignalSources": null,
+        "soilCharacter": null,
+        "undergroundInfrastructure": null
+    },
+    "latest": {
+        "date": "2026-11-30T18:50:00Z",
+        "measurements": [
+            {
+                "measurement_key": "air_temperature",
+                "measurement_name": "Air temperature 1",
+                "unitName": "Degrees Celsius",
+                "unitSymbol": "degC",
+                "sensors": [
+                    {
+                        "instrument_id": 40,
+                        "instrument_type": "Temperature RH",
+                        "vendor": "Campbell Scientific",
+                        "model_number": "cs-215",
+                        "serial_number": "",
+                        "instrument_notes": "Summit CS 215",
+                        "value": -1.61,
+                        "qa_flag": 0
+                    },
+                    {
+                        "instrument_id": 41,
+                        "instrument_type": "Temperature",
+                        "vendor": "Foxboro",
+                        "model_number": "foxtemp",
+                        "serial_number": "",
+                        "instrument_notes": "Summit Foxtemp in thermoshack",
+                        "value": -1.72,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "dew_point",
+                "measurement_name": "Dew point temperature",
+                "unitName": "Degrees Celsius",
+                "unitSymbol": "degC",
+                "sensors": [
+                    {
+                        "instrument_id": 40,
+                        "instrument_type": "Temperature RH",
+                        "vendor": "Campbell Scientific",
+                        "model_number": "cs-215",
+                        "serial_number": "",
+                        "instrument_notes": "Summit CS 215",
+                        "value": -1.61,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "relative_humidity",
+                "measurement_name": "Relative humidity 1",
+                "unitName": "Percent",
+                "unitSymbol": "percent",
+                "sensors": [
+                    {
+                        "instrument_id": 40,
+                        "instrument_type": "Temperature RH",
+                        "vendor": "Campbell Scientific",
+                        "model_number": "cs-215",
+                        "serial_number": "",
+                        "instrument_notes": "Summit CS 215",
+                        "value": 100,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "barometric_pressure",
+                "measurement_name": "Barometric pressure",
+                "unitName": "Millibars",
+                "unitSymbol": "mb",
+                "sensors": [
+                    {
+                        "instrument_id": 43,
+                        "instrument_type": "Pressure",
+                        "vendor": "Paro Scientific",
+                        "model_number": "Parobaro",
+                        "serial_number": "",
+                        "instrument_notes": "Summit Parobaro",
+                        "value": 788.6,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "wind_speed",
+                "measurement_name": "Wind speed",
+                "unitName": "Knots",
+                "unitSymbol": "kt",
+                "sensors": [
+                    {
+                        "instrument_id": 35,
+                        "instrument_type": "Wind Speed",
+                        "vendor": "Foxboro",
+                        "model_number": "0-6",
+                        "serial_number": "",
+                        "instrument_notes": "Summit Foxboro ",
+                        "value": 60.9,
+                        "qa_flag": 0
+                    },
+                    {
+                        "instrument_id": 36,
+                        "instrument_type": "Wind Speed",
+                        "vendor": "Setra",
+                        "model_number": "0-30",
+                        "serial_number": "",
+                        "instrument_notes": "Summit Setra 0-30",
+                        "value": 59.81,
+                        "qa_flag": 0
+                    },
+                    {
+                        "instrument_id": 39,
+                        "instrument_type": "Wind Speed",
+                        "vendor": "Mount Washington",
+                        "model_number": "GE 0-70",
+                        "serial_number": "",
+                        "instrument_notes": "GE Pitot 0-70",
+                        "value": 58.05,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "wind_speed_peak",
+                "measurement_name": "Peak wind speed",
+                "unitName": "Knots",
+                "unitSymbol": "kt",
+                "sensors": [
+                    {
+                        "instrument_id": 35,
+                        "instrument_type": "Wind Speed",
+                        "vendor": "Foxboro",
+                        "model_number": "0-6",
+                        "serial_number": "",
+                        "instrument_notes": "Summit Foxboro ",
+                        "value": 70.2,
+                        "qa_flag": 0
+                    },
+                    {
+                        "instrument_id": 36,
+                        "instrument_type": "Wind Speed",
+                        "vendor": "Setra",
+                        "model_number": "0-30",
+                        "serial_number": "",
+                        "instrument_notes": "Summit Setra 0-30",
+                        "value": 70.36,
+                        "qa_flag": 0
+                    },
+                    {
+                        "instrument_id": 39,
+                        "instrument_type": "Wind Speed",
+                        "vendor": "Mount Washington",
+                        "model_number": "GE 0-70",
+                        "serial_number": "",
+                        "instrument_notes": "GE Pitot 0-70",
+                        "value": 69.8,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "wind_speed_min",
+                "measurement_name": "Minimum wind speed",
+                "unitName": "Knots",
+                "unitSymbol": "kt",
+                "sensors": [
+                    {
+                        "instrument_id": 35,
+                        "instrument_type": "Wind Speed",
+                        "vendor": "Foxboro",
+                        "model_number": "0-6",
+                        "serial_number": "",
+                        "instrument_notes": "Summit Foxboro ",
+                        "value": 52,
+                        "qa_flag": 0
+                    },
+                    {
+                        "instrument_id": 36,
+                        "instrument_type": "Wind Speed",
+                        "vendor": "Setra",
+                        "model_number": "0-30",
+                        "serial_number": "",
+                        "instrument_notes": "Summit Setra 0-30",
+                        "value": 48.9,
+                        "qa_flag": 0
+                    },
+                    {
+                        "instrument_id": 39,
+                        "instrument_type": "Wind Speed",
+                        "vendor": "Mount Washington",
+                        "model_number": "GE 0-70",
+                        "serial_number": "",
+                        "instrument_notes": "GE Pitot 0-70",
+                        "value": 44.71,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "wind_direction",
+                "measurement_name": "Wind direction",
+                "unitName": "Degrees",
+                "unitSymbol": "deg",
+                "sensors": [
+                    {
+                        "instrument_id": 44,
+                        "instrument_type": "Direction",
+                        "vendor": "Mount Washington",
+                        "model_number": "Vane-B",
+                        "serial_number": "",
+                        "instrument_notes": "Summit Direction Vane B",
+                        "value": 279,
+                        "qa_flag": 0
+                    },
+                    {
+                        "instrument_id": 45,
+                        "instrument_type": "Direction",
+                        "vendor": "Taylor Scientific",
+                        "model_number": "WD-3",
+                        "serial_number": "",
+                        "instrument_notes": "Taylor WD-3 Heated Direction Vane",
+                        "value": 0,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "setra_high",
+                "measurement_name": "Summit Setra High Speed",
+                "unitName": null,
+                "unitSymbol": null,
+                "sensors": []
+            },
+            {
+                "measurement_key": "setra_low",
+                "measurement_name": "Summit Setra Low Speed",
+                "unitName": null,
+                "unitSymbol": null,
+                "sensors": []
+            },
+            {
+                "measurement_key": "setra_speed",
+                "measurement_name": "Summit Setra Speed",
+                "unitName": null,
+                "unitSymbol": null,
+                "sensors": []
+            }
+        ]
+    }
+}
