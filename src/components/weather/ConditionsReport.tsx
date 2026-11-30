@@ -44,7 +44,7 @@ export function ConditionsReport({
             {report.stats.map((stat) => (
               <li key={stat.label}>
                 <span className="font-bold">{stat.label}:</span> {stat.value}
-                <span className="text-ink-2"> @ {stat.location}</span>
+                <span className="text-ink-2">{stat.stationId ? ' @ ' : ' '}{stat.location}</span>
                 {stat.stationId ? (
                   <span className="text-ink-2">
                     {' '}

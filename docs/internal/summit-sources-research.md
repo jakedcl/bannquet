@@ -154,3 +154,18 @@ Checked every live station in IEM's NY/NH/VT/ME/MA ASOS, AWOS, DCP and RWIS netw
 **Prospect Mountain Nordic:** removed from the list. It was an unverified lead, never confirmed to be a station.
 
 **Cadillac:** nothing found, removed from the Conditions page (kept on the exclusion list).
+
+
+## Snow depth (2026-11-30, sixth pass)
+
+What is already flowing through stations we read:
+- **NY Mesonet:** 17 of the 18 stations on the page send `snow_depth` (inches; all 0 on Nov 30). The Mesonet's separate **snow network** (21 sites such as `SNOW_TANN`, `SNOW_WFMB`) is **not available through the public data feed** (it only serves `nysm`, `etec`, `thruway` and `nyc`), but those sites sit at the same places as the standard stations we already read.
+- **Mount Washington Observatory:** only Tuckerman Headwall (`HEAD`) has snow sensors: depth (1.5 in on Nov 30), season snowfall (40.2 in), daily snowfall (2.6 in) and snow water equivalent. Shown on its station page; the table uses depth.
+- **NWS stations** carry no snow depth.
+- **Observer reports (IEM COOP network):** 157 stations in NY/NH/VT/ME report a snow depth, 137 within 30 hours, but they are **typed in by a person once a day**. Only one had snow on Nov 30: Mount Mansfield (`MMNV1`) with 8 in, 23 hours old. Not used on Conditions (different kind of number: manual, daily). The Snow pages already show station depths from NOHRSC.
+
+**Built:** a Snow depth column in the stations table and a `DEEPEST SNOW` headline (needs at least 5 sensor stations reporting; says "No snow" when all read zero). Sensors only, dated, fresh readings only.
+
+## Permissions and corrections (2026-11-30)
+- **Saddleback** and **Killington** both said it is fine to use their data as long as Bannquet does not make a profit (confirmed by you).
+- **MtnPowder** (the report feed behind Stratton's and Sugarbush's conditions pages) is **modeled, not station data**, per the resorts. Not used. Nothing from Stratton or Sugarbush's report pages is shown.

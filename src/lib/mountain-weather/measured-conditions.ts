@@ -51,6 +51,8 @@ export type MeasuredStation = {
   undated?: boolean;
   /** True when the newest report is old enough that it is not "right now". Shown greyed out and left out of the headline numbers. */
   stale: boolean;
+  /** Snow depth on the ground in inches, from a snow sensor. Null when the station has none. */
+  snowDepthIn?: number | null;
   /** Null when the station sends no temperature. */
   temperature: number | null;
   windChill: number | null;
@@ -140,6 +142,8 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     tempF: number | null;
     windMph: number | null;
     gustMph: number | null;
+    /** Snow depth in inches, from a snow sensor, when the station has one. */
+    snowDepthIn?: number | null;
     /** The station's own feels-like, when it sends one. Otherwise it is worked out from temperature and wind. */
     feelsLikeF?: number | null;
     elevationFt: number | null;
@@ -186,6 +190,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       windChill: chill,
       windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
       windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
+      snowDepthIn: reading.snowDepthIn ?? null,
     });
   };
 

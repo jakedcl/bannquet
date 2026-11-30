@@ -25,6 +25,8 @@ export type ExtremeStation = {
   windChill: number | null;
   windSpeed: number | null;
   windGust: number | null;
+  /** Snow depth on the ground in inches, from a snow sensor; null when the station has none. */
+  snowDepthIn?: number | null;
   ageMinutes?: number | null;
   /** Old enough that it is not "right now"; shown greyed out, never in the headline numbers. */
   stale?: boolean;
@@ -51,6 +53,9 @@ export type ExtremeReport = {
  * station counts, whatever it is (a summit, an airport, a town): the label
  * says which, so a valley reading is never passed off as a mountain's.
  */
+/** The snow headline needs at least this many stations with a snow sensor reporting. */
+export const MIN_SNOW_STATIONS = 5;
+
 /** A reading older than this does not get to claim "right now" in the headline numbers. */
 export const HEADLINE_MAX_AGE_MINUTES = 90;
 
@@ -90,6 +95,17 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   const out: ExtremeStat[] = [{ label: 'HIGHEST WIND', value: windValue, ...at(windiest) }];
   if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, ...at(warmest) });
   if (coldest) out.push({ label: 'COLDEST FEELS-LIKE', value: `${coldest.windChill}°F`, ...at(coldest) });
+
+  // Snow depth, from stations that have a snow sensor (not observers' daily reports). Only shown when enough stations measure it to mean something.
+  const snowStations = stations.filter((s): s is ExtremeStation & { snowDepthIn: number } => s.snowDepthIn != null);
+  if (snowStations.length >= MIN_SNOW_STATIONS) {
+    const deepest = snowStations.reduce((max, curr) => (beats(curr.snowDepthIn, max.snowDepthIn, curr, max) ? curr : max), snowStations[0]);
+    if (deepest.snowDepthIn > 0) {
+      out.push({ label: 'DEEPEST SNOW', value: `${Math.round(deepest.snowDepthIn * 10) / 10} in`, ...at(deepest) });
+    } else {
+      out.push({ label: 'DEEPEST SNOW', value: 'No snow', location: `at any of the ${snowStations.length} stations that measure it` });
+    }
+  }
   return out;
 }
 
@@ -107,6 +123,7 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     windChill: s.windChill,
     windSpeed: s.windSpeed,
     windGust: s.windGust,
+    snowDepthIn: s.snowDepthIn,
     ageMinutes: s.ageMinutes,
     stale: s.stale,
     undated: s.undated,

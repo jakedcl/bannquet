@@ -27,3 +27,10 @@ test('blank cells are nulls, not zeros', () => {
 test('a header with no data row is an error, not an empty reading', () => {
   assert.throws(() => parseNysMesonetCsv(CSV.split('\n')[0]));
 });
+
+test('NYS Mesonet snow depth is read in inches, and a blank is null, not zero', () => {
+  const header = 'station,datetime,elevation [m],temperature_2m [degC],snow_depth [in]';
+  assert.equal(parseNysMesonetCsv(`${header}\nTANN,20261130T181000,711,3.5,4.5`).snowDepthIn, 4.5);
+  assert.equal(parseNysMesonetCsv(`${header}\nTANN,20261130T181000,711,3.5,0`).snowDepthIn, 0);
+  assert.equal(parseNysMesonetCsv(`${header}\nTANN,20261130T181000,711,3.5,`).snowDepthIn, null);
+});

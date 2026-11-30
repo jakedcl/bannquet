@@ -59,7 +59,8 @@ const columns: DataColumn<ExtremeStation>[] = [
     header: 'Elevation',
     shortHeader: 'Elev.',
     align: 'right',
-    sortValue: (row) => row.elevationFt,
+    // A station with no listed elevation sorts below the ones that have one, not above them.
+    sortValue: (row) => row.elevationFt ?? -1,
     cell: (row) => <span className="whitespace-nowrap">{row.elevationFt == null ? '—' : `${row.elevationFt.toLocaleString('en-US')} ft`}</span>,
   },
   {
@@ -73,7 +74,7 @@ const columns: DataColumn<ExtremeStation>[] = [
     id: 'temp',
     header: 'Temp',
     align: 'right',
-    sortValue: (row) => row.temperature,
+    sortValue: (row) => row.temperature ?? -999,
     cell: (row) => dim(row, row.temperature == null ? '—' : `${row.temperature}°F`),
   },
   {
@@ -94,10 +95,18 @@ const columns: DataColumn<ExtremeStation>[] = [
       ),
   },
   {
+    id: 'snow',
+    header: 'Snow depth',
+    shortHeader: 'Snow',
+    align: 'right',
+    sortValue: (row) => row.snowDepthIn ?? -1,
+    cell: (row) => dim(row, row.snowDepthIn == null ? '—' : `${row.snowDepthIn} in`),
+  },
+  {
     id: 'chill',
     header: 'Feels like',
     align: 'right',
-    sortValue: (row) => row.windChill,
+    sortValue: (row) => row.windChill ?? -999,
     cell: (row) => dim(row, row.windChill == null ? '—' : `${row.windChill}°F`),
   },
   {

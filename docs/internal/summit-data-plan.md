@@ -26,22 +26,23 @@ The one document for adding real measured mountain data to Bannquet. **Updated 2
 |---|---|
 | Mount Washington Observatory mesonet (30 stations) | **Built.** Cleared for non-commercial use. |
 | NYS Mesonet: Whiteface base lodge (`WFMB`) plus 17 Adirondack and Catskill stations | **Built.** Cleared for non-commercial use. |
-| Saddleback summit and Top of Rangeley (public WeatherLink pages) | **Built.** Confirm ownership and permission with the resort. |
+| Saddleback summit and Top of Rangeley (public WeatherLink pages) | **Built.** Resort confirmed it is fine for non-commercial use. |
 | UVM `UVM04` / `UVM06` (Mansfield mid-mountain) | **Built** (through NWS). |
 | Acadia National Park RAWS (`ANPM1`) | **Built** (through NWS). Not on the summit. |
 | 16 road-weather, NEPP and RAWS stations (VT, NH, ME) found by the IEM sweep | **Built** (through NWS). |
 | Whiteface summit (UAlbany ASRC) | **Built, waiting for the feed.** Never seen with live data. Its station page says the feed has been down and will fill in if it returns. |
 | Cadillac summit | **Removed from Conditions.** NWS lists `A3672` but publishes nothing; no other source found. Maine DEP's summit monitor needs a token; the park (207-288-3338) could say if it publishes wind and temperature. |
-| Killington (peak 4,241 ft, Bear Mountain, K-1 Lodge) | **Built** (page scrape, temperature only). Shown without an age and never in the headline numbers. Not confirmed with the resort. |
+| Killington (peak 4,241 ft, Bear Mountain, K-1 Lodge) | **Built** (page scrape, temperature only). Shown without an age and never in the headline numbers. Resort confirmed it is fine for non-commercial use. |
 | UVM FEMC live page | **Confirmed duplicate** of `UVM04`/`UVM06` (same coordinates and elevations). Nothing to add. |
 | Prospect Mountain Nordic (LI-COR dashboards) | **Removed:** never verified as a station. |
 | Mad River Glen "summit temp" (typed by staff) | **Not used:** manual, hours old. But the resort's weather page has **three real Ambient Weather stations (base, Birdcage, midstation): built.** |
 | Sugarbush snow stake cameras (summit 3,900 ft, mid-mountain 3,125 ft) | **Built as camera pages** (a row and a page, no readings). |
-| Other resorts (Sugarloaf, Sunday River, Attitash, Hunter, Mount Snow, Sunapee, Stratton, Bromley, Waterville, ...) | **Dug into** (fifth pass in the research doc): their numbers come from forecast models (Tomorrow.io, OpenSnow), resort report feeds with embedded tokens (MtnPowder), or ticketing widgets, not confirmed stations. Jay, Stowe, Okemo, Smugglers', Burke, Gore, Loon, Whiteface Ski were not reachable. |
+| Other resorts (Sugarloaf, Sunday River, Attitash, Hunter, Mount Snow, Sunapee, Stratton, Sugarbush, Bromley, Waterville, ...) | **Dug into** (fifth pass in the research doc): their numbers come from forecast models (Tomorrow.io, OpenSnow, **MtnPowder, confirmed modeled**) or ticketing widgets, not stations. **Not used.** Jay, Stowe, Okemo, Smugglers', Burke, Gore, Loon, Whiteface Ski were not reachable. |
 | Synoptic Data | Not started: needs a token, terms unread. Discovery only. |
 | RAWS stations | **Checked:** the live ones in our area were already caught by the IEM sweep (Woodford, Lake Elmore, Lancaster, Acadia). No more found. |
 | Massachusetts (Berkshires: North Adams, Hancock Rest Area, Pittsfield) | Live in IEM, but the site does not cover MA. |
-| NYS Mesonet snow network, profiler and flux networks | Not looked at. A possible source for the Snow pages. |
+| NYS Mesonet snow network | **Looked at:** not in the public feed, but co-located with stations we already read. Their snow depth is now in the table and the `DEEPEST SNOW` headline. Profiler and flux networks not looked at. |
+| Snow depth from observers (IEM COOP, 157 stations) | Manual, once a day. Not in the table or headline. |
 
 ## 3. Source ledger
 
@@ -174,11 +175,11 @@ Useful non-ski data the same resorts hold (all unverified): mid-mountain tempera
 Answered: the Observatory email (done), "mid-mountain on Conditions" (yes, shown with type and elevation), NYS Mesonet (cleared).
 
 Still open:
-1. **Killington:** show its peak temperature, labeled "temperature only, no timestamp" and left out of the headline numbers, or skip scraped resort pages?
+1. ~~Killington~~ **Decided:** shown without an age, never in the headline numbers; the resort confirmed non-commercial use.
 2. **Place pages (step 6):** replace far airport readings with "no live station here" now that there are many more real stations to bind to?
 3. **Massachusetts:** add the Berkshires stations (North Adams, Pittsfield, Hancock Rest Area) and the state?
 4. **Synoptic trial** for discovery (step 7)? Nothing is redistributed.
-5. **Resort emails:** Saddleback (confirm ownership and permission), and the ski areas on the checklist.
+5. ~~Resort emails~~ Saddleback and Killington confirmed. Stratton and Sugarbush: MtnPowder is modeled, so nothing to ask.
 6. **Cadillac:** call Acadia (207-288-3338) about the summit monitor?
 7. **NYS Mesonet snow network** as a source for the Snow pages: look into it?
 
