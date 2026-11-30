@@ -2,8 +2,6 @@ import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { MAP_LOADING_BACKGROUND } from './map';
 
 const WATER_BLUE = '#1a4f78';
-const TRAIL_LINE = '#f3ead8';
-
 /** Land/water fills and paper background under USGS imagery (global fallback). */
 export function hybridUnderlayLayers(style: StyleSpecification): LayerSpecification[] {
   return (style.layers ?? [])
@@ -89,6 +87,7 @@ function rethemeHybridVectorLayer(layer: LayerSpecification): LayerSpecification
     }
     return {
       ...layer,
+      minzoom: Math.min((layer as { minzoom?: number }).minzoom ?? 0, 8),
       layout: {
         ...(layer.layout ?? {}),
         'line-cap': 'round',
@@ -96,10 +95,10 @@ function rethemeHybridVectorLayer(layer: LayerSpecification): LayerSpecification
       },
       paint: {
         ...(layer.paint ?? {}),
-        'line-color': TRAIL_LINE,
-        'line-width': 1,
-        'line-opacity': 0.85,
-        'line-dasharray': [2, 1.2],
+        'line-color': '#fff6e8',
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.85, 13, 1.35, 15, 1.6],
+        'line-opacity': 0.92,
+        'line-dasharray': [2.5, 1.2],
       },
     };
   }
