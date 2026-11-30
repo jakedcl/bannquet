@@ -51,7 +51,7 @@
     "A4090": "Whiteface summit: NWS publishes nothing for it. The ASRC summit station (below) replaces it."
   },
   "extraNws": {
-    "note": "NWS stations that are not bound to any place page but are worth showing here. Elevation is from the NWS station catalog.",
+    "note": "NWS stations that are not bound to any place page but are worth showing here. Elevation is shown only where two sources agree (the NWS catalog and the IEM or USGS ground elevation); Vermont and New Hampshire road-weather stations (VT0xx, NHxxx) have no NWS station record, so most have no elevation. Names of road stations say the road.",
     "UVM04": {
       "name": "Mount Mansfield west side (UVM)",
       "tag": "Mountainside",
@@ -69,6 +69,95 @@
       "tag": "Weather station",
       "state": "ME",
       "elevationFt": 463
+    },
+    "VT028": {
+      "name": "Buels Gore (Route 17)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT040": {
+      "name": "Westfield (Route 242)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 2204
+    },
+    "VT023": {
+      "name": "Winhall (Route 11)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT014": {
+      "name": "Woodford",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT035": {
+      "name": "Mendon Mountain (Route 4)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT022": {
+      "name": "Jay (Route 105)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT038": {
+      "name": "Topsham (Route 302)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 1850
+    },
+    "VT033": {
+      "name": "Sheffield (I-91)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT021": {
+      "name": "Mount Holly (Route 103)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "NHLRV": {
+      "name": "Lost River (Route 112)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1827
+    },
+    "NHFN1": {
+      "name": "Franconia Notch (I-93)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1775
+    },
+    "LICN3": {
+      "name": "Lincoln",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 875
+    },
+    "LNCN3": {
+      "name": "Lancaster",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 898
+    },
+    "RNLM1": {
+      "name": "Rangeley (NEPP site)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1771
+    },
+    "STZM1": {
+      "name": "Saint Zacharie",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1800
+    },
+    "PSFM1": {
+      "name": "Rockwood (Pittston Farm)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1085
     }
   },
   "mesonet": {

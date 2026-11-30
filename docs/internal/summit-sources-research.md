@@ -113,3 +113,17 @@ Wildcat, Gunstock, Black Mountain, Caps Ridge, Dixville, Cog and Auto Road stati
 - **Marble Mountain / WFMB** is the NYS Mesonet station at the field station lodge (2,016 ft), already added.
 - **Killington:** the "Live On-Mountain Temperatures" block (Killington Peak 4,241 ft, K-1 Lodge 2,500 ft, Bear Mountain 3,262 ft) is server-rendered into the page. Temperature only, no time stamp, no wind, so freshness cannot be checked. It is the resort's own sensor feed as far as the markup shows, but that is not confirmed. Not built.
 - **UVM FEMC live page:** Mount Mansfield East and West are the long-running mid-elevation research stations (since 1996 and 1999), hourly, almost certainly the same instruments as `UVM06`/`UVM04`, which are already on the page through NWS. The live data comes from a token-protected ajax call. Not built.
+
+## Discovery sweep of IEM networks (2026-11-30, fourth pass)
+
+Checked every live station in IEM's NY/NH/VT/ME/MA ASOS, AWOS, DCP and RWIS networks (`mesonet.agron.iastate.edu/api/1/currents.json?network=XX_RWIS`, one request per network; station elevations from `geojson/network/`): 373 reporting within 3 hours, 48 with temperature and wind above 1,000 ft that were not already on the page.
+
+**Added (16, all through the NWS feed, config only):**
+- **VTrans road-weather stations** (RWIS): Buels Gore (Route 17), Westfield (Route 242), Winhall (Route 11), Woodford, Mendon Mountain (Route 4), Jay (Route 105), Topsham (Route 302), Sheffield (I-91), Mount Holly (Route 103). The NWS feed serves their observations but has **no station record**, so there is no official name or elevation. Elevations are shown only where IEM and the USGS ground elevation agree within 50 ft (Westfield 2,204; Topsham 1,850); for the rest they differ by up to 300 ft, so none is shown.
+- **NHDOT road-weather stations:** Lost River (Route 112, 1,827 ft) and Franconia Notch (I-93, 1,775 ft). Both elevations agree between NWS and IEM.
+- **NH:** Lincoln (NEPP site, 875 ft) and Lancaster (RAWS, 898 ft).
+- **Maine:** Rangeley (NEPP site, 1,771 ft), Saint Zacharie (1,800 ft), Rockwood (Pittston Farm, 1,085 ft).
+
+**Skipped on purpose:** Lincoln Exit 33 (NWS says 896 ft, IEM 1,207 ft), Danby VT (NWS "Mt. Tabor" 668 ft vs IEM 922 ft), Soucey Hill ME (last report 23 hours old), Nulhegan VT (unclear what it is), river and reservoir gauges, and the Massachusetts Berkshires stations (North Adams airport, Hancock Rest Area): the site does not cover MA yet. `KLKP` Lake Placid and `K8B0`-style IEM ids have no NWS observations under that id.
+
+**Not mountain stations, left out:** the western and central New York airports (Wellsville, Jamestown, Binghamton, Oneonta and so on).
