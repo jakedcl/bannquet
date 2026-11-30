@@ -4,6 +4,7 @@ import { readNysMesonetLatest } from '@/lib/mountain-weather/readers/nys-mesonet
 import { ASRC_WHITEFACE_PAGE, readAsrcWhitefaceSummit } from '@/lib/mountain-weather/readers/asrc-whiteface-summit';
 import { readWeatherLinkLatest, weatherLinkPageUrl } from '@/lib/mountain-weather/readers/weatherlink-embed';
 import { ambientPageUrl, readAmbientPublicLatest } from '@/lib/mountain-weather/readers/ambient-public';
+import { columnsFromNws, type ColumnValues } from '@/lib/mountain-weather/station-columns';
 import { coopPageUrl, readCoopNetwork } from '@/lib/mountain-weather/readers/coop-observers';
 import { KILLINGTON_PAGE, readKillington } from '@/lib/mountain-weather/readers/killington-report';
 import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, cameraStationConfigs, conditionsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
@@ -50,6 +51,8 @@ export type MeasuredStation = {
   elevationFt: number | null;
   observedAt: string | null;
   ageMinutes: number | null;
+  /** The other table columns (humidity, pressure, soil and so on). Missing means the station did not send it. */
+  columns?: ColumnValues;
   /** A once-a-day report from a volunteer observer. Not live; kept out of the headline numbers. */
   observer?: boolean;
   /** The source gives no time for the reading, so its age is unknown. Shown without an age; never in the headline numbers. */
@@ -139,6 +142,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       windChill: scalars.windChillF,
       windSpeed: scalars.windMph,
       windGust: scalars.gustMph,
+      columns: columnsFromNws(result.data.fields),
     });
   }
 
@@ -149,6 +153,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     gustMph: number | null;
     /** Snow depth in inches, from a snow sensor, when the station has one. */
     snowDepthIn?: number | null;
+    columns?: ColumnValues;
     /** The station's own feels-like, when it sends one. */
     feelsLikeF?: number | null;
     elevationFt: number | null;
@@ -190,6 +195,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
       windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
       snowDepthIn: reading.snowDepthIn ?? null,
+      columns: reading.columns,
     });
   };
 
@@ -316,6 +322,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       windSpeed: null,
       windGust: null,
       snowDepthIn: report?.snowDepthIn ?? null,
+      columns: report?.columns,
     });
   }
 

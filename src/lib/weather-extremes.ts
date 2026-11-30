@@ -28,6 +28,8 @@ export type ExtremeStation = {
   windGust: number | null;
   /** Snow depth on the ground in inches, from a snow sensor; null when the station has none. */
   snowDepthIn?: number | null;
+  /** The other table columns (humidity, pressure, soil and so on). A key is missing when the station did not send it. */
+  columns?: import('@/lib/mountain-weather/station-columns').ColumnValues;
   ageMinutes?: number | null;
   /** Old enough that it is not "right now"; shown greyed out, never in the headline numbers. */
   stale?: boolean;
@@ -133,6 +135,7 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     windSpeed: s.windSpeed,
     windGust: s.windGust,
     snowDepthIn: s.snowDepthIn,
+    columns: s.columns,
     observer: s.observer,
     ageMinutes: s.ageMinutes,
     stale: s.stale,

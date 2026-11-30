@@ -1,5 +1,9 @@
 import { buildSourceResult, cachedSourceRead, fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
+import { parseCoopStation } from '@/lib/mountain-weather/station-fields/coop';
+import { columnsFromParsed, type ColumnValues } from '@/lib/mountain-weather/station-columns';
+import type { ConditionsSource } from '@/lib/mountain-weather/conditions-stations';
+
 
 /**
  * National Weather Service cooperative observers: volunteers and agencies who
@@ -40,10 +44,20 @@ export type CoopReport = {
   snowWaterIn: number | null;
   maxTempF: number | null;
   minTempF: number | null;
+  /** The other table columns, from the station-page parser. */
+  columns: ColumnValues;
   /** The raw row, kept for the station page. */
   row: Record<string, unknown>;
 };
 
+/** The table columns from the station-page parser; a parse problem leaves them blank, never breaks the reading. */
+function safeColumns(source: ConditionsSource, parse: () => { fields: import('@/lib/mountain-weather/station-fields/types').StationField[] }): ColumnValues {
+  try {
+    return columnsFromParsed(source, parse().fields);
+  } catch {
+    return {};
+  }
+}
 const num = (v: unknown): number | null => {
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
   if (typeof v === 'string' && v.trim() !== '') {
@@ -67,6 +81,7 @@ export function parseCoopCurrents(jsonText: string): CoopReport[] {
       snowWaterIn: num(row.snoww),
       maxTempF: num(row.max_tmpf),
       minTempF: num(row.min_tmpf),
+      columns: safeColumns('OBSERVER', () => parseCoopStation(JSON.stringify(row))),
       row,
     }));
 }

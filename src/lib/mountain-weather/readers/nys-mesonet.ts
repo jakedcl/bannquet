@@ -1,5 +1,9 @@
 import { buildSourceResult, cachedSourceRead, fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
+import { parseNysmStation } from '@/lib/mountain-weather/station-fields/nysm';
+import { columnsFromParsed, type ColumnValues } from '@/lib/mountain-weather/station-columns';
+import type { ConditionsSource } from '@/lib/mountain-weather/conditions-stations';
+
 
 /**
  * New York State Mesonet, one station at a time, from the same public CSV the
@@ -40,8 +44,18 @@ export type NysMesonetReading = {
   gustMph: number | null;
   /** Snow depth on the ground in inches; null when the station sends none. */
   snowDepthIn: number | null;
+  /** The other table columns, from the station-page parser. */
+  columns: ColumnValues;
 };
 
+/** The table columns from the station-page parser; a parse problem leaves them blank, never breaks the reading. */
+function safeColumns(source: ConditionsSource, parse: () => { fields: import('@/lib/mountain-weather/station-fields/types').StationField[] }): ColumnValues {
+  try {
+    return columnsFromParsed(source, parse().fields);
+  } catch {
+    return {};
+  }
+}
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 function numberOrNull(value: string | undefined): number | null {
@@ -79,6 +93,7 @@ export function parseNysMesonetCsv(text: string): NysMesonetReading {
     windMph: windMps === null ? null : round1(windMps * 2.236936),
     gustMph: gustMps === null ? null : round1(gustMps * 2.236936),
     snowDepthIn: numberOrNull(at('snow_depth')),
+    columns: safeColumns('NYSM', () => parseNysmStation(text)),
   };
 }
 

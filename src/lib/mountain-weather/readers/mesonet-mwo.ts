@@ -1,5 +1,9 @@
 import { buildSourceResult, cachedSourceRead, fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
+import { parseMwoStation } from '@/lib/mountain-weather/station-fields/mwo';
+import { columnsFromParsed, type ColumnValues } from '@/lib/mountain-weather/station-columns';
+import type { ConditionsSource } from '@/lib/mountain-weather/conditions-stations';
+
 
 /**
  * Mount Washington Observatory's Regional Mesonet: about 30 weather stations on
@@ -36,6 +40,8 @@ export type MesonetStation = {
   gustMph: number | null;
   /** Snow depth on the ground, in inches, from the station's snow sensor. Null when it has none. */
   snowDepthIn: number | null;
+  /** The other table columns (humidity, pressure, soil and so on), from the station-page parser. */
+  columns: ColumnValues;
 };
 
 type RawSensor = { value?: unknown; qa_flag?: unknown };
@@ -52,6 +58,14 @@ type RawStation = {
   latest?: { date?: string; measurements?: RawMeasurement[] } | null;
 };
 
+/** The table columns from the station-page parser; a parse problem leaves them blank, never breaks the reading. */
+function safeColumns(source: ConditionsSource, parse: () => { fields: import('@/lib/mountain-weather/station-fields/types').StationField[] }): ColumnValues {
+  try {
+    return columnsFromParsed(source, parse().fields);
+  } catch {
+    return {};
+  }
+}
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** The first sensor that passed quality control. A station's sensors can disagree; the first is its primary one. */
@@ -104,6 +118,7 @@ export function parseMesonetLatest(jsonText: string): MesonetStation[] {
       windMph: toMph(firstGoodValue(measurements, 'wind_speed')),
       gustMph: toMph(firstGoodValue(measurements, 'wind_speed_peak')),
       snowDepthIn: toInches(firstGoodValue(measurements, 'snow_depth')),
+      columns: safeColumns('MWO', () => parseMwoStation(JSON.stringify(raw))),
     });
   }
   return out;

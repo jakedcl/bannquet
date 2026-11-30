@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { StationsTable } from '@/components/weather/StationsTable';
+import { EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
@@ -44,6 +45,31 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
           <StationsTable stations={report.stations} />
         </Card>
       )}
+
+      {hasMeasured ? (
+        <details className="text-sm">
+          <summary className="btn btn-sm list-none [&::-webkit-details-marker]:hidden">About these columns</summary>
+          <div className="mt-3 space-y-2 text-xs text-ink-2">
+            <p>
+              Scroll the table sideways: the columns are in order of how many stations report them, so the ones near the
+              left have a value for most stations and the ones on the right only for a few. A dash means that station
+              does not send it. Nothing is calculated; the only changes are unit conversions. Hover a column name for what
+              it means.
+            </p>
+            <ul className="list-disc space-y-1 pl-5">
+              {EXTRA_COLUMNS.map((column) => (
+                <li key={column.id}>
+                  <strong>{column.header}:</strong> {column.note}
+                </li>
+              ))}
+              <li>
+                <strong>Feels like:</strong> only the number a station reports itself (its wind chill or heat index);
+                never worked out here.
+              </li>
+            </ul>
+          </div>
+        </details>
+      ) : null}
 
       {unavailable.length > 0 ? (
         <Notice>
