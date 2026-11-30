@@ -64,6 +64,12 @@
       "tag": "Mountainside",
       "state": "VT",
       "elevationFt": 2840
+    },
+    "ANPM1": {
+      "name": "Acadia National Park",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 463
     }
   },
   "mesonet": {

@@ -91,3 +91,17 @@ Wildcat, Gunstock, Black Mountain, Caps Ridge, Dixville, Cog and Auto Road stati
 3. Add UVM04 / UVM06 as labeled mid-mountain Mansfield stations.
 4. Research ski-resort feeds and Saddleback by contacting the resorts.
 5. Leave NYS Mesonet alone unless a license is arranged.
+
+
+## Whiteface and Cadillac: second pass (2026-11-30)
+
+**Whiteface summit (ASRC).** The ASRC dashboard (`whiteface.asrc.albany.edu`, script `assets/js/activity.js`) loads the summit's numbers from `https://api.asrc.albany.edu:3000/wfmsapi` (current: `Temp_degF`, `WindChill_F`, `WS_mph`, `WindDir`, `RelHum`, `BarPress`, `DateTime`), `/wfmsapi/temperatures?nsamples=N` (min and max) and `/wfmsapi/gust?nsamples=N` (max gust). Cameras are on port 3001, timelapse on 3002. It is the real summit instrument (4,867 ft) and the site's own page uses it, but **this sandbox cannot reach ports 3000 to 3002**, so the fields are read from their code, not tested. No terms are posted: **email ASRC before using it** (contact on the dashboard). To test from a normal network, open `https://api.asrc.albany.edu:3000/wfmsapi` in a browser.
+- NYS Mesonet `WFMB` is at the lodge (about 2,000 ft), not the summit, and NYS Mesonet bars redistribution.
+- `research.asrc.albany.edu/observatories/whiteface/summit_met_rtmp/WFSmet.jpeg` is a picture of the summit readings (reachable), not data.
+
+**Cadillac Mountain.**
+- NWS lists `A3672` "Bar Harbor - Cadillac Mtn." at about 1,493 ft, but NWS and IEM publish no observations for it.
+- **`ANPM1` Acadia National Park RAWS (about 463 ft) is live** through the NWS feed. It is in the park but not on the mountain. Added to Conditions as "Acadia National Park".
+- Maine DEP lists a "Bar Harbor - Cadillac Mountain" air monitor (ozone). Its map service needs a token and no met feed was found.
+- The NPS Acadia weather page links McFarland Hill (NPS air program) and Schoodic (NESCAUM) data, both low elevation. `nature.nps.gov` was not reachable from here.
+- Ask the park (207-288-3338) whether the summit monitor publishes wind and temperature.
