@@ -1,6 +1,6 @@
 # Summit and mountain data: the plan
 
-The one document for adding real measured mountain data to Bannquet. It combines the ChatGPT research (summit stations, ski resorts, Synoptic, WeatherLink) with what was actually tested on 2026-11-30. Companion files: `summit-sources-research.md` (the station-by-station test log) and `conditions-decisions.md` (what already changed on the Conditions page).
+The one document for adding real measured mountain data to Bannquet. **Updated 2026-11-30 (end of day): most of the verified sources below are now built; see section 2 and the status board.** It combines the ChatGPT research (summit stations, ski resorts, Synoptic, WeatherLink) with what was actually tested on 2026-11-30. Companion files: `summit-sources-research.md` (the station-by-station test log) and `conditions-decisions.md` (what already changed on the Conditions page).
 
 ## 1. Principles
 
@@ -13,11 +13,35 @@ The one document for adding real measured mountain data to Bannquet. It combines
 4. **Prove it is live.** Directories lie (see section 5). A station counts only after a reading under 2 hours old was seen.
 5. **No data is deleted** when a source is dropped; it is excluded (config), so it can come back.
 
-## 2. Where Bannquet is today
+## 2. Where Bannquet is today (2026-11-30)
 
-- Conditions and the ticker read **33 NWS stations**, named by place (PR #105). Four are real summit stations: Whiteface `A4090`, Mount Washington `KMWN`, Cadillac `A3672`, Mansfield `MMNV1`. At last check only Mount Washington returned data.
-- All station readings come from one provider (`api.weather.gov/stations/<ID>/observations`). Nothing cross-checks a station.
-- Place pages (Measured tab) still show the nearest station even when it is far and far below (e.g. Cannon Mountain reads Whitefield airport, 16 mi). Not changed yet.
+- The **Conditions page** (`/weather/conditions`) is one table of about 100 stations, sorted by elevation, with Type, State and Source filters: NWS, the Mount Washington Observatory mesonet, the NY State Mesonet, Saddleback's WeatherLink pages and the UAlbany Whiteface summit feed. Old readings stay in the table greyed out; the headline numbers ignore them.
+- **Every station has a page**, `/weather/stations/<id>`, that shows everything its source sends (`station-pages-plan.md`; PR #107).
+- Real summit instruments now on the page: Mount Washington (Observatory tower and NWS ASOS), Cannon, Wildcat, Gunstock, Black Mountain, Mount Mansfield (wind only, from `MMNV1`), Saddleback. Whiteface summit is built but its feed was down; Cadillac has no source.
+- **Place pages** (Measured tab) are unchanged: they still show the nearest station even when it is far and far below. Labeled, but still the airport-on-a-peak pattern. Not touched yet (step 6).
+
+### Status board (every source in the ledger)
+
+| Source | Status |
+|---|---|
+| Mount Washington Observatory mesonet (30 stations) | **Built.** Cleared for non-commercial use. |
+| NYS Mesonet: Whiteface base lodge (`WFMB`) plus 17 Adirondack and Catskill stations | **Built.** Cleared for non-commercial use. |
+| Saddleback summit and Top of Rangeley (public WeatherLink pages) | **Built.** Confirm ownership and permission with the resort. |
+| UVM `UVM04` / `UVM06` (Mansfield mid-mountain) | **Built** (through NWS). |
+| Acadia National Park RAWS (`ANPM1`) | **Built** (through NWS). Not on the summit. |
+| 16 road-weather, NEPP and RAWS stations (VT, NH, ME) found by the IEM sweep | **Built** (through NWS). |
+| Whiteface summit (UAlbany ASRC) | **Built, waiting for the feed.** Never seen with live data. |
+| Cadillac summit | **No source.** NWS lists `A3672` but publishes nothing; Maine DEP's summit monitor needs a token. Ask the park (207-288-3338). |
+| Killington (4,241 ft peak temperature) | **Decision.** Temperature only, no timestamp, page scrape. |
+| UVM FEMC live page | **Skipped:** same instruments as `UVM04`/`UVM06`, token-protected. |
+| Prospect Mountain Nordic (LI-COR dashboards) | Lead, unverified. |
+| Mad River Glen "summit temp" | **Do not use:** looks manually entered and stale. |
+| Sugarbush summit snow stake | Camera only. |
+| Other resorts (Jay, Stowe, Sugarloaf, Sunday River, ...) | Leads, no confirmed feed. |
+| Synoptic Data | Not started: needs a token, terms unread. Discovery only. |
+| RAWS stations | **Checked:** the live ones in our area were already caught by the IEM sweep (Woodford, Lake Elmore, Lancaster, Acadia). No more found. |
+| Massachusetts (Berkshires: North Adams, Hancock Rest Area, Pittsfield) | Live in IEM, but the site does not cover MA. |
+| NYS Mesonet snow network, profiler and flux networks | Not looked at. A possible source for the Snow pages. |
 
 ## 3. Source ledger
 
@@ -35,9 +59,9 @@ Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, PERMISSION** (readable b
 | Source | What | Status |
 |---|---|---|
 | `MMNV1` Mansfield summit (via NWS RR2BTV / RRS) | Already in Bannquet's Mansfield pack | Live |
-| UVM `UVM04` West 2,678 ft, `UVM06` East 2,840 ft | Mid-mountain, live via NWS API and IEM `VTWAC`. Temp, some wind | **LIVE+OPEN** (mid-mountain, not summit) |
-| UVM FEMC live page (`uvm.edu/femc/data/live`) | "Raw Mount Mansfield East/West Meteorological Data", hourly | LIVE; terms not read |
-| **Killington** (`killington.com/mountain-report`) | "Live On-Mountain Temperatures": **Killington Peak 4,241 ft**, Bear Mountain 3,262 ft, K-1 Lodge 2,500 ft. Temperature only, server-rendered in the page (`dor-sensors` block), page is `no-store`, fresh. No Pico reading found. | **LIVE, PERMISSION** (HTML scrape, provider and refresh rate unknown) |
+| UVM `UVM04` West 2,678 ft, `UVM06` East 2,840 ft | Mid-mountain, live via NWS API and IEM `VTWAC`. Temp, some wind | **LIVE+OPEN** (mid-mountain, not summit). **Built.** |
+| UVM FEMC live page (`uvm.edu/femc/data/live`) | "Raw Mount Mansfield East/West Meteorological Data", hourly | LIVE. Same instruments as the two rows above; the live data sits behind a token. **Skipped.** |
+| **Killington** (`killington.com/mountain-report`) | "Live On-Mountain Temperatures": **Killington Peak 4,241 ft**, Bear Mountain 3,262 ft, K-1 Lodge 2,500 ft. Temperature only, server-rendered in the page (`dor-sensors` block), page is `no-store`, fresh. No Pico reading found. | **LIVE, PERMISSION** (HTML scrape, provider and refresh rate unknown). **Not built; waiting on a decision.** |
 | Prospect Mountain Nordic | Public LI-COR Cloud dashboards linked from the conditions page (two share links). Station elevation and API access unverified. | LEAD |
 | Mad River Glen | "Current Summit Temp" in the conditions table: shows 47 °F summit / 54 °F base while the same page shows fall surface and lifts closed on Nov 30. Looks manually entered and stale. | **MANUAL / STALE** |
 | Sugarbush | "Summit Snow Stake" at 3,900 ft is a camera on a physical stake. No electronic feed. | Camera only |
@@ -47,16 +71,16 @@ Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, PERMISSION** (readable b
 ### New York
 | Source | What | Status |
 |---|---|---|
-| Whiteface `A4090` (NWS) | No observations at last check | Stale |
-| ASRC summit numbers (`api.asrc.albany.edu:3000/wfmsapi/{temperatures,gust}`, `:3001/wfmfs/{s_latest,p_latest}`) | The dashboard and NWS Burlington both use it. Unreachable from this sandbox (non-standard ports). Bannquet found it down once before. | **LEAD: re-test from a normal network** |
-| NYS Mesonet (incl. `WFMB` at the Whiteface base) | Excellent coverage, but policy: **no redistribution, sharing or selling** without an agreement | **RESTRICTED** |
+| Whiteface `A4090` (NWS) | No observations at last check. **Replaced on Conditions by the ASRC summit reader; moved to the exclusion list.** | Stale |
+| ASRC summit numbers (`api.asrc.albany.edu:3000/wfmsapi/{temperatures,gust}`, `:3001/wfmfs/{s_latest,p_latest}`) | The dashboard and NWS Burlington both use it. Unreachable from this sandbox (non-standard ports). Bannquet found it down once before. | **Built (`readers/asrc-whiteface-summit.ts`); the feed was down on 2026-11-30**, so it shows under "Not reporting". Never seen with live data: first real reading must confirm the field names and the time-stamp format. Cleared for non-commercial use by ASRC. |
+| NYS Mesonet (incl. `WFMB` at the Whiteface base) | Excellent coverage, but policy: **no redistribution, sharing or selling** without an agreement | ~~RESTRICTED~~ **Cleared for non-commercial use** by the Mesonet program (email, 2026-11-30); credit the New York State Mesonet. **Built** (`readers/nys-mesonet.ts`): `WFMB` plus 17 mountain-county stations. 127 standard stations exist statewide; the rest are not in mountain areas. |
 | Catskill and Adirondack "summit" stations in IEM (Slide, Peekamoose, Hardenbergh, Red Hill, ...) | Last reported months to years ago, or never | DEAD |
 
 ### Maine
 | Source | What | Status |
 |---|---|---|
-| **Saddleback**: WeatherLink public share pages for Summit and Top of Rangeley (Base page is gone, 404). JSON at `weatherlink.com/embeddablePage/getData/<id>` | Temp, feels-like, wind, gust, humidity, pressure, rain, `lastReceived` 1 min ago. Also includes WeatherLink's own **modeled** forecast (must be dropped). Wind 0 and RH 100% at 32 °F in both: could be fog or an iced sensor. | **LIVE, PERMISSION** (endpoint is undocumented) |
-| **CWOP `G4192` (3,999 ft) and `G4190` (3,600 ft)**, "GW4192/GW4190 RANGELEY", in the NWS catalog | Same coordinates as Saddleback; readings match the WeatherLink stations (32 °F, 100 %, 0 mph, pressure within 0.03 inHg). Very likely the **same instruments relayed through CWOP**, so they are readable through the documented NWS API already in Bannquet. Which ID is summit vs Top of Rangeley is unconfirmed. | **LIVE+OPEN, verify mapping with resort** |
+| **Saddleback**: WeatherLink public share pages for Summit and Top of Rangeley (Base page is gone, 404). JSON at `weatherlink.com/embeddablePage/getData/<id>` | Temp, feels-like, wind, gust, humidity, pressure, rain, `lastReceived` 1 min ago. Also includes WeatherLink's own **modeled** forecast (must be dropped). Wind 0 and RH 100% at 32 °F in both: could be fog or an iced sensor. | **LIVE, PERMISSION.** **Built (`readers/weatherlink-embed.ts`).** Share pages are listed base, top of Rangeley, summit in the resort's page order. The "gust" in the feed is the day's high (it carries `gustAt`), so it is not used as a current gust. |
+| **CWOP `G4192` (3,999 ft) and `G4190` (3,600 ft)**, "GW4192/GW4190 RANGELEY", in the NWS catalog | Same coordinates as Saddleback; readings match the WeatherLink stations (32 °F, 100 %, 0 mph, pressure within 0.03 inHg). Very likely the **same instruments relayed through CWOP**, so they are readable through the documented NWS API already in Bannquet. Which ID is summit vs Top of Rangeley is unconfirmed. | LIVE+OPEN, but ~47 min old and identical readings on both IDs. **Not used:** the WeatherLink pages are fresher and clearly labeled. |
 | Cadillac `A3672` (NWS) | No observations at last check | Stale |
 | "Maine DEP Cadillac", Rainwise `RA020` | Not found / unconfirmed | LEAD |
 | Sugarloaf, Sunday River, Bigelow, Katahdin | No confirmed feed | LEAD |
@@ -64,7 +88,7 @@ Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, PERMISSION** (readable b
 ### Elsewhere
 - **Blue Hill (MA)** is 635 ft, an observatory not a summit. Skip for a mountain page.
 - **Greylock `MGLM3`, Killington `KILV1`, Camel's Hump `CHSV1` (IEM DCP):** stale or no data.
-- **Road-weather stations** (VTrans `VTBLG` Buels Gore 2,338 ft, etc.): in gaps, not summits.
+- **Road-weather stations** (VTrans Buels Gore, Westfield, Winhall, Mendon Mountain, Jay and others; NHDOT Lost River and Franconia Notch): in gaps, not summits. **Built** as "Weather station" type, named for the road, with an elevation only where two sources agree. See `summit-sources-research.md`, fourth pass.
 - **PA, NJ, CT, RI:** nothing verified. CWOP entries have impossible elevations. RAWS is an untested lead.
 - **Monadnock webcam readings** are from a distant airport, not the summit. Never use.
 
@@ -96,6 +120,8 @@ Separate **where an instrument is** from **how we read it** so one mountain can 
 - **Access route:** how a station is read: `nws-api`, `mesonet-api`, `iem`, `html-scrape`, `weatherlink-share`. A station can have several routes; pick the most authorized.
 - **Observation:** value, unit, observed time, kind (`measured` / `manual` / `modeled`), route used.
 
+**Built so far (2026-11-30):** `station-directory.ts` is the registry of stations (one unique id each, with source, name, type, state), `station-fields/` holds one parser per source, and `station-snapshot.ts` reads a station on demand. Providers' license status is recorded in each reader's header comment and its `SourceDef.terms` (`non-commercial` was added). Not built: tier as data, several access routes per station, a license field on the station itself.
+
 How it maps to code that exists:
 - `config/mountain-weather/conditions-stations.json` is the seed (names, exclusions, summit list); extend it with provider and route.
 - New readers use `cachedSourceRead` and `SourceDef` like `readNwsStationLatest`. A Mesonet reader is one fetch of `/stations/latest` shared by every NH station.
@@ -104,18 +130,20 @@ How it maps to code that exists:
 
 ## 7. Roadmap
 
-| # | Step | Blocked by | Gain |
-|---|---|---|---|
-| 1 | ~~Ask Mount Washington Observatory~~ Done: fine while Bannquet makes no money. Keep that email. | You | Unlocked step 2 |
-| 2 | **Mesonet reader**: add Observatory Tower, Cannon, Moosilauke, Wildcat, Auto Road, Cog, Caps Ridge, Gunstock, Black Mtn, Dixville. Add these as named stations on Conditions | Step 1 | About 20 new real stations; real summit data for Washington, Cannon, Moosilauke |
-| 3 | **Saddleback via NWS**: add `G4192` and `G4190` as named stations ("Saddleback summit", "Top of Rangeley") after confirming which is which with the resort | Resort contact | A real Maine summit |
-| 4 | Re-test Whiteface ASRC endpoints from a normal network or Vercel | A normal network | Whiteface summit numbers |
-| 5 | UVM04 / UVM06 as labeled mid-mountain Mansfield stations | None | Mansfield below the summit |
-| 6 | Place pages: show a station only if it is on or near the mountain; otherwise say "No live station here. Nearest: <town>, <miles>, <feet lower>" | Decision | Removes the airport-on-a-peak problem |
-| 7 | **Discovery pipeline** (see section 8) | A Synoptic token (trial) | Finds stations nobody listed |
-| 8 | Resort research: contact or inspect Killington (HTML scrape needs permission), Prospect (LI-COR), Jay, Stowe, Sugarbush, Sugarloaf, Sunday River, Gore, Hunter, Belleayre, Loon, Waterville | Permissions | Peak-level temperatures at ski mountains |
-| 9 | Fishing: show local weather near a river gauge from the nearest real station | Fishing redesign | Fishing |
-| 10 | NYS Mesonet: only with a written agreement | Agreement | Adirondack and Catskill coverage |
+| # | Step | Status |
+|---|---|---|
+| 1 | Ask Mount Washington Observatory | **Done.** Fine while Bannquet makes no money. Keep that email. |
+| 2 | Mesonet reader (Observatory) | **Done.** 30 stations on Conditions. |
+| 3 | Saddleback | **Done**, through its WeatherLink pages. Email the resort to confirm. |
+| 4 | Whiteface ASRC | **Built, feed down.** Confirm with the first live reading. |
+| 5 | UVM04 / UVM06 | **Done.** |
+| 6 | Place pages: show a station only if it is on or near the mountain; otherwise say "No live station here. Nearest: <town>, <miles>, <feet lower>" | **Not started.** The place-page Measured tab still uses the old bindings. The new directory, Mesonet and road stations make it possible to bind much better. |
+| 7 | Discovery pipeline | **Partly done by hand** (IEM sweep, 2026-11-30). Synoptic part not started. Promote the throwaway scripts to `scripts/mountain-weather/` if it is repeated. |
+| 8 | Resort research: Killington (decision), Prospect (LI-COR), Jay, Stowe, Sugarbush, Sugarloaf, Sunday River, Gore, Hunter, Belleayre, Loon, Waterville | **Not started** except Killington. |
+| 9 | Fishing: show local weather near a river gauge from the nearest real station | **Not started.** |
+| 10 | NYS Mesonet | **Done** (cleared, 18 stations). Snow, profiler and flux networks not looked at. |
+| 11 | Station pages (`/weather/stations/<id>`) | **Done** (PR #107). History graphs and "places near this station" not built. |
+| 12 | Add Massachusetts (Berkshires) | **Decision:** the site covers NY, VT, NH, ME. |
 
 ## 8. Discovery pipeline (the GIS idea, done honestly)
 
@@ -143,11 +171,16 @@ Useful non-ski data the same resorts hold (all unverified): mid-mountain tempera
 
 ## 10. Open questions for you
 
-1. Are you willing to email Mount Washington Observatory about the Mesonet API (step 1)? It gates the biggest gain.
-2. Killington's temperatures are visible but only by reading the web page. Do we ask permission, or skip scraped resort pages entirely?
-3. Do you want "mid-mountain" (UVM04/06, Auto Road 4300 and below) shown on Conditions, or only summits?
-4. Start the Synoptic free trial to run discovery (step 7)? It is discovery only; we would not redistribute its data.
-5. Place pages (step 6): replace airport readings with "no live station here" now, or after the Mesonet reader ships?
+Answered: the Observatory email (done), "mid-mountain on Conditions" (yes, shown with type and elevation), NYS Mesonet (cleared).
+
+Still open:
+1. **Killington:** show its peak temperature, labeled "temperature only, no timestamp" and left out of the headline numbers, or skip scraped resort pages?
+2. **Place pages (step 6):** replace far airport readings with "no live station here" now that there are many more real stations to bind to?
+3. **Massachusetts:** add the Berkshires stations (North Adams, Pittsfield, Hancock Rest Area) and the state?
+4. **Synoptic trial** for discovery (step 7)? Nothing is redistributed.
+5. **Resort emails:** Saddleback (confirm ownership and permission), and the ski areas on the checklist.
+6. **Cadillac:** call Acadia (207-288-3338) about the summit monitor?
+7. **NYS Mesonet snow network** as a source for the Snow pages: look into it?
 
 ## 11. Not verified (from ChatGPT, still open)
 
