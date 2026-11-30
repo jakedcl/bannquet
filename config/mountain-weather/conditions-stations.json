@@ -194,5 +194,11 @@
       "name": "Star Island",
       "tag": "Weather station"
     }
+  },
+  "nysMesonet": {
+    "WFMB": {
+      "name": "Whiteface Mountain base lodge",
+      "tag": "Mountainside"
+    }
   }
 }

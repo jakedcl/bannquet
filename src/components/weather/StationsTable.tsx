@@ -20,6 +20,13 @@ function dim(row: ExtremeStation, content: ReactNode): ReactNode {
 
 /** Where the reading itself can be checked: the NWS time series page, or the Observatory mesonet's own feed. */
 function sourceOf(row: ExtremeStation): { label: string; full: string; href: string } {
+  if (row.source === 'NYSM') {
+    return {
+      label: 'NY Mesonet',
+      full: 'New York State Mesonet',
+      href: `https://api.nysmesonet.org/data/dynserv/exportsite/csv/nysm/${encodeURIComponent(row.stationId.toLowerCase())}/latest`,
+    };
+  }
   if (row.source === 'MWO') {
     return {
       label: 'Observatory',

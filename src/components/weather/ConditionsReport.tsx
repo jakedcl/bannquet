@@ -5,6 +5,7 @@ import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
 import { formatObservationAge } from '@/lib/mountain-weather/format-display';
 import { MWO_MESONET_PAGE } from '@/lib/mountain-weather/readers/mesonet-mwo';
+import { NYS_MESONET_PAGE } from '@/lib/mountain-weather/readers/nys-mesonet';
 
 export function ConditionsReport({
   report,
@@ -15,6 +16,7 @@ export function ConditionsReport({
 }) {
   const unavailable = report.unavailable ?? [];
   const hasMesonet = report.stations.some((station) => station.source === 'MWO');
+  const hasNysMesonet = report.stations.some((station) => station.source === 'NYSM');
   const hasMeasured = report.stations.length > 0 && report.stats.length > 0;
   const missing = report.missing ?? [];
 
@@ -73,6 +75,16 @@ export function ConditionsReport({
           {unavailable.join(' and ')} did not answer, so its stations are not shown. They will come back on the next
           refresh.
         </Notice>
+      ) : null}
+
+      {hasNysMesonet ? (
+        <p className="text-xs text-ink-2">
+          Whiteface Mountain base lodge from the{' '}
+          <a href={NYS_MESONET_PAGE} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+            New York State Mesonet
+          </a>
+          , free for non-commercial use.
+        </p>
       ) : null}
 
       {hasMesonet ? (

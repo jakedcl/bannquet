@@ -2,6 +2,7 @@ import type { SourceDef } from '@/lib/mountain-weather/source-types';
 import { allBoundStationIds } from '@/lib/mountain-weather/station-bindings';
 import { nwsStationSourceDef } from '@/lib/mountain-weather/readers/nws-station';
 import { MWO_MESONET_DEF } from '@/lib/mountain-weather/readers/mesonet-mwo';
+import { nysMesonetSourceDef } from '@/lib/mountain-weather/readers/nys-mesonet';
 import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
 import { AVALANCHE_MAP_LAYER_MWAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-mwac';
 import { AVALANCHE_MAP_LAYER_NYSAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-nysac';
@@ -286,6 +287,7 @@ for (const stationId of allBoundStationIds()) {
 
 export const SOURCE_REGISTRY: Record<string, SourceDef> = {
   [MWO_MESONET_DEF.id]: MWO_MESONET_DEF,
+  [nysMesonetSourceDef('WFMB').id]: nysMesonetSourceDef('WFMB'),
   [NWS_GRID_BASELINE_DEF.id]: NWS_GRID_BASELINE_DEF,
   [NWS_MTN_BTV_STANDARD_DEF.id]: NWS_MTN_BTV_STANDARD_DEF,
   [NWS_MTN_BTV_ENHANCED_DEF.id]: NWS_MTN_BTV_ENHANCED_DEF,

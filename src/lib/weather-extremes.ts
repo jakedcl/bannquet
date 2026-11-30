@@ -12,8 +12,8 @@ export type ExtremeStat = {
 
 /** One live reading from one weather station. */
 export type ExtremeStation = {
-  /** Where the reading comes from: the National Weather Service or the Mount Washington Observatory mesonet. */
-  source?: 'NWS' | 'MWO';
+  /** Where the reading comes from: the National Weather Service or the Mount Washington Observatory mesonet, or the New York State Mesonet. */
+  source?: 'NWS' | 'MWO' | 'NYSM';
   stationId: string;
   name: string;
   tag: StationTag;

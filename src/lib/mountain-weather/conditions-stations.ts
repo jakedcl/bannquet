@@ -12,8 +12,8 @@ import configJson from '../../../config/mountain-weather/conditions-stations.jso
 export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station';
 
 export type ConditionsStation = {
-  /** Where the reading comes from: the National Weather Service, or the Mount Washington Observatory mesonet. */
-  source: 'NWS' | 'MWO';
+  /** Where the reading comes from: the National Weather Service, the Mount Washington Observatory mesonet, or the New York State Mesonet. */
+  source: 'NWS' | 'MWO' | 'NYSM';
   stationId: string;
   /** What the reading is called: a town, or the mountain the station is on. */
   name: string;
@@ -28,6 +28,7 @@ type Config = {
   exclude: Record<string, string>;
   extraNws: Record<string, { name?: string; tag?: StationTag; state?: string; elevationFt?: number }>;
   mesonet: Record<string, { name?: string; tag?: StationTag }>;
+  nysMesonet: Record<string, { name?: string; tag?: StationTag }>;
 };
 
 type Bindings = {
@@ -92,6 +93,15 @@ export function mesonetStationConfigs(): Array<Pick<ConditionsStation, 'stationI
   return Object.entries(CONFIG.mesonet)
     .filter(([id]) => id !== 'note')
     .map(([stationId, entry]) => ({ stationId, name: entry.name ?? stationId, tag: entry.tag ?? 'Weather station' }));
+}
+
+/** New York State Mesonet stations that are named. State is always NY. */
+export function nysMesonetStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag'>> {
+  return Object.entries(CONFIG.nysMesonet).map(([stationId, entry]) => ({
+    stationId,
+    name: entry.name ?? stationId,
+    tag: entry.tag ?? 'Weather station',
+  }));
 }
 
 /** "Mount Washington · summit, 6,262 ft": a station described by what it is. */

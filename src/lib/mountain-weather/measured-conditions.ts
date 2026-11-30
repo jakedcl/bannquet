@@ -1,7 +1,8 @@
 import { readNwsStationLatest } from '@/lib/mountain-weather/readers/nws-station';
 import { readMesonetLatest } from '@/lib/mountain-weather/readers/mesonet-mwo';
+import { readNysMesonetLatest } from '@/lib/mountain-weather/readers/nys-mesonet';
 import { feelsLikeF } from '@/lib/feels-like';
-import { conditionsStations, mesonetStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
+import { conditionsStations, mesonetStationConfigs, nysMesonetStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
 import {
   observationAgeMinutes,
   stationHasPlaceholderName,
@@ -65,9 +66,11 @@ export type MountainConditionsReport = {
 
 export async function loadMountainConditionsReport(): Promise<MountainConditionsReport> {
   const wanted = conditionsStations();
-  const [readings, mesonet] = await Promise.all([
+  const nysConfigs = nysMesonetStationConfigs();
+  const [readings, mesonet, nysReadings] = await Promise.all([
     mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const),
     readMesonetLatest(),
+    Promise.all(nysConfigs.map(async (config) => [config, await readNysMesonetLatest(config.stationId)] as const)),
   ]);
 
   const unavailable: string[] = [];
@@ -164,7 +167,46 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       });
     }
   }
-  const attempted = wanted.length + (mesonetAnswered ? mesonetConfigs.length : 0);
+  // New York State Mesonet: one small request per station.
+  let nysAnswered = 0;
+  for (const [config, result] of nysReadings) {
+    if (result.status === 'error' || !result.data) {
+      if (!unavailable.includes('New York State Mesonet')) unavailable.push('New York State Mesonet');
+      continue;
+    }
+    nysAnswered += 1;
+    const reading = result.data;
+    const nysAge = observationAgeMinutes(reading.observedAt);
+    const nysStale = stationObservationStale(reading.observedAt, 0.5);
+    if (nysStale && (nysAge === null || nysAge > DROP_AFTER_MINUTES)) {
+      missing.push(config.name);
+      failures.push(`${config.name}: no report in the last day`);
+      continue;
+    }
+    if (reading.tempF === null && reading.windMph === null && reading.gustMph === null) {
+      missing.push(config.name);
+      failures.push(`${config.name}: no temperature or wind`);
+      continue;
+    }
+    const temp = reading.tempF === null ? null : Math.round(reading.tempF);
+    stations.push({
+      source: 'NYSM',
+      stationId: config.stationId,
+      name: config.name,
+      tag: config.tag,
+      state: 'NY',
+      elevationFt: reading.elevationFt,
+      observedAt: reading.observedAt,
+      ageMinutes: nysAge,
+      stale: nysStale,
+      temperature: temp,
+      windChill:
+        temp === null ? null : reading.windMph === null ? temp : Math.round(feelsLikeF({ tempF: temp, windMph: reading.windMph })),
+      windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
+      windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
+    });
+  }
+  const attempted = wanted.length + (mesonetAnswered ? mesonetConfigs.length : 0) + nysAnswered;
 
   if (stations.length === 0) {
     return {
