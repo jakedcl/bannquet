@@ -11,6 +11,9 @@ import {
 
 const POOL = 4;
 
+/** A reading older than this is dropped as "not reporting". Between the stale cutoff and this it is shown greyed out. */
+const DROP_AFTER_MINUTES = 24 * 60;
+
 async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);
   let next = 0;
@@ -37,6 +40,8 @@ export type MeasuredStation = {
   elevationFt: number | null;
   observedAt: string | null;
   ageMinutes: number | null;
+  /** True when the newest report is old enough that it is not "right now". Shown greyed out and left out of the headline numbers. */
+  stale: boolean;
   /** Null when the station sends no temperature. */
   temperature: number | null;
   windChill: number | null;
@@ -84,8 +89,9 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       continue;
     }
     const scalars = stationMeasuredScalars(result.data);
-    if (stationObservationStale(scalars.observedAt)) {
-      skip('stale observation');
+    const stale = stationObservationStale(scalars.observedAt);
+    if (stale && (scalars.ageMinutes === null || scalars.ageMinutes > DROP_AFTER_MINUTES)) {
+      skip('no report in the last day');
       continue;
     }
     // A station with wind but no temperature still shows its wind; the temperature cells stay blank.
@@ -103,6 +109,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       elevationFt: station.elevationFt,
       observedAt: scalars.observedAt,
       ageMinutes: scalars.ageMinutes,
+      stale,
       temperature: temp,
       windChill: temp === null ? null : (scalars.windChillF ?? temp),
       windSpeed: scalars.windMph,
@@ -127,8 +134,10 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
         skip('not in the mesonet feed');
         continue;
       }
-      if (stationObservationStale(reading.observedAt, 0.5)) {
-        skip('stale observation');
+      const mesonetAge = observationAgeMinutes(reading.observedAt);
+      const mesonetStale = stationObservationStale(reading.observedAt, 0.5);
+      if (mesonetStale && (mesonetAge === null || mesonetAge > DROP_AFTER_MINUTES)) {
+        skip('no report in the last day');
         continue;
       }
       if (reading.tempF === null && reading.windMph === null && reading.gustMph === null) {
@@ -144,7 +153,8 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
         state: 'NH',
         elevationFt: reading.elevationFt,
         observedAt: reading.observedAt,
-        ageMinutes: observationAgeMinutes(reading.observedAt),
+        ageMinutes: mesonetAge,
+        stale: mesonetStale,
         temperature: temp,
         // The standard wind chill formula, from the station's own temperature and sustained wind.
         windChill:

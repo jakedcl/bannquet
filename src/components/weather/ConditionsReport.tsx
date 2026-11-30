@@ -27,7 +27,8 @@ export function ConditionsReport({
         <p className="text-xs text-ink-2">
           Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Summit
           stations are on a summit, mountainside stations are on a mountain below the top, and the rest are in towns
-          and valleys.
+          and valleys. Greyed-out rows are stations whose last report is over two hours old; they are left out of the
+          numbers above.
         </p>
         {!hasMeasured ? (
           <p className="text-sm font-bold">

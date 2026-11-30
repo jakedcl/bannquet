@@ -88,3 +88,12 @@ test('on an exact tie the newer reading wins, whatever the list order', () => {
     assert.equal(stats['COLDEST FEELS-LIKE'].stationId, 'SUMT');
   }
 });
+
+test('a stale station never reaches the headline numbers, even with the strongest wind', () => {
+  const stale: ExtremeStation = { ...washington, windSpeed: 90, windGust: 120, temperature: 99, windChill: -50, ageMinutes: 300, stale: true };
+  const stats = byLabel([stale, saranac]);
+  assert.match(stats['HIGHEST WIND'].location, /Saranac Lake/);
+  assert.match(stats['HIGHEST TEMP'].location, /Saranac Lake/);
+  assert.match(stats['COLDEST FEELS-LIKE'].location, /Saranac Lake/);
+  assert.deepEqual(extremeStatsFromStations([stale]), []);
+});

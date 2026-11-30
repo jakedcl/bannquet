@@ -24,6 +24,8 @@ export type ExtremeStation = {
   windSpeed: number | null;
   windGust: number | null;
   ageMinutes?: number | null;
+  /** Old enough that it is not "right now"; shown greyed out, never in the headline numbers. */
+  stale?: boolean;
 };
 
 export type ExtremeReport = {
@@ -51,8 +53,9 @@ export const HEADLINE_MAX_AGE_MINUTES = 90;
 export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   if (all.length === 0) return [];
   // Prefer fresh readings. If every station is old, rank them anyway; each line shows its age.
-  const fresh = all.filter((s) => s.ageMinutes == null || s.ageMinutes <= HEADLINE_MAX_AGE_MINUTES);
-  const stations = fresh.length > 0 ? fresh : all;
+  const fresh = all.filter((s) => !s.stale && (s.ageMinutes == null || s.ageMinutes <= HEADLINE_MAX_AGE_MINUTES));
+  const stations = fresh.length > 0 ? fresh : all.filter((s) => !s.stale);
+  if (stations.length === 0) return [];
 
   const gust = (s: ExtremeStation) => (s.windGust != null && s.windGust > 0 ? s.windGust : null);
   const peakWind = (s: ExtremeStation) => Math.max(s.windSpeed ?? 0, gust(s) ?? 0);
@@ -99,6 +102,7 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     windSpeed: s.windSpeed,
     windGust: s.windGust,
     ageMinutes: s.ageMinutes,
+    stale: s.stale,
   }));
 
   return {
