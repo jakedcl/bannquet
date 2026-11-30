@@ -13,6 +13,7 @@ export function backcountrySourcesForBbox(bbox: string): BackcountryApiSourceId[
     if (source === 'ny-dec') return states.has('NY');
     if (source === 'nh') return states.has('NH');
     if (source === 'vt') return states.has('VT');
+    if (source === 'ma') return states.has('MA');
     return true;
   });
 }

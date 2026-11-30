@@ -1,10 +1,14 @@
 import { parseBackcountryBbox } from './parse-bbox';
 
-/** Loose WGS84 envelopes (west, south, east, north) for state-scoped backcountry APIs. */
+/**
+ * Tight-ish WGS84 envelopes (west, south, east, north) for state-scoped backcountry APIs.
+ * Edges sit just inside borders so border bboxes don't spuriously hit neighbors.
+ */
 export const STATE_VIEW_BOUNDS = {
-  NY: [-79.9, 40.4, -71.75, 45.2] as const,
-  NH: [-72.65, 42.68, -70.55, 45.35] as const,
-  VT: [-73.55, 42.72, -71.45, 45.05] as const,
+  NY: [-79.85, 40.48, -71.88, 45.05] as const,
+  NH: [-72.62, 42.7, -70.58, 45.33] as const,
+  VT: [-73.44, 42.73, -71.48, 45.02] as const,
+  MA: [-73.55, 41.93, -69.92, 42.88] as const,
 } as const;
 
 export type StateCode = keyof typeof STATE_VIEW_BOUNDS;

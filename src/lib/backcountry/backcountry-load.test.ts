@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { FRANCONIA_TEST_BBOX, VT_AT_TEST_BBOX } from './at';
 import { loadNhBackcountry, NH_PRESIDENTIALS_TEST_BBOX } from './nh';
+import { loadMaBackcountry, MA_BLUE_HILLS_WACHUSETT_TEST_BBOX, MA_GREYLOCK_TEST_BBOX } from './ma';
 import { loadVtBackcountry, VT_GREEN_MOUNTAINS_TEST_BBOX } from './vt';
 import { backcountrySourcesForBbox } from './source-routing';
 
@@ -27,6 +28,20 @@ describe('backcountry regional loaders', { skip: !hasNetwork }, () => {
       'GRANIT facilities Franconia',
     );
     assert.ok((pres.counts.trail ?? 0) >= 30, 'GRANIT trails Presidentials');
+  });
+
+  test('MA Greylock and Blue Hills / Wachusett DCR data', async () => {
+    const zoom = 11;
+    const [greylock, metro] = await Promise.all([
+      loadMaBackcountry({ bbox: MA_GREYLOCK_TEST_BBOX, zoom }),
+      loadMaBackcountry({ bbox: MA_BLUE_HILLS_WACHUSETT_TEST_BBOX, zoom }),
+    ]);
+    assert.ok((greylock.counts.trail ?? 0) >= 50, 'Greylock trails');
+    assert.ok(
+      (greylock.counts.parking ?? 0) + (greylock.counts.vista ?? 0) >= 2,
+      'Greylock facilities',
+    );
+    assert.ok((metro.counts.trail ?? 0) >= 5, 'Blue Hills / Wachusett trails');
   });
 
   test('VT Camel Hump / Mansfield atlas features', async () => {

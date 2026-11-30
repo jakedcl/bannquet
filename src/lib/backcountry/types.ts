@@ -24,4 +24,4 @@ export type BackcountryFeatureProperties = {
   objectId: string;
 };
 
-export type BackcountryDataSourceId = 'ny-dec' | 'at' | 'usfs' | 'pad-us' | 'nh' | 'vt';
+export type BackcountryDataSourceId = 'ny-dec' | 'at' | 'usfs' | 'pad-us' | 'nh' | 'vt' | 'ma';

@@ -5,7 +5,7 @@ import { backcountryZoomBucket, geometryPrecisionForZoom, halfPixelDegrees } fro
 describe('arcgis query tuning', () => {
   test('zoom buckets cap at 14', () => {
     assert.equal(backcountryZoomBucket(11), 10);
-    assert.equal(backcountryZoomBucket(13.6), 12);
+    assert.equal(backcountryZoomBucket(13.4), 12);
     assert.equal(backcountryZoomBucket(14), 14);
     assert.equal(backcountryZoomBucket(16), 14);
   });

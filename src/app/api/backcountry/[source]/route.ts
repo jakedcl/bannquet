@@ -7,6 +7,7 @@ import { loadNyDecBackcountry } from '@/lib/backcountry/ny-dec';
 import { loadPadUsBackcountry } from '@/lib/backcountry/pad-us';
 import { backcountrySourcesForBbox } from '@/lib/backcountry/source-routing';
 import { isBackcountryApiSource, type BackcountryApiSourceId } from '@/lib/backcountry/sources';
+import { loadMaBackcountry } from '@/lib/backcountry/ma';
 import { loadUsfsBackcountry } from '@/lib/backcountry/usfs';
 import { loadVtBackcountry } from '@/lib/backcountry/vt';
 
@@ -21,6 +22,7 @@ const LOADERS: Record<BackcountryApiSourceId, Loader> = {
   'pad-us': loadPadUsBackcountry,
   nh: loadNhBackcountry,
   vt: loadVtBackcountry,
+  ma: loadMaBackcountry,
 };
 
 function cachedLoader(source: BackcountryApiSourceId) {

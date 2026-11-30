@@ -3,6 +3,7 @@ export const BACKCOUNTRY_API_SOURCES = [
   'ny-dec',
   'nh',
   'vt',
+  'ma',
   'at',
   'usfs',
 ] as const;
@@ -41,6 +42,17 @@ export const VT_ANR_ATTRIBUTION = 'Trails & facilities: VT ANR (VTANRGIS)';
 export const VT_ANR_ATLAS_URL =
   'https://anrmaps.vermont.gov/arcgis/rest/services/map_services/MAP_ANR_ANRATLASFPR_WM_NOCACHE/MapServer';
 export const VT_ANR_INFO_URL = 'https://anr.vermont.gov/maps-and-mapping/vt-anr-gis';
+
+export const MA_MASSGIS_ATTRIBUTION =
+  'Trails & facilities: MassGIS / MA DCR (Massachusetts Open Data License)';
+export const MA_DCR_ARCS_URL =
+  'https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/DCR_Roads_and_Trails_Arcs/FeatureServer';
+export const MA_DCR_POINTS_URL =
+  'https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/DCR_Roads_and_Trails_Pts/FeatureServer';
+export const MA_OPEN_SPACE_URL =
+  'https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/OpenSpaceLevProt/FeatureServer';
+export const MA_DCR_INFO_URL = 'https://www.mass.gov/info-details/massgis-data-department-of-conservation-and-recreation-roads-trails';
+export const MA_LICENSE_URL = 'https://www.mass.gov/info-details/massgis-data-downloads';
 
 export function isBackcountryApiSource(value: string): value is BackcountryApiSourceId {
   return (BACKCOUNTRY_API_SOURCES as readonly string[]).includes(value);

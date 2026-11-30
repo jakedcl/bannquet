@@ -141,12 +141,14 @@ function mergeResults(
 
   const nhTrails = split.trails.some((f) => f.properties?.source === 'nh');
   const vtTrails = split.trails.some((f) => f.properties?.source === 'vt');
-  if (nhTrails || vtTrails) {
+  const maTrails = split.trails.some((f) => f.properties?.source === 'ma');
+  if (nhTrails || vtTrails || maTrails) {
     split.trails = split.trails.filter((f) => {
       const props = f.properties;
       if (!props || props.source !== 'usfs') return true;
       if (nhTrails && props.state === 'NH') return false;
       if (vtTrails && props.state === 'VT') return false;
+      if (maTrails && props.state === 'MA') return false;
       return true;
     });
   }

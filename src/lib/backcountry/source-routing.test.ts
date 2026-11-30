@@ -15,4 +15,9 @@ describe('backcountry source routing', () => {
     assert.ok(sources.includes('ny-dec'));
     assert.ok(!sources.includes('nh'));
   });
+
+  test('includes MA DCR inside Massachusetts, not outside', () => {
+    assert.ok(backcountrySourcesForBbox('-73.35,42.48,-73.05,42.62').includes('ma'));
+    assert.ok(!backcountrySourcesForBbox(FRANCONIA_TEST_BBOX).includes('ma'));
+  });
 });
