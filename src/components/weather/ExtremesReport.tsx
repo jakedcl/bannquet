@@ -9,10 +9,6 @@ import { stationPagePath } from '@/lib/mountain-weather/station-links';
 export function ExtremesReport({ report }: { report: ExtremeReport }) {
   const hasMeasured = report.stations.length > 0 && report.stats.length > 0;
   const missing = report.missing ?? [];
-  // Cameras have a row and a page but no readings, so they are neither reporting nor missing.
-  const cameras = report.stations.filter((station) => station.tag === 'Camera').length;
-  const reporting = report.stations.length - cameras;
-  const total = report.attempted - cameras;
 
   return (
     <div className="space-y-5">
@@ -50,8 +46,8 @@ export function ExtremesReport({ report }: { report: ExtremeReport }) {
         <p className="mt-4 text-sm">
           {hasMeasured ? (
             <>
-              {reporting} of {total} stations are reporting right now
-              {missing.length > 0 ? `; ${missing.length} are not.` : '.'}
+              {report.attempted} stations.{' '}
+              {missing.length === 0 ? 'All are answering right now.' : `${missing.length} not reporting right now.`}
             </>
           ) : null}
         </p>
