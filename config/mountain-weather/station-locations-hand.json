@@ -49,9 +49,14 @@
       "elevationFt": 3117,
       "basis": "Placed by Bannquet's owner on a map (near Allyn's Lodge, where the resort says the stake is); ground elevation at that point from USGS. The operator publishes no coordinates.",
       "approximate": true
+    },
+    "KILL-BEAR": {
+      "lat": 43.60196,
+      "lon": -72.79437,
+      "elevationFt": 3251,
+      "basis": "Placed by Bannquet's owner on a map (the top of Bear Mountain, where Killington's sensor is); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
     }
   },
-  "none": {
-    "KILL-BEAR": "The owner's pin is at about 2,078 ft, but Killington lists the sensor at 3,262 ft (near the top of Bear Mountain). Held until the right spot is confirmed."
-  }
+  "none": {}
 }
