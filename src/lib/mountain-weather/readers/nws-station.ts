@@ -24,9 +24,13 @@ function loadFactory(stationId: string): () => Promise<SourceResult<NwsStationLa
   const def = nwsStationSourceDef(stationId);
   const url = def.url;
   return async (): Promise<SourceResult<NwsStationLatest>> => {
-    const fetched = await fetchSourceBody(url, 8_000, {
-      accept: 'application/geo+json, application/ld+json',
-    });
+    const options = { accept: 'application/geo+json, application/ld+json' };
+    let fetched = await fetchSourceBody(url, 8_000, options);
+    // One quick retry for a timeout or a server hiccup. A 404 or other 4xx is a real answer.
+    if (!fetched.ok && (fetched.httpStatus == null || fetched.httpStatus === 429 || fetched.httpStatus >= 500)) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      fetched = await fetchSourceBody(url, 8_000, options);
+    }
     if (!fetched.ok && fetched.httpStatus === 404) {
       return {
         status: 'not-in-issuance',

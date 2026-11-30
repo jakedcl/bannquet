@@ -33,9 +33,11 @@ export type MeasuredStation = {
   elevationFt: number | null;
   observedAt: string | null;
   ageMinutes: number | null;
-  temperature: number;
-  windChill: number;
-  windSpeed: number;
+  /** Null when the station sends no temperature. */
+  temperature: number | null;
+  windChill: number | null;
+  /** Null when the station sends a gust but no sustained wind. */
+  windSpeed: number | null;
   windGust: number | null;
 };
 
@@ -76,8 +78,9 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       skip('stale observation');
       continue;
     }
-    if (scalars.tempF === null) {
-      skip('missing temperature');
+    // A station with wind but no temperature still shows its wind; the temperature cells stay blank.
+    if (scalars.tempF === null && scalars.windMph === null && scalars.gustMph === null) {
+      skip('no temperature or wind');
       continue;
     }
     const temp = scalars.tempF;
@@ -90,8 +93,8 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       observedAt: scalars.observedAt,
       ageMinutes: scalars.ageMinutes,
       temperature: temp,
-      windChill: scalars.windChillF ?? temp,
-      windSpeed: scalars.windMph ?? 0,
+      windChill: temp === null ? null : (scalars.windChillF ?? temp),
+      windSpeed: scalars.windMph,
       windGust: scalars.gustMph,
     });
   }

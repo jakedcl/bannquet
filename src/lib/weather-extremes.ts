@@ -17,9 +17,9 @@ export type ExtremeStation = {
   tag: StationTag;
   state: string;
   elevationFt: number | null;
-  temperature: number;
-  windChill: number;
-  windSpeed: number;
+  temperature: number | null;
+  windChill: number | null;
+  windSpeed: number | null;
   windGust: number | null;
   ageMinutes?: number | null;
 };
@@ -45,24 +45,29 @@ export function extremeStatsFromStations(stations: ExtremeStation[]): ExtremeSta
   if (stations.length === 0) return [];
 
   const gust = (s: ExtremeStation) => (s.windGust != null && s.windGust > 0 ? s.windGust : null);
-  const peakWind = (s: ExtremeStation) => Math.max(s.windSpeed, gust(s) ?? 0);
+  const peakWind = (s: ExtremeStation) => Math.max(s.windSpeed ?? 0, gust(s) ?? 0);
 
   const windiest = stations.reduce((max, curr) => (peakWind(curr) > peakWind(max) ? curr : max), stations[0]);
-  const warmest = stations.reduce((max, curr) => (curr.temperature > max.temperature ? curr : max), stations[0]);
-  const coldest = stations.reduce((min, curr) => (curr.windChill < min.windChill ? curr : min), stations[0]);
+  const withTemp = stations.filter((s): s is ExtremeStation & { temperature: number } => s.temperature != null);
+  const withChill = stations.filter((s): s is ExtremeStation & { windChill: number } => s.windChill != null);
+  const warmest = withTemp.reduce<(typeof withTemp)[number] | null>((max, curr) => (!max || curr.temperature > max.temperature ? curr : max), null);
+  const coldest = withChill.reduce<(typeof withChill)[number] | null>((min, curr) => (!min || curr.windChill < min.windChill ? curr : min), null);
 
   const at = (s: ExtremeStation) => ({ location: describeStation(s), stationId: s.stationId, ageMinutes: s.ageMinutes });
   const windGust = gust(windiest);
 
-  return [
-    {
-      label: 'HIGHEST WIND',
-      value: windGust != null && windGust > windiest.windSpeed ? `${windiest.windSpeed} mph, gusts ${windGust}` : `${windiest.windSpeed} mph`,
-      ...at(windiest),
-    },
-    { label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, ...at(warmest) },
-    { label: 'COLDEST FEELS-LIKE', value: `${coldest.windChill}°F`, ...at(coldest) },
-  ];
+  const sustained = windiest.windSpeed;
+  const windValue =
+    sustained == null
+      ? `gusts ${windGust} mph`
+      : windGust != null && windGust > sustained
+        ? `${sustained} mph, gusts ${windGust}`
+        : `${sustained} mph`;
+
+  const out: ExtremeStat[] = [{ label: 'HIGHEST WIND', value: windValue, ...at(windiest) }];
+  if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, ...at(warmest) });
+  if (coldest) out.push({ label: 'COLDEST FEELS-LIKE', value: `${coldest.windChill}°F`, ...at(coldest) });
+  return out;
 }
 
 export async function loadWeatherExtremes(): Promise<ExtremeReport> {

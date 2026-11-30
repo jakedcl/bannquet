@@ -34,25 +34,29 @@ function columns(): DataColumn<ExtremeStation>[] {
       id: 'temp',
       header: 'Temp',
       align: 'right',
-      sortValue: (row) => row.temperature,
-      cell: (row) => `${row.temperature}°F`,
+      sortValue: (row) => row.temperature ?? -999,
+      cell: (row) => (row.temperature == null ? '—' : `${row.temperature}°F`),
     },
     {
       id: 'wind',
       header: 'Wind',
       align: 'right',
-      sortValue: (row) => row.windSpeed,
+      sortValue: (row) => row.windSpeed ?? row.windGust ?? -1,
       cell: (row) =>
-        row.windGust != null && row.windGust > row.windSpeed
-          ? `${row.windSpeed} mph · gust ${row.windGust}`
-          : `${row.windSpeed} mph`,
+        row.windSpeed == null
+          ? row.windGust != null
+            ? `gust ${row.windGust} mph`
+            : '—'
+          : row.windGust != null && row.windGust > row.windSpeed
+            ? `${row.windSpeed} mph · gust ${row.windGust}`
+            : `${row.windSpeed} mph`,
     },
     {
       id: 'chill',
       header: 'Feels like',
       align: 'right',
-      sortValue: (row) => row.windChill,
-      cell: (row) => `${row.windChill}°F`,
+      sortValue: (row) => row.windChill ?? -999,
+      cell: (row) => (row.windChill == null ? '—' : `${row.windChill}°F`),
     },
   ];
 }

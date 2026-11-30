@@ -49,3 +49,20 @@ test('missing wind gust stays plain', () => {
 test('no stations, no stats', () => {
   assert.deepEqual(extremeStatsFromStations([]), []);
 });
+
+test('a station with only a gust can win wind but never temperature or feels-like', () => {
+  const mansfield: ExtremeStation = {
+    stationId: 'MMNV1', name: 'Mount Mansfield', tag: 'Summit', state: 'VT', elevationFt: 3891,
+    temperature: null, windChill: null, windSpeed: null, windGust: 51,
+  };
+  const stats = byLabel([saranac, mansfield]);
+  assert.equal(stats['HIGHEST WIND'].value, 'gusts 51 mph');
+  assert.match(stats['HIGHEST WIND'].location, /Mount Mansfield/);
+  assert.match(stats['HIGHEST TEMP'].location, /Saranac Lake/);
+  assert.match(stats['COLDEST FEELS-LIKE'].location, /Saranac Lake/);
+});
+
+test('with no temperatures anywhere only the wind line remains', () => {
+  const windOnly: ExtremeStation = { ...saranac, temperature: null, windChill: null };
+  assert.deepEqual(extremeStatsFromStations([windOnly]).map((s) => s.label), ['HIGHEST WIND']);
+});

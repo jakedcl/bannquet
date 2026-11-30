@@ -15,7 +15,6 @@
     "NGC51": "Greenville, NY",
 
     "KHIE": "Whitefield",
-    "K1P1": "Plymouth",
     "KAFN": "Jaffrey",
     "WVVN3": "Waterville Valley",
     "GHNN3": "Gorham",
@@ -48,6 +47,7 @@
     "LMTN6": "Esopus Creek near Lomontville: a river gauge",
     "BLTN3": "Saco River at Bartlett: a river gauge (fishing covers it)",
     "WRSV1": "Waterbury Reservoir: a reservoir gauge",
-    "OSLN3": "Ossipee Lake: a lake gauge, listed at an impossible 4,192 ft"
+    "OSLN3": "Ossipee Lake: a lake gauge, listed at an impossible 4,192 ft",
+    "K1P1": "Plymouth airport: sends wind only, no temperature in the last week"
   }
 }
