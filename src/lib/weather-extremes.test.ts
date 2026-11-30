@@ -78,3 +78,13 @@ test('when every reading is old they still rank, and each line carries its age',
   const stats = extremeStatsFromStations([old]);
   assert.equal(stats[0]?.ageMinutes, 118);
 });
+
+test('on an exact tie the newer reading wins, whatever the list order', () => {
+  const older: ExtremeStation = { ...washington, stationId: 'KMWN', name: 'Mount Washington (NWS station)', ageMinutes: 60 };
+  const newest: ExtremeStation = { ...washington, stationId: 'SUMT', name: 'Mount Washington (Observatory tower)', ageMinutes: 1 };
+  for (const order of [[older, newest], [newest, older]]) {
+    const stats = byLabel(order);
+    assert.equal(stats['HIGHEST WIND'].stationId, 'SUMT');
+    assert.equal(stats['COLDEST FEELS-LIKE'].stationId, 'SUMT');
+  }
+});

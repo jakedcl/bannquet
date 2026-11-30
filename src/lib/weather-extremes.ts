@@ -57,11 +57,16 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   const gust = (s: ExtremeStation) => (s.windGust != null && s.windGust > 0 ? s.windGust : null);
   const peakWind = (s: ExtremeStation) => Math.max(s.windSpeed ?? 0, gust(s) ?? 0);
 
-  const windiest = stations.reduce((max, curr) => (peakWind(curr) > peakWind(max) ? curr : max), stations[0]);
+  // On an exact tie the newer reading wins, so list order never decides a headline.
+  const newer = (a: ExtremeStation, b: ExtremeStation) => (a.ageMinutes ?? Infinity) < (b.ageMinutes ?? Infinity);
+  const beats = (a: number, b: number, curr: ExtremeStation, max: ExtremeStation, higherWins = true) =>
+    a === b ? newer(curr, max) : higherWins ? a > b : a < b;
+
+  const windiest = stations.reduce((max, curr) => (beats(peakWind(curr), peakWind(max), curr, max) ? curr : max), stations[0]);
   const withTemp = stations.filter((s): s is ExtremeStation & { temperature: number } => s.temperature != null);
   const withChill = stations.filter((s): s is ExtremeStation & { windChill: number } => s.windChill != null);
-  const warmest = withTemp.reduce<(typeof withTemp)[number] | null>((max, curr) => (!max || curr.temperature > max.temperature ? curr : max), null);
-  const coldest = withChill.reduce<(typeof withChill)[number] | null>((min, curr) => (!min || curr.windChill < min.windChill ? curr : min), null);
+  const warmest = withTemp.reduce<(typeof withTemp)[number] | null>((max, curr) => (!max || beats(curr.temperature, max.temperature, curr, max) ? curr : max), null);
+  const coldest = withChill.reduce<(typeof withChill)[number] | null>((min, curr) => (!min || beats(curr.windChill, min.windChill, curr, min, false) ? curr : min), null);
 
   const at = (s: ExtremeStation) => ({ location: describeStation(s), stationId: s.stationId, ageMinutes: s.ageMinutes });
   const windGust = gust(windiest);
