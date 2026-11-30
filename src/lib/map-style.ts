@@ -14,6 +14,7 @@ import {
   type BasemapId,
 } from './map';
 import type { Map as MlMap } from 'maplibre-gl';
+import { DEPTH_LAYER_IDS } from './map-depth';
 import { hybridUnderlayLayers } from './map-hybrid-layers';
 
 type StyleLayer = { id: string; type: string; source?: string; minzoom?: number; paint?: Record<string, unknown>; [key: string]: unknown };
@@ -323,7 +324,12 @@ function attachHybridRasters(style: StyleSpec, baseLayers: StyleLayer[]): StyleS
 }
 
 function isOverlayAnchorLayer(id: string): boolean {
-  return id !== RASTER_ID && id !== HYBRID_QUADS_LAYER && !TOPO_RASTER_LAYER_IDS.has(id);
+  return (
+    id !== RASTER_ID &&
+    id !== HYBRID_QUADS_LAYER &&
+    !TOPO_RASTER_LAYER_IDS.has(id) &&
+    !DEPTH_LAYER_IDS.has(id)
+  );
 }
 
 export function rasterBeforeLayerId(layers: LayerRef[]): string | undefined {

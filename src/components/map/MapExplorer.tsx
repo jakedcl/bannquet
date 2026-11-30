@@ -4,6 +4,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import dynamic from 'next/dynamic';
 import { LayersIcon } from '@/components/hub/Icons';
 import { BASEMAPS, BASEMAP_LABELS, normalizeBasemap, type BasemapId } from '@/lib/map';
+import { DEPTH_OVERLAY_NOTE } from '@/lib/map-depth';
 import {
   emptyFilters,
   exploreData,
@@ -93,6 +94,7 @@ export function MapExplorer({ points, lines, initialSelection }: {
     typeof window === 'undefined' ? DEFAULT_BASEMAP : savedBasemap(),
   );
   const [layersOpen, setLayersOpen] = useState(false);
+  const [depth, setDepth] = useState(false);
   const controlsRef = useRef<HTMLDivElement | null>(null);
 
   const setBasemap = (next: BasemapId) => {
@@ -258,6 +260,7 @@ export function MapExplorer({ points, lines, initialSelection }: {
             onPile={openPile}
             pile={pile}
             basemap={basemap}
+            depth={depth}
             threeD={threeD}
             onThreeDGesture={onThreeDGesture}
             onUserPan={lowerSheet}
@@ -297,9 +300,29 @@ export function MapExplorer({ points, lines, initialSelection }: {
                       {BASEMAP_LABELS[id]}
                     </button>
                   ))}
+                  <div className="mx-1 my-0.5 h-px bg-hairline" role="separator" />
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={depth}
+                    onClick={() => setDepth((on) => !on)}
+                    className={`btn flex min-h-11 items-center !px-3 !py-0 text-left text-sm font-bold uppercase ${depth ? 'btn-yellow' : 'text-ink'}`}
+                  >
+                    Depth
+                  </button>
+                  <p className="px-2 pb-1 pt-0.5 text-left text-caption leading-snug text-ink-2">{DEPTH_OVERLAY_NOTE}</p>
                 </div>
               ) : null}
             </div>
+            <button
+              type="button"
+              aria-pressed={depth}
+              aria-label={depth ? 'Turn off depth overlay' : 'Turn on depth overlay'}
+              onClick={() => setDepth((on) => !on)}
+              className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-xs font-bold leading-none ${depth ? 'btn-yellow' : 'text-ink'}`}
+            >
+              Depth
+            </button>
             <button
               type="button"
               aria-pressed={threeD}

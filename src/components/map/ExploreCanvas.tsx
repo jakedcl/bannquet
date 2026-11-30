@@ -25,6 +25,7 @@ import {
 import { fitNortheastHomeView } from '@/lib/map-view';
 import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
+import { applyDepthOverlay } from '@/lib/map-depth';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
 import {
   ensureUsgsRasterOnMap,
@@ -81,6 +82,7 @@ type Props = {
   onPile: (members: PileMember[]) => void;
   pile: PileMember[] | null;
   basemap: BasemapId;
+  depth: boolean;
   threeD: boolean;
   /** The person tilted the map by hand while 3D was off. */
   onThreeDGesture: () => void;
@@ -379,10 +381,10 @@ function renderMarkers(map: MlMap, ctx: MarkerCtx, markers: Map<string, Marker>,
   });
 }
 
-function syncAttribution(map: MlMap, basemap: BasemapId, threeD: boolean) {
+function syncAttribution(map: MlMap, basemap: BasemapId, threeD: boolean, depth: boolean) {
   const inner = map.getContainer().querySelector('.maplibregl-ctrl-attrib-inner');
   if (!inner) return;
-  inner.textContent = mapCreditLine(basemap, map.getCenter(), { terrain3d: threeD });
+  inner.textContent = mapCreditLine(basemap, map.getCenter(), { terrain3d: threeD, depth });
 }
 
 function openDefaultView(map: MlMap, bottomInset: number) {
@@ -390,7 +392,7 @@ function openDefaultView(map: MlMap, bottomInset: number) {
 }
 
 export function ExploreCanvas(props: Props) {
-  const { items, lines, selection, highlight, pile, basemap, threeD, bottomInset, scrub } = props;
+  const { items, lines, selection, highlight, pile, basemap, depth, threeD, bottomInset, scrub } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const readyRef = useRef(false);
@@ -502,6 +504,11 @@ export function ExploreCanvas(props: Props) {
         runOverlays();
         map.once('idle', runOverlays);
       }
+      try {
+        applyDepthOverlay(map, p.depth, window.location.origin);
+      } catch {
+        /* optional overlay */
+      }
       addOverlay(map, p.lines, p.threeD);
       (map.getSource(PINS) as GeoJSONSource | undefined)?.setData(pinsGeoJson(p.items));
       selectedRouteRef.current = null;
@@ -509,14 +516,15 @@ export function ExploreCanvas(props: Props) {
       syncSelectedRoute(map, p.selection);
       syncActivePin(map, p.selection, p.highlight);
       readyRef.current = true;
-      syncAttribution(map, p.basemap, p.threeD);
+      syncAttribution(map, p.basemap, p.threeD, p.depth);
       map.once('idle', () => {
         try {
           ensureUsgsRasterOnMap(map, latest.current.basemap);
+          applyDepthOverlay(map, latest.current.depth, window.location.origin);
         } catch {
           /* optional */
         }
-        syncAttribution(map, latest.current.basemap, latest.current.threeD);
+        syncAttribution(map, latest.current.basemap, latest.current.threeD, latest.current.depth);
       });
       if (!firstLoad) return;
       firstLoad = false;
@@ -588,7 +596,7 @@ export function ExploreCanvas(props: Props) {
     map.on('moveend', () => {
       renderMarkers(map, markerCtx(), markersRef.current, false);
       const now = latest.current;
-      syncAttribution(map, now.basemap, now.threeD);
+      syncAttribution(map, now.basemap, now.threeD, now.depth);
     });
     map.on('dragstart', (event) => {
       if (event.originalEvent) latest.current.onUserPan();
@@ -643,8 +651,19 @@ export function ExploreCanvas(props: Props) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
-    syncAttribution(map, basemap, threeD);
-  }, [basemap, threeD]);
+    syncAttribution(map, basemap, threeD, depth);
+  }, [basemap, threeD, depth]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    try {
+      applyDepthOverlay(map, depth, window.location.origin);
+    } catch {
+      /* optional */
+    }
+    syncAttribution(map, basemap, threeD, depth);
+  }, [depth, basemap, threeD]);
 
   // 3D.
   const firstThreeD = useRef(true);
@@ -659,8 +678,8 @@ export function ExploreCanvas(props: Props) {
     gestureRef.current = false;
     if (threeD) applyTerrain(map, true, ease);
     else applyTerrain(map, false, true);
-    syncAttribution(map, basemap, threeD);
-  }, [threeD, basemap]);
+    syncAttribution(map, basemap, threeD, depth);
+  }, [threeD, basemap, depth]);
 
   // Lines and markers follow the pills.
   useEffect(() => {

@@ -29,6 +29,8 @@ export const ESRI_WORLD_IMAGERY_ATTRIBUTION =
 /** @deprecated Use ESRI_WORLD_IMAGERY_TILES. */
 export const USGS_IMAGERY_TILES = ESRI_WORLD_IMAGERY_TILES;
 
+import { DEPTH_ATTRIBUTION_LINE } from './map-depth';
+
 export const MAP_LOADING_BACKGROUND = '#d4cfc4';
 
 export const TERRARIUM_TILES =
@@ -54,7 +56,7 @@ export function pointInUsgsBounds(lng: number, lat: number): boolean {
 export function mapCreditLine(
   basemap: BasemapId,
   center: { lng: number; lat: number },
-  opts?: { terrain3d?: boolean },
+  opts?: { terrain3d?: boolean; depth?: boolean },
 ): string {
   const inUs = pointInUsgsBounds(center.lng, center.lat);
   let line: string;
@@ -68,6 +70,7 @@ export function mapCreditLine(
     line = BASEMAP_ATTRIBUTION.hybrid;
   }
   if (opts?.terrain3d) line = `${line}. ${TERRAIN_ATTRIBUTION}`;
+  if (opts?.depth) line = `${line}. ${DEPTH_ATTRIBUTION_LINE}`;
   return line;
 }
 
