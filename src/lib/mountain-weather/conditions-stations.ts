@@ -26,6 +26,7 @@ type Config = {
   summit: string[];
   names: Record<string, string>;
   exclude: Record<string, string>;
+  extraNws: Record<string, { name?: string; tag?: StationTag; state?: string; elevationFt?: number }>;
   mesonet: Record<string, { name?: string; tag?: StationTag }>;
 };
 
@@ -55,7 +56,7 @@ export function stationTag(stationId: string, network: string | null): StationTa
   return network === 'ASOS/AWOS airport' ? 'Airport' : 'Weather station';
 }
 
-/** Bound stations that have a name and are not excluded. */
+/** Bound stations that have a name and are not excluded, plus the extra NWS stations in the config. */
 export function conditionsStations(): ConditionsStation[] {
   const out: ConditionsStation[] = [];
   for (const stationId of boundStationIds()) {
@@ -70,6 +71,17 @@ export function conditionsStations(): ConditionsStation[] {
       tag: stationTag(stationId, meta.network),
       state: meta.state ?? '',
       elevationFt: meta.elevationFt,
+    });
+  }
+  for (const [stationId, extra] of Object.entries(CONFIG.extraNws)) {
+    if (stationId === 'note' || !extra.name) continue;
+    out.push({
+      source: 'NWS',
+      stationId,
+      name: extra.name,
+      tag: extra.tag ?? 'Weather station',
+      state: extra.state ?? '',
+      elevationFt: extra.elevationFt ?? null,
     });
   }
   return out;

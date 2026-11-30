@@ -45,5 +45,7 @@ test('a station is described by what it is and how high it sits', () => {
 });
 
 test('bound stations are all accounted for', () => {
-  assert.equal(conditionsStations().length + boundStationIds().filter(isExcludedStation).length, boundStationIds().length);
+  const bound = new Set(boundStationIds());
+  const fromBindings = conditionsStations().filter((station) => bound.has(station.stationId));
+  assert.equal(fromBindings.length + boundStationIds().filter(isExcludedStation).length, boundStationIds().length);
 });

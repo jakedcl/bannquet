@@ -51,6 +51,21 @@
     "OSLN3": "Ossipee Lake: a lake gauge, listed at an impossible 4,192 ft",
     "K1P1": "Plymouth airport: sends wind only, no temperature in the last week"
   },
+  "extraNws": {
+    "note": "NWS stations that are not bound to any place page but are worth showing here. Elevation is from the NWS station catalog.",
+    "UVM04": {
+      "name": "Mount Mansfield west side (UVM)",
+      "tag": "Mountainside",
+      "state": "VT",
+      "elevationFt": 2678
+    },
+    "UVM06": {
+      "name": "Mount Mansfield east side (UVM)",
+      "tag": "Mountainside",
+      "state": "VT",
+      "elevationFt": 2840
+    }
+  },
   "mesonet": {
     "note": "Mount Washington Observatory Regional Mesonet (nhmesonet.org). Tag: Summit = on the summit; Mountainside = on a mountain, below the summit; Weather station = a town, base or valley site. Stations not listed here are not shown.",
     "SUMT": {
