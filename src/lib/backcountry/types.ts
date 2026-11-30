@@ -5,6 +5,7 @@ export const BACKCOUNTRY_KINDS = [
   'hut',
   'campsite',
   'firetower',
+  'trailhead',
   'parking',
   'vista',
 ] as const;

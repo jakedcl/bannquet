@@ -24,7 +24,10 @@ describe('backcountry regional loaders', { skip: !hasNetwork }, () => {
     ]);
     assert.ok((franconia.counts.trail ?? 0) >= 20, 'GRANIT trails Franconia');
     assert.ok(
-      (franconia.counts.shelter ?? 0) + (franconia.counts.parking ?? 0) + (franconia.counts.hut ?? 0) >= 3,
+      (franconia.counts.shelter ?? 0)
+        + (franconia.counts.trailhead ?? 0)
+        + (franconia.counts.parking ?? 0)
+        + (franconia.counts.hut ?? 0) >= 3,
       'GRANIT facilities Franconia',
     );
     assert.ok((pres.counts.trail ?? 0) >= 30, 'GRANIT trails Presidentials');
@@ -52,7 +55,10 @@ describe('backcountry regional loaders', { skip: !hasNetwork }, () => {
     ]);
     assert.ok((greens.counts.trail ?? 0) >= 5, 'VT ANR hike routes');
     assert.ok(
-      (greens.counts.shelter ?? 0) + (greens.counts.hut ?? 0) + (greens.counts.parking ?? 0) >= 3,
+      (greens.counts.shelter ?? 0)
+        + (greens.counts.hut ?? 0)
+        + (greens.counts.trailhead ?? 0)
+        + (greens.counts.parking ?? 0) >= 3,
       'VT recreation sites',
     );
     assert.ok((vtAt.counts.trail ?? 0) >= 3);

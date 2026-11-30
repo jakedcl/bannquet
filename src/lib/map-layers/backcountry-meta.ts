@@ -6,6 +6,7 @@ const SHELTER_COLOR = '#6b4a2e';
 const HUT_COLOR = '#7a5838';
 const CAMPSITE_COLOR = '#c45c26';
 const FIRETOWER_COLOR = '#9a2d2d';
+const TRAILHEAD_COLOR = '#3d3d5c';
 const PARKING_COLOR = '#4a4a6a';
 const VISTA_COLOR = '#1a6b8a';
 const BOUNDARY_COLOR = '#5a3d2e';
@@ -26,7 +27,8 @@ export const BACKCOUNTRY_LEGEND_ENTRIES: BackcountryLegendEntry[] = [
   { id: 'hut', label: 'Hut / lodge', color: HUT_COLOR, variant: 'dot' },
   { id: 'campsite', label: 'Primitive campsite', color: CAMPSITE_COLOR, variant: 'dot' },
   { id: 'firetower', label: 'Fire tower / lookout', color: FIRETOWER_COLOR, variant: 'dot' },
-  { id: 'parking', label: 'Trailhead parking', color: PARKING_COLOR, variant: 'dot' },
+  { id: 'trailhead', label: 'Trailhead', color: TRAILHEAD_COLOR, variant: 'dot' },
+  { id: 'parking', label: 'Parking', color: PARKING_COLOR, variant: 'dot' },
   { id: 'vista', label: 'Scenic vista', color: VISTA_COLOR, variant: 'dot' },
 ];
 
@@ -37,6 +39,7 @@ export const BACKCOUNTRY_KIND_PAINT: Record<BackcountryKind | 'park_boundary', {
   hut: { color: HUT_COLOR, radius: 5.5 },
   campsite: { color: CAMPSITE_COLOR, radius: 4.5 },
   firetower: { color: FIRETOWER_COLOR, radius: 5.5 },
+  trailhead: { color: TRAILHEAD_COLOR, radius: 4.5 },
   parking: { color: PARKING_COLOR, radius: 4 },
   vista: { color: VISTA_COLOR, radius: 4.5 },
   park_boundary: { color: BOUNDARY_COLOR },
@@ -56,6 +59,7 @@ export const BACKCOUNTRY_POINT_KINDS = [
   'hut',
   'campsite',
   'firetower',
+  'trailhead',
   'parking',
   'vista',
 ] as const satisfies BackcountryKind[];
@@ -85,3 +89,6 @@ export const BACKCOUNTRY_LAYER_IDS = new Set([
 export const BACKCOUNTRY_POINT_MIN_ZOOM = 8;
 export const BACKCOUNTRY_TRAIL_MIN_ZOOM = 10;
 export const BACKCOUNTRY_PUBLIC_LAND_MIN_ZOOM = 7;
+
+/** Shown in the UI when the map is below trail detail zoom. */
+export const BACKCOUNTRY_ZOOM_HINT_TRAILS = BACKCOUNTRY_TRAIL_MIN_ZOOM;

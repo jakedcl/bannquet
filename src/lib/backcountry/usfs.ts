@@ -13,7 +13,7 @@ const FOREST_FILTER = "security_id IN ('0922','0920')";
 const TRAIL_WHERE = `${FOREST_FILTER} AND (terra_motorized='N' OR terra_motorized IS NULL)`;
 
 const SITE_KIND: Record<string, BackcountryKind> = {
-  TRAILHEAD: 'parking',
+  TRAILHEAD: 'trailhead',
   CAMPGROUND: 'campsite',
   'CAMPING AREA': 'campsite',
   'OBSERVATION SITE': 'vista',

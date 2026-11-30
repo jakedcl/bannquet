@@ -96,6 +96,8 @@ type Props = {
   /** The person dragged the map (not a move the app made). */
   onUserPan: () => void;
   onMapError: () => void;
+  /** Current map zoom (for backcountry zoom hints). */
+  onMapZoom?: (zoom: number) => void;
   /** How much of the bottom of the map the phone sheet covers, so the selection stays clear of it. */
   bottomInset: number;
   /** A spot along the open route (from dragging along its elevation profile). */
@@ -579,6 +581,7 @@ export function ExploreCanvas(props: Props) {
       } else {
         openDefaultView(map, p.bottomInset);
       }
+      latest.current.onMapZoom?.(map.getZoom());
       const limit = panLimit(p.data.items.map((item) => [item.lng, item.lat] as [number, number]));
       map.setMaxBounds(limit);
       if (p.threeD) applyTerrain(map, true, true);
@@ -649,6 +652,7 @@ export function ExploreCanvas(props: Props) {
       renderMarkers(map, markerCtx(), markersRef.current, false);
       const now = latest.current;
       syncAttribution(map, now.basemap, now.threeD);
+      now.onMapZoom?.(map.getZoom());
     });
     map.on('dragstart', (event) => {
       if (event.originalEvent) latest.current.onUserPan();

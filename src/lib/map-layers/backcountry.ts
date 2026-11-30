@@ -4,10 +4,19 @@ import {
   type MapLayerMouseEvent,
   Popup as MlPopup,
 } from 'maplibre-gl';
+import { mergeBackcountryLoads, type SplitBackcountryCollections } from '@/lib/backcountry/backcountry-merge';
 import { backcountrySourcesForBbox } from '@/lib/backcountry/source-routing';
+import {
+  AT_INFO_URL,
+  MA_DCR_INFO_URL,
+  NH_GRANIT_INFO_URL,
+  PAD_US_INFO_URL,
+  USFS_INFO_URL,
+  VT_ANR_INFO_URL,
+} from '@/lib/backcountry/sources';
 import type { BackcountryApiSourceId } from '@/lib/backcountry/sources';
-import type { BackcountryKind } from '@/lib/backcountry/types';
 import type { BackcountryLoadResult } from '@/lib/backcountry/load-result';
+import { NY_DEC_INFO_URL } from '@/lib/backcountry/ny-dec';
 import {
   BACKCOUNTRY_AT_TRAIL_LAYER,
   BACKCOUNTRY_AT_TRAIL_SOURCE,
@@ -49,9 +58,10 @@ type FetchState = {
 const stateByMap = new WeakMap<MlMap, FetchState>();
 
 function overlayBeforeId(map: MlMap): string | undefined {
+  // Draw above community routes so trails and sites stay clickable; pins stay on top.
   return (
     map.getLayer('explore-pin-hit')?.id ??
-    map.getLayer('explore-route-casing')?.id ??
+    map.getLayer('explore-pin-dot')?.id ??
     map.getStyle().layers?.find((layer) => layer.id.startsWith('explore-'))?.id
   );
 }
@@ -70,90 +80,61 @@ const KIND_LABELS: Record<string, string> = {
   hut: 'Hut / lodge',
   campsite: 'Primitive campsite',
   firetower: 'Fire tower / lookout',
-  parking: 'Trailhead parking',
+  trailhead: 'Trailhead',
+  parking: 'Parking',
   vista: 'Scenic vista',
   park_boundary: 'Park boundary',
 };
 
+const SOURCE_INFO_HREF: Record<string, string> = {
+  'ny-dec': NY_DEC_INFO_URL,
+  nh: NH_GRANIT_INFO_URL,
+  vt: VT_ANR_INFO_URL,
+  ma: MA_DCR_INFO_URL,
+  at: AT_INFO_URL,
+  usfs: USFS_INFO_URL,
+  'pad-us': PAD_US_INFO_URL,
+};
+
+const GENERIC_POINT_NAMES = new Set([
+  'site',
+  'trailhead',
+  'parking',
+  'trail',
+  'recreation site',
+  'feature',
+  'lean-to',
+  'shelter',
+]);
+
+function popupTitle(properties: Record<string, string>): string {
+  const raw = (properties.name ?? '').trim();
+  if (raw && !GENERIC_POINT_NAMES.has(raw.toLowerCase())) return raw;
+  const kind = properties.kind ? (KIND_LABELS[properties.kind] ?? properties.kind) : 'Feature';
+  return kind;
+}
+
 function popupContent(properties: Record<string, string>): HTMLElement {
   const root = document.createElement('div');
   root.className = 'space-y-1 text-sm';
-  line(root, properties.name || 'Feature', 'pr-6 font-bold');
+  line(root, popupTitle(properties), 'pr-6 font-bold');
   const kind = properties.kind ? (KIND_LABELS[properties.kind] ?? properties.kind) : '';
   if (kind) line(root, kind, 'text-ink-2');
   const source = properties.source ?? '';
   const state = properties.state ?? '';
   const meta = [state, source].filter(Boolean).join(' · ');
   if (meta) line(root, meta, 'text-caption text-ink-2');
-  if (properties.href) {
+  const href = properties.href || (source ? SOURCE_INFO_HREF[source] : '');
+  if (href) {
     const link = document.createElement('a');
-    link.href = properties.href;
+    link.href = href;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.className = 'block font-bold underline';
-    link.textContent = 'More info';
+    link.textContent = 'Source info';
     root.append(link);
   }
   return root;
-}
-
-type SplitCollections = {
-  trails: GeoJSON.Feature[];
-  atTrails: GeoJSON.Feature[];
-  boundaries: GeoJSON.Feature[];
-  publicLand: GeoJSON.Feature[];
-  points: Record<Exclude<BackcountryKind, 'trail' | 'at_trail'>, GeoJSON.Feature[]>;
-};
-
-function emptyPoints(): SplitCollections['points'] {
-  return {
-    shelter: [],
-    hut: [],
-    campsite: [],
-    firetower: [],
-    parking: [],
-    vista: [],
-  };
-}
-
-function mergeResults(
-  loaded: { source: BackcountryApiSourceId; body: BackcountryLoadResult }[],
-): SplitCollections {
-  const split: SplitCollections = {
-    trails: [],
-    atTrails: [],
-    boundaries: [],
-    publicLand: [],
-    points: emptyPoints(),
-  };
-  for (const { body } of loaded) {
-    for (const feature of body.features) {
-      const kind = feature.properties?.kind;
-      if (kind === 'trail') split.trails.push(feature);
-      else if (kind === 'at_trail') split.atTrails.push(feature);
-      else if (kind === 'park_boundary') split.boundaries.push(feature);
-      else if (kind === 'public_land') split.publicLand.push(feature);
-      else if (kind && kind in split.points) {
-        split.points[kind as keyof typeof split.points].push(feature);
-      }
-    }
-  }
-
-  const nhTrails = split.trails.some((f) => f.properties?.source === 'nh');
-  const vtTrails = split.trails.some((f) => f.properties?.source === 'vt');
-  const maTrails = split.trails.some((f) => f.properties?.source === 'ma');
-  if (nhTrails || vtTrails || maTrails) {
-    split.trails = split.trails.filter((f) => {
-      const props = f.properties;
-      if (!props || props.source !== 'usfs') return true;
-      if (nhTrails && props.state === 'NH') return false;
-      if (vtTrails && props.state === 'VT') return false;
-      if (maTrails && props.state === 'MA') return false;
-      return true;
-    });
-  }
-
-  return split;
 }
 
 function ensureLayers(map: MlMap): void {
@@ -326,7 +307,7 @@ function attachInteractions(map: MlMap): void {
   }
 }
 
-function applyData(map: MlMap, split: SplitCollections): void {
+function applyData(map: MlMap, split: SplitBackcountryCollections): void {
   (map.getSource(BACKCOUNTRY_PUBLIC_LAND_SOURCE) as GeoJSONSource | undefined)?.setData({
     type: 'FeatureCollection',
     features: split.publicLand,
@@ -383,7 +364,7 @@ async function fetchViewport(map: MlMap, origin: string): Promise<void> {
       }),
     );
     if (abort.signal.aborted) return;
-    applyData(map, mergeResults(loaded));
+    applyData(map, mergeBackcountryLoads(loaded));
   } catch {
     /* aborted or offline */
   }

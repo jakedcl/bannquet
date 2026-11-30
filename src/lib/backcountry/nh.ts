@@ -16,7 +16,7 @@ import type { BackcountryFeatureProperties, BackcountryKind } from './types';
 import type { BackcountryLoadOptions } from './ny-dec';
 
 const POINT_KIND: Record<string, BackcountryKind> = {
-  Trailhead: 'parking',
+  Trailhead: 'trailhead',
   Parking: 'parking',
   Shelter: 'shelter',
   'Hut/Lodge/Cabin': 'hut',

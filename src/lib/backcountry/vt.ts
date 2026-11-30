@@ -16,7 +16,7 @@ const REC_WHERE =
 function siteKind(stype: string, name: string): BackcountryKind | null {
   switch (stype) {
     case 'Trailhead':
-      return 'parking';
+      return 'trailhead';
     case 'Trail Shelter':
       return /lodge|hut|cabin/i.test(name) ? 'hut' : 'shelter';
     case 'Vista':

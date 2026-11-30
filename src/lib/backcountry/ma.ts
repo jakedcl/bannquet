@@ -23,8 +23,9 @@ const POINT_TYPES = "TYPE IN ('Parking Area','Trailhead','Vista','Shelter')";
 function pointKind(type: string): BackcountryKind | null {
   switch (type) {
     case 'Parking Area':
-    case 'Trailhead':
       return 'parking';
+    case 'Trailhead':
+      return 'trailhead';
     case 'Vista':
       return 'vista';
     case 'Shelter':
