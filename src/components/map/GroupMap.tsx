@@ -30,7 +30,7 @@ import {
 } from '@/lib/map';
 import { ensureContourDem } from '@/lib/map-contour';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
-import { hybridBasemapWithoutLabels, styleForBasemap, usgsRasterOnlyStyle } from '@/lib/map-style';
+import { ensureUsgsRasterOnMap, hybridBasemapWithoutLabels, styleForBasemap, usgsRasterOnlyStyle } from '@/lib/map-style';
 import { USGS_IMAGERY_TILES, USGS_TOPO_TILES } from '@/lib/map';
 import { fitNortheastHomeView } from '@/lib/map-view';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
@@ -253,7 +253,9 @@ export default function GroupMap({
         libertyStyleRef.current = raw;
         const sharedDem =
           basemap === 'hybrid' ? ensureContourDem(terrainTiles).sharedDemProtocolUrl : undefined;
-        map.setStyle(styleForBasemap(raw, basemap, terrainTiles, sharedDem) as StyleSpecification);
+        map.setStyle(styleForBasemap(raw, basemap, terrainTiles, sharedDem) as StyleSpecification, {
+          diff: false,
+        });
       } catch {
         if (cancelled) return;
         if (basemap === 'hybrid') {
@@ -285,6 +287,11 @@ export default function GroupMap({
     if (!map) return;
 
     const draw = () => {
+      try {
+        ensureUsgsRasterOnMap(map, basemap);
+      } catch {
+        /* repaired on the next style load */
+      }
       const origin = window.location.origin;
       if (basemap === 'hybrid') {
         try {

@@ -55,7 +55,11 @@ export function applyHybridTopoOverlays(
   map.addLayer(contourLineLayer(), before);
   map.addLayer(contourLabelLayer(), before);
 
-  const openmaptiles = libertyStyle?.sources?.openmaptiles ? 'openmaptiles' : null;
+  const openmaptiles = map.getSource('openmaptiles')
+    ? 'openmaptiles'
+    : libertyStyle?.sources?.openmaptiles
+      ? 'openmaptiles'
+      : null;
   if (openmaptiles && libertyStyle) {
     if (!map.getLayer('bannquet-hybrid-trails')) {
       map.addLayer(hybridTrailLayer(openmaptiles), before);

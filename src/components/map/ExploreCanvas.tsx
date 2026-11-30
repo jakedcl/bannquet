@@ -26,7 +26,12 @@ import { fitNortheastHomeView } from '@/lib/map-view';
 import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
-import { hybridBasemapWithoutLabels, styleForBasemap, usgsRasterOnlyStyle } from '@/lib/map-style';
+import {
+  ensureUsgsRasterOnMap,
+  hybridBasemapWithoutLabels,
+  styleForBasemap,
+  usgsRasterOnlyStyle,
+} from '@/lib/map-style';
 import { canUseWebGl2 } from '@/lib/map-webgl';
 import { nearestTrack, type TrackCandidate } from '@/lib/nearest-line';
 import {
@@ -90,15 +95,12 @@ const SKY = {
   'fog-ground-blend': 0.2,
 } as const;
 
-const styleCache = new Map<BasemapId, Promise<StyleSpecification | string>>();
 const libertyStyleCache = new Map<BasemapId, StyleSpecification>();
 
 const terrainTileUrl = () => `${window.location.origin}/api/terrain/{z}/{x}/{y}`;
 
-/** Fetches OpenFreeMap once, then composes Satellite / Topo / Hybrid (cached). */
+/** Fetches OpenFreeMap once, then composes Satellite / Topo / Hybrid. */
 function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> {
-  const cached = styleCache.get(basemap);
-  if (cached) return cached;
   const terrainTiles = terrainTileUrl();
   const next = fetch(OPENFREEMAP_STYLE_URL)
     .then((response) => {
@@ -112,7 +114,6 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
       return styleForBasemap(raw as never, basemap, terrainTiles, sharedDem) as unknown as StyleSpecification;
     })
     .catch(() => {
-      styleCache.delete(basemap);
       if (basemap === 'hybrid') {
         const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
         return hybridBasemapWithoutLabels(terrainTiles, sharedDem) as unknown as StyleSpecification;
@@ -121,7 +122,6 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
       if (basemap === 'satellite') return usgsRasterOnlyStyle(USGS_IMAGERY_TILES) as unknown as StyleSpecification;
       return OPENFREEMAP_STYLE_URL;
     });
-  styleCache.set(basemap, next);
   return next;
 }
 
@@ -457,6 +457,11 @@ export function ExploreCanvas(props: Props) {
     let firstLoad = true;
     map.on('style.load', () => {
       const p = latest.current;
+      try {
+        ensureUsgsRasterOnMap(map, p.basemap);
+      } catch {
+        /* basemap layers optional until raster is added */
+      }
       if (p.basemap === 'hybrid') {
         const runOverlays = () => {
           try {
@@ -554,7 +559,7 @@ export function ExploreCanvas(props: Props) {
     void basemapStyle(basemap).then((style) => {
       if (cancelled || !mapRef.current) return;
       readyRef.current = false;
-      map.setStyle(style);
+      map.setStyle(style, { diff: false });
       if (basemap === 'hybrid') {
         map.once('style.load', () => {
           if (cancelled || !mapRef.current) return;

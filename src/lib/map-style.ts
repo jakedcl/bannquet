@@ -8,6 +8,7 @@ import {
   USGS_TOPO_TILES,
   type BasemapId,
 } from './map';
+import type { Map as MlMap } from 'maplibre-gl';
 import { hybridUnderlayLayers } from './map-hybrid-layers';
 
 type StyleLayer = { id: string; type: string; source?: string; minzoom?: number; paint?: Record<string, unknown>; [key: string]: unknown };
@@ -179,3 +180,26 @@ export function hybridBasemapWithoutLabels(
 }
 
 export const FALLBACK_STYLE_ATTRIBUTION = OPENFREEMAP_ATTRIBUTION;
+
+/** Ensures the USGS raster is present when a raw OpenFreeMap style is on the map. */
+export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
+  if (basemap === 'topo' || basemap === 'satellite' || basemap === 'hybrid') {
+    const tiles = basemap === 'topo' ? USGS_TOPO_TILES : USGS_IMAGERY_TILES;
+    if (!map.getSource(RASTER_ID)) map.addSource(RASTER_ID, rasterSource(tiles) as never);
+    if (!map.getLayer(RASTER_ID)) map.addLayer(usgsRasterLayer() as never);
+    if (map.getLayer(HILLSHADE_ID)) map.moveLayer(RASTER_ID, HILLSHADE_ID);
+    else map.moveLayer(RASTER_ID);
+    if (basemap === 'topo') {
+      for (const layer of map.getStyle().layers ?? []) {
+        const { id, type } = layer;
+        if (id === RASTER_ID || type === 'fill' || type === 'background') continue;
+        if (id.startsWith('explore-') || id.startsWith('bannquet-')) continue;
+        try {
+          map.setLayoutProperty(id, 'visibility', 'none');
+        } catch {
+          /* layer removed while iterating */
+        }
+      }
+    }
+  }
+}

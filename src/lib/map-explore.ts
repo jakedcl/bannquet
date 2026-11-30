@@ -261,10 +261,10 @@ export function itemMeta(item: MapItem): string {
 }
 
 /** The small picture for a marker or a list row. Legacy photos without a Blob thumb go through image resizing. */
-export function thumbSrc(item: Pick<MapItem, 'thumb' | 'image'>, width = 96): string | null {
+export function thumbSrc(item: Pick<MapItem, 'thumb' | 'image'>, _width = 96): string | null {
   if (item.thumb) return item.thumb;
   if (!item.image) return null;
-  return `/_next/image?url=${encodeURIComponent(item.image)}&w=${width}&q=70`;
+  return item.image;
 }
 
 /** The link that reopens this item on the map. */
