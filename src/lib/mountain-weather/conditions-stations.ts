@@ -8,9 +8,12 @@ import configJson from '../../../config/mountain-weather/conditions-stations.jso
  * config/mountain-weather/conditions-stations.json.
  */
 
-export type StationTag = 'Summit' | 'Airport' | 'Weather station';
+/** Summit: on the summit. Mountainside: on a mountain, below the top. Airport and Weather station: towns, bases and valleys. */
+export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station';
 
 export type ConditionsStation = {
+  /** Where the reading comes from: the National Weather Service, or the Mount Washington Observatory mesonet. */
+  source: 'NWS' | 'MWO';
   stationId: string;
   /** What the reading is called: a town, or the mountain the station is on. */
   name: string;
@@ -23,6 +26,7 @@ type Config = {
   summit: string[];
   names: Record<string, string>;
   exclude: Record<string, string>;
+  mesonet: Record<string, { name?: string; tag?: StationTag }>;
 };
 
 type Bindings = {
@@ -60,6 +64,7 @@ export function conditionsStations(): ConditionsStation[] {
     const meta = BINDINGS.stations[stationId];
     if (!name || !meta) continue;
     out.push({
+      source: 'NWS',
       stationId,
       name,
       tag: stationTag(stationId, meta.network),
@@ -68,6 +73,13 @@ export function conditionsStations(): ConditionsStation[] {
     });
   }
   return out;
+}
+
+/** Mount Washington Observatory mesonet stations that are named, in a stable order. Elevation comes from the live feed. */
+export function mesonetStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag'>> {
+  return Object.entries(CONFIG.mesonet)
+    .filter(([id]) => id !== 'note')
+    .map(([stationId, entry]) => ({ stationId, name: entry.name ?? stationId, tag: entry.tag ?? 'Weather station' }));
 }
 
 /** "Mount Washington · summit, 6,262 ft": a station described by what it is. */

@@ -66,3 +66,15 @@ test('with no temperatures anywhere only the wind line remains', () => {
   const windOnly: ExtremeStation = { ...saranac, temperature: null, windChill: null };
   assert.deepEqual(extremeStatsFromStations([windOnly]).map((s) => s.label), ['HIGHEST WIND']);
 });
+
+test('an old reading cannot win a headline while a fresh one is available', () => {
+  const old: ExtremeStation = { ...washington, windSpeed: 80, windGust: 99, ageMinutes: 118 };
+  const fresh: ExtremeStation = { ...saranac, windSpeed: 10, windGust: null, ageMinutes: 5 };
+  assert.match(byLabel([old, fresh])['HIGHEST WIND'].location, /Saranac Lake/);
+});
+
+test('when every reading is old they still rank, and each line carries its age', () => {
+  const old: ExtremeStation = { ...washington, ageMinutes: 118 };
+  const stats = extremeStatsFromStations([old]);
+  assert.equal(stats[0]?.ageMinutes, 118);
+});

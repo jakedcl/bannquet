@@ -1,6 +1,9 @@
 import { readNwsStationLatest } from '@/lib/mountain-weather/readers/nws-station';
-import { conditionsStations, type StationTag } from '@/lib/mountain-weather/conditions-stations';
+import { readMesonetLatest } from '@/lib/mountain-weather/readers/mesonet-mwo';
+import { feelsLikeF } from '@/lib/feels-like';
+import { conditionsStations, mesonetStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
 import {
+  observationAgeMinutes,
   stationHasPlaceholderName,
   stationMeasuredScalars,
   stationObservationStale,
@@ -26,6 +29,7 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
 
 /** One live reading from one weather station, named for where the station is. */
 export type MeasuredStation = {
+  source: ConditionsStation['source'];
   stationId: string;
   name: string;
   tag: StationTag;
@@ -46,6 +50,8 @@ export type MountainConditionsReport = {
   stations: MeasuredStation[];
   /** Names of stations that did not report, so the page can say which. */
   missing: string[];
+  /** Whole sources that did not answer, such as the Mount Washington Observatory mesonet. */
+  unavailable: string[];
   error?: string;
   attempted: number;
   succeeded: number;
@@ -54,8 +60,12 @@ export type MountainConditionsReport = {
 
 export async function loadMountainConditionsReport(): Promise<MountainConditionsReport> {
   const wanted = conditionsStations();
-  const readings = await mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const);
+  const [readings, mesonet] = await Promise.all([
+    mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const),
+    readMesonetLatest(),
+  ]);
 
+  const unavailable: string[] = [];
   const missing: string[] = [];
   const failures: string[] = [];
   const stations: MeasuredStation[] = [];
@@ -85,6 +95,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     }
     const temp = scalars.tempF;
     stations.push({
+      source: 'NWS',
       stationId: station.stationId,
       name: station.name,
       tag: station.tag,
@@ -99,13 +110,60 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     });
   }
 
+  // Mount Washington Observatory's mesonet: one request covers every station.
+  const mesonetConfigs = mesonetStationConfigs();
+  const mesonetAnswered = mesonet.status !== 'error' && mesonet.data !== null;
+  if (!mesonetAnswered) {
+    unavailable.push('Mount Washington Observatory mesonet');
+  } else {
+    const live = new Map((mesonet.data ?? []).map((s) => [s.id, s]));
+    for (const config of mesonetConfigs) {
+      const reading = live.get(config.stationId);
+      const skip = (why: string) => {
+        missing.push(config.name);
+        failures.push(`${config.name}: ${why}`);
+      };
+      if (!reading) {
+        skip('not in the mesonet feed');
+        continue;
+      }
+      if (stationObservationStale(reading.observedAt, 0.5)) {
+        skip('stale observation');
+        continue;
+      }
+      if (reading.tempF === null && reading.windMph === null && reading.gustMph === null) {
+        skip('no temperature or wind');
+        continue;
+      }
+      const temp = reading.tempF === null ? null : Math.round(reading.tempF);
+      stations.push({
+        source: 'MWO',
+        stationId: config.stationId,
+        name: config.name,
+        tag: config.tag,
+        state: 'NH',
+        elevationFt: reading.elevationFt,
+        observedAt: reading.observedAt,
+        ageMinutes: observationAgeMinutes(reading.observedAt),
+        temperature: temp,
+        // The standard wind chill formula, from the station's own temperature and sustained wind.
+        windChill:
+          temp === null ? null : reading.windMph === null ? temp : Math.round(feelsLikeF({ tempF: temp, windMph: reading.windMph })),
+        windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
+        windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
+      });
+    }
+  }
+  const attempted = wanted.length + (mesonetAnswered ? mesonetConfigs.length : 0);
+
   if (stations.length === 0) {
     return {
       success: false,
       stations: [],
       missing,
+      unavailable,
       error: failures[0] ?? 'No measured station results',
-      attempted: wanted.length,
+      attempted,
       succeeded: 0,
       failed: failures.length,
     };
@@ -115,7 +173,8 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     success: true,
     stations,
     missing,
-    attempted: wanted.length,
+    unavailable,
+    attempted,
     succeeded: stations.length,
     failed: failures.length,
   };

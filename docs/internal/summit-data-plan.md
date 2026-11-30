@@ -26,7 +26,7 @@ Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, PERMISSION** (readable b
 ### New Hampshire / White Mountains
 | Source | What | Status |
 |---|---|---|
-| **Mount Washington Regional Mesonet API** (`xmountwashington.appspot.com/api/v2`) | 38 stations; about 25 live (1 to 16 min). Observatory Tower 6,309 ft, Auto Road, Tuckerman Headwall, Cog Railway, Moosilauke, **Cannon**, **Wildcat Summit**, Caps Ridge, Gunstock, Black Mtn, Dixville, Bretton Woods. Temp, wind/gust/direction, humidity, pressure, snow depth, solar. | **LIVE+OPEN**; no terms found, ask Observatory |
+| **Mount Washington Regional Mesonet API** (`xmountwashington.appspot.com/api/v2`) | 38 stations; about 25 live (1 to 16 min). Observatory Tower 6,309 ft, Auto Road, Tuckerman Headwall, Cog Railway, Moosilauke, **Cannon**, **Wildcat Summit**, Caps Ridge, Gunstock, Black Mtn, Dixville, Bretton Woods. Temp, wind/gust/direction, humidity, pressure, snow depth, solar. | **LIVE+OPEN**. Observatory confirmed (2026-11-30, verbally) it is fine for non-commercial use; credit them. **Built: the Conditions page reads it** (`readers/mesonet-mwo.ts`) |
 | Mesonet stations also in NWS catalog (`CANNM`, `SUMTM`, ...) | Listed, but `api.weather.gov` serves **no observations** for them; IEM lacks them | Use the Mesonet API instead |
 | Cog 4500 / Cog Skyline | Present, but 20 h / 8.5 h stale | Re-check |
 | Lake in the Clouds, Hermit Lake, Mizpah, Attitash, Jackson Tyrol, Cog Base | **Decommissioned** (ChatGPT listed some as active) | DEAD |
@@ -106,7 +106,7 @@ How it maps to code that exists:
 
 | # | Step | Blocked by | Gain |
 |---|---|---|---|
-| 1 | Ask Mount Washington Observatory about using the Mesonet API (attribution, rate limits, redistribution) | You / email | Unlocks step 2 |
+| 1 | ~~Ask Mount Washington Observatory~~ Done: fine while Bannquet makes no money. Keep that email. | You | Unlocked step 2 |
 | 2 | **Mesonet reader**: add Observatory Tower, Cannon, Moosilauke, Wildcat, Auto Road, Cog, Caps Ridge, Gunstock, Black Mtn, Dixville. Add these as named stations on Conditions | Step 1 | About 20 new real stations; real summit data for Washington, Cannon, Moosilauke |
 | 3 | **Saddleback via NWS**: add `G4192` and `G4190` as named stations ("Saddleback summit", "Top of Rangeley") after confirming which is which with the resort | Resort contact | A real Maine summit |
 | 4 | Re-test Whiteface ASRC endpoints from a normal network or Vercel | A normal network | Whiteface summit numbers |

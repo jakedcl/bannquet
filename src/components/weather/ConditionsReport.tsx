@@ -4,6 +4,7 @@ import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
 import { formatObservationAge } from '@/lib/mountain-weather/format-display';
+import { MWO_MESONET_PAGE } from '@/lib/mountain-weather/readers/mesonet-mwo';
 
 export function ConditionsReport({
   report,
@@ -13,7 +14,10 @@ export function ConditionsReport({
   showForecastLink?: boolean;
 }) {
   const summits = report.stations.filter((station) => station.tag === 'Summit');
-  const towns = report.stations.filter((station) => station.tag !== 'Summit');
+  const mountainside = report.stations.filter((station) => station.tag === 'Mountainside');
+  const towns = report.stations.filter((station) => station.tag !== 'Summit' && station.tag !== 'Mountainside');
+  const unavailable = report.unavailable ?? [];
+  const hasMesonet = report.stations.some((station) => station.source === 'MWO');
   const hasMeasured = report.stations.length > 0 && report.stats.length > 0;
   const missing = report.missing ?? [];
 
@@ -21,8 +25,9 @@ export function ConditionsReport({
     <div className="space-y-5">
       <Card title="Live extremes right now">
         <p className="text-xs text-ink-2">
-          Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Only the
-          summit stations are on a mountain; the rest are in towns and valleys.
+          Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Summit
+          stations are on a summit, mountainside stations are on a mountain below the top, and the rest are in towns
+          and valleys.
         </p>
         {!hasMeasured ? (
           <p className="text-sm font-bold">
@@ -65,10 +70,34 @@ export function ConditionsReport({
         </Card>
       ) : null}
 
+      {mountainside.length > 0 ? (
+        <Card title="Mountainside stations">
+          <p className="text-xs text-ink-2">On a mountain, below the summit. The elevation is listed for each.</p>
+          <TownStationsTable stations={mountainside} />
+        </Card>
+      ) : null}
+
       {towns.length > 0 ? (
         <Card title="Towns and valley stations">
           <TownStationsTable stations={towns} />
         </Card>
+      ) : null}
+
+      {unavailable.length > 0 ? (
+        <Notice>
+          {unavailable.join(' and ')} did not answer, so its stations are not shown. They will come back on the next
+          refresh.
+        </Notice>
+      ) : null}
+
+      {hasMesonet ? (
+        <p className="text-xs text-ink-2">
+          White Mountains stations from the{' '}
+          <a href={MWO_MESONET_PAGE} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+            Mount Washington Observatory Regional Mesonet
+          </a>
+          . Other stations from the National Weather Service.
+        </p>
       ) : null}
 
       {missing.length > 0 ? (

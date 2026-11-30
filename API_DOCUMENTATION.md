@@ -425,7 +425,8 @@ Complete breakdown of all API endpoints called, their responses, and which attri
 - Reads the latest observation from each named weather station (NWS `api.weather.gov/stations/<ID>/observations`). The stations, their names and the exclusions live in `config/mountain-weather/conditions-stations.json`.
 - Names every reading for the place the station is in (a town, or the mountain it is on), never for a peak it is only nearest to.
 - Picks three extremes across all stations: highest wind, highest temp, coldest feels-like. Each says which station it came from.
-- Also returns the per-station readings, the names of stations that did not report, and the NWS grid forecast line for each mountain place.
+- Stations come from two places: the National Weather Service (`source: "NWS"`) and the Mount Washington Observatory Regional Mesonet (`source: "MWO"`, free for non-commercial use, credit the Observatory). `tag` is `Summit`, `Mountainside`, `Airport` or `Weather station`.
+- Also returns the per-station readings, the names of stations that did not report, and `unavailable`: whole sources that did not answer. `temperature`, `windChill` and `windSpeed` can be `null` when a station does not send them. The headline `stats` only rank readings under 90 minutes old when any exist.
 
 **Response:**
 ```json
@@ -437,9 +438,10 @@ Complete breakdown of all API endpoints called, their responses, and which attri
     { "label": "COLDEST FEELS-LIKE", "value": "-8°F", "location": "Mount Washington · summit, 6,262 ft", "stationId": "KMWN", "ageMinutes": 12 }
   ],
   "stations": [
-    { "stationId": "KSLK", "name": "Saranac Lake", "tag": "Airport", "state": "NY", "elevationFt": 1663, "temperature": 52, "windChill": 52, "windSpeed": 4, "windGust": null, "ageMinutes": 20 }
+    { "source": "NWS", "stationId": "KSLK", "name": "Saranac Lake", "tag": "Airport", "state": "NY", "elevationFt": 1663, "temperature": 52, "windChill": 52, "windSpeed": 4, "windGust": null, "ageMinutes": 20 }
   ],
   "missing": ["Rangeley"],
+  "unavailable": [],
   "attempted": 33,
   "succeeded": 32,
   "failed": 1

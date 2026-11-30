@@ -12,6 +12,8 @@ export type ExtremeStat = {
 
 /** One live reading from one weather station. */
 export type ExtremeStation = {
+  /** Where the reading comes from: the National Weather Service or the Mount Washington Observatory mesonet. */
+  source?: 'NWS' | 'MWO';
   stationId: string;
   name: string;
   tag: StationTag;
@@ -30,6 +32,8 @@ export type ExtremeReport = {
   stations: ExtremeStation[];
   /** Names of stations that did not report. */
   missing?: string[];
+  /** Whole sources that did not answer. */
+  unavailable?: string[];
   error?: string;
   attempted: number;
   succeeded: number;
@@ -41,8 +45,14 @@ export type ExtremeReport = {
  * station counts, whatever it is (a summit, an airport, a town): the label
  * says which, so a valley reading is never passed off as a mountain's.
  */
-export function extremeStatsFromStations(stations: ExtremeStation[]): ExtremeStat[] {
-  if (stations.length === 0) return [];
+/** A reading older than this does not get to claim "right now" in the headline numbers. */
+export const HEADLINE_MAX_AGE_MINUTES = 90;
+
+export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
+  if (all.length === 0) return [];
+  // Prefer fresh readings. If every station is old, rank them anyway; each line shows its age.
+  const fresh = all.filter((s) => s.ageMinutes == null || s.ageMinutes <= HEADLINE_MAX_AGE_MINUTES);
+  const stations = fresh.length > 0 ? fresh : all;
 
   const gust = (s: ExtremeStation) => (s.windGust != null && s.windGust > 0 ? s.windGust : null);
   const peakWind = (s: ExtremeStation) => Math.max(s.windSpeed ?? 0, gust(s) ?? 0);
@@ -73,6 +83,7 @@ export function extremeStatsFromStations(stations: ExtremeStation[]): ExtremeSta
 export async function loadWeatherExtremes(): Promise<ExtremeReport> {
   const report = await loadMountainConditionsReport();
   const stations: ExtremeStation[] = report.stations.map((s) => ({
+    source: s.source,
     stationId: s.stationId,
     name: s.name,
     tag: s.tag,
@@ -90,6 +101,7 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     stats: extremeStatsFromStations(stations),
     stations,
     missing: report.missing,
+    unavailable: report.unavailable,
     error: report.error,
     attempted: report.attempted,
     succeeded: report.succeeded,
