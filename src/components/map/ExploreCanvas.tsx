@@ -17,14 +17,16 @@ import {
   MAP_LOADING_BACKGROUND,
   OPENFREEMAP_STYLE_URL,
   TERRAIN_ATTRIBUTION,
+  USGS_IMAGERY_TILES,
+  USGS_TOPO_TILES,
   mapCreditLine,
   type BasemapId,
 } from '@/lib/map';
 import { fitNortheastHomeView } from '@/lib/map-view';
-import { CONTOUR_HALO, CONTOUR_LABELS, CONTOUR_LINES, ensureContourDem } from '@/lib/map-contour';
+import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
-import { hybridBasemapWithoutLabels, styleForBasemap } from '@/lib/map-style';
+import { hybridBasemapWithoutLabels, styleForBasemap, usgsRasterOnlyStyle } from '@/lib/map-style';
 import { canUseWebGl2 } from '@/lib/map-webgl';
 import { nearestTrack, type TrackCandidate } from '@/lib/nearest-line';
 import {
@@ -115,6 +117,8 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
         const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
         return hybridBasemapWithoutLabels(terrainTiles, sharedDem) as unknown as StyleSpecification;
       }
+      if (basemap === 'topo') return usgsRasterOnlyStyle(USGS_TOPO_TILES) as unknown as StyleSpecification;
+      if (basemap === 'satellite') return usgsRasterOnlyStyle(USGS_IMAGERY_TILES) as unknown as StyleSpecification;
       return OPENFREEMAP_STYLE_URL;
     });
   styleCache.set(basemap, next);
@@ -191,11 +195,11 @@ function applyTerrain(map: MlMap, on: boolean, ease: boolean) {
         tiles: [`${window.location.origin}/api/terrain/{z}/{x}/{y}`],
         encoding: 'terrarium',
         tileSize: 256,
-        maxzoom: 15,
+        maxzoom: 13,
         attribution: TERRAIN_ATTRIBUTION,
       });
     }
-    map.setTerrain({ source: DEM, exaggeration: 1.15 });
+    map.setTerrain({ source: DEM, exaggeration: 1.05 });
     map.setSky(SKY);
     if (ease) map.easeTo({ pitch: TILT_PITCH, duration: 900 });
     return;
@@ -425,14 +429,25 @@ export function ExploreCanvas(props: Props) {
     }
     mapRef.current = map;
     map.setRenderWorldCopies(false);
-    const syncContourPerf = () => {
-      const steep = map.getPitch() > 28;
+    const syncHybridPerf = () => {
+      const steep = map.getPitch() > 22;
       const visibility = steep ? 'none' : 'visible';
-      for (const id of [CONTOUR_LABELS, CONTOUR_LINES, CONTOUR_HALO]) {
-        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visibility);
+      for (const layer of map.getStyle().layers ?? []) {
+        const { id } = layer;
+        if (
+          id.startsWith('bannquet-contour') ||
+          id.startsWith('bannquet-hybrid-osm-') ||
+          id === 'bannquet-hybrid-trails' ||
+          id === 'bannquet-hybrid-catalog-peaks'
+        ) {
+          if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visibility);
+        }
+      }
+      if (map.getLayer('bannquet-hillshade')) {
+        map.setLayoutProperty('bannquet-hillshade', 'visibility', steep ? 'none' : 'visible');
       }
     };
-    map.on('pitch', syncContourPerf);
+    map.on('pitch', syncHybridPerf);
     map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
     map.on('error', (event) => {
       const msg = event.error?.message ?? String(event.error ?? '');

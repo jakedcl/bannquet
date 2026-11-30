@@ -8,13 +8,13 @@ import {
   USGS_TOPO_TILES,
   type BasemapId,
 } from './map';
-import { hybridUnderlayLayers } from './map-hybrid-layers';
 
-type StyleLayer = { id: string; type: string; source?: string; [key: string]: unknown };
+type StyleLayer = { id: string; type: string; source?: string; minzoom?: number; paint?: Record<string, unknown>; [key: string]: unknown };
 type StyleSpec = {
   version?: number;
   sources?: Record<string, unknown>;
   layers?: StyleLayer[];
+  glyphs?: string;
   [key: string]: unknown;
 };
 
@@ -26,13 +26,13 @@ function cloneStyle(style: StyleSpec): StyleSpec {
   return JSON.parse(JSON.stringify(style)) as StyleSpec;
 }
 
-function rasterSource(tiles: string, useBounds = true) {
+function rasterSource(tiles: string) {
   return {
     type: 'raster',
     tiles: [tiles],
     tileSize: 256,
     maxzoom: 16,
-    ...(useBounds ? { bounds: USGS_TILE_BOUNDS } : {}),
+    bounds: USGS_TILE_BOUNDS,
   };
 }
 
@@ -42,14 +42,61 @@ function demSource(terrainTiles: string) {
     tiles: [terrainTiles],
     encoding: 'terrarium',
     tileSize: 256,
-    maxzoom: 15,
+    maxzoom: 13,
     attribution: TERRAIN_ATTRIBUTION,
   };
 }
 
+function usgsRasterLayer(): StyleLayer {
+  return {
+    id: RASTER_ID,
+    type: 'raster',
+    source: RASTER_ID,
+    minzoom: 5,
+    paint: {
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 5, 1],
+      'raster-fade-duration': 150,
+    },
+  };
+}
+
+/** OpenFreeMap as the global fallback; paper tone on the background layer. */
+function openFreeMapUnderlay(baseLayers: StyleLayer[]): StyleLayer[] {
+  return baseLayers.map((layer) => {
+    if (layer.id !== 'background' || layer.type !== 'background') return layer;
+    return {
+      ...layer,
+      paint: { ...(layer.paint ?? {}), 'background-color': MAP_LOADING_BACKGROUND },
+    };
+  });
+}
+
+function attachUsgsRaster(style: StyleSpec, tiles: string, extraLayers: StyleLayer[] = []): StyleSpec {
+  const baseLayers = openFreeMapUnderlay(style.layers ?? []);
+  style.sources = {
+    ...(style.sources ?? {}),
+    [RASTER_ID]: rasterSource(tiles),
+  };
+  style.layers = [...baseLayers, usgsRasterLayer(), ...extraLayers];
+  return style;
+}
+
+/** USGS-only fallback when OpenFreeMap fails to load (Topo / Satellite). */
+export function usgsRasterOnlyStyle(tiles: string = USGS_TOPO_TILES): StyleSpec {
+  return {
+    version: 8,
+    sources: { [RASTER_ID]: rasterSource(tiles) },
+    layers: [
+      { id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } },
+      usgsRasterLayer(),
+    ],
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  };
+}
+
 /**
- * Hybrid and USGS layers sit on OpenFreeMap outside U.S. coverage (source `bounds` on USGS rasters).
- * Hybrid is imagery + hillshade; topo details are added in the client (contours, trails, labels).
+ * Hybrid and USGS rasters on OpenFreeMap (full vector stack under the raster).
+ * Outside U.S. bounds the raster layer fades out; OpenFreeMap stays visible globally.
  */
 export function styleForBasemap(
   openFreeMapStyle: StyleSpec,
@@ -58,30 +105,15 @@ export function styleForBasemap(
   sharedDemTiles?: string,
 ): StyleSpec {
   const style = cloneStyle(openFreeMapStyle);
-  const baseLayers = style.layers ?? [];
   const usgsTiles = basemap === 'topo' ? USGS_TOPO_TILES : USGS_IMAGERY_TILES;
 
-  style.sources = {
-    ...(style.sources ?? {}),
-    [RASTER_ID]: rasterSource(usgsTiles, true),
-  };
-
-  const rasterLayer: StyleLayer = {
-    id: RASTER_ID,
-    type: 'raster',
-    source: RASTER_ID,
-    paint: { 'raster-fade-duration': 0 },
-  };
-
-  if (basemap === 'satellite') {
-    const underlays = hybridUnderlayLayers(openFreeMapStyle as never);
-    style.layers = [...underlays, rasterLayer];
-    return style;
-  }
-
   if (basemap === 'hybrid') {
-    style.sources[DEM_ID] = demSource(sharedDemTiles ?? terrainTiles);
-    const underlays = hybridUnderlayLayers(openFreeMapStyle as never);
+    style.sources = {
+      ...(style.sources ?? {}),
+      [RASTER_ID]: rasterSource(USGS_IMAGERY_TILES),
+      [DEM_ID]: demSource(sharedDemTiles ?? terrainTiles),
+    };
+    const baseLayers = openFreeMapUnderlay(style.layers ?? []);
     const hillshade: StyleLayer = {
       id: HILLSHADE_ID,
       type: 'hillshade',
@@ -91,16 +123,14 @@ export function styleForBasemap(
         'hillshade-highlight-color': '#FFFFFF',
         'hillshade-accent-color': '#715C38',
         'hillshade-illumination-direction': 315,
-        'hillshade-exaggeration': 0.22,
+        'hillshade-exaggeration': 0.18,
       },
     };
-    style.layers = [...underlays, rasterLayer, hillshade];
+    style.layers = [...baseLayers, usgsRasterLayer(), hillshade];
     return style;
   }
 
-  // Topo and satellite: full OpenFreeMap fallback under a bounded USGS raster.
-  style.layers = [...baseLayers, rasterLayer];
-  return style;
+  return attachUsgsRaster(style, usgsTiles);
 }
 
 /** Imagery + hillshade only — used when OpenFreeMap fails to load for hybrid. */
@@ -111,12 +141,12 @@ export function hybridBasemapWithoutLabels(
   return {
     version: 8,
     sources: {
-      [RASTER_ID]: rasterSource(USGS_IMAGERY_TILES, true),
+      [RASTER_ID]: rasterSource(USGS_IMAGERY_TILES),
       [DEM_ID]: demSource(sharedDemTiles ?? terrainTiles),
     },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } },
-      { id: RASTER_ID, type: 'raster', source: RASTER_ID },
+      usgsRasterLayer(),
       {
         id: HILLSHADE_ID,
         type: 'hillshade',
@@ -126,7 +156,7 @@ export function hybridBasemapWithoutLabels(
           'hillshade-highlight-color': '#FFFFFF',
           'hillshade-accent-color': '#715C38',
           'hillshade-illumination-direction': 315,
-          'hillshade-exaggeration': 0.22,
+          'hillshade-exaggeration': 0.18,
         },
       },
     ],

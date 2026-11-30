@@ -3,7 +3,6 @@ import * as maplibregl from 'maplibre-gl';
 import type { LineLayerSpecification, SymbolLayerSpecification, VectorSourceSpecification } from 'maplibre-gl';
 
 export const CONTOUR_SOURCE = 'bannquet-contours';
-export const CONTOUR_HALO = 'bannquet-contour-halo';
 export const CONTOUR_LINES = 'bannquet-contour-lines';
 export const CONTOUR_LABELS = 'bannquet-contour-labels';
 
@@ -13,15 +12,14 @@ const FEET = 3.28084;
 export const CONTOUR_THRESHOLDS_FT: Record<number, [number, number]> = {
   11: [200, 1000],
   12: [100, 500],
-  13: [100, 200],
-  14: [40, 200],
+  13: [100, 500],
+  14: [80, 400],
   15: [40, 200],
   16: [40, 200],
 };
 
-const CONTOUR_BROWN = '#9a7428';
-const CONTOUR_INDEX = '#6f4e12';
-const CONTOUR_HALO_COLOR = 'rgba(252, 246, 236, 0.72)';
+const CONTOUR_BROWN = '#7a5a28';
+const CONTOUR_INDEX = '#5c4418';
 
 type DemSource = InstanceType<typeof mlcontour.DemSource>;
 
@@ -33,7 +31,7 @@ export function ensureContourDem(terrainTileUrl: string): DemSource {
     demSource = new mlcontour.DemSource({
       url: terrainTileUrl,
       encoding: 'terrarium',
-      maxzoom: 15,
+      maxzoom: 13,
       worker: true,
       timeoutMs: 10_000,
     });
@@ -55,22 +53,7 @@ export function contourVectorSource(dem: DemSource): VectorSourceSpecification {
         contourLayer: 'contours',
       }),
     ],
-    maxzoom: 15,
-  };
-}
-
-export function contourHaloLayer(): LineLayerSpecification {
-  return {
-    id: CONTOUR_HALO,
-    type: 'line',
-    source: CONTOUR_SOURCE,
-    'source-layer': 'contours',
-    layout: { 'line-join': 'round', 'line-cap': 'round' },
-    paint: {
-      'line-color': CONTOUR_HALO_COLOR,
-      'line-width': ['match', ['get', 'level'], 1, 2.6, 1.5],
-      'line-opacity': 0.9,
-    },
+    maxzoom: 13,
   };
 }
 
@@ -83,8 +66,8 @@ export function contourLineLayer(): LineLayerSpecification {
     layout: { 'line-join': 'round', 'line-cap': 'round' },
     paint: {
       'line-color': ['match', ['get', 'level'], 1, CONTOUR_INDEX, CONTOUR_BROWN],
-      'line-width': ['match', ['get', 'level'], 1, 1.35, 0.75],
-      'line-opacity': ['match', ['get', 'level'], 1, 0.88, 0.62],
+      'line-width': ['match', ['get', 'level'], 1, 1, 0.45],
+      'line-opacity': ['match', ['get', 'level'], 1, 0.58, 0.48],
     },
   };
 }
@@ -99,8 +82,8 @@ export function contourLabelLayer(): SymbolLayerSpecification {
     filter: ['==', ['get', 'level'], 1],
     layout: {
       'symbol-placement': 'line',
-      'symbol-spacing': 280,
-      'text-size': 10,
+      'symbol-spacing': 360,
+      'text-size': 9,
       'text-font': ['Noto Sans Regular'],
       'text-field': ['concat', ['number-format', ['get', 'ele'], { 'max-fraction-digits': 0 }], "'"],
       'text-optional': true,

@@ -17,6 +17,7 @@ const STYLE = {
 test('basemap styles use USGS rasters with OpenFreeMap fallback and hybrid hillshade', () => {
   const topo = styleForBasemap(STYLE, 'topo');
   assert.equal(topo.layers?.at(-1)?.id, 'bannquet-raster');
+  assert.equal((topo.layers?.at(-1) as { minzoom?: number })?.minzoom, 5);
   assert.equal(topo.layers?.some((layer) => layer.id === 'water'), true);
   assert.equal(JSON.stringify(topo.sources).includes('USGSTopo'), true);
   assert.equal(JSON.stringify(topo.sources?.['bannquet-raster']).includes(String(USGS_TILE_BOUNDS[0])), true);
@@ -25,7 +26,7 @@ test('basemap styles use USGS rasters with OpenFreeMap fallback and hybrid hills
   const satellite = styleForBasemap(STYLE, 'satellite');
   assert.equal(satellite.layers?.at(-1)?.type, 'raster');
   assert.equal(satellite.layers?.some((layer) => layer.id === 'water'), true);
-  assert.equal(satellite.layers?.some((layer) => layer.id === 'road'), false);
+  assert.equal(satellite.layers?.some((layer) => layer.id === 'road'), true);
   assert.equal(JSON.stringify(satellite.sources).includes('USGSImageryOnly'), true);
   assert.equal(JSON.stringify(satellite.sources?.['bannquet-raster']).includes(String(USGS_TILE_BOUNDS[0])), true);
   assert.equal(BASEMAP_ATTRIBUTION.satellite.includes('The National Map'), true);
@@ -35,8 +36,8 @@ test('basemap styles use USGS rasters with OpenFreeMap fallback and hybrid hills
   assert.equal(ids.includes('bannquet-raster'), true);
   assert.equal(ids.includes('bannquet-hillshade'), true);
   assert.equal(ids.includes('water'), true);
-  assert.equal(ids.includes('road'), false);
-  assert.equal(ids.includes('place'), false);
+  assert.equal(ids.includes('road'), true);
+  assert.equal(ids.some((id) => id === 'place'), true);
   assert.equal(BASEMAP_ATTRIBUTION.hybrid.includes('OpenStreetMap'), true);
   assert.equal(TERRAIN_ATTRIBUTION.includes('Terrarium'), true);
 

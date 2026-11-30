@@ -29,7 +29,7 @@ export function tileIntersectsUsgsBounds(zoom: number, rowY: number, colX: numbe
 }
 
 export function usgsRasterTransformRequest(url: string, resourceType?: ResourceType): RequestParameters | undefined {
-  if (resourceType !== 'Image') return undefined;
+  if (resourceType !== 'Image' && resourceType !== 'Tile') return undefined;
   if (!url.includes('basemap.nationalmap.gov')) return undefined;
   const match = url.match(USGS_TILE);
   if (!match) return undefined;

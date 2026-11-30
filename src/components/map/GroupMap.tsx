@@ -30,7 +30,8 @@ import {
 } from '@/lib/map';
 import { ensureContourDem } from '@/lib/map-contour';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
-import { hybridBasemapWithoutLabels, styleForBasemap } from '@/lib/map-style';
+import { hybridBasemapWithoutLabels, styleForBasemap, usgsRasterOnlyStyle } from '@/lib/map-style';
+import { USGS_IMAGERY_TILES, USGS_TOPO_TILES } from '@/lib/map';
 import { fitNortheastHomeView } from '@/lib/map-view';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { LayersIcon } from '@/components/hub/Icons';
@@ -261,6 +262,14 @@ export default function GroupMap({
           map.setStyle(hybridBasemapWithoutLabels(terrainTiles, sharedDem) as StyleSpecification);
           return;
         }
+        if (basemap === 'topo') {
+          map.setStyle(usgsRasterOnlyStyle(USGS_TOPO_TILES) as StyleSpecification);
+          return;
+        }
+        if (basemap === 'satellite') {
+          map.setStyle(usgsRasterOnlyStyle(USGS_IMAGERY_TILES) as StyleSpecification);
+          return;
+        }
         map.setStyle(OPENFREEMAP_STYLE_URL);
       }
     }
@@ -307,7 +316,7 @@ export default function GroupMap({
           maxzoom: 15,
           attribution: TERRAIN_ATTRIBUTION,
         });
-        map.setTerrain({ source: 'terrain', exaggeration: 1.15 });
+        map.setTerrain({ source: 'terrain', exaggeration: 1.05 });
         map.easeTo({ pitch: 62, duration: 600 });
         map.dragRotate.enable();
         map.touchZoomRotate.enableRotation();

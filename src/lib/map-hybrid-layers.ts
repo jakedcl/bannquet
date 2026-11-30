@@ -1,8 +1,8 @@
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { MAP_LOADING_BACKGROUND } from './map';
 
-const WATER_BLUE = '#2c5f8a';
-const TRAIL_BROWN = '#6f5338';
+const WATER_BLUE = '#1a4f78';
+const TRAIL_LINE = '#f3ead8';
 
 /** Land/water fills and paper background under USGS imagery (global fallback). */
 export function hybridUnderlayLayers(style: StyleSpecification): LayerSpecification[] {
@@ -34,14 +34,14 @@ export function hybridTrailLayer(source: string): LayerSpecification {
     type: 'line',
     source,
     'source-layer': 'transportation',
-    minzoom: 10,
+    minzoom: 9,
     filter: [
       'all',
-      ['==', '$type', 'LineString'],
+      ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false],
       [
         'match',
         ['get', 'class'],
-        ['path', 'track', 'footway', 'pedestrian', 'hiking', 'cycleway', 'bridleway'],
+        ['path', 'track', 'footway', 'pedestrian', 'steps'],
         true,
         false,
       ],
@@ -49,10 +49,10 @@ export function hybridTrailLayer(source: string): LayerSpecification {
     ],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': TRAIL_BROWN,
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.9, 13, 1.3, 15, 1.8],
-      'line-opacity': 0.92,
-      'line-dasharray': [2.2, 1.1],
+      'line-color': TRAIL_LINE,
+      'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.7, 13, 1.15, 15, 1.35],
+      'line-opacity': 0.88,
+      'line-dasharray': [2, 1.2],
     },
   };
 }
@@ -86,10 +86,10 @@ function rethemeHybridVectorLayer(layer: LayerSpecification): LayerSpecification
       },
       paint: {
         ...(layer.paint ?? {}),
-        'line-color': TRAIL_BROWN,
-        'line-width': 1.1,
-        'line-opacity': 0.88,
-        'line-dasharray': [2.2, 1.1],
+        'line-color': TRAIL_LINE,
+        'line-width': 1,
+        'line-opacity': 0.85,
+        'line-dasharray': [2, 1.2],
       },
     };
   }
@@ -103,16 +103,17 @@ function rethemeHybridVectorLayer(layer: LayerSpecification): LayerSpecification
         ...(layer.layout ?? {}),
         'text-font': isWater ? ['Noto Sans Italic'] : ['Noto Sans Regular'],
         'text-size': isWater
-          ? (['interpolate', ['linear'], ['zoom'], 11, 12, 14, 14] as const)
+          ? (['interpolate', ['linear'], ['zoom'], 10, 13, 13, 15, 15, 16] as const)
           : (['interpolate', ['linear'], ['zoom'], 11, 11, 14, 13] as const),
         'text-optional': true,
+        'text-allow-overlap': isWater,
       },
       paint: {
         ...(layer.paint ?? {}),
         'text-color': isWater ? WATER_BLUE : '#141414',
-        'text-halo-color': 'rgba(252, 246, 236, 0.95)',
-        'text-halo-width': 2,
-        'text-opacity': 0.98,
+        'text-halo-color': 'rgba(255, 252, 245, 0.98)',
+        'text-halo-width': isWater ? 2.5 : 2,
+        'text-opacity': 1,
       },
     };
   }
