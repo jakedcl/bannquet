@@ -317,7 +317,7 @@ async function selectMapData(
         date: text(row.trip_date),
         activity,
         category: kind && isPinKind(kind) ? PIN_KIND_LABELS[kind] : '',
-        color: colorFor(activity),
+        color: activity && isActivity(activity) ? mapColorForActivity(activity) : mapColorForActivity('hike'),
         trackId: '',
         href: `/pins/${id}`,
         image: text(row.blob_url),
