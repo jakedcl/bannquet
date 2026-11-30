@@ -433,6 +433,39 @@
     box-shadow: var(--shadow-panel);
   }
 
+  /* Native <dialog> shell: a raised panel, with a .panel-bar title row and a
+     .dialog-body that scrolls. Width: set --dialog-w on the element. */
+  .dialog {
+    margin: auto;
+    width: min(var(--dialog-w, 32rem), calc(100% - 2rem));
+    max-height: min(40rem, calc(100% - 2rem));
+    padding: 0;
+    overflow: hidden;
+    border: var(--border-bevel) outset var(--color-bevel);
+    border-radius: var(--radius-sheet);
+    corner-shape: squircle;
+    background: var(--color-surface-cream);
+    box-shadow: var(--shadow-panel);
+    color: var(--color-ink);
+  }
+
+  .dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dialog::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  .dialog-body {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem 1rem 1rem;
+  }
+
   .panel-cream {
     background: var(--color-surface-cream);
   }

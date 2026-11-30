@@ -8,7 +8,8 @@ import { deleteChatAction, sendChatAction } from '@/app/chat/actions';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { SubmitButton } from '@/components/ui/SubmitButton';
 import { formatChatTime, type ChatCatalogItem, type ChatMessage, type ChatRefKind } from '@/lib/chat-view';
-import { chipClass } from '@/components/hub/Button';
+import { buttonClass, chipClass } from '@/components/hub/Button';
+import { CloseIcon } from '@/components/hub/Icons';
 import { adminPowerLabel } from '@/lib/admin-ui';
 
 const GROUPS: Array<{ id: ChatRefKind; label: string }> = [
@@ -226,17 +227,18 @@ export function ChatRoom({
       <dialog
         ref={dialogRef}
         aria-label="Attach a pin, route, or photo"
-        className="m-auto w-[min(32rem,calc(100%-2rem))] max-h-[min(36rem,calc(100%-2rem))] border-4 border-brown bg-surface-gray p-4 shadow-[0_16px_40px_rgba(0,0,0,0.22)] backdrop:bg-black/40"
+        className="dialog"
         onClick={(event) => {
           if (event.target === dialogRef.current) dialogRef.current.close();
         }}
       >
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-sm font-bold uppercase">Attach</p>
-          <button type="button" aria-label="Close" className="flex h-11 w-11 items-center justify-center text-xl font-bold leading-none" onClick={() => dialogRef.current?.close()}>
-            ×
+        <div className="panel-bar !py-1.5">
+          <h2 className="min-w-0 flex-1">Attach</h2>
+          <button type="button" aria-label="Close" className={buttonClass('gray', 'icon')} onClick={() => dialogRef.current?.close()}>
+            <CloseIcon className="h-4 w-4" />
           </button>
         </div>
+        <div className="dialog-body">
         <div className="mb-3 flex gap-2">
           <button
             type="button"
@@ -286,6 +288,7 @@ export function ChatRoom({
               </section>
             );
           })}
+        </div>
         </div>
       </dialog>
     </div>

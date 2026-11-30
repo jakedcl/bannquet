@@ -91,6 +91,9 @@ export function RouteMotion() {
       if (!(anchor instanceof HTMLAnchorElement)) return;
       if (anchor.target && anchor.target !== '_self') return;
       if (anchor.hasAttribute('download')) return;
+      // In-page switches (tabs) keep Next's own link handling: no frozen view
+      // transition, and the link's scroll={false} is respected.
+      if (anchor.hasAttribute('data-no-motion')) return;
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin) return;
       const target = url.pathname + url.search;
