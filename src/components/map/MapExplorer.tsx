@@ -4,7 +4,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import dynamic from 'next/dynamic';
 import { LayersIcon } from '@/components/hub/Icons';
 import { BASEMAPS, BASEMAP_LABELS, normalizeBasemap, type BasemapId } from '@/lib/map';
-import { DEPTH_OVERLAY_NOTE } from '@/lib/map-depth';
+import { DepthBasemapNote } from './DepthBasemapNote';
 import {
   emptyFilters,
   exploreData,
@@ -320,7 +320,9 @@ export function MapExplorer({ points, lines, initialSelection }: {
                     </button>
                   ))}
                   {basemap === 'depth' ? (
-                    <p className="px-2 pb-1 pt-0.5 text-left text-caption leading-snug text-ink-2">{DEPTH_OVERLAY_NOTE}</p>
+                    <div className="px-2 pb-1 pt-0.5 text-left">
+                      <DepthBasemapNote />
+                    </div>
                   ) : null}
                 </div>
               ) : null}
@@ -337,22 +339,25 @@ export function MapExplorer({ points, lines, initialSelection }: {
           </div>
         )}
 
-        {!mapFailed && basemap === 'depth' ? (
-          <p
-            className={`pointer-events-none absolute left-3 z-10 max-w-sm rounded-panel bg-surface/90 px-3 py-1.5 text-caption leading-snug text-ink-2 shadow-panel ${total === 0 ? 'top-14' : 'top-3'}`}
-          >
-            {DEPTH_OVERLAY_NOTE}
-          </p>
-        ) : null}
-        {!mapFailed && total === 0 ? (
-          <p className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
-            Nothing on the map yet.
-          </p>
-        ) : null}
-        {!mapFailed && total > 0 && items.length === 0 ? (
-          <p className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
-            Nothing matches your filters.
-          </p>
+        {!mapFailed &&
+        (basemap === 'depth' || total === 0 || (total > 0 && items.length === 0)) ? (
+          <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[min(calc(100%-7rem),18.5rem)] flex-col gap-1.5 md:max-w-sm">
+            {total === 0 ? (
+              <p className="rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
+                Nothing on the map yet.
+              </p>
+            ) : null}
+            {total > 0 && items.length === 0 ? (
+              <p className="rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
+                Nothing matches your filters.
+              </p>
+            ) : null}
+            {basemap === 'depth' ? (
+              <div className="pointer-events-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel">
+                <DepthBasemapNote />
+              </div>
+            ) : null}
+          </div>
         ) : null}
 
         {hint ? (

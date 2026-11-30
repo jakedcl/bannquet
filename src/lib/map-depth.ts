@@ -10,8 +10,12 @@ export const VT_BATHY_ATTRIBUTION = 'Lake depths (VT): NOAA, VCGI, VT ANR, VT DE
 
 export const DEPTH_ATTRIBUTION_LINE = `${NOAA_CHART_ATTRIBUTION}. ${NH_LAKE_DEPTH_ATTRIBUTION}. ${VT_BATHY_ATTRIBUTION}`;
 
-export const DEPTH_OVERLAY_NOTE =
-  'Depth data where available (Champlain, Hudson, coast, NH & VT lakes). Not for navigation.';
+/** Verified landing pages for the on-map Depth note (curl 200). */
+export const DEPTH_NOTE_LINKS = {
+  noaa: 'https://nauticalcharts.noaa.gov/data/gis-data-and-services.html',
+  nh: 'https://granit.unh.edu/data/lake-bathymetry',
+  vt: 'https://www.arcgis.com/home/item.html?id=d78e581061df41ff848bf46c920607ac',
+} as const;
 
 /** NOAA Maritime Chart Service — layer 2 is depths/currents only (skip land-heavy groups 0–1). */
 export const NOAA_WMS_DEPTH_LAYERS = '2';

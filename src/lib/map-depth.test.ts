@@ -5,6 +5,7 @@ import {
   depthNhLakeFillsTileUrl,
   depthNhLakeLinesTileUrl,
   depthNoaaTileUrl,
+  DEPTH_NOTE_LINKS,
   NOAA_WMS_DEPTH_LAYERS,
   parseDepthBbox,
   VCGI_BATHY_TILES,
@@ -33,6 +34,13 @@ describe('map depth overlay', () => {
 
   test('VCGI tile template uses ArcGIS row/col order', () => {
     assert.match(VCGI_BATHY_TILES, /tile\/\{z\}\/\{y\}\/\{x\}\.pbf$/);
+  });
+
+  test('depth note links are https landing pages', () => {
+    for (const url of Object.values(DEPTH_NOTE_LINKS)) {
+      assert.match(url, /^https:\/\//);
+    }
+    assert.match(DEPTH_NOTE_LINKS.vt, /d78e581061df41ff848bf46c920607ac/);
   });
 
   test('depth layer ids are stable for stacking', () => {
