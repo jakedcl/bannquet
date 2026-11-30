@@ -15,6 +15,7 @@ import {
 } from './map';
 import type { Map as MlMap } from 'maplibre-gl';
 import { DEPTH_LAYER_IDS } from './map-depth';
+import { BACKCOUNTRY_LAYER_IDS } from './map-layers/backcountry-meta';
 import { FISHING_PLACE_LAYER_IDS } from './map-layers/fishing-meta';
 import { hybridUnderlayLayers } from './map-hybrid-layers';
 
@@ -244,7 +245,7 @@ export function styleForBasemap(
 ): StyleSpec {
   const style = cloneStyle(openFreeMapStyle);
 
-  if (basemap === 'topo' || basemap === 'fishing') {
+  if (basemap === 'topo' || basemap === 'fishing' || basemap === 'backcountry') {
     return attachTopoRasterStack(style, quietUnderlay(style.layers ?? []));
   }
 
@@ -330,7 +331,8 @@ function isOverlayAnchorLayer(id: string): boolean {
     id !== HYBRID_QUADS_LAYER &&
     !TOPO_RASTER_LAYER_IDS.has(id) &&
     !DEPTH_LAYER_IDS.has(id) &&
-    !FISHING_PLACE_LAYER_IDS.has(id)
+    !FISHING_PLACE_LAYER_IDS.has(id) &&
+    !BACKCOUNTRY_LAYER_IDS.has(id)
   );
 }
 
@@ -359,7 +361,7 @@ function ensureTopoStackOnMap(map: MlMap): void {
 
 /** Ensures raster basemap layers are present when a raw OpenFreeMap style is on the map. */
 export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
-  if (basemap === 'topo' || basemap === 'fishing') {
+  if (basemap === 'topo' || basemap === 'fishing' || basemap === 'backcountry') {
     ensureTopoStackOnMap(map);
     for (const layer of map.getStyle().layers ?? []) {
       const { id, type } = layer;

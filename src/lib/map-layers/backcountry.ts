@@ -1,0 +1,318 @@
+import {
+  type GeoJSONSource,
+  type Map as MlMap,
+  type MapLayerMouseEvent,
+  Popup as MlPopup,
+} from 'maplibre-gl';
+import type { BackcountryKind } from '@/lib/backcountry/types';
+import {
+  BACKCOUNTRY_BOUNDARY_LAYER,
+  BACKCOUNTRY_BOUNDARY_SOURCE,
+  BACKCOUNTRY_KIND_PAINT,
+  BACKCOUNTRY_POINT_KINDS,
+  BACKCOUNTRY_POINT_MIN_ZOOM,
+  BACKCOUNTRY_TRAIL_LAYER,
+  BACKCOUNTRY_TRAIL_MIN_ZOOM,
+  BACKCOUNTRY_TRAIL_SOURCE,
+  pointLayerId,
+  pointSourceId,
+} from './backcountry-meta';
+
+export { BackcountryLegend } from './BackcountryLegend';
+export {
+  BACKCOUNTRY_INTERACTIVE_LAYER_IDS,
+  BACKCOUNTRY_LAYER_IDS,
+  BACKCOUNTRY_LEGEND_ENTRIES,
+  type BackcountryLegendEntry,
+} from './backcountry-meta';
+
+const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
+
+type FetchState = {
+  abort: AbortController | null;
+  timer: ReturnType<typeof setTimeout> | null;
+  popup: MlPopup;
+  click: (event: MapLayerMouseEvent) => void;
+  pointerOn: () => void;
+  pointerOff: () => void;
+};
+
+const stateByMap = new WeakMap<MlMap, FetchState>();
+
+function overlayBeforeId(map: MlMap): string | undefined {
+  return (
+    map.getLayer('explore-pin-hit')?.id ??
+    map.getLayer('explore-route-casing')?.id ??
+    map.getStyle().layers?.find((layer) => layer.id.startsWith('explore-'))?.id
+  );
+}
+
+function line(parent: HTMLElement, text: string, className: string) {
+  const node = document.createElement('p');
+  node.className = className;
+  node.textContent = text;
+  parent.append(node);
+}
+
+const KIND_LABELS: Record<string, string> = {
+  trail: 'Hiking trail',
+  shelter: 'Lean-to',
+  campsite: 'Primitive campsite',
+  firetower: 'Fire tower',
+  parking: 'Trailhead parking',
+  vista: 'Scenic vista',
+  park_boundary: 'Park boundary',
+};
+
+function popupContent(properties: Record<string, string>): HTMLElement {
+  const root = document.createElement('div');
+  root.className = 'space-y-1 text-sm';
+  line(root, properties.name || 'Feature', 'pr-6 font-bold');
+  const kind = properties.kind ? (KIND_LABELS[properties.kind] ?? properties.kind) : '';
+  if (kind) line(root, kind, 'text-ink-2');
+  line(root, `${properties.state ?? ''} · ${properties.source ?? ''}`.trim(), 'text-caption text-ink-2');
+  if (properties.href) {
+    const link = document.createElement('a');
+    link.href = properties.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.className = 'block font-bold underline';
+    link.textContent = 'More info';
+    root.append(link);
+  }
+  return root;
+}
+
+function splitCollection(collection: GeoJSON.FeatureCollection) {
+  const trails: GeoJSON.Feature[] = [];
+  const boundaries: GeoJSON.Feature[] = [];
+  const points: Record<Exclude<BackcountryKind, 'trail'>, GeoJSON.Feature[]> = {
+    shelter: [],
+    campsite: [],
+    firetower: [],
+    parking: [],
+    vista: [],
+  };
+  for (const feature of collection.features) {
+    const kind = feature.properties?.kind;
+    if (kind === 'trail') trails.push(feature);
+    else if (kind === 'park_boundary') boundaries.push(feature);
+    else if (kind && kind in points) points[kind as keyof typeof points].push(feature);
+  }
+  return { trails, boundaries, points };
+}
+
+function ensureLayers(map: MlMap): void {
+  const before = overlayBeforeId(map);
+  if (!map.getSource(BACKCOUNTRY_BOUNDARY_SOURCE)) {
+    map.addSource(BACKCOUNTRY_BOUNDARY_SOURCE, { type: 'geojson', data: EMPTY });
+  }
+  if (!map.getLayer(BACKCOUNTRY_BOUNDARY_LAYER)) {
+    map.addLayer({
+      id: BACKCOUNTRY_BOUNDARY_LAYER,
+      type: 'line',
+      source: BACKCOUNTRY_BOUNDARY_SOURCE,
+      paint: {
+        'line-color': BACKCOUNTRY_KIND_PAINT.park_boundary.color,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1, 10, 2],
+        'line-opacity': 0.85,
+      },
+    }, before);
+  }
+
+  if (!map.getSource(BACKCOUNTRY_TRAIL_SOURCE)) {
+    map.addSource(BACKCOUNTRY_TRAIL_SOURCE, { type: 'geojson', data: EMPTY });
+  }
+  if (!map.getLayer(BACKCOUNTRY_TRAIL_LAYER)) {
+    map.addLayer({
+      id: BACKCOUNTRY_TRAIL_LAYER,
+      type: 'line',
+      source: BACKCOUNTRY_TRAIL_SOURCE,
+      minzoom: BACKCOUNTRY_TRAIL_MIN_ZOOM,
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: {
+        'line-color': BACKCOUNTRY_KIND_PAINT.trail.color,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 13, 1.4, 16, 2.4],
+        'line-dasharray': [2, 1.5],
+        'line-opacity': 0.92,
+      },
+    }, before);
+  }
+
+  for (const kind of BACKCOUNTRY_POINT_KINDS) {
+    const src = pointSourceId(kind);
+    const id = pointLayerId(kind);
+    const paint = BACKCOUNTRY_KIND_PAINT[kind];
+    if (!map.getSource(src)) map.addSource(src, { type: 'geojson', data: EMPTY });
+    if (!map.getLayer(id)) {
+      map.addLayer({
+        id,
+        type: 'circle',
+        source: src,
+        minzoom: BACKCOUNTRY_POINT_MIN_ZOOM,
+        paint: {
+          'circle-radius': paint.radius ?? 4,
+          'circle-color': paint.color,
+          'circle-stroke-width': 1,
+          'circle-stroke-color': '#1a1a1a',
+        },
+      }, before);
+    }
+  }
+}
+
+function interactiveLayerIds(): string[] {
+  return [
+    BACKCOUNTRY_TRAIL_LAYER,
+    BACKCOUNTRY_BOUNDARY_LAYER,
+    ...BACKCOUNTRY_POINT_KINDS.map(pointLayerId),
+  ];
+}
+
+function removeLayers(map: MlMap): void {
+  const hooks = stateByMap.get(map);
+  if (hooks) {
+    hooks.popup.remove();
+    if (hooks.timer) clearTimeout(hooks.timer);
+    if (hooks.abort) hooks.abort.abort();
+    for (const id of interactiveLayerIds()) {
+      map.off('click', id, hooks.click);
+      map.off('mouseenter', id, hooks.pointerOn);
+      map.off('mouseleave', id, hooks.pointerOff);
+    }
+    stateByMap.delete(map);
+  }
+
+  for (const kind of BACKCOUNTRY_POINT_KINDS) {
+    const id = pointLayerId(kind);
+    const src = pointSourceId(kind);
+    if (map.getLayer(id)) map.removeLayer(id);
+    if (map.getSource(src)) map.removeSource(src);
+  }
+  if (map.getLayer(BACKCOUNTRY_TRAIL_LAYER)) map.removeLayer(BACKCOUNTRY_TRAIL_LAYER);
+  if (map.getSource(BACKCOUNTRY_TRAIL_SOURCE)) map.removeSource(BACKCOUNTRY_TRAIL_SOURCE);
+  if (map.getLayer(BACKCOUNTRY_BOUNDARY_LAYER)) map.removeLayer(BACKCOUNTRY_BOUNDARY_LAYER);
+  if (map.getSource(BACKCOUNTRY_BOUNDARY_SOURCE)) map.removeSource(BACKCOUNTRY_BOUNDARY_SOURCE);
+}
+
+function attachInteractions(map: MlMap): void {
+  let hooks = stateByMap.get(map);
+  if (hooks) {
+    for (const id of [
+      BACKCOUNTRY_TRAIL_LAYER,
+      BACKCOUNTRY_BOUNDARY_LAYER,
+      ...BACKCOUNTRY_POINT_KINDS.map(pointLayerId),
+    ]) {
+      map.off('click', id, hooks.click);
+    }
+  } else {
+    hooks = {
+      abort: null,
+      timer: null,
+      popup: new MlPopup({ closeButton: true, maxWidth: '18rem', className: 'bnqt-popup', offset: 8 }),
+      click: () => {},
+      pointerOn: () => { map.getCanvas().style.cursor = 'pointer'; },
+      pointerOff: () => { map.getCanvas().style.cursor = ''; },
+    };
+    stateByMap.set(map, hooks);
+  }
+
+  const onClick = (event: MapLayerMouseEvent) => {
+    const properties = event.features?.[0]?.properties;
+    if (!properties) return;
+    hooks!.popup.remove();
+    hooks!.popup
+      .setLngLat(event.lngLat)
+      .setDOMContent(popupContent(properties as Record<string, string>))
+      .addTo(map);
+  };
+  hooks.click = onClick;
+
+  for (const id of interactiveLayerIds()) {
+    map.on('click', id, onClick);
+    map.on('mouseenter', id, hooks.pointerOn);
+    map.on('mouseleave', id, hooks.pointerOff);
+  }
+}
+
+function applyData(map: MlMap, collection: GeoJSON.FeatureCollection): void {
+  const { trails, boundaries, points } = splitCollection(collection);
+  (map.getSource(BACKCOUNTRY_TRAIL_SOURCE) as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: trails });
+  (map.getSource(BACKCOUNTRY_BOUNDARY_SOURCE) as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: boundaries });
+  for (const kind of BACKCOUNTRY_POINT_KINDS) {
+    const src = pointSourceId(kind);
+    (map.getSource(src) as GeoJSONSource | undefined)?.setData({
+      type: 'FeatureCollection',
+      features: points[kind as keyof typeof points],
+    });
+  }
+}
+
+async function fetchViewport(map: MlMap, origin: string): Promise<void> {
+  const hooks = stateByMap.get(map);
+  if (!hooks) return;
+  const bounds = map.getBounds();
+  const bbox = `${bounds.getWest()},${bounds.getSouth()},${bounds.getEast()},${bounds.getNorth()}`;
+  const zoom = map.getZoom();
+  hooks.abort?.abort();
+  const abort = new AbortController();
+  hooks.abort = abort;
+  try {
+    const url = new URL(`${origin}/api/backcountry/ny-dec`);
+    url.searchParams.set('bbox', bbox);
+    url.searchParams.set('zoom', String(Math.round(zoom)));
+    const response = await fetch(url, { signal: abort.signal });
+    if (!response.ok) return;
+    const body = (await response.json()) as GeoJSON.FeatureCollection;
+    if (!body?.features) return;
+    applyData(map, body);
+  } catch {
+    /* aborted or offline */
+  }
+}
+
+function scheduleFetch(map: MlMap, origin: string): void {
+  const hooks = stateByMap.get(map);
+  if (!hooks) return;
+  if (hooks.timer) clearTimeout(hooks.timer);
+  hooks.timer = setTimeout(() => {
+    hooks.timer = null;
+    void fetchViewport(map, origin);
+  }, 350);
+}
+
+export function removeBackcountryMapLayer(map: MlMap): void {
+  removeLayers(map);
+}
+
+export function addBackcountryMapLayer(map: MlMap, origin: string): void {
+  ensureLayers(map);
+  attachInteractions(map);
+  void fetchViewport(map, origin);
+}
+
+type MapWithBc = MlMap & { __bcMove?: () => void; __bcOrigin?: string };
+
+export function syncBackcountryMapLayer(map: MlMap, active: boolean, origin: string): void {
+  const m = map as MapWithBc;
+  if (!active) {
+    if (m.__bcMove) {
+      map.off('moveend', m.__bcMove);
+      m.__bcMove = undefined;
+      m.__bcOrigin = undefined;
+    }
+    removeBackcountryMapLayer(map);
+    return;
+  }
+
+  addBackcountryMapLayer(map, origin);
+  if (!m.__bcMove) {
+    m.__bcOrigin = origin;
+    m.__bcMove = () => {
+      if (m.__bcOrigin) scheduleFetch(map, m.__bcOrigin);
+    };
+    map.on('moveend', m.__bcMove);
+  } else {
+    m.__bcOrigin = origin;
+  }
+}

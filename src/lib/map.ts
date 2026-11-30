@@ -29,6 +29,7 @@ export const ESRI_WORLD_IMAGERY_ATTRIBUTION =
 /** @deprecated Use ESRI_WORLD_IMAGERY_TILES. */
 export const USGS_IMAGERY_TILES = ESRI_WORLD_IMAGERY_TILES;
 
+import { NY_DEC_ATTRIBUTION } from './backcountry/ny-dec';
 import { DEPTH_ATTRIBUTION_LINE } from './map-depth';
 
 export const MAP_LOADING_BACKGROUND = '#d4cfc4';
@@ -62,6 +63,8 @@ export function mapCreditLine(
   let line: string;
   if (basemap === 'fishing') {
     line = `${BASEMAP_ATTRIBUTION.fishing} | ${OPENFREEMAP_ATTRIBUTION}. ${DEPTH_ATTRIBUTION_LINE}`;
+  } else if (basemap === 'backcountry') {
+    line = `${BASEMAP_ATTRIBUTION.backcountry} | ${OPENFREEMAP_ATTRIBUTION}. ${NY_DEC_ATTRIBUTION}`;
   } else if (basemap === 'topo') {
     line = `${BASEMAP_ATTRIBUTION.topo} | ${OPENFREEMAP_ATTRIBUTION}`;
   } else if (basemap === 'satellite') {
@@ -75,7 +78,7 @@ export function mapCreditLine(
   return line;
 }
 
-export const BASEMAPS = ['satellite', 'topo', 'hybrid', 'fishing'] as const;
+export const BASEMAPS = ['satellite', 'topo', 'hybrid', 'fishing', 'backcountry'] as const;
 export type BasemapId = (typeof BASEMAPS)[number];
 
 /** Group / preview map keeps the three outdoor basemaps; /map adds Fishing. */
@@ -86,6 +89,7 @@ export const BASEMAP_LABELS: Record<BasemapId, string> = {
   topo: 'Topo',
   hybrid: 'Hybrid',
   fishing: 'Fishing',
+  backcountry: 'Backcountry',
 };
 
 export const OPENFREEMAP_ATTRIBUTION = 'Map: OpenFreeMap and OpenStreetMap contributors';
@@ -105,6 +109,7 @@ export const BASEMAP_ATTRIBUTION: Record<BasemapId, string> = {
   satellite: ESRI_WORLD_IMAGERY_ATTRIBUTION,
   topo: TOPO_BASEMAP_ATTRIBUTION,
   fishing: TOPO_BASEMAP_ATTRIBUTION,
+  backcountry: TOPO_BASEMAP_ATTRIBUTION,
   hybrid:
     `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. ${ESRI_USA_TOPO_ATTRIBUTION}. Contours: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors`,
 };
