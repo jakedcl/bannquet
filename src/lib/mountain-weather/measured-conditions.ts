@@ -1,18 +1,21 @@
-import { MOUNTAIN_STATES } from '@/lib/mountain-weather/places';
-import { hubGlanceFromBaseline, type HubGlance } from '@/lib/mountain-weather/hub-glance';
-import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { readNwsStationLatest } from '@/lib/mountain-weather/readers/nws-station';
-import { visibleStationBindings } from '@/lib/mountain-weather/station-bindings';
-import type { StationObsKind } from '@/lib/mountain-weather/station-bindings';
+import { readMesonetLatest } from '@/lib/mountain-weather/readers/mesonet-mwo';
+import { readNysMesonetLatest } from '@/lib/mountain-weather/readers/nys-mesonet';
+import { ASRC_WHITEFACE_PAGE, readAsrcWhitefaceSummit } from '@/lib/mountain-weather/readers/asrc-whiteface-summit';
+import { readWeatherLinkLatest, weatherLinkPageUrl } from '@/lib/mountain-weather/readers/weatherlink-embed';
+import { feelsLikeF } from '@/lib/feels-like';
+import { asrcStationConfigs, conditionsStations, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
 import {
+  observationAgeMinutes,
   stationHasPlaceholderName,
   stationMeasuredScalars,
   stationObservationStale,
 } from '@/lib/mountain-weather/station-scalars';
-import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 
 const POOL = 4;
+
+/** A reading older than this is dropped as "not reporting". Between the stale cutoff and this it is shown greyed out. */
+const DROP_AFTER_MINUTES = 24 * 60;
 
 async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);
@@ -30,133 +33,211 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
   return results;
 }
 
-export type MeasuredConditionSpot = {
-  placeId: string;
-  mountain: string;
-  state: string;
-  href: string;
+/** One live reading from one weather station, named for where the station is. */
+export type MeasuredStation = {
+  source: ConditionsStation['source'];
+  /** A page where this station's reading can be checked, when the source has one. */
+  sourceUrl?: string;
   stationId: string;
-  stationName: string | null;
-  stationKind: StationObsKind;
-  stationDistanceMi: number;
-  stationElevationFt: number | null;
-  elevationDiffFt: number | null;
+  name: string;
+  tag: StationTag;
+  state: string;
+  elevationFt: number | null;
   observedAt: string | null;
   ageMinutes: number | null;
-  temperature: number;
-  minTemperature: number;
-  maxTemperature: number;
-  windChill: number;
-  windSpeed: number;
+  /** True when the newest report is old enough that it is not "right now". Shown greyed out and left out of the headline numbers. */
+  stale: boolean;
+  /** Null when the station sends no temperature. */
+  temperature: number | null;
+  windChill: number | null;
+  /** Null when the station sends a gust but no sustained wind. */
+  windSpeed: number | null;
   windGust: number | null;
 };
 
 export type MountainConditionsReport = {
   success: boolean;
-  partial?: boolean;
-  spots: MeasuredConditionSpot[];
-  glances: HubGlance[];
+  stations: MeasuredStation[];
+  /** Names of stations that did not report, so the page can say which. */
+  missing: string[];
+  /** Whole sources that did not answer, such as the Mount Washington Observatory mesonet. */
+  unavailable: string[];
   error?: string;
   attempted: number;
   succeeded: number;
   failed: number;
 };
 
-function primaryBinding(placeId: string) {
-  const visible = visibleStationBindings(placeId);
-  return visible.find((row) => row.kind === 'summit') ?? visible[0] ?? null;
-}
+export async function loadMountainConditionsReport(): Promise<MountainConditionsReport> {
+  const wanted = conditionsStations();
+  const nysConfigs = nysMesonetStationConfigs();
+  const asrcConfigs = asrcStationConfigs();
+  const weatherLinkConfigs = weatherLinkStationConfigs();
+  const [readings, mesonet, nysReadings, asrcReadings, weatherLinkReadings] = await Promise.all([
+    mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const),
+    readMesonetLatest(),
+    mapPool(nysConfigs, 6, async (config) => [config, await readNysMesonetLatest(config.stationId)] as const),
+    Promise.all(asrcConfigs.map(async (config) => [config, await readAsrcWhitefaceSummit()] as const)),
+    Promise.all(weatherLinkConfigs.map(async (config) => [config, await readWeatherLinkLatest(config.shareId)] as const)),
+  ]);
 
-export async function loadMountainConditionsReport(now = new Date()): Promise<MountainConditionsReport> {
-  const jobs = MOUNTAIN_STATES.flatMap((state) =>
-    state.sections.flatMap((section) =>
-      section.places.map((place) => ({
-        stateCode: state.code as MountainStateCode,
-        stateName: state.name,
-        sectionId: section.id,
-        place,
-      })),
-    ),
-  );
-
-  const stationIds = new Set<string>();
-  for (const job of jobs) {
-    const binding = primaryBinding(job.place.id);
-    if (binding) stationIds.add(binding.stationId);
-  }
-
-  const stationResults = new Map(
-    await mapPool([...stationIds], POOL, async (stationId) => {
-      const result = await readNwsStationLatest(stationId);
-      return [stationId, result] as const;
-    }),
-  );
-
-  const glances = await mapPool(jobs, POOL, async (job) => {
-    const baseline = await readNwsGridBaseline(job.place);
-    const href = mountainWeatherPath(job.stateCode, job.sectionId, job.place.id);
-    return hubGlanceFromBaseline(baseline, { title: job.place.name, href }, now);
-  });
-
+  const unavailable: string[] = [];
+  const missing: string[] = [];
   const failures: string[] = [];
-  const spots: MeasuredConditionSpot[] = [];
+  const stations: MeasuredStation[] = [];
 
-  for (const job of jobs) {
-    const binding = primaryBinding(job.place.id);
-    if (!binding) continue;
-    const result = stationResults.get(binding.stationId);
-    if (!result || result.status !== 'ok' || !result.data) {
-      failures.push(`${job.place.name}: ${result?.error ?? 'no station data'}`);
+  for (const [station, result] of readings) {
+    const skip = (why: string) => {
+      missing.push(station.name);
+      failures.push(`${station.name}: ${why}`);
+    };
+    if (result.status !== 'ok' || !result.data) {
+      skip(result.error ?? 'no station data');
       continue;
     }
     if (stationHasPlaceholderName(result.data)) {
-      failures.push(`${job.place.name}: placeholder station`);
+      skip('placeholder station');
       continue;
     }
     const scalars = stationMeasuredScalars(result.data);
-    if (stationObservationStale(scalars.observedAt)) {
-      failures.push(`${job.place.name}: stale observation`);
+    const stale = stationObservationStale(scalars.observedAt);
+    if (stale && (scalars.ageMinutes === null || scalars.ageMinutes > DROP_AFTER_MINUTES)) {
+      skip('no report in the last day');
       continue;
     }
-    if (scalars.tempF === null) {
-      failures.push(`${job.place.name}: missing temperature`);
+    // A station with wind but no temperature still shows its wind; the temperature cells stay blank.
+    if (scalars.tempF === null && scalars.windMph === null && scalars.gustMph === null) {
+      skip('no temperature or wind');
       continue;
     }
     const temp = scalars.tempF;
-    const wind = scalars.windMph ?? 0;
-    const gust = scalars.gustMph;
-    const chill = scalars.windChillF ?? temp;
-    spots.push({
-      placeId: job.place.id,
-      mountain: job.place.name,
-      state: job.stateName,
-      href: mountainWeatherPath(job.stateCode, job.sectionId, job.place.id),
-      stationId: binding.stationId,
-      stationName: binding.stationName,
-      stationKind: binding.kind,
-      stationDistanceMi: binding.distanceMi,
-      stationElevationFt: binding.stationElevationFt,
-      elevationDiffFt: binding.elevationDiffFt,
+    stations.push({
+      source: 'NWS',
+      stationId: station.stationId,
+      name: station.name,
+      tag: station.tag,
+      state: station.state,
+      elevationFt: station.elevationFt,
       observedAt: scalars.observedAt,
       ageMinutes: scalars.ageMinutes,
+      stale,
       temperature: temp,
-      minTemperature: temp,
-      maxTemperature: temp,
-      windChill: chill,
-      windSpeed: wind,
-      windGust: gust,
+      windChill: temp === null ? null : (scalars.windChillF ?? temp),
+      windSpeed: scalars.windMph,
+      windGust: scalars.gustMph,
     });
   }
 
-  if (spots.length === 0) {
-    const forecastsOk = glances.some((g) => g.phrase !== 'Forecast unavailable');
+  /** Adds one reading from a non-NWS source. Old readings stay (greyed out) for a day, then drop to "not reporting". */
+  type OtherReading = {
+    tempF: number | null;
+    windMph: number | null;
+    gustMph: number | null;
+    /** The station's own feels-like, when it sends one. Otherwise it is worked out from temperature and wind. */
+    feelsLikeF?: number | null;
+    elevationFt: number | null;
+    observedAt: string | null;
+  };
+  const addReading = (
+    source: MeasuredStation['source'],
+    config: { stationId: string; name: string; tag: StationTag; state: string; sourceUrl?: string },
+    reading: OtherReading,
+    staleAfterHours: number,
+  ) => {
+    const skip = (why: string) => {
+      missing.push(config.name);
+      failures.push(`${config.name}: ${why}`);
+    };
+    const age = observationAgeMinutes(reading.observedAt);
+    const stale = stationObservationStale(reading.observedAt, staleAfterHours);
+    if (age === null) return skip('no readable time stamp');
+    if (stale && age > DROP_AFTER_MINUTES) return skip('no report in the last day');
+    if (reading.tempF === null && reading.windMph === null && reading.gustMph === null) return skip('no temperature or wind');
+    const temp = reading.tempF === null ? null : Math.round(reading.tempF);
+    const chill =
+      temp === null
+        ? null
+        : reading.feelsLikeF != null
+          ? Math.round(reading.feelsLikeF)
+          : reading.windMph === null
+            ? temp
+            : Math.round(feelsLikeF({ tempF: temp, windMph: reading.windMph }));
+    stations.push({
+      source,
+      sourceUrl: config.sourceUrl,
+      stationId: config.stationId,
+      name: config.name,
+      tag: config.tag,
+      state: config.state,
+      elevationFt: reading.elevationFt,
+      observedAt: reading.observedAt,
+      ageMinutes: age,
+      stale,
+      temperature: temp,
+      windChill: chill,
+      windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
+      windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
+    });
+  };
+
+  // Mount Washington Observatory's mesonet: one request covers every station.
+  const mesonetConfigs = mesonetStationConfigs();
+  const mesonetAnswered = mesonet.status !== 'error' && mesonet.data !== null;
+  if (!mesonetAnswered) {
+    unavailable.push('Mount Washington Observatory mesonet');
+  } else {
+    const live = new Map((mesonet.data ?? []).map((s) => [s.id, s]));
+    for (const config of mesonetConfigs) {
+      const reading = live.get(config.stationId);
+      if (!reading) {
+        missing.push(config.name);
+        failures.push(`${config.name}: not in the mesonet feed`);
+        continue;
+      }
+      addReading('MWO', { ...config, state: 'NH' }, reading, 0.5);
+    }
+  }
+
+  // New York State Mesonet: one small request per station.
+  let nysAnswered = 0;
+  for (const [config, result] of nysReadings) {
+    if (result.status === 'error' || !result.data) {
+      if (!unavailable.includes('New York State Mesonet')) unavailable.push('New York State Mesonet');
+      continue;
+    }
+    nysAnswered += 1;
+    addReading('NYSM', { ...config, state: 'NY' }, result.data, 0.5);
+  }
+
+  // Whiteface summit (UAlbany ASRC) and Saddleback (public WeatherLink pages): single stations that can simply be quiet.
+  for (const [config, result] of asrcReadings) {
+    if (result.status === 'error' || !result.data) {
+      missing.push(config.name);
+      failures.push(`${config.name}: ${result.error ?? 'no data'}`);
+      continue;
+    }
+    addReading('ASRC', { ...config, sourceUrl: ASRC_WHITEFACE_PAGE }, { ...result.data, gustMph: null, elevationFt: config.elevationFt }, 0.5);
+  }
+  for (const [config, result] of weatherLinkReadings) {
+    if (result.status === 'error' || !result.data) {
+      missing.push(config.name);
+      failures.push(`${config.name}: ${result.error ?? 'no data'}`);
+      continue;
+    }
+    addReading('WEATHERLINK', { ...config, sourceUrl: weatherLinkPageUrl(config.shareId) }, { ...result.data, gustMph: null, elevationFt: null }, 0.5);
+  }
+
+  const attempted =
+    wanted.length + (mesonetAnswered ? mesonetConfigs.length : 0) + nysAnswered + asrcReadings.length + weatherLinkReadings.length;
+
+  if (stations.length === 0) {
     return {
       success: false,
-      partial: forecastsOk,
-      spots: [],
-      glances,
+      stations: [],
+      missing,
+      unavailable,
       error: failures[0] ?? 'No measured station results',
-      attempted: jobs.length,
+      attempted,
       succeeded: 0,
       failed: failures.length,
     };
@@ -164,10 +245,11 @@ export async function loadMountainConditionsReport(now = new Date()): Promise<Mo
 
   return {
     success: true,
-    spots,
-    glances,
-    attempted: jobs.length,
-    succeeded: spots.length,
+    stations,
+    missing,
+    unavailable,
+    attempted,
+    succeeded: stations.length,
     failed: failures.length,
   };
 }

@@ -33,10 +33,10 @@ test('every section page has a breadcrumb, including the parent', () => {
   assert.deepEqual(pageTrail('/members', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Members']);
   assert.deepEqual(pageTrail('/map', '', nobody).crumbs?.map((crumb) => crumb.label), ['Map']);
   assert.deepEqual(pageTrail('/upload', '', nobody).crumbs?.map((crumb) => crumb.label), ['Upload']);
-  assert.deepEqual(pageTrail('/mountain-weather', '', nobody).crumbs?.map((crumb) => crumb.label), ['Mountain Weather']);
-  assert.equal(pageTrail('/mountain-weather', '', nobody).parentHref, '/');
-  assert.deepEqual(pageTrail('/mountain-weather/vermont', '', nobody).crumbs?.map((crumb) => crumb.label), ['Mountain Weather', 'Vermont']);
-  assert.equal(pageTrail('/mountain-weather/new-york', '', nobody).parentHref, '/mountain-weather');
+  assert.deepEqual(pageTrail('/weather', '', nobody).crumbs?.map((crumb) => crumb.label), ['Mountain Weather']);
+  assert.equal(pageTrail('/weather', '', nobody).parentHref, '/');
+  assert.deepEqual(pageTrail('/weather/vermont', '', nobody).crumbs?.map((crumb) => crumb.label), ['Mountain Weather', 'Vermont']);
+  assert.equal(pageTrail('/weather/new-york', '', nobody).parentHref, '/weather');
   assert.deepEqual(pageTrail('/fishing', '', nobody).crumbs?.map((crumb) => crumb.label), ['Fishing']);
   assert.equal(pageTrail('/fishing', '', nobody).parentHref, '/');
   assert.equal(pageTrail('/', '', nobody).crumbs, null);
@@ -49,12 +49,12 @@ test('member pages stay in Community, except your own profile', () => {
   assert.equal(communitySection('/user/jake/pins', jake), false);
   assert.equal(communitySection('/peaks/adk46_algonquin_peak', null), true);
   assert.equal(linkOn('/user/jkiddf', '', '/members'), true);
-  assert.equal(linkOn('/mountain-weather', '', '/mountain-weather/new-york'), false);
-  assert.equal(linkOn('/mountain-weather/new-york', '', '/mountain-weather/new-york'), true);
-  assert.equal(linkOn('/mountain-weather', '', '/mountain-weather/vermont'), false);
-  assert.equal(linkOn('/mountain-weather/vermont', '', '/mountain-weather/vermont'), true);
-  assert.equal(linkOn('/mountain-weather/new-hampshire', '', '/mountain-weather/new-york'), false);
-  assert.equal(linkOn('/mountain-weather/new-hampshire/presidential-range/mount-washington', '', '/mountain-weather/new-hampshire'), false);
+  assert.equal(linkOn('/weather', '', '/weather/new-york'), false);
+  assert.equal(linkOn('/weather/new-york', '', '/weather/new-york'), true);
+  assert.equal(linkOn('/weather', '', '/weather/vermont'), false);
+  assert.equal(linkOn('/weather/vermont', '', '/weather/vermont'), true);
+  assert.equal(linkOn('/weather/new-hampshire', '', '/weather/new-york'), false);
+  assert.equal(linkOn('/weather/new-hampshire/presidential-range/mount-washington', '', '/weather/new-hampshire'), false);
 });
 
 test('settings opens the profile, and the owner also gets Admin', () => {
@@ -85,7 +85,7 @@ test('a post, pin, route, and photo name the record', () => {
   assert.deepEqual(pageTrail('/photos/abc', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Photos', 'Photo']);
   assert.deepEqual(pageTrail('/photos', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Photos']);
   assert.deepEqual(
-    pageTrail('/mountain-weather/conditions', '', nobody).crumbs?.map((crumb) => crumb.label),
+    pageTrail('/weather/conditions', '', nobody).crumbs?.map((crumb) => crumb.label),
     ['Mountain Weather', 'Conditions'],
   );
 });
@@ -109,12 +109,12 @@ test('section chrome lists include each section home first', () => {
   assert.equal(linkOn('/community', '', '/community'), true);
   assert.equal(linkOn('/chat', '', '/community'), false);
 
-  const weather = matchSection('/mountain-weather', '', nobody);
+  const weather = matchSection('/weather', '', nobody);
   assert.equal(weather?.label, 'Weather');
-  assert.deepEqual(weather?.links[0], { href: '/mountain-weather', label: 'Weather' });
-  assert.equal(linkOn('/mountain-weather', '', '/mountain-weather'), true);
-  assert.equal(linkOn('/mountain-weather/conditions', '', '/mountain-weather'), false);
-  assert.equal(linkOn('/mountain-weather/conditions', '', '/mountain-weather/conditions'), true);
+  assert.deepEqual(weather?.links[0], { href: '/weather', label: 'Weather' });
+  assert.equal(linkOn('/weather', '', '/weather'), true);
+  assert.equal(linkOn('/weather/conditions', '', '/weather'), false);
+  assert.equal(linkOn('/weather/conditions', '', '/weather/conditions'), true);
 });
 
 test('fishing is its own section, outside community', () => {
@@ -156,19 +156,19 @@ test('fishing is its own section, outside community', () => {
 });
 
 test('weather sub-pages back up one level', () => {
-  assert.equal(pageTrail('/mountain-weather/snow', '', nobody).parentHref, '/mountain-weather');
-  assert.equal(pageTrail('/mountain-weather/maps', '', nobody).parentHref, '/mountain-weather');
-  assert.equal(pageTrail('/mountain-weather/snow/avalanche', '', nobody).parentHref, '/mountain-weather/snow');
-  const point = pageTrail('/mountain-weather/snow/avalanche/mwac', '', nobody, 'Mount Washington');
-  assert.equal(point.parentHref, '/mountain-weather/snow/avalanche');
+  assert.equal(pageTrail('/weather/snow', '', nobody).parentHref, '/weather');
+  assert.equal(pageTrail('/weather/maps', '', nobody).parentHref, '/weather');
+  assert.equal(pageTrail('/weather/snow/avalanche', '', nobody).parentHref, '/weather/snow');
+  const point = pageTrail('/weather/snow/avalanche/mwac', '', nobody, 'Mount Washington');
+  assert.equal(point.parentHref, '/weather/snow/avalanche');
   assert.deepEqual(point.crumbs?.map((crumb) => crumb.label), ['Mountain Weather', 'Snow', 'Avalanche', 'Mount Washington']);
 });
 
 test('the menu reaches every section and its sub-pages', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   for (const href of [
-    '/', '/mountain-weather', '/mountain-weather/conditions', '/mountain-weather/snow', '/mountain-weather/snow/avalanche',
-    '/mountain-weather/maps', '/peak-finder', '/map', '/peaks', '/fishing', '/fishing/freshwater', '/fishing/saltwater',
+    '/', '/weather', '/weather/conditions', '/weather/snow', '/weather/snow/avalanche',
+    '/weather/maps', '/peak-finder', '/map', '/peaks', '/fishing', '/fishing/freshwater', '/fishing/saltwater',
     '/fishing/stocking', '/community', '/photos', '/posts', '/chat', '/members',
   ]) {
     assert.ok(hrefs.includes(href), href);

@@ -7,7 +7,7 @@ Branch: `lurk/site-overhaul-01d6` · PR [#54](https://github.com/jakedcl/bannque
 | Hash | What it shows |
 |------|----------------|
 | `25f069a` | Cosmetic: no “(new)” labels, state **Places by section** (one card), hide empty snow blocks, overflow tweaks, docs |
-| `26d3862` | **M16:** `/mountain-weather/conditions` + **Live ticker** from `readNwsStationLatest` (M10 bindings, station + age); state/section place lines from `readNwsGridBaseline`; retired `REGION_WEATHER_SECTIONS` |
+| `26d3862` | **M16:** `/weather/conditions` + **Live ticker** from `readNwsStationLatest` (M10 bindings, station + age); state/section place lines from `readNwsGridBaseline`; retired `REGION_WEATHER_SECTIONS` |
 | `b96863f` | **M15 fix:** Compass clock-as-UTC timestamps; TMDD tenths-°C ESS fields; HTTP 500 called out |
 | `f23def5` | **M15:** Ground & access (DEC/WFAS links, USDM drought, Compass ESS, AirNow via `/aq/data/` when keyed) |
 | `543364d` | **M14 fix:** USNO `dst=true`, EDT/EST per day |
@@ -40,7 +40,7 @@ None of the catalog peaks are fully unbound for REC; snowy, blue, and pillsbury 
 
 ## Waiting on Jake
 
-See [mountain-weather-final-pass.md](./mountain-weather-final-pass.md). Highlights:
+See [mountain-weather-final-pass.md](./weather-final-pass.md). Highlights:
 
 - **M17**  
 - Migrations **0028** (preview), **0024–0028** (prod)  
@@ -50,16 +50,16 @@ See [mountain-weather-final-pass.md](./mountain-weather-final-pass.md). Highligh
 
 After the latest push, open the branch preview (exact host may vary):
 
-- Hub: `/mountain-weather`  
-- Conditions: `/mountain-weather/conditions`  
+- Hub: `/weather`  
+- Conditions: `/weather/conditions`  
 - Legacy redirect: `/conditions`  
-- State (NY): `/mountain-weather/new-york`  
-- Section: `/mountain-weather/new-york/adirondack-high-peaks`  
-- Place: `/mountain-weather/new-york/adirondack-high-peaks/mount-marcy`  
-- Snow hub: `/mountain-weather/snow`  
-- Avalanche hub: `/mountain-weather/snow/avalanche`  
-- Maps hub: `/mountain-weather/maps`  
-- VT Compass sample: `/mountain-weather/vermont/central-greens/mount-ellen`  
-- NH ticker extremes: home + `/mountain-weather/conditions`
+- State (NY): `/weather/new-york`  
+- Section: `/weather/new-york/adirondack-high-peaks`  
+- Place: `/weather/new-york/adirondack-high-peaks/mount-marcy`  
+- Snow hub: `/weather/snow`  
+- Avalanche hub: `/weather/snow/avalanche`  
+- Maps hub: `/weather/maps`  
+- VT Compass sample: `/weather/vermont/central-greens/mount-ellen`  
+- NH ticker extremes: home + `/weather/conditions`
 
 Full preview base: `https://bannquet-git-lurk-site-overhaul-01d6-dcldev.vercel.app`

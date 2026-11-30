@@ -1,137 +1,119 @@
 import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
-import type { StationObsKind } from '@/lib/mountain-weather/station-bindings';
+import { describeStation, type ConditionsSource, type StationTag } from '@/lib/mountain-weather/conditions-stations';
 
 export type ExtremeStat = {
   label: string;
   value: string;
+  /** The station the reading is from, named for where it is: "Mount Washington · summit, 6,262 ft". */
   location: string;
   stationId?: string;
-  stationName?: string | null;
-  stationKind?: StationObsKind;
-  stationDistanceMi?: number;
-  stationElevationFt?: number | null;
-  elevationDiffFt?: number | null;
   ageMinutes?: number | null;
 };
 
-export type ExtremeSpot = {
-  mountain: string;
+/** One live reading from one weather station. */
+export type ExtremeStation = {
+  /** Where the reading comes from: the National Weather Service or the Mount Washington Observatory mesonet, or the New York State Mesonet. */
+  source?: ConditionsSource;
+  /** A page where this station's reading can be checked. */
+  sourceUrl?: string;
+  stationId: string;
+  name: string;
+  tag: StationTag;
   state: string;
-  temperature: number;
-  minTemperature: number;
-  maxTemperature: number;
-  windChill: number;
-  windSpeed: number;
+  elevationFt: number | null;
+  temperature: number | null;
+  windChill: number | null;
+  windSpeed: number | null;
   windGust: number | null;
-  /** Measured conditions never set forecast snow flags. */
-  isSnowing: boolean;
-  stationId?: string;
-  stationName?: string | null;
-  stationKind?: StationObsKind;
-  stationDistanceMi?: number;
-  stationElevationFt?: number | null;
-  elevationDiffFt?: number | null;
   ageMinutes?: number | null;
+  /** Old enough that it is not "right now"; shown greyed out, never in the headline numbers. */
+  stale?: boolean;
 };
 
 export type ExtremeReport = {
   success: boolean;
-  /** True when measured spots failed but place forecast lines still loaded. */
-  partial?: boolean;
   stats: ExtremeStat[];
-  spots: ExtremeSpot[];
-  glances?: import('@/lib/mountain-weather/hub-glance').HubGlance[];
+  stations: ExtremeStation[];
+  /** Names of stations that did not report. */
+  missing?: string[];
+  /** Whole sources that did not answer. */
+  unavailable?: string[];
   error?: string;
   attempted: number;
   succeeded: number;
   failed: number;
 };
 
-export function extremeStatsFromSpots(results: ExtremeSpot[]): ExtremeStat[] {
-  if (results.length === 0) return [];
+/**
+ * The three headline numbers, each named for the station it came from. Every
+ * station counts, whatever it is (a summit, an airport, a town): the label
+ * says which, so a valley reading is never passed off as a mountain's.
+ */
+/** A reading older than this does not get to claim "right now" in the headline numbers. */
+export const HEADLINE_MAX_AGE_MINUTES = 90;
 
-  // A shared valley station is one measurement even when several peaks use it.
-  const unique = [...new Map([...results].reverse().map((s) => [s.stationId ?? `${s.mountain}-${s.state}`, s])).values()];
-  const attribution = (s: ExtremeSpot) => s.stationId
-    ? `${s.stationName ?? s.stationId} (${s.stationId}, ${s.stationKind ?? 'nearby'} station), ${s.stationDistanceMi != null ? `${s.stationDistanceMi.toFixed(1)} mi from ` : 'listed for '}${s.mountain}`
-    : `${s.mountain}, ${s.state}`;
+export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
+  if (all.length === 0) return [];
+  // Prefer fresh readings. If every station is old, rank them anyway; each line shows its age.
+  const fresh = all.filter((s) => !s.stale && (s.ageMinutes == null || s.ageMinutes <= HEADLINE_MAX_AGE_MINUTES));
+  const stations = fresh.length > 0 ? fresh : all.filter((s) => !s.stale);
+  if (stations.length === 0) return [];
 
-  // Wind and cold are summit questions: use summit stations when any reported, so a valley
-  // airport's 7 mph never headlines a night with 60 mph on the ridges.
-  const summits = unique.filter((s) => s.stationKind === 'summit' || s.stationKind === 'nearby-higher');
-  const exposed = summits.length > 0 ? summits : unique;
-  // No fresh summit report: say the wind and cold are from valley stations, not the peaks.
-  const summitWord = summits.length > 0 ? 'SUMMIT ' : unique.some((s) => s.stationKind) ? 'VALLEY ' : '';
+  const gust = (s: ExtremeStation) => (s.windGust != null && s.windGust > 0 ? s.windGust : null);
+  const peakWind = (s: ExtremeStation) => Math.max(s.windSpeed ?? 0, gust(s) ?? 0);
 
-  const gustMph = (s: ExtremeSpot) => (s.windGust != null && s.windGust > 0 ? s.windGust : null);
-  const windCandidates = exposed.filter((s) => s.windSpeed > 0 || gustMph(s) != null);
-  const highestWind = (windCandidates.length ? windCandidates : exposed).reduce((max, curr) => {
-    const maxGust = gustMph(max);
-    const curGust = gustMph(curr);
-    const maxScore = Math.max(maxGust != null && maxGust > max.windSpeed ? maxGust : max.windSpeed, max.windSpeed);
-    const curScore = Math.max(curGust != null && curGust > curr.windSpeed ? curGust : curr.windSpeed, curr.windSpeed);
-    return curScore > maxScore ? curr : max;
-  }, (windCandidates.length ? windCandidates : exposed)[0]);
-  const highestTemp = unique.reduce((max, curr) =>
-    curr.temperature > max.temperature ? curr : max, unique[0]);
-  const coldest = exposed.reduce((min, curr) =>
-    curr.windChill < min.windChill ? curr : min, exposed[0]);
+  // On an exact tie the newer reading wins, so list order never decides a headline.
+  const newer = (a: ExtremeStation, b: ExtremeStation) => (a.ageMinutes ?? Infinity) < (b.ageMinutes ?? Infinity);
+  const beats = (a: number, b: number, curr: ExtremeStation, max: ExtremeStation, higherWins = true) =>
+    a === b ? newer(curr, max) : higherWins ? a > b : a < b;
 
-  return [
-    {
-      label: `HIGHEST ${summitWord}WIND`,
-      value:
-        gustMph(highestWind) != null && gustMph(highestWind)! > highestWind.windSpeed
-          ? `${highestWind.windSpeed} mph, gusts ${gustMph(highestWind)}`
-          : `${highestWind.windSpeed} mph`,
-      location: attribution(highestWind),
-      stationId: highestWind.stationId,
-      ageMinutes: highestWind.ageMinutes,
-    },
-    {
-      label: 'HIGHEST TEMP',
-      value: `${highestTemp.temperature}°F`,
-      location: attribution(highestTemp),
-      stationId: highestTemp.stationId,
-      ageMinutes: highestTemp.ageMinutes,
-    },
-    {
-      label: `COLDEST ${summitWord}FEELS-LIKE`,
-      value: `${coldest.windChill}°F`,
-      location: attribution(coldest),
-      stationId: coldest.stationId,
-      ageMinutes: coldest.ageMinutes,
-    },
-  ];
+  const windiest = stations.reduce((max, curr) => (beats(peakWind(curr), peakWind(max), curr, max) ? curr : max), stations[0]);
+  const withTemp = stations.filter((s): s is ExtremeStation & { temperature: number } => s.temperature != null);
+  const withChill = stations.filter((s): s is ExtremeStation & { windChill: number } => s.windChill != null);
+  const warmest = withTemp.reduce<(typeof withTemp)[number] | null>((max, curr) => (!max || beats(curr.temperature, max.temperature, curr, max) ? curr : max), null);
+  const coldest = withChill.reduce<(typeof withChill)[number] | null>((min, curr) => (!min || beats(curr.windChill, min.windChill, curr, min, false) ? curr : min), null);
+
+  const at = (s: ExtremeStation) => ({ location: describeStation(s), stationId: s.stationId, ageMinutes: s.ageMinutes });
+  const windGust = gust(windiest);
+
+  const sustained = windiest.windSpeed;
+  const windValue =
+    sustained == null
+      ? `gusts ${windGust} mph`
+      : windGust != null && windGust > sustained
+        ? `${sustained} mph, gusts ${windGust}`
+        : `${sustained} mph`;
+
+  const out: ExtremeStat[] = [{ label: 'HIGHEST WIND', value: windValue, ...at(windiest) }];
+  if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, ...at(warmest) });
+  if (coldest) out.push({ label: 'COLDEST FEELS-LIKE', value: `${coldest.windChill}°F`, ...at(coldest) });
+  return out;
 }
 
-export async function loadWeatherExtremes(): Promise<ExtremeReport & { glances?: import('@/lib/mountain-weather/hub-glance').HubGlance[] }> {
+export async function loadWeatherExtremes(): Promise<ExtremeReport> {
   const report = await loadMountainConditionsReport();
-  const spots: ExtremeSpot[] = report.spots.map((spot) => ({
-    mountain: spot.mountain,
-    state: spot.state,
-    temperature: spot.temperature,
-    minTemperature: spot.minTemperature,
-    maxTemperature: spot.maxTemperature,
-    windChill: spot.windChill,
-    windSpeed: spot.windSpeed,
-    windGust: spot.windGust,
-    isSnowing: false,
-    stationId: spot.stationId,
-    stationName: spot.stationName,
-    stationKind: spot.stationKind,
-    stationDistanceMi: spot.stationDistanceMi,
-    stationElevationFt: spot.stationElevationFt,
-    elevationDiffFt: spot.elevationDiffFt,
-    ageMinutes: spot.ageMinutes,
+  const stations: ExtremeStation[] = report.stations.map((s) => ({
+    source: s.source,
+    sourceUrl: s.sourceUrl,
+    stationId: s.stationId,
+    name: s.name,
+    tag: s.tag,
+    state: s.state,
+    elevationFt: s.elevationFt,
+    temperature: s.temperature,
+    windChill: s.windChill,
+    windSpeed: s.windSpeed,
+    windGust: s.windGust,
+    ageMinutes: s.ageMinutes,
+    stale: s.stale,
   }));
 
   return {
     success: report.success,
-    partial: report.partial,
-    stats: extremeStatsFromSpots(spots),
-    spots,
-    glances: report.glances,
+    stats: extremeStatsFromStations(stations),
+    stations,
+    missing: report.missing,
+    unavailable: report.unavailable,
     error: report.error,
     attempted: report.attempted,
     succeeded: report.succeeded,

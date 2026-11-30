@@ -44,7 +44,9 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 ];
 
 export const WEATHER_LINKS: NavLink[] = [
-  { href: '/mountain-weather/conditions', label: 'Conditions' },
+  { href: '/weather/conditions', label: 'Conditions' },
+  { href: '/weather/forecast', label: 'Forecasts' },
+  { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
     href: mountainWeatherPath(option.code as MountainStateCode),
     label: option.label,
@@ -53,8 +55,10 @@ export const WEATHER_LINKS: NavLink[] = [
 
 /** Desktop weather menu: dashboard and conditions first, then state sub-pages. */
 export const WEATHER_MENU_LINKS: NavLink[] = [
-  { href: '/mountain-weather', label: 'Weather' },
-  { href: '/mountain-weather/conditions', label: 'Conditions' },
+  { href: '/weather', label: 'Weather' },
+  { href: '/weather/conditions', label: 'Conditions' },
+  { href: '/weather/forecast', label: 'Forecasts' },
+  { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
     href: mountainWeatherPath(option.code as MountainStateCode),
     label: option.label,
@@ -119,14 +123,16 @@ export type MenuSection = NavLink & { note?: string; links: NavLink[] };
 export const MENU_SECTIONS: MenuSection[] = [
   { href: '/', label: 'Home', links: [] },
   {
-    href: '/mountain-weather',
+    href: '/weather',
     label: 'Mountain weather',
     note: 'Forecasts, conditions, snow, maps',
     links: [
-      { href: '/mountain-weather/conditions', label: 'Conditions' },
-      { href: '/mountain-weather/snow', label: 'Snow' },
-      { href: '/mountain-weather/snow/avalanche', label: 'Avalanche' },
-      { href: '/mountain-weather/maps', label: 'Maps' },
+      { href: '/weather/conditions', label: 'Conditions' },
+      { href: '/weather/forecast', label: 'Forecasts' },
+      { href: '/weather/alerts', label: 'Alerts' },
+      { href: '/weather/snow', label: 'Snow' },
+      { href: '/weather/snow/avalanche', label: 'Avalanche' },
+      { href: '/weather/maps', label: 'Maps' },
       ...REGION_OPTIONS.map((option) => ({
         href: mountainWeatherPath(option.code as MountainStateCode),
         label: option.label,
@@ -178,7 +184,7 @@ export type HomeAction = {
 };
 
 export const HOME_ACTIONS: HomeAction[] = [
-  { id: 'weather', href: '/mountain-weather', label: 'Mountain Weather', links: WEATHER_LINKS },
+  { id: 'weather', href: '/weather', label: 'Mountain Weather', links: WEATHER_LINKS },
   { id: 'map', href: '/map', label: 'Map', links: [] },
   { id: 'fishing', href: '/fishing', label: 'Fishing', links: FISHING_LINKS },
   { id: 'community', href: '/community', label: 'Community', links: COMMUNITY_LINKS },
@@ -204,9 +210,9 @@ export function linkOn(pathname: string, search: string, href: string): boolean 
   if (path === '/fishing') return pathname === '/fishing';
   if (path === '/fishing/freshwater') return pathname === path || /^\/fishing\/\d+$/.test(pathname);
   if (path === '/community' && !query) return pathname === '/community';
-  if (path === '/mountain-weather' && !query) return pathname === '/mountain-weather';
+  if (path === '/weather' && !query) return pathname === '/weather';
   if (!query) {
-    const stateTail = path.startsWith('/mountain-weather/') ? path.slice('/mountain-weather/'.length) : '';
+    const stateTail = path.startsWith('/weather/') ? path.slice('/weather/'.length) : '';
     if (stateTail && !stateTail.includes('/') && isMountainStateSlug(stateTail)) {
       return pathname === path;
     }
@@ -215,7 +221,7 @@ export function linkOn(pathname: string, search: string, href: string): boolean 
   if (pathname !== path) return false;
   const want = new URLSearchParams(query);
   const have = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
-  if (path === '/mountain-weather' && want.has('state')) {
+  if (path === '/weather' && want.has('state')) {
     return have.get('state') === want.get('state');
   }
   for (const [key, value] of want) {
@@ -312,44 +318,44 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     };
   }
 
-  if (pathname === '/mountain-weather/maps' || pathname === '/mountain-weather/snow') {
-    const label = pathname.endsWith('/maps') ? 'Maps' : 'Snow';
+  if (pathname === '/weather/maps' || pathname === '/weather/snow' || pathname === '/weather/forecast' || pathname === '/weather/alerts') {
+    const label = pathname.endsWith('/maps') ? 'Maps' : pathname.endsWith('/forecast') ? 'Forecasts' : pathname.endsWith('/alerts') ? 'Alerts' : 'Snow';
     return {
-      parentHref: '/mountain-weather',
+      parentHref: '/weather',
       crumbs: [
-        { href: '/mountain-weather', label: 'Mountain Weather' },
+        { href: '/weather', label: 'Mountain Weather' },
         { href: pathname, label },
       ],
     };
   }
 
-  if (pathOn(pathname, '/mountain-weather/snow/avalanche')) {
+  if (pathOn(pathname, '/weather/snow/avalanche')) {
     const crumbs: Crumb[] = [
-      { href: '/mountain-weather', label: 'Mountain Weather' },
-      { href: '/mountain-weather/snow', label: 'Snow' },
-      { href: '/mountain-weather/snow/avalanche', label: 'Avalanche' },
+      { href: '/weather', label: 'Mountain Weather' },
+      { href: '/weather/snow', label: 'Snow' },
+      { href: '/weather/snow/avalanche', label: 'Avalanche' },
     ];
-    if (pathname === '/mountain-weather/snow/avalanche') return { parentHref: '/mountain-weather/snow', crumbs };
+    if (pathname === '/weather/snow/avalanche') return { parentHref: '/weather/snow', crumbs };
     crumbs.push(named(pathname, 'Forecast point', leaf));
-    return { parentHref: '/mountain-weather/snow/avalanche', crumbs };
+    return { parentHref: '/weather/snow/avalanche', crumbs };
   }
 
-  if (pathname === '/mountain-weather/sources') {
+  if (pathname === '/weather/sources') {
     return {
-      parentHref: '/mountain-weather',
+      parentHref: '/weather',
       crumbs: [
-        { href: '/mountain-weather', label: 'Mountain Weather' },
-        { href: '/mountain-weather/sources', label: 'Sources' },
+        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather/sources', label: 'Sources' },
       ],
     };
   }
 
-  if (pathname === '/mountain-weather/conditions') {
+  if (pathname === '/weather/conditions') {
     return {
-      parentHref: '/mountain-weather',
+      parentHref: '/weather',
       crumbs: [
-        { href: '/mountain-weather', label: 'Mountain Weather' },
-        { href: '/mountain-weather/conditions', label: 'Conditions' },
+        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather/conditions', label: 'Conditions' },
       ],
     };
   }
@@ -429,11 +435,11 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     };
   }
 
-  if (pathname === '/mountain-weather') {
-    return { parentHref: '/', crumbs: [{ href: '/mountain-weather', label: 'Mountain Weather' }] };
+  if (pathname === '/weather') {
+    return { parentHref: '/', crumbs: [{ href: '/weather', label: 'Mountain Weather' }] };
   }
 
-  const mountainPlace = pathname.match(/^\/mountain-weather\/([^/]+)\/([^/]+)\/([^/]+)$/);
+  const mountainPlace = pathname.match(/^\/weather\/([^/]+)\/([^/]+)\/([^/]+)$/);
   if (mountainPlace) {
     const [, stateSegment, sectionId, placeId] = mountainPlace;
     const stateCode = resolveMountainStateSlug(stateSegment);
@@ -444,11 +450,11 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
       if (state && section && place) {
         const stateSlug = mountainStateSlug(stateCode);
         return {
-          parentHref: `/mountain-weather/${stateSlug}/${sectionId}`,
+          parentHref: `/weather/${stateSlug}/${sectionId}`,
           crumbs: [
-            { href: '/mountain-weather', label: 'Mountain Weather' },
-            { href: `/mountain-weather/${stateSlug}`, label: state.name },
-            { href: `/mountain-weather/${stateSlug}/${sectionId}`, label: section.title },
+            { href: '/weather', label: 'Mountain Weather' },
+            { href: `/weather/${stateSlug}`, label: state.name },
+            { href: `/weather/${stateSlug}/${sectionId}`, label: section.title },
             { href: pathname, label: leaf ?? place.name },
           ],
         };
@@ -456,7 +462,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     }
   }
 
-  const mountainSection = pathname.match(/^\/mountain-weather\/([^/]+)\/([^/]+)$/);
+  const mountainSection = pathname.match(/^\/weather\/([^/]+)\/([^/]+)$/);
   if (mountainSection) {
     const [, stateSegment, sectionId] = mountainSection;
     const stateCode = resolveMountainStateSlug(stateSegment);
@@ -466,10 +472,10 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
       if (state && section) {
         const stateSlug = mountainStateSlug(stateCode);
         return {
-          parentHref: `/mountain-weather/${stateSlug}`,
+          parentHref: `/weather/${stateSlug}`,
           crumbs: [
-            { href: '/mountain-weather', label: 'Mountain Weather' },
-            { href: `/mountain-weather/${stateSlug}`, label: state.name },
+            { href: '/weather', label: 'Mountain Weather' },
+            { href: `/weather/${stateSlug}`, label: state.name },
             { href: pathname, label: section.title },
           ],
         };
@@ -477,16 +483,16 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     }
   }
 
-  const mountainState = pathname.match(/^\/mountain-weather\/([^/]+)$/);
+  const mountainState = pathname.match(/^\/weather\/([^/]+)$/);
   if (mountainState) {
     const stateCode = resolveMountainStateSlug(mountainState[1]);
     if (stateCode) {
       const state = getMountainState(stateCode);
       if (state) {
         return {
-          parentHref: '/mountain-weather',
+          parentHref: '/weather',
           crumbs: [
-            { href: '/mountain-weather', label: 'Mountain Weather' },
+            { href: '/weather', label: 'Mountain Weather' },
             { href: pathname, label: state.name },
           ],
         };
@@ -578,10 +584,10 @@ export function matchSection(pathname: string, search: string, account: NavAccou
     };
   }
 
-  if (pathOn(pathname, '/mountain-weather')) {
+  if (pathOn(pathname, '/weather')) {
     return {
       id: 'weather',
-      href: '/mountain-weather',
+      href: '/weather',
       label: 'Weather',
       links: WEATHER_MENU_LINKS,
       landing: false,

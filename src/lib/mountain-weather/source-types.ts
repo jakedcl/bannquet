@@ -1,6 +1,6 @@
 export type SourceKind = 'forecast' | 'measured' | 'modeled' | 'derived' | 'official';
 
-export type SourceTerms = 'reuse-ok' | 'link-only' | 'ask-first' | 'key-needed';
+export type SourceTerms = 'reuse-ok' | 'non-commercial' | 'link-only' | 'ask-first' | 'key-needed';
 
 export type SourceDef = {
   id: string;

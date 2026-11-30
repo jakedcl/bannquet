@@ -422,42 +422,29 @@ Complete breakdown of all API endpoints called, their responses, and which attri
 **Implementation:** `src/app/api/weather/extremes/route.ts`
 
 **What it does:**
-- Calls `getWeather()` for first 20 mountain locations
-- Extracts: `temperature`, `windSpeed`, `windGust`, `precipitation`
-- Calculates `windChill` from temperature and wind speed
-- Determines `isSnowing` (precipitation > 50% and temp < 32°F)
-- Finds extremes: highest wind, lowest temp, lowest wind chill
-- Returns formatted stats for banner ticker
+- Reads the latest observation from each named weather station (NWS `api.weather.gov/stations/<ID>/observations`). The stations, their names and the exclusions live in `config/mountain-weather/conditions-stations.json`.
+- Names every reading for the place the station is in (a town, or the mountain it is on), never for a peak it is only nearest to.
+- Picks three extremes across all stations: highest wind, highest temp, coldest feels-like. Each says which station it came from.
+- Stations come from two places: the National Weather Service (`source: "NWS"`) and the Mount Washington Observatory Regional Mesonet (`source: "MWO"`, free for non-commercial use, credit the Observatory). `tag` is `Summit`, `Mountainside`, `Airport` or `Weather station`.
+- Also returns the per-station readings, the names of stations that did not report, and `unavailable`: whole sources that did not answer. `temperature`, `windChill` and `windSpeed` can be `null` when a station does not send them. The headline `stats` only rank readings under 90 minutes old when any exist.
 
 **Response:**
 ```json
 {
   "success": true,
   "stats": [
-    {
-      "label": "HIGHEST WIND",
-      "value": "45mph",
-      "location": "Mount Washington, NH"
-    },
-    {
-      "label": "LOWEST TEMP",
-      "value": "15°F",
-      "location": "Mount Katahdin, ME"
-    },
-    {
-      "label": "LOWEST WIND CHILL",
-      "value": "-5°F",
-      "location": "Mount Washington, NH"
-    },
-    {
-      "label": "SNOWING NOW",
-      "value": "Mount Marcy, Mount Mansfield, Killington Peak +2 more",
-      "location": "VT"
-    }
+    { "label": "HIGHEST WIND", "value": "65 mph, gusts 88", "location": "Mount Washington · summit, 6,262 ft", "stationId": "KMWN", "ageMinutes": 12 },
+    { "label": "HIGHEST TEMP", "value": "52°F", "location": "Saranac Lake · airport, 1,663 ft", "stationId": "KSLK", "ageMinutes": 20 },
+    { "label": "COLDEST FEELS-LIKE", "value": "-8°F", "location": "Mount Washington · summit, 6,262 ft", "stationId": "KMWN", "ageMinutes": 12 }
   ],
-  "attempted": 20,
-  "succeeded": 18,
-  "failed": 2
+  "stations": [
+    { "source": "NWS", "stationId": "KSLK", "name": "Saranac Lake", "tag": "Airport", "state": "NY", "elevationFt": 1663, "temperature": 52, "windChill": 52, "windSpeed": 4, "windGust": null, "ageMinutes": 20 }
+  ],
+  "missing": ["Rangeley"],
+  "unavailable": [],
+  "attempted": 33,
+  "succeeded": 32,
+  "failed": 1
 }
 ```
 

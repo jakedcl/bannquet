@@ -1,37 +1,39 @@
 import Link from 'next/link';
-import { SpotsTable } from '@/components/weather/SpotsTable';
-import { WeatherGlanceList } from '@/components/weather/WeatherGlanceList';
+import { StationsTable } from '@/components/weather/StationsTable';
 import { Card } from '@/components/hub/Card';
+import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
-import type { HubGlance } from '@/lib/mountain-weather/hub-glance';
 import { formatObservationAge } from '@/lib/mountain-weather/format-display';
+import { MWO_MESONET_PAGE } from '@/lib/mountain-weather/readers/mesonet-mwo';
+import { NYS_MESONET_PAGE } from '@/lib/mountain-weather/readers/nys-mesonet';
 
 export function ConditionsReport({
   report,
-  glances = [],
   showForecastLink = true,
 }: {
   report: ExtremeReport;
-  glances?: HubGlance[];
   showForecastLink?: boolean;
 }) {
-  const spots = [...report.spots].sort((a, b) => a.mountain.localeCompare(b.mountain));
-  const hasMeasured = report.spots.length > 0 && report.stats.length > 0;
+  const unavailable = report.unavailable ?? [];
+  const hasMesonet = report.stations.some((station) => station.source === 'MWO');
+  const hasNysMesonet = report.stations.some((station) => station.source === 'NYSM');
+  const hasAsrc = report.stations.some((station) => station.source === 'ASRC');
+  const hasSaddleback = report.stations.some((station) => station.source === 'WEATHERLINK');
+  const hasMeasured = report.stations.length > 0 && report.stats.length > 0;
+  const missing = report.missing ?? [];
 
   return (
     <div className="space-y-5">
-      {report.partial ? (
-        <p className="text-sm text-ink">
-          Some summit stations did not respond ({report.failed} of {report.attempted} places). Forecast lines below are
-          still from the National Weather Service grid.
-        </p>
-      ) : null}
       <Card title="Live extremes right now">
-        <p className="text-xs text-ink-2">Measured by weather stations near each peak (airports and mesonets), not forecasts. Summit and valley stations are labeled.</p>
+        <p className="text-xs text-ink-2">
+          Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Type
+          says where a station is: on a summit, on a mountainside below the top, at an airport, or in a town or valley
+          (called &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is over two hours old; they are left out
+          of the numbers above.
+        </p>
         {!hasMeasured ? (
           <p className="text-sm font-bold">
             {report.error ?? 'The live conditions did not load.'}
-            {(report.glances?.length ?? 0) > 0 ? ' See place forecast lines below.' : ''}
           </p>
         ) : (
           <ul className="space-y-2 text-sm">
@@ -52,7 +54,7 @@ export function ConditionsReport({
         )}
         {showForecastLink ? (
           <p className="mt-4 text-sm">
-            <Link href="/mountain-weather" className="font-bold underline">
+            <Link href="/weather" className="font-bold underline">
               Mountain weather
             </Link>{' '}
             has full pages per place.
@@ -60,19 +62,54 @@ export function ConditionsReport({
         ) : null}
       </Card>
 
-      {spots.length > 0 ? (
-        <Card title="Station readings near each peak">
-          <SpotsTable spots={spots} />
+      {hasMeasured ? (
+        <Card title={`All stations (${report.stations.length})`}>
+          <p className="text-xs text-ink-2">
+            Sorted by elevation. Click a station to see its own reading at the source. Filter by type to see just the
+            summits, the mountainside stations, or the towns and valleys.
+          </p>
+          <StationsTable stations={report.stations} />
         </Card>
       ) : null}
 
-      {glances.length ? (
-        <Card title="Forecast for each place" padded={false}>
-          <p className="border-b border-hairline px-3 py-2 text-xs text-ink-2">
-            The same NWS forecast each place page shows.
-          </p>
-          <WeatherGlanceList items={glances} />
-        </Card>
+      {unavailable.length > 0 ? (
+        <Notice>
+          {unavailable.join(' and ')} did not answer, so its stations are not shown. They will come back on the next
+          refresh.
+        </Notice>
+      ) : null}
+
+      {hasNysMesonet ? (
+        <p className="text-xs text-ink-2">
+          Adirondack and Catskill stations from the{' '}
+          <a href={NYS_MESONET_PAGE} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+            New York State Mesonet
+          </a>
+          , free for non-commercial use.
+        </p>
+      ) : null}
+
+      {hasAsrc || hasSaddleback ? (
+        <p className="text-xs text-ink-2">
+          {hasAsrc ? 'Whiteface summit from the Atmospheric Sciences Research Center, University at Albany. ' : ''}
+          {hasSaddleback ? "Saddleback's stations from the resort's public WeatherLink pages." : ''}
+        </p>
+      ) : null}
+
+      {hasMesonet ? (
+        <p className="text-xs text-ink-2">
+          White Mountains stations from the{' '}
+          <a href={MWO_MESONET_PAGE} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+            Mount Washington Observatory Regional Mesonet
+          </a>
+          . Other stations from the National Weather Service.
+        </p>
+      ) : null}
+
+      {missing.length > 0 ? (
+        <Notice>
+          Not reporting right now ({missing.length} of {report.attempted}): {missing.join(', ')}.
+        </Notice>
       ) : null}
     </div>
   );

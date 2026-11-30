@@ -37,6 +37,10 @@ const PLAIN: Record<string, { name: string; tab: string }> = {
   'nws-btv-mansfield-profile': { name: 'Mansfield elevation profile', tab: 'Forecast' },
   'nws-btv-rr2': { name: 'Mansfield summit temperature', tab: 'Measured' },
   'nws-station-mmnv1': { name: 'Mansfield summit station', tab: 'Measured' },
+  'mwo-mesonet': { name: 'Mount Washington Observatory mesonet', tab: 'Conditions page' },
+  'nys-mesonet': { name: 'New York State Mesonet stations', tab: 'Conditions page' },
+  'asrc-whiteface-summit': { name: 'Whiteface summit station (UAlbany)', tab: 'Conditions page' },
+  'weatherlink-public': { name: 'Saddleback stations (public WeatherLink pages)', tab: 'Conditions page' },
   'uasrc-whiteface-timelapse': { name: 'Whiteface summit camera', tab: 'Measured' },
   'compass-ne-ess': { name: 'Road weather stations', tab: 'Measured' },
   'airnow-aqi': { name: 'Air quality (link only on the site)', tab: 'Measured' },
@@ -62,6 +66,7 @@ export type SourceCatalogRow = {
 
 const TERMS: Record<SourceDef['terms'], string> = {
   'reuse-ok': 'Free to reuse',
+  'non-commercial': 'Free for non-commercial use',
   'link-only': 'Link only',
   'ask-first': 'Ask before reusing',
   'key-needed': 'Needs a key',

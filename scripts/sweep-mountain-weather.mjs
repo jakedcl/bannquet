@@ -70,11 +70,11 @@ function loadPlaces() {
   const routes = [];
   for (const state of raw.states) {
     const stateSlug = STATE_SLUGS[state.code];
-    routes.push(`/mountain-weather/${stateSlug}`);
+    routes.push(`/weather/${stateSlug}`);
     for (const section of state.sections) {
-      routes.push(`/mountain-weather/${stateSlug}/${section.id}`);
+      routes.push(`/weather/${stateSlug}/${section.id}`);
       for (const place of section.places) {
-        routes.push(`/mountain-weather/${stateSlug}/${section.id}/${place.id}`);
+        routes.push(`/weather/${stateSlug}/${section.id}/${place.id}`);
       }
     }
   }
@@ -85,17 +85,17 @@ function loadAvalancheSlugs() {
   const raw = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'config/mountain-weather/avalanche-avg-points.json'), 'utf8'),
   );
-  return (raw.points ?? []).map((p) => `/mountain-weather/snow/avalanche/${p.slug}`);
+  return (raw.points ?? []).map((p) => `/weather/snow/avalanche/${p.slug}`);
 }
 
 function collectRoutes() {
   const set = new Set([
     '/',
-    '/mountain-weather',
-    '/mountain-weather/conditions',
-    '/mountain-weather/maps',
-    '/mountain-weather/snow',
-    '/mountain-weather/snow/avalanche',
+    '/weather',
+    '/weather/conditions',
+    '/weather/maps',
+    '/weather/snow',
+    '/weather/snow/avalanche',
     ...loadPlaces(),
     ...loadAvalancheSlugs(),
   ]);

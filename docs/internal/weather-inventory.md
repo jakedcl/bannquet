@@ -14,7 +14,7 @@ Jake's calls (2026-11-19):
   place page no longer fetches it; More sources keeps a plain link to the
   NWS product.
 
-## Place page (`/mountain-weather/[state]/[section]/[place]`)
+## Place page (`/weather/[state]/[section]/[place]`)
 
 Today: 20 stacked sections on one page. New: a header, then five tabs
 (`?tab=forecast|measured|snow|maps|more`). Each tab only loads its own
@@ -91,7 +91,7 @@ sources. A tab with no data for that place is hidden.
 | Coordinates, NWS office | config | Facts panel |
 | Developer notes shown to everyone (USNO API details, "DEC pages block scripted access (403)", AirNow key, Compass camera feed) | n/a | Rewritten in plain words in a collapsed "About these sources" panel at the end of More |
 
-## Hub (`/mountain-weather`)
+## Hub (`/weather`)
 
 | Today | New |
 |---|---|
@@ -103,7 +103,7 @@ sources. A tab with no data for that place is hidden.
 | States list | Dropped (Jake); section and place counts are on the state cards |
 | Mount Marcy and Mount Washington links | Shortcut chips |
 
-## State (`/mountain-weather/[state]`) and section (`.../[section]`)
+## State (`/weather/[state]`) and section (`.../[section]`)
 
 | Today | New |
 |---|---|

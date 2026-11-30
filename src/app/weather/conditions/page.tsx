@@ -37,6 +37,6 @@ async function LiveConditions() {
       <p className="text-sm font-bold">{error ?? 'The live conditions did not load.'}</p>
     </Card>
   ) : (
-    <ConditionsReport report={report} glances={report.glances ?? []} />
+    <ConditionsReport report={report} />
   );
 }

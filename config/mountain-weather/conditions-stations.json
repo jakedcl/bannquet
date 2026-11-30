@@ -1,0 +1,293 @@
+{
+  "note": "Hand-kept. Which weather stations the Conditions page and the home ticker use, and what each one is called. A station is named for the place it is in (a town, or the mountain it is on), never for a peak it is merely the nearest reading to. Edit by hand; nothing regenerates this file. Every bound station in station-bindings.json must be either named or excluded (a test checks this).",
+  "summit": [
+    "KMWN",
+    "A3672",
+    "MMNV1"
+  ],
+  "names": {
+    "KMWN": "Mount Washington (NWS station)",
+    "A3672": "Cadillac Mountain",
+    "MMNV1": "Mount Mansfield",
+    "KSLK": "Saranac Lake",
+    "KPBG": "Plattsburgh",
+    "KGFL": "Glens Falls",
+    "KALB": "Albany",
+    "K20N": "Kingston",
+    "NGC51": "Greenville, NY",
+    "KHIE": "Whitefield",
+    "KAFN": "Jaffrey",
+    "WVVN3": "Waterville Valley",
+    "GHNN3": "Gorham",
+    "KMPV": "Barre-Montpelier",
+    "KMVL": "Morrisville",
+    "KEFK": "Newport",
+    "KCDA": "Lyndonville",
+    "KRUT": "Rutland",
+    "KDDH": "Bennington",
+    "KVSF": "Springfield",
+    "K6B0": "Middlebury",
+    "EMRV1": "Elmore",
+    "WFRV1": "Woodford State Park",
+    "LBKV1": "Lye Brook",
+    "KMLT": "Millinocket",
+    "KGNR": "Greenville, ME",
+    "K8B0": "Rangeley",
+    "KFVE": "Frenchville",
+    "KPQI": "Presque Isle",
+    "KBHB": "Bar Harbor",
+    "OQOM1": "Oquossoc"
+  },
+  "exclude": {
+    "PHCN6": "Lake Champlain at Port Henry: a lake gauge, not a weather station",
+    "MTRN6": "Esopus Creek at Mount Tremper: a river gauge (fishing covers it)",
+    "CHIN6": "Stony Clove Creek at Chichester: a river gauge",
+    "BIGN6": "Birch Creek at Big Indian: a river gauge",
+    "LMTN6": "Esopus Creek near Lomontville: a river gauge",
+    "BLTN3": "Saco River at Bartlett: a river gauge (fishing covers it)",
+    "WRSV1": "Waterbury Reservoir: a reservoir gauge",
+    "OSLN3": "Ossipee Lake: a lake gauge, listed at an impossible 4,192 ft",
+    "K1P1": "Plymouth airport: sends wind only, no temperature in the last week",
+    "A4090": "Whiteface summit: NWS publishes nothing for it. The ASRC summit station (below) replaces it."
+  },
+  "extraNws": {
+    "note": "NWS stations that are not bound to any place page but are worth showing here. Elevation is from the NWS station catalog.",
+    "UVM04": {
+      "name": "Mount Mansfield west side (UVM)",
+      "tag": "Mountainside",
+      "state": "VT",
+      "elevationFt": 2678
+    },
+    "UVM06": {
+      "name": "Mount Mansfield east side (UVM)",
+      "tag": "Mountainside",
+      "state": "VT",
+      "elevationFt": 2840
+    },
+    "ANPM1": {
+      "name": "Acadia National Park",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 463
+    }
+  },
+  "mesonet": {
+    "note": "Mount Washington Observatory Regional Mesonet (nhmesonet.org). Tag: Summit = on the summit; Mountainside = on a mountain, below the summit; Weather station = a town, base or valley site. Stations not listed here are not shown.",
+    "SUMT": {
+      "name": "Mount Washington (Observatory tower)",
+      "tag": "Summit"
+    },
+    "CANN": {
+      "name": "Cannon Mountain",
+      "tag": "Summit"
+    },
+    "WILD": {
+      "name": "Wildcat Mountain",
+      "tag": "Summit"
+    },
+    "GUNS": {
+      "name": "Gunstock Mountain",
+      "tag": "Summit"
+    },
+    "BLKS": {
+      "name": "Black Mountain",
+      "tag": "Summit"
+    },
+    "CSKY": {
+      "name": "Cog Skyline",
+      "tag": "Mountainside"
+    },
+    "AR53": {
+      "name": "Auto Road 5300",
+      "tag": "Mountainside"
+    },
+    "HEAD": {
+      "name": "Tuckerman Headwall",
+      "tag": "Mountainside"
+    },
+    "MOOS": {
+      "name": "Moosilauke station",
+      "tag": "Mountainside"
+    },
+    "AR43": {
+      "name": "Auto Road 4300",
+      "tag": "Mountainside"
+    },
+    "AR40": {
+      "name": "Auto Road 4000",
+      "tag": "Mountainside"
+    },
+    "CWAU": {
+      "name": "Cog Waumbek",
+      "tag": "Mountainside"
+    },
+    "CLOW": {
+      "name": "Cog Cold Springs",
+      "tag": "Mountainside"
+    },
+    "AR33": {
+      "name": "Auto Road 3300",
+      "tag": "Mountainside"
+    },
+    "CAPS": {
+      "name": "Caps Ridge Trail",
+      "tag": "Mountainside"
+    },
+    "BRWD": {
+      "name": "Bretton Woods",
+      "tag": "Mountainside"
+    },
+    "CMAR": {
+      "name": "Cog Marshfield",
+      "tag": "Mountainside"
+    },
+    "AR23": {
+      "name": "Auto Road 2300",
+      "tag": "Mountainside"
+    },
+    "AR16": {
+      "name": "Auto Road 1600",
+      "tag": "Mountainside"
+    },
+    "DIXV": {
+      "name": "Dixville Notch",
+      "tag": "Weather station"
+    },
+    "HICR": {
+      "name": "Highland Center",
+      "tag": "Weather station"
+    },
+    "DSKW": {
+      "name": "Dartmouth Skiway",
+      "tag": "Weather station"
+    },
+    "2NDL": {
+      "name": "Second Connecticut Lake",
+      "tag": "Weather station"
+    },
+    "OMNI": {
+      "name": "Omni Mesonet",
+      "tag": "Weather station"
+    },
+    "CRAN": {
+      "name": "Cranmore",
+      "tag": "Weather station"
+    },
+    "LKFR": {
+      "name": "Lake Francis",
+      "tag": "Weather station"
+    },
+    "BLKB": {
+      "name": "Black Mountain base",
+      "tag": "Weather station"
+    },
+    "ERRL": {
+      "name": "Errol airport",
+      "tag": "Weather station"
+    },
+    "TINM": {
+      "name": "Tin Mountain Conservation Center",
+      "tag": "Weather station"
+    },
+    "STAR": {
+      "name": "Star Island",
+      "tag": "Weather station"
+    }
+  },
+  "nysMesonet": {
+    "WFMB": {
+      "name": "Whiteface Mountain base lodge",
+      "tag": "Mountainside"
+    },
+    "TANN": {
+      "name": "Tannersville",
+      "tag": "Weather station"
+    },
+    "CLAR": {
+      "name": "Claryville",
+      "tag": "Weather station"
+    },
+    "ROXB": {
+      "name": "Roxbury",
+      "tag": "Weather station"
+    },
+    "NBRA": {
+      "name": "North Branch",
+      "tag": "Weather station"
+    },
+    "WBOU": {
+      "name": "Woodbourne",
+      "tag": "Weather station"
+    },
+    "LKPL": {
+      "name": "Lake Placid",
+      "tag": "Weather station"
+    },
+    "RAQU": {
+      "name": "Raquette Lake",
+      "tag": "Weather station"
+    },
+    "PISE": {
+      "name": "Piseco",
+      "tag": "Weather station"
+    },
+    "GABR": {
+      "name": "Gabriels",
+      "tag": "Weather station"
+    },
+    "OLDF": {
+      "name": "Old Forge",
+      "tag": "Weather station"
+    },
+    "TUPP": {
+      "name": "Tupper Lake",
+      "tag": "Weather station"
+    },
+    "NEWC": {
+      "name": "Newcomb",
+      "tag": "Weather station"
+    },
+    "ILAK": {
+      "name": "Indian Lake",
+      "tag": "Weather station"
+    },
+    "NHUD": {
+      "name": "North Hudson",
+      "tag": "Weather station"
+    },
+    "CHES": {
+      "name": "Chestertown",
+      "tag": "Weather station"
+    },
+    "SARA": {
+      "name": "Saranac (Clinton County)",
+      "tag": "Weather station"
+    },
+    "ELLE": {
+      "name": "Ellenburg",
+      "tag": "Weather station"
+    }
+  },
+  "asrc": {
+    "WFMS": {
+      "name": "Whiteface Mountain",
+      "tag": "Summit",
+      "state": "NY",
+      "elevationFt": 4867
+    }
+  },
+  "weatherLink": {
+    "SDBK-SUMMIT": {
+      "shareId": "9a49cc37130f4a1cbf0064d9a3933113",
+      "name": "Saddleback summit",
+      "tag": "Summit",
+      "state": "ME"
+    },
+    "SDBK-TOP": {
+      "shareId": "5a07fabadf274316863d11640a35ff78",
+      "name": "Saddleback top of Rangeley Express",
+      "tag": "Mountainside",
+      "state": "ME"
+    }
+  }
+}
