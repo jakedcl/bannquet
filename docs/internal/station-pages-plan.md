@@ -68,6 +68,17 @@ Convert to US units on read (as the readers do now) and keep the original unit i
 
 Keep the source's id where it is unique (`KMWN`, `SUMT`, `TANN`, `WFMS`). Saddleback gets `SDBK-SUMMIT` and `SDBK-TOP`. A test builds the full list from the configs and fails on a duplicate; if two sources ever collide, prefix the newer one (`mwo-SUMT`).
 
+### Nothing the source sends is dropped (requirement)
+
+A station page must show every value in the response we fetch, including ones nobody planned a section for.
+
+1. **Catch-all by default.** Each reader turns *every* key in the response into a `StationField`. A hand-kept map only assigns known keys a label and a group. An unknown key is not skipped: it becomes a field in the `other` group, shown as "Other readings" with the source's own name and unit.
+2. **Raw view.** Each page has a collapsed "Everything the source sent" section with the unedited response (JSON or CSV, formatted so it reads). If parsing ever misses something, it is still on the page.
+3. **Contract test per source.** A real sample response for each source lives in the repo as a fixture. The test walks every key in the sample and fails unless it appears on the page model, either as a mapped field or under `other`. A reader that skips a key breaks the build.
+4. **Development warning.** When a field falls into `other`, log its key in development so it can be given a proper label and group.
+
+Limits: this covers what the fetched response contains. Data behind other endpoints (history, separate metadata calls, other pages) is not included unless a step adds that fetch; each source's extra endpoints are listed in section 1 so we choose them on purpose. Whiteface summit has no sample yet, so its test waits for a real response.
+
 ### What does not change
 
 The Conditions table keeps only the core columns. The headline numbers still ignore stale readings. Place pages keep their station bindings (a separate piece of work: "no live station here" instead of a far airport).
@@ -78,7 +89,7 @@ The Conditions table keeps only the core columns. The headline numbers still ign
 2. **MWO and NY Mesonet.** Full field parsers with fixtures from the real feeds (the code already has small ones). Station metadata for MWO comes with the feed; for NYSM it comes from `api.nysmesonet.org/meta/geoinfo/index.php/geojson/nysm`.
 3. **Saddleback and Whiteface summit.** Field parsers. Whiteface stays "not reporting" until its feed returns; the page says so plainly.
 4. **Wire the table.** Station name links to `/weather/stations/<id>`; the Source column keeps the outside link.
-5. **Tests and docs.** Unit tests per parser, a uniqueness test for ids, `API_DOCUMENTATION.md` for any new endpoint, update `summit-data-plan.md`.
+5. **Tests and docs.** Unit tests per parser, a **contract test per source (every key in a real sample shows up on the page)**, a uniqueness test for ids, `API_DOCUMENTATION.md` for any new endpoint, update `summit-data-plan.md`.
 6. Later: 24 h history graphs (both mesonets have history APIs), "places near this station", the registry view in the plan doc.
 
 Each step is its own commit; steps 1 to 4 are one PR if it stays small, otherwise split after step 2.
