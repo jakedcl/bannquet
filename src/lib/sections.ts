@@ -45,6 +45,8 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 
 export const WEATHER_LINKS: NavLink[] = [
   { href: '/weather/conditions', label: 'Conditions' },
+  { href: '/weather/forecast', label: 'Forecasts' },
+  { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
     href: mountainWeatherPath(option.code as MountainStateCode),
     label: option.label,
@@ -55,6 +57,8 @@ export const WEATHER_LINKS: NavLink[] = [
 export const WEATHER_MENU_LINKS: NavLink[] = [
   { href: '/weather', label: 'Weather' },
   { href: '/weather/conditions', label: 'Conditions' },
+  { href: '/weather/forecast', label: 'Forecasts' },
+  { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
     href: mountainWeatherPath(option.code as MountainStateCode),
     label: option.label,
@@ -124,6 +128,8 @@ export const MENU_SECTIONS: MenuSection[] = [
     note: 'Forecasts, conditions, snow, maps',
     links: [
       { href: '/weather/conditions', label: 'Conditions' },
+      { href: '/weather/forecast', label: 'Forecasts' },
+      { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
       { href: '/weather/snow/avalanche', label: 'Avalanche' },
       { href: '/weather/maps', label: 'Maps' },
@@ -312,8 +318,8 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     };
   }
 
-  if (pathname === '/weather/maps' || pathname === '/weather/snow') {
-    const label = pathname.endsWith('/maps') ? 'Maps' : 'Snow';
+  if (pathname === '/weather/maps' || pathname === '/weather/snow' || pathname === '/weather/forecast' || pathname === '/weather/alerts') {
+    const label = pathname.endsWith('/maps') ? 'Maps' : pathname.endsWith('/forecast') ? 'Forecasts' : pathname.endsWith('/alerts') ? 'Alerts' : 'Snow';
     return {
       parentHref: '/weather',
       crumbs: [

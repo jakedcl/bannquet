@@ -1,5 +1,6 @@
 import {
   MOUNTAIN_STATES,
+  allMountainPlaces,
   mountainStateSlug,
   summitOfSection,
   type MountainSection,
@@ -137,6 +138,29 @@ export async function loadStatePlaceGlancesGrouped(
       title: section.title,
       href: mountainWeatherPath(stateCode, section.id),
       places,
+    };
+  });
+}
+
+export type PlaceForecastRow = {
+  id: string;
+  glance: HubGlance;
+  state: MountainStateCode;
+  section: string;
+  elevationFt: number | null;
+};
+
+/** The NWS grid forecast for every place, for the forecast comparison page. */
+export async function loadAllPlaceForecasts(now = new Date()): Promise<PlaceForecastRow[]> {
+  return mapPool(allMountainPlaces(), 6, async (place) => {
+    const result = await readNwsGridBaseline(place);
+    const href = mountainWeatherPath(place.state, place.sectionId, place.id);
+    return {
+      id: `${place.state}/${place.sectionId}/${place.id}`,
+      glance: hubGlanceFromBaseline(result, { title: place.name, href }, now),
+      state: place.state,
+      section: place.sectionTitle,
+      elevationFt: place.elevationFt,
     };
   });
 }
