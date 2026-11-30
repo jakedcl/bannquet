@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BASEMAP_ATTRIBUTION, TERRAIN_ATTRIBUTION, USGS_TILE_BOUNDS, clusterHeading } from './map';
-import { hybridBasemapWithoutLabels, styleForBasemap } from './map-style';
+import { hybridBasemapWithoutLabels, rasterBeforeLayerId, styleForBasemap } from './map-style';
 
 const STYLE = {
   version: 8,
@@ -55,4 +55,21 @@ test('a cluster popup counts marker types instead of calling them stops', () => 
   assert.equal(clusterHeading(['photo', 'pin', 'route']), '1 route, 1 pin, 1 photo');
   assert.equal(clusterHeading(['', 'note']), '2 items here');
   assert.equal(clusterHeading(['route', '']), '1 route, 1 item');
+});
+test('the Topo / Satellite raster sits under routes and pins, never on top of them', () => {
+  const basemap = [
+    { id: 'background', type: 'background' },
+    { id: 'water', type: 'fill', source: 'openmaptiles' },
+    { id: 'ne2', type: 'raster', source: 'ne2_shaded' },
+    { id: 'bannquet-raster', type: 'raster', source: 'bannquet-raster' },
+  ];
+  // Explore map: route layers come next, so the raster goes under the first one.
+  assert.equal(
+    rasterBeforeLayerId([...basemap, { id: 'explore-route-casing', type: 'line', source: 'explore-routes' }]),
+    'explore-route-casing',
+  );
+  // Group map layers have plain names but their own source.
+  assert.equal(rasterBeforeLayerId([...basemap, { id: 'routes', type: 'line', source: 'routes' }]), 'routes');
+  // Nothing above the basemap yet: on top is right.
+  assert.equal(rasterBeforeLayerId(basemap), undefined);
 });
