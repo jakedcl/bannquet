@@ -60,8 +60,8 @@ export function mapCreditLine(
 ): string {
   const inUs = pointInUsgsBounds(center.lng, center.lat);
   let line: string;
-  if (basemap === 'depth') {
-    line = `${BASEMAP_ATTRIBUTION.depth} | ${OPENFREEMAP_ATTRIBUTION}. ${DEPTH_ATTRIBUTION_LINE}`;
+  if (basemap === 'fishing') {
+    line = `${BASEMAP_ATTRIBUTION.fishing} | ${OPENFREEMAP_ATTRIBUTION}. ${DEPTH_ATTRIBUTION_LINE}`;
   } else if (basemap === 'topo') {
     line = `${BASEMAP_ATTRIBUTION.topo} | ${OPENFREEMAP_ATTRIBUTION}`;
   } else if (basemap === 'satellite') {
@@ -75,17 +75,17 @@ export function mapCreditLine(
   return line;
 }
 
-export const BASEMAPS = ['satellite', 'topo', 'hybrid', 'depth'] as const;
+export const BASEMAPS = ['satellite', 'topo', 'hybrid', 'fishing'] as const;
 export type BasemapId = (typeof BASEMAPS)[number];
 
-/** Group / preview map keeps the three outdoor basemaps; /map adds Depth. */
+/** Group / preview map keeps the three outdoor basemaps; /map adds Fishing. */
 export const GROUP_MAP_BASEMAPS = ['satellite', 'topo', 'hybrid'] as const satisfies readonly BasemapId[];
 
 export const BASEMAP_LABELS: Record<BasemapId, string> = {
   satellite: 'Satellite',
   topo: 'Topo',
   hybrid: 'Hybrid',
-  depth: 'Depth',
+  fishing: 'Fishing',
 };
 
 export const OPENFREEMAP_ATTRIBUTION = 'Map: OpenFreeMap and OpenStreetMap contributors';
@@ -104,7 +104,7 @@ export const TOPO_BASEMAP_ATTRIBUTION = `${ESRI_WORLD_PHYSICAL_ATTRIBUTION}. ${E
 export const BASEMAP_ATTRIBUTION: Record<BasemapId, string> = {
   satellite: ESRI_WORLD_IMAGERY_ATTRIBUTION,
   topo: TOPO_BASEMAP_ATTRIBUTION,
-  depth: TOPO_BASEMAP_ATTRIBUTION,
+  fishing: TOPO_BASEMAP_ATTRIBUTION,
   hybrid:
     `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. ${ESRI_USA_TOPO_ATTRIBUTION}. Contours: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors`,
 };
@@ -133,6 +133,7 @@ export function isBasemap(value: string): value is BasemapId {
 export function normalizeBasemap(value: string | null | undefined): BasemapId | null {
   if (!value) return null;
   if (value === 'standard') return 'topo';
+  if (value === 'depth') return 'fishing';
   return isBasemap(value) ? value : null;
 }
 

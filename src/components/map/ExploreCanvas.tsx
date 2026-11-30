@@ -25,7 +25,8 @@ import {
 import { fitNortheastHomeView } from '@/lib/map-view';
 import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
-import { syncDepthBasemapLayers } from '@/lib/map-depth';
+import type { FishingMapPlace } from '@/lib/fishing/map-places';
+import { syncFishingMapLayer } from '@/lib/map-layers/fishing';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
 import {
   ensureUsgsRasterOnMap,
@@ -83,6 +84,7 @@ type Props = {
   pile: PileMember[] | null;
   basemap: BasemapId;
   initialView?: { lng: number; lat: number; zoom: number } | null;
+  fishingPlaces: FishingMapPlace[];
   threeD: boolean;
   /** The person tilted the map by hand while 3D was off. */
   onThreeDGesture: () => void;
@@ -133,7 +135,7 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
         const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
         return hybridBasemapWithoutLabels() as unknown as StyleSpecification;
       }
-      if (basemap === 'topo' || basemap === 'depth') return topoRasterOnlyStyle() as unknown as StyleSpecification;
+      if (basemap === 'topo' || basemap === 'fishing') return topoRasterOnlyStyle() as unknown as StyleSpecification;
       if (basemap === 'satellite') return usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as unknown as StyleSpecification;
       return OPENFREEMAP_STYLE_URL;
     });
@@ -392,7 +394,7 @@ function openDefaultView(map: MlMap, bottomInset: number) {
 }
 
 export function ExploreCanvas(props: Props) {
-  const { items, lines, selection, highlight, pile, basemap, threeD, bottomInset, scrub } = props;
+  const { items, lines, selection, highlight, pile, basemap, fishingPlaces, threeD, bottomInset, scrub } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const readyRef = useRef(false);
@@ -505,7 +507,10 @@ export function ExploreCanvas(props: Props) {
         map.once('idle', runOverlays);
       }
       try {
-        syncDepthBasemapLayers(map, p.basemap === 'depth', window.location.origin);
+        syncFishingMapLayer(map, p.basemap === 'fishing', {
+          origin: window.location.origin,
+          places: p.fishingPlaces,
+        });
       } catch {
         /* optional */
       }
@@ -520,7 +525,10 @@ export function ExploreCanvas(props: Props) {
       map.once('idle', () => {
         try {
           ensureUsgsRasterOnMap(map, latest.current.basemap);
-          syncDepthBasemapLayers(map, latest.current.basemap === 'depth', window.location.origin);
+          syncFishingMapLayer(map, latest.current.basemap === 'fishing', {
+            origin: window.location.origin,
+            places: latest.current.fishingPlaces,
+          });
         } catch {
           /* optional */
         }
@@ -655,11 +663,14 @@ export function ExploreCanvas(props: Props) {
     if (!map || !readyRef.current) return;
     syncAttribution(map, basemap, threeD);
     try {
-      syncDepthBasemapLayers(map, basemap === 'depth', window.location.origin);
+      syncFishingMapLayer(map, basemap === 'fishing', {
+        origin: window.location.origin,
+        places: fishingPlaces,
+      });
     } catch {
       /* optional */
     }
-  }, [basemap, threeD]);
+  }, [basemap, threeD, fishingPlaces]);
 
   // 3D.
   const firstThreeD = useRef(true);

@@ -28,8 +28,8 @@ test('map credit lists Esri imagery and OpenFreeMap fallback', () => {
   assert.match(mapCreditLine('satellite', uk), /OpenFreeMap/);
   assert.match(mapCreditLine('hybrid', uk), /Esri/);
   assert.match(mapCreditLine('hybrid', uk), /OpenFreeMap/);
-  assert.match(mapCreditLine('depth', us), /Topo \(U\.S\. quads\)/);
-  assert.match(mapCreditLine('depth', us), /Not for navigation/);
+  assert.match(mapCreditLine('fishing', us), /Topo \(U\.S\. quads\)/);
+  assert.match(mapCreditLine('fishing', us), /Not for navigation/);
 });
 
 test('fitNortheastHomeView passes padded bounds to the map', () => {

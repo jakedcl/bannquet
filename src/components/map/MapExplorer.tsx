@@ -4,7 +4,8 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import dynamic from 'next/dynamic';
 import { LayersIcon } from '@/components/hub/Icons';
 import { BASEMAPS, BASEMAP_LABELS, normalizeBasemap, type BasemapId } from '@/lib/map';
-import { DepthBasemapNote } from './DepthBasemapNote';
+import type { FishingMapPlace } from '@/lib/fishing/map-places';
+import { FishingBasemapNote } from './FishingBasemapNote';
 import {
   emptyFilters,
   exploreData,
@@ -69,10 +70,11 @@ function mapViewFromQuery(): { lng: number; lat: number; zoom: number } | null {
  * The /map page: the crew's routes, photos and pins on a full-screen map, with a sidebar (desktop) or a bottom
  * sheet (phone) holding search, filter pills, the results list and the details of whatever is open.
  */
-export function MapExplorer({ points, lines, initialSelection }: {
+export function MapExplorer({ points, lines, initialSelection, fishingPlaces }: {
   points: MapFeatureCollection;
   lines: MapFeatureCollection;
   initialSelection: Selection | null;
+  fishingPlaces: FishingMapPlace[];
 }) {
   const data = useMemo(() => exploreData(points, lines), [points, lines]);
   const isDesktop = useMediaQuery('(min-width: 768px)', true);
@@ -280,6 +282,7 @@ export function MapExplorer({ points, lines, initialSelection }: {
             pile={pile}
             basemap={basemap}
             initialView={mapViewQuery}
+            fishingPlaces={fishingPlaces}
             threeD={threeD}
             onThreeDGesture={onThreeDGesture}
             onUserPan={lowerSheet}
@@ -319,9 +322,9 @@ export function MapExplorer({ points, lines, initialSelection }: {
                       {BASEMAP_LABELS[id]}
                     </button>
                   ))}
-                  {basemap === 'depth' ? (
+                  {basemap === 'fishing' ? (
                     <div className="px-2 pb-1 pt-0.5 text-left">
-                      <DepthBasemapNote />
+                      <FishingBasemapNote />
                     </div>
                   ) : null}
                 </div>
@@ -340,7 +343,7 @@ export function MapExplorer({ points, lines, initialSelection }: {
         )}
 
         {!mapFailed &&
-        (basemap === 'depth' || total === 0 || (total > 0 && items.length === 0)) ? (
+        (basemap === 'fishing' || total === 0 || (total > 0 && items.length === 0)) ? (
           <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[min(calc(100%-7rem),18.5rem)] flex-col gap-1.5 md:max-w-sm">
             {total === 0 ? (
               <p className="rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
@@ -352,9 +355,9 @@ export function MapExplorer({ points, lines, initialSelection }: {
                 Nothing matches your filters.
               </p>
             ) : null}
-            {basemap === 'depth' ? (
+            {basemap === 'fishing' ? (
               <div className="pointer-events-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel">
-                <DepthBasemapNote />
+                <FishingBasemapNote />
               </div>
             ) : null}
           </div>
