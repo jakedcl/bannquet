@@ -1,10 +1,33 @@
 export const OPENFREEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 
-export const USGS_TOPO_TILES =
-  'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
+export const ESRI_WORLD_PHYSICAL_TILES =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}';
 
-export const USGS_IMAGERY_TILES =
-  'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}';
+export const ESRI_WORLD_TOPO_TILES =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
+
+/** Scanned USGS 7.5′ quads via Esri; native tiles through z15 (MapLibre overzooms above). */
+export const USA_TOPO_TILES =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/USA_Topo_Maps/MapServer/tile/{z}/{y}/{x}';
+
+export const ESRI_WORLD_PHYSICAL_MAX_ZOOM = 8;
+export const ESRI_WORLD_TOPO_MAX_ZOOM = 11;
+export const USA_TOPO_TILE_MAX_ZOOM = 15;
+
+/** @deprecated Use USA_TOPO_TILES — kept for imports during migration. */
+export const USGS_TOPO_TILES = USA_TOPO_TILES;
+
+export const ESRI_WORLD_IMAGERY_TILES =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+
+/** Native detail through ~z19 in the Northeast; higher LODs upscale the same cache. */
+export const ESRI_WORLD_IMAGERY_MAX_ZOOM = 19;
+
+export const ESRI_WORLD_IMAGERY_ATTRIBUTION =
+  'Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
+
+/** @deprecated Use ESRI_WORLD_IMAGERY_TILES. */
+export const USGS_IMAGERY_TILES = ESRI_WORLD_IMAGERY_TILES;
 
 export const MAP_LOADING_BACKGROUND = '#d4cfc4';
 
@@ -38,11 +61,9 @@ export function mapCreditLine(
   if (basemap === 'topo') {
     line = `${BASEMAP_ATTRIBUTION.topo} | ${OPENFREEMAP_ATTRIBUTION}`;
   } else if (basemap === 'satellite') {
-    line = inUs
-      ? `${BASEMAP_ATTRIBUTION.satellite} | ${OPENFREEMAP_ATTRIBUTION}`
-      : OPENFREEMAP_ATTRIBUTION;
+    line = `${BASEMAP_ATTRIBUTION.satellite} | ${OPENFREEMAP_ATTRIBUTION}`;
   } else if (!inUs) {
-    line = `Contours and hillshade: AWS Terrain Tiles (Terrarium). ${OPENFREEMAP_ATTRIBUTION}`;
+    line = `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. ${ESRI_USA_TOPO_ATTRIBUTION}. Contours: AWS Terrain Tiles (Terrarium). ${OPENFREEMAP_ATTRIBUTION}`;
   } else {
     line = BASEMAP_ATTRIBUTION.hybrid;
   }
@@ -61,11 +82,22 @@ export const BASEMAP_LABELS: Record<BasemapId, string> = {
 
 export const OPENFREEMAP_ATTRIBUTION = 'Map: OpenFreeMap and OpenStreetMap contributors';
 
+export const ESRI_WORLD_PHYSICAL_ATTRIBUTION =
+  'World relief: Esri, U.S. National Park Service (Natural Earth)';
+
+export const ESRI_WORLD_TOPO_ATTRIBUTION =
+  'Topo (medium scales): Esri, USGS, Garmin, HERE, Intermap, and other contributors';
+
+export const ESRI_USA_TOPO_ATTRIBUTION =
+  'Topo (U.S. quads): Esri, U.S. Geological Survey, National Geographic, i-cubed';
+
+export const TOPO_BASEMAP_ATTRIBUTION = `${ESRI_WORLD_PHYSICAL_ATTRIBUTION}. ${ESRI_WORLD_TOPO_ATTRIBUTION}. ${ESRI_USA_TOPO_ATTRIBUTION}`;
+
 export const BASEMAP_ATTRIBUTION: Record<BasemapId, string> = {
-  satellite: 'Imagery: USGS The National Map',
-  topo: 'Map: USGS The National Map',
+  satellite: ESRI_WORLD_IMAGERY_ATTRIBUTION,
+  topo: TOPO_BASEMAP_ATTRIBUTION,
   hybrid:
-    'Imagery: USGS The National Map. Contours and hillshade: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors',
+    `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. ${ESRI_USA_TOPO_ATTRIBUTION}. Contours: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors`,
 };
 
 export const TERRAIN_ATTRIBUTION = 'Terrain: AWS Terrain Tiles (Terrarium)';

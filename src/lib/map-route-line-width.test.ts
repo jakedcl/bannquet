@@ -19,7 +19,7 @@ function exploreRouteStyle(): StyleSpecification {
         id: 'explore-route-casing',
         type: 'line',
         source: 'routes',
-        paint: { 'line-color': '#ffffff', 'line-width': exploreRouteCasingWidth() },
+        paint: { 'line-color': '#1a1714', 'line-opacity': 0.92, 'line-width': exploreRouteCasingWidth() },
       },
       {
         id: 'explore-route-hit',
@@ -32,6 +32,16 @@ function exploreRouteStyle(): StyleSpecification {
         type: 'line',
         source: 'routes',
         paint: { 'line-color': '#c0392b', 'line-width': exploreRouteLineWidth() },
+      },
+      {
+        id: 'route-casing',
+        type: 'line',
+        source: 'routes',
+        paint: {
+          'line-color': '#1a1714',
+          'line-opacity': 0.92,
+          'line-width': exploreRouteCasingWidth(),
+        },
       },
       {
         id: 'routes',

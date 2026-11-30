@@ -19,14 +19,15 @@ test('pointInUsgsBounds distinguishes Scotland from the Adirondacks', () => {
   assert.equal(pointInUsgsBounds(-4.2, 57.5), false);
 });
 
-test('map credit follows USGS vs OpenFreeMap fallback', () => {
+test('map credit lists Esri imagery and OpenFreeMap fallback', () => {
   const us = { lng: -73.9, lat: 44.1 };
   const uk = { lng: -5, lat: 57.5 };
-  assert.match(mapCreditLine('satellite', us), /USGS/);
+  assert.match(mapCreditLine('satellite', us), /Esri/);
   assert.match(mapCreditLine('satellite', us), /OpenFreeMap/);
-  assert.equal(mapCreditLine('satellite', uk), OPENFREEMAP_ATTRIBUTION);
+  assert.match(mapCreditLine('satellite', uk), /Esri/);
+  assert.match(mapCreditLine('satellite', uk), /OpenFreeMap/);
+  assert.match(mapCreditLine('hybrid', uk), /Esri/);
   assert.match(mapCreditLine('hybrid', uk), /OpenFreeMap/);
-  assert.doesNotMatch(mapCreditLine('hybrid', uk), /USGS/);
 });
 
 test('fitNortheastHomeView passes padded bounds to the map', () => {
