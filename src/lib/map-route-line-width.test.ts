@@ -54,9 +54,9 @@ test('route line widths use top-level zoom interpolate', () => {
   assert.equal(line[3], 5);
   const stopAtZ5 = line[4] as unknown[];
   assert.equal(stopAtZ5[0], 'case');
-  assert.equal(stopAtZ5[3], 1);
+  assert.equal(stopAtZ5[3], 1.5);
   assert.equal(groupMapRouteLineWidth()[0], 'interpolate');
-  assert.equal(groupMapRouteLineWidth()[4], 1);
+  assert.equal(groupMapRouteLineWidth()[4], 1.5);
 });
 
 test('casing is wider than the line at each zoom stop', () => {

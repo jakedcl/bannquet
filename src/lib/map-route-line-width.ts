@@ -3,8 +3,9 @@ import type { ExpressionSpecification } from 'maplibre-gl';
 type WidthStop = readonly [zoom: number, width: number];
 
 const ROUTE_LINE_STOPS: readonly WidthStop[] = [
-  [5, 1],
-  [9, 1.25],
+  [5, 1.5],
+  [7, 1.5],
+  [9, 2],
   [11, 2.5],
   [12, 2.75],
   [14, 3.25],
@@ -12,8 +13,9 @@ const ROUTE_LINE_STOPS: readonly WidthStop[] = [
 ];
 
 const ROUTE_LINE_SELECTED_STOPS: readonly WidthStop[] = [
-  [5, 1.5],
-  [9, 1.75],
+  [5, 2],
+  [7, 2],
+  [9, 2.5],
   [11, 3.75],
   [12, 4],
   [14, 4.75],
@@ -21,8 +23,9 @@ const ROUTE_LINE_SELECTED_STOPS: readonly WidthStop[] = [
 ];
 
 const ROUTE_CASING_STOPS: readonly WidthStop[] = [
-  [5, 1.25],
-  [9, 1.75],
+  [5, 2.5],
+  [7, 2.5],
+  [9, 3],
   [11, 5],
   [12, 5.5],
   [14, 6.5],
@@ -30,8 +33,9 @@ const ROUTE_CASING_STOPS: readonly WidthStop[] = [
 ];
 
 const ROUTE_CASING_SELECTED_STOPS: readonly WidthStop[] = [
-  [5, 2],
-  [9, 2.5],
+  [5, 3.25],
+  [7, 3.25],
+  [9, 3.75],
   [11, 7],
   [12, 7.5],
   [14, 9],
