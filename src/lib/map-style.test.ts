@@ -45,9 +45,9 @@ test('basemap styles use USGS rasters with OpenFreeMap fallback and hybrid hills
   assert.equal(satellite.layers?.at(-1)?.type, 'raster');
   assert.equal(satellite.layers?.some((layer) => layer.id === 'water'), true);
   assert.equal(satellite.layers?.some((layer) => layer.id === 'road'), true);
-  assert.equal(JSON.stringify(satellite.sources).includes('USGSImageryOnly'), true);
-  assert.equal(JSON.stringify(satellite.sources?.['bannquet-raster']).includes(String(USGS_TILE_BOUNDS[0])), true);
-  assert.equal(BASEMAP_ATTRIBUTION.satellite.includes('The National Map'), true);
+  assert.equal(JSON.stringify(satellite.sources).includes('World_Imagery'), true);
+  assert.equal((satellite.sources?.['bannquet-raster'] as { maxzoom?: number })?.maxzoom, 19);
+  assert.equal(BASEMAP_ATTRIBUTION.satellite.includes('Maxar'), true);
 
   const hybrid = styleForBasemap(STYLE, 'hybrid');
   const ids = hybrid.layers?.map((layer) => layer.id) ?? [];

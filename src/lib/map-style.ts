@@ -7,7 +7,8 @@ import {
   ESRI_WORLD_PHYSICAL_TILES,
   ESRI_WORLD_TOPO_MAX_ZOOM,
   ESRI_WORLD_TOPO_TILES,
-  USGS_IMAGERY_TILES,
+  ESRI_WORLD_IMAGERY_MAX_ZOOM,
+  ESRI_WORLD_IMAGERY_TILES,
   USGS_TILE_BOUNDS,
   USA_TOPO_TILE_MAX_ZOOM,
   USA_TOPO_TILES,
@@ -48,16 +49,19 @@ function cloneStyle(style: StyleSpec): StyleSpec {
 }
 
 function rasterMaxZoom(tiles: string): number {
-  return tiles.includes('USA_Topo_Maps') ? USA_TOPO_TILE_MAX_ZOOM : 16;
+  if (tiles.includes('USA_Topo_Maps')) return USA_TOPO_TILE_MAX_ZOOM;
+  if (tiles.includes('World_Imagery')) return ESRI_WORLD_IMAGERY_MAX_ZOOM;
+  return 16;
 }
 
 function rasterSource(tiles: string) {
+  const globalImagery = tiles.includes('World_Imagery');
   return {
     type: 'raster',
     tiles: [tiles],
     tileSize: 256,
     maxzoom: rasterMaxZoom(tiles),
-    bounds: USGS_TILE_BOUNDS,
+    ...(globalImagery ? {} : { bounds: USGS_TILE_BOUNDS }),
   };
 }
 
@@ -80,10 +84,10 @@ export const USGS_RASTER_MUTE_PAINT = {
   'raster-fade-duration': 150,
 } as const;
 
-function usgsImageryOpacity(): StyleLayer['paint'] {
+function esriWorldImageryPaint(): StyleLayer['paint'] {
   return {
-    ...USGS_RASTER_MUTE_PAINT,
-    'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 5, 0.9],
+    'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 5, 1],
+    'raster-fade-duration': 150,
   };
 }
 
@@ -177,7 +181,7 @@ function usgsImageryRasterLayer(): StyleLayer {
     type: 'raster',
     source: RASTER_ID,
     minzoom: 5,
-    paint: usgsImageryOpacity(),
+    paint: esriWorldImageryPaint(),
   };
 }
 
@@ -225,7 +229,7 @@ export function topoRasterOnlyStyle(): StyleSpec {
 }
 
 /** USGS imagery-only fallback when OpenFreeMap fails to load (Satellite). */
-export function usgsRasterOnlyStyle(tiles: string = USGS_IMAGERY_TILES): StyleSpec {
+export function usgsRasterOnlyStyle(tiles: string = ESRI_WORLD_IMAGERY_TILES): StyleSpec {
   return {
     version: 8,
     sources: { [RASTER_ID]: rasterSource(tiles) },
@@ -256,7 +260,7 @@ export function styleForBasemap(
   if (basemap === 'hybrid') {
     style.sources = {
       ...(style.sources ?? {}),
-      [RASTER_ID]: rasterSource(USGS_IMAGERY_TILES),
+      [RASTER_ID]: rasterSource(ESRI_WORLD_IMAGERY_TILES),
       [DEM_ID]: demSource(sharedDemTiles ?? terrainTiles),
     };
     const baseLayers = openFreeMapUnderlay(style.layers ?? []);
@@ -277,7 +281,7 @@ export function styleForBasemap(
   }
 
   const underlay = openFreeMapUnderlay(style.layers ?? []);
-  return attachUsgsRaster(style, USGS_IMAGERY_TILES, underlay);
+  return attachUsgsRaster(style, ESRI_WORLD_IMAGERY_TILES, underlay);
 }
 
 /** Imagery + hillshade only — used when OpenFreeMap fails to load for hybrid. */
@@ -288,7 +292,7 @@ export function hybridBasemapWithoutLabels(
   return {
     version: 8,
     sources: {
-      [RASTER_ID]: rasterSource(USGS_IMAGERY_TILES),
+      [RASTER_ID]: rasterSource(ESRI_WORLD_IMAGERY_TILES),
       [DEM_ID]: demSource(sharedDemTiles ?? terrainTiles),
     },
     layers: [
@@ -374,7 +378,7 @@ export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
   }
 
   if (basemap === 'satellite' || basemap === 'hybrid') {
-    const tiles = USGS_IMAGERY_TILES;
+    const tiles = ESRI_WORLD_IMAGERY_TILES;
     if (!map.getSource(RASTER_ID)) map.addSource(RASTER_ID, rasterSource(tiles) as never);
     if (!map.getLayer(RASTER_ID)) map.addLayer(usgsImageryRasterLayer() as never);
     if (basemap === 'hybrid') {

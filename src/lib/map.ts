@@ -17,8 +17,17 @@ export const USA_TOPO_TILE_MAX_ZOOM = 15;
 /** @deprecated Use USA_TOPO_TILES — kept for imports during migration. */
 export const USGS_TOPO_TILES = USA_TOPO_TILES;
 
-export const USGS_IMAGERY_TILES =
-  'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}';
+export const ESRI_WORLD_IMAGERY_TILES =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+
+/** Native detail through ~z19 in the Northeast; higher LODs upscale the same cache. */
+export const ESRI_WORLD_IMAGERY_MAX_ZOOM = 19;
+
+export const ESRI_WORLD_IMAGERY_ATTRIBUTION =
+  'Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
+
+/** @deprecated Use ESRI_WORLD_IMAGERY_TILES. */
+export const USGS_IMAGERY_TILES = ESRI_WORLD_IMAGERY_TILES;
 
 export const MAP_LOADING_BACKGROUND = '#d4cfc4';
 
@@ -52,11 +61,9 @@ export function mapCreditLine(
   if (basemap === 'topo') {
     line = `${BASEMAP_ATTRIBUTION.topo} | ${OPENFREEMAP_ATTRIBUTION}`;
   } else if (basemap === 'satellite') {
-    line = inUs
-      ? `${BASEMAP_ATTRIBUTION.satellite} | ${OPENFREEMAP_ATTRIBUTION}`
-      : OPENFREEMAP_ATTRIBUTION;
+    line = `${BASEMAP_ATTRIBUTION.satellite} | ${OPENFREEMAP_ATTRIBUTION}`;
   } else if (!inUs) {
-    line = `Contours and hillshade: AWS Terrain Tiles (Terrarium). ${OPENFREEMAP_ATTRIBUTION}`;
+    line = `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. Contours and hillshade: AWS Terrain Tiles (Terrarium). ${OPENFREEMAP_ATTRIBUTION}`;
   } else {
     line = BASEMAP_ATTRIBUTION.hybrid;
   }
@@ -87,10 +94,10 @@ export const ESRI_USA_TOPO_ATTRIBUTION =
 export const TOPO_BASEMAP_ATTRIBUTION = `${ESRI_WORLD_PHYSICAL_ATTRIBUTION}. ${ESRI_WORLD_TOPO_ATTRIBUTION}. ${ESRI_USA_TOPO_ATTRIBUTION}`;
 
 export const BASEMAP_ATTRIBUTION: Record<BasemapId, string> = {
-  satellite: 'Imagery: USGS The National Map',
+  satellite: ESRI_WORLD_IMAGERY_ATTRIBUTION,
   topo: TOPO_BASEMAP_ATTRIBUTION,
   hybrid:
-    'Imagery: USGS The National Map. Contours and hillshade: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors',
+    `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. Contours and hillshade: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors`,
 };
 
 export const TERRAIN_ATTRIBUTION = 'Terrain: AWS Terrain Tiles (Terrarium)';

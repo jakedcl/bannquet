@@ -37,7 +37,7 @@ import {
   topoRasterOnlyStyle,
   usgsRasterOnlyStyle,
 } from '@/lib/map-style';
-import { USGS_IMAGERY_TILES } from '@/lib/map';
+import { ESRI_WORLD_IMAGERY_MAX_ZOOM, ESRI_WORLD_IMAGERY_TILES } from '@/lib/map';
 import { fitNortheastHomeView } from '@/lib/map-view';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { LayersIcon } from '@/components/hub/Icons';
@@ -197,6 +197,7 @@ export default function GroupMap({
       style: OPENFREEMAP_STYLE_URL,
       center: [focus?.lng ?? MAP_CENTER.lng, focus?.lat ?? MAP_CENTER.lat],
       zoom: focus?.zoom ?? (preview ? 6 : 8),
+      maxZoom: preview ? 14 : ESRI_WORLD_IMAGERY_MAX_ZOOM,
       pitch: 0,
       maxPitch: preview ? 0 : 75,
       attributionControl: false,
@@ -282,7 +283,7 @@ export default function GroupMap({
           return;
         }
         if (basemap === 'satellite') {
-          map.setStyle(usgsRasterOnlyStyle(USGS_IMAGERY_TILES) as StyleSpecification);
+          map.setStyle(usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as StyleSpecification);
           return;
         }
         map.setStyle(OPENFREEMAP_STYLE_URL);

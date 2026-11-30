@@ -17,7 +17,8 @@ import {
   MAP_LOADING_BACKGROUND,
   OPENFREEMAP_STYLE_URL,
   TERRAIN_ATTRIBUTION,
-  USGS_IMAGERY_TILES,
+  ESRI_WORLD_IMAGERY_MAX_ZOOM,
+  ESRI_WORLD_IMAGERY_TILES,
   mapCreditLine,
   type BasemapId,
 } from '@/lib/map';
@@ -131,7 +132,7 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
         return hybridBasemapWithoutLabels(terrainTiles, sharedDem) as unknown as StyleSpecification;
       }
       if (basemap === 'topo') return topoRasterOnlyStyle() as unknown as StyleSpecification;
-      if (basemap === 'satellite') return usgsRasterOnlyStyle(USGS_IMAGERY_TILES) as unknown as StyleSpecification;
+      if (basemap === 'satellite') return usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as unknown as StyleSpecification;
       return OPENFREEMAP_STYLE_URL;
     });
   return next;
@@ -449,6 +450,7 @@ export function ExploreCanvas(props: Props) {
         },
         center: [-73.2, 42.85],
         zoom: 6.5,
+        maxZoom: ESRI_WORLD_IMAGERY_MAX_ZOOM,
         maxPitch: 80,
         attributionControl: { compact: true },
         transformRequest: (url, resourceType) => usgsRasterTransformRequest(url, resourceType) ?? { url },
