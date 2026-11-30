@@ -79,7 +79,7 @@ export function ConditionsReport({
 
       {hasNysMesonet ? (
         <p className="text-xs text-ink-2">
-          Whiteface Mountain base lodge from the{' '}
+          Adirondack and Catskill stations from the{' '}
           <a href={NYS_MESONET_PAGE} className="font-bold underline" target="_blank" rel="noopener noreferrer">
             New York State Mesonet
           </a>

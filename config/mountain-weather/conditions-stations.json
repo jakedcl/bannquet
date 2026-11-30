@@ -199,6 +199,74 @@
     "WFMB": {
       "name": "Whiteface Mountain base lodge",
       "tag": "Mountainside"
+    },
+    "TANN": {
+      "name": "Tannersville",
+      "tag": "Weather station"
+    },
+    "CLAR": {
+      "name": "Claryville",
+      "tag": "Weather station"
+    },
+    "ROXB": {
+      "name": "Roxbury",
+      "tag": "Weather station"
+    },
+    "NBRA": {
+      "name": "North Branch",
+      "tag": "Weather station"
+    },
+    "WBOU": {
+      "name": "Woodbourne",
+      "tag": "Weather station"
+    },
+    "LKPL": {
+      "name": "Lake Placid",
+      "tag": "Weather station"
+    },
+    "RAQU": {
+      "name": "Raquette Lake",
+      "tag": "Weather station"
+    },
+    "PISE": {
+      "name": "Piseco",
+      "tag": "Weather station"
+    },
+    "GABR": {
+      "name": "Gabriels",
+      "tag": "Weather station"
+    },
+    "OLDF": {
+      "name": "Old Forge",
+      "tag": "Weather station"
+    },
+    "TUPP": {
+      "name": "Tupper Lake",
+      "tag": "Weather station"
+    },
+    "NEWC": {
+      "name": "Newcomb",
+      "tag": "Weather station"
+    },
+    "ILAK": {
+      "name": "Indian Lake",
+      "tag": "Weather station"
+    },
+    "NHUD": {
+      "name": "North Hudson",
+      "tag": "Weather station"
+    },
+    "CHES": {
+      "name": "Chestertown",
+      "tag": "Weather station"
+    },
+    "SARA": {
+      "name": "Saranac (Clinton County)",
+      "tag": "Weather station"
+    },
+    "ELLE": {
+      "name": "Ellenburg",
+      "tag": "Weather station"
     }
   }
 }

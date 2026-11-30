@@ -5,6 +5,7 @@ import {
   conditionsStations,
   describeStation,
   isExcludedStation,
+  nysMesonetStationConfigs,
   unnamedStations,
 } from '@/lib/mountain-weather/conditions-stations';
 
@@ -48,4 +49,15 @@ test('bound stations are all accounted for', () => {
   const bound = new Set(boundStationIds());
   const fromBindings = conditionsStations().filter((station) => bound.has(station.stationId));
   assert.equal(fromBindings.length + boundStationIds().filter(isExcludedStation).length, boundStationIds().length);
+});
+
+test('NYS Mesonet stations are named, tagged and none claims to be a summit', () => {
+  const configs = nysMesonetStationConfigs();
+  assert.ok(configs.length >= 18);
+  assert.ok(configs.some((c) => c.stationId === 'WFMB'));
+  for (const config of configs) {
+    assert.match(config.stationId, /^[A-Z]{4}$/);
+    assert.ok(config.name.length > 2, config.stationId);
+    assert.notEqual(config.tag, 'Summit', config.stationId);
+  }
 });

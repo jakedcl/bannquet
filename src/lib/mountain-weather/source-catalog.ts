@@ -38,7 +38,7 @@ const PLAIN: Record<string, { name: string; tab: string }> = {
   'nws-btv-rr2': { name: 'Mansfield summit temperature', tab: 'Measured' },
   'nws-station-mmnv1': { name: 'Mansfield summit station', tab: 'Measured' },
   'mwo-mesonet': { name: 'Mount Washington Observatory mesonet', tab: 'Conditions page' },
-  'nys-mesonet-wfmb': { name: 'Whiteface base lodge (NY Mesonet)', tab: 'Conditions page' },
+  'nys-mesonet': { name: 'New York State Mesonet stations', tab: 'Conditions page' },
   'uasrc-whiteface-timelapse': { name: 'Whiteface summit camera', tab: 'Measured' },
   'compass-ne-ess': { name: 'Road weather stations', tab: 'Measured' },
   'airnow-aqi': { name: 'Air quality (link only on the site)', tab: 'Measured' },

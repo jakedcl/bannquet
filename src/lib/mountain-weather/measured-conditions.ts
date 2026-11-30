@@ -70,7 +70,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
   const [readings, mesonet, nysReadings] = await Promise.all([
     mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const),
     readMesonetLatest(),
-    Promise.all(nysConfigs.map(async (config) => [config, await readNysMesonetLatest(config.stationId)] as const)),
+    mapPool(nysConfigs, 6, async (config) => [config, await readNysMesonetLatest(config.stationId)] as const),
   ]);
 
   const unavailable: string[] = [];

@@ -21,6 +21,12 @@ export function nysMesonetSourceDef(siteId: string): SourceDef {
   };
 }
 
+/** The network as one entry for the sources list; each station is read from its own address. */
+export const NYS_MESONET_DEF: SourceDef = {
+  ...nysMesonetSourceDef('{site}'),
+  id: 'nys-mesonet',
+};
+
 export const NYS_MESONET_PAGE = 'https://www.nysmesonet.org';
 
 export type NysMesonetReading = {
