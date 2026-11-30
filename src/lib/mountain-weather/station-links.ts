@@ -5,12 +5,14 @@ export function stationSourceLink(input: {
   source?: ConditionsSource;
   stationId: string;
   sourceUrl?: string;
+  /** Observers only: the state, which names the IEM network (VT_COOP). */
+  state?: string;
 }): { label: string; full: string; href: string } {
   const id = encodeURIComponent(input.stationId);
   switch (input.source) {
     case 'MWO':
       return {
-        label: 'Observatory',
+        label: 'MW Mesonet',
         full: 'Mount Washington Observatory Regional Mesonet',
         href: `https://xmountwashington.appspot.com/api/v2/stations/${id}/latest`,
       };
@@ -20,6 +22,14 @@ export function stationSourceLink(input: {
         full: 'New York State Mesonet',
         href: `https://api.nysmesonet.org/data/dynserv/exportsite/csv/nysm/${id.toLowerCase()}/latest`,
       };
+    case 'OBSERVER': {
+      const coopId = input.stationId.replace(/^COOP-/, '');
+      return {
+        label: 'Observer',
+        full: 'NWS cooperative observer, via the Iowa Environmental Mesonet',
+        href: `https://mesonet.agron.iastate.edu/sites/site.php?station=${encodeURIComponent(coopId)}&network=${input.state ?? 'NY'}_COOP`,
+      };
+    }
     case 'AMBIENT':
       return {
         label: 'Mad River Glen',

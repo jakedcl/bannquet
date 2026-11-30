@@ -1,5 +1,4 @@
 import type { NwsStationLatest } from '@/lib/mountain-weather/mansfield-types';
-import { feelsLikeF } from '@/lib/feels-like';
 import {
   isPlaceholderStationName,
   stationFieldTempF,
@@ -13,16 +12,11 @@ export function observationAgeMinutes(timestamp: string | null, now = Date.now()
   return Math.max(0, Math.round((now - t) / 60_000));
 }
 
+/** The station's own feels-like: the wind chill or heat index it reports. Never worked out here. */
 function feelsLikeFromStation(station: NwsStationLatest): number | null {
   const chill = stationFieldTempF(station.fields, 'windChill');
   if (chill !== null) return chill;
-  const heat = stationFieldTempF(station.fields, 'heatIndex');
-  if (heat !== null) return heat;
-  const tempF = stationFieldTempF(station.fields, 'temperature');
-  const windMph = stationFieldWindMph(station.fields, 'windSpeed');
-  if (tempF === null) return null;
-  if (windMph === null) return tempF;
-  return Math.round(feelsLikeF({ tempF, windMph }));
+  return stationFieldTempF(station.fields, 'heatIndex');
 }
 
 export function stationHasPlaceholderName(station: NwsStationLatest): boolean {

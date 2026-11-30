@@ -15,7 +15,7 @@ The one document for adding real measured mountain data to Bannquet. **Updated 2
 
 ## 2. Where Bannquet is today (2026-11-30)
 
-- The **Conditions page** (`/weather/conditions`) is one table of about 100 stations, sorted by elevation, with Type, State and Source filters: NWS, the Mount Washington Observatory mesonet, the NY State Mesonet, Saddleback's WeatherLink pages and the UAlbany Whiteface summit feed. Old readings stay in the table greyed out; the headline numbers ignore them.
+- **Extremes** (`/weather/extremes`) shows the headline numbers and **Stations** (`/weather/stations`) is the table (formerly one page, Conditions) of about 100 stations, sorted by elevation, with Type, State and Source filters: NWS, the Mount Washington Observatory mesonet, the NY State Mesonet, Saddleback's WeatherLink pages and the UAlbany Whiteface summit feed. Old readings stay in the table greyed out; the headline numbers ignore them.
 - **Every station has a page**, `/weather/stations/<id>`, that shows everything its source sends (`station-pages-plan.md`; PR #107).
 - Real summit instruments now on the page: Mount Washington (Observatory tower and NWS ASOS), Cannon, Wildcat, Gunstock, Black Mountain, Mount Mansfield (wind only, from `MMNV1`), Saddleback. Whiteface summit is built but its feed was down; Cadillac has no source.
 - **Place pages** (Measured tab) are unchanged: they still show the nearest station even when it is far and far below. Labeled, but still the airport-on-a-peak pattern. Not touched yet (step 6).
@@ -42,7 +42,7 @@ The one document for adding real measured mountain data to Bannquet. **Updated 2
 | RAWS stations | **Checked:** the live ones in our area were already caught by the IEM sweep (Woodford, Lake Elmore, Lancaster, Acadia). No more found. |
 | Massachusetts (Berkshires: North Adams, Hancock Rest Area, Pittsfield) | Live in IEM, but the site does not cover MA. |
 | NYS Mesonet snow network | **Looked at:** not in the public feed, but co-located with stations we already read. Their snow depth is now in the table and the `DEEPEST SNOW` headline. Profiler and flux networks not looked at. |
-| Snow depth from observers (IEM COOP, 157 stations) | Manual, once a day. Not in the table or headline. |
+| NWS cooperative observers (44 mountain-region stations, once a day) | **Built** as the Observer source: in the table, with their own headline line, never in the live numbers. Rows are blank until the observer reports. |
 
 ## 3. Source ledger
 

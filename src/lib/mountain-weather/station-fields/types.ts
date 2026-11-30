@@ -36,7 +36,7 @@ export type StationField = {
   unit: string | null;
   /** Which sensor, when a station has several for one measurement. */
   sensor?: string | null;
-  /** The sensor the Conditions table uses. */
+  /** The sensor the stations table uses. */
   primary?: boolean;
   /** When this value was taken, if it differs from the station's newest report. */
   observedAt?: string | null;

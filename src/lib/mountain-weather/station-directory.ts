@@ -3,6 +3,7 @@ import {
   asrcStationConfigs,
   cameraStationConfigs,
   killingtonStationConfigs,
+  observerStationConfigs,
   conditionsStations,
   mesonetStationConfigs,
   nysMesonetStationConfigs,
@@ -25,6 +26,8 @@ export type StationEntry = {
   slug?: string;
   /** Killington only: the sensor's name on the resort's page. */
   resortName?: string;
+  /** Cooperative observers only: the observer's id and its IEM network, e.g. VT_COOP. */
+  coop?: { id: string; network: string };
   /** A camera with no readings: where to look, and what it is. */
   camera?: { url: string; about: string };
 };
@@ -54,6 +57,9 @@ export function stationDirectory(): StationEntry[] {
   }
   for (const s of cameraStationConfigs()) {
     entries.push({ id: s.stationId, source: 'RESORT', name: s.name, tag: 'Camera', state: s.state, elevationFt: s.elevationFt, camera: { url: s.url, about: s.about } });
+  }
+  for (const s of observerStationConfigs()) {
+    entries.push({ id: s.stationId, source: 'OBSERVER', name: s.name, tag: s.tag, state: s.state, elevationFt: s.elevationFt, coop: { id: s.coopId, network: s.network } });
   }
   return entries;
 }

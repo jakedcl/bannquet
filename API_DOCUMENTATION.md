@@ -424,9 +424,9 @@ Complete breakdown of all API endpoints called, their responses, and which attri
 **What it does:**
 - Reads the latest observation from each named weather station (NWS `api.weather.gov/stations/<ID>/observations`). The stations, their names and the exclusions live in `config/mountain-weather/conditions-stations.json`.
 - Names every reading for the place the station is in (a town, or the mountain it is on), never for a peak it is only nearest to.
-- Picks three extremes across all stations: highest wind, highest temp, coldest feels-like. Each says which station it came from.
+- Picks three extremes across all stations: highest wind, highest temp, lowest temp (plus deepest snow when enough snow sensors report). Each says which station it came from. Feels-like is never calculated: `windChill` is only the wind chill or heat index a station reports itself, and is `null` otherwise.
 - Stations come from two places: the National Weather Service (`source: "NWS"`) and the Mount Washington Observatory Regional Mesonet (`source: "MWO"`, free for non-commercial use, credit the Observatory). `tag` is `Summit`, `Mountainside`, `Airport` or `Weather station`.
-- Also returns the per-station readings, the names of stations that did not report, and `unavailable`: whole sources that did not answer. `temperature`, `windChill` and `windSpeed` can be `null` when a station does not send them. `snowDepthIn` (inches on the ground) is present only for stations with a snow sensor (NY Mesonet and Mount Washington Observatory stations). A fourth headline stat, `DEEPEST SNOW`, appears when at least 5 stations with a snow sensor report; with no snow anywhere its value is `No snow` and it names no station. Observer reports (once-a-day snow depth from cooperative observers) are not used here. The headline `stats` only rank readings under 90 minutes old when any exist.
+- Also returns the per-station readings, the names of stations that did not report, and `unavailable`: whole sources that did not answer. `temperature`, `windChill` and `windSpeed` can be `null` when a station does not send them. Each station also has a `columns` object with the other table values a station sent (`humidity`, `windDir`, `pressure` in inHg, `precipDay`, `solar`, `soilTemp`, `soilMoisture`, `dewPoint`, `visibility`, `highDay`, `lowDay`, `windLull`, `snowfallDay`, `pressureSeaLevel`, `precipHour`); a key is absent when the station did not send it. Nothing in `columns` or `windChill` is calculated, only unit-converted. `snowDepthIn` (inches on the ground) is present only for stations with a snow sensor (NY Mesonet and Mount Washington Observatory stations). A fourth headline stat, `DEEPEST SNOW`, appears when at least 5 stations with a snow sensor report; with no snow anywhere its value is `No snow` and it names no station. Observer reports (NWS cooperative observers, once a day) have their own rows (`source: "OBSERVER"`, `observer: true`) and their own headline line, `DEEPEST SNOW, OBSERVER REPORT`, which appears only when a report under a day and a half old shows snow on the ground; they are never ranked against the live sensors. The headline `stats` only rank readings under 90 minutes old when any exist.
 
 **Response:**
 ```json
@@ -435,7 +435,7 @@ Complete breakdown of all API endpoints called, their responses, and which attri
   "stats": [
     { "label": "HIGHEST WIND", "value": "65 mph, gusts 88", "location": "Mount Washington · summit, 6,262 ft", "stationId": "KMWN", "ageMinutes": 12 },
     { "label": "HIGHEST TEMP", "value": "52°F", "location": "Saranac Lake · airport, 1,663 ft", "stationId": "KSLK", "ageMinutes": 20 },
-    { "label": "COLDEST FEELS-LIKE", "value": "-8°F", "location": "Mount Washington · summit, 6,262 ft", "stationId": "KMWN", "ageMinutes": 12 }
+    { "label": "LOWEST TEMP", "value": "-4°F", "location": "Mount Washington · summit, 6,262 ft", "stationId": "KMWN", "ageMinutes": 12 }
   ],
   "stations": [
     { "source": "NWS", "stationId": "KSLK", "name": "Saranac Lake", "tag": "Airport", "state": "NY", "elevationFt": 1663, "temperature": 52, "windChill": 52, "windSpeed": 4, "windGust": null, "ageMinutes": 20 }

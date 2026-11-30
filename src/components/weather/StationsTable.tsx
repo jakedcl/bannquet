@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
+import { EXTRA_COLUMNS, formatColumnValue, type ColumnId } from '@/lib/mountain-weather/station-columns';
 import { describeStation } from '@/lib/mountain-weather/conditions-stations';
 import { elapsedText as elapsed, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import type { ExtremeStation } from '@/lib/weather-extremes';
@@ -20,94 +21,49 @@ const isResortRun = (row: ExtremeStation) => row.source === 'WEATHERLINK' || row
 
 const TYPE_ORDER: Record<string, number> = { Summit: 0, Mountainside: 1, Airport: 2, 'Weather station': 3, Camera: 4 };
 
-const columns: DataColumn<ExtremeStation>[] = [
-  {
-    id: 'station',
-    header: 'Station',
-    sticky: true,
-    sortValue: (row) => row.name,
-    cell: (row) => {
-      // The shared table clips the first column to one line; station names are worth wrapping.
-      return (
-        <span className="block min-w-40 whitespace-normal">
-          <Link href={stationPagePath(row.stationId)} className={`font-bold underline ${row.stale ? 'text-ink-3' : ''}`}>
-            {row.name}
-          </Link>
-          <span className="block text-xs text-ink-2">
-            {row.state} · {row.stationId}
-          </span>
-          {row.stale && row.ageMinutes != null ? (
-            <span className="block text-xs text-ink-3">Last report {elapsed(row.ageMinutes)} ago</span>
-          ) : null}
-          {row.tag === 'Camera' ? (
-            <span className="block text-xs text-ink-2">Camera only: no readings</span>
-          ) : row.undated ? (
-            <span className="block text-xs text-ink-2">The source gives no time for this reading</span>
-          ) : null}
+/** A plain number from a station, or a dash when it sent none. */
+const plain = (row: ExtremeStation, value: number | null | undefined) => dim(row, value == null ? '—' : String(value));
+
+const right = { align: 'right' as const };
+
+const stationColumn: DataColumn<ExtremeStation> = {
+  id: 'station',
+  header: 'Station',
+  sticky: true,
+  sortValue: (row) => row.name,
+  cell: (row) => (
+    // The shared table clips the first column to one line; station names are worth wrapping.
+    <span className="block min-w-40 whitespace-normal">
+      <Link href={stationPagePath(row.stationId)} className={`font-bold underline ${row.stale ? 'text-ink-3' : ''}`}>
+        {row.name}
+      </Link>
+      <span className="block text-xs text-ink-2">
+        {row.state} · {row.stationId}
+      </span>
+      {row.stale && row.ageMinutes != null ? (
+        <span className="block text-xs text-ink-3">Last report {elapsed(row.ageMinutes)} ago</span>
+      ) : null}
+      {row.observer ? (
+        <span className="block text-xs text-ink-2">
+          {row.ageMinutes == null ? 'Observer: no report yet, fills in when it reports' : 'Observer: a person reports once a day'}
         </span>
-      );
-    },
-  },
+      ) : row.tag === 'Camera' ? (
+        <span className="block text-xs text-ink-2">Camera only: no readings</span>
+      ) : row.undated ? (
+        <span className="block text-xs text-ink-2">The source gives no time for this reading</span>
+      ) : null}
+    </span>
+  ),
+};
+
+/** Who and where a station is, then its age; the measurements follow, most-reported first. */
+const leadingColumns: DataColumn<ExtremeStation>[] = [
+  stationColumn,
   {
     id: 'type',
     header: 'Type',
     sortValue: (row) => TYPE_ORDER[row.tag] ?? 9,
     cell: (row) => <span className="whitespace-nowrap">{row.tag}</span>,
-  },
-  {
-    id: 'elevation',
-    header: 'Elevation',
-    shortHeader: 'Elev.',
-    align: 'right',
-    // A station with no listed elevation sorts below the ones that have one, not above them.
-    sortValue: (row) => row.elevationFt ?? -1,
-    cell: (row) => <span className="whitespace-nowrap">{row.elevationFt == null ? '—' : `${row.elevationFt.toLocaleString('en-US')} ft`}</span>,
-  },
-  {
-    id: 'age',
-    header: 'Age',
-    align: 'right',
-    sortValue: (row) => row.ageMinutes ?? 99999,
-    cell: (row) => dim(row, row.ageMinutes == null ? '—' : elapsed(row.ageMinutes)),
-  },
-  {
-    id: 'temp',
-    header: 'Temp',
-    align: 'right',
-    sortValue: (row) => row.temperature ?? -999,
-    cell: (row) => dim(row, row.temperature == null ? '—' : `${row.temperature}°F`),
-  },
-  {
-    id: 'wind',
-    header: 'Wind',
-    align: 'right',
-    sortValue: (row) => row.windSpeed ?? row.windGust ?? -1,
-    cell: (row) =>
-      dim(
-        row,
-        row.windSpeed == null
-          ? row.windGust != null
-            ? `gust ${row.windGust} mph`
-            : '—'
-          : row.windGust != null && row.windGust > row.windSpeed
-            ? `${row.windSpeed} mph · gust ${row.windGust}`
-            : `${row.windSpeed} mph`,
-      ),
-  },
-  {
-    id: 'snow',
-    header: 'Snow depth',
-    shortHeader: 'Snow',
-    align: 'right',
-    sortValue: (row) => row.snowDepthIn ?? -1,
-    cell: (row) => dim(row, row.snowDepthIn == null ? '—' : `${row.snowDepthIn} in`),
-  },
-  {
-    id: 'chill',
-    header: 'Feels like',
-    align: 'right',
-    sortValue: (row) => row.windChill ?? -999,
-    cell: (row) => dim(row, row.windChill == null ? '—' : `${row.windChill}°F`),
   },
   {
     id: 'source',
@@ -122,6 +78,100 @@ const columns: DataColumn<ExtremeStation>[] = [
       );
     },
   },
+  {
+    id: 'elevation',
+    header: 'Elevation (ft)',
+    shortHeader: 'Elev.',
+    ...right,
+    sortValue: (row) => row.elevationFt,
+    cell: (row) => <span className="whitespace-nowrap">{row.elevationFt == null ? '—' : row.elevationFt.toLocaleString('en-US')}</span>,
+  },
+  {
+    id: 'age',
+    header: 'Age',
+    ...right,
+    sortValue: (row) => row.ageMinutes ?? null,
+    cell: (row) => dim(row, row.ageMinutes == null ? '—' : elapsed(row.ageMinutes)),
+  },
+];
+
+/** The columns with their own fields on a station row. */
+const OWN: Record<string, DataColumn<ExtremeStation>> = {
+  temp: {
+    id: 'temp',
+    header: 'Temp (°F)',
+    shortHeader: 'Temp',
+    ...right,
+    hint: 'Air temperature right now.',
+    sortValue: (row) => row.temperature ?? null,
+    cell: (row) => plain(row, row.temperature),
+  },
+  wind: {
+    id: 'wind',
+    header: 'Wind (mph)',
+    shortHeader: 'Wind',
+    ...right,
+    hint: 'Sustained wind speed.',
+    sortValue: (row) => row.windSpeed ?? null,
+    cell: (row) => plain(row, row.windSpeed),
+  },
+  gust: {
+    id: 'gust',
+    header: 'Gust (mph)',
+    shortHeader: 'Gust',
+    ...right,
+    hint: 'The strongest gust in the latest reporting interval. A day’s strongest gust is on the station page.',
+    sortValue: (row) => row.windGust ?? null,
+    cell: (row) => plain(row, row.windGust),
+  },
+  snow: {
+    id: 'snow',
+    header: 'Snow depth (in)',
+    shortHeader: 'Snow',
+    ...right,
+    hint: 'Snow on the ground. Sensor stations read it live; observers measure by hand once a day (see Age).',
+    sortValue: (row) => row.snowDepthIn ?? null,
+    cell: (row) => plain(row, row.snowDepthIn),
+  },
+  chill: {
+    id: 'chill',
+    header: 'Feels like (°F)',
+    shortHeader: 'Feels',
+    ...right,
+    hint: 'Only the feels-like a station reports itself (its wind chill or heat index). Never calculated here; blank when a station does not send one.',
+    sortValue: (row) => row.windChill ?? null,
+    cell: (row) => plain(row, row.windChill),
+  },
+};
+
+const extra = (id: ColumnId): DataColumn<ExtremeStation> => {
+  const def = EXTRA_COLUMNS.find((c) => c.id === id)!;
+  return {
+    id,
+    header: def.header,
+    shortHeader: def.shortHeader,
+    ...right,
+    hint: def.note,
+    sortValue: (row) => row.columns?.[id] ?? null,
+    cell: (row) => dim(row, formatColumnValue(id, row.columns?.[id])),
+  };
+};
+
+/**
+ * Fixed order, from the measurement most stations send to the ones only a few do. Counts from the live data on
+ * 2026-11-30 (about 147 rows): temperature 100, wind 89, humidity 88, direction 87, gust 78, pressure 58, precipitation 46,
+ * snow depth 40, solar 39, then feels-like, dew point and soil at 37, high and low 25, wind lull 22, visibility 21,
+ * snowfall 21, sea-level pressure 16, precipitation last hour 12. Kept fixed so columns never jump around.
+ */
+const MEASUREMENT_ORDER: Array<keyof typeof OWN | ColumnId> = [
+  'temp', 'wind', 'humidity', 'windDir', 'gust', 'pressure', 'precipDay', 'snow', 'solar',
+  'chill', 'dewPoint', 'soilTemp', 'soilMoisture', 'highDay', 'lowDay', 'windLull', 'visibility', 'snowfallDay',
+  'pressureSeaLevel', 'precipHour',
+];
+
+const columns: DataColumn<ExtremeStation>[] = [
+  ...leadingColumns,
+  ...MEASUREMENT_ORDER.map((id) => OWN[id as string] ?? extra(id as ColumnId)),
 ];
 
 /** Every station in one list: search it, filter by type or state, sort any column. */

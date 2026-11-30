@@ -1,5 +1,9 @@
 import { buildSourceResult, cachedSourceRead, fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
+import { parseWeatherLinkStation } from '@/lib/mountain-weather/station-fields/weatherlink';
+import { columnsFromParsed, type ColumnValues } from '@/lib/mountain-weather/station-columns';
+import type { ConditionsSource } from '@/lib/mountain-weather/conditions-stations';
+
 
 /**
  * A public WeatherLink share page, read from the JSON the page itself loads
@@ -34,8 +38,18 @@ export type WeatherLinkReading = {
   feelsLikeF: number | null;
   /** Current sustained wind. (The page's gust is a high for the day, so it is not used.) */
   windMph: number | null;
+  /** The other table columns, from the station-page parser. */
+  columns: ColumnValues;
 };
 
+/** The table columns from the station-page parser; a parse problem leaves them blank, never breaks the reading. */
+function safeColumns(source: ConditionsSource, parse: () => { fields: import('@/lib/mountain-weather/station-fields/types').StationField[] }): ColumnValues {
+  try {
+    return columnsFromParsed(source, parse().fields);
+  } catch {
+    return {};
+  }
+}
 const num = (value: unknown): number | null => {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   if (typeof value === 'string' && value.trim() !== '' && value.trim() !== '--') {
@@ -73,6 +87,7 @@ export function parseWeatherLinkEmbed(jsonText: string): WeatherLinkReading {
     tempF: toF(doc.temperature),
     feelsLikeF: toF(doc.temperatureFeelLike),
     windMph: toMph(doc.wind),
+    columns: safeColumns('WEATHERLINK', () => parseWeatherLinkStation(jsonText)),
   };
 }
 

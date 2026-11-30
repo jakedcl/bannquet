@@ -4,9 +4,10 @@ import { readNysMesonetLatest } from '@/lib/mountain-weather/readers/nys-mesonet
 import { ASRC_WHITEFACE_PAGE, readAsrcWhitefaceSummit } from '@/lib/mountain-weather/readers/asrc-whiteface-summit';
 import { readWeatherLinkLatest, weatherLinkPageUrl } from '@/lib/mountain-weather/readers/weatherlink-embed';
 import { ambientPageUrl, readAmbientPublicLatest } from '@/lib/mountain-weather/readers/ambient-public';
+import { columnsFromNws, type ColumnValues } from '@/lib/mountain-weather/station-columns';
+import { coopPageUrl, readCoopNetwork } from '@/lib/mountain-weather/readers/coop-observers';
 import { KILLINGTON_PAGE, readKillington } from '@/lib/mountain-weather/readers/killington-report';
-import { feelsLikeF } from '@/lib/feels-like';
-import { ambientStationConfigs, asrcStationConfigs, cameraStationConfigs, conditionsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
+import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, cameraStationConfigs, conditionsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
 import {
   observationAgeMinutes,
   stationHasPlaceholderName,
@@ -18,6 +19,9 @@ const POOL = 4;
 
 /** A reading older than this is dropped as "not reporting". Between the stale cutoff and this it is shown greyed out. */
 const DROP_AFTER_MINUTES = 24 * 60;
+
+/** Observers report once a day, so their report is only "old" after a day and a half. */
+const OBSERVER_STALE_AFTER_MINUTES = 36 * 60;
 
 async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);
@@ -47,6 +51,10 @@ export type MeasuredStation = {
   elevationFt: number | null;
   observedAt: string | null;
   ageMinutes: number | null;
+  /** The other table columns (humidity, pressure, soil and so on). Missing means the station did not send it. */
+  columns?: ColumnValues;
+  /** A once-a-day report from a volunteer observer. Not live; kept out of the headline numbers. */
+  observer?: boolean;
   /** The source gives no time for the reading, so its age is unknown. Shown without an age; never in the headline numbers. */
   undated?: boolean;
   /** True when the newest report is old enough that it is not "right now". Shown greyed out and left out of the headline numbers. */
@@ -131,9 +139,10 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       ageMinutes: scalars.ageMinutes,
       stale,
       temperature: temp,
-      windChill: temp === null ? null : (scalars.windChillF ?? temp),
+      windChill: scalars.windChillF,
       windSpeed: scalars.windMph,
       windGust: scalars.gustMph,
+      columns: columnsFromNws(result.data.fields),
     });
   }
 
@@ -144,7 +153,8 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     gustMph: number | null;
     /** Snow depth in inches, from a snow sensor, when the station has one. */
     snowDepthIn?: number | null;
-    /** The station's own feels-like, when it sends one. Otherwise it is worked out from temperature and wind. */
+    columns?: ColumnValues;
+    /** The station's own feels-like, when it sends one. */
     feelsLikeF?: number | null;
     elevationFt: number | null;
     observedAt: string | null;
@@ -166,14 +176,8 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     if (stale && age !== null && age > DROP_AFTER_MINUTES) return skip('no report in the last day');
     if (reading.tempF === null && reading.windMph === null && reading.gustMph === null) return skip('no temperature or wind');
     const temp = reading.tempF === null ? null : Math.round(reading.tempF);
-    const chill =
-      temp === null
-        ? null
-        : reading.feelsLikeF != null
-          ? Math.round(reading.feelsLikeF)
-          : reading.windMph === null
-            ? temp
-            : Math.round(feelsLikeF({ tempF: temp, windMph: reading.windMph }));
+    // Only a feels-like the station itself reports. We never work one out.
+    const chill = reading.feelsLikeF != null ? Math.round(reading.feelsLikeF) : null;
     stations.push({
       source,
       sourceUrl: config.sourceUrl,
@@ -191,6 +195,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
       windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
       snowDepthIn: reading.snowDepthIn ?? null,
+      columns: reading.columns,
     });
   };
 
@@ -290,6 +295,37 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     });
   }
 
+  // Cooperative observers: once a day, listed whether or not they have reported lately. An observer with no recent report
+  // keeps its row (blank) and fills in when it reports; it is not counted as missing.
+  const observerConfigs = observerStationConfigs();
+  const observerNetworks = [...new Set(observerConfigs.map((c) => c.network))];
+  const observerFeeds = new Map(await Promise.all(observerNetworks.map(async (network) => [network, await readCoopNetwork(network)] as const)));
+  for (const config of observerConfigs) {
+    const report = observerFeeds.get(config.network)?.data?.find((r) => r.station === config.coopId);
+    const age = report ? observationAgeMinutes(report.observedAt) : null;
+    stations.push({
+      source: 'OBSERVER',
+      sourceUrl: coopPageUrl(config.network, config.coopId),
+      stationId: config.stationId,
+      name: config.name,
+      tag: config.tag,
+      state: config.state,
+      elevationFt: config.elevationFt,
+      observedAt: report?.observedAt ?? null,
+      ageMinutes: age,
+      observer: true,
+      undated: age === null,
+      // A report is old after a day and a half, since observers report once a day.
+      stale: age !== null && age > OBSERVER_STALE_AFTER_MINUTES,
+      temperature: null,
+      windChill: null,
+      windSpeed: null,
+      windGust: null,
+      snowDepthIn: report?.snowDepthIn ?? null,
+      columns: report?.columns,
+    });
+  }
+
   const attempted =
     wanted.length +
     (mesonetAnswered ? mesonetConfigs.length : 0) +
@@ -298,7 +334,8 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     weatherLinkReadings.length +
     ambientReadings.length +
     killingtonConfigs.length +
-    cameraStationConfigs().length;
+    cameraStationConfigs().length +
+    observerConfigs.length;
 
   if (stations.length === 0) {
     return {

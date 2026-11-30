@@ -169,3 +169,10 @@ What is already flowing through stations we read:
 ## Permissions and corrections (2026-11-30)
 - **Saddleback** and **Killington** both said it is fine to use their data as long as Bannquet does not make a profit (confirmed by you).
 - **MtnPowder** (the report feed behind Stratton's and Sugarbush's conditions pages) is **modeled, not station data**, per the resorts. Not used. Nothing from Stratton or Sugarbush's report pages is shown.
+
+
+## Observer stations (2026-11-30, built)
+
+44 NWS cooperative observer stations (volunteers and agencies who measure by hand and report once a day, mostly around 7 AM; some only in winter) in the Adirondacks, Catskills, Greens, Whites and Maine mountains at 1,000 ft or higher, plus every Catskill one. They are listed whether or not they have reported lately: 27 had a report on Nov 30, 22 with a snow depth. One request per state to IEM's `currents.json?network=XX_COOP` carries every observer that reported recently; one that has not is absent and its row stays blank until it reports. Ids are `COOP-` plus the IEM id (Mount Mansfield's observer `COOP-MMNV1` is a different instrument from the NWS wind station `MMNV1`).
+
+On Nov 30: Mount Mansfield summit 8 in (reported 4 PM the day before), Gray Knob 3 in, Pinkham Notch 0 in; the Hermit Lake and Harvard Cabin snowplots had not reported (likely winter-only). Shown in the stations table with a Snow depth value and an age, greyed only after a day and a half; never in the live headline numbers. A separate headline, `DEEPEST SNOW, OBSERVER REPORT`, appears when a fresh observer report shows snow.

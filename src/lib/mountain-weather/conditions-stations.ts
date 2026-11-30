@@ -2,7 +2,7 @@ import bindingsJson from '../../../config/mountain-weather/station-bindings.json
 import configJson from '../../../config/mountain-weather/conditions-stations.json';
 
 /**
- * The weather stations the Conditions page and the home ticker read, named
+ * The weather stations the Stations and Extremes pages and the home ticker read, named
  * for where each one is. A reading is never attached to a peak it is only
  * the nearest station to. The names and exclusions are hand-kept in
  * config/mountain-weather/conditions-stations.json.
@@ -12,7 +12,7 @@ import configJson from '../../../config/mountain-weather/conditions-stations.jso
 export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station' | 'Camera';
 
 /** Who the reading comes from: NWS, the Mount Washington Observatory mesonet (MWO), the New York State Mesonet (NYSM), the UAlbany Whiteface observatory (ASRC), or a public WeatherLink page (WEATHERLINK). */
-export type ConditionsSource = 'NWS' | 'MWO' | 'NYSM' | 'ASRC' | 'WEATHERLINK' | 'AMBIENT' | 'RESORT';
+export type ConditionsSource = 'NWS' | 'MWO' | 'NYSM' | 'ASRC' | 'WEATHERLINK' | 'AMBIENT' | 'RESORT' | 'OBSERVER';
 
 export type ConditionsStation = {
   /** Where the reading comes from: the National Weather Service, the Mount Washington Observatory mesonet, or the New York State Mesonet. */
@@ -37,6 +37,7 @@ type Config = {
   ambient: Record<string, { slug: string; name: string; tag: StationTag; state: string }>;
   killington: Record<string, { resortName: string; name: string; tag: StationTag; state: string; elevationFt: number }>;
   cameras: Record<string, { name: string; state: string; elevationFt: number; url: string; about: string }>;
+  observers: Record<string, { coopId: string; network: string; name: string; tag: StationTag; state: string; elevationFt: number | null }>;
 };
 
 type Bindings = {
@@ -130,6 +131,11 @@ export function ambientStationConfigs(): Array<Pick<ConditionsStation, 'stationI
 /** Killington's on-mountain temperatures, as listed on the resort's mountain report. */
 export function killingtonStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state' | 'elevationFt'> & { resortName: string }> {
   return Object.entries(CONFIG.killington).map(([stationId, entry]) => ({ stationId, ...entry }));
+}
+
+/** NWS cooperative observers (volunteers who report once a day), listed whether or not they have reported lately. */
+export function observerStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state' | 'elevationFt'> & { coopId: string; network: string }> {
+  return Object.entries(CONFIG.observers).map(([stationId, entry]) => ({ stationId, ...entry }));
 }
 
 /** Resort cameras that show a snow stake: no readings, but a page and a row of their own. */

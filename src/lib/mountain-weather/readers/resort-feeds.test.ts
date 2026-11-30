@@ -67,3 +67,44 @@ test('a reading with no time stamp never reaches the headline numbers', () => {
   for (const stat of stats) assert.match(stat.location, /Saranac Lake/);
   assert.deepEqual(extremeStatsFromStations([undated]), []);
 });
+
+import { parseCoopCurrents } from './coop-observers';
+import { observerStationConfigs } from '../conditions-stations';
+
+test('observer rows become dated reports, and blanks stay null rather than zero', () => {
+  const reports = parseCoopCurrents(fixture('coop-currents.json'));
+  const mansfield = reports.find((r) => r.station === 'MMNV1');
+  assert.equal(mansfield?.snowDepthIn, 8);
+  assert.equal(mansfield?.snowfallIn, null);
+  assert.ok(mansfield?.observedAt?.startsWith('2026-11-29'));
+  assert.equal(reports.find((r) => r.station === 'NBLN6')?.snowDepthIn, null);
+  assert.equal(reports.find((r) => r.station === 'CCON6')?.snowDepthIn, 0);
+});
+
+test('an observer response with no data list is an error', () => {
+  assert.throws(() => parseCoopCurrents(JSON.stringify({ error: 'bad network' })));
+});
+
+test('the observer list: unique COOP- ids, a state-matching network, names that say observer', () => {
+  const configs = observerStationConfigs();
+  assert.equal(configs.length, 44);
+  assert.equal(new Set(configs.map((c) => c.stationId)).size, configs.length);
+  for (const c of configs) {
+    assert.equal(c.stationId, `COOP-${c.coopId}`);
+    assert.equal(c.network, `${c.state}_COOP`);
+    assert.match(c.name, /\(observer\)$|\(observer, /);
+    assert.notEqual(c.tag, 'Camera');
+  }
+});
+
+test('an observer report never joins the live headline numbers; it gets its own line', () => {
+  const obs: ExtremeStation = { stationId: 'COOP-MMNV1', name: 'Mount Mansfield summit (observer)', tag: 'Summit', state: 'VT', elevationFt: 3944, temperature: null, windChill: null, windSpeed: null, windGust: null, snowDepthIn: 8, observer: true, ageMinutes: 600, stale: false };
+  const live: ExtremeStation = { stationId: 'KSLK', name: 'Saranac Lake', tag: 'Airport', state: 'NY', elevationFt: 1663, temperature: 30, windChill: 25, windSpeed: 5, windGust: null, ageMinutes: 10 };
+  const stats = extremeStatsFromStations([live, obs]);
+  assert.equal(stats.filter((s) => /Mansfield/.test(s.location)).length, 1);
+  assert.equal(stats.find((s) => /Mansfield/.test(s.location))?.label, 'DEEPEST SNOW, OBSERVER REPORT');
+  assert.equal(stats.find((s) => s.label === 'HIGHEST WIND')?.stationId, 'KSLK');
+  // No snow reported, or an old report: no observer line at all.
+  assert.equal(extremeStatsFromStations([live, { ...obs, snowDepthIn: 0 }]).some((s) => /OBSERVER/.test(s.label)), false);
+  assert.equal(extremeStatsFromStations([live, { ...obs, stale: true }]).some((s) => /OBSERVER/.test(s.label)), false);
+});

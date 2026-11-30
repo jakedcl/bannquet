@@ -81,7 +81,7 @@ export default async function HomePage() {
 
         <WeatherTicker />
 
-        <Card title="Summit conditions" action={<Link href="/weather/conditions" className="-my-2 inline-flex min-h-11 items-center no-underline">Conditions ›</Link>} padded={false}>
+        <Card title="Summit forecast" action={<Link href="/weather/forecast" className="-my-2 inline-flex min-h-11 items-center no-underline">Forecasts ›</Link>} padded={false}>
           <WeatherGlanceList items={summits} />
         </Card>
 

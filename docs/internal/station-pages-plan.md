@@ -102,3 +102,8 @@ Each step is its own commit; steps 1 to 4 are one PR if it stays small, otherwis
 - Do station pages show a "Not provided by this source" list so people know what is missing? Default: no, leave it off.
 - How much metadata do we show? Sensor heights and land use are interesting to hikers who care about wind; start with them.
 - Terms: Observatory and NY Mesonet are cleared for non-commercial use. ASRC and UVM were reported cleared. Saddleback: confirm with the resort.
+
+
+## The wide Stations table (2026-11-30)
+
+The table at `/weather/stations` now shows every comparable measurement as a column, ordered by how many stations report it (fixed in `StationsTable.tsx`, from live counts): temperature, wind, humidity, wind direction, gust, station pressure, precipitation (source's day), snow depth, solar, feels-like (as the station reports it), dew point, soil temperature and moisture, high and low (source's day), wind lull, visibility, snowfall (source's day), sea-level pressure, precipitation last hour. Station, type, source, elevation and age come first. A dash means the station did not send it. The definitions live in `station-columns.ts`; each source's keys map to columns there, and a header hint and an "About these columns" note say where sources define a measurement differently. Nothing is calculated (feels-like is only what a station reports); unit conversions only. Sorting puts blanks last in either direction.

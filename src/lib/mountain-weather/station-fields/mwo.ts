@@ -24,7 +24,7 @@ function groupOf(key: string): FieldGroup {
   return 'other';
 }
 
-/** The measurement the Conditions table reads, and which sensor of it. */
+/** The measurement the stations table reads, and which sensor of it. */
 const PRIMARY_KEYS = new Set(['air_temperature', 'wind_speed', 'wind_speed_peak']);
 
 function convert(value: number, symbol: string): { value: number; unit: string | null } {

@@ -22,14 +22,19 @@ export type ExtremeStation = {
   state: string;
   elevationFt: number | null;
   temperature: number | null;
+  /** The station's own feels-like (wind chill or heat index) when it reports one. Never calculated here. */
   windChill: number | null;
   windSpeed: number | null;
   windGust: number | null;
   /** Snow depth on the ground in inches, from a snow sensor; null when the station has none. */
   snowDepthIn?: number | null;
+  /** The other table columns (humidity, pressure, soil and so on). A key is missing when the station did not send it. */
+  columns?: import('@/lib/mountain-weather/station-columns').ColumnValues;
   ageMinutes?: number | null;
   /** Old enough that it is not "right now"; shown greyed out, never in the headline numbers. */
   stale?: boolean;
+  /** A once-a-day report from a volunteer observer: its own headline line, never mixed into the live numbers. */
+  observer?: boolean;
   /** The source gives no time for the reading; shown without an age and never in the headline numbers. */
   undated?: boolean;
 };
@@ -62,7 +67,7 @@ export const HEADLINE_MAX_AGE_MINUTES = 90;
 export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   if (all.length === 0) return [];
   // Prefer fresh readings. If every station is old, rank them anyway; each line shows its age.
-  const dated = all.filter((s) => !s.undated);
+  const dated = all.filter((s) => !s.undated && !s.observer);
   const fresh = dated.filter((s) => !s.stale && (s.ageMinutes == null || s.ageMinutes <= HEADLINE_MAX_AGE_MINUTES));
   const stations = fresh.length > 0 ? fresh : dated.filter((s) => !s.stale);
   if (stations.length === 0) return [];
@@ -77,9 +82,8 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
 
   const windiest = stations.reduce((max, curr) => (beats(peakWind(curr), peakWind(max), curr, max) ? curr : max), stations[0]);
   const withTemp = stations.filter((s): s is ExtremeStation & { temperature: number } => s.temperature != null);
-  const withChill = stations.filter((s): s is ExtremeStation & { windChill: number } => s.windChill != null);
   const warmest = withTemp.reduce<(typeof withTemp)[number] | null>((max, curr) => (!max || beats(curr.temperature, max.temperature, curr, max) ? curr : max), null);
-  const coldest = withChill.reduce<(typeof withChill)[number] | null>((min, curr) => (!min || beats(curr.windChill, min.windChill, curr, min, false) ? curr : min), null);
+  const coldest = withTemp.reduce<(typeof withTemp)[number] | null>((min, curr) => (!min || beats(curr.temperature, min.temperature, curr, min, false) ? curr : min), null);
 
   const at = (s: ExtremeStation) => ({ location: describeStation(s), stationId: s.stationId, ageMinutes: s.ageMinutes });
   const windGust = gust(windiest);
@@ -94,7 +98,7 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
 
   const out: ExtremeStat[] = [{ label: 'HIGHEST WIND', value: windValue, ...at(windiest) }];
   if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, ...at(warmest) });
-  if (coldest) out.push({ label: 'COLDEST FEELS-LIKE', value: `${coldest.windChill}°F`, ...at(coldest) });
+  if (coldest) out.push({ label: 'LOWEST TEMP', value: `${coldest.temperature}°F`, ...at(coldest) });
 
   // Snow depth, from stations that have a snow sensor (not observers' daily reports). Only shown when enough stations measure it to mean something.
   const snowStations = stations.filter((s): s is ExtremeStation & { snowDepthIn: number } => s.snowDepthIn != null);
@@ -105,6 +109,13 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
     } else {
       out.push({ label: 'DEEPEST SNOW', value: 'No snow', location: `at any of the ${snowStations.length} stations that measure it` });
     }
+  }
+
+  // Observers (people, once a day): their own line, so a morning report is never ranked against a live sensor.
+  const observed = all.filter((s): s is ExtremeStation & { snowDepthIn: number } => Boolean(s.observer) && !s.stale && s.snowDepthIn != null && s.snowDepthIn > 0);
+  if (observed.length > 0) {
+    const deepest = observed.reduce((max, curr) => (beats(curr.snowDepthIn, max.snowDepthIn, curr, max) ? curr : max), observed[0]);
+    out.push({ label: 'DEEPEST SNOW, OBSERVER REPORT', value: `${Math.round(deepest.snowDepthIn * 10) / 10} in`, ...at(deepest) });
   }
   return out;
 }
@@ -124,6 +135,8 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     windSpeed: s.windSpeed,
     windGust: s.windGust,
     snowDepthIn: s.snowDepthIn,
+    columns: s.columns,
+    observer: s.observer,
     ageMinutes: s.ageMinutes,
     stale: s.stale,
     undated: s.undated,

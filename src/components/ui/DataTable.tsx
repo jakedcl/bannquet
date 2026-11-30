@@ -13,6 +13,8 @@ export type DataColumn<T> = {
   /** Phone-only header. Sorting still uses `id` and `sortValue`. */
   shortHeader?: string;
   align?: 'left' | 'right';
+  /** Shown on hover over the header: what the column means and where it differs by source. */
+  hint?: string;
   sticky?: boolean;
   sortValue: (row: T) => SortValue;
   cell: (row: T) => ReactNode;
@@ -83,6 +85,7 @@ export function DataTable<T>({
                         ? { id: column.id, dir: 'desc' }
                         : { id: column.id, dir: 'asc' }
                     ))}
+                    title={column.hint}
                     className={`flex min-h-11 w-full items-center gap-1 whitespace-nowrap px-2 font-bold uppercase md:px-3 ${column.align === 'right' ? 'justify-end' : 'justify-start'}`}
                   >
                     {column.shortHeader ? (
@@ -195,7 +198,13 @@ function sortedKeys<T>(
   if (!column) return rows.map(rowKey);
   const dir = sort.dir === 'asc' ? 1 : -1;
   return [...rows]
-    .sort((a, b) => dir * compare(column.sortValue(a), column.sortValue(b)))
+    .sort((a, b) => {
+      const x = column.sortValue(a);
+      const y = column.sortValue(b);
+      // A blank sorts last in either direction, so a sparse column never buries the rows that have a value.
+      if (x == null || y == null) return compare(x, y);
+      return dir * compare(x, y);
+    })
     .map(rowKey);
 }
 

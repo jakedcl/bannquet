@@ -69,9 +69,14 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
               subtitle="Every feed behind these pages, and how often it updates"
             />
             <ListRow
-              href="/weather/conditions"
-              title="Conditions"
-              subtitle="Live station readings and the forecast for every place"
+              href="/weather/extremes"
+              title="Extremes"
+              subtitle="The highest wind, lowest temperature and deepest snow measured right now"
+            />
+            <ListRow
+              href="/weather/stations"
+              title="Stations"
+              subtitle="Every live weather station: summits, mountainsides, towns and resorts"
             />
             <ListRow
               href="/weather/snow"

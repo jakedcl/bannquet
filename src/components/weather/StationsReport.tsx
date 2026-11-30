@@ -1,21 +1,15 @@
 import Link from 'next/link';
 import { StationsTable } from '@/components/weather/StationsTable';
+import { EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
 import { stationIdForName } from '@/lib/mountain-weather/station-directory';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
-import { formatObservationAge } from '@/lib/mountain-weather/format-display';
 import { MWO_MESONET_PAGE } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import { NYS_MESONET_PAGE } from '@/lib/mountain-weather/readers/nys-mesonet';
 
-export function ConditionsReport({
-  report,
-  showForecastLink = true,
-}: {
-  report: ExtremeReport;
-  showForecastLink?: boolean;
-}) {
+export function StationsReport({ report }: { report: ExtremeReport }) {
   const unavailable = report.unavailable ?? [];
   const hasMesonet = report.stations.some((station) => station.source === 'MWO');
   const hasNysMesonet = report.stations.some((station) => station.source === 'NYSM');
@@ -23,50 +17,26 @@ export function ConditionsReport({
   const hasSaddleback = report.stations.some((station) => station.source === 'WEATHERLINK');
   const hasMrg = report.stations.some((station) => station.source === 'AMBIENT');
   const hasResortPage = report.stations.some((station) => station.source === 'RESORT');
-  const hasMeasured = report.stations.length > 0 && report.stats.length > 0;
+  const hasObservers = report.stations.some((station) => station.source === 'OBSERVER');
+  const hasMeasured = report.stations.length > 0;
   const missing = report.missing ?? [];
 
   return (
     <div className="space-y-5">
-      <Card title="Live extremes right now">
-        <p className="text-xs text-ink-2">
-          Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Type
-          says where a station is: on a summit, on a mountainside below the top, at an airport, or in a town or valley
-          (called &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is over two hours old; they are left out
-          of the numbers above.
-        </p>
-        {!hasMeasured ? (
-          <p className="text-sm font-bold">
-            {report.error ?? 'The live conditions did not load.'}
-          </p>
-        ) : (
-          <ul className="space-y-2 text-sm">
-            {report.stats.map((stat) => (
-              <li key={stat.label}>
-                <span className="font-bold">{stat.label}:</span> {stat.value}
-                <span className="text-ink-2">{stat.stationId ? ' @ ' : ' '}{stat.location}</span>
-                {stat.stationId ? (
-                  <span className="text-ink-2">
-                    {' '}
-                    · {stat.stationId}
-                    {stat.ageMinutes != null ? ` · ${formatObservationAge(stat.ageMinutes)}` : ''}
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-        {showForecastLink ? (
-          <p className="mt-4 text-sm">
-            <Link href="/weather" className="font-bold underline">
-              Mountain weather
-            </Link>{' '}
-            has full pages per place.
-          </p>
-        ) : null}
-      </Card>
+      <p className="text-sm text-ink-2">
+        Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Type says
+        where a station is: on a summit, on a mountainside below the top, at an airport, or in a town or valley (called
+        &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is over two hours old. For the
+        highest wind, the lowest temperature and the deepest snow, see{' '}
+        <Link href="/weather/extremes" className="font-bold underline">
+          Extremes
+        </Link>
+        .
+      </p>
 
-      {hasMeasured ? (
+      {!hasMeasured ? (
+        <Notice tone="warn">{report.error ?? 'The stations did not load. Try again in a minute.'}</Notice>
+      ) : (
         <Card title={`All stations (${report.stations.length})`}>
           <p className="text-xs text-ink-2">
             Sorted by elevation. Click a station for everything its source reports; the Source column links to the source itself. Filter by type to see just the
@@ -74,6 +44,31 @@ export function ConditionsReport({
           </p>
           <StationsTable stations={report.stations} />
         </Card>
+      )}
+
+      {hasMeasured ? (
+        <details className="text-sm">
+          <summary className="btn btn-sm list-none [&::-webkit-details-marker]:hidden">About these columns</summary>
+          <div className="mt-3 space-y-2 text-xs text-ink-2">
+            <p>
+              Scroll the table sideways: the columns are in order of how many stations report them, so the ones near the
+              left have a value for most stations and the ones on the right only for a few. A dash means that station
+              does not send it. Nothing is calculated; the only changes are unit conversions. Hover a column name for what
+              it means.
+            </p>
+            <ul className="list-disc space-y-1 pl-5">
+              {EXTRA_COLUMNS.map((column) => (
+                <li key={column.id}>
+                  <strong>{column.header}:</strong> {column.note}
+                </li>
+              ))}
+              <li>
+                <strong>Feels like:</strong> only the number a station reports itself (its wind chill or heat index);
+                never worked out here.
+              </li>
+            </ul>
+          </div>
+        </details>
       ) : null}
 
       {unavailable.length > 0 ? (
@@ -90,6 +85,15 @@ export function ConditionsReport({
             New York State Mesonet
           </a>
           , free for non-commercial use.
+        </p>
+      ) : null}
+
+      {hasObservers ? (
+        <p className="text-xs text-ink-2">
+          Observer stations are National Weather Service cooperative observers: volunteers and agencies who measure by
+          hand and report once a day, mostly around 7 AM, read through the Iowa Environmental Mesonet. Some report only
+          in winter, so a row can be blank until its observer reports, and it fills in then. They are never part of the
+          live extremes.
         </p>
       ) : null}
 
