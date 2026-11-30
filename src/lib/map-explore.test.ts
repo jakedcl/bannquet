@@ -163,3 +163,8 @@ test('the pan limit is everything plus a wide margin', async () => {
   assert.equal(panLimit([]), null);
   assert.deepEqual(panLimit([[-74, 44], [-73, 45]]), [[-80, 40], [-67, 49]]);
 });
+
+test('panLimit returns null when items span past the antimeridian box', async () => {
+  const { panLimit } = await import('./map-explore');
+  assert.equal(panLimit([[-135, 60], [15, 45]]), null);
+});

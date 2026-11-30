@@ -7,6 +7,7 @@ import { Button } from '@/components/hub/Button';
 import { SubmitButton } from '@/components/ui/SubmitButton';
 import { Card } from '@/components/hub/Card';
 import { HubPage } from '@/components/hub/Page';
+import { ProfileEmptyTab } from '@/components/profile/ProfileEmptyTab';
 import { ProfileTabs } from '@/components/profile/ProfileTabs';
 import { getViewer, signOutAction } from '@/app/sign-in/actions';
 import { findHandleRedirect, findMemberByHandle } from '@/lib/auth/members';
@@ -57,6 +58,7 @@ export default async function UserPage({ params }: { params: Promise<{ username:
     actorId: viewer.id,
     ownerId: member.id,
   }));
+  const isOwner = viewer?.id === member.id;
   const peakNames = new Map(allPeaks().map((peak) => [peak.slug, peak.name]));
   const startedChallenges = challenges.flatMap((challenge) => {
     const climbed = summitCounts.find((row) => row.listId === challenge.id)?.count ?? 0;
@@ -152,44 +154,68 @@ export default async function UserPage({ params }: { params: Promise<{ username:
             {
               id: 'posts',
               label: 'Posts',
-              show: posts.length > 0,
+              show: isOwner || posts.length > 0,
               content: (
                 <Card title="Posts">
-                  <PostRows posts={posts} manage={manage} collapsed viewer={viewer} ownerId={member.id} />
-                  <SeeAll href={`${profilePath}/posts`} total={posts.length} />
+                  {posts.length === 0 && isOwner ? (
+                    <ProfileEmptyTab kind="post" />
+                  ) : (
+                    <>
+                      <PostRows posts={posts} manage={manage} collapsed viewer={viewer} ownerId={member.id} />
+                      <SeeAll href={`${profilePath}/posts`} total={posts.length} />
+                    </>
+                  )}
                 </Card>
               ),
             },
             {
               id: 'routes',
               label: 'Routes',
-              show: library.routes.length > 0,
+              show: isOwner || library.routes.length > 0,
               content: (
                 <Card title="Routes">
-                  <RouteRows routes={library.routes} manage={manage} profilePath={profilePath} collapsed viewer={viewer} ownerId={member.id} />
-                  <SeeAll href={`${profilePath}/routes`} total={library.routes.length} />
+                  {library.routes.length === 0 && isOwner ? (
+                    <ProfileEmptyTab kind="route" />
+                  ) : (
+                    <>
+                      <RouteRows routes={library.routes} manage={manage} profilePath={profilePath} collapsed viewer={viewer} ownerId={member.id} />
+                      <SeeAll href={`${profilePath}/routes`} total={library.routes.length} />
+                    </>
+                  )}
                 </Card>
               ),
             },
             {
               id: 'pins',
               label: 'Pins',
-              show: pins.length > 0,
+              show: isOwner || pins.length > 0,
               content: (
                 <Card title="Pins">
-                  <PinRows pins={pins} manage={manage} collapsed viewer={viewer} ownerId={member.id} />
-                  <SeeAll href={`${profilePath}/pins`} total={pins.length} />
+                  {pins.length === 0 && isOwner ? (
+                    <ProfileEmptyTab kind="pin" />
+                  ) : (
+                    <>
+                      <PinRows pins={pins} manage={manage} collapsed viewer={viewer} ownerId={member.id} />
+                      <SeeAll href={`${profilePath}/pins`} total={pins.length} />
+                    </>
+                  )}
                 </Card>
               ),
             },
             {
               id: 'photos',
               label: 'Photos',
-              show: library.photos.length > 0,
+              show: isOwner || library.photos.length > 0,
               content: (
                 <Card title="Photos">
-                  <PhotoGrid photos={library.photos.slice(0, PROFILE_PREVIEW)} manage={manage} profilePath={profilePath} viewer={viewer} ownerId={member.id} />
-                  <SeeAll href={`${profilePath}/photos`} total={library.photos.length} />
+                  {library.photos.length === 0 && isOwner ? (
+                    <ProfileEmptyTab kind="photo" />
+                  ) : (
+                    <>
+                      <PhotoGrid photos={library.photos.slice(0, PROFILE_PREVIEW)} manage={manage} profilePath={profilePath} viewer={viewer} ownerId={member.id} />
+                      <SeeAll href={`${profilePath}/photos`} total={library.photos.length} />
+                    </>
+                  )}
                 </Card>
               ),
             },

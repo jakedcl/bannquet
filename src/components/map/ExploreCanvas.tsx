@@ -494,9 +494,8 @@ export function ExploreCanvas(props: Props) {
       } else {
         openDefaultView(map, p.bottomInset);
       }
-      // Room to look around, but not to drift off into empty ocean.
       const limit = panLimit(p.data.items.map((item) => [item.lng, item.lat] as [number, number]));
-      if (limit) map.setMaxBounds(limit);
+      map.setMaxBounds(limit);
       if (p.threeD) applyTerrain(map, true, true);
       const attrib = container.querySelector('.maplibregl-ctrl-attrib');
       attrib?.classList.remove('maplibregl-compact-show');
