@@ -1,9 +1,17 @@
 export const OPENFREEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 
+export const ESRI_WORLD_PHYSICAL_TILES =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}';
+
+export const ESRI_WORLD_TOPO_TILES =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
+
 /** Scanned USGS 7.5′ quads via Esri; native tiles through z15 (MapLibre overzooms above). */
 export const USA_TOPO_TILES =
   'https://server.arcgisonline.com/ArcGIS/rest/services/USA_Topo_Maps/MapServer/tile/{z}/{y}/{x}';
 
+export const ESRI_WORLD_PHYSICAL_MAX_ZOOM = 8;
+export const ESRI_WORLD_TOPO_MAX_ZOOM = 11;
 export const USA_TOPO_TILE_MAX_ZOOM = 15;
 
 /** @deprecated Use USA_TOPO_TILES — kept for imports during migration. */
@@ -67,12 +75,20 @@ export const BASEMAP_LABELS: Record<BasemapId, string> = {
 
 export const OPENFREEMAP_ATTRIBUTION = 'Map: OpenFreeMap and OpenStreetMap contributors';
 
+export const ESRI_WORLD_PHYSICAL_ATTRIBUTION =
+  'World relief: Esri, U.S. National Park Service (Natural Earth)';
+
+export const ESRI_WORLD_TOPO_ATTRIBUTION =
+  'Topo (medium scales): Esri, USGS, Garmin, HERE, Intermap, and other contributors';
+
 export const ESRI_USA_TOPO_ATTRIBUTION =
-  'Basemap: Esri, U.S. Geological Survey, National Geographic, i-cubed';
+  'Topo (U.S. quads): Esri, U.S. Geological Survey, National Geographic, i-cubed';
+
+export const TOPO_BASEMAP_ATTRIBUTION = `${ESRI_WORLD_PHYSICAL_ATTRIBUTION}. ${ESRI_WORLD_TOPO_ATTRIBUTION}. ${ESRI_USA_TOPO_ATTRIBUTION}`;
 
 export const BASEMAP_ATTRIBUTION: Record<BasemapId, string> = {
   satellite: 'Imagery: USGS The National Map',
-  topo: ESRI_USA_TOPO_ATTRIBUTION,
+  topo: TOPO_BASEMAP_ATTRIBUTION,
   hybrid:
     'Imagery: USGS The National Map. Contours and hillshade: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors',
 };

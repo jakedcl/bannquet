@@ -5,6 +5,7 @@ import {
   hybridBasemapWithoutLabels,
   rasterBeforeLayerId,
   styleForBasemap,
+  TOPO_USA_LAYER,
   USGS_RASTER_MUTE_PAINT,
 } from './map-style';
 
@@ -21,17 +22,24 @@ const STYLE = {
 
 test('basemap styles use USGS rasters with OpenFreeMap fallback and hybrid hillshade', () => {
   const topo = styleForBasemap(STYLE, 'topo');
-  assert.equal(topo.layers?.at(-1)?.id, 'bannquet-raster');
-  assert.equal((topo.layers?.at(-1) as { minzoom?: number })?.minzoom, 0);
+  assert.equal(topo.layers?.at(-1)?.id, TOPO_USA_LAYER);
   assert.equal(topo.layers?.some((layer) => layer.id === 'water'), true);
   assert.equal(topo.layers?.some((layer) => layer.id === 'road'), false);
+  assert.equal(JSON.stringify(topo.sources).includes('World_Physical_Map'), true);
+  assert.equal(JSON.stringify(topo.sources).includes('World_Topo_Map'), true);
   assert.equal(JSON.stringify(topo.sources).includes('USA_Topo_Maps'), true);
-  assert.equal((topo.sources?.['bannquet-raster'] as { maxzoom?: number })?.maxzoom, 15);
-  assert.equal(JSON.stringify(topo.sources?.['bannquet-raster']).includes(String(USGS_TILE_BOUNDS[0])), true);
-  assert.equal(BASEMAP_ATTRIBUTION.topo.includes('Esri'), true);
-  const topoRaster = topo.layers?.find((layer) => layer.id === 'bannquet-raster') as { paint?: Record<string, unknown> };
-  assert.deepEqual(topoRaster?.paint?.['raster-saturation'], USGS_RASTER_MUTE_PAINT['raster-saturation']);
-  assert.equal(topoRaster?.paint?.['raster-opacity'], 0.9);
+  assert.equal((topo.sources?.['bannquet-topo-usa'] as { maxzoom?: number })?.maxzoom, 15);
+  assert.equal(
+    JSON.stringify(topo.sources?.['bannquet-topo-usa']).includes(String(USGS_TILE_BOUNDS[0])),
+    true,
+  );
+  assert.equal(BASEMAP_ATTRIBUTION.topo.includes('Natural Earth'), true);
+  assert.equal(BASEMAP_ATTRIBUTION.topo.includes('World_Topo_Map') || BASEMAP_ATTRIBUTION.topo.includes('medium scales'), true);
+  const usaRaster = topo.layers?.find((layer) => layer.id === TOPO_USA_LAYER) as { paint?: Record<string, unknown> };
+  assert.deepEqual(usaRaster?.paint?.['raster-saturation'], USGS_RASTER_MUTE_PAINT['raster-saturation']);
+  const usaOpacity = usaRaster?.paint?.['raster-opacity'] as unknown[];
+  assert.equal(usaOpacity?.[0], 'interpolate');
+  assert.equal(usaOpacity?.[3], 11);
 
   const satellite = styleForBasemap(STYLE, 'satellite');
   assert.equal(satellite.layers?.at(-1)?.type, 'raster');
@@ -70,7 +78,7 @@ test('the Topo / Satellite raster sits under routes and pins, never on top of th
     { id: 'background', type: 'background' },
     { id: 'water', type: 'fill', source: 'openmaptiles' },
     { id: 'ne2', type: 'raster', source: 'ne2_shaded' },
-    { id: 'bannquet-raster', type: 'raster', source: 'bannquet-raster' },
+    { id: TOPO_USA_LAYER, type: 'raster', source: 'bannquet-topo-usa' },
   ];
   // Explore map: route layers come next, so the raster goes under the first one.
   assert.equal(

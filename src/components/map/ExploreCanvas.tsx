@@ -18,7 +18,6 @@ import {
   OPENFREEMAP_STYLE_URL,
   TERRAIN_ATTRIBUTION,
   USGS_IMAGERY_TILES,
-  USGS_TOPO_TILES,
   mapCreditLine,
   type BasemapId,
 } from '@/lib/map';
@@ -30,6 +29,7 @@ import {
   ensureUsgsRasterOnMap,
   hybridBasemapWithoutLabels,
   styleForBasemap,
+  topoRasterOnlyStyle,
   usgsRasterOnlyStyle,
 } from '@/lib/map-style';
 import { canUseWebGl2 } from '@/lib/map-webgl';
@@ -130,7 +130,7 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
         const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
         return hybridBasemapWithoutLabels(terrainTiles, sharedDem) as unknown as StyleSpecification;
       }
-      if (basemap === 'topo') return usgsRasterOnlyStyle(USGS_TOPO_TILES) as unknown as StyleSpecification;
+      if (basemap === 'topo') return topoRasterOnlyStyle() as unknown as StyleSpecification;
       if (basemap === 'satellite') return usgsRasterOnlyStyle(USGS_IMAGERY_TILES) as unknown as StyleSpecification;
       return OPENFREEMAP_STYLE_URL;
     });

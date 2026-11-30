@@ -3,6 +3,10 @@ import {
   TERRAIN_ATTRIBUTION,
   TERRAIN_TILE_PATH,
   MAP_LOADING_BACKGROUND,
+  ESRI_WORLD_PHYSICAL_MAX_ZOOM,
+  ESRI_WORLD_PHYSICAL_TILES,
+  ESRI_WORLD_TOPO_MAX_ZOOM,
+  ESRI_WORLD_TOPO_TILES,
   USGS_IMAGERY_TILES,
   USGS_TILE_BOUNDS,
   USA_TOPO_TILE_MAX_ZOOM,
@@ -24,6 +28,20 @@ type StyleSpec = {
 const RASTER_ID = 'bannquet-raster';
 const DEM_ID = 'bannquet-dem';
 const HILLSHADE_ID = 'bannquet-hillshade';
+
+const TOPO_PHYSICAL_SRC = 'bannquet-topo-physical';
+const TOPO_WORLD_SRC = 'bannquet-topo-world';
+const TOPO_USA_SRC = 'bannquet-topo-usa';
+
+export const TOPO_PHYSICAL_LAYER = 'bannquet-topo-physical';
+export const TOPO_WORLD_LAYER = 'bannquet-topo-world';
+export const TOPO_USA_LAYER = 'bannquet-topo-usa';
+
+export const TOPO_RASTER_LAYER_IDS = new Set([
+  TOPO_PHYSICAL_LAYER,
+  TOPO_WORLD_LAYER,
+  TOPO_USA_LAYER,
+]);
 
 function cloneStyle(style: StyleSpec): StyleSpec {
   return JSON.parse(JSON.stringify(style)) as StyleSpec;
@@ -69,16 +87,91 @@ function usgsImageryOpacity(): StyleLayer['paint'] {
   };
 }
 
-function usgsRasterLayer(kind: 'topo' | 'imagery'): StyleLayer {
-  if (kind === 'topo') {
-    return {
-      id: RASTER_ID,
+const TOPO_MUTE_FIELDS = {
+  'raster-saturation': USGS_RASTER_MUTE_PAINT['raster-saturation'],
+  'raster-contrast': USGS_RASTER_MUTE_PAINT['raster-contrast'],
+  'raster-fade-duration': USGS_RASTER_MUTE_PAINT['raster-fade-duration'],
+} as const;
+
+/** Esri physical / world / U.S. quad stack with zoom crossfades (opacity peaks at 0.9). */
+function topoPhysicalPaint(): StyleLayer['paint'] {
+  return {
+    ...TOPO_MUTE_FIELDS,
+    'raster-opacity': ['interpolate', ['linear'], ['zoom'], 0, 0.9, 8, 0.9, 9, 0],
+  };
+}
+
+function topoWorldPaint(): StyleLayer['paint'] {
+  return {
+    ...TOPO_MUTE_FIELDS,
+    'raster-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0, 9, 0.9, 11, 0.9, 12, 0],
+  };
+}
+
+function topoUsaPaint(): StyleLayer['paint'] {
+  return {
+    ...TOPO_MUTE_FIELDS,
+    'raster-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0, 12, 0.9, 15, 0.9],
+  };
+}
+
+function topoStackSources(): StyleSpec['sources'] {
+  return {
+    [TOPO_PHYSICAL_SRC]: {
       type: 'raster',
-      source: RASTER_ID,
+      tiles: [ESRI_WORLD_PHYSICAL_TILES],
+      tileSize: 256,
+      maxzoom: ESRI_WORLD_PHYSICAL_MAX_ZOOM,
+    },
+    [TOPO_WORLD_SRC]: {
+      type: 'raster',
+      tiles: [ESRI_WORLD_TOPO_TILES],
+      tileSize: 256,
+      maxzoom: ESRI_WORLD_TOPO_MAX_ZOOM,
+    },
+    [TOPO_USA_SRC]: {
+      type: 'raster',
+      tiles: [USA_TOPO_TILES],
+      tileSize: 256,
+      maxzoom: USA_TOPO_TILE_MAX_ZOOM,
+      bounds: USGS_TILE_BOUNDS,
+    },
+  };
+}
+
+function topoStackLayers(): StyleLayer[] {
+  return [
+    {
+      id: TOPO_PHYSICAL_LAYER,
+      type: 'raster',
+      source: TOPO_PHYSICAL_SRC,
       minzoom: 0,
-      paint: { ...USGS_RASTER_MUTE_PAINT },
-    };
-  }
+      paint: topoPhysicalPaint(),
+    },
+    {
+      id: TOPO_WORLD_LAYER,
+      type: 'raster',
+      source: TOPO_WORLD_SRC,
+      minzoom: 0,
+      paint: topoWorldPaint(),
+    },
+    {
+      id: TOPO_USA_LAYER,
+      type: 'raster',
+      source: TOPO_USA_SRC,
+      minzoom: 0,
+      paint: topoUsaPaint(),
+    },
+  ];
+}
+
+function attachTopoRasterStack(style: StyleSpec, underlay: StyleLayer[]): StyleSpec {
+  style.sources = { ...(style.sources ?? {}), ...topoStackSources() };
+  style.layers = [...underlay, ...topoStackLayers()];
+  return style;
+}
+
+function usgsImageryRasterLayer(): StyleLayer {
   return {
     id: RASTER_ID,
     type: 'raster',
@@ -109,25 +202,36 @@ function attachUsgsRaster(
   tiles: string,
   underlay: StyleLayer[],
   extraLayers: StyleLayer[] = [],
-  kind: 'topo' | 'imagery' = 'topo',
 ): StyleSpec {
   style.sources = {
     ...(style.sources ?? {}),
     [RASTER_ID]: rasterSource(tiles),
   };
-  style.layers = [...underlay, usgsRasterLayer(kind), ...extraLayers];
+  style.layers = [...underlay, usgsImageryRasterLayer(), ...extraLayers];
   return style;
 }
 
-/** USGS-only fallback when OpenFreeMap fails to load (Topo / Satellite). */
-export function usgsRasterOnlyStyle(tiles: string = USA_TOPO_TILES): StyleSpec {
-  const kind = tiles.includes('USGSImageryOnly') ? 'imagery' : 'topo';
+/** Topo-only fallback when OpenFreeMap fails to load. */
+export function topoRasterOnlyStyle(): StyleSpec {
+  return {
+    version: 8,
+    sources: topoStackSources(),
+    layers: [
+      { id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } },
+      ...topoStackLayers(),
+    ],
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+  };
+}
+
+/** USGS imagery-only fallback when OpenFreeMap fails to load (Satellite). */
+export function usgsRasterOnlyStyle(tiles: string = USGS_IMAGERY_TILES): StyleSpec {
   return {
     version: 8,
     sources: { [RASTER_ID]: rasterSource(tiles) },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } },
-      usgsRasterLayer(kind),
+      usgsImageryRasterLayer(),
     ],
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   };
@@ -146,7 +250,7 @@ export function styleForBasemap(
   const style = cloneStyle(openFreeMapStyle);
 
   if (basemap === 'topo') {
-    return attachUsgsRaster(style, USA_TOPO_TILES, quietUnderlay(style.layers ?? []), [], 'topo');
+    return attachTopoRasterStack(style, quietUnderlay(style.layers ?? []));
   }
 
   if (basemap === 'hybrid') {
@@ -168,12 +272,12 @@ export function styleForBasemap(
         'hillshade-exaggeration': 0.18,
       },
     };
-    style.layers = [...baseLayers, usgsRasterLayer('imagery'), hillshade];
+    style.layers = [...baseLayers, usgsImageryRasterLayer(), hillshade];
     return style;
   }
 
   const underlay = openFreeMapUnderlay(style.layers ?? []);
-  return attachUsgsRaster(style, USGS_IMAGERY_TILES, underlay, [], 'imagery');
+  return attachUsgsRaster(style, USGS_IMAGERY_TILES, underlay);
 }
 
 /** Imagery + hillshade only — used when OpenFreeMap fails to load for hybrid. */
@@ -189,7 +293,7 @@ export function hybridBasemapWithoutLabels(
     },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } },
-      usgsRasterLayer('imagery'),
+      usgsImageryRasterLayer(),
       {
         id: HILLSHADE_ID,
         type: 'hillshade',
@@ -225,35 +329,59 @@ function isBasemapLayer(layer: LayerRef): boolean {
  * 3D terrain). Undefined means nothing sits above the basemap yet, so on top is right.
  * Moving it to the very top after routes are drawn covers them.
  */
-export function rasterBeforeLayerId(layers: LayerRef[]): string | undefined {
-  return layers.find((layer) => layer.id !== RASTER_ID && !isBasemapLayer(layer))?.id;
+function isOverlayAnchorLayer(id: string): boolean {
+  return id !== RASTER_ID && !TOPO_RASTER_LAYER_IDS.has(id);
 }
 
-/** Ensures the USGS raster is present when a raw OpenFreeMap style is on the map. */
+export function rasterBeforeLayerId(layers: LayerRef[]): string | undefined {
+  return layers.find((layer) => isOverlayAnchorLayer(layer.id) && !isBasemapLayer(layer))?.id;
+}
+
+function moveTopoStackBefore(map: MlMap, before?: string): void {
+  for (const id of [TOPO_PHYSICAL_LAYER, TOPO_WORLD_LAYER, TOPO_USA_LAYER]) {
+    if (!map.getLayer(id)) continue;
+    if (before) map.moveLayer(id, before);
+    else map.moveLayer(id);
+  }
+}
+
+function ensureTopoStackOnMap(map: MlMap): void {
+  const sources = topoStackSources();
+  for (const [id, spec] of Object.entries(sources ?? {})) {
+    if (!map.getSource(id)) map.addSource(id, spec as never);
+  }
+  for (const layer of topoStackLayers()) {
+    if (!map.getLayer(layer.id)) map.addLayer(layer as never);
+  }
+  moveTopoStackBefore(map, rasterBeforeLayerId(map.getStyle().layers ?? []));
+}
+
+/** Ensures raster basemap layers are present when a raw OpenFreeMap style is on the map. */
 export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
-  if (basemap === 'topo' || basemap === 'satellite' || basemap === 'hybrid') {
-    const tiles = basemap === 'topo' ? USA_TOPO_TILES : USGS_IMAGERY_TILES;
+  if (basemap === 'topo') {
+    ensureTopoStackOnMap(map);
+    for (const layer of map.getStyle().layers ?? []) {
+      const { id, type } = layer;
+      if (TOPO_RASTER_LAYER_IDS.has(id) || type === 'fill' || type === 'background') continue;
+      if (!isBasemapLayer(layer as LayerRef)) continue;
+      try {
+        map.setLayoutProperty(id, 'visibility', 'none');
+      } catch {
+        /* layer removed while iterating */
+      }
+    }
+    return;
+  }
+
+  if (basemap === 'satellite' || basemap === 'hybrid') {
+    const tiles = USGS_IMAGERY_TILES;
     if (!map.getSource(RASTER_ID)) map.addSource(RASTER_ID, rasterSource(tiles) as never);
-    const kind = basemap === 'topo' ? 'topo' : 'imagery';
-    if (!map.getLayer(RASTER_ID)) map.addLayer(usgsRasterLayer(kind) as never);
+    if (!map.getLayer(RASTER_ID)) map.addLayer(usgsImageryRasterLayer() as never);
     if (basemap === 'hybrid') {
       if (map.getLayer(HILLSHADE_ID)) map.moveLayer(RASTER_ID, HILLSHADE_ID);
       else map.moveLayer(RASTER_ID);
     } else {
       map.moveLayer(RASTER_ID, rasterBeforeLayerId(map.getStyle().layers ?? []));
-    }
-    if (basemap === 'topo') {
-      for (const layer of map.getStyle().layers ?? []) {
-        const { id, type } = layer;
-        if (id === RASTER_ID || type === 'fill' || type === 'background') continue;
-        // Only OpenFreeMap linework and labels; routes and pins stay visible.
-        if (!isBasemapLayer(layer as LayerRef)) continue;
-        try {
-          map.setLayoutProperty(id, 'visibility', 'none');
-        } catch {
-          /* layer removed while iterating */
-        }
-      }
     }
   }
 }

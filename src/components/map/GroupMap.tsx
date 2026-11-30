@@ -30,8 +30,14 @@ import {
 } from '@/lib/map';
 import { ensureContourDem } from '@/lib/map-contour';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
-import { ensureUsgsRasterOnMap, hybridBasemapWithoutLabels, styleForBasemap, usgsRasterOnlyStyle } from '@/lib/map-style';
-import { USGS_IMAGERY_TILES, USGS_TOPO_TILES } from '@/lib/map';
+import {
+  ensureUsgsRasterOnMap,
+  hybridBasemapWithoutLabels,
+  styleForBasemap,
+  topoRasterOnlyStyle,
+  usgsRasterOnlyStyle,
+} from '@/lib/map-style';
+import { USGS_IMAGERY_TILES } from '@/lib/map';
 import { fitNortheastHomeView } from '@/lib/map-view';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { LayersIcon } from '@/components/hub/Icons';
@@ -272,7 +278,7 @@ export default function GroupMap({
           return;
         }
         if (basemap === 'topo') {
-          map.setStyle(usgsRasterOnlyStyle(USGS_TOPO_TILES) as StyleSpecification);
+          map.setStyle(topoRasterOnlyStyle() as StyleSpecification);
           return;
         }
         if (basemap === 'satellite') {
