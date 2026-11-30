@@ -1,0 +1,53 @@
+{
+  "note": "Hand-kept. Which weather stations the Conditions page and the home ticker use, and what each one is called. A station is named for the place it is in (a town, or the mountain it is on), never for a peak it is merely the nearest reading to. Edit by hand; nothing regenerates this file. Every bound station in station-bindings.json must be either named or excluded (a test checks this).",
+  "summit": ["A4090", "KMWN", "A3672", "MMNV1"],
+  "names": {
+    "A4090": "Whiteface Mountain",
+    "KMWN": "Mount Washington",
+    "A3672": "Cadillac Mountain",
+    "MMNV1": "Mount Mansfield",
+
+    "KSLK": "Saranac Lake",
+    "KPBG": "Plattsburgh",
+    "KGFL": "Glens Falls",
+    "KALB": "Albany",
+    "K20N": "Kingston",
+    "NGC51": "Greenville, NY",
+
+    "KHIE": "Whitefield",
+    "K1P1": "Plymouth",
+    "KAFN": "Jaffrey",
+    "WVVN3": "Waterville Valley",
+    "GHNN3": "Gorham",
+
+    "KMPV": "Barre-Montpelier",
+    "KMVL": "Morrisville",
+    "KEFK": "Newport",
+    "KCDA": "Lyndonville",
+    "KRUT": "Rutland",
+    "KDDH": "Bennington",
+    "KVSF": "Springfield",
+    "K6B0": "Middlebury",
+    "EMRV1": "Elmore",
+    "WFRV1": "Woodford State Park",
+    "LBKV1": "Lye Brook",
+
+    "KMLT": "Millinocket",
+    "KGNR": "Greenville, ME",
+    "K8B0": "Rangeley",
+    "KFVE": "Frenchville",
+    "KPQI": "Presque Isle",
+    "KBHB": "Bar Harbor",
+    "OQOM1": "Oquossoc"
+  },
+  "exclude": {
+    "PHCN6": "Lake Champlain at Port Henry: a lake gauge, not a weather station",
+    "MTRN6": "Esopus Creek at Mount Tremper: a river gauge (fishing covers it)",
+    "CHIN6": "Stony Clove Creek at Chichester: a river gauge",
+    "BIGN6": "Birch Creek at Big Indian: a river gauge",
+    "LMTN6": "Esopus Creek near Lomontville: a river gauge",
+    "BLTN3": "Saco River at Bartlett: a river gauge (fishing covers it)",
+    "WRSV1": "Waterbury Reservoir: a reservoir gauge",
+    "OSLN3": "Ossipee Lake: a lake gauge, listed at an impossible 4,192 ft"
+  }
+}

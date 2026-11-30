@@ -6,7 +6,8 @@ export async function GET() {
   const response = NextResponse.json(report.success ? {
     success: true,
     stats: report.stats,
-    spots: report.spots,
+    stations: report.stations,
+    missing: report.missing,
     glances: report.glances,
     attempted: report.attempted,
     succeeded: report.succeeded,

@@ -1,0 +1,83 @@
+import bindingsJson from '../../../config/mountain-weather/station-bindings.json';
+import configJson from '../../../config/mountain-weather/conditions-stations.json';
+
+/**
+ * The weather stations the Conditions page and the home ticker read, named
+ * for where each one is. A reading is never attached to a peak it is only
+ * the nearest station to. The names and exclusions are hand-kept in
+ * config/mountain-weather/conditions-stations.json.
+ */
+
+export type StationTag = 'Summit' | 'Airport' | 'Weather station';
+
+export type ConditionsStation = {
+  stationId: string;
+  /** What the reading is called: a town, or the mountain the station is on. */
+  name: string;
+  tag: StationTag;
+  state: string;
+  elevationFt: number | null;
+};
+
+type Config = {
+  summit: string[];
+  names: Record<string, string>;
+  exclude: Record<string, string>;
+};
+
+type Bindings = {
+  stations: Record<string, { name: string | null; network: string; state: string | null; elevationFt: number | null }>;
+  places: Record<string, { observations: { stationId: string }[] }>;
+};
+
+const CONFIG = configJson as Config;
+const BINDINGS = bindingsJson as unknown as Bindings;
+
+/** Every station any place is bound to, before names and exclusions apply. */
+export function boundStationIds(): string[] {
+  const ids = new Set<string>();
+  for (const place of Object.values(BINDINGS.places)) {
+    for (const obs of place.observations) ids.add(obs.stationId);
+  }
+  return [...ids].sort();
+}
+
+export function isExcludedStation(stationId: string): boolean {
+  return stationId in CONFIG.exclude;
+}
+
+export function stationTag(stationId: string, network: string | null): StationTag {
+  if (CONFIG.summit.includes(stationId)) return 'Summit';
+  return network === 'ASOS/AWOS airport' ? 'Airport' : 'Weather station';
+}
+
+/** Bound stations that have a name and are not excluded. */
+export function conditionsStations(): ConditionsStation[] {
+  const out: ConditionsStation[] = [];
+  for (const stationId of boundStationIds()) {
+    if (isExcludedStation(stationId)) continue;
+    const name = CONFIG.names[stationId];
+    const meta = BINDINGS.stations[stationId];
+    if (!name || !meta) continue;
+    out.push({
+      stationId,
+      name,
+      tag: stationTag(stationId, meta.network),
+      state: meta.state ?? '',
+      elevationFt: meta.elevationFt,
+    });
+  }
+  return out;
+}
+
+/** "Mount Washington · summit, 6,262 ft": a station described by what it is. */
+export function describeStation(station: Pick<ConditionsStation, 'name' | 'tag' | 'elevationFt'>): string {
+  const tag = station.tag === 'Weather station' ? 'weather station' : station.tag.toLowerCase();
+  const elevation = station.elevationFt != null ? `, ${Math.round(station.elevationFt).toLocaleString('en-US')} ft` : '';
+  return `${station.name} · ${tag}${elevation}`;
+}
+
+/** For the test: bound stations with neither a name nor an exclusion. */
+export function unnamedStations(): string[] {
+  return boundStationIds().filter((id) => !isExcludedStation(id) && !CONFIG.names[id]);
+}
