@@ -495,7 +495,7 @@ export function ExploreCanvas(props: Props) {
         openDefaultView(map, p.bottomInset);
       }
       const limit = panLimit(p.data.items.map((item) => [item.lng, item.lat] as [number, number]));
-      map.setMaxBounds(limit ?? undefined);
+      map.setMaxBounds(limit);
       if (p.threeD) applyTerrain(map, true, true);
       const attrib = container.querySelector('.maplibregl-ctrl-attrib');
       attrib?.classList.remove('maplibregl-compact-show');
