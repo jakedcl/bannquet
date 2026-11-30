@@ -75,7 +75,7 @@ Wildcat, Gunstock, Black Mountain, Caps Ridge, Dixville, Cog and Auto Road stati
 ## Restricted or needs a key
 
 - **NYS Mesonet** (NY): the data policy says *no redistribution, sharing or selling without a license or agreement* (media excepted). Do not use `WFMB` or any `NYSM` station in Bannquet without a written agreement (program contact is listed on `nysmesonet.org/about/data`).
-- **Synoptic Data** (`api.synopticdata.com`) and **WeatherLink v2** (`api.weatherlink.com`) both return 401 without a token. Synoptic's free tier restricts commercial redistribution.
+- **Synoptic Data** (`api.synopticdata.com`) and **WeatherLink v2** (`api.weatherlink.com`) both return 401 without a token. Their redistribution terms were not read in full (see `summit-data-plan.md`).
 
 ## Not verified (ChatGPT claims I could not confirm)
 
