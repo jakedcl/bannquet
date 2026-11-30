@@ -5,7 +5,8 @@ import {
   MAP_LOADING_BACKGROUND,
   USGS_IMAGERY_TILES,
   USGS_TILE_BOUNDS,
-  USGS_TOPO_TILES,
+  USA_TOPO_TILE_MAX_ZOOM,
+  USA_TOPO_TILES,
   type BasemapId,
 } from './map';
 import type { Map as MlMap } from 'maplibre-gl';
@@ -28,12 +29,16 @@ function cloneStyle(style: StyleSpec): StyleSpec {
   return JSON.parse(JSON.stringify(style)) as StyleSpec;
 }
 
+function rasterMaxZoom(tiles: string): number {
+  return tiles.includes('USA_Topo_Maps') ? USA_TOPO_TILE_MAX_ZOOM : 16;
+}
+
 function rasterSource(tiles: string) {
   return {
     type: 'raster',
     tiles: [tiles],
     tileSize: 256,
-    maxzoom: 16,
+    maxzoom: rasterMaxZoom(tiles),
     bounds: USGS_TILE_BOUNDS,
   };
 }
@@ -115,7 +120,7 @@ function attachUsgsRaster(
 }
 
 /** USGS-only fallback when OpenFreeMap fails to load (Topo / Satellite). */
-export function usgsRasterOnlyStyle(tiles: string = USGS_TOPO_TILES): StyleSpec {
+export function usgsRasterOnlyStyle(tiles: string = USA_TOPO_TILES): StyleSpec {
   const kind = tiles.includes('USGSImageryOnly') ? 'imagery' : 'topo';
   return {
     version: 8,
@@ -141,7 +146,7 @@ export function styleForBasemap(
   const style = cloneStyle(openFreeMapStyle);
 
   if (basemap === 'topo') {
-    return attachUsgsRaster(style, USGS_TOPO_TILES, quietUnderlay(style.layers ?? []), [], 'topo');
+    return attachUsgsRaster(style, USA_TOPO_TILES, quietUnderlay(style.layers ?? []), [], 'topo');
   }
 
   if (basemap === 'hybrid') {
@@ -227,7 +232,7 @@ export function rasterBeforeLayerId(layers: LayerRef[]): string | undefined {
 /** Ensures the USGS raster is present when a raw OpenFreeMap style is on the map. */
 export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
   if (basemap === 'topo' || basemap === 'satellite' || basemap === 'hybrid') {
-    const tiles = basemap === 'topo' ? USGS_TOPO_TILES : USGS_IMAGERY_TILES;
+    const tiles = basemap === 'topo' ? USA_TOPO_TILES : USGS_IMAGERY_TILES;
     if (!map.getSource(RASTER_ID)) map.addSource(RASTER_ID, rasterSource(tiles) as never);
     const kind = basemap === 'topo' ? 'topo' : 'imagery';
     if (!map.getLayer(RASTER_ID)) map.addLayer(usgsRasterLayer(kind) as never);

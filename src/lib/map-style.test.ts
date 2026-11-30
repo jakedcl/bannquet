@@ -25,9 +25,10 @@ test('basemap styles use USGS rasters with OpenFreeMap fallback and hybrid hills
   assert.equal((topo.layers?.at(-1) as { minzoom?: number })?.minzoom, 0);
   assert.equal(topo.layers?.some((layer) => layer.id === 'water'), true);
   assert.equal(topo.layers?.some((layer) => layer.id === 'road'), false);
-  assert.equal(JSON.stringify(topo.sources).includes('USGSTopo'), true);
+  assert.equal(JSON.stringify(topo.sources).includes('USA_Topo_Maps'), true);
+  assert.equal((topo.sources?.['bannquet-raster'] as { maxzoom?: number })?.maxzoom, 15);
   assert.equal(JSON.stringify(topo.sources?.['bannquet-raster']).includes(String(USGS_TILE_BOUNDS[0])), true);
-  assert.equal(BASEMAP_ATTRIBUTION.topo.includes('USGS'), true);
+  assert.equal(BASEMAP_ATTRIBUTION.topo.includes('Esri'), true);
   const topoRaster = topo.layers?.find((layer) => layer.id === 'bannquet-raster') as { paint?: Record<string, unknown> };
   assert.deepEqual(topoRaster?.paint?.['raster-saturation'], USGS_RASTER_MUTE_PAINT['raster-saturation']);
   assert.equal(topoRaster?.paint?.['raster-opacity'], 0.9);

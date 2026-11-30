@@ -1,7 +1,13 @@
 export const OPENFREEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 
-export const USGS_TOPO_TILES =
-  'https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}';
+/** Scanned USGS 7.5′ quads via Esri; native tiles through z15 (MapLibre overzooms above). */
+export const USA_TOPO_TILES =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/USA_Topo_Maps/MapServer/tile/{z}/{y}/{x}';
+
+export const USA_TOPO_TILE_MAX_ZOOM = 15;
+
+/** @deprecated Use USA_TOPO_TILES — kept for imports during migration. */
+export const USGS_TOPO_TILES = USA_TOPO_TILES;
 
 export const USGS_IMAGERY_TILES =
   'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}';
@@ -61,9 +67,12 @@ export const BASEMAP_LABELS: Record<BasemapId, string> = {
 
 export const OPENFREEMAP_ATTRIBUTION = 'Map: OpenFreeMap and OpenStreetMap contributors';
 
+export const ESRI_USA_TOPO_ATTRIBUTION =
+  'Basemap: Esri, U.S. Geological Survey, National Geographic, i-cubed';
+
 export const BASEMAP_ATTRIBUTION: Record<BasemapId, string> = {
   satellite: 'Imagery: USGS The National Map',
-  topo: 'Map: USGS The National Map',
+  topo: ESRI_USA_TOPO_ATTRIBUTION,
   hybrid:
     'Imagery: USGS The National Map. Contours and hillshade: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors',
 };
