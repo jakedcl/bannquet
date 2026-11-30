@@ -17,8 +17,8 @@ import {
   MAP_LOADING_BACKGROUND,
   OPENFREEMAP_STYLE_URL,
   TERRAIN_ATTRIBUTION,
-  USGS_IMAGERY_TILES,
-  USGS_TOPO_TILES,
+  ESRI_WORLD_IMAGERY_MAX_ZOOM,
+  ESRI_WORLD_IMAGERY_TILES,
   mapCreditLine,
   type BasemapId,
 } from '@/lib/map';
@@ -30,6 +30,7 @@ import {
   ensureUsgsRasterOnMap,
   hybridBasemapWithoutLabels,
   styleForBasemap,
+  topoRasterOnlyStyle,
   usgsRasterOnlyStyle,
 } from '@/lib/map-style';
 import { canUseWebGl2 } from '@/lib/map-webgl';
@@ -128,10 +129,10 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
     .catch(() => {
       if (basemap === 'hybrid') {
         const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
-        return hybridBasemapWithoutLabels(terrainTiles, sharedDem) as unknown as StyleSpecification;
+        return hybridBasemapWithoutLabels() as unknown as StyleSpecification;
       }
-      if (basemap === 'topo') return usgsRasterOnlyStyle(USGS_TOPO_TILES) as unknown as StyleSpecification;
-      if (basemap === 'satellite') return usgsRasterOnlyStyle(USGS_IMAGERY_TILES) as unknown as StyleSpecification;
+      if (basemap === 'topo') return topoRasterOnlyStyle() as unknown as StyleSpecification;
+      if (basemap === 'satellite') return usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as unknown as StyleSpecification;
       return OPENFREEMAP_STYLE_URL;
     });
   return next;
@@ -191,8 +192,8 @@ function addOverlay(map: MlMap, lines: MapFeatureCollection, threeD: boolean) {
     filter: isLine as never,
     layout: { 'line-join': 'round', 'line-cap': 'round' },
     paint: {
-      'line-color': '#ffffff',
-      'line-opacity': 0.9,
+      'line-color': '#1a1714',
+      'line-opacity': 0.92,
       'line-width': exploreRouteCasingWidth(),
     },
   });
@@ -449,6 +450,7 @@ export function ExploreCanvas(props: Props) {
         },
         center: [-73.2, 42.85],
         zoom: 6.5,
+        maxZoom: ESRI_WORLD_IMAGERY_MAX_ZOOM,
         maxPitch: 80,
         attributionControl: { compact: true },
         transformRequest: (url, resourceType) => usgsRasterTransformRequest(url, resourceType) ?? { url },
@@ -472,9 +474,6 @@ export function ExploreCanvas(props: Props) {
         ) {
           if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visibility);
         }
-      }
-      if (map.getLayer('bannquet-hillshade')) {
-        map.setLayoutProperty('bannquet-hillshade', 'visibility', steep ? 'none' : 'visible');
       }
     };
     map.on('pitch', syncHybridPerf);

@@ -30,8 +30,14 @@ import {
 } from '@/lib/map';
 import { ensureContourDem } from '@/lib/map-contour';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
-import { ensureUsgsRasterOnMap, hybridBasemapWithoutLabels, styleForBasemap, usgsRasterOnlyStyle } from '@/lib/map-style';
-import { USGS_IMAGERY_TILES, USGS_TOPO_TILES } from '@/lib/map';
+import {
+  ensureUsgsRasterOnMap,
+  hybridBasemapWithoutLabels,
+  styleForBasemap,
+  topoRasterOnlyStyle,
+  usgsRasterOnlyStyle,
+} from '@/lib/map-style';
+import { ESRI_WORLD_IMAGERY_MAX_ZOOM, ESRI_WORLD_IMAGERY_TILES } from '@/lib/map';
 import { fitNortheastHomeView } from '@/lib/map-view';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { LayersIcon } from '@/components/hub/Icons';
@@ -44,7 +50,7 @@ import {
   mapPinDotRadius,
   mapPinDotStrokeWidth,
 } from '@/lib/map-pin-dot';
-import { groupMapRouteLineWidth } from '@/lib/map-route-line-width';
+import { exploreRouteCasingWidth, groupMapRouteLineWidth } from '@/lib/map-route-line-width';
 
 type Leaf = MapLeaf;
 
@@ -191,6 +197,7 @@ export default function GroupMap({
       style: OPENFREEMAP_STYLE_URL,
       center: [focus?.lng ?? MAP_CENTER.lng, focus?.lat ?? MAP_CENTER.lat],
       zoom: focus?.zoom ?? (preview ? 6 : 8),
+      maxZoom: preview ? 14 : ESRI_WORLD_IMAGERY_MAX_ZOOM,
       pitch: 0,
       maxPitch: preview ? 0 : 75,
       attributionControl: false,
@@ -268,15 +275,15 @@ export default function GroupMap({
         if (basemap === 'hybrid') {
           const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
           libertyStyleRef.current = null;
-          map.setStyle(hybridBasemapWithoutLabels(terrainTiles, sharedDem) as StyleSpecification);
+          map.setStyle(hybridBasemapWithoutLabels() as StyleSpecification);
           return;
         }
         if (basemap === 'topo') {
-          map.setStyle(usgsRasterOnlyStyle(USGS_TOPO_TILES) as StyleSpecification);
+          map.setStyle(topoRasterOnlyStyle() as StyleSpecification);
           return;
         }
         if (basemap === 'satellite') {
-          map.setStyle(usgsRasterOnlyStyle(USGS_IMAGERY_TILES) as StyleSpecification);
+          map.setStyle(usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as StyleSpecification);
           return;
         }
         map.setStyle(OPENFREEMAP_STYLE_URL);
@@ -311,6 +318,7 @@ export default function GroupMap({
           /* imagery + hillshade remain */
         }
       }
+      if (map.getLayer('route-casing')) map.removeLayer('route-casing');
       if (map.getLayer('routes')) map.removeLayer('routes');
       if (map.getLayer('cluster-count')) map.removeLayer('cluster-count');
       if (map.getLayer('clusters')) map.removeLayer('clusters');
@@ -345,6 +353,18 @@ export default function GroupMap({
       // Lines are not filtered by pin visibility. Clustering and the viewport
       // query only describe point markers, and a line has to draw when any
       // part of it is on screen. There are few tracks, so they all stay loaded.
+      map.addLayer({
+        id: 'route-casing',
+        type: 'line',
+        source: 'routes',
+        filter: ['==', ['geometry-type'], 'LineString'],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#1a1714',
+          'line-opacity': 0.92,
+          'line-width': exploreRouteCasingWidth(),
+        },
+      });
       map.addLayer({
         id: 'routes',
         type: 'line',

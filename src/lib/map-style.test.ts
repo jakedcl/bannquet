@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BASEMAP_ATTRIBUTION, TERRAIN_ATTRIBUTION, USGS_TILE_BOUNDS, clusterHeading } from './map';
-import { hybridBasemapWithoutLabels, rasterBeforeLayerId, styleForBasemap } from './map-style';
+import {
+  HYBRID_QUADS_LAYER,
+  hybridBasemapWithoutLabels,
+  rasterBeforeLayerId,
+  styleForBasemap,
+  TOPO_USA_LAYER,
+  USGS_RASTER_MUTE_PAINT,
+} from './map-style';
 
 const STYLE = {
   version: 8,
@@ -16,34 +23,47 @@ const STYLE = {
 
 test('basemap styles use USGS rasters with OpenFreeMap fallback and hybrid hillshade', () => {
   const topo = styleForBasemap(STYLE, 'topo');
-  assert.equal(topo.layers?.at(-1)?.id, 'bannquet-raster');
-  assert.equal((topo.layers?.at(-1) as { minzoom?: number })?.minzoom, 0);
+  assert.equal(topo.layers?.at(-1)?.id, TOPO_USA_LAYER);
   assert.equal(topo.layers?.some((layer) => layer.id === 'water'), true);
   assert.equal(topo.layers?.some((layer) => layer.id === 'road'), false);
-  assert.equal(JSON.stringify(topo.sources).includes('USGSTopo'), true);
-  assert.equal(JSON.stringify(topo.sources?.['bannquet-raster']).includes(String(USGS_TILE_BOUNDS[0])), true);
-  assert.equal(BASEMAP_ATTRIBUTION.topo.includes('USGS'), true);
+  assert.equal(JSON.stringify(topo.sources).includes('World_Physical_Map'), true);
+  assert.equal(JSON.stringify(topo.sources).includes('World_Topo_Map'), true);
+  assert.equal(JSON.stringify(topo.sources).includes('USA_Topo_Maps'), true);
+  assert.equal((topo.sources?.['bannquet-topo-usa'] as { maxzoom?: number })?.maxzoom, 15);
+  assert.equal(
+    JSON.stringify(topo.sources?.['bannquet-topo-usa']).includes(String(USGS_TILE_BOUNDS[0])),
+    true,
+  );
+  assert.equal(BASEMAP_ATTRIBUTION.topo.includes('Natural Earth'), true);
+  assert.equal(BASEMAP_ATTRIBUTION.topo.includes('World_Topo_Map') || BASEMAP_ATTRIBUTION.topo.includes('medium scales'), true);
+  const usaRaster = topo.layers?.find((layer) => layer.id === TOPO_USA_LAYER) as { paint?: Record<string, unknown> };
+  assert.deepEqual(usaRaster?.paint?.['raster-saturation'], USGS_RASTER_MUTE_PAINT['raster-saturation']);
+  const usaOpacity = usaRaster?.paint?.['raster-opacity'] as unknown[];
+  assert.equal(usaOpacity?.[0], 'interpolate');
+  assert.equal(usaOpacity?.[3], 11);
 
   const satellite = styleForBasemap(STYLE, 'satellite');
   assert.equal(satellite.layers?.at(-1)?.type, 'raster');
   assert.equal(satellite.layers?.some((layer) => layer.id === 'water'), true);
   assert.equal(satellite.layers?.some((layer) => layer.id === 'road'), true);
-  assert.equal(JSON.stringify(satellite.sources).includes('USGSImageryOnly'), true);
-  assert.equal(JSON.stringify(satellite.sources?.['bannquet-raster']).includes(String(USGS_TILE_BOUNDS[0])), true);
-  assert.equal(BASEMAP_ATTRIBUTION.satellite.includes('The National Map'), true);
+  assert.equal(JSON.stringify(satellite.sources).includes('World_Imagery'), true);
+  assert.equal((satellite.sources?.['bannquet-raster'] as { maxzoom?: number })?.maxzoom, 19);
+  assert.equal(BASEMAP_ATTRIBUTION.satellite.includes('Maxar'), true);
 
   const hybrid = styleForBasemap(STYLE, 'hybrid');
   const ids = hybrid.layers?.map((layer) => layer.id) ?? [];
   assert.equal(ids.includes('bannquet-raster'), true);
-  assert.equal(ids.includes('bannquet-hillshade'), true);
+  assert.equal(ids.includes(HYBRID_QUADS_LAYER), true);
+  assert.ok(JSON.stringify(hybrid.sources).includes('USA_Topo_Maps'));
   assert.equal(ids.includes('water'), true);
   assert.equal(ids.includes('road'), true);
   assert.equal(ids.some((id) => id === 'place'), true);
   assert.equal(BASEMAP_ATTRIBUTION.hybrid.includes('OpenStreetMap'), true);
+  assert.equal(BASEMAP_ATTRIBUTION.hybrid.includes('National Geographic'), true);
   assert.equal(TERRAIN_ATTRIBUTION.includes('Terrarium'), true);
 
   const bare = hybridBasemapWithoutLabels();
-  assert.equal(bare.layers?.some((layer) => layer.id === 'bannquet-hillshade'), true);
+  assert.equal(bare.layers?.some((layer) => layer.id === HYBRID_QUADS_LAYER), true);
   assert.equal(Object.keys(bare.sources ?? {}).length, 2);
   assert.equal(STYLE.layers.length, 4);
 });
@@ -61,7 +81,7 @@ test('the Topo / Satellite raster sits under routes and pins, never on top of th
     { id: 'background', type: 'background' },
     { id: 'water', type: 'fill', source: 'openmaptiles' },
     { id: 'ne2', type: 'raster', source: 'ne2_shaded' },
-    { id: 'bannquet-raster', type: 'raster', source: 'bannquet-raster' },
+    { id: TOPO_USA_LAYER, type: 'raster', source: 'bannquet-topo-usa' },
   ];
   // Explore map: route layers come next, so the raster goes under the first one.
   assert.equal(
@@ -69,6 +89,10 @@ test('the Topo / Satellite raster sits under routes and pins, never on top of th
     'explore-route-casing',
   );
   // Group map layers have plain names but their own source.
+  assert.equal(
+    rasterBeforeLayerId([...basemap, { id: 'route-casing', type: 'line', source: 'routes' }]),
+    'route-casing',
+  );
   assert.equal(rasterBeforeLayerId([...basemap, { id: 'routes', type: 'line', source: 'routes' }]), 'routes');
   // Nothing above the basemap yet: on top is right.
   assert.equal(rasterBeforeLayerId(basemap), undefined);
