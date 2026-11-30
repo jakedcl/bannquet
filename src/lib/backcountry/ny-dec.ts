@@ -19,7 +19,7 @@ type LayerSpec = {
   kind: BackcountryKind | 'park_boundary';
   where?: string;
   nameFields: string[];
-  outFields: string[];
+  outFields: string;
 };
 
 const POINT_OUT = 'OBJECTID,NAME,FACILITY,DESCRIP,PHOTO_LINK';
