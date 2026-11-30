@@ -44,7 +44,7 @@ import {
   mapPinDotRadius,
   mapPinDotStrokeWidth,
 } from '@/lib/map-pin-dot';
-import { groupMapRouteLineWidth } from '@/lib/map-route-line-width';
+import { exploreRouteCasingWidth, groupMapRouteLineWidth } from '@/lib/map-route-line-width';
 
 type Leaf = MapLeaf;
 
@@ -311,6 +311,7 @@ export default function GroupMap({
           /* imagery + hillshade remain */
         }
       }
+      if (map.getLayer('route-casing')) map.removeLayer('route-casing');
       if (map.getLayer('routes')) map.removeLayer('routes');
       if (map.getLayer('cluster-count')) map.removeLayer('cluster-count');
       if (map.getLayer('clusters')) map.removeLayer('clusters');
@@ -345,6 +346,18 @@ export default function GroupMap({
       // Lines are not filtered by pin visibility. Clustering and the viewport
       // query only describe point markers, and a line has to draw when any
       // part of it is on screen. There are few tracks, so they all stay loaded.
+      map.addLayer({
+        id: 'route-casing',
+        type: 'line',
+        source: 'routes',
+        filter: ['==', ['geometry-type'], 'LineString'],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#1a1714',
+          'line-opacity': 0.92,
+          'line-width': exploreRouteCasingWidth(),
+        },
+      });
       map.addLayer({
         id: 'routes',
         type: 'line',

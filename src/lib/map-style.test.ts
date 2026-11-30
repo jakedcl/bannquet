@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BASEMAP_ATTRIBUTION, TERRAIN_ATTRIBUTION, USGS_TILE_BOUNDS, clusterHeading } from './map';
-import { hybridBasemapWithoutLabels, rasterBeforeLayerId, styleForBasemap } from './map-style';
+import {
+  hybridBasemapWithoutLabels,
+  rasterBeforeLayerId,
+  styleForBasemap,
+  USGS_RASTER_MUTE_PAINT,
+} from './map-style';
 
 const STYLE = {
   version: 8,
@@ -23,6 +28,9 @@ test('basemap styles use USGS rasters with OpenFreeMap fallback and hybrid hills
   assert.equal(JSON.stringify(topo.sources).includes('USGSTopo'), true);
   assert.equal(JSON.stringify(topo.sources?.['bannquet-raster']).includes(String(USGS_TILE_BOUNDS[0])), true);
   assert.equal(BASEMAP_ATTRIBUTION.topo.includes('USGS'), true);
+  const topoRaster = topo.layers?.find((layer) => layer.id === 'bannquet-raster') as { paint?: Record<string, unknown> };
+  assert.deepEqual(topoRaster?.paint?.['raster-saturation'], USGS_RASTER_MUTE_PAINT['raster-saturation']);
+  assert.equal(topoRaster?.paint?.['raster-opacity'], 0.9);
 
   const satellite = styleForBasemap(STYLE, 'satellite');
   assert.equal(satellite.layers?.at(-1)?.type, 'raster');
@@ -69,6 +77,10 @@ test('the Topo / Satellite raster sits under routes and pins, never on top of th
     'explore-route-casing',
   );
   // Group map layers have plain names but their own source.
+  assert.equal(
+    rasterBeforeLayerId([...basemap, { id: 'route-casing', type: 'line', source: 'routes' }]),
+    'route-casing',
+  );
   assert.equal(rasterBeforeLayerId([...basemap, { id: 'routes', type: 'line', source: 'routes' }]), 'routes');
   // Nothing above the basemap yet: on top is right.
   assert.equal(rasterBeforeLayerId(basemap), undefined);

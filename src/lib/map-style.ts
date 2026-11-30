@@ -49,6 +49,21 @@ function demSource(terrainTiles: string) {
   };
 }
 
+/** Slight mute on USGS rasters so overlays pop; paper underlay stays visible at edges. */
+export const USGS_RASTER_MUTE_PAINT = {
+  'raster-opacity': 0.9,
+  'raster-saturation': -0.1,
+  'raster-contrast': 0,
+  'raster-fade-duration': 150,
+} as const;
+
+function usgsImageryOpacity(): StyleLayer['paint'] {
+  return {
+    ...USGS_RASTER_MUTE_PAINT,
+    'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 5, 0.9],
+  };
+}
+
 function usgsRasterLayer(kind: 'topo' | 'imagery'): StyleLayer {
   if (kind === 'topo') {
     return {
@@ -56,10 +71,7 @@ function usgsRasterLayer(kind: 'topo' | 'imagery'): StyleLayer {
       type: 'raster',
       source: RASTER_ID,
       minzoom: 0,
-      paint: {
-        'raster-opacity': 1,
-        'raster-fade-duration': 150,
-      },
+      paint: { ...USGS_RASTER_MUTE_PAINT },
     };
   }
   return {
@@ -67,10 +79,7 @@ function usgsRasterLayer(kind: 'topo' | 'imagery'): StyleLayer {
     type: 'raster',
     source: RASTER_ID,
     minzoom: 5,
-    paint: {
-      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0, 5, 1],
-      'raster-fade-duration': 150,
-    },
+    paint: usgsImageryOpacity(),
   };
 }
 

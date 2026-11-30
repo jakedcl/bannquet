@@ -191,8 +191,8 @@ function addOverlay(map: MlMap, lines: MapFeatureCollection, threeD: boolean) {
     filter: isLine as never,
     layout: { 'line-join': 'round', 'line-cap': 'round' },
     paint: {
-      'line-color': '#ffffff',
-      'line-opacity': 0.9,
+      'line-color': '#1a1714',
+      'line-opacity': 0.92,
       'line-width': exploreRouteCasingWidth(),
     },
   });
