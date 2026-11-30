@@ -436,5 +436,360 @@
       "url": "https://sugarbush.com/mountain/webcams",
       "about": "A camera pointed at a snow stake at mid-mountain on Lincoln Peak. Not a weather station: it shows how deep the snow is on a stake, which the resort reads by eye and clears around 7 AM, measuring in the morning and again around 1 PM. It sends no temperature or wind."
     }
+  },
+  "observersNote": "NWS cooperative observers (volunteers and agencies) in the mountain regions at 1,000 ft or higher, plus the whole Catskills, listed whether or not they have reported lately. Each reports once a day, mostly around 7 AM, and some only in winter. Read through the Iowa Environmental Mesonet (IEM); the station id here is COOP- plus IEM's id. State is the observer's own state.",
+  "observers": {
+    "COOP-GKBN3": {
+      "coopId": "GKBN3",
+      "network": "NH_COOP",
+      "name": "Gray Knob (Mount Adams) (observer)",
+      "tag": "Mountainside",
+      "state": "NH",
+      "elevationFt": 4407
+    },
+    "COOP-MMNV1": {
+      "coopId": "MMNV1",
+      "network": "VT_COOP",
+      "name": "Mount Mansfield summit (observer)",
+      "tag": "Summit",
+      "state": "VT",
+      "elevationFt": 3944
+    },
+    "COOP-HTLN3": {
+      "coopId": "HTLN3",
+      "network": "NH_COOP",
+      "name": "Hermit Lake snowplot (Tuckerman Ravine) (observer)",
+      "tag": "Mountainside",
+      "state": "NH",
+      "elevationFt": 3649
+    },
+    "COOP-HVCN3": {
+      "coopId": "HVCN3",
+      "network": "NH_COOP",
+      "name": "Harvard Cabin snowplot (Gorham) (observer)",
+      "tag": "Mountainside",
+      "state": "NH",
+      "elevationFt": 3491
+    },
+    "COOP-GHMN3": {
+      "coopId": "GHMN3",
+      "network": "NH_COOP",
+      "name": "Pinkham Notch (observer)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 2454
+    },
+    "COOP-LPLN6": {
+      "coopId": "LPLN6",
+      "network": "NY_COOP",
+      "name": "Lake Placid 2 S (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1998
+    },
+    "COOP-WHFN6": {
+      "coopId": "WHFN6",
+      "network": "NY_COOP",
+      "name": "Whiteface base (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1998
+    },
+    "COOP-CAWN3": {
+      "coopId": "CAWN3",
+      "network": "NH_COOP",
+      "name": "Bretton Woods 3 SE (observer)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1893
+    },
+    "COOP-PERV1": {
+      "coopId": "PERV1",
+      "network": "VT_COOP",
+      "name": "Peru (observer)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 1886
+    },
+    "COOP-BMON6": {
+      "coopId": "BMON6",
+      "network": "NY_COOP",
+      "name": "Old Forge (BMON6) (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1857
+    },
+    "COOP-RGNM1": {
+      "coopId": "RGNM1",
+      "network": "ME_COOP",
+      "name": "Rangeley 2 NW (observer)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1765
+    },
+    "COOP-OLDN6": {
+      "coopId": "OLDN6",
+      "network": "NY_COOP",
+      "name": "Old Forge (OLDN6) (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1759
+    },
+    "COOP-TOPN6": {
+      "coopId": "TOPN6",
+      "network": "NY_COOP",
+      "name": "Tupper Lake Sunmount (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1673
+    },
+    "COOP-STRN6": {
+      "coopId": "STRN6",
+      "network": "NY_COOP",
+      "name": "Stillwater Reservoir (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1663
+    },
+    "COOP-NCBN6": {
+      "coopId": "NCBN6",
+      "network": "NY_COOP",
+      "name": "Newcomb (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1647
+    },
+    "COOP-INDN6": {
+      "coopId": "INDN6",
+      "network": "NY_COOP",
+      "name": "Indian Lake (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1644
+    },
+    "COOP-LBTN6": {
+      "coopId": "LBTN6",
+      "network": "NY_COOP",
+      "name": "Liberty 1 NE (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1598
+    },
+    "COOP-DELN6": {
+      "coopId": "DELN6",
+      "network": "NY_COOP",
+      "name": "Delhi 2 SE (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1594
+    },
+    "COOP-DWNN6": {
+      "coopId": "DWNN6",
+      "network": "NY_COOP",
+      "name": "Dam (DWNN6) (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1565
+    },
+    "COOP-RANM1": {
+      "coopId": "RANM1",
+      "network": "ME_COOP",
+      "name": "Rangeley (observer)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1542
+    },
+    "COOP-PHON6": {
+      "coopId": "PHON6",
+      "network": "NY_COOP",
+      "name": "Phoenicia 2 SW (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1499
+    },
+    "COOP-YORN3": {
+      "coopId": "YORN3",
+      "network": "NH_COOP",
+      "name": "York Pond fish hatchery (observer)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1486
+    },
+    "COOP-LUNV1": {
+      "coopId": "LUNV1",
+      "network": "VT_COOP",
+      "name": "Lunenburg 2 NNW (observer)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 1470
+    },
+    "COOP-SUTV1": {
+      "coopId": "SUTV1",
+      "network": "VT_COOP",
+      "name": "Sutton (observer)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 1460
+    },
+    "COOP-WORV1": {
+      "coopId": "WORV1",
+      "network": "VT_COOP",
+      "name": "Worcester 2 W (observer)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 1345
+    },
+    "COOP-DMRN6": {
+      "coopId": "DMRN6",
+      "network": "NY_COOP",
+      "name": "Dannemora (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1343
+    },
+    "COOP-SLNV1": {
+      "coopId": "SLNV1",
+      "network": "VT_COOP",
+      "name": "South Lincoln (observer)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 1335
+    },
+    "COOP-NLNN3": {
+      "coopId": "NLNN3",
+      "network": "NH_COOP",
+      "name": "New London (observer)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1296
+    },
+    "COOP-GFDN6": {
+      "coopId": "GFDN6",
+      "network": "NY_COOP",
+      "name": "Chases Lake (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1283
+    },
+    "COOP-CCON6": {
+      "coopId": "CCON6",
+      "network": "NY_COOP",
+      "name": "Callicoon Center (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1276
+    },
+    "COOP-JEFV1": {
+      "coopId": "JEFV1",
+      "network": "VT_COOP",
+      "name": "Jeffersonville (observer)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 1194
+    },
+    "COOP-PPSM1": {
+      "coopId": "PPSM1",
+      "network": "ME_COOP",
+      "name": "Phillips 3 (observer)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1164
+    },
+    "COOP-CHTV1": {
+      "coopId": "CHTV1",
+      "network": "VT_COOP",
+      "name": "Chittenden (observer)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 1163
+    },
+    "COOP-JKMM1": {
+      "coopId": "JKMM1",
+      "network": "ME_COOP",
+      "name": "Jackman (observer)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1161
+    },
+    "COOP-WAIV1": {
+      "coopId": "WAIV1",
+      "network": "VT_COOP",
+      "name": "Waitsfield (observer)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 1142
+    },
+    "COOP-NBLN6": {
+      "coopId": "NBLN6",
+      "network": "NY_COOP",
+      "name": "Visitors center (NYS Power Authority) (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1115
+    },
+    "COOP-JEFN3": {
+      "coopId": "JEFN3",
+      "network": "NH_COOP",
+      "name": "Jefferson (observer)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1112
+    },
+    "COOP-NUMN3": {
+      "coopId": "NUMN3",
+      "network": "NH_COOP",
+      "name": "Northumberland (observer)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1085
+    },
+    "COOP-BRAM1": {
+      "coopId": "BRAM1",
+      "network": "ME_COOP",
+      "name": "Moose River at Brassua Dam (observer)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1083
+    },
+    "COOP-RKWM1": {
+      "coopId": "RKWM1",
+      "network": "ME_COOP",
+      "name": "Kennebec River at Moosehead (observer)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1043
+    },
+    "COOP-BRLN3": {
+      "coopId": "BRLN3",
+      "network": "NH_COOP",
+      "name": "Berlin (observer)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1037
+    },
+    "COOP-HARM1": {
+      "coopId": "HARM1",
+      "network": "ME_COOP",
+      "name": "Harris Dam (observer)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1020
+    },
+    "COOP-ROSN6": {
+      "coopId": "ROSN6",
+      "network": "NY_COOP",
+      "name": "Rosendale (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 240
+    },
+    "COOP-ANMN6": {
+      "coopId": "ANMN6",
+      "network": "NY_COOP",
+      "name": "Annandale (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 194
+    }
   }
 }

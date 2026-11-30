@@ -42,7 +42,7 @@ The one document for adding real measured mountain data to Bannquet. **Updated 2
 | RAWS stations | **Checked:** the live ones in our area were already caught by the IEM sweep (Woodford, Lake Elmore, Lancaster, Acadia). No more found. |
 | Massachusetts (Berkshires: North Adams, Hancock Rest Area, Pittsfield) | Live in IEM, but the site does not cover MA. |
 | NYS Mesonet snow network | **Looked at:** not in the public feed, but co-located with stations we already read. Their snow depth is now in the table and the `DEEPEST SNOW` headline. Profiler and flux networks not looked at. |
-| Snow depth from observers (IEM COOP, 157 stations) | Manual, once a day. Not in the table or headline. |
+| NWS cooperative observers (44 mountain-region stations, once a day) | **Built** as the Observer source: in the table, with their own headline line, never in the live numbers. Rows are blank until the observer reports. |
 
 ## 3. Source ledger
 

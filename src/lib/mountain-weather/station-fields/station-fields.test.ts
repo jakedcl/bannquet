@@ -189,3 +189,30 @@ test('Ambient: a reading nobody planned for still appears', () => {
   const parsed = parseStationResponse('AMBIENT', JSON.stringify(doc));
   assert.equal(parsed.fields.find((f) => f.sourceKey === 'lastData.uv')?.group, 'other');
 });
+
+// ---- NWS cooperative observers (IEM currents row)
+test('Observer: every key with a value in each real row is on the page', () => {
+  const doc = JSON.parse(read('coop-currents.json')) as { data: Array<Record<string, unknown>> };
+  for (const row of doc.data) {
+    const expected = Object.entries(row)
+      .filter(([, v]) => has(v) && !(Array.isArray(v) && v.every((item) => !has(item))))
+      .map(([key]) => key);
+    assertNothingDropped(parseStationResponse('OBSERVER', JSON.stringify(row)), expected, `Observer ${String(row.station)}`);
+  }
+});
+
+test('Observer: snow depth is the primary reading and the report time is the observer\'s', () => {
+  const row = (JSON.parse(read('coop-currents.json')) as { data: Array<Record<string, unknown>> }).data.find((r) => r.station === 'MMNV1');
+  const parsed = parseStationResponse('OBSERVER', JSON.stringify(row));
+  const depth = parsed.fields.find((f) => f.sourceKey === 'snowd');
+  assert.equal(depth?.value, 8);
+  assert.equal(depth?.primary, true);
+  assert.equal(parsed.observedAt, '2026-11-29T21:00:00.000Z');
+  assert.ok(parsed.details.some((d) => /once a day/i.test(d.value)));
+});
+
+test('Observer: a field nobody planned for still appears', () => {
+  const row = { station: 'X', name: 'X', utc_valid: '2026-11-30T12:00:00Z', ice_thickness: 4 };
+  const parsed = parseStationResponse('OBSERVER', JSON.stringify(row));
+  assert.equal(parsed.fields.find((f) => f.sourceKey === 'ice_thickness')?.group, 'other');
+});

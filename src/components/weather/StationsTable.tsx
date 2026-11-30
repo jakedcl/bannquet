@@ -39,7 +39,11 @@ const columns: DataColumn<ExtremeStation>[] = [
           {row.stale && row.ageMinutes != null ? (
             <span className="block text-xs text-ink-3">Last report {elapsed(row.ageMinutes)} ago</span>
           ) : null}
-          {row.tag === 'Camera' ? (
+          {row.observer ? (
+            <span className="block text-xs text-ink-2">
+              {row.ageMinutes == null ? 'Observer: no report yet, fills in when it reports' : 'Observer: a person reports once a day'}
+            </span>
+          ) : row.tag === 'Camera' ? (
             <span className="block text-xs text-ink-2">Camera only: no readings</span>
           ) : row.undated ? (
             <span className="block text-xs text-ink-2">The source gives no time for this reading</span>

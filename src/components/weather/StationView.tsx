@@ -6,6 +6,8 @@ import { elapsedText, stationSourceLink } from '@/lib/mountain-weather/station-l
 import type { StationPageData } from '@/lib/mountain-weather/station-snapshot';
 
 const STALE_AFTER_MINUTES = 120;
+/** Observers report once a day, so a report is not "old" until it is more than a day and a half. */
+const OBSERVER_STALE_AFTER_MINUTES = 36 * 60;
 
 function formatValue(field: StationField): string {
   const value = typeof field.value === 'number' ? field.value.toLocaleString('en-US') : field.value;
@@ -35,8 +37,8 @@ function readable(text: string): string {
 export function StationView({ data }: { data: StationPageData }) {
   const { entry, parsed, raw, error, ageMinutes: age } = data;
   const sourceUrl = data.camera?.url ?? (entry.slug ? `https://ambientweather.net/devices/public/${entry.slug}` : entry.shareId ? `https://www.weatherlink.com/embeddablePage/show/${entry.shareId}/summary` : undefined);
-  const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl });
-  const stale = age !== null && age > STALE_AFTER_MINUTES;
+  const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl, state: entry.state });
+  const stale = age !== null && age > (entry.source === 'OBSERVER' ? OBSERVER_STALE_AFTER_MINUTES : STALE_AFTER_MINUTES);
 
   return (
     <div className="space-y-5">

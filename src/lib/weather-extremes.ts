@@ -30,6 +30,8 @@ export type ExtremeStation = {
   ageMinutes?: number | null;
   /** Old enough that it is not "right now"; shown greyed out, never in the headline numbers. */
   stale?: boolean;
+  /** A once-a-day report from a volunteer observer: its own headline line, never mixed into the live numbers. */
+  observer?: boolean;
   /** The source gives no time for the reading; shown without an age and never in the headline numbers. */
   undated?: boolean;
 };
@@ -62,7 +64,7 @@ export const HEADLINE_MAX_AGE_MINUTES = 90;
 export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   if (all.length === 0) return [];
   // Prefer fresh readings. If every station is old, rank them anyway; each line shows its age.
-  const dated = all.filter((s) => !s.undated);
+  const dated = all.filter((s) => !s.undated && !s.observer);
   const fresh = dated.filter((s) => !s.stale && (s.ageMinutes == null || s.ageMinutes <= HEADLINE_MAX_AGE_MINUTES));
   const stations = fresh.length > 0 ? fresh : dated.filter((s) => !s.stale);
   if (stations.length === 0) return [];
@@ -106,6 +108,13 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
       out.push({ label: 'DEEPEST SNOW', value: 'No snow', location: `at any of the ${snowStations.length} stations that measure it` });
     }
   }
+
+  // Observers (people, once a day): their own line, so a morning report is never ranked against a live sensor.
+  const observed = all.filter((s): s is ExtremeStation & { snowDepthIn: number } => Boolean(s.observer) && !s.stale && s.snowDepthIn != null && s.snowDepthIn > 0);
+  if (observed.length > 0) {
+    const deepest = observed.reduce((max, curr) => (beats(curr.snowDepthIn, max.snowDepthIn, curr, max) ? curr : max), observed[0]);
+    out.push({ label: 'DEEPEST SNOW, OBSERVER REPORT', value: `${Math.round(deepest.snowDepthIn * 10) / 10} in`, ...at(deepest) });
+  }
   return out;
 }
 
@@ -124,6 +133,7 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     windSpeed: s.windSpeed,
     windGust: s.windGust,
     snowDepthIn: s.snowDepthIn,
+    observer: s.observer,
     ageMinutes: s.ageMinutes,
     stale: s.stale,
     undated: s.undated,

@@ -16,6 +16,7 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
   const hasSaddleback = report.stations.some((station) => station.source === 'WEATHERLINK');
   const hasMrg = report.stations.some((station) => station.source === 'AMBIENT');
   const hasResortPage = report.stations.some((station) => station.source === 'RESORT');
+  const hasObservers = report.stations.some((station) => station.source === 'OBSERVER');
   const hasMeasured = report.stations.length > 0;
   const missing = report.missing ?? [];
 
@@ -58,6 +59,15 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
             New York State Mesonet
           </a>
           , free for non-commercial use.
+        </p>
+      ) : null}
+
+      {hasObservers ? (
+        <p className="text-xs text-ink-2">
+          Observer stations are National Weather Service cooperative observers: volunteers and agencies who measure by
+          hand and report once a day, mostly around 7 AM, read through the Iowa Environmental Mesonet. Some report only
+          in winter, so a row can be blank until its observer reports, and it fills in then. They are never part of the
+          live extremes.
         </p>
       ) : null}
 

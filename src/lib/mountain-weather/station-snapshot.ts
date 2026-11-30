@@ -101,6 +101,48 @@ export async function loadStationPage(entry: StationEntry): Promise<StationPageD
       raw.push({ label: 'Latest reading', url, text: main.data ?? '' });
       break;
     }
+    case 'OBSERVER': {
+      // IEM serves every observer of a state in one response; the station's own row is picked out.
+      const network = entry.coop?.network ?? 'NY_COOP';
+      const url = `https://mesonet.agron.iastate.edu/api/1/currents.json?network=${network}`;
+      const feed = await cachedText(`coop-${network}`, url, 900, 'application/json');
+      if (feed.status === 'error' || !feed.data) {
+        return { entry, parsed: null, raw, ageMinutes: null, error: feed.error ?? 'The observer feed did not answer.', camera: null };
+      }
+      let row: Record<string, unknown> | undefined;
+      try {
+        row = (JSON.parse(feed.data) as { data?: Array<Record<string, unknown>> }).data?.find((r) => r.station === entry.coop?.id);
+      } catch {
+        row = undefined;
+      }
+      if (!row) {
+        // Quiet today: the page exists and fills in the day this observer reports again.
+        return {
+          entry,
+          parsed: {
+            observedAt: null,
+            fields: [],
+            details: [
+              { sourceKey: 'observer', label: 'About observer reports', value: 'A person measures and reports once a day, mostly around 7 AM, and some observers report only in winter. This observer has not reported lately; this page fills in when it does.' },
+              { sourceKey: 'station', label: 'Station ID', value: entry.coop?.id ?? entry.id },
+            ],
+            ignored: [],
+          },
+          raw,
+          ageMinutes: null,
+          error: null,
+          camera: null,
+        };
+      }
+      raw.push({ label: 'Latest report', url, text: JSON.stringify(row) });
+      try {
+        const parsed = parseStationResponse('OBSERVER', JSON.stringify(row));
+        const ageMinutes = parsed.observedAt ? Math.max(0, Math.round((Date.now() - Date.parse(parsed.observedAt)) / 60_000)) : null;
+        return { entry, parsed, raw, ageMinutes, error: null, camera: null };
+      } catch (err) {
+        return { entry, parsed: null, raw, ageMinutes: null, error: err instanceof Error ? err.message : 'The report could not be read.', camera: null };
+      }
+    }
     case 'AMBIENT': {
       const url = `https://lightning.ambientweather.net/devices?public.slug=${entry.slug}`;
       main = await cachedText(`ambient-${entry.slug}`, url, 300, 'application/json');
