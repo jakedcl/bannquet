@@ -79,7 +79,7 @@ export function StationView({ data }: { data: StationPageData }) {
       ) : null}
 
       {parsed && !data.camera && age === null && !error && entry.source === 'RESORT' ? (
-        <Notice>The resort does not say when this temperature was taken, so it is shown without an age and never counts in the live numbers on the Conditions page.</Notice>
+        <Notice>The resort does not say when this temperature was taken, so it is shown without an age and never counts in the live extremes.</Notice>
       ) : null}
 
       {error && entry.source !== 'ASRC' ? (
@@ -106,7 +106,7 @@ export function StationView({ data }: { data: StationPageData }) {
                       <dd className="text-right tabular-nums">
                         <span className={field.qc === 'failed' ? 'text-ink-3 line-through' : ''}>{formatValue(field)}</span>
                         {field.qc === 'failed' ? <span className="block text-xs">failed the source&apos;s quality check</span> : null}
-                        {field.primary && field.qc !== 'failed' ? <span className="block text-xs text-ink-2">used on the Conditions page</span> : null}
+                        {field.primary && field.qc !== 'failed' ? <span className="block text-xs text-ink-2">used in the stations table</span> : null}
                       </dd>
                     </div>
                   ))}

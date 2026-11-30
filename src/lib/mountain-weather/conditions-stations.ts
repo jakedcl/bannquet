@@ -2,7 +2,7 @@ import bindingsJson from '../../../config/mountain-weather/station-bindings.json
 import configJson from '../../../config/mountain-weather/conditions-stations.json';
 
 /**
- * The weather stations the Conditions page and the home ticker read, named
+ * The weather stations the Stations and Extremes pages and the home ticker read, named
  * for where each one is. A reading is never attached to a peak it is only
  * the nearest station to. The names and exclusions are hand-kept in
  * config/mountain-weather/conditions-stations.json.

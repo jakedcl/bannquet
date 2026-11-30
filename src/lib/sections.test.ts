@@ -85,8 +85,8 @@ test('a post, pin, route, and photo name the record', () => {
   assert.deepEqual(pageTrail('/photos/abc', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Photos', 'Photo']);
   assert.deepEqual(pageTrail('/photos', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Photos']);
   assert.deepEqual(
-    pageTrail('/weather/conditions', '', nobody).crumbs?.map((crumb) => crumb.label),
-    ['Mountain Weather', 'Conditions'],
+    pageTrail('/weather/extremes', '', nobody).crumbs?.map((crumb) => crumb.label),
+    ['Mountain Weather', 'Extremes'],
   );
 });
 
@@ -113,8 +113,8 @@ test('section chrome lists include each section home first', () => {
   assert.equal(weather?.label, 'Weather');
   assert.deepEqual(weather?.links[0], { href: '/weather', label: 'Weather' });
   assert.equal(linkOn('/weather', '', '/weather'), true);
-  assert.equal(linkOn('/weather/conditions', '', '/weather'), false);
-  assert.equal(linkOn('/weather/conditions', '', '/weather/conditions'), true);
+  assert.equal(linkOn('/weather/extremes', '', '/weather'), false);
+  assert.equal(linkOn('/weather/extremes', '', '/weather/extremes'), true);
 });
 
 test('fishing is its own section, outside community', () => {
@@ -167,7 +167,7 @@ test('weather sub-pages back up one level', () => {
 test('the menu reaches every section and its sub-pages', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   for (const href of [
-    '/', '/weather', '/weather/conditions', '/weather/snow', '/weather/snow/avalanche',
+    '/', '/weather', '/weather/extremes', '/weather/stations', '/weather/snow', '/weather/snow/avalanche',
     '/weather/maps', '/peak-finder', '/map', '/peaks', '/fishing', '/fishing/freshwater', '/fishing/saltwater',
     '/fishing/stocking', '/community', '/photos', '/posts', '/chat', '/members',
   ]) {

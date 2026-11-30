@@ -44,7 +44,8 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 ];
 
 export const WEATHER_LINKS: NavLink[] = [
-  { href: '/weather/conditions', label: 'Conditions' },
+  { href: '/weather/extremes', label: 'Extremes' },
+  { href: '/weather/stations', label: 'Stations' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
@@ -53,10 +54,11 @@ export const WEATHER_LINKS: NavLink[] = [
   })),
 ];
 
-/** Desktop weather menu: dashboard and conditions first, then state sub-pages. */
+/** Desktop weather menu: dashboard and live extremes first, then state sub-pages. */
 export const WEATHER_MENU_LINKS: NavLink[] = [
   { href: '/weather', label: 'Weather' },
-  { href: '/weather/conditions', label: 'Conditions' },
+  { href: '/weather/extremes', label: 'Extremes' },
+  { href: '/weather/stations', label: 'Stations' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
@@ -125,9 +127,10 @@ export const MENU_SECTIONS: MenuSection[] = [
   {
     href: '/weather',
     label: 'Mountain weather',
-    note: 'Forecasts, conditions, snow, maps',
+    note: 'Forecasts, extremes, stations, snow, maps',
     links: [
-      { href: '/weather/conditions', label: 'Conditions' },
+      { href: '/weather/extremes', label: 'Extremes' },
+      { href: '/weather/stations', label: 'Stations' },
       { href: '/weather/forecast', label: 'Forecasts' },
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
@@ -352,21 +355,22 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
 
   if (/^\/weather\/stations\/[^/]+$/.test(pathname)) {
     return {
-      parentHref: '/weather/conditions',
+      parentHref: '/weather/stations',
       crumbs: [
         { href: '/weather', label: 'Mountain Weather' },
-        { href: '/weather/conditions', label: 'Conditions' },
+        { href: '/weather/stations', label: 'Stations' },
         { href: pathname, label: decodeURIComponent(pathname.split('/').pop() ?? 'Station') },
       ],
     };
   }
 
-  if (pathname === '/weather/conditions') {
+  if (pathname === '/weather/extremes' || pathname === '/weather/stations') {
+    const label = pathname.endsWith('/extremes') ? 'Extremes' : 'Stations';
     return {
       parentHref: '/weather',
       crumbs: [
         { href: '/weather', label: 'Mountain Weather' },
-        { href: '/weather/conditions', label: 'Conditions' },
+        { href: pathname, label },
       ],
     };
   }

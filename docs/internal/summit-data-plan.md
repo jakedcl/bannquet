@@ -15,7 +15,7 @@ The one document for adding real measured mountain data to Bannquet. **Updated 2
 
 ## 2. Where Bannquet is today (2026-11-30)
 
-- The **Conditions page** (`/weather/conditions`) is one table of about 100 stations, sorted by elevation, with Type, State and Source filters: NWS, the Mount Washington Observatory mesonet, the NY State Mesonet, Saddleback's WeatherLink pages and the UAlbany Whiteface summit feed. Old readings stay in the table greyed out; the headline numbers ignore them.
+- **Extremes** (`/weather/extremes`) shows the headline numbers and **Stations** (`/weather/stations`) is the table (formerly one page, Conditions) of about 100 stations, sorted by elevation, with Type, State and Source filters: NWS, the Mount Washington Observatory mesonet, the NY State Mesonet, Saddleback's WeatherLink pages and the UAlbany Whiteface summit feed. Old readings stay in the table greyed out; the headline numbers ignore them.
 - **Every station has a page**, `/weather/stations/<id>`, that shows everything its source sends (`station-pages-plan.md`; PR #107).
 - Real summit instruments now on the page: Mount Washington (Observatory tower and NWS ASOS), Cannon, Wildcat, Gunstock, Black Mountain, Mount Mansfield (wind only, from `MMNV1`), Saddleback. Whiteface summit is built but its feed was down; Cadillac has no source.
 - **Place pages** (Measured tab) are unchanged: they still show the nearest station even when it is far and far below. Labeled, but still the airport-on-a-peak pattern. Not touched yet (step 6).
