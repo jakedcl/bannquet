@@ -2,6 +2,7 @@ export const BACKCOUNTRY_KINDS = [
   'trail',
   'at_trail',
   'shelter',
+  'hut',
   'campsite',
   'firetower',
   'parking',
@@ -23,4 +24,4 @@ export type BackcountryFeatureProperties = {
   objectId: string;
 };
 
-export type BackcountryDataSourceId = 'ny-dec' | 'at' | 'usfs' | 'pad-us';
+export type BackcountryDataSourceId = 'ny-dec' | 'at' | 'usfs' | 'pad-us' | 'nh' | 'vt';

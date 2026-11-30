@@ -1,34 +1,45 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { FRANCONIA_TEST_BBOX, VT_AT_TEST_BBOX, loadAtBackcountry } from './at';
-import { loadUsfsBackcountry } from './usfs';
-import { loadPadUsBackcountry } from './pad-us';
+import { FRANCONIA_TEST_BBOX, VT_AT_TEST_BBOX } from './at';
+import { loadNhBackcountry, NH_PRESIDENTIALS_TEST_BBOX } from './nh';
+import { loadVtBackcountry, VT_GREEN_MOUNTAINS_TEST_BBOX } from './vt';
+import { backcountrySourcesForBbox } from './source-routing';
 
 const hasNetwork =
   process.env.CI !== 'true' || process.env.BACKCOUNTRY_LIVE_TEST === '1';
 
 describe('backcountry regional loaders', { skip: !hasNetwork }, () => {
-  test('White Mountains (Franconia) returns AT, USFS, and PAD-US features', async () => {
-    const zoom = 11;
-    const [at, usfs, pad] = await Promise.all([
-      loadAtBackcountry({ bbox: FRANCONIA_TEST_BBOX, zoom }),
-      loadUsfsBackcountry({ bbox: FRANCONIA_TEST_BBOX, zoom }),
-      loadPadUsBackcountry({ bbox: FRANCONIA_TEST_BBOX, zoom }),
-    ]);
-    assert.ok((at.counts.at_trail ?? 0) >= 5, 'AT centerline in Franconia');
-    assert.ok((usfs.counts.trail ?? 0) >= 10, 'WMNF trails');
-    assert.ok((pad.counts.public_land ?? 0) >= 1, 'PAD-US open land polygons');
+  test('source routing for Franconia skips NY DEC', () => {
+    const sources = backcountrySourcesForBbox(FRANCONIA_TEST_BBOX);
+    assert.ok(sources.includes('nh'));
+    assert.ok(!sources.includes('ny-dec'));
   });
 
-  test('Vermont A.T. stretch returns AT line and Green Mountain sites', async () => {
+  test('NH Franconia / Presidentials mix GRANIT trails and DESC towers', async () => {
     const zoom = 11;
-    const [at, usfs] = await Promise.all([
-      loadAtBackcountry({ bbox: VT_AT_TEST_BBOX, zoom }),
-      loadUsfsBackcountry({ bbox: VT_AT_TEST_BBOX, zoom }),
+    const [franconia, pres] = await Promise.all([
+      loadNhBackcountry({ bbox: FRANCONIA_TEST_BBOX, zoom }),
+      loadNhBackcountry({ bbox: NH_PRESIDENTIALS_TEST_BBOX, zoom }),
     ]);
-    assert.ok((at.counts.at_trail ?? 0) >= 3);
-    const facilities = (at.counts.shelter ?? 0) + (at.counts.campsite ?? 0) + (at.counts.parking ?? 0);
-    assert.ok(facilities >= 0);
-    assert.ok((usfs.counts.trail ?? 0) >= 1, 'GMNF trails near VT AT');
+    assert.ok((franconia.counts.trail ?? 0) >= 20, 'GRANIT trails Franconia');
+    assert.ok(
+      (franconia.counts.shelter ?? 0) + (franconia.counts.parking ?? 0) + (franconia.counts.hut ?? 0) >= 3,
+      'GRANIT facilities Franconia',
+    );
+    assert.ok((pres.counts.trail ?? 0) >= 30, 'GRANIT trails Presidentials');
+  });
+
+  test('VT Camel Hump / Mansfield atlas features', async () => {
+    const zoom = 11;
+    const [greens, vtAt] = await Promise.all([
+      loadVtBackcountry({ bbox: VT_GREEN_MOUNTAINS_TEST_BBOX, zoom }),
+      loadVtBackcountry({ bbox: VT_AT_TEST_BBOX, zoom }),
+    ]);
+    assert.ok((greens.counts.trail ?? 0) >= 5, 'VT ANR hike routes');
+    assert.ok(
+      (greens.counts.shelter ?? 0) + (greens.counts.hut ?? 0) + (greens.counts.parking ?? 0) >= 3,
+      'VT recreation sites',
+    );
+    assert.ok((vtAt.counts.trail ?? 0) >= 3);
   });
 });

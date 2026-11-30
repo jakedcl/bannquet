@@ -40,6 +40,8 @@ test('map credit lists Esri imagery and OpenFreeMap fallback', () => {
   assert.match(mapCreditLine('fishing', us), /Topo \(U\.S\. quads\)/);
   assert.match(mapCreditLine('fishing', us), /Not for navigation/);
   assert.match(mapCreditLine('backcountry', us), /NYS DEC/);
+  assert.match(mapCreditLine('backcountry', us), /NH GRANIT/);
+  assert.match(mapCreditLine('backcountry', us), /VT ANR/);
   assert.match(mapCreditLine('backcountry', us), /Appalachian Trail/);
   assert.match(mapCreditLine('backcountry', us), /USDA Forest Service/);
   assert.match(mapCreditLine('backcountry', us), /PAD-US/);

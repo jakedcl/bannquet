@@ -3,6 +3,7 @@ import type { BackcountryKind } from '@/lib/backcountry/types';
 const TRAIL_COLOR = '#2d5a27';
 const AT_TRAIL_COLOR = '#1f6b4a';
 const SHELTER_COLOR = '#6b4a2e';
+const HUT_COLOR = '#7a5838';
 const CAMPSITE_COLOR = '#c45c26';
 const FIRETOWER_COLOR = '#9a2d2d';
 const PARKING_COLOR = '#4a4a6a';
@@ -22,6 +23,7 @@ export const BACKCOUNTRY_LEGEND_ENTRIES: BackcountryLegendEntry[] = [
   { id: 'at_trail', label: 'Appalachian Trail', color: AT_TRAIL_COLOR, variant: 'line' },
   { id: 'public_land', label: 'Open public land', color: PUBLIC_LAND_FILL, variant: 'fill' },
   { id: 'shelter', label: 'Lean-to / shelter', color: SHELTER_COLOR, variant: 'dot' },
+  { id: 'hut', label: 'Hut / lodge', color: HUT_COLOR, variant: 'dot' },
   { id: 'campsite', label: 'Primitive campsite', color: CAMPSITE_COLOR, variant: 'dot' },
   { id: 'firetower', label: 'Fire tower / lookout', color: FIRETOWER_COLOR, variant: 'dot' },
   { id: 'parking', label: 'Trailhead parking', color: PARKING_COLOR, variant: 'dot' },
@@ -32,6 +34,7 @@ export const BACKCOUNTRY_KIND_PAINT: Record<BackcountryKind | 'park_boundary', {
   trail: { color: TRAIL_COLOR },
   at_trail: { color: AT_TRAIL_COLOR },
   shelter: { color: SHELTER_COLOR, radius: 5 },
+  hut: { color: HUT_COLOR, radius: 5.5 },
   campsite: { color: CAMPSITE_COLOR, radius: 4.5 },
   firetower: { color: FIRETOWER_COLOR, radius: 5.5 },
   parking: { color: PARKING_COLOR, radius: 4 },
@@ -50,6 +53,7 @@ export const BACKCOUNTRY_BOUNDARY_SOURCE = 'bannquet-backcountry-park-src';
 
 export const BACKCOUNTRY_POINT_KINDS = [
   'shelter',
+  'hut',
   'campsite',
   'firetower',
   'parking',

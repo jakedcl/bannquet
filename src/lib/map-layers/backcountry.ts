@@ -4,7 +4,8 @@ import {
   type MapLayerMouseEvent,
   Popup as MlPopup,
 } from 'maplibre-gl';
-import { BACKCOUNTRY_API_SOURCES } from '@/lib/backcountry/sources';
+import { backcountrySourcesForBbox } from '@/lib/backcountry/source-routing';
+import type { BackcountryApiSourceId } from '@/lib/backcountry/sources';
 import type { BackcountryKind } from '@/lib/backcountry/types';
 import type { BackcountryLoadResult } from '@/lib/backcountry/load-result';
 import {
@@ -66,6 +67,7 @@ const KIND_LABELS: Record<string, string> = {
   trail: 'Hiking trail',
   at_trail: 'Appalachian Trail',
   shelter: 'Lean-to / shelter',
+  hut: 'Hut / lodge',
   campsite: 'Primitive campsite',
   firetower: 'Fire tower / lookout',
   parking: 'Trailhead parking',
@@ -106,6 +108,7 @@ type SplitCollections = {
 function emptyPoints(): SplitCollections['points'] {
   return {
     shelter: [],
+    hut: [],
     campsite: [],
     firetower: [],
     parking: [],
@@ -113,7 +116,9 @@ function emptyPoints(): SplitCollections['points'] {
   };
 }
 
-function mergeResults(results: BackcountryLoadResult[]): SplitCollections {
+function mergeResults(
+  loaded: { source: BackcountryApiSourceId; body: BackcountryLoadResult }[],
+): SplitCollections {
   const split: SplitCollections = {
     trails: [],
     atTrails: [],
@@ -121,7 +126,7 @@ function mergeResults(results: BackcountryLoadResult[]): SplitCollections {
     publicLand: [],
     points: emptyPoints(),
   };
-  for (const body of results) {
+  for (const { body } of loaded) {
     for (const feature of body.features) {
       const kind = feature.properties?.kind;
       if (kind === 'trail') split.trails.push(feature);
@@ -133,6 +138,19 @@ function mergeResults(results: BackcountryLoadResult[]): SplitCollections {
       }
     }
   }
+
+  const nhTrails = split.trails.some((f) => f.properties?.source === 'nh');
+  const vtTrails = split.trails.some((f) => f.properties?.source === 'vt');
+  if (nhTrails || vtTrails) {
+    split.trails = split.trails.filter((f) => {
+      const props = f.properties;
+      if (!props || props.source !== 'usfs') return true;
+      if (nhTrails && props.state === 'NH') return false;
+      if (vtTrails && props.state === 'VT') return false;
+      return true;
+    });
+  }
+
   return split;
 }
 
@@ -343,18 +361,27 @@ async function fetchViewport(map: MlMap, origin: string): Promise<void> {
   hooks.abort = abort;
 
   try {
-    const results = await Promise.all(
-      BACKCOUNTRY_API_SOURCES.map(async (source) => {
+    const sources = backcountrySourcesForBbox(bbox);
+    const loaded = await Promise.all(
+      sources.map(async (source) => {
         const url = new URL(`${origin}/api/backcountry/${source}`);
         url.searchParams.set('bbox', bbox);
         url.searchParams.set('zoom', String(Math.round(zoom)));
         const response = await fetch(url, { signal: abort.signal });
-        if (!response.ok) return { type: 'FeatureCollection', features: [], counts: {} } satisfies BackcountryLoadResult;
-        return (await response.json()) as BackcountryLoadResult;
+        if (!response.ok) {
+          return {
+            source,
+            body: { type: 'FeatureCollection', features: [], counts: {} } satisfies BackcountryLoadResult,
+          };
+        }
+        return {
+          source,
+          body: (await response.json()) as BackcountryLoadResult,
+        };
       }),
     );
     if (abort.signal.aborted) return;
-    applyData(map, mergeResults(results));
+    applyData(map, mergeResults(loaded));
   } catch {
     /* aborted or offline */
   }

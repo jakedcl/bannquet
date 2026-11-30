@@ -1,10 +1,14 @@
 import { unstable_cache } from 'next/cache';
 import { backcountryZoomBucket } from '@/lib/backcountry/arcgis-query';
 import { loadAtBackcountry } from '@/lib/backcountry/at';
+import { emptyBackcountryLoad } from '@/lib/backcountry/load-result';
+import { loadNhBackcountry } from '@/lib/backcountry/nh';
 import { loadNyDecBackcountry } from '@/lib/backcountry/ny-dec';
 import { loadPadUsBackcountry } from '@/lib/backcountry/pad-us';
+import { backcountrySourcesForBbox } from '@/lib/backcountry/source-routing';
 import { isBackcountryApiSource, type BackcountryApiSourceId } from '@/lib/backcountry/sources';
 import { loadUsfsBackcountry } from '@/lib/backcountry/usfs';
+import { loadVtBackcountry } from '@/lib/backcountry/vt';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +19,8 @@ const LOADERS: Record<BackcountryApiSourceId, Loader> = {
   at: loadAtBackcountry,
   usfs: loadUsfsBackcountry,
   'pad-us': loadPadUsBackcountry,
+  nh: loadNhBackcountry,
+  vt: loadVtBackcountry,
 };
 
 function cachedLoader(source: BackcountryApiSourceId) {
@@ -43,6 +49,12 @@ export async function GET(
   const zoom = Number(url.searchParams.get('zoom') ?? '0');
   if (!bbox || !Number.isFinite(zoom)) {
     return Response.json({ error: 'bbox and zoom are required' }, { status: 400 });
+  }
+
+  if (!backcountrySourcesForBbox(bbox).includes(raw)) {
+    return Response.json(emptyBackcountryLoad(), {
+      headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
+    });
   }
 
   try {
