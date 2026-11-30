@@ -12,7 +12,7 @@ export function stationSourceLink(input: {
   switch (input.source) {
     case 'MWO':
       return {
-        label: 'Observatory',
+        label: 'MW Mesonet',
         full: 'Mount Washington Observatory Regional Mesonet',
         href: `https://xmountwashington.appspot.com/api/v2/stations/${id}/latest`,
       };
