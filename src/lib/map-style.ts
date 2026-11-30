@@ -243,7 +243,7 @@ export function styleForBasemap(
 ): StyleSpec {
   const style = cloneStyle(openFreeMapStyle);
 
-  if (basemap === 'topo') {
+  if (basemap === 'topo' || basemap === 'depth') {
     return attachTopoRasterStack(style, quietUnderlay(style.layers ?? []));
   }
 
@@ -357,7 +357,7 @@ function ensureTopoStackOnMap(map: MlMap): void {
 
 /** Ensures raster basemap layers are present when a raw OpenFreeMap style is on the map. */
 export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
-  if (basemap === 'topo') {
+  if (basemap === 'topo' || basemap === 'depth') {
     ensureTopoStackOnMap(map);
     for (const layer of map.getStyle().layers ?? []) {
       const { id, type } = layer;

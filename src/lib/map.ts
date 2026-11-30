@@ -56,11 +56,13 @@ export function pointInUsgsBounds(lng: number, lat: number): boolean {
 export function mapCreditLine(
   basemap: BasemapId,
   center: { lng: number; lat: number },
-  opts?: { terrain3d?: boolean; depth?: boolean },
+  opts?: { terrain3d?: boolean },
 ): string {
   const inUs = pointInUsgsBounds(center.lng, center.lat);
   let line: string;
-  if (basemap === 'topo') {
+  if (basemap === 'depth') {
+    line = `${BASEMAP_ATTRIBUTION.depth} | ${OPENFREEMAP_ATTRIBUTION}. ${DEPTH_ATTRIBUTION_LINE}`;
+  } else if (basemap === 'topo') {
     line = `${BASEMAP_ATTRIBUTION.topo} | ${OPENFREEMAP_ATTRIBUTION}`;
   } else if (basemap === 'satellite') {
     line = `${BASEMAP_ATTRIBUTION.satellite} | ${OPENFREEMAP_ATTRIBUTION}`;
@@ -70,17 +72,20 @@ export function mapCreditLine(
     line = BASEMAP_ATTRIBUTION.hybrid;
   }
   if (opts?.terrain3d) line = `${line}. ${TERRAIN_ATTRIBUTION}`;
-  if (opts?.depth) line = `${line}. ${DEPTH_ATTRIBUTION_LINE}`;
   return line;
 }
 
-export const BASEMAPS = ['satellite', 'topo', 'hybrid'] as const;
+export const BASEMAPS = ['satellite', 'topo', 'hybrid', 'depth'] as const;
 export type BasemapId = (typeof BASEMAPS)[number];
+
+/** Group / preview map keeps the three outdoor basemaps; /map adds Depth. */
+export const GROUP_MAP_BASEMAPS = ['satellite', 'topo', 'hybrid'] as const satisfies readonly BasemapId[];
 
 export const BASEMAP_LABELS: Record<BasemapId, string> = {
   satellite: 'Satellite',
   topo: 'Topo',
   hybrid: 'Hybrid',
+  depth: 'Depth',
 };
 
 export const OPENFREEMAP_ATTRIBUTION = 'Map: OpenFreeMap and OpenStreetMap contributors';
@@ -99,6 +104,7 @@ export const TOPO_BASEMAP_ATTRIBUTION = `${ESRI_WORLD_PHYSICAL_ATTRIBUTION}. ${E
 export const BASEMAP_ATTRIBUTION: Record<BasemapId, string> = {
   satellite: ESRI_WORLD_IMAGERY_ATTRIBUTION,
   topo: TOPO_BASEMAP_ATTRIBUTION,
+  depth: TOPO_BASEMAP_ATTRIBUTION,
   hybrid:
     `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. ${ESRI_USA_TOPO_ATTRIBUTION}. Contours: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors`,
 };

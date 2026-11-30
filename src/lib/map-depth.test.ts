@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
   DEPTH_LAYER_IDS,
-  depthNhLakeTileUrl,
+  depthNhLakeFillsTileUrl,
+  depthNhLakeLinesTileUrl,
   depthNoaaTileUrl,
+  NOAA_WMS_DEPTH_LAYERS,
   parseDepthBbox,
   VCGI_BATHY_TILES,
 } from './map-depth';
@@ -22,10 +24,11 @@ describe('map depth overlay', () => {
   test('proxied tile URLs include bbox placeholder and layer ids', () => {
     const origin = 'https://example.com';
     assert.match(depthNoaaTileUrl(origin), /^https:\/\/example\.com\/api\/depth\/noaa\?/);
-    assert.match(depthNoaaTileUrl(origin), /LAYERS=0,1,2,3,4,5,6,7/);
+    assert.match(depthNoaaTileUrl(origin), new RegExp(`LAYERS=${NOAA_WMS_DEPTH_LAYERS}(?![0-9])`));
     assert.match(depthNoaaTileUrl(origin), /BBOX=\{bbox-epsg-3857\}/);
-    assert.match(depthNhLakeTileUrl(origin), /layers=show:0,1/);
-    assert.match(depthNhLakeTileUrl(origin), /bbox=\{bbox-epsg-3857\}/);
+    assert.match(depthNhLakeLinesTileUrl(origin), /layers=show:0/);
+    assert.match(depthNhLakeFillsTileUrl(origin), /layers=show:1/);
+    assert.match(depthNhLakeLinesTileUrl(origin), /bbox=\{bbox-epsg-3857\}/);
   });
 
   test('VCGI tile template uses ArcGIS row/col order', () => {
@@ -33,7 +36,7 @@ describe('map depth overlay', () => {
   });
 
   test('depth layer ids are stable for stacking', () => {
-    assert.equal(DEPTH_LAYER_IDS.size, 4);
+    assert.equal(DEPTH_LAYER_IDS.size, 5);
     for (const id of DEPTH_LAYER_IDS) assert.match(id, /^bannquet-depth-/);
   });
 });

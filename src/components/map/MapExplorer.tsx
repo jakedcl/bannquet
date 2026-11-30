@@ -42,10 +42,26 @@ const DEFAULT_BASEMAP: BasemapId = 'topo';
 
 function savedBasemap(): BasemapId {
   try {
+    const url = new URL(window.location.href);
+    const fromQuery = normalizeBasemap(url.searchParams.get('basemap'));
+    if (fromQuery) return fromQuery;
     if (window.localStorage.getItem(BASEMAP_CHOSEN_KEY) !== '1') return DEFAULT_BASEMAP;
     return normalizeBasemap(window.localStorage.getItem(BASEMAP_KEY)) ?? DEFAULT_BASEMAP;
   } catch {
     return DEFAULT_BASEMAP;
+  }
+}
+
+function mapViewFromQuery(): { lng: number; lat: number; zoom: number } | null {
+  try {
+    const url = new URL(window.location.href);
+    const lng = Number(url.searchParams.get('lng'));
+    const lat = Number(url.searchParams.get('lat'));
+    const zoom = Number(url.searchParams.get('zoom'));
+    if (!Number.isFinite(lng) || !Number.isFinite(lat) || !Number.isFinite(zoom)) return null;
+    return { lng, lat, zoom };
+  } catch {
+    return null;
   }
 }
 
@@ -93,8 +109,11 @@ export function MapExplorer({ points, lines, initialSelection }: {
   const [basemap, setBasemapState] = useState<BasemapId>(() =>
     typeof window === 'undefined' ? DEFAULT_BASEMAP : savedBasemap(),
   );
+  const mapViewQuery = useMemo(
+    () => (typeof window === 'undefined' ? null : mapViewFromQuery()),
+    [],
+  );
   const [layersOpen, setLayersOpen] = useState(false);
-  const [depth, setDepth] = useState(false);
   const controlsRef = useRef<HTMLDivElement | null>(null);
 
   const setBasemap = (next: BasemapId) => {
@@ -260,7 +279,7 @@ export function MapExplorer({ points, lines, initialSelection }: {
             onPile={openPile}
             pile={pile}
             basemap={basemap}
-            depth={depth}
+            initialView={mapViewQuery}
             threeD={threeD}
             onThreeDGesture={onThreeDGesture}
             onUserPan={lowerSheet}
@@ -300,29 +319,12 @@ export function MapExplorer({ points, lines, initialSelection }: {
                       {BASEMAP_LABELS[id]}
                     </button>
                   ))}
-                  <div className="mx-1 my-0.5 h-px bg-hairline" role="separator" />
-                  <button
-                    type="button"
-                    role="menuitemcheckbox"
-                    aria-checked={depth}
-                    onClick={() => setDepth((on) => !on)}
-                    className={`btn flex min-h-11 items-center !px-3 !py-0 text-left text-sm font-bold uppercase ${depth ? 'btn-yellow' : 'text-ink'}`}
-                  >
-                    Depth
-                  </button>
-                  <p className="px-2 pb-1 pt-0.5 text-left text-caption leading-snug text-ink-2">{DEPTH_OVERLAY_NOTE}</p>
+                  {basemap === 'depth' ? (
+                    <p className="px-2 pb-1 pt-0.5 text-left text-caption leading-snug text-ink-2">{DEPTH_OVERLAY_NOTE}</p>
+                  ) : null}
                 </div>
               ) : null}
             </div>
-            <button
-              type="button"
-              aria-pressed={depth}
-              aria-label={depth ? 'Turn off depth overlay' : 'Turn on depth overlay'}
-              onClick={() => setDepth((on) => !on)}
-              className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-xs font-bold leading-none ${depth ? 'btn-yellow' : 'text-ink'}`}
-            >
-              Depth
-            </button>
             <button
               type="button"
               aria-pressed={threeD}
@@ -335,6 +337,13 @@ export function MapExplorer({ points, lines, initialSelection }: {
           </div>
         )}
 
+        {!mapFailed && basemap === 'depth' ? (
+          <p
+            className={`pointer-events-none absolute left-3 z-10 max-w-sm rounded-panel bg-surface/90 px-3 py-1.5 text-caption leading-snug text-ink-2 shadow-panel ${total === 0 ? 'top-14' : 'top-3'}`}
+          >
+            {DEPTH_OVERLAY_NOTE}
+          </p>
+        ) : null}
         {!mapFailed && total === 0 ? (
           <p className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
             Nothing on the map yet.

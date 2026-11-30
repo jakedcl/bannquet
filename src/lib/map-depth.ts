@@ -13,6 +13,9 @@ export const DEPTH_ATTRIBUTION_LINE = `${NOAA_CHART_ATTRIBUTION}. ${NH_LAKE_DEPT
 export const DEPTH_OVERLAY_NOTE =
   'Depth data where available (Champlain, Hudson, coast, NH & VT lakes). Not for navigation.';
 
+/** NOAA Maritime Chart Service — layer 2 is depths/currents only (skip land-heavy groups 0–1). */
+export const NOAA_WMS_DEPTH_LAYERS = '2';
+
 const NOAA_WMS_UPSTREAM =
   'https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/WMSServer';
 
@@ -23,17 +26,20 @@ export const VCGI_BATHY_TILES =
   'https://tiles.arcgis.com/tiles/BkFxaEFNwHqX3tAw/arcgis/rest/services/VECTOR_VCGI_BATHYMETRY_WM_v1/VectorTileServer/tile/{z}/{y}/{x}.pbf';
 
 export const DEPTH_NOAA_SOURCE = 'bannquet-depth-noaa';
-export const DEPTH_NH_SOURCE = 'bannquet-depth-nh-lakes';
+export const DEPTH_NH_LINES_SOURCE = 'bannquet-depth-nh-lines';
+export const DEPTH_NH_FILLS_SOURCE = 'bannquet-depth-nh-fills';
 export const DEPTH_VT_SOURCE = 'bannquet-depth-vt';
 
 export const DEPTH_NOAA_LAYER = 'bannquet-depth-noaa';
-export const DEPTH_NH_LAYER = 'bannquet-depth-nh-lakes';
+export const DEPTH_NH_LINES_LAYER = 'bannquet-depth-nh-lines';
+export const DEPTH_NH_FILLS_LAYER = 'bannquet-depth-nh-fills';
 export const DEPTH_VT_POINTS = 'bannquet-depth-vt-points';
 export const DEPTH_VT_LABELS = 'bannquet-depth-vt-labels';
 
 export const DEPTH_LAYER_IDS = new Set([
   DEPTH_NOAA_LAYER,
-  DEPTH_NH_LAYER,
+  DEPTH_NH_LINES_LAYER,
+  DEPTH_NH_FILLS_LAYER,
   DEPTH_VT_POINTS,
   DEPTH_VT_LABELS,
 ]);
@@ -49,7 +55,6 @@ export function depthNhExportUpstream(): string {
   return NH_EXPORT_UPSTREAM;
 }
 
-/** WMS GetMap through the app proxy (MapLibre `{bbox-epsg-3857}` placeholder). */
 export function depthNoaaTileUrl(origin: string): string {
   const q = [
     'SERVICE=WMS',
@@ -57,7 +62,7 @@ export function depthNoaaTileUrl(origin: string): string {
     'REQUEST=GetMap',
     'FORMAT=image%2Fpng',
     'TRANSPARENT=true',
-    'LAYERS=0,1,2,3,4,5,6,7',
+    `LAYERS=${NOAA_WMS_DEPTH_LAYERS}`,
     'CRS=EPSG%3A3857',
     'STYLES=',
     'WIDTH=256',
@@ -67,21 +72,37 @@ export function depthNoaaTileUrl(origin: string): string {
   return `${origin}/api/depth/noaa?${q}`;
 }
 
-/** NH GRANIT MapServer export via proxy. */
-export function depthNhLakeTileUrl(origin: string): string {
+export function depthNhLakeLinesTileUrl(origin: string): string {
   const q = [
     'f=image',
     'transparent=true',
     'bboxSR=3857',
     'imageSR=3857',
     'size=256,256',
-    'layers=show:0,1',
+    'layers=show:0',
     'bbox={bbox-epsg-3857}',
   ].join('&');
   return `${origin}/api/depth/nh-lakes?${q}`;
 }
 
-/** Reject absurdly large WMS/export requests. Returns the bbox string or null. */
+export function depthNhLakeFillsTileUrl(origin: string): string {
+  const q = [
+    'f=image',
+    'transparent=true',
+    'bboxSR=3857',
+    'imageSR=3857',
+    'size=256,256',
+    'layers=show:1',
+    'bbox={bbox-epsg-3857}',
+  ].join('&');
+  return `${origin}/api/depth/nh-lakes?${q}`;
+}
+
+/** @deprecated — use depthNhLakeLinesTileUrl */
+export function depthNhLakeTileUrl(origin: string): string {
+  return depthNhLakeLinesTileUrl(origin);
+}
+
 export function parseDepthBbox(raw: string | null): string | null {
   if (!raw) return null;
   const parts = raw.split(',').map((part) => Number(part.trim()));
@@ -100,7 +121,7 @@ function rasterLayer(id: string, source: string, opacity: number): RasterLayerSp
     minzoom: DEPTH_MIN_ZOOM,
     paint: {
       'raster-opacity': opacity,
-      'raster-fade-duration': 100,
+      'raster-fade-duration': 150,
     },
   };
 }
@@ -115,7 +136,7 @@ function vtPointLayer(): CircleLayerSpecification {
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 12, 3, 15, 4],
       'circle-color': DEPTH_POINT,
-      'circle-opacity': 0.75,
+      'circle-opacity': 0.85,
       'circle-stroke-width': 1,
       'circle-stroke-color': '#f4efe6',
     },
@@ -150,19 +171,19 @@ function overlayBeforeId(map: MlMap): string | undefined {
   );
 }
 
-function removeDepthOverlay(map: MlMap): void {
+function removeDepthBasemapLayers(map: MlMap): void {
   for (const id of DEPTH_LAYER_IDS) {
     if (map.getLayer(id)) map.removeLayer(id);
   }
-  for (const id of [DEPTH_NOAA_SOURCE, DEPTH_NH_SOURCE, DEPTH_VT_SOURCE]) {
+  for (const id of [DEPTH_NOAA_SOURCE, DEPTH_NH_LINES_SOURCE, DEPTH_NH_FILLS_SOURCE, DEPTH_VT_SOURCE]) {
     if (map.getSource(id)) map.removeSource(id);
   }
 }
 
-/** Depth rasters and VT bathymetry below routes, pins and photos. */
-export function applyDepthOverlay(map: MlMap, on: boolean, origin: string): void {
-  if (!on) {
-    removeDepthOverlay(map);
+/** Water-only depth sources on the Depth basemap (Esri topo stack must already be below). */
+export function syncDepthBasemapLayers(map: MlMap, active: boolean, origin: string): void {
+  if (!active) {
+    removeDepthBasemapLayers(map);
     return;
   }
 
@@ -174,14 +195,25 @@ export function applyDepthOverlay(map: MlMap, on: boolean, origin: string): void
       tiles: [depthNoaaTileUrl(origin)],
       tileSize: 256,
       scheme: 'xyz',
+      maxzoom: 18,
     });
   }
-  if (!map.getSource(DEPTH_NH_SOURCE)) {
-    map.addSource(DEPTH_NH_SOURCE, {
+  if (!map.getSource(DEPTH_NH_LINES_SOURCE)) {
+    map.addSource(DEPTH_NH_LINES_SOURCE, {
       type: 'raster',
-      tiles: [depthNhLakeTileUrl(origin)],
+      tiles: [depthNhLakeLinesTileUrl(origin)],
       tileSize: 256,
       scheme: 'xyz',
+      maxzoom: 18,
+    });
+  }
+  if (!map.getSource(DEPTH_NH_FILLS_SOURCE)) {
+    map.addSource(DEPTH_NH_FILLS_SOURCE, {
+      type: 'raster',
+      tiles: [depthNhLakeFillsTileUrl(origin)],
+      tileSize: 256,
+      scheme: 'xyz',
+      maxzoom: 18,
     });
   }
   if (!map.getSource(DEPTH_VT_SOURCE)) {
@@ -199,8 +231,9 @@ export function applyDepthOverlay(map: MlMap, on: boolean, origin: string): void
     map.addLayer(layer, before);
   };
 
-  add(rasterLayer(DEPTH_NOAA_LAYER, DEPTH_NOAA_SOURCE, 0.9));
-  add(rasterLayer(DEPTH_NH_LAYER, DEPTH_NH_SOURCE, 0.85));
+  add(rasterLayer(DEPTH_NOAA_LAYER, DEPTH_NOAA_SOURCE, 0.95));
+  add(rasterLayer(DEPTH_NH_LINES_LAYER, DEPTH_NH_LINES_SOURCE, 0.95));
+  add(rasterLayer(DEPTH_NH_FILLS_LAYER, DEPTH_NH_FILLS_SOURCE, 0.35));
   add(vtPointLayer());
   add(vtLabelLayer());
 
@@ -208,4 +241,9 @@ export function applyDepthOverlay(map: MlMap, on: boolean, origin: string): void
     if (!map.getLayer(id)) continue;
     map.moveLayer(id, before);
   }
+}
+
+/** @deprecated — use syncDepthBasemapLayers */
+export function applyDepthOverlay(map: MlMap, on: boolean, origin: string): void {
+  syncDepthBasemapLayers(map, on, origin);
 }

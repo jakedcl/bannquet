@@ -25,7 +25,7 @@ import {
 import { fitNortheastHomeView } from '@/lib/map-view';
 import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
-import { applyDepthOverlay } from '@/lib/map-depth';
+import { syncDepthBasemapLayers } from '@/lib/map-depth';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
 import {
   ensureUsgsRasterOnMap,
@@ -82,7 +82,7 @@ type Props = {
   onPile: (members: PileMember[]) => void;
   pile: PileMember[] | null;
   basemap: BasemapId;
-  depth: boolean;
+  initialView?: { lng: number; lat: number; zoom: number } | null;
   threeD: boolean;
   /** The person tilted the map by hand while 3D was off. */
   onThreeDGesture: () => void;
@@ -133,7 +133,7 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
         const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
         return hybridBasemapWithoutLabels() as unknown as StyleSpecification;
       }
-      if (basemap === 'topo') return topoRasterOnlyStyle() as unknown as StyleSpecification;
+      if (basemap === 'topo' || basemap === 'depth') return topoRasterOnlyStyle() as unknown as StyleSpecification;
       if (basemap === 'satellite') return usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as unknown as StyleSpecification;
       return OPENFREEMAP_STYLE_URL;
     });
@@ -381,10 +381,10 @@ function renderMarkers(map: MlMap, ctx: MarkerCtx, markers: Map<string, Marker>,
   });
 }
 
-function syncAttribution(map: MlMap, basemap: BasemapId, threeD: boolean, depth: boolean) {
+function syncAttribution(map: MlMap, basemap: BasemapId, threeD: boolean) {
   const inner = map.getContainer().querySelector('.maplibregl-ctrl-attrib-inner');
   if (!inner) return;
-  inner.textContent = mapCreditLine(basemap, map.getCenter(), { terrain3d: threeD, depth });
+  inner.textContent = mapCreditLine(basemap, map.getCenter(), { terrain3d: threeD });
 }
 
 function openDefaultView(map: MlMap, bottomInset: number) {
@@ -392,7 +392,7 @@ function openDefaultView(map: MlMap, bottomInset: number) {
 }
 
 export function ExploreCanvas(props: Props) {
-  const { items, lines, selection, highlight, pile, basemap, depth, threeD, bottomInset, scrub } = props;
+  const { items, lines, selection, highlight, pile, basemap, threeD, bottomInset, scrub } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const readyRef = useRef(false);
@@ -505,9 +505,9 @@ export function ExploreCanvas(props: Props) {
         map.once('idle', runOverlays);
       }
       try {
-        applyDepthOverlay(map, p.depth, window.location.origin);
+        syncDepthBasemapLayers(map, p.basemap === 'depth', window.location.origin);
       } catch {
-        /* optional overlay */
+        /* optional */
       }
       addOverlay(map, p.lines, p.threeD);
       (map.getSource(PINS) as GeoJSONSource | undefined)?.setData(pinsGeoJson(p.items));
@@ -516,21 +516,23 @@ export function ExploreCanvas(props: Props) {
       syncSelectedRoute(map, p.selection);
       syncActivePin(map, p.selection, p.highlight);
       readyRef.current = true;
-      syncAttribution(map, p.basemap, p.threeD, p.depth);
+      syncAttribution(map, p.basemap, p.threeD);
       map.once('idle', () => {
         try {
           ensureUsgsRasterOnMap(map, latest.current.basemap);
-          applyDepthOverlay(map, latest.current.depth, window.location.origin);
+          syncDepthBasemapLayers(map, latest.current.basemap === 'depth', window.location.origin);
         } catch {
           /* optional */
         }
-        syncAttribution(map, latest.current.basemap, latest.current.threeD, latest.current.depth);
+        syncAttribution(map, latest.current.basemap, latest.current.threeD);
       });
       if (!firstLoad) return;
       firstLoad = false;
       renderMarkers(map, markerCtx(), markersRef.current, true);
       if (p.selection && findItem(p.data, p.selection)) {
         focusSelection(map, p.data, { ...p.selection, fly: true }, 0, p.bottomInset);
+      } else if (p.initialView) {
+        map.jumpTo({ center: [p.initialView.lng, p.initialView.lat], zoom: p.initialView.zoom });
       } else {
         openDefaultView(map, p.bottomInset);
       }
@@ -596,7 +598,7 @@ export function ExploreCanvas(props: Props) {
     map.on('moveend', () => {
       renderMarkers(map, markerCtx(), markersRef.current, false);
       const now = latest.current;
-      syncAttribution(map, now.basemap, now.threeD, now.depth);
+      syncAttribution(map, now.basemap, now.threeD);
     });
     map.on('dragstart', (event) => {
       if (event.originalEvent) latest.current.onUserPan();
@@ -651,19 +653,13 @@ export function ExploreCanvas(props: Props) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
-    syncAttribution(map, basemap, threeD, depth);
-  }, [basemap, threeD, depth]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !readyRef.current) return;
+    syncAttribution(map, basemap, threeD);
     try {
-      applyDepthOverlay(map, depth, window.location.origin);
+      syncDepthBasemapLayers(map, basemap === 'depth', window.location.origin);
     } catch {
       /* optional */
     }
-    syncAttribution(map, basemap, threeD, depth);
-  }, [depth, basemap, threeD]);
+  }, [basemap, threeD]);
 
   // 3D.
   const firstThreeD = useRef(true);
@@ -678,8 +674,8 @@ export function ExploreCanvas(props: Props) {
     gestureRef.current = false;
     if (threeD) applyTerrain(map, true, ease);
     else applyTerrain(map, false, true);
-    syncAttribution(map, basemap, threeD, depth);
-  }, [threeD, basemap, depth]);
+    syncAttribution(map, basemap, threeD);
+  }, [threeD, basemap]);
 
   // Lines and markers follow the pills.
   useEffect(() => {
