@@ -1,10 +1,11 @@
 import { unstable_cache } from 'next/cache';
+import { backcountryZoomBucket } from '@/lib/backcountry/arcgis-query';
 import { loadNyDecBackcountry } from '@/lib/backcountry/ny-dec';
 
 export const dynamic = 'force-dynamic';
 
 const loadNyDecCached = unstable_cache(
-  async (bbox: string, zoom: number) => loadNyDecBackcountry({ bbox, zoom }),
+  async (bbox: string, zoomBucket: number) => loadNyDecBackcountry({ bbox, zoom: zoomBucket }),
   ['backcountry-ny-dec'],
   { revalidate: 86_400 },
 );
@@ -26,7 +27,7 @@ export async function GET(
   }
 
   try {
-    const data = await loadNyDecCached(bbox, Math.round(zoom));
+    const data = await loadNyDecCached(bbox, backcountryZoomBucket(zoom));
     return Response.json(data, {
       headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
     });

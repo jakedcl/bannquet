@@ -9,10 +9,10 @@ import configJson from '../../../config/mountain-weather/conditions-stations.jso
  */
 
 /** Summit: on the summit. Mountainside: on a mountain, below the top. Airport and Weather station: towns, bases and valleys. */
-export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station';
+export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station' | 'Camera';
 
 /** Who the reading comes from: NWS, the Mount Washington Observatory mesonet (MWO), the New York State Mesonet (NYSM), the UAlbany Whiteface observatory (ASRC), or a public WeatherLink page (WEATHERLINK). */
-export type ConditionsSource = 'NWS' | 'MWO' | 'NYSM' | 'ASRC' | 'WEATHERLINK';
+export type ConditionsSource = 'NWS' | 'MWO' | 'NYSM' | 'ASRC' | 'WEATHERLINK' | 'AMBIENT' | 'RESORT';
 
 export type ConditionsStation = {
   /** Where the reading comes from: the National Weather Service, the Mount Washington Observatory mesonet, or the New York State Mesonet. */
@@ -34,6 +34,9 @@ type Config = {
   nysMesonet: Record<string, { name?: string; tag?: StationTag }>;
   asrc: Record<string, { name: string; tag: StationTag; state: string; elevationFt: number }>;
   weatherLink: Record<string, { shareId: string; name: string; tag: StationTag; state: string }>;
+  ambient: Record<string, { slug: string; name: string; tag: StationTag; state: string }>;
+  killington: Record<string, { resortName: string; name: string; tag: StationTag; state: string; elevationFt: number }>;
+  cameras: Record<string, { name: string; state: string; elevationFt: number; url: string; about: string }>;
 };
 
 type Bindings = {
@@ -117,6 +120,21 @@ export function asrcStationConfigs(): Array<Pick<ConditionsStation, 'stationId' 
 /** Public WeatherLink share pages (Saddleback). */
 export function weatherLinkStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state'> & { shareId: string }> {
   return Object.entries(CONFIG.weatherLink).map(([stationId, entry]) => ({ stationId, ...entry }));
+}
+
+/** Mad River Glen's three public Ambient Weather stations. */
+export function ambientStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state'> & { slug: string }> {
+  return Object.entries(CONFIG.ambient).map(([stationId, entry]) => ({ stationId, ...entry }));
+}
+
+/** Killington's on-mountain temperatures, as listed on the resort's mountain report. */
+export function killingtonStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state' | 'elevationFt'> & { resortName: string }> {
+  return Object.entries(CONFIG.killington).map(([stationId, entry]) => ({ stationId, ...entry }));
+}
+
+/** Resort cameras that show a snow stake: no readings, but a page and a row of their own. */
+export function cameraStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'state' | 'elevationFt'> & { url: string; about: string }> {
+  return Object.entries(CONFIG.cameras).map(([stationId, entry]) => ({ stationId, ...entry }));
 }
 
 /** "Mount Washington · summit, 6,262 ft": a station described by what it is. */

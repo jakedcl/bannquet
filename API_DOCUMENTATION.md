@@ -426,7 +426,7 @@ Complete breakdown of all API endpoints called, their responses, and which attri
 - Names every reading for the place the station is in (a town, or the mountain it is on), never for a peak it is only nearest to.
 - Picks three extremes across all stations: highest wind, highest temp, coldest feels-like. Each says which station it came from.
 - Stations come from two places: the National Weather Service (`source: "NWS"`) and the Mount Washington Observatory Regional Mesonet (`source: "MWO"`, free for non-commercial use, credit the Observatory). `tag` is `Summit`, `Mountainside`, `Airport` or `Weather station`.
-- Also returns the per-station readings, the names of stations that did not report, and `unavailable`: whole sources that did not answer. `temperature`, `windChill` and `windSpeed` can be `null` when a station does not send them. The headline `stats` only rank readings under 90 minutes old when any exist.
+- Also returns the per-station readings, the names of stations that did not report, and `unavailable`: whole sources that did not answer. `temperature`, `windChill` and `windSpeed` can be `null` when a station does not send them. `snowDepthIn` (inches on the ground) is present only for stations with a snow sensor (NY Mesonet and Mount Washington Observatory stations). A fourth headline stat, `DEEPEST SNOW`, appears when at least 5 stations with a snow sensor report; with no snow anywhere its value is `No snow` and it names no station. Observer reports (once-a-day snow depth from cooperative observers) are not used here. The headline `stats` only rank readings under 90 minutes old when any exist.
 
 **Response:**
 ```json

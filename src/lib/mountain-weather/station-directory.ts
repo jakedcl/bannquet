@@ -1,0 +1,69 @@
+import {
+  ambientStationConfigs,
+  asrcStationConfigs,
+  cameraStationConfigs,
+  killingtonStationConfigs,
+  conditionsStations,
+  mesonetStationConfigs,
+  nysMesonetStationConfigs,
+  weatherLinkStationConfigs,
+  type ConditionsSource,
+  type StationTag,
+} from '@/lib/mountain-weather/conditions-stations';
+
+/** Every station that has a page: one entry, one unique id. */
+export type StationEntry = {
+  id: string;
+  source: ConditionsSource;
+  name: string;
+  tag: StationTag;
+  state: string;
+  elevationFt: number | null;
+  /** WeatherLink only: the public share page's id. */
+  shareId?: string;
+  /** Ambient Weather only: the public device id. */
+  slug?: string;
+  /** Killington only: the sensor's name on the resort's page. */
+  resortName?: string;
+  /** A camera with no readings: where to look, and what it is. */
+  camera?: { url: string; about: string };
+};
+
+export function stationDirectory(): StationEntry[] {
+  const entries: StationEntry[] = [];
+  for (const s of conditionsStations()) {
+    entries.push({ id: s.stationId, source: s.source, name: s.name, tag: s.tag, state: s.state, elevationFt: s.elevationFt });
+  }
+  for (const s of mesonetStationConfigs()) {
+    entries.push({ id: s.stationId, source: 'MWO', name: s.name, tag: s.tag, state: 'NH', elevationFt: null });
+  }
+  for (const s of nysMesonetStationConfigs()) {
+    entries.push({ id: s.stationId, source: 'NYSM', name: s.name, tag: s.tag, state: 'NY', elevationFt: null });
+  }
+  for (const s of asrcStationConfigs()) {
+    entries.push({ id: s.stationId, source: 'ASRC', name: s.name, tag: s.tag, state: s.state, elevationFt: s.elevationFt });
+  }
+  for (const s of weatherLinkStationConfigs()) {
+    entries.push({ id: s.stationId, source: 'WEATHERLINK', name: s.name, tag: s.tag, state: s.state, elevationFt: null, shareId: s.shareId });
+  }
+  for (const s of ambientStationConfigs()) {
+    entries.push({ id: s.stationId, source: 'AMBIENT', name: s.name, tag: s.tag, state: s.state, elevationFt: null, slug: s.slug });
+  }
+  for (const s of killingtonStationConfigs()) {
+    entries.push({ id: s.stationId, source: 'RESORT', name: s.name, tag: s.tag, state: s.state, elevationFt: s.elevationFt, resortName: s.resortName });
+  }
+  for (const s of cameraStationConfigs()) {
+    entries.push({ id: s.stationId, source: 'RESORT', name: s.name, tag: 'Camera', state: s.state, elevationFt: s.elevationFt, camera: { url: s.url, about: s.about } });
+  }
+  return entries;
+}
+
+/** The page id for a station name, for linking a name in a list (names are unique; a test checks). */
+export function stationIdForName(name: string): string | null {
+  return stationDirectory().find((entry) => entry.name === name)?.id ?? null;
+}
+
+export function findStation(id: string): StationEntry | null {
+  const wanted = id.toUpperCase();
+  return stationDirectory().find((entry) => entry.id.toUpperCase() === wanted) ?? null;
+}

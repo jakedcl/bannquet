@@ -3,8 +3,10 @@ import { readMesonetLatest } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import { readNysMesonetLatest } from '@/lib/mountain-weather/readers/nys-mesonet';
 import { ASRC_WHITEFACE_PAGE, readAsrcWhitefaceSummit } from '@/lib/mountain-weather/readers/asrc-whiteface-summit';
 import { readWeatherLinkLatest, weatherLinkPageUrl } from '@/lib/mountain-weather/readers/weatherlink-embed';
+import { ambientPageUrl, readAmbientPublicLatest } from '@/lib/mountain-weather/readers/ambient-public';
+import { KILLINGTON_PAGE, readKillington } from '@/lib/mountain-weather/readers/killington-report';
 import { feelsLikeF } from '@/lib/feels-like';
-import { asrcStationConfigs, conditionsStations, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
+import { ambientStationConfigs, asrcStationConfigs, cameraStationConfigs, conditionsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
 import {
   observationAgeMinutes,
   stationHasPlaceholderName,
@@ -45,8 +47,12 @@ export type MeasuredStation = {
   elevationFt: number | null;
   observedAt: string | null;
   ageMinutes: number | null;
+  /** The source gives no time for the reading, so its age is unknown. Shown without an age; never in the headline numbers. */
+  undated?: boolean;
   /** True when the newest report is old enough that it is not "right now". Shown greyed out and left out of the headline numbers. */
   stale: boolean;
+  /** Snow depth on the ground in inches, from a snow sensor. Null when the station has none. */
+  snowDepthIn?: number | null;
   /** Null when the station sends no temperature. */
   temperature: number | null;
   windChill: number | null;
@@ -73,12 +79,15 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
   const nysConfigs = nysMesonetStationConfigs();
   const asrcConfigs = asrcStationConfigs();
   const weatherLinkConfigs = weatherLinkStationConfigs();
-  const [readings, mesonet, nysReadings, asrcReadings, weatherLinkReadings] = await Promise.all([
+  const killingtonConfigs = killingtonStationConfigs();
+  const ambientConfigs = ambientStationConfigs();
+  const [readings, mesonet, nysReadings, asrcReadings, weatherLinkReadings, ambientReadings] = await Promise.all([
     mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const),
     readMesonetLatest(),
     mapPool(nysConfigs, 6, async (config) => [config, await readNysMesonetLatest(config.stationId)] as const),
     Promise.all(asrcConfigs.map(async (config) => [config, await readAsrcWhitefaceSummit()] as const)),
     Promise.all(weatherLinkConfigs.map(async (config) => [config, await readWeatherLinkLatest(config.shareId)] as const)),
+    Promise.all(ambientConfigs.map(async (config) => [config, await readAmbientPublicLatest(config.slug)] as const)),
   ]);
 
   const unavailable: string[] = [];
@@ -133,6 +142,8 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     tempF: number | null;
     windMph: number | null;
     gustMph: number | null;
+    /** Snow depth in inches, from a snow sensor, when the station has one. */
+    snowDepthIn?: number | null;
     /** The station's own feels-like, when it sends one. Otherwise it is worked out from temperature and wind. */
     feelsLikeF?: number | null;
     elevationFt: number | null;
@@ -143,15 +154,16 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     config: { stationId: string; name: string; tag: StationTag; state: string; sourceUrl?: string },
     reading: OtherReading,
     staleAfterHours: number,
+    options: { undated?: boolean } = {},
   ) => {
     const skip = (why: string) => {
       missing.push(config.name);
       failures.push(`${config.name}: ${why}`);
     };
-    const age = observationAgeMinutes(reading.observedAt);
-    const stale = stationObservationStale(reading.observedAt, staleAfterHours);
-    if (age === null) return skip('no readable time stamp');
-    if (stale && age > DROP_AFTER_MINUTES) return skip('no report in the last day');
+    const age = options.undated ? null : observationAgeMinutes(reading.observedAt);
+    const stale = options.undated ? false : stationObservationStale(reading.observedAt, staleAfterHours);
+    if (age === null && !options.undated) return skip('no readable time stamp');
+    if (stale && age !== null && age > DROP_AFTER_MINUTES) return skip('no report in the last day');
     if (reading.tempF === null && reading.windMph === null && reading.gustMph === null) return skip('no temperature or wind');
     const temp = reading.tempF === null ? null : Math.round(reading.tempF);
     const chill =
@@ -172,11 +184,13 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       elevationFt: reading.elevationFt,
       observedAt: reading.observedAt,
       ageMinutes: age,
+      undated: options.undated,
       stale,
       temperature: temp,
       windChill: chill,
       windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
       windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
+      snowDepthIn: reading.snowDepthIn ?? null,
     });
   };
 
@@ -227,8 +241,64 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     addReading('WEATHERLINK', { ...config, sourceUrl: weatherLinkPageUrl(config.shareId) }, { ...result.data, gustMph: null, elevationFt: null }, 0.5);
   }
 
+  // Mad River Glen's three Ambient Weather stations.
+  for (const [config, result] of ambientReadings) {
+    if (result.status === 'error' || !result.data) {
+      missing.push(config.name);
+      failures.push(`${config.name}: ${result.error ?? 'no data'}`);
+      continue;
+    }
+    addReading('AMBIENT', { ...config, sourceUrl: ambientPageUrl(config.slug) }, { ...result.data, elevationFt: null }, 0.5);
+  }
+
+  // Killington: temperature only, with no time stamp.
+  const killington = killingtonConfigs.length > 0 ? await readKillington() : null;
+  for (const config of killingtonConfigs) {
+    const sensor = killington?.data?.sensors.find((s) => s.name === config.resortName);
+    if (!sensor) {
+      missing.push(config.name);
+      failures.push(`${config.name}: ${killington?.error ?? 'not on the resort page'}`);
+      continue;
+    }
+    addReading(
+      'RESORT',
+      { ...config, sourceUrl: KILLINGTON_PAGE },
+      { tempF: sensor.tempF, windMph: null, gustMph: null, elevationFt: config.elevationFt, observedAt: null },
+      0.5,
+      { undated: true },
+    );
+  }
+
+  // Cameras that show a snow stake: no readings, but they get a row and a page.
+  for (const config of cameraStationConfigs()) {
+    stations.push({
+      source: 'RESORT',
+      sourceUrl: config.url,
+      stationId: config.stationId,
+      name: config.name,
+      tag: 'Camera',
+      state: config.state,
+      elevationFt: config.elevationFt,
+      observedAt: null,
+      ageMinutes: null,
+      undated: true,
+      stale: false,
+      temperature: null,
+      windChill: null,
+      windSpeed: null,
+      windGust: null,
+    });
+  }
+
   const attempted =
-    wanted.length + (mesonetAnswered ? mesonetConfigs.length : 0) + nysAnswered + asrcReadings.length + weatherLinkReadings.length;
+    wanted.length +
+    (mesonetAnswered ? mesonetConfigs.length : 0) +
+    nysAnswered +
+    asrcReadings.length +
+    weatherLinkReadings.length +
+    ambientReadings.length +
+    killingtonConfigs.length +
+    cameraStationConfigs().length;
 
   if (stations.length === 0) {
     return {

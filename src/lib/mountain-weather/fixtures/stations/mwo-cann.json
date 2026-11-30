@@ -1,0 +1,164 @@
+{
+    "stationId": "CANN",
+    "metadata": {
+        "stationId": 10,
+        "stationName": "CANN",
+        "stationLongName": "Cannon Mountain",
+        "synopticID": "CANNM",
+        "stationStartDate": "2024-09-18T00:00:00Z",
+        "stationDecommissionDate": null,
+        "latitude": 44.157795,
+        "longitude": -71.69927,
+        "elevationMasl": 1232,
+        "geographicalDescription": null,
+        "notes": null,
+        "fipsIdentifier": "033009",
+        "nwsWfoCounty": "033009",
+        "nwsStationId": null,
+        "vegetationType": null,
+        "landUse": null,
+        "roughnessClassifcation": null,
+        "temp1HeightM": 10,
+        "temp2HeightM": 10,
+        "stationStructure": "Rohn 25 attached to Ski Lift Building",
+        "rhHeightM": 10,
+        "wind1HeightM": 13,
+        "wind2HeightM": null,
+        "raingaugeHeightM": null,
+        "raingaugeStructure": null,
+        "negativeSignalSources": null,
+        "soilCharacter": null,
+        "undergroundInfrastructure": null
+    },
+    "latest": {
+        "date": "2026-11-30T18:50:00Z",
+        "measurements": [
+            {
+                "measurement_key": "barometric_pressure",
+                "measurement_name": "Barometric pressure",
+                "unitName": "Millibars",
+                "unitSymbol": "mb",
+                "sensors": [
+                    {
+                        "instrument_id": 9999,
+                        "instrument_notes": "Sensor Data N\/A",
+                        "value": 858,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "solar_radiation_sw",
+                "measurement_name": "Short Wave Solar radiation",
+                "unitName": "Watts per square meter",
+                "unitSymbol": "W\/m2",
+                "sensors": [
+                    {
+                        "instrument_id": 9999,
+                        "instrument_notes": "Sensor Data N\/A",
+                        "value": 19.4,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "air_temperature",
+                "measurement_name": "Air temperature 1",
+                "unitName": "Degrees Celsius",
+                "unitSymbol": "degC",
+                "sensors": [
+                    {
+                        "instrument_id": 9999,
+                        "instrument_notes": "Sensor Data N\/A",
+                        "value": 2.08,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "air_temperature_2",
+                "measurement_name": "Air temperature 2",
+                "unitName": "Degrees Celsius",
+                "unitSymbol": "degC",
+                "sensors": [
+                    {
+                        "instrument_id": 9999,
+                        "instrument_notes": "Sensor Data N\/A",
+                        "value": 2.39,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "relative_humidity",
+                "measurement_name": "Relative humidity 1",
+                "unitName": "Percent",
+                "unitSymbol": "percent",
+                "sensors": [
+                    {
+                        "instrument_id": 9999,
+                        "instrument_notes": "Sensor Data N\/A",
+                        "value": 96.6,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "wind_speed",
+                "measurement_name": "Wind speed",
+                "unitName": "Meters per second",
+                "unitSymbol": "mps",
+                "sensors": [
+                    {
+                        "instrument_id": 9999,
+                        "instrument_notes": "Sensor Data N\/A",
+                        "value": 5.2,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "wind_speed_peak",
+                "measurement_name": "Peak wind speed",
+                "unitName": "Meters per second",
+                "unitSymbol": "mps",
+                "sensors": [
+                    {
+                        "instrument_id": 9999,
+                        "instrument_notes": "Sensor Data N\/A",
+                        "value": 11.2,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "wind_speed_min",
+                "measurement_name": "Minimum wind speed",
+                "unitName": "Meters per second",
+                "unitSymbol": "mps",
+                "sensors": [
+                    {
+                        "instrument_id": 9999,
+                        "instrument_notes": "Sensor Data N\/A",
+                        "value": 1,
+                        "qa_flag": 0
+                    }
+                ]
+            },
+            {
+                "measurement_key": "wind_direction",
+                "measurement_name": "Wind direction",
+                "unitName": "Degrees",
+                "unitSymbol": "deg",
+                "sensors": [
+                    {
+                        "instrument_id": 9999,
+                        "instrument_notes": "Sensor Data N\/A",
+                        "value": 149,
+                        "qa_flag": 0
+                    }
+                ]
+            }
+        ]
+    }
+}

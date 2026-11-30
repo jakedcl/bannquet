@@ -1,4 +1,10 @@
 import { outsideFetch } from '@/lib/outside-fetch';
+import {
+  backcountryZoomBucket,
+  bboxCenterLat,
+  geometryPrecisionForZoom,
+  halfPixelDegrees,
+} from './arcgis-query';
 import type { BackcountryFeatureProperties, BackcountryKind } from './types';
 import { parseBackcountryBbox } from './parse-bbox';
 
@@ -13,14 +19,18 @@ type LayerSpec = {
   kind: BackcountryKind | 'park_boundary';
   where?: string;
   nameFields: string[];
+  outFields: string[];
 };
 
+const POINT_OUT = 'OBJECTID,NAME,FACILITY,DESCRIP,PHOTO_LINK';
+const LINE_OUT = 'OBJECTID,NAME,FACILITY,DESCRIP';
+
 const POINT_LAYERS: LayerSpec[] = [
-  { service: 'dil_land_assets_lean_to', layerId: 0, kind: 'shelter', nameFields: ['NAME', 'FACILITY', 'DESCRIP'] },
-  { service: 'dil_land_assets_prm_cmp', layerId: 0, kind: 'campsite', nameFields: ['NAME', 'FACILITY', 'DESCRIP'] },
-  { service: 'dil_land_assets_firetower', layerId: 0, kind: 'firetower', nameFields: ['NAME', 'FACILITY', 'DESCRIP'] },
-  { service: 'dil_land_assets_parking', layerId: 0, kind: 'parking', nameFields: ['NAME', 'FACILITY', 'DESCRIP'] },
-  { service: 'dil_land_assets_scenic_vista', layerId: 0, kind: 'vista', nameFields: ['NAME', 'FACILITY', 'DESCRIP'] },
+  { service: 'dil_land_assets_lean_to', layerId: 0, kind: 'shelter', nameFields: ['NAME', 'FACILITY', 'DESCRIP'], outFields: POINT_OUT },
+  { service: 'dil_land_assets_prm_cmp', layerId: 0, kind: 'campsite', nameFields: ['NAME', 'FACILITY', 'DESCRIP'], outFields: POINT_OUT },
+  { service: 'dil_land_assets_firetower', layerId: 0, kind: 'firetower', nameFields: ['NAME', 'FACILITY', 'DESCRIP'], outFields: POINT_OUT },
+  { service: 'dil_land_assets_parking', layerId: 0, kind: 'parking', nameFields: ['NAME', 'FACILITY', 'DESCRIP'], outFields: POINT_OUT },
+  { service: 'dil_land_assets_scenic_vista', layerId: 0, kind: 'vista', nameFields: ['NAME', 'FACILITY', 'DESCRIP'], outFields: POINT_OUT },
 ];
 
 const TRAIL_LAYER: LayerSpec = {
@@ -29,12 +39,18 @@ const TRAIL_LAYER: LayerSpec = {
   kind: 'trail',
   where: "FOOT='Y'",
   nameFields: ['NAME', 'FACILITY', 'DESCRIP'],
+  outFields: LINE_OUT,
 };
 
 const BOUNDARY_LAYERS: LayerSpec[] = [
-  { service: 'dil_reference', layerId: 8, kind: 'park_boundary', nameFields: ['NAME'] },
-  { service: 'dil_reference', layerId: 9, kind: 'park_boundary', nameFields: ['NAME'] },
+  { service: 'dil_reference', layerId: 8, kind: 'park_boundary', nameFields: ['NAME'], outFields: 'OBJECTID' },
+  { service: 'dil_reference', layerId: 9, kind: 'park_boundary', nameFields: ['NAME'], outFields: 'OBJECTID' },
 ];
+
+export type ArcgisQueryTuning = {
+  zoom: number;
+  bbox: [number, number, number, number] | null;
+};
 
 function text(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim() : null;
@@ -64,14 +80,25 @@ type GeoJsonCollection = {
   features: GeoJsonFeature[];
 };
 
-async function queryLayer(layer: LayerSpec, bbox: string | null): Promise<GeoJsonFeature[]> {
+async function queryLayer(
+  layer: LayerSpec,
+  bbox: string | null,
+  tuning: ArcgisQueryTuning,
+): Promise<GeoJsonFeature[]> {
   const url = new URL(`${ROOT}/${layer.service}/MapServer/${layer.layerId}/query`);
   url.searchParams.set('f', 'geojson');
   url.searchParams.set('outSR', '4326');
   url.searchParams.set('where', layer.where ?? '1=1');
-  url.searchParams.set('outFields', '*');
+  url.searchParams.set('outFields', layer.outFields);
   url.searchParams.set('returnGeometry', 'true');
   url.searchParams.set('resultRecordCount', '1000');
+  url.searchParams.set('geometryPrecision', String(geometryPrecisionForZoom(tuning.zoom)));
+  const bucket = backcountryZoomBucket(tuning.zoom);
+  const centerLat = tuning.bbox ? bboxCenterLat(tuning.bbox) : 43;
+  const offset = halfPixelDegrees(tuning.zoom, centerLat);
+  if (offset > 0) {
+    url.searchParams.set('maxAllowableOffset', String(offset));
+  }
   if (bbox) {
     url.searchParams.set('geometry', bbox);
     url.searchParams.set('geometryType', 'esriGeometryEnvelope');
@@ -115,9 +142,13 @@ function normalize(
   });
 }
 
-async function loadLayerFeatures(spec: LayerSpec, bbox: [number, number, number, number] | null): Promise<GeoJSON.Feature[]> {
+async function loadLayerFeatures(
+  spec: LayerSpec,
+  bbox: [number, number, number, number] | null,
+  tuning: ArcgisQueryTuning,
+): Promise<GeoJSON.Feature[]> {
   const bboxStr = bbox ? `${bbox[0]},${bbox[1]},${bbox[2]},${bbox[3]}` : null;
-  const raw = await queryLayer(spec, bboxStr);
+  const raw = await queryLayer(spec, bboxStr, tuning);
   return normalize(raw, spec);
 }
 
@@ -140,8 +171,9 @@ export async function loadNyDecBackcountry(options: NyDecLoadOptions): Promise<N
 
   const counts: Record<string, number> = {};
   const features: GeoJSON.Feature[] = [];
+  const tuning: ArcgisQueryTuning = { zoom: options.zoom, bbox };
 
-  const boundaries = await Promise.all(BOUNDARY_LAYERS.map((layer) => loadLayerFeatures(layer, null)));
+  const boundaries = await Promise.all(BOUNDARY_LAYERS.map((layer) => loadLayerFeatures(layer, bbox, tuning)));
   for (const part of boundaries) {
     for (const feature of part) {
       features.push(feature);
@@ -151,7 +183,7 @@ export async function loadNyDecBackcountry(options: NyDecLoadOptions): Promise<N
   }
 
   if (options.zoom >= 8) {
-    const points = await Promise.all(POINT_LAYERS.map((layer) => loadLayerFeatures(layer, bbox)));
+    const points = await Promise.all(POINT_LAYERS.map((layer) => loadLayerFeatures(layer, bbox, tuning)));
     for (const part of points) {
       for (const feature of part) {
         features.push(feature);
@@ -162,7 +194,7 @@ export async function loadNyDecBackcountry(options: NyDecLoadOptions): Promise<N
   }
 
   if (options.zoom >= 10) {
-    const trails = await loadLayerFeatures(TRAIL_LAYER, bbox);
+    const trails = await loadLayerFeatures(TRAIL_LAYER, bbox, tuning);
     for (const feature of trails) {
       features.push(feature);
       counts.trail = (counts.trail ?? 0) + 1;
