@@ -60,7 +60,7 @@ type Props = {
   data: ExploreData;
   /** Items the pills let onto the map. */
   items: MapItem[];
-  /** Route lines (and hidden-end fog points) for the routes in `items`. */
+  /** Route lines for the routes in `items`. */
   lines: MapFeatureCollection;
   selection: Selection | null;
   /** A marker to lift without selecting it (the card being looked at in the pile strip). */
@@ -165,23 +165,6 @@ function addOverlay(map: MlMap, lines: MapFeatureCollection, threeD: boolean) {
     paint: {
       'line-color': ['get', 'color'],
       'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 5, 3],
-    },
-  });
-  // A route with hidden ends gets a soft fog over each cut, sized in meters.
-  map.addLayer({
-    id: 'explore-route-hidden-ends',
-    type: 'circle',
-    source: ROUTES,
-    filter: ['==', ['get', 'kind'], 'hidden-end'],
-    paint: {
-      'circle-color': '#f4f1ea',
-      'circle-opacity': 0.95,
-      'circle-blur': 0.9,
-      'circle-radius': [
-        'interpolate', ['exponential', 2], ['zoom'],
-        0, ['get', 'zoneRadius'],
-        24, ['*', ['get', 'zoneRadius'], 16777216],
-      ],
     },
   });
   applyTerrain(map, threeD, false);
