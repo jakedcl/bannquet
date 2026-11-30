@@ -11,9 +11,12 @@ import configJson from '../../../config/mountain-weather/conditions-stations.jso
 /** Summit: on the summit. Mountainside: on a mountain, below the top. Airport and Weather station: towns, bases and valleys. */
 export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station';
 
+/** Who the reading comes from: NWS, the Mount Washington Observatory mesonet (MWO), the New York State Mesonet (NYSM), the UAlbany Whiteface observatory (ASRC), or a public WeatherLink page (WEATHERLINK). */
+export type ConditionsSource = 'NWS' | 'MWO' | 'NYSM' | 'ASRC' | 'WEATHERLINK';
+
 export type ConditionsStation = {
   /** Where the reading comes from: the National Weather Service, the Mount Washington Observatory mesonet, or the New York State Mesonet. */
-  source: 'NWS' | 'MWO' | 'NYSM';
+  source: ConditionsSource;
   stationId: string;
   /** What the reading is called: a town, or the mountain the station is on. */
   name: string;
@@ -29,6 +32,8 @@ type Config = {
   extraNws: Record<string, { name?: string; tag?: StationTag; state?: string; elevationFt?: number }>;
   mesonet: Record<string, { name?: string; tag?: StationTag }>;
   nysMesonet: Record<string, { name?: string; tag?: StationTag }>;
+  asrc: Record<string, { name: string; tag: StationTag; state: string; elevationFt: number }>;
+  weatherLink: Record<string, { shareId: string; name: string; tag: StationTag; state: string }>;
 };
 
 type Bindings = {
@@ -102,6 +107,16 @@ export function nysMesonetStationConfigs(): Array<Pick<ConditionsStation, 'stati
     name: entry.name ?? stationId,
     tag: entry.tag ?? 'Weather station',
   }));
+}
+
+/** The UAlbany Whiteface summit station. */
+export function asrcStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state' | 'elevationFt'>> {
+  return Object.entries(CONFIG.asrc).map(([stationId, entry]) => ({ stationId, ...entry }));
+}
+
+/** Public WeatherLink share pages (Saddleback). */
+export function weatherLinkStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state'> & { shareId: string }> {
+  return Object.entries(CONFIG.weatherLink).map(([stationId, entry]) => ({ stationId, ...entry }));
 }
 
 /** "Mount Washington · summit, 6,262 ft": a station described by what it is. */

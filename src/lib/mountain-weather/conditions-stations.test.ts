@@ -20,9 +20,9 @@ test('river and lake gauges are not weather stations on the Conditions page', ()
   }
 });
 
-test('exactly the four NWS summit stations are tagged Summit', () => {
+test('exactly the three NWS summit stations are tagged Summit', () => {
   const summits = conditionsStations().filter((s) => s.tag === 'Summit').map((s) => s.name).sort();
-  assert.deepEqual(summits, ['Cadillac Mountain', 'Mount Mansfield', 'Mount Washington (NWS station)', 'Whiteface Mountain']);
+  assert.deepEqual(summits, ['Cadillac Mountain', 'Mount Mansfield', 'Mount Washington (NWS station)']);
 });
 
 test('names are towns or the mountain itself, never an airport or a peak a station merely serves', () => {

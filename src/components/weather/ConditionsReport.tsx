@@ -17,6 +17,8 @@ export function ConditionsReport({
   const unavailable = report.unavailable ?? [];
   const hasMesonet = report.stations.some((station) => station.source === 'MWO');
   const hasNysMesonet = report.stations.some((station) => station.source === 'NYSM');
+  const hasAsrc = report.stations.some((station) => station.source === 'ASRC');
+  const hasSaddleback = report.stations.some((station) => station.source === 'WEATHERLINK');
   const hasMeasured = report.stations.length > 0 && report.stats.length > 0;
   const missing = report.missing ?? [];
 
@@ -84,6 +86,13 @@ export function ConditionsReport({
             New York State Mesonet
           </a>
           , free for non-commercial use.
+        </p>
+      ) : null}
+
+      {hasAsrc || hasSaddleback ? (
+        <p className="text-xs text-ink-2">
+          {hasAsrc ? 'Whiteface summit from the Atmospheric Sciences Research Center, University at Albany. ' : ''}
+          {hasSaddleback ? "Saddleback's stations from the resort's public WeatherLink pages." : ''}
         </p>
       ) : null}
 

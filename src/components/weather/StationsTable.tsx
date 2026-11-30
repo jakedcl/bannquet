@@ -20,6 +20,12 @@ function dim(row: ExtremeStation, content: ReactNode): ReactNode {
 
 /** Where the reading itself can be checked: the NWS time series page, or the Observatory mesonet's own feed. */
 function sourceOf(row: ExtremeStation): { label: string; full: string; href: string } {
+  if (row.source === 'ASRC') {
+    return { label: 'UAlbany ASRC', full: 'Atmospheric Sciences Research Center, University at Albany', href: row.sourceUrl ?? 'https://whiteface.asrc.albany.edu/' };
+  }
+  if (row.source === 'WEATHERLINK') {
+    return { label: 'Saddleback', full: 'Saddleback Maine, public WeatherLink station', href: row.sourceUrl ?? 'https://www.saddlebackmaine.com/mountain-report/snow--weather' };
+  }
   if (row.source === 'NYSM') {
     return {
       label: 'NY Mesonet',

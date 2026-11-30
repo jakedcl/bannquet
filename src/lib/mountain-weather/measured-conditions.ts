@@ -1,8 +1,10 @@
 import { readNwsStationLatest } from '@/lib/mountain-weather/readers/nws-station';
 import { readMesonetLatest } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import { readNysMesonetLatest } from '@/lib/mountain-weather/readers/nys-mesonet';
+import { ASRC_WHITEFACE_PAGE, readAsrcWhitefaceSummit } from '@/lib/mountain-weather/readers/asrc-whiteface-summit';
+import { readWeatherLinkLatest, weatherLinkPageUrl } from '@/lib/mountain-weather/readers/weatherlink-embed';
 import { feelsLikeF } from '@/lib/feels-like';
-import { conditionsStations, mesonetStationConfigs, nysMesonetStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
+import { asrcStationConfigs, conditionsStations, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
 import {
   observationAgeMinutes,
   stationHasPlaceholderName,
@@ -34,6 +36,8 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
 /** One live reading from one weather station, named for where the station is. */
 export type MeasuredStation = {
   source: ConditionsStation['source'];
+  /** A page where this station's reading can be checked, when the source has one. */
+  sourceUrl?: string;
   stationId: string;
   name: string;
   tag: StationTag;
@@ -67,10 +71,14 @@ export type MountainConditionsReport = {
 export async function loadMountainConditionsReport(): Promise<MountainConditionsReport> {
   const wanted = conditionsStations();
   const nysConfigs = nysMesonetStationConfigs();
-  const [readings, mesonet, nysReadings] = await Promise.all([
+  const asrcConfigs = asrcStationConfigs();
+  const weatherLinkConfigs = weatherLinkStationConfigs();
+  const [readings, mesonet, nysReadings, asrcReadings, weatherLinkReadings] = await Promise.all([
     mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const),
     readMesonetLatest(),
     mapPool(nysConfigs, 6, async (config) => [config, await readNysMesonetLatest(config.stationId)] as const),
+    Promise.all(asrcConfigs.map(async (config) => [config, await readAsrcWhitefaceSummit()] as const)),
+    Promise.all(weatherLinkConfigs.map(async (config) => [config, await readWeatherLinkLatest(config.shareId)] as const)),
   ]);
 
   const unavailable: string[] = [];
@@ -120,6 +128,58 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     });
   }
 
+  /** Adds one reading from a non-NWS source. Old readings stay (greyed out) for a day, then drop to "not reporting". */
+  type OtherReading = {
+    tempF: number | null;
+    windMph: number | null;
+    gustMph: number | null;
+    /** The station's own feels-like, when it sends one. Otherwise it is worked out from temperature and wind. */
+    feelsLikeF?: number | null;
+    elevationFt: number | null;
+    observedAt: string | null;
+  };
+  const addReading = (
+    source: MeasuredStation['source'],
+    config: { stationId: string; name: string; tag: StationTag; state: string; sourceUrl?: string },
+    reading: OtherReading,
+    staleAfterHours: number,
+  ) => {
+    const skip = (why: string) => {
+      missing.push(config.name);
+      failures.push(`${config.name}: ${why}`);
+    };
+    const age = observationAgeMinutes(reading.observedAt);
+    const stale = stationObservationStale(reading.observedAt, staleAfterHours);
+    if (age === null) return skip('no readable time stamp');
+    if (stale && age > DROP_AFTER_MINUTES) return skip('no report in the last day');
+    if (reading.tempF === null && reading.windMph === null && reading.gustMph === null) return skip('no temperature or wind');
+    const temp = reading.tempF === null ? null : Math.round(reading.tempF);
+    const chill =
+      temp === null
+        ? null
+        : reading.feelsLikeF != null
+          ? Math.round(reading.feelsLikeF)
+          : reading.windMph === null
+            ? temp
+            : Math.round(feelsLikeF({ tempF: temp, windMph: reading.windMph }));
+    stations.push({
+      source,
+      sourceUrl: config.sourceUrl,
+      stationId: config.stationId,
+      name: config.name,
+      tag: config.tag,
+      state: config.state,
+      elevationFt: reading.elevationFt,
+      observedAt: reading.observedAt,
+      ageMinutes: age,
+      stale,
+      temperature: temp,
+      windChill: chill,
+      windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
+      windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
+    });
+  };
+
   // Mount Washington Observatory's mesonet: one request covers every station.
   const mesonetConfigs = mesonetStationConfigs();
   const mesonetAnswered = mesonet.status !== 'error' && mesonet.data !== null;
@@ -129,44 +189,15 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     const live = new Map((mesonet.data ?? []).map((s) => [s.id, s]));
     for (const config of mesonetConfigs) {
       const reading = live.get(config.stationId);
-      const skip = (why: string) => {
-        missing.push(config.name);
-        failures.push(`${config.name}: ${why}`);
-      };
       if (!reading) {
-        skip('not in the mesonet feed');
+        missing.push(config.name);
+        failures.push(`${config.name}: not in the mesonet feed`);
         continue;
       }
-      const mesonetAge = observationAgeMinutes(reading.observedAt);
-      const mesonetStale = stationObservationStale(reading.observedAt, 0.5);
-      if (mesonetStale && (mesonetAge === null || mesonetAge > DROP_AFTER_MINUTES)) {
-        skip('no report in the last day');
-        continue;
-      }
-      if (reading.tempF === null && reading.windMph === null && reading.gustMph === null) {
-        skip('no temperature or wind');
-        continue;
-      }
-      const temp = reading.tempF === null ? null : Math.round(reading.tempF);
-      stations.push({
-        source: 'MWO',
-        stationId: config.stationId,
-        name: config.name,
-        tag: config.tag,
-        state: 'NH',
-        elevationFt: reading.elevationFt,
-        observedAt: reading.observedAt,
-        ageMinutes: mesonetAge,
-        stale: mesonetStale,
-        temperature: temp,
-        // The standard wind chill formula, from the station's own temperature and sustained wind.
-        windChill:
-          temp === null ? null : reading.windMph === null ? temp : Math.round(feelsLikeF({ tempF: temp, windMph: reading.windMph })),
-        windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
-        windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
-      });
+      addReading('MWO', { ...config, state: 'NH' }, reading, 0.5);
     }
   }
+
   // New York State Mesonet: one small request per station.
   let nysAnswered = 0;
   for (const [config, result] of nysReadings) {
@@ -175,38 +206,29 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       continue;
     }
     nysAnswered += 1;
-    const reading = result.data;
-    const nysAge = observationAgeMinutes(reading.observedAt);
-    const nysStale = stationObservationStale(reading.observedAt, 0.5);
-    if (nysStale && (nysAge === null || nysAge > DROP_AFTER_MINUTES)) {
-      missing.push(config.name);
-      failures.push(`${config.name}: no report in the last day`);
-      continue;
-    }
-    if (reading.tempF === null && reading.windMph === null && reading.gustMph === null) {
-      missing.push(config.name);
-      failures.push(`${config.name}: no temperature or wind`);
-      continue;
-    }
-    const temp = reading.tempF === null ? null : Math.round(reading.tempF);
-    stations.push({
-      source: 'NYSM',
-      stationId: config.stationId,
-      name: config.name,
-      tag: config.tag,
-      state: 'NY',
-      elevationFt: reading.elevationFt,
-      observedAt: reading.observedAt,
-      ageMinutes: nysAge,
-      stale: nysStale,
-      temperature: temp,
-      windChill:
-        temp === null ? null : reading.windMph === null ? temp : Math.round(feelsLikeF({ tempF: temp, windMph: reading.windMph })),
-      windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
-      windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
-    });
+    addReading('NYSM', { ...config, state: 'NY' }, result.data, 0.5);
   }
-  const attempted = wanted.length + (mesonetAnswered ? mesonetConfigs.length : 0) + nysAnswered;
+
+  // Whiteface summit (UAlbany ASRC) and Saddleback (public WeatherLink pages): single stations that can simply be quiet.
+  for (const [config, result] of asrcReadings) {
+    if (result.status === 'error' || !result.data) {
+      missing.push(config.name);
+      failures.push(`${config.name}: ${result.error ?? 'no data'}`);
+      continue;
+    }
+    addReading('ASRC', { ...config, sourceUrl: ASRC_WHITEFACE_PAGE }, { ...result.data, gustMph: null, elevationFt: config.elevationFt }, 0.5);
+  }
+  for (const [config, result] of weatherLinkReadings) {
+    if (result.status === 'error' || !result.data) {
+      missing.push(config.name);
+      failures.push(`${config.name}: ${result.error ?? 'no data'}`);
+      continue;
+    }
+    addReading('WEATHERLINK', { ...config, sourceUrl: weatherLinkPageUrl(config.shareId) }, { ...result.data, gustMph: null, elevationFt: null }, 0.5);
+  }
+
+  const attempted =
+    wanted.length + (mesonetAnswered ? mesonetConfigs.length : 0) + nysAnswered + asrcReadings.length + weatherLinkReadings.length;
 
   if (stations.length === 0) {
     return {

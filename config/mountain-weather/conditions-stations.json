@@ -1,13 +1,11 @@
 {
   "note": "Hand-kept. Which weather stations the Conditions page and the home ticker use, and what each one is called. A station is named for the place it is in (a town, or the mountain it is on), never for a peak it is merely the nearest reading to. Edit by hand; nothing regenerates this file. Every bound station in station-bindings.json must be either named or excluded (a test checks this).",
   "summit": [
-    "A4090",
     "KMWN",
     "A3672",
     "MMNV1"
   ],
   "names": {
-    "A4090": "Whiteface Mountain",
     "KMWN": "Mount Washington (NWS station)",
     "A3672": "Cadillac Mountain",
     "MMNV1": "Mount Mansfield",
@@ -49,7 +47,8 @@
     "BLTN3": "Saco River at Bartlett: a river gauge (fishing covers it)",
     "WRSV1": "Waterbury Reservoir: a reservoir gauge",
     "OSLN3": "Ossipee Lake: a lake gauge, listed at an impossible 4,192 ft",
-    "K1P1": "Plymouth airport: sends wind only, no temperature in the last week"
+    "K1P1": "Plymouth airport: sends wind only, no temperature in the last week",
+    "A4090": "Whiteface summit: NWS publishes nothing for it. The ASRC summit station (below) replaces it."
   },
   "extraNws": {
     "note": "NWS stations that are not bound to any place page but are worth showing here. Elevation is from the NWS station catalog.",
@@ -267,6 +266,28 @@
     "ELLE": {
       "name": "Ellenburg",
       "tag": "Weather station"
+    }
+  },
+  "asrc": {
+    "WFMS": {
+      "name": "Whiteface Mountain",
+      "tag": "Summit",
+      "state": "NY",
+      "elevationFt": 4867
+    }
+  },
+  "weatherLink": {
+    "SDBK-SUMMIT": {
+      "shareId": "9a49cc37130f4a1cbf0064d9a3933113",
+      "name": "Saddleback summit",
+      "tag": "Summit",
+      "state": "ME"
+    },
+    "SDBK-TOP": {
+      "shareId": "5a07fabadf274316863d11640a35ff78",
+      "name": "Saddleback top of Rangeley Express",
+      "tag": "Mountainside",
+      "state": "ME"
     }
   }
 }
