@@ -1,5 +1,6 @@
 export const BACKCOUNTRY_KINDS = [
   'trail',
+  'at_trail',
   'shelter',
   'campsite',
   'firetower',
@@ -11,9 +12,10 @@ export type BackcountryKind = (typeof BACKCOUNTRY_KINDS)[number];
 
 /** Also delivered on the map; not in BACKCOUNTRY_KINDS pill legend. */
 export type BackcountryBoundaryKind = 'park_boundary';
+export type BackcountryFillKind = 'public_land';
 
 export type BackcountryFeatureProperties = {
-  kind: BackcountryKind | BackcountryBoundaryKind;
+  kind: BackcountryKind | BackcountryBoundaryKind | BackcountryFillKind;
   name: string;
   source: string;
   state: string;
@@ -21,4 +23,4 @@ export type BackcountryFeatureProperties = {
   objectId: string;
 };
 
-export type BackcountrySourceId = 'ny-dec';
+export type BackcountryDataSourceId = 'ny-dec' | 'at' | 'usfs' | 'pad-us';

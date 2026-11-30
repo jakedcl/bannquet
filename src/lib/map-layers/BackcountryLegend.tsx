@@ -4,6 +4,15 @@ import { useMediaQuery } from '@/lib/use-media-query';
 import { BACKCOUNTRY_LEGEND_ENTRIES, type BackcountryLegendEntry } from './backcountry-meta';
 
 function Swatch({ entry }: { entry: BackcountryLegendEntry }) {
+  if (entry.variant === 'fill') {
+    return (
+      <span
+        aria-hidden
+        className="inline-block h-2.5 w-4 shrink-0 rounded-sm border border-ink/30"
+        style={{ backgroundColor: entry.color, opacity: 0.55 }}
+      />
+    );
+  }
   if (entry.variant === 'line') {
     return (
       <span

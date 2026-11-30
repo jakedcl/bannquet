@@ -30,7 +30,15 @@ export const ESRI_WORLD_IMAGERY_ATTRIBUTION =
 export const USGS_IMAGERY_TILES = ESRI_WORLD_IMAGERY_TILES;
 
 import { NY_DEC_ATTRIBUTION } from './backcountry/ny-dec';
+import { AT_ATTRIBUTION, PAD_US_ATTRIBUTION, USFS_ATTRIBUTION } from './backcountry/sources';
 import { DEPTH_ATTRIBUTION_LINE } from './map-depth';
+
+export const BACKCOUNTRY_DATA_ATTRIBUTION = [
+  NY_DEC_ATTRIBUTION,
+  AT_ATTRIBUTION,
+  USFS_ATTRIBUTION,
+  PAD_US_ATTRIBUTION,
+].join('. ');
 
 export const MAP_LOADING_BACKGROUND = '#d4cfc4';
 
@@ -64,7 +72,7 @@ export function mapCreditLine(
   if (basemap === 'fishing') {
     line = `${BASEMAP_ATTRIBUTION.fishing} | ${OPENFREEMAP_ATTRIBUTION}. ${DEPTH_ATTRIBUTION_LINE}`;
   } else if (basemap === 'backcountry') {
-    line = `${BASEMAP_ATTRIBUTION.backcountry} | ${OPENFREEMAP_ATTRIBUTION}. ${NY_DEC_ATTRIBUTION}`;
+    line = `${BASEMAP_ATTRIBUTION.backcountry} | ${OPENFREEMAP_ATTRIBUTION}. ${BACKCOUNTRY_DATA_ATTRIBUTION}`;
   } else if (basemap === 'topo') {
     line = `${BASEMAP_ATTRIBUTION.topo} | ${OPENFREEMAP_ATTRIBUTION}`;
   } else if (basemap === 'satellite') {

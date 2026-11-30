@@ -6,11 +6,13 @@ describe('backcountry map layer meta', () => {
   test('layer ids are namespaced', () => {
     assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-trail'));
     assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-shelter'));
-    assert.equal(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.length, 8);
+    assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-at-trail'));
+    assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-public-land'));
+    assert.equal(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.length, 9);
   });
 
   test('legend lists each kind', () => {
-    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.length, 6);
-    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.find((e) => e.id === 'trail')?.label, 'Hiking trail');
+    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.length, 8);
+    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.find((e) => e.id === 'at_trail')?.label, 'Appalachian Trail');
   });
 });

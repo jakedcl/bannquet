@@ -1,21 +1,40 @@
 import { unstable_cache } from 'next/cache';
 import { backcountryZoomBucket } from '@/lib/backcountry/arcgis-query';
+import { loadAtBackcountry } from '@/lib/backcountry/at';
 import { loadNyDecBackcountry } from '@/lib/backcountry/ny-dec';
+import { loadPadUsBackcountry } from '@/lib/backcountry/pad-us';
+import { isBackcountryApiSource, type BackcountryApiSourceId } from '@/lib/backcountry/sources';
+import { loadUsfsBackcountry } from '@/lib/backcountry/usfs';
 
 export const dynamic = 'force-dynamic';
 
-const loadNyDecCached = unstable_cache(
-  async (bbox: string, zoomBucket: number) => loadNyDecBackcountry({ bbox, zoom: zoomBucket }),
-  ['backcountry-ny-dec'],
-  { revalidate: 86_400 },
-);
+type Loader = (opts: { bbox: string; zoom: number }) => ReturnType<typeof loadNyDecBackcountry>;
+
+const LOADERS: Record<BackcountryApiSourceId, Loader> = {
+  'ny-dec': loadNyDecBackcountry,
+  at: loadAtBackcountry,
+  usfs: loadUsfsBackcountry,
+  'pad-us': loadPadUsBackcountry,
+};
+
+function cachedLoader(source: BackcountryApiSourceId) {
+  return unstable_cache(
+    async (bbox: string, zoomBucket: number) => LOADERS[source]({ bbox, zoom: zoomBucket }),
+    [`backcountry-${source}`],
+    { revalidate: 86_400 },
+  );
+}
+
+const cacheBySource = Object.fromEntries(
+  (Object.keys(LOADERS) as BackcountryApiSourceId[]).map((source) => [source, cachedLoader(source)]),
+) as Record<BackcountryApiSourceId, ReturnType<typeof cachedLoader>>;
 
 export async function GET(
   request: Request,
   context: { params: Promise<{ source: string }> },
 ) {
-  const { source } = await context.params;
-  if (source !== 'ny-dec') {
+  const { source: raw } = await context.params;
+  if (!isBackcountryApiSource(raw)) {
     return Response.json({ error: 'Unknown backcountry source' }, { status: 404 });
   }
 
@@ -27,12 +46,12 @@ export async function GET(
   }
 
   try {
-    const data = await loadNyDecCached(bbox, backcountryZoomBucket(zoom));
+    const data = await cacheBySource[raw](bbox, backcountryZoomBucket(zoom));
     return Response.json(data, {
       headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
     });
   } catch (error) {
-    console.error('backcountry ny-dec load failed', error);
+    console.error(`backcountry ${raw} load failed`, error);
     return Response.json({ error: 'Backcountry data did not load' }, { status: 502 });
   }
 }

@@ -1,25 +1,25 @@
-import { outsideFetch } from '@/lib/outside-fetch';
 import {
-  backcountryZoomBucket,
-  bboxCenterLat,
-  geometryPrecisionForZoom,
-  halfPixelDegrees,
-} from './arcgis-query';
+  type ArcgisQueryTuning,
+  nameFromFields,
+  queryArcgisGeoJson,
+  textProp,
+} from './arcgis-geojson';
 import type { BackcountryFeatureProperties, BackcountryKind } from './types';
 import { parseBackcountryBbox } from './parse-bbox';
+import { emptyBackcountryLoad, pushFeature, type BackcountryLoadResult } from './load-result';
 
 const ROOT = 'https://gisservices.dec.ny.gov/arcgis/rest/services/dil';
 
-export const NY_DEC_ATTRIBUTION = 'Backcountry data: NYS DEC';
+export const NY_DEC_ATTRIBUTION = 'Trails & facilities: NYS DEC';
 export const NY_DEC_INFO_URL = 'https://www.dec.ny.gov/outdoor/recreation.html';
 
 type LayerSpec = {
-  service: string;
   layerId: number;
   kind: BackcountryKind | 'park_boundary';
   where?: string;
   nameFields: string[];
   outFields: string;
+  service: string;
 };
 
 const POINT_OUT = 'OBJECTID,NAME,FACILITY,DESCRIP,PHOTO_LINK';
@@ -47,76 +47,12 @@ const BOUNDARY_LAYERS: LayerSpec[] = [
   { service: 'dil_reference', layerId: 9, kind: 'park_boundary', nameFields: ['NAME'], outFields: 'OBJECTID' },
 ];
 
-export type ArcgisQueryTuning = {
-  zoom: number;
-  bbox: [number, number, number, number] | null;
-};
-
-function text(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() ? value.trim() : null;
-}
-
-function featureName(props: Record<string, unknown>, fields: string[]): string {
-  for (const field of fields) {
-    const next = text(props[field]);
-    if (next) return next;
-  }
-  const id = props.OBJECTID;
-  return typeof id === 'number' || typeof id === 'string' ? `Site ${id}` : 'Backcountry feature';
-}
-
 function featureHref(props: Record<string, unknown>): string {
-  return text(props.PHOTO_LINK) ?? '';
-}
-
-type GeoJsonFeature = {
-  type: 'Feature';
-  geometry: GeoJSON.Geometry;
-  properties: Record<string, unknown>;
-};
-
-type GeoJsonCollection = {
-  type: 'FeatureCollection';
-  features: GeoJsonFeature[];
-};
-
-async function queryLayer(
-  layer: LayerSpec,
-  bbox: string | null,
-  tuning: ArcgisQueryTuning,
-): Promise<GeoJsonFeature[]> {
-  const url = new URL(`${ROOT}/${layer.service}/MapServer/${layer.layerId}/query`);
-  url.searchParams.set('f', 'geojson');
-  url.searchParams.set('outSR', '4326');
-  url.searchParams.set('where', layer.where ?? '1=1');
-  url.searchParams.set('outFields', layer.outFields);
-  url.searchParams.set('returnGeometry', 'true');
-  url.searchParams.set('resultRecordCount', '1000');
-  url.searchParams.set('geometryPrecision', String(geometryPrecisionForZoom(tuning.zoom)));
-  const bucket = backcountryZoomBucket(tuning.zoom);
-  const centerLat = tuning.bbox ? bboxCenterLat(tuning.bbox) : 43;
-  const offset = halfPixelDegrees(tuning.zoom, centerLat);
-  if (offset > 0) {
-    url.searchParams.set('maxAllowableOffset', String(offset));
-  }
-  if (bbox) {
-    url.searchParams.set('geometry', bbox);
-    url.searchParams.set('geometryType', 'esriGeometryEnvelope');
-    url.searchParams.set('inSR', '4326');
-    url.searchParams.set('spatialRel', 'esriSpatialRelIntersects');
-  }
-
-  const response = await outsideFetch(url, {
-    headers: { Accept: 'application/json', 'User-Agent': 'Bannquet (admin@bannquet.com)' },
-  }, 15_000);
-  if (!response.ok) return [];
-  const body = (await response.json()) as GeoJsonCollection | { error?: unknown };
-  if (!body || typeof body !== 'object' || !('features' in body) || !Array.isArray(body.features)) return [];
-  return body.features;
+  return textProp(props.PHOTO_LINK) ?? '';
 }
 
 function normalize(
-  features: GeoJsonFeature[],
+  features: Awaited<ReturnType<typeof queryArcgisGeoJson>>,
   layer: LayerSpec,
 ): GeoJSON.Feature<GeoJSON.Geometry, BackcountryFeatureProperties>[] {
   return features.flatMap((feature) => {
@@ -128,11 +64,11 @@ function normalize(
       : null;
     return [{
       type: 'Feature' as const,
-      id: `${layer.kind}-${objectId || layer.layerId}`,
+      id: `ny-dec-${layer.kind}-${objectId || layer.layerId}`,
       geometry: feature.geometry,
       properties: {
         kind: layer.kind,
-        name: boundaryLabel ?? featureName(props, layer.nameFields),
+        name: boundaryLabel ?? nameFromFields(props, layer.nameFields, 'Site'),
         source: 'ny-dec',
         state: 'NY',
         href: featureHref(props),
@@ -146,62 +82,48 @@ async function loadLayerFeatures(
   spec: LayerSpec,
   bbox: [number, number, number, number] | null,
   tuning: ArcgisQueryTuning,
-): Promise<GeoJSON.Feature[]> {
-  const bboxStr = bbox ? `${bbox[0]},${bbox[1]},${bbox[2]},${bbox[3]}` : null;
-  const raw = await queryLayer(spec, bboxStr, tuning);
+): Promise<GeoJSON.Feature<GeoJSON.Geometry, BackcountryFeatureProperties>[]> {
+  const raw = await queryArcgisGeoJson({
+    serviceRoot: `${ROOT}/${spec.service}/MapServer`,
+    layerId: spec.layerId,
+    where: spec.where ?? '1=1',
+    outFields: spec.outFields,
+    tuning,
+    bbox,
+  });
   return normalize(raw, spec);
 }
 
-export type NyDecLoadOptions = {
+export type BackcountryLoadOptions = {
   bbox: string;
   zoom: number;
 };
 
-export type NyDecLoadResult = {
-  type: 'FeatureCollection';
-  features: GeoJSON.Feature[];
-  counts: Record<string, number>;
-};
-
-export async function loadNyDecBackcountry(options: NyDecLoadOptions): Promise<NyDecLoadResult> {
+export async function loadNyDecBackcountry(options: BackcountryLoadOptions): Promise<BackcountryLoadResult> {
   const bbox = parseBackcountryBbox(options.bbox);
-  if (!bbox) {
-    return { type: 'FeatureCollection', features: [], counts: {} };
-  }
+  if (!bbox) return emptyBackcountryLoad();
 
-  const counts: Record<string, number> = {};
-  const features: GeoJSON.Feature[] = [];
+  const result = emptyBackcountryLoad();
   const tuning: ArcgisQueryTuning = { zoom: options.zoom, bbox };
 
   const boundaries = await Promise.all(BOUNDARY_LAYERS.map((layer) => loadLayerFeatures(layer, bbox, tuning)));
   for (const part of boundaries) {
-    for (const feature of part) {
-      features.push(feature);
-      const kind = String(feature.properties?.kind ?? 'park_boundary');
-      counts[kind] = (counts[kind] ?? 0) + 1;
-    }
+    for (const feature of part) pushFeature(result, feature);
   }
 
   if (options.zoom >= 8) {
     const points = await Promise.all(POINT_LAYERS.map((layer) => loadLayerFeatures(layer, bbox, tuning)));
     for (const part of points) {
-      for (const feature of part) {
-        features.push(feature);
-        const kind = String(feature.properties?.kind ?? 'point');
-        counts[kind] = (counts[kind] ?? 0) + 1;
-      }
+      for (const feature of part) pushFeature(result, feature);
     }
   }
 
   if (options.zoom >= 10) {
     const trails = await loadLayerFeatures(TRAIL_LAYER, bbox, tuning);
-    for (const feature of trails) {
-      features.push(feature);
-      counts.trail = (counts.trail ?? 0) + 1;
-    }
+    for (const feature of trails) pushFeature(result, feature);
   }
 
-  return { type: 'FeatureCollection', features, counts };
+  return result;
 }
 
 /** Fixed High Peaks window for QA counts (used in tests). */

@@ -1,31 +1,36 @@
 import type { BackcountryKind } from '@/lib/backcountry/types';
 
 const TRAIL_COLOR = '#2d5a27';
+const AT_TRAIL_COLOR = '#1f6b4a';
 const SHELTER_COLOR = '#6b4a2e';
 const CAMPSITE_COLOR = '#c45c26';
 const FIRETOWER_COLOR = '#9a2d2d';
 const PARKING_COLOR = '#4a4a6a';
 const VISTA_COLOR = '#1a6b8a';
 const BOUNDARY_COLOR = '#5a3d2e';
+export const PUBLIC_LAND_FILL = '#b8c9a8';
 
 export type BackcountryLegendEntry = {
-  id: BackcountryKind;
+  id: BackcountryKind | 'public_land';
   label: string;
   color: string;
-  variant?: 'line' | 'dot';
+  variant?: 'line' | 'dot' | 'fill';
 };
 
 export const BACKCOUNTRY_LEGEND_ENTRIES: BackcountryLegendEntry[] = [
   { id: 'trail', label: 'Hiking trail', color: TRAIL_COLOR, variant: 'line' },
-  { id: 'shelter', label: 'Lean-to', color: SHELTER_COLOR, variant: 'dot' },
+  { id: 'at_trail', label: 'Appalachian Trail', color: AT_TRAIL_COLOR, variant: 'line' },
+  { id: 'public_land', label: 'Open public land', color: PUBLIC_LAND_FILL, variant: 'fill' },
+  { id: 'shelter', label: 'Lean-to / shelter', color: SHELTER_COLOR, variant: 'dot' },
   { id: 'campsite', label: 'Primitive campsite', color: CAMPSITE_COLOR, variant: 'dot' },
-  { id: 'firetower', label: 'Fire tower', color: FIRETOWER_COLOR, variant: 'dot' },
+  { id: 'firetower', label: 'Fire tower / lookout', color: FIRETOWER_COLOR, variant: 'dot' },
   { id: 'parking', label: 'Trailhead parking', color: PARKING_COLOR, variant: 'dot' },
   { id: 'vista', label: 'Scenic vista', color: VISTA_COLOR, variant: 'dot' },
 ];
 
 export const BACKCOUNTRY_KIND_PAINT: Record<BackcountryKind | 'park_boundary', { color: string; radius?: number }> = {
   trail: { color: TRAIL_COLOR },
+  at_trail: { color: AT_TRAIL_COLOR },
   shelter: { color: SHELTER_COLOR, radius: 5 },
   campsite: { color: CAMPSITE_COLOR, radius: 4.5 },
   firetower: { color: FIRETOWER_COLOR, radius: 5.5 },
@@ -35,23 +40,27 @@ export const BACKCOUNTRY_KIND_PAINT: Record<BackcountryKind | 'park_boundary', {
 };
 
 export const BACKCOUNTRY_TRAIL_LAYER = 'bannquet-backcountry-trail';
+export const BACKCOUNTRY_AT_TRAIL_LAYER = 'bannquet-backcountry-at-trail';
+export const BACKCOUNTRY_PUBLIC_LAND_LAYER = 'bannquet-backcountry-public-land';
 export const BACKCOUNTRY_BOUNDARY_LAYER = 'bannquet-backcountry-park-boundary';
 export const BACKCOUNTRY_TRAIL_SOURCE = 'bannquet-backcountry-trail-src';
+export const BACKCOUNTRY_AT_TRAIL_SOURCE = 'bannquet-backcountry-at-trail-src';
+export const BACKCOUNTRY_PUBLIC_LAND_SOURCE = 'bannquet-backcountry-public-land-src';
 export const BACKCOUNTRY_BOUNDARY_SOURCE = 'bannquet-backcountry-park-src';
 
-export const BACKCOUNTRY_POINT_KINDS: BackcountryKind[] = [
+export const BACKCOUNTRY_POINT_KINDS = [
   'shelter',
   'campsite',
   'firetower',
   'parking',
   'vista',
-];
+] as const satisfies BackcountryKind[];
 
-export function pointLayerId(kind: BackcountryKind): string {
+export function pointLayerId(kind: (typeof BACKCOUNTRY_POINT_KINDS)[number]): string {
   return `bannquet-backcountry-${kind}`;
 }
 
-export function pointSourceId(kind: BackcountryKind): string {
+export function pointSourceId(kind: (typeof BACKCOUNTRY_POINT_KINDS)[number]): string {
   return `bannquet-backcountry-src-${kind}`;
 }
 
@@ -59,13 +68,16 @@ export const BACKCOUNTRY_POINT_LAYER_IDS = new Set(BACKCOUNTRY_POINT_KINDS.map(p
 
 export const BACKCOUNTRY_INTERACTIVE_LAYER_IDS = [
   BACKCOUNTRY_TRAIL_LAYER,
+  BACKCOUNTRY_AT_TRAIL_LAYER,
   BACKCOUNTRY_BOUNDARY_LAYER,
   ...BACKCOUNTRY_POINT_KINDS.map(pointLayerId),
 ];
 
 export const BACKCOUNTRY_LAYER_IDS = new Set([
+  BACKCOUNTRY_PUBLIC_LAND_LAYER,
   ...BACKCOUNTRY_INTERACTIVE_LAYER_IDS,
 ]);
 
 export const BACKCOUNTRY_POINT_MIN_ZOOM = 8;
 export const BACKCOUNTRY_TRAIL_MIN_ZOOM = 10;
+export const BACKCOUNTRY_PUBLIC_LAND_MIN_ZOOM = 7;
