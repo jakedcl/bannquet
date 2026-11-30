@@ -477,6 +477,15 @@ export function ExploreCanvas(props: Props) {
       selectedRouteRef.current = null;
       syncSelectedRoute(map, p.selection);
       readyRef.current = true;
+      syncAttribution(map, p.basemap, p.threeD);
+      map.once('idle', () => {
+        try {
+          ensureUsgsRasterOnMap(map, latest.current.basemap);
+        } catch {
+          /* optional */
+        }
+        syncAttribution(map, latest.current.basemap, latest.current.threeD);
+      });
       if (!firstLoad) return;
       firstLoad = false;
       renderMarkers(map, markerCtx(), markersRef.current, true);
@@ -485,7 +494,6 @@ export function ExploreCanvas(props: Props) {
       } else {
         openDefaultView(map, p.bottomInset);
       }
-      syncAttribution(map, p.basemap, p.threeD);
       // Room to look around, but not to drift off into empty ocean.
       const limit = panLimit(p.data.items.map((item) => [item.lng, item.lat] as [number, number]));
       if (limit) map.setMaxBounds(limit);

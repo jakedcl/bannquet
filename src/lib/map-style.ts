@@ -49,7 +49,19 @@ function demSource(terrainTiles: string) {
   };
 }
 
-function usgsRasterLayer(): StyleLayer {
+function usgsRasterLayer(kind: 'topo' | 'imagery'): StyleLayer {
+  if (kind === 'topo') {
+    return {
+      id: RASTER_ID,
+      type: 'raster',
+      source: RASTER_ID,
+      minzoom: 0,
+      paint: {
+        'raster-opacity': 1,
+        'raster-fade-duration': 150,
+      },
+    };
+  }
   return {
     id: RASTER_ID,
     type: 'raster',
@@ -83,23 +95,25 @@ function attachUsgsRaster(
   tiles: string,
   underlay: StyleLayer[],
   extraLayers: StyleLayer[] = [],
+  kind: 'topo' | 'imagery' = 'topo',
 ): StyleSpec {
   style.sources = {
     ...(style.sources ?? {}),
     [RASTER_ID]: rasterSource(tiles),
   };
-  style.layers = [...underlay, usgsRasterLayer(), ...extraLayers];
+  style.layers = [...underlay, usgsRasterLayer(kind), ...extraLayers];
   return style;
 }
 
 /** USGS-only fallback when OpenFreeMap fails to load (Topo / Satellite). */
 export function usgsRasterOnlyStyle(tiles: string = USGS_TOPO_TILES): StyleSpec {
+  const kind = tiles.includes('USGSImageryOnly') ? 'imagery' : 'topo';
   return {
     version: 8,
     sources: { [RASTER_ID]: rasterSource(tiles) },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } },
-      usgsRasterLayer(),
+      usgsRasterLayer(kind),
     ],
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   };
@@ -118,7 +132,7 @@ export function styleForBasemap(
   const style = cloneStyle(openFreeMapStyle);
 
   if (basemap === 'topo') {
-    return attachUsgsRaster(style, USGS_TOPO_TILES, quietUnderlay(style.layers ?? []));
+    return attachUsgsRaster(style, USGS_TOPO_TILES, quietUnderlay(style.layers ?? []), [], 'topo');
   }
 
   if (basemap === 'hybrid') {
@@ -140,12 +154,12 @@ export function styleForBasemap(
         'hillshade-exaggeration': 0.18,
       },
     };
-    style.layers = [...baseLayers, usgsRasterLayer(), hillshade];
+    style.layers = [...baseLayers, usgsRasterLayer('imagery'), hillshade];
     return style;
   }
 
   const underlay = openFreeMapUnderlay(style.layers ?? []);
-  return attachUsgsRaster(style, USGS_IMAGERY_TILES, underlay);
+  return attachUsgsRaster(style, USGS_IMAGERY_TILES, underlay, [], 'imagery');
 }
 
 /** Imagery + hillshade only — used when OpenFreeMap fails to load for hybrid. */
@@ -161,7 +175,7 @@ export function hybridBasemapWithoutLabels(
     },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } },
-      usgsRasterLayer(),
+      usgsRasterLayer('imagery'),
       {
         id: HILLSHADE_ID,
         type: 'hillshade',
@@ -186,7 +200,8 @@ export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
   if (basemap === 'topo' || basemap === 'satellite' || basemap === 'hybrid') {
     const tiles = basemap === 'topo' ? USGS_TOPO_TILES : USGS_IMAGERY_TILES;
     if (!map.getSource(RASTER_ID)) map.addSource(RASTER_ID, rasterSource(tiles) as never);
-    if (!map.getLayer(RASTER_ID)) map.addLayer(usgsRasterLayer() as never);
+    const kind = basemap === 'topo' ? 'topo' : 'imagery';
+    if (!map.getLayer(RASTER_ID)) map.addLayer(usgsRasterLayer(kind) as never);
     if (map.getLayer(HILLSHADE_ID)) map.moveLayer(RASTER_ID, HILLSHADE_ID);
     else map.moveLayer(RASTER_ID);
     if (basemap === 'topo') {

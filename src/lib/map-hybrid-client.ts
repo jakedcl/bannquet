@@ -55,6 +55,8 @@ export function applyHybridTopoOverlays(
   map.addLayer(contourLineLayer(), before);
   map.addLayer(contourLabelLayer(), before);
 
+  const overlayTop = map.getLayer('explore-route-casing')?.id;
+
   const openmaptiles = map.getSource('openmaptiles')
     ? 'openmaptiles'
     : libertyStyle?.sources?.openmaptiles
@@ -79,5 +81,15 @@ export function applyHybridTopoOverlays(
   }
   if (!map.getLayer('bannquet-hybrid-catalog-peaks')) {
     map.addLayer(catalogPeakLayer(), before);
+  }
+
+  for (const id of [CONTOUR_LINES, CONTOUR_LABELS, 'bannquet-hybrid-trails']) {
+    if (!map.getLayer(id)) continue;
+    map.moveLayer(id, overlayTop);
+  }
+  for (const layer of map.getStyle().layers ?? []) {
+    if (layer.id.startsWith(HYBRID_OS_PREFIX) && map.getLayer(layer.id)) {
+      map.moveLayer(layer.id, overlayTop);
+    }
   }
 }

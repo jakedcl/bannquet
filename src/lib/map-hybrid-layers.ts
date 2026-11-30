@@ -34,25 +34,35 @@ export function hybridTrailLayer(source: string): LayerSpecification {
     type: 'line',
     source,
     'source-layer': 'transportation',
-    minzoom: 9,
+    minzoom: 8,
     filter: [
       'all',
       ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false],
-      [
-        'match',
-        ['get', 'class'],
-        ['path', 'track', 'footway', 'pedestrian', 'steps'],
-        true,
-        false,
-      ],
       ['match', ['get', 'brunnel'], ['bridge', 'tunnel'], false, true],
+      [
+        'any',
+        [
+          'match',
+          ['get', 'class'],
+          ['path', 'track', 'footway', 'pedestrian', 'steps', 'bridleway'],
+          true,
+          false,
+        ],
+        [
+          'match',
+          ['get', 'subclass'],
+          ['hiking', 'mountain_hiking', 'footway', 'path', 'walking'],
+          true,
+          false,
+        ],
+      ],
     ],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
     paint: {
-      'line-color': TRAIL_LINE,
-      'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.7, 13, 1.15, 15, 1.35],
-      'line-opacity': 0.88,
-      'line-dasharray': [2, 1.2],
+      'line-color': '#fff6e8',
+      'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.85, 13, 1.35, 15, 1.6],
+      'line-opacity': 0.92,
+      'line-dasharray': [2.5, 1.2],
     },
   };
 }
