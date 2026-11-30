@@ -14,6 +14,8 @@ import {
   type BasemapId,
 } from './map';
 import type { Map as MlMap } from 'maplibre-gl';
+import { DEPTH_LAYER_IDS } from './map-depth';
+import { FISHING_PLACE_LAYER_IDS } from './map-layers/fishing-meta';
 import { hybridUnderlayLayers } from './map-hybrid-layers';
 
 type StyleLayer = { id: string; type: string; source?: string; minzoom?: number; paint?: Record<string, unknown>; [key: string]: unknown };
@@ -242,7 +244,7 @@ export function styleForBasemap(
 ): StyleSpec {
   const style = cloneStyle(openFreeMapStyle);
 
-  if (basemap === 'topo') {
+  if (basemap === 'topo' || basemap === 'fishing') {
     return attachTopoRasterStack(style, quietUnderlay(style.layers ?? []));
   }
 
@@ -323,7 +325,13 @@ function attachHybridRasters(style: StyleSpec, baseLayers: StyleLayer[]): StyleS
 }
 
 function isOverlayAnchorLayer(id: string): boolean {
-  return id !== RASTER_ID && id !== HYBRID_QUADS_LAYER && !TOPO_RASTER_LAYER_IDS.has(id);
+  return (
+    id !== RASTER_ID &&
+    id !== HYBRID_QUADS_LAYER &&
+    !TOPO_RASTER_LAYER_IDS.has(id) &&
+    !DEPTH_LAYER_IDS.has(id) &&
+    !FISHING_PLACE_LAYER_IDS.has(id)
+  );
 }
 
 export function rasterBeforeLayerId(layers: LayerRef[]): string | undefined {
@@ -351,7 +359,7 @@ function ensureTopoStackOnMap(map: MlMap): void {
 
 /** Ensures raster basemap layers are present when a raw OpenFreeMap style is on the map. */
 export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
-  if (basemap === 'topo') {
+  if (basemap === 'topo' || basemap === 'fishing') {
     ensureTopoStackOnMap(map);
     for (const layer of map.getStyle().layers ?? []) {
       const { id, type } = layer;

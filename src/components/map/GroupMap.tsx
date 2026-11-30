@@ -18,7 +18,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 // the page chunk and gets HTML back. Serve the real worker as a static file.
 setWorkerUrl('/maplibre-gl-worker.mjs');
 import {
-  BASEMAPS,
+  GROUP_MAP_BASEMAPS,
   BASEMAP_LABELS,
   MAP_CENTER,
   OPENFREEMAP_ATTRIBUTION,
@@ -590,7 +590,7 @@ export default function GroupMap({
           </button>
           {layersOpen ? (
             <div role="menu" aria-label="Map layers" className="ui-panel ui-sheet-in absolute right-full top-0 z-20 mr-2 flex min-w-40 flex-col gap-1 p-1">
-              {BASEMAPS.map((id) => (
+              {GROUP_MAP_BASEMAPS.map((id) => (
                 <button
                   key={id}
                   type="button"

@@ -4,6 +4,11 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import dynamic from 'next/dynamic';
 import { LayersIcon } from '@/components/hub/Icons';
 import { BASEMAPS, BASEMAP_LABELS, normalizeBasemap, type BasemapId } from '@/lib/map';
+import { mapViewFromSearchParams } from '@/lib/map-view';
+import type { FishingMapPlace } from '@/lib/fishing/map-places';
+import type { ParkingArea } from '@/lib/fishing/pfr';
+import { FishingLegend } from '@/lib/map-layers/fishing';
+import { FishingBasemapNote } from './FishingBasemapNote';
 import {
   emptyFilters,
   exploreData,
@@ -41,6 +46,9 @@ const DEFAULT_BASEMAP: BasemapId = 'topo';
 
 function savedBasemap(): BasemapId {
   try {
+    const url = new URL(window.location.href);
+    const fromQuery = normalizeBasemap(url.searchParams.get('basemap'));
+    if (fromQuery) return fromQuery;
     if (window.localStorage.getItem(BASEMAP_CHOSEN_KEY) !== '1') return DEFAULT_BASEMAP;
     return normalizeBasemap(window.localStorage.getItem(BASEMAP_KEY)) ?? DEFAULT_BASEMAP;
   } catch {
@@ -52,10 +60,12 @@ function savedBasemap(): BasemapId {
  * The /map page: the crew's routes, photos and pins on a full-screen map, with a sidebar (desktop) or a bottom
  * sheet (phone) holding search, filter pills, the results list and the details of whatever is open.
  */
-export function MapExplorer({ points, lines, initialSelection }: {
+export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fishingParking }: {
   points: MapFeatureCollection;
   lines: MapFeatureCollection;
   initialSelection: Selection | null;
+  fishingPlaces: FishingMapPlace[];
+  fishingParking: ParkingArea[];
 }) {
   const data = useMemo(() => exploreData(points, lines), [points, lines]);
   const isDesktop = useMediaQuery('(min-width: 768px)', true);
@@ -92,6 +102,14 @@ export function MapExplorer({ points, lines, initialSelection }: {
   const [basemap, setBasemapState] = useState<BasemapId>(() =>
     typeof window === 'undefined' ? DEFAULT_BASEMAP : savedBasemap(),
   );
+  const mapViewQuery = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return mapViewFromSearchParams(new URL(window.location.href).searchParams);
+    } catch {
+      return null;
+    }
+  }, []);
   const [layersOpen, setLayersOpen] = useState(false);
   const controlsRef = useRef<HTMLDivElement | null>(null);
 
@@ -258,6 +276,9 @@ export function MapExplorer({ points, lines, initialSelection }: {
             onPile={openPile}
             pile={pile}
             basemap={basemap}
+            initialView={mapViewQuery}
+            fishingPlaces={fishingPlaces}
+            fishingParking={fishingParking}
             threeD={threeD}
             onThreeDGesture={onThreeDGesture}
             onUserPan={lowerSheet}
@@ -297,6 +318,11 @@ export function MapExplorer({ points, lines, initialSelection }: {
                       {BASEMAP_LABELS[id]}
                     </button>
                   ))}
+                  {basemap === 'fishing' ? (
+                    <div className="px-2 pb-1 pt-0.5 text-left">
+                      <FishingBasemapNote />
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -312,15 +338,38 @@ export function MapExplorer({ points, lines, initialSelection }: {
           </div>
         )}
 
-        {!mapFailed && total === 0 ? (
-          <p className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
-            Nothing on the map yet.
-          </p>
+        {!mapFailed &&
+        (basemap === 'fishing' || total === 0 || (total > 0 && items.length === 0)) ? (
+          <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[min(calc(100%-7rem),18.5rem)] flex-col gap-1.5 md:max-w-sm">
+            {total === 0 ? (
+              <p className="rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
+                Nothing on the map yet.
+              </p>
+            ) : null}
+            {total > 0 && items.length === 0 ? (
+              <p className="rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
+                Nothing matches your filters.
+              </p>
+            ) : null}
+            {basemap === 'fishing' ? (
+              <div className="pointer-events-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel">
+                <FishingBasemapNote />
+              </div>
+            ) : null}
+          </div>
         ) : null}
-        {!mapFailed && total > 0 && items.length === 0 ? (
-          <p className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
-            Nothing matches your filters.
-          </p>
+
+        {!mapFailed && basemap === 'fishing' ? (
+          <div
+            className="pointer-events-auto absolute left-3 z-10"
+            style={{
+              bottom: isDesktop
+                ? '2.75rem'
+                : `calc(env(safe-area-inset-bottom) + ${Math.max(panelHeight, 0) + 52}px)`,
+            }}
+          >
+            <FishingLegend />
+          </div>
         ) : null}
 
         {hint ? (

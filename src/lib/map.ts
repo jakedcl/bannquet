@@ -29,6 +29,8 @@ export const ESRI_WORLD_IMAGERY_ATTRIBUTION =
 /** @deprecated Use ESRI_WORLD_IMAGERY_TILES. */
 export const USGS_IMAGERY_TILES = ESRI_WORLD_IMAGERY_TILES;
 
+import { DEPTH_ATTRIBUTION_LINE } from './map-depth';
+
 export const MAP_LOADING_BACKGROUND = '#d4cfc4';
 
 export const TERRARIUM_TILES =
@@ -58,7 +60,9 @@ export function mapCreditLine(
 ): string {
   const inUs = pointInUsgsBounds(center.lng, center.lat);
   let line: string;
-  if (basemap === 'topo') {
+  if (basemap === 'fishing') {
+    line = `${BASEMAP_ATTRIBUTION.fishing} | ${OPENFREEMAP_ATTRIBUTION}. ${DEPTH_ATTRIBUTION_LINE}`;
+  } else if (basemap === 'topo') {
     line = `${BASEMAP_ATTRIBUTION.topo} | ${OPENFREEMAP_ATTRIBUTION}`;
   } else if (basemap === 'satellite') {
     line = `${BASEMAP_ATTRIBUTION.satellite} | ${OPENFREEMAP_ATTRIBUTION}`;
@@ -71,13 +75,17 @@ export function mapCreditLine(
   return line;
 }
 
-export const BASEMAPS = ['satellite', 'topo', 'hybrid'] as const;
+export const BASEMAPS = ['satellite', 'topo', 'hybrid', 'fishing'] as const;
 export type BasemapId = (typeof BASEMAPS)[number];
+
+/** Group / preview map keeps the three outdoor basemaps; /map adds Fishing. */
+export const GROUP_MAP_BASEMAPS = ['satellite', 'topo', 'hybrid'] as const satisfies readonly BasemapId[];
 
 export const BASEMAP_LABELS: Record<BasemapId, string> = {
   satellite: 'Satellite',
   topo: 'Topo',
   hybrid: 'Hybrid',
+  fishing: 'Fishing',
 };
 
 export const OPENFREEMAP_ATTRIBUTION = 'Map: OpenFreeMap and OpenStreetMap contributors';
@@ -96,6 +104,7 @@ export const TOPO_BASEMAP_ATTRIBUTION = `${ESRI_WORLD_PHYSICAL_ATTRIBUTION}. ${E
 export const BASEMAP_ATTRIBUTION: Record<BasemapId, string> = {
   satellite: ESRI_WORLD_IMAGERY_ATTRIBUTION,
   topo: TOPO_BASEMAP_ATTRIBUTION,
+  fishing: TOPO_BASEMAP_ATTRIBUTION,
   hybrid:
     `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. ${ESRI_USA_TOPO_ATTRIBUTION}. Contours: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors`,
 };
@@ -124,6 +133,7 @@ export function isBasemap(value: string): value is BasemapId {
 export function normalizeBasemap(value: string | null | undefined): BasemapId | null {
   if (!value) return null;
   if (value === 'standard') return 'topo';
+  if (value === 'depth') return 'fishing';
   return isBasemap(value) ? value : null;
 }
 
