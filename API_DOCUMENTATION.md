@@ -440,7 +440,6 @@ Complete breakdown of all API endpoints called, their responses, and which attri
     { "stationId": "KSLK", "name": "Saranac Lake", "tag": "Airport", "state": "NY", "elevationFt": 1663, "temperature": 52, "windChill": 52, "windSpeed": 4, "windGust": null, "ageMinutes": 20 }
   ],
   "missing": ["Rangeley"],
-  "glances": [],
   "attempted": 33,
   "succeeded": 32,
   "failed": 1

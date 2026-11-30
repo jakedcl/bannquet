@@ -26,13 +26,10 @@ export type ExtremeStation = {
 
 export type ExtremeReport = {
   success: boolean;
-  /** True when measured stations failed but place forecast lines still loaded. */
-  partial?: boolean;
   stats: ExtremeStat[];
   stations: ExtremeStation[];
   /** Names of stations that did not report. */
   missing?: string[];
-  glances?: import('@/lib/mountain-weather/hub-glance').HubGlance[];
   error?: string;
   attempted: number;
   succeeded: number;
@@ -85,11 +82,9 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
 
   return {
     success: report.success,
-    partial: report.partial,
     stats: extremeStatsFromStations(stations),
     stations,
     missing: report.missing,
-    glances: report.glances,
     error: report.error,
     attempted: report.attempted,
     succeeded: report.succeeded,

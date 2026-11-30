@@ -8,7 +8,6 @@ export async function GET() {
     stats: report.stats,
     stations: report.stations,
     missing: report.missing,
-    glances: report.glances,
     attempted: report.attempted,
     succeeded: report.succeeded,
     failed: report.failed,

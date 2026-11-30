@@ -1,7 +1,3 @@
-import { MOUNTAIN_STATES } from '@/lib/mountain-weather/places';
-import { hubGlanceFromBaseline, type HubGlance } from '@/lib/mountain-weather/hub-glance';
-import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { readNwsStationLatest } from '@/lib/mountain-weather/readers/nws-station';
 import { conditionsStations, type StationTag } from '@/lib/mountain-weather/conditions-stations';
 import {
@@ -9,7 +5,6 @@ import {
   stationMeasuredScalars,
   stationObservationStale,
 } from '@/lib/mountain-weather/station-scalars';
-import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 
 const POOL = 4;
 
@@ -46,35 +41,18 @@ export type MeasuredStation = {
 
 export type MountainConditionsReport = {
   success: boolean;
-  partial?: boolean;
   stations: MeasuredStation[];
   /** Names of stations that did not report, so the page can say which. */
   missing: string[];
-  glances: HubGlance[];
   error?: string;
   attempted: number;
   succeeded: number;
   failed: number;
 };
 
-export async function loadMountainConditionsReport(now = new Date()): Promise<MountainConditionsReport> {
-  const jobs = MOUNTAIN_STATES.flatMap((state) =>
-    state.sections.flatMap((section) =>
-      section.places.map((place) => ({
-        stateCode: state.code as MountainStateCode,
-        sectionId: section.id,
-        place,
-      })),
-    ),
-  );
-
+export async function loadMountainConditionsReport(): Promise<MountainConditionsReport> {
   const wanted = conditionsStations();
   const readings = await mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const);
-  const glances = await mapPool(jobs, POOL, async (job) => {
-    const baseline = await readNwsGridBaseline(job.place);
-    const href = mountainWeatherPath(job.stateCode, job.sectionId, job.place.id);
-    return hubGlanceFromBaseline(baseline, { title: job.place.name, href }, now);
-  });
 
   const missing: string[] = [];
   const failures: string[] = [];
@@ -119,13 +97,10 @@ export async function loadMountainConditionsReport(now = new Date()): Promise<Mo
   }
 
   if (stations.length === 0) {
-    const forecastsOk = glances.some((g) => g.phrase !== 'Forecast unavailable');
     return {
       success: false,
-      partial: forecastsOk,
       stations: [],
       missing,
-      glances,
       error: failures[0] ?? 'No measured station results',
       attempted: wanted.length,
       succeeded: 0,
@@ -137,7 +112,6 @@ export async function loadMountainConditionsReport(now = new Date()): Promise<Mo
     success: true,
     stations,
     missing,
-    glances,
     attempted: wanted.length,
     succeeded: stations.length,
     failed: failures.length,
