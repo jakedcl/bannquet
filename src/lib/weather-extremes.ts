@@ -22,6 +22,7 @@ export type ExtremeStation = {
   state: string;
   elevationFt: number | null;
   temperature: number | null;
+  /** The station's own feels-like (wind chill or heat index) when it reports one. Never calculated here. */
   windChill: number | null;
   windSpeed: number | null;
   windGust: number | null;
@@ -79,9 +80,8 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
 
   const windiest = stations.reduce((max, curr) => (beats(peakWind(curr), peakWind(max), curr, max) ? curr : max), stations[0]);
   const withTemp = stations.filter((s): s is ExtremeStation & { temperature: number } => s.temperature != null);
-  const withChill = stations.filter((s): s is ExtremeStation & { windChill: number } => s.windChill != null);
   const warmest = withTemp.reduce<(typeof withTemp)[number] | null>((max, curr) => (!max || beats(curr.temperature, max.temperature, curr, max) ? curr : max), null);
-  const coldest = withChill.reduce<(typeof withChill)[number] | null>((min, curr) => (!min || beats(curr.windChill, min.windChill, curr, min, false) ? curr : min), null);
+  const coldest = withTemp.reduce<(typeof withTemp)[number] | null>((min, curr) => (!min || beats(curr.temperature, min.temperature, curr, min, false) ? curr : min), null);
 
   const at = (s: ExtremeStation) => ({ location: describeStation(s), stationId: s.stationId, ageMinutes: s.ageMinutes });
   const windGust = gust(windiest);
@@ -96,7 +96,7 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
 
   const out: ExtremeStat[] = [{ label: 'HIGHEST WIND', value: windValue, ...at(windiest) }];
   if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, ...at(warmest) });
-  if (coldest) out.push({ label: 'COLDEST FEELS-LIKE', value: `${coldest.windChill}°F`, ...at(coldest) });
+  if (coldest) out.push({ label: 'LOWEST TEMP', value: `${coldest.temperature}°F`, ...at(coldest) });
 
   // Snow depth, from stations that have a snow sensor (not observers' daily reports). Only shown when enough stations measure it to mean something.
   const snowStations = stations.filter((s): s is ExtremeStation & { snowDepthIn: number } => s.snowDepthIn != null);

@@ -6,7 +6,6 @@ import { readWeatherLinkLatest, weatherLinkPageUrl } from '@/lib/mountain-weathe
 import { ambientPageUrl, readAmbientPublicLatest } from '@/lib/mountain-weather/readers/ambient-public';
 import { coopPageUrl, readCoopNetwork } from '@/lib/mountain-weather/readers/coop-observers';
 import { KILLINGTON_PAGE, readKillington } from '@/lib/mountain-weather/readers/killington-report';
-import { feelsLikeF } from '@/lib/feels-like';
 import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, cameraStationConfigs, conditionsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
 import {
   observationAgeMinutes,
@@ -137,7 +136,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
       ageMinutes: scalars.ageMinutes,
       stale,
       temperature: temp,
-      windChill: temp === null ? null : (scalars.windChillF ?? temp),
+      windChill: scalars.windChillF,
       windSpeed: scalars.windMph,
       windGust: scalars.gustMph,
     });
@@ -150,7 +149,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     gustMph: number | null;
     /** Snow depth in inches, from a snow sensor, when the station has one. */
     snowDepthIn?: number | null;
-    /** The station's own feels-like, when it sends one. Otherwise it is worked out from temperature and wind. */
+    /** The station's own feels-like, when it sends one. */
     feelsLikeF?: number | null;
     elevationFt: number | null;
     observedAt: string | null;
@@ -172,14 +171,8 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     if (stale && age !== null && age > DROP_AFTER_MINUTES) return skip('no report in the last day');
     if (reading.tempF === null && reading.windMph === null && reading.gustMph === null) return skip('no temperature or wind');
     const temp = reading.tempF === null ? null : Math.round(reading.tempF);
-    const chill =
-      temp === null
-        ? null
-        : reading.feelsLikeF != null
-          ? Math.round(reading.feelsLikeF)
-          : reading.windMph === null
-            ? temp
-            : Math.round(feelsLikeF({ tempF: temp, windMph: reading.windMph }));
+    // Only a feels-like the station itself reports. We never work one out.
+    const chill = reading.feelsLikeF != null ? Math.round(reading.feelsLikeF) : null;
     stations.push({
       source,
       sourceUrl: config.sourceUrl,

@@ -71,7 +71,7 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
             <ListRow
               href="/weather/extremes"
               title="Extremes"
-              subtitle="The highest wind, coldest feels-like and deepest snow measured right now"
+              subtitle="The highest wind, lowest temperature and deepest snow measured right now"
             />
             <ListRow
               href="/weather/stations"

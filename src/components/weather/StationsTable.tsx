@@ -108,7 +108,8 @@ const columns: DataColumn<ExtremeStation>[] = [
   },
   {
     id: 'chill',
-    header: 'Feels like',
+    header: 'Feels like (as reported)',
+    shortHeader: 'Feels',
     align: 'right',
     sortValue: (row) => row.windChill ?? -999,
     cell: (row) => dim(row, row.windChill == null ? '—' : `${row.windChill}°F`),

@@ -20,13 +20,13 @@ test('each extreme names the station it came from, with what kind of station it 
   assert.equal(stats['HIGHEST WIND'].location, 'Mount Washington · summit, 6,262 ft');
   assert.equal(stats['HIGHEST TEMP'].value, '18°F');
   assert.equal(stats['HIGHEST TEMP'].location, 'Saranac Lake · airport, 1,663 ft');
-  assert.equal(stats['COLDEST FEELS-LIKE'].value, '-2°F');
-  assert.equal(stats['COLDEST FEELS-LIKE'].stationId, 'KMWN');
+  assert.equal(stats['LOWEST TEMP'].value, '12°F');
+  assert.equal(stats['LOWEST TEMP'].stationId, 'KMWN');
 });
 
 test('labels never say summit or valley: the station name says it', () => {
   const labels = extremeStatsFromStations([saranac, washington]).map((stat) => stat.label);
-  assert.deepEqual(labels, ['HIGHEST WIND', 'HIGHEST TEMP', 'COLDEST FEELS-LIKE']);
+  assert.deepEqual(labels, ['HIGHEST WIND', 'HIGHEST TEMP', 'LOWEST TEMP']);
 });
 
 test('a valley station can win the wind when it is the windiest, and is named for itself', () => {
@@ -59,7 +59,7 @@ test('a station with only a gust can win wind but never temperature or feels-lik
   assert.equal(stats['HIGHEST WIND'].value, 'gusts 51 mph');
   assert.match(stats['HIGHEST WIND'].location, /Mount Mansfield/);
   assert.match(stats['HIGHEST TEMP'].location, /Saranac Lake/);
-  assert.match(stats['COLDEST FEELS-LIKE'].location, /Saranac Lake/);
+  assert.match(stats['LOWEST TEMP'].location, /Saranac Lake/);
 });
 
 test('with no temperatures anywhere only the wind line remains', () => {
@@ -85,7 +85,7 @@ test('on an exact tie the newer reading wins, whatever the list order', () => {
   for (const order of [[older, newest], [newest, older]]) {
     const stats = byLabel(order);
     assert.equal(stats['HIGHEST WIND'].stationId, 'SUMT');
-    assert.equal(stats['COLDEST FEELS-LIKE'].stationId, 'SUMT');
+    assert.equal(stats['LOWEST TEMP'].stationId, 'SUMT');
   }
 });
 
@@ -94,7 +94,7 @@ test('a stale station never reaches the headline numbers, even with the stronges
   const stats = byLabel([stale, saranac]);
   assert.match(stats['HIGHEST WIND'].location, /Saranac Lake/);
   assert.match(stats['HIGHEST TEMP'].location, /Saranac Lake/);
-  assert.match(stats['COLDEST FEELS-LIKE'].location, /Saranac Lake/);
+  assert.match(stats['LOWEST TEMP'].location, /Saranac Lake/);
   assert.deepEqual(extremeStatsFromStations([stale]), []);
 });
 

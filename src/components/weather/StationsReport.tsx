@@ -26,7 +26,7 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
         Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Type says
         where a station is: on a summit, on a mountainside below the top, at an airport, or in a town or valley (called
         &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is over two hours old. For the
-        highest wind, the coldest feels-like and the deepest snow, see{' '}
+        highest wind, the lowest temperature and the deepest snow, see{' '}
         <Link href="/weather/extremes" className="font-bold underline">
           Extremes
         </Link>
