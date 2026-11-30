@@ -7,6 +7,7 @@ import {
   PHOTO_THUMB_MAX_EDGE,
   isLatLng,
 } from '@/lib/photos';
+import { takenAtFromFileName } from '@/lib/photo-file-time';
 
 export type UploadedPhoto = {
   url: string;
@@ -16,7 +17,7 @@ export type UploadedPhoto = {
   lat: number | null;
   lng: number | null;
   source: 'exif' | 'manual' | null;
-  /** ISO capture time from EXIF DateTimeOriginal when present. */
+  /** ISO capture time from EXIF, else from a DJI file name, else null. */
   takenAt: string | null;
   previewUrl: string;
 };
@@ -32,7 +33,9 @@ function exifTakenAtIso(file: File): Promise<string | null> {
       if (typeof value === 'string' && Number.isFinite(Date.parse(value))) return new Date(value).toISOString();
       return null;
     })
-    .catch(() => null);
+    .catch(() => null)
+    // DJI Fly exports have GPS but no EXIF date; their file name holds the time.
+    .then((fromExif) => fromExif ?? takenAtFromFileName(file.name));
 }
 
 async function jpegBlob(
