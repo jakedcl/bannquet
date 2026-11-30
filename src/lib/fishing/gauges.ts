@@ -7,6 +7,12 @@
  * a stream in the Catskills, Adirondacks, Green Mountains, White Mountains,
  * or Maine, and a current continuous series (or a live latest value).
  *
+ * Added 2026-11-30 from the Conditions page's old river gauges (Stony Clove at
+ * Chichester, Birch Creek at Big Indian, Esopus Creek near Lomontville). Esopus at
+ * Coldbrook and the Saco at Bartlett were already here. Still left off, kept for
+ * reference: Waterbury Reservoir VT (04288500) and Lake Champlain at Port Henry
+ * (04294413), which report no discharge, and Ossipee Lake NH, which has no USGS site.
+ *
  * Left off on purpose: lake sites (Champlain, West Grand Lake), gauges with
  * no current continuous record (Batten Kill at Arlington, Androscoggin at
  * Gilead, Dead River at The Forks, West Branch Ausable at Lake Placid and
@@ -42,6 +48,9 @@ export const MOUNTAIN_GAUGES: CuratedGauge[] = [
   { site: '0136219503', region: 'Catskills' },
   { site: '01362200', region: 'Catskills' },
   { site: '01362500', region: 'Catskills' },
+  { site: '01362370', region: 'Catskills' },
+  { site: '013621955', region: 'Catskills' },
+  { site: '01363556', region: 'Catskills' },
   { site: '0143400680', region: 'Catskills' },
   { site: '01434021', region: 'Catskills' },
   { site: '01434025', region: 'Catskills' },
