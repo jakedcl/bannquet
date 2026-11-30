@@ -12,6 +12,9 @@ function formatValue(field: StationField): string {
   return field.unit ? `${value}${field.unit === '°F' || field.unit === '°' || field.unit === '%' ? '' : ' '}${field.unit}` : String(value);
 }
 
+const ASRC_NOTE =
+  "UAlbany's Whiteface summit feed has been down since we first looked (November 30, 2026), and we do not know when or whether it will return. This page will fill in by itself if it does.";
+
 function formatTime(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const d = new Date(iso);
@@ -31,7 +34,8 @@ function readable(text: string): string {
 /** Everything a source sends about one station, grouped, with the raw response underneath. */
 export function StationView({ data }: { data: StationPageData }) {
   const { entry, parsed, raw, error, ageMinutes: age } = data;
-  const link = stationSourceLink({ source: entry.source, stationId: entry.id });
+  const sourceUrl = data.camera?.url ?? (entry.slug ? `https://ambientweather.net/devices/public/${entry.slug}` : entry.shareId ? `https://www.weatherlink.com/embeddablePage/show/${entry.shareId}/summary` : undefined);
+  const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl });
   const stale = age !== null && age > STALE_AFTER_MINUTES;
 
   return (
@@ -61,7 +65,24 @@ export function StationView({ data }: { data: StationPageData }) {
         ) : null}
       </Card>
 
-      {error ? (
+      {entry.source === 'ASRC' && error ? <Notice>{ASRC_NOTE}</Notice> : null}
+
+      {data.camera ? (
+        <Card title="A camera, not a weather station">
+          <p className="text-sm">{data.camera.about}</p>
+          <p className="mt-3 text-sm">
+            <a href={data.camera.url} target="_blank" rel="noopener noreferrer" className="font-bold underline">
+              See the camera on the resort&apos;s site
+            </a>
+          </p>
+        </Card>
+      ) : null}
+
+      {parsed && !data.camera && age === null && !error && entry.source === 'RESORT' ? (
+        <Notice>The resort does not say when this temperature was taken, so it is shown without an age and never counts in the live numbers on the Conditions page.</Notice>
+      ) : null}
+
+      {error && entry.source !== 'ASRC' ? (
         <Notice tone="warn">
           {entry.name} is not reporting right now: {error}
           {raw.length > 0 ? ' What the source did send is shown at the bottom.' : ''}

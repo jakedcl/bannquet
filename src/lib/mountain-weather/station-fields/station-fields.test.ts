@@ -159,3 +159,33 @@ test('ASRC: a key nobody planned for still appears', () => {
   const parsed = parseStationResponse('ASRC', JSON.stringify(doc));
   assert.equal(parsed.fields.find((f) => f.sourceKey === 'IceThickness_in')?.unit, 'in');
 });
+
+// ---- Ambient Weather (Mad River Glen)
+for (const file of ['ambient-mrg-midstation.json', 'ambient-mrg-birdcage.json']) {
+  test(`Ambient ${file}: every reading and every owner detail is on the page`, () => {
+    const doc = JSON.parse(read(file)) as { data: Array<{ lastData: Record<string, unknown>; info: Record<string, unknown> }> };
+    const last = doc.data[0].lastData;
+    const expected = [
+      ...Object.entries(last).filter(([, v]) => has(v)).map(([k]) => `lastData.${k}`),
+      ...Object.entries(doc.data[0].info).filter(([, v]) => has(v) && k(v)).map(([key, v]) => (key === 'coords' ? 'info.coords.location' : `info.${key}`)),
+    ];
+    assertNothingDropped(parseStationResponse('AMBIENT', read(file)), expected, 'Ambient');
+  });
+}
+function k(v: unknown) {
+  return typeof v !== 'object' || v === null || 'location' in (v as object);
+}
+
+test('Ambient: the owner-listed elevation is labeled as not checked', () => {
+  const parsed = parseStationResponse('AMBIENT', read('ambient-mrg-midstation.json'));
+  const elevation = parsed.details.find((d) => d.sourceKey === 'info.coords.elevation');
+  assert.match(elevation?.label ?? '', /not checked/i);
+  assert.ok(parsed.fields.find((f) => f.sourceKey === 'lastData.tempf')?.primary);
+});
+
+test('Ambient: a reading nobody planned for still appears', () => {
+  const doc = JSON.parse(read('ambient-mrg-birdcage.json'));
+  doc.data[0].lastData.uv = 3;
+  const parsed = parseStationResponse('AMBIENT', JSON.stringify(doc));
+  assert.equal(parsed.fields.find((f) => f.sourceKey === 'lastData.uv')?.group, 'other');
+});

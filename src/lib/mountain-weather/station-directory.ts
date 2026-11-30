@@ -1,5 +1,8 @@
 import {
+  ambientStationConfigs,
   asrcStationConfigs,
+  cameraStationConfigs,
+  killingtonStationConfigs,
   conditionsStations,
   mesonetStationConfigs,
   nysMesonetStationConfigs,
@@ -18,6 +21,12 @@ export type StationEntry = {
   elevationFt: number | null;
   /** WeatherLink only: the public share page's id. */
   shareId?: string;
+  /** Ambient Weather only: the public device id. */
+  slug?: string;
+  /** Killington only: the sensor's name on the resort's page. */
+  resortName?: string;
+  /** A camera with no readings: where to look, and what it is. */
+  camera?: { url: string; about: string };
 };
 
 export function stationDirectory(): StationEntry[] {
@@ -36,6 +45,15 @@ export function stationDirectory(): StationEntry[] {
   }
   for (const s of weatherLinkStationConfigs()) {
     entries.push({ id: s.stationId, source: 'WEATHERLINK', name: s.name, tag: s.tag, state: s.state, elevationFt: null, shareId: s.shareId });
+  }
+  for (const s of ambientStationConfigs()) {
+    entries.push({ id: s.stationId, source: 'AMBIENT', name: s.name, tag: s.tag, state: s.state, elevationFt: null, slug: s.slug });
+  }
+  for (const s of killingtonStationConfigs()) {
+    entries.push({ id: s.stationId, source: 'RESORT', name: s.name, tag: s.tag, state: s.state, elevationFt: s.elevationFt, resortName: s.resortName });
+  }
+  for (const s of cameraStationConfigs()) {
+    entries.push({ id: s.stationId, source: 'RESORT', name: s.name, tag: 'Camera', state: s.state, elevationFt: s.elevationFt, camera: { url: s.url, about: s.about } });
   }
   return entries;
 }

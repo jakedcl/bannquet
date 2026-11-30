@@ -30,14 +30,14 @@ The one document for adding real measured mountain data to Bannquet. **Updated 2
 | UVM `UVM04` / `UVM06` (Mansfield mid-mountain) | **Built** (through NWS). |
 | Acadia National Park RAWS (`ANPM1`) | **Built** (through NWS). Not on the summit. |
 | 16 road-weather, NEPP and RAWS stations (VT, NH, ME) found by the IEM sweep | **Built** (through NWS). |
-| Whiteface summit (UAlbany ASRC) | **Built, waiting for the feed.** Never seen with live data. |
-| Cadillac summit | **No source.** NWS lists `A3672` but publishes nothing; Maine DEP's summit monitor needs a token. Ask the park (207-288-3338). |
-| Killington (4,241 ft peak temperature) | **Decision.** Temperature only, no timestamp, page scrape. |
-| UVM FEMC live page | **Skipped:** same instruments as `UVM04`/`UVM06`, token-protected. |
-| Prospect Mountain Nordic (LI-COR dashboards) | Lead, unverified. |
-| Mad River Glen "summit temp" | **Do not use:** looks manually entered and stale. |
-| Sugarbush summit snow stake | Camera only. |
-| Other resorts (Jay, Stowe, Sugarloaf, Sunday River, ...) | Leads, no confirmed feed. |
+| Whiteface summit (UAlbany ASRC) | **Built, waiting for the feed.** Never seen with live data. Its station page says the feed has been down and will fill in if it returns. |
+| Cadillac summit | **Removed from Conditions.** NWS lists `A3672` but publishes nothing; no other source found. Maine DEP's summit monitor needs a token; the park (207-288-3338) could say if it publishes wind and temperature. |
+| Killington (peak 4,241 ft, Bear Mountain, K-1 Lodge) | **Built** (page scrape, temperature only). Shown without an age and never in the headline numbers. Not confirmed with the resort. |
+| UVM FEMC live page | **Confirmed duplicate** of `UVM04`/`UVM06` (same coordinates and elevations). Nothing to add. |
+| Prospect Mountain Nordic (LI-COR dashboards) | **Removed:** never verified as a station. |
+| Mad River Glen "summit temp" (typed by staff) | **Not used:** manual, hours old. But the resort's weather page has **three real Ambient Weather stations (base, Birdcage, midstation): built.** |
+| Sugarbush snow stake cameras (summit 3,900 ft, mid-mountain 3,125 ft) | **Built as camera pages** (a row and a page, no readings). |
+| Other resorts (Sugarloaf, Sunday River, Attitash, Hunter, Mount Snow, Sunapee, Stratton, Bromley, Waterville, ...) | **Dug into** (fifth pass in the research doc): their numbers come from forecast models (Tomorrow.io, OpenSnow), resort report feeds with embedded tokens (MtnPowder), or ticketing widgets, not confirmed stations. Jay, Stowe, Okemo, Smugglers', Burke, Gore, Loon, Whiteface Ski were not reachable. |
 | Synoptic Data | Not started: needs a token, terms unread. Discovery only. |
 | RAWS stations | **Checked:** the live ones in our area were already caught by the IEM sweep (Woodford, Lake Elmore, Lancaster, Acadia). No more found. |
 | Massachusetts (Berkshires: North Adams, Hancock Rest Area, Pittsfield) | Live in IEM, but the site does not cover MA. |

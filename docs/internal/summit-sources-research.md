@@ -127,3 +127,30 @@ Checked every live station in IEM's NY/NH/VT/ME/MA ASOS, AWOS, DCP and RWIS netw
 **Skipped on purpose:** Lincoln Exit 33 (NWS says 896 ft, IEM 1,207 ft), Danby VT (NWS "Mt. Tabor" 668 ft vs IEM 922 ft), Soucey Hill ME (last report 23 hours old), Nulhegan VT (unclear what it is), river and reservoir gauges, and the Massachusetts Berkshires stations (North Adams airport, Hancock Rest Area): the site does not cover MA yet. `KLKP` Lake Placid and `K8B0`-style IEM ids have no NWS observations under that id.
 
 **Not mountain stations, left out:** the western and central New York airports (Wellsville, Jamestown, Binghamton, Oneonta and so on).
+
+
+## Fifth pass: resorts, Mad River Glen, UVM (2026-11-30)
+
+**Mad River Glen: three real stations, built.** The "Current Summit Temp" and "Base Temp" on `madriverglen.com/conditions` are typed in by staff: the page says "Updated: Monday November 30, 2026 10:39 AM" and was still showing those numbers at 2:45 PM, and the numbers differed from an earlier visit, so a person changes them. **Not used.** But the resort's weather page (`/weather/`) embeds **three public Ambient Weather stations**, each live to the minute:
+- "Base Area Weather" (`701991bf...`, Mad River Glen Base Box Weather), "Birdcage Weather" (`fbd46773...`), "Midstation Weather" (`2432919c...`, Mad River Glen Single Midstation Weather).
+- Read from `lightning.ambientweather.net/devices?public.slug=<id>` (what the embedded widget loads; undocumented). `lastData` has temperature, feels like, humidity, wind, gust, pressure, rain, daily extremes and a UTC time stamp.
+- The owner's coordinates for Base and Birdcage are identical (the base area), so the **owner-listed elevations are not trustworthy** and the table shows none; the page shows the owner's numbers labeled "not checked". The resort's page also links a manual weather blog ("General Stark's Blog") and a Weather Underground widget.
+
+**Killington: built, temperature only.** `killington.com/mountain-report` server-renders a "Live On-Mountain Temperatures" block (`dor-sensors`): Killington Peak 4,241 ft, Bear Mountain 3,262 ft, K-1 Lodge 2,500 ft. The numbers change between visits (35/42/39 then 34/41/37), so it is a feed, not static text, but the page gives **no time stamp and no wind**, and nothing says what the instruments are. Shown with no age ("the source gives no time"), never in the headline numbers. Not confirmed with the resort.
+
+**Sugarbush: camera only, built as camera pages.** The webcams page lists "Summit Snow Stake 3,900 ft" and "Mid Mountain Snow Stake 3,125 ft", cameras on physical snow stakes the resort reads by eye and clears around 7 AM (measured in the morning and around 1 PM). No electronic reading. The camera images come from `webcam.io` with rotating file names, so there is no stable image address to embed; the station pages link to the resort's webcams page. The conditions page's "Summit 34 °F" comes from a resort report feed (see below), not a station we could confirm.
+
+**UVM FEMC live page: same instruments as `UVM04`/`UVM06`, confirmed.** FEMC's Mount Mansfield East slope mid-elevation station is at 44.519 N, 72.798 W and 2,878 ft; NWS `UVM06` is at 44.519 N, 72.798 W and 2,877 ft. West: FEMC 2,678 ft, NWS `UVM04` 2,678 ft. Nothing to add. (`UVM06` elevation corrected from 2,840 to 2,877 ft.)
+
+**Other ski resorts, what their pages actually use** (loaded in a headless browser; their own data requests listed):
+- **Sugarloaf, Sunday River:** `/api/weather?weatherAPI=TomorrowIOWeather&latitude=...` is the **Tomorrow.io forecast model**, not a station. The "Base 44°" on the page is modeled.
+- **Attitash, Hunter, Mount Snow, Sunapee (Vail/Epic):** `cache.snow.com/api/weatherapi/GetOpenSnowWeatherForecast` and `.../GetWeatherDataForHeader`: **OpenSnow forecast** data (modeled).
+- **Stratton, Sugarbush:** the conditions pages call MtnPowder's resort feed (`mtnpowder.com/feed/v3.json`) with a **per-resort access token embedded in the page script**. We did not use that token (it was not given to us), so whether those summit and mid-mountain numbers come from a sensor is **unconfirmed**. Ask the resorts.
+- **Bromley, Waterville:** the ticketing widget (`bots.getskitickets.com/api/public/widget/bootstrap/...`) carries `tempF` and `windMph`; origin unknown.
+- **Pico, Magic, Plattekill, Waterville:** snowmaking platform (TechnoAlpin) signatures; no public weather feed found.
+- **Jay, Stowe, Okemo, Smugglers' Notch, Burke, Gore, Loon, Whiteface Ski, Mount Snow:** the page addresses tried returned 404, timed out, or are bot-blocked from this sandbox. Not conclusive.
+- None of these showed up as a station in IEM's NWS/MADIS networks (fourth pass), which is where a resort station that reports to NWS would appear.
+
+**Prospect Mountain Nordic:** removed from the list. It was an unverified lead, never confirmed to be a station.
+
+**Cadillac:** nothing found, removed from the Conditions page (kept on the exclusion list).

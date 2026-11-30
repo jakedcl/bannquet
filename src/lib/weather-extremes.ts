@@ -28,6 +28,8 @@ export type ExtremeStation = {
   ageMinutes?: number | null;
   /** Old enough that it is not "right now"; shown greyed out, never in the headline numbers. */
   stale?: boolean;
+  /** The source gives no time for the reading; shown without an age and never in the headline numbers. */
+  undated?: boolean;
 };
 
 export type ExtremeReport = {
@@ -55,8 +57,9 @@ export const HEADLINE_MAX_AGE_MINUTES = 90;
 export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   if (all.length === 0) return [];
   // Prefer fresh readings. If every station is old, rank them anyway; each line shows its age.
-  const fresh = all.filter((s) => !s.stale && (s.ageMinutes == null || s.ageMinutes <= HEADLINE_MAX_AGE_MINUTES));
-  const stations = fresh.length > 0 ? fresh : all.filter((s) => !s.stale);
+  const dated = all.filter((s) => !s.undated);
+  const fresh = dated.filter((s) => !s.stale && (s.ageMinutes == null || s.ageMinutes <= HEADLINE_MAX_AGE_MINUTES));
+  const stations = fresh.length > 0 ? fresh : dated.filter((s) => !s.stale);
   if (stations.length === 0) return [];
 
   const gust = (s: ExtremeStation) => (s.windGust != null && s.windGust > 0 ? s.windGust : null);
@@ -106,6 +109,7 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     windGust: s.windGust,
     ageMinutes: s.ageMinutes,
     stale: s.stale,
+    undated: s.undated,
   }));
 
   return {

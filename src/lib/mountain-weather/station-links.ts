@@ -20,6 +20,20 @@ export function stationSourceLink(input: {
         full: 'New York State Mesonet',
         href: `https://api.nysmesonet.org/data/dynserv/exportsite/csv/nysm/${id.toLowerCase()}/latest`,
       };
+    case 'AMBIENT':
+      return {
+        label: 'Mad River Glen',
+        full: 'Mad River Glen (public Ambient Weather station)',
+        href: input.sourceUrl ?? 'https://www.madriverglen.com/weather/',
+      };
+    case 'RESORT': {
+      const killington = input.stationId.startsWith('KILL-');
+      return {
+        label: killington ? 'Killington' : 'Sugarbush',
+        full: killington ? 'Killington Resort mountain report' : 'Sugarbush Resort webcams',
+        href: input.sourceUrl ?? (killington ? 'https://www.killington.com/mountain-report' : 'https://sugarbush.com/mountain/webcams'),
+      };
+    }
     case 'ASRC':
       return {
         label: 'UAlbany ASRC',

@@ -15,7 +15,7 @@ function dim(row: ExtremeStation, content: ReactNode): ReactNode {
 
 const sourceOf = (row: ExtremeStation) => stationSourceLink(row);
 
-const TYPE_ORDER: Record<string, number> = { Summit: 0, Mountainside: 1, Airport: 2, 'Weather station': 3 };
+const TYPE_ORDER: Record<string, number> = { Summit: 0, Mountainside: 1, Airport: 2, 'Weather station': 3, Camera: 4 };
 
 const columns: DataColumn<ExtremeStation>[] = [
   {
@@ -35,6 +35,11 @@ const columns: DataColumn<ExtremeStation>[] = [
           </span>
           {row.stale && row.ageMinutes != null ? (
             <span className="block text-xs text-ink-3">Last report {elapsed(row.ageMinutes)} ago</span>
+          ) : null}
+          {row.tag === 'Camera' ? (
+            <span className="block text-xs text-ink-2">Camera only: no readings</span>
+          ) : row.undated ? (
+            <span className="block text-xs text-ink-2">The source gives no time for this reading</span>
           ) : null}
         </span>
       );

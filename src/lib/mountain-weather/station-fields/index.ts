@@ -1,4 +1,5 @@
 import type { ConditionsSource } from '@/lib/mountain-weather/conditions-stations';
+import { parseAmbientStation } from './ambient';
 import { parseAsrcStation } from './asrc';
 import { parseMwoStation } from './mwo';
 import { parseNwsStation } from './nws';
@@ -21,5 +22,10 @@ export function parseStationResponse(source: ConditionsSource, text: string, ext
       return parseWeatherLinkStation(text);
     case 'ASRC':
       return parseAsrcStation(text);
+    case 'AMBIENT':
+      return parseAmbientStation(text);
+    case 'RESORT':
+      // Resort pages are read per station with parseKillingtonStation; there is no whole-page parser.
+      throw new Error('Resort stations are parsed by their own function');
   }
 }

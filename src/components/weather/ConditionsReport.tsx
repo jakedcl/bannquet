@@ -19,6 +19,8 @@ export function ConditionsReport({
   const hasNysMesonet = report.stations.some((station) => station.source === 'NYSM');
   const hasAsrc = report.stations.some((station) => station.source === 'ASRC');
   const hasSaddleback = report.stations.some((station) => station.source === 'WEATHERLINK');
+  const hasMrg = report.stations.some((station) => station.source === 'AMBIENT');
+  const hasResortPage = report.stations.some((station) => station.source === 'RESORT');
   const hasMeasured = report.stations.length > 0 && report.stats.length > 0;
   const missing = report.missing ?? [];
 
@@ -86,6 +88,13 @@ export function ConditionsReport({
             New York State Mesonet
           </a>
           , free for non-commercial use.
+        </p>
+      ) : null}
+
+      {hasMrg || hasResortPage ? (
+        <p className="text-xs text-ink-2">
+          {hasMrg ? "Mad River Glen's stations are the resort's own public Ambient Weather stations. " : ''}
+          {hasResortPage ? 'Killington temperatures are read from the resort\'s mountain report page and carry no time stamp, so they never count in the numbers above. Snow stake cameras have no readings.' : ''}
         </p>
       ) : null}
 

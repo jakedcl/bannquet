@@ -20,5 +20,5 @@ test('ids work in a web address, and a station can be found by id in any letter 
 
 test('every source in use has stations in the directory', () => {
   const sources = new Set(stationDirectory().map((entry) => entry.source));
-  for (const source of ['NWS', 'MWO', 'NYSM', 'ASRC', 'WEATHERLINK']) assert.ok(sources.has(source as never), source);
+  for (const source of ['NWS', 'MWO', 'NYSM', 'ASRC', 'WEATHERLINK', 'AMBIENT', 'RESORT']) assert.ok(sources.has(source as never), source);
 });
