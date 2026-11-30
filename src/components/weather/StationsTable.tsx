@@ -15,6 +15,9 @@ function dim(row: ExtremeStation, content: ReactNode): ReactNode {
 
 const sourceOf = (row: ExtremeStation) => stationSourceLink(row);
 
+/** Stations run by a ski resort (Saddleback, Mad River Glen, Killington, Sugarbush) share one filter; the Source column still names which. */
+const isResortRun = (row: ExtremeStation) => row.source === 'WEATHERLINK' || row.source === 'AMBIENT' || row.source === 'RESORT';
+
 const TYPE_ORDER: Record<string, number> = { Summit: 0, Mountainside: 1, Airport: 2, 'Weather station': 3, Camera: 4 };
 
 const columns: DataColumn<ExtremeStation>[] = [
@@ -126,7 +129,7 @@ export function StationsTable({ stations }: { stations: ExtremeStation[] }) {
       facets={[
         { id: 'type', label: 'Type', value: (row) => row.tag },
         { id: 'state', label: 'State', value: (row) => row.state },
-        { id: 'source', label: 'Source', value: (row) => sourceOf(row).label },
+        { id: 'source', label: 'Source', value: (row) => (isResortRun(row) ? 'Resort' : sourceOf(row).label) },
       ]}
       collapsed
     />
