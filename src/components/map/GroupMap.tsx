@@ -19,15 +19,21 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 setWorkerUrl('/maplibre-gl-worker.mjs');
 import {
   BASEMAPS,
-  BASEMAP_ATTRIBUTION,
   BASEMAP_LABELS,
   MAP_CENTER,
+  OPENFREEMAP_ATTRIBUTION,
   OPENFREEMAP_STYLE_URL,
   TERRAIN_ATTRIBUTION,
   clusterHeading,
+  mapCreditLine,
   type BasemapId,
 } from '@/lib/map';
-import { styleForBasemap } from '@/lib/map-style';
+import { ensureContourDem } from '@/lib/map-contour';
+import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
+import { ensureUsgsRasterOnMap, hybridBasemapWithoutLabels, styleForBasemap, usgsRasterOnlyStyle } from '@/lib/map-style';
+import { USGS_IMAGERY_TILES, USGS_TOPO_TILES } from '@/lib/map';
+import { fitNortheastHomeView } from '@/lib/map-view';
+import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { LayersIcon } from '@/components/hub/Icons';
 import { leafFromProps, leafMeta, type MapLeaf } from '@/lib/map-leaf';
 import type { MapFeatureCollection } from '@/lib/posts';
@@ -56,12 +62,21 @@ function fitPins(map: MlMap, points: MapFeatureCollection) {
     const [lng, lat] = feature.geometry.coordinates;
     if (typeof lng === 'number' && typeof lat === 'number') coords.push([lng, lat]);
   }
-  if (coords.length === 0) return;
+  if (coords.length === 0) {
+    fitNortheastHomeView(map);
+    return;
+  }
   if (coords.length === 1) {
     map.jumpTo({ center: coords[0], zoom: 10 });
     return;
   }
   const bounds = coords.reduce((box, coord) => box.extend(coord), new LngLatBounds(coords[0], coords[0]));
+  const [west, south, east, north] = [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()];
+  const span = Math.max(east - west, north - south);
+  if (span > 18 || west < -95 || east > -62 || south < 34 || north > 49) {
+    fitNortheastHomeView(map);
+    return;
+  }
   map.fitBounds(bounds, { padding: 24, maxZoom: 11, animate: false });
 }
 
@@ -137,12 +152,14 @@ export default function GroupMap({
   const pickingRef = useRef(picking);
   const onPickRef = useRef(onPick);
   const onSelectRef = useRef(onSelect);
-  const [basemap, setBasemap] = useState<BasemapId>('standard');
+  const [basemap, setBasemap] = useState<BasemapId>('topo');
   const [layersOpen, setLayersOpen] = useState(false);
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const [terrain, setTerrain] = useState(false);
   const popupRef = useRef<Popup | null>(null);
   const [mapFailed, setMapFailed] = useState(false);
+  const [viewCenter, setViewCenter] = useState(MAP_CENTER);
+  const libertyStyleRef = useRef<StyleSpecification | null>(null);
 
   useEffect(() => {
     pointsRef.current = points;
@@ -179,6 +196,7 @@ export default function GroupMap({
       doubleClickZoom: !preview,
       touchZoomRotate: !preview,
       touchPitch: !preview,
+      transformRequest: (url, resourceType) => usgsRasterTransformRequest(url, resourceType) ?? { url },
       });
     } catch {
       queueMicrotask(() => setMapFailed(true));
@@ -186,11 +204,17 @@ export default function GroupMap({
     }
     if (!preview) map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
     mapRef.current = map;
+    map.setRenderWorldCopies(false);
     map.on('error', (event) => {
       const msg = event.error?.message ?? String(event.error ?? '');
       if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
     });
     requestAnimationFrame(() => map.resize());
+    const onMoveEnd = () => {
+      const c = map.getCenter();
+      setViewCenter({ lng: c.lng, lat: c.lat });
+    };
+    map.on('moveend', onMoveEnd);
 
     map.on('click', (event) => {
       if (preview) return;
@@ -205,6 +229,7 @@ export default function GroupMap({
     });
 
     return () => {
+      map.off('moveend', onMoveEnd);
       popupRef.current?.remove();
       popupRef.current = null;
       map.remove();
@@ -219,14 +244,36 @@ export default function GroupMap({
 
     async function applyStyle() {
       if (!map) return;
-      if (basemap === 'standard') {
+      const terrainTiles = `${window.location.origin}/api/terrain/{z}/{x}/{y}`;
+      try {
+        const response = await fetch(OPENFREEMAP_STYLE_URL);
+        if (!response.ok) throw new Error(`OpenFreeMap ${response.status}`);
+        const raw = (await response.json()) as StyleSpecification;
+        if (cancelled) return;
+        libertyStyleRef.current = raw;
+        const sharedDem =
+          basemap === 'hybrid' ? ensureContourDem(terrainTiles).sharedDemProtocolUrl : undefined;
+        map.setStyle(styleForBasemap(raw, basemap, terrainTiles, sharedDem) as StyleSpecification, {
+          diff: false,
+        });
+      } catch {
+        if (cancelled) return;
+        if (basemap === 'hybrid') {
+          const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
+          libertyStyleRef.current = null;
+          map.setStyle(hybridBasemapWithoutLabels(terrainTiles, sharedDem) as StyleSpecification);
+          return;
+        }
+        if (basemap === 'topo') {
+          map.setStyle(usgsRasterOnlyStyle(USGS_TOPO_TILES) as StyleSpecification);
+          return;
+        }
+        if (basemap === 'satellite') {
+          map.setStyle(usgsRasterOnlyStyle(USGS_IMAGERY_TILES) as StyleSpecification);
+          return;
+        }
         map.setStyle(OPENFREEMAP_STYLE_URL);
-        return;
       }
-      const response = await fetch(OPENFREEMAP_STYLE_URL);
-      const raw = (await response.json()) as StyleSpecification;
-      if (cancelled) return;
-      map.setStyle(styleForBasemap(raw, basemap) as StyleSpecification);
     }
 
     void applyStyle();
@@ -240,7 +287,23 @@ export default function GroupMap({
     if (!map) return;
 
     const draw = () => {
+      try {
+        ensureUsgsRasterOnMap(map, basemap);
+      } catch {
+        /* repaired on the next style load */
+      }
       const origin = window.location.origin;
+      if (basemap === 'hybrid') {
+        try {
+          applyHybridTopoOverlays(
+            map,
+            `${origin}/api/terrain/{z}/{x}/{y}`,
+            libertyStyleRef.current,
+          );
+        } catch {
+          /* imagery + hillshade remain */
+        }
+      }
       if (map.getLayer('route-hidden-ends')) map.removeLayer('route-hidden-ends');
       if (map.getLayer('routes')) map.removeLayer('routes');
       if (map.getLayer('cluster-count')) map.removeLayer('cluster-count');
@@ -260,7 +323,7 @@ export default function GroupMap({
           maxzoom: 15,
           attribution: TERRAIN_ATTRIBUTION,
         });
-        map.setTerrain({ source: 'terrain', exaggeration: 1.4 });
+        map.setTerrain({ source: 'terrain', exaggeration: 1.05 });
         map.easeTo({ pitch: 62, duration: 600 });
         map.dragRotate.enable();
         map.touchZoomRotate.enableRotation();
@@ -481,9 +544,7 @@ export default function GroupMap({
     };
   }, [layersOpen]);
 
-  const attribution = terrain
-    ? `${BASEMAP_ATTRIBUTION[basemap]}. ${TERRAIN_ATTRIBUTION}`
-    : BASEMAP_ATTRIBUTION[basemap];
+  const attribution = mapCreditLine(basemap, viewCenter, { terrain3d: terrain });
 
   if (mapFailed) {
     return (
@@ -502,7 +563,7 @@ export default function GroupMap({
       <div ref={containerRef} className={`h-full w-full ${picking ? 'cursor-crosshair' : ''}`} />
       {preview ? (
         <p className="pointer-events-none absolute bottom-1 left-1 z-10 max-w-[70%] truncate text-xs text-ink">
-          {BASEMAP_ATTRIBUTION.standard}
+          {OPENFREEMAP_ATTRIBUTION}
         </p>
       ) : null}
       {preview ? null : (

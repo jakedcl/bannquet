@@ -100,25 +100,34 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
           <section className="panel">
             <h3 className="panel-bar">Go to</h3>
             <ul className="ui-list">
-              {MENU_SECTIONS.map((section) => (
-                <li key={section.href}>
-                  <MenuRow href={section.href} title={section.label} subtitle={section.note} current={pathname === section.href} />
-                  {section.links.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5 px-3 pb-3 pt-0.5">
-                      {section.links.map((link) => (
-                        <Link
-                          key={link.href}
-                          href={link.href}
-                          aria-current={pathname === link.href ? 'page' : undefined}
-                          className="chip !min-h-8 !text-tag"
-                        >
-                          {link.label}
-                        </Link>
-                      ))}
-                    </div>
-                  ) : null}
-                </li>
-              ))}
+              {MENU_SECTIONS.map((section) => {
+                const grouped = section.links.length > 0;
+                return (
+                  <li key={section.href} className={grouped ? 'menu-section-block' : undefined}>
+                    <MenuRow
+                      href={section.href}
+                      title={section.label}
+                      subtitle={section.note}
+                      current={pathname === section.href}
+                      inGroup={grouped}
+                    />
+                    {grouped ? (
+                      <div className="menu-section-chips flex flex-wrap gap-1.5 px-3 pb-3 pt-0.5">
+                        {section.links.map((link) => (
+                          <Link
+                            key={link.href}
+                            href={link.href}
+                            aria-current={pathname === link.href ? 'page' : undefined}
+                            className="chip !min-h-8 !text-tag"
+                          >
+                            {link.label}
+                          </Link>
+                        ))}
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           </section>
 
@@ -166,18 +175,22 @@ function MenuRow({
   subtitle,
   current,
   trailing,
+  inGroup = false,
 }: {
   href: string;
   title: string;
   subtitle?: string;
   current: boolean;
   trailing?: React.ReactNode;
+  inGroup?: boolean;
 }) {
+  const activeClass = current && !inGroup ? 'bg-yellow-soft' : '';
+  const pressClass = inGroup ? 'menu-section-head' : 'ui-row-press';
   return (
     <Link
       href={href}
       aria-current={current ? 'page' : undefined}
-      className={`ui-row-press flex min-h-14 items-center gap-2.5 px-3 py-2 no-underline ${current ? 'bg-yellow-soft' : ''}`}
+      className={`${pressClass} flex min-h-14 items-center gap-2.5 px-3 py-2 no-underline ${activeClass}`}
     >
       <span className="min-w-0 flex-1">
         <span className="t-headline block text-ink">{title}</span>

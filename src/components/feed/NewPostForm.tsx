@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { createPostAction } from '@/app/posts/actions';
 import { PostAttachmentsEditor } from '@/components/posts/PostAttachmentsEditor';
+import { PublicPostNotice } from '@/components/hub/PublicPostNotice';
 import { SubmitButton } from '@/components/ui/SubmitButton';
 import type { ChatCatalogItem } from '@/lib/chat-view';
 import type { DraftItem } from '@/lib/trip-draft';
@@ -54,6 +55,7 @@ export function NewPostForm({
         onChange={setAttached}
       />
       {state?.error ? <p className="text-sm font-bold text-red-700">{state.error}</p> : null}
+      <PublicPostNotice />
       <SubmitButton kind="yellow" pendingLabel="Saving…">Save post</SubmitButton>
     </form>
   );

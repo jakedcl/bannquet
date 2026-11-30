@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { Map as MlMap } from 'maplibre-gl';
+import { NORTHEAST_VIEW_BOUNDS, OPENFREEMAP_ATTRIBUTION, mapCreditLine, pointInUsgsBounds } from './map';
+import { fitNortheastHomeView } from './map-view';
+
+test('Northeast home bounds frame NY and New England without Michigan', () => {
+  const [west, south, east, north] = NORTHEAST_VIEW_BOUNDS;
+  assert.ok(west > -78 && west < -75, 'West edge should be near Hudson/PA, not Michigan');
+  assert.ok(east > -71 && east < -69, 'East edge should be Maine or Cape Cod');
+  assert.ok(south > 40 && south < 41, 'South edge should include NYC / NJ');
+  assert.ok(north > 45 && north < 46.5, 'North edge should reach the Whites');
+  assert.ok(west <= -74.5 && east >= -73, 'Adirondacks sit inside');
+  assert.ok(south <= 44.1 && north >= 44.2);
+});
+
+test('pointInUsgsBounds distinguishes Scotland from the Adirondacks', () => {
+  assert.equal(pointInUsgsBounds(-73.924, 44.112), true);
+  assert.equal(pointInUsgsBounds(-4.2, 57.5), false);
+});
+
+test('map credit follows USGS vs OpenFreeMap fallback', () => {
+  const us = { lng: -73.9, lat: 44.1 };
+  const uk = { lng: -5, lat: 57.5 };
+  assert.match(mapCreditLine('satellite', us), /USGS/);
+  assert.match(mapCreditLine('satellite', us), /OpenFreeMap/);
+  assert.equal(mapCreditLine('satellite', uk), OPENFREEMAP_ATTRIBUTION);
+  assert.match(mapCreditLine('hybrid', uk), /OpenFreeMap/);
+  assert.doesNotMatch(mapCreditLine('hybrid', uk), /USGS/);
+});
+
+test('fitNortheastHomeView passes padded bounds to the map', () => {
+  let called = false;
+  const map = {
+    fitBounds(bounds: [[number, number], [number, number]], options?: { maxZoom?: number }) {
+      called = true;
+      return map;
+      assert.equal(bounds[0][0], NORTHEAST_VIEW_BOUNDS[0]);
+      assert.equal(bounds[1][1], NORTHEAST_VIEW_BOUNDS[3]);
+      assert.equal(options?.maxZoom, 7);
+    },
+  };
+  fitNortheastHomeView(map as Pick<MlMap, 'fitBounds'>);
+  assert.equal(called, true);
+});

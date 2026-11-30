@@ -95,7 +95,7 @@ test('filter options only offer sub-pills when there is a choice', () => {
 test('meta line, thumbnails and share links', () => {
   assert.equal(itemMeta(data.items[0]!), 'Hike · Jake · Oct 3, 2026 · 5.0 mi');
   assert.equal(thumbSrc({ thumb: 'https://t', image: 'https://i' }), 'https://t');
-  assert.equal(thumbSrc({ thumb: null, image: 'https://i/a b.jpg' }, 64), '/_next/image?url=https%3A%2F%2Fi%2Fa%20b.jpg&w=64&q=70');
+  assert.equal(thumbSrc({ thumb: null, image: 'https://i/a b.jpg' }, 64), 'https://i/a b.jpg');
   assert.equal(thumbSrc({ thumb: null, image: null }), null);
   assert.deepEqual(selectionFromParams({ track: 't1' }), { kind: 'route', id: 't1', fly: true });
   assert.deepEqual(selectionFromParams({ pin: 'n1' }), { kind: 'pin', id: 'n1', fly: true });

@@ -14,12 +14,24 @@ import {
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
-  MAP_CENTER,
+  MAP_LOADING_BACKGROUND,
   OPENFREEMAP_STYLE_URL,
   TERRAIN_ATTRIBUTION,
+  USGS_IMAGERY_TILES,
+  USGS_TOPO_TILES,
+  mapCreditLine,
   type BasemapId,
 } from '@/lib/map';
-import { styleForBasemap } from '@/lib/map-style';
+import { fitNortheastHomeView } from '@/lib/map-view';
+import { ensureContourDem } from '@/lib/map-contour';
+import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
+import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
+import {
+  ensureUsgsRasterOnMap,
+  hybridBasemapWithoutLabels,
+  styleForBasemap,
+  usgsRasterOnlyStyle,
+} from '@/lib/map-style';
 import { canUseWebGl2 } from '@/lib/map-webgl';
 import { nearestTrack, type TrackCandidate } from '@/lib/nearest-line';
 import {
@@ -83,21 +95,33 @@ const SKY = {
   'fog-ground-blend': 0.2,
 } as const;
 
-const styleCache = new Map<BasemapId, Promise<StyleSpecification | string>>();
+const libertyStyleCache = new Map<BasemapId, StyleSpecification>();
 
-/** The basemap style. Standard is OpenFreeMap as is; the others swap in USGS rasters (fetched once). */
+const terrainTileUrl = () => `${window.location.origin}/api/terrain/{z}/{x}/{y}`;
+
+/** Fetches OpenFreeMap once, then composes Satellite / Topo / Hybrid. */
 function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> {
-  if (basemap === 'standard') return Promise.resolve(OPENFREEMAP_STYLE_URL);
-  const cached = styleCache.get(basemap);
-  if (cached) return cached;
+  const terrainTiles = terrainTileUrl();
   const next = fetch(OPENFREEMAP_STYLE_URL)
-    .then((response) => response.json() as Promise<StyleSpecification>)
-    .then((raw) => styleForBasemap(raw as never, basemap) as unknown as StyleSpecification)
+    .then((response) => {
+      if (!response.ok) throw new Error(`OpenFreeMap ${response.status}`);
+      return response.json() as Promise<StyleSpecification>;
+    })
+    .then((raw) => {
+      libertyStyleCache.set(basemap, raw);
+      const sharedDem =
+        basemap === 'hybrid' ? ensureContourDem(terrainTiles).sharedDemProtocolUrl : undefined;
+      return styleForBasemap(raw as never, basemap, terrainTiles, sharedDem) as unknown as StyleSpecification;
+    })
     .catch(() => {
-      styleCache.delete(basemap);
+      if (basemap === 'hybrid') {
+        const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
+        return hybridBasemapWithoutLabels(terrainTiles, sharedDem) as unknown as StyleSpecification;
+      }
+      if (basemap === 'topo') return usgsRasterOnlyStyle(USGS_TOPO_TILES) as unknown as StyleSpecification;
+      if (basemap === 'satellite') return usgsRasterOnlyStyle(USGS_IMAGERY_TILES) as unknown as StyleSpecification;
       return OPENFREEMAP_STYLE_URL;
     });
-  styleCache.set(basemap, next);
   return next;
 }
 
@@ -171,11 +195,11 @@ function applyTerrain(map: MlMap, on: boolean, ease: boolean) {
         tiles: [`${window.location.origin}/api/terrain/{z}/{x}/{y}`],
         encoding: 'terrarium',
         tileSize: 256,
-        maxzoom: 15,
+        maxzoom: 13,
         attribution: TERRAIN_ATTRIBUTION,
       });
     }
-    map.setTerrain({ source: DEM, exaggeration: 1.4 });
+    map.setTerrain({ source: DEM, exaggeration: 1.05 });
     map.setSky(SKY);
     if (ease) map.easeTo({ pitch: TILT_PITCH, duration: 900 });
     return;
@@ -325,17 +349,14 @@ function renderMarkers(map: MlMap, ctx: MarkerCtx, markers: Map<string, Marker>,
   });
 }
 
-function fitAll(map: MlMap, data: ExploreData, items: MapItem[]) {
-  const bounds = new LngLatBounds();
-  for (const item of items) {
-    bounds.extend([item.lng, item.lat]);
-    if (item.kind === 'route') for (const coord of data.lines.get(item.id) ?? []) bounds.extend(coord);
-  }
-  if (bounds.isEmpty()) {
-    map.jumpTo({ center: [MAP_CENTER.lng, MAP_CENTER.lat], zoom: 7 });
-    return;
-  }
-  map.fitBounds(bounds, { padding: 64, maxZoom: 12, duration: 0 });
+function syncAttribution(map: MlMap, basemap: BasemapId, threeD: boolean) {
+  const inner = map.getContainer().querySelector('.maplibregl-ctrl-attrib-inner');
+  if (!inner) return;
+  inner.textContent = mapCreditLine(basemap, map.getCenter(), { terrain3d: threeD });
+}
+
+function openDefaultView(map: MlMap, bottomInset: number) {
+  fitNortheastHomeView(map, bottomInset);
 }
 
 export function ExploreCanvas(props: Props) {
@@ -390,18 +411,43 @@ export function ExploreCanvas(props: Props) {
     try {
       map = new MlMap({
         container,
-        // A non-standard basemap is swapped in right away (see the basemap effect), so start blank.
-        style: latest.current.basemap === 'standard' ? OPENFREEMAP_STYLE_URL : { version: 8, sources: {}, layers: [] },
-        center: [MAP_CENTER.lng, MAP_CENTER.lat],
-        zoom: 7,
+        // The basemap effect swaps in the composed style immediately after mount.
+        style: {
+          version: 8,
+          sources: {},
+          layers: [{ id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } }],
+        },
+        center: [-73.2, 42.85],
+        zoom: 6.5,
         maxPitch: 80,
         attributionControl: { compact: true },
+        transformRequest: (url, resourceType) => usgsRasterTransformRequest(url, resourceType) ?? { url },
       });
     } catch {
       latest.current.onMapError();
       return;
     }
     mapRef.current = map;
+    map.setRenderWorldCopies(false);
+    const syncHybridPerf = () => {
+      const steep = map.getPitch() > 22;
+      const visibility = steep ? 'none' : 'visible';
+      for (const layer of map.getStyle().layers ?? []) {
+        const { id } = layer;
+        if (
+          id.startsWith('bannquet-contour') ||
+          id.startsWith('bannquet-hybrid-osm-') ||
+          id === 'bannquet-hybrid-trails' ||
+          id === 'bannquet-hybrid-catalog-peaks'
+        ) {
+          if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visibility);
+        }
+      }
+      if (map.getLayer('bannquet-hillshade')) {
+        map.setLayoutProperty('bannquet-hillshade', 'visibility', steep ? 'none' : 'visible');
+      }
+    };
+    map.on('pitch', syncHybridPerf);
     map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
     map.on('error', (event) => {
       const msg = event.error?.message ?? String(event.error ?? '');
@@ -411,17 +457,42 @@ export function ExploreCanvas(props: Props) {
     let firstLoad = true;
     map.on('style.load', () => {
       const p = latest.current;
+      try {
+        ensureUsgsRasterOnMap(map, p.basemap);
+      } catch {
+        /* basemap layers optional until raster is added */
+      }
+      if (p.basemap === 'hybrid') {
+        const runOverlays = () => {
+          try {
+            applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleCache.get('hybrid') ?? null);
+          } catch {
+            /* imagery + hillshade still show */
+          }
+        };
+        runOverlays();
+        map.once('idle', runOverlays);
+      }
       addOverlay(map, p.lines, p.threeD);
       selectedRouteRef.current = null;
       syncSelectedRoute(map, p.selection);
       readyRef.current = true;
+      syncAttribution(map, p.basemap, p.threeD);
+      map.once('idle', () => {
+        try {
+          ensureUsgsRasterOnMap(map, latest.current.basemap);
+        } catch {
+          /* optional */
+        }
+        syncAttribution(map, latest.current.basemap, latest.current.threeD);
+      });
       if (!firstLoad) return;
       firstLoad = false;
       renderMarkers(map, markerCtx(), markersRef.current, true);
       if (p.selection && findItem(p.data, p.selection)) {
         focusSelection(map, p.data, { ...p.selection, fly: true }, 0, p.bottomInset);
       } else {
-        fitAll(map, p.data, p.items);
+        openDefaultView(map, p.bottomInset);
       }
       // Room to look around, but not to drift off into empty ocean.
       const limit = panLimit(p.data.items.map((item) => [item.lng, item.lat] as [number, number]));
@@ -458,7 +529,11 @@ export function ExploreCanvas(props: Props) {
       const hovering = map.queryRenderedFeatures(event.point, { layers: ['explore-route-hit'] }).length > 0;
       map.getCanvas().style.cursor = hovering ? 'pointer' : '';
     });
-    map.on('moveend', () => renderMarkers(map, markerCtx(), markersRef.current, false));
+    map.on('moveend', () => {
+      renderMarkers(map, markerCtx(), markersRef.current, false);
+      const now = latest.current;
+      syncAttribution(map, now.basemap, now.threeD);
+    });
     map.on('dragstart', (event) => {
       if (event.originalEvent) latest.current.onUserPan();
     });
@@ -485,25 +560,35 @@ export function ExploreCanvas(props: Props) {
   }, []);
 
   // Basemap.
-  const firstBasemap = useRef(true);
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    if (firstBasemap.current && basemap === 'standard') {
-      firstBasemap.current = false;
-      return;
-    }
-    firstBasemap.current = false;
     let cancelled = false;
     void basemapStyle(basemap).then((style) => {
       if (cancelled || !mapRef.current) return;
       readyRef.current = false;
-      map.setStyle(style);
+      map.setStyle(style, { diff: false });
+      if (basemap === 'hybrid') {
+        map.once('style.load', () => {
+          if (cancelled || !mapRef.current) return;
+          try {
+            applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleCache.get('hybrid') ?? null);
+          } catch {
+            /* overlays optional */
+          }
+        });
+      }
     });
     return () => {
       cancelled = true;
     };
   }, [basemap]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current) return;
+    syncAttribution(map, basemap, threeD);
+  }, [basemap, threeD]);
 
   // 3D.
   const firstThreeD = useRef(true);
@@ -518,7 +603,8 @@ export function ExploreCanvas(props: Props) {
     gestureRef.current = false;
     if (threeD) applyTerrain(map, true, ease);
     else applyTerrain(map, false, true);
-  }, [threeD]);
+    syncAttribution(map, basemap, threeD);
+  }, [threeD, basemap]);
 
   // Lines and markers follow the pills.
   useEffect(() => {

@@ -7,6 +7,7 @@ import { createPinAction, deletePinAction, updatePinAction } from '@/app/pins/ac
 import { PhotoFields } from '@/components/posts/PhotoFields';
 import type { UploadedPhoto } from '@/components/posts/prepare-photo';
 import { TrashButton } from '@/components/delete/ConfirmDelete';
+import { PublicPostNotice } from '@/components/hub/PublicPostNotice';
 import { SubmitButton } from '@/components/ui/SubmitButton';
 import { NEUTRAL_PIN_COLOR } from '@/lib/map';
 import { PIN_KINDS, PIN_KIND_LABELS, type PinKind } from '@/lib/pin-kinds';
@@ -192,6 +193,7 @@ export function PinForm({
       ) : null}
       <PhotoFields photos={photos} onChange={onPhotos} onBusy={setPhotoBusy} />
       {state?.error ? <p className="text-sm font-bold text-red-700">{state.error}</p> : null}
+      {!initial ? <PublicPostNotice /> : null}
       <SubmitButton
         kind={adminPower ? 'admin' : 'green'}
         pendingLabel="Saving…"
