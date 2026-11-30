@@ -1,0 +1,30 @@
+{
+ "geometry": {
+  "type": "Point",
+  "coordinates": [
+   -74.11343,
+   42.17071
+  ]
+ },
+ "type": "Feature",
+ "properties": {
+  "stid": "TANN",
+  "number": 108,
+  "name": "Tannersville",
+  "lat": 42.17071,
+  "lon": -74.11343,
+  "elev": 711.373,
+  "city": "Tannersville",
+  "county": "Greene",
+  "distance": 3.3,
+  "direction": "SSE",
+  "commissioned": 1485981000000,
+  "decommissioned": null,
+  "state": "NY",
+  "climate_division": 2,
+  "climate_division_name": "Eastern Plateau",
+  "wfo": "ALY",
+  "wfo_name": "Albany, NY",
+  "weburl": "https://nysmesonet.org/weather/#?network=nysm&stid=TANN"
+ }
+}

@@ -65,7 +65,7 @@ export function ConditionsReport({
       {hasMeasured ? (
         <Card title={`All stations (${report.stations.length})`}>
           <p className="text-xs text-ink-2">
-            Sorted by elevation. Click a station to see its own reading at the source. Filter by type to see just the
+            Sorted by elevation. Click a station for everything its source reports; the Source column links to the source itself. Filter by type to see just the
             summits, the mountainside stations, or the towns and valleys.
           </p>
           <StationsTable stations={report.stations} />

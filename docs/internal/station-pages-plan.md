@@ -85,6 +85,8 @@ The Conditions table keeps only the core columns. The headline numbers still ign
 
 ## 3. Steps
 
+**Status (2026-11-30): steps 1 to 4 are built.** Parsers in `src/lib/mountain-weather/station-fields/` (one per source, with a contract test and a real fixture each, in `fixtures/stations/`), `station-directory.ts` (unique ids), `station-snapshot.ts` (fetch and parse, raw responses kept), page `/weather/stations/[id]`, and the Conditions table links to it. The Whiteface summit fixture is synthetic until the feed returns. Still open: the `/weather/stations` index (decided: the Conditions table is enough), history graphs, "places near this station".
+
 1. **Field shape and NWS adapter.** Add `StationField` and `StationSnapshot`; adapt the NWS reader's existing fields. Page for NWS stations only. Table links to the page for those.
 2. **MWO and NY Mesonet.** Full field parsers with fixtures from the real feeds (the code already has small ones). Station metadata for MWO comes with the feed; for NYSM it comes from `api.nysmesonet.org/meta/geoinfo/index.php/geojson/nysm`.
 3. **Saddleback and Whiteface summit.** Field parsers. Whiteface stays "not reporting" until its feed returns; the page says so plainly.
