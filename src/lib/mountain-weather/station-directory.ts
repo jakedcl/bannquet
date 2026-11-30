@@ -58,6 +58,11 @@ export function stationDirectory(): StationEntry[] {
   return entries;
 }
 
+/** The page id for a station name, for linking a name in a list (names are unique; a test checks). */
+export function stationIdForName(name: string): string | null {
+  return stationDirectory().find((entry) => entry.name === name)?.id ?? null;
+}
+
 export function findStation(id: string): StationEntry | null {
   const wanted = id.toUpperCase();
   return stationDirectory().find((entry) => entry.id.toUpperCase() === wanted) ?? null;

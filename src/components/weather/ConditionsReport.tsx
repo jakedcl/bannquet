@@ -3,6 +3,8 @@ import { StationsTable } from '@/components/weather/StationsTable';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
+import { stationIdForName } from '@/lib/mountain-weather/station-directory';
+import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { formatObservationAge } from '@/lib/mountain-weather/format-display';
 import { MWO_MESONET_PAGE } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import { NYS_MESONET_PAGE } from '@/lib/mountain-weather/readers/nys-mesonet';
@@ -117,7 +119,22 @@ export function ConditionsReport({
 
       {missing.length > 0 ? (
         <Notice>
-          Not reporting right now ({missing.length} of {report.attempted}): {missing.join(', ')}.
+          Not reporting right now ({missing.length} of {report.attempted}):{' '}
+          {missing.map((name, index) => {
+            const id = stationIdForName(name);
+            return (
+              <span key={name}>
+                {id ? (
+                  <Link href={stationPagePath(id)} className="underline">
+                    {name}
+                  </Link>
+                ) : (
+                  name
+                )}
+                {index < missing.length - 1 ? ', ' : '.'}
+              </span>
+            );
+          })}
         </Notice>
       ) : null}
     </div>
