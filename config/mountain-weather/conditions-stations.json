@@ -2,12 +2,10 @@
   "note": "Hand-kept. Which weather stations the Conditions page and the home ticker use, and what each one is called. A station is named for the place it is in (a town, or the mountain it is on), never for a peak it is merely the nearest reading to. Edit by hand; nothing regenerates this file. Every bound station in station-bindings.json must be either named or excluded (a test checks this).",
   "summit": [
     "KMWN",
-    "A3672",
     "MMNV1"
   ],
   "names": {
     "KMWN": "Mount Washington (NWS station)",
-    "A3672": "Cadillac Mountain",
     "MMNV1": "Mount Mansfield",
     "KSLK": "Saranac Lake",
     "KPBG": "Plattsburgh",
@@ -48,10 +46,11 @@
     "WRSV1": "Waterbury Reservoir: a reservoir gauge",
     "OSLN3": "Ossipee Lake: a lake gauge, listed at an impossible 4,192 ft",
     "K1P1": "Plymouth airport: sends wind only, no temperature in the last week",
-    "A4090": "Whiteface summit: NWS publishes nothing for it. The ASRC summit station (below) replaces it."
+    "A4090": "Whiteface summit: NWS publishes nothing for it. The ASRC summit station (below) replaces it.",
+    "A3672": "Cadillac Mountain summit: NWS lists the station but publishes nothing for it, and no other source was found. Removed from Conditions."
   },
   "extraNws": {
-    "note": "NWS stations that are not bound to any place page but are worth showing here. Elevation is from the NWS station catalog.",
+    "note": "NWS stations that are not bound to any place page but are worth showing here. Elevation is shown only where two sources agree (the NWS catalog and the IEM or USGS ground elevation); Vermont and New Hampshire road-weather stations (VT0xx, NHxxx) have no NWS station record, so most have no elevation. Names of road stations say the road.",
     "UVM04": {
       "name": "Mount Mansfield west side (UVM)",
       "tag": "Mountainside",
@@ -62,13 +61,102 @@
       "name": "Mount Mansfield east side (UVM)",
       "tag": "Mountainside",
       "state": "VT",
-      "elevationFt": 2840
+      "elevationFt": 2877
     },
     "ANPM1": {
       "name": "Acadia National Park",
       "tag": "Weather station",
       "state": "ME",
       "elevationFt": 463
+    },
+    "VT028": {
+      "name": "Buels Gore (Route 17)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT040": {
+      "name": "Westfield (Route 242)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 2204
+    },
+    "VT023": {
+      "name": "Winhall (Route 11)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT014": {
+      "name": "Woodford",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT035": {
+      "name": "Mendon Mountain (Route 4)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT022": {
+      "name": "Jay (Route 105)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT038": {
+      "name": "Topsham (Route 302)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 1850
+    },
+    "VT033": {
+      "name": "Sheffield (I-91)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "VT021": {
+      "name": "Mount Holly (Route 103)",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "NHLRV": {
+      "name": "Lost River (Route 112)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1827
+    },
+    "NHFN1": {
+      "name": "Franconia Notch (I-93)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1775
+    },
+    "LICN3": {
+      "name": "Lincoln",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 875
+    },
+    "LNCN3": {
+      "name": "Lancaster",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 898
+    },
+    "RNLM1": {
+      "name": "Rangeley (NEPP site)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1771
+    },
+    "STZM1": {
+      "name": "Saint Zacharie",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1800
+    },
+    "PSFM1": {
+      "name": "Rockwood (Pittston Farm)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 1085
     }
   },
   "mesonet": {
@@ -288,6 +376,65 @@
       "name": "Saddleback top of Rangeley Express",
       "tag": "Mountainside",
       "state": "ME"
+    }
+  },
+  "ambient": {
+    "MRG-BASE": {
+      "slug": "701991bf51eed258385b8d3e2c86f2d6",
+      "name": "Mad River Glen base area",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "MRG-BIRDCAGE": {
+      "slug": "fbd46773876e89bfdad0c25c7e1352c2",
+      "name": "Mad River Glen Birdcage",
+      "tag": "Weather station",
+      "state": "VT"
+    },
+    "MRG-MID": {
+      "slug": "2432919c13b45e08ccb61d55f88ac28d",
+      "name": "Mad River Glen midstation",
+      "tag": "Mountainside",
+      "state": "VT"
+    }
+  },
+  "killington": {
+    "KILL-PEAK": {
+      "resortName": "Killington Peak",
+      "name": "Killington Peak",
+      "tag": "Summit",
+      "state": "VT",
+      "elevationFt": 4241
+    },
+    "KILL-BEAR": {
+      "resortName": "Bear Mountain",
+      "name": "Killington Bear Mountain",
+      "tag": "Mountainside",
+      "state": "VT",
+      "elevationFt": 3262
+    },
+    "KILL-K1": {
+      "resortName": "K-1 Lodge",
+      "name": "Killington K-1 Lodge",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 2500
+    }
+  },
+  "cameras": {
+    "SB-SUMMIT-STAKE": {
+      "name": "Sugarbush summit snow stake camera",
+      "state": "VT",
+      "elevationFt": 3900,
+      "url": "https://sugarbush.com/mountain/webcams",
+      "about": "A camera pointed at a snow stake near the top of Lincoln Peak. Not a weather station: it shows how deep the snow is on a stake, which the resort reads by eye and clears around 7 AM, measuring in the morning and again around 1 PM. It sends no temperature or wind."
+    },
+    "SB-MID-STAKE": {
+      "name": "Sugarbush mid-mountain snow stake camera",
+      "state": "VT",
+      "elevationFt": 3125,
+      "url": "https://sugarbush.com/mountain/webcams",
+      "about": "A camera pointed at a snow stake at mid-mountain on Lincoln Peak. Not a weather station: it shows how deep the snow is on a stake, which the resort reads by eye and clears around 7 AM, measuring in the morning and again around 1 PM. It sends no temperature or wind."
     }
   }
 }

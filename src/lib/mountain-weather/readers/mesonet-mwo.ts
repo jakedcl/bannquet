@@ -34,6 +34,8 @@ export type MesonetStation = {
   windMph: number | null;
   /** Peak gust over the reporting interval. */
   gustMph: number | null;
+  /** Snow depth on the ground, in inches, from the station's snow sensor. Null when it has none. */
+  snowDepthIn: number | null;
 };
 
 type RawSensor = { value?: unknown; qa_flag?: unknown };
@@ -71,6 +73,12 @@ function toMph(reading: { value: number; unit: string } | null): number | null {
   return null;
 }
 
+/** Snow depth arrives in millimetres. */
+function toInches(reading: { value: number; unit: string } | null): number | null {
+  if (!reading || reading.unit !== 'mm') return null;
+  return Math.max(0, round1(reading.value / 25.4));
+}
+
 function toF(reading: { value: number; unit: string } | null): number | null {
   if (!reading || reading.unit !== 'degC') return null;
   return round1(reading.value * 1.8 + 32);
@@ -95,6 +103,7 @@ export function parseMesonetLatest(jsonText: string): MesonetStation[] {
       tempF: toF(firstGoodValue(measurements, 'air_temperature')),
       windMph: toMph(firstGoodValue(measurements, 'wind_speed')),
       gustMph: toMph(firstGoodValue(measurements, 'wind_speed_peak')),
+      snowDepthIn: toInches(firstGoodValue(measurements, 'snow_depth')),
     });
   }
   return out;

@@ -3,6 +3,8 @@ import { StationsTable } from '@/components/weather/StationsTable';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
+import { stationIdForName } from '@/lib/mountain-weather/station-directory';
+import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { formatObservationAge } from '@/lib/mountain-weather/format-display';
 import { MWO_MESONET_PAGE } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import { NYS_MESONET_PAGE } from '@/lib/mountain-weather/readers/nys-mesonet';
@@ -19,6 +21,8 @@ export function ConditionsReport({
   const hasNysMesonet = report.stations.some((station) => station.source === 'NYSM');
   const hasAsrc = report.stations.some((station) => station.source === 'ASRC');
   const hasSaddleback = report.stations.some((station) => station.source === 'WEATHERLINK');
+  const hasMrg = report.stations.some((station) => station.source === 'AMBIENT');
+  const hasResortPage = report.stations.some((station) => station.source === 'RESORT');
   const hasMeasured = report.stations.length > 0 && report.stats.length > 0;
   const missing = report.missing ?? [];
 
@@ -40,7 +44,7 @@ export function ConditionsReport({
             {report.stats.map((stat) => (
               <li key={stat.label}>
                 <span className="font-bold">{stat.label}:</span> {stat.value}
-                <span className="text-ink-2"> @ {stat.location}</span>
+                <span className="text-ink-2">{stat.stationId ? ' @ ' : ' '}{stat.location}</span>
                 {stat.stationId ? (
                   <span className="text-ink-2">
                     {' '}
@@ -65,7 +69,7 @@ export function ConditionsReport({
       {hasMeasured ? (
         <Card title={`All stations (${report.stations.length})`}>
           <p className="text-xs text-ink-2">
-            Sorted by elevation. Click a station to see its own reading at the source. Filter by type to see just the
+            Sorted by elevation. Click a station for everything its source reports; the Source column links to the source itself. Filter by type to see just the
             summits, the mountainside stations, or the towns and valleys.
           </p>
           <StationsTable stations={report.stations} />
@@ -89,6 +93,13 @@ export function ConditionsReport({
         </p>
       ) : null}
 
+      {hasMrg || hasResortPage ? (
+        <p className="text-xs text-ink-2">
+          {hasMrg ? "Mad River Glen's stations are the resort's own public Ambient Weather stations. " : ''}
+          {hasResortPage ? 'Killington temperatures are read from the resort\'s mountain report page and carry no time stamp, so they never count in the numbers above. Snow stake cameras have no readings.' : ''}
+        </p>
+      ) : null}
+
       {hasAsrc || hasSaddleback ? (
         <p className="text-xs text-ink-2">
           {hasAsrc ? 'Whiteface summit from the Atmospheric Sciences Research Center, University at Albany. ' : ''}
@@ -108,7 +119,22 @@ export function ConditionsReport({
 
       {missing.length > 0 ? (
         <Notice>
-          Not reporting right now ({missing.length} of {report.attempted}): {missing.join(', ')}.
+          Not reporting right now ({missing.length} of {report.attempted}):{' '}
+          {missing.map((name, index) => {
+            const id = stationIdForName(name);
+            return (
+              <span key={name}>
+                {id ? (
+                  <Link href={stationPagePath(id)} className="underline">
+                    {name}
+                  </Link>
+                ) : (
+                  name
+                )}
+                {index < missing.length - 1 ? ', ' : '.'}
+              </span>
+            );
+          })}
         </Notice>
       ) : null}
     </div>

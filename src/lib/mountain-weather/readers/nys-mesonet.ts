@@ -38,6 +38,8 @@ export type NysMesonetReading = {
   windMph: number | null;
   /** The strongest wind in the reporting interval. */
   gustMph: number | null;
+  /** Snow depth on the ground in inches; null when the station sends none. */
+  snowDepthIn: number | null;
 };
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -76,6 +78,7 @@ export function parseNysMesonetCsv(text: string): NysMesonetReading {
     tempF: tempC === null ? null : round1(tempC * 1.8 + 32),
     windMph: windMps === null ? null : round1(windMps * 2.236936),
     gustMph: gustMps === null ? null : round1(gustMps * 2.236936),
+    snowDepthIn: numberOrNull(at('snow_depth')),
   };
 }
 
