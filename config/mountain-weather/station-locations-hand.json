@@ -1,0 +1,27 @@
+{
+  "note": "Stations whose operator publishes no coordinates. A location is here only with a stated basis; every one is approximate. A station with none of these is listed under 'none' and has no pin until someone places it.",
+  "stations": {
+    "WFMS": {
+      "lat": 44.3659,
+      "lon": -73.9031,
+      "elevationFt": 4867,
+      "basis": "The summit coordinates of Whiteface Mountain in Bannquet's places list. The UAlbany station sits on the summit but its feed gives no coordinates.",
+      "approximate": true
+    },
+    "KILL-PEAK": {
+      "lat": 43.6045,
+      "lon": -72.8201,
+      "elevationFt": 4241,
+      "basis": "The summit coordinates of Killington Peak in Bannquet's places list. The resort page gives no coordinates for its sensor.",
+      "approximate": true
+    }
+  },
+  "none": {
+    "SDBK-SUMMIT": "Saddleback's WeatherLink page gives no coordinates, and Saddleback is not in the places list.",
+    "SDBK-TOP": "Top of the Rangeley Express: no coordinates published.",
+    "KILL-BEAR": "Killington's page gives no coordinates for the Bear Mountain sensor.",
+    "KILL-K1": "Killington's page gives no coordinates for the K-1 Lodge sensor.",
+    "SB-SUMMIT-STAKE": "A camera on a snow stake near the top of Lincoln Peak: no coordinates published.",
+    "SB-MID-STAKE": "A camera on a snow stake at mid-mountain on Lincoln Peak: no coordinates published."
+  }
+}
