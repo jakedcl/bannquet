@@ -14,14 +14,44 @@
       "elevationFt": 4241,
       "basis": "The summit coordinates of Killington Peak in Bannquet's places list. The resort page gives no coordinates for its sensor.",
       "approximate": true
+    },
+    "SDBK-SUMMIT": {
+      "lat": 44.9369,
+      "lon": -70.50314,
+      "elevationFt": 4015,
+      "basis": "Placed by Bannquet's owner on a map (Saddleback summit station); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
+    },
+    "SDBK-TOP": {
+      "lat": 44.93613,
+      "lon": -70.51688,
+      "elevationFt": 3608,
+      "basis": "Placed by Bannquet's owner on a map (top of the Rangeley Express); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
+    },
+    "KILL-K1": {
+      "lat": 43.6171,
+      "lon": -72.8029,
+      "elevationFt": 2500,
+      "basis": "Placed by Bannquet's owner on a map (K-1 Lodge); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
+    },
+    "SB-SUMMIT-STAKE": {
+      "lat": 44.12759,
+      "lon": -72.92845,
+      "elevationFt": 3922,
+      "basis": "Placed by Bannquet's owner on a map (Lincoln Peak summit; the resort says only that the stake is near the top); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
+    },
+    "SB-MID-STAKE": {
+      "lat": 44.12851,
+      "lon": -72.91573,
+      "elevationFt": 3117,
+      "basis": "Placed by Bannquet's owner on a map (near Allyn's Lodge, where the resort says the stake is); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
     }
   },
   "none": {
-    "SDBK-SUMMIT": "Saddleback's WeatherLink page gives no coordinates, and Saddleback is not in the places list.",
-    "SDBK-TOP": "Top of the Rangeley Express: no coordinates published.",
-    "KILL-BEAR": "Killington's page gives no coordinates for the Bear Mountain sensor.",
-    "KILL-K1": "Killington's page gives no coordinates for the K-1 Lodge sensor.",
-    "SB-SUMMIT-STAKE": "A camera on a snow stake near the top of Lincoln Peak: no coordinates published.",
-    "SB-MID-STAKE": "A camera on a snow stake at mid-mountain on Lincoln Peak: no coordinates published."
+    "KILL-BEAR": "The owner's pin is at about 2,078 ft, but Killington lists the sensor at 3,262 ft (near the top of Bear Mountain). Held until the right spot is confirmed."
   }
 }
