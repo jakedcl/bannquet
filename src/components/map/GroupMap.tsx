@@ -38,6 +38,13 @@ import { LayersIcon } from '@/components/hub/Icons';
 import { leafFromProps, leafMeta, type MapLeaf } from '@/lib/map-leaf';
 import type { MapFeatureCollection } from '@/lib/posts';
 import { canUseWebGl2 } from '@/lib/map-webgl';
+import {
+  mapPinDotFill,
+  mapPinDotHitRadius,
+  mapPinDotRadius,
+  mapPinDotStrokeWidth,
+} from '@/lib/map-pin-dot';
+import { groupMapRouteLineWidth } from '@/lib/map-route-line-width';
 
 type Leaf = MapLeaf;
 
@@ -219,7 +226,7 @@ export default function GroupMap({
     map.on('click', (event) => {
       if (preview) return;
       const pick = onPickRef.current;
-      const layers = ['clusters', 'pins', 'pin-markers', 'routes'].filter((id) => Boolean(map.getLayer(id)));
+      const layers = ['clusters', 'pins', 'pin-dots', 'pin-dots-hit', 'routes'].filter((id) => Boolean(map.getLayer(id)));
       const hits = layers.length > 0 ? map.queryRenderedFeatures(event.point, { layers }) : [];
       if (!pickingRef.current && hits.length === 0) onSelectRef.current?.(null);
       if (!pickingRef.current || !pick) return;
@@ -307,7 +314,8 @@ export default function GroupMap({
       if (map.getLayer('routes')) map.removeLayer('routes');
       if (map.getLayer('cluster-count')) map.removeLayer('cluster-count');
       if (map.getLayer('clusters')) map.removeLayer('clusters');
-      if (map.getLayer('pin-markers')) map.removeLayer('pin-markers');
+      if (map.getLayer('pin-dots-hit')) map.removeLayer('pin-dots-hit');
+      if (map.getLayer('pin-dots')) map.removeLayer('pin-dots');
       if (map.getLayer('pins')) map.removeLayer('pins');
       if (map.getSource('routes')) map.removeSource('routes');
       if (map.getSource('places')) map.removeSource('places');
@@ -343,7 +351,7 @@ export default function GroupMap({
         source: 'routes',
         filter: ['==', ['geometry-type'], 'LineString'],
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-opacity': 0.9 },
+        paint: { 'line-color': ['get', 'color'], 'line-width': groupMapRouteLineWidth(), 'line-opacity': 0.9 },
       });
       map.addSource('places', {
         type: 'geojson',
@@ -389,22 +397,22 @@ export default function GroupMap({
         },
       });
       map.addLayer({
-        id: 'pin-markers',
-        type: 'symbol',
+        id: 'pin-dots-hit',
+        type: 'circle',
         source: 'places',
         filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'kind'], 'pin']],
-        layout: {
-          'text-field': '▼',
-          'text-font': ['Noto Sans Bold'],
-          'text-size': 22,
-          'text-anchor': 'bottom',
-          'text-allow-overlap': true,
-          'text-ignore-placement': true,
-        },
+        paint: { 'circle-radius': mapPinDotHitRadius(), 'circle-opacity': 0, 'circle-color': '#000000' },
+      });
+      map.addLayer({
+        id: 'pin-dots',
+        type: 'circle',
+        source: 'places',
+        filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'kind'], 'pin']],
         paint: {
-          'text-color': ['get', 'color'],
-          'text-halo-color': '#ffffff',
-          'text-halo-width': 1.5,
+          'circle-color': mapPinDotFill(),
+          'circle-radius': mapPinDotRadius(),
+          'circle-stroke-width': mapPinDotStrokeWidth(),
+          'circle-stroke-color': '#ffffff',
         },
       });
       if (preview) fitPins(map, pointsRef.current);
@@ -469,14 +477,14 @@ export default function GroupMap({
     }
     map.on('click', 'clusters', onCluster);
     map.on('click', 'pins', onPin);
-    map.on('click', 'pin-markers', onPin);
+    map.on('click', 'pin-dots-hit', onPin);
     map.on('click', 'routes', onRoute);
     map.on('mouseenter', 'clusters', () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'clusters', () => { map.getCanvas().style.cursor = picking ? 'crosshair' : ''; });
     map.on('mouseenter', 'pins', () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'pins', () => { map.getCanvas().style.cursor = picking ? 'crosshair' : ''; });
-    map.on('mouseenter', 'pin-markers', () => { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', 'pin-markers', () => { map.getCanvas().style.cursor = picking ? 'crosshair' : ''; });
+    map.on('mouseenter', 'pin-dots-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', 'pin-dots-hit', () => { map.getCanvas().style.cursor = picking ? 'crosshair' : ''; });
     map.on('mouseenter', 'routes', () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'routes', () => { map.getCanvas().style.cursor = picking ? 'crosshair' : ''; });
 
@@ -485,7 +493,7 @@ export default function GroupMap({
       map.off('style.load', draw);
       map.off('click', 'clusters', onCluster);
       map.off('click', 'pins', onPin);
-      map.off('click', 'pin-markers', onPin);
+      map.off('click', 'pin-dots-hit', onPin);
       map.off('click', 'routes', onRoute);
     };
   }, [terrain, basemap, picking, preview, mapFailed]);
