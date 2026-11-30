@@ -34,7 +34,6 @@ const POINTS: MapFeatureCollection = {
     point(-74.4, 44.4, { kind: 'pin', title: 'Trailhead lot', who: 'Ana', date: '2026-07-01', category: 'Parking', href: '/pins/n2' }),
     // Duplicates and unknown kinds are dropped.
     point(-74.4, 44.4, { kind: 'pin', title: 'Trailhead lot', who: 'Ana', category: 'Parking', href: '/pins/n2' }),
-    point(-74.5, 44.5, { kind: 'hidden-end', trackId: 't1' }),
   ],
 };
 
@@ -42,7 +41,6 @@ const LINES: MapFeatureCollection = {
   type: 'FeatureCollection',
   features: [
     { type: 'Feature', geometry: { type: 'LineString', coordinates: [[-74, 44], [-74.01, 44.01]] }, properties: { trackId: 't1' } },
-    point(-74, 44, { kind: 'hidden-end', trackId: 't1' }),
   ],
 };
 

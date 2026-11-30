@@ -9,7 +9,6 @@ import { NEUTRAL_PIN_COLOR } from '@/lib/map';
 import { isLatLng, isPublicBlobUrl } from '@/lib/photos';
 import { oneAtATime } from '@/lib/dedupe';
 import { markerPointSql, routeCutFromSimpleSql, routeSimpleSql, shownSimplifiedLineSql } from '@/lib/route-privacy-sql';
-import { zoneRadiusAtZoom0 } from '@/lib/route-privacy';
 
 export type MapFeatureCollection = {
   type: 'FeatureCollection';
@@ -93,25 +92,6 @@ function num(value: unknown): number | null {
   if (value == null || value === '') return null;
   const parsed = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(parsed) ? parsed : null;
-}
-
-/** Faded circles over the cut ends of a hidden-ends route. Drawn on the routes layer as points. */
-function hiddenZones(start: unknown, end: unknown, trackId: string): MapFeatureCollection['features'] {
-  return [start, end].flatMap((raw) => {
-    const json = text(raw);
-    if (!json) return [];
-    try {
-      const point = JSON.parse(json) as { type: string; coordinates: [number, number] };
-      if (point.type !== 'Point') return [];
-      return [{
-        type: 'Feature' as const,
-        geometry: { type: 'Point' as const, coordinates: point.coordinates },
-        properties: { kind: 'hidden-end', trackId, zoneRadius: zoneRadiusAtZoom0(point.coordinates[1]) },
-      }];
-    } catch {
-      return [];
-    }
-  });
 }
 
 function colorFor(activity: string | null): string {
@@ -204,8 +184,6 @@ async function selectMapData(
         ST_AsGeoJSON(shown.line, 5) as geojson,
         ST_Y(${markerPointSql()}) as lat,
         ST_X(${markerPointSql()}) as lng,
-        ST_AsGeoJSON(ST_StartPoint(cut.line)) as zone_start,
-        ST_AsGeoJSON(ST_EndPoint(cut.line)) as zone_end,
         t.distance_m, t.elev_gain_m
       from tracks t
       left join users u on u.id = t.user_id
@@ -291,7 +269,6 @@ async function selectMapData(
     } catch {
       continue;
     }
-    lines.push(...hiddenZones(row.zone_start, row.zone_end, id));
   }
 
   for (const row of asRows(photoResult)) {
