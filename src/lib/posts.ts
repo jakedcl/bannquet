@@ -8,7 +8,7 @@ import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
 import { NEUTRAL_PIN_COLOR } from '@/lib/map';
 import { isLatLng, isPublicBlobUrl } from '@/lib/photos';
 import { oneAtATime } from '@/lib/dedupe';
-import { markerPointSql, routeCutSql, shownLineSql } from '@/lib/route-privacy-sql';
+import { markerPointSql, routeCutFromSimpleSql, routeSimpleSql, shownSimplifiedLineSql } from '@/lib/route-privacy-sql';
 import { zoneRadiusAtZoom0 } from '@/lib/route-privacy';
 
 export type MapFeatureCollection = {
@@ -163,15 +163,15 @@ async function viewerOwnsHiddenEnds(viewerId: string): Promise<boolean> {
 }
 
 const loadCachedPublicMapData = unstable_cache(
-  async () => selectMapData(null, null, true),
-  ['map-data-v5'],
+  async () => selectMapData(null, null),
+  ['map-data-v6'],
   { tags: [MAP_TAG] },
 );
 
 /** `viewerId` decides who gets a hidden-ends route in full: only its owner. */
 export async function loadMapData(viewerId: string | null): Promise<MapData> {
   if (viewerId && await viewerOwnsHiddenEnds(viewerId)) {
-    return selectMapData(viewerId, null, false);
+    return selectMapData(viewerId, null);
   }
   return loadCachedPublicMapData();
 }
@@ -182,19 +182,12 @@ export async function loadMapDataNear(
   anchor: MapAnchor,
   radiusM = NEAR_MAP_METERS,
 ): Promise<MapData> {
-  return selectMapData(viewerId, { anchor, radiusM }, false);
-}
-
-function routeLineGeoJsonSql(simplify: boolean) {
-  return simplify
-    ? sql`ST_AsGeoJSON(ST_Simplify(shown.line::geometry, 0.00005), 5)`
-    : sql`ST_AsGeoJSON(shown.line)`;
+  return selectMapData(viewerId, { anchor, radiusM });
 }
 
 async function selectMapData(
   viewerId: string | null,
   near: { anchor: MapAnchor; radiusM: number } | null,
-  simplifyLines: boolean,
 ): Promise<MapData> {
   const db = getDb();
   const { loadPhotoRouteLinksForMap } = await import('@/lib/photo-route-links');
@@ -208,7 +201,7 @@ async function selectMapData(
       select t.id::text as id, t.title, t.activity::text as activity,
         (coalesce(t.started_at, t.created_at) at time zone 'America/New_York')::date::text as trip_date,
         ${whoSql('u')} as who,
-        ${routeLineGeoJsonSql(simplifyLines)} as geojson,
+        ST_AsGeoJSON(shown.line, 5) as geojson,
         ST_Y(${markerPointSql()}) as lat,
         ST_X(${markerPointSql()}) as lng,
         ST_AsGeoJSON(ST_StartPoint(cut.line)) as zone_start,
@@ -216,8 +209,9 @@ async function selectMapData(
         t.distance_m, t.elev_gain_m
       from tracks t
       left join users u on u.id = t.user_id
-      cross join lateral (${routeCutSql()}) cut
-      cross join lateral (select ${shownLineSql(viewerId)} as line) shown
+      cross join lateral (${routeSimpleSql()}) simple
+      cross join lateral (${routeCutFromSimpleSql()}) cut
+      cross join lateral (select ${shownSimplifiedLineSql(viewerId)} as line) shown
       where true${within('t.line')}${within('shown.line::geography')}
     `),
     db.execute(sql`
