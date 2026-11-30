@@ -25,6 +25,12 @@ import {
 import { fitNortheastHomeView } from '@/lib/map-view';
 import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
+import type { FishingMapPlace } from '@/lib/fishing/map-places';
+import type { ParkingArea } from '@/lib/fishing/pfr';
+import { FISHING_INTERACTIVE_LAYER_IDS } from '@/lib/map-layers/fishing-meta';
+import { BACKCOUNTRY_INTERACTIVE_LAYER_IDS } from '@/lib/map-layers/backcountry-meta';
+import { syncBackcountryMapLayer } from '@/lib/map-layers/backcountry';
+import { syncFishingMapLayer } from '@/lib/map-layers/fishing';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
 import {
   ensureUsgsRasterOnMap,
@@ -81,12 +87,17 @@ type Props = {
   onPile: (members: PileMember[]) => void;
   pile: PileMember[] | null;
   basemap: BasemapId;
+  initialView?: { lng: number; lat: number; zoom: number } | null;
+  fishingPlaces: FishingMapPlace[];
+  fishingParking: ParkingArea[];
   threeD: boolean;
   /** The person tilted the map by hand while 3D was off. */
   onThreeDGesture: () => void;
   /** The person dragged the map (not a move the app made). */
   onUserPan: () => void;
   onMapError: () => void;
+  /** Current map zoom (for backcountry zoom hints). */
+  onMapZoom?: (zoom: number) => void;
   /** How much of the bottom of the map the phone sheet covers, so the selection stays clear of it. */
   bottomInset: number;
   /** A spot along the open route (from dragging along its elevation profile). */
@@ -131,7 +142,7 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
         const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
         return hybridBasemapWithoutLabels() as unknown as StyleSpecification;
       }
-      if (basemap === 'topo') return topoRasterOnlyStyle() as unknown as StyleSpecification;
+      if (basemap === 'topo' || basemap === 'fishing' || basemap === 'backcountry') return topoRasterOnlyStyle() as unknown as StyleSpecification;
       if (basemap === 'satellite') return usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as unknown as StyleSpecification;
       return OPENFREEMAP_STYLE_URL;
     });
@@ -389,8 +400,33 @@ function openDefaultView(map: MlMap, bottomInset: number) {
   fitNortheastHomeView(map, bottomInset);
 }
 
+function isBootPlaceholderStyle(map: MlMap): boolean {
+  const layers = map.getStyle().layers ?? [];
+  return layers.length <= 1 && layers.every((layer) => layer.type === 'background');
+}
+
+function fishingLayersOnMap(map: MlMap): string[] {
+  return FISHING_INTERACTIVE_LAYER_IDS.filter((id) => Boolean(map.getLayer(id)));
+}
+
+function clickHitsFishingLayer(map: MlMap, point: { x: number; y: number }): boolean {
+  const layers = fishingLayersOnMap(map);
+  if (layers.length === 0) return false;
+  return map.queryRenderedFeatures([point.x, point.y], { layers }).length > 0;
+}
+
+function backcountryLayersOnMap(map: MlMap): string[] {
+  return BACKCOUNTRY_INTERACTIVE_LAYER_IDS.filter((id) => Boolean(map.getLayer(id)));
+}
+
+function clickHitsBackcountryLayer(map: MlMap, point: { x: number; y: number }): boolean {
+  const layers = backcountryLayersOnMap(map);
+  if (layers.length === 0) return false;
+  return map.queryRenderedFeatures([point.x, point.y], { layers }).length > 0;
+}
+
 export function ExploreCanvas(props: Props) {
-  const { items, lines, selection, highlight, pile, basemap, threeD, bottomInset, scrub } = props;
+  const { items, lines, selection, highlight, pile, basemap, fishingPlaces, fishingParking, threeD, bottomInset, scrub } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const readyRef = useRef(false);
@@ -486,6 +522,7 @@ export function ExploreCanvas(props: Props) {
     let firstLoad = true;
     map.on('style.load', () => {
       const p = latest.current;
+      if (isBootPlaceholderStyle(map)) return;
       try {
         ensureUsgsRasterOnMap(map, p.basemap);
       } catch {
@@ -503,6 +540,16 @@ export function ExploreCanvas(props: Props) {
         map.once('idle', runOverlays);
       }
       addOverlay(map, p.lines, p.threeD);
+      try {
+        syncFishingMapLayer(map, p.basemap === 'fishing', {
+          origin: window.location.origin,
+          places: p.fishingPlaces,
+          parking: p.fishingParking,
+        });
+        syncBackcountryMapLayer(map, p.basemap === 'backcountry', window.location.origin);
+      } catch {
+        /* optional */
+      }
       (map.getSource(PINS) as GeoJSONSource | undefined)?.setData(pinsGeoJson(p.items));
       selectedRouteRef.current = null;
       activePinRef.current = null;
@@ -513,6 +560,12 @@ export function ExploreCanvas(props: Props) {
       map.once('idle', () => {
         try {
           ensureUsgsRasterOnMap(map, latest.current.basemap);
+          syncFishingMapLayer(map, latest.current.basemap === 'fishing', {
+            origin: window.location.origin,
+            places: latest.current.fishingPlaces,
+            parking: latest.current.fishingParking,
+          });
+          syncBackcountryMapLayer(map, latest.current.basemap === 'backcountry', window.location.origin);
         } catch {
           /* optional */
         }
@@ -523,9 +576,12 @@ export function ExploreCanvas(props: Props) {
       renderMarkers(map, markerCtx(), markersRef.current, true);
       if (p.selection && findItem(p.data, p.selection)) {
         focusSelection(map, p.data, { ...p.selection, fly: true }, 0, p.bottomInset);
+      } else if (p.initialView) {
+        map.jumpTo({ center: [p.initialView.lng, p.initialView.lat], zoom: p.initialView.zoom });
       } else {
         openDefaultView(map, p.bottomInset);
       }
+      latest.current.onMapZoom?.(map.getZoom());
       const limit = panLimit(p.data.items.map((item) => [item.lng, item.lat] as [number, number]));
       map.setMaxBounds(limit);
       if (p.threeD) applyTerrain(map, true, true);
@@ -557,6 +613,8 @@ export function ExploreCanvas(props: Props) {
     map.on('click', 'explore-pin-hit', onPinTap);
     map.on('click', (event) => {
       if (map.queryRenderedFeatures(event.point, { layers: ['explore-pin-hit'] }).length > 0) return;
+      if (clickHitsFishingLayer(map, event.point)) return;
+      if (clickHitsBackcountryLayer(map, event.point)) return;
       const p = latest.current;
       const reach = clickReach();
       const hit = nearestTrack(event.point, routeCandidates(map, p.data, event.point, reach), reach);
@@ -578,7 +636,12 @@ export function ExploreCanvas(props: Props) {
       p.onSelect({ kind: 'route', id: hit.id });
     });
     map.on('mousemove', (event) => {
-      const layers = ['explore-route-hit', 'explore-pin-hit'].filter((id) => Boolean(map.getLayer(id)));
+      const layers = [
+        ...fishingLayersOnMap(map),
+        ...backcountryLayersOnMap(map),
+        'explore-route-hit',
+        'explore-pin-hit',
+      ].filter((id) => Boolean(map.getLayer(id)));
       if (layers.length === 0) return;
       const hovering = map.queryRenderedFeatures(event.point, { layers }).length > 0;
       map.getCanvas().style.cursor = hovering ? 'pointer' : '';
@@ -589,6 +652,7 @@ export function ExploreCanvas(props: Props) {
       renderMarkers(map, markerCtx(), markersRef.current, false);
       const now = latest.current;
       syncAttribution(map, now.basemap, now.threeD);
+      now.onMapZoom?.(map.getZoom());
     });
     map.on('dragstart', (event) => {
       if (event.originalEvent) latest.current.onUserPan();
@@ -644,7 +708,17 @@ export function ExploreCanvas(props: Props) {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
     syncAttribution(map, basemap, threeD);
-  }, [basemap, threeD]);
+    try {
+      syncFishingMapLayer(map, basemap === 'fishing', {
+        origin: window.location.origin,
+        places: fishingPlaces,
+        parking: fishingParking,
+      });
+      syncBackcountryMapLayer(map, basemap === 'backcountry', window.location.origin);
+    } catch {
+      /* optional */
+    }
+  }, [basemap, threeD, fishingPlaces, fishingParking]);
 
   // 3D.
   const firstThreeD = useRef(true);

@@ -2,7 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Map as MlMap } from 'maplibre-gl';
 import { NORTHEAST_VIEW_BOUNDS, OPENFREEMAP_ATTRIBUTION, mapCreditLine, pointInUsgsBounds } from './map';
-import { fitNortheastHomeView } from './map-view';
+import { fitNortheastHomeView, mapViewFromSearchParams } from './map-view';
+
+test('mapViewFromSearchParams ignores absent lng/lat/zoom query keys', () => {
+  assert.equal(mapViewFromSearchParams(new URLSearchParams()), null);
+  assert.equal(mapViewFromSearchParams(new URLSearchParams('lng=-73.9&lat=44.1')), null);
+  assert.deepEqual(
+    mapViewFromSearchParams(new URLSearchParams('lng=-73.9&lat=44.1&zoom=8')),
+    { lng: -73.9, lat: 44.1, zoom: 8 },
+  );
+});
 
 test('Northeast home bounds frame NY and New England without Michigan', () => {
   const [west, south, east, north] = NORTHEAST_VIEW_BOUNDS;
@@ -28,6 +37,16 @@ test('map credit lists Esri imagery and OpenFreeMap fallback', () => {
   assert.match(mapCreditLine('satellite', uk), /OpenFreeMap/);
   assert.match(mapCreditLine('hybrid', uk), /Esri/);
   assert.match(mapCreditLine('hybrid', uk), /OpenFreeMap/);
+  assert.match(mapCreditLine('fishing', us), /Topo \(U\.S\. quads\)/);
+  assert.match(mapCreditLine('fishing', us), /Not for navigation/);
+  assert.match(mapCreditLine('backcountry', us), /NYS DEC/);
+  assert.match(mapCreditLine('backcountry', us), /NH GRANIT/);
+  assert.match(mapCreditLine('backcountry', us), /VT ANR/);
+  assert.match(mapCreditLine('backcountry', us), /MassGIS/);
+  assert.match(mapCreditLine('backcountry', us), /Appalachian Trail/);
+  assert.match(mapCreditLine('backcountry', us), /USDA Forest Service/);
+  assert.match(mapCreditLine('backcountry', us), /PAD-US/);
+  assert.match(mapCreditLine('backcountry', us), /Topo \(U\.S\. quads\)/);
 });
 
 test('fitNortheastHomeView passes padded bounds to the map', () => {
