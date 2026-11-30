@@ -28,6 +28,8 @@ import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import { FISHING_INTERACTIVE_LAYER_IDS } from '@/lib/map-layers/fishing-meta';
+import { BACKCOUNTRY_INTERACTIVE_LAYER_IDS } from '@/lib/map-layers/backcountry-meta';
+import { syncBackcountryMapLayer } from '@/lib/map-layers/backcountry';
 import { syncFishingMapLayer } from '@/lib/map-layers/fishing';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
 import {
@@ -94,6 +96,8 @@ type Props = {
   /** The person dragged the map (not a move the app made). */
   onUserPan: () => void;
   onMapError: () => void;
+  /** Current map zoom (for backcountry zoom hints). */
+  onMapZoom?: (zoom: number) => void;
   /** How much of the bottom of the map the phone sheet covers, so the selection stays clear of it. */
   bottomInset: number;
   /** A spot along the open route (from dragging along its elevation profile). */
@@ -138,7 +142,7 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
         const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
         return hybridBasemapWithoutLabels() as unknown as StyleSpecification;
       }
-      if (basemap === 'topo' || basemap === 'fishing') return topoRasterOnlyStyle() as unknown as StyleSpecification;
+      if (basemap === 'topo' || basemap === 'fishing' || basemap === 'backcountry') return topoRasterOnlyStyle() as unknown as StyleSpecification;
       if (basemap === 'satellite') return usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as unknown as StyleSpecification;
       return OPENFREEMAP_STYLE_URL;
     });
@@ -411,6 +415,16 @@ function clickHitsFishingLayer(map: MlMap, point: { x: number; y: number }): boo
   return map.queryRenderedFeatures([point.x, point.y], { layers }).length > 0;
 }
 
+function backcountryLayersOnMap(map: MlMap): string[] {
+  return BACKCOUNTRY_INTERACTIVE_LAYER_IDS.filter((id) => Boolean(map.getLayer(id)));
+}
+
+function clickHitsBackcountryLayer(map: MlMap, point: { x: number; y: number }): boolean {
+  const layers = backcountryLayersOnMap(map);
+  if (layers.length === 0) return false;
+  return map.queryRenderedFeatures([point.x, point.y], { layers }).length > 0;
+}
+
 export function ExploreCanvas(props: Props) {
   const { items, lines, selection, highlight, pile, basemap, fishingPlaces, fishingParking, threeD, bottomInset, scrub } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -532,6 +546,7 @@ export function ExploreCanvas(props: Props) {
           places: p.fishingPlaces,
           parking: p.fishingParking,
         });
+        syncBackcountryMapLayer(map, p.basemap === 'backcountry', window.location.origin);
       } catch {
         /* optional */
       }
@@ -550,6 +565,7 @@ export function ExploreCanvas(props: Props) {
             places: latest.current.fishingPlaces,
             parking: latest.current.fishingParking,
           });
+          syncBackcountryMapLayer(map, latest.current.basemap === 'backcountry', window.location.origin);
         } catch {
           /* optional */
         }
@@ -565,6 +581,7 @@ export function ExploreCanvas(props: Props) {
       } else {
         openDefaultView(map, p.bottomInset);
       }
+      latest.current.onMapZoom?.(map.getZoom());
       const limit = panLimit(p.data.items.map((item) => [item.lng, item.lat] as [number, number]));
       map.setMaxBounds(limit);
       if (p.threeD) applyTerrain(map, true, true);
@@ -597,6 +614,7 @@ export function ExploreCanvas(props: Props) {
     map.on('click', (event) => {
       if (map.queryRenderedFeatures(event.point, { layers: ['explore-pin-hit'] }).length > 0) return;
       if (clickHitsFishingLayer(map, event.point)) return;
+      if (clickHitsBackcountryLayer(map, event.point)) return;
       const p = latest.current;
       const reach = clickReach();
       const hit = nearestTrack(event.point, routeCandidates(map, p.data, event.point, reach), reach);
@@ -620,6 +638,7 @@ export function ExploreCanvas(props: Props) {
     map.on('mousemove', (event) => {
       const layers = [
         ...fishingLayersOnMap(map),
+        ...backcountryLayersOnMap(map),
         'explore-route-hit',
         'explore-pin-hit',
       ].filter((id) => Boolean(map.getLayer(id)));
@@ -633,6 +652,7 @@ export function ExploreCanvas(props: Props) {
       renderMarkers(map, markerCtx(), markersRef.current, false);
       const now = latest.current;
       syncAttribution(map, now.basemap, now.threeD);
+      now.onMapZoom?.(map.getZoom());
     });
     map.on('dragstart', (event) => {
       if (event.originalEvent) latest.current.onUserPan();
@@ -694,6 +714,7 @@ export function ExploreCanvas(props: Props) {
         places: fishingPlaces,
         parking: fishingParking,
       });
+      syncBackcountryMapLayer(map, basemap === 'backcountry', window.location.origin);
     } catch {
       /* optional */
     }

@@ -7,7 +7,13 @@ import { BASEMAPS, BASEMAP_LABELS, normalizeBasemap, type BasemapId } from '@/li
 import { mapViewFromSearchParams } from '@/lib/map-view';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
+import { BackcountryLegend } from '@/lib/map-layers/backcountry';
+import {
+  BACKCOUNTRY_POINT_MIN_ZOOM,
+  BACKCOUNTRY_ZOOM_HINT_TRAILS,
+} from '@/lib/map-layers/backcountry-meta';
 import { FishingLegend } from '@/lib/map-layers/fishing';
+import { BackcountryBasemapNote } from './BackcountryBasemapNote';
 import { FishingBasemapNote } from './FishingBasemapNote';
 import {
   emptyFilters,
@@ -111,6 +117,7 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
     }
   }, []);
   const [layersOpen, setLayersOpen] = useState(false);
+  const [mapZoom, setMapZoom] = useState(6.5);
   const controlsRef = useRef<HTMLDivElement | null>(null);
 
   const setBasemap = (next: BasemapId) => {
@@ -283,6 +290,7 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
             onThreeDGesture={onThreeDGesture}
             onUserPan={lowerSheet}
             onMapError={() => setMapFailed(true)}
+            onMapZoom={setMapZoom}
             bottomInset={!isDesktop && card && card.kind !== 'photo' ? panelHeight : 0}
             scrub={scrubOnMap}
           />
@@ -323,6 +331,11 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
                       <FishingBasemapNote />
                     </div>
                   ) : null}
+                  {basemap === 'backcountry' ? (
+                    <div className="px-2 pb-1 pt-0.5 text-left">
+                      <BackcountryBasemapNote />
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -339,7 +352,7 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
         )}
 
         {!mapFailed &&
-        (basemap === 'fishing' || total === 0 || (total > 0 && items.length === 0)) ? (
+        (basemap === 'fishing' || basemap === 'backcountry' || total === 0 || (total > 0 && items.length === 0)) ? (
           <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[min(calc(100%-7rem),18.5rem)] flex-col gap-1.5 md:max-w-sm">
             {total === 0 ? (
               <p className="rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
@@ -356,6 +369,11 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
                 <FishingBasemapNote />
               </div>
             ) : null}
+            {basemap === 'backcountry' ? (
+              <div className="pointer-events-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel">
+                <BackcountryBasemapNote />
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -369,6 +387,29 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
             }}
           >
             <FishingLegend />
+          </div>
+        ) : null}
+
+        {!mapFailed && basemap === 'backcountry' ? (
+          <div
+            className="pointer-events-auto absolute left-3 z-10 flex max-w-[12.5rem] flex-col gap-1.5"
+            style={{
+              bottom: isDesktop
+                ? '2.75rem'
+                : `calc(env(safe-area-inset-bottom) + ${Math.max(panelHeight, 0) + 52}px)`,
+            }}
+          >
+            {mapZoom < BACKCOUNTRY_ZOOM_HINT_TRAILS ? (
+              <p
+                role="status"
+                className="ui-panel rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel"
+              >
+                {mapZoom < BACKCOUNTRY_POINT_MIN_ZOOM
+                  ? 'Zoom in to see trail sites and open land.'
+                  : `Zoom in to level ${BACKCOUNTRY_ZOOM_HINT_TRAILS}+ for hiking trails.`}
+              </p>
+            ) : null}
+            <BackcountryLegend />
           </div>
         ) : null}
 
