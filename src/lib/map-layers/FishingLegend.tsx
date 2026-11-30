@@ -4,6 +4,24 @@ import { useMediaQuery } from '@/lib/use-media-query';
 import { FISHING_LEGEND_ENTRIES, type FishingLegendEntry } from './fishing-meta';
 
 function Swatch({ entry }: { entry: FishingLegendEntry }) {
+  if (entry.variant === 'fill') {
+    return (
+      <span
+        aria-hidden
+        className="inline-block h-2.5 w-4 shrink-0 rounded-sm border border-ink/30"
+        style={{ backgroundColor: entry.color, opacity: 0.55 }}
+      />
+    );
+  }
+  if (entry.variant === 'line') {
+    return (
+      <span
+        aria-hidden
+        className="inline-block h-0 w-4 shrink-0 border-t-2 border-dashed"
+        style={{ borderColor: entry.color }}
+      />
+    );
+  }
   if (entry.variant === 'depth') {
     return (
       <span

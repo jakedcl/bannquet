@@ -1,4 +1,5 @@
 import { STOCKING_LINKS } from '@/lib/fishing/freshwater-states';
+import { NY_DEC_FISHING_INFO_URL } from '@/lib/fishing/ny-dec-types';
 import { DEPTH_NOTE_LINKS } from '@/lib/map-depth';
 
 export const FISHING_NOTE_LINKS = {
@@ -25,6 +26,10 @@ export function FishingBasemapNote() {
       {' · '}
       <a href={FISHING_NOTE_LINKS.vt} target="_blank" rel="noopener noreferrer" className={linkClass}>
         VT lakes
+      </a>
+      . NY water data from{' '}
+      <a href={NY_DEC_FISHING_INFO_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        NYSDEC
       </a>
       . Flow from{' '}
       <a href={FISHING_NOTE_LINKS.usgs} target="_blank" rel="noopener noreferrer" className={linkClass}>
