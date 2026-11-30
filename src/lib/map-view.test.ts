@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Map as MlMap } from 'maplibre-gl';
 import { NORTHEAST_VIEW_BOUNDS, OPENFREEMAP_ATTRIBUTION, mapCreditLine, pointInUsgsBounds } from './map';
-import { fitNortheastHomeView, homePanLimit } from './map-view';
+import { fitNortheastHomeView } from './map-view';
 
 test('Northeast home bounds frame NY and New England without Michigan', () => {
   const [west, south, east, north] = NORTHEAST_VIEW_BOUNDS;
@@ -27,12 +27,6 @@ test('map credit follows USGS vs OpenFreeMap fallback', () => {
   assert.equal(mapCreditLine('satellite', uk), OPENFREEMAP_ATTRIBUTION);
   assert.match(mapCreditLine('hybrid', uk), /OpenFreeMap/);
   assert.doesNotMatch(mapCreditLine('hybrid', uk), /USGS/);
-});
-
-test('homePanLimit stays on the Northeast, not worldwide outliers', () => {
-  const [[west], [, north]] = homePanLimit();
-  assert.ok(west > -90, 'West edge should stay east of the Great Plains');
-  assert.ok(north < 52, 'North edge should not balloon past Maine');
 });
 
 test('fitNortheastHomeView passes padded bounds to the map', () => {

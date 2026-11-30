@@ -372,9 +372,13 @@ export function photosAlongRoute(data: ExploreData, routeId: string, meters = 25
   return near.sort((a, b) => a.at - b.at).map((entry) => entry.item);
 }
 
+/** Longitude span above which a single maxBounds box would hug the antimeridian and lock panning. */
+const PAN_LIMIT_MAX_LNG_SPAN = 120;
+
 /**
  * The area the map may be panned to: everything on it plus a generous margin, so you can look around and zoom
- * out a little but can't drift off into empty ocean. Null with nothing on the map.
+ * out a little but can't drift off into empty ocean. Null with nothing on the map, or when items span too far
+ * for one non-wrapping box (Alaska through Europe, etc.) — then the map stays unrestricted.
  */
 export function panLimit(points: [number, number][]): [[number, number], [number, number]] | null {
   if (points.length === 0) return null;
@@ -382,16 +386,23 @@ export function panLimit(points: [number, number][]): [[number, number], [number
   let east = -Infinity;
   let south = Infinity;
   let north = -Infinity;
-  for (const [lng, lat] of points) {
+  for (const [rawLng, rawLat] of points) {
+    const lng = Math.max(-180, Math.min(180, rawLng));
+    const lat = Math.max(-85, Math.min(85, rawLat));
     west = Math.min(west, lng);
     east = Math.max(east, lng);
     south = Math.min(south, lat);
     north = Math.max(north, lat);
   }
-  const lngMargin = Math.max((east - west) * 0.75, 6);
-  const latMargin = Math.max((north - south) * 0.75, 4);
-  return [
-    [Math.max(-180, west - lngMargin), Math.max(-85, south - latMargin)],
-    [Math.min(180, east + lngMargin), Math.min(85, north + latMargin)],
-  ];
+  const lngSpan = east - west;
+  if (lngSpan > PAN_LIMIT_MAX_LNG_SPAN) return null;
+  const latSpan = north - south;
+  const lngMargin = Math.max(lngSpan * 0.75, 6);
+  const latMargin = Math.max(latSpan * 0.75, 4);
+  const boxWest = Math.max(-180, west - lngMargin);
+  const boxEast = Math.min(180, east + lngMargin);
+  const boxSouth = Math.max(-85, south - latMargin);
+  const boxNorth = Math.min(85, north + latMargin);
+  if (boxWest >= boxEast || boxSouth >= boxNorth) return null;
+  return [[boxWest, boxSouth], [boxEast, boxNorth]];
 }

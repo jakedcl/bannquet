@@ -22,7 +22,7 @@ import {
   mapCreditLine,
   type BasemapId,
 } from '@/lib/map';
-import { fitNortheastHomeView, homePanLimit } from '@/lib/map-view';
+import { fitNortheastHomeView } from '@/lib/map-view';
 import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
@@ -38,6 +38,7 @@ import {
   findItem,
   itemKey,
   pileAt,
+  panLimit,
   pileTolerancePx,
   thumbSrc,
   type ExploreData,
@@ -488,13 +489,13 @@ export function ExploreCanvas(props: Props) {
       if (!firstLoad) return;
       firstLoad = false;
       renderMarkers(map, markerCtx(), markersRef.current, true);
-      // Apply before fitting so distant pins never expand maxBounds past the antimeridian.
-      map.setMaxBounds(homePanLimit());
       if (p.selection && findItem(p.data, p.selection)) {
         focusSelection(map, p.data, { ...p.selection, fly: true }, 0, p.bottomInset);
       } else {
         openDefaultView(map, p.bottomInset);
       }
+      const limit = panLimit(p.data.items.map((item) => [item.lng, item.lat] as [number, number]));
+      map.setMaxBounds(limit ?? undefined);
       if (p.threeD) applyTerrain(map, true, true);
       const attrib = container.querySelector('.maplibregl-ctrl-attrib');
       attrib?.classList.remove('maplibregl-compact-show');
