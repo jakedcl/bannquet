@@ -195,6 +195,26 @@ export function hybridBasemapWithoutLabels(
 
 export const FALLBACK_STYLE_ATTRIBUTION = OPENFREEMAP_ATTRIBUTION;
 
+/** OpenFreeMap's own sources. Layers drawn from them are the basemap, not Bannquet overlays. */
+const OPENFREEMAP_SOURCES = new Set(['openmaptiles', 'ne2_shaded']);
+
+type LayerRef = { id: string; type?: string; source?: unknown };
+
+/** An OpenFreeMap basemap layer (Bannquet's own `bannquet-*` layers may reuse its source). */
+function isBasemapLayer(layer: LayerRef): boolean {
+  if (layer.id.startsWith('bannquet-')) return false;
+  return layer.source == null || OPENFREEMAP_SOURCES.has(String(layer.source));
+}
+
+/**
+ * Where the Topo / Satellite raster goes: just under the first overlay (routes, pins,
+ * 3D terrain). Undefined means nothing sits above the basemap yet, so on top is right.
+ * Moving it to the very top after routes are drawn covers them.
+ */
+export function rasterBeforeLayerId(layers: LayerRef[]): string | undefined {
+  return layers.find((layer) => layer.id !== RASTER_ID && !isBasemapLayer(layer))?.id;
+}
+
 /** Ensures the USGS raster is present when a raw OpenFreeMap style is on the map. */
 export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
   if (basemap === 'topo' || basemap === 'satellite' || basemap === 'hybrid') {
@@ -202,13 +222,18 @@ export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
     if (!map.getSource(RASTER_ID)) map.addSource(RASTER_ID, rasterSource(tiles) as never);
     const kind = basemap === 'topo' ? 'topo' : 'imagery';
     if (!map.getLayer(RASTER_ID)) map.addLayer(usgsRasterLayer(kind) as never);
-    if (map.getLayer(HILLSHADE_ID)) map.moveLayer(RASTER_ID, HILLSHADE_ID);
-    else map.moveLayer(RASTER_ID);
+    if (basemap === 'hybrid') {
+      if (map.getLayer(HILLSHADE_ID)) map.moveLayer(RASTER_ID, HILLSHADE_ID);
+      else map.moveLayer(RASTER_ID);
+    } else {
+      map.moveLayer(RASTER_ID, rasterBeforeLayerId(map.getStyle().layers ?? []));
+    }
     if (basemap === 'topo') {
       for (const layer of map.getStyle().layers ?? []) {
         const { id, type } = layer;
         if (id === RASTER_ID || type === 'fill' || type === 'background') continue;
-        if (id.startsWith('explore-') || id.startsWith('bannquet-')) continue;
+        // Only OpenFreeMap linework and labels; routes and pins stay visible.
+        if (!isBasemapLayer(layer as LayerRef)) continue;
         try {
           map.setLayoutProperty(id, 'visibility', 'none');
         } catch {
