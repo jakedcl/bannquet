@@ -35,13 +35,14 @@ export function mapCreditLine(
 ): string {
   const inUs = pointInUsgsBounds(center.lng, center.lat);
   let line: string;
-  if (!inUs) {
-    line =
-      basemap === 'hybrid'
-        ? `Contours and hillshade: AWS Terrain Tiles (Terrarium). ${OPENFREEMAP_ATTRIBUTION}`
-        : OPENFREEMAP_ATTRIBUTION;
-  } else if (basemap === 'topo' || basemap === 'satellite') {
-    line = `${BASEMAP_ATTRIBUTION[basemap]} | ${OPENFREEMAP_ATTRIBUTION}`;
+  if (basemap === 'topo') {
+    line = `${BASEMAP_ATTRIBUTION.topo} | ${OPENFREEMAP_ATTRIBUTION}`;
+  } else if (basemap === 'satellite') {
+    line = inUs
+      ? `${BASEMAP_ATTRIBUTION.satellite} | ${OPENFREEMAP_ATTRIBUTION}`
+      : OPENFREEMAP_ATTRIBUTION;
+  } else if (!inUs) {
+    line = `Contours and hillshade: AWS Terrain Tiles (Terrarium). ${OPENFREEMAP_ATTRIBUTION}`;
   } else {
     line = BASEMAP_ATTRIBUTION.hybrid;
   }

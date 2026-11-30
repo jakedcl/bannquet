@@ -458,11 +458,15 @@ export function ExploreCanvas(props: Props) {
     map.on('style.load', () => {
       const p = latest.current;
       if (p.basemap === 'hybrid') {
-        try {
-          applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleCache.get('hybrid') ?? null);
-        } catch {
-          /* imagery + hillshade still show */
-        }
+        const runOverlays = () => {
+          try {
+            applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleCache.get('hybrid') ?? null);
+          } catch {
+            /* imagery + hillshade still show */
+          }
+        };
+        runOverlays();
+        map.once('idle', runOverlays);
       }
       addOverlay(map, p.lines, p.threeD);
       selectedRouteRef.current = null;
@@ -551,6 +555,16 @@ export function ExploreCanvas(props: Props) {
       if (cancelled || !mapRef.current) return;
       readyRef.current = false;
       map.setStyle(style);
+      if (basemap === 'hybrid') {
+        map.once('style.load', () => {
+          if (cancelled || !mapRef.current) return;
+          try {
+            applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleCache.get('hybrid') ?? null);
+          } catch {
+            /* overlays optional */
+          }
+        });
+      }
     });
     return () => {
       cancelled = true;

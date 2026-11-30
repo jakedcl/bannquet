@@ -8,6 +8,7 @@ import {
   USGS_TOPO_TILES,
   type BasemapId,
 } from './map';
+import { hybridUnderlayLayers } from './map-hybrid-layers';
 
 type StyleLayer = { id: string; type: string; source?: string; minzoom?: number; paint?: Record<string, unknown>; [key: string]: unknown };
 type StyleSpec = {
@@ -60,6 +61,11 @@ function usgsRasterLayer(): StyleLayer {
   };
 }
 
+/** Fill/background only, so USGS rasters are not masked by OSM linework. */
+function quietUnderlay(baseLayers: StyleLayer[]): StyleLayer[] {
+  return hybridUnderlayLayers({ version: 8, layers: baseLayers } as never) as StyleLayer[];
+}
+
 /** OpenFreeMap as the global fallback; paper tone on the background layer. */
 function openFreeMapUnderlay(baseLayers: StyleLayer[]): StyleLayer[] {
   return baseLayers.map((layer) => {
@@ -71,13 +77,17 @@ function openFreeMapUnderlay(baseLayers: StyleLayer[]): StyleLayer[] {
   });
 }
 
-function attachUsgsRaster(style: StyleSpec, tiles: string, extraLayers: StyleLayer[] = []): StyleSpec {
-  const baseLayers = openFreeMapUnderlay(style.layers ?? []);
+function attachUsgsRaster(
+  style: StyleSpec,
+  tiles: string,
+  underlay: StyleLayer[],
+  extraLayers: StyleLayer[] = [],
+): StyleSpec {
   style.sources = {
     ...(style.sources ?? {}),
     [RASTER_ID]: rasterSource(tiles),
   };
-  style.layers = [...baseLayers, usgsRasterLayer(), ...extraLayers];
+  style.layers = [...underlay, usgsRasterLayer(), ...extraLayers];
   return style;
 }
 
@@ -105,7 +115,10 @@ export function styleForBasemap(
   sharedDemTiles?: string,
 ): StyleSpec {
   const style = cloneStyle(openFreeMapStyle);
-  const usgsTiles = basemap === 'topo' ? USGS_TOPO_TILES : USGS_IMAGERY_TILES;
+
+  if (basemap === 'topo') {
+    return attachUsgsRaster(style, USGS_TOPO_TILES, quietUnderlay(style.layers ?? []));
+  }
 
   if (basemap === 'hybrid') {
     style.sources = {
@@ -130,7 +143,8 @@ export function styleForBasemap(
     return style;
   }
 
-  return attachUsgsRaster(style, usgsTiles);
+  const underlay = openFreeMapUnderlay(style.layers ?? []);
+  return attachUsgsRaster(style, USGS_IMAGERY_TILES, underlay);
 }
 
 /** Imagery + hillshade only — used when OpenFreeMap fails to load for hybrid. */
