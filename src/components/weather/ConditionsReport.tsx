@@ -47,7 +47,7 @@ export function ConditionsReport({
         )}
         {showForecastLink ? (
           <p className="mt-4 text-sm">
-            <Link href="/mountain-weather" className="font-bold underline">
+            <Link href="/weather" className="font-bold underline">
               Mountain weather
             </Link>{' '}
             has full pages per place.

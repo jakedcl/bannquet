@@ -49,7 +49,7 @@ async function loadSectionGlance(
   now: Date,
 ): Promise<RegionGlance> {
   const slug = mountainStateSlug(stateCode);
-  const href = `/mountain-weather/${slug}/${section.id}`;
+  const href = `/weather/${slug}/${section.id}`;
   const representative = summitOfSection(section);
   if (!representative) {
     return {

@@ -1,6 +1,6 @@
 # Mountain weather improvement plan
 
-Status: implementation in PR #57, 2026-11-16. Scope: public routes under `/mountain-weather/**` only. Review the code and preview before merge.
+Status: implementation in PR #57, 2026-11-16. Scope: public routes under `/weather/**` only. Review the code and preview before merge.
 
 ## Goal
 
@@ -29,7 +29,7 @@ Likely files: peak `page.tsx`, `BasicForecastSection.tsx`, `MountainForecastSect
 
 ## Priority 2 — Tell the truth about Conditions stations
 
-**Observed:** `/mountain-weather/conditions` can show the same KSLK reading against multiple Adirondack peaks. `SpotsTable` displays a peak name, station ID, age, and measurements but no station kind, distance, or elevation gap. The detailed `ObservationsSection` already has placement metadata that can guide this work.
+**Observed:** `/weather/conditions` can show the same KSLK reading against multiple Adirondack peaks. `SpotsTable` displays a peak name, station ID, age, and measurements but no station kind, distance, or elevation gap. The detailed `ObservationsSection` already has placement metadata that can guide this work.
 
 **Change:**
 
@@ -65,7 +65,7 @@ Likely files: `readers/wpc-pwpf-snow.ts`, `SnowSection.tsx`, image fallback comp
 - Keep office-wide fetch/caching, then select for each place using validated coordinates and a documented radius. Start with a candidate radius (for example 30 miles), inspect real samples around Marcy/Washington and rural Maine, and choose the threshold from coverage. Sort by proximity and recency in a way that does not bury a recent nearby report. Show distance, report location, amount, and time.
 - Deduplicate equivalent reports by event/location/time/amount when the feed supplies different IDs for the same event. Preserve distinct reports from the same storm. Reject invalid coordinates, implausible dates, and non-snow records as appropriate.
 - Rename the section “Snowfall reports near [place] (within X mi, past 14 days)” and show “No nearby reports” when empty. Keep the reporting office as source attribution rather than an implied geographic radius.
-- Separate `/mountain-weather/snow` from Marcy's place data. Today `src/app/mountain-weather/snow/page.tsx` copies Marcy's PNS and LSR into the hub. Either make this explicitly a Marcy example with a link or replace it with genuinely regional, clearly labeled reports; do not call a Marcy subset a Northeast snow summary.
+- Separate `/weather/snow` from Marcy's place data. Today `src/app/mountain-weather/snow/page.tsx` copies Marcy's PNS and LSR into the hub. Either make this explicitly a Marcy example with a link or replace it with genuinely regional, clearly labeled reports; do not call a Marcy subset a Northeast snow summary.
 - Preserve the distinctions among observed station snow depth, storm reports, WPC probability, and modeled snow. A valley depth must not be presented as summit snow.
 
 **Acceptance:** No PA/MA/NH or far NY entries appear under Marcy's nearby-report heading; displayed rows have verified distance and time. An empty local window is explained. The Snow hub accurately names the geography of every PNS/LSR list. Tests include near/far, duplicate, missing coordinates, and empty cases.
@@ -81,7 +81,7 @@ Likely files: `parse/iem-lsr.ts`, `read-place-snow.ts`, `SnowSection.tsx`, `snow
 - Replace visitor copy with short explanations of coverage and limitations: which center issues the guidance, whether a location is in the forecast area, what station snow represents, and when each product was issued/expires. Keep technical binding rules in config/docs rather than rendering them.
 - On the Avalanche hub and per-place sections, distinguish official avalanche danger from NWS avalanche weather guidance (AVG). Show off-season/expired status clearly; keep source links.
 - Capture a real duplicate-header AVG product, trace `parse/avg*.ts` and `AvgForecastSection.tsx`, and remove the duplicate only after determining whether it came from the source, parser, or display. Hide raw JSON fields or explain them in plain words if they are useful to visitors.
-- Review all `/mountain-weather/**` visitor labels for “M10,” “binding,” “cache,” “point-in-polygon,” and machine cycle strings. Change copy only where the technical word does not help a visitor make a decision.
+- Review all `/weather/**` visitor labels for “M10,” “binding,” “cache,” “point-in-polygon,” and machine cycle strings. Change copy only where the technical word does not help a visitor make a decision.
 
 **Acceptance:** Snow, Avalanche, state/section, and sampled peak pages contain no unexplained implementation notes. Active versus off-season avalanche products are distinct. AVG time headings appear once per actual period, with a fixture demonstrating the issue if reproducible.
 

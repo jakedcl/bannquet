@@ -44,7 +44,7 @@ export function mountainWeatherPath(
   sectionId?: string,
   placeId?: string,
 ): string {
-  const base = `/mountain-weather/${mountainStateSlug(stateCode)}`;
+  const base = `/weather/${mountainStateSlug(stateCode)}`;
   if (!sectionId) return base;
   if (!placeId) return `${base}/${sectionId}`;
   return `${base}/${sectionId}/${canonicalPlaceId(placeId)}`;

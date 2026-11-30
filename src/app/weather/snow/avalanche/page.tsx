@@ -35,14 +35,14 @@ export default async function AvalancheHubPage() {
           </p>
           <ListGroup bare>
             {points.map((p) => (
-              <ListRow key={p.slug} href={`/mountain-weather/snow/avalanche/${p.slug}`} title={p.title} subtitle={`NWS ${p.office}`} />
+              <ListRow key={p.slug} href={`/weather/snow/avalanche/${p.slug}`} title={p.title} subtitle={`NWS ${p.office}`} />
             ))}
           </ListGroup>
         </Card>
         <Card title="On a place page" padded={false}>
           <ListGroup bare>
-            <ListRow href="/mountain-weather/new-hampshire/presidential-range/mount-washington?tab=snow" title="Mount Washington" subtitle="Snow tab" />
-            <ListRow href="/mountain-weather/new-york/adirondack-high-peaks/mount-marcy?tab=snow" title="Mount Marcy" subtitle="Snow tab" />
+            <ListRow href="/weather/new-hampshire/presidential-range/mount-washington?tab=snow" title="Mount Washington" subtitle="Snow tab" />
+            <ListRow href="/weather/new-york/adirondack-high-peaks/mount-marcy?tab=snow" title="Mount Marcy" subtitle="Snow tab" />
           </ListGroup>
         </Card>
       </div>

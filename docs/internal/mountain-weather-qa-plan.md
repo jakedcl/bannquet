@@ -33,7 +33,7 @@ or stuck loading states. These are local observations, not production latency gu
 - Further granularity inside aggregate readers (for example, each station or snow feed) is
   separate work; this pass isolates the page-level source groups.
 
-Step 5 (public Sources page) is done: `/mountain-weather/sources`, built from `SOURCE_REGISTRY`
+Step 5 (public Sources page) is done: `/weather/sources`, built from `SOURCE_REGISTRY`
 through `src/lib/mountain-weather/source-catalog.ts` (plain names, tab, who runs it, how often,
 terms, link, and the developer notes in plain words). It is linked from the hub and from every
 place's "Sources for this page". A test fails if a new registry feed has no plain name. Live
@@ -167,7 +167,7 @@ source, with no duplicates, grouped by what it feeds (Forecast, Measured, Snow, 
 has a status dot, its age and a link. Links we don't display become a short "Other useful links"
 group at the end.
 
-**c. A public `/mountain-weather/sources` page.** It is built from `SOURCE_REGISTRY` and lists
+**c. A public `/weather/sources` page.** It is built from `SOURCE_REGISTRY` and lists
 every feed the site uses: who runs it, how often it updates, its status right now, its last error
 and which places use it. It's linked from every place page's More tab. This is Jake's "what's
 connected" view. It is public, so there's no separate admin layer to keep in your head. The dev
@@ -205,7 +205,7 @@ holds up only its own panel.
 3. **Clear titles, with the official names kept as subtitles** (section 3).
 4. **Restructure tabs and remove duplicates** (sections 2 and 5), screenshotted before and after
    with `npm run shots`.
-5. **`/mountain-weather/sources`** (section 4c).
+5. **`/weather/sources`** (section 4c).
 6. **Hub, Conditions and speed** (section 2's Conditions item, the hub wording, section 6).
 
 Each step is its own commit and can be previewed on Vercel on its own.
