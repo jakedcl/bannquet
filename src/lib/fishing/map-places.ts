@@ -2,6 +2,7 @@ import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats'
 import { withVerdicts } from '@/lib/fishing/flow-verdict'
 import { assembleFreshwaterRows, type FreshwaterKind, type FreshwaterRow } from '@/lib/fishing/freshwater-rows'
 import { loadFishingLakes } from '@/lib/fishing/lakes'
+import { loadParkingAreas, type ParkingArea } from '@/lib/fishing/pfr'
 import type { GaugeView } from '@/lib/fishing/readings'
 import { loadActualStocking, loadMaineStocking } from '@/lib/fishing/stocking'
 import { loadMountainGauges } from '@/lib/fishing/usgs'
@@ -9,6 +10,11 @@ import { loadMountainGauges } from '@/lib/fishing/usgs'
 export type FishingMapPlace = Pick<FreshwaterRow, 'id' | 'kind' | 'name' | 'status' | 'href' | 'external' | 'site'> & {
   lat: number
   lon: number
+}
+
+export type FishingMapLayerData = {
+  places: FishingMapPlace[]
+  parking: ParkingArea[]
 }
 
 function hasPoint(row: FreshwaterRow): row is FreshwaterRow & { lat: number; lon: number } {
@@ -24,8 +30,8 @@ async function readOrNull<T>(work: Promise<T>): Promise<T | null> {
   }
 }
 
-/** Rivers, lakes, and stocking pins for the /map Fishing basemap (no angler parking). */
-export async function loadFishingMapPlaces(): Promise<FishingMapPlace[]> {
+/** Rivers, lakes, stocking, and NY angler parking for the /map Fishing basemap. */
+export async function loadFishingMapLayerData(): Promise<FishingMapLayerData> {
   const now = Date.now()
   const rawGauges = (await readOrNull(loadMountainGauges())) ?? []
   let gauges: GaugeView[] = rawGauges
@@ -47,6 +53,13 @@ export async function loadFishingMapPlaces(): Promise<FishingMapPlace[]> {
   const nyStock = await readOrNull(loadActualStocking())
   const maine = await readOrNull(loadMaineStocking())
 
+  let parking: ParkingArea[] = []
+  try {
+    parking = (await loadParkingAreas()).areas
+  } catch (error) {
+    console.error('NY angler parking did not load for fishing map', error)
+  }
+
   const { rows } = assembleFreshwaterRows('all', 'all', {
     gauges,
     lakes,
@@ -54,7 +67,7 @@ export async function loadFishingMapPlaces(): Promise<FishingMapPlace[]> {
     meStocking: maine?.rows ?? [],
   })
 
-  return rows.filter(hasPoint).map((row) => ({
+  const places = rows.filter(hasPoint).map((row) => ({
     id: row.id,
     kind: row.kind,
     name: row.name,
@@ -65,6 +78,14 @@ export async function loadFishingMapPlaces(): Promise<FishingMapPlace[]> {
     lat: row.lat,
     lon: row.lon,
   }))
+
+  return { places, parking }
+}
+
+/** @deprecated Use loadFishingMapLayerData */
+export async function loadFishingMapPlaces(): Promise<FishingMapPlace[]> {
+  const data = await loadFishingMapLayerData()
+  return data.places
 }
 
 export type { FreshwaterKind }

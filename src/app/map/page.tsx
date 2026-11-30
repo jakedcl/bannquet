@@ -2,7 +2,7 @@ import { MapExplorer } from '@/components/map/MapExplorer';
 import { getViewer } from '@/app/sign-in/actions';
 import { isDatabaseConfigured } from '@/db';
 import { selectionFromParams } from '@/lib/map-explore';
-import { loadFishingMapPlaces } from '@/lib/fishing/map-places';
+import { loadFishingMapLayerData } from '@/lib/fishing/map-places';
 import { loadMapData } from '@/lib/posts';
 
 export const metadata = { title: 'Map' };
@@ -18,7 +18,7 @@ export default async function MapPage({
 }) {
   const params = await searchParams;
   const data = isDatabaseConfigured() ? await loadMapData((await getViewer())?.id ?? null) : { points: EMPTY, lines: EMPTY };
-  const fishingPlaces = await loadFishingMapPlaces();
+  const fishingLayer = await loadFishingMapLayerData();
 
   return (
     <div className="map-bleed hub fixed inset-x-0 top-[var(--bar-h)] bottom-0 z-0 overflow-hidden">
@@ -26,7 +26,8 @@ export default async function MapPage({
         points={data.points}
         lines={data.lines}
         initialSelection={selectionFromParams(params)}
-        fishingPlaces={fishingPlaces}
+        fishingPlaces={fishingLayer.places}
+        fishingParking={fishingLayer.parking}
       />
     </div>
   );

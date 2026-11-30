@@ -15,7 +15,7 @@ import {
 } from './map';
 import type { Map as MlMap } from 'maplibre-gl';
 import { DEPTH_LAYER_IDS } from './map-depth';
-import { FISHING_PLACE_LAYER_IDS } from './map-layers/fishing';
+import { FISHING_PLACE_LAYER_IDS } from './map-layers/fishing-meta';
 import { hybridUnderlayLayers } from './map-hybrid-layers';
 
 type StyleLayer = { id: string; type: string; source?: string; minzoom?: number; paint?: Record<string, unknown>; [key: string]: unknown };

@@ -5,6 +5,8 @@ import dynamic from 'next/dynamic';
 import { LayersIcon } from '@/components/hub/Icons';
 import { BASEMAPS, BASEMAP_LABELS, normalizeBasemap, type BasemapId } from '@/lib/map';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
+import type { ParkingArea } from '@/lib/fishing/pfr';
+import { FishingLegend } from '@/lib/map-layers/fishing';
 import { FishingBasemapNote } from './FishingBasemapNote';
 import {
   emptyFilters,
@@ -70,11 +72,12 @@ function mapViewFromQuery(): { lng: number; lat: number; zoom: number } | null {
  * The /map page: the crew's routes, photos and pins on a full-screen map, with a sidebar (desktop) or a bottom
  * sheet (phone) holding search, filter pills, the results list and the details of whatever is open.
  */
-export function MapExplorer({ points, lines, initialSelection, fishingPlaces }: {
+export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fishingParking }: {
   points: MapFeatureCollection;
   lines: MapFeatureCollection;
   initialSelection: Selection | null;
   fishingPlaces: FishingMapPlace[];
+  fishingParking: ParkingArea[];
 }) {
   const data = useMemo(() => exploreData(points, lines), [points, lines]);
   const isDesktop = useMediaQuery('(min-width: 768px)', true);
@@ -283,6 +286,7 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces }: 
             basemap={basemap}
             initialView={mapViewQuery}
             fishingPlaces={fishingPlaces}
+            fishingParking={fishingParking}
             threeD={threeD}
             onThreeDGesture={onThreeDGesture}
             onUserPan={lowerSheet}
@@ -360,6 +364,19 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces }: 
                 <FishingBasemapNote />
               </div>
             ) : null}
+          </div>
+        ) : null}
+
+        {!mapFailed && basemap === 'fishing' ? (
+          <div
+            className="pointer-events-auto absolute left-3 z-10"
+            style={{
+              bottom: isDesktop
+                ? '2.75rem'
+                : `calc(env(safe-area-inset-bottom) + ${Math.max(panelHeight, 0) + 52}px)`,
+            }}
+          >
+            <FishingLegend />
           </div>
         ) : null}
 

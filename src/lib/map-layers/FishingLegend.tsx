@@ -1,0 +1,63 @@
+'use client';
+
+import { useMediaQuery } from '@/lib/use-media-query';
+import { FISHING_LEGEND_ENTRIES, type FishingLegendEntry } from './fishing-meta';
+
+function Swatch({ entry }: { entry: FishingLegendEntry }) {
+  if (entry.variant === 'depth') {
+    return (
+      <span
+        aria-hidden
+        className="inline-block h-2.5 w-4 shrink-0 rounded-sm border border-ink"
+        style={{
+          background: `linear-gradient(to bottom, ${entry.color} 55%, rgba(26, 107, 138, 0.25) 55%)`,
+        }}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-ink"
+      style={{ backgroundColor: entry.color }}
+    />
+  );
+}
+
+function LegendList() {
+  return (
+    <ul aria-label="Fishing map legend" className="flex flex-col gap-1">
+      {FISHING_LEGEND_ENTRIES.map((entry) => (
+        <li key={entry.id} className="flex items-center gap-2 text-caption leading-snug text-ink-2">
+          <Swatch entry={entry} />
+          <span>{entry.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Dot colors and depth key for the Fishing basemap (reusable on any map). */
+export function FishingLegend() {
+  const compact = useMediaQuery('(max-width: 767px)', false);
+
+  if (compact) {
+    return (
+      <details className="ui-panel max-w-[12.5rem] rounded-panel bg-surface/90 px-2 py-1.5 shadow-panel">
+        <summary className="cursor-pointer list-none text-caption font-bold uppercase text-ink [&::-webkit-details-marker]:hidden">
+          Legend
+        </summary>
+        <div className="mt-1.5 border-t border-hairline pt-1.5">
+          <LegendList />
+        </div>
+      </details>
+    );
+  }
+
+  return (
+    <div className="ui-panel max-w-[13rem] rounded-panel bg-surface/90 px-2.5 py-2 shadow-panel">
+      <p className="mb-1.5 text-caption font-bold uppercase text-ink">Legend</p>
+      <LegendList />
+    </div>
+  );
+}

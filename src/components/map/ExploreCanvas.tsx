@@ -26,6 +26,7 @@ import { fitNortheastHomeView } from '@/lib/map-view';
 import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
+import type { ParkingArea } from '@/lib/fishing/pfr';
 import { syncFishingMapLayer } from '@/lib/map-layers/fishing';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
 import {
@@ -85,6 +86,7 @@ type Props = {
   basemap: BasemapId;
   initialView?: { lng: number; lat: number; zoom: number } | null;
   fishingPlaces: FishingMapPlace[];
+  fishingParking: ParkingArea[];
   threeD: boolean;
   /** The person tilted the map by hand while 3D was off. */
   onThreeDGesture: () => void;
@@ -394,7 +396,7 @@ function openDefaultView(map: MlMap, bottomInset: number) {
 }
 
 export function ExploreCanvas(props: Props) {
-  const { items, lines, selection, highlight, pile, basemap, fishingPlaces, threeD, bottomInset, scrub } = props;
+  const { items, lines, selection, highlight, pile, basemap, fishingPlaces, fishingParking, threeD, bottomInset, scrub } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const readyRef = useRef(false);
@@ -510,6 +512,7 @@ export function ExploreCanvas(props: Props) {
         syncFishingMapLayer(map, p.basemap === 'fishing', {
           origin: window.location.origin,
           places: p.fishingPlaces,
+          parking: p.fishingParking,
         });
       } catch {
         /* optional */
@@ -666,11 +669,12 @@ export function ExploreCanvas(props: Props) {
       syncFishingMapLayer(map, basemap === 'fishing', {
         origin: window.location.origin,
         places: fishingPlaces,
+        parking: fishingParking,
       });
     } catch {
       /* optional */
     }
-  }, [basemap, threeD, fishingPlaces]);
+  }, [basemap, threeD, fishingPlaces, fishingParking]);
 
   // 3D.
   const firstThreeD = useRef(true);

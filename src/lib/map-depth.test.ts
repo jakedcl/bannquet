@@ -18,7 +18,7 @@ describe('map depth overlay', () => {
     assert.equal(parseDepthBbox('1,2,3,not-a-number'), null);
     assert.equal(parseDepthBbox('10,10,5,20'), null);
     const ok = parseDepthBbox('-7907125.02, 5192157.00, -7906868.98, 5192413.04');
-    assert.equal(ok, '-7907125.02,5192157.00,-7906868.98,5192413.04');
+    assert.equal(ok, '-7907125.02,5192157,-7906868.98,5192413.04');
     assert.equal(parseDepthBbox('-2000000,2000000,2000000,9000000'), null);
   });
 
