@@ -129,7 +129,7 @@ function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> 
     .catch(() => {
       if (basemap === 'hybrid') {
         const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
-        return hybridBasemapWithoutLabels(terrainTiles, sharedDem) as unknown as StyleSpecification;
+        return hybridBasemapWithoutLabels() as unknown as StyleSpecification;
       }
       if (basemap === 'topo') return topoRasterOnlyStyle() as unknown as StyleSpecification;
       if (basemap === 'satellite') return usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as unknown as StyleSpecification;
@@ -474,9 +474,6 @@ export function ExploreCanvas(props: Props) {
         ) {
           if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visibility);
         }
-      }
-      if (map.getLayer('bannquet-hillshade')) {
-        map.setLayoutProperty('bannquet-hillshade', 'visibility', steep ? 'none' : 'visible');
       }
     };
     map.on('pitch', syncHybridPerf);

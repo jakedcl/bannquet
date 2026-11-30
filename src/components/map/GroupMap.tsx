@@ -275,7 +275,7 @@ export default function GroupMap({
         if (basemap === 'hybrid') {
           const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
           libertyStyleRef.current = null;
-          map.setStyle(hybridBasemapWithoutLabels(terrainTiles, sharedDem) as StyleSpecification);
+          map.setStyle(hybridBasemapWithoutLabels() as StyleSpecification);
           return;
         }
         if (basemap === 'topo') {

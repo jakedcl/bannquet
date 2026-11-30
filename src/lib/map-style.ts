@@ -1,6 +1,5 @@
 import {
   OPENFREEMAP_ATTRIBUTION,
-  TERRAIN_ATTRIBUTION,
   TERRAIN_TILE_PATH,
   MAP_LOADING_BACKGROUND,
   ESRI_WORLD_PHYSICAL_MAX_ZOOM,
@@ -27,8 +26,9 @@ type StyleSpec = {
 };
 
 const RASTER_ID = 'bannquet-raster';
-const DEM_ID = 'bannquet-dem';
-const HILLSHADE_ID = 'bannquet-hillshade';
+
+const HYBRID_QUADS_SRC = 'bannquet-hybrid-quads';
+export const HYBRID_QUADS_LAYER = 'bannquet-hybrid-quads';
 
 const TOPO_PHYSICAL_SRC = 'bannquet-topo-physical';
 const TOPO_WORLD_SRC = 'bannquet-topo-world';
@@ -62,17 +62,6 @@ function rasterSource(tiles: string) {
     tileSize: 256,
     maxzoom: rasterMaxZoom(tiles),
     ...(globalImagery ? {} : { bounds: USGS_TILE_BOUNDS }),
-  };
-}
-
-function demSource(terrainTiles: string) {
-  return {
-    type: 'raster-dem',
-    tiles: [terrainTiles],
-    encoding: 'terrarium',
-    tileSize: 256,
-    maxzoom: 13,
-    attribution: TERRAIN_ATTRIBUTION,
   };
 }
 
@@ -258,58 +247,25 @@ export function styleForBasemap(
   }
 
   if (basemap === 'hybrid') {
-    style.sources = {
-      ...(style.sources ?? {}),
-      [RASTER_ID]: rasterSource(ESRI_WORLD_IMAGERY_TILES),
-      [DEM_ID]: demSource(sharedDemTiles ?? terrainTiles),
-    };
-    const baseLayers = openFreeMapUnderlay(style.layers ?? []);
-    const hillshade: StyleLayer = {
-      id: HILLSHADE_ID,
-      type: 'hillshade',
-      source: DEM_ID,
-      paint: {
-        'hillshade-shadow-color': '#473B24',
-        'hillshade-highlight-color': '#FFFFFF',
-        'hillshade-accent-color': '#715C38',
-        'hillshade-illumination-direction': 315,
-        'hillshade-exaggeration': 0.18,
-      },
-    };
-    style.layers = [...baseLayers, usgsImageryRasterLayer(), hillshade];
-    return style;
+    return attachHybridRasters(style, openFreeMapUnderlay(style.layers ?? []));
   }
 
   const underlay = openFreeMapUnderlay(style.layers ?? []);
   return attachUsgsRaster(style, ESRI_WORLD_IMAGERY_TILES, underlay);
 }
 
-/** Imagery + hillshade only — used when OpenFreeMap fails to load for hybrid. */
-export function hybridBasemapWithoutLabels(
-  terrainTiles: string = TERRAIN_TILE_PATH,
-  sharedDemTiles?: string,
-): StyleSpec {
+/** Imagery + quad overlay when OpenFreeMap fails to load for hybrid. */
+export function hybridBasemapWithoutLabels(): StyleSpec {
   return {
     version: 8,
     sources: {
       [RASTER_ID]: rasterSource(ESRI_WORLD_IMAGERY_TILES),
-      [DEM_ID]: demSource(sharedDemTiles ?? terrainTiles),
+      [HYBRID_QUADS_SRC]: hybridQuadSource(),
     },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } },
       usgsImageryRasterLayer(),
-      {
-        id: HILLSHADE_ID,
-        type: 'hillshade',
-        source: DEM_ID,
-        paint: {
-          'hillshade-shadow-color': '#473B24',
-          'hillshade-highlight-color': '#FFFFFF',
-          'hillshade-accent-color': '#715C38',
-          'hillshade-illumination-direction': 315,
-          'hillshade-exaggeration': 0.18,
-        },
-      },
+      hybridQuadOverlayLayer(),
     ],
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   };
@@ -333,8 +289,41 @@ function isBasemapLayer(layer: LayerRef): boolean {
  * 3D terrain). Undefined means nothing sits above the basemap yet, so on top is right.
  * Moving it to the very top after routes are drawn covers them.
  */
+function hybridQuadSource() {
+  return {
+    type: 'raster',
+    tiles: [USA_TOPO_TILES],
+    tileSize: 256,
+    maxzoom: USA_TOPO_TILE_MAX_ZOOM,
+    bounds: USGS_TILE_BOUNDS,
+  };
+}
+
+function hybridQuadOverlayLayer(): StyleLayer {
+  return {
+    id: HYBRID_QUADS_LAYER,
+    type: 'raster',
+    source: HYBRID_QUADS_SRC,
+    minzoom: 0,
+    paint: {
+      'raster-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0, 12, 0.25],
+      'raster-fade-duration': 150,
+    },
+  };
+}
+
+function attachHybridRasters(style: StyleSpec, baseLayers: StyleLayer[]): StyleSpec {
+  style.sources = {
+    ...(style.sources ?? {}),
+    [RASTER_ID]: rasterSource(ESRI_WORLD_IMAGERY_TILES),
+    [HYBRID_QUADS_SRC]: hybridQuadSource(),
+  };
+  style.layers = [...baseLayers, usgsImageryRasterLayer(), hybridQuadOverlayLayer()];
+  return style;
+}
+
 function isOverlayAnchorLayer(id: string): boolean {
-  return id !== RASTER_ID && !TOPO_RASTER_LAYER_IDS.has(id);
+  return id !== RASTER_ID && id !== HYBRID_QUADS_LAYER && !TOPO_RASTER_LAYER_IDS.has(id);
 }
 
 export function rasterBeforeLayerId(layers: LayerRef[]): string | undefined {
@@ -379,13 +368,21 @@ export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
 
   if (basemap === 'satellite' || basemap === 'hybrid') {
     const tiles = ESRI_WORLD_IMAGERY_TILES;
+    const before = rasterBeforeLayerId(map.getStyle().layers ?? []);
     if (!map.getSource(RASTER_ID)) map.addSource(RASTER_ID, rasterSource(tiles) as never);
     if (!map.getLayer(RASTER_ID)) map.addLayer(usgsImageryRasterLayer() as never);
     if (basemap === 'hybrid') {
-      if (map.getLayer(HILLSHADE_ID)) map.moveLayer(RASTER_ID, HILLSHADE_ID);
-      else map.moveLayer(RASTER_ID);
+      if (!map.getSource(HYBRID_QUADS_SRC)) map.addSource(HYBRID_QUADS_SRC, hybridQuadSource() as never);
+      if (!map.getLayer(HYBRID_QUADS_LAYER)) map.addLayer(hybridQuadOverlayLayer() as never);
+      if (before) {
+        map.moveLayer(RASTER_ID, before);
+        map.moveLayer(HYBRID_QUADS_LAYER, before);
+      } else {
+        map.moveLayer(RASTER_ID);
+        map.moveLayer(HYBRID_QUADS_LAYER);
+      }
     } else {
-      map.moveLayer(RASTER_ID, rasterBeforeLayerId(map.getStyle().layers ?? []));
+      map.moveLayer(RASTER_ID, before);
     }
   }
 }

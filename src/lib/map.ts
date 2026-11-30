@@ -63,7 +63,7 @@ export function mapCreditLine(
   } else if (basemap === 'satellite') {
     line = `${BASEMAP_ATTRIBUTION.satellite} | ${OPENFREEMAP_ATTRIBUTION}`;
   } else if (!inUs) {
-    line = `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. Contours and hillshade: AWS Terrain Tiles (Terrarium). ${OPENFREEMAP_ATTRIBUTION}`;
+    line = `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. ${ESRI_USA_TOPO_ATTRIBUTION}. Contours: AWS Terrain Tiles (Terrarium). ${OPENFREEMAP_ATTRIBUTION}`;
   } else {
     line = BASEMAP_ATTRIBUTION.hybrid;
   }
@@ -97,7 +97,7 @@ export const BASEMAP_ATTRIBUTION: Record<BasemapId, string> = {
   satellite: ESRI_WORLD_IMAGERY_ATTRIBUTION,
   topo: TOPO_BASEMAP_ATTRIBUTION,
   hybrid:
-    `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. Contours and hillshade: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors`,
+    `${ESRI_WORLD_IMAGERY_ATTRIBUTION}. ${ESRI_USA_TOPO_ATTRIBUTION}. Contours: AWS Terrain Tiles (Terrarium). Trails and labels: OpenFreeMap and OpenStreetMap contributors`,
 };
 
 export const TERRAIN_ATTRIBUTION = 'Terrain: AWS Terrain Tiles (Terrarium)';
