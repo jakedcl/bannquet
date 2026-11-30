@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { SummitStationsTable, TownStationsTable } from '@/components/weather/StationsTable';
+import { StationsTable } from '@/components/weather/StationsTable';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
@@ -13,9 +13,6 @@ export function ConditionsReport({
   report: ExtremeReport;
   showForecastLink?: boolean;
 }) {
-  const summits = report.stations.filter((station) => station.tag === 'Summit');
-  const mountainside = report.stations.filter((station) => station.tag === 'Mountainside');
-  const towns = report.stations.filter((station) => station.tag !== 'Summit' && station.tag !== 'Mountainside');
   const unavailable = report.unavailable ?? [];
   const hasMesonet = report.stations.some((station) => station.source === 'MWO');
   const hasMeasured = report.stations.length > 0 && report.stats.length > 0;
@@ -25,10 +22,10 @@ export function ConditionsReport({
     <div className="space-y-5">
       <Card title="Live extremes right now">
         <p className="text-xs text-ink-2">
-          Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Summit
-          stations are on a summit, mountainside stations are on a mountain below the top, and the rest are in towns
-          and valleys. Greyed-out rows are stations whose last report is over two hours old; they are left out of the
-          numbers above.
+          Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Type
+          says where a station is: on a summit, on a mountainside below the top, at an airport, or in a town or valley
+          (called &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is over two hours old; they are left out
+          of the numbers above.
         </p>
         {!hasMeasured ? (
           <p className="text-sm font-bold">
@@ -62,25 +59,12 @@ export function ConditionsReport({
       </Card>
 
       {hasMeasured ? (
-        <Card title="Summit stations">
-          {summits.length > 0 ? (
-            <SummitStationsTable stations={summits} />
-          ) : (
-            <Notice>No summit station is reporting right now.</Notice>
-          )}
-        </Card>
-      ) : null}
-
-      {mountainside.length > 0 ? (
-        <Card title="Mountainside stations">
-          <p className="text-xs text-ink-2">On a mountain, below the summit. The elevation is listed for each.</p>
-          <TownStationsTable stations={mountainside} />
-        </Card>
-      ) : null}
-
-      {towns.length > 0 ? (
-        <Card title="Towns and valley stations">
-          <TownStationsTable stations={towns} />
+        <Card title={`All stations (${report.stations.length})`}>
+          <p className="text-xs text-ink-2">
+            Sorted by elevation. Click a station to see its own reading at the source. Filter by type to see just the
+            summits, the mountainside stations, or the towns and valleys.
+          </p>
+          <StationsTable stations={report.stations} />
         </Card>
       ) : null}
 
