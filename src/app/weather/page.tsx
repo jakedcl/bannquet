@@ -79,6 +79,11 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
               subtitle="The highest wind, lowest temperature and deepest snow measured right now"
             />
             <ListRow
+              href="/weather/forecast"
+              title="Forecasts"
+              subtitle="NWS forecasts for every place and what the forecasters are saying"
+            />
+            <ListRow
               href="/weather/stations"
               title="Stations"
               subtitle="Every live weather station: summits, mountainsides, towns and resorts"

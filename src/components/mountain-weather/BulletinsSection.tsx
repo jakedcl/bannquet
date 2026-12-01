@@ -1,4 +1,6 @@
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { ForecastCollapsibleSection } from '@/components/mountain-weather/ForecastPanel';
+import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
 import { SourceReceipt, shortOrg } from '@/components/mountain-weather/kit';
 import { discussionHeading, reflowProductText } from '@/lib/mountain-weather/format-display';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
@@ -23,22 +25,26 @@ function ProductBlock({
   result: SourceResult<NwsTextProduct>;
   defaultOpen?: boolean;
 }) {
+  const meta: ForecastPanelMeta = {
+    product,
+    org: def.org,
+    description: 'Written by the forecasters at the local weather office',
+    issuedAt: result.issuedAt,
+    verb: 'issued',
+  };
+
   if (result.status === 'error' || !result.data) {
     return (
-      <CollapsibleSection title={title} subtitle={`${product} (could not load)`}>
+      <ForecastCollapsibleSection title={title} meta={meta} subtitleExtra="could not load">
         <SourceErrorNote label={title} href={result.sourceUrl ?? def.url} />
         <SourceReceipt org={def.org} product={product} status="error" href={def.url} />
-      </CollapsibleSection>
+      </ForecastCollapsibleSection>
     );
   }
 
   const data = result.data;
   return (
-    <CollapsibleSection
-      title={title}
-      subtitle={`${product} · ${shortOrg(def.org)}`}
-      defaultOpen={defaultOpen ?? false}
-    >
+    <ForecastCollapsibleSection title={title} meta={meta} defaultOpen={defaultOpen ?? false}>
       <div className="space-y-3 text-sm">
         {data.sections.map((section) => (
           <CollapsibleSection key={section.key} title={discussionHeading(section.title)} defaultOpen={false}>
@@ -62,7 +68,7 @@ function ProductBlock({
           href={result.sourceUrl}
         />
       </div>
-    </CollapsibleSection>
+    </ForecastCollapsibleSection>
   );
 }
 
@@ -79,10 +85,19 @@ export function BulletinsSection({
   const officeTag = `NWS ${bundle.office}`;
   const hwoTag = bundle.office === 'BTV' ? ' + HWO' : labeledByOffice ? ' · GHWO link' : '';
 
+  const bundleMeta: ForecastPanelMeta = {
+    product: `Area Forecast Discussion (AFD)${hwoTag ? ' + Hazardous Weather Outlook' : ''}`,
+    org: afdDef.org,
+    description: 'Forecaster discussion of the weather pattern, not a live reading',
+    issuedAt: bundle.afd.issuedAt,
+    verb: 'issued',
+    detail: officeTag,
+  };
+
   return (
-    <CollapsibleSection
+    <ForecastCollapsibleSection
       title={labeledByOffice ? `What the forecasters are thinking · ${officeTag}` : 'What the forecasters are thinking'}
-      subtitle={`Area Forecast Discussion (AFD)${hwoTag ? ' and Hazardous Weather Outlook' : ''} · ${officeTag}`}
+      meta={bundleMeta}
       defaultOpen={false}
     >
       <div className="space-y-3">
@@ -111,6 +126,6 @@ export function BulletinsSection({
           </CollapsibleSection>
         )}
       </div>
-    </CollapsibleSection>
+    </ForecastCollapsibleSection>
   );
 }

@@ -57,6 +57,7 @@ import { readPlaceSky } from '@/lib/mountain-weather/read-place-sky';
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { USNO_API_TWILIGHT_NOTE } from '@/lib/mountain-weather/read-place-sky';
 import { formatClock12 } from '@/lib/mountain-weather/format-display';
+import { ForecastTabIntro } from '@/components/mountain-weather/ForecastPanel';
 
 export const dynamic = 'force-dynamic';
 
@@ -150,6 +151,7 @@ export default async function MountainPlacePage({
         <Stream label="Avalanche status" data={avalanche}>
           {(avalanche) => <AvalancheStatus data={avalanche} snowHref={tabHref('snow')} onlyIssued />}
         </Stream>
+        {tab === 'forecast' ? <ForecastTabIntro /> : null}
         <Stream label="Sunrise and sunset" data={sky}>
           {(sky) => {
             const today = sky.days[0];

@@ -1,4 +1,6 @@
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { ForecastCollapsibleSection } from '@/components/mountain-weather/ForecastPanel';
+import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import type { MansfieldPackData } from '@/lib/mountain-weather/read-mansfield-pack';
 import { mansfieldPackSourceDefs } from '@/lib/mountain-weather/read-mansfield-pack';
@@ -79,6 +81,7 @@ function PackBlock<T>({
   subtitleName,
   def,
   result,
+  forecastMeta,
   children,
 }: {
   title: string;
@@ -86,10 +89,39 @@ function PackBlock<T>({
   subtitleName?: string;
   def: SourceDef;
   result: SourceResult<T>;
+  /** When set, use the standard forecast panel header (Prediction tag and issuance line). */
+  forecastMeta?: Omit<ForecastPanelMeta, 'org' | 'issuedAt'>;
   children: React.ReactNode;
 }) {
   const stale = result.status === 'stale' ? ' · stale' : '';
   const seasonal = result.status === 'seasonal-off';
+  const body = (
+    <>
+      <div className="space-y-2 text-sm">{children}</div>
+      <Footer def={def} product={subtitleName} issuedAt={result.issuedAt} status={result.status} sourceUrl={result.sourceUrl} />
+    </>
+  );
+
+  if (forecastMeta) {
+    const meta: ForecastPanelMeta = {
+      ...forecastMeta,
+      org: def.org,
+      issuedAt: result.issuedAt,
+    };
+    if (result.status === 'error' || !result.data) {
+      return (
+        <ForecastCollapsibleSection title={title} meta={meta} subtitleExtra="unavailable">
+          <SourceErrorNote label={title} href={result.sourceUrl ?? def.url} />
+          <Footer def={def} product={subtitleName} issuedAt={result.issuedAt} status={result.status} sourceUrl={result.sourceUrl} />
+        </ForecastCollapsibleSection>
+      );
+    }
+    return (
+      <ForecastCollapsibleSection title={title} meta={{ ...meta, detail: [forecastMeta.detail, seasonal ? 'off season' : null].filter(Boolean).join(' · ') || forecastMeta.detail }} defaultOpen={!seasonal}>
+        {body}
+      </ForecastCollapsibleSection>
+    );
+  }
 
   if (result.status === 'error' || !result.data) {
     return (
@@ -106,8 +138,7 @@ function PackBlock<T>({
       subtitle={`${subtitleName ? `${subtitleName} · ` : ''}${def.org}${seasonal ? ' · off season' : ''}${stale}`}
       defaultOpen={!seasonal}
     >
-      <div className="space-y-2 text-sm">{children}</div>
-      <Footer def={def} product={subtitleName} issuedAt={result.issuedAt} status={result.status} sourceUrl={result.sourceUrl} />
+      {body}
     </CollapsibleSection>
   );
 }
@@ -164,7 +195,17 @@ export function MansfieldPackSection({ pack, part }: { pack: MansfieldPackData |
       ) : null}
 
       {show.forecast ? (
-      <PackBlock title="Elevation profile" subtitleName="Worked out from the Mountain Point Forecast" def={defs.profile} result={pack.profile}>
+      <PackBlock
+        title="Elevation profile"
+        subtitleName="Mount Mansfield elevation profile"
+        def={defs.profile}
+        result={pack.profile}
+        forecastMeta={{
+          product: 'Mount Mansfield elevation profile',
+          description: 'Temperature and wind by elevation, derived from the Mountain Point Forecast',
+          verb: 'issued',
+        }}
+      >
         {pack.profile.data ? (
           <>
             <div className="overflow-x-auto">
