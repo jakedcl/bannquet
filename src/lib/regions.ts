@@ -1,29 +1,9 @@
-import weatherRegions from '../../config/weather-regions.json';
+import regionMap from '../../config/mountain-weather/region-map.json';
 import { OPENFREEMAP_STYLE_URL } from '@/lib/map';
-import { Mountain } from '@/types/weather';
 
-const SPOT_KINDS = ['summit', 'town', 'valley', 'notch', 'crag', 'park'] as const;
 const BUTTON_TONES = ['default', 'yellow', 'orange', 'pink', 'blue', 'green', 'purple'] as const;
 
-export type WeatherSpotKind = (typeof SPOT_KINDS)[number];
 export type ButtonTone = (typeof BUTTON_TONES)[number];
-
-export interface WeatherSpot extends Mountain {
-  id: string;
-  badge?: string;
-  kind?: WeatherSpotKind;
-}
-
-export interface WeatherSection {
-  id: string;
-  title: string;
-  description?: string;
-  spots: WeatherSpot[];
-  banner?: {
-    label: string;
-    href: string;
-  };
-}
 
 export type MapRegionConfig = {
   center: [number, number];
@@ -38,12 +18,7 @@ type RegionConfig = {
   label: string;
   buttonTone: ButtonTone;
   map: MapRegionConfig;
-  sections: WeatherSection[];
 };
-
-function isSpotKind(value: unknown): value is WeatherSpotKind {
-  return typeof value === 'string' && (SPOT_KINDS as readonly string[]).includes(value);
-}
 
 function isButtonTone(value: unknown): value is ButtonTone {
   return typeof value === 'string' && (BUTTON_TONES as readonly string[]).includes(value);
@@ -88,62 +63,6 @@ function loadRegions(raw: unknown): { defaultRegion: string; regions: RegionConf
     if (!map || !Array.isArray(map.bounds) || map.bounds.length !== 2) {
       throw new Error(`Weather region ${region.code} needs map.center and map.bounds`);
     }
-    if (!Array.isArray(region.sections)) {
-      throw new Error(`Weather region ${region.code} needs sections`);
-    }
-
-    const sections: WeatherSection[] = region.sections.map((sectionEntry) => {
-      const section = sectionEntry as Record<string, unknown>;
-      if (typeof section.id !== 'string' || typeof section.title !== 'string' || !Array.isArray(section.spots)) {
-        throw new Error(`Weather region ${region.code} has a section missing id, title, or spots`);
-      }
-      const spots: WeatherSpot[] = section.spots.map((spotEntry) => {
-        const spot = spotEntry as Record<string, unknown>;
-        const id = spot.id;
-        const name = spot.name;
-        const lat = spot.lat;
-        const lon = spot.lon;
-        const elevation = spot.elevation;
-        const spotRegion = spot.region;
-        const badge = spot.badge;
-        const kind = spot.kind;
-        if (
-          typeof id !== 'string' ||
-          typeof name !== 'string' ||
-          typeof lat !== 'number' ||
-          typeof lon !== 'number' ||
-          typeof elevation !== 'number'
-        ) {
-          throw new Error(`Spot in ${region.code}/${section.id} needs id, name, lat, lon, and elevation`);
-        }
-        const label = region.label;
-        if (typeof label !== 'string') {
-          throw new Error(`Weather region ${region.code} needs a label`);
-        }
-        return {
-          id,
-          name,
-          region: typeof spotRegion === 'string' ? spotRegion : label,
-          lat,
-          lon,
-          elevation,
-          badge: typeof badge === 'string' ? badge : undefined,
-          kind: isSpotKind(kind) ? kind : undefined,
-        };
-      });
-
-      const banner = section.banner as { label?: unknown; href?: unknown } | undefined;
-      return {
-        id: section.id,
-        title: section.title,
-        description: typeof section.description === 'string' ? section.description : undefined,
-        spots,
-        banner:
-          banner && typeof banner.label === 'string' && typeof banner.href === 'string'
-            ? { label: banner.label, href: banner.href }
-            : undefined,
-      };
-    });
 
     return {
       code: region.code,
@@ -154,7 +73,6 @@ function loadRegions(raw: unknown): { defaultRegion: string; regions: RegionConf
         bounds: [readPair(map.bounds[0], `${region.code} bounds[0]`), readPair(map.bounds[1], `${region.code} bounds[1]`)],
         style: mapStyle,
       },
-      sections,
     };
   });
 
@@ -174,7 +92,7 @@ function loadRegions(raw: unknown): { defaultRegion: string; regions: RegionConf
   return { defaultRegion, regions };
 }
 
-const loaded = loadRegions(weatherRegions);
+const loaded = loadRegions(regionMap);
 
 export const REGIONS: RegionCode[] = loaded.regions.map((region) => region.code);
 export const DEFAULT_REGION: RegionCode = loaded.defaultRegion;
