@@ -174,7 +174,7 @@ const columns: DataColumn<ExtremeStation>[] = [
   ...MEASUREMENT_ORDER.map((id) => OWN[id as string] ?? extra(id as ColumnId)),
 ];
 
-/** Every station in one list: search it, filter by type or state, sort any column. */
+/** Every station in one list: search it, filter by type or state, sort any column. A column with nothing in it for the stations shown is hidden. */
 export function StationsTable({ stations }: { stations: ExtremeStation[] }) {
   return (
     <BrowseTable
@@ -191,6 +191,7 @@ export function StationsTable({ stations }: { stations: ExtremeStation[] }) {
         { id: 'source', label: 'Source', value: (row) => (isResortRun(row) ? 'Resort' : sourceOf(row).label) },
       ]}
       collapsed
+      hideEmptyColumns
     />
   );
 }
