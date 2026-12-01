@@ -1,9 +1,16 @@
 import { ACTIVITY_META, MAP_GROUPS, isActivity, mapGroupForActivity, type MapGroup } from '@/lib/activities';
+import { ADK_IMPORT_SOURCE } from '@/lib/adk-pins/constants';
 import { hasMapLocation } from './location';
 import type { ExploreFilters, ItemKind } from '@/lib/map-explore';
 import type { MapLegendGroupId, MapLegendToggle, MapObject } from './types';
 
-export type CommunityLegendLayer = 'photos' | 'routes' | `pin:${string}` | `route-group:${MapGroup}`;
+export type CommunityLegendLayer =
+  | 'photos'
+  | 'routes'
+  | 'adk-pins'
+  | `pin:${string}`
+  | `adk-pin:${string}`
+  | `route-group:${MapGroup}`;
 
 export function communityLegendId(object: MapObject): CommunityLegendLayer | null {
   if (!hasMapLocation(object)) return null;
@@ -17,6 +24,10 @@ export function communityLegendId(object: MapObject): CommunityLegendLayer | nul
     return 'routes';
   }
   if (object.type === 'pin') {
+    if (object.pinImportSource === ADK_IMPORT_SOURCE) {
+      const label = object.adkTypeLabel?.trim() || 'Pin';
+      return `adk-pin:${label}`;
+    }
     const label = object.status?.trim() || 'Pin';
     return `pin:${label}`;
   }
@@ -31,6 +42,8 @@ export function communityLegendLabel(id: CommunityLegendLayer): string {
     return MAP_GROUPS[group]?.label ?? 'Routes';
   }
   if (id.startsWith('pin:')) return id.slice('pin:'.length);
+  if (id === 'adk-pins') return 'Old adk pins';
+  if (id.startsWith('adk-pin:')) return id.slice('adk-pin:'.length);
   return id;
 }
 
@@ -192,6 +205,37 @@ export function communityLegendGroupsFromFilters(
     }
   }
 
+  let adk = 0;
+  const adkSubs: Array<{ id: MapLegendGroupId; label: string; count: number }> = [];
+  for (const [id, count] of countById) {
+    if (id.startsWith('adk-pin:')) {
+      adk += count;
+      adkSubs.push({ id, label: communityLegendLabel(id as CommunityLegendLayer), count });
+    }
+  }
+  if (adk > 0) {
+    toggles.push({
+      id: 'adk-pins',
+      label: 'Old adk pins',
+      count: adk,
+      enabled: kindLegendOn(filters, 'pin') && !filters.hideAdkPins,
+    });
+    if (adkSubs.length > 1) {
+      for (const sub of adkSubs.sort((a, b) => a.label.localeCompare(b.label))) {
+        const label = sub.id.slice('adk-pin:'.length);
+        toggles.push({
+          id: sub.id,
+          label: sub.label,
+          count: sub.count,
+          enabled:
+            kindLegendOn(filters, 'pin')
+            && !filters.hideAdkPins
+            && (filters.adkPinTypes.length === 0 || filters.adkPinTypes.includes(label)),
+        });
+      }
+    }
+  }
+
   return toggles;
 }
 
@@ -210,6 +254,10 @@ export function objectMatchesLegendToggle(object: MapObject, enabled: ReadonlySe
     if (!enabled.has('pins')) return false;
     return enabled.has('pins') && (enabled.has(id) || !enabledHasPinSubgroups(enabled));
   }
+  if (id.startsWith('adk-pin:')) {
+    if (!enabled.has('adk-pins')) return false;
+    return enabled.has('adk-pins') && (enabled.has(id) || !enabledHasAdkPinSubgroups(enabled));
+  }
   return true;
 }
 
@@ -227,6 +275,13 @@ function enabledHasPinSubgroups(enabled: ReadonlySet<MapLegendGroupId>): boolean
   return false;
 }
 
+function enabledHasAdkPinSubgroups(enabled: ReadonlySet<MapLegendGroupId>): boolean {
+  for (const id of enabled) {
+    if (id.startsWith('adk-pin:')) return true;
+  }
+  return false;
+}
+
 /** Default: every legend group that has data is on. */
 export function defaultCommunityLegendEnabled(objects: MapObject[]): Set<MapLegendGroupId> {
   const out = new Set<MapLegendGroupId>();
@@ -236,6 +291,7 @@ export function defaultCommunityLegendEnabled(objects: MapObject[]): Set<MapLege
     out.add(id);
     if (id.startsWith('route-group:')) out.add('routes');
     if (id.startsWith('pin:')) out.add('pins');
+    if (id.startsWith('adk-pin:')) out.add('adk-pins');
     if (id === 'photos' || id === 'routes') out.add(id);
   }
   return out;

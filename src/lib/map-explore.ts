@@ -6,6 +6,7 @@
  * items sit on top of each other on screen (a "pile").
  */
 import { ACTIVITY_META, MAP_GROUPS, isActivity, mapGroupForActivity, type MapGroup } from '@/lib/activities';
+import { ADK_IMPORT_SOURCE } from '@/lib/adk-pins/constants';
 import { communityMapObjectsFromGeoJson } from '@/lib/map-object/community';
 import { hasMapLocation, sideListLocationNote } from '@/lib/map-object/location';
 import type { MapObject } from '@/lib/map-object/types';
@@ -43,6 +44,8 @@ export type MapItem = {
   plottable: boolean;
   /** e.g. "No map location" for list rows that are not on the map. */
   listLocationNote: string | null;
+  importSource: string | null;
+  adkTypeLabel: string;
 };
 
 /** What is selected, and whether the map should fly to it (a list pick or a link does; a tap on the map doesn't). */
@@ -114,6 +117,8 @@ export function exploreData(points: MapFeatureCollection, lines: MapFeatureColle
       linkedRouteTitle: str(props.linkedRouteTitle),
       plottable,
       listLocationNote: object ? sideListLocationNote(object) : null,
+      importSource: str(props.importSource),
+      adkTypeLabel: str(props.adkTypeLabel) ?? '',
     });
   }
   const routeLines = new Map<string, [number, number][]>();
@@ -146,10 +151,19 @@ export type ExploreFilters = {
   kinds: ItemKind[];
   groups: MapGroup[];
   pinKinds: string[];
+  hideAdkPins: boolean;
+  adkPinTypes: string[];
   query: string;
 };
 
-export const emptyFilters: ExploreFilters = { kinds: [], groups: [], pinKinds: [], query: '' };
+export const emptyFilters: ExploreFilters = {
+  kinds: [],
+  groups: [],
+  pinKinds: [],
+  hideAdkPins: false,
+  adkPinTypes: [],
+  query: '',
+};
 
 function toggle<T>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
@@ -164,6 +178,7 @@ export function toggleKindFilter(state: ExploreFilters, kind: ItemKind): Explore
     kinds,
     groups: off && kind === 'route' ? [] : state.groups,
     pinKinds: off && kind === 'pin' ? [] : state.pinKinds,
+    adkPinTypes: off && kind === 'pin' ? [] : state.adkPinTypes,
   };
 }
 
@@ -175,6 +190,14 @@ export function togglePinKindFilter(state: ExploreFilters, pinKind: string): Exp
   return { ...state, pinKinds: toggle(state.pinKinds, pinKind) };
 }
 
+export function toggleHideAdkPins(state: ExploreFilters): ExploreFilters {
+  return { ...state, hideAdkPins: !state.hideAdkPins };
+}
+
+export function toggleAdkPinTypeFilter(state: ExploreFilters, adkTypeLabel: string): ExploreFilters {
+  return { ...state, adkPinTypes: toggle(state.adkPinTypes, adkTypeLabel) };
+}
+
 export function activeFilterCount(state: ExploreFilters): number {
   return state.kinds.length + state.groups.length + state.pinKinds.length;
 }
@@ -182,7 +205,13 @@ export function activeFilterCount(state: ExploreFilters): number {
 /** Same pills (ignoring the search text). */
 export function samePills(a: ExploreFilters, b: ExploreFilters): boolean {
   const same = (x: readonly string[], y: readonly string[]) => x.length === y.length && x.every((v) => y.includes(v));
-  return same(a.kinds, b.kinds) && same(a.groups, b.groups) && same(a.pinKinds, b.pinKinds);
+  return (
+    same(a.kinds, b.kinds)
+    && same(a.groups, b.groups)
+    && same(a.pinKinds, b.pinKinds)
+    && a.hideAdkPins === b.hideAdkPins
+    && same(a.adkPinTypes, b.adkPinTypes)
+  );
 }
 
 function activityGroup(activity: string | null): MapGroup | null {
@@ -196,7 +225,14 @@ export function passesPills(item: MapItem, state: ExploreFilters): boolean {
     const group = activityGroup(item.activity);
     if (!group || !state.groups.includes(group)) return false;
   }
-  if (item.kind === 'pin' && state.pinKinds.length > 0 && !state.pinKinds.includes(item.category)) return false;
+  if (item.kind === 'pin') {
+    if (item.importSource === ADK_IMPORT_SOURCE) {
+      if (state.hideAdkPins) return false;
+      if (state.adkPinTypes.length > 0 && !state.adkPinTypes.includes(item.adkTypeLabel)) return false;
+    } else if (state.pinKinds.length > 0 && !state.pinKinds.includes(item.category)) {
+      return false;
+    }
+  }
   return true;
 }
 
@@ -242,7 +278,9 @@ export function filterOptions(data: ExploreData): FilterOptions {
       const group = activityGroup(item.activity);
       if (group) groupSet.add(group);
     }
-    if (item.kind === 'pin' && item.category) pinKinds.add(item.category);
+    if (item.kind === 'pin' && item.category && item.importSource !== ADK_IMPORT_SOURCE) {
+      pinKinds.add(item.category);
+    }
   }
   const groups = (Object.keys(MAP_GROUPS) as MapGroup[])
     .filter((group) => groupSet.has(group))

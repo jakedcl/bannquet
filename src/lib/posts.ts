@@ -4,6 +4,7 @@ import { getDb, isDatabaseConfigured } from '@/db';
 import { isActivity, mapColorForActivity, type Activity } from '@/lib/activities';
 import { lineWkt, type PackedTrack } from '@/lib/gpx';
 import { routeTitle } from '@/lib/route-title';
+import { ADK_IMPORT_SOURCE, adkImportTypeLabel } from '@/lib/adk-pins/constants';
 import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
 import { NEUTRAL_PIN_COLOR } from '@/lib/map';
 import { isLatLng, isPublicBlobUrl } from '@/lib/photos';
@@ -144,7 +145,7 @@ async function viewerOwnsHiddenEnds(viewerId: string): Promise<boolean> {
 
 const loadCachedPublicMapData = unstable_cache(
   async () => selectMapData(null, null),
-  ['map-data-v6'],
+  ['map-data-v7'],
   { tags: [MAP_TAG] },
 );
 
@@ -263,6 +264,7 @@ async function selectMapData(
     `),
     db.execute(sql`
       select p.id::text as id, p.title, p.activity::text as activity, p.kind::text as kind,
+        p.source, p.import_type,
         p.visited_on::text as trip_date,
         coalesce(nullif(u.display_name, ''), nullif(u.handle, ''), 'Friend') as who,
         ST_Y(p.point::geometry) as lat, ST_X(p.point::geometry) as lng,
@@ -365,6 +367,8 @@ async function selectMapData(
     if (!id || lat == null || lng == null) continue;
     const activity = text(row.activity);
     const kind = text(row.kind);
+    const importSource = text(row.source);
+    const importType = text(row.import_type);
     points.push({
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [lng, lat] },
@@ -375,6 +379,10 @@ async function selectMapData(
         date: text(row.trip_date),
         activity,
         category: kind && isPinKind(kind) ? PIN_KIND_LABELS[kind] : '',
+        importSource,
+        importType,
+        adkTypeLabel:
+          importSource === ADK_IMPORT_SOURCE && importType ? adkImportTypeLabel(importType) : '',
         color: activity && isActivity(activity) ? mapColorForActivity(activity) : mapColorForActivity('hike'),
         trackId: '',
         href: `/pins/${id}`,

@@ -43,6 +43,7 @@ export const pinKindEnum = pgEnum('pin_kind', [
   'view',
   'hazard',
   'put_in',
+  'parking',
   'crag',
   'other',
 ]);
@@ -133,11 +134,19 @@ export const pins = pgTable(
     note: text('note'),
     visitedOn: date('visited_on'),
     createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
+    /** e.g. adk-import — powers map legend toggle and bulk delete. */
+    source: text('source'),
+    externalId: text('external_id'),
+    /** Original adkmap layer key when source is set (map sub-groups). */
+    importType: text('import_type'),
     createdAt,
   },
   (table) => [
     index('pins_point_idx').using('gist', table.point),
     index('pins_created_by_idx').on(table.createdBy),
+    uniqueIndex('pins_import_dedupe_idx')
+      .on(table.source, table.externalId)
+      .where(sql`${table.source} is not null and ${table.externalId} is not null`),
   ],
 );
 
