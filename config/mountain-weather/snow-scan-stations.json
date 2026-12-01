@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "ruleSummary": "USDA NRCS SCAN sonic snow-depth sites. MMSV1 in the NOHRSC table is the same Mount Mansfield mid-mountain instrument as site 2041, so 2041 replaces MMSV1 on the Snow tab.",
+  "stations": [
+    {
+      "sitenum": 2041,
+      "triplet": "2041:VT:SCAN",
+      "name": "Mount Mansfield",
+      "elevationFt": 2310,
+      "lat": 44.5245,
+      "lon": -72.8155,
+      "siteUrl": "https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=2041",
+      "nohrscDupes": ["MMSV1"]
+    },
+    {
+      "sitenum": 2042,
+      "triplet": "2042:VT:SCAN",
+      "name": "Lye Brook",
+      "elevationFt": 2440,
+      "lat": 43.1933,
+      "lon": -73.0422,
+      "siteUrl": "https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=2042",
+      "nohrscDupes": []
+    }
+  ]
+}
