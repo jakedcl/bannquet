@@ -45,8 +45,9 @@ Compass lists "VirtualRwis" records ("District 1", "Addison County", "Crew 214")
 - Rebuild the list when Compass adds or retires a station: `npx tsx scripts/mountain-weather/build-road-stations.ts`, then `npx tsx scripts/mountain-weather/build-station-locations.ts`. Ids, names and elevations already in the file are kept.
 - Parser: `src/lib/mountain-weather/station-fields/compass.ts`. Loader: the Compass block in `src/lib/mountain-weather/measured-conditions.ts`. Feed reader: `readers/compass-ne-ess.ts`. Units: `parse/compass-ess-units.ts`.
 
-## Open
+## Open (technical only)
 
-- **Terms.** Nobody has asked VTrans, NHDOT or MaineDOT whether the feed may be reused. The site read it before this change too.
-- **New York** road stations.
+- **New York** road stations: neither Compass nor IEM has usable RWIS in mountain areas; 511NY needs an API key.
 - **Mobile units.** Compass's "Crew" records look like plow trucks; they are not included.
+
+About 110 Compass road weather stations in VT, NH and ME are already ordinary **Road** stations (`road-stations.json`), shown on the Stations table and eligible as Live-tab picks by distance and elevation like any other station.
