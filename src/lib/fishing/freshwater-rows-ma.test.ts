@@ -57,6 +57,7 @@ test('MA stocking tab lists stocked and planned waters, not link-only', () => {
     meStocking: [],
     nyDec: [],
     ma: [maRow, planned],
+    paPfbc: [],
     parking: [],
     stockingYear: null,
   })
@@ -73,6 +74,7 @@ test('MA lakes tab shows OFBA access with coordinates', () => {
     meStocking: [],
     nyDec: [],
     ma: [maAccess],
+    paPfbc: [],
     parking: [],
     stockingYear: null,
   })
