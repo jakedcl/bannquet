@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useId, useState } from 'react';
+import { createContext, useContext, useId, useState, type ReactNode } from 'react';
 
 /** True inside another CollapsibleSection, so nested ones draw lighter. */
 const Nested = createContext(false);
@@ -17,7 +17,7 @@ export function CollapsibleSection({
   defaultOpen = true,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   /** Source and context line, e.g. "National Weather Service · measured". */
   subtitle?: string;
   defaultOpen?: boolean;

@@ -15,6 +15,6 @@ test('event total snow image URLs match NWS winter page pattern', () => {
   }
 });
 
-test('event total snow max age matches NWS winter page stsDiff window', () => {
+test('event total snow max age is the stale label threshold only (graphics are never hidden)', () => {
   assert.equal(NWS_EVENT_TOTAL_SNOW_MAX_AGE_H, 18);
 });

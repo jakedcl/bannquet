@@ -7,6 +7,11 @@ export function isMountainWfo(value: string): value is MountainWfo {
   return (MOUNTAIN_WFO_CODES as readonly string[]).includes(value);
 }
 
+/** Full operator name plus WFO id, for forecast panel headers. */
+export function mountainWfoOrgLabel(office: MountainWfo): string {
+  return `${afdSourceDef(office).org} (${office})`;
+}
+
 export function afdSourceDef(office: MountainWfo) {
   const orgNames: Record<MountainWfo, string> = {
     BTV: 'National Weather Service Burlington',
