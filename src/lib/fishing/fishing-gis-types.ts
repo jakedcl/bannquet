@@ -18,6 +18,9 @@ export const FISHING_GIS_KINDS = [
   'stocked_stream',
   'stocked_lake',
   'kids_pond',
+  'family_fishing',
+  'fishing_facility',
+  'lake_guide',
 ] as const;
 
 export type FishingGisKind = (typeof FISHING_GIS_KINDS)[number];
@@ -32,6 +35,10 @@ export type FishingGisProperties = {
   detail?: string;
   /** Longer official regulation text. Shown as "Regs (check current)" only when present. */
   regulation?: string;
+  /** Where this came from and its date, e.g. "NH Fish & Game Freshwater Fishing Guide, 2026". */
+  sourceNote?: string;
+  /** Lake guide fill colour class. */
+  lakeClass?: 'cold' | 'warm' | 'mixed';
   state: FishingState;
 };
 
