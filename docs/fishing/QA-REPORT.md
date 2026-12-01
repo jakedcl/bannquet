@@ -25,6 +25,8 @@ Branch: `lurk/fishing-phase-8-qa-03bf` (off `main` @ `ccee088` after Phases 1–
 
 1. **RI statewide payload regression:** `/api/fishing/ri` at z11 exceeded 250 KB because the API passes zoom bucket 10 while nearly statewide views still loaded duplicate stocking point pins. Loader now drops stocking points in wide views at bucket ≥10 and applies heavier simplification so bucket-10 API calls stay under budget.
 2. **Coastal marker overlay order:** New `restackFishingMarkersAboveBasemapDecor` keeps all `bannquet-fishing-*` markers (tide stations, coastal access, reefs, advisories, flow dots, etc.) above OpenFreeMap water fills, hybrid OSM shoreline/labels, and depth chart layers; routes and member pins unchanged.
+3. **Mobile legend clip:** Collapsible legend on narrow screens now caps height and scrolls so Conditions / Access groups are reachable.
+4. **Popup vs attribution:** Fishing GIS popups (`bnqt-popup`) get map-level z-index above the on-map credit; the long Fishing basemap note stays in the layers menu on mobile (hidden top-left duplicate).
 
 ## Open / parked
 
