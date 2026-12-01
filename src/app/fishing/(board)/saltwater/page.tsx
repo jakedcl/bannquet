@@ -10,14 +10,20 @@ import { addCalendarDays, easternDate } from '@/lib/fishing/clock';
 import { loadMarine, loadWater, loadWind, type MarineForecast, type WaterReading, type WindReading } from '@/lib/fishing/marine';
 import { MARINE_REGS_CHECKED, MARINE_REGS_SOURCE, regulationsToday } from '@/lib/fishing/marine-regs';
 import {
-  assembleSaltwaterRows,
+  gisConsumptionRows,
+  isNyJurisdiction,
+  jurisdictionForPlace,
+  officialConsumptionLinks,
+  officialSaltwaterRulesLinks,
+} from '@/lib/fishing/saltwater-jurisdiction';
+import { loadSaltwaterPlacesPayload } from '@/lib/fishing/saltwater-places-load';
+import {
   readSaltwaterState,
   SALTWATER_STATE_FILTERS,
   saltwaterHref,
 } from '@/lib/fishing/saltwater-rows';
-import { loadSaltwaterGisFeatures } from '@/lib/fishing/saltwater-waters-gis';
 import { skyFor } from '@/lib/fishing/sky';
-import { tideStation } from '@/lib/fishing/tide-stations';
+import { resolveSaltwaterPlace, stationQueryParam } from '@/lib/fishing/tide-stations';
 import { loadTides, type TideSet } from '@/lib/fishing/tides';
 import { HubPage } from '@/components/hub/Page';
 
@@ -29,14 +35,21 @@ function pillClass(on: boolean): string {
   return chipClass(on);
 }
 
+function jurisdictionStateFilter(jurisdiction: ReturnType<typeof jurisdictionForPlace>, coast: string) {
+  return jurisdiction === 'other' ? coast : jurisdiction;
+}
+
 export default async function SaltwaterPage({
   searchParams,
 }: {
   searchParams: Promise<{ station?: string; state?: string }>;
 }) {
   const query = await searchParams;
-  const station = tideStation(query.station);
+  const station = resolveSaltwaterPlace(query.station);
   const state = readSaltwaterState(query.state);
+  const jurisdiction = jurisdictionForPlace(station);
+  const stationParam = stationQueryParam(station);
+  const nyCurated = isNyJurisdiction(jurisdiction);
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   const begin = easternDate(now);
@@ -51,14 +64,14 @@ export default async function SaltwaterPage({
 
   let water: WaterReading | null = null;
   try {
-    water = await loadWater(station.lat, station.lon);
+    water = await loadWater(station.lat, station.lon, station.id);
   } catch {
     console.error('Water temperature did not load', station.id);
   }
 
   let wind: WindReading | null = null;
   try {
-    wind = await loadWind(station.lat, station.lon);
+    wind = await loadWind(station.lat, station.lon, station.id);
   } catch {
     console.error('Wind did not load', station.id);
   }
@@ -70,8 +83,47 @@ export default async function SaltwaterPage({
     console.error('Marine forecast did not load', station.id);
   }
 
-  const gis = await loadSaltwaterGisFeatures();
-  const { rows } = assembleSaltwaterRows(state, gis.features);
+  const gisState = jurisdictionStateFilter(jurisdiction, state);
+  const placesPayload = await loadSaltwaterPlacesPayload(gisState).catch(() => null);
+  const gisAdvisories = placesPayload
+    ? gisConsumptionRows(placesPayload.rows).filter((row) => row.stateLabel.toLowerCase() === jurisdiction || jurisdiction === 'other')
+    : [];
+
+  const rulesLinks = officialSaltwaterRulesLinks(jurisdiction);
+  const consumptionLinks = officialConsumptionLinks(jurisdiction);
+
+  const inSeasonRows = nyCurated
+    ? regulationsToday(now).map((row) => ({
+        id: row.id,
+        name: row.name,
+        detail: row.status,
+        extra: `${row.size} · ${row.bag}`,
+      }))
+    : [{
+        id: 'in-season-unavailable',
+        name: 'Curated in-season table',
+        detail: 'Not on Bannquet for this state',
+        extra: '—',
+      }];
+
+  const eatSafeNyRows = nyCurated
+    ? ADVISORIES.map((row) => ({
+        id: row.id,
+        name: waterBody(row.waterId)?.name ?? row.waterId,
+        detail: row.fish,
+        extra: `${row.general} / ${row.sensitive}`,
+      }))
+    : [];
+
+  const eatSafeGisRows = gisAdvisories.map((row) => ({
+    id: row.id,
+    name: row.name,
+    detail: row.status ?? '—',
+    extra: row.linkOnly ? 'Link only · see source' : 'GIS advisory',
+    href: row.href ?? undefined,
+  }));
+
+  const eatSafeRows = [...eatSafeNyRows, ...eatSafeGisRows];
 
   return (
     <PageWrapper>
@@ -84,51 +136,81 @@ export default async function SaltwaterPage({
           marine={marine}
           sky={skyFor(station.lat, station.lon, now)}
           now={now}
+          coastState={state}
         />
+
         <Card title="In season now">
           <div id="in-season">
             <FishingRows
-              rows={regulationsToday(now).map((row) => ({
-                id: row.id,
-                name: row.name,
-                detail: row.status,
-                extra: `${row.size} · ${row.bag}`,
-              }))}
+              rows={inSeasonRows}
               headers={{ name: 'Species', detail: 'Status', extra: 'Size and bag' }}
               empty="No regulations listed."
             />
-            <p className="mt-3 text-sm text-ink-2">
-              NY Bight limits, including Staten Island.{' '}
-              <a href={MARINE_REGS_SOURCE} target="_blank" rel="noopener noreferrer" className="underline">
-                Last checked {MARINE_REGS_CHECKED}
-              </a>
-            </p>
+            {nyCurated ? (
+              <p className="mt-3 text-sm text-ink-2">
+                NY marine limits at this station (NY). Not legal advice.{' '}
+                <a href={MARINE_REGS_SOURCE} target="_blank" rel="noopener noreferrer" className="underline">
+                  Last checked {MARINE_REGS_CHECKED}
+                </a>
+              </p>
+            ) : (
+              <p className="mt-3 text-sm text-ink-2">
+                Bannquet does not copy species seasons or bag limits for {station.state || 'this state'}. Use the official
+                links below.
+              </p>
+            )}
+            <ul className="mt-3 space-y-2 text-sm">
+              {rulesLinks.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} target="_blank" rel="noopener noreferrer" className="font-bold underline">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </Card>
+
         <Card title="Eat safe">
           <FishingRows
-            rows={ADVISORIES.map((row) => ({
-              id: row.id,
-              name: waterBody(row.waterId)?.name ?? row.waterId,
-              detail: row.fish,
-              extra: `${row.general} / ${row.sensitive}`,
-            }))}
-            headers={{ name: 'Water', detail: 'Fish', extra: 'General / sensitive' }}
-            empty="No advisories listed."
+            rows={eatSafeRows}
+            headers={{ name: 'Water / place', detail: 'Fish or advisory', extra: 'Guidance' }}
+            empty={nyCurated ? 'No advisories listed.' : 'Curated eat-safe table not available here. Use official links below.'}
           />
-          <p className="mt-3 text-sm text-ink-2">
-            Do not eat crab or lobster tomalley.{' '}
-            <a href={ADVISORIES_SOURCE} target="_blank" rel="noopener noreferrer" className="underline">
-              Last checked {ADVISORIES_CHECKED}
-            </a>
-          </p>
+          {nyCurated ? (
+            <p className="mt-3 text-sm text-ink-2">
+              NYS DOH advisories for New York City marine waters. Do not eat crab or lobster tomalley. GIS fish advisories
+              from the fishing map are included when listed for NY.{' '}
+              <a href={ADVISORIES_SOURCE} target="_blank" rel="noopener noreferrer" className="underline">
+                Last checked {ADVISORIES_CHECKED}
+              </a>
+            </p>
+          ) : (
+            <p className="mt-3 text-sm text-ink-2">
+              Rows from official GIS when the map has them; otherwise not available here. Do not treat link-only map pins as
+              meal advice.
+            </p>
+          )}
+          <ul className="mt-3 space-y-2 text-sm">
+            {consumptionLinks.length === 0 ? (
+              <li className="text-ink-2">No official consumption link on file for this state — check your state fish and wildlife site.</li>
+            ) : null}
+            {consumptionLinks.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} target="_blank" rel="noopener noreferrer" className="font-bold underline">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </Card>
+
         <Card title="Coastal places">
           <div className="mb-4 flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap" role="group" aria-label="State">
             {SALTWATER_STATE_FILTERS.map((item) => (
               <Link
                 key={item.code}
-                href={saltwaterHref(item.code, station.slug)}
+                href={saltwaterHref(item.code, stationParam)}
                 aria-current={item.code === state ? 'page' : undefined}
                 className={pillClass(item.code === state)}
               >
@@ -136,10 +218,10 @@ export default async function SaltwaterPage({
               </Link>
             ))}
           </div>
-          {gis.problems.map((problem) => (
+          {placesPayload?.problems.map((problem) => (
             <p key={problem} className="mb-3 text-sm font-bold">{problem}</p>
           ))}
-          <SaltwaterBoard rows={rows} />
+          <SaltwaterBoard key={state} state={state} />
         </Card>
       </HubPage>
     </PageWrapper>

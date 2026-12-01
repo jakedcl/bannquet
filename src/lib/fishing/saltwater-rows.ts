@@ -61,6 +61,7 @@ export type SaltwaterRow = {
   external: boolean
   linkOnly: boolean
   search: string
+  conditionsHref: string
 }
 
 function haystack(...parts: (string | null | undefined)[]): string {
@@ -77,7 +78,6 @@ function tideForRow(row: FishingWaterRow): SaltwaterTideLink | null {
   if (row.type === 'tide_station' && row.site) {
     const onBoard = tideBoardLink(row.site)
     if (onBoard) return onBoard
-    return { label: row.name, href: row.href ?? row.sourceHref, external: true }
   }
   return nearestTideLink(row.lat, row.lon)
 }
@@ -102,6 +102,7 @@ function fromWater(row: FishingWaterRow): SaltwaterRow | null {
     external: row.external,
     linkOnly: row.linkOnly,
     search: haystack(row.search, tide?.label, FISHING_WATER_TYPE_LABEL[row.type]),
+    conditionsHref: tide?.href ?? '/fishing/saltwater',
   }
 }
 

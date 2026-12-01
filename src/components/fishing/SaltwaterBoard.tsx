@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
-import type { SaltwaterRow } from '@/lib/fishing/saltwater-rows';
+import type { SaltwaterRow, SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
 
 const DASH = '—';
 
@@ -44,19 +44,46 @@ function sourceCell(row: SaltwaterRow) {
 
 function tideCell(row: SaltwaterRow) {
   if (!row.tide) return DASH;
-  if (row.tide.external) {
-    return (
-      <a href={row.tide.href} target="_blank" rel="noopener noreferrer" className="underline" title={row.tide.label}>
-        {row.tide.label} (NOAA)
-      </a>
-    );
-  }
   return <Link href={row.tide.href} className="underline">{row.tide.label}</Link>;
 }
 
-export function SaltwaterBoard({ rows }: { rows: SaltwaterRow[] }) {
+function conditionsCell(row: SaltwaterRow) {
+  return (
+    <Link href={row.conditionsHref} className="text-sm font-bold underline">
+      Use here
+    </Link>
+  );
+}
+
+export function SaltwaterBoard({ state }: { state: SaltwaterStateFilter }) {
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('all');
+  const [rows, setRows] = useState<SaltwaterRow[]>([]);
+  const [problems, setProblems] = useState<string[]>([]);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+
+  useEffect(() => {
+    let cancelled = false;
+    const params = new URLSearchParams();
+    if (state !== 'all') params.set('state', state);
+    void fetch(`/api/fishing/saltwater-places?${params.toString()}`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json() as Promise<{ rows: SaltwaterRow[]; problems: string[] }>;
+      })
+      .then((body) => {
+        if (cancelled) return;
+        setRows(body.rows);
+        setProblems(body.problems);
+        setStatus('ready');
+      })
+      .catch(() => {
+        if (!cancelled) setStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [state]);
 
   const kinds = useMemo(
     () => [...new Set(rows.map((row) => row.kind))].sort((a, b) => a.localeCompare(b)),
@@ -82,6 +109,7 @@ export function SaltwaterBoard({ rows }: { rows: SaltwaterRow[] }) {
     },
     { id: 'state', header: 'State', sortValue: (row) => row.stateLabel, cell: (row) => row.stateLabel },
     { id: 'kind', header: 'Type', sortValue: (row) => row.kind, cell: (row) => row.kind },
+    { id: 'conditions', header: 'Conditions', sortValue: (row) => row.name, cell: conditionsCell },
     { id: 'tide', header: 'Nearest tide', sortValue: (row) => row.tide?.label ?? null, cell: tideCell },
     { id: 'detail', header: 'Detail', sortValue: (row) => row.status, cell: (row) => line(row.status) },
     { id: 'source', header: 'Source', sortValue: (row) => row.sourceName, cell: sourceCell },
@@ -94,23 +122,32 @@ export function SaltwaterBoard({ rows }: { rows: SaltwaterRow[] }) {
           Open fishing map
         </Link>
       </p>
-      <SearchBar value={query} onChange={setQuery} placeholder="Place, town, or detail" />
-      {kinds.length > 1 ? (
-        <FilterPills
-          label="Type"
-          value={kind}
-          options={[{ id: 'all', label: 'All types' }, ...kinds.map((item) => ({ id: item, label: item }))]}
-          onChange={setKind}
-        />
+      {status === 'loading' ? <p className="text-sm">Loading coastal places…</p> : null}
+      {status === 'error' ? <p className="text-sm font-bold">Coastal places did not load.</p> : null}
+      {problems.map((problem) => (
+        <p key={problem} className="text-sm font-bold">{problem}</p>
+      ))}
+      {status === 'ready' ? (
+        <>
+          <SearchBar value={query} onChange={setQuery} placeholder="Place, town, or detail" />
+          {kinds.length > 1 ? (
+            <FilterPills
+              label="Type"
+              value={kind}
+              options={[{ id: 'all', label: 'All types' }, ...kinds.map((item) => ({ id: item, label: item }))]}
+              onChange={setKind}
+            />
+          ) : null}
+          <DataTable
+            rows={shown}
+            columns={columns}
+            rowKey={(row) => row.id}
+            empty={query.trim() || kind !== 'all' ? 'Nothing matches.' : 'Nothing listed for this filter.'}
+            defaultSort={{ id: 'name', dir: 'asc' }}
+            collapsed
+          />
+        </>
       ) : null}
-      <DataTable
-        rows={shown}
-        columns={columns}
-        rowKey={(row) => row.id}
-        empty={query.trim() || kind !== 'all' ? 'Nothing matches.' : 'Nothing listed for this filter.'}
-        defaultSort={{ id: 'name', dir: 'asc' }}
-        collapsed
-      />
     </div>
   );
 }

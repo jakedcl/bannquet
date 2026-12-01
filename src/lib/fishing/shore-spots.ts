@@ -1,4 +1,5 @@
-import { TIDE_STATIONS, type TideStation } from '@/lib/fishing/tide-stations'
+import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog'
+import { milesBetween, placeFromCatalog, type SaltwaterPlace } from '@/lib/fishing/saltwater-place'
 
 export type ShoreSpot = {
   slug: string
@@ -34,15 +35,9 @@ export function shoreSpot(slug: string): ShoreSpot | null {
   return SHORE_SPOTS.find((spot) => spot.slug === slug) ?? null
 }
 
-function miles(lat: number, lon: number, station: TideStation): number {
-  const radius = 3958.8
-  const dLat = ((station.lat - lat) * Math.PI) / 180
-  const dLon = ((station.lon - lon) * Math.PI) / 180
-  const a = Math.sin(dLat / 2) ** 2
-    + Math.cos((lat * Math.PI) / 180) * Math.cos((station.lat * Math.PI) / 180) * Math.sin(dLon / 2) ** 2
-  return 2 * radius * Math.asin(Math.sqrt(a))
-}
-
-export function nearestTideStation(spot: ShoreSpot): TideStation {
-  return [...TIDE_STATIONS].sort((a, b) => miles(spot.lat, spot.lon, a) - miles(spot.lat, spot.lon, b))[0]
+export function nearestTideStation(spot: ShoreSpot): SaltwaterPlace {
+  const nearest = [...COOPS_NE_TIDE_CATALOG].sort(
+    (a, b) => milesBetween(spot.lat, spot.lon, a) - milesBetween(spot.lat, spot.lon, b),
+  )[0]
+  return placeFromCatalog(nearest.id) ?? placeFromCatalog('8519436')!;
 }

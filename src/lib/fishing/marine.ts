@@ -1,5 +1,5 @@
 import { unstable_cache } from 'next/cache'
-import { nearestSensor, type SensorStation } from '@/lib/fishing/tide-stations'
+import { milesBetween, nearestSensor, type SensorStation } from '@/lib/fishing/tide-stations'
 import { outsideFetch } from '@/lib/outside-fetch'
 
 const USER_AGENT = 'Bannquet (admin@bannquet.com)'
@@ -8,12 +8,17 @@ export type WaterReading = {
   fahrenheit: number
   at: string
   stationName: string
+  stationId: string
+  /** Miles from the place you picked; null when under ~0.5 mi. */
+  milesAway: number | null
 }
 
 export type WindReading = {
   text: string
   at: string
   stationName: string
+  stationId: string
+  milesAway: number | null
 }
 
 export type MarinePeriod = {
@@ -66,13 +71,25 @@ function round(value: string | undefined): number | null {
   return Number.isFinite(parsed) ? Math.round(parsed) : null
 }
 
-async function readWater(lat: number, lon: number): Promise<WaterReading | null> {
-  for (const sensor of nearestSensor(lat, lon)) {
+function milesLabel(miles: number | null): number | null {
+  if (miles == null || miles < 0.5) return null
+  return Math.round(miles * 10) / 10
+}
+
+async function readWater(lat: number, lon: number, placeId?: string): Promise<WaterReading | null> {
+  for (const sensor of nearestSensor(lat, lon, placeId)) {
     const latest = await coopsLatest(sensor.id, 'water_temperature')
     const row = latest?.rows.at(-1)
     const fahrenheit = row ? Number(row.v) : Number.NaN
     if (!row?.t || !Number.isFinite(fahrenheit)) continue
-    return { fahrenheit, at: row.t, stationName: sensor.name }
+    const miles = milesBetween(lat, lon, sensor)
+    return {
+      fahrenheit,
+      at: row.t,
+      stationName: sensor.name,
+      stationId: sensor.id,
+      milesAway: milesLabel(miles),
+    }
   }
   return null
 }
@@ -86,13 +103,20 @@ function windText(row: Observation): string | null {
   return gust != null && gust > speed ? `${head} mph, gust ${gust}` : `${head} mph`
 }
 
-async function readWind(lat: number, lon: number): Promise<WindReading | null> {
-  for (const sensor of nearestSensor(lat, lon)) {
+async function readWind(lat: number, lon: number, placeId?: string): Promise<WindReading | null> {
+  for (const sensor of nearestSensor(lat, lon, placeId)) {
     const latest = await coopsLatest(sensor.id, 'wind')
     const row = latest?.rows.at(-1)
     const text = row ? windText(row) : null
     if (!row?.t || !text) continue
-    return { text, at: row.t, stationName: sensor.name }
+    const miles = milesBetween(lat, lon, sensor)
+    return {
+      text,
+      at: row.t,
+      stationName: sensor.name,
+      stationId: sensor.id,
+      milesAway: milesLabel(miles),
+    }
   }
   return null
 }
@@ -171,10 +195,20 @@ async function readMarine(lat: number, lon: number): Promise<MarineForecast> {
   }
 }
 
-export const loadWater = unstable_cache(readWater, ['noaa-water-temp-v1'], { revalidate: 900 })
-export const loadWind = unstable_cache(readWind, ['noaa-wind-v1'], { revalidate: 900 })
+export const loadWater = unstable_cache(
+  async (lat: number, lon: number, placeId = '') => readWater(lat, lon, placeId || undefined),
+  ['noaa-water-temp-v2'],
+  { revalidate: 900 },
+)
+
+export const loadWind = unstable_cache(
+  async (lat: number, lon: number, placeId = '') => readWind(lat, lon, placeId || undefined),
+  ['noaa-wind-v2'],
+  { revalidate: 900 },
+)
+
 export const loadMarine = unstable_cache(readMarine, ['nws-marine-zone-v2'], { revalidate: 900 })
 
-export function sensorOrder(lat: number, lon: number): string[] {
-  return nearestSensor(lat, lon).map((sensor: SensorStation) => sensor.id)
+export function sensorOrder(lat: number, lon: number, placeId?: string): string[] {
+  return nearestSensor(lat, lon, placeId).map((sensor: SensorStation) => sensor.id)
 }

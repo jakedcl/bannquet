@@ -873,6 +873,11 @@ export function buildSaltwaterGisRows(
     const linkOnly = type === 'ocean_area' || type === 'artificial_reef' || type === 'consumption_advisory'
     const name = plainWaterName(props.name)
     const id = String(feature.id ?? `${props.source}-${props.kind}-${props.objectId}`)
+    const placeHref = linkOnly
+      ? null
+      : type === 'tide_station' && props.objectId
+        ? `/fishing/saltwater?station=${encodeURIComponent(String(props.objectId))}`
+        : `/fishing/saltwater/place/${encodeURIComponent(id)}`
     rows.push({
       id,
       name,
@@ -896,8 +901,8 @@ export function buildSaltwaterGisRows(
       accessType: null,
       photoHref: null,
       linkOnly,
-      href: props.href || null,
-      external: Boolean(props.href),
+      href: placeHref ?? props.href ?? null,
+      external: placeHref ? false : Boolean(props.href),
       usgsHref: null,
       site: props.objectId,
       launch: null,
