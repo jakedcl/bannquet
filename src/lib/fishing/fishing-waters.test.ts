@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  buildCtWaterRows,
   buildLakeRows,
+  buildMeDashboardWaterRows,
   buildNyDecWaterRows,
   buildNyStockingRows,
   buildRiWaterRows,
   FISHING_WATER_TYPE_LABEL,
 } from '@/lib/fishing/fishing-waters'
 import type { RiDashboardRow } from '@/lib/fishing/ri-waters-dem'
+import type { MeDashboardRow } from '@/lib/fishing/me-waters-dashboard'
+import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { ActualStocking } from '@/lib/fishing/stocking'
@@ -75,6 +79,31 @@ test('DEC dashboard rows map stocking and regulation text', () => {
   assert.equal(row.type, 'trout_stream')
 })
 
+test('CT coastal rows use coastal_access type with coordinates', () => {
+  const coastal: CtDashboardRow = {
+    id: 'ctf-coastal_access-2',
+    kind: 'coastal_access',
+    name: 'Hammonasset',
+    county: null,
+    town: 'Madison',
+    lat: 41.27,
+    lon: -72.52,
+    sourceHref: 'https://portal.ct.gov/deep/fishing',
+    stockingInfo: null,
+    regsText: null,
+    status: 'Fee: Yes',
+    description: 'Madison, CT',
+    accessType: 'Coastal public access',
+    launch: null,
+    when: null,
+    species: null,
+  }
+  const [row] = buildCtWaterRows([coastal])
+  assert.equal(row.type, 'coastal_access')
+  assert.equal(FISHING_WATER_TYPE_LABEL.coastal_access, 'Coastal access')
+  assert.equal(row.lon, -72.52)
+})
+
 test('RI rows expose coastal access as its own type label', () => {
   const coastal: RiDashboardRow = {
     id: 'rif-coastal_access-3',
@@ -97,6 +126,32 @@ test('RI rows expose coastal access as its own type label', () => {
   const [row] = buildRiWaterRows([coastal])
   assert.equal(FISHING_WATER_TYPE_LABEL.coastal_access, 'Coastal access')
   assert.equal(row.type, 'coastal_access')
+})
+
+test('ME GIS kinds use table labels', () => {
+  const row: MeDashboardRow = {
+    id: 'mef-fish_consumption_advisory-1',
+    kind: 'fish_consumption_advisory',
+    name: 'PFAS advisory',
+    water: null,
+    county: null,
+    town: null,
+    lat: 44.0,
+    lon: -70.0,
+    description: null,
+    status: 'Do not eat fish from this area',
+    species: null,
+    stockingInfo: null,
+    regsText: null,
+    accessType: null,
+    href: 'https://example.com',
+    sourceName: 'Maine PFAS Do Not Eat Advisory Area',
+    sourceHref: 'https://example.com',
+    sourceNote: 'PFAS note',
+  }
+  const [built] = buildMeDashboardWaterRows([row])
+  assert.equal(built.type, 'fish_consumption_advisory')
+  assert.equal(FISHING_WATER_TYPE_LABEL.fish_consumption_advisory, 'Fish advisory')
 })
 
 test('geometry helper picks midpoint on a line', () => {
