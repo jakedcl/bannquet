@@ -262,7 +262,7 @@ async function loadAccessRows(bbox: [number, number, number, number]): Promise<P
   return rows
 }
 
-async function fetchPaPfbcDashboardRows(): Promise<PaPfbcDashboardRow[]> {
+export async function fetchPaPfbcDashboardRows(): Promise<PaPfbcDashboardRow[]> {
   const bbox = parseBackcountryBbox(PA_WATERS_DASHBOARD_BBOX)
   if (!bbox) return []
   const [pasda, access] = await Promise.all([loadPasdaRows(bbox), loadAccessRows(bbox)])

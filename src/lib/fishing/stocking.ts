@@ -10,7 +10,7 @@ function text(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim() : null
 }
 
-async function fetchMaineStocking(): Promise<MaineStockingReport> {
+export async function fetchMaineStocking(): Promise<MaineStockingReport> {
   const response = await outsideFetch(MAINE_PDF, {
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Bannquet/1.0; +https://bannquet.com)' },
     cache: 'no-store',
@@ -45,7 +45,7 @@ export type ActualStockingLoad = {
 
 const ACTUAL_LIMIT = 3000
 
-async function fetchActualStocking(): Promise<ActualStockingLoad> {
+export async function fetchActualStocking(): Promise<ActualStockingLoad> {
   const headers = { Accept: 'application/json', 'User-Agent': 'Bannquet (admin@bannquet.com)' }
   const yearsUrl = new URL('https://data.ny.gov/resource/e52k-ymww.json')
   yearsUrl.searchParams.set('$select', 'year')
