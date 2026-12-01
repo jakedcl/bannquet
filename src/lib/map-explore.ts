@@ -6,6 +6,9 @@
  * items sit on top of each other on screen (a "pile").
  */
 import { ACTIVITY_META, MAP_GROUPS, isActivity, mapGroupForActivity, type MapGroup } from '@/lib/activities';
+import { communityMapObjectsFromGeoJson } from '@/lib/map-object/community';
+import { hasMapLocation, sideListLocationNote } from '@/lib/map-object/location';
+import type { MapObject } from '@/lib/map-object/types';
 import { NEUTRAL_PIN_COLOR } from '@/lib/map';
 import type { MapFeatureCollection } from '@/lib/posts';
 import { formatTripDate } from '@/lib/utils';
@@ -36,6 +39,10 @@ export type MapItem = {
   elevGainM: number | null;
   linkedTrackId: string | null;
   linkedRouteTitle: string | null;
+  /** False for link-only rows and anything without coordinates. */
+  plottable: boolean;
+  /** e.g. "No map location" for list rows that are not on the map. */
+  listLocationNote: string | null;
 };
 
 /** What is selected, and whether the map should fly to it (a list pick or a link does; a tap on the map doesn't). */
@@ -43,6 +50,7 @@ export type Selection = { kind: ItemKind; id: string; fly?: boolean };
 
 export type ExploreData = {
   items: MapItem[];
+  objects: MapObject[];
   /** Route geometry by track id, as the viewer is allowed to see it. */
   lines: Map<string, [number, number][]>;
 };
@@ -67,6 +75,8 @@ function idFromHref(href: string): string {
 }
 
 export function exploreData(points: MapFeatureCollection, lines: MapFeatureCollection): ExploreData {
+  const objects = communityMapObjectsFromGeoJson(points, lines);
+  const objectByKey = new Map(objects.map((object) => [`${object.type}:${object.id}`, object]));
   const items: MapItem[] = [];
   const seen = new Set<string>();
   for (const feature of points.features) {
@@ -80,6 +90,8 @@ export function exploreData(points: MapFeatureCollection, lines: MapFeatureColle
     if (!id || seen.has(key)) continue;
     seen.add(key);
     const [lng, lat] = feature.geometry.coordinates;
+    const object = objectByKey.get(key);
+    const plottable = object ? hasMapLocation(object) : true;
     items.push({
       kind,
       id,
@@ -100,6 +112,8 @@ export function exploreData(points: MapFeatureCollection, lines: MapFeatureColle
       elevGainM: num(props.elevGainM),
       linkedTrackId: str(props.linkedTrackId),
       linkedRouteTitle: str(props.linkedRouteTitle),
+      plottable,
+      listLocationNote: object ? sideListLocationNote(object) : null,
     });
   }
   const routeLines = new Map<string, [number, number][]>();
@@ -109,7 +123,7 @@ export function exploreData(points: MapFeatureCollection, lines: MapFeatureColle
     if (!trackId) continue;
     routeLines.set(trackId, feature.geometry.coordinates);
   }
-  return { items, lines: routeLines };
+  return { items, objects, lines: routeLines };
 }
 
 export function itemKey(item: { kind: ItemKind; id: string }): string {
@@ -197,13 +211,18 @@ export function matchesQuery(item: MapItem, query: string): boolean {
 }
 
 export function visibleItems(data: ExploreData, state: ExploreFilters): MapItem[] {
-  return data.items.filter((item) => passesPills(item, state));
+  return data.items.filter((item) => item.plottable && passesPills(item, state));
 }
 
 /** The results list: what's on the map and matches the search, newest first (undated last). */
 export function resultList(data: ExploreData, state: ExploreFilters): MapItem[] {
   return data.items
-    .filter((item) => passesPills(item, state) && matchesQuery(item, state.query))
+    .filter(
+      (item) =>
+        (item.plottable || item.listLocationNote)
+        && passesPills(item, state)
+        && matchesQuery(item, state.query),
+    )
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.title.localeCompare(b.title));
 }
 
@@ -255,7 +274,13 @@ export function formatFeet(meters: number | null): string | null {
 
 /** "Hike · Jake · Oct 3, 2026 · 4.2 mi" */
 export function itemMeta(item: MapItem): string {
-  return [kindLabel(item), item.who, item.date ? formatTripDate(item.date) : null, formatMiles(item.distanceM)]
+  return [
+    kindLabel(item),
+    item.who,
+    item.date ? formatTripDate(item.date) : null,
+    formatMiles(item.distanceM),
+    item.listLocationNote,
+  ]
     .filter(Boolean)
     .join(' · ');
 }

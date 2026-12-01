@@ -15,7 +15,7 @@ import { hubGlanceFromBaseline, type HubGlance } from '@/lib/mountain-weather/hu
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
-import { loadMapData } from '@/lib/posts';
+import { loadMapFeedPeek } from '@/lib/posts';
 import { getViewer } from '@/app/sign-in/actions';
 
 export const dynamic = 'force-dynamic';
@@ -44,21 +44,14 @@ async function loadSummits(): Promise<HubGlance[]> {
 async function loadLatest(viewerId: string | null) {
   if (!isDatabaseConfigured()) return { feed: [], photos: [] as GalleryPhoto[] };
   try {
-    const [map, gallery] = await Promise.all([loadMapData(viewerId), listGalleryPhotos({ handle: null, before: null })]);
-    const feed = map.points.features
-      .filter((feature) => feature.properties.kind !== 'photo' && feature.properties.href)
-      .sort((a, b) => String(b.properties.date ?? '').localeCompare(String(a.properties.date ?? '')))
-      .slice(0, 3)
-      .map((feature, index) => {
-        const kind = String(feature.properties.kind ?? '');
-        return {
-          id: String(feature.properties.trackId || feature.properties.href || index),
-          href: String(feature.properties.href),
-          title: String(feature.properties.title ?? 'Untitled'),
-          who: String(feature.properties.who ?? ''),
-          tag: kind === 'route' ? 'Route' : isPinKind(kind) ? PIN_KIND_LABELS[kind] : 'Pin',
-        };
-      });
+    const [peek, gallery] = await Promise.all([loadMapFeedPeek(8), listGalleryPhotos({ handle: null, before: null })]);
+    const feed = peek.slice(0, 3).map((row) => ({
+      id: row.id,
+      href: row.href,
+      title: row.title,
+      who: row.who,
+      tag: row.kind === 'route' ? 'Route' : row.pinLabel && isPinKind(row.pinLabel) ? PIN_KIND_LABELS[row.pinLabel] : 'Pin',
+    }));
     return { feed, photos: gallery.photos.slice(0, 3) };
   } catch {
     return { feed: [], photos: [] as GalleryPhoto[] };
