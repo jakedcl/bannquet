@@ -1,8 +1,8 @@
-import type { ConditionsSource } from '@/lib/mountain-weather/conditions-stations';
+import type { StationSource } from '@/lib/mountain-weather/stations';
 
 /** Where a station's reading can be checked at the source, and who the source is. */
 export function stationSourceLink(input: {
-  source?: ConditionsSource;
+  source?: StationSource;
   stationId: string;
   sourceUrl?: string;
   /** Observers and road stations: the state (names the IEM network VT_COOP, or the state DOT). */

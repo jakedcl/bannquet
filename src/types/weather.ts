@@ -50,7 +50,7 @@ export interface WeatherData {
   apparentTemperature?: number | null;
   windChill?: number | null;
   heatIndex?: number | null;
-  /** Shared rule in `src/lib/feels-like.ts`, same as the live banner. */
+  /** NWS grid `apparentTemperature` for this hour (forecast), not a measured reading. */
   feelsLike: number | null;
   relativeHumidity?: number | null;
   conditions: string[];

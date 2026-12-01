@@ -2,7 +2,7 @@ import { buildSourceResult, cachedSourceRead, fetchSourceBody } from '@/lib/moun
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
 import { parseNysmStation } from '@/lib/mountain-weather/station-fields/nysm';
 import { columnsFromParsed, type ColumnValues } from '@/lib/mountain-weather/station-columns';
-import type { ConditionsSource } from '@/lib/mountain-weather/conditions-stations';
+import type { StationSource } from '@/lib/mountain-weather/stations';
 
 
 /**
@@ -49,7 +49,7 @@ export type NysMesonetReading = {
 };
 
 /** The table columns from the station-page parser; a parse problem leaves them blank, never breaks the reading. */
-function safeColumns(source: ConditionsSource, parse: () => { fields: import('@/lib/mountain-weather/station-fields/types').StationField[] }): ColumnValues {
+function safeColumns(source: StationSource, parse: () => { fields: import('@/lib/mountain-weather/station-fields/types').StationField[] }): ColumnValues {
   try {
     return columnsFromParsed(source, parse().fields);
   } catch {

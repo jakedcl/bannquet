@@ -4,7 +4,7 @@ import test from 'node:test';
 import { parseAmbientPublic } from './ambient-public';
 import { killingtonBlock, parseKillington } from './killington-report';
 import { parseKillingtonStation } from '../station-fields/killington';
-import { killingtonStationConfigs, ambientStationConfigs } from '../conditions-stations';
+import { killingtonStationConfigs, ambientStationConfigs } from '../stations';
 import { findWebcam } from '../webcams';
 import { extremeStatsFromStations, type ExtremeStation } from '../../weather-extremes';
 
@@ -70,7 +70,7 @@ test('a reading with no time stamp never reaches the headline numbers', () => {
 });
 
 import { parseCoopCurrents } from './coop-observers';
-import { observerStationConfigs } from '../conditions-stations';
+import { observerStationConfigs } from '../stations';
 
 test('observer rows become dated reports, and blanks stay null rather than zero', () => {
   const reports = parseCoopCurrents(fixture('coop-currents.json'));

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseAsrcSummit, parseAsrcTime } from './asrc-whiteface-summit';
 import { parseWeatherLinkEmbed } from './weatherlink-embed';
-import { asrcStationConfigs, weatherLinkStationConfigs } from '../conditions-stations';
+import { asrcStationConfigs, weatherLinkStationConfigs } from '../stations';
 
 test('a WeatherLink page becomes a dated reading, and its daily gust is ignored', () => {
   const reading = parseWeatherLinkEmbed(

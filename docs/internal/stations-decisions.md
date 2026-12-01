@@ -12,7 +12,7 @@ Walkthrough of the old Conditions page (now `/weather/extremes` and `/weather/st
 - **Page layout:** the three headline stats, then Summit stations, then Towns and valley stations (searchable), then a list of stations that are not reporting. "Forecast for each place" is unchanged (it is a forecast, labeled as one).
 - **The headline stats** (highest wind, highest temp, lowest temp; the third was "coldest feels-like" until 2026-11-30, when we stopped calculating feels-like: it ranked numbers we worked out ourselves from temperature and wind against ones stations reported) look at every station and name the one they came from. The old "prefer summit stations" rule and the SUMMIT/VALLEY label words are gone.
 - **8 gauges removed from this page:** `PHCN6`, `MTRN6`, `CHIN6`, `BIGN6`, `LMTN6`, `BLTN3`, `WRSV1`, `OSLN3`. Their entries stay in `station-bindings.json` (nothing deleted). Esopus Creek at Coldbrook and the Saco at Bartlett are already in /fishing via USGS.
-- Where the data lives: `config/mountain-weather/conditions-stations.json` (names, summit list, exclusions; hand-kept, nothing regenerates it). A test fails if a bound station is neither named nor excluded.
+- Where the data lives: `config/mountain-weather/stations.json` (names, summit list, exclusions; hand-kept, nothing regenerates it). A test fails if a bound station is neither named nor excluded.
 - `/api/weather/extremes` now returns `stations` and `missing` (was `spots`).
 
 ## Not changed (decided later)

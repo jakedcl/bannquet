@@ -5,7 +5,7 @@ import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { HubPage } from '@/components/hub/Page';
 import { StationView } from '@/components/weather/StationView';
-import { findStation } from '@/lib/mountain-weather/station-directory';
+import { stationForPageParam } from '@/lib/mountain-weather/station-page-route';
 import { loadStationPage } from '@/lib/mountain-weather/station-snapshot';
 
 export const dynamic = 'force-dynamic';
@@ -13,12 +13,13 @@ export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const entry = findStation((await params).id);
-  return { title: entry ? entry.name : 'Station' };
+  const entry = stationForPageParam((await params).id);
+  if (!entry) notFound();
+  return { title: entry.name };
 }
 
 export default async function StationPage({ params }: Params) {
-  const entry = findStation(decodeURIComponent((await params).id));
+  const entry = stationForPageParam((await params).id);
   if (!entry) notFound();
   return (
     <PageWrapper>
@@ -32,8 +33,8 @@ export default async function StationPage({ params }: Params) {
 }
 
 async function Loaded({ id }: { id: string }) {
-  const entry = findStation(id);
-  if (!entry) return null;
+  const entry = stationForPageParam(id);
+  if (!entry) notFound();
   const data = await loadStationPage(entry);
   return <StationView data={data} />;
 }

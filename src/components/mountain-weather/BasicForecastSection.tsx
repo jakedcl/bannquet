@@ -138,13 +138,15 @@ export function SevenDayPanel({ result }: { result: Baseline }) {
   );
 }
 
-/** Why it feels that way: wind chill in the cold, heat index in the heat; the full breakdown stays below. */
+/** Supporting NWS grid fields; the headline value is NWS apparent temperature only. */
 function feelsLikeWhy(data: BaselineForecast): string {
   const parts: string[] = [];
-  if (data.windChill != null && Number.isFinite(data.windChill)) parts.push(`Wind chill ${Math.round(data.windChill)}°`);
-  if (data.heatIndex != null && Number.isFinite(data.heatIndex)) parts.push(`Heat index ${Math.round(data.heatIndex)}°`);
-  if (data.apparentTemperature != null && Number.isFinite(data.apparentTemperature)) parts.push(`apparent ${Math.round(data.apparentTemperature)}°`);
-  return parts.join(' · ') || 'Same as the air temperature';
+  if (data.apparentTemperature != null && Number.isFinite(data.apparentTemperature)) {
+    parts.push(`NWS apparent temperature ${Math.round(data.apparentTemperature)}°`);
+  }
+  if (data.windChill != null && Number.isFinite(data.windChill)) parts.push(`wind chill ${Math.round(data.windChill)}°`);
+  if (data.heatIndex != null && Number.isFinite(data.heatIndex)) parts.push(`heat index ${Math.round(data.heatIndex)}°`);
+  return parts.join(' · ') || 'NWS did not publish apparent temperature for this hour';
 }
 
 function fmtScalar(value: number | null | undefined, suffix = ''): string {

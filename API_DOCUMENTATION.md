@@ -422,7 +422,7 @@ Complete breakdown of all API endpoints called, their responses, and which attri
 **Implementation:** `src/app/api/weather/extremes/route.ts`
 
 **What it does:**
-- Reads the latest observation from each named weather station (NWS `api.weather.gov/stations/<ID>/observations`). The stations, their names and the exclusions live in `config/mountain-weather/conditions-stations.json`.
+- Reads the latest observation from each named weather station (NWS `api.weather.gov/stations/<ID>/observations`). The stations, their names and the exclusions live in `config/mountain-weather/stations.json`.
 - Names every reading for the place the station is in (a town, or the mountain it is on), never for a peak it is only nearest to.
 - Picks three extremes across all stations: highest wind, highest temp, lowest temp (plus deepest snow when enough snow sensors report). Each says which station it came from. Feels-like is never calculated: `windChill` is only the wind chill or heat index a station reports itself, and is `null` otherwise.
 - Stations come from two places: the National Weather Service (`source: "NWS"`) and the Mount Washington Observatory Regional Mesonet (`source: "MWO"`, free for non-commercial use, credit the Observatory). `tag` is `Summit`, `Mountainside`, `Airport` or `Weather station`.

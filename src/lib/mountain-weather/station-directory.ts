@@ -4,18 +4,18 @@ import {
   killingtonStationConfigs,
   observerStationConfigs,
   roadStationConfigs,
-  conditionsStations,
+  nwsStations,
   mesonetStationConfigs,
   nysMesonetStationConfigs,
   weatherLinkStationConfigs,
-  type ConditionsSource,
+  type StationSource,
   type StationTag,
-} from '@/lib/mountain-weather/conditions-stations';
+} from '@/lib/mountain-weather/stations';
 
 /** Every station that has a page: one entry, one unique id. */
 export type StationEntry = {
   id: string;
-  source: ConditionsSource;
+  source: StationSource;
   name: string;
   tag: StationTag;
   state: string;
@@ -34,7 +34,7 @@ export type StationEntry = {
 
 export function stationDirectory(): StationEntry[] {
   const entries: StationEntry[] = [];
-  for (const s of conditionsStations()) {
+  for (const s of nwsStations()) {
     entries.push({ id: s.stationId, source: s.source, name: s.name, tag: s.tag, state: s.state, elevationFt: s.elevationFt });
   }
   for (const s of mesonetStationConfigs()) {

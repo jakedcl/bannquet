@@ -1,23 +1,23 @@
 import bindingsJson from '../../../config/mountain-weather/station-bindings.json';
-import configJson from '../../../config/mountain-weather/conditions-stations.json';
+import configJson from '../../../config/mountain-weather/stations.json';
 import roadJson from '../../../config/mountain-weather/road-stations.json';
 
 /**
  * The weather stations the Stations and Extremes pages and the home ticker read, named
  * for where each one is. A reading is never attached to a peak it is only
  * the nearest station to. The names and exclusions are hand-kept in
- * config/mountain-weather/conditions-stations.json.
+ * config/mountain-weather/stations.json.
  */
 
 /** Summit: on the summit. Mountainside: on a mountain, below the top. Airport and Weather station: towns, bases and valleys. Road: a state road weather station beside a highway. */
 export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station' | 'Road';
 
 /** Who the reading comes from: NWS, the Mount Washington Observatory mesonet (MWO), the New York State Mesonet (NYSM), the UAlbany Whiteface observatory (ASRC), or a public WeatherLink page (WEATHERLINK). COMPASS is a state DOT road weather station read through New England Compass. */
-export type ConditionsSource = 'NWS' | 'MWO' | 'NYSM' | 'ASRC' | 'WEATHERLINK' | 'AMBIENT' | 'RESORT' | 'OBSERVER' | 'COMPASS';
+export type StationSource = 'NWS' | 'MWO' | 'NYSM' | 'ASRC' | 'WEATHERLINK' | 'AMBIENT' | 'RESORT' | 'OBSERVER' | 'COMPASS';
 
-export type ConditionsStation = {
+export type NwsStation = {
   /** Where the reading comes from: the National Weather Service, the Mount Washington Observatory mesonet, or the New York State Mesonet. */
-  source: ConditionsSource;
+  source: StationSource;
   stationId: string;
   /** What the reading is called: a town, or the mountain the station is on. */
   name: string;
@@ -75,8 +75,8 @@ export function stationTag(stationId: string, network: string | null): StationTa
 }
 
 /** Bound stations that have a name and are not excluded, plus the extra NWS stations in the config. */
-export function conditionsStations(): ConditionsStation[] {
-  const out: ConditionsStation[] = [];
+export function nwsStations(): NwsStation[] {
+  const out: NwsStation[] = [];
   for (const stationId of boundStationIds()) {
     if (isExcludedStation(stationId)) continue;
     const name = CONFIG.names[stationId];
@@ -106,14 +106,14 @@ export function conditionsStations(): ConditionsStation[] {
 }
 
 /** Mount Washington Observatory mesonet stations that are named, in a stable order. Elevation comes from the live feed. */
-export function mesonetStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag'>> {
+export function mesonetStationConfigs(): Array<Pick<NwsStation, 'stationId' | 'name' | 'tag'>> {
   return Object.entries(CONFIG.mesonet)
     .filter(([id]) => id !== 'note')
     .map(([stationId, entry]) => ({ stationId, name: entry.name ?? stationId, tag: entry.tag ?? 'Weather station' }));
 }
 
 /** New York State Mesonet stations that are named. State is always NY. */
-export function nysMesonetStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag'>> {
+export function nysMesonetStationConfigs(): Array<Pick<NwsStation, 'stationId' | 'name' | 'tag'>> {
   return Object.entries(CONFIG.nysMesonet).map(([stationId, entry]) => ({
     stationId,
     name: entry.name ?? stationId,
@@ -122,27 +122,27 @@ export function nysMesonetStationConfigs(): Array<Pick<ConditionsStation, 'stati
 }
 
 /** The UAlbany Whiteface summit station. */
-export function asrcStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state' | 'elevationFt'>> {
+export function asrcStationConfigs(): Array<Pick<NwsStation, 'stationId' | 'name' | 'tag' | 'state' | 'elevationFt'>> {
   return Object.entries(CONFIG.asrc).map(([stationId, entry]) => ({ stationId, ...entry }));
 }
 
 /** Public WeatherLink share pages (Saddleback). */
-export function weatherLinkStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state'> & { shareId: string }> {
+export function weatherLinkStationConfigs(): Array<Pick<NwsStation, 'stationId' | 'name' | 'tag' | 'state'> & { shareId: string }> {
   return Object.entries(CONFIG.weatherLink).map(([stationId, entry]) => ({ stationId, ...entry }));
 }
 
 /** Mad River Glen's three public Ambient Weather stations. */
-export function ambientStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state'> & { slug: string }> {
+export function ambientStationConfigs(): Array<Pick<NwsStation, 'stationId' | 'name' | 'tag' | 'state'> & { slug: string }> {
   return Object.entries(CONFIG.ambient).map(([stationId, entry]) => ({ stationId, ...entry }));
 }
 
 /** Killington's on-mountain temperatures, as listed on the resort's mountain report. */
-export function killingtonStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state' | 'elevationFt'> & { resortName: string }> {
+export function killingtonStationConfigs(): Array<Pick<NwsStation, 'stationId' | 'name' | 'tag' | 'state' | 'elevationFt'> & { resortName: string }> {
   return Object.entries(CONFIG.killington).map(([stationId, entry]) => ({ stationId, ...entry }));
 }
 
 /** NWS cooperative observers (volunteers who report once a day), listed whether or not they have reported lately. */
-export function observerStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state' | 'elevationFt'> & { coopId: string; network: string }> {
+export function observerStationConfigs(): Array<Pick<NwsStation, 'stationId' | 'name' | 'tag' | 'state' | 'elevationFt'> & { coopId: string; network: string }> {
   return Object.entries(CONFIG.observers).map(([stationId, entry]) => ({ stationId, ...entry }));
 }
 
@@ -152,7 +152,7 @@ export function observerStationConfigs(): Array<Pick<ConditionsStation, 'station
  * `nwsId`: the same sensor through NWS, which fills only gust, humidity and wind direction.
  */
 export function roadStationConfigs(): Array<
-  Pick<ConditionsStation, 'stationId' | 'name' | 'state' | 'elevationFt'> & { tag: 'Road'; compassId: string; network: string; roadway: string | null; nwsId?: string }
+  Pick<NwsStation, 'stationId' | 'name' | 'state' | 'elevationFt'> & { tag: 'Road'; compassId: string; network: string; roadway: string | null; nwsId?: string }
 > {
   return Object.entries(ROADS.stations).map(([stationId, e]) => ({
     stationId,
@@ -168,7 +168,7 @@ export function roadStationConfigs(): Array<
 }
 
 /** "Mount Washington · summit, 6,262 ft": a station described by what it is. */
-export function describeStation(station: Pick<ConditionsStation, 'name' | 'tag' | 'elevationFt'>): string {
+export function describeStation(station: Pick<NwsStation, 'name' | 'tag' | 'elevationFt'>): string {
   const tag = station.tag === 'Weather station' ? 'weather station' : station.tag.toLowerCase();
   const elevation = station.elevationFt != null ? `, ${Math.round(station.elevationFt).toLocaleString('en-US')} ft` : '';
   return `${station.name} · ${tag}${elevation}`;

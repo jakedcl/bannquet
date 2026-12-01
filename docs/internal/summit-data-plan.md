@@ -1,6 +1,6 @@
 # Summit and mountain data: the plan
 
-The one document for adding real measured mountain data to Bannquet. **Updated 2026-11-30 (end of day): most of the verified sources below are now built; see section 2 and the status board.** It combines the ChatGPT research (summit stations, ski resorts, Synoptic, WeatherLink) with what was actually tested on 2026-11-30. Companion files: `summit-sources-research.md` (the station-by-station test log) and `conditions-decisions.md` (what already changed on the Conditions page).
+The one document for adding real measured mountain data to Bannquet. **Updated 2026-11-30 (end of day): most of the verified sources below are now built; see section 2 and the status board.** It combines the ChatGPT research (summit stations, ski resorts, Synoptic, WeatherLink) with what was actually tested on 2026-11-30. Companion files: `summit-sources-research.md` (the station-by-station test log) and `stations-decisions.md` (what already changed on the Conditions page).
 
 ## 0. Open work board (2026-11-30, after PR #109)
 
@@ -34,12 +34,12 @@ NE Compass is New England only, and IEM's NY road network has 3 live stations th
 The feed is public and the site already read it before this change, but nobody has asked VTrans, NHDOT or MaineDOT whether it may be reused. Ask, like the Observatory and the others, and save the replies here.
 
 ### Small fixes
-- The forecast header calculates ("The summit is 1,670 ft higher, so expect about 6° colder"). Audit it with the forecast feels-like.
+- ~~The forecast header calculates ("The summit is 1,670 ft higher, so expect about 6° colder").~~ **Done (2026-12-01):** elevation note names NWS grid vs place elevation only.
 - ~~New England Compass road-station wind unit~~ Resolved 2026-12-01: tenths of a metre per second (matches the same stations on IEM); now converted to mph.
-- A bad station id returns 200 (page is noindex): make it a real 404.
-- Rename `conditions-*` files, `ConditionsSource` and the config to match Stations/Extremes.
-- Forecast feels-like: switch to the NWS `apparentTemperature`; audit the "live banner" comment in `src/lib/feels-like.ts` so no forecast number reads as live.
-- Save the permission emails (Observatory, NY Mesonet, UAlbany, Saddleback, Killington: fine for non-commercial use) in the docs; add a credits page; update `AGENTS.md`.
+- ~~A bad station id returns 200 (page is noindex): make it a real 404.~~ **Done (2026-12-01).**
+- ~~Rename `conditions-*` files, `StationSource` and the config to match Stations/Extremes.~~ **Done (2026-12-01):** `stations.json`, `src/lib/mountain-weather/stations.ts`, `StationSource`, `NwsStation`, `nwsStations()`.
+- ~~Forecast feels-like: switch to the NWS `apparentTemperature`; audit the "live banner" comment in `src/lib/feels-like.ts` so no forecast number reads as live.~~ **Done (2026-12-01).**
+- Save the permission emails (Observatory, NY Mesonet, UAlbany, Saddleback, Killington: fine for non-commercial use) in the docs; ~~add a credits page~~ **Done (2026-12-01):** `/weather/credits`; update `AGENTS.md`.
 
 ### Waiting on the owner
 - **Resorts: Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo.** The sandbox cannot test some of these pages. Owner offered to help: open the conditions page in Chrome, DevTools, Network, Fetch/XHR, reload, find the request with temperature and wind JSON, Copy as cURL (or paste the URL and a few lines), and note any station name or time shown. Likeliest real instruments: Jay, Smugglers', Burke, Gore, Whiteface Ski. Vail resorts use OpenSnow and Sugarloaf/Sunday River use Tomorrow.io (modeled, out).
@@ -169,7 +169,7 @@ Separate **where an instrument is** from **how we read it** so one mountain can 
 **Built so far (2026-11-30):** `station-directory.ts` is the registry of stations (one unique id each, with source, name, type, state), `station-fields/` holds one parser per source, and `station-snapshot.ts` reads a station on demand. Providers' license status is recorded in each reader's header comment and its `SourceDef.terms` (`non-commercial` was added). Not built: tier as data, several access routes per station, a license field on the station itself.
 
 How it maps to code that exists:
-- `config/mountain-weather/conditions-stations.json` is the seed (names, exclusions, summit list); extend it with provider and route.
+- `config/mountain-weather/stations.json` is the seed (names, exclusions, summit list); extend it with provider and route.
 - New readers use `cachedSourceRead` and `SourceDef` like `readNwsStationLatest`. A Mesonet reader is one fetch of `/stations/latest` shared by every NH station.
 - The Conditions page already lists by station; new stations appear automatically once named.
 - Tier drives wording: only `summit` is called a summit. `upper` and `mid` are labeled "upper mountain" or "mid-mountain" with elevation.

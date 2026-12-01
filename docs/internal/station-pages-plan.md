@@ -35,7 +35,7 @@ type StationField = {
 
 type StationSnapshot = {
   id: string;             // unique across sources (see below)
-  source: ConditionsSource;
+  source: StationSource;
   name: string;
   tag: StationTag;
   state: string;

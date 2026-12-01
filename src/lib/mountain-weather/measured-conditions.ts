@@ -10,7 +10,7 @@ import { resolveCompassTimestamp } from '@/lib/mountain-weather/parse/compass-c2
 import { compassVisibilityMiles, compassWindMphValue, tmddAirTempFahrenheit } from '@/lib/mountain-weather/parse/compass-ess-units';
 import { coopPageUrl, readCoopNetwork } from '@/lib/mountain-weather/readers/coop-observers';
 import { KILLINGTON_PAGE, readKillington } from '@/lib/mountain-weather/readers/killington-report';
-import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, roadStationConfigs, conditionsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
+import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, roadStationConfigs, nwsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type NwsStation, type StationTag } from '@/lib/mountain-weather/stations';
 import {
   observationAgeMinutes,
   stationHasPlaceholderName,
@@ -52,7 +52,7 @@ export type RoadReading = {
 
 /** One live reading from one weather station, named for where the station is. */
 export type MeasuredStation = {
-  source: ConditionsStation['source'];
+  source: NwsStation['source'];
   /** A page where this station's reading can be checked, when the source has one. */
   sourceUrl?: string;
   stationId: string;
@@ -102,7 +102,7 @@ export type MountainConditionsReport = {
 export async function loadMountainConditionsReport(options: { only?: ReadonlySet<string> } = {}): Promise<MountainConditionsReport> {
   const only = options.only;
   const keep = <T extends { stationId: string }>(configs: T[]): T[] => (only ? configs.filter((c) => only.has(c.stationId)) : configs);
-  const wanted = keep(conditionsStations());
+  const wanted = keep(nwsStations());
   const nysConfigs = keep(nysMesonetStationConfigs());
   const asrcConfigs = keep(asrcStationConfigs());
   const weatherLinkConfigs = keep(weatherLinkStationConfigs());

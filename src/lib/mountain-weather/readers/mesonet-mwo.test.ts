@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parseMesonetLatest } from './mesonet-mwo';
-import { mesonetStationConfigs } from '../conditions-stations';
+import { mesonetStationConfigs } from '../stations';
 
 const sensor = (value: number, qa_flag = 0) => ({ value, qa_flag });
 const measurement = (measurement_key: string, unitSymbol: string, sensors: ReturnType<typeof sensor>[]) => ({
