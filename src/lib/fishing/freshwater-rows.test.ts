@@ -75,6 +75,7 @@ test('all states and all types share one list, with links where a state has no t
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    njWaters: [],
     meDashboard: [],
     nhWaters: [],
     ctDeep: [],
@@ -113,7 +114,7 @@ test('all states and all types share one list, with links where a state has no t
   assert.equal(vermont?.linkOnly, true)
   assert.equal(freshwaterLayout('all', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'all'), 'summary')
-  assert.equal(freshwaterLayout('nj', 'rivers'), 'River')
+  assert.equal(freshwaterLayout('nj', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('pa', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'lakes'), 'Lake')
@@ -147,6 +148,7 @@ test('Connecticut GIS rows replace stocking PDF link when loaded', () => {
     nyStocking: [],
     meStocking: [],
     nyDec: [],
+    njWaters: [],
     meDashboard: [],
     nhWaters: [],
     ctDeep: [ctStream],
@@ -195,6 +197,7 @@ test('NH lakes tab uses GIS rows instead of link-only placeholders', () => {
     nyStocking: [],
     meStocking: [],
     nyDec: [],
+    njWaters: [],
     meDashboard: [],
     nhWaters: [nhLake],
     ctDeep: [],
@@ -210,13 +213,13 @@ test('NH lakes tab uses GIS rows instead of link-only placeholders', () => {
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], meDashboard: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], riDem: [], parking: [], vt: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], njWaters: [], meDashboard: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], riDem: [], parking: [], vt: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], meDashboard: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], riDem: [], parking: [], vt: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], njWaters: [], meDashboard: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], riDem: [], parking: [], vt: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
 })
@@ -248,6 +251,7 @@ test('Pennsylvania PFBC rows appear on state filters and drop link-only stocking
     nyStocking: [],
     meStocking: [],
     nyDec: [],
+    njWaters: [],
     meDashboard: [],
     nhWaters: [],
     ctDeep: [],
@@ -274,6 +278,7 @@ test('a chosen state and type leave the other lists out', () => {
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    njWaters: [],
     meDashboard: [],
     nhWaters: [],
     ctDeep: [],
@@ -311,6 +316,7 @@ test('map points come from the water itself or one same-state name match', () =>
     ],
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
+    njWaters: [],
     meDashboard: [],
     nhWaters: [],
     ctDeep: [],
@@ -377,6 +383,7 @@ test('Maine GIS layers appear on the ME all view with coordinates', () => {
     nyStocking: [],
     meStocking: [],
     nyDec: [],
+    njWaters: [],
     meDashboard,
     nhWaters: [],
     ctDeep: [],
@@ -416,6 +423,7 @@ test('Rhode Island GIS rows replace link-only stocking placeholders', () => {
     nyStocking: [],
     meStocking: [],
     nyDec: [],
+    njWaters: [],
     meDashboard: [],
     nhWaters: [],
     ctDeep: [],
@@ -431,4 +439,73 @@ test('Rhode Island GIS rows replace link-only stocking placeholders', () => {
   assert.equal(listing.rows[0]?.lat, 41.5)
   assert.equal(listing.rows[0]?.sourceName, 'RI DEM trout stocking points (same map)')
   assert.equal(freshwaterLayout('ri', 'rivers'), 'summary')
+})
+
+test('NJ GIS rows replace link-only lake and stocking placeholders', () => {
+  const njWaters = [
+    {
+      id: 'njf-stocked_lake-1',
+      kind: 'lake' as const,
+      name: 'Clinton Reservoir',
+      water: 'Clinton Reservoir',
+      county: null,
+      town: null,
+      lat: 40.7,
+      lon: -74.9,
+      description: null,
+      accessType: null,
+      photoHref: null,
+      sourceHref: 'https://example.com',
+      sourceName: 'NJDEP trout stocked waters (Feb 2022)',
+      stockingInfo: null,
+      regsText: null,
+      status: null,
+      acres: null,
+      when: null,
+      number: null,
+      href: null,
+    },
+    {
+      id: 'njf-schedule-lake-9',
+      kind: 'stocking' as const,
+      name: 'Lake Aeroflex',
+      water: 'Lake Aeroflex',
+      county: null,
+      town: null,
+      lat: 41.0,
+      lon: -74.8,
+      description: null,
+      accessType: null,
+      photoHref: null,
+      sourceHref: 'https://example.com/schedule',
+      sourceName: 'NJDEP trout stocking schedule',
+      stockingInfo: 'SPRING · 4/1/2025',
+      regsText: null,
+      status: 'SPRING · 4/1/2025',
+      acres: null,
+      when: 'SPRING · 4/1/2025',
+      number: '500',
+      href: null,
+    },
+  ]
+  const listing = assembleFreshwaterRows('nj', 'all', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    njWaters,
+    meDashboard: [],
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [],
+    riDem: [],
+    parking: [],
+    vt: [],
+    stockingYear: null,
+  })
+  assert.equal(listing.rows.some((row) => row.linkOnly && row.stateCode === 'nj'), false)
+  assert.ok(listing.rows.some((row) => row.name === 'Clinton Reservoir' && row.kind === 'Lake'))
+  assert.ok(listing.rows.some((row) => row.name === 'Lake Aeroflex' && row.kind === 'Stocking' && row.number === '500'))
 })

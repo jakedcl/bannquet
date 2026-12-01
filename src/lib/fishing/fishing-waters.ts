@@ -6,6 +6,7 @@ import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep'
 import { CT_DEEP_FISHING_URL } from '@/lib/fishing/fishing-source-meta'
 import type { MaDashboardRow } from '@/lib/fishing/ma-waters'
 import type { NhDashboardRow } from '@/lib/fishing/nh-waters'
+import type { NjDashboardRow } from '@/lib/fishing/nj-waters'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { RiDashboardRow } from '@/lib/fishing/ri-waters-dem'
 import type { PaPfbcDashboardRow } from '@/lib/fishing/pa-waters-pfbc'
@@ -345,6 +346,55 @@ export function buildMeStockingRows(rows: MaineStockingRow[], locate: (name: str
       when: row.date,
       number: row.quantity,
       search: haystack(name, row.county, row.town, row.species, row.date, row.quantity, 'stocking', 'me'),
+    }
+  })
+}
+
+export function buildNjWaterRows(rows: NjDashboardRow[]): FishingWaterRow[] {
+  return rows.map((row) => {
+    const label = FISHING_WATER_TYPE_LABEL[row.kind]
+    return {
+      id: row.id,
+      name: plainWaterName(row.name),
+      state: 'nj' as const,
+      stateLabel: 'NJ',
+      county: row.county,
+      town: row.town,
+      type: row.kind,
+      lat: row.lat,
+      lon: row.lon,
+      status: row.status,
+      species: null,
+      stockingInfo: row.stockingInfo,
+      regsText: row.regsText,
+      sourceName: row.sourceName,
+      sourceHref: row.sourceHref,
+      updatedAt: null,
+      acres: row.acres,
+      note: row.description,
+      description: row.description,
+      accessType: row.accessType,
+      photoHref: row.photoHref,
+      linkOnly: false,
+      href: row.href,
+      external: Boolean(row.href),
+      usgsHref: null,
+      site: null,
+      launch: row.accessType,
+      when: row.when,
+      number: row.number,
+      search: haystack(
+        row.name,
+        row.water,
+        row.county,
+        row.town,
+        row.description,
+        row.stockingInfo,
+        row.regsText,
+        row.sourceName,
+        label,
+        'nj',
+      ),
     }
   })
 }
