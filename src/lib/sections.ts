@@ -155,7 +155,6 @@ export const MENU_SECTIONS: MenuSection[] = [
     links: [
       { href: '/fishing/freshwater', label: 'Freshwater' },
       { href: '/fishing/saltwater', label: 'Saltwater' },
-      { href: '/fishing/stocking', label: 'Stocking' },
     ],
   },
   {
@@ -564,13 +563,12 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     };
   }
 
-  if (pathname === '/fishing/stocking' || pathname === '/fishing/guides') {
-    const label = pathname === '/fishing/stocking' ? 'Stocking' : 'Guides';
+  if (pathname === '/fishing/guides') {
     return {
       parentHref: '/fishing',
       crumbs: [
         { href: '/fishing', label: 'Fishing' },
-        { href: pathname, label },
+        { href: '/fishing/guides', label: 'Guides' },
       ],
     };
   }

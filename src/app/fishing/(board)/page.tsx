@@ -120,9 +120,12 @@ export default async function FishingPage({
         </DashboardGrid>
         <Card title="Fishing pages" padded={false}>
           <ListGroup bare>
-            <ListRow href="/fishing/freshwater" title="Freshwater" subtitle="Streams and rivers, flows and the map" />
+            <ListRow
+              href="/fishing/freshwater"
+              title="Freshwater"
+              subtitle="Streams and rivers, flows, stocking schedules, and the map"
+            />
             <ListRow href="/fishing/saltwater" title="Saltwater" subtitle="Tides, water temperature, wind and shore spots" />
-            <ListRow href="/fishing/stocking" title="Stocking" subtitle="Recently stocked waters, on the freshwater page" />
           </ListGroup>
         </Card>
       </HubPage>

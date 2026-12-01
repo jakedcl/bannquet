@@ -48,6 +48,7 @@ const nextConfig: NextConfig = {
       { source: "/notifications", destination: "/community", permanent: false },
       { source: "/notifications/:path*", destination: "/community", permanent: false },
       { source: "/peak-finder/sw.js", destination: "/sw-peak-finder.js", permanent: false },
+      { source: "/fishing/stocking", destination: "/fishing/freshwater?tab=stocking", permanent: true },
     ];
   },
 };

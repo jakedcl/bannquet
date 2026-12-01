@@ -145,11 +145,10 @@ test('fishing is its own section, outside community', () => {
   assert.equal(linkOn('/fishing', '', '/fishing/saltwater'), false);
   assert.equal(linkOn('/fishing/saltwater', '', '/fishing/saltwater'), true);
   assert.equal(linkOn('/fishing/saltwater', '', '/fishing/freshwater'), false);
-  assert.equal(linkOn('/fishing/stocking', '', '/fishing/stocking'), true);
-
-  const stocking = pageTrail('/fishing/stocking', '', nobody);
-  assert.equal(stocking.parentHref, '/fishing');
-  assert.deepEqual(stocking.crumbs?.map((crumb) => crumb.label), ['Fishing', 'Stocking']);
+  assert.equal(
+    MENU_SECTIONS.find((s) => s.href === '/fishing')?.links.some((l) => l.href === '/fishing/stocking'),
+    false,
+  );
 
   const guides = pageTrail('/fishing/guides', '', nobody);
   assert.deepEqual(guides.crumbs?.map((crumb) => crumb.label), ['Fishing', 'Guides']);
@@ -181,7 +180,7 @@ test('the menu reaches every section and its sub-pages', () => {
   for (const href of [
     '/', '/weather', '/weather/stations', '/weather/sources', '/weather/webcams', '/weather/snow', '/weather/snow/avalanche',
     '/weather/maps', '/peak-finder', '/map', '/peaks', '/fishing', '/fishing/freshwater', '/fishing/saltwater',
-    '/fishing/stocking', '/community', '/photos', '/posts', '/chat', '/members',
+    '/community', '/photos', '/posts', '/chat', '/members',
   ]) {
     assert.ok(hrefs.includes(href), href);
   }
