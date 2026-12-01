@@ -7,6 +7,8 @@ export type CompassNetwork = 'Maine' | 'NewHampshire' | 'Vermont';
 
 export type CompassEssBundle = {
   stations: CompassEss[];
+  /** Each station's own `<ess>` element, as the feed sent it, by Compass id (for the station page's raw view). */
+  rawEss: Record<string, string>;
   fetchAt: string;
   liveConfirmed: boolean;
 };
@@ -57,7 +59,7 @@ function readerFor(network: CompassNetwork) {
   if (!reader) {
     const sourceUrl = urlFor(network);
     reader = cachedSourceRead({
-      cacheKey: ['compass-ess', network],
+      cacheKey: ['compass-ess', network, 'v2'],
       def: COMPASS_NE_ESS_DEF,
       read: async (): Promise<SourceResult<CompassEssBundle>> => {
         const fetched = await fetchSourceBody(sourceUrl, 15_000);
@@ -73,12 +75,14 @@ function readerFor(network: CompassNetwork) {
           };
         }
         const stations = parseCompassEssXml(fetched.text);
+        const rawEss: Record<string, string> = {};
+        for (const m of fetched.text.matchAll(/<ess\s[^>]*?\bid="(\d+)"[\s\S]*?<\/ess>/g)) rawEss[m[1]] = m[0];
         const fetchAtIso = fetched.fetchedAt ?? new Date().toISOString();
         const fetchAt = new Date(fetchAtIso);
         const liveConfirmed = compassFeedConfirmed(stations, fetchAt);
         return {
           status: 'ok',
-          data: { stations, fetchAt: fetchAtIso, liveConfirmed },
+          data: { stations, rawEss, fetchAt: fetchAtIso, liveConfirmed },
           issuedAt: fetchAtIso,
           validFrom: null,
           validTo: null,

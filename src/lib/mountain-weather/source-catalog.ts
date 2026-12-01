@@ -35,15 +35,15 @@ const PLAIN: Record<string, { name: string; tab: string }> = {
   'nws-btv-mansfield-hyd': { name: 'Mansfield snow stake', tab: 'Snow' },
   'nws-btv-mmn-snow-climatology': { name: 'Mansfield snow depth record', tab: 'Snow' },
   'nws-btv-mansfield-profile': { name: 'Mansfield elevation profile', tab: 'Forecast' },
-  'nws-btv-rr2': { name: 'Mansfield summit temperature', tab: 'Measured' },
-  'nws-station-mmnv1': { name: 'Mansfield summit station', tab: 'Measured' },
+  'nws-btv-rr2': { name: 'Mansfield summit temperature', tab: 'Live' },
+  'nws-station-mmnv1': { name: 'Mansfield summit station', tab: 'Live' },
   'mwo-mesonet': { name: 'Mount Washington Observatory mesonet', tab: 'Stations page' },
   'nys-mesonet': { name: 'New York State Mesonet stations', tab: 'Stations page' },
   'asrc-whiteface-summit': { name: 'Whiteface summit station (UAlbany)', tab: 'Stations page' },
   'weatherlink-public': { name: 'Saddleback stations (public WeatherLink pages)', tab: 'Stations page' },
-  'uasrc-whiteface-timelapse': { name: 'Whiteface summit camera', tab: 'Measured' },
-  'compass-ne-ess': { name: 'Road weather stations', tab: 'Measured' },
-  'airnow-aqi': { name: 'Air quality (link only on the site)', tab: 'Measured' },
+  'uasrc-whiteface-timelapse': { name: 'Whiteface summit camera', tab: 'Live' },
+  'compass-ne-ess': { name: 'State road weather stations (New England Compass)', tab: 'Stations page' },
+  'airnow-aqi': { name: 'Air quality', tab: 'More' },
   'nws-ridge-ne-mosaic': { name: 'Radar', tab: 'Maps' },
   'goes19-ne-geocolor': { name: 'Satellite', tab: 'Maps' },
   'goes19-ne-glm': { name: 'Lightning from space', tab: 'Maps' },
@@ -90,7 +90,7 @@ export function sourceCatalog(): { rows: SourceCatalogRow[]; stationCount: numbe
     const plain = PLAIN[id];
     rows.push({ id, name: plain?.name ?? id, tab: plain?.tab ?? 'Other', org: def.org, every: every(def), terms: TERMS[def.terms], url: def.url });
   }
-  const tabOrder = ['Forecast', 'Measured', 'Snow', 'Maps', 'More', 'Other'];
+  const tabOrder = ['Forecast', 'Live', 'Snow', 'Maps', 'More', 'Other'];
   rows.sort((a, b) => tabOrder.indexOf(a.tab) - tabOrder.indexOf(b.tab) || a.name.localeCompare(b.name));
   const notes = [
     'Weather station readings come from the National Weather Service. We read the last few reports for each station, because the "latest" report drops any value that failed a quality check.',

@@ -5,7 +5,7 @@ export function stationSourceLink(input: {
   source?: ConditionsSource;
   stationId: string;
   sourceUrl?: string;
-  /** Observers only: the state, which names the IEM network (VT_COOP). */
+  /** Observers and road stations: the state (names the IEM network VT_COOP, or the state DOT). */
   state?: string;
 }): { label: string; full: string; href: string } {
   const id = encodeURIComponent(input.stationId);
@@ -28,6 +28,15 @@ export function stationSourceLink(input: {
         label: 'Observer',
         full: 'NWS cooperative observer, via the Iowa Environmental Mesonet',
         href: `https://mesonet.agron.iastate.edu/sites/site.php?station=${encodeURIComponent(coopId)}&network=${input.state ?? 'NY'}_COOP`,
+      };
+    }
+    case 'COMPASS': {
+      const operator = { NH: 'NHDOT', VT: 'VTrans', ME: 'MaineDOT' }[input.state ?? ''] ?? 'State DOT';
+      const full = { NH: 'New Hampshire Department of Transportation', VT: 'Vermont Agency of Transportation', ME: 'Maine Department of Transportation' }[input.state ?? ''] ?? 'State department of transportation';
+      return {
+        label: operator,
+        full: `${full} road weather station, via New England Compass`,
+        href: input.sourceUrl ?? 'https://nec-por.ne-compass.com/NEC.XmlDataPortal/api/c2c',
       };
     }
     case 'AMBIENT':

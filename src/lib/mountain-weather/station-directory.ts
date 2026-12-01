@@ -4,6 +4,7 @@ import {
   cameraStationConfigs,
   killingtonStationConfigs,
   observerStationConfigs,
+  roadStationConfigs,
   conditionsStations,
   mesonetStationConfigs,
   nysMesonetStationConfigs,
@@ -28,6 +29,8 @@ export type StationEntry = {
   resortName?: string;
   /** Cooperative observers only: the observer's id and its IEM network, e.g. VT_COOP. */
   coop?: { id: string; network: string };
+  /** Road stations only: the Compass record, and the NWS id of the same sensor when NWS fills gaps. */
+  road?: { compassId: string; network: string; roadway: string | null; nwsId?: string };
   /** A camera with no readings: where to look, and what it is. */
   camera?: { url: string; about: string };
 };
@@ -60,6 +63,17 @@ export function stationDirectory(): StationEntry[] {
   }
   for (const s of observerStationConfigs()) {
     entries.push({ id: s.stationId, source: 'OBSERVER', name: s.name, tag: s.tag, state: s.state, elevationFt: s.elevationFt, coop: { id: s.coopId, network: s.network } });
+  }
+  for (const s of roadStationConfigs()) {
+    entries.push({
+      id: s.stationId,
+      source: 'COMPASS',
+      name: s.name,
+      tag: 'Road',
+      state: s.state,
+      elevationFt: s.elevationFt,
+      road: { compassId: s.compassId, network: s.network, roadway: s.roadway, ...(s.nwsId ? { nwsId: s.nwsId } : {}) },
+    });
   }
   return entries;
 }

@@ -1,0 +1,62 @@
+{
+  "note": "Stations whose operator publishes no coordinates. A location is here only with a stated basis; every one is approximate. A station with none of these is listed under 'none' and has no pin until someone places it.",
+  "stations": {
+    "WFMS": {
+      "lat": 44.3659,
+      "lon": -73.9031,
+      "elevationFt": 4867,
+      "basis": "The summit coordinates of Whiteface Mountain in Bannquet's places list. The UAlbany station sits on the summit but its feed gives no coordinates.",
+      "approximate": true
+    },
+    "KILL-PEAK": {
+      "lat": 43.6045,
+      "lon": -72.8201,
+      "elevationFt": 4241,
+      "basis": "The summit coordinates of Killington Peak in Bannquet's places list. The resort page gives no coordinates for its sensor.",
+      "approximate": true
+    },
+    "SDBK-SUMMIT": {
+      "lat": 44.9369,
+      "lon": -70.50314,
+      "elevationFt": 4015,
+      "basis": "Placed by Bannquet's owner on a map (Saddleback summit station); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
+    },
+    "SDBK-TOP": {
+      "lat": 44.93613,
+      "lon": -70.51688,
+      "elevationFt": 3608,
+      "basis": "Placed by Bannquet's owner on a map (top of the Rangeley Express); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
+    },
+    "KILL-K1": {
+      "lat": 43.6171,
+      "lon": -72.8029,
+      "elevationFt": 2500,
+      "basis": "Placed by Bannquet's owner on a map (K-1 Lodge); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
+    },
+    "SB-SUMMIT-STAKE": {
+      "lat": 44.12759,
+      "lon": -72.92845,
+      "elevationFt": 3922,
+      "basis": "Placed by Bannquet's owner on a map (Lincoln Peak summit; the resort says only that the stake is near the top); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
+    },
+    "SB-MID-STAKE": {
+      "lat": 44.12851,
+      "lon": -72.91573,
+      "elevationFt": 3117,
+      "basis": "Placed by Bannquet's owner on a map (near Allyn's Lodge, where the resort says the stake is); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
+    },
+    "KILL-BEAR": {
+      "lat": 43.60196,
+      "lon": -72.79437,
+      "elevationFt": 3251,
+      "basis": "Placed by Bannquet's owner on a map (the top of Bear Mountain, where Killington's sensor is); ground elevation at that point from USGS. The operator publishes no coordinates.",
+      "approximate": true
+    }
+  },
+  "none": {}
+}

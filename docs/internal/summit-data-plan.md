@@ -2,6 +2,51 @@
 
 The one document for adding real measured mountain data to Bannquet. **Updated 2026-11-30 (end of day): most of the verified sources below are now built; see section 2 and the status board.** It combines the ChatGPT research (summit stations, ski resorts, Synoptic, WeatherLink) with what was actually tested on 2026-11-30. Companion files: `summit-sources-research.md` (the station-by-station test log) and `conditions-decisions.md` (what already changed on the Conditions page).
 
+## 0. Open work board (2026-11-30, after PR #109)
+
+Merged: #105 (station-based Conditions, `/weather` rename, alerts and forecast pages), #107 (station pages, Killington, Mad River Glen, Saddleback, snow depth), #109 (Extremes/Stations split, 44 NWS observer stations, "MW Mesonet" rename, no calculated feels-like, wide 20-column table).
+
+### Rules the owner set (do not break)
+- Name each reading for the physical station. Never attach a distant valley or airport reading to a mountain; say "nearest weather station" plainly.
+- Never infer, estimate or calculate. Unit conversions only. Feels-like only when a station reports it.
+- Label measured vs manual vs modeled. Modeled sources (MtnPowder, Tomorrow.io, OpenSnow) are not used.
+- Everything is its own data object with relational links. Nothing "made by us". It is a data hub.
+- No duplicate data, no added complexity. Same operator and same site: one station with routes (one primary route per measurement; the second route only fills gaps; never show a measurement twice). Different operators or instruments: separate stations, linked "also at this spot". Webcams are separate objects linked to stations and places.
+- NWS and IEM are relays. The real operator (VTrans, NHDOT...) is the origin; Source should say the operator, with "via NWS/IEM" as the route.
+
+### Decided for the place pages (2026-12-01)
+- The Measured tab is rebuilt and renamed **Live**: linked weather stations (incl. observers and road stations), road weather from road stations, and webcams. Nothing else.
+- Air quality (AirNow) moves to the **More** tab: EPA monitors in towns, an index, not weather.
+- Mansfield's measured blocks become ordinary station links (after checking the RR2 report adds nothing the stations lack). The Whiteface timelapse becomes a webcam.
+- Every station now has a location (`station-locations.json` from the feeds, `station-locations-hand.json` for owner-placed pins). Matching rules live in `src/lib/mountain-weather/place-stations.ts`; the review report is `docs/internal/live-tab-report.md`.
+
+### Next, in this order
+1. ~~**Location list**~~ **Done (2026-12-01).** For every station (lat, lon, elevation, source, type). Hand-placed, flagged "approximate": Whiteface summit, Saddleback x2, Killington x3, Sugarbush cameras x2. Mad River Glen Base and Birdcage share one owner-listed coordinate.
+2. ~~**Rebind place pages (Measured tab).**~~ **Done (2026-12-01): the Live tab.** The Measured tab is now Live: stations at the place, or else the station closest in elevation and the nearest; observers on their own line; road weather; the Whiteface timelapse; Mansfield's RR2 summit temperature. Air quality moved to More. How it works, the rules and where to change them: `docs/internal/live-tab.md`. Per-place review: `docs/internal/live-tab-report.md`.
+3. ~~**Road stations.**~~ **Done (2026-12-01): option B, New England Compass.** About 110 state road weather stations in VT, NH and ME are ordinary stations of type **Road** (`config/mountain-weather/road-stations.json`, rebuilt by `scripts/mountain-weather/build-road-stations.ts`). Source is the operator (VTrans, NHDOT, MaineDOT) with "via New England Compass" as the route. The Stations table has pavement temperature, road surface and temperature-under-pavement columns. The separate "Road weather" block on the Live tab is gone: a road station can be a pick like any other station, labeled Road. Compass was chosen over IEM because IEM has only 38 VT, 24 NH and 1 ME road stations and Compass has about 110 with pavement. **New York is still open** (see below).
+4. ~~**Multi-route station model**~~ **Done for road stations, in its smallest form.** The 11 road stations we used to read through NWS keep their ids and pages; Compass is the one feed for them and NWS supplies only gust, humidity and wind direction, and only from a report within 30 minutes of Compass's. A test (`station-fields/compass.test.ts`) fails if a measurement is shown twice. Mansfield's RR2 report is still separate; it follows the same pattern when someone does it.
+5. **Webcams.** `/weather/webcams` and `/weather/webcams/<id>`, own config file, links to places and stations, "Cameras at this station". Link by default, embed only where the source allows. Remove the two Sugarbush "Camera" stations from Stations. Inventory: NYS Mesonet camera viewer, Mount Washington Observatory, UAlbany, resort cams, NWS office cams, NPS, state 511 cameras.
+
+### Open: New York road stations
+NE Compass is New England only, and IEM's NY road network has 3 live stations that plot on Long Island with names that do not match their coordinates ("Albany Toll Plaza" at 40.80, -73.32). Candidates, none verified: the 511NY developer feed (needs a free key from the owner), the NYS Thruway road weather stations, NYSDOT's own system. Until one works, NY places use their NY Mesonet and NWS stations without pavement.
+
+### Open: terms for New England Compass
+The feed is public and the site already read it before this change, but nobody has asked VTrans, NHDOT or MaineDOT whether it may be reused. Ask, like the Observatory and the others, and save the replies here.
+
+### Small fixes
+- The forecast header calculates ("The summit is 1,670 ft higher, so expect about 6° colder"). Audit it with the forecast feels-like.
+- ~~New England Compass road-station wind unit~~ Resolved 2026-12-01: tenths of a metre per second (matches the same stations on IEM); now converted to mph.
+- A bad station id returns 200 (page is noindex): make it a real 404.
+- Rename `conditions-*` files, `ConditionsSource` and the config to match Stations/Extremes.
+- Forecast feels-like: switch to the NWS `apparentTemperature`; audit the "live banner" comment in `src/lib/feels-like.ts` so no forecast number reads as live.
+- Save the permission emails (Observatory, NY Mesonet, UAlbany, Saddleback, Killington: fine for non-commercial use) in the docs; add a credits page; update `AGENTS.md`.
+
+### Waiting on the owner
+- **Resorts: Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo.** The sandbox cannot test some of these pages. Owner offered to help: open the conditions page in Chrome, DevTools, Network, Fetch/XHR, reload, find the request with temperature and wind JSON, Copy as cURL (or paste the URL and a few lines), and note any station name or time shown. Likeliest real instruments: Jay, Smugglers', Burke, Gore, Whiteface Ski. Vail resorts use OpenSnow and Sugarloaf/Sunday River use Tomorrow.io (modeled, out).
+
+### Parked on purpose
+Massachusetts (needs research and implementation); the map layer for stations and webcams (it needs the location list); history graphs (24 to 48 h); Whiteface summit (feed down, note on its page); Cadillac (no source; park number 207-288-3338); ticker, phone layout and cold-load reliability (a UI pass later); watching which observer stations come alive this winter.
+
 ## 1. Principles
 
 1. **Honest.** A reading is named for the place the instrument is, never for a peak it is only the nearest to. Elevation and distance are shown.
@@ -143,8 +188,8 @@ How it maps to code that exists:
 | 8 | Resort research: Killington (decision), Prospect (LI-COR), Jay, Stowe, Sugarbush, Sugarloaf, Sunday River, Gore, Hunter, Belleayre, Loon, Waterville | **Not started** except Killington. |
 | 9 | Fishing: show local weather near a river gauge from the nearest real station | **Not started.** |
 | 10 | NYS Mesonet | **Done** (cleared, 18 stations). Snow, profiler and flux networks not looked at. |
-| 11 | Station pages (`/weather/stations/<id>`) | **Done** (PR #107). History graphs and "places near this station" not built. |
-| 12 | Add Massachusetts (Berkshires) | **Decision:** the site covers NY, VT, NH, ME. |
+| 11 | Station pages (`/weather/stations/<id>`) | **Done** (PR #107, #109). History graphs and "places near this station" not built. |
+| 12 | Add Massachusetts (Berkshires) | **Parked** (owner, 2026-11-30). Site covers NY, VT, NH, ME for now. |
 
 ## 8. Discovery pipeline (the GIS idea, done honestly)
 

@@ -44,16 +44,33 @@ function tmddPressureTenthsHpa(raw: unknown): DecodedQuantity {
 }
 
 /**
- * NE Compass Vaisala Navigator windSpeed in the sampled feed is whole mph (2–40 range).
- * We show the raw integer with unit mph unless QC suggests otherwise.
+ * NE Compass essData windSpeed is in tenths of a metre per second, like the temperatures (tenths of °C) and pressure
+ * (tenths of hPa) in the same feed: the NTCIP 1204 road-weather standard. An earlier version showed the raw number as
+ * mph (Franconia Notch read "109 mph"). Checked 2026-12-01 against the same stations on IEM, which states its units:
+ * Compass 112 at Franconia Notch is 11.2 m/s = 21.8 kt, and IEM had 21.0 kt; 17 of 18 NH stations agreed within
+ * rounding (IEM sends whole m/s). Converted to mph here; nothing else is done to the number.
  */
+const MPH_PER_MPS = 2.2369363;
+/** Wind speed as a number of mph (unrounded), or null when the feed sent none. */
+export function compassWindMphValue(raw: unknown): number | null {
+  const n = Number(raw);
+  return raw === null || raw === undefined || raw === '' || !Number.isFinite(n) ? null : n * 0.1 * MPH_PER_MPS;
+}
+
+/** Visibility in miles from the feed's metres, or null. */
+export function compassVisibilityMiles(raw: unknown): number | null {
+  const n = Number(raw);
+  return raw === null || raw === undefined || raw === '' || !Number.isFinite(n) ? null : n / 1609.344;
+}
+
 function compassWindMph(raw: unknown): DecodedQuantity {
   const n = Number(raw);
   if (!Number.isFinite(n)) return { raw: null, display: null, note: 'Missing' };
+  const mph = Math.round(n * 0.1 * MPH_PER_MPS);
   return {
     raw: n,
-    display: `${n} mph`,
-    note: 'Whole mph in NE Compass essData (Vaisala Navigator)',
+    display: `${mph} mph`,
+    note: 'Tenths of a metre per second in NE Compass essData, converted to mph',
   };
 }
 

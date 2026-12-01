@@ -28,6 +28,8 @@ export type ExtremeStation = {
   windGust: number | null;
   /** Snow depth on the ground in inches, from a snow sensor; null when the station has none. */
   snowDepthIn?: number | null;
+  /** Road weather stations only: pavement and subsurface temperature and the road surface, as the station reports them. */
+  road?: import('@/lib/mountain-weather/measured-conditions').RoadReading;
   /** The other table columns (humidity, pressure, soil and so on). A key is missing when the station did not send it. */
   columns?: import('@/lib/mountain-weather/station-columns').ColumnValues;
   ageMinutes?: number | null;
@@ -135,6 +137,7 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     windSpeed: s.windSpeed,
     windGust: s.windGust,
     snowDepthIn: s.snowDepthIn,
+    road: s.road,
     columns: s.columns,
     observer: s.observer,
     ageMinutes: s.ageMinutes,

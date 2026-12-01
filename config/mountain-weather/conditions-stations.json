@@ -69,65 +69,6 @@
       "state": "ME",
       "elevationFt": 463
     },
-    "VT028": {
-      "name": "Buels Gore (Route 17)",
-      "tag": "Weather station",
-      "state": "VT"
-    },
-    "VT040": {
-      "name": "Westfield (Route 242)",
-      "tag": "Weather station",
-      "state": "VT",
-      "elevationFt": 2204
-    },
-    "VT023": {
-      "name": "Winhall (Route 11)",
-      "tag": "Weather station",
-      "state": "VT"
-    },
-    "VT014": {
-      "name": "Woodford",
-      "tag": "Weather station",
-      "state": "VT"
-    },
-    "VT035": {
-      "name": "Mendon Mountain (Route 4)",
-      "tag": "Weather station",
-      "state": "VT"
-    },
-    "VT022": {
-      "name": "Jay (Route 105)",
-      "tag": "Weather station",
-      "state": "VT"
-    },
-    "VT038": {
-      "name": "Topsham (Route 302)",
-      "tag": "Weather station",
-      "state": "VT",
-      "elevationFt": 1850
-    },
-    "VT033": {
-      "name": "Sheffield (I-91)",
-      "tag": "Weather station",
-      "state": "VT"
-    },
-    "VT021": {
-      "name": "Mount Holly (Route 103)",
-      "tag": "Weather station",
-      "state": "VT"
-    },
-    "NHLRV": {
-      "name": "Lost River (Route 112)",
-      "tag": "Weather station",
-      "state": "NH",
-      "elevationFt": 1827
-    },
-    "NHFN1": {
-      "name": "Franconia Notch (I-93)",
-      "tag": "Weather station",
-      "state": "NH",
-      "elevationFt": 1775
-    },
     "LICN3": {
       "name": "Lincoln",
       "tag": "Weather station",
