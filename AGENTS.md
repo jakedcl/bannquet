@@ -14,7 +14,7 @@ Parked product work (fishing redesign, map, Dependabot #55, etc.): see [docs/int
 - `src/app/` routes incl. `peaks/`, `trips/`, `map/`, `weather/`, `fishing/`, `community/`, `admin/`, `user/[username]`, `api/`.
 - Peak Finder (`/peak-finder`) is public and has no database. Peaks are static files in `public/peak-finder/`, logic is `src/lib/peak-finder/`, and `scripts/peak-finder/` rebuilds the chunks. Terrain is fetched in the browser from AWS Terrain Tiles.
 - `src/db/schema.ts` (Drizzle schema) and `drizzle/` (SQL migrations). `src/lib/` domain logic with `*.test.ts` beside it. `src/proxy.ts`.
-- `config/weather-regions.json` (adding a spot is a data change), `config/challenges/` (peak lists), `config/packing-templates.json`.
+- `config/mountain-weather/places.json` (90-place catalog; adding a place is a data change), `config/mountain-weather/region-map.json` (NY/VT/NH/ME map bounds and picker tones), `config/challenges/` (peak lists), `config/packing-templates.json`.
 - `API_DOCUMENTATION.md` covers weather endpoints.
 - **Freshwater fishing dashboard** (`/fishing/freshwater`): shared row model in `src/lib/fishing/fishing-waters.ts`; each state PR adds a `*-waters.ts` loader that maps official GIS/board data into rows with `lat`/`lon` and stable ids. NY uses `ny-waters-dec.ts`; Vermont uses `vt-waters.ts` (same VT ANR layers as the map). No invented values; link-only where the source has no table. See `docs/fishing/DASHBOARDS.md`.
 

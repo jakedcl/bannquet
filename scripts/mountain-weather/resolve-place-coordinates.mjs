@@ -107,8 +107,8 @@ const GNIS_FEATURE_ID = {
   'black-mountain': 944147,
 };
 
-/** No reliable GNIS summit — keep weather-regions.json coords (documented legacy). */
-const LEGACY_WEATHER_REGIONS = new Set(['gunks-ridge', 'thacher-park', 'katahdin-woods-and-waters']);
+/** No reliable GNIS summit — keep catalog coords from places.json. */
+const GNIS_SKIP_PLACE_IDS = new Set(['gunks-ridge', 'thacher-park', 'katahdin-woods-and-waters']);
 
 const USER_AGENT = 'Bannquet-Mountain-Weather/1.0 (GNIS coordinate audit)';
 
@@ -188,21 +188,6 @@ async function searchGnis(gazName, stateAlpha, layers, like = false) {
     if (hits.length) return hits;
   }
   return [];
-}
-
-function loadLegacyWeatherRegions() {
-  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/weather-regions.json'), 'utf8'));
-  const map = new Map();
-  for (const region of raw.regions) {
-    for (const section of region.sections) {
-      for (const spot of section.spots) {
-        const id = spot.id?.replace(/_/g, '-').replace(/^mt-/, 'mount-');
-        if (id) map.set(id, spot);
-        map.set(spot.name.toLowerCase(), spot);
-      }
-    }
-  }
-  return map;
 }
 
 function countyAllowed(county, allow) {
@@ -288,7 +273,6 @@ async function main() {
   const apply = process.argv.includes('--apply');
   const rows = listPlaces();
   const mtnByPlace = await loadMtnFcstCoords();
-  const legacy = loadLegacyWeatherRegions();
   const resolved = {};
   const flagged = [];
 
@@ -299,24 +283,18 @@ async function main() {
     const mtn = mtnByPlace.get(row.id) ?? null;
     const gnisQueryName = GNIS_NAME[row.id] ?? cleanDisplayName(row.name);
 
-    if (LEGACY_WEATHER_REGIONS.has(row.id)) {
-      const leg =
-        legacy.get(row.id) ??
-        legacy.get(cleanDisplayName(row.name).toLowerCase()) ??
-        (row.id === 'gunks-ridge' ? legacy.get('shawangunk-ridge') : null);
-      if (leg) {
-        resolved[row.id] = {
-          lat: roundCoord(leg.lat),
-          lon: roundCoord(leg.lon),
-          source: 'config/weather-regions.json',
-          gnisId: null,
-          flagged: false,
-          note: 'No unambiguous GNIS feature; legacy mountain-weather spot coords.',
-          previous: { lat: row.lat, lon: row.lon },
-        };
-        await sleep(20);
-        continue;
-      }
+    if (GNIS_SKIP_PLACE_IDS.has(row.id)) {
+      resolved[row.id] = {
+        lat: roundCoord(row.lat),
+        lon: roundCoord(row.lon),
+        source: 'config/mountain-weather/places.json',
+        gnisId: null,
+        flagged: false,
+        note: 'No unambiguous GNIS feature; keep catalog coords from places.json.',
+        previous: { lat: row.lat, lon: row.lon },
+      };
+      await sleep(20);
+      continue;
     }
 
     let hits = [];
