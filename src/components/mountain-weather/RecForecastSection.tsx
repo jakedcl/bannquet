@@ -1,7 +1,8 @@
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { ForecastCollapsibleSection } from '@/components/mountain-weather/ForecastPanel';
+import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
 import { NotInIssuanceNote } from '@/components/mountain-weather/NotInIssuanceNote';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
-import { SourceReceipt, shortOrg } from '@/components/mountain-weather/kit';
+import { SourceReceipt } from '@/components/mountain-weather/kit';
 import { tidyLabel } from '@/lib/mountain-weather/format-display';
 import type { RecPlaceSlice } from '@/lib/mountain-weather/rec-types';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
@@ -56,44 +57,62 @@ function recArea(title: string | null | undefined): string {
 
 const PANEL_TITLE = "Forecaster's mountain forecast";
 
+function recMeta(result: SourceResult<RecPlaceSlice>, def: SourceDef | null, detail?: string): ForecastPanelMeta {
+  return {
+    product: 'Recreation Forecast (REC)',
+    org: def?.org ?? 'National Weather Service',
+    description: 'Written mountain recreation outlook from the forecasters',
+    issuedAt: result.issuedAt,
+    verb: 'issued',
+    detail,
+  };
+}
+
 /** One REC slice. In a group (several elevation bands), titled by its band; alone, by the panel title. */
 function RecBlock({ result, inGroup = false }: { result: SourceResult<RecPlaceSlice>; inGroup?: boolean }) {
   const def = result.data ? recSourceDef(result.data.office) : null;
 
   if (result.status === 'not-in-issuance') {
     return (
-      <CollapsibleSection title={PANEL_TITLE} subtitle={`Recreation Forecast (REC) · ${shortOrg(def?.org ?? 'NWS')} · not in this issue`}>
+      <ForecastCollapsibleSection
+        title={PANEL_TITLE}
+        meta={recMeta(result, def, 'Not in this issuance')}
+      >
         <NotInIssuanceNote
           label="Recreation forecast (REC)"
           href={result.sourceUrl ?? def?.url ?? 'https://api.weather.gov/'}
           latestIssuanceEt={formatEt(result.issuedAt)}
         />
-      </CollapsibleSection>
+      </ForecastCollapsibleSection>
     );
   }
 
   if (result.status === 'error' || !result.data) {
     return (
-      <CollapsibleSection
-        title={PANEL_TITLE}
-        subtitle="Recreation Forecast (REC) (could not load)"
-      >
+      <ForecastCollapsibleSection title={PANEL_TITLE} meta={recMeta(result, def)} subtitleExtra="could not load">
         <SourceErrorNote
           label="Recreation forecast (REC)"
           href={result.sourceUrl ?? (def?.url ?? 'https://api.weather.gov/')}
         />
-      </CollapsibleSection>
+      </ForecastCollapsibleSection>
     );
   }
 
   const data = result.data;
   const section = data.section;
   const title = data.matchedSectionTitle ?? section.theTitle ?? section.ellipsisTitle ?? section.zoneHeader ?? data.sectionMatch;
+  const bandDetail = [
+    inGroup ? undefined : recArea(title),
+    data.nearbyLabel && !/feet|ft/i.test(title ?? '') ? data.nearbyLabel : undefined,
+    data.notInLatestIssuance ? 'earlier issue' : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <CollapsibleSection
+    <ForecastCollapsibleSection
       title={inGroup ? recArea(title) : PANEL_TITLE}
-      subtitle={`Recreation Forecast (REC) · ${shortOrg(def?.org ?? '')}${inGroup ? '' : ` · ${recArea(title)}`}${data.nearbyLabel && !/feet|ft/i.test(title ?? '') ? ` · ${data.nearbyLabel}` : ''}${data.notInLatestIssuance ? ' · earlier issue' : ''}`}
+      meta={recMeta(result, def, bandDetail || undefined)}
       defaultOpen
     >
       {data.notInLatestIssuance ? (
@@ -151,7 +170,7 @@ function RecBlock({ result, inGroup = false }: { result: SourceResult<RecPlaceSl
           href={result.sourceUrl}
         />
       </div>
-    </CollapsibleSection>
+    </ForecastCollapsibleSection>
   );
 }
 
@@ -159,17 +178,18 @@ export function RecForecastSection({ results }: { results: SourceResult<RecPlace
   if (!results || results.length === 0) return null;
   if (results.length === 1) return <RecBlock result={results[0]} />;
   // Several elevation bands (GYX summits and 2,500-4,000 ft): one panel, one block per band.
-  const org = results.find((r) => r.data)?.data;
+  const anchor = results.find((r) => r.data) ?? results[0];
+  const def = anchor.data ? recSourceDef(anchor.data.office) : null;
   return (
-    <CollapsibleSection
+    <ForecastCollapsibleSection
       title={PANEL_TITLE}
-      subtitle={`Recreation Forecast (REC)${org ? ` · ${shortOrg(recSourceDef(org.office).org)}` : ''} · ${results.length} elevation bands`}
+      meta={recMeta(anchor, def, `${results.length} elevation bands`)}
     >
       <div className="space-y-2">
         {results.map((result, idx) => (
           <RecBlock key={`${result.data?.sectionMatch ?? 'err'}-${idx}`} result={result} inGroup />
         ))}
       </div>
-    </CollapsibleSection>
+    </ForecastCollapsibleSection>
   );
 }

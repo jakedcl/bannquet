@@ -30,8 +30,8 @@ Merged: #105 (station-based Conditions, `/weather` rename, alerts and forecast p
 ### Open: New York road stations
 NE Compass is New England only, and IEM's NY road network has 3 live stations that plot on Long Island with names that do not match their coordinates ("Albany Toll Plaza" at 40.80, -73.32). Candidates, none verified: the 511NY developer feed (needs a free key from the owner), the NYS Thruway road weather stations, NYSDOT's own system. Until one works, NY places use their NY Mesonet and NWS stations without pavement.
 
-### Open: terms for New England Compass
-The feed is public and the site already read it before this change, but nobody has asked VTrans, NHDOT or MaineDOT whether it may be reused. Ask, like the Observatory and the others, and save the replies here.
+### New England Compass road weather
+Built (2026-12-01): about 110 RWIS stations in VT, NH and ME via Compass (`road-stations.md`). NY remains open (511NY key).
 
 ### Small fixes
 - ~~The forecast header calculates ("The summit is 1,670 ft higher, so expect about 6° colder").~~ **Done (2026-12-01):** elevation note names NWS grid vs place elevation only.

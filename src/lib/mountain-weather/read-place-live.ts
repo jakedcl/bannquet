@@ -2,13 +2,16 @@ import { loadMountainConditionsReport, type MeasuredStation } from '@/lib/mounta
 import { stationsForPlace, stationIdsToRead, type PlacePoint, type PlaceStations } from '@/lib/mountain-weather/place-stations';
 import { readAscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
 import type { AscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
+import { parseNysmCamSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
+import type { NysmCamStill } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 import { webcamsForPlace, type WebcamDef } from '@/lib/mountain-weather/webcams';
 
+export type WebcamEmbedMedia = SourceResult<AscrWhitefaceTimelapse | NysmCamStill> | null;
+
 export type PlaceWebcamLive = {
   webcam: WebcamDef;
-  /** Set when the webcam embeds a cached source (today: Whiteface timelapse MP4). */
-  media: SourceResult<AscrWhitefaceTimelapse> | null;
+  media: WebcamEmbedMedia;
 };
 
 export type PlaceLiveData = {
@@ -23,7 +26,13 @@ export type PlaceLiveData = {
 
 async function loadWebcamMedia(webcam: WebcamDef): Promise<PlaceWebcamLive['media']> {
   if (webcam.sourceId === 'uasrc-whiteface-timelapse') return readAscrWhitefaceTimelapse();
+  const stid = parseNysmCamSourceId(webcam.sourceId);
+  if (stid) return readNysmCam(stid);
   return null;
+}
+
+function webcamNeedsMedia(webcam: WebcamDef): boolean {
+  return webcam.presentation === 'embed-mp4' || webcam.presentation === 'embed-image';
 }
 
 /**
@@ -35,13 +44,14 @@ export async function readPlaceLive(place: PlacePoint & { id: string }): Promise
   const placeWebcams = webcamsForPlace(place.id);
   const [report, ...mediaResults] = await Promise.all([
     loadMountainConditionsReport({ only: new Set(stationIdsToRead(stations)) }),
-    ...placeWebcams.map((w) => loadWebcamMedia(w)),
+    ...placeWebcams.map((w) => (webcamNeedsMedia(w) ? loadWebcamMedia(w) : Promise.resolve(null))),
   ]);
   const readings: Record<string, MeasuredStation> = {};
   for (const reading of report.stations) readings[reading.stationId] = reading;
-  const webcams: PlaceWebcamLive[] = placeWebcams.map((webcam, i) => ({
-    webcam,
-    media: webcam.presentation === 'embed-mp4' ? mediaResults[i] ?? null : null,
-  }));
+  let mediaIndex = 0;
+  const webcams: PlaceWebcamLive[] = placeWebcams.map((webcam) => {
+    const media = webcamNeedsMedia(webcam) ? mediaResults[mediaIndex++] ?? null : null;
+    return { webcam, media };
+  });
   return { stations, readings, unavailable: report.unavailable, webcams };
 }

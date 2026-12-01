@@ -18,9 +18,21 @@ for (const [id, entry] of Object.entries(config.webcams ?? {})) {
   if (entry.embedUrl) urls.set(entry.embedUrl, `${id} embedUrl`);
 }
 
+async function probe(url) {
+  try {
+    const res = await fetch(url, { method: 'HEAD', redirect: 'follow', headers: { 'User-Agent': UA } });
+    return res;
+  } catch (err) {
+    if (/youtube\.com\/embed\//.test(url)) {
+      return fetch(url, { method: 'GET', redirect: 'follow', headers: { 'User-Agent': UA } });
+    }
+    throw err;
+  }
+}
+
 let failed = false;
 for (const [url, label] of urls) {
-  const res = await fetch(url, { method: 'HEAD', redirect: 'follow', headers: { 'User-Agent': UA } });
+  const res = await probe(url);
   if (res.status === 405) {
     const get = await fetch(url, { method: 'GET', redirect: 'follow', headers: { 'User-Agent': UA } });
     console.log(`${get.status}\t${label}\t${url}`);

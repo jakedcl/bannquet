@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Tag } from '@/components/hub/Button';
-import type { HubGlance } from '@/lib/mountain-weather/hub-glance';
+import { weatherGlanceListWindowBanner, type HubGlance } from '@/lib/mountain-weather/hub-glance';
 
 function degrees(high: number | null, low: number | null): string {
   if (high == null && low == null) return '—';
@@ -10,11 +10,18 @@ function degrees(high: number | null, low: number | null): string {
   return `${hi} / ${lo}`;
 }
 
-export function WeatherGlanceRow({ glance }: { glance: HubGlance & { id?: string } }) {
+export function WeatherGlanceRow({
+  glance,
+  hideWindowLabel,
+}: {
+  glance: HubGlance & { id?: string };
+  hideWindowLabel?: boolean;
+}) {
   const extras = [
     glance.precip == null ? null : `${Math.round(glance.precip)}% chance of precip`,
     glance.wind ?? null,
   ].filter(Boolean).join(' · ');
+  const tail = hideWindowLabel ? null : glance.windowLabel;
   return (
     <li>
       <Link href={glance.href} className="ui-row-press flex min-h-16 min-w-0 items-center gap-3 px-3.5 py-2.5 no-underline">
@@ -29,9 +36,9 @@ export function WeatherGlanceRow({ glance }: { glance: HubGlance & { id?: string
           {glance.representativeNote ? (
             <span className="block text-caption text-ink-3">{glance.representativeNote}</span>
           ) : null}
-          {extras || glance.windowLabel ? (
+          {extras || tail ? (
             <span className="block text-caption text-ink-3 [overflow-wrap:anywhere]">
-              {[extras, glance.windowLabel].filter(Boolean).join(' · ')}
+              {[extras, tail].filter(Boolean).join(' · ')}
             </span>
           ) : null}
           {glance.alert ? <Tag kind="warn" className="mt-1">{glance.alert}</Tag> : null}
@@ -49,11 +56,22 @@ export function WeatherGlanceRow({ glance }: { glance: HubGlance & { id?: string
 
 export function WeatherGlanceList({ items }: { items: Array<HubGlance & { id?: string }> }) {
   if (items.length === 0) return <p className="p-3.5 text-meta text-ink-2">No places to show.</p>;
+  const banner = weatherGlanceListWindowBanner(items);
+  const hideWindowLabel = banner != null;
   return (
-    <ul className="ui-list">
-      {items.map((item, index) => (
-        <WeatherGlanceRow key={item.id ?? `${item.href}-${index}`} glance={item} />
-      ))}
-    </ul>
+    <>
+      {banner ? (
+        <p className="border-b border-hairline bg-surface-cream px-3.5 py-2 text-caption text-ink-2">{banner}</p>
+      ) : null}
+      <ul className="ui-list">
+        {items.map((item, index) => (
+          <WeatherGlanceRow
+            key={item.id ?? `${item.href}-${index}`}
+            glance={item}
+            hideWindowLabel={hideWindowLabel}
+          />
+        ))}
+      </ul>
+    </>
   );
 }

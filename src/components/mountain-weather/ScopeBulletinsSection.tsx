@@ -1,5 +1,5 @@
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
 import { BulletinsSection } from '@/components/mountain-weather/BulletinsSection';
+import { ForecastCollapsibleSection } from '@/components/mountain-weather/ForecastPanel';
 import type { OfficeBulletinBundle } from '@/lib/mountain-weather/read-office-bulletins';
 
 export function ScopeBulletinsSection({ bundles }: { bundles: OfficeBulletinBundle[] }) {
@@ -8,10 +8,19 @@ export function ScopeBulletinsSection({ bundles }: { bundles: OfficeBulletinBund
     return <BulletinsSection bundle={bundles[0]} />;
   }
 
+  const anchor = bundles.find((b) => b.afd.issuedAt) ?? bundles[0];
+
   return (
-    <CollapsibleSection
+    <ForecastCollapsibleSection
       title="Bulletins"
-      subtitle={`${bundles.length} NWS offices cover this area`}
+      meta={{
+        product: 'Area Forecast Discussion (AFD)',
+        org: 'National Weather Service',
+        description: 'What the forecasters are saying for this state or region',
+        issuedAt: anchor.afd.issuedAt,
+        verb: 'issued',
+        detail: `${bundles.length} NWS offices cover this area`,
+      }}
       defaultOpen={false}
     >
       <div className="space-y-4">
@@ -21,6 +30,6 @@ export function ScopeBulletinsSection({ bundles }: { bundles: OfficeBulletinBund
           </div>
         ))}
       </div>
-    </CollapsibleSection>
+    </ForecastCollapsibleSection>
   );
 }
