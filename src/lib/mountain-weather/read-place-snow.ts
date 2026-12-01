@@ -1,14 +1,14 @@
 import type { MountainPlace } from '@/lib/mountain-weather/places';
-import type {
-  MansfieldStakeSnow,
-  MeasuredSnowReport,
-  PlaceSnowData,
-} from '@/lib/mountain-weather/snow-types';
+import { stationsForPlace } from '@/lib/mountain-weather/place-stations';
+import type { PlaceSnowData } from '@/lib/mountain-weather/snow-types';
 import { readMansfieldHyd } from '@/lib/mountain-weather/readers/btv-mansfield-hyd';
 import { readIemLsrSnow } from '@/lib/mountain-weather/readers/iem-lsr-snow';
+import { readMesonetLatest } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import { readNerfcSnowOpsImages } from '@/lib/mountain-weather/readers/nerfc-snow-ops';
 import { readNohrscNortheastImages } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
 import { readNohrscStationSnowdepth } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
+import { nohrscIdsReplacedByScan, readNrcsScanSnowDepth } from '@/lib/mountain-weather/readers/nrcs-scan';
+import { readNwsEventTotalSnow } from '@/lib/mountain-weather/readers/nws-event-total-snow';
 import { readNwsPnsLatest } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import {
   nwsWinterPageUrl,
@@ -17,6 +17,15 @@ import {
 } from '@/lib/mountain-weather/readers/wpc-pwpf-snow';
 import { snowMeasuredBindingsForPlace } from '@/lib/mountain-weather/snow-measured-bindings';
 import { localSnowReports } from '@/lib/mountain-weather/local-snow-reports';
+import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
+import { stationIdsToRead } from '@/lib/mountain-weather/place-stations';
+import {
+  observerPlaceholders,
+  snowGroundFromLive,
+  snowGroundFromNohrsc,
+  snowGroundFromScan,
+} from '@/lib/mountain-weather/snow-place-ground';
+import { snowScanStationsNearPlace, snowStakeLinksForPlace } from '@/lib/mountain-weather/snow-place-extras';
 
 function formatEt(iso: string | null): string | null {
   if (!iso) return null;
@@ -31,51 +40,32 @@ function formatEt(iso: string | null): string | null {
   });
 }
 
-function dedupeReports(rows: MeasuredSnowReport[]): MeasuredSnowReport[] {
-  const seen = new Set<string>();
-  const out: MeasuredSnowReport[] = [];
-  for (const row of rows) {
-    if (seen.has(row.dedupeKey)) continue;
-    seen.add(row.dedupeKey);
-    out.push(row);
-  }
-  return out;
-}
+const PNS_MAX_AGE_MS = 4 * 24 * 60 * 60 * 1000;
 
-export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData> {
-  const bindings = snowMeasuredBindingsForPlace(place.id);
-  const [wpc, nerfc, nohrscImgs, nohrscStations, pns, lsr, mansfieldHyd] = await Promise.all([
-    readWpcProbSnowImages(),
-    readNerfcSnowOpsImages(),
-    readNohrscNortheastImages(),
-    readNohrscStationSnowdepth(),
-    readNwsPnsLatest(place.office),
-    readIemLsrSnow(place.office),
-    place.id === 'mount-mansfield' ? readMansfieldHyd() : Promise.resolve(null),
-  ]);
-
-  const stationMap = new Map((nohrscStations.data ?? []).map((s) => [s.stationId, s]));
-  const staleMs = 7 * 24 * 60 * 60 * 1000;
-  const now = Date.now();
-  const measuredRaw: MeasuredSnowReport[] = [];
+function buildNohrscMeasured(
+  bindings: ReturnType<typeof snowMeasuredBindingsForPlace>,
+  stationMap: Map<string, { amountIn: number | null; amountDisplay: string; reportTimeUtc: string | null }>,
+  skipIds: Set<string>,
+  now: number,
+): PlaceSnowData['measured'] {
+  const staleMs = 8 * 24 * 60 * 60 * 1000;
+  const out: PlaceSnowData['measured'] = [];
   for (const binding of bindings) {
+    if (skipIds.has(binding.stationId)) continue;
     const row = stationMap.get(binding.stationId);
     const reportTimeUtc = row?.reportTimeUtc ?? null;
-    let reportMs = reportTimeUtc ? Date.parse(reportTimeUtc.replace(' ', 'T') + ':00Z') : NaN;
-    if (Number.isNaN(reportMs) && reportTimeUtc) {
-      reportMs = Date.parse(reportTimeUtc.includes('UTC') ? reportTimeUtc : `${reportTimeUtc} UTC`);
-    }
+    const reportMs = reportTimeUtc ? Date.parse(reportTimeUtc) : NaN;
     const stale = !Number.isFinite(reportMs) || now - reportMs > staleMs;
-    const dedupeKey = `${binding.source}:${binding.stationId}:${reportTimeUtc ?? 'na'}`;
     const value = stale ? null : row?.amountIn ?? null;
-    const valueDisplay = stale
-      ? 'No report in the last 7 days'
-      : value === null
-        ? 'No report'
-        : value === 0
-          ? '0'
-          : row?.amountDisplay ?? String(value);
-    measuredRaw.push({
+  const valueDisplay =
+      stale
+        ? 'No report in table'
+        : value === null
+          ? 'No report'
+          : value === 0
+            ? '0'
+            : row?.amountDisplay ?? String(value);
+    out.push({
       binding,
       reportTimeUtc: stale ? null : reportTimeUtc,
       reportTimeEt: stale ? null : formatEt(reportTimeUtc),
@@ -87,18 +77,76 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
           ? 'total snow on the ground, not new snow'
           : 'report period as listed by NOHRSC',
       element: binding.element,
-      dedupeKey,
+      dedupeKey: `${binding.source}:${binding.stationId}:${reportTimeUtc ?? 'na'}`,
     });
   }
+  return out;
+}
 
-  let mansfieldStake: MansfieldStakeSnow | null = null;
-  if (mansfieldHyd?.data?.row) {
-    mansfieldStake = {
-      snowNew: mansfieldHyd.data.row.snowNew,
-      snowTotal: mansfieldHyd.data.row.snowTotal,
-      asOf: mansfieldHyd.issuedAt,
-    };
+function filterPns(product: PlaceSnowData['pns']): PlaceSnowData['pns'] {
+  if (!product?.parseReliable) return null;
+  if (product.issuanceTime) {
+    const age = Date.now() - Date.parse(product.issuanceTime);
+    if (!Number.isFinite(age) || age > PNS_MAX_AGE_MS) return null;
   }
+  return product;
+}
+
+export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData> {
+  const bindings = snowMeasuredBindingsForPlace(place.id);
+  const stationLayout = stationsForPlace(place);
+  const skipNohrsc = nohrscIdsReplacedByScan();
+
+  const [
+    wpc,
+    nerfc,
+    nohrscImgs,
+    nohrscStations,
+    pns,
+    lsr,
+    liveReport,
+    mesonet,
+    scanResult,
+    eventTotal,
+  ] = await Promise.all([
+    readWpcProbSnowImages(),
+    readNerfcSnowOpsImages(),
+    readNohrscNortheastImages(),
+    readNohrscStationSnowdepth(),
+    readNwsPnsLatest(place.office),
+    readIemLsrSnow(place.office),
+    loadMountainConditionsReport({ only: new Set(stationIdsToRead(stationLayout)) }),
+    readMesonetLatest(),
+    readNrcsScanSnowDepth(),
+    readNwsEventTotalSnow(place.office),
+  ]);
+
+  const scanNear = snowScanStationsNearPlace(place, scanResult.data ?? []);
+
+  const stationMap = new Map(
+    (nohrscStations.data ?? []).map((s) => [
+      s.stationId,
+      { amountIn: s.amountIn, amountDisplay: s.amountDisplay, reportTimeUtc: s.reportTimeUtc },
+    ]),
+  );
+  const now = Date.now();
+  const measured = buildNohrscMeasured(bindings, stationMap, skipNohrsc, now);
+
+  const mesonetById = new Map((mesonet.data ?? []).map((s) => [s.id, s]));
+  const readings: Record<string, import('@/lib/mountain-weather/measured-conditions').MeasuredStation> = {};
+  for (const row of liveReport.stations) readings[row.stationId] = row;
+
+  const nohrscGround = snowGroundFromNohrsc(measured, now).filter((row) => !skipNohrsc.has(row.stationId));
+  const liveGround = snowGroundFromLive(place, stationLayout, readings, mesonetById);
+  const scanGround = snowGroundFromScan(place, scanNear);
+  const observers = observerPlaceholders(stationLayout, readings, mesonetById);
+
+  const seen = new Set<string>();
+  const onTheGround = [...liveGround, ...scanGround, ...nohrscGround, ...observers].filter((row) => {
+    if (seen.has(row.dedupeKey)) return false;
+    seen.add(row.dedupeKey);
+    return true;
+  });
 
   return {
     office: place.office,
@@ -107,10 +155,15 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
     nohrscImages: nohrscImgs.data ?? [],
     winterPageUrl: nwsWinterPageUrl(place.office),
     wssiUrl: wssiUrlForOffice(place.office),
-    pns: pns.status === 'ok' ? pns.data : null,
+    pns: filterPns(pns.status === 'ok' ? pns.data : null),
     lsrSnow: lsr.status === 'ok' ? localSnowReports(lsr.data ?? [], place) : [],
-    measured: dedupeReports(measuredRaw),
-    mansfieldStake,
+    measured,
+    onTheGround,
+    stakes: snowStakeLinksForPlace(place.id),
+    nohrscTableUrl: nohrscStations.sourceUrl,
+    nohrscTableIssuedAt: nohrscStations.issuedAt,
+    eventTotalSnow:
+      eventTotal.data?.fresh === true && eventTotal.status === 'ok' ? eventTotal.data : null,
   };
 }
 

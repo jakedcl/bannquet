@@ -45,6 +45,7 @@ import { WPC_PWPF_SNOW_DEF, WPC_SNOW_PAGE_URL } from '@/lib/mountain-weather/rea
 import { NOHRSC_NE_INDEX_DEF } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
 import { NERFC_SNOW_OPS_DEF } from '@/lib/mountain-weather/readers/nerfc-snow-ops';
 import { NOHRSC_STATION_SNOWDEPTH_DEF } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
+import { nwsEventTotalSnowImageUrl, nwsEventTotalSnowSourceDef } from '@/lib/mountain-weather/readers/nws-event-total-snow';
 import { nwsPnsSourceDef } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import { iemLsrSnowSourceDef } from '@/lib/mountain-weather/readers/iem-lsr-snow';
 import { NWS_RIDGE_NE_MOSAIC_DEF } from '@/lib/mountain-weather/readers/nws-ridge-radar';
@@ -255,10 +256,20 @@ export async function readPageSources(
   const pnsDef = nwsPnsSourceDef(snow.office);
   const lsrDef = iemLsrSnowSourceDef(snow.office);
   rows.push(
+    fixed(
+      'snow',
+      'wfo-event-snow',
+      'Event total snow accumulation',
+      'StormTotalSnow.jpg (NWS winter page)',
+      nwsEventTotalSnowSourceDef(place.office).org,
+      Boolean(snow.eventTotalSnow),
+      snow.eventTotalSnow?.imageUrl ?? nwsEventTotalSnowImageUrl(place.office),
+      snow.eventTotalSnow?.issuedAt ?? null,
+    ),
     fixed('snow', 'wpc', 'Chance of snow maps', 'WPC Probabilistic Snowfall (PWPF)', WPC_PWPF_SNOW_DEF.org, snow.wpcImages.length > 0, WPC_SNOW_PAGE_URL),
     fixed('snow', 'nohrsc', 'Snow cover maps (model)', 'NOHRSC modeled depth, SWE, melt', NOHRSC_NE_INDEX_DEF.org, snow.nohrscImages.length > 0, NOHRSC_NE_INDEX_DEF.url),
     fixed('snow', 'nerfc', 'Snow cover maps (river forecast center)', 'NERFC composites', NERFC_SNOW_OPS_DEF.org, snow.nerfcImages.length > 0, NERFC_SNOW_OPS_DEF.url),
-    fixed('snow', 'depth', 'Snow on the ground nearby', 'Station snow depth table (NOHRSC, CoCoRaHS)', NOHRSC_STATION_SNOWDEPTH_DEF.org, snow.measured.some((m) => m.value !== null), NOHRSC_STATION_SNOWDEPTH_DEF.url),
+    fixed('snow', 'depth', 'On the ground', 'Linked stations, NOHRSC table, NRCS SCAN', NOHRSC_STATION_SNOWDEPTH_DEF.org, snow.onTheGround.some((m) => m.fields.some((f) => f.element === 'snowdepth' && !/No report/i.test(f.value))), snow.nohrscTableUrl ?? NOHRSC_STATION_SNOWDEPTH_DEF.url, snow.nohrscTableIssuedAt),
     fixed('snow', 'pns', 'Office storm bulletin', 'Public Information Statement (PNS)', pnsDef.org, Boolean(snow.pns), pnsDef.url, snow.pns?.issuanceTime ?? null),
     fixed('snow', 'lsr', 'Recent snowfall reports', 'Local Storm Reports (LSR)', lsrDef.org, snow.lsrSnow.length > 0, lsrDef.url),
   );

@@ -73,6 +73,23 @@ export function parseNohrscStationSnowText(text: string): NohrscStationRow[] {
   return rows;
 }
 
+/** Latest Northeast snowdepth table (English units) from the NOHRSC reports page. */
+export function parseNohrscSnowdepthEnglishUrl(html: string): { path: string; reportToken: string } | null {
+  const m = html.match(/href="(\/nsa\/discussions_text\/Northeast\/snowdepth\/\d+\/snowdepth_(\d{10})_e\.txt)"/);
+  if (!m) return null;
+  return { path: m[1]!, reportToken: m[2]! };
+}
+
+/** Run time embedded in a NOHRSC snowdepth filename (YYYYMMDDHH, UTC). */
+export function reportTimeFromNohrscToken(token: string): string | null {
+  if (!/^\d{10}$/.test(token)) return null;
+  const y = token.slice(0, 4);
+  const mo = token.slice(4, 6);
+  const d = token.slice(6, 8);
+  const h = token.slice(8, 10);
+  return `${y}-${mo}-${d}T${h}:00:00Z`;
+}
+
 export function parseNohrscIndexRunToken(html: string): { yyyymm: string; token: string } | null {
   const m = html.match(/nsm_depth_(\d{10})_Northeast\.jpg/);
   if (!m) return null;
