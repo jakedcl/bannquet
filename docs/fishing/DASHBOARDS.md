@@ -6,6 +6,8 @@ Shared row model: `FishingWaterRow` in `src/lib/fishing/fishing-waters.ts`.
 
 Per-state tables use map GIS loaders in `*-waters.ts` files; `assembleFreshwaterRows` in `freshwater-rows.ts` merges them with USGS gauges and honest link-only fallbacks.
 
+The merged **All states / All types** list can serialize to many megabytes. Rows load from `GET /api/fishing/freshwater-board` (`FreshwaterBoardLoader` on the page), not the React Server Components Flight stream.
+
 ### Rules
 
 - Use only fields the state's own loaders already expose (map GIS, Open Data, USGS gauges, PDF stocking, etc.).
