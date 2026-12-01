@@ -12,6 +12,39 @@ import {
   type GlancePeriod,
 } from '@/lib/weather-glance';
 
+export type PlaceConditionsRow = {
+  title: string;
+  href: string;
+  tempF: number | null;
+  wind: string | null;
+};
+
+/** Grid “now” temperature and wind for a place directory row (not high/low forecast). */
+export function placeConditionsFromBaseline(
+  result: SourceResult<BaselineForecast>,
+  meta: { title: string; href: string },
+): PlaceConditionsRow {
+  if (result.status === 'error' || !result.data) {
+    return { ...meta, tempF: null, wind: null };
+  }
+  const data = result.data;
+  const temp =
+    typeof data.temperature === 'number' && Number.isFinite(data.temperature)
+      ? data.temperature
+      : null;
+  const wind = windLabel(data.windGust, parseMph(data.windSpeed));
+  return { ...meta, tempF: temp, wind };
+}
+
+export function formatPlaceTemp(tempF: number | null): string {
+  return tempF == null ? '—' : `${Math.round(tempF)}°`;
+}
+
+export function formatPlaceWind(wind: string | null): string {
+  const trimmed = wind?.trim();
+  return trimmed ? trimmed : '—';
+}
+
 /** Precip, wind, and phrase on hub glances use `inForecastWindow` (48 h) in weather-glance. */
 export const HUB_GLANCE_PRECIP_WIND_WINDOW_LABEL = 'Next 48 hours';
 

@@ -4,7 +4,7 @@ Internal scratch pad so planned work does not get lost during polish passes.
 
 ## Fishing overhaul
 
-`/fishing` stays live as-is; fishing data stays out of mountain weather for now. Mountain weather is recreation weather for the whole Northeast. The fishing redesign is the next big conversation—research starts with NY, VT, NH, and ME—and tables should match the site’s other table styling.
+`/fishing` stays live as-is; fishing data stays out of Weather for now. Weather is recreation weather for the whole Northeast. The fishing redesign is the next big conversation—research starts with NY, VT, NH, and ME—and tables should match the site’s other table styling.
 
 ## Richer map
 

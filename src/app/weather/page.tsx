@@ -1,18 +1,18 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PageHero } from '@/components/hub/PageHero';
-import { chipClass } from '@/components/hub/Button';
 import WeatherTicker from '@/components/ui/WeatherTicker';
 import { Card } from '@/components/hub/Card';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
+import { hubPlaceShortcutsByState } from '@/lib/mountain-weather/place-coverage-score';
 import { allMountainPlaces, MOUNTAIN_STATES, placeCount } from '@/lib/mountain-weather/places';
 import { MountainPlaceSearch } from '@/components/mountain-weather/MountainPlaceSearch';
 import { isRegionCode } from '@/lib/regions';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
+import { WEATHER_MAPS_HUB_LABEL } from '@/lib/sections';
 
-export const metadata = { title: 'Mountain weather' };
+export const metadata = { title: 'Weather' };
 
 export const dynamic = 'force-dynamic';
 
@@ -33,25 +33,20 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
     <PageWrapper className="hub">
       <PageHero
         photo
-        title="Mountain weather"
+        title="Weather"
         subtitle={`${placeCount()} peaks and bases across New York, Vermont, New Hampshire and Maine.`}
       />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <WeatherTicker />
-        <MountainPlaceSearch places={searchPlaces} />
-        <div className="flex flex-wrap gap-2">
-          <Link href={mountainWeatherPath('ny', 'adirondack-high-peaks', 'mount-marcy')} className={chipClass(false)}>
-            Mount Marcy
-          </Link>
-          <Link href={mountainWeatherPath('nh', 'presidential-range', 'mount-washington')} className={chipClass(false)}>
-            Mount Washington
-          </Link>
-        </div>
+        <MountainPlaceSearch
+          places={searchPlaces}
+          shortcuts={hubPlaceShortcutsByState().map((row) => ({ name: row.name, href: row.href }))}
+        />
         <Card padded={false}>
           <ListGroup bare>
             <ListRow
               href="/weather/sources"
-              title="Sources and credits"
+              title="Sources"
               subtitle="Every feed, how often it updates, and who runs each station and webcam"
             />
             <ListRow
@@ -76,7 +71,7 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
             />
             <ListRow
               href="/weather/maps"
-              title="Maps"
+              title={WEATHER_MAPS_HUB_LABEL}
               subtitle="Radar, satellite, lightning, alerts and outlooks"
             />
           </ListGroup>

@@ -11,7 +11,7 @@ type WeatherStat = {
   ageMinutes?: number | null;
 };
 
-/** Live Northeast extremes for the mountain weather hub. Refreshes every 5 minutes. */
+/** Live Northeast extremes for the Weather hub. Refreshes every 5 minutes. */
 export default function WeatherTicker() {
   const [stats, setStats] = useState<WeatherStat[]>([]);
   const [loading, setLoading] = useState(true);
@@ -63,24 +63,28 @@ export default function WeatherTicker() {
       ) : error || stats.length === 0 ? (
         <p className="px-3.5 pb-3 pt-2 text-caption font-bold text-on-dark/80">{error ?? 'No live readings yet.'}</p>
       ) : (
-        <ul className="grid min-w-0 gap-px px-3.5 pb-3 pt-2 sm:grid-cols-2 md:grid-cols-4 sm:gap-3">
-          {stats.map((stat) => (
-            <li
-              key={`${stat.label}-${stat.location}`}
-              className="flex min-w-0 items-baseline justify-between gap-3 border-t border-on-dark/15 py-2 first:border-t-0 sm:block sm:border-t-0 sm:border-l sm:py-0 sm:pl-3 sm:first:border-l-0 sm:first:pl-0"
-            >
-              <span className="min-w-0">
-                <span className="caps block text-caption text-on-dark/90">{stat.label}</span>
-                <span className="block truncate text-caption text-on-dark/70 sm:hidden">{stat.location}</span>
-              </span>
-              <span className="shrink-0 text-heading font-bold tabular-nums text-yellow sm:mt-0.5 sm:block sm:text-stat">{stat.value}</span>
-              <span className="hidden truncate text-caption text-on-dark/70 sm:block">
-                @ {stat.location}
-                {'stationId' in stat && stat.stationId ? ` · ${stat.stationId}` : ''}
-                {'ageMinutes' in stat && stat.ageMinutes != null ? ` · ${stat.ageMinutes}m` : ''}
-              </span>
-            </li>
-          ))}
+        <ul className="min-w-0 px-3.5 pb-3 pt-2">
+          {stats.map((stat) => {
+            const detail = [
+              stat.location,
+              stat.stationId ? stat.stationId : null,
+              stat.ageMinutes != null ? `${stat.ageMinutes}m` : null,
+            ].filter(Boolean).join(' · ');
+            return (
+              <li
+                key={`${stat.label}-${stat.location}`}
+                className="flex min-h-11 min-w-0 items-start justify-between gap-3 border-t border-on-dark/15 py-2.5 first:border-t-0"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="caps block text-caption text-on-dark/90">{stat.label}</span>
+                  <span className="mt-0.5 line-clamp-2 text-caption text-on-dark/70 [overflow-wrap:anywhere]">
+                    @ {detail}
+                  </span>
+                </span>
+                <span className="shrink-0 pt-0.5 text-heading font-bold tabular-nums text-yellow">{stat.value}</span>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

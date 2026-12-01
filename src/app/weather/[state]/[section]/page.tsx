@@ -42,7 +42,7 @@ export default async function MountainSectionPage({
 
   return (
     <PageWrapper>
-      <PageHero eyebrow={`Mountain weather · ${stateEntry.name}`} title={section.title} subtitle={`${glances.length} places`} />
+      <PageHero eyebrow={`Weather · ${stateEntry.name}`} title={section.title} subtitle={`${glances.length} places`} />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <Card title="Places" padded={false}>
           <WeatherGlanceList items={glances} />

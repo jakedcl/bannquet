@@ -33,7 +33,7 @@ export default async function MountainSnowHubPage() {
 
   return (
     <PageWrapper>
-      <PageHero eyebrow="Mountain weather" title="Snow" subtitle="Regional snow maps and guidance, and the avalanche centers." />
+      <PageHero eyebrow="Weather" title="Snow" subtitle="Regional snow maps and guidance, and the avalanche centers." />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <Card padded={false}>
           <ListGroup bare>
