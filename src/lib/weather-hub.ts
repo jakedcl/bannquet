@@ -121,6 +121,8 @@ export type PlaceForecastRow = {
   state: MountainStateCode;
   section: string;
   elevationFt: number | null;
+  /** NWS grid forecast issuance time (same `issuedAt` as place Forecast tab receipts). */
+  issuedAt: string | null;
 };
 
 /** The NWS grid forecast for every place, for the forecast comparison page. */
@@ -134,6 +136,7 @@ export async function loadAllPlaceForecasts(now = new Date()): Promise<PlaceFore
       state: place.state,
       section: place.sectionTitle,
       elevationFt: place.elevationFt,
+      issuedAt: result.issuedAt,
     };
   });
 }

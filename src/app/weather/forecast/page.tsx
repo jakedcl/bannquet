@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import { BulletinsSection } from '@/components/mountain-weather/BulletinsSection';
 import PageWrapper from '@/components/ui/PageWrapper';
@@ -22,8 +23,11 @@ export default function ForecastPage() {
     <PageWrapper>
       <HubPage title="Forecasts" width="4xl">
         <p className="text-sm text-ink-2">
-          Predictions from the National Weather Service, not readings. For what stations are measuring right now, see
-          Conditions.
+          Predictions from the National Weather Service, not readings. For what stations are measuring right now, see{' '}
+          <Link href="/weather/stations" className="font-bold underline">
+            Stations
+          </Link>
+          .
         </p>
         <Suspense fallback={<WeatherLoading label="Forecasts" />}>
           <ForecastsByPlace />
