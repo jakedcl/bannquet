@@ -20,6 +20,8 @@ export const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
   family_fishing: 'Family-friendly fishing site',
   fishing_facility: 'Fish & wildlife facility',
   lake_guide: 'Lake or pond (fishing guide)',
+  stocked_water: 'Stocked water (already stocked)',
+  stocking_planned: 'Planned stocking (not yet stocked)',
 };
 
 export const FISHING_PLANNING_DISCLAIMER = 'Planning use only. Do not trespass.';

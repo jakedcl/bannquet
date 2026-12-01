@@ -22,6 +22,15 @@ function Swatch({ entry }: { entry: FishingLegendEntry }) {
       />
     );
   }
+  if (entry.variant === 'ring') {
+    return (
+      <span
+        aria-hidden
+        className="inline-block h-2.5 w-2.5 shrink-0 rounded-full border-2 bg-surface"
+        style={{ borderColor: entry.color }}
+      />
+    );
+  }
   if (entry.variant === 'depth') {
     return (
       <span

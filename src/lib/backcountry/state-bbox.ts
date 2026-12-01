@@ -18,6 +18,31 @@ export const STATE_VIEW_BOUNDS = {
 
 export type StateCode = keyof typeof STATE_VIEW_BOUNDS;
 
+type Box = readonly [number, number, number, number];
+
+/**
+ * New York is not a rectangle: a single box also covers Pennsylvania, New Jersey, Connecticut and
+ * western Massachusetts. These boxes follow the state's real shape, kept just inside the borders
+ * (the Pennsylvania line at 42.0 N, the Delaware River, the Hudson, the Connecticut and
+ * Massachusetts lines). States without an entry use their STATE_VIEW_BOUNDS box.
+ */
+const STATE_VIEW_BOXES: Partial<Record<StateCode, readonly Box[]>> = {
+  NY: [
+    [-79.85, 42.0, -73.35, 45.05], // upstate, north of the Pennsylvania line
+    [-75.3, 41.65, -74.55, 42.0], // Sullivan and Orange counties along the Delaware
+    [-74.55, 41.4, -73.5, 42.0], // lower Catskills and the Hudson Valley
+    [-73.85, 41.05, -73.5, 41.4], // Westchester and Putnam
+    [-74.3, 40.48, -73.7, 40.95], // New York City
+    [-73.75, 40.55, -71.85, 41.3], // Long Island
+  ],
+  // The single box stops at 41.93 N, which cut off Cape Cod, the islands and the south coast.
+  MA: [
+    [-73.53, 42.0, -71.8, 42.88], // Berkshires, Pioneer Valley, Worcester
+    [-71.4, 41.5, -69.92, 42.88], // Boston, the South Shore, Buzzards Bay
+    [-70.95, 41.2, -69.92, 41.8], // Cape Cod, Martha's Vineyard, Nantucket
+  ],
+};
+
 function intersects(
   a: [number, number, number, number],
   b: readonly [number, number, number, number],
@@ -28,6 +53,8 @@ function intersects(
 }
 
 export function bboxTouchesState(bbox: [number, number, number, number], state: StateCode): boolean {
+  const boxes = STATE_VIEW_BOXES[state];
+  if (boxes) return boxes.some((box) => intersects(bbox, box));
   return intersects(bbox, STATE_VIEW_BOUNDS[state]);
 }
 

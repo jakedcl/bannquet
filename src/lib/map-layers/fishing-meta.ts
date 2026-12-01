@@ -14,6 +14,7 @@ const FISHING_PIER_COLOR = '#4a4a6a';
 const FISHING_ACCESS_COLOR = '#2a5a6e';
 const STOCKED_LINE_COLOR = '#c45c26';
 const STOCKED_LAKE_COLOR = '#d4782e';
+const PLANNED_STOCKING_COLOR = '#d4782e';
 const FAMILY_FISHING_COLOR = '#a05a7a';
 const FACILITY_COLOR = '#7a6a5a';
 export const LAKE_COLD_COLOR = '#3d6b4a';
@@ -37,7 +38,7 @@ export type FishingLegendEntry = {
   label: string;
   color: string;
   group: FishingLegendGroup;
-  variant?: 'depth' | 'line' | 'fill';
+  variant?: 'depth' | 'line' | 'fill' | 'ring';
 };
 
 export const FISHING_LEGEND_ENTRIES: FishingLegendEntry[] = [
@@ -58,6 +59,8 @@ export const FISHING_LEGEND_ENTRIES: FishingLegendEntry[] = [
   { id: 'restricted_stream', label: 'Restricted waters', color: RESTRICTED_COLOR, group: 'regulations', variant: 'line' },
   { id: 'pfr_access', label: 'Public fishing rights', color: PFR_ACCESS_COLOR, group: 'regulations', variant: 'fill' },
   { id: 'streambank_fishing', label: 'Streambank fishing', color: STREAMBANK_COLOR, group: 'regulations', variant: 'fill' },
+  { id: 'stocked_water', label: 'Stocked (date in popup)', color: STOCKED_LAKE_COLOR, group: 'stocking' },
+  { id: 'stocking_planned', label: 'Planned, not yet stocked', color: PLANNED_STOCKING_COLOR, group: 'stocking', variant: 'ring' },
   { id: 'stocked_stream', label: 'Stocked stream', color: STOCKED_LINE_COLOR, group: 'stocking', variant: 'line' },
   { id: 'stocked_lake', label: 'Stocked lake', color: STOCKED_LAKE_COLOR, group: 'stocking', variant: 'fill' },
   { id: 'kids_pond', label: 'Kids fishing pond', color: WATER_PIN_COLOR.Stocking, group: 'stocking' },
@@ -107,9 +110,11 @@ export const FISHING_GIS_POINT_KINDS: FishingGisKind[] = [
   'kids_pond',
   'family_fishing',
   'fishing_facility',
+  'stocked_water',
+  'stocking_planned',
 ];
 
-export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color: string; radius?: number }> = {
+export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color: string; radius?: number; ring?: boolean }> = {
   trout_stream: { color: TROUT_STREAM_COLOR },
   special_regulation: { color: SPECIAL_REG_COLOR },
   special_regulation_lake: { color: SPECIAL_REG_COLOR },
@@ -127,6 +132,8 @@ export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color:
   family_fishing: { color: FAMILY_FISHING_COLOR, radius: 5 },
   fishing_facility: { color: FACILITY_COLOR, radius: 4 },
   lake_guide: { color: LAKE_MIXED_COLOR },
+  stocked_water: { color: STOCKED_LAKE_COLOR, radius: 5 },
+  stocking_planned: { color: PLANNED_STOCKING_COLOR, radius: 5, ring: true },
   dec_parking: { color: WATER_PIN_COLOR.parking, radius: 4 },
   pfr_parking: { color: WATER_PIN_COLOR.parking, radius: 4 },
 };
