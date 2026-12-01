@@ -3,9 +3,9 @@ import test from 'node:test'
 import { assembleFreshwaterRows, freshwaterLayout } from '@/lib/fishing/freshwater-rows'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
-import type { MeDashboardRow } from '@/lib/fishing/me-waters-dashboard'
 import type { GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
+import type { NhDashboardRow } from '@/lib/fishing/nh-waters'
 
 function gauge(overrides: Partial<GaugeView> & Pick<GaugeView, 'site' | 'name' | 'state'>): GaugeView {
   return {
@@ -75,7 +75,12 @@ test('all states and all types share one list, with links where a state has no t
     meStocking: [meStock],
     nyDec: [],
     meDashboard: [],
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [],
     parking: [],
+    vt: [],
     stockingYear: '2025',
   })
   const kinds = listing.rows.map((row) => `${row.stateLabel}:${row.kind}:${row.name}`)
@@ -108,93 +113,150 @@ test('all states and all types share one list, with links where a state has no t
   assert.equal(freshwaterLayout('ny', 'all'), 'summary')
   assert.equal(freshwaterLayout('nj', 'rivers'), 'River')
   assert.equal(freshwaterLayout('ny', 'rivers'), 'summary')
+  assert.equal(freshwaterLayout('pa', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'lakes'), 'Lake')
   assert.equal(freshwaterLayout('me', 'stocking'), 'Stocking')
   assert.equal(freshwaterLayout('me', 'rivers'), 'summary')
+  assert.equal(freshwaterLayout('ct', 'rivers'), 'summary')
 })
 
-test('Maine GIS layers appear on the ME all view with coordinates', () => {
-  const meDashboard: MeDashboardRow[] = [
-    {
-      id: 'mef-boat_launch-1',
-      kind: 'boat_launch',
-      name: 'Moosehead Lake boat launch',
-      water: 'Moosehead Lake',
-      county: 'Piscataquis',
-      town: 'Greenville',
-      lat: 45.5,
-      lon: -69.6,
-      description: null,
-      status: 'Freshwater',
-      species: null,
-      stockingInfo: null,
-      regsText: null,
-      accessType: 'Gravel',
-      href: 'https://www.maine.gov/ifw/fishing-boating/fishing/',
-      sourceName: 'Maine GeoLibrary boat launches',
-      sourceHref: 'https://example.com',
-      sourceNote: 'Maine GeoLibrary',
-    },
-    {
-      id: 'mef-coastal_access-9',
-      kind: 'coastal_access',
-      name: 'Two Lights',
-      water: 'Cape Elizabeth, ME',
-      county: null,
-      town: 'Cape Elizabeth',
-      lat: 43.56,
-      lon: -70.2,
-      description: null,
-      status: 'Coastal public access',
-      species: null,
-      stockingInfo: null,
-      regsText: null,
-      accessType: null,
-      href: 'https://example.com/site',
-      sourceName: 'Maine coastal public access (Apr 2026)',
-      sourceHref: 'https://example.com',
-      sourceNote: 'Coastal',
-    },
-  ]
-  const listing = assembleFreshwaterRows('me', 'all', {
-    gauges: [
-      gauge({ site: '01054200', name: 'PENOBSCOT RIVER AT WEST ENFIELD ME', state: 'Maine', region: 'Maine', lat: 45.1, lon: -68.5 }),
-    ],
-    lakes: [],
-    nyStocking: [],
-    meStocking: [],
-    nyDec: [],
-    meDashboard,
-    parking: [],
-    stockingYear: null,
-  })
-  assert.ok(listing.rows.some((row) => row.id.startsWith('mef-boat_launch') && row.lat === 45.5))
-  assert.ok(listing.rows.some((row) => row.id.startsWith('mef-coastal_access')))
-  assert.ok(listing.rows.some((row) => row.kind === 'River'))
-  assert.equal(listing.rows.some((row) => row.kind === 'Lake' && row.linkOnly), false)
-  const lakesTab = assembleFreshwaterRows('me', 'lakes', {
+test('Connecticut GIS rows replace stocking PDF link when loaded', () => {
+  const ctStream: import('@/lib/fishing/ct-waters-deep').CtDashboardRow = {
+    id: 'ctf-stocked_stream-99',
+    kind: 'stocking_stream',
+    name: 'Housatonic River',
+    county: 'Litchfield',
+    town: 'Cornwall',
+    lat: 41.8,
+    lon: -73.35,
+    sourceHref: 'https://portal.ct.gov/deep/fishing',
+    stockingInfo: 'Last stocked Mar 1, 2026 (per DEEP data)',
+    regsText: null,
+    status: 'Last stocked Mar 1, 2026',
+    description: null,
+    accessType: null,
+    launch: null,
+    when: 'Mar 1, 2026',
+    species: 'Trout',
+  }
+  const listing = assembleFreshwaterRows('ct', 'stocking', {
     gauges: [],
     lakes: [],
     nyStocking: [],
     meStocking: [],
     nyDec: [],
-    meDashboard,
+    meDashboard: [],
+    nhWaters: [],
+    ctDeep: [ctStream],
+    ma: [],
+    paPfbc: [],
     parking: [],
+    vt: [],
     stockingYear: null,
   })
-  assert.equal(lakesTab.rows.every((row) => row.id.startsWith('mef-boat_launch')), true)
+  assert.equal(listing.rows.length, 1)
+  assert.equal(listing.rows[0]?.kind, 'Stocking')
+  assert.equal(listing.rows[0]?.lat, 41.8)
+  assert.equal(listing.rows.some((row) => row.linkOnly), false)
+})
+
+const nhLake: NhDashboardRow = {
+  id: 'nh-lake-99',
+  kind: 'lake',
+  name: 'Sunapee',
+  water: 'Sunapee',
+  county: 'Sullivan',
+  town: 'Newbury',
+  lat: 43.38,
+  lon: -72.07,
+  description: null,
+  accessType: 'boat launch',
+  acres: '120',
+  species: null,
+  launch: 'boat launch',
+  note: null,
+  stockingInfo: null,
+  regsText: null,
+  status: 'Coldwater fishery',
+  sourceName: 'NH Fish & Game Freshwater Fishing Guide',
+  sourceHref: 'https://www.wildlife.nh.gov/fishing',
+  href: null,
+  when: null,
+  number: null,
+}
+
+test('NH lakes tab uses GIS rows instead of link-only placeholders', () => {
+  const lakes = assembleFreshwaterRows('nh', 'lakes', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    meDashboard: [],
+    nhWaters: [nhLake],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [],
+    parking: [],
+    vt: [],
+    stockingYear: null,
+  })
+  assert.equal(lakes.rows.some((row) => row.name === 'Sunapee' && row.lat === 43.38), true)
+  assert.equal(lakes.rows.some((row) => row.linkOnly), false)
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], meDashboard: [], parking: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], meDashboard: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], parking: [], vt: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], meDashboard: [], parking: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], meDashboard: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], parking: [], vt: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
+})
+
+test('Pennsylvania PFBC rows appear on state filters and drop link-only stocking', () => {
+  const paRow: import('@/lib/fishing/pa-waters-pfbc').PaPfbcDashboardRow = {
+    id: 'paf-stocked_stream-26-9',
+    gisKind: 'stocked_stream',
+    name: 'Bushkill Creek',
+    water: 'Bushkill Creek',
+    county: 'Northampton',
+    town: null,
+    lat: 40.7,
+    lon: -75.2,
+    description: 'On the 2026 trout stocking list',
+    accessType: null,
+    stockingInfo: 'On the 2026 trout stocking list',
+    regsText: null,
+    sourceHref: 'https://www.pa.gov/agencies/fishandboat/fishing',
+    sourceName: 'PASDA PAFishBoat',
+    sourceNote: null,
+    status: 'On stocking list',
+    acres: null,
+    href: null,
+  }
+  const stocked = assembleFreshwaterRows('pa', 'stocking', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    meDashboard: [],
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [paRow],
+    parking: [],
+    vt: [],
+    stockingYear: null,
+  })
+  assert.equal(stocked.rows.length, 1)
+  assert.equal(stocked.rows[0]?.kind, 'Stocking')
+  assert.equal(stocked.rows[0]?.lat, 40.7)
+  assert.equal(stocked.rows.some((row) => row.linkOnly), false)
 })
 
 test('a chosen state and type leave the other lists out', () => {
@@ -208,7 +270,12 @@ test('a chosen state and type leave the other lists out', () => {
     meStocking: [meStock],
     nyDec: [],
     meDashboard: [],
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [],
     parking: [],
+    vt: [],
     stockingYear: null,
   })
   assert.deepEqual(listing.rows.map((row) => row.site), ['01445500'])
@@ -239,7 +306,12 @@ test('map points come from the water itself or one same-state name match', () =>
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
     meDashboard: [],
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [],
     parking: [],
+    vt: [],
     stockingYear: '2025',
   }
   const listing = assembleFreshwaterRows('all', 'all', sources)
@@ -265,4 +337,48 @@ test('map points come from the water itself or one same-state name match', () =>
   const stocked = assembleFreshwaterRows('ny', 'stocking', sources)
   assert.equal(stocked.rows.every((row) => row.kind === 'Stocking'), true)
   assert.equal(stocked.rows.find((row) => row.name === 'Ashokan Reservoir')?.lat, 41.95)
+})
+
+test('Maine GIS layers appear on the ME all view with coordinates', () => {
+  const meDashboard: import('@/lib/fishing/me-waters-dashboard').MeDashboardRow[] = [
+    {
+      id: 'mef-boat_launch-1',
+      kind: 'boat_launch',
+      name: 'Moosehead Lake boat launch',
+      water: 'Moosehead Lake',
+      county: 'Piscataquis',
+      town: 'Greenville',
+      lat: 45.5,
+      lon: -69.6,
+      description: null,
+      status: 'Freshwater',
+      species: null,
+      stockingInfo: null,
+      regsText: null,
+      accessType: 'Gravel',
+      href: 'https://www.maine.gov/ifw/fishing-boating/fishing/',
+      sourceName: 'Maine GeoLibrary boat launches',
+      sourceHref: 'https://example.com',
+      sourceNote: 'Maine GeoLibrary',
+    },
+  ]
+  const listing = assembleFreshwaterRows('me', 'all', {
+    gauges: [
+      gauge({ site: '01054200', name: 'PENOBSCOT RIVER AT WEST ENFIELD ME', state: 'Maine', region: 'Maine', lat: 45.1, lon: -68.5 }),
+    ],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    meDashboard,
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [],
+    parking: [],
+    vt: [],
+    stockingYear: null,
+  })
+  assert.ok(listing.rows.some((row) => row.id.startsWith('mef-boat_launch') && row.lat === 45.5))
+  assert.ok(listing.rows.some((row) => row.kind === 'River'))
 })

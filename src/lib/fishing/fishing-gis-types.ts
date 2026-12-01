@@ -76,6 +76,11 @@ export type FishingGisProperties = {
   sourceNote?: string;
   /** Lake guide fill colour class. */
   lakeClass?: 'cold' | 'warm' | 'mixed';
+  county?: string;
+  town?: string;
+  species?: string;
+  accessLabel?: string;
+  rampType?: string;
   state: FishingState;
 };
 

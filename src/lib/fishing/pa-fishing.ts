@@ -37,7 +37,7 @@ const PASDA_MAX = 1000;
 type Props = Record<string, unknown>;
 type Feature = GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>;
 
-type PasdaSpec = {
+export type PasdaSpec = {
   /** Matched against the PASDA layer name; ids change when PFBC republishes. */
   name: RegExp;
   kind: FishingGisKind;

@@ -50,7 +50,16 @@ describe('VT access detail', () => {
   });
 });
 
-import { nhLakeClass, nhLakeGuideDetail, vtFacilityDetail, vtFamilyFishingDetail } from './fishing-detail';
+import {
+  nhAccessDetail,
+  nhAccessKind,
+  nhLakeClass,
+  nhLakeDepthNote,
+  nhLakeGuideDetail,
+  nhLakeSpeciesDisplay,
+  vtFacilityDetail,
+  vtFamilyFishingDetail,
+} from './fishing-detail';
 
 // Recorded from the NH Freshwater Fishing Guide and VT ANR Atlas layers 51 and 53 (1 Dec 2026).
 describe('NH lake guide', () => {
@@ -65,6 +74,18 @@ describe('NH lake guide', () => {
     const detail = nhLakeGuideDetail({ FISHERY: 'Coldwater', ACRES: 1.125, ACCESS: 'shorebank', NOTES1: 'Stocked; trout pond, fly-fishing only', SPECIES: 'EBT' });
     assert.equal(detail, 'Coldwater fishery · 1 acre · Access: shorebank · Stocked; trout pond, fly-fishing only');
     assert.ok(!detail.includes('EBT'));
+  });
+  test('dashboard species column keeps the guide code label only', () => {
+    assert.equal(nhLakeSpeciesDisplay({ SPECIES: 'EBT' }), 'EBT (guide code)');
+    assert.equal(nhLakeSpeciesDisplay({}), null);
+  });
+  test('depth note uses NH guide fields only', () => {
+    assert.equal(nhLakeDepthNote({ DEPTHAVG: 12.4, DEPTHMAX: 30.2 }), 'Depth avg 12 ft, max 30 ft (NH guide)');
+  });
+  test('access kind respects ramp fields', () => {
+    assert.equal(nhAccessKind({ RAMP: 'Concrete' }), 'boat_launch');
+    assert.equal(nhAccessKind({ RAMP: 'N' }), 'fishing_access');
+    assert.equal(nhAccessDetail({ ACCESS_TYP: 'Carry-in', RAMP: 'Gravel', DOCK: 'Y' }), 'Access: Carry-in · Boat ramp · Dock');
   });
 });
 
