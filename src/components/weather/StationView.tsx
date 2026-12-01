@@ -153,7 +153,7 @@ export function StationView({ data }: { data: StationPageData }) {
       {parsed && parsed.ignored.length > 0 ? (
         <p className="text-xs text-ink-2">
           Left out on purpose:{' '}
-          {parsed.ignored.map((item) => `${item.sourceKey} (${item.reason})`).join('; ')}.
+          {parsed.ignored.map((item) => `${item.sourceKey.replace(/^nws\./, 'NWS ')} (${item.reason})`).join('; ')}.
         </p>
       ) : null}
 

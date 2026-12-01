@@ -51,6 +51,18 @@ function tmddPressureTenthsHpa(raw: unknown): DecodedQuantity {
  * rounding (IEM sends whole m/s). Converted to mph here; nothing else is done to the number.
  */
 const MPH_PER_MPS = 2.2369363;
+/** Wind speed as a number of mph (unrounded), or null when the feed sent none. */
+export function compassWindMphValue(raw: unknown): number | null {
+  const n = Number(raw);
+  return raw === null || raw === undefined || raw === '' || !Number.isFinite(n) ? null : n * 0.1 * MPH_PER_MPS;
+}
+
+/** Visibility in miles from the feed's metres, or null. */
+export function compassVisibilityMiles(raw: unknown): number | null {
+  const n = Number(raw);
+  return raw === null || raw === undefined || raw === '' || !Number.isFinite(n) ? null : n / 1609.344;
+}
+
 function compassWindMph(raw: unknown): DecodedQuantity {
   const n = Number(raw);
   if (!Number.isFinite(n)) return { raw: null, display: null, note: 'Missing' };

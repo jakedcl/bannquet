@@ -31,7 +31,6 @@ import { SkySection } from '@/components/mountain-weather/SkySection';
 import {
   AirQualitySection,
   LandAccessSection,
-  RoadWeatherSection,
   groundSourceNotes,
 } from '@/components/mountain-weather/GroundAccessSection';
 import {
@@ -118,7 +117,7 @@ export default async function MountainPlacePage({
   const bulletins = tab === 'forecast' && bulletinOffice ? readOfficeBulletins(bulletinOffice) : skip;
   const mansfieldPack = ['forecast', 'live', 'snow'].includes(tab) ? readMansfieldPack(place.id) : skip;
   const live = tab === 'live' ? readPlaceLive(place) : skip;
-  const ground = tab === 'live' || tab === 'more' ? readPlaceGround(place, stateCode, sectionId) : skip;
+  const ground = tab === 'more' ? readPlaceGround(place, stateCode, sectionId) : skip;
   const avg = tab === 'snow' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
   const snow = tab === 'snow' ? readPlaceSnow(place) : skip;
   const maps = tab === 'maps' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
@@ -222,9 +221,6 @@ export default async function MountainPlacePage({
                   <MansfieldPackSection pack={mansfieldPack} part="measured" />
                 </>
               )}
-            </Stream>
-            <Stream label="Road weather" data={ground}>
-              {(ground) => (ground ? <RoadWeatherSection data={ground} /> : null)}
             </Stream>
           </>
         ) : null}

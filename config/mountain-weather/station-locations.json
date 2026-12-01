@@ -649,6 +649,600 @@
       "elevationFt": 1497,
       "basis": "NY Mesonet site record"
     },
+    "NEC-1052": {
+      "lat": 45.00595,
+      "lon": -71.67818,
+      "elevationFt": 1709,
+      "basis": "Compass station record"
+    },
+    "NEC-1053": {
+      "lat": 44.63578,
+      "lon": -71.56346,
+      "elevationFt": 903,
+      "basis": "Compass station record"
+    },
+    "NEC-1054": {
+      "lat": 44.38222,
+      "lon": -71.92287,
+      "elevationFt": 1302,
+      "basis": "Compass station record"
+    },
+    "NEC-1055": {
+      "lat": 42.89463,
+      "lon": -72.97122,
+      "elevationFt": 2201,
+      "basis": "Compass station record"
+    },
+    "NEC-122": {
+      "lat": 44.97515,
+      "lon": -73.22707,
+      "elevationFt": 105,
+      "basis": "Compass station record"
+    },
+    "NEC-1224": {
+      "lat": 46.14158,
+      "lon": -67.95653,
+      "elevationFt": 544,
+      "basis": "Compass station record"
+    },
+    "NEC-1225": {
+      "lat": 44.96675,
+      "lon": -67.6487,
+      "elevationFt": 535,
+      "basis": "Compass station record"
+    },
+    "NEC-1226": {
+      "lat": 44.1031,
+      "lon": -69.42804,
+      "elevationFt": 117,
+      "basis": "Compass station record"
+    },
+    "NEC-1227": {
+      "lat": 44.02084,
+      "lon": -70.95869,
+      "elevationFt": 420,
+      "basis": "Compass station record"
+    },
+    "NEC-1228": {
+      "lat": 44.92177,
+      "lon": -70.61069,
+      "elevationFt": 1544,
+      "basis": "Compass station record"
+    },
+    "NEC-1229": {
+      "lat": 46.71197,
+      "lon": -67.86942,
+      "elevationFt": 686,
+      "basis": "Compass station record"
+    },
+    "NEC-123": {
+      "lat": 42.90512,
+      "lon": -73.20299,
+      "elevationFt": 673,
+      "basis": "Compass station record"
+    },
+    "NEC-1230": {
+      "lat": 43.47009,
+      "lon": -70.72171,
+      "elevationFt": 261,
+      "basis": "Compass station record"
+    },
+    "NEC-124": {
+      "lat": 44.21232,
+      "lon": -72.58338,
+      "elevationFt": 1043,
+      "basis": "Compass station record"
+    },
+    "NEC-125": {
+      "lat": 43.85223,
+      "lon": -72.60345,
+      "elevationFt": 1015,
+      "basis": "Compass station record"
+    },
+    "NEC-1254": {
+      "lat": 44.74833,
+      "lon": -67.17731,
+      "elevationFt": 90,
+      "basis": "Compass station record"
+    },
+    "NEC-1255": {
+      "lat": 44.95762,
+      "lon": -67.10186,
+      "elevationFt": 141,
+      "basis": "Compass station record"
+    },
+    "NEC-1257": {
+      "lat": 44.77599,
+      "lon": -68.71215,
+      "elevationFt": 86,
+      "basis": "Compass station record"
+    },
+    "NEC-126": {
+      "lat": 44.37948,
+      "lon": -72.91191,
+      "elevationFt": 330,
+      "basis": "Compass station record"
+    },
+    "NEC-127": {
+      "lat": 43.76724,
+      "lon": -73.05015,
+      "elevationFt": 414,
+      "basis": "Compass station record"
+    },
+    "NEC-129": {
+      "lat": 44.06535,
+      "lon": -72.60655,
+      "elevationFt": 1611,
+      "basis": "Compass station record"
+    },
+    "NEC-130": {
+      "lat": 44.36637,
+      "lon": -72.2872,
+      "elevationFt": 1330,
+      "basis": "Compass station record"
+    },
+    "NEC-131": {
+      "lat": 44.97505,
+      "lon": -72.12638,
+      "elevationFt": 1017,
+      "basis": "Compass station record"
+    },
+    "NEC-132": {
+      "lat": 43.58641,
+      "lon": -73.2929,
+      "elevationFt": 350,
+      "basis": "Compass station record"
+    },
+    "NEC-133": {
+      "lat": 44.75478,
+      "lon": -73.0781,
+      "elevationFt": 631,
+      "basis": "Compass station record"
+    },
+    "NEC-134": {
+      "lat": 42.81276,
+      "lon": -72.56755,
+      "elevationFt": 415,
+      "basis": "Compass station record"
+    },
+    "NEC-1374": {
+      "lat": 42.75395,
+      "lon": -71.221,
+      "elevationFt": 115,
+      "basis": "Compass station record"
+    },
+    "NEC-1375": {
+      "lat": 42.8607,
+      "lon": -71.3344,
+      "elevationFt": 234,
+      "basis": "Compass station record"
+    },
+    "NEC-1376": {
+      "lat": 43.71038,
+      "lon": -71.65083,
+      "elevationFt": 587,
+      "basis": "Compass station record"
+    },
+    "NEC-1377": {
+      "lat": 43.96997,
+      "lon": -71.67505,
+      "elevationFt": 679,
+      "basis": "Compass station record"
+    },
+    "NEC-1378": {
+      "lat": 44.10565,
+      "lon": -71.68296,
+      "elevationFt": 1470,
+      "basis": "Compass station record"
+    },
+    "NEC-1379": {
+      "lat": 42.75018,
+      "lon": -71.82694,
+      "elevationFt": 943,
+      "basis": "Compass station record"
+    },
+    "NEC-138": {
+      "lat": 44.62955,
+      "lon": -73.1478,
+      "elevationFt": 328,
+      "basis": "Compass station record"
+    },
+    "NEC-1380": {
+      "lat": 42.79292,
+      "lon": -71.49671,
+      "elevationFt": 181,
+      "basis": "Compass station record"
+    },
+    "NEC-1383": {
+      "lat": 42.92719,
+      "lon": -72.36929,
+      "elevationFt": 1084,
+      "basis": "Compass station record"
+    },
+    "NEC-1384": {
+      "lat": 44.32752,
+      "lon": -71.87227,
+      "elevationFt": 863,
+      "basis": "Compass station record"
+    },
+    "NEC-1385": {
+      "lat": 43.29158,
+      "lon": -71.83834,
+      "elevationFt": 490,
+      "basis": "Compass station record"
+    },
+    "NEC-1387": {
+      "lat": 43.49235,
+      "lon": -71.59943,
+      "elevationFt": 723,
+      "basis": "Compass station record"
+    },
+    "NEC-1388": {
+      "lat": 43.11561,
+      "lon": -70.82315,
+      "elevationFt": 27,
+      "basis": "Compass station record"
+    },
+    "NEC-1389": {
+      "lat": 43.46639,
+      "lon": -72.10151,
+      "elevationFt": 1371,
+      "basis": "Compass station record"
+    },
+    "NEC-1391": {
+      "lat": 42.95395,
+      "lon": -71.44559,
+      "elevationFt": 257,
+      "basis": "Compass station record"
+    },
+    "NEC-1392": {
+      "lat": 43.04016,
+      "lon": -71.47858,
+      "elevationFt": 272,
+      "basis": "Compass station record"
+    },
+    "NEC-1394": {
+      "lat": 42.73267,
+      "lon": -71.45426,
+      "elevationFt": 239,
+      "basis": "Compass station record"
+    },
+    "NEC-1395": {
+      "lat": 44.06231,
+      "lon": -71.68778,
+      "elevationFt": 898,
+      "basis": "Compass station record"
+    },
+    "NEC-1396": {
+      "lat": 43.16545,
+      "lon": -71.52275,
+      "elevationFt": 353,
+      "basis": "Compass station record"
+    },
+    "NEC-140": {
+      "lat": 44.15689,
+      "lon": -72.09177,
+      "elevationFt": 641,
+      "basis": "Compass station record"
+    },
+    "NEC-1404": {
+      "lat": 44.4548,
+      "lon": -71.57869,
+      "elevationFt": 1408,
+      "basis": "Compass station record"
+    },
+    "NEC-142": {
+      "lat": 44.4022,
+      "lon": -72.02146,
+      "elevationFt": 631,
+      "basis": "Compass station record"
+    },
+    "NEC-143": {
+      "lat": 43.81315,
+      "lon": -72.21544,
+      "elevationFt": 681,
+      "basis": "Compass station record"
+    },
+    "NEC-144": {
+      "lat": 43.4027,
+      "lon": -72.41458,
+      "elevationFt": 489,
+      "basis": "Compass station record"
+    },
+    "NEC-145": {
+      "lat": 43.02411,
+      "lon": -72.4728,
+      "elevationFt": 568,
+      "basis": "Compass station record"
+    },
+    "NEC-146": {
+      "lat": 44.43389,
+      "lon": -73.06288,
+      "elevationFt": 519,
+      "basis": "Compass station record"
+    },
+    "NEC-1462": {
+      "lat": 44.75361,
+      "lon": -72.45777,
+      "elevationFt": 1129,
+      "basis": "Compass station record"
+    },
+    "NEC-1463": {
+      "lat": 44.12222,
+      "lon": -73.29306,
+      "elevationFt": 221,
+      "basis": "Compass station record"
+    },
+    "NEC-1466": {
+      "lat": 43.18166,
+      "lon": -72.46305,
+      "elevationFt": 455,
+      "basis": "Compass station record"
+    },
+    "NEC-1467": {
+      "lat": 43.60444,
+      "lon": -73.06528,
+      "elevationFt": 514,
+      "basis": "Compass station record"
+    },
+    "NEC-1491": {
+      "lat": 44.99845,
+      "lon": -73.33166,
+      "elevationFt": 98,
+      "basis": "Compass station record"
+    },
+    "NEC-1492": {
+      "lat": 44.68702,
+      "lon": -73.34651,
+      "elevationFt": 132,
+      "basis": "Compass station record"
+    },
+    "NEC-1493": {
+      "lat": 44.62771,
+      "lon": -73.24375,
+      "elevationFt": 98,
+      "basis": "Compass station record"
+    },
+    "NEC-1494": {
+      "lat": 43.35527,
+      "lon": -72.75299,
+      "elevationFt": 2209,
+      "basis": "Compass station record"
+    },
+    "NEC-1495": {
+      "lat": 42.85383,
+      "lon": -72.79785,
+      "elevationFt": 2139,
+      "basis": "Compass station record"
+    },
+    "NEC-150": {
+      "lat": 43.51049,
+      "lon": -72.96716,
+      "elevationFt": 571,
+      "basis": "Compass station record"
+    },
+    "NEC-151": {
+      "lat": 43.60813,
+      "lon": -73.28027,
+      "elevationFt": 357,
+      "basis": "Compass station record"
+    },
+    "NEC-1554": {
+      "lat": 43.66245,
+      "lon": -72.37418,
+      "elevationFt": 724,
+      "basis": "Compass station record"
+    },
+    "NEC-1555": {
+      "lat": 43.62149,
+      "lon": -72.34615,
+      "elevationFt": 568,
+      "basis": "Compass station record"
+    },
+    "NEC-1586": {
+      "lat": 44.94049,
+      "lon": -72.70818,
+      "elevationFt": 412,
+      "basis": "Compass station record"
+    },
+    "NEC-1587": {
+      "lat": 44.81921,
+      "lon": -72.36173,
+      "elevationFt": 1590,
+      "basis": "Compass station record"
+    },
+    "NEC-1588": {
+      "lat": 44.53446,
+      "lon": -72.37404,
+      "elevationFt": 805,
+      "basis": "Compass station record"
+    },
+    "NEC-1701": {
+      "lat": 42.99212,
+      "lon": -72.1958,
+      "elevationFt": 983,
+      "basis": "Compass station record"
+    },
+    "NEC-1731": {
+      "lat": 43.37211,
+      "lon": -71.60937,
+      "elevationFt": 556,
+      "basis": "Compass station record"
+    },
+    "NEC-1807": {
+      "lat": 43.77667,
+      "lon": -71.16415,
+      "elevationFt": 428,
+      "basis": "Compass station record"
+    },
+    "NEC-1839": {
+      "lat": 43.40605,
+      "lon": -71.45134,
+      "elevationFt": 555,
+      "basis": "Compass station record"
+    },
+    "NEC-1840": {
+      "lat": 43.61609,
+      "lon": -71.04118,
+      "elevationFt": 925,
+      "basis": "Compass station record"
+    },
+    "NEC-1848": {
+      "lat": 43.28292,
+      "lon": -70.98086,
+      "elevationFt": 231,
+      "basis": "Compass station record"
+    },
+    "NEC-1858": {
+      "lat": 43.21936,
+      "lon": -70.89544,
+      "elevationFt": 175,
+      "basis": "Compass station record"
+    },
+    "NEC-1860": {
+      "lat": 43.23229,
+      "lon": -70.911,
+      "elevationFt": 166,
+      "basis": "Compass station record"
+    },
+    "NEC-1861": {
+      "lat": 44.34859,
+      "lon": -71.51821,
+      "elevationFt": 1478,
+      "basis": "Compass station record"
+    },
+    "NEC-1865": {
+      "lat": 43.46474,
+      "lon": -70.99741,
+      "elevationFt": 552,
+      "basis": "Compass station record"
+    },
+    "NEC-1866": {
+      "lat": 43.40315,
+      "lon": -71.00571,
+      "elevationFt": 432,
+      "basis": "Compass station record"
+    },
+    "NEC-1874": {
+      "lat": 43.22249,
+      "lon": -71.24644,
+      "elevationFt": 596,
+      "basis": "Compass station record"
+    },
+    "NEC-1875": {
+      "lat": 42.8507,
+      "lon": -71.8899,
+      "elevationFt": 1417,
+      "basis": "Compass station record"
+    },
+    "NEC-1969": {
+      "lat": 42.98655,
+      "lon": -73.14757,
+      "elevationFt": 1456,
+      "basis": "Compass station record"
+    },
+    "NEC-1997": {
+      "lat": 43.94385,
+      "lon": -72.96826,
+      "elevationFt": 1603,
+      "basis": "Compass station record"
+    },
+    "NEC-1998": {
+      "lat": 44.41962,
+      "lon": -72.72275,
+      "elevationFt": 892,
+      "basis": "Compass station record"
+    },
+    "NEC-2072": {
+      "lat": 43.08517,
+      "lon": -70.77317,
+      "elevationFt": 63,
+      "basis": "Compass station record"
+    },
+    "NEC-2184": {
+      "lat": 42.92604,
+      "lon": -70.82918,
+      "elevationFt": 17,
+      "basis": "Compass station record"
+    },
+    "NEC-2190": {
+      "lat": 43.0258,
+      "lon": -71.11519,
+      "elevationFt": 166,
+      "basis": "Compass station record"
+    },
+    "NEC-2196": {
+      "lat": 42.97815,
+      "lon": -70.90831,
+      "elevationFt": 104,
+      "basis": "Compass station record"
+    },
+    "NEC-567": {
+      "lat": 44.63812,
+      "lon": -73.14001,
+      "elevationFt": 202,
+      "basis": "Compass station record"
+    },
+    "NEC-568": {
+      "lat": 44.55478,
+      "lon": -73.18473,
+      "elevationFt": 143,
+      "basis": "Compass station record"
+    },
+    "NEC-569": {
+      "lat": 44.35285,
+      "lon": -72.78149,
+      "elevationFt": 435,
+      "basis": "Compass station record"
+    },
+    "NEC-570": {
+      "lat": 42.87369,
+      "lon": -72.57225,
+      "elevationFt": 328,
+      "basis": "Compass station record"
+    },
+    "NEC-572": {
+      "lat": 43.68285,
+      "lon": -72.31538,
+      "elevationFt": 471,
+      "basis": "Compass station record"
+    },
+    "NEC-573": {
+      "lat": 44.27331,
+      "lon": -72.63989,
+      "elevationFt": 524,
+      "basis": "Compass station record"
+    },
+    "NEC-597": {
+      "lat": 44.71612,
+      "lon": -72.03029,
+      "elevationFt": 1196,
+      "basis": "Compass station record"
+    },
+    "NEC-667": {
+      "lat": 44.78486,
+      "lon": -69.10434,
+      "elevationFt": 311,
+      "basis": "Compass station record"
+    },
+    "NEC-77": {
+      "lat": 46.91515,
+      "lon": -68.51628,
+      "elevationFt": 1179,
+      "basis": "Compass station record"
+    },
+    "NEC-962": {
+      "lat": 44.8205,
+      "lon": -68.46718,
+      "elevationFt": 522,
+      "basis": "Compass station record"
+    },
+    "NEC-964": {
+      "lat": 45.33137,
+      "lon": -69.53603,
+      "elevationFt": 1214,
+      "basis": "Compass station record"
+    },
     "NEWC": {
       "lat": 43.97329,
       "lon": -74.22273,
@@ -662,16 +1256,16 @@
       "basis": "NWS station record"
     },
     "NHFN1": {
-      "lat": 44.14301,
-      "lon": -71.68218,
-      "elevationFt": 1775,
-      "basis": "NWS station record"
+      "lat": 44.14306,
+      "lon": -71.68217,
+      "elevationFt": 1765,
+      "basis": "Compass station record"
     },
     "NHLRV": {
-      "lat": 44.03754,
-      "lon": -71.78525,
-      "elevationFt": 1827,
-      "basis": "NWS station record"
+      "lat": 44.03722,
+      "lon": -71.78463,
+      "elevationFt": 1808,
+      "basis": "Compass station record"
     },
     "NHUD": {
       "lat": 44.0131,
@@ -784,56 +1378,56 @@
     "VT014": {
       "lat": 42.87799,
       "lon": -73.09439,
-      "elevationFt": 2178,
-      "basis": "IEM station record"
+      "elevationFt": 1927,
+      "basis": "Compass station record"
     },
     "VT021": {
-      "lat": 43.4518,
-      "lon": -72.7866,
-      "elevationFt": 1516,
-      "basis": "IEM station record"
+      "lat": 43.45159,
+      "lon": -72.78669,
+      "elevationFt": 1515,
+      "basis": "Compass station record"
     },
     "VT022": {
       "lat": 44.98639,
       "lon": -72.50442,
-      "elevationFt": 1908,
-      "basis": "IEM station record"
+      "elevationFt": 2093,
+      "basis": "Compass station record"
     },
     "VT023": {
-      "lat": 43.20563,
-      "lon": -72.95979,
-      "elevationFt": 2227,
-      "basis": "IEM station record"
+      "lat": 43.20552,
+      "lon": -72.95997,
+      "elevationFt": 1932,
+      "basis": "Compass station record"
     },
     "VT028": {
-      "lat": 44.21002,
-      "lon": -72.9304,
-      "elevationFt": 2367,
-      "basis": "IEM station record"
+      "lat": 44.20962,
+      "lon": -72.93003,
+      "elevationFt": 2329,
+      "basis": "Compass station record"
     },
     "VT033": {
-      "lat": 44.63897,
-      "lon": -72.1307,
-      "elevationFt": 1692,
-      "basis": "IEM station record"
+      "lat": 44.63891,
+      "lon": -72.13075,
+      "elevationFt": 1486,
+      "basis": "Compass station record"
     },
     "VT035": {
       "lat": 43.66408,
       "lon": -72.8309,
-      "elevationFt": 2139,
-      "basis": "IEM station record"
+      "elevationFt": 2127,
+      "basis": "Compass station record"
     },
     "VT038": {
-      "lat": 44.17654,
-      "lon": -72.3006,
-      "elevationFt": 1854,
-      "basis": "IEM station record"
+      "lat": 44.17651,
+      "lon": -72.30061,
+      "elevationFt": 1850,
+      "basis": "Compass station record"
     },
     "VT040": {
-      "lat": 44.91256,
-      "lon": -72.50414,
-      "elevationFt": 2247,
-      "basis": "IEM station record"
+      "lat": 44.91252,
+      "lon": -72.50429,
+      "elevationFt": 2201,
+      "basis": "Compass station record"
     },
     "WBOU": {
       "lat": 41.74505,

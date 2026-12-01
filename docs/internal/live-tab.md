@@ -12,7 +12,7 @@ This page explains what the tab shows, how it picks stations, where the code liv
 4. **All other stations within 10 mi**, collapsed. Links only (no readings are fetched for these).
 5. **Whiteface summit camera** (UAlbany timelapse) on the four places that have it: Whiteface, Marcy, Algonquin and Colden. It moves to webcams once those exist.
 6. **Mansfield summit temperature** (Mount Mansfield only). An NWS text report (RR2) that carries the summit temperature. It stays until a station can have a second route (see the plan board): then it becomes the MMNV1 station's second route and this block goes away.
-7. **Road weather.** The nearest state road weather station from New England Compass, with pavement temperature and road surface. It stays as its own block until road stations join the station list; then it becomes one more station.
+7. **Road weather** is no longer a separate block. State road weather stations are ordinary stations of type **Road** and can be a pick like any other (labeled "Road", with a note that they sit beside a highway). Their cards add the pavement temperature and the road surface. See `docs/internal/road-stations.md`.
 
 Air quality (AirNow) moved to the **More** tab: EPA monitors in towns, often far away, and an index rather than a weather reading.
 
@@ -69,7 +69,6 @@ npx tsx scripts/mountain-weather/report-place-stations.ts > docs/internal/live-t
 
 ## Not done yet
 
-- **Road stations as stations.** Pavement data is still the separate New England Compass block. Before adding pavement to stations, compare New England Compass with IEM (coverage and terms) and pick one primary route per measurement so nothing is duplicated.
 - **Webcams.** The Whiteface timelapse becomes a webcam linked to its places; the two Sugarbush stake cameras leave the station list.
 - **Second routes.** Mansfield's RR2 report becomes a second route for MMNV1.
 - **The Snow tab** still uses its own older snow bindings (`snow-measured-bindings.ts`); it could use `place-stations.ts` too.

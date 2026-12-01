@@ -53,11 +53,18 @@ function PickCard({ label, link, reading, place }: { label: string; link: PlaceS
     // Only a feels-like the station itself reports; Bannquet never works one out.
     if (reading.windChill !== null) tiles.push({ label: 'Feels like', value: `${reading.windChill}°F` });
     if (reading.snowDepthIn != null) tiles.push({ label: 'Snow depth', value: `${reading.snowDepthIn} in` });
+    if (reading.road?.pavementTempF != null) tiles.push({ label: 'Pavement', value: `${Math.round(reading.road.pavementTempF)}°F` });
+    if (reading.road?.condition) tiles.push({ label: 'Road', value: reading.road.condition });
   }
   return (
     <Card title={label}>
       <StationName link={link} />
       <p className="mt-1 text-caption text-ink-2">{placement(link, place)}</p>
+      {link.station.tag === 'Road' ? (
+        <p className="mt-1 text-caption text-ink-2">
+          A state road weather station beside a highway: wind and temperature can differ from the surrounding terrain.
+        </p>
+      ) : null}
       <div className="mt-3">
         {!reading ? (
           <p className="text-sm">Not reporting right now.</p>

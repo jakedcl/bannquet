@@ -3,6 +3,9 @@ import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-type
 import { parseStationResponse, type ParsedStation } from '@/lib/mountain-weather/station-fields';
 import { parseKillingtonStation } from '@/lib/mountain-weather/station-fields/killington';
 import { killingtonBlock } from '@/lib/mountain-weather/readers/killington-report';
+import { parseCompassStation } from '@/lib/mountain-weather/station-fields/compass';
+import { readCompassNeEss, type CompassNetwork } from '@/lib/mountain-weather/readers/compass-ne-ess';
+import { resolveCompassTimestamp } from '@/lib/mountain-weather/parse/compass-c2c';
 import type { StationEntry } from '@/lib/mountain-weather/station-directory';
 
 export type RawResponse = { label: string; url: string; text: string };
@@ -148,6 +151,34 @@ export async function loadStationPage(entry: StationEntry): Promise<StationPageD
       main = await cachedText(`ambient-${entry.slug}`, url, 300, 'application/json');
       raw.push({ label: 'Latest reading', url, text: main.data ?? '' });
       break;
+    }
+    case 'COMPASS': {
+      // The feed serves a whole state in one XML document; this station's own record is cut out of it.
+      const network = (entry.road?.network ?? 'Vermont') as CompassNetwork;
+      const nwsId = entry.road?.nwsId;
+      const nwsUrl = nwsId ? `https://api.weather.gov/stations/${encodeURIComponent(nwsId)}/observations?limit=2` : null;
+      const [bundle, nws] = await Promise.all([
+        readCompassNeEss(network),
+        nwsUrl ? cachedText(`nws-${nwsId}`, nwsUrl, 300, 'application/geo+json') : Promise.resolve(null),
+      ]);
+      if (bundle.status === 'error' || !bundle.data) {
+        return { entry, parsed: null, raw, ageMinutes: null, error: bundle.error ?? 'New England Compass did not answer.', camera: null };
+      }
+      const xml = bundle.data.rawEss?.[entry.road?.compassId ?? ''];
+      const record = bundle.data.stations.find((s) => s.id === entry.road?.compassId);
+      if (!xml || !record) {
+        return { entry, parsed: null, raw, ageMinutes: null, error: 'New England Compass no longer lists this station.', camera: null };
+      }
+      raw.push({ label: 'Station record (XML)', url: bundle.sourceUrl, text: xml });
+      if (nws?.data && nwsUrl) raw.push({ label: 'Same station through NWS (fills gust, humidity and direction only)', url: nwsUrl, text: nws.data });
+      const ts = resolveCompassTimestamp(record.timestampRaw, new Date(bundle.data.fetchAt), bundle.data.liveConfirmed);
+      try {
+        const parsed = parseCompassStation(xml, { observedAt: ts.instant?.toISOString() ?? null, nwsText: nws?.data ?? null });
+        const ageMinutes = parsed.observedAt ? Math.max(0, Math.round((Date.now() - Date.parse(parsed.observedAt)) / 60_000)) : null;
+        return { entry, parsed, raw, ageMinutes, error: null, camera: null };
+      } catch (err) {
+        return { entry, parsed: null, raw, ageMinutes: null, error: err instanceof Error ? err.message : 'The record could not be read.', camera: null };
+      }
     }
     case 'RESORT': {
       const url = 'https://www.killington.com/mountain-report';

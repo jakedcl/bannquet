@@ -42,7 +42,7 @@ const PLAIN: Record<string, { name: string; tab: string }> = {
   'asrc-whiteface-summit': { name: 'Whiteface summit station (UAlbany)', tab: 'Stations page' },
   'weatherlink-public': { name: 'Saddleback stations (public WeatherLink pages)', tab: 'Stations page' },
   'uasrc-whiteface-timelapse': { name: 'Whiteface summit camera', tab: 'Live' },
-  'compass-ne-ess': { name: 'Road weather stations', tab: 'Live' },
+  'compass-ne-ess': { name: 'State road weather stations (New England Compass)', tab: 'Stations page' },
   'airnow-aqi': { name: 'Air quality', tab: 'More' },
   'nws-ridge-ne-mosaic': { name: 'Radar', tab: 'Maps' },
   'goes19-ne-geocolor': { name: 'Satellite', tab: 'Maps' },

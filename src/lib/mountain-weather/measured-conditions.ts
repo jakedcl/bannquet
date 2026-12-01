@@ -5,9 +5,12 @@ import { ASRC_WHITEFACE_PAGE, readAsrcWhitefaceSummit } from '@/lib/mountain-wea
 import { readWeatherLinkLatest, weatherLinkPageUrl } from '@/lib/mountain-weather/readers/weatherlink-embed';
 import { ambientPageUrl, readAmbientPublicLatest } from '@/lib/mountain-weather/readers/ambient-public';
 import { columnsFromNws, type ColumnValues } from '@/lib/mountain-weather/station-columns';
+import { readCompassNeEss, type CompassNetwork } from '@/lib/mountain-weather/readers/compass-ne-ess';
+import { resolveCompassTimestamp } from '@/lib/mountain-weather/parse/compass-c2c';
+import { compassVisibilityMiles, compassWindMphValue, tmddAirTempFahrenheit } from '@/lib/mountain-weather/parse/compass-ess-units';
 import { coopPageUrl, readCoopNetwork } from '@/lib/mountain-weather/readers/coop-observers';
 import { KILLINGTON_PAGE, readKillington } from '@/lib/mountain-weather/readers/killington-report';
-import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, cameraStationConfigs, conditionsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
+import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, roadStationConfigs, cameraStationConfigs, conditionsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
 import {
   observationAgeMinutes,
   stationHasPlaceholderName,
@@ -39,6 +42,14 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
   return results;
 }
 
+/** Pavement readings from a state road weather station. Any part is null when the station did not send it. */
+export type RoadReading = {
+  pavementTempF: number | null;
+  subsurfaceTempF: number | null;
+  /** The station's own words for the road surface: "Dry", "Wet", "Snow"... */
+  condition: string | null;
+};
+
 /** One live reading from one weather station, named for where the station is. */
 export type MeasuredStation = {
   source: ConditionsStation['source'];
@@ -61,6 +72,8 @@ export type MeasuredStation = {
   stale: boolean;
   /** Snow depth on the ground in inches, from a snow sensor. Null when the station has none. */
   snowDepthIn?: number | null;
+  /** Road weather stations only: what the sensors in and under the pavement say. */
+  road?: RoadReading;
   /** Null when the station sends no temperature. */
   temperature: number | null;
   windChill: number | null;
@@ -95,6 +108,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
   const weatherLinkConfigs = keep(weatherLinkStationConfigs());
   const killingtonConfigs = keep(killingtonStationConfigs());
   const ambientConfigs = keep(ambientStationConfigs());
+  const roadConfigs = keep(roadStationConfigs());
   const mesonetConfigs = keep(mesonetStationConfigs());
   const cameraConfigs = keep(cameraStationConfigs());
   const observerConfigs = keep(observerStationConfigs());
@@ -162,6 +176,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     gustMph: number | null;
     /** Snow depth in inches, from a snow sensor, when the station has one. */
     snowDepthIn?: number | null;
+    road?: RoadReading;
     columns?: ColumnValues;
     /** The station's own feels-like, when it sends one. */
     feelsLikeF?: number | null;
@@ -183,7 +198,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     const stale = options.undated ? false : stationObservationStale(reading.observedAt, staleAfterHours);
     if (age === null && !options.undated) return skip('no readable time stamp');
     if (stale && age !== null && age > DROP_AFTER_MINUTES) return skip('no report in the last day');
-    if (reading.tempF === null && reading.windMph === null && reading.gustMph === null) return skip('no temperature or wind');
+    if (reading.tempF === null && reading.windMph === null && reading.gustMph === null && reading.road?.pavementTempF == null) return skip('no temperature or wind');
     const temp = reading.tempF === null ? null : Math.round(reading.tempF);
     // Only a feels-like the station itself reports. We never work one out.
     const chill = reading.feelsLikeF != null ? Math.round(reading.feelsLikeF) : null;
@@ -204,6 +219,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
       windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
       windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
       snowDepthIn: reading.snowDepthIn ?? null,
+      road: reading.road,
       columns: reading.columns,
     });
   };
@@ -262,6 +278,65 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
       continue;
     }
     addReading('AMBIENT', { ...config, sourceUrl: ambientPageUrl(config.slug) }, { ...result.data, elevationFt: null }, 0.5);
+  }
+
+  // State road weather stations: New England Compass is the one feed for each. For the ones we also had through NWS, NWS
+  // fills only gust, humidity and wind direction (what Compass does not send), and only from a report taken within
+  // 30 minutes of Compass's, so one row never mixes readings from different times.
+  const roadNetworks = [...new Set(roadConfigs.map((c) => c.network))] as CompassNetwork[];
+  const [roadFeeds, roadNwsFills] = await Promise.all([
+    Promise.all(roadNetworks.map(async (network) => [network, await readCompassNeEss(network)] as const)).then((rows) => new Map(rows)),
+    mapPool(roadConfigs.filter((c) => c.nwsId), POOL, async (c) => [c.stationId, await readNwsStationLatest(c.nwsId!)] as const).then((rows) => new Map(rows)),
+  ]);
+  for (const config of roadConfigs) {
+    const feed = roadFeeds.get(config.network as CompassNetwork);
+    if (!feed || feed.status === 'error' || !feed.data) {
+      if (!unavailable.includes('New England Compass')) unavailable.push('New England Compass');
+      continue;
+    }
+    const ess = feed.data.stations.find((s) => s.id === config.compassId);
+    if (!ess) {
+      missing.push(config.name);
+      failures.push(`${config.name}: not in the Compass feed`);
+      continue;
+    }
+    const ts = resolveCompassTimestamp(ess.timestampRaw, new Date(feed.data.fetchAt), feed.data.liveConfirmed);
+    const observedAt = ts.instant?.toISOString() ?? null;
+    let gustMph: number | null = null;
+    const columns: ColumnValues = {};
+    const dewF = tmddAirTempFahrenheit(ess.fields.dewPoint.raw);
+    if (dewF !== null) columns.dewPoint = dewF;
+    const visibility = compassVisibilityMiles(ess.fields.visibility.raw);
+    if (visibility !== null) columns.visibility = Math.round(visibility * 10) / 10;
+    const fill = roadNwsFills.get(config.stationId);
+    if (fill?.status === 'ok' && fill.data && observedAt) {
+      const nws = stationMeasuredScalars(fill.data);
+      const apart = nws.observedAt ? Math.abs(Date.parse(nws.observedAt) - Date.parse(observedAt)) : Infinity;
+      if (apart <= 30 * 60_000) {
+        gustMph = nws.gustMph;
+        const nwsColumns = columnsFromNws(fill.data.fields);
+        if (nwsColumns.humidity !== undefined) columns.humidity = nwsColumns.humidity;
+        if (nwsColumns.windDir !== undefined) columns.windDir = nwsColumns.windDir;
+      }
+    }
+    addReading(
+      'COMPASS',
+      { ...config, sourceUrl: feed.sourceUrl },
+      {
+        tempF: ess.airTempF,
+        windMph: compassWindMphValue(ess.fields.windSpeed.raw),
+        gustMph,
+        elevationFt: config.elevationFt,
+        observedAt,
+        columns,
+        road: {
+          pavementTempF: ess.pavementTempF,
+          subsurfaceTempF: tmddAirTempFahrenheit(ess.fields.subsurfaceTemp.raw),
+          condition: ess.roadSurfaceCond && ess.roadSurfaceCond !== 'Unknown' ? ess.roadSurfaceCond : null,
+        },
+      },
+      1,
+    );
   }
 
   // Killington: temperature only, with no time stamp.
@@ -342,6 +417,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     ambientReadings.length +
     killingtonConfigs.length +
     cameraConfigs.length +
+    roadConfigs.length +
     observerConfigs.length;
 
   if (stations.length === 0) {

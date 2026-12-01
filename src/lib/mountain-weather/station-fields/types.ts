@@ -11,6 +11,7 @@ export type FieldGroup =
   | 'precipitation'
   | 'snow'
   | 'soil'
+  | 'road'
   | 'sun'
   | 'other';
 
@@ -22,6 +23,7 @@ export const FIELD_GROUPS: Array<{ id: FieldGroup; title: string }> = [
   { id: 'precipitation', title: 'Precipitation' },
   { id: 'snow', title: 'Snow' },
   { id: 'soil', title: 'Soil' },
+  { id: 'road', title: 'Road surface' },
   { id: 'sun', title: 'Sun' },
   { id: 'other', title: 'Other readings' },
 ];

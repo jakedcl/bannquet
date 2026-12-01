@@ -39,7 +39,6 @@ import { readPlaceSnow } from '@/lib/mountain-weather/read-place-snow';
 import { readPlaceMaps } from '@/lib/mountain-weather/read-place-maps';
 import { AVALANCHE_MAP_LAYER_MWAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-mwac';
 import { AVALANCHE_MAP_LAYER_NYSAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-nysac';
-import { COMPASS_NE_ESS_DEF } from '@/lib/mountain-weather/readers/compass-ne-ess';
 import { USDM_COUNTY_DROUGHT_DEF } from '@/lib/mountain-weather/readers/usdm-county-drought';
 import { USNO_RSTT_ONEDAY_DEF } from '@/lib/mountain-weather/readers/usno-rstt-oneday';
 import { WPC_PWPF_SNOW_DEF, WPC_SNOW_PAGE_URL } from '@/lib/mountain-weather/readers/wpc-pwpf-snow';
@@ -225,11 +224,6 @@ export async function readPageSources(
     });
   }
   if (live.whitefaceTimelapse) rows.push(fromResult('live', 'asrc', 'Whiteface summit timelapse', null, 'University at Albany ASRC', live.whitefaceTimelapse, ''));
-  rows.push({
-    ...fromResult('live', 'compass', 'Nearest road weather station', 'Road weather stations (ESS)', COMPASS_NE_ESS_DEF.org, ground.compassEss, COMPASS_NE_ESS_DEF.url)!,
-    status: ground.compassEss.status === 'ok' && !ground.compassEss.data ? 'empty' : ground.compassEss.status,
-    at: ground.compassEss.data?.observedAt ?? null,
-  });
 
   // Snow tab
   for (const center of avalanche?.centers ?? []) {

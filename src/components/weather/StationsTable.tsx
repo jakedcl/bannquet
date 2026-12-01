@@ -19,7 +19,7 @@ const sourceOf = (row: ExtremeStation) => stationSourceLink(row);
 /** Stations run by a ski resort (Saddleback, Mad River Glen, Killington, Sugarbush) share one filter; the Source column still names which. */
 const isResortRun = (row: ExtremeStation) => row.source === 'WEATHERLINK' || row.source === 'AMBIENT' || row.source === 'RESORT';
 
-const TYPE_ORDER: Record<string, number> = { Summit: 0, Mountainside: 1, Airport: 2, 'Weather station': 3, Camera: 4 };
+const TYPE_ORDER: Record<string, number> = { Summit: 0, Mountainside: 1, Airport: 2, 'Weather station': 3, Road: 4, Camera: 5 };
 
 /** A plain number from a station, or a dash when it sent none. */
 const plain = (row: ExtremeStation, value: number | null | undefined) => dim(row, value == null ? '—' : String(value));
@@ -124,6 +124,32 @@ const OWN: Record<string, DataColumn<ExtremeStation>> = {
     sortValue: (row) => row.windGust ?? null,
     cell: (row) => plain(row, row.windGust),
   },
+  pavement: {
+    id: 'pavement',
+    header: 'Pavement temp (°F)',
+    shortHeader: 'Pavement',
+    ...right,
+    hint: 'The temperature of the road surface, from a sensor in the pavement. Only the state road weather stations (VTrans, NHDOT, MaineDOT) have one.',
+    sortValue: (row) => row.road?.pavementTempF ?? null,
+    cell: (row) => plain(row, row.road?.pavementTempF == null ? null : Math.round(row.road.pavementTempF)),
+  },
+  roadCondition: {
+    id: 'roadCondition',
+    header: 'Road surface',
+    ...{ align: 'left' as const },
+    hint: 'The state’s own word for the road surface (dry, wet, snow...), from the road weather station. Blank when the station does not say.',
+    sortValue: (row) => row.road?.condition ?? null,
+    cell: (row) => dim(row, row.road?.condition ?? '—'),
+  },
+  subsurface: {
+    id: 'subsurface',
+    header: 'Under pavement (°F)',
+    shortHeader: 'Under',
+    ...right,
+    hint: 'The temperature of the ground just under the road, from the road weather station. It shows whether the road base is frozen.',
+    sortValue: (row) => row.road?.subsurfaceTempF ?? null,
+    cell: (row) => plain(row, row.road?.subsurfaceTempF == null ? null : Math.round(row.road.subsurfaceTempF)),
+  },
   snow: {
     id: 'snow',
     header: 'Snow depth (in)',
@@ -159,12 +185,12 @@ const extra = (id: ColumnId): DataColumn<ExtremeStation> => {
 
 /**
  * Fixed order, from the measurement most stations send to the ones only a few do. Counts from the live data on
- * 2026-11-30 (about 147 rows): temperature 100, wind 89, humidity 88, direction 87, gust 78, pressure 58, precipitation 46,
+ * 2026-11-30 (about 147 rows, before road stations): temperature 100, wind 89, humidity 88, direction 87, gust 78, pressure 58, precipitation 46,
  * snow depth 40, solar 39, then feels-like, dew point and soil at 37, high and low 25, wind lull 22, visibility 21,
- * snowfall 21, sea-level pressure 16, precipitation last hour 12. Kept fixed so columns never jump around.
+ * snowfall 21, sea-level pressure 16, precipitation last hour 12. The state road stations (about 110) add pavement temperature, road surface and temperature under the pavement, placed after wind because about 110 stations send them. Kept fixed so columns never jump around.
  */
 const MEASUREMENT_ORDER: Array<keyof typeof OWN | ColumnId> = [
-  'temp', 'wind', 'humidity', 'windDir', 'gust', 'pressure', 'precipDay', 'snow', 'solar',
+  'temp', 'wind', 'pavement', 'roadCondition', 'subsurface', 'humidity', 'windDir', 'gust', 'pressure', 'precipDay', 'snow', 'solar',
   'chill', 'dewPoint', 'soilTemp', 'soilMoisture', 'highDay', 'lowDay', 'windLull', 'visibility', 'snowfallDay',
   'pressureSeaLevel', 'precipHour',
 ];

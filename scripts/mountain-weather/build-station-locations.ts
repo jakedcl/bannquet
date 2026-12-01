@@ -10,6 +10,7 @@
  *   NY Mesonet site record  api.nysmesonet.org geojson
  *   IEM station record      mesonet.agron.iastate.edu/api/1/station (observers, road stations, anything NWS lacks)
  *   Owner-listed            the station owner's own public page (Ambient Weather devices)
+ *   Compass station record  state road weather stations: New England Compass's own coordinates; ground elevation from USGS
  *
  * Stations no feed locates are listed by hand in station-locations-hand.json, or reported as missing.
  */
@@ -99,8 +100,19 @@ async function ambientLocation(slug: string): Promise<Located | null> {
   return { lat: round(c!.coords!.lat!), lon: round(c!.coords!.lon!), elevationFt: feet(c?.elevation), basis: 'Owner-listed (Ambient Weather)' };
 }
 
-async function locate(entry: StationEntry, mwo: Map<string, Located>, nysm: Map<string, Located>): Promise<Located | null> {
+function roadTable(): Map<string, Located> {
+  const file = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/mountain-weather/road-stations.json'), 'utf8')) as {
+    stations: Record<string, { lat: number; lon: number; elevationFt: number | null }>;
+  };
+  return new Map(
+    Object.entries(file.stations).map(([id, s]) => [id, { lat: round(s.lat), lon: round(s.lon), elevationFt: s.elevationFt, basis: 'Compass station record' }] as const),
+  );
+}
+
+async function locate(entry: StationEntry, mwo: Map<string, Located>, nysm: Map<string, Located>, road: Map<string, Located>): Promise<Located | null> {
   switch (entry.source) {
+    case 'COMPASS':
+      return road.get(entry.id) ?? null;
     case 'NWS':
       return (await nwsLocation(entry.id)) ?? (await iemLocation(entry.id));
     case 'MWO':
@@ -118,13 +130,14 @@ async function locate(entry: StationEntry, mwo: Map<string, Located>, nysm: Map<
 
 async function main() {
   const [mwo, nysm] = await Promise.all([mesonetTable(), nysMesonetTable()]);
+  const road = roadTable();
   const hand = JSON.parse(fs.readFileSync(HAND, 'utf8')) as { stations: Record<string, unknown>; none: Record<string, string> };
   const entries = stationDirectory();
   const stations: Record<string, Located> = {};
   const missing: string[] = [];
   for (const entry of entries) {
     if (hand.stations[entry.id] || hand.none[entry.id]) continue;
-    const found = await locate(entry, mwo, nysm);
+    const found = await locate(entry, mwo, nysm, road);
     if (found) {
       // A feed's elevation that disagrees with the vetted one in the directory by over 300 ft is not published
       // (NWS lists Greenville, NY at 234 ft; USGS ground elevation, kept in station-bindings.json, is 746 ft).
