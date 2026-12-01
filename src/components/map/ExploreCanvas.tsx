@@ -102,6 +102,10 @@ type Props = {
   bottomInset: number;
   /** A spot along the open route (from dragging along its elevation profile). */
   scrub: { lng: number; lat: number; color: string } | null;
+  /** Fires when the MapLibre instance is ready (after the first real style load). */
+  onMap?: (map: MlMap | null, ready: boolean) => void;
+  /** While route replay is running, skip refitting the camera to the selection. */
+  replayActive?: boolean;
 };
 
 const ROUTES = 'explore-routes';
@@ -426,7 +430,7 @@ function clickHitsBackcountryLayer(map: MlMap, point: { x: number; y: number }):
 }
 
 export function ExploreCanvas(props: Props) {
-  const { items, lines, selection, highlight, pile, basemap, fishingPlaces, fishingParking, threeD, bottomInset, scrub } = props;
+  const { items, lines, selection, highlight, pile, basemap, fishingPlaces, fishingParking, threeD, bottomInset, scrub, replayActive } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const readyRef = useRef(false);
@@ -556,6 +560,7 @@ export function ExploreCanvas(props: Props) {
       syncSelectedRoute(map, p.selection);
       syncActivePin(map, p.selection, p.highlight);
       readyRef.current = true;
+      p.onMap?.(map, true);
       syncAttribution(map, p.basemap, p.threeD);
       map.once('idle', () => {
         try {
@@ -673,10 +678,11 @@ export function ExploreCanvas(props: Props) {
       markers.forEach((marker) => marker.remove());
       markers.clear();
       readyRef.current = false;
+      latest.current.onMap?.(null, false);
       map.remove();
       mapRef.current = null;
     };
-     
+
   }, []);
 
   // Basemap.
@@ -687,6 +693,7 @@ export function ExploreCanvas(props: Props) {
     void basemapStyle(basemap).then((style) => {
       if (cancelled || !mapRef.current) return;
       readyRef.current = false;
+      latest.current.onMap?.(map, false);
       map.setStyle(style, { diff: false });
       if (basemap === 'hybrid') {
         map.once('style.load', () => {
@@ -791,9 +798,9 @@ export function ExploreCanvas(props: Props) {
   // Bring a selection into view.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !readyRef.current || !selection) return;
+    if (!map || !readyRef.current || !selection || replayActive) return;
     focusSelection(map, latest.current.data, selection, 500, bottomInset);
-  }, [selection, bottomInset]);
+  }, [selection, bottomInset, replayActive]);
 
   // Re-fit when a pile opens.
   useEffect(() => {

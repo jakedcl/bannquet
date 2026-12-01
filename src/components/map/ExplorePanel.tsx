@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { buttonClass, chipClass } from '@/components/hub/Button';
@@ -340,7 +340,7 @@ const OPEN_LABEL: Record<MapItem['kind'], string> = { route: 'Open route', photo
  * The selected route, pin or photo in the sidebar or the sheet: a back control, a cover, the title and stats, the
  * elevation profile for a route, and links to share or open its page. Escape does the same as Back.
  */
-export function DetailsPanel({ item, coords, linked = [], nearby = [], onOpenItem, onBack, onScrub }: {
+export function DetailsPanel({ item, coords, linked = [], nearby = [], onOpenItem, onBack, onScrub, canFlyover, onFlyover, followFraction }: {
   item: MapItem;
   /** Saved photo-to-route links (routes only). */
   linked?: MapItem[];
@@ -351,6 +351,10 @@ export function DetailsPanel({ item, coords, linked = [], nearby = [], onOpenIte
   coords: [number, number][] | null;
   onBack: () => void;
   onScrub: (point: RouteScrubPoint | null) => void;
+  canFlyover?: boolean;
+  onFlyover?: () => void;
+  /** Replay progress along the route (0–1) to move the elevation cursor. */
+  followFraction?: number | null;
 }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -366,7 +370,18 @@ export function DetailsPanel({ item, coords, linked = [], nearby = [], onOpenIte
         </button>
       </div>
       <div data-sheet-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
-        <DetailsBody item={item} coords={coords} linked={linked} nearby={nearby} onOpenItem={onOpenItem} onClose={onBack} onScrub={onScrub} />
+        <DetailsBody
+          item={item}
+          coords={coords}
+          linked={linked}
+          nearby={nearby}
+          onOpenItem={onOpenItem}
+          onClose={onBack}
+          onScrub={onScrub}
+          canFlyover={canFlyover}
+          onFlyover={onFlyover}
+          followFraction={followFraction}
+        />
       </div>
     </div>
   );
@@ -396,7 +411,15 @@ function PhotoStrip({ title, items, onOpenItem }: { title: string; items: MapIte
   );
 }
 
-function DetailsBody({ item, coords, linked, nearby, onOpenItem, onClose, onScrub }: {
+function FlyoverIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
+      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+    </svg>
+  );
+}
+
+function DetailsBody({ item, coords, linked, nearby, onOpenItem, onClose, onScrub, canFlyover, onFlyover, followFraction }: {
   item: MapItem;
   linked: MapItem[];
   nearby: MapItem[];
@@ -404,6 +427,9 @@ function DetailsBody({ item, coords, linked, nearby, onOpenItem, onClose, onScru
   coords: [number, number][] | null;
   onClose: () => void;
   onScrub: (point: RouteScrubPoint | null) => void;
+  canFlyover?: boolean;
+  onFlyover?: () => void;
+  followFraction?: number | null;
 }) {
   const [lightbox, setLightbox] = useState(false);
   const { copied, share } = useShare(item);
@@ -458,7 +484,15 @@ function DetailsBody({ item, coords, linked, nearby, onOpenItem, onClose, onScru
       ) : null}
       {coords && coords.length > 1 ? (
         <div className="px-4 pt-3">
-          <ElevationProfileChart coords={coords} color={item.color} onScrub={onScrub} />
+          <ElevationProfileChart coords={coords} color={item.color} onScrub={onScrub} followFraction={followFraction} />
+        </div>
+      ) : null}
+      {item.kind === 'route' && canFlyover && onFlyover ? (
+        <div className="px-4 pt-3">
+          <button type="button" onClick={onFlyover} className={`${buttonClass('green', 'lg', 'min-h-11 w-full gap-2')}`}>
+            <FlyoverIcon />
+            Flyover
+          </button>
         </div>
       ) : null}
       <div className="flex gap-2 px-4 pt-3">
@@ -544,10 +578,11 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 /** Elevation profile for a route, from terrain tiles in the browser. Drag along it to move a dot on the map. */
-export function ElevationProfileChart({ coords, color, onScrub }: {
+export function ElevationProfileChart({ coords, color, onScrub, followFraction }: {
   coords: [number, number][];
   color: string;
   onScrub: (point: RouteScrubPoint | null) => void;
+  followFraction?: number | null;
 }) {
   const [state, setState] = useState<{ coords: [number, number][] | null; profile: ElevationProfile | null }>({ coords: null, profile: null });
   const [active, setActive] = useState<number | null>(null);
@@ -567,6 +602,17 @@ export function ElevationProfileChart({ coords, color, onScrub }: {
 
   const done = state.coords === coords;
   const profile = done ? state.profile : null;
+
+  const followIndex = useMemo(() => {
+    if (followFraction == null || !profile?.miles.length) return null;
+    const total = profile.miles[profile.miles.length - 1] || 1;
+    const target = Math.min(1, Math.max(0, followFraction)) * total;
+    let index = 0;
+    for (let i = 1; i < profile.miles.length; i += 1) {
+      if (Math.abs(profile.miles[i]! - target) < Math.abs(profile.miles[index]! - target)) index = i;
+    }
+    return index;
+  }, [followFraction, profile]);
 
   const pick = (clientX: number) => {
     if (!profile?.lnglats.length || !svgRef.current) return;
@@ -591,14 +637,17 @@ export function ElevationProfileChart({ coords, color, onScrub }: {
   const line = feet
     .map((f, i) => `${((miles[i]! / total) * W).toFixed(1)},${(H - 4 - ((f - minFeet) / span) * (H - 12)).toFixed(1)}`)
     .join(' ');
-  const x = active != null ? (miles[active]! / total) * W : null;
+  const markerIndex = followIndex ?? active;
+  const x = markerIndex != null ? (miles[markerIndex]! / total) * W : null;
 
   return (
     <div>
       <div className="flex flex-wrap gap-1 pb-1.5">
         <Stat label="Low point" value={`Low ${formatProfileFeet(minFeet)}`} />
         <Stat label="High point" value={`High ${formatProfileFeet(maxFeet)}`} />
-        {active != null ? <Stat label="Here" value={`${miles[active]!.toFixed(1)} mi · ${formatProfileFeet(feet[active]!)}`} /> : null}
+        {markerIndex != null ? (
+          <Stat label="Here" value={`${miles[markerIndex]!.toFixed(1)} mi · ${formatProfileFeet(feet[markerIndex]!)}`} />
+        ) : null}
       </div>
       <svg
         ref={svgRef}
