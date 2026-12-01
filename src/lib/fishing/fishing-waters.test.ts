@@ -4,8 +4,10 @@ import {
   buildLakeRows,
   buildNyDecWaterRows,
   buildNyStockingRows,
+  buildRiWaterRows,
   FISHING_WATER_TYPE_LABEL,
 } from '@/lib/fishing/fishing-waters'
+import type { RiDashboardRow } from '@/lib/fishing/ri-waters-dem'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { ActualStocking } from '@/lib/fishing/stocking'
@@ -71,6 +73,30 @@ test('DEC dashboard rows map stocking and regulation text', () => {
   assert.equal(row.stockingInfo, 'Stocked: Spring, 2,400 brown trout')
   assert.equal(row.regsText, 'Artificial lures only')
   assert.equal(row.type, 'trout_stream')
+})
+
+test('RI rows expose coastal access as its own type label', () => {
+  const coastal: RiDashboardRow = {
+    id: 'rif-coastal_access-3',
+    kind: 'coastal_access',
+    name: 'Scarborough State Beach',
+    water: 'Narragansett, RI',
+    town: 'Narragansett',
+    lat: 41.36,
+    lon: -71.47,
+    description: 'Shore access: path',
+    accessType: 'path',
+    stockingInfo: null,
+    species: null,
+    acres: null,
+    launch: null,
+    status: 'path',
+    sourceHref: 'https://dem.ri.gov/natural-resources-bureau/fish-wildlife',
+    sourceName: 'RI DEM CRMC shoreline access (same map)',
+  }
+  const [row] = buildRiWaterRows([coastal])
+  assert.equal(FISHING_WATER_TYPE_LABEL.coastal_access, 'Coastal access')
+  assert.equal(row.type, 'coastal_access')
 })
 
 test('geometry helper picks midpoint on a line', () => {

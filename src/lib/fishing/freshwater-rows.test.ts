@@ -5,6 +5,7 @@ import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
 import type { GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
+import type { RiDashboardRow } from '@/lib/fishing/ri-waters-dem'
 
 function gauge(overrides: Partial<GaugeView> & Pick<GaugeView, 'site' | 'name' | 'state'>): GaugeView {
   return {
@@ -73,6 +74,7 @@ test('all states and all types share one list, with links where a state has no t
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    riDem: [],
     parking: [],
     stockingYear: '2025',
   })
@@ -111,13 +113,13 @@ test('all states and all types share one list, with links where a state has no t
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], riDem: [], parking: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], riDem: [], parking: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
 })
@@ -132,6 +134,7 @@ test('a chosen state and type leave the other lists out', () => {
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    riDem: [],
     parking: [],
     stockingYear: null,
   })
@@ -162,6 +165,7 @@ test('map points come from the water itself or one same-state name match', () =>
     ],
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
+    riDem: [],
     parking: [],
     stockingYear: '2025',
   }
@@ -188,4 +192,40 @@ test('map points come from the water itself or one same-state name match', () =>
   const stocked = assembleFreshwaterRows('ny', 'stocking', sources)
   assert.equal(stocked.rows.every((row) => row.kind === 'Stocking'), true)
   assert.equal(stocked.rows.find((row) => row.name === 'Ashokan Reservoir')?.lat, 41.95)
+})
+
+test('Rhode Island GIS rows replace link-only stocking and lake placeholders', () => {
+  const riRow: RiDashboardRow = {
+    id: 'rif-stocked_water-1',
+    kind: 'stocking',
+    name: 'Meadowbrook Pond',
+    water: 'Meadowbrook Pond',
+    town: null,
+    lat: 41.5,
+    lon: -71.6,
+    description: 'RI DEM trout stocking location',
+    accessType: null,
+    stockingInfo: 'Stocking class: 2',
+    species: '2',
+    acres: null,
+    launch: null,
+    status: '2',
+    sourceHref: 'https://dem.ri.gov/natural-resources-bureau/fish-wildlife',
+    sourceName: 'RI DEM trout stocking points (same map)',
+  }
+  const listing = assembleFreshwaterRows('ri', 'stocking', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    riDem: [riRow],
+    parking: [],
+    stockingYear: null,
+  })
+  assert.equal(listing.rows.length, 1)
+  assert.equal(listing.rows[0]?.linkOnly, false)
+  assert.equal(listing.rows[0]?.lat, 41.5)
+  assert.equal(listing.rows[0]?.sourceName, 'RI DEM trout stocking points (same map)')
+  assert.equal(freshwaterLayout('ri', 'rivers'), 'summary')
 })

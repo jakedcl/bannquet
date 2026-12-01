@@ -16,6 +16,7 @@ import {
   buildNyRiverRows,
   buildNyStockingRows,
   buildParkingWaterRows,
+  buildRiWaterRows,
   FISHING_WATER_TYPE_LABEL,
   type FishingWaterRow,
   type FishingWaterType,
@@ -23,6 +24,7 @@ import {
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
+import type { RiDashboardRow } from '@/lib/fishing/ri-waters-dem'
 import { parseGaugeNumber, plainWaterName, type FieldState, type GaugeView } from '@/lib/fishing/readings'
 import type { ParkingArea } from '@/lib/fishing/pfr'
 import type { ActualStocking } from '@/lib/fishing/stocking'
@@ -184,7 +186,7 @@ export function freshwaterLayout(state: FreshwaterStateFilter, tab: FreshwaterTa
   if (state === 'all' || tab === 'all') return 'summary'
   if (tab === 'lakes') return 'Lake'
   if (tab === 'stocking') return 'Stocking'
-  if (tab === 'rivers' && state === 'ny') return 'summary'
+  if (tab === 'rivers' && (state === 'ny' || state === 'ri')) return 'summary'
   return 'River'
 }
 
@@ -194,6 +196,7 @@ export type FreshwaterSources = {
   nyStocking: ActualStocking[]
   meStocking: MaineStockingRow[]
   nyDec: NyDecDashboardRow[]
+  riDem: RiDashboardRow[]
   parking: ParkingArea[]
   stockingYear: string | null
 }
@@ -317,6 +320,18 @@ export function assembleFreshwaterRows(
     }
   }
 
+  const riLoaded = sources.riDem.length > 0 && (state === 'all' || state === 'ri')
+  if (riLoaded) {
+    const riRows = buildRiWaterRows(sources.riDem)
+    for (const row of riRows) {
+      if (!tabIncludesType(tab, row.type)) continue
+      waters.push(row)
+    }
+    if (tab === 'all' || tab === 'stocking') {
+      sourceLinks.push(...(STOCKING_LINKS.ri ?? []))
+    }
+  }
+
   const seenIds = new Set<string>()
   for (const water of waters) {
     if (!tabIncludesType(tab, water.type)) continue
@@ -329,14 +344,19 @@ export function assembleFreshwaterRows(
   const nyLakesLoaded = nyLakes && sources.lakes.length > 0
   const nyStockLoaded = nyStocked
   const meStockLoaded = meStocked
+  const riLakesLoaded = riLoaded && sources.riDem.some((row) => row.kind === 'lake')
+  const riStockLoaded = riLoaded && sources.riDem.some((row) => row.kind === 'stocking')
 
   for (const code of statesIn(state)) {
-    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded)) {
+    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded) && !(code === 'ri' && riLakesLoaded)) {
       for (const [index, link] of (LAKE_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Lake', link, index))
       }
     }
-    if ((tab === 'all' || tab === 'stocking') && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded))) {
+    if (
+      (tab === 'all' || tab === 'stocking')
+      && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded) || (code === 'ri' && riStockLoaded))
+    ) {
       for (const [index, link] of (STOCKING_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Stocking', link, index))
       }
