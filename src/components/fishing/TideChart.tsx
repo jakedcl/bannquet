@@ -2,7 +2,9 @@ import { addCalendarDays, easternDate, easternMidnight, zonedStamp } from '@/lib
 import { skyFor } from '@/lib/fishing/sky';
 import { cosineCurve, heightAt, tideAxisTicks } from '@/lib/fishing/tide-curve';
 import type { TideExtreme, TidePoint } from '@/lib/fishing/tides';
+import { FishingProvenance } from '@/components/fishing/FishingProvenance';
 import { TideScroller } from '@/components/fishing/TideScroller';
+import { tideNowCurveProvenance, tidePredictionProvenance } from '@/lib/fishing/data-provenance';
 
 const ZONE = 'America/New_York';
 
@@ -49,12 +51,14 @@ export function TideChart({
   now,
   latitude,
   longitude,
+  stationId,
 }: {
   curve: TidePoint[];
   extremes: TideExtreme[];
   now: number;
   latitude: number;
   longitude: number;
+  stationId: string;
 }) {
   const estimated = curve.length < 2;
   const plotted = estimated ? cosineCurve(extremes) : curve;
@@ -177,16 +181,22 @@ export function TideChart({
                 fontWeight="700"
                 fill="var(--color-ink)"
               >
-                {`Now ${nowFeet.toFixed(1)} ft`}
+                {`Now ~${nowFeet.toFixed(1)} ft`}
               </text>
             </g>
           ) : null}
         </svg>
       </TideScroller>
-      <p className="px-2 py-1 text-xs text-ink-2">
-        {estimated ? 'Estimated from the highs and lows. ' : ''}
-        Feet above MLLW.
-      </p>
+      <div className="space-y-1 px-2 py-1">
+        <FishingProvenance provenance={tidePredictionProvenance(stationId)} />
+        {nowFeet != null ? (
+          <FishingProvenance provenance={tideNowCurveProvenance(estimated, stationId)} />
+        ) : null}
+        <p className="text-xs text-ink-2">
+          Heights in feet above MLLW. The vertical &quot;Now&quot; mark is from the curve, not a live sensor.
+          {estimated ? ' Curve estimated from high/low predictions only.' : ''}
+        </p>
+      </div>
     </div>
   );
 }

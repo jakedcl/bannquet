@@ -144,6 +144,9 @@ function placePopup(properties: Record<string, string>): HTMLElement {
   line(root, properties.name || 'Water', 'pr-6 font-bold');
   if (properties.kind) line(root, properties.kind, 'text-ink-2');
   if (properties.status) line(root, properties.status, '');
+  if (properties.kind === 'River' && properties.site) {
+    line(root, 'USGS flow when current; verdict compares to typical for this date.', 'text-caption text-ink-2');
+  }
   if (properties.href) {
     const link = document.createElement('a');
     link.href = properties.href;
