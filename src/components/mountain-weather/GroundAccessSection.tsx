@@ -7,10 +7,13 @@ import { USDM_COUNTY_DROUGHT_DEF } from '@/lib/mountain-weather/readers/usdm-cou
 import { COMPASS_NE_ESS_DEF } from '@/lib/mountain-weather/readers/compass-ne-ess';
 import { formatObservationAge } from '@/lib/mountain-weather/format-display';
 
-/** Road weather stations and air quality near the place (Measured tab). */
-export function RoadAndAirSection({ data }: { data: PlaceGroundData }) {
+/**
+ * The nearest state road weather station (New England Compass), on the Live tab. It stays here until road stations
+ * join the station list (then it is one more station, read once); see docs/internal/live-tab.md.
+ */
+export function RoadWeatherSection({ data }: { data: PlaceGroundData }) {
   return (
-    <CollapsibleSection title="Roads and air quality" subtitle="Road weather stations (New England Compass) · AirNow">
+    <CollapsibleSection title="Road weather" subtitle="Nearest state road weather station (New England Compass)">
       <SubBlock title="Nearest road weather station">
         {data.compassEss.status === 'error' ? (
           <SourceErrorNote
@@ -61,6 +64,14 @@ export function RoadAndAirSection({ data }: { data: PlaceGroundData }) {
         />
       </SubBlock>
 
+    </CollapsibleSection>
+  );
+}
+
+/** Air quality from EPA AirNow monitors (More tab): monitors in towns, an index, not weather. */
+export function AirQualitySection({ data }: { data: PlaceGroundData }) {
+  return (
+    <CollapsibleSection title="Air quality" subtitle="AirNow (EPA monitors, often in towns some miles away)" defaultOpen={false}>
       <SubBlock title="Air quality">
         {data.airNow.status === 'error' ? (
           <SourceErrorNote label="AirNow air quality" href={data.airNowLink} />

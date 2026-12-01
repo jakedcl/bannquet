@@ -4,7 +4,6 @@ import type { MansfieldPackData } from '@/lib/mountain-weather/read-mansfield-pa
 import { mansfieldPackSourceDefs } from '@/lib/mountain-weather/read-mansfield-pack';
 import { Notice } from '@/components/hub/Notice';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
-import { formatStationFieldDisplay, stationHasReadableMeasurements } from '@/lib/mountain-weather/parse/nws-station-units';
 import { SHEF_CODE_LABELS } from '@/lib/mountain-weather/parse/rr2-mansfield';
 import { defaultResumeHint } from '@/lib/mountain-weather/parse/seasonal-off';
 import type { MmnDepthPoint } from '@/lib/mountain-weather/mansfield-types';
@@ -114,9 +113,10 @@ function PackBlock<T>({
 }
 
 /**
- * Mount Mansfield's own readers, split by place-page tab: `measured` (MMNV1
- * station, RR2 summit), `forecast` (elevation profile), `snow` (snow stake,
- * snow depth climatology). Without `part`, everything.
+ * Mount Mansfield's own readers, split by place-page tab: `measured` (the RR2 summit temperature report, on the
+ * Live tab), `forecast` (elevation profile), `snow` (snow stake, snow depth climatology). Without `part`, everything.
+ * The MMNV1 station itself is not shown here: it is an ordinary station on the Live tab and the Stations table.
+ * RR2 stays until stations can have a second route (it is another NWS product carrying the same summit's temperature).
  */
 export function MansfieldPackSection({ pack, part }: { pack: MansfieldPackData | null; part?: 'measured' | 'forecast' | 'snow' }) {
   if (!pack) return null;
@@ -158,36 +158,6 @@ export function MansfieldPackSection({ pack, part }: { pack: MansfieldPackData |
                 ))}
             </ul>
             <p className="font-mono text-xs text-ink-2 [overflow-wrap:anywhere]">{pack.rr2Summit.data.rawLine}</p>
-          </>
-        ) : null}
-      </PackBlock>
-      ) : null}
-
-      {show.measured ? (
-      <PackBlock title="Mansfield summit station" subtitleName="NWS observations · MMNV1" def={defs.station} result={pack.station}>
-        {pack.station.data ? (
-          <>
-            <p className="text-xs font-bold uppercase text-ink">{pack.station.data.stationName ?? 'MMNV1'}</p>
-            {!stationHasReadableMeasurements(pack.station.data.fields) ? (
-              <Notice>No readings passed the NWS quality check in the last few reports. The summit temperature above comes from the separate RR2 report.</Notice>
-            ) : null}
-            <ul className="grid gap-1 sm:grid-cols-2 text-meta">
-              {pack.station.data.fields.map((f) => (
-                <li key={f.key}>
-                  <span className="font-bold">{f.label}:</span>{' '}
-                  {f.value === null || f.value === '' ? '—' : formatStationFieldDisplay(f)}
-                  {f.qcFailed ? (
-                    <span className="text-ink-2"> (failed NWS quality check)</span>
-                  ) : f.qualityControl ? (
-                    <span className="text-ink-2"> (QC {f.qualityControl})</span>
-                  ) : null}
-                  {f.observedAt ? <span className="text-ink-2"> · at {formatEt(f.observedAt)}</span> : null}
-                </li>
-              ))}
-            </ul>
-            {pack.station.data.timestamp ? (
-              <p className="text-xs text-ink-2">Newest report {formatEt(pack.station.data.timestamp)} ET</p>
-            ) : null}
           </>
         ) : null}
       </PackBlock>

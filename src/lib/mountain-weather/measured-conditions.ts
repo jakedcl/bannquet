@@ -82,16 +82,25 @@ export type MountainConditionsReport = {
   failed: number;
 };
 
-export async function loadMountainConditionsReport(): Promise<MountainConditionsReport> {
-  const wanted = conditionsStations();
-  const nysConfigs = nysMesonetStationConfigs();
-  const asrcConfigs = asrcStationConfigs();
-  const weatherLinkConfigs = weatherLinkStationConfigs();
-  const killingtonConfigs = killingtonStationConfigs();
-  const ambientConfigs = ambientStationConfigs();
+/**
+ * Reads every station (the Stations table and Extremes), or only the ids in `only` (a place's Live tab). Both go
+ * through this one function, so a station reads the same everywhere. A source with no wanted station is not fetched.
+ */
+export async function loadMountainConditionsReport(options: { only?: ReadonlySet<string> } = {}): Promise<MountainConditionsReport> {
+  const only = options.only;
+  const keep = <T extends { stationId: string }>(configs: T[]): T[] => (only ? configs.filter((c) => only.has(c.stationId)) : configs);
+  const wanted = keep(conditionsStations());
+  const nysConfigs = keep(nysMesonetStationConfigs());
+  const asrcConfigs = keep(asrcStationConfigs());
+  const weatherLinkConfigs = keep(weatherLinkStationConfigs());
+  const killingtonConfigs = keep(killingtonStationConfigs());
+  const ambientConfigs = keep(ambientStationConfigs());
+  const mesonetConfigs = keep(mesonetStationConfigs());
+  const cameraConfigs = keep(cameraStationConfigs());
+  const observerConfigs = keep(observerStationConfigs());
   const [readings, mesonet, nysReadings, asrcReadings, weatherLinkReadings, ambientReadings] = await Promise.all([
     mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const),
-    readMesonetLatest(),
+    mesonetConfigs.length > 0 ? readMesonetLatest() : Promise.resolve(null),
     mapPool(nysConfigs, 6, async (config) => [config, await readNysMesonetLatest(config.stationId)] as const),
     Promise.all(asrcConfigs.map(async (config) => [config, await readAsrcWhitefaceSummit()] as const)),
     Promise.all(weatherLinkConfigs.map(async (config) => [config, await readWeatherLinkLatest(config.shareId)] as const)),
@@ -200,12 +209,11 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
   };
 
   // Mount Washington Observatory's mesonet: one request covers every station.
-  const mesonetConfigs = mesonetStationConfigs();
-  const mesonetAnswered = mesonet.status !== 'error' && mesonet.data !== null;
-  if (!mesonetAnswered) {
+  const mesonetAnswered = mesonet !== null && mesonet.status !== 'error' && mesonet.data !== null;
+  if (mesonet !== null && !mesonetAnswered) {
     unavailable.push('Mount Washington Observatory mesonet');
-  } else {
-    const live = new Map((mesonet.data ?? []).map((s) => [s.id, s]));
+  } else if (mesonet !== null) {
+    const live = new Map((mesonet?.data ?? []).map((s) => [s.id, s]));
     for (const config of mesonetConfigs) {
       const reading = live.get(config.stationId);
       if (!reading) {
@@ -275,7 +283,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
   }
 
   // Cameras that show a snow stake: no readings, but they get a row and a page.
-  for (const config of cameraStationConfigs()) {
+  for (const config of cameraConfigs) {
     stations.push({
       source: 'RESORT',
       sourceUrl: config.url,
@@ -297,7 +305,6 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
 
   // Cooperative observers: once a day, listed whether or not they have reported lately. An observer with no recent report
   // keeps its row (blank) and fills in when it reports; it is not counted as missing.
-  const observerConfigs = observerStationConfigs();
   const observerNetworks = [...new Set(observerConfigs.map((c) => c.network))];
   const observerFeeds = new Map(await Promise.all(observerNetworks.map(async (network) => [network, await readCoopNetwork(network)] as const)));
   for (const config of observerConfigs) {
@@ -334,7 +341,7 @@ export async function loadMountainConditionsReport(): Promise<MountainConditions
     weatherLinkReadings.length +
     ambientReadings.length +
     killingtonConfigs.length +
-    cameraStationConfigs().length +
+    cameraConfigs.length +
     observerConfigs.length;
 
   if (stations.length === 0) {

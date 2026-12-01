@@ -44,16 +44,17 @@ function tmddPressureTenthsHpa(raw: unknown): DecodedQuantity {
 }
 
 /**
- * NE Compass Vaisala Navigator windSpeed in the sampled feed is whole mph (2–40 range).
- * We show the raw integer with unit mph unless QC suggests otherwise.
+ * NE Compass essData windSpeed: the feed does not state its unit. It was once read as whole mph from a sample in the
+ * 2–40 range, but on 2026-12-01 Franconia Notch read 109 while the NWS feed of the same notch had a 50 mph gust, so mph
+ * is not safe. Until the unit is confirmed, the number is shown as the feed sends it, without a unit.
  */
 function compassWindMph(raw: unknown): DecodedQuantity {
   const n = Number(raw);
   if (!Number.isFinite(n)) return { raw: null, display: null, note: 'Missing' };
   return {
     raw: n,
-    display: `${n} mph`,
-    note: 'Whole mph in NE Compass essData (Vaisala Navigator)',
+    display: `${n} (unit not stated by the feed)`,
+    note: 'The feed does not state the unit of windSpeed; not converted',
   };
 }
 

@@ -22,12 +22,14 @@ Merged: #105 (station-based Conditions, `/weather` rename, alerts and forecast p
 
 ### Next, in this order
 1. ~~**Location list**~~ **Done (2026-12-01).** For every station (lat, lon, elevation, source, type). Hand-placed, flagged "approximate": Whiteface summit, Saddleback x2, Killington x3, Sugarbush cameras x2. Mad River Glen Base and Birdcage share one owner-listed coordinate.
-2. **Rebind place pages (Measured tab).** 56 of 87 places lead with a station over 10 mi away; 15 still show gauges as "Valley station". Tiers: on the summit (1 mi and 500 ft), on this mountain (3 mi and 1,000 ft), nearby (about 10 mi), else "No live station here. Nearest: <station>, N mi, M ft lower". Produce a before/after report for review first. Read every source type, cap about 3 stations per place, cache. Keep the Mansfield pack and the Whiteface timelapse. Gauges stay excluded.
+2. ~~**Rebind place pages (Measured tab).**~~ **Done (2026-12-01): the Live tab.** The Measured tab is now Live: stations at the place, or else the station closest in elevation and the nearest; observers on their own line; road weather; the Whiteface timelapse; Mansfield's RR2 summit temperature. Air quality moved to More. How it works, the rules and where to change them: `docs/internal/live-tab.md`. Per-place review: `docs/internal/live-tab-report.md`.
 3. **Road stations.** Add IEM pavement fields as columns: road surface temperature (`tsf0`), road condition wet/dry (`scond0`), subsurface (`rwis_subf`), strongest gust today. Skip IEM's "feel" (calculated). Look for more stations in notches and passes (about 36 VT, 21 NH). Add a "Road" type, a "Has" filter (pavement, snow, soil, webcam), Source = operator.
 4. **Multi-route station model** in the loader, with a test that no measurement comes from two routes.
 5. **Webcams.** `/weather/webcams` and `/weather/webcams/<id>`, own config file, links to places and stations, "Cameras at this station". Link by default, embed only where the source allows. Remove the two Sugarbush "Camera" stations from Stations. Inventory: NYS Mesonet camera viewer, Mount Washington Observatory, UAlbany, resort cams, NWS office cams, NPS, state 511 cameras.
 
 ### Small fixes
+- The forecast header calculates ("The summit is 1,670 ft higher, so expect about 6° colder"). Audit it with the forecast feels-like.
+- New England Compass road-station wind has no stated unit (shown without one since 2026-12-01). Confirm the unit before converting.
 - A bad station id returns 200 (page is noindex): make it a real 404.
 - Rename `conditions-*` files, `ConditionsSource` and the config to match Stations/Extremes.
 - Forecast feels-like: switch to the NWS `apparentTemperature`; audit the "live banner" comment in `src/lib/feels-like.ts` so no forecast number reads as live.

@@ -48,17 +48,20 @@ sources. A tab with no data for that place is hidden.
 | Freezing level (FZL / RADAT) | NWS (balloon, measured) | Removed (Jake). Link only under More sources |
 | Bulletins: AFD (all subsections), HWO, aviation, marine, watches | NWS office | Collapsed "Forecaster discussion and outlook" at the end of the tab |
 
-### Measured tab
+### Live tab (was Measured, until December 2026)
 
-| Today | Source | New |
+Full explanation: `docs/internal/live-tab.md`.
+
+| What | Source | How it shows |
 |---|---|---|
-| Summit station (KMWN, MMNV1, ...) with distance, station elevation vs catalog, every element with QC flags | NWS observations | Reading tiles (temp, wind, gusts, humidity, visibility, pressure, dewpoint) labeled **Summit** or **Valley** by elevation; full element list with QC flags behind "All readings" |
-| Valley / nearby stations | NWS observations | Same panel style, labeled Valley (Marcy's only station is a valley airport, labeled as such) |
-| RR2 summit (SHEF) | NWS BTV | Panel |
-| Station time series link (KMWN) | NWS | Link row in the panel |
-| Whiteface summit timelapse | UAlbany ASRC | Panel, labeled Whiteface; also on Marcy, Algonquin and Colden as today |
-| Nearest NE Compass road weather (ESS) | NE Compass | Panel |
-| Air quality (nearest PM2.5 and ozone, or airnow.gov link without a key) | AirNow | Panel; link-only state stays labeled |
+| Stations at the place, or else the station closest in elevation and the nearest | Every station source (NWS, MW Mesonet, NY Mesonet, UAlbany, resorts), through the Stations table's loader | One card each: distance, elevation, how much higher or lower, newest temp, wind, gust, the station's own feels-like, snow depth, age; links to the station page |
+| Observer reports within 10 mi | NWS cooperative observers via IEM | One list, never a pick (they report once a day) |
+| Every other station within 10 mi | Station list | Collapsed list of links |
+| RR2 summit temperature (Mansfield only) | NWS BTV | Panel |
+| Whiteface summit timelapse (Whiteface, Marcy, Algonquin, Colden) | UAlbany ASRC | Panel (moves to webcams later) |
+| Nearest NE Compass road weather (ESS) | NE Compass | Panel (moves into stations later) |
+
+Air quality (AirNow) moved to the More tab.
 
 ### Snow tab
 

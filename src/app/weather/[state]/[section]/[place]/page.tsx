@@ -22,15 +22,16 @@ import { PageSourcesSection } from '@/components/mountain-weather/PageSourcesSec
 import { Suspense, type ReactNode } from 'react';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import { BulletinsSection } from '@/components/mountain-weather/BulletinsSection';
-import { ObservationsSection } from '@/components/mountain-weather/ObservationsSection';
+import { LiveStationsSection } from '@/components/mountain-weather/LiveStationsSection';
 import { AvalancheSection } from '@/components/mountain-weather/AvalancheSection';
 import { AvalancheStatus } from '@/components/mountain-weather/AvalancheStatus';
 import { SnowSection } from '@/components/mountain-weather/SnowSection';
 import { MapsSection } from '@/components/mountain-weather/MapsSection';
 import { SkySection } from '@/components/mountain-weather/SkySection';
 import {
+  AirQualitySection,
   LandAccessSection,
-  RoadAndAirSection,
+  RoadWeatherSection,
   groundSourceNotes,
 } from '@/components/mountain-weather/GroundAccessSection';
 import {
@@ -48,7 +49,7 @@ import { bulletinOfficeForPlace } from '@/lib/mountain-weather/bulletin-bindings
 import { readBalloonForPlace } from '@/lib/mountain-weather/read-place-balloon';
 import { readOfficeBulletins } from '@/lib/mountain-weather/read-office-bulletins';
 import { readMansfieldPack } from '@/lib/mountain-weather/read-mansfield-pack';
-import { readPlaceObservations } from '@/lib/mountain-weather/read-place-observations';
+import { readPlaceLive } from '@/lib/mountain-weather/read-place-live';
 import { readPlaceAvalanche } from '@/lib/mountain-weather/read-place-avalanche';
 import { readPlaceSnow } from '@/lib/mountain-weather/read-place-snow';
 import { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
@@ -63,7 +64,7 @@ export const dynamic = 'force-dynamic';
 
 const TABS = [
   { id: 'forecast', label: 'Forecast' },
-  { id: 'measured', label: 'Measured' },
+  { id: 'live', label: 'Live' },
   { id: 'snow', label: 'Snow' },
   { id: 'maps', label: 'Maps' },
   { id: 'more', label: 'More' },
@@ -72,7 +73,9 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id'];
 
 function tabOf(value: string | string[] | undefined): TabId {
-  const id = Array.isArray(value) ? value[0] : value;
+  const raw = Array.isArray(value) ? value[0] : value;
+  // The Live tab was called Measured until December 2026; old links still open it.
+  const id = raw === 'measured' ? 'live' : raw;
   return TABS.find((tab) => tab.id === id)?.id ?? 'forecast';
 }
 
@@ -113,9 +116,9 @@ export default async function MountainPlacePage({
   const allLocations = tab === 'forecast' ? readAllLocationsForPlace(place.id) : skip;
   const balloon = tab === 'forecast' ? readBalloonForPlace(place.id) : skip;
   const bulletins = tab === 'forecast' && bulletinOffice ? readOfficeBulletins(bulletinOffice) : skip;
-  const mansfieldPack = ['forecast', 'measured', 'snow'].includes(tab) ? readMansfieldPack(place.id) : skip;
-  const observations = tab === 'measured' ? readPlaceObservations(place.id) : skip;
-  const ground = tab === 'measured' || tab === 'more' ? readPlaceGround(place, stateCode, sectionId) : skip;
+  const mansfieldPack = ['forecast', 'live', 'snow'].includes(tab) ? readMansfieldPack(place.id) : skip;
+  const live = tab === 'live' ? readPlaceLive(place) : skip;
+  const ground = tab === 'live' || tab === 'more' ? readPlaceGround(place, stateCode, sectionId) : skip;
   const avg = tab === 'snow' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
   const snow = tab === 'snow' ? readPlaceSnow(place) : skip;
   const maps = tab === 'maps' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
@@ -210,23 +213,18 @@ export default async function MountainPlacePage({
           </>
         ) : null}
 
-        {tab === 'measured' ? (
+        {tab === 'live' ? (
           <>
-            <Stream label="Measured conditions" data={Promise.all([mansfieldPack, observations])}>
-              {([mansfieldPack, observations]) => (
+            <Stream label="Live readings" data={Promise.all([mansfieldPack, live])}>
+              {([mansfieldPack, live]) => (
                 <>
+                  {live ? <LiveStationsSection data={live} place={place} /> : null}
                   <MansfieldPackSection pack={mansfieldPack} part="measured" />
-                  <ObservationsSection
-                    data={observations}
-                    placeElevationFt={place.elevationFt}
-                    isBase={place.isBase}
-                    hasSummitSensor={Boolean(mansfieldPack)}
-                  />
                 </>
               )}
             </Stream>
             <Stream label="Road weather" data={ground}>
-              {(ground) => (ground ? <RoadAndAirSection data={ground} /> : null)}
+              {(ground) => (ground ? <RoadWeatherSection data={ground} /> : null)}
             </Stream>
           </>
         ) : null}
@@ -280,7 +278,14 @@ export default async function MountainPlacePage({
             </Stream>
             <PlaceFactsSection place={place} stateName={stateEntry.name} sectionTitle={section.title} />
             <Stream label="Land and access" data={ground}>
-              {(ground) => (ground ? <LandAccessSection data={ground} /> : null)}
+              {(ground) =>
+                ground ? (
+                  <>
+                    <LandAccessSection data={ground} />
+                    <AirQualitySection data={ground} />
+                  </>
+                ) : null
+              }
             </Stream>
             <Suspense
               fallback={<p className="panel px-3.5 py-3 text-meta text-ink-2">Checking every source for this page…</p>}

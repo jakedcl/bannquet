@@ -31,7 +31,8 @@ import { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
 import { readAllLocationsForPlace, readRecForPlace } from '@/lib/mountain-weather/read-place-rec';
 import { readBalloonForPlace } from '@/lib/mountain-weather/read-place-balloon';
 import { readOfficeBulletins } from '@/lib/mountain-weather/read-office-bulletins';
-import { readPlaceObservations } from '@/lib/mountain-weather/read-place-observations';
+import { readPlaceLive } from '@/lib/mountain-weather/read-place-live';
+import { stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { readAvgForPlace } from '@/lib/mountain-weather/read-place-avg';
 import { readPlaceSnow } from '@/lib/mountain-weather/read-place-snow';
@@ -58,7 +59,7 @@ import { SPC_CONVECTIVE_OUTLOOK_DEF } from '@/lib/mountain-weather/readers/spc-c
  * the same cache entries the tabs filled.
  */
 
-export type PageSourceTab = 'forecast' | 'measured' | 'snow' | 'maps' | 'more';
+export type PageSourceTab = 'forecast' | 'live' | 'snow' | 'maps' | 'more';
 
 export type PageSourceRow = {
   key: string;
@@ -151,7 +152,7 @@ export async function readPageSources(
   sectionId: string,
 ): Promise<PageSources> {
   const office = bulletinOfficeForPlace(place.id)?.office ?? null;
-  const [baseline, avalanche, sky, mtnPoint, rec, allLocations, balloon, bulletins, pack, observations, ground, snow, maps] =
+  const [baseline, avalanche, sky, mtnPoint, rec, allLocations, balloon, bulletins, pack, live, ground, snow, maps] =
     await Promise.all([
       readNwsGridBaseline(place),
       readPlaceAvalanche(place.id),
@@ -162,7 +163,7 @@ export async function readPageSources(
       readBalloonForPlace(place.id),
       office ? readOfficeBulletins(office) : Promise.resolve(null),
       readMansfieldPack(place.id),
-      readPlaceObservations(place.id),
+      readPlaceLive(place),
       readPlaceGround(place, stateCode, sectionId),
       readPlaceSnow(place),
       readPlaceMaps(place, { state: stateCode, sectionId }),
@@ -200,23 +201,32 @@ export async function readPageSources(
   if (pack) {
     const defs = Object.fromEntries(mansfieldPackSourceDefs().map((s) => [s.key, s.def]));
     rows.push(fromResult('forecast', 'mmn-profile', 'Elevation profile', 'Worked out from the Mountain Point Forecast', defs.profile.org, pack.profile, defs.profile.url, defs.profile.expectedEveryHours));
-    rows.push(fromResult('measured', 'mmn-rr2', 'Mansfield summit temperature', 'Summit report (RR2, SHEF)', defs.rr2Summit.org, pack.rr2Summit, defs.rr2Summit.url, defs.rr2Summit.expectedEveryHours));
-    rows.push(fromResult('measured', 'mmn-station', 'Mansfield summit station', 'Station observations · MMNV1', defs.station.org, pack.station, defs.station.url, defs.station.expectedEveryHours));
+    rows.push(fromResult('live', 'mmn-rr2', 'Mansfield summit temperature', 'Summit report (RR2, SHEF)', defs.rr2Summit.org, pack.rr2Summit, defs.rr2Summit.url, defs.rr2Summit.expectedEveryHours));
     rows.push(fromResult('snow', 'mmn-hyd', 'Mansfield snow stake', 'Hydrologic Summary (HYD)', defs.hyd.org, pack.hyd, defs.hyd.url, defs.hyd.expectedEveryHours));
     rows.push(fromResult('snow', 'mmn-clim', 'Mansfield snow depth record', null, defs.climatology.org, pack.climatology, defs.climatology.url, defs.climatology.expectedEveryHours));
   }
 
-  // Measured tab
-  for (const block of observations?.stations ?? []) {
-    const where = block.binding.kind === 'summit' ? 'Summit' : block.binding.kind === 'valley' ? 'Valley' : 'Nearby';
+  // Live tab: each station it shows, working when its newest reading is current.
+  const { atPlace, closestInElevation, nearest, observers } = live.stations;
+  for (const link of [...atPlace, closestInElevation, nearest, ...observers]) {
+    if (!link) continue;
+    const reading = live.readings[link.station.id];
+    const source = stationSourceLink({ source: link.station.source, stationId: link.station.id, state: link.station.state });
     rows.push({
-      ...fromResult('measured', `stn-${block.binding.stationId}`, `${where} station: ${block.binding.stationName ?? block.binding.stationId}`, `Station observations · ${block.binding.stationId}`, block.def.org, block.result, block.def.url, block.def.expectedEveryHours)!,
-      at: block.result.data?.timestamp ?? block.result.issuedAt,
+      key: `stn-${link.station.id}`,
+      tab: 'live',
+      name: `Station: ${link.station.name} (${link.distanceMi} mi)`,
+      product: `Station page · ${link.station.id}`,
+      org: source.full,
+      status: !reading ? 'error' : reading.stale ? 'stale' : 'ok',
+      at: reading?.observedAt ?? null,
+      expectedEveryHours: link.station.source === 'OBSERVER' ? 24 : 1,
+      href: stationPagePath(link.station.id),
     });
   }
-  if (observations?.asrc) rows.push(fromResult('measured', 'asrc', 'Whiteface summit timelapse', null, 'University at Albany ASRC', observations.asrc, ''));
+  if (live.whitefaceTimelapse) rows.push(fromResult('live', 'asrc', 'Whiteface summit timelapse', null, 'University at Albany ASRC', live.whitefaceTimelapse, ''));
   rows.push({
-    ...fromResult('measured', 'compass', 'Nearest road weather station', 'Road weather stations (ESS)', COMPASS_NE_ESS_DEF.org, ground.compassEss, COMPASS_NE_ESS_DEF.url)!,
+    ...fromResult('live', 'compass', 'Nearest road weather station', 'Road weather stations (ESS)', COMPASS_NE_ESS_DEF.org, ground.compassEss, COMPASS_NE_ESS_DEF.url)!,
     status: ground.compassEss.status === 'ok' && !ground.compassEss.data ? 'empty' : ground.compassEss.status,
     at: ground.compassEss.data?.observedAt ?? null,
   });
