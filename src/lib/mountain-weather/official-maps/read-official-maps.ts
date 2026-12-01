@@ -218,7 +218,7 @@ function cacheKey(query: OfficialMapsQuery): string[] {
     query.mapsHub ? 'hub' : '',
     query.snowHub ? 'snow-hub' : '',
     query.snowTab ? 'snow-tab' : '',
-    query.place ? `place-${query.place.office}-${query.place.state}-${query.place.lat.toFixed(2)}-${query.place.lon.toFixed(2)}` : '',
+    query.place ? `place-${query.place.office}-${query.place.state}-${query.place.lat.toFixed(2)}-${query.place.lng.toFixed(2)}` : '',
     query.place ? '' : (query.defaultOffice ?? 'BTV'),
     query.place ? '' : (query.showMaineRegional ? 'maine' : ''),
   ].filter(Boolean);
