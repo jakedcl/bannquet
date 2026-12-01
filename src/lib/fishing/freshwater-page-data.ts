@@ -1,5 +1,8 @@
+import 'server-only';
+
 import { easternDate } from '@/lib/fishing/clock';
-import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats';
+import { easternMonthDay } from '@/lib/fishing/daily-stats';
+import { loadDailyMedians } from '@/lib/fishing/usgs-median-store';
 import { withVerdicts } from '@/lib/fishing/flow-verdict';
 import { rowsAfterPagination, rowsForBoardCache } from '@/lib/fishing/freshwater-board-cache';
 import {
@@ -10,7 +13,8 @@ import {
   type FreshwaterBoardQuery,
   type FreshwaterSummaryWireRow,
 } from '@/lib/fishing/freshwater-board-query';
-import { assembleFreshwaterRows, freshwaterLayout, type FreshwaterLayout, type FreshwaterRow } from '@/lib/fishing/freshwater-rows';
+import type { FreshwaterBoardPayload } from '@/lib/fishing/freshwater-board-payload';
+import { assembleFreshwaterRows, freshwaterLayout } from '@/lib/fishing/freshwater-rows';
 import {
   freshwaterStateCode,
   type FreshwaterState,
@@ -34,23 +38,6 @@ import type { GaugeView } from '@/lib/fishing/readings';
 import { loadActualStocking, loadMaineStocking, type ActualStocking } from '@/lib/fishing/stocking';
 import { TROUT_CHECKED, TROUT_SOURCE, troutStreamStatus } from '@/lib/fishing/trout';
 import { loadMountainGauges } from '@/lib/fishing/usgs';
-
-export type FreshwaterBoardPayload = {
-  layout: FreshwaterLayout;
-  rows: FreshwaterRow[] | FreshwaterSummaryWireRow[];
-  total: number;
-  offset: number;
-  limit: number;
-  kinds: string[];
-  sourceLinks: OutboundLink[];
-  emptyLinks: OutboundLink[];
-  trout: { title: string; detail: string; checked: string; source: string } | null;
-  stockingNote: string | null;
-  stockingTruncated: boolean;
-  problems: string[];
-  parkingError: string | null;
-  parkingTruncated: boolean;
-};
 
 type FreshwaterBoardSlice = Omit<FreshwaterBoardPayload, 'total' | 'offset' | 'limit' | 'kinds'>;
 
@@ -108,12 +95,6 @@ export async function loadFreshwaterBoard(
     parkingError: base.parkingError,
     parkingTruncated: base.parkingTruncated,
   };
-}
-
-export function hydrateWireRows(rows: FreshwaterRow[] | FreshwaterSummaryWireRow[]): FreshwaterRow[] {
-  if (rows.length === 0) return [];
-  if ('flow' in rows[0]!) return rows as FreshwaterRow[];
-  return (rows as FreshwaterSummaryWireRow[]).map(wireRowToFreshwaterRow);
 }
 
 async function buildAllBoardSlice(tab: FreshwaterTab): Promise<FreshwaterBoardSlice> {
@@ -322,5 +303,3 @@ async function readOrNull<T>(work: Promise<T>, problem: string | null, problems:
     return null;
   }
 }
-
-export { readFreshwaterBoardQuery };

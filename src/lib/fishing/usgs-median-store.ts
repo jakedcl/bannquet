@@ -1,3 +1,5 @@
+import 'server-only';
+
 import { sql } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { usgsFlowMedianSnapshots } from '@/db/schema';
@@ -44,6 +46,20 @@ export async function writeFlowMedianSnapshot(
       target: [usgsFlowMedianSnapshots.month, usgsFlowMedianSnapshots.day],
       set: { medians, refreshedAt: new Date() },
     });
+}
+
+/** Read persisted medians only — USGS is refreshed by `/api/cron/usgs-flow-medians`. */
+export async function loadDailyMedians(
+  sites: string[],
+  month: number,
+  day: number,
+): Promise<Record<string, number>> {
+  try {
+    return await readStoredFlowMedians(month, day, sites);
+  } catch (error) {
+    console.error('USGS flow medians store read failed', error);
+    return {};
+  }
 }
 
 export async function refreshUsgsFlowMedians(now = Date.now()): Promise<{

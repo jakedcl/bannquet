@@ -1,4 +1,5 @@
-import { loadFreshwaterBoard, readFreshwaterBoardQuery } from '@/lib/fishing/freshwater-page-data';
+import { readFreshwaterBoardQuery } from '@/lib/fishing/freshwater-board-query';
+import { loadFreshwaterBoard } from '@/lib/fishing/freshwater-page-data';
 import { readFreshwaterState, readFreshwaterTab } from '@/lib/fishing/freshwater-states';
 
 /** Board JSON is safe to cache at the edge; loaders keep their own unstable_cache layers. */

@@ -11,7 +11,8 @@ import { loadActualStocking, loadMaineStocking } from '@/lib/fishing/stocking';
 import { loadFishingLakes } from '@/lib/fishing/lakes';
 import { loadMountainGauges } from '@/lib/fishing/usgs';
 import { loadParkingAreas } from '@/lib/fishing/pfr';
-import { loadDailyMedians, easternMonthDay } from '@/lib/fishing/daily-stats';
+import { easternMonthDay } from '@/lib/fishing/daily-stats';
+import { loadDailyMedians } from '@/lib/fishing/usgs-median-store';
 
 export type LoaderTiming = { id: string; ms: number; ok: boolean };
 

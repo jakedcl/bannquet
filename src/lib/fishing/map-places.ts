@@ -1,4 +1,5 @@
-import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats'
+import { easternMonthDay } from '@/lib/fishing/daily-stats'
+import { loadDailyMedians } from '@/lib/fishing/usgs-median-store'
 import { withVerdicts } from '@/lib/fishing/flow-verdict'
 import { assembleFreshwaterRows, type FreshwaterRow, type MapFreshwaterKind } from '@/lib/fishing/freshwater-rows'
 import { loadFishingLakes } from '@/lib/fishing/lakes'

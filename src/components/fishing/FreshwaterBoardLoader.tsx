@@ -5,7 +5,7 @@ import { FreshwaterBoard } from '@/components/fishing/FreshwaterBoard';
 import { Card } from '@/components/hub/Card';
 import { LoadingLines } from '@/components/ui/LoadingLines';
 import { FRESHWATER_BOARD_DEFAULT_LIMIT } from '@/lib/fishing/freshwater-board-query';
-import { hydrateWireRows, type FreshwaterBoardPayload } from '@/lib/fishing/freshwater-page-data';
+import { hydrateWireRows, type FreshwaterBoardPayload } from '@/lib/fishing/freshwater-board-payload';
 import type { FreshwaterStateFilter, FreshwaterTab, OutboundLink } from '@/lib/fishing/freshwater-states';
 import type { FreshwaterRow } from '@/lib/fishing/freshwater-rows';
 

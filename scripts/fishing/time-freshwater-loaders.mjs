@@ -3,7 +3,8 @@
  *   npx tsx scripts/fishing/time-freshwater-loaders.mjs
  */
 import { performance } from 'node:perf_hooks';
-import { easternMonthDay, loadDailyMedians } from '../../src/lib/fishing/daily-stats.ts';
+import { easternMonthDay } from '../../src/lib/fishing/daily-stats.ts';
+import { loadDailyMedians } from '../../src/lib/fishing/usgs-median-store.ts';
 import { fetchCtDashboardRows } from '../../src/lib/fishing/ct-waters-deep.ts';
 import { fetchFishingLakes } from '../../src/lib/fishing/lakes.ts';
 import { fetchMaDashboardRows } from '../../src/lib/fishing/ma-waters.ts';

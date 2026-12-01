@@ -22,7 +22,8 @@ import {
   freshwaterHref,
 } from '@/lib/fishing/freshwater-states';
 import { loadWater, loadWind, type WaterReading, type WindReading } from '@/lib/fishing/marine';
-import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats';
+import { easternMonthDay } from '@/lib/fishing/daily-stats';
+import { loadDailyMedians } from '@/lib/fishing/usgs-median-store';
 import {
   MARINE_REGS_CHECKED,
   MARINE_REGS_SOURCE,
