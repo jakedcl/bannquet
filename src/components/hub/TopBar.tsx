@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOutAction } from '@/app/sign-in/actions';
 import { SubmitButton } from '@/components/ui/SubmitButton';
-import { MENU_SECTIONS, menuAccountLinks, type NavAccount } from '@/lib/sections';
+import { MENU_SECTIONS, menuAccordionLinks, menuAccountLinks, pathOn, type MenuSection, type NavAccount } from '@/lib/sections';
 import { buttonClass } from './Button';
 import { ChevronIcon, CloseIcon } from './Icons';
 
@@ -63,12 +63,80 @@ export function TopBar({ account }: { account: BarAccount }) {
   );
 }
 
+function MenuChevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      aria-hidden="true"
+      className={`h-3 w-3 shrink-0 text-brown-light transition-transform duration-[var(--duration-menu)] ease-soft motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
+    >
+      <path d="M4 2 L8 6 L4 10" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
+function MenuSectionAccordion({
+  section,
+  pathname,
+  expanded,
+  onToggle,
+  onNavigate,
+  panelId,
+}: {
+  section: MenuSection;
+  pathname: string;
+  expanded: boolean;
+  onToggle: () => void;
+  onNavigate: () => void;
+  panelId: string;
+}) {
+  const links = menuAccordionLinks(section);
+  const inSection =
+    pathname === section.href ||
+    section.links.some((link) => pathOn(pathname, link.href)) ||
+    links.some((link) => pathOn(pathname, link.href));
+
+  return (
+    <li className="menu-section-block">
+      <button
+        type="button"
+        className={`menu-section-toggle ui-row-press flex min-h-14 w-full items-center gap-2.5 px-3 py-2 text-left ${inSection && !expanded ? 'bg-yellow-soft' : ''}`}
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        onClick={onToggle}
+      >
+        <span className="t-headline min-w-0 flex-1 text-ink">{section.label}</span>
+        <MenuChevron open={expanded} />
+      </button>
+      <div id={panelId} className="collapse-body" data-open={expanded ? 'true' : 'false'}>
+        <div className="min-h-0 overflow-hidden">
+          <div className="flex flex-wrap gap-1.5 px-3 pb-3 pt-0.5">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={onNavigate}
+                aria-current={pathOn(pathname, link.href) ? 'page' : undefined}
+                className="chip !min-h-8 !text-tag"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+}
+
 /**
  * The menu: every page is here, either as a main row or as a link under
  * its section. Opens over the page from the right.
  */
 function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathname: string; onClose: () => void }) {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const baseId = useId();
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -83,6 +151,10 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
     };
   }, [onClose]);
 
+  const toggleSection = (href: string) => {
+    setExpandedSections((prev) => ({ ...prev, [href]: !prev[href] }));
+  };
+
   if (!ready) return null;
   const accountLinks = menuAccountLinks(account);
   return createPortal(
@@ -96,43 +168,35 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
           </button>
         </div>
 
-        <nav aria-label="Main" onClick={onClose} className="space-y-4 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-4">
+        <nav aria-label="Main" className="space-y-4 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-4">
           <section className="panel">
             <h3 className="panel-bar">Go to</h3>
             <ul className="ui-list">
-              {MENU_SECTIONS.map((section) => {
+              {MENU_SECTIONS.map((section, index) => {
                 const grouped = section.links.length > 0;
-                return (
-                  <li key={section.href} className={grouped ? 'menu-section-block relative' : undefined}>
-                    {grouped ? (
-                      <Link
+                if (!grouped) {
+                  return (
+                    <li key={section.href}>
+                      <MenuRow
                         href={section.href}
-                        tabIndex={-1}
-                        aria-hidden="true"
-                        className="menu-section-back absolute inset-0 z-0 rounded-[inherit]"
+                        title={section.label}
+                        current={pathname === section.href}
+                        onNavigate={onClose}
                       />
-                    ) : null}
-                    <MenuRow
-                      href={section.href}
-                      title={section.label}
-                      current={pathname === section.href}
-                      inGroup={grouped}
-                    />
-                    {grouped ? (
-                      <div className="menu-section-chips pointer-events-none relative z-[1] flex flex-wrap gap-1.5 px-3 pb-3 pt-0.5">
-                        {section.links.map((link) => (
-                          <Link
-                            key={link.href}
-                            href={link.href}
-                            aria-current={pathname === link.href ? 'page' : undefined}
-                            className="chip pointer-events-auto relative z-[1] !min-h-8 !text-tag"
-                          >
-                            {link.label}
-                          </Link>
-                        ))}
-                      </div>
-                    ) : null}
-                  </li>
+                    </li>
+                  );
+                }
+                const panelId = `${baseId}-section-${index}`;
+                return (
+                  <MenuSectionAccordion
+                    key={section.href}
+                    section={section}
+                    pathname={pathname}
+                    expanded={expandedSections[section.href] === true}
+                    onToggle={() => toggleSection(section.href)}
+                    onNavigate={onClose}
+                    panelId={panelId}
+                  />
                 );
               })}
             </ul>
@@ -150,6 +214,7 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
                       subtitle={link.note}
                       current={pathname === link.href}
                       trailing={link.href === '/admin' ? <PendingBadge count={account.pendingCount} /> : null}
+                      onNavigate={onClose}
                     />
                   </li>
                 ))}
@@ -165,8 +230,12 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
             </form>
           ) : (
             <div className="flex flex-col gap-2">
-              <Link href="/sign-in" className={buttonClass('yellow', 'full')}>Sign in</Link>
-              <Link href="/sign-up" className={buttonClass('gray', 'full')}>Make an account</Link>
+              <Link href="/sign-in" onClick={onClose} className={buttonClass('yellow', 'full')}>
+                Sign in
+              </Link>
+              <Link href="/sign-up" onClick={onClose} className={buttonClass('gray', 'full')}>
+                Make an account
+              </Link>
             </div>
           )}
         </nav>
@@ -182,22 +251,22 @@ function MenuRow({
   subtitle,
   current,
   trailing,
-  inGroup = false,
+  onNavigate,
 }: {
   href: string;
   title: string;
   subtitle?: string;
   current: boolean;
   trailing?: React.ReactNode;
-  inGroup?: boolean;
+  onNavigate: () => void;
 }) {
-  const activeClass = current && !inGroup ? 'bg-yellow-soft' : '';
-  const pressClass = inGroup ? 'menu-section-head' : 'ui-row-press';
+  const activeClass = current ? 'bg-yellow-soft' : '';
   return (
     <Link
       href={href}
+      onClick={onNavigate}
       aria-current={current ? 'page' : undefined}
-      className={`${pressClass} ${inGroup ? 'relative z-[1]' : ''} flex min-h-14 items-center gap-2.5 px-3 py-2 no-underline ${activeClass}`}
+      className={`ui-row-press flex min-h-14 items-center gap-2.5 px-3 py-2 no-underline ${activeClass}`}
     >
       <span className="min-w-0 flex-1">
         <span className="t-headline block text-ink">{title}</span>

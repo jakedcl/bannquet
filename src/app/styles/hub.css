@@ -49,20 +49,13 @@
 .ui-row-press:hover { background: var(--color-surface-cream); }
 .ui-row-press:active { background: var(--color-surface-gray); }
 
-/* Menu sections with shortcut chips: one hover block for header + chips. */
+/* Hamburger accordions: closed header toggles chips (collapse-body in components.css). */
 .menu-section-block {
   border-radius: var(--radius-control);
-  transition: background-color 120ms ease;
 }
-.menu-section-block:hover { background: var(--color-surface-cream); }
-.menu-section-block:active { background: var(--color-surface-gray); }
-.menu-section-block .menu-section-head:hover,
-.menu-section-block .menu-section-head:active {
-  background: transparent;
-}
-
-.menu-section-back {
-  -webkit-tap-highlight-color: transparent;
+.menu-section-toggle {
+  border-radius: var(--radius-control);
+  color: inherit;
 }
 
 .hub a:focus-visible,

@@ -125,6 +125,17 @@ export const FISHING_MENU_LINKS: NavLink[] = [
 /** A main row in the menu, with its sub-pages shown as small links under it. */
 export type MenuSection = NavLink & { links: NavLink[] };
 
+/** Hamburger accordion chips: section home first, then sub-pages (desktop lists where they exist). */
+export function menuAccordionLinks(section: MenuSection): NavLink[] {
+  if (section.href === '/fishing') return FISHING_MENU_LINKS;
+  if (section.href === '/community') return COMMUNITY_MENU_LINKS;
+  if (section.href === '/weather') {
+    const extra = section.links.filter((link) => !WEATHER_MENU_LINKS.some((w) => w.href === link.href));
+    return [...WEATHER_MENU_LINKS, ...extra];
+  }
+  return [{ href: section.href, label: section.label }, ...section.links];
+}
+
 /**
  * The menu. Every page is reachable from here: a main row, or a link under
  * its section (see the route map board in the design handoff).

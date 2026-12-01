@@ -6,6 +6,7 @@ import {
   linkOn,
   matchSection,
   MENU_SECTIONS,
+  menuAccordionLinks,
   menuAccountLinks,
   pageTrail,
   settingsHref,
@@ -143,6 +144,18 @@ test('grouped menu sections have titles and chips only, no subtitle line', () =>
   for (const section of MENU_SECTIONS.filter((s) => s.links.length > 0)) {
     assert.equal(Object.hasOwn(section, 'note'), false);
   }
+});
+
+test('hamburger accordion chip lists match desktop: section home first', () => {
+  const weather = MENU_SECTIONS.find((s) => s.href === '/weather');
+  const fishing = MENU_SECTIONS.find((s) => s.href === '/fishing');
+  const community = MENU_SECTIONS.find((s) => s.href === '/community');
+  assert.ok(weather && fishing && community);
+  assert.deepEqual(menuAccordionLinks(weather)[0], { href: '/weather', label: 'Weather' });
+  assert.deepEqual(menuAccordionLinks(fishing)[0], { href: '/fishing', label: 'Fishing' });
+  assert.deepEqual(menuAccordionLinks(community)[0], { href: '/community', label: 'Community' });
+  assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/weather/snow'));
+  assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/weather/maps'));
 });
 
 test('community nav has no separate top-level Peaks row', () => {
