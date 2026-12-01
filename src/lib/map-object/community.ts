@@ -1,7 +1,6 @@
 import { type MapFeatureCollection } from '@/lib/posts';
 import { ACTIVITY_META, isActivity, mapColorForActivity, type Activity } from '@/lib/activities';
 import { NEUTRAL_PIN_COLOR } from '@/lib/map';
-import { hasMapLocation } from './location';
 import type { MapObject, MapObjectGeometry } from './types';
 
 const KIND_FROM_PROPS: Record<string, 'route' | 'photo' | 'pin'> = {
