@@ -6,6 +6,7 @@ import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { chipClass } from '@/components/hub/Button';
 import { saltwaterHref, type SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
+import { statenIslandAreaStations } from '@/lib/fishing/staten-island-hub';
 import { stationQueryParam, type SaltwaterPlace } from '@/lib/fishing/tide-stations';
 
 type StationIndexRow = {
@@ -65,12 +66,18 @@ export function SaltwaterStationPicker({
     }).slice(0, 80);
   }, [allStations, query, stateFilter]);
 
+  const statenStations = useMemo(() => statenIslandAreaStations(), []);
+
   return (
     <div className="space-y-3">
       <p className="text-sm text-ink-2">
         Tides, forecast, and solunar follow the station you pick. Pick any NOAA CO-OPS tide station in the Northeast catalog.
       </p>
-      <div className="flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap" role="group" aria-label="Popular tide stations">
+      <p className="text-xs font-bold uppercase text-ink-2">Popular shortcuts</p>
+      <p className="text-sm text-ink-2">
+        These eight chips jump to the same stations in the searchable list below — not a separate set.
+      </p>
+      <div className="flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap" role="group" aria-label="Popular station shortcuts">
         {popular.map((station) => {
           const param = station.slug ?? station.id;
           const on = param === currentParam;
@@ -82,6 +89,26 @@ export function SaltwaterStationPicker({
               className={chipClass(on)}
             >
               {station.name}
+            </Link>
+          );
+        })}
+      </div>
+      <p className="text-xs font-bold uppercase text-ink-2">Staten Island area</p>
+      <p className="text-sm text-ink-2">
+        The five CO-OPS tide places from the original shore board. Water and wind use the nearest reporting sensor when a station has no live readings.
+      </p>
+      <div className="flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap" role="group" aria-label="Staten Island area tide stations">
+        {statenStations.map((place) => {
+          const param = stationQueryParam(place);
+          const on = param === currentParam;
+          return (
+            <Link
+              key={place.id}
+              href={saltwaterHref(coastState, param)}
+              aria-current={on ? 'page' : undefined}
+              className={chipClass(on)}
+            >
+              {place.label}
             </Link>
           );
         })}
