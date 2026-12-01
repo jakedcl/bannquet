@@ -1,0 +1,25 @@
+{
+  "ndfdNortheast": {
+    "south": 38.85,
+    "north": 47.65,
+    "west": -80.05,
+    "east": -66.02,
+    "source": "NWS Graphical Forecast Database Northeast sector (graphical.weather.gov/sectors/northeast.php); box encloses published _ne.png domain edges."
+  },
+  "goes19Northeast": {
+    "south": 28,
+    "north": 52,
+    "west": -92,
+    "east": -40,
+    "source": "NOAA STAR GOES-19 ABI sector=ne coverage (nesdis.noaa.gov GOES sector definitions)."
+  },
+  "wpcWssiNortheast": {
+    "south": 38.5,
+    "north": 47.5,
+    "west": -80.5,
+    "east": -66,
+    "source": "WPC Winter Storm Severity Index Northeast image (WSSI_OVERALL_NE.png) — same footprint as ERH-centric winter products."
+  },
+  "nerfcStates": ["ny", "vt", "nh", "me"],
+  "nerfcSource": "Northeast River Forecast Center service area (weather.gov/nerfc; NY/VT/NH/ME river basins)."
+}

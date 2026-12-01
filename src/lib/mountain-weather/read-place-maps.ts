@@ -84,11 +84,23 @@ async function loadSharedLayers(
     readGoes19NeGlm(),
     readNwsAlertsActiveNe(),
     readSpcConvectiveOutlookImages(),
-    readOfficialMaps({
-      mapsHub: true,
-      defaultOffice: place ? defaultOfficeForPlace(place.office) : undefined,
-      showMaineRegional: !place || stateCode?.toLowerCase() === 'me',
-    }),
+    readOfficialMaps(
+      place && stateCode
+        ? {
+            mapsHub: true,
+            place: {
+              lat: place.lat,
+              lon: place.lon,
+              office: place.office,
+              state: stateCode,
+            },
+          }
+        : {
+            mapsHub: true,
+            defaultOffice: place ? defaultOfficeForPlace(place.office) : undefined,
+            showMaineRegional: !place || stateCode?.toLowerCase() === 'me',
+          },
+    ),
   ]);
 
   return {

@@ -11,6 +11,12 @@ import {
   setSfav2HorizonUrls,
   variantSpecForProduct,
 } from '@/lib/mountain-weather/official-maps/variant-url';
+import {
+  defaultOfficeForPlaceContext,
+  placeProductPanel,
+  placeProductVisible,
+  type OfficialMapPlaceContext,
+} from '@/lib/mountain-weather/official-maps/map-product-coverage';
 import type { ErhWfo } from '@/lib/mountain-weather/official-maps/wfo';
 import { isMountainWfo } from '@/lib/mountain-weather/nws-office';
 
@@ -94,6 +100,7 @@ function sfav2Products(horizons: string[]): MapProductDef[] {
       snowHub: true,
       snowTab: true,
       mapsHub: true,
+      coverage: 'conus',
     }),
   );
 }
@@ -117,6 +124,8 @@ export type OfficialMapsQuery = {
   defaultOffice?: string;
   /** Include Maine-only regional cards (hub or Maine places). */
   showMaineRegional?: boolean;
+  /** When set, main vs More follow geographic coverage (hub leaves placement from catalog). */
+  place?: OfficialMapPlaceContext;
 };
 
 function matchesProduct(product: MapProductDef, q: OfficialMapsQuery): boolean {
@@ -127,6 +136,7 @@ function matchesProduct(product: MapProductDef, q: OfficialMapsQuery): boolean {
 }
 
 function defaultOfficeForQuery(q: OfficialMapsQuery): ErhWfo {
+  if (q.place) return defaultOfficeForPlaceContext(q.place);
   const raw = q.defaultOffice?.toUpperCase() ?? 'BTV';
   if (raw === 'BGM' || raw === 'BUF' || raw === 'PHI') return raw;
   if (isMountainWfo(raw)) return raw;
@@ -146,7 +156,11 @@ async function loadOfficialMapsUncached(query: OfficialMapsQuery): Promise<Offic
 
   for (const product of products) {
     if (!matchesProduct(product, query)) continue;
-    if (product.scope === 'maine' && !query.showMaineRegional) continue;
+    if (query.place) {
+      if (!placeProductVisible(product, query.place)) continue;
+    } else if (product.scope === 'maine' && !query.showMaineRegional) {
+      continue;
+    }
 
     const selected = defaultVariantKey(product, office);
     const resolved = await resolveSpec(product, selected);
@@ -162,7 +176,12 @@ async function loadOfficialMapsUncached(query: OfficialMapsQuery): Promise<Offic
       selectedVariant: selected,
       resolved,
     };
-    const bucket = product.placement === 'main-dropdown' ? mainBySection : moreBySection;
+    const tier = query.place
+      ? placeProductPanel(product, query.place)
+      : product.placement === 'main-dropdown'
+        ? 'main'
+        : 'more';
+    const bucket = tier === 'main' ? mainBySection : moreBySection;
     bucket[product.questionSection].push(card);
   }
 
@@ -180,12 +199,13 @@ async function loadOfficialMapsUncached(query: OfficialMapsQuery): Promise<Offic
 
 function cacheKey(query: OfficialMapsQuery): string[] {
   return [
-    'official-maps-v3',
+    'official-maps-v4',
     query.mapsHub ? 'hub' : '',
     query.snowHub ? 'snow-hub' : '',
     query.snowTab ? 'snow-tab' : '',
-    query.defaultOffice ?? 'BTV',
-    query.showMaineRegional ? 'maine' : '',
+    query.place ? `place-${query.place.office}-${query.place.state}-${query.place.lat.toFixed(2)}-${query.place.lon.toFixed(2)}` : '',
+    query.place ? '' : (query.defaultOffice ?? 'BTV'),
+    query.place ? '' : (query.showMaineRegional ? 'maine' : ''),
   ].filter(Boolean);
 }
 

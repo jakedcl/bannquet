@@ -8,10 +8,11 @@ test('official map catalog ids are unique', () => {
   assert.equal(new Set(ids).size, ids.length);
 });
 
-test('every map product has official product name and description', () => {
+test('every map product has official product name, description, and coverage', () => {
   for (const row of MAP_PRODUCTS) {
     assert.ok(row.officialProductName.trim(), `${row.id} missing officialProductName`);
     assert.ok(row.description.trim(), `${row.id} missing description`);
+    assert.ok(row.coverage, `${row.id} missing coverage`);
     const fromTable = honestyForProductId(row.id);
     assert.equal(row.officialProductName, fromTable.officialProductName);
     assert.equal(row.description, fromTable.description);
