@@ -16,6 +16,10 @@
 
 
 
+.maplibregl-popup.bnqt-popup {
+  z-index: 50000;
+}
+
 .maplibregl-popup.bnqt-popup .maplibregl-popup-content {
   background: var(--color-surface-gray);
   border: var(--border-bevel) outset var(--color-bevel);

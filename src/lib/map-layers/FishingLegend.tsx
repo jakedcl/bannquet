@@ -77,11 +77,11 @@ export function FishingLegend() {
 
   if (compact) {
     return (
-      <details className="ui-panel max-w-[12.5rem] rounded-panel bg-surface/90 px-2 py-1.5 shadow-panel">
-        <summary className="cursor-pointer list-none text-caption font-bold uppercase text-ink [&::-webkit-details-marker]:hidden">
+      <details className="ui-panel flex max-h-[min(52vh,22rem)] max-w-[12.5rem] flex-col overflow-hidden rounded-panel bg-surface/90 px-2 py-1.5 shadow-panel">
+        <summary className="cursor-pointer shrink-0 list-none text-caption font-bold uppercase text-ink [&::-webkit-details-marker]:hidden">
           Legend
         </summary>
-        <div className="mt-1.5 border-t border-hairline pt-1.5">
+        <div className="mt-1.5 min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-hairline pt-1.5">
           <LegendList />
         </div>
       </details>

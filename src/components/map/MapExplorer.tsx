@@ -369,7 +369,7 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
               </p>
             ) : null}
             {basemap === 'fishing' ? (
-              <div className="pointer-events-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel">
+              <div className="pointer-events-auto hidden max-h-[min(40vh,14rem)] overflow-y-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel md:block">
                 <FishingBasemapNote />
               </div>
             ) : null}
