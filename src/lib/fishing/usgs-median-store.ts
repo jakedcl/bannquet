@@ -5,15 +5,7 @@ import { getDb, isDatabaseConfigured } from '@/db';
 import { usgsFlowMedianSnapshots } from '@/db/schema';
 import { easternMonthDay, fetchDailyMedians } from '@/lib/fishing/daily-stats';
 import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
-
-export function pickSiteMedians(stored: Record<string, number>, sites: string[]): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const site of sites) {
-    const value = stored[site];
-    if (value != null && Number.isFinite(value)) out[site] = value;
-  }
-  return out;
-}
+import { pickSiteMedians } from '@/lib/fishing/usgs-median-pick';
 
 export async function readStoredFlowMedians(
   month: number,
