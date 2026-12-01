@@ -3,10 +3,12 @@ import test from 'node:test'
 import {
   buildCtWaterRows,
   buildLakeRows,
+  buildMeDashboardWaterRows,
   buildNyDecWaterRows,
   buildNyStockingRows,
   FISHING_WATER_TYPE_LABEL,
 } from '@/lib/fishing/fishing-waters'
+import type { MeDashboardRow } from '@/lib/fishing/me-waters-dashboard'
 import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
@@ -98,6 +100,32 @@ test('CT coastal rows use coastal_access type with coordinates', () => {
   assert.equal(row.type, 'coastal_access')
   assert.equal(FISHING_WATER_TYPE_LABEL.coastal_access, 'Coastal access')
   assert.equal(row.lon, -72.52)
+})
+
+test('ME GIS kinds use table labels', () => {
+  const row: MeDashboardRow = {
+    id: 'mef-fish_consumption_advisory-1',
+    kind: 'fish_consumption_advisory',
+    name: 'PFAS advisory',
+    water: null,
+    county: null,
+    town: null,
+    lat: 44.0,
+    lon: -70.0,
+    description: null,
+    status: 'Do not eat fish from this area',
+    species: null,
+    stockingInfo: null,
+    regsText: null,
+    accessType: null,
+    href: 'https://example.com',
+    sourceName: 'Maine PFAS Do Not Eat Advisory Area',
+    sourceHref: 'https://example.com',
+    sourceNote: 'PFAS note',
+  }
+  const [built] = buildMeDashboardWaterRows([row])
+  assert.equal(built.type, 'fish_consumption_advisory')
+  assert.equal(FISHING_WATER_TYPE_LABEL.fish_consumption_advisory, 'Fish advisory')
 })
 
 test('geometry helper picks midpoint on a line', () => {

@@ -11,6 +11,7 @@ import {
 } from '@/lib/fishing/freshwater-states'
 import {
   buildLakeRows,
+  buildMeDashboardWaterRows,
   buildMeStockingRows,
   buildNhWaterRows,
   buildMaWaterRows,
@@ -27,6 +28,7 @@ import {
 } from '@/lib/fishing/fishing-waters'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { MeDashboardRow } from '@/lib/fishing/me-waters-dashboard'
 import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep'
 import type { MaDashboardRow } from '@/lib/fishing/ma-waters'
 import type { NhDashboardRow } from '@/lib/fishing/nh-waters'
@@ -63,6 +65,7 @@ export type FreshwaterTableKind =
   | 'Family-friendly fishing'
   | 'Fish & wildlife facility'
   | 'Coastal access'
+  | 'Fish advisory'
   | 'Link'
 
 export type FreshwaterLayout = 'summary' | FreshwaterTableKind
@@ -207,7 +210,7 @@ export function freshwaterLayout(state: FreshwaterStateFilter, tab: FreshwaterTa
   if (tab === 'lakes' && (state === 'ma' || state === 'vt')) return 'summary'
   if (tab === 'lakes') return 'Lake'
   if (tab === 'stocking') return 'Stocking'
-  if (tab === 'rivers' && (state === 'ny' || state === 'ma' || state === 'pa' || state === 'vt' || state === 'ct')) return 'summary'
+  if (tab === 'rivers' && (state === 'ny' || state === 'ma' || state === 'pa' || state === 'vt' || state === 'ct' || state === 'me')) return 'summary'
   return 'River'
 }
 
@@ -217,6 +220,7 @@ export type FreshwaterSources = {
   nyStocking: ActualStocking[]
   meStocking: MaineStockingRow[]
   nyDec: NyDecDashboardRow[]
+  meDashboard: MeDashboardRow[]
   nhWaters: NhDashboardRow[]
   ctDeep: CtDashboardRow[]
   paPfbc: PaPfbcDashboardRow[]
@@ -264,6 +268,7 @@ function tabIncludesType(tab: FreshwaterTab, type: FishingWaterType): boolean {
       || type === 'special_regulation_lake'
       || type === 'restricted_lake'
       || type === 'family_fishing'
+      || type === 'wild_trout'
     )
   }
   if (tab === 'stocking') {
@@ -344,9 +349,19 @@ export function assembleFreshwaterRows(
     sourceLinks.push(...(STOCKING_LINKS.ny ?? []))
   }
 
+  const meDashboardLoaded =
+    sources.meDashboard.length > 0 && (state === 'all' || state === 'me')
+  if (meDashboardLoaded && (tab === 'all' || tab === 'lakes')) {
+    waters.push(...buildMeDashboardWaterRows(sources.meDashboard))
+  }
+
   const meStocked = sources.meStocking.length > 0 && (state === 'all' || state === 'me')
   if (meStocked && (tab === 'all' || tab === 'stocking')) {
-    waters.push(...buildMeStockingRows(sources.meStocking, (name, county) => locate(name, county, 'me')))
+    waters.push(
+      ...buildMeStockingRows(sources.meStocking, (name, county) => locate(name, county, 'me')).filter(
+        (row) => row.lat != null && row.lon != null,
+      ),
+    )
     sourceLinks.push(...(STOCKING_LINKS.me ?? []))
   }
 
@@ -418,6 +433,8 @@ export function assembleFreshwaterRows(
   const nyLakesLoaded = nyLakes && sources.lakes.length > 0
   const nyStockLoaded = nyStocked
   const meStockLoaded = meStocked
+  const meLakesLoaded =
+    meDashboardLoaded && sources.meDashboard.some((row) => row.kind === 'wild_trout' || row.kind === 'boat_launch')
   const nhLakesLoaded = nhLoaded && sources.nhWaters.some((row) => row.kind === 'lake')
   const nhStockLoaded = nhLoaded && sources.nhWaters.some((row) => row.kind === 'stocking')
   const maGisLoaded = sources.ma.length > 0
@@ -445,6 +462,7 @@ export function assembleFreshwaterRows(
       && !(code === 'vt' && vtGisLoaded)
       && !(code === 'pa' && paLakesLoaded)
       && !(code === 'ct' && ctLakesLoaded)
+      && !(code === 'me' && meLakesLoaded)
     ) {
       for (const [index, link] of (LAKE_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Lake', link, index))
@@ -511,6 +529,16 @@ function catalogPlaces(sources: FreshwaterSources): WaterPlace[] {
       name: row.water ?? row.name,
       county: row.county,
       state: 'vt',
+      lat: row.lat,
+      lon: row.lon,
+    })
+  }
+  for (const row of sources.meDashboard) {
+    const name = row.water ?? row.name
+    places.push({
+      name,
+      county: row.county,
+      state: 'me',
       lat: row.lat,
       lon: row.lon,
     })

@@ -74,6 +74,7 @@ test('all states and all types share one list, with links where a state has no t
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    meDashboard: [],
     nhWaters: [],
     ctDeep: [],
     ma: [],
@@ -87,7 +88,7 @@ test('all states and all types share one list, with links where a state has no t
   assert.ok(kinds.includes('NY:River:Beaver Kill at Cooks Falls'))
   assert.ok(kinds.includes('NY:Lake:Ashokan Reservoir'))
   assert.ok(kinds.includes('NY:Stocking:Esopus Creek'))
-  assert.ok(kinds.includes('ME:Stocking:Abol P'))
+  assert.equal(kinds.includes('ME:Stocking:Abol P'), false)
   assert.ok(listing.rows.some((row) => row.stateCode === 'vt' && row.kind === 'Lake' && row.external && row.href))
   assert.ok(listing.rows.some((row) => row.stateCode === 'nj' && row.kind === 'Stocking' && row.external))
   assert.equal(listing.rows.some((row) => row.stateCode === 'ny' && row.kind === 'Stocking' && row.external), false)
@@ -115,6 +116,7 @@ test('all states and all types share one list, with links where a state has no t
   assert.equal(freshwaterLayout('pa', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'lakes'), 'Lake')
   assert.equal(freshwaterLayout('me', 'stocking'), 'Stocking')
+  assert.equal(freshwaterLayout('me', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ct', 'rivers'), 'summary')
 })
 
@@ -143,6 +145,7 @@ test('Connecticut GIS rows replace stocking PDF link when loaded', () => {
     nyStocking: [],
     meStocking: [],
     nyDec: [],
+    meDashboard: [],
     nhWaters: [],
     ctDeep: [ctStream],
     ma: [],
@@ -189,6 +192,7 @@ test('NH lakes tab uses GIS rows instead of link-only placeholders', () => {
     nyStocking: [],
     meStocking: [],
     nyDec: [],
+    meDashboard: [],
     nhWaters: [nhLake],
     ctDeep: [],
     ma: [],
@@ -202,13 +206,13 @@ test('NH lakes tab uses GIS rows instead of link-only placeholders', () => {
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], parking: [], vt: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], meDashboard: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], parking: [], vt: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], parking: [], vt: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], meDashboard: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], parking: [], vt: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
 })
@@ -240,6 +244,7 @@ test('Pennsylvania PFBC rows appear on state filters and drop link-only stocking
     nyStocking: [],
     meStocking: [],
     nyDec: [],
+    meDashboard: [],
     nhWaters: [],
     ctDeep: [],
     ma: [],
@@ -264,6 +269,7 @@ test('a chosen state and type leave the other lists out', () => {
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    meDashboard: [],
     nhWaters: [],
     ctDeep: [],
     ma: [],
@@ -299,6 +305,7 @@ test('map points come from the water itself or one same-state name match', () =>
     ],
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
+    meDashboard: [],
     nhWaters: [],
     ctDeep: [],
     ma: [],
@@ -317,7 +324,7 @@ test('map points come from the water itself or one same-state name match', () =>
   assert.equal(listing.rows.find((row) => row.id === 'ny-stock-long-w')?.lat, 43.68)
   assert.equal(listing.rows.find((row) => row.id === 'ny-stock-long-open')?.lat, null)
   assert.equal(listing.rows.find((row) => row.name === 'No Such Pond')?.lat, null)
-  assert.equal(listing.rows.find((row) => row.stateCode === 'me' && row.name === 'Ashokan Reservoir')?.lat, null)
+  assert.equal(listing.rows.some((row) => row.stateCode === 'me' && row.name === 'Ashokan Reservoir'), false)
   assert.equal(listing.rows.find((row) => row.name === 'Mirror Lake')?.lat, 44.2)
   assert.equal(listing.rows.find((row) => row.name === 'Hidden Pond')?.lat, null)
 
@@ -330,4 +337,48 @@ test('map points come from the water itself or one same-state name match', () =>
   const stocked = assembleFreshwaterRows('ny', 'stocking', sources)
   assert.equal(stocked.rows.every((row) => row.kind === 'Stocking'), true)
   assert.equal(stocked.rows.find((row) => row.name === 'Ashokan Reservoir')?.lat, 41.95)
+})
+
+test('Maine GIS layers appear on the ME all view with coordinates', () => {
+  const meDashboard: import('@/lib/fishing/me-waters-dashboard').MeDashboardRow[] = [
+    {
+      id: 'mef-boat_launch-1',
+      kind: 'boat_launch',
+      name: 'Moosehead Lake boat launch',
+      water: 'Moosehead Lake',
+      county: 'Piscataquis',
+      town: 'Greenville',
+      lat: 45.5,
+      lon: -69.6,
+      description: null,
+      status: 'Freshwater',
+      species: null,
+      stockingInfo: null,
+      regsText: null,
+      accessType: 'Gravel',
+      href: 'https://www.maine.gov/ifw/fishing-boating/fishing/',
+      sourceName: 'Maine GeoLibrary boat launches',
+      sourceHref: 'https://example.com',
+      sourceNote: 'Maine GeoLibrary',
+    },
+  ]
+  const listing = assembleFreshwaterRows('me', 'all', {
+    gauges: [
+      gauge({ site: '01054200', name: 'PENOBSCOT RIVER AT WEST ENFIELD ME', state: 'Maine', region: 'Maine', lat: 45.1, lon: -68.5 }),
+    ],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    meDashboard,
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [],
+    parking: [],
+    vt: [],
+    stockingYear: null,
+  })
+  assert.ok(listing.rows.some((row) => row.id.startsWith('mef-boat_launch') && row.lat === 45.5))
+  assert.ok(listing.rows.some((row) => row.kind === 'River'))
 })
