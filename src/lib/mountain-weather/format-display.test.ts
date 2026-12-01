@@ -24,10 +24,10 @@ test('USNO 24-hour clock reads as 12-hour time', () => {
 test('grid elevation note says how far the place is above the forecast cell', () => {
   assert.equal(
     gridElevationNote(5650, 6288, false),
-    'Forecast is for 5,650 ft. The summit is 638 ft higher, so expect about 2° colder.',
+    'NWS grid elevation is 5,650 ft. The summit is 638 ft higher (6,288 ft).',
   );
-  assert.equal(gridElevationNote(1200, 1030, true), 'Forecast is for 1,200 ft, close to this spot (1,030 ft).');
-  assert.equal(gridElevationNote(2000, 1000, true), 'Forecast is for 2,000 ft. This spot is 1,000 ft lower, so expect about 4° warmer.');
+  assert.equal(gridElevationNote(1200, 1030, true), 'NWS grid elevation is 1,200 ft, close to this spot (1,030 ft).');
+  assert.equal(gridElevationNote(2000, 1000, true), 'NWS grid elevation is 2,000 ft. This spot is 1,000 ft lower (1,000 ft).');
   assert.equal(gridElevationNote(null, 6288, false), null);
 });
 

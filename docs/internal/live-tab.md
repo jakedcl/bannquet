@@ -77,7 +77,7 @@ npx tsx scripts/mountain-weather/report-place-stations.ts > docs/internal/live-t
 
 - **New England Compass wind is in tenths of a metre per second**, not mph. The reader had shown the raw number as mph (Franconia Notch read "109 mph" beside a 50 mph NWS gust). Compared on 2026-12-01 with the same 18 New Hampshire stations on IEM, which states its units: Compass 112 at Franconia Notch is 11.2 m/s (25 mph) and IEM had 21 kt; 17 of 18 agreed within rounding. It is now converted to mph (`parse/compass-ess-units.ts`, with a test). Temperatures and pressure in the same feed were already read as tenths.
 - **The same road station through two feeds.** Compass "93 S 108.2 RWIS - LaFayette" and NWS "Franconia Notch (I-93)" (NHFN1) look like the same NHDOT station (both 2.2 mi from Lafayette). This is the duplicate the road-station work must resolve: one station, one primary route per measurement.
-- **The forecast header calculates.** The place header says, for example, "Forecast is for 3,579 ft. The summit is 1,670 ft higher, so expect about 6° colder." That is a calculation from elevation, on the Forecast side (not the Live tab). It is on the audit list with the forecast feels-like (switch to NWS apparent temperature).
+- **Forecast elevation note:** The place header names the NWS grid elevation and how far the summit or base is above or below it. It does not guess how much colder or warmer that implies.
 
 ## Why it works this way
 

@@ -33,23 +33,20 @@ export function formatClock12(clock: string | null | undefined): string | null {
   return `${h % 12 === 0 ? 12 : h % 12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
-/** Standard-atmosphere cooling, about 3.5°F per 1,000 ft. A rule of thumb, said as "about". */
-const LAPSE_F_PER_FT = 3.5 / 1000;
-
 /**
- * The NWS grid cell has one elevation; the place may sit above or below it. Says so in plain
- * words: "Forecast is for 5,650 ft. The summit is 638 ft higher, so expect about 2° colder."
+ * The NWS grid cell has one elevation; the place may sit above or below it.
+ * States only elevations NWS publishes and the catalog lists — no lapse-rate guesses.
  */
 export function gridElevationNote(gridFt: number | null | undefined, placeFt: number | null | undefined, isBase: boolean): string | null {
   if (gridFt == null || !Number.isFinite(gridFt)) return null;
   const grid = `${Math.round(gridFt).toLocaleString('en-US')} ft`;
-  if (placeFt == null || !Number.isFinite(placeFt)) return `Forecast is for ${grid}.`;
+  if (placeFt == null || !Number.isFinite(placeFt)) return `NWS grid elevation is ${grid}.`;
   const what = isBase ? 'This spot' : 'The summit';
+  const place = `${Math.round(placeFt).toLocaleString('en-US')} ft`;
   const diff = Math.round(placeFt - gridFt);
-  const degrees = Math.round(Math.abs(diff) * LAPSE_F_PER_FT);
-  if (Math.abs(diff) < 300 || degrees === 0) return `Forecast is for ${grid}, close to ${what.toLowerCase()} (${Math.round(placeFt).toLocaleString('en-US')} ft).`;
+  if (Math.abs(diff) < 300) return `NWS grid elevation is ${grid}, close to ${what.toLowerCase()} (${place}).`;
   const higher = diff > 0;
-  return `Forecast is for ${grid}. ${what} is ${Math.abs(diff).toLocaleString('en-US')} ft ${higher ? 'higher' : 'lower'}, so expect about ${degrees}° ${higher ? 'colder' : 'warmer'}.`;
+  return `NWS grid elevation is ${grid}. ${what} is ${Math.abs(diff).toLocaleString('en-US')} ft ${higher ? 'higher' : 'lower'} (${place}).`;
 }
 
 /** "PRESIDENTIAL RANGE FORECAST AREA" -> "Presidential Range Forecast Area"; mixed case is left alone. */
