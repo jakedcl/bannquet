@@ -4,10 +4,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { PinKind } from '@/lib/pin-kinds';
-import { ADK_IMPORT_SOURCE, ADK_IMPORT_TYPE_LABELS, adkImportTypeLabel } from '@/lib/adk-pins/constants';
+import { PIN_KIND_LABELS, type PinKind } from '@/lib/pin-kinds';
 
-export { ADK_IMPORT_SOURCE, ADK_IMPORT_TYPE_LABELS, adkImportTypeLabel } from '@/lib/adk-pins/constants';
+export const ADK_IMPORT_SOURCE = 'adk-import';
 
 export type AdkDeepMatchRow = {
   pinId: string;
@@ -96,11 +95,15 @@ export function readAdkDeepMatchCsv(csvText: string): AdkDeepMatchRow[] {
   return rows;
 }
 
+function defaultTitle(csvType: string): string {
+  const kind = ADK_TYPE_TO_KIND[csvType];
+  return kind ? PIN_KIND_LABELS[kind] : 'Pin';
+}
+
 function pinTitle(row: AdkDeepMatchRow): string {
   const trimmed = row.name.trim();
   if (trimmed && trimmed.toLowerCase() !== 'no name') return trimmed;
-  const label = adkImportTypeLabel(row.type);
-  return label || 'Pin';
+  return defaultTitle(row.type);
 }
 
 function pinNote(row: AdkDeepMatchRow): string | null {
@@ -140,10 +143,10 @@ export function loadAdkImportPlan(repoRoot = process.cwd()): { pins: AdkImportPi
   return adkRowsToImport(rows);
 }
 
-export function countAdkImportsByType(pins: readonly AdkImportPin[]): Record<string, number> {
+export function countAdkImportsByPinKind(pins: readonly AdkImportPin[]): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const pin of pins) {
-    const label = adkImportTypeLabel(pin.importType);
+    const label = PIN_KIND_LABELS[pin.kind];
     counts[label] = (counts[label] ?? 0) + 1;
   }
   return counts;
@@ -156,7 +159,7 @@ export function sqlEscape(value: string): string {
 /** Hand-run INSERT batch; user id resolved by handle at execution time. */
 export function buildAdkImportSql(pins: readonly AdkImportPin[], handle = 'jakedcl'): string {
   const lines = [
-    '-- One-time adkmap pin import. Apply after drizzle/0032_pins_adk_import.sql on preview, then main at merge.',
+    '-- One-time adkmap pin import. Apply after drizzle/0033_pins_adk_import.sql on preview, then main at merge.',
     '-- Idempotent: ON CONFLICT (source, external_id) DO NOTHING.',
     `DO $$`,
     `DECLARE owner_id text;`,
@@ -169,7 +172,7 @@ export function buildAdkImportSql(pins: readonly AdkImportPin[], handle = 'jaked
   for (const pin of pins) {
     const note = pin.note ? `'${sqlEscape(pin.note)}'` : 'NULL';
     lines.push(
-      `  INSERT INTO pins (kind, point, title, note, created_by, source, external_id, import_type)`,
+      `  INSERT INTO pins (kind, point, title, note, created_by, source, external_id)`,
       `  VALUES (`,
       `    '${pin.kind}'::pin_kind,`,
       `    ST_SetSRID(ST_MakePoint(${pin.lng}, ${pin.lat}), 4326)::geography,`,
@@ -177,8 +180,7 @@ export function buildAdkImportSql(pins: readonly AdkImportPin[], handle = 'jaked
       `    ${note},`,
       `    owner_id,`,
       `    '${ADK_IMPORT_SOURCE}',`,
-      `    '${sqlEscape(pin.externalId)}',`,
-      `    '${sqlEscape(pin.importType)}'`,
+      `    '${sqlEscape(pin.externalId)}'`,
       `  ) ON CONFLICT (source, external_id) WHERE source IS NOT NULL AND external_id IS NOT NULL DO NOTHING;`,
     );
   }

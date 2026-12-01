@@ -134,11 +134,9 @@ export const pins = pgTable(
     note: text('note'),
     visitedOn: date('visited_on'),
     createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
-    /** e.g. adk-import — powers map legend toggle and bulk delete. */
+    /** e.g. adk-import — idempotent import and bulk delete only. */
     source: text('source'),
     externalId: text('external_id'),
-    /** Original adkmap layer key when source is set (map sub-groups). */
-    importType: text('import_type'),
     createdAt,
   },
   (table) => [

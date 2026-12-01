@@ -6,7 +6,7 @@
  * Write preview DB:  npx tsx scripts/import-adk-pins.ts --write --handle jakedcl
  * Emit SQL only:    npx tsx scripts/import-adk-pins.ts --sql data/adk-pins/import.sql
  *
- * Apply drizzle/0032_pins_adk_import.sql by hand before --write or running import.sql.
+ * Apply drizzle/0033_pins_adk_import.sql by hand before --write or running import.sql.
  * After import, delete this script and data/adk-pins/import.sql if you want a lean repo.
  */
 import { writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ import { closeDb, getDb, isDatabaseConfigured } from '@/db';
 import {
   ADK_IMPORT_SOURCE,
   buildAdkImportSql,
-  countAdkImportsByType,
+  countAdkImportsByPinKind,
   loadAdkImportPlan,
   type AdkImportPin,
 } from '@/lib/adk-pins-import';
@@ -45,7 +45,7 @@ async function findUserId(handle: string): Promise<string | null> {
 
 async function insertPin(userId: string, pin: AdkImportPin): Promise<boolean> {
   const inserted = await getDb().execute(sql`
-    insert into pins (kind, point, title, note, created_by, source, external_id, import_type)
+    insert into pins (kind, point, title, note, created_by, source, external_id)
     values (
       ${pin.kind}::pin_kind,
       ST_SetSRID(ST_MakePoint(${pin.lng}, ${pin.lat}), 4326)::geography,
@@ -53,8 +53,7 @@ async function insertPin(userId: string, pin: AdkImportPin): Promise<boolean> {
       ${pin.note},
       ${userId},
       ${ADK_IMPORT_SOURCE},
-      ${pin.externalId},
-      ${pin.importType}
+      ${pin.externalId}
     )
     on conflict (source, external_id) where source is not null and external_id is not null
     do nothing
@@ -67,7 +66,7 @@ async function insertPin(userId: string, pin: AdkImportPin): Promise<boolean> {
 async function main() {
   const { write, handle, sqlOut } = args();
   const { pins, skipped } = loadAdkImportPlan();
-  const byType = countAdkImportsByType(pins);
+  const byType = countAdkImportsByPinKind(pins);
 
   console.log(`[adk-pins] import candidates=${pins.length}`);
   console.log(`[adk-pins] by type: ${[...Object.entries(byType)].map(([k, n]) => `${k} ${n}`).join(', ')}`);

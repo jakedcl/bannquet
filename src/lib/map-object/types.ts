@@ -26,10 +26,6 @@ export type MapObject = {
   linkOnly: boolean;
   updatedAt: string | null;
   owner?: MapObjectOwner;
-  /** pins.source when set (e.g. adk-import). */
-  pinImportSource?: string | null;
-  /** Friendly label for import_type (Old adk pins sub-groups). */
-  adkTypeLabel?: string | null;
 };
 
 export type MapLegendGroupId = string;

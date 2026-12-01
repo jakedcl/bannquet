@@ -52,31 +52,3 @@ test('legend groups carry counts and respect filters', () => {
   const offPhotos = toggleCommunityLegendFilter(emptyFilters, 'photos');
   assert.deepEqual(offPhotos.kinds, ['photo']);
 });
-
-test('old adk pins get their own legend group and sub-types', () => {
-  const points: MapFeatureCollection = {
-    type: 'FeatureCollection',
-    features: [
-      {
-        type: 'Feature',
-        geometry: { type: 'Point', coordinates: [-74, 44] },
-        properties: {
-          kind: 'pin',
-          title: 'Lookout',
-          category: 'View',
-          href: '/pins/adk1',
-          who: 'Jake',
-          importSource: 'adk-import',
-          importType: 'viewpoints',
-          adkTypeLabel: 'Viewpoint',
-        },
-      },
-    ],
-  };
-  const objects = communityMapObjectsFromGeoJson(points, LINES);
-  assert.equal(communityLegendId(objects[0]!), 'adk-pin:Viewpoint');
-  const legend = communityLegendGroupsFromFilters(objects, emptyFilters);
-  const adk = legend.find((row) => row.id === 'adk-pins');
-  assert.equal(adk?.count, 1);
-  assert.equal(adk?.label, 'Old adk pins');
-});

@@ -1,6 +1,5 @@
 import { type MapFeatureCollection } from '@/lib/posts';
 import { ACTIVITY_META, isActivity, mapColorForActivity, type Activity } from '@/lib/activities';
-import { ADK_IMPORT_SOURCE, adkImportTypeLabel } from '@/lib/adk-pins/constants';
 import { NEUTRAL_PIN_COLOR } from '@/lib/map';
 import type { MapObject, MapObjectGeometry } from './types';
 
@@ -54,12 +53,6 @@ export function communityMapObjectsFromGeoJson(
     const [lng, lat] = feature.geometry.coordinates;
     const activity = str(props.activity);
     const pinKind = kind === 'pin' ? str(props.category) : null;
-    const pinImportSource = kind === 'pin' ? str(props.importSource) : null;
-    const rawImportType = kind === 'pin' ? str(props.importType) : null;
-    const adkTypeLabel =
-      pinImportSource === ADK_IMPORT_SOURCE && rawImportType
-        ? (str(props.adkTypeLabel) ?? adkImportTypeLabel(rawImportType))
-        : null;
     const ownerLabel = str(props.who) ?? 'Friend';
 
     let locationKind: MapObject['locationKind'] = 'point';
@@ -93,8 +86,6 @@ export function communityMapObjectsFromGeoJson(
       linkOnly,
       updatedAt: str(props.date),
       owner: { id: ownerLabel, label: ownerLabel },
-      pinImportSource,
-      adkTypeLabel,
     });
   }
 

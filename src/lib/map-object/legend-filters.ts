@@ -1,11 +1,5 @@
 import type { ExploreFilters, ItemKind } from '@/lib/map-explore';
-import {
-  toggleAdkPinTypeFilter,
-  toggleGroupFilter,
-  toggleHideAdkPins,
-  toggleKindFilter,
-  togglePinKindFilter,
-} from '@/lib/map-explore';
+import { toggleGroupFilter, toggleKindFilter, togglePinKindFilter } from '@/lib/map-explore';
 import { MAP_GROUPS, type MapGroup } from '@/lib/activities';
 import type { MapLegendGroupId } from './types';
 
@@ -43,8 +37,6 @@ export function exploreFiltersFromLegendEnabled(enabled: ReadonlySet<MapLegendGr
     kinds: noKinds ? [] : kinds,
     groups,
     pinKinds,
-    hideAdkPins: false,
-    adkPinTypes: [],
     query: '',
   };
 }
@@ -67,19 +59,6 @@ export function toggleCommunityLegendFilter(filters: ExploreFilters, id: MapLege
     }
     return togglePinKindFilter(filters, pinKind);
   }
-  if (id === 'adk-pins') {
-    if (filters.kinds.length === 0) {
-      return { ...filters, kinds: ['pin'], hideAdkPins: true };
-    }
-    return toggleHideAdkPins(filters);
-  }
-  if (id.startsWith('adk-pin:')) {
-    const label = id.slice('adk-pin:'.length);
-    if (filters.kinds.length === 0) {
-      return { ...filters, kinds: ['pin'], adkPinTypes: [label] };
-    }
-    return toggleAdkPinTypeFilter(filters, label);
-  }
   return filters;
 }
 
@@ -95,10 +74,6 @@ export function legendEnabledFromExploreFilters(filters: ExploreFilters): Set<Ma
   if (filters.kinds.includes('pin')) {
     enabled.add('pins');
     for (const kind of filters.pinKinds) enabled.add(`pin:${kind}`);
-    if (!filters.hideAdkPins) {
-      enabled.add('adk-pins');
-      for (const label of filters.adkPinTypes) enabled.add(`adk-pin:${label}`);
-    }
   }
   return enabled;
 }
