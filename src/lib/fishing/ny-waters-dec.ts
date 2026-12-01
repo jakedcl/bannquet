@@ -53,7 +53,7 @@ function nameFrom(props: Record<string, unknown>, fields: string[], fallback: st
   return fallback
 }
 
-async function fetchNyDecDashboardRows(): Promise<NyDecDashboardRow[]> {
+export async function fetchNyDecDashboardRows(): Promise<NyDecDashboardRow[]> {
   const bbox = parseBackcountryBbox(NY_WATERS_DASHBOARD_BBOX)
   if (!bbox) return []
   const tuning = { zoom: 10, bbox }

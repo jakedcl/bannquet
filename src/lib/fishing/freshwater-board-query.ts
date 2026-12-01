@@ -40,6 +40,8 @@ export type FreshwaterSummaryWireRow = Pick<
   | 'external'
   | 'photoHref'
   | 'usgsHref'
+  | 'lat'
+  | 'lon'
 >;
 
 export function slimFreshwaterRow(row: FreshwaterRow): FreshwaterSummaryWireRow {
@@ -59,7 +61,15 @@ export function slimFreshwaterRow(row: FreshwaterRow): FreshwaterSummaryWireRow 
     external: row.external,
     photoHref: row.photoHref,
     usgsHref: row.usgsHref,
+    lat: row.lat,
+    lon: row.lon,
   };
+}
+
+export function isFullFreshwaterRow(
+  row: FreshwaterRow | FreshwaterSummaryWireRow,
+): row is FreshwaterRow {
+  return 'flow' in row;
 }
 
 export function wireRowToFreshwaterRow(row: FreshwaterSummaryWireRow): FreshwaterRow {
@@ -90,8 +100,8 @@ export function wireRowToFreshwaterRow(row: FreshwaterSummaryWireRow): Freshwate
     when: null,
     number: null,
     numberSort: null,
-    lat: null,
-    lon: null,
+    lat: row.lat,
+    lon: row.lon,
     stockingInfo: row.stockingInfo,
     regsText: row.regsText,
     description: null,
@@ -113,6 +123,19 @@ export function freshwaterSearchHaystack(
     .filter((part) => part && part.trim())
     .join(' ')
     .toLowerCase();
+}
+
+export function filterBoardRows(
+  rows: (FreshwaterRow | FreshwaterSummaryWireRow)[],
+  q: string,
+  kind: string,
+): (FreshwaterRow | FreshwaterSummaryWireRow)[] {
+  const needle = q.trim().toLowerCase();
+  return rows.filter((row) => {
+    if (kind !== 'all' && row.kind !== kind) return false;
+    if (!needle) return true;
+    return freshwaterSearchHaystack(row).includes(needle);
+  });
 }
 
 export function filterFreshwaterRows(rows: FreshwaterRow[], q: string, kind: string): FreshwaterRow[] {

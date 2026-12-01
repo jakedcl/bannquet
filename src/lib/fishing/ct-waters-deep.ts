@@ -84,7 +84,7 @@ function speciesFromMgt(props: Record<string, unknown>): string | null {
   return mgt
 }
 
-async function fetchCtDashboardRows(): Promise<CtDashboardRow[]> {
+export async function fetchCtDashboardRows(): Promise<CtDashboardRow[]> {
   const bbox = parseBackcountryBbox(CT_WATERS_DASHBOARD_BBOX)
   if (!bbox) return []
   const tuning = { zoom: 10, bbox }

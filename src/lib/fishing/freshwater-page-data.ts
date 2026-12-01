@@ -1,14 +1,11 @@
-import { unstable_cache } from 'next/cache';
 import { easternDate } from '@/lib/fishing/clock';
 import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats';
 import { withVerdicts } from '@/lib/fishing/flow-verdict';
+import { rowsAfterPagination, rowsForBoardCache } from '@/lib/fishing/freshwater-board-cache';
 import {
-  filterFreshwaterRows,
+  filterBoardRows,
   paginateRows,
   readFreshwaterBoardQuery,
-  shouldSlimRows,
-  slimFreshwaterRow,
-  uniqueKinds,
   wireRowToFreshwaterRow,
   type FreshwaterBoardQuery,
   type FreshwaterSummaryWireRow,
@@ -37,8 +34,6 @@ import type { GaugeView } from '@/lib/fishing/readings';
 import { loadActualStocking, loadMaineStocking, type ActualStocking } from '@/lib/fishing/stocking';
 import { TROUT_CHECKED, TROUT_SOURCE, troutStreamStatus } from '@/lib/fishing/trout';
 import { loadMountainGauges } from '@/lib/fishing/usgs';
-
-const BOARD_CACHE_SECONDS = 3600;
 
 export type FreshwaterBoardPayload = {
   layout: FreshwaterLayout;
@@ -89,17 +84,13 @@ export async function loadFreshwaterBoard(
   query: FreshwaterBoardQuery,
 ): Promise<FreshwaterBoardPayload> {
   const base = state === 'all'
-    ? await loadCachedAllBoard(tab)
-    : await loadCachedSlice(state, tab);
+    ? await buildAllBoardSlice(tab)
+    : await buildSlice(state, tab);
 
-  const filtered = filterFreshwaterRows(base.rows as FreshwaterRow[], query.q, query.kind);
-  const kinds = uniqueKinds(base.rows as FreshwaterRow[]);
+  const filtered = filterBoardRows(base.rows, query.q, query.kind);
+  const kinds = [...new Set(base.rows.map((row) => row.kind))].sort((a, b) => a.localeCompare(b));
   const page = paginateRows(filtered, query.offset, query.limit);
-
-  const slim = shouldSlimRows(base.layout);
-  const rows = slim
-    ? page.map((row) => slimFreshwaterRow(row))
-  : page;
+  const rows = rowsAfterPagination(base.layout, page);
 
   return {
     layout: base.layout,
@@ -125,12 +116,6 @@ export function hydrateWireRows(rows: FreshwaterRow[] | FreshwaterSummaryWireRow
   return (rows as FreshwaterSummaryWireRow[]).map(wireRowToFreshwaterRow);
 }
 
-const loadCachedAllBoard = unstable_cache(
-  async (tab: FreshwaterTab) => buildAllBoardSlice(tab),
-  ['freshwater-board-all-v5'],
-  { revalidate: BOARD_CACHE_SECONDS, tags: ['freshwater-board-all'] },
-);
-
 async function buildAllBoardSlice(tab: FreshwaterTab): Promise<FreshwaterBoardSlice> {
   const now = Date.now();
   const loaded = await loadFreshwater('all', tab, now);
@@ -154,9 +139,10 @@ async function buildAllBoardSlice(tab: FreshwaterTab): Promise<FreshwaterBoardSl
   const showTrout = tab === 'all' || tab === 'rivers';
   const troutStatus = troutStreamStatus(easternDate(now));
 
+  const layout = freshwaterLayout('all', tab);
   return {
-    layout: freshwaterLayout('all', tab),
-    rows: listing.rows,
+    layout,
+    rows: rowsForBoardCache(layout, listing.rows),
     sourceLinks: listing.sourceLinks,
     emptyLinks: listing.emptyLinks,
     trout: showTrout
@@ -169,12 +155,6 @@ async function buildAllBoardSlice(tab: FreshwaterTab): Promise<FreshwaterBoardSl
     parkingTruncated: loaded.parkingTruncated,
   };
 }
-
-const loadCachedSlice = unstable_cache(
-  async (state: FreshwaterState, tab: FreshwaterTab) => buildSlice(state, tab),
-  ['freshwater-board-slice-v4'],
-  { revalidate: BOARD_CACHE_SECONDS, tags: ['freshwater-board-slice'] },
-);
 
 async function buildSlice(state: FreshwaterState, tab: FreshwaterTab): Promise<FreshwaterBoardSlice> {
   const now = Date.now();
@@ -199,9 +179,10 @@ async function buildSlice(state: FreshwaterState, tab: FreshwaterTab): Promise<F
   const showTrout = state === 'ny' && (tab === 'all' || tab === 'rivers');
   const troutStatus = troutStreamStatus(easternDate(now));
 
+  const layout = freshwaterLayout(state, tab);
   return {
-    layout: freshwaterLayout(state, tab),
-    rows: listing.rows,
+    layout,
+    rows: rowsForBoardCache(layout, listing.rows),
     sourceLinks: listing.sourceLinks,
     emptyLinks: listing.emptyLinks,
     trout: showTrout

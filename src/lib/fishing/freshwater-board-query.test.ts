@@ -37,8 +37,8 @@ function row(partial: Partial<FreshwaterRow> & Pick<FreshwaterRow, 'id' | 'name'
     when: null,
     number: null,
     numberSort: null,
-    lat: null,
-    lon: null,
+    lat: partial.lat ?? null,
+    lon: partial.lon ?? null,
     stockingInfo: null,
     regsText: partial.regsText ?? null,
     description: null,
@@ -70,10 +70,14 @@ test('summary wire rows drop heavy fields and round-trip for the table', () => {
   const slim = slimFreshwaterRow(full);
   assert.equal(slim.name, 'ESOPUS CREEK');
   assert.ok(!('flow' in slim));
+  assert.equal(slim.lat, 42);
+  assert.equal(slim.lon, -74);
   const back = wireRowToFreshwaterRow(slim);
   assert.equal(back.name, full.name);
   assert.equal(back.regsText, full.regsText);
   assert.equal(back.county, full.county);
+  assert.equal(back.lat, 42);
+  assert.equal(back.lon, -74);
 });
 
 test('server filter and pagination shrink responses', () => {

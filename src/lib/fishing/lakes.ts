@@ -23,7 +23,7 @@ function coordinate(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null
 }
 
-async function readLakes(): Promise<FishingLake[]> {
+export async function fetchFishingLakes(): Promise<FishingLake[]> {
   const url = new URL('https://data.ny.gov/resource/mw8j-wduf.json')
   url.searchParams.set('$select', 'water,county,acres_mile,fish_speci,boat_launc,comments,point_y,point_x')
   url.searchParams.set('$limit', '1000')
@@ -57,4 +57,4 @@ async function readLakes(): Promise<FishingLake[]> {
   return lakes
 }
 
-export const loadFishingLakes = unstable_cache(readLakes, ['ny-fishing-lakes-v1'], { revalidate: 3600 })
+export const loadFishingLakes = unstable_cache(fetchFishingLakes, ['ny-fishing-lakes-v1'], { revalidate: 3600 })
