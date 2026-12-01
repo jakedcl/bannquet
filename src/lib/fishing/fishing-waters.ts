@@ -1,6 +1,8 @@
 import type { FreshwaterState } from '@/lib/fishing/freshwater-states'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep'
+import { CT_DEEP_FISHING_URL } from '@/lib/fishing/fishing-source-meta'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { ParkingArea } from '@/lib/fishing/pfr'
 import { plainWaterName, type GaugeView } from '@/lib/fishing/readings'
@@ -16,6 +18,7 @@ export type FishingWaterType =
   | 'boat_launch'
   | 'fishing_pier'
   | 'angler_parking'
+  | 'coastal_access'
   | 'link'
 
 export type FishingWaterRow = {
@@ -60,7 +63,13 @@ export const FISHING_WATER_TYPE_LABEL: Record<FishingWaterType, string> = {
   boat_launch: 'Boat launch',
   fishing_pier: 'Fishing pier',
   angler_parking: 'Angler parking',
+  coastal_access: 'Coastal access',
   link: 'Link',
+}
+
+const CT_DEEP_SOURCE = {
+  name: 'CT DEEP GIS',
+  href: CT_DEEP_FISHING_URL,
 }
 
 export type FishingWaterSources = {
@@ -302,6 +311,65 @@ export function buildNyDecWaterRows(dec: NyDecDashboardRow[]): FishingWaterRow[]
       when: null,
       number: null,
       search: haystack(row.name, row.water, row.county, row.town, row.description, row.stockingInfo, row.regsText, label, 'ny', 'dec'),
+    }
+  })
+}
+
+export function buildCtWaterRows(rows: CtDashboardRow[]): FishingWaterRow[] {
+  return rows.map((row) => {
+    let type: FishingWaterType
+    switch (row.kind) {
+      case 'boat_launch':
+        type = 'boat_launch'
+        break
+      case 'stocking_stream':
+        type = 'stocking'
+        break
+      case 'stocked_lake':
+      case 'fma_lake':
+      case 'enhanced_fishing':
+        type = 'lake'
+        break
+      case 'fma_stream':
+        type = 'special_regulation'
+        break
+      case 'coastal_access':
+        type = 'coastal_access'
+        break
+      default:
+        type = 'lake'
+    }
+    return {
+      id: row.id,
+      name: plainWaterName(row.name),
+      state: 'ct',
+      stateLabel: 'CT',
+      county: row.county,
+      town: row.town,
+      type,
+      lat: row.lat,
+      lon: row.lon,
+      status: row.status,
+      species: row.species,
+      stockingInfo: row.stockingInfo,
+      regsText: row.regsText,
+      sourceName: CT_DEEP_SOURCE.name,
+      sourceHref: row.sourceHref,
+      updatedAt: row.when,
+      acres: null,
+      note: row.description,
+      description: row.description,
+      accessType: row.accessType,
+      photoHref: null,
+      linkOnly: false,
+      href: row.sourceHref !== CT_DEEP_SOURCE.href ? row.sourceHref : null,
+      external: Boolean(row.sourceHref && row.sourceHref !== CT_DEEP_SOURCE.href),
+      usgsHref: null,
+      site: null,
+      launch: row.launch,
+      when: row.when,
+      number: null,
+      search: haystack(row.name, row.county, row.town, row.species, row.stockingInfo, row.regsText, row.status, row.description, type, 'ct', 'deep'),
     }
   })
 }

@@ -14,6 +14,7 @@ import {
   buildMeStockingRows,
   buildNyDecWaterRows,
   buildNyRiverRows,
+  buildCtWaterRows,
   buildNyStockingRows,
   buildParkingWaterRows,
   FISHING_WATER_TYPE_LABEL,
@@ -22,6 +23,7 @@ import {
 } from '@/lib/fishing/fishing-waters'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import { parseGaugeNumber, plainWaterName, type FieldState, type GaugeView } from '@/lib/fishing/readings'
 import type { ParkingArea } from '@/lib/fishing/pfr'
@@ -184,7 +186,7 @@ export function freshwaterLayout(state: FreshwaterStateFilter, tab: FreshwaterTa
   if (state === 'all' || tab === 'all') return 'summary'
   if (tab === 'lakes') return 'Lake'
   if (tab === 'stocking') return 'Stocking'
-  if (tab === 'rivers' && state === 'ny') return 'summary'
+  if (tab === 'rivers' && (state === 'ny' || state === 'ct')) return 'summary'
   return 'River'
 }
 
@@ -194,6 +196,7 @@ export type FreshwaterSources = {
   nyStocking: ActualStocking[]
   meStocking: MaineStockingRow[]
   nyDec: NyDecDashboardRow[]
+  ctDeep: CtDashboardRow[]
   parking: ParkingArea[]
   stockingYear: string | null
 }
@@ -303,6 +306,11 @@ export function assembleFreshwaterRows(
     sourceLinks.push(...(STOCKING_LINKS.me ?? []))
   }
 
+  const ctDeepLoaded = sources.ctDeep.length > 0 && (state === 'all' || state === 'ct')
+  if (ctDeepLoaded && (tab === 'all' || state === 'ct')) {
+    waters.push(...buildCtWaterRows(sources.ctDeep))
+  }
+
   if (state === 'all' || state === 'ny') {
     const decRows = buildNyDecWaterRows(sources.nyDec)
     for (const row of decRows) {
@@ -329,14 +337,19 @@ export function assembleFreshwaterRows(
   const nyLakesLoaded = nyLakes && sources.lakes.length > 0
   const nyStockLoaded = nyStocked
   const meStockLoaded = meStocked
+  const ctStockLoaded = ctDeepLoaded && sources.ctDeep.some((row) => row.kind === 'stocking_stream' || row.kind === 'stocked_lake')
+  const ctLakesLoaded = ctDeepLoaded && sources.ctDeep.some((row) => row.kind === 'stocked_lake' || row.kind === 'fma_lake' || row.kind === 'enhanced_fishing')
 
   for (const code of statesIn(state)) {
-    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded)) {
+    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded) && !(code === 'ct' && ctLakesLoaded)) {
       for (const [index, link] of (LAKE_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Lake', link, index))
       }
     }
-    if ((tab === 'all' || tab === 'stocking') && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded))) {
+    if (
+      (tab === 'all' || tab === 'stocking')
+      && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded) || (code === 'ct' && ctStockLoaded))
+    ) {
       for (const [index, link] of (STOCKING_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Stocking', link, index))
       }
