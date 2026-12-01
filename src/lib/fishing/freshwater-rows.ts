@@ -13,6 +13,7 @@ import {
   buildLakeRows,
   buildMeDashboardWaterRows,
   buildMeStockingRows,
+  buildNjWaterRows,
   buildNhWaterRows,
   buildMaWaterRows,
   buildNyDecWaterRows,
@@ -33,6 +34,7 @@ import type { MeDashboardRow } from '@/lib/fishing/me-waters-dashboard'
 import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep'
 import type { MaDashboardRow } from '@/lib/fishing/ma-waters'
 import type { NhDashboardRow } from '@/lib/fishing/nh-waters'
+import type { NjDashboardRow } from '@/lib/fishing/nj-waters'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { RiDashboardRow } from '@/lib/fishing/ri-waters-dem'
 import type { PaPfbcDashboardRow } from '@/lib/fishing/pa-waters-pfbc'
@@ -212,7 +214,7 @@ export function freshwaterLayout(state: FreshwaterStateFilter, tab: FreshwaterTa
   if (tab === 'lakes' && (state === 'ma' || state === 'vt')) return 'summary'
   if (tab === 'lakes') return 'Lake'
   if (tab === 'stocking') return 'Stocking'
-  if (tab === 'rivers' && (state === 'ny' || state === 'ma' || state === 'pa' || state === 'vt' || state === 'ct' || state === 'me' || state === 'ri')) return 'summary'
+  if (tab === 'rivers' && (state === 'ny' || state === 'ma' || state === 'pa' || state === 'vt' || state === 'ct' || state === 'me' || state === 'ri' || state === 'nj')) return 'summary'
   return 'River'
 }
 
@@ -222,6 +224,7 @@ export type FreshwaterSources = {
   nyStocking: ActualStocking[]
   meStocking: MaineStockingRow[]
   nyDec: NyDecDashboardRow[]
+  njWaters: NjDashboardRow[]
   meDashboard: MeDashboardRow[]
   nhWaters: NhDashboardRow[]
   ctDeep: CtDashboardRow[]
@@ -405,6 +408,17 @@ export function assembleFreshwaterRows(
     }
   }
 
+  const njLoaded = sources.njWaters.length > 0
+  if (njLoaded && (state === 'all' || state === 'nj')) {
+    for (const row of buildNjWaterRows(sources.njWaters)) {
+      if (!tabIncludesType(tab, row.type)) continue
+      waters.push(row)
+    }
+    if (tab === 'stocking') {
+      sourceLinks.push(...(STOCKING_LINKS.nj ?? []))
+    }
+  }
+
   const nhLoaded = sources.nhWaters.length > 0 && (state === 'all' || state === 'nh')
   const nhLakes = nhLoaded && (tab === 'all' || tab === 'lakes')
   const nhStock = nhLoaded && (tab === 'all' || tab === 'stocking')
@@ -448,6 +462,8 @@ export function assembleFreshwaterRows(
   const nyLakesLoaded = nyLakes && sources.lakes.length > 0
   const nyStockLoaded = nyStocked
   const meStockLoaded = meStocked
+  const njStockLoaded = njLoaded && sources.njWaters.some((row) => row.kind === 'stocking')
+  const njLakesLoaded = njLoaded && sources.njWaters.some((row) => row.kind === 'lake')
   const meLakesLoaded =
     meDashboardLoaded && sources.meDashboard.some((row) => row.kind === 'wild_trout' || row.kind === 'boat_launch')
   const nhLakesLoaded = nhLoaded && sources.nhWaters.some((row) => row.kind === 'lake')
@@ -474,6 +490,7 @@ export function assembleFreshwaterRows(
     if (
       (tab === 'all' || tab === 'lakes')
       && !(code === 'ny' && nyLakesLoaded)
+      && !(code === 'nj' && njLakesLoaded)
       && !(code === 'nh' && nhLakesLoaded)
       && !(code === 'ma' && maGisLoaded)
       && !(code === 'vt' && vtGisLoaded)
@@ -488,7 +505,7 @@ export function assembleFreshwaterRows(
     }
     if (
       (tab === 'all' || tab === 'stocking')
-      && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded) || (code === 'nh' && nhStockLoaded) || (code === 'pa' && paStockLoaded) || (code === 'ct' && ctStockLoaded) || (code === 'ri' && riStockLoaded))
+      && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded) || (code === 'nj' && njStockLoaded) || (code === 'nh' && nhStockLoaded) || (code === 'pa' && paStockLoaded) || (code === 'ct' && ctStockLoaded) || (code === 'ri' && riStockLoaded))
       && !(code === 'ma' && maGisLoaded)
       && !(code === 'vt' && vtGisLoaded && tab === 'all')
     ) {

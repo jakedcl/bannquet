@@ -21,6 +21,7 @@ import { loadFishingLakes, type FishingLake } from '@/lib/fishing/lakes';
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking';
 import { loadMeDashboardRows } from '@/lib/fishing/me-waters-dashboard';
 import { loadNhDashboardRows } from '@/lib/fishing/nh-waters';
+import { loadNjDashboardRows } from '@/lib/fishing/nj-waters';
 import { loadNyDecDashboardRows } from '@/lib/fishing/ny-waters-dec';
 import { loadRiDashboardRows } from '@/lib/fishing/ri-waters-dem';
 import { loadVtDashboardRows } from '@/lib/fishing/vt-waters';
@@ -71,6 +72,7 @@ export default async function FreshwaterPage({
     nyStocking: loaded.nyStocking,
     meStocking: loaded.meStocking,
     nyDec: loaded.nyDec,
+    njWaters: loaded.njWaters,
     meDashboard: loaded.meDashboard,
     nhWaters: loaded.nhWaters,
     ctDeep: loaded.ctDeep,
@@ -129,6 +131,7 @@ type LoadedFreshwater = {
   nyStocking: ActualStocking[];
   meStocking: MaineStockingRow[];
   nyDec: NyDecDashboardRow[];
+  njWaters: Awaited<ReturnType<typeof loadNjDashboardRows>>;
   meDashboard: Awaited<ReturnType<typeof loadMeDashboardRows>>;
   nhWaters: NhDashboardRow[];
   ctDeep: CtDashboardRow[];
@@ -153,6 +156,7 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
   const wantMeDashboard =
     (state === 'all' || state === 'me') && (tab === 'all' || tab === 'lakes' || tab === 'stocking');
   const wantNyDec = (state === 'all' || state === 'ny') && (tab === 'all' || tab === 'rivers');
+  const wantNjWaters = state === 'all' || state === 'nj';
   const wantNhWaters =
     (state === 'all' || state === 'nh')
     && (tab === 'all' || tab === 'lakes' || tab === 'stocking');
@@ -191,6 +195,9 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
     : [];
   const nyStock = wantNyStock ? await readOrNull(loadActualStocking(), 'NY stocking is unavailable.', problems) : null;
   const nyDecLoad = wantNyDec ? await readOrNull(loadNyDecDashboardRows(), 'NY DEC fishing layers are unavailable.', problems) : null;
+  const njWatersLoad = wantNjWaters
+    ? await readOrNull(loadNjDashboardRows(), 'NJ freshwater layers are unavailable.', problems)
+    : null;
   const riDemLoad = wantRiDem ? await readOrNull(loadRiDashboardRows(), 'RI DEM fishing layers are unavailable.', problems) : null;
   const nhWatersLoad = wantNhWaters
     ? await readOrNull(loadNhDashboardRows(), 'NH Fish & Game fishing layers are unavailable.', problems)
@@ -229,6 +236,7 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
     nyStocking: nyStock?.rows ?? [],
     meStocking: maine?.rows ?? [],
     nyDec: nyDecLoad ?? [],
+    njWaters: njWatersLoad ?? [],
     meDashboard: meDashboardLoad ?? [],
     nhWaters: nhWatersLoad ?? [],
     ctDeep: ctDeepLoad ?? [],
