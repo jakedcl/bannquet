@@ -58,7 +58,7 @@ Full explanation: `docs/internal/live-tab.md`.
 | Snow depth nearby (up to 3 within 10 mi) | NOHRSC table, CoCoRaHS, NRCS SCAN, Mansfield HYD | Station cards; not weather picks |
 | Observer reports within 10 mi | NWS cooperative observers via IEM | One list, never a pick (they report once a day) |
 | Every other station within 10 mi | Station list | Collapsed list of links (snow-table stations excluded) |
-| Place webcams | `webcams.json` | Embed or link per `docs/internal/webcams.md` |
+| Place webcams | `webcams.json` + `place-webcams.ts` | Explicit `placeIds`, optional dynamic links within 10 km; embed or link per `docs/internal/webcams.md`. Report: `npm run report:place-webcams`. |
 
 Air quality (AirNow) moved to the More tab.
 
