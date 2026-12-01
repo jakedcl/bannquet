@@ -348,6 +348,35 @@ function moveTopoStackBefore(map: MlMap, before?: string): void {
   }
 }
 
+function setLayerVisibility(map: MlMap, id: string, visibility: 'visible' | 'none'): void {
+  if (!map.getLayer(id)) return;
+  try {
+    map.setLayoutProperty(id, 'visibility', visibility);
+  } catch {
+    /* layer removed while switching */
+  }
+}
+
+function usesTopoRasterStack(basemap: BasemapId): boolean {
+  return basemap === 'topo' || basemap === 'fishing' || basemap === 'backcountry';
+}
+
+/** Which raster stack is active — used for tests and applyBasemapOnMap. */
+export function basemapRasterVisibility(basemap: BasemapId): {
+  topo: boolean;
+  imagery: boolean;
+  hybridQuads: boolean;
+  openFreeMap: boolean;
+} {
+  const isTopo = usesTopoRasterStack(basemap);
+  return {
+    topo: isTopo,
+    imagery: !isTopo,
+    hybridQuads: basemap === 'hybrid',
+    openFreeMap: !isTopo,
+  };
+}
+
 function ensureTopoStackOnMap(map: MlMap): void {
   const sources = topoStackSources();
   for (const [id, spec] of Object.entries(sources ?? {})) {
@@ -359,40 +388,60 @@ function ensureTopoStackOnMap(map: MlMap): void {
   moveTopoStackBefore(map, rasterBeforeLayerId(map.getStyle().layers ?? []));
 }
 
-/** Ensures raster basemap layers are present when a raw OpenFreeMap style is on the map. */
-export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
-  if (basemap === 'topo' || basemap === 'fishing' || basemap === 'backcountry') {
-    ensureTopoStackOnMap(map);
-    for (const layer of map.getStyle().layers ?? []) {
-      const { id, type } = layer;
-      if (TOPO_RASTER_LAYER_IDS.has(id) || type === 'fill' || type === 'background') continue;
-      if (!isBasemapLayer(layer as LayerRef)) continue;
-      try {
-        map.setLayoutProperty(id, 'visibility', 'none');
-      } catch {
-        /* layer removed while iterating */
-      }
-    }
-    return;
+/** Registers every basemap raster stack once; toggling is done with applyBasemapOnMap. */
+export function ensureAllBasemapRasterLayers(map: MlMap): void {
+  ensureTopoStackOnMap(map);
+  const before = rasterBeforeLayerId(map.getStyle().layers ?? []);
+  if (!map.getSource(RASTER_ID)) map.addSource(RASTER_ID, rasterSource(ESRI_WORLD_IMAGERY_TILES) as never);
+  if (!map.getLayer(RASTER_ID)) {
+    if (before) map.addLayer(usgsImageryRasterLayer() as never, before);
+    else map.addLayer(usgsImageryRasterLayer() as never);
+  }
+  if (!map.getSource(HYBRID_QUADS_SRC)) map.addSource(HYBRID_QUADS_SRC, hybridQuadSource() as never);
+  if (!map.getLayer(HYBRID_QUADS_LAYER)) {
+    if (before) map.addLayer(hybridQuadOverlayLayer() as never, before);
+    else map.addLayer(hybridQuadOverlayLayer() as never);
+  }
+}
+
+/**
+ * Swap basemap without map.setStyle: show/hide topo vs imagery stacks and OpenFreeMap labels.
+ */
+export function applyBasemapOnMap(map: MlMap, basemap: BasemapId): void {
+  ensureAllBasemapRasterLayers(map);
+  const vis = basemapRasterVisibility(basemap);
+  const before = rasterBeforeLayerId(map.getStyle().layers ?? []);
+
+  for (const id of TOPO_RASTER_LAYER_IDS) {
+    setLayerVisibility(map, id, vis.topo ? 'visible' : 'none');
+  }
+  setLayerVisibility(map, RASTER_ID, vis.imagery ? 'visible' : 'none');
+  setLayerVisibility(map, HYBRID_QUADS_LAYER, vis.hybridQuads ? 'visible' : 'none');
+
+  for (const layer of map.getStyle().layers ?? []) {
+    const { id, type } = layer;
+    if (TOPO_RASTER_LAYER_IDS.has(id) || id === RASTER_ID || id === HYBRID_QUADS_LAYER) continue;
+    if (type === 'fill' || type === 'background') continue;
+    if (!isBasemapLayer(layer as LayerRef)) continue;
+    setLayerVisibility(map, id, vis.openFreeMap ? 'visible' : 'none');
   }
 
-  if (basemap === 'satellite' || basemap === 'hybrid') {
-    const tiles = ESRI_WORLD_IMAGERY_TILES;
-    const before = rasterBeforeLayerId(map.getStyle().layers ?? []);
-    if (!map.getSource(RASTER_ID)) map.addSource(RASTER_ID, rasterSource(tiles) as never);
-    if (!map.getLayer(RASTER_ID)) map.addLayer(usgsImageryRasterLayer() as never);
-    if (basemap === 'hybrid') {
-      if (!map.getSource(HYBRID_QUADS_SRC)) map.addSource(HYBRID_QUADS_SRC, hybridQuadSource() as never);
-      if (!map.getLayer(HYBRID_QUADS_LAYER)) map.addLayer(hybridQuadOverlayLayer() as never);
-      if (before) {
-        map.moveLayer(RASTER_ID, before);
-        map.moveLayer(HYBRID_QUADS_LAYER, before);
-      } else {
-        map.moveLayer(RASTER_ID);
-        map.moveLayer(HYBRID_QUADS_LAYER);
-      }
-    } else {
+  if (vis.topo) {
+    moveTopoStackBefore(map, before);
+  } else if (basemap === 'hybrid') {
+    if (before) {
       map.moveLayer(RASTER_ID, before);
+      map.moveLayer(HYBRID_QUADS_LAYER, before);
+    } else {
+      map.moveLayer(RASTER_ID);
+      map.moveLayer(HYBRID_QUADS_LAYER);
     }
+  } else if (basemap === 'satellite') {
+    map.moveLayer(RASTER_ID, before);
   }
+}
+
+/** Ensures raster basemap layers are present when a raw OpenFreeMap style is on the map. */
+export function ensureUsgsRasterOnMap(map: MlMap, basemap: BasemapId): void {
+  applyBasemapOnMap(map, basemap);
 }
