@@ -12,9 +12,15 @@ export type PeakTableRow = {
   name: string;
   elevationFt: number;
   state: string;
+  /** Approved members who have logged this peak at least once. */
+  hikedBy: number;
   /** How many times the viewer has been up (0 = not yet). */
   mine: number;
 };
+
+export function formatHikedBy(count: number): string {
+  return count > 0 ? String(count) : '—';
+}
 
 const STATE_ORDER = ['NY', 'NH', 'VT', 'ME'];
 
@@ -73,6 +79,15 @@ export function PeaksTable({
           <span className="hidden md:inline">{`${row.elevationFt.toLocaleString('en-US')} ft`}</span>
         </>
       ),
+    },
+    {
+      id: 'hikedBy',
+      header: 'Hiked by',
+      shortHeader: 'Crew',
+      align: 'right',
+      hint: 'Approved members who have logged this peak at least once.',
+      sortValue: (row) => row.hikedBy,
+      cell: (row) => formatHikedBy(row.hikedBy),
     },
     ...(signedIn
       ? [{

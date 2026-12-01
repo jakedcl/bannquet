@@ -5,13 +5,13 @@ import { Card } from '@/components/hub/Card';
 import { getViewer } from '@/app/sign-in/actions';
 import { allPeaks } from '@/lib/challenges';
 import { viewerCanContribute } from '@/lib/membership';
-import { listPeakRows } from '@/lib/summits';
+import { listMemberPeakRows, peakHikerCounts } from '@/lib/summits';
 import { isDatabaseConfigured } from '@/db';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
 import { PeakFinderLink } from '@/components/peaks/PeakFinderLink';
 
-export const metadata = { title: 'Peak Bag' };
+export const metadata = { title: 'Peaks' };
 
 export const dynamic = 'force-dynamic';
 
@@ -28,12 +28,16 @@ export default async function PeaksPage() {
   const ready = isDatabaseConfigured();
   let error: string | null = ready ? null : 'Postgres is not connected, so peak counts stay at zero.';
   const mine = new Map<string, number>();
+  const hikedBy = new Map<string, number>();
 
   if (ready) {
     try {
-      for (const row of await listPeakRows()) {
-        if (viewer && row.userId === viewer.id) mine.set(row.peakSlug, row.count);
-      }
+      const [counts, memberPeaks] = await Promise.all([
+        peakHikerCounts(),
+        viewer ? listMemberPeakRows(viewer.id) : Promise.resolve([]),
+      ]);
+      for (const [slug, n] of counts) hikedBy.set(slug, n);
+      for (const row of memberPeaks) mine.set(row.peakSlug, row.count);
     } catch (err) {
       error = loadFailed('peaks list', err, 'The peak counts did not load. Try again in a minute.');
     }
@@ -44,12 +48,13 @@ export default async function PeaksPage() {
     name: peak.name,
     elevationFt: peak.elevationFt,
     state: STATES[peak.listId] ?? '—',
+    hikedBy: hikedBy.get(peak.slug) ?? 0,
     mine: mine.get(peak.slug) ?? 0,
   }));
 
   return (
     <PageWrapper>
-      <HubPage title="Peak Bag" width="5xl">
+      <HubPage title="Peaks" width="5xl">
         {error ? <Notice tone="error">{error}</Notice> : null}
         <PeakFinderLink />
         <Card>

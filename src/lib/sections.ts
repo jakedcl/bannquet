@@ -34,7 +34,7 @@ export const COMMUNITY_LINKS: NavLink[] = [
   { href: '/members', label: 'Members' },
   { href: '/pins', label: 'Pins' },
   { href: '/routes', label: 'Routes' },
-  { href: '/peaks', label: 'Peak Bag' },
+  { href: '/peaks', label: 'Peaks' },
 ];
 
 /** Desktop community menu: section home first, then sub-pages. */
@@ -80,7 +80,7 @@ const COMMUNITY_ROOTS = ['/community', '/chat', '/peaks', '/posts', '/photos', '
 
 const COMMUNITY_PAGES: Record<string, string> = {
   '/chat': 'Chat',
-  '/peaks': 'Peak Bag',
+  '/peaks': 'Peaks',
   '/posts': 'Posts',
   '/photos': 'Photos',
   '/routes': 'Routes',
@@ -93,7 +93,7 @@ const PROFILE_LISTS: Record<string, string> = {
   routes: 'Routes',
   pins: 'Pins',
   photos: 'Photos',
-  peaks: 'Peak Bag',
+  peaks: 'Peaks',
 };
 
 export type Crumb = {
@@ -159,7 +159,7 @@ export const MENU_SECTIONS: MenuSection[] = [
   {
     href: '/community',
     label: 'Community',
-    note: 'Posts, photos, chat, pins, routes and peak bag',
+    note: 'Posts, photos, chat, pins, routes and peaks',
     links: COMMUNITY_LINKS,
   },
 ];
@@ -286,7 +286,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
   if (pathname === '/peaks') {
     return {
       parentHref: '/community',
-      crumbs: communityTrail('/peaks', 'Peak Bag'),
+      crumbs: communityTrail('/peaks', 'Peaks'),
     };
   }
 
@@ -294,7 +294,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
   if (peak) {
     return {
       parentHref: '/peaks',
-      crumbs: communityTrail('/peaks', 'Peak Bag', named(pathname, 'Peak', leaf)),
+      crumbs: communityTrail('/peaks', 'Peaks', named(pathname, 'Peak', leaf)),
     };
   }
 

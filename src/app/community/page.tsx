@@ -110,7 +110,7 @@ export default async function CommunityPage() {
   return (
     <PageWrapper>
       <PageHero
-        eyebrow="Posts, photos, chat, pins, routes and peak bag"
+        eyebrow="Posts, photos, chat, pins, routes and peaks"
         title="Community"
         innerClassName="max-w-3xl"
         trailing={

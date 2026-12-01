@@ -4,10 +4,10 @@ import { communitySection, HOME_ACTIONS, linkOn, matchSection, MENU_SECTIONS, me
 
 const nobody = null;
 
-test('a peak crumb is Community / Peak Bag / name and backs up to the list', () => {
+test('a peak crumb is Community / Peaks / name and backs up to the list', () => {
   const trail = pageTrail('/peaks/adk46_algonquin_peak', '', nobody, 'Algonquin Peak');
   assert.equal(trail.parentHref, '/peaks');
-  assert.deepEqual(trail.crumbs?.map((crumb) => crumb.label), ['Community', 'Peak Bag', 'Algonquin Peak']);
+  assert.deepEqual(trail.crumbs?.map((crumb) => crumb.label), ['Community', 'Peaks', 'Algonquin Peak']);
 });
 
 test('a member crumb is Community / Members / handle and backs up to Community', () => {
@@ -22,7 +22,7 @@ test('a profile list adds the section and backs up to the profile', () => {
   assert.deepEqual(trail.crumbs?.map((crumb) => crumb.label), ['Community', 'Members', 'jkiddf', 'Pins']);
   const peaksTab = pageTrail('/user/jkiddf/peaks', '', nobody);
   assert.equal(peaksTab.parentHref, '/user/jkiddf');
-  assert.deepEqual(peaksTab.crumbs?.map((crumb) => crumb.label), ['Community', 'Members', 'jkiddf', 'Peak Bag']);
+  assert.deepEqual(peaksTab.crumbs?.map((crumb) => crumb.label), ['Community', 'Members', 'jkiddf', 'Peaks']);
 });
 
 test('every section page has a breadcrumb, including the parent', () => {
@@ -30,7 +30,7 @@ test('every section page has a breadcrumb, including the parent', () => {
   assert.equal(pageTrail('/community', '', nobody).parentHref, '/');
   assert.deepEqual(pageTrail('/posts', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Posts']);
   assert.equal(pageTrail('/posts', '', nobody).parentHref, '/community');
-  assert.deepEqual(pageTrail('/peaks', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Peak Bag']);
+  assert.deepEqual(pageTrail('/peaks', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Peaks']);
   assert.equal(pageTrail('/peaks', '', nobody).parentHref, '/community');
   assert.deepEqual(pageTrail('/chat', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Chat']);
   assert.deepEqual(pageTrail('/members', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Members']);
@@ -118,7 +118,7 @@ test('the home hero opens fishing the same way as the other parent sections', ()
   assert.deepEqual(HOME_ACTIONS.find((action) => action.id === 'map')?.links, []);
   const community = HOME_ACTIONS.find((action) => action.id === 'community');
   assert.deepEqual(community?.links.map((link) => link.label), [
-    'Posts', 'Photos', 'Chat', 'Members', 'Pins', 'Routes', 'Peak Bag',
+    'Posts', 'Photos', 'Chat', 'Members', 'Pins', 'Routes', 'Peaks',
   ]);
 });
 
@@ -126,7 +126,7 @@ test('community nav has no separate top-level Peaks row', () => {
   assert.equal(MENU_SECTIONS.some((section) => section.href === '/peaks'), false);
   const community = MENU_SECTIONS.find((section) => section.href === '/community');
   assert.deepEqual(community?.links.map((link) => link.label), [
-    'Posts', 'Photos', 'Chat', 'Members', 'Pins', 'Routes', 'Peak Bag',
+    'Posts', 'Photos', 'Chat', 'Members', 'Pins', 'Routes', 'Peaks',
   ]);
 });
 

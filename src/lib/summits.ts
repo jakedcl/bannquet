@@ -154,6 +154,30 @@ export async function listPeakRows(): Promise<PeakRow[]> {
   return selectPeakRows();
 }
 
+/** Approved members who have logged each peak at least once (one count per member per peak). */
+export function peakHikerCountsFromRows(rows: Record<string, unknown>[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const slug = row.peak_slug == null ? '' : String(row.peak_slug);
+    if (!slug || row.hikers == null) continue;
+    const hikers = Number(row.hikers);
+    if (!Number.isFinite(hikers)) continue;
+    counts.set(slug, hikers);
+  }
+  return counts;
+}
+
+export async function peakHikerCounts(): Promise<Map<string, number>> {
+  const result = await getDb().execute(sql`
+    select s.peak_slug, count(distinct s.user_id)::int as hikers
+    from summits s
+    join users u on u.id = s.user_id
+    where u.role <> 'pending'
+    group by s.peak_slug
+  `);
+  return peakHikerCountsFromRows(asRows(result));
+}
+
 export async function listMemberPeakRows(userId: string): Promise<PeakRow[]> {
   return selectPeakRows(sql`s.user_id = ${userId}`);
 }

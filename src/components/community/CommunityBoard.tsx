@@ -161,7 +161,7 @@ export function CommunityBoard({ peek, canCreate }: { peek: CommunityPeek; canCr
         ) : null}
       </Card>
 
-      <Card title="Peak Bag" action={<SeeAll href="/peaks" />} padded={false}>
+      <Card title="Peaks" action={<SeeAll href="/peaks" />} padded={false}>
         {peek.peaks.length === 0 ? (
           <div className="p-3"><Empty>No peaks logged yet.</Empty></div>
         ) : (
