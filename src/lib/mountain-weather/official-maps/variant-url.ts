@@ -187,3 +187,11 @@ export function allUrlsForUrlCheck(): Array<{ id: string; imageUrl: string; imag
   }
   return out;
 }
+
+/** SFAv2 CONUS images discovered at runtime — append during URL check. */
+export function sfav2RowsForCheck(horizonUrls: Record<string, string>): Array<{ id: string; imageUrl: string }> {
+  return Object.entries(horizonUrls).map(([horizon, imageUrl]) => ({
+    id: `nohrsc-sfav2-${horizon}`,
+    imageUrl,
+  }));
+}

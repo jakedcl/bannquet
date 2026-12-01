@@ -55,22 +55,3 @@ export type OfficialMapsBundle = {
   failedProductIds: string[];
   resolvedAt: string;
 };
-
-/** @deprecated legacy flat catalog */
-export type OfficialMapGroupId = string;
-
-/** @deprecated legacy flat catalog */
-export type OfficialMapCatalogEntry = {
-  id: string;
-  label: string;
-  group: string;
-  operator: string;
-  kind: OfficialMapKind;
-  pageUrl: string;
-  imageUrl: string;
-  offices?: string[];
-  snowHub?: boolean;
-  snowTab?: boolean;
-  mapsHub?: boolean;
-  imageUrlCandidates?: string[];
-};
