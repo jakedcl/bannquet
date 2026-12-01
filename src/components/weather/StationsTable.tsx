@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { EXTRA_COLUMNS, formatColumnValue, type ColumnId } from '@/lib/mountain-weather/station-columns';
-import { describeStation } from '@/lib/mountain-weather/conditions-stations';
+import { describeStation } from '@/lib/mountain-weather/stations';
 import { elapsedText as elapsed, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import type { ExtremeStation } from '@/lib/weather-extremes';
 

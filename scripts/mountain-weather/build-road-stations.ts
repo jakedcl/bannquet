@@ -18,7 +18,7 @@ import { XMLParser } from 'fast-xml-parser';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const OUT = path.join(ROOT, 'config/mountain-weather/road-stations.json');
-const EXISTING_CONFIG = path.join(ROOT, 'config/mountain-weather/conditions-stations.json');
+const EXISTING_CONFIG = path.join(ROOT, 'config/mountain-weather/stations.json');
 const UA = 'bannquet-road-stations (non-commercial hiking site)';
 const FEED = 'https://nec-por.ne-compass.com/NEC.XmlDataPortal/api/c2c';
 const NETWORKS = [

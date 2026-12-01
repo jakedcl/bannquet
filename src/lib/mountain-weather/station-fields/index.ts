@@ -1,4 +1,4 @@
-import type { ConditionsSource } from '@/lib/mountain-weather/conditions-stations';
+import type { StationSource } from '@/lib/mountain-weather/stations';
 import { parseAmbientStation } from './ambient';
 import { parseAsrcStation } from './asrc';
 import { parseCoopStation } from './coop';
@@ -11,7 +11,7 @@ import { parseWeatherLinkStation } from './weatherlink';
 export * from './types';
 
 /** `extra` is the source's optional second response: the NWS station record, or the NYS Mesonet station-list entry. */
-export function parseStationResponse(source: ConditionsSource, text: string, extra?: string | null): ParsedStation {
+export function parseStationResponse(source: StationSource, text: string, extra?: string | null): ParsedStation {
   switch (source) {
     case 'NWS':
       return parseNwsStation(text, extra);

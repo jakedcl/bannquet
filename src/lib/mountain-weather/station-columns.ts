@@ -1,5 +1,5 @@
 import type { NwsStationField } from '@/lib/mountain-weather/mansfield-types';
-import type { ConditionsSource } from '@/lib/mountain-weather/conditions-stations';
+import type { StationSource } from '@/lib/mountain-weather/stations';
 import type { StationField } from '@/lib/mountain-weather/station-fields/types';
 
 /**
@@ -73,7 +73,7 @@ type Rule = { id: ColumnId; convert?: (value: number, unit: string | null) => nu
 
 const mbToInHg = (value: number, unit: string | null) => (unit === 'mb' ? round(value * 0.02953, 2) : value);
 
-const RULES: Partial<Record<ConditionsSource, Record<string, Rule>>> = {
+const RULES: Partial<Record<StationSource, Record<string, Rule>>> = {
   MWO: {
     relative_humidity: { id: 'humidity' },
     wind_direction: { id: 'windDir' },
@@ -118,7 +118,7 @@ const RULES: Partial<Record<ConditionsSource, Record<string, Rule>>> = {
 };
 
 /** Column values from a source's parsed station fields (the station-page parsers). */
-export function columnsFromParsed(source: ConditionsSource, fields: StationField[]): ColumnValues {
+export function columnsFromParsed(source: StationSource, fields: StationField[]): ColumnValues {
   const rules = RULES[source];
   const out: ColumnValues = {};
   if (!rules) return out;

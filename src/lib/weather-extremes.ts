@@ -1,5 +1,5 @@
 import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
-import { describeStation, type ConditionsSource, type StationTag } from '@/lib/mountain-weather/conditions-stations';
+import { describeStation, type StationSource, type StationTag } from '@/lib/mountain-weather/stations';
 
 export type ExtremeStat = {
   label: string;
@@ -13,7 +13,7 @@ export type ExtremeStat = {
 /** One live reading from one weather station. */
 export type ExtremeStation = {
   /** Where the reading comes from: the National Weather Service or the Mount Washington Observatory mesonet, or the New York State Mesonet. */
-  source?: ConditionsSource;
+  source?: StationSource;
   /** A page where this station's reading can be checked. */
   sourceUrl?: string;
   stationId: string;
