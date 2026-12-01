@@ -19,6 +19,12 @@ const BEST_FISHING_COLOR = '#b8902a';
 const PLANNED_STOCKING_COLOR = '#d4782e';
 const FAMILY_FISHING_COLOR = '#a05a7a';
 const FACILITY_COLOR = '#7a6a5a';
+const COASTAL_ACCESS_COLOR = '#2a4a6e';
+const ADVISORY_COLOR = '#8a6a4a';
+const OCEAN_AREA_COLOR = '#1a4a6a';
+const REEF_COLOR = '#2a5a7a';
+const TIDE_STATION_COLOR = '#3a6a7a';
+const USGS_EXTRA_FLOW_COLOR = '#4a7a5a';
 export const LAKE_COLD_COLOR = '#3d6b4a';
 export const LAKE_WARM_COLOR = '#6a7a4a';
 export const LAKE_MIXED_COLOR = '#4a7a5a';
@@ -71,6 +77,12 @@ export const FISHING_LEGEND_ENTRIES: FishingLegendEntry[] = [
   { id: 'stocked_lake', label: 'Stocked lake', color: STOCKED_LAKE_COLOR, group: 'stocking', variant: 'fill' },
   { id: 'kids_pond', label: 'Kids fishing pond', color: WATER_PIN_COLOR.Stocking, group: 'stocking' },
   { id: 'stocking', label: 'Stocking (flow data)', color: WATER_PIN_COLOR.Stocking, group: 'stocking' },
+  { id: 'usgs_flow', label: 'Extra river flow (USGS)', color: USGS_EXTRA_FLOW_COLOR, group: 'conditions', variant: 'line' },
+  { id: 'coastal_access', label: 'Coastal / shore access', color: COASTAL_ACCESS_COLOR, group: 'saltwater' },
+  { id: 'fish_consumption_advisory', label: 'Fish consumption advisory', color: ADVISORY_COLOR, group: 'saltwater' },
+  { id: 'ocean_fishing_area', label: 'Ocean fishing area', color: OCEAN_AREA_COLOR, group: 'saltwater', variant: 'fill' },
+  { id: 'artificial_reef', label: 'Artificial reef', color: REEF_COLOR, group: 'saltwater', variant: 'fill' },
+  { id: 'tide_station', label: 'Tide station', color: TIDE_STATION_COLOR, group: 'saltwater' },
 ];
 
 /** Legend entries by group, in display order; groups with no entries are left out. */
@@ -110,6 +122,8 @@ export const FISHING_GIS_FILL_KINDS: FishingGisKind[] = [
   'wild_trout',
   'streambank_fishing',
   'stocked_lake',
+  'ocean_fishing_area',
+  'artificial_reef',
 ];
 
 export const FISHING_GIS_POINT_KINDS: FishingGisKind[] = [
@@ -122,6 +136,10 @@ export const FISHING_GIS_POINT_KINDS: FishingGisKind[] = [
   'stocked_water',
   'stocking_planned',
   'best_fishing_lake',
+  'coastal_access',
+  'fish_consumption_advisory',
+  'tide_station',
+  'usgs_flow',
 ];
 
 export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color: string; radius?: number; ring?: boolean }> = {
@@ -150,6 +168,12 @@ export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color:
   best_fishing_lake: { color: BEST_FISHING_COLOR, radius: 5 },
   dec_parking: { color: WATER_PIN_COLOR.parking, radius: 4 },
   pfr_parking: { color: WATER_PIN_COLOR.parking, radius: 4 },
+  coastal_access: { color: COASTAL_ACCESS_COLOR, radius: 5 },
+  fish_consumption_advisory: { color: ADVISORY_COLOR, radius: 3.5, ring: true },
+  ocean_fishing_area: { color: OCEAN_AREA_COLOR },
+  artificial_reef: { color: REEF_COLOR },
+  tide_station: { color: TIDE_STATION_COLOR, radius: 4 },
+  usgs_flow: { color: USGS_EXTRA_FLOW_COLOR, radius: 3 },
 };
 
 export const FISHING_POINT_MIN_ZOOM = 8;
@@ -157,7 +181,13 @@ export const FISHING_LINE_MIN_ZOOM = 10;
 export const FISHING_FILL_MIN_ZOOM = 9;
 
 /** Heavy layers that only draw closer in. */
-export const FISHING_KIND_MIN_ZOOM: Partial<Record<FishingGisKind, number>> = { trout_reproduction: 11 };
+export const FISHING_KIND_MIN_ZOOM: Partial<Record<FishingGisKind, number>> = {
+  trout_reproduction: 11,
+  ocean_fishing_area: 9,
+  artificial_reef: 9,
+  tide_station: 8,
+  usgs_flow: 10,
+};
 
 export function gisLayerId(kind: FishingGisKind): string {
   return `bannquet-fishing-${kind.replaceAll('_', '-')}`;

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { FISHING_BATTENKILL_TEST_BBOX, FISHING_BERKSHIRES_TEST_BBOX, FISHING_GIS_SOURCES, FISHING_WHITE_MOUNTAINS_TEST_BBOX } from './fishing-gis-types';
+import {
+  FISHING_BATTENKILL_TEST_BBOX,
+  FISHING_BERKSHIRES_TEST_BBOX,
+  FISHING_FARMINGTON_TEST_BBOX,
+  FISHING_GIS_SOURCES,
+  FISHING_NORTH_JERSEY_TEST_BBOX,
+  FISHING_SANDY_HOOK_TEST_BBOX,
+  FISHING_WHITE_MOUNTAINS_TEST_BBOX,
+} from './fishing-gis-types';
 import { degradedFishingLoad, getFishingSource } from './fishing-source-registry';
 import { fishingSourcesForBbox } from './fishing-source-routing';
 
@@ -25,6 +33,15 @@ describe('fishing source registry', () => {
 
   test('a viewport outside every built state asks for nothing', () => {
     assert.deepEqual(fishingSourcesForBbox('-82.0,40.3,-81.6,40.6'), []);
+  });
+
+  test('Sandy Hook asks for NOAA tides and extra USGS; Wyoming Valley does not', () => {
+    const coast = fishingSourcesForBbox('-74.20,39.90,-73.90,40.50');
+    assert.ok(coast.includes('coops'));
+    assert.ok(coast.includes('usgs-extra'));
+    const inland = fishingSourcesForBbox('-76.2,41.3,-76.0,41.6');
+    assert.ok(!inland.includes('coops'));
+    assert.ok(inland.includes('usgs-extra'));
   });
 
   test('unknown source id is not in the registry; known ones are', () => {
@@ -62,7 +79,9 @@ describe('New York box and Massachusetts routing', () => {
   });
 
   test('Massachusetts is requested in the Berkshires and on Cape Cod only', () => {
-    assert.deepEqual(fishingSourcesForBbox(FISHING_BERKSHIRES_TEST_BBOX), ['ma']);
+    const berkshires = fishingSourcesForBbox(FISHING_BERKSHIRES_TEST_BBOX);
+    assert.ok(berkshires.includes('ma'));
+    assert.ok(!berkshires.includes('ny-dec'));
     assert.ok(fishingSourcesForBbox('-70.7,41.5,-69.9,41.95').includes('ma'));
     assert.ok(!fishingSourcesForBbox('-74.05,44.15,-73.65,44.45').includes('ma'));
   });
@@ -111,5 +130,24 @@ describe('New York box and Massachusetts routing', () => {
     assert.ok(at('-75.2,41.3,-74.8,41.6').includes('pa') && at('-75.2,41.3,-74.8,41.6').includes('ny-dec'), 'Delaware at Port Jervis');
     assert.ok(!at('-76.2,41.3,-76.0,41.6').includes('ny-dec'), 'Wyoming Valley, PA');
     assert.ok(!at('-75.9,40.9,-75.5,41.2').includes('ny-dec'), 'Wilkes-Barre, PA');
+  });
+
+  test('New Jersey and Connecticut are requested in their test bboxes only', () => {
+    const nj = (bbox: string) => fishingSourcesForBbox(bbox).includes('nj');
+    const ct = (bbox: string) => fishingSourcesForBbox(bbox).includes('ct');
+    assert.ok(nj(FISHING_NORTH_JERSEY_TEST_BBOX));
+    assert.ok(nj(FISHING_SANDY_HOOK_TEST_BBOX));
+    assert.ok(ct(FISHING_FARMINGTON_TEST_BBOX));
+    assert.ok(!nj(FISHING_FARMINGTON_TEST_BBOX), 'Farmington is CT, not NJ');
+    assert.ok(!ct(FISHING_NORTH_JERSEY_TEST_BBOX), 'north Jersey is not CT');
+    assert.ok(!nj(FISHING_BERKSHIRES_TEST_BBOX));
+    assert.ok(!ct('-71.7,41.3,-71.5,41.5'), 'south Rhode Island');
+  });
+
+  test('Delaware River and Long Island Sound borders can ask for two states', () => {
+    const at = (bbox: string) => fishingSourcesForBbox(bbox);
+    assert.ok(at('-75.05,40.55,-74.85,40.75').includes('nj') && at('-75.05,40.55,-74.85,40.75').includes('pa'), 'lower Delaware');
+    assert.ok(at('-73.55,41.0,-73.25,41.25').some((s) => s === 'nj' || s === 'ny-dec'), 'western Long Island Sound');
+    assert.ok(at('-73.55,42.0,-73.25,42.08').includes('ma') && at('-73.55,42.0,-73.25,42.08').includes('ct'), 'MA–CT line');
   });
 });
