@@ -41,6 +41,8 @@ export type ForecastPanelMeta = {
   verb?: ForecastIssuedVerb;
   /** Optional context after the description (elevation band, map point, etc.). */
   detail?: string | null;
+  /** When set, replaces the default issued/updated phrase (e.g. link-only panels). */
+  issuedLine?: string;
 };
 
 export function shortForecastOrg(org: string): string {
@@ -51,6 +53,6 @@ export function shortForecastOrg(org: string): string {
 export function forecastPanelSubtitle(meta: ForecastPanelMeta): string {
   const parts = [meta.product, shortForecastOrg(meta.org), meta.description];
   if (meta.detail?.trim()) parts.push(meta.detail.trim());
-  parts.push(forecastIssuedPhrase(meta.issuedAt ?? null, meta.verb ?? 'issued'));
+  parts.push(meta.issuedLine ?? forecastIssuedPhrase(meta.issuedAt ?? null, meta.verb ?? 'issued'));
   return parts.join(' · ');
 }

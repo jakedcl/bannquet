@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import type { PlaceForecastRow } from '@/lib/weather-hub';
+import { isMountainWfo, mountainWfoOrgLabel } from '@/lib/mountain-weather/nws-office';
 
 const round = (n: number | null) => (n == null ? '—' : `${Math.round(n)}°`);
 
@@ -25,6 +26,7 @@ const columns: DataColumn<PlaceForecastRow>[] = [
         <span className="block text-xs text-ink-2">
           {row.state.toUpperCase()} · {row.section}
           {row.elevationFt != null ? ` · ${row.elevationFt.toLocaleString('en-US')} ft` : ''}
+          {isMountainWfo(row.office) ? ` · ${mountainWfoOrgLabel(row.office)}` : row.office ? ` · ${row.office}` : ''}
         </span>
       </span>
     ),

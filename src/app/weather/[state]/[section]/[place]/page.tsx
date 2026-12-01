@@ -182,10 +182,10 @@ export default async function MountainPlacePage({
             <Stream label="Forecast" data={baseline}>
               {(baseline) => (
                 <>
-                  <BaselineError result={baseline} />
-                  <ForecastNowPanel result={baseline} placeElevationFt={place.elevationFt} defaultOpen={false} />
-                  <Next48Panel result={baseline} />
-                  <SevenDayPanel result={baseline} />
+                  <BaselineError result={baseline} office={place.office} />
+                  <ForecastNowPanel result={baseline} office={place.office} placeElevationFt={place.elevationFt} defaultOpen={false} />
+                  <Next48Panel result={baseline} office={place.office} />
+                  <SevenDayPanel result={baseline} office={place.office} />
                 </>
               )}
             </Stream>
@@ -205,7 +205,7 @@ export default async function MountainPlacePage({
               {(bulletins) => <BulletinsSection bundle={bulletins} />}
             </Stream>
             <Stream label="Grid details" data={baseline}>
-              {(baseline) => <GridDetailsPanel result={baseline} />}
+              {(baseline) => <GridDetailsPanel result={baseline} office={place.office} />}
             </Stream>
             <Stream label="Winds aloft" data={balloon}>
               {(balloon) => <BalloonForecastSection result={balloon} />}

@@ -34,6 +34,17 @@ describe('forecastIssuedPhrase', () => {
 });
 
 describe('forecastPanelSubtitle', () => {
+  it('uses a custom issuedLine when the source is link-only', () => {
+    const line = forecastPanelSubtitle({
+      product: 'Graphical Hazardous Weather Outlook (GHWO)',
+      org: 'National Weather Service Gray (GYX)',
+      description: 'Hazard outlook maps on the NWS site',
+      issuedLine: 'Link only · issue time not shown here',
+    });
+    assert.match(line, /Link only · issue time not shown here$/);
+    assert.doesNotMatch(line, /Issue time not provided/);
+  });
+
   it('joins product, office, description, detail, and issuance', () => {
     const line = forecastPanelSubtitle({
       product: 'Gridpoint Forecast',

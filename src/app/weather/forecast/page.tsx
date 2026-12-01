@@ -57,7 +57,9 @@ async function ForecastsByPlace() {
     <Card title="Forecast for every place" padded={false}>
       <p className="flex flex-wrap items-center gap-2 border-b border-hairline bg-surface-cream px-3.5 py-1.5 text-caption text-ink-2">
         <PredictionTag />
-        <span>Gridpoint Forecast · National Weather Service · One-line glance per place · Full issuance time on each place page</span>
+        <span>
+          Gridpoint Forecast · issuing office named on each row · Full issuance time on each place page
+        </span>
       </p>
       <ForecastTable rows={rows} />
     </Card>

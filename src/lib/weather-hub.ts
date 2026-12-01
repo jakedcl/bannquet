@@ -148,6 +148,7 @@ export type PlaceForecastRow = {
   state: MountainStateCode;
   section: string;
   elevationFt: number | null;
+  office: string;
 };
 
 /** The NWS grid forecast for every place, for the forecast comparison page. */
@@ -161,6 +162,7 @@ export async function loadAllPlaceForecasts(now = new Date()): Promise<PlaceFore
       state: place.state,
       section: place.sectionTitle,
       elevationFt: place.elevationFt,
+      office: place.office,
     };
   });
 }
