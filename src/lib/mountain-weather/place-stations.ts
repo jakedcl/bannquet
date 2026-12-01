@@ -3,53 +3,46 @@ import { stationDirectory, type StationEntry } from '@/lib/mountain-weather/stat
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 
 /**
- * Which stations a place shows on its Live tab. A link between a place and a station is worked out from
- * where each one is (distance and elevation gap); it is never a claim that a station measures the place.
+ * Which stations a place shows on its Live tab, worked out on each call from saved files
+ * (stations, their locations, places). Nothing is fetched and nothing is scored: there are two plain picks,
+ * each a sort on one measure, plus a list of everything within range.
  *
- *   here      within 1 mi and 500 ft of the place ("On the summit", or "At this place" for a base or town)
- *   mountain  within 3 mi and 1,000 ft ("On this mountain")
- *   nearby    within 10 mi, any elevation ("Nearby", always with distance and how much higher or lower)
+ *   closestInElevation  among stations within 15 mi, the one whose elevation is nearest the place's
+ *   nearest             the station closest on the map, at any elevation
+ *   others              every other station within 10 mi, nearest first
  *
- * A place with none of these gets only its nearest station, labeled as such.
+ * A link is a statement about where two things are, never a claim that a station measures the place.
  */
-export type PlaceStationTier = 'here' | 'mountain' | 'nearby' | 'nearest';
-
-export const TIER_RULES = {
-  here: { miles: 1, feet: 500 },
-  mountain: { miles: 3, feet: 1000 },
-  nearby: { miles: 10, feet: Infinity },
-} as const;
-
-/** How many stations a place shows by default. */
-export const PLACE_STATION_LIMIT = 3;
+export const ELEVATION_PICK_MAX_MI = 15;
+export const OTHERS_MAX_MI = 10;
+/** Within this distance and elevation gap a station counts as at the place ("on the summit", "at this place"). */
+export const AT_PLACE = { miles: 1, feet: 500 } as const;
 
 export type PlaceStationLink = {
   station: StationEntry;
-  tier: PlaceStationTier;
   distanceMi: number;
   stationElevationFt: number | null;
   /** Place minus station: positive means the station is lower than the place. Null when either is unknown. */
   stationLowerByFt: number | null;
+  /** Within {@link AT_PLACE} of the place. */
+  atPlace: boolean;
   /** The station's location was placed by hand. */
   approximate: boolean;
 };
 
+export type PlaceStations = {
+  /** Null when no station within {@link ELEVATION_PICK_MAX_MI} has a known elevation. */
+  closestInElevation: PlaceStationLink | null;
+  /** Null only when the place's state has no located station at all. Equal to closestInElevation when one station is both. */
+  nearest: PlaceStationLink | null;
+  /** Other stations within {@link OTHERS_MAX_MI}, nearest first, without the two picks. */
+  others: PlaceStationLink[];
+};
+
 type PlacePoint = { lat: number; lon: number; elevationFt: number | null };
 
-function tierFor(distanceMi: number, gapFt: number | null): Exclude<PlaceStationTier, 'nearest'> | null {
-  for (const tier of ['here', 'mountain', 'nearby'] as const) {
-    const rule = TIER_RULES[tier];
-    if (distanceMi > rule.miles) continue;
-    if (rule.feet === Infinity) return tier;
-    if (gapFt !== null && Math.abs(gapFt) <= rule.feet) return tier;
-  }
-  return null;
-}
-
-const TIER_ORDER: Record<PlaceStationTier, number> = { here: 0, mountain: 1, nearby: 2, nearest: 3 };
-
-/** Every located station ranked for a place: tier first, then distance. Cameras are left out (they are webcams). */
-export function rankStationsForPlace(place: PlacePoint): PlaceStationLink[] {
+/** Every located station with its distance and elevation gap from the place. Cameras are left out (they are webcams). */
+export function linksForPlace(place: PlacePoint): PlaceStationLink[] {
   const links: PlaceStationLink[] = [];
   for (const station of stationDirectory()) {
     if (station.tag === 'Camera') continue;
@@ -60,19 +53,26 @@ export function rankStationsForPlace(place: PlacePoint): PlaceStationLink[] {
     const gap = place.elevationFt !== null && stationElevationFt !== null ? place.elevationFt - stationElevationFt : null;
     links.push({
       station,
-      tier: tierFor(distanceMi, gap) ?? 'nearest',
       distanceMi,
       stationElevationFt,
       stationLowerByFt: gap,
+      atPlace: distanceMi <= AT_PLACE.miles && gap !== null && Math.abs(gap) <= AT_PLACE.feet,
       approximate: loc.approximate,
     });
   }
-  return links.sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || a.distanceMi - b.distanceMi);
+  return links.sort((a, b) => a.distanceMi - b.distanceMi || a.station.id.localeCompare(b.station.id));
 }
 
-/** What the Live tab shows: up to {@link PLACE_STATION_LIMIT} stations within 10 mi, or else the single nearest. */
-export function stationsForPlace(place: PlacePoint, limit = PLACE_STATION_LIMIT): PlaceStationLink[] {
-  const ranked = rankStationsForPlace(place);
-  const near = ranked.filter((link) => link.tier !== 'nearest');
-  return near.length > 0 ? near.slice(0, limit) : ranked.slice(0, 1);
+export function stationsForPlace(place: PlacePoint): PlaceStations {
+  const links = linksForPlace(place);
+  const nearest = links[0] ?? null;
+  let closestInElevation: PlaceStationLink | null = null;
+  for (const link of links) {
+    if (link.distanceMi > ELEVATION_PICK_MAX_MI || link.stationLowerByFt === null) continue;
+    const gap = Math.abs(link.stationLowerByFt);
+    if (!closestInElevation || gap < Math.abs(closestInElevation.stationLowerByFt!)) closestInElevation = link;
+  }
+  const picked = new Set([nearest?.station.id, closestInElevation?.station.id]);
+  const others = links.filter((link) => link.distanceMi <= OTHERS_MAX_MI && !picked.has(link.station.id));
+  return { closestInElevation, nearest, others };
 }
