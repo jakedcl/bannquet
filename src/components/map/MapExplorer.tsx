@@ -12,7 +12,11 @@ import {
   BACKCOUNTRY_POINT_MIN_ZOOM,
   BACKCOUNTRY_ZOOM_HINT_TRAILS,
 } from '@/lib/map-layers/backcountry-meta';
-import { FishingLegend } from '@/lib/map-layers/fishing';
+import {
+  FISHING_LINE_MIN_ZOOM,
+  FISHING_POINT_MIN_ZOOM,
+  FishingLegend,
+} from '@/lib/map-layers/fishing';
 import { BackcountryBasemapNote } from './BackcountryBasemapNote';
 import { FishingBasemapNote } from './FishingBasemapNote';
 import {
@@ -379,13 +383,23 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
 
         {!mapFailed && basemap === 'fishing' ? (
           <div
-            className="pointer-events-auto absolute left-3 z-10"
+            className="pointer-events-auto absolute left-3 z-10 flex max-w-[12.5rem] flex-col gap-1.5"
             style={{
               bottom: isDesktop
                 ? '2.75rem'
                 : `calc(env(safe-area-inset-bottom) + ${Math.max(panelHeight, 0) + 52}px)`,
             }}
           >
+            {mapZoom < FISHING_LINE_MIN_ZOOM ? (
+              <p
+                role="status"
+                className="ui-panel rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel"
+              >
+                {mapZoom < FISHING_POINT_MIN_ZOOM
+                  ? 'Zoom in for NY / VT / NH access sites.'
+                  : `Zoom in to level ${FISHING_LINE_MIN_ZOOM}+ for regulation lines and stocked waters.`}
+              </p>
+            ) : null}
             <FishingLegend />
           </div>
         ) : null}

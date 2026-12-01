@@ -41,6 +41,7 @@ import {
 } from './backcountry/sources';
 import { DEPTH_ATTRIBUTION_LINE } from './map-depth';
 import { NY_DEC_FISHING_ATTRIBUTION } from './fishing/ny-dec-types';
+import { FISHING_STATE_ATTRIBUTION } from './fishing/fishing-gis-types';
 
 export const BACKCOUNTRY_DATA_ATTRIBUTION = [
   NY_DEC_ATTRIBUTION,
@@ -83,7 +84,7 @@ export function mapCreditLine(
   const inUs = pointInUsgsBounds(center.lng, center.lat);
   let line: string;
   if (basemap === 'fishing') {
-    line = `${BASEMAP_ATTRIBUTION.fishing} | ${OPENFREEMAP_ATTRIBUTION}. ${DEPTH_ATTRIBUTION_LINE}. ${NY_DEC_FISHING_ATTRIBUTION}`;
+    line = `${BASEMAP_ATTRIBUTION.fishing} | ${OPENFREEMAP_ATTRIBUTION}. ${DEPTH_ATTRIBUTION_LINE}. ${NY_DEC_FISHING_ATTRIBUTION}. ${FISHING_STATE_ATTRIBUTION.vt}. ${FISHING_STATE_ATTRIBUTION.nh}`;
   } else if (basemap === 'backcountry') {
     line = `${BASEMAP_ATTRIBUTION.backcountry} | ${OPENFREEMAP_ATTRIBUTION}. ${BACKCOUNTRY_DATA_ATTRIBUTION}`;
   } else if (basemap === 'topo') {

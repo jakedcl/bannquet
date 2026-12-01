@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import type { NyDecFishingProperties } from './ny-dec-types';
+import type { FishingGisProperties } from './fishing-gis-types';
 import { mergeFishingParkingFeatures } from './fishing-parking-dedupe';
 import type { ParkingArea } from './pfr';
 
 describe('fishing parking dedupe', () => {
   test('drops Socrata parking when DEC point is co-located', () => {
-    const dec: GeoJSON.Feature<GeoJSON.Point, NyDecFishingProperties>[] = [{
+    const dec: GeoJSON.Feature<GeoJSON.Point, FishingGisProperties>[] = [{
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [-74.0, 44.2] },
       properties: {
         kind: 'dec_parking',
         name: 'Ausable parking',
         source: 'ny-dec',
+        state: 'NY',
         href: 'https://www.dec.ny.gov/outdoor/fishing.html',
         objectId: '1',
         water: 'West Branch Ausable',

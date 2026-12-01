@@ -5,30 +5,34 @@ import {
   Popup as MlPopup,
 } from 'maplibre-gl';
 import type { FishingMapPlace, FreshwaterKind } from '@/lib/fishing/map-places';
-import { mergeFishingParkingFeatures } from '@/lib/fishing/fishing-parking-dedupe';
-import type { NyDecFishingLoadResult } from '@/lib/fishing/ny-dec-types';
+import { mergeFishingGisLoads } from '@/lib/fishing/fishing-gis-client';
+import {
+  FISHING_GIS_KINDS,
+  FISHING_STATE_ATTRIBUTION,
+  type FishingGisKind,
+  type FishingGisLoadResult,
+  type FishingGisProperties,
+} from '@/lib/fishing/fishing-gis-types';
 import { NY_DEC_FISHING_INFO_URL } from '@/lib/fishing/ny-dec-types';
+import { fishingSourcesForBbox } from '@/lib/fishing/fishing-source-routing';
+import { mergeFishingParkingFeatures } from '@/lib/fishing/fishing-parking-dedupe';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
 import { syncDepthBasemapLayers } from '@/lib/map-depth';
 import {
-  decPointLayerId,
-  decPointSourceId,
-  FISHING_DEC_POINT_KINDS,
+  FISHING_FILL_MIN_ZOOM,
+  FISHING_GIS_FILL_KINDS,
+  FISHING_GIS_LINE_KINDS,
+  FISHING_GIS_POINT_KINDS,
   FISHING_KIND_PAINT,
   FISHING_LINE_MIN_ZOOM,
   FISHING_PARKING_LAYER,
   FISHING_PARKING_SOURCE,
-  FISHING_PFR_ACCESS_LAYER,
-  FISHING_PFR_ACCESS_SOURCE,
-  FISHING_PFR_MIN_ZOOM,
-  FISHING_PLACE_LAYER_IDS,
-  FISHING_SPECIAL_REG_LAYER,
-  FISHING_SPECIAL_REG_SOURCE,
-  FISHING_TROUT_STREAM_LAYER,
-  FISHING_TROUT_STREAM_SOURCE,
+  FISHING_POINT_MIN_ZOOM,
   FISHING_LEGEND_ENTRIES,
   KINDS,
+  gisLayerId,
+  gisSourceId,
   layerId,
   sourceId,
   type FishingLegendEntry,
@@ -36,31 +40,25 @@ import {
 
 export { FishingLegend } from './FishingLegend';
 export {
+  FISHING_FILL_MIN_ZOOM,
   FISHING_INTERACTIVE_LAYER_IDS,
+  FISHING_LINE_MIN_ZOOM,
   FISHING_PARKING_LAYER,
   FISHING_PARKING_SOURCE,
   FISHING_PLACE_LAYER_IDS,
+  FISHING_POINT_MIN_ZOOM,
   FISHING_LEGEND_ENTRIES,
   type FishingLegendEntry,
 } from './fishing-meta';
 
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-type PointCollection = {
-  type: 'FeatureCollection';
-  features: Array<{
-    type: 'Feature';
-    geometry: { type: 'Point'; coordinates: [number, number] };
-    properties: Record<string, string>;
-  }>;
-};
-
 type HookState = {
   popup: MlPopup;
   river: (event: MapLayerMouseEvent) => void;
   place: (event: MapLayerMouseEvent) => void;
   parking: (event: MapLayerMouseEvent) => void;
-  dec: (event: MapLayerMouseEvent) => void;
+  gis: (event: MapLayerMouseEvent) => void;
   abort: AbortController | null;
   timer: ReturnType<typeof setTimeout> | null;
   parkingAreas: ParkingArea[];
@@ -68,13 +66,28 @@ type HookState = {
 
 const hooks = new WeakMap<MlMap, HookState>();
 
-function collection(features: PointCollection['features']): PointCollection {
-  return { type: 'FeatureCollection', features };
-}
+const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
+  trout_stream: 'Trout stream',
+  special_regulation: 'Special fishing regulations',
+  special_regulation_lake: 'Special regulation lake/pond',
+  restricted_stream: 'Restricted stream',
+  restricted_lake: 'Restricted lake/pond',
+  pfr_access: 'Public fishing rights',
+  streambank_fishing: 'Streambank fishing parcel',
+  wild_trout: 'Wild trout water',
+  boat_launch: 'Boat launch',
+  fishing_pier: 'Fishing pier / platform',
+  fishing_access: 'Fishing / boat access',
+  dec_parking: 'Parking area',
+  stocked_stream: 'Stocked stream',
+  stocked_lake: 'Stocked lake',
+  kids_pond: 'Kids fishing pond',
+};
 
-function placePoints(places: FishingMapPlace[], kind: FreshwaterKind): PointCollection {
-  return collection(
-    places.flatMap((place) => {
+function placePoints(places: FishingMapPlace[], kind: FreshwaterKind) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: places.flatMap((place) => {
       if (place.kind !== kind) return [];
       return [{
         type: 'Feature' as const,
@@ -93,7 +106,7 @@ function placePoints(places: FishingMapPlace[], kind: FreshwaterKind): PointColl
         },
       }];
     }),
-  );
+  };
 }
 
 function line(parent: HTMLElement, text: string, className: string) {
@@ -103,38 +116,35 @@ function line(parent: HTMLElement, text: string, className: string) {
   parent.append(node);
 }
 
-const DEC_KIND_LABELS: Record<string, string> = {
-  trout_stream: 'Trout stream',
-  special_regulation: 'Special fishing regulations',
-  pfr_access: 'Public fishing rights',
-  boat_launch: 'Boat launch',
-  fishing_pier: 'Fishing pier / platform',
-  dec_parking: 'DEC parking',
-  pfr_parking: 'PFR parking',
-};
-
 function popupTitle(properties: Record<string, string>): string {
   const raw = (properties.name ?? properties.water ?? '').trim();
   if (raw) return raw;
-  const kind = properties.kind ? (DEC_KIND_LABELS[properties.kind] ?? properties.kind) : 'Site';
+  const kind = properties.kind ? (GIS_KIND_LABELS[properties.kind as FishingGisKind] ?? properties.kind) : 'Site';
   return kind;
 }
 
-function decPopup(properties: Record<string, string>): HTMLElement {
+function gisPopup(properties: Record<string, string>): HTMLElement {
   const root = document.createElement('div');
   root.className = 'space-y-1 text-sm';
   line(root, popupTitle(properties), 'pr-6 font-bold');
-  const label = properties.kind ? (DEC_KIND_LABELS[properties.kind] ?? properties.kind) : '';
+  const label = properties.kind
+    ? (GIS_KIND_LABELS[properties.kind as FishingGisKind] ?? properties.kind)
+    : '';
   if (label) line(root, label, 'text-ink-2');
-  if (properties.water && properties.water !== properties.name) line(root, properties.water, 'text-caption text-ink-2');
+  if (properties.detail) line(root, properties.detail, 'text-caption text-ink-2');
+  if (properties.water && properties.water !== properties.name) {
+    line(root, properties.water, 'text-caption text-ink-2');
+  }
+  const source = properties.source ?? '';
   const href = properties.href || NY_DEC_FISHING_INFO_URL;
   const link = document.createElement('a');
   link.href = href;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.className = 'block font-bold underline';
-  link.textContent = properties.source === 'ny-dec' ? 'NYSDEC' : 'Source info';
+  link.textContent = FISHING_STATE_ATTRIBUTION[source as keyof typeof FISHING_STATE_ATTRIBUTION] ?? 'Source info';
   root.append(link);
+  line(root, 'Planning use only. Do not trespass.', 'text-caption text-ink-2');
   return root;
 }
 
@@ -193,90 +203,67 @@ function overlayBeforeId(map: MlMap): string | undefined {
   );
 }
 
-function splitDecBody(body: NyDecFishingLoadResult) {
-  const trout: GeoJSON.Feature[] = [];
-  const special: GeoJSON.Feature[] = [];
-  const pfr: GeoJSON.Feature[] = [];
-  const boat: GeoJSON.Feature[] = [];
-  const pier: GeoJSON.Feature[] = [];
-  const parking: GeoJSON.Feature[] = [];
-
-  for (const feature of body.features) {
+function byKind(features: GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[]) {
+  const buckets = Object.fromEntries(FISHING_GIS_KINDS.map((k) => [k, [] as GeoJSON.Feature[]])) as Record<
+    FishingGisKind,
+    GeoJSON.Feature[]
+  >;
+  for (const feature of features) {
     const kind = feature.properties?.kind;
-    if (kind === 'trout_stream') trout.push(feature);
-    else if (kind === 'special_regulation') special.push(feature);
-    else if (kind === 'pfr_access') pfr.push(feature);
-    else if (kind === 'boat_launch') boat.push(feature);
-    else if (kind === 'fishing_pier') pier.push(feature);
-    else if (kind === 'dec_parking') parking.push(feature);
+    if (kind && kind in buckets) buckets[kind].push(feature);
   }
-
-  return { trout, special, pfr, boat, pier, parking };
+  return buckets;
 }
 
-function ensureDecLayers(map: MlMap): void {
+function ensureGisLayers(map: MlMap): void {
   const before = overlayBeforeId(map);
 
-  const addLine = (
-    id: string,
-    src: string,
-    color: string,
-    dash: number[] | undefined,
-    minzoom: number,
-  ) => {
+  for (const kind of FISHING_GIS_LINE_KINDS) {
+    const id = gisLayerId(kind);
+    const src = gisSourceId(kind);
+    const paint = FISHING_KIND_PAINT[kind];
+    const dash = kind === 'special_regulation' || kind === 'restricted_stream' ? [2, 1] : undefined;
     if (!map.getSource(src)) map.addSource(src, { type: 'geojson', data: EMPTY });
     if (!map.getLayer(id)) {
       map.addLayer({
         id,
         type: 'line',
         source: src,
-        minzoom,
+        minzoom: FISHING_LINE_MIN_ZOOM,
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': color,
+          'line-color': paint.color,
           'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 2.5],
           'line-opacity': 0.9,
           ...(dash ? { 'line-dasharray': dash } : {}),
         },
       }, before);
     }
-  };
-
-  addLine(
-    FISHING_TROUT_STREAM_LAYER,
-    FISHING_TROUT_STREAM_SOURCE,
-    FISHING_KIND_PAINT.trout_stream.color,
-    undefined,
-    FISHING_LINE_MIN_ZOOM,
-  );
-  addLine(
-    FISHING_SPECIAL_REG_LAYER,
-    FISHING_SPECIAL_REG_SOURCE,
-    FISHING_KIND_PAINT.special_regulation.color,
-    [2, 1],
-    FISHING_LINE_MIN_ZOOM,
-  );
-
-  if (!map.getSource(FISHING_PFR_ACCESS_SOURCE)) {
-    map.addSource(FISHING_PFR_ACCESS_SOURCE, { type: 'geojson', data: EMPTY });
-  }
-  if (!map.getLayer(FISHING_PFR_ACCESS_LAYER)) {
-    map.addLayer({
-      id: FISHING_PFR_ACCESS_LAYER,
-      type: 'fill',
-      source: FISHING_PFR_ACCESS_SOURCE,
-      minzoom: FISHING_PFR_MIN_ZOOM,
-      paint: {
-        'fill-color': FISHING_KIND_PAINT.pfr_access.color,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.18, 12, 0.28],
-        'fill-outline-color': 'rgba(90, 61, 46, 0.45)',
-      },
-    }, before);
   }
 
-  for (const kind of FISHING_DEC_POINT_KINDS) {
-    const id = decPointLayerId(kind);
-    const src = decPointSourceId(kind);
+  for (const kind of FISHING_GIS_FILL_KINDS) {
+    const id = gisLayerId(kind);
+    const src = gisSourceId(kind);
+    const paint = FISHING_KIND_PAINT[kind];
+  if (!map.getSource(src)) map.addSource(src, { type: 'geojson', data: EMPTY });
+    if (!map.getLayer(id)) {
+      map.addLayer({
+        id,
+        type: 'fill',
+        source: src,
+        minzoom: FISHING_FILL_MIN_ZOOM,
+        paint: {
+          'fill-color': paint.color,
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.16, 12, 0.28],
+          'fill-outline-color': 'rgba(90, 61, 46, 0.4)',
+        },
+      }, before);
+    }
+  }
+
+  for (const kind of FISHING_GIS_POINT_KINDS) {
+    const id = gisLayerId(kind);
+    const src = gisSourceId(kind);
     const paint = FISHING_KIND_PAINT[kind];
     if (!map.getSource(src)) map.addSource(src, { type: 'geojson', data: EMPTY });
     if (!map.getLayer(id)) {
@@ -284,7 +271,7 @@ function ensureDecLayers(map: MlMap): void {
         id,
         type: 'circle',
         source: src,
-        minzoom: 8,
+        minzoom: FISHING_POINT_MIN_ZOOM,
         paint: {
           'circle-radius': paint.radius ?? 4.5,
           'circle-color': paint.color,
@@ -296,23 +283,20 @@ function ensureDecLayers(map: MlMap): void {
   }
 }
 
-function applyDecData(map: MlMap, body: NyDecFishingLoadResult, parkingAreas: ParkingArea[]): void {
-  const split = splitDecBody(body);
-  const set = (src: string, features: GeoJSON.Feature[]) => {
+function applyGisData(map: MlMap, body: FishingGisLoadResult, parkingAreas: ParkingArea[]): void {
+  const buckets = byKind(body.features);
+  for (const kind of FISHING_GIS_KINDS) {
+    if (kind === 'dec_parking') continue;
+    const src = gisSourceId(kind);
     (map.getSource(src) as GeoJSONSource | undefined)?.setData({
       type: 'FeatureCollection',
-      features,
+      features: buckets[kind],
     });
-  };
-  set(FISHING_TROUT_STREAM_SOURCE, split.trout);
-  set(FISHING_SPECIAL_REG_SOURCE, split.special);
-  set(FISHING_PFR_ACCESS_SOURCE, split.pfr);
-  set(decPointSourceId('boat_launch'), split.boat);
-  set(decPointSourceId('fishing_pier'), split.pier);
+  }
 
   const parkingMerged = mergeFishingParkingFeatures(
     parkingAreas,
-    split.parking as GeoJSON.Feature<GeoJSON.Geometry, import('@/lib/fishing/ny-dec-types').NyDecFishingProperties>[],
+    buckets.dec_parking as GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[],
   );
   (map.getSource(FISHING_PARKING_SOURCE) as GeoJSONSource | undefined)?.setData({
     type: 'FeatureCollection',
@@ -320,45 +304,50 @@ function applyDecData(map: MlMap, body: NyDecFishingLoadResult, parkingAreas: Pa
   });
 }
 
-async function fetchDecViewport(map: MlMap, origin: string): Promise<void> {
+function gisClickLayerIds(): string[] {
+  return [
+    ...FISHING_GIS_LINE_KINDS.map(gisLayerId),
+    ...FISHING_GIS_FILL_KINDS.map(gisLayerId),
+    ...FISHING_GIS_POINT_KINDS.map(gisLayerId),
+  ];
+}
+
+async function fetchGisViewport(map: MlMap, origin: string): Promise<void> {
   const state = hooks.get(map);
   if (!state) return;
   const bounds = map.getBounds();
   const bbox = `${bounds.getWest()},${bounds.getSouth()},${bounds.getEast()},${bounds.getNorth()}`;
+  const sources = fishingSourcesForBbox(bbox);
   state.abort?.abort();
   const abort = new AbortController();
   state.abort = abort;
+
   try {
-    const url = new URL(`${origin}/api/fishing/ny-dec`);
-    url.searchParams.set('bbox', bbox);
-    url.searchParams.set('zoom', String(Math.round(map.getZoom())));
-    const response = await fetch(url, { signal: abort.signal });
-    if (!response.ok || abort.signal.aborted) return;
-    const body = (await response.json()) as NyDecFishingLoadResult;
+    const loaded = await Promise.all(
+      sources.map(async (source) => {
+        const url = new URL(`${origin}/api/fishing/${source}`);
+        url.searchParams.set('bbox', bbox);
+        url.searchParams.set('zoom', String(Math.round(map.getZoom())));
+        const response = await fetch(url, { signal: abort.signal });
+        if (!response.ok) return { type: 'FeatureCollection', features: [], counts: {} } satisfies FishingGisLoadResult;
+        return (await response.json()) as FishingGisLoadResult;
+      }),
+    );
     if (abort.signal.aborted) return;
-    applyDecData(map, body, state.parkingAreas);
+    applyGisData(map, mergeFishingGisLoads(loaded), state.parkingAreas);
   } catch {
     /* aborted */
   }
 }
 
-function scheduleDecFetch(map: MlMap, origin: string): void {
+function scheduleGisFetch(map: MlMap, origin: string): void {
   const state = hooks.get(map);
   if (!state) return;
   if (state.timer) clearTimeout(state.timer);
   state.timer = setTimeout(() => {
     state.timer = null;
-    void fetchDecViewport(map, origin);
+    void fetchGisViewport(map, origin);
   }, 350);
-}
-
-function decInteractiveLayerIds(): string[] {
-  return [
-    FISHING_TROUT_STREAM_LAYER,
-    FISHING_SPECIAL_REG_LAYER,
-    FISHING_PFR_ACCESS_LAYER,
-    ...FISHING_DEC_POINT_KINDS.map(decPointLayerId),
-  ];
 }
 
 function detachHooks(map: MlMap): void {
@@ -369,8 +358,8 @@ function detachHooks(map: MlMap): void {
     map.off('click', layerId(kind), state.place);
   }
   map.off('click', FISHING_PARKING_LAYER, state.parking);
-  for (const id of decInteractiveLayerIds()) {
-    map.off('click', id, state.dec);
+  for (const id of gisClickLayerIds()) {
+    map.off('click', id, state.gis);
   }
   if (state.timer) clearTimeout(state.timer);
   state.abort?.abort();
@@ -378,20 +367,11 @@ function detachHooks(map: MlMap): void {
   hooks.delete(map);
 }
 
-function removeDecLayers(map: MlMap): void {
-  for (const kind of FISHING_DEC_POINT_KINDS) {
-    const id = decPointLayerId(kind);
-    const src = decPointSourceId(kind);
+function removeGisLayers(map: MlMap): void {
+  for (const kind of FISHING_GIS_KINDS) {
+    const id = gisLayerId(kind);
+    const src = gisSourceId(kind);
     if (map.getLayer(id)) map.removeLayer(id);
-    if (map.getSource(src)) map.removeSource(src);
-  }
-  const pairs = [
-    [FISHING_TROUT_STREAM_LAYER, FISHING_TROUT_STREAM_SOURCE],
-    [FISHING_SPECIAL_REG_LAYER, FISHING_SPECIAL_REG_SOURCE],
-    [FISHING_PFR_ACCESS_LAYER, FISHING_PFR_ACCESS_SOURCE],
-  ] as const;
-  for (const [layer, src] of pairs) {
-    if (map.getLayer(layer)) map.removeLayer(layer);
     if (map.getSource(src)) map.removeSource(src);
   }
 }
@@ -406,10 +386,9 @@ function removePlaceLayers(map: MlMap): void {
   }
   if (map.getLayer(FISHING_PARKING_LAYER)) map.removeLayer(FISHING_PARKING_LAYER);
   if (map.getSource(FISHING_PARKING_SOURCE)) map.removeSource(FISHING_PARKING_SOURCE);
-  removeDecLayers(map);
+  removeGisLayers(map);
 }
 
-/** Remove bathymetry and freshwater layers from a MapLibre map. */
 export function removeFishingMapLayer(map: MlMap): void {
   syncDepthBasemapLayers(map, false, '');
   removePlaceLayers(map);
@@ -417,7 +396,6 @@ export function removeFishingMapLayer(map: MlMap): void {
 
 type MapWithFish = MlMap & { __fishMove?: () => void; __fishOrigin?: string };
 
-/** Topo bathymetry plus freshwater places and NYSDEC fishing layers. */
 export function addFishingMapLayer(
   map: MlMap,
   options: {
@@ -429,59 +407,45 @@ export function addFishingMapLayer(
 ): void {
   const before = overlayBeforeId(map);
   syncDepthBasemapLayers(map, true, options.origin);
-  ensureDecLayers(map);
+  ensureGisLayers(map);
 
   for (const layer of KINDS) {
     const src = sourceId(layer.id);
     const id = layerId(layer.id);
     const data = placePoints(options.places, layer.id);
-    if (!map.getSource(src)) {
-      map.addSource(src, { type: 'geojson', data });
-    } else {
-      (map.getSource(src) as GeoJSONSource).setData(data);
-    }
+    if (!map.getSource(src)) map.addSource(src, { type: 'geojson', data });
+    else (map.getSource(src) as GeoJSONSource).setData(data);
     if (!map.getLayer(id)) {
-      map.addLayer(
-        {
-          id,
-          type: 'circle',
-          source: src,
-          paint: {
-            'circle-radius': layer.radius,
-            'circle-color': WATER_PIN_COLOR[layer.id],
-            'circle-stroke-width': 1,
-            'circle-stroke-color': '#1a1a1a',
-          },
+      map.addLayer({
+        id,
+        type: 'circle',
+        source: src,
+        paint: {
+          'circle-radius': layer.radius,
+          'circle-color': WATER_PIN_COLOR[layer.id],
+          'circle-stroke-width': 1,
+          'circle-stroke-color': '#1a1a1a',
         },
-        before,
-      );
+      }, before);
     } else {
       map.moveLayer(id, before);
     }
   }
 
-  const parkingAreas = options.parking ?? [];
-  if (!map.getSource(FISHING_PARKING_SOURCE)) {
-    map.addSource(FISHING_PARKING_SOURCE, { type: 'geojson', data: EMPTY });
-  }
+  if (!map.getSource(FISHING_PARKING_SOURCE)) map.addSource(FISHING_PARKING_SOURCE, { type: 'geojson', data: EMPTY });
   if (!map.getLayer(FISHING_PARKING_LAYER)) {
-    map.addLayer(
-      {
-        id: FISHING_PARKING_LAYER,
-        type: 'circle',
-        source: FISHING_PARKING_SOURCE,
-        minzoom: 8,
-        paint: {
-          'circle-radius': 4,
-          'circle-color': WATER_PIN_COLOR.parking,
-          'circle-stroke-width': 1,
-          'circle-stroke-color': '#1a1a1a',
-        },
+    map.addLayer({
+      id: FISHING_PARKING_LAYER,
+      type: 'circle',
+      source: FISHING_PARKING_SOURCE,
+      minzoom: FISHING_POINT_MIN_ZOOM,
+      paint: {
+        'circle-radius': 4,
+        'circle-color': WATER_PIN_COLOR.parking,
+        'circle-stroke-width': 1,
+        'circle-stroke-color': '#1a1a1a',
       },
-      before,
-    );
-  } else {
-    map.moveLayer(FISHING_PARKING_LAYER, before);
+    }, before);
   }
 
   detachHooks(map);
@@ -509,11 +473,11 @@ export function addFishingMapLayer(
     popup.remove();
     popup.setLngLat(event.lngLat).setDOMContent(parkingPopup(properties as Record<string, string>)).addTo(map);
   };
-  const onDec = (event: MapLayerMouseEvent) => {
+  const onGis = (event: MapLayerMouseEvent) => {
     const properties = event.features?.[0]?.properties;
     if (!properties) return;
     popup.remove();
-    popup.setLngLat(event.lngLat).setDOMContent(decPopup(properties as Record<string, string>)).addTo(map);
+    popup.setLngLat(event.lngLat).setDOMContent(gisPopup(properties as Record<string, string>)).addTo(map);
   };
 
   const pointerOn = () => { map.getCanvas().style.cursor = 'pointer'; };
@@ -530,8 +494,8 @@ export function addFishingMapLayer(
   map.on('click', FISHING_PARKING_LAYER, onParking);
   map.on('mouseenter', FISHING_PARKING_LAYER, pointerOn);
   map.on('mouseleave', FISHING_PARKING_LAYER, pointerOff);
-  for (const id of decInteractiveLayerIds()) {
-    map.on('click', id, onDec);
+  for (const id of gisClickLayerIds()) {
+    map.on('click', id, onGis);
     map.on('mouseenter', id, pointerOn);
     map.on('mouseleave', id, pointerOff);
   }
@@ -541,12 +505,12 @@ export function addFishingMapLayer(
     river,
     place,
     parking: onParking,
-    dec: onDec,
+    gis: onGis,
     abort: null,
     timer: null,
-    parkingAreas,
+    parkingAreas: options.parking ?? [],
   });
-  void fetchDecViewport(map, options.origin);
+  void fetchGisViewport(map, options.origin);
 }
 
 export function syncFishingMapLayer(
@@ -571,15 +535,13 @@ export function syncFishingMapLayer(
   }
 
   addFishingMapLayer(map, options);
-  hooks.get(map)!.parkingAreas = options.parking ?? [];
-
   const state = hooks.get(map);
   if (state) state.parkingAreas = options.parking ?? [];
 
   if (!m.__fishMove) {
     m.__fishOrigin = options.origin;
     m.__fishMove = () => {
-      if (m.__fishOrigin) scheduleDecFetch(map, m.__fishOrigin);
+      if (m.__fishOrigin) scheduleGisFetch(map, m.__fishOrigin);
     };
     map.on('moveend', m.__fishMove);
   } else {

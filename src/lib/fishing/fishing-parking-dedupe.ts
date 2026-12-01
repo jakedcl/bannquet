@@ -1,6 +1,6 @@
 import { distanceMeters } from '@/lib/backcountry/backcountry-merge';
 import type { ParkingArea } from './pfr';
-import type { NyDecFishingProperties } from './ny-dec-types';
+import type { FishingGisProperties } from './fishing-gis-types';
 
 export const FISHING_PARKING_DEDUPE_METERS = 45;
 
@@ -17,7 +17,7 @@ export type FishingParkingGeoProps = Record<string, string>;
 /** Merged PFR parking: prefer NYSDEC GIS dots over Open Data when co-located. */
 export function mergeFishingParkingFeatures(
   socrata: ParkingArea[],
-  decParking: GeoJSON.Feature<GeoJSON.Geometry, NyDecFishingProperties>[],
+  decParking: GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[],
   thresholdMeters = FISHING_PARKING_DEDUPE_METERS,
 ): GeoJSON.Feature<GeoJSON.Point, FishingParkingGeoProps>[] {
   const decPoints = decParking.flatMap((feature) => {
