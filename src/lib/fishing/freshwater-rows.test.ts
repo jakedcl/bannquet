@@ -3,6 +3,7 @@ import test from 'node:test'
 import { assembleFreshwaterRows, freshwaterLayout } from '@/lib/fishing/freshwater-rows'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { MeDashboardRow } from '@/lib/fishing/me-waters-dashboard'
 import type { GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
 
@@ -73,6 +74,7 @@ test('all states and all types share one list, with links where a state has no t
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    meDashboard: [],
     parking: [],
     stockingYear: '2025',
   })
@@ -81,7 +83,7 @@ test('all states and all types share one list, with links where a state has no t
   assert.ok(kinds.includes('NY:River:Beaver Kill at Cooks Falls'))
   assert.ok(kinds.includes('NY:Lake:Ashokan Reservoir'))
   assert.ok(kinds.includes('NY:Stocking:Esopus Creek'))
-  assert.ok(kinds.includes('ME:Stocking:Abol P'))
+  assert.equal(kinds.includes('ME:Stocking:Abol P'), false)
   assert.ok(listing.rows.some((row) => row.stateCode === 'vt' && row.kind === 'Lake' && row.external && row.href))
   assert.ok(listing.rows.some((row) => row.stateCode === 'nj' && row.kind === 'Stocking' && row.external))
   assert.equal(listing.rows.some((row) => row.stateCode === 'ny' && row.kind === 'Stocking' && row.external), false)
@@ -108,16 +110,89 @@ test('all states and all types share one list, with links where a state has no t
   assert.equal(freshwaterLayout('ny', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'lakes'), 'Lake')
   assert.equal(freshwaterLayout('me', 'stocking'), 'Stocking')
+  assert.equal(freshwaterLayout('me', 'rivers'), 'summary')
+})
+
+test('Maine GIS layers appear on the ME all view with coordinates', () => {
+  const meDashboard: MeDashboardRow[] = [
+    {
+      id: 'mef-boat_launch-1',
+      kind: 'boat_launch',
+      name: 'Moosehead Lake boat launch',
+      water: 'Moosehead Lake',
+      county: 'Piscataquis',
+      town: 'Greenville',
+      lat: 45.5,
+      lon: -69.6,
+      description: null,
+      status: 'Freshwater',
+      species: null,
+      stockingInfo: null,
+      regsText: null,
+      accessType: 'Gravel',
+      href: 'https://www.maine.gov/ifw/fishing-boating/fishing/',
+      sourceName: 'Maine GeoLibrary boat launches',
+      sourceHref: 'https://example.com',
+      sourceNote: 'Maine GeoLibrary',
+    },
+    {
+      id: 'mef-coastal_access-9',
+      kind: 'coastal_access',
+      name: 'Two Lights',
+      water: 'Cape Elizabeth, ME',
+      county: null,
+      town: 'Cape Elizabeth',
+      lat: 43.56,
+      lon: -70.2,
+      description: null,
+      status: 'Coastal public access',
+      species: null,
+      stockingInfo: null,
+      regsText: null,
+      accessType: null,
+      href: 'https://example.com/site',
+      sourceName: 'Maine coastal public access (Apr 2026)',
+      sourceHref: 'https://example.com',
+      sourceNote: 'Coastal',
+    },
+  ]
+  const listing = assembleFreshwaterRows('me', 'all', {
+    gauges: [
+      gauge({ site: '01054200', name: 'PENOBSCOT RIVER AT WEST ENFIELD ME', state: 'Maine', region: 'Maine', lat: 45.1, lon: -68.5 }),
+    ],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    meDashboard,
+    parking: [],
+    stockingYear: null,
+  })
+  assert.ok(listing.rows.some((row) => row.id.startsWith('mef-boat_launch') && row.lat === 45.5))
+  assert.ok(listing.rows.some((row) => row.id.startsWith('mef-coastal_access')))
+  assert.ok(listing.rows.some((row) => row.kind === 'River'))
+  assert.equal(listing.rows.some((row) => row.kind === 'Lake' && row.linkOnly), false)
+  const lakesTab = assembleFreshwaterRows('me', 'lakes', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    meDashboard,
+    parking: [],
+    stockingYear: null,
+  })
+  assert.equal(lakesTab.rows.every((row) => row.id.startsWith('mef-boat_launch')), true)
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], meDashboard: [], parking: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], meDashboard: [], parking: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
 })
@@ -132,6 +207,7 @@ test('a chosen state and type leave the other lists out', () => {
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    meDashboard: [],
     parking: [],
     stockingYear: null,
   })
@@ -162,6 +238,7 @@ test('map points come from the water itself or one same-state name match', () =>
     ],
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
+    meDashboard: [],
     parking: [],
     stockingYear: '2025',
   }
@@ -175,7 +252,7 @@ test('map points come from the water itself or one same-state name match', () =>
   assert.equal(listing.rows.find((row) => row.id === 'ny-stock-long-w')?.lat, 43.68)
   assert.equal(listing.rows.find((row) => row.id === 'ny-stock-long-open')?.lat, null)
   assert.equal(listing.rows.find((row) => row.name === 'No Such Pond')?.lat, null)
-  assert.equal(listing.rows.find((row) => row.stateCode === 'me' && row.name === 'Ashokan Reservoir')?.lat, null)
+  assert.equal(listing.rows.some((row) => row.stateCode === 'me' && row.name === 'Ashokan Reservoir'), false)
   assert.equal(listing.rows.find((row) => row.name === 'Mirror Lake')?.lat, 44.2)
   assert.equal(listing.rows.find((row) => row.name === 'Hidden Pond')?.lat, null)
 

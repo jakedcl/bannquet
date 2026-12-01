@@ -1,6 +1,7 @@
 import type { FreshwaterState } from '@/lib/fishing/freshwater-states'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { MeDashboardRow } from '@/lib/fishing/me-waters-dashboard'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { ParkingArea } from '@/lib/fishing/pfr'
 import { plainWaterName, type GaugeView } from '@/lib/fishing/readings'
@@ -16,6 +17,9 @@ export type FishingWaterType =
   | 'boat_launch'
   | 'fishing_pier'
   | 'angler_parking'
+  | 'wild_trout'
+  | 'coastal_access'
+  | 'fish_consumption_advisory'
   | 'link'
 
 export type FishingWaterRow = {
@@ -60,6 +64,9 @@ export const FISHING_WATER_TYPE_LABEL: Record<FishingWaterType, string> = {
   boat_launch: 'Boat launch',
   fishing_pier: 'Fishing pier',
   angler_parking: 'Angler parking',
+  wild_trout: 'Heritage fish water',
+  coastal_access: 'Coastal access',
+  fish_consumption_advisory: 'Fish advisory',
   link: 'Link',
 }
 
@@ -302,6 +309,56 @@ export function buildNyDecWaterRows(dec: NyDecDashboardRow[]): FishingWaterRow[]
       when: null,
       number: null,
       search: haystack(row.name, row.water, row.county, row.town, row.description, row.stockingInfo, row.regsText, label, 'ny', 'dec'),
+    }
+  })
+}
+
+export function buildMeDashboardWaterRows(rows: MeDashboardRow[]): FishingWaterRow[] {
+  return rows.map((row) => {
+    const label = FISHING_WATER_TYPE_LABEL[row.kind]
+    return {
+      id: row.id,
+      name: plainWaterName(row.name),
+      state: 'me',
+      stateLabel: 'ME',
+      county: row.county,
+      town: row.town,
+      type: row.kind,
+      lat: row.lat,
+      lon: row.lon,
+      status: row.status,
+      species: row.species,
+      stockingInfo: row.stockingInfo,
+      regsText: row.regsText,
+      sourceName: row.sourceName,
+      sourceHref: row.sourceHref,
+      updatedAt: null,
+      acres: null,
+      note: row.sourceNote,
+      description: row.description,
+      accessType: row.accessType,
+      photoHref: null,
+      linkOnly: false,
+      href: row.href,
+      external: Boolean(row.href),
+      usgsHref: null,
+      site: null,
+      launch: row.kind === 'boat_launch' ? row.accessType : null,
+      when: null,
+      number: null,
+      search: haystack(
+        row.name,
+        row.water,
+        row.county,
+        row.town,
+        row.description,
+        row.stockingInfo,
+        row.regsText,
+        row.status,
+        row.species,
+        label,
+        'me',
+      ),
     }
   })
 }

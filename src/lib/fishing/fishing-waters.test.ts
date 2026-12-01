@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   buildLakeRows,
+  buildMeDashboardWaterRows,
   buildNyDecWaterRows,
   buildNyStockingRows,
   FISHING_WATER_TYPE_LABEL,
 } from '@/lib/fishing/fishing-waters'
+import type { MeDashboardRow } from '@/lib/fishing/me-waters-dashboard'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { ActualStocking } from '@/lib/fishing/stocking'
@@ -71,6 +73,32 @@ test('DEC dashboard rows map stocking and regulation text', () => {
   assert.equal(row.stockingInfo, 'Stocked: Spring, 2,400 brown trout')
   assert.equal(row.regsText, 'Artificial lures only')
   assert.equal(row.type, 'trout_stream')
+})
+
+test('ME GIS kinds use table labels', () => {
+  const row: MeDashboardRow = {
+    id: 'mef-coastal_access-1',
+    kind: 'coastal_access',
+    name: 'Popham Beach',
+    water: 'Phippsburg, ME',
+    county: null,
+    town: 'Phippsburg',
+    lat: 43.75,
+    lon: -69.8,
+    description: null,
+    status: 'Fishing listed on site',
+    species: null,
+    stockingInfo: null,
+    regsText: null,
+    accessType: 'Fishing access',
+    href: 'https://example.com',
+    sourceName: 'Maine coastal public access (Apr 2026)',
+    sourceHref: 'https://example.com/coastal',
+    sourceNote: 'Coastal note',
+  }
+  const [built] = buildMeDashboardWaterRows([row])
+  assert.equal(built.type, 'coastal_access')
+  assert.equal(FISHING_WATER_TYPE_LABEL.coastal_access, 'Coastal access')
 })
 
 test('geometry helper picks midpoint on a line', () => {

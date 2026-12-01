@@ -11,6 +11,7 @@ import {
 } from '@/lib/fishing/freshwater-states'
 import {
   buildLakeRows,
+  buildMeDashboardWaterRows,
   buildMeStockingRows,
   buildNyDecWaterRows,
   buildNyRiverRows,
@@ -22,6 +23,7 @@ import {
 } from '@/lib/fishing/fishing-waters'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { MeDashboardRow } from '@/lib/fishing/me-waters-dashboard'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import { parseGaugeNumber, plainWaterName, type FieldState, type GaugeView } from '@/lib/fishing/readings'
 import type { ParkingArea } from '@/lib/fishing/pfr'
@@ -41,6 +43,9 @@ export type FreshwaterTableKind =
   | 'Boat launch'
   | 'Fishing pier'
   | 'Angler parking'
+  | 'Heritage fish water'
+  | 'Coastal access'
+  | 'Fish advisory'
   | 'Link'
 
 export type FreshwaterLayout = 'summary' | FreshwaterTableKind
@@ -184,7 +189,7 @@ export function freshwaterLayout(state: FreshwaterStateFilter, tab: FreshwaterTa
   if (state === 'all' || tab === 'all') return 'summary'
   if (tab === 'lakes') return 'Lake'
   if (tab === 'stocking') return 'Stocking'
-  if (tab === 'rivers' && state === 'ny') return 'summary'
+  if (tab === 'rivers' && (state === 'ny' || state === 'me')) return 'summary'
   return 'River'
 }
 
@@ -194,6 +199,7 @@ export type FreshwaterSources = {
   nyStocking: ActualStocking[]
   meStocking: MaineStockingRow[]
   nyDec: NyDecDashboardRow[]
+  meDashboard: MeDashboardRow[]
   parking: ParkingArea[]
   stockingYear: string | null
 }
@@ -220,7 +226,9 @@ function tabIncludesType(tab: FreshwaterTab, type: FishingWaterType): boolean {
   if (tab === 'rivers') {
     return type === 'river' || type === 'trout_stream' || type === 'special_regulation'
   }
-  if (tab === 'lakes') return type === 'lake'
+  if (tab === 'lakes') {
+    return type === 'lake' || type === 'wild_trout' || type === 'boat_launch'
+  }
   if (tab === 'stocking') return type === 'stocking'
   return false
 }
@@ -297,9 +305,19 @@ export function assembleFreshwaterRows(
     sourceLinks.push(...(STOCKING_LINKS.ny ?? []))
   }
 
+  const meDashboardLoaded =
+    sources.meDashboard.length > 0 && (state === 'all' || state === 'me')
+  if (meDashboardLoaded && (tab === 'all' || tab === 'lakes')) {
+    waters.push(...buildMeDashboardWaterRows(sources.meDashboard))
+  }
+
   const meStocked = sources.meStocking.length > 0 && (state === 'all' || state === 'me')
   if (meStocked && (tab === 'all' || tab === 'stocking')) {
-    waters.push(...buildMeStockingRows(sources.meStocking, (name, county) => locate(name, county, 'me')))
+    waters.push(
+      ...buildMeStockingRows(sources.meStocking, (name, county) => locate(name, county, 'me')).filter(
+        (row) => row.lat != null && row.lon != null,
+      ),
+    )
     sourceLinks.push(...(STOCKING_LINKS.me ?? []))
   }
 
@@ -329,9 +347,11 @@ export function assembleFreshwaterRows(
   const nyLakesLoaded = nyLakes && sources.lakes.length > 0
   const nyStockLoaded = nyStocked
   const meStockLoaded = meStocked
+  const meLakesLoaded =
+    meDashboardLoaded && sources.meDashboard.some((row) => row.kind === 'wild_trout' || row.kind === 'boat_launch')
 
   for (const code of statesIn(state)) {
-    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded)) {
+    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded) && !(code === 'me' && meLakesLoaded)) {
       for (const [index, link] of (LAKE_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Lake', link, index))
       }
@@ -376,6 +396,16 @@ function catalogPlaces(sources: FreshwaterSources): WaterPlace[] {
       state: 'ny',
       lat: area.lat,
       lon: area.lon,
+    })
+  }
+  for (const row of sources.meDashboard) {
+    const name = row.water ?? row.name
+    places.push({
+      name,
+      county: row.county,
+      state: 'me',
+      lat: row.lat,
+      lon: row.lon,
     })
   }
   return places
