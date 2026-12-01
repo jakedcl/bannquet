@@ -69,7 +69,6 @@ export function FreshwaterBoardLoader({
     try {
       const res = await fetch(
         boardUrl(state, tab, { q: debouncedQuery, kind, offset: nextOffset, limit: FRESHWATER_BOARD_DEFAULT_LIMIT }),
-        { cache: 'no-store' },
       );
       const contentType = res.headers.get('content-type') ?? '';
       if (!contentType.includes('application/json')) {

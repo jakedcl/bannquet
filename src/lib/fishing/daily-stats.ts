@@ -38,7 +38,7 @@ export function medianSiteChunks(sites: string[], size = 10): string[][] {
   return chunks
 }
 
-async function readDailyMedians(sites: string[], month: number, day: number): Promise<Record<string, number>> {
+export async function fetchDailyMedians(sites: string[], month: number, day: number): Promise<Record<string, number>> {
   const found: Record<string, number> = {}
   for (const chunk of medianSiteChunks(sites)) {
     const url = new URL('https://waterservices.usgs.gov/nwis/stat/')
@@ -57,4 +57,4 @@ async function readDailyMedians(sites: string[], month: number, day: number): Pr
   return found
 }
 
-export const loadDailyMedians = unstable_cache(readDailyMedians, ['usgs-daily-median-v2'], { revalidate: 3600 })
+export const loadDailyMedians = unstable_cache(fetchDailyMedians, ['usgs-daily-median-v2'], { revalidate: 3600 })

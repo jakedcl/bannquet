@@ -1,7 +1,8 @@
 import { loadFreshwaterBoard, readFreshwaterBoardQuery } from '@/lib/fishing/freshwater-page-data';
 import { readFreshwaterState, readFreshwaterTab } from '@/lib/fishing/freshwater-states';
 
-export const dynamic = 'force-dynamic';
+/** Board JSON is safe to cache at the edge; loaders keep their own unstable_cache layers. */
+export const revalidate = 600;
 
 const CACHE_HEADER = 'public, s-maxage=600, stale-while-revalidate=3600';
 
