@@ -165,6 +165,96 @@ export async function loadMapDataNear(
   return selectMapData(viewerId, { anchor, radiusM });
 }
 
+export type MapFeedItem = {
+  kind: 'route' | 'pin';
+  id: string;
+  href: string;
+  title: string;
+  who: string;
+  date: string | null;
+  pinKind: string | null;
+  activity: string | null;
+};
+
+const FEED_PEEK_LIMIT = 24;
+
+const loadCachedMapFeedPeek = unstable_cache(
+  () => selectMapFeedPeek(null, FEED_PEEK_LIMIT),
+  ['map-feed-peek-v1'],
+  { tags: [MAP_TAG] },
+);
+
+/** Recent pins and routes for home/community lists — no route lines or photo pins. */
+export async function loadMapFeedPeek(viewerId: string | null, limit = FEED_PEEK_LIMIT): Promise<MapFeedItem[]> {
+  if (viewerId && await viewerOwnsHiddenEnds(viewerId)) {
+    return selectMapFeedPeek(viewerId, limit);
+  }
+  if (limit === FEED_PEEK_LIMIT) {
+    return loadCachedMapFeedPeek();
+  }
+  return selectMapFeedPeek(null, limit);
+}
+
+async function selectMapFeedPeek(viewerId: string | null, limit: number): Promise<MapFeedItem[]> {
+  const db = getDb();
+  const cap = Math.min(Math.max(limit, 1), 50);
+  const [trackResult, pinResult] = await Promise.all([
+    db.execute(sql`
+      select t.id::text as id, t.title, t.activity::text as activity,
+        (coalesce(t.started_at, t.created_at) at time zone 'America/New_York')::date::text as trip_date,
+        ${whoSql('u')} as who
+      from tracks t
+      left join users u on u.id = t.user_id
+      order by coalesce(t.started_at, t.created_at) desc nulls last
+      limit ${cap}
+    `),
+    db.execute(sql`
+      select p.id::text as id, p.title, p.activity::text as activity, p.kind::text as kind,
+        p.visited_on::text as trip_date,
+        coalesce(nullif(u.display_name, ''), nullif(u.handle, ''), 'Friend') as who
+      from pins p
+      left join users u on u.id = p.created_by
+      order by p.visited_on desc nulls last, p.created_at desc
+      limit ${cap}
+    `),
+  ]);
+
+  const items: MapFeedItem[] = [];
+  for (const row of asRows(trackResult)) {
+    const id = text(row.id);
+    if (!id) continue;
+    items.push({
+      kind: 'route',
+      id,
+      href: `/routes/${id}`,
+      title: routeTitle(text(row.title)),
+      who: text(row.who) ?? 'Friend',
+      date: text(row.trip_date),
+      pinKind: null,
+      activity: text(row.activity),
+    });
+  }
+  for (const row of asRows(pinResult)) {
+    const id = text(row.id);
+    if (!id) continue;
+    const kind = text(row.kind);
+    items.push({
+      kind: 'pin',
+      id,
+      href: `/pins/${id}`,
+      title: text(row.title) ?? 'Pin',
+      who: text(row.who) ?? 'Friend',
+      date: text(row.trip_date),
+      pinKind: kind,
+      activity: text(row.activity),
+    });
+  }
+
+  return items
+    .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
+    .slice(0, cap);
+}
+
 async function selectMapData(
   viewerId: string | null,
   near: { anchor: MapAnchor; radiusM: number } | null,

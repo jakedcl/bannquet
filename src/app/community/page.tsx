@@ -11,7 +11,7 @@ import { allPeaks } from '@/lib/challenges';
 import { listChatMessages } from '@/lib/chat';
 import { listGalleryPhotos } from '@/lib/gallery';
 import { listApprovedMembers } from '@/lib/members-directory';
-import { loadMapData } from '@/lib/posts';
+import { loadMapFeedPeek } from '@/lib/posts';
 import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
 import { recentCrewPeaks } from '@/lib/summits';
 import { listPostsPeek } from '@/lib/feed-posts';
@@ -42,28 +42,25 @@ function shortDate(value: string | null): string | null {
 
 async function loadPeek(viewerId: string | null): Promise<CommunityPeek> {
   const peakNames = new Map(allPeaks().map((peak) => [peak.slug, peak.name]));
-  const [gallery, posts, messages, map, peakSlugs, members] = await Promise.all([
+  const [gallery, posts, messages, peek, peakSlugs, members] = await Promise.all([
     listGalleryPhotos({ handle: null, before: null }),
     listPostsPeek(POSTS),
     listChatMessages(null, CHAT),
-    loadMapData(viewerId),
+    loadMapFeedPeek(viewerId, FEED + 4),
     recentCrewPeaks(PEAKS),
     listApprovedMembers(),
   ]);
 
-  const feed = map.points.features
-    .filter((feature) => feature.properties.kind !== 'photo' && feature.properties.href)
-    .sort((a, b) => String(b.properties.date ?? '').localeCompare(String(a.properties.date ?? '')))
+  const feed = peek
     .slice(0, FEED)
-    .map((feature, index) => {
-      const kind = String(feature.properties.kind ?? '');
-      const date = shortDate(feature.properties.date == null ? null : String(feature.properties.date));
+    .map((item) => {
+      const date = shortDate(item.date);
       return {
-        id: String(feature.properties.trackId || feature.properties.href || index),
-        href: String(feature.properties.href),
-        title: String(feature.properties.title ?? 'Untitled'),
-        byline: [feature.properties.who, date].filter(Boolean).join(' · '),
-        tag: kind === 'route' ? 'Route' : isPinKind(kind) ? PIN_KIND_LABELS[kind] : 'Pin',
+        id: item.id,
+        href: item.href,
+        title: item.title,
+        byline: [item.who, date].filter(Boolean).join(' · '),
+        tag: item.kind === 'route' ? 'Route' : item.pinKind && isPinKind(item.pinKind) ? PIN_KIND_LABELS[item.pinKind] : 'Pin',
       };
     });
 

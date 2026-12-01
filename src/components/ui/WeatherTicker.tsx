@@ -20,7 +20,7 @@ export default function WeatherTicker() {
   useEffect(() => {
     async function fetchStats() {
       try {
-        const res = await fetch('/api/weather/extremes');
+        const res = await fetch('/api/weather/extremes?headline=1');
         const contentType = res.headers.get('content-type') || '';
         if (!contentType.includes('application/json')) {
           const bodyText = await res.text();

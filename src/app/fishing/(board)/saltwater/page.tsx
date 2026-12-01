@@ -10,13 +10,12 @@ import { addCalendarDays, easternDate } from '@/lib/fishing/clock';
 import { loadMarine, loadWater, loadWind, type MarineForecast, type WaterReading, type WindReading } from '@/lib/fishing/marine';
 import { MARINE_REGS_CHECKED, MARINE_REGS_SOURCE, regulationsToday } from '@/lib/fishing/marine-regs';
 import {
-  gisConsumptionRows,
   isNyJurisdiction,
   jurisdictionForPlace,
   officialConsumptionLinks,
   officialSaltwaterRulesLinks,
 } from '@/lib/fishing/saltwater-jurisdiction';
-import { loadSaltwaterPlacesPayload } from '@/lib/fishing/saltwater-places-load';
+import { loadSaltwaterConsumptionAdvisories } from '@/lib/fishing/saltwater-places-load';
 import {
   readSaltwaterState,
   SALTWATER_STATE_FILTERS,
@@ -55,38 +54,29 @@ export default async function SaltwaterPage({
   const begin = easternDate(now);
   const end = addCalendarDays(begin, 3);
 
-  let tides: TideSet | null = null;
-  try {
-    tides = await loadTides(station.id, begin, end);
-  } catch {
-    console.error('Tide predictions did not load', station.id);
-  }
+  const [tideResult, waterResult, windResult, marineResult] = await Promise.allSettled([
+    loadTides(station.id, begin, end),
+    loadWater(station.lat, station.lon, station.id),
+    loadWind(station.lat, station.lon, station.id),
+    loadMarine(station.lat, station.lon),
+  ]);
 
-  let water: WaterReading | null = null;
-  try {
-    water = await loadWater(station.lat, station.lon, station.id);
-  } catch {
-    console.error('Water temperature did not load', station.id);
-  }
+  const tides: TideSet | null = tideResult.status === 'fulfilled' ? tideResult.value : null;
+  if (tideResult.status === 'rejected') console.error('Tide predictions did not load', station.id);
 
-  let wind: WindReading | null = null;
-  try {
-    wind = await loadWind(station.lat, station.lon, station.id);
-  } catch {
-    console.error('Wind did not load', station.id);
-  }
+  const water: WaterReading | null = waterResult.status === 'fulfilled' ? waterResult.value : null;
+  if (waterResult.status === 'rejected') console.error('Water temperature did not load', station.id);
 
-  let marine: MarineForecast | null = null;
-  try {
-    marine = await loadMarine(station.lat, station.lon);
-  } catch {
-    console.error('Marine forecast did not load', station.id);
-  }
+  const wind: WindReading | null = windResult.status === 'fulfilled' ? windResult.value : null;
+  if (windResult.status === 'rejected') console.error('Wind did not load', station.id);
+
+  const marine: MarineForecast | null = marineResult.status === 'fulfilled' ? marineResult.value : null;
+  if (marineResult.status === 'rejected') console.error('Marine forecast did not load', station.id);
 
   const gisState = jurisdictionStateFilter(jurisdiction, state);
-  const placesPayload = await loadSaltwaterPlacesPayload(gisState).catch(() => null);
-  const gisAdvisories = placesPayload
-    ? gisConsumptionRows(placesPayload.rows).filter((row) => row.stateLabel.toLowerCase() === jurisdiction || jurisdiction === 'other')
+  const advisoriesPayload = await loadSaltwaterConsumptionAdvisories(gisState).catch(() => null);
+  const gisAdvisories = advisoriesPayload
+    ? advisoriesPayload.rows.filter((row) => row.stateLabel.toLowerCase() === jurisdiction || jurisdiction === 'other')
     : [];
 
   const rulesLinks = officialSaltwaterRulesLinks(jurisdiction);
@@ -218,7 +208,7 @@ export default async function SaltwaterPage({
               </Link>
             ))}
           </div>
-          {placesPayload?.problems.map((problem) => (
+          {advisoriesPayload?.problems.map((problem) => (
             <p key={problem} className="mb-3 text-sm font-bold">{problem}</p>
           ))}
           <SaltwaterBoard key={state} state={state} />
