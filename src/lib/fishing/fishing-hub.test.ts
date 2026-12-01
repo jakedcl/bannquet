@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { hubRiverRows, stockingHeadlines, tideExtremesToday } from '@/lib/fishing/fishing-hub'
+import { hubRiverRows, sensorReadingDetail, stockingHeadlines, tideExtremesToday } from '@/lib/fishing/fishing-hub'
+import type { WaterReading } from '@/lib/fishing/marine'
 import { resolveSaltwaterPlace, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place'
 import type { GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
@@ -57,6 +58,19 @@ describe('hubRiverRows', () => {
     assert.equal(rows.length, 1)
     assert.equal(rows[0].site, 'a')
     assert.match(rows[0].detail, /High|Normal|Low/)
+  })
+})
+
+describe('sensorReadingDetail', () => {
+  it('notes when a reading comes from a distant sensor', () => {
+    const reading: WaterReading = {
+      fahrenheit: 62,
+      at: '2026-06-01',
+      stationName: 'Sandy Hook',
+      stationId: '8531680',
+      milesAway: 4.2,
+    }
+    assert.match(sensorReadingDetail(reading) ?? '', /4\.2 mi away/)
   })
 })
 
