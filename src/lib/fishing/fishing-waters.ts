@@ -1,8 +1,10 @@
 import type { FreshwaterState } from '@/lib/fishing/freshwater-states'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { MaDashboardRow } from '@/lib/fishing/ma-waters'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { ParkingArea } from '@/lib/fishing/pfr'
+import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types'
 import { plainWaterName, type GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
 
@@ -16,6 +18,9 @@ export type FishingWaterType =
   | 'boat_launch'
   | 'fishing_pier'
   | 'angler_parking'
+  | 'fishing_access'
+  | 'stocked_water'
+  | 'stocking_planned'
   | 'link'
 
 export type FishingWaterRow = {
@@ -60,7 +65,27 @@ export const FISHING_WATER_TYPE_LABEL: Record<FishingWaterType, string> = {
   boat_launch: 'Boat launch',
   fishing_pier: 'Fishing pier',
   angler_parking: 'Angler parking',
+  fishing_access: 'Fishing access',
+  stocked_water: 'Stocked water',
+  stocking_planned: 'Planned stocking',
   link: 'Link',
+}
+
+function maGisKindToType(kind: FishingGisKind): FishingWaterType {
+  switch (kind) {
+    case 'trout_stream':
+      return 'trout_stream'
+    case 'boat_launch':
+      return 'boat_launch'
+    case 'fishing_pier':
+      return 'fishing_pier'
+    case 'stocked_water':
+      return 'stocked_water'
+    case 'stocking_planned':
+      return 'stocking_planned'
+    default:
+      return 'fishing_access'
+  }
 }
 
 export type FishingWaterSources = {
@@ -302,6 +327,45 @@ export function buildNyDecWaterRows(dec: NyDecDashboardRow[]): FishingWaterRow[]
       when: null,
       number: null,
       search: haystack(row.name, row.water, row.county, row.town, row.description, row.stockingInfo, row.regsText, label, 'ny', 'dec'),
+    }
+  })
+}
+
+export function buildMaWaterRows(rows: MaDashboardRow[]): FishingWaterRow[] {
+  return rows.map((row) => {
+    const type = maGisKindToType(row.gisKind)
+    const label = FISHING_WATER_TYPE_LABEL[type]
+    return {
+      id: row.id,
+      name: plainWaterName(row.name),
+      state: 'ma',
+      stateLabel: 'MA',
+      county: null,
+      town: row.town,
+      type,
+      lat: row.lat,
+      lon: row.lon,
+      status: row.status,
+      species: null,
+      stockingInfo: row.stockingInfo,
+      regsText: null,
+      sourceName: row.sourceName,
+      sourceHref: row.sourceHref,
+      updatedAt: row.sourceNote,
+      acres: null,
+      note: null,
+      description: row.description,
+      accessType: row.accessType,
+      photoHref: null,
+      linkOnly: false,
+      href: row.featureHref,
+      external: Boolean(row.featureHref && row.featureHref !== row.sourceHref),
+      usgsHref: null,
+      site: null,
+      launch: row.launch,
+      when: row.stockingInfo?.split(' · ')[0] ?? null,
+      number: null,
+      search: haystack(row.name, row.water, row.town, row.description, row.stockingInfo, label, 'ma'),
     }
   })
 }
