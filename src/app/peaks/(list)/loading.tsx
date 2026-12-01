@@ -5,9 +5,9 @@ import { HubPage } from '@/components/hub/Page';
 export default function PeaksLoading() {
   return (
     <PageWrapper>
-      <HubPage title="Peaks" width="5xl">
+      <HubPage title="Peak Bag" width="5xl">
         <Card>
-          <p className="text-sm">Loading the peaks.</p>
+          <p className="text-sm">Loading peak bag.</p>
         </Card>
       </HubPage>
     </PageWrapper>

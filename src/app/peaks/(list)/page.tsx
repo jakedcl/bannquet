@@ -11,7 +11,7 @@ import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
 import { PeakFinderLink } from '@/components/peaks/PeakFinderLink';
 
-export const metadata = { title: 'Peaks' };
+export const metadata = { title: 'Peak Bag' };
 
 export const dynamic = 'force-dynamic';
 
@@ -49,7 +49,7 @@ export default async function PeaksPage() {
 
   return (
     <PageWrapper>
-      <HubPage title="Peaks" width="5xl">
+      <HubPage title="Peak Bag" width="5xl">
         {error ? <Notice tone="error">{error}</Notice> : null}
         <PeakFinderLink />
         <Card>

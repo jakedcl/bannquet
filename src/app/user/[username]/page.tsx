@@ -111,7 +111,7 @@ export default async function UserPage({ params }: { params: Promise<{ username:
           tabs={[
             {
               id: 'peaks',
-              label: 'Peaks',
+              label: 'Peak Bag',
               show: startedChallenges.length > 0 || ownPeaks.length > 0,
               content: (
                 <div className="space-y-4">

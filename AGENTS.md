@@ -23,7 +23,7 @@ Parked product work (fishing redesign, map, Dependabot #55, etc.): see [docs/int
 
 ## UI
 - Design values live in `src/app/styles/tokens.css`; shared looks in `components.css`. Use `Button`, `Card`, `Notice`, `Tag`, `PageHero` and friends from `src/components/hub`, never raw hex, `retro-*` or arbitrary color classes (`npm run check:ui` enforces it). Where to change what: `docs/internal/ui-system.md`.
-- No bottom tab bar; one menu (`MENU_SECTIONS` in `src/lib/sections.ts`) reaches every page. Back goes up one level (`pageTrail`).
+- No bottom tab bar; one menu (`MENU_SECTIONS` in `src/lib/sections.ts`) reaches every page. **Community** groups Posts, Photos, Chat, Members, Pins, Routes, and Peak Bag (`/peaks`); there is no separate top-level Peaks row. Home-hero section links use `COMMUNITY_LINKS` / `HOME_ACTIONS` in the same file. Back goes up one level (`pageTrail`).
 - No competition between members: no leaderboards, rankings or counts that compare people.
 
 ## Gotchas
