@@ -34,7 +34,15 @@ Branch: `lurk/fishing-phase-8-qa-03bf` (off `main` @ `ccee088` after Phases 1–
 - **`scripts/fishing-live-smoke.ts`:** Still optional per plan; manual node smoke script used instead for this phase.
 - **Peak finder live test** (`front ridges`): intermittently fails `fetch failed` (terrain tiles); unrelated to fishing, not changed here.
 
+## NH Freshwater dashboard (Dec 2026)
+
+NH `state=nh` tabs load statewide GIS via `src/lib/fishing/nh-waters.ts` (lake guide labeled classes only, deduped FG+GRANIT access, stocking streams/lakes/kids ponds). Not copied: blank `FISHERY` guide polygons (596), Brook_Trout survey points, Saco/wshd layers, stocking **dates** (service has season text only). Lake rows omit `COUNTY`, `DIRECTNS`, `BATHYMAP`, and `CONTACT` because requesting those fields makes the ArcGIS layer return zero features.
+
 ## Next
 
 - **Jake:** Review draft PR preview at a coastal NJ viewport (Barnegat Light) for tide dot clarity; merge when satisfied.
 - **No agent:** Do not start Weather, Land, or Slope.
+
+## Dashboard phase (RI)
+
+- **RI freshwater (`state=ri`):** statewide `ri-waters-dem.ts` read of RI DEM Outdoor Recreation Map v4 (layers 1–5), same fields and ids as the fishing map loader. Coastal access appears under All only (`coastal_access` type). Not on map: Salt Water Beach (layer 13), license vendors (layer 0). No stocking dates in GIS (only `STK20` class / `Trout` / `Trout_Stk`). No special-regulation layer on this service.

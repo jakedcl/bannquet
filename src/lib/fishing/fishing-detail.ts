@@ -72,6 +72,12 @@ function isYes(value: unknown): boolean {
   return text(value).toLowerCase() === 'yes';
 }
 
+/** Species flags the state lists at a VT access site (comma-separated). */
+export function vtAccessSpecies(props: Props): string | null {
+  const species = VT_SPECIES.filter(([field]) => isYes(props[field])).map(([, label]) => label);
+  return species.length > 0 ? species.join(', ') : null;
+}
+
 /** VT fishing access: type, ramp, dock and the species the state lists for the site. */
 export function vtAccessDetail(props: Props): string {
   const accessType = text(props.AccessType);
@@ -111,6 +117,63 @@ export function nhLakeGuideDetail(props: Props): string {
   const access = text(props.ACCESS);
   const notes = text(props.NOTES1);
   return join([cls?.label ?? '', acres, access ? `Access: ${access}` : '', notes], ' · ');
+}
+
+/** NH guide species codes are shown as stored, not expanded. */
+export function nhLakeSpeciesDisplay(props: Props): string | null {
+  const raw = text(props.SPECIES);
+  return raw ? `${raw} (guide code)` : null;
+}
+
+export function nhLakeDepthNote(props: Props): string | null {
+  const avg = typeof props.DEPTHAVG === 'number' && props.DEPTHAVG > 0 ? Math.round(props.DEPTHAVG) : null;
+  const max = typeof props.DEPTHMAX === 'number' && props.DEPTHMAX > 0 ? Math.round(props.DEPTHMAX) : null;
+  if (avg && max) return `Depth avg ${avg} ft, max ${max} ft (NH guide)`;
+  if (max) return `Depth max ${max} ft (NH guide)`;
+  if (avg) return `Depth avg ${avg} ft (NH guide)`;
+  return null;
+}
+
+function nhTruthyRamp(value: unknown): boolean {
+  const raw = text(value)?.toLowerCase();
+  if (!raw) return false;
+  return raw !== 'n' && raw !== 'no' && raw !== 'none';
+}
+
+export function nhAccessKind(props: Props): 'boat_launch' | 'fishing_access' {
+  if (nhTruthyRamp(props.RAMP) || nhTruthyRamp(props.ramp)) return 'boat_launch';
+  const prim = text(props.prim_use);
+  if (prim === 'Boat' || prim === 'Cartop') return 'boat_launch';
+  const dock = text(props.DOCK) ?? text(props.dock);
+  if (dock?.toLowerCase() === 'y') return 'boat_launch';
+  return 'fishing_access';
+}
+
+export function nhAccessDetail(props: Props): string {
+  return join([
+    text(props.ACCESS_TYP) ? `Access: ${text(props.ACCESS_TYP)}` : '',
+    nhTruthyRamp(props.RAMP) || nhTruthyRamp(props.ramp) ? 'Boat ramp' : '',
+    text(props.DOCK) === 'Y' || text(props.dock)?.toLowerCase() === 'y' ? 'Dock' : '',
+    text(props.prim_use) ? `Use: ${text(props.prim_use)}` : '',
+  ], ' · ');
+}
+
+export function nhStockedStreamInfo(props: Props): string {
+  const stocked = text(props.STOCKED);
+  const summary = text(props.BT_SUM);
+  return join([stocked ? `Stocked: ${stocked}` : '', summary ? `BT_SUM: ${summary}` : ''], ' · ')
+    || 'Stocked stream (NH Fish & Game GIS)';
+}
+
+export function nhStockedLakeInfo(props: Props): string {
+  const stocked = text(props.STOCKED);
+  const note = text(props.NHFISHNOTE);
+  return join([stocked ? `Stocked: ${stocked}` : '', note], ' · ') || 'Stocked lake (NH Fish & Game GIS)';
+}
+
+export function nhKidsPondInfo(props: Props): string {
+  const comment = text(props.Comment);
+  return comment ? `Kids pond · ${comment}` : 'Kids fishing pond (NH Fish & Game GIS)';
 }
 
 /** VT Fish & Wildlife facilities are offices, labs, hatcheries and camps, not fishing spots. */
