@@ -167,7 +167,7 @@ function quoted(values: string[]): string {
   return values.map((value) => `'${value.replaceAll("'", "''")}'`).join(',')
 }
 
-async function fetchGaugeSource(now: number): Promise<GaugeView[]> {
+export async function fetchGaugeSource(now: number): Promise<GaugeView[]> {
   const sites = MOUNTAIN_GAUGES.map((gauge) => gauge.site)
   const locationIds = sites.map((site) => `USGS-${site}`)
   const locationFilter = `agency_code='USGS' AND monitoring_location_number IN (${quoted(sites)})`

@@ -114,7 +114,7 @@ function heritageSpeciesCode(code: string | null): string | null {
   return map[code.toUpperCase()] ?? `Heritage species code ${code}`
 }
 
-async function fetchMeDashboardRows(): Promise<MeDashboardRow[]> {
+export async function fetchMeDashboardRows(): Promise<MeDashboardRow[]> {
   const bbox = parseBackcountryBbox(ME_WATERS_DASHBOARD_BBOX)
   if (!bbox) return []
   const tuning = { zoom: 10, bbox }
