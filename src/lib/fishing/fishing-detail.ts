@@ -120,3 +120,93 @@ export function vtFacilityDetail(props: Props): string {
 export function vtFamilyFishingDetail(props: Props): string {
   return join([text(props.StreetAddress), text(props.Town)], ', ');
 }
+
+// ---------------------------------------------------------------------------
+// Massachusetts
+// ---------------------------------------------------------------------------
+
+const MA_FACILITY_TYPES: Record<string, string> = {
+  A: 'General access',
+  B: 'Fisherman access',
+  C: 'Cartop access',
+  D: 'Canoe access',
+  E: 'Sport fishing pier',
+  F: 'Shore fishing area',
+};
+
+function maTypeCodes(props: Props): string[] {
+  return text(props.FACILITY_TYPE).split(',').map((c) => c.trim().toUpperCase()).filter(Boolean);
+}
+
+/** MassWildlife OFBA site → map kind. A code containing E is a sport fishing pier. */
+export function maOfbaKind(props: Props): 'fishing_pier' | 'boat_launch' | 'fishing_access' {
+  if (maTypeCodes(props).includes('E')) return 'fishing_pier';
+  const ramp = text(props.RAMPTYPE);
+  return ramp && !/^(none|no)$/i.test(ramp) ? 'boat_launch' : 'fishing_access';
+}
+
+/**
+ * OFBA popup line. The state's FISH_CODES column is numbers with no key in the data,
+ * so fish are left off rather than guessed.
+ */
+export function maOfbaDetail(props: Props): string {
+  const types = maTypeCodes(props).map((c) => MA_FACILITY_TYPES[c]).filter(Boolean);
+  const ramp = text(props.RAMPTYPE);
+  const parking = text(props.PARKING);
+  const fee = text(props.FEE).toLowerCase();
+  const restricted = text(props.RESTRICTED).toLowerCase();
+  const comments = text(props.COMMENTS);
+  const coastal = text(props.COASTAL_ACCESS).toLowerCase() === 'yes' ? 'Coastal' : '';
+  const accessible = text(props.BARRIER_FREE).toLowerCase() === 'yes' ? 'Barrier free' : '';
+  return join([
+    types.join(', '),
+    ramp ? `${ramp} ramp` : '',
+    parking ? `Parking: ${parking}` : '',
+    fee === 'yes' ? 'Fee' : '',
+    restricted === 'yes' ? 'Restricted use' : '',
+    coastal,
+    accessible,
+    comments,
+  ], ' · ');
+}
+
+const MA_DATE = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York',
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+
+export type MaStockingStatus = {
+  kind: 'stocked_water' | 'stocking_planned';
+  detail: string;
+};
+
+/**
+ * MassWildlife's own map says a dated record is "already stocked" and a waterbody on this
+ * season's plan with no date is "not yet stocked". `Planned = N` means not on this season's plan,
+ * and is returned as null so it stays off the map. Dates are shown exactly as published.
+ */
+export function maStockingStatus(props: Props, nowMs: number): MaStockingStatus | null {
+  const planned = text(props.Planned).toUpperCase() === 'Y';
+  const stockedAt = typeof props.Stocked_Date_min === 'number' && props.Stocked_Date_min > 0 ? props.Stocked_Date_min : null;
+  if (!planned) return null;
+
+  const season = text(props.Season);
+  const seasonLine = season === 'Both' ? 'Spring and fall water' : season ? `${season} water` : '';
+  const trips = typeof props.join_count === 'number' && props.join_count > 1 ? `${props.join_count} stockings recorded` : '';
+
+  if (stockedAt !== null && stockedAt <= nowMs) {
+    return {
+      kind: 'stocked_water',
+      detail: join([`Stocked ${MA_DATE.format(stockedAt)} (earliest this season)`, trips, seasonLine], ' · '),
+    };
+  }
+  return {
+    kind: 'stocking_planned',
+    detail: join([
+      stockedAt !== null ? `Planned for ${MA_DATE.format(stockedAt)}, not yet stocked` : 'On this season\'s plan, not yet stocked',
+      seasonLine,
+    ], ' · '),
+  };
+}

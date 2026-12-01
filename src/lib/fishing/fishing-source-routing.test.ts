@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { FISHING_BATTENKILL_TEST_BBOX, FISHING_GIS_SOURCES, FISHING_WHITE_MOUNTAINS_TEST_BBOX } from './fishing-gis-types';
+import { FISHING_BATTENKILL_TEST_BBOX, FISHING_BERKSHIRES_TEST_BBOX, FISHING_GIS_SOURCES, FISHING_WHITE_MOUNTAINS_TEST_BBOX } from './fishing-gis-types';
 import { degradedFishingLoad, getFishingSource } from './fishing-source-registry';
 import { fishingSourcesForBbox } from './fishing-source-routing';
 
@@ -36,5 +36,38 @@ describe('fishing source registry', () => {
     const degraded = degradedFishingLoad(new Error('boom'));
     assert.equal(degraded.degraded, true);
     assert.equal(degraded.features.length, 0);
+  });
+});
+
+describe('New York box and Massachusetts routing', () => {
+  const ny = (bbox: string) => fishingSourcesForBbox(bbox).includes('ny-dec');
+
+  test('New York is requested where it really is', () => {
+    assert.ok(ny('-74.05,44.15,-73.65,44.45'), 'Ausable');
+    assert.ok(ny('-75.05,41.85,-74.0,42.25'), 'Catskills');
+    assert.ok(ny('-74.0,41.4,-73.9,41.6'), 'Hudson Valley at Beacon');
+    assert.ok(ny('-74.1,40.6,-73.8,40.8'), 'New York City');
+    assert.ok(ny('-72.2,40.95,-71.9,41.1'), 'Montauk');
+    assert.ok(ny('-79.1,42.8,-78.7,43.0'), 'Buffalo');
+  });
+
+  test('New York is not requested in neighbouring states', () => {
+    assert.ok(!ny('-75.30,40.95,-74.90,41.30'), 'Poconos, PA');
+    assert.ok(!ny('-75.15,40.70,-74.65,41.15'), 'north Jersey');
+    assert.ok(!ny('-74.20,39.90,-73.90,40.20'), 'Sandy Hook, NJ');
+    assert.ok(!ny('-73.20,41.55,-72.70,41.95'), 'Farmington, CT');
+    assert.ok(!ny(FISHING_BERKSHIRES_TEST_BBOX), 'Berkshires, MA');
+    assert.ok(!ny('-80.40,40.30,-80.10,40.60'), 'Pittsburgh');
+  });
+
+  test('Massachusetts is requested in the Berkshires and on Cape Cod only', () => {
+    assert.deepEqual(fishingSourcesForBbox(FISHING_BERKSHIRES_TEST_BBOX), ['ma']);
+    assert.ok(fishingSourcesForBbox('-70.7,41.5,-69.9,41.95').includes('ma'));
+    assert.ok(!fishingSourcesForBbox('-74.05,44.15,-73.65,44.45').includes('ma'));
+  });
+
+  test('the Taconic border asks for both New York and Massachusetts', () => {
+    const sources = fishingSourcesForBbox('-73.7,42.2,-73.3,42.5');
+    assert.ok(sources.includes('ny-dec') && sources.includes('ma'));
   });
 });

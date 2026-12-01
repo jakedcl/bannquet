@@ -1,4 +1,4 @@
-import { NH_GRANIT_INFO_URL, VT_ANR_INFO_URL } from '@/lib/backcountry/sources';
+import { MA_LICENSE_URL, NH_GRANIT_INFO_URL, VT_ANR_INFO_URL } from '@/lib/backcountry/sources';
 import { bboxTouchesState } from '@/lib/backcountry/state-bbox';
 import { parseBackcountryBbox } from '@/lib/backcountry/parse-bbox';
 import {
@@ -26,6 +26,7 @@ export const FISHING_SOURCE_META: readonly FishingSourceMeta[] = [
   { id: 'ny-dec', state: 'NY', attribution: FISHING_STATE_ATTRIBUTION['ny-dec'], infoUrl: NY_DEC_FISHING_INFO_URL },
   { id: 'vt', state: 'VT', attribution: FISHING_STATE_ATTRIBUTION.vt, infoUrl: VT_ANR_INFO_URL },
   { id: 'nh', state: 'NH', attribution: FISHING_STATE_ATTRIBUTION.nh, infoUrl: NH_GRANIT_INFO_URL },
+  { id: 'ma', state: 'MA', attribution: FISHING_STATE_ATTRIBUTION.ma, infoUrl: MA_LICENSE_URL },
 ];
 
 export function fishingSourceMeta(id: string): FishingSourceMeta | undefined {

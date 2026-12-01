@@ -32,6 +32,8 @@ export type ArcgisLayerQuery = {
   resultRecordCount?: number;
   /** Some VT MapServer layers error on resultRecordCount. */
   omitResultRecordCount?: boolean;
+  /** Throw when the host fails, instead of returning an empty list, so callers can avoid caching an outage. */
+  throwOnError?: boolean;
 };
 
 export async function queryArcgisGeoJson(layer: ArcgisLayerQuery): Promise<GeoJsonFeature[]> {
@@ -63,9 +65,15 @@ export async function queryArcgisGeoJson(layer: ArcgisLayerQuery): Promise<GeoJs
     { headers: { Accept: 'application/json', 'User-Agent': 'Bannquet (admin@bannquet.com)' } },
     20_000,
   );
-  if (!response.ok) return [];
+  if (!response.ok) {
+    if (layer.throwOnError) throw new Error(`ArcGIS ${response.status} for layer ${layer.layerId}`);
+    return [];
+  }
   const body = (await response.json()) as GeoJsonCollection | { error?: unknown };
-  if (!body || typeof body !== 'object' || !('features' in body) || !Array.isArray(body.features)) return [];
+  if (!body || typeof body !== 'object' || !('features' in body) || !Array.isArray(body.features)) {
+    if (layer.throwOnError) throw new Error(`ArcGIS returned no features for layer ${layer.layerId}`);
+    return [];
+  }
   return body.features;
 }
 

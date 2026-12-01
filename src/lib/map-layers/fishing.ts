@@ -240,9 +240,10 @@ function ensureGisLayers(map: MlMap): void {
         minzoom: FISHING_POINT_MIN_ZOOM,
         paint: {
           'circle-radius': paint.radius ?? 4.5,
-          'circle-color': paint.color,
-          'circle-stroke-width': 1,
-          'circle-stroke-color': '#1a1a1a',
+          // Planned (not yet stocked) is a hollow ring, so it never reads as "already stocked".
+          'circle-color': paint.ring ? '#ffffff' : paint.color,
+          'circle-stroke-width': paint.ring ? 2.5 : 1,
+          'circle-stroke-color': paint.ring ? paint.color : '#1a1a1a',
         },
       }, before);
     }

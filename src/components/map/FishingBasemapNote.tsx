@@ -1,6 +1,5 @@
 import { STOCKING_LINKS } from '@/lib/fishing/freshwater-states';
-import { VT_ANR_INFO_URL } from '@/lib/backcountry/sources';
-import { NH_GRANIT_INFO_URL } from '@/lib/backcountry/sources';
+import { MA_LICENSE_URL, NH_GRANIT_INFO_URL, VT_ANR_INFO_URL } from '@/lib/backcountry/sources';
 import { NY_DEC_FISHING_INFO_URL } from '@/lib/fishing/ny-dec-types';
 import { DEPTH_NOTE_LINKS } from '@/lib/map-depth';
 
@@ -46,6 +45,10 @@ export function FishingBasemapNote() {
       {' & '}
       <a href={NH_FG_INFO} target="_blank" rel="noopener noreferrer" className={linkClass}>
         NH Fish &amp; Game
+      </a>
+      ,{' '}
+      <a href={MA_LICENSE_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        MassWildlife / MassGIS
       </a>
       . Planning use only; do not trespass. Flow from{' '}
       <a href={FISHING_NOTE_LINKS.usgs} target="_blank" rel="noopener noreferrer" className={linkClass}>
