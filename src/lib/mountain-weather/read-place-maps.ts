@@ -6,6 +6,7 @@ import { readNwsRidgeNeMosaic, readNwsRidgeSiteLoop } from '@/lib/mountain-weath
 import { readGoes19NeGeocolor, readGoes19NeGlm } from '@/lib/mountain-weather/readers/goes-19-ne';
 import { readNwsAlertsActiveNe } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { readSpcConvectiveOutlookImages } from '@/lib/mountain-weather/readers/spc-convective-outlook';
+import { readOfficialMaps } from '@/lib/mountain-weather/official-maps/read-official-maps';
 import type { MapsHubData, OutlookLink, PlaceMapPin, PlaceMapsData } from '@/lib/mountain-weather/map-types';
 import { mountainWeatherPath, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { radarSiteForOffice } from '@/lib/mountain-weather/radar-sites';
@@ -72,13 +73,17 @@ async function loadPlacePin(
 
 async function loadSharedLayers(place?: MountainPlace | null): Promise<Omit<PlaceMapsData, 'pins'>> {
   const siteId = place ? radarSiteForOffice(place.office) : null;
-  const [mosaic, site, goes, glm, alerts, spc] = await Promise.all([
+  const [mosaic, site, goes, glm, alerts, spc, officialMaps] = await Promise.all([
     readNwsRidgeNeMosaic(),
     siteId ? readNwsRidgeSiteLoop(siteId) : Promise.resolve(null),
     readGoes19NeGeocolor(),
     readGoes19NeGlm(),
     readNwsAlertsActiveNe(),
     readSpcConvectiveOutlookImages(),
+    readOfficialMaps({
+      mapsHub: true,
+      office: place?.office ?? null,
+    }),
   ]);
 
   return {
@@ -90,6 +95,7 @@ async function loadSharedLayers(place?: MountainPlace | null): Promise<Omit<Plac
     alerts,
     outlooks: MAP_OUTLOOK_LINKS,
     spcImages: spc.status === 'ok' && spc.data ? spc.data : [],
+    officialMaps,
   };
 }
 

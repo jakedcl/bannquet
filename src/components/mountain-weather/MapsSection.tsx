@@ -4,6 +4,7 @@ import { ImageCaption, SourceReceipt } from '@/components/mountain-weather/kit';
 import { MapImageGrid } from '@/components/mountain-weather/MapImageGrid';
 import { MapRemoteImage } from '@/components/mountain-weather/MapRemoteImage';
 import { MountainWeatherPlacesMap } from '@/components/mountain-weather/MountainWeatherPlacesMap';
+import { OfficialMapsPanel } from '@/components/mountain-weather/OfficialMapsPanel';
 import type { MapsSectionProps } from '@/lib/mountain-weather/map-types';
 import { NWS_ALERTS_MAP_URL } from '@/lib/mountain-weather/read-place-maps';
 import { NWS_RIDGE_NE_MOSAIC_DEF } from '@/lib/mountain-weather/readers/nws-ridge-radar';
@@ -90,6 +91,8 @@ export function MapsSection({ data, place }: MapsSectionProps) {
           }
         />
       </section>
+
+      <OfficialMapsPanel bundle={data.officialMaps} failedNote={!place} />
 
       <section className="panel panel-cream p-4">
         <h3 className="text-sm font-bold uppercase tracking-wide">Thunderstorm and long-range outlooks</h3>

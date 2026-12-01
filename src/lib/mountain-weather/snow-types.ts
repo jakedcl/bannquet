@@ -1,4 +1,5 @@
 import type { MountainWfo } from '@/lib/mountain-weather/nws-office';
+import type { OfficialMapsBundle } from '@/lib/mountain-weather/official-maps/types';
 
 export type SnowPhysicalElement = 'snowdepth' | 'snowfall' | 'precip' | 'unknown';
 
@@ -137,4 +138,5 @@ export type PlaceSnowData = {
   nohrscTableUrl: string | null;
   nohrscTableIssuedAt: string | null;
   eventTotalSnow: NwsEventTotalSnowGraphic | null;
+  officialForecastMaps: OfficialMapsBundle;
 };

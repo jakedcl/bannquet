@@ -9,6 +9,7 @@ import { readNohrscNortheastImages } from '@/lib/mountain-weather/readers/nohrsc
 import { readNohrscStationSnowdepth } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
 import { nohrscIdsReplacedByScan, readNrcsScanSnowDepth } from '@/lib/mountain-weather/readers/nrcs-scan';
 import { readNwsEventTotalSnow } from '@/lib/mountain-weather/readers/nws-event-total-snow';
+import { readOfficialMaps } from '@/lib/mountain-weather/official-maps/read-official-maps';
 import { readNwsPnsLatest } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import {
   nwsWinterPageUrl,
@@ -108,6 +109,7 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
     mesonet,
     scanResult,
     eventTotal,
+    officialForecastMaps,
   ] = await Promise.all([
     readWpcProbSnowImages(),
     readNerfcSnowOpsImages(),
@@ -119,6 +121,7 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
     readMesonetLatest(),
     readNrcsScanSnowDepth(),
     readNwsEventTotalSnow(place.office),
+    readOfficialMaps({ snowTab: true, office: place.office }),
   ]);
 
   const scanNear = snowScanStationsNearPlace(place, scanResult.data ?? []);
@@ -162,23 +165,25 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
     stakes: snowStakeLinksForPlace(place.id),
     nohrscTableUrl: nohrscStations.sourceUrl,
     nohrscTableIssuedAt: nohrscStations.issuedAt,
-    eventTotalSnow:
-      eventTotal.data?.fresh === true && eventTotal.status === 'ok' ? eventTotal.data : null,
+    eventTotalSnow: eventTotal.status === 'ok' && eventTotal.data ? eventTotal.data : null,
+    officialForecastMaps,
   };
 }
 
 export async function readSnowHub() {
-  const [wpc, nerfc, nohrscImgs, mansfieldHyd] = await Promise.all([
+  const [wpc, nerfc, nohrscImgs, mansfieldHyd, officialForecastMaps] = await Promise.all([
     readWpcProbSnowImages(),
     readNerfcSnowOpsImages(),
     readNohrscNortheastImages(),
     readMansfieldHyd(),
+    readOfficialMaps({ snowHub: true }),
   ]);
   return {
     wpc,
     nerfc,
     nohrscImgs,
     mansfieldStake: mansfieldHyd,
+    officialForecastMaps,
     winterLinks: ['BTV', 'ALY', 'GYX', 'CAR'].map((office) => ({
       office,
       winterPageUrl: nwsWinterPageUrl(office),
