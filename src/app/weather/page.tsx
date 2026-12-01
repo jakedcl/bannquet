@@ -4,6 +4,7 @@ import { PageHero } from '@/components/hub/PageHero';
 import WeatherTicker from '@/components/ui/WeatherTicker';
 import { Card } from '@/components/hub/Card';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
+import { hubPlaceShortcutsByState } from '@/lib/mountain-weather/place-coverage-score';
 import { allMountainPlaces, MOUNTAIN_STATES, placeCount } from '@/lib/mountain-weather/places';
 import { MountainPlaceSearch } from '@/components/mountain-weather/MountainPlaceSearch';
 import { isRegionCode } from '@/lib/regions';
@@ -39,10 +40,7 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
         <WeatherTicker />
         <MountainPlaceSearch
           places={searchPlaces}
-          shortcuts={[
-            { name: 'Mount Marcy', href: mountainWeatherPath('ny', 'adirondack-high-peaks', 'mount-marcy') },
-            { name: 'Mount Washington', href: mountainWeatherPath('nh', 'presidential-range', 'mount-washington') },
-          ]}
+          shortcuts={hubPlaceShortcutsByState().map((row) => ({ name: row.name, href: row.href }))}
         />
         <Card padded={false}>
           <ListGroup bare>

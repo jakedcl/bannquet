@@ -33,34 +33,32 @@ export function MountainPlaceSearch({
   }, [places, query]);
 
   return (
-    <div className="panel px-4 py-3">
+    <div className="panel bg-surface px-4 py-3">
       <label className="block text-sm font-bold uppercase tracking-wide" htmlFor="mw-place-search">
         Find a mountain
       </label>
-      <div className="mt-2 border border-hairline bg-white p-2.5">
-        <input
-          id="mw-place-search"
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Marcy, Washington, Stratton…"
-          className="w-full border border-hairline bg-page px-3 py-2 text-sm"
-          autoComplete="off"
-        />
-        {shortcuts && shortcuts.length > 0 ? (
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {shortcuts.map((shortcut) => (
-              <Link
-                key={shortcut.href}
-                href={shortcut.href}
-                className={chipClass(false, '!min-h-10 !px-2.5 !py-1 !text-caption normal-case')}
-              >
-                {shortcut.name}
-              </Link>
-            ))}
-          </div>
-        ) : null}
-      </div>
+      <input
+        id="mw-place-search"
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Marcy, Washington, Stratton…"
+        className="mt-2 w-full border border-hairline bg-page px-3 py-2 text-sm"
+        autoComplete="off"
+      />
+      {shortcuts && shortcuts.length > 0 ? (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {shortcuts.map((shortcut) => (
+            <Link
+              key={shortcut.href}
+              href={shortcut.href}
+              className={chipClass(false, '!min-h-8 !px-1.5 !py-0.5 !text-tag !leading-tight normal-case')}
+            >
+              {shortcut.name}
+            </Link>
+          ))}
+        </div>
+      ) : null}
       {query.trim() && hits.length === 0 ? (
         <p className="mt-2 text-sm text-ink-2">No matching places.</p>
       ) : null}

@@ -11,20 +11,32 @@ import {
 } from '@/lib/fishing/freshwater-states'
 import {
   buildLakeRows,
+  buildMeDashboardWaterRows,
   buildMeStockingRows,
+  buildNhWaterRows,
+  buildMaWaterRows,
   buildNyDecWaterRows,
+  buildCtWaterRows,
   buildNyRiverRows,
   buildNyStockingRows,
   buildPaWaterRows,
   buildParkingWaterRows,
+  buildRiWaterRows,
+  buildVtWaterRows,
   FISHING_WATER_TYPE_LABEL,
   type FishingWaterRow,
   type FishingWaterType,
 } from '@/lib/fishing/fishing-waters'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { MeDashboardRow } from '@/lib/fishing/me-waters-dashboard'
+import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep'
+import type { MaDashboardRow } from '@/lib/fishing/ma-waters'
+import type { NhDashboardRow } from '@/lib/fishing/nh-waters'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
+import type { RiDashboardRow } from '@/lib/fishing/ri-waters-dem'
 import type { PaPfbcDashboardRow } from '@/lib/fishing/pa-waters-pfbc'
+import type { VtDashboardRow } from '@/lib/fishing/vt-waters'
 import { parseGaugeNumber, plainWaterName, type FieldState, type GaugeView } from '@/lib/fishing/readings'
 import type { ParkingArea } from '@/lib/fishing/pfr'
 import type { ActualStocking } from '@/lib/fishing/stocking'
@@ -43,6 +55,19 @@ export type FreshwaterTableKind =
   | 'Boat launch'
   | 'Fishing pier'
   | 'Angler parking'
+  | 'Fishing access'
+  | 'Stocked water'
+  | 'Planned stocking'
+  | 'Wild trout'
+  | 'Hatchery'
+  | 'Special regulations (lake)'
+  | 'Restricted stream'
+  | 'Restricted lake'
+  | 'Streambank fishing'
+  | 'Family-friendly fishing'
+  | 'Fish & wildlife facility'
+  | 'Coastal access'
+  | 'Fish advisory'
   | 'Link'
 
 export type FreshwaterLayout = 'summary' | FreshwaterTableKind
@@ -184,9 +209,10 @@ function fromWater(row: FishingWaterRow, gauge?: GaugeView): FreshwaterRow {
 /** All states or all types share one short table. One state and one type keep that type's columns. */
 export function freshwaterLayout(state: FreshwaterStateFilter, tab: FreshwaterTab): FreshwaterLayout {
   if (state === 'all' || tab === 'all') return 'summary'
+  if (tab === 'lakes' && (state === 'ma' || state === 'vt')) return 'summary'
   if (tab === 'lakes') return 'Lake'
   if (tab === 'stocking') return 'Stocking'
-  if (tab === 'rivers' && (state === 'ny' || state === 'pa')) return 'summary'
+  if (tab === 'rivers' && (state === 'ny' || state === 'ma' || state === 'pa' || state === 'vt' || state === 'ct' || state === 'me' || state === 'ri')) return 'summary'
   return 'River'
 }
 
@@ -196,8 +222,14 @@ export type FreshwaterSources = {
   nyStocking: ActualStocking[]
   meStocking: MaineStockingRow[]
   nyDec: NyDecDashboardRow[]
+  meDashboard: MeDashboardRow[]
+  nhWaters: NhDashboardRow[]
+  ctDeep: CtDashboardRow[]
   paPfbc: PaPfbcDashboardRow[]
+  riDem: RiDashboardRow[]
   parking: ParkingArea[]
+  ma: MaDashboardRow[]
+  vt: VtDashboardRow[]
   stockingYear: string | null
 }
 
@@ -226,10 +258,25 @@ function tabIncludesType(tab: FreshwaterTab, type: FishingWaterType): boolean {
       || type === 'trout_stream'
       || type === 'special_regulation'
       || type === 'wild_trout'
+      || type === 'restricted_stream'
+      || type === 'streambank_fishing'
     )
   }
-  if (tab === 'lakes') return type === 'lake'
-  if (tab === 'stocking') return type === 'stocking'
+  if (tab === 'lakes') {
+    return (
+      type === 'lake'
+      || type === 'fishing_access'
+      || type === 'boat_launch'
+      || type === 'fishing_pier'
+      || type === 'special_regulation_lake'
+      || type === 'restricted_lake'
+      || type === 'family_fishing'
+      || type === 'wild_trout'
+    )
+  }
+  if (tab === 'stocking') {
+    return type === 'stocking' || type === 'stocked_water' || type === 'stocking_planned'
+  }
   return false
 }
 
@@ -305,10 +352,30 @@ export function assembleFreshwaterRows(
     sourceLinks.push(...(STOCKING_LINKS.ny ?? []))
   }
 
+  const meDashboardLoaded =
+    sources.meDashboard.length > 0 && (state === 'all' || state === 'me')
+  if (meDashboardLoaded && (tab === 'all' || tab === 'lakes')) {
+    waters.push(...buildMeDashboardWaterRows(sources.meDashboard))
+  }
+
   const meStocked = sources.meStocking.length > 0 && (state === 'all' || state === 'me')
   if (meStocked && (tab === 'all' || tab === 'stocking')) {
-    waters.push(...buildMeStockingRows(sources.meStocking, (name, county) => locate(name, county, 'me')))
+    waters.push(
+      ...buildMeStockingRows(sources.meStocking, (name, county) => locate(name, county, 'me')).filter(
+        (row) => row.lat != null && row.lon != null,
+      ),
+    )
     sourceLinks.push(...(STOCKING_LINKS.me ?? []))
+  }
+
+  const ctDeepLoaded = sources.ctDeep.length > 0 && (state === 'all' || state === 'ct')
+  if (ctDeepLoaded && (tab === 'all' || state === 'ct')) {
+    waters.push(...buildCtWaterRows(sources.ctDeep))
+  }
+
+  const maRows = sources.ma.length > 0 && (state === 'all' || state === 'ma')
+  if (maRows) {
+    waters.push(...buildMaWaterRows(sources.ma))
   }
 
   if (state === 'all' || state === 'pa') {
@@ -317,6 +384,11 @@ export function assembleFreshwaterRows(
       if (!tabIncludesType(tab, row.type)) continue
       waters.push(row)
     }
+  }
+
+  const vtRows = sources.vt.length > 0 && (state === 'all' || state === 'vt')
+  if (vtRows) {
+    waters.push(...buildVtWaterRows(sources.vt))
   }
 
   if (state === 'all' || state === 'ny') {
@@ -333,6 +405,37 @@ export function assembleFreshwaterRows(
     }
   }
 
+  const nhLoaded = sources.nhWaters.length > 0 && (state === 'all' || state === 'nh')
+  const nhLakes = nhLoaded && (tab === 'all' || tab === 'lakes')
+  const nhStock = nhLoaded && (tab === 'all' || tab === 'stocking')
+  if (nhLoaded) {
+    const nhRows = buildNhWaterRows(sources.nhWaters)
+    for (const row of nhRows) {
+      if (tab === 'all') {
+        waters.push(row)
+      } else if (nhLakes && row.type === 'lake') {
+        waters.push(row)
+      } else if (nhStock && row.type === 'stocking') {
+        waters.push(row)
+      }
+    }
+    if (nhStock) {
+      sourceLinks.push(...(STOCKING_LINKS.nh ?? []))
+    }
+  }
+
+  const riLoaded = sources.riDem.length > 0 && (state === 'all' || state === 'ri')
+  if (riLoaded) {
+    const riRows = buildRiWaterRows(sources.riDem)
+    for (const row of riRows) {
+      if (!tabIncludesType(tab, row.type)) continue
+      waters.push(row)
+    }
+    if (tab === 'all' || tab === 'stocking') {
+      sourceLinks.push(...(STOCKING_LINKS.ri ?? []))
+    }
+  }
+
   const seenIds = new Set<string>()
   for (const water of waters) {
     if (!tabIncludesType(tab, water.type)) continue
@@ -345,6 +448,12 @@ export function assembleFreshwaterRows(
   const nyLakesLoaded = nyLakes && sources.lakes.length > 0
   const nyStockLoaded = nyStocked
   const meStockLoaded = meStocked
+  const meLakesLoaded =
+    meDashboardLoaded && sources.meDashboard.some((row) => row.kind === 'wild_trout' || row.kind === 'boat_launch')
+  const nhLakesLoaded = nhLoaded && sources.nhWaters.some((row) => row.kind === 'lake')
+  const nhStockLoaded = nhLoaded && sources.nhWaters.some((row) => row.kind === 'stocking')
+  const maGisLoaded = sources.ma.length > 0
+  const vtGisLoaded = sources.vt.length > 0
   const paLakesLoaded =
     sources.paPfbc.length > 0
     && (state === 'all' || state === 'pa')
@@ -353,16 +462,35 @@ export function assembleFreshwaterRows(
     sources.paPfbc.length > 0
     && (state === 'all' || state === 'pa')
     && sources.paPfbc.some((row) => row.gisKind === 'stocked_stream')
+  const ctStockLoaded =
+    ctDeepLoaded && sources.ctDeep.some((row) => row.kind === 'stocking_stream' || row.kind === 'stocked_lake')
+  const ctLakesLoaded =
+    ctDeepLoaded
+    && sources.ctDeep.some((row) => row.kind === 'stocked_lake' || row.kind === 'fma_lake' || row.kind === 'enhanced_fishing')
+  const riLakesLoaded = riLoaded && sources.riDem.some((row) => row.kind === 'lake')
+  const riStockLoaded = riLoaded && sources.riDem.some((row) => row.kind === 'stocking')
 
   for (const code of statesIn(state)) {
-    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded) && !(code === 'pa' && paLakesLoaded)) {
+    if (
+      (tab === 'all' || tab === 'lakes')
+      && !(code === 'ny' && nyLakesLoaded)
+      && !(code === 'nh' && nhLakesLoaded)
+      && !(code === 'ma' && maGisLoaded)
+      && !(code === 'vt' && vtGisLoaded)
+      && !(code === 'pa' && paLakesLoaded)
+      && !(code === 'ct' && ctLakesLoaded)
+      && !(code === 'me' && meLakesLoaded)
+      && !(code === 'ri' && riLakesLoaded)
+    ) {
       for (const [index, link] of (LAKE_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Lake', link, index))
       }
     }
     if (
       (tab === 'all' || tab === 'stocking')
-      && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded) || (code === 'pa' && paStockLoaded))
+      && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded) || (code === 'nh' && nhStockLoaded) || (code === 'pa' && paStockLoaded) || (code === 'ct' && ctStockLoaded) || (code === 'ri' && riStockLoaded))
+      && !(code === 'ma' && maGisLoaded)
+      && !(code === 'vt' && vtGisLoaded && tab === 'all')
     ) {
       for (const [index, link] of (STOCKING_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Stocking', link, index))
@@ -403,6 +531,34 @@ function catalogPlaces(sources: FreshwaterSources): WaterPlace[] {
       state: 'ny',
       lat: area.lat,
       lon: area.lon,
+    })
+  }
+  for (const row of sources.ma) {
+    places.push({
+      name: row.name,
+      county: null,
+      state: 'ma',
+      lat: row.lat,
+      lon: row.lon,
+    })
+  }
+  for (const row of sources.vt) {
+    places.push({
+      name: row.water ?? row.name,
+      county: row.county,
+      state: 'vt',
+      lat: row.lat,
+      lon: row.lon,
+    })
+  }
+  for (const row of sources.meDashboard) {
+    const name = row.water ?? row.name
+    places.push({
+      name,
+      county: row.county,
+      state: 'me',
+      lat: row.lat,
+      lon: row.lon,
     })
   }
   return places
