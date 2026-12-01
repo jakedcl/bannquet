@@ -74,11 +74,15 @@ export function pointSourceId(kind: (typeof BACKCOUNTRY_POINT_KINDS)[number]): s
 
 export const BACKCOUNTRY_POINT_LAYER_IDS = new Set(BACKCOUNTRY_POINT_KINDS.map(pointLayerId));
 
+export const BACKCOUNTRY_POINTS_LAYER = 'bannquet-backcountry-points';
+export const BACKCOUNTRY_POINTS_CLUSTERS_LAYER = 'bannquet-backcountry-points-clusters';
+
 export const BACKCOUNTRY_INTERACTIVE_LAYER_IDS = [
   BACKCOUNTRY_TRAIL_LAYER,
   BACKCOUNTRY_AT_TRAIL_LAYER,
   BACKCOUNTRY_BOUNDARY_LAYER,
-  ...BACKCOUNTRY_POINT_KINDS.map(pointLayerId),
+  BACKCOUNTRY_POINTS_LAYER,
+  BACKCOUNTRY_POINTS_CLUSTERS_LAYER,
 ];
 
 export const BACKCOUNTRY_LAYER_IDS = new Set([

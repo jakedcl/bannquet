@@ -6,6 +6,7 @@ import {
   FISHING_PLACE_LAYER_IDS,
   fishingLegendByGroup,
 } from './fishing-meta';
+import { FISHING_LEGEND_UI_ENTRIES } from './fishing-legend-controls';
 import { fishingGisPopupModel } from './fishing-popup';
 
 describe('fishing map layer', () => {
@@ -19,14 +20,15 @@ describe('fishing map layer', () => {
 
   test('legend lists multi-state GIS layers and depth', () => {
     assert.equal(FISHING_LEGEND_ENTRIES.length, 32);
+    assert.equal(FISHING_LEGEND_UI_ENTRIES.length, 31);
     assert.equal(FISHING_LEGEND_ENTRIES.find((e) => e.id === 'trout_stream')?.label, 'Trout stream');
     assert.equal(FISHING_LEGEND_ENTRIES.find((e) => e.id === 'depth')?.label, 'Lake & coastal depth');
   });
 
   test('legend is grouped, keeps every entry, and has no state suffixes', () => {
-    const groups = fishingLegendByGroup();
+    const groups = fishingLegendByGroup(FISHING_LEGEND_UI_ENTRIES);
     assert.deepEqual(groups.map((g) => g.id), ['conditions', 'access', 'lakes', 'trout', 'picks', 'regulations', 'stocking', 'saltwater']);
-    assert.equal(groups.flatMap((g) => g.entries).length, FISHING_LEGEND_ENTRIES.length);
+    assert.equal(groups.flatMap((g) => g.entries).length, FISHING_LEGEND_UI_ENTRIES.length);
     for (const entry of FISHING_LEGEND_ENTRIES) assert.ok(!/\((NY|VT|NH)\)/.test(entry.label), entry.label);
   });
 
