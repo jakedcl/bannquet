@@ -1,5 +1,5 @@
 {
-  "note": "Expected webcamsForPlace ids per place (explicit config only as of hybrid launch). Test fails if hybrid output differs.",
+  "note": "Minimum webcams each place must keep (explicit placeIds at hybrid launch). Tests require a superset, not an exact match.",
   "places": {
     "mount-marcy": ["whiteface-summit-timelapse", "nysm-newc-cam"],
     "whiteface-mountain": ["whiteface-summit-timelapse", "nysm-wfmb-cam", "nysm-lkpl-cam"],

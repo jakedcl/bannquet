@@ -11,7 +11,7 @@ import { webcams, type WebcamDef } from '@/lib/mountain-weather/webcam-registry'
  */
 export const WEBCAM_RULES = {
   radiusKm: 10,
-  /** Summits may show up to this many dynamically matched webcams (explicit links are extra). */
+  /** Summits may show up to this many dynamic matches; explicit `placeIds` links are always included first. */
   summitCap: 8,
   /** Bases and towns get at most one nearest webcam within the radius. */
   baseMax: 1,
@@ -84,12 +84,34 @@ export type PlaceWebcamBreakdown = {
 export function placeWebcamBreakdown(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): PlaceWebcamBreakdown {
   const explicit = explicitWebcamsForPlace(placeId, all);
   const explicitIds = new Set(explicit.map((w) => w.id));
-  const dynamic = dynamicWebcamsForPlace(placeId, place, all).filter((w) => !explicitIds.has(w.id));
+  let dynamic = dynamicWebcamsForPlace(placeId, place, all).filter((w) => !explicitIds.has(w.id));
+  if (!place.isBase) {
+    const room = Math.max(0, WEBCAM_RULES.summitCap - explicit.length);
+    dynamic = dynamic.slice(0, room);
+  }
   return { explicit, dynamic, final: [...explicit, ...dynamic] };
 }
 
 export function mergeWebcamsForPlace(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): WebcamDef[] {
   return placeWebcamBreakdown(placeId, place, all).final;
+}
+
+/** Dynamic-only webcams newly linked vs explicit config, with distance in miles (for reports). */
+export function gainedWebcamsForPlace(
+  placeId: string,
+  place: PlacePoint,
+  all: WebcamDef[] = webcams(),
+): Array<{ webcamId: string; distanceMi: number }> {
+  const { explicit, dynamic } = placeWebcamBreakdown(placeId, place, all);
+  const explicitIds = new Set(explicit.map((w) => w.id));
+  const pool = all.filter(
+    (w) => isDynamicEligible(w) && !w.excludePlaceIds.includes(placeId) && !w.placeIds.includes(placeId),
+  );
+  const links = webcamLinksForPlace(place, pool);
+  const linkById = new Map(links.map((link) => [link.webcam.id, link.distanceMi]));
+  return dynamic
+    .filter((w) => !explicitIds.has(w.id))
+    .map((w) => ({ webcamId: w.id, distanceMi: linkById.get(w.id) ?? NaN }));
 }
 
 export function webcamsForPlaceWithPoint(placeId: string): WebcamDef[] {

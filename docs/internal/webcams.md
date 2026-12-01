@@ -34,11 +34,11 @@ Bannquet treats each webcam as its own object in `config/mountain-weather/webcam
 
 Each place page's Live tab calls `webcamsForPlace(placeId)`. Linking is **hybrid**:
 
-1. **Explicit** — `placeIds` on each webcam in `config/mountain-weather/webcams.json` always include that webcam on those places (first in the list).
-2. **Dynamic** — For every other place, distance matching in `src/lib/mountain-weather/place-webcams.ts` may add webcams that have a map pin (from the first `stationIds` entry in `station-locations*.json`), within about **10 km**, with **no elevation cap**. Summits take up to **8** dynamic matches; bases and towns take the **single nearest**. An at-place match (same **1 mi / 500 ft** rule as the Live tab's stations) does **not** hide other nearby cams. Elevation for matching comes from `elevationFt` on the webcam, else the station.
-3. **Overrides** — `excludePlaceIds` on a webcam blocks that dynamic link only. `dynamic: false` keeps hub viewers, link-only stakes, and index pages off dynamic matching entirely (explicit `placeIds` still work).
+1. **Explicit** — `placeIds` on each webcam in `config/mountain-weather/webcams.json` always include that webcam on those places (listed first). These are never dropped for a cap.
+2. **Dynamic** — For other places, `place-webcams.ts` may add pinned webcams within about **10 km** (no elevation cap). Summits show explicit links plus up to **`8 − explicit count`** dynamic matches (explicit wins when the cap bites). Bases and towns add the **single nearest** dynamic match. At-place matches use the same **1 mi / 500 ft** rule as Live-tab stations and do not hide other nearby cams.
+3. **Overrides** — Optional `excludePlaceIds` blocks a bad dynamic link only. `dynamic: false` skips distance matching (hub viewers, link-only stakes, index pages).
 
-Run `npm run report:place-webcams` to print explicit vs dynamic vs final per place. The snapshot test in `place-webcams.test.ts` pins today's visible lists (`config/mountain-weather/webcams-for-place.snapshot.json`).
+Run `npm run report:place-webcams` for explicit / dynamic / final per place. `place-webcams.test.ts` checks that every webcam in `webcams-for-place.snapshot.json` remains linked (superset).
 
 ## Code map
 

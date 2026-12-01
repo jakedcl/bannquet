@@ -85,7 +85,6 @@
       "elevationFt": 1645,
       "about": "Automated site camera at the Newcomb Mesonet station near the High Peaks trailheads.",
       "placeIds": ["mount-marcy", "algonquin-peak", "mount-colden"],
-      "excludePlaceIds": ["fishing-brook-range"],
       "stationIds": ["NEWC"]
     },
     "nysm-lkpl-cam": {
@@ -142,7 +141,6 @@
       "elevationFt": 6288,
       "about": "Looking east: A view of the Sherman Adams observation deck at Mount Washington State Park.",
       "placeIds": ["mount-washington"],
-      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["SUMT"]
     },
     "mwo-observatory-tower": {
@@ -157,7 +155,6 @@
       "elevationFt": 6288,
       "about": "Looking south: A view from the Observatory's instrumentation tower.",
       "placeIds": ["mount-washington"],
-      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["SUMT"]
     },
     "mwo-west-view": {
@@ -172,7 +169,6 @@
       "elevationFt": 6288,
       "about": "Looking west: A view from the Observatory's weather room window.",
       "placeIds": ["mount-washington"],
-      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["SUMT"]
     },
     "mwo-north-view": {
@@ -187,7 +183,6 @@
       "elevationFt": 6288,
       "about": "Looking north: A view from the Observatory's summit weather station.",
       "placeIds": ["mount-washington"],
-      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["SUMT", "KMWN"]
     },
     "mwo-wildcat": {
@@ -203,7 +198,6 @@
       "elevationFt": null,
       "about": "A view of the eastern flank of Mount Washington from Wildcat Mountain.",
       "placeIds": ["mount-washington"],
-      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["WILD"]
     },
     "mwo-cannon-mountain": {
@@ -219,7 +213,6 @@
       "elevationFt": null,
       "about": "A view from the near the summit of Cannon Mountain – Franconia Notch State Park.",
       "placeIds": ["cannon-mountain"],
-      "excludePlaceIds": ["franconia-notch", "mount-lafayette"],
       "stationIds": ["CANN"]
     },
     "mwo-cranmore-meister": {
@@ -265,7 +258,6 @@
       "elevationFt": 3806,
       "about": "A view of the Cog Railway. Trains come by about every 30 minutes during operating hours.",
       "placeIds": ["mount-washington"],
-      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["CWAU"]
     },
     "mwo-cog-waumbek-up": {
@@ -281,7 +273,6 @@
       "elevationFt": 3806,
       "about": "A view from the Cog Railway looking up the tracks from Waumbek Station. Trains come by about every 30 minutes during operating hours.",
       "placeIds": ["mount-washington"],
-      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["CWAU"]
     },
     "new-england-511-cameras": {
