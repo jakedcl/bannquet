@@ -10,7 +10,7 @@ Bannquet treats each webcam as its own object in `config/mountain-weather/webcam
 | `sugarbush-summit-stake` | Sugarbush Resort | Link to resort webcams page | No separate terms found. Images are on `webcam.io` with rotating file names (no stable embed URL). Snow-stake cameras are **manual** (resort reads the stake by eye). |
 | `sugarbush-mid-stake` | Sugarbush Resort | Link only | Same as summit stake. |
 | `nys-mesonet-camera-viewer` | NYS Mesonet | Link to Mesonet camera looper | Weather **data** cleared for non-commercial use (email, 2026-11-30). Site terms ([Data Information](https://www.nysmesonet.org/about/data)): copyrighted material; **no text or graphics copied without written consent**; personal viewing on the site is free. Bannquet links only, does not embed or hotlink images. |
-| `mount-washington-observatory-cams` | Mount Washington Observatory | Link to today's summit conditions page | Mesonet **data** cleared non-commercial (verbal, 2026-11-30). **Camera embed/redistribution terms not verified** on the public site; link only. |
+| `mwo-webcam-index` + ten `mwo-*` cameras | Mount Washington Observatory | [Webcam index](https://mountwashington.org/webcams/) (200); each stream under `/weather-cams/…` (verified 200 Dec 2026). Summit conditions: `/weather/current-summit-conditions/` (200). **Not** `/weather/todays-summit-conditions/` (404). | Non-commercial clearance (verbal, 2026-11-30). Link only. Names and blurbs copied from the Observatory webcam listing and camera pages. Partner cams credit the host named on the page (resort, Cog Railway). |
 | `new-england-511-cameras` | New England Compass (VTrans, NHDOT, MaineDOT) | Link to New England 511 | Road **data** already read for stations; **no permission ask** for Compass yet (`summit-data-plan.md`). Camera viewer has no separate terms read; link only. |
 
 ## Inventoried, not in Bannquet (open for Jake)
@@ -21,9 +21,9 @@ Bannquet treats each webcam as its own object in `config/mountain-weather/webcam
 | **NYS Mesonet** per-station stills in the looper | Hundreds of site cameras | Redistribution of graphics prohibited without consent (see policy PDF). Embedding a hotlinked JPEG would be redistribution; needs explicit OK or stays link-only. |
 | **Resort webcams** (Jay, Smugglers', Burke, Gore, Loon, Stowe, Okemo, Killington, Mad River Glen, etc.) | Mostly vendor players (e.g. Snow Report, Arlo) | Not tested one-by-one. Sugarbush stakes are in config as links. Others: **ask Jake** before adding; many use third-party hosts with unknown terms. |
 | **NWS office webcams** (e.g. Burlington `#basin`, Gray `#summit`) | Forecaster-maintained images | [weather.gov disclaimer](https://www.weather.gov/disclaimer): NWS HTML in the public domain for lawful use without implying endorsement; **third-party radar/satellite imagery** on those pages is not NWS-owned. Each office cam should be checked before embed. |
-| **National Park Service** (e.g. Acadia) | Park webcams | Federal public information; [NPS disclaimer](https://www.nps.gov/aboutus/terms-of-use.htm) — generally link-friendly; **embed of live streams not verified** here. |
+| **National Park Service** (e.g. Acadia) | Park webcams | Federal public information; [NPS disclaimer](https://www.nps.gov/aboutus/disclaimer.htm) — generally link-friendly; **embed of live streams not verified** here. |
 | **NY 511NY** road cameras | State DOT viewer | Developer feed needs a free API key (open in summit-data-plan). **Terms for redistribution not read.** |
-| **Mount Washington Observatory** YouTube / fixed embeds | Iframes on third-party pages | Not verified against Observatory written terms; current entry is link-only. |
+| **Mount Washington Observatory** YouTube / fixed embeds | Iframes on third-party pages | Not verified against Observatory written terms; Bannquet uses link-only `/weather-cams/` pages. |
 
 ## Rules we follow
 

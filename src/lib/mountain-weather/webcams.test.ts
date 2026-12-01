@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   findWebcam,
+  webcamOperatorUrls,
   webcams,
   webcamsForPlace,
   webcamsForStation,
@@ -26,6 +27,23 @@ test('Whiteface timelapse is linked to WFMS and the four Adirondack places', () 
   assert.deepEqual(new Set(cam?.placeIds), new Set(['whiteface-mountain', 'mount-marcy', 'algonquin-peak', 'mount-colden']));
   assert.equal(webcamsForPlace('mount-marcy').length, 1);
   assert.equal(webcamsForStation('WFMS').length, 1);
+});
+
+test('operator URL list matches one view URL per webcam plus embed URLs', () => {
+  const rows = webcamOperatorUrls();
+  const views = rows.filter((r) => r.role === 'view');
+  assert.equal(views.length, webcams().length);
+});
+
+test('Mount Washington Observatory links to the webcam index, not the dead todays-summit-conditions slug', () => {
+  for (const webcam of webcams()) {
+    assert.doesNotMatch(webcam.viewUrl, /todays-summit-conditions/);
+  }
+  const index = findWebcam('mwo-webcam-index');
+  assert.equal(index?.viewUrl, 'https://mountwashington.org/webcams/');
+  assert.equal(webcams().filter((w) => w.id.startsWith('mwo-')).length, 11);
+  assert.equal(webcamsForPlace('mount-washington').length, 5);
+  assert.ok(webcamsForStation('SUMT').length >= 4);
 });
 
 test('Sugarbush stake cameras are manual link-only webcams, not stations', () => {

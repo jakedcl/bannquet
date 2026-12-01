@@ -107,6 +107,7 @@ export function StationView({ data }: { data: StationPageData }) {
                 </p>
                 <p className="text-caption text-ink-2">
                   {webcamKindLabel(webcam.kind)} · {webcam.operator}
+                  {webcam.hostCredit ? ` · ${webcam.hostCredit}` : ''}
                 </p>
                 <p className="mt-1 text-caption text-ink-2">{webcam.about}</p>
               </li>

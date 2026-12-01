@@ -20,7 +20,10 @@ export function WebcamsList() {
                 {webcam.name}
               </Link>
               <Tag kind="outline">{webcamKindLabel(webcam.kind)}</Tag>
-              <span className="text-caption text-ink-2">{webcam.operator}</span>
+              <span className="text-caption text-ink-2">
+                {webcam.operator}
+                {webcam.hostCredit ? ` · ${webcam.hostCredit}` : ''}
+              </span>
             </p>
             <p className="mt-1 text-caption text-ink-2">
               {webcam.state}

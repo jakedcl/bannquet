@@ -40,7 +40,11 @@ function TimelapseEmbed({ result }: { result: SourceResult<AscrWhitefaceTimelaps
 function WebcamCard({ row }: { row: PlaceWebcamLive }) {
   const { webcam, media } = row;
   return (
-    <CollapsibleSection title={webcam.name} subtitle={`${webcamKindLabel(webcam.kind)} · ${webcam.operator}`} defaultOpen>
+    <CollapsibleSection
+      title={webcam.name}
+      subtitle={`${webcamKindLabel(webcam.kind)} · ${webcam.operator}${webcam.hostCredit ? ` · ${webcam.hostCredit}` : ''}`}
+      defaultOpen
+    >
       <p className="text-sm text-ink-2">{webcam.about}</p>
       {webcam.presentation === 'embed-mp4' && media ? (
         <div className="mt-3">

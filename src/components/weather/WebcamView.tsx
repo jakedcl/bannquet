@@ -32,6 +32,12 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
           <a href={webcam.viewUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
             {webcam.operator}
           </a>
+          {webcam.hostCredit ? (
+            <>
+              {' '}
+              · Camera at <span className="text-ink">{webcam.hostCredit}</span>
+            </>
+          ) : null}
         </p>
         <p className="mt-2 text-sm text-ink-2">
           License on Bannquet: <span className="text-ink">{webcamTermsLabel(webcam.terms)}</span>

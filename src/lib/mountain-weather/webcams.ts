@@ -8,6 +8,8 @@ export type WebcamDef = {
   id: string;
   name: string;
   operator: string;
+  /** When the Observatory page names a resort or partner that hosts the camera (not MWO itself). */
+  hostCredit: string | null;
   terms: SourceTerms;
   termsNote: string | null;
   presentation: WebcamPresentation;
@@ -23,15 +25,17 @@ export type WebcamDef = {
   stationIds: string[];
 };
 
-type RawEntry = Omit<WebcamDef, 'id' | 'termsNote' | 'embedUrl' | 'sourceId'> & {
+type RawEntry = Omit<WebcamDef, 'id' | 'termsNote' | 'embedUrl' | 'sourceId' | 'hostCredit'> & {
   termsNote?: string;
   embedUrl?: string;
   sourceId?: string;
+  hostCredit?: string;
 };
 
 const WEBCAMS: WebcamDef[] = Object.entries(raw.webcams as Record<string, RawEntry>).map(([id, entry]) => ({
   id,
   ...entry,
+  hostCredit: entry.hostCredit ?? null,
   termsNote: entry.termsNote ?? null,
   embedUrl: entry.embedUrl ?? null,
   sourceId: entry.sourceId ?? null,
@@ -58,6 +62,17 @@ export function webcamsForStation(stationId: string): WebcamDef[] {
 
 export function webcamPagePath(id: string): string {
   return `/weather/webcams/${encodeURIComponent(id)}`;
+}
+
+/** Operator view and embed URLs from webcams.json (used by check-webcam-urls.mjs). */
+export function webcamOperatorUrls(): Array<{ id: string; role: 'view' | 'embed'; url: string }> {
+  return webcams().flatMap((webcam) => {
+    const rows: Array<{ id: string; role: 'view' | 'embed'; url: string }> = [
+      { id: webcam.id, role: 'view', url: webcam.viewUrl },
+    ];
+    if (webcam.embedUrl) rows.push({ id: webcam.id, role: 'embed', url: webcam.embedUrl });
+    return rows;
+  });
 }
 
 /** Plain label for terms badges on webcam pages. */
