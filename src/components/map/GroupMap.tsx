@@ -66,6 +66,11 @@ type Props = {
   onSelect?: (leaves: MapLeaf[] | null) => void;
   /** Where the map credit sits, as position classes. */
   creditClassName?: string;
+  /** Optional controlled 3D terrain toggle (route replay exit must match this). */
+  terrain3d?: boolean;
+  onTerrain3dChange?: (value: boolean) => void;
+  /** Fires when the MapLibre instance is created or torn down. */
+  onMap?: (map: MlMap | null) => void;
 };
 
 function fitPins(map: MlMap, points: MapFeatureCollection) {
@@ -157,6 +162,9 @@ export default function GroupMap({
   preview = false,
   onSelect,
   creditClassName = 'bottom-2 right-2',
+  terrain3d: terrain3dProp,
+  onTerrain3dChange,
+  onMap,
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
@@ -168,7 +176,13 @@ export default function GroupMap({
   const [basemap, setBasemap] = useState<BasemapId>('topo');
   const [layersOpen, setLayersOpen] = useState(false);
   const controlsRef = useRef<HTMLDivElement | null>(null);
-  const [terrain, setTerrain] = useState(false);
+  const [terrainInternal, setTerrainInternal] = useState(false);
+  const terrain = terrain3dProp ?? terrainInternal;
+  const setTerrain = (value: boolean | ((prev: boolean) => boolean)) => {
+    const next = typeof value === 'function' ? value(terrain) : value;
+    if (onTerrain3dChange) onTerrain3dChange(next);
+    else setTerrainInternal(next);
+  };
   const popupRef = useRef<Popup | null>(null);
   const [mapFailed, setMapFailed] = useState(false);
   const [viewCenter, setViewCenter] = useState(MAP_CENTER);
@@ -218,6 +232,7 @@ export default function GroupMap({
     }
     if (!preview) map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
     mapRef.current = map;
+    onMap?.(map);
     map.setRenderWorldCopies(false);
     map.on('error', (event) => {
       const msg = event.error?.message ?? String(event.error ?? '');
@@ -248,8 +263,9 @@ export default function GroupMap({
       popupRef.current = null;
       map.remove();
       mapRef.current = null;
+      onMap?.(null);
     };
-  }, [focus?.lat, focus?.lng, focus?.zoom, preview]);
+  }, [focus?.lat, focus?.lng, focus?.zoom, preview, onMap]);
 
   useEffect(() => {
     const map = mapRef.current;
