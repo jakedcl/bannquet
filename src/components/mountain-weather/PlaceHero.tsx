@@ -53,7 +53,7 @@ export function PlaceHero({
               </div>
             </div>
             <p className="mt-2 text-caption text-on-dark/85">
-              Forecast{at ? ` for ${at}` : ''}, not a live reading. Live readings are on Measured.
+              Forecast{at ? ` for ${at}` : ''}, not a live reading. Live readings are on the Live tab.
               {elevationNote ? ` ${elevationNote}` : ''}
             </p>
           </>

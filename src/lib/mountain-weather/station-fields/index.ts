@@ -30,5 +30,8 @@ export function parseStationResponse(source: ConditionsSource, text: string, ext
     case 'RESORT':
       // Resort pages are read per station with parseKillingtonStation; there is no whole-page parser.
       throw new Error('Resort stations are parsed by their own function');
+    case 'COMPASS':
+      // A Compass record needs the feed's corrected report time; see parseCompassStation.
+      throw new Error('Road stations are parsed by their own function');
   }
 }

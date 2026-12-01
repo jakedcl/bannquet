@@ -50,7 +50,7 @@ export const EXTRA_COLUMNS: ColumnDef[] = [
   { id: 'soilTemp', header: 'Soil temp (°F)', shortHeader: 'Soil', decimals: 1, note: 'NY Mesonet at 5 cm deep; the MW Mesonet does not say the depth.' },
   { id: 'soilMoisture', header: 'Soil moisture (m³/m³)', shortHeader: 'Soil H₂O', decimals: 2, note: 'Share of the soil that is water, by volume (0.30 is 30 percent). NY Mesonet at 5 cm deep; the MW Mesonet does not say the depth.' },
   { id: 'dewPoint', header: 'Dew point (°F)', shortHeader: 'Dew', decimals: 0, note: 'Dew point as the station reports it.' },
-  { id: 'visibility', header: 'Visibility (mi)', shortHeader: 'Vis', decimals: 1, note: 'Reported by NWS stations (mostly airports) only.' },
+  { id: 'visibility', header: 'Visibility (mi)', shortHeader: 'Vis', decimals: 1, note: 'Reported by NWS stations (mostly airports) and the state road weather stations only.' },
   { id: 'highDay', header: 'High, source’s day (°F)', shortHeader: 'High', decimals: 0, note: 'The day’s high as the source reports it. Saddleback: today. Observers: their observation day, which is usually yesterday or this morning.' },
   { id: 'lowDay', header: 'Low, source’s day (°F)', shortHeader: 'Low', decimals: 0, note: 'The day’s low as the source reports it. Saddleback: today. Observers: their observation day.' },
   { id: 'windLull', header: 'Wind lull (mph)', shortHeader: 'Lull', decimals: 0, note: 'The calmest wind in the reporting interval. MW Mesonet only.' },

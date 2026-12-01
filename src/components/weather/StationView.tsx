@@ -3,6 +3,7 @@ import { Notice } from '@/components/hub/Notice';
 import { Tag } from '@/components/hub/Button';
 import { FIELD_GROUPS, type StationField } from '@/lib/mountain-weather/station-fields/types';
 import { elapsedText, stationSourceLink } from '@/lib/mountain-weather/station-links';
+import { stationLocation, stationWithoutLocationReason } from '@/lib/mountain-weather/station-locations';
 import type { StationPageData } from '@/lib/mountain-weather/station-snapshot';
 
 const STALE_AFTER_MINUTES = 120;
@@ -38,6 +39,8 @@ export function StationView({ data }: { data: StationPageData }) {
   const { entry, parsed, raw, error, ageMinutes: age } = data;
   const sourceUrl = data.camera?.url ?? (entry.slug ? `https://ambientweather.net/devices/public/${entry.slug}` : entry.shareId ? `https://www.weatherlink.com/embeddablePage/show/${entry.shareId}/summary` : undefined);
   const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl, state: entry.state });
+  const location = stationLocation(entry.id);
+  const noLocation = location ? null : stationWithoutLocationReason(entry.id);
   const stale = age !== null && age > (entry.source === 'OBSERVER' ? OBSERVER_STALE_AFTER_MINUTES : STALE_AFTER_MINUTES);
 
   return (
@@ -61,6 +64,22 @@ export function StationView({ data }: { data: StationPageData }) {
               {age !== null ? ` (${elapsedText(age)} ago)` : ''}
             </>
           ) : null}
+        </p>
+        <p className="mt-2 text-sm">
+          Location:{' '}
+          {location ? (
+            <>
+              <span className="tabular-nums">
+                {location.lat.toFixed(5)}, {location.lon.toFixed(5)}
+              </span>{' '}
+              <span className="text-ink-2">
+                ({location.approximate ? 'approximate: ' : ''}
+                {location.basis})
+              </span>
+            </>
+          ) : (
+            <span className="text-ink-2">none published. {noLocation}</span>
+          )}
         </p>
         {stale ? (
           <p className="mt-2 text-sm font-bold">This report is old. It is shown for reference and is not current.</p>
@@ -134,7 +153,7 @@ export function StationView({ data }: { data: StationPageData }) {
       {parsed && parsed.ignored.length > 0 ? (
         <p className="text-xs text-ink-2">
           Left out on purpose:{' '}
-          {parsed.ignored.map((item) => `${item.sourceKey} (${item.reason})`).join('; ')}.
+          {parsed.ignored.map((item) => `${item.sourceKey.replace(/^nws\./, 'NWS ')} (${item.reason})`).join('; ')}.
         </p>
       ) : null}
 

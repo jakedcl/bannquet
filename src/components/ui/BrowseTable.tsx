@@ -22,6 +22,7 @@ export function BrowseTable<T>({
   searchText,
   facets = [],
   collapsed = false,
+  hideEmptyColumns = false,
 }: {
   rows: T[];
   columns: DataColumn<T>[];
@@ -33,6 +34,8 @@ export function BrowseTable<T>({
   facets?: BrowseFacet<T>[];
   /** Fold after the preview once search and filters have run on the full list. */
   collapsed?: boolean;
+  /** Hide a column (other than the sticky first one) when none of the rows shown has a value in it. */
+  hideEmptyColumns?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Record<string, string>>({});
@@ -58,6 +61,14 @@ export function BrowseTable<T>({
     });
   }, [rows, query, picked, groups, searchText]);
 
+  const shownColumns = useMemo(
+    () =>
+      hideEmptyColumns
+        ? columns.filter((column, index) => column.sticky || index === 0 || shown.some((row) => column.sortValue(row) != null))
+        : columns,
+    [columns, shown, hideEmptyColumns],
+  );
+
   return (
     <div className="space-y-3">
       <SearchBar value={query} onChange={setQuery} placeholder={placeholder} />
@@ -72,7 +83,7 @@ export function BrowseTable<T>({
       ))}
       <DataTable
         rows={shown}
-        columns={columns}
+        columns={shownColumns}
         rowKey={rowKey}
         empty={query.trim() || Object.values(picked).some((value) => value !== 'all') ? 'Nothing matches.' : empty}
         defaultSort={defaultSort}

@@ -1,5 +1,6 @@
 import bindingsJson from '../../../config/mountain-weather/station-bindings.json';
 import configJson from '../../../config/mountain-weather/conditions-stations.json';
+import roadJson from '../../../config/mountain-weather/road-stations.json';
 
 /**
  * The weather stations the Stations and Extremes pages and the home ticker read, named
@@ -8,11 +9,11 @@ import configJson from '../../../config/mountain-weather/conditions-stations.jso
  * config/mountain-weather/conditions-stations.json.
  */
 
-/** Summit: on the summit. Mountainside: on a mountain, below the top. Airport and Weather station: towns, bases and valleys. */
-export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station' | 'Camera';
+/** Summit: on the summit. Mountainside: on a mountain, below the top. Airport and Weather station: towns, bases and valleys. Road: a state road weather station beside a highway. */
+export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station' | 'Road' | 'Camera';
 
-/** Who the reading comes from: NWS, the Mount Washington Observatory mesonet (MWO), the New York State Mesonet (NYSM), the UAlbany Whiteface observatory (ASRC), or a public WeatherLink page (WEATHERLINK). */
-export type ConditionsSource = 'NWS' | 'MWO' | 'NYSM' | 'ASRC' | 'WEATHERLINK' | 'AMBIENT' | 'RESORT' | 'OBSERVER';
+/** Who the reading comes from: NWS, the Mount Washington Observatory mesonet (MWO), the New York State Mesonet (NYSM), the UAlbany Whiteface observatory (ASRC), or a public WeatherLink page (WEATHERLINK). COMPASS is a state DOT road weather station read through New England Compass. */
+export type ConditionsSource = 'NWS' | 'MWO' | 'NYSM' | 'ASRC' | 'WEATHERLINK' | 'AMBIENT' | 'RESORT' | 'OBSERVER' | 'COMPASS';
 
 export type ConditionsStation = {
   /** Where the reading comes from: the National Weather Service, the Mount Washington Observatory mesonet, or the New York State Mesonet. */
@@ -45,7 +46,15 @@ type Bindings = {
   places: Record<string, { observations: { stationId: string }[] }>;
 };
 
+type RoadFile = {
+  stations: Record<
+    string,
+    { compassId: string; network: string; state: string; name: string; roadway: string | null; lat: number; lon: number; elevationFt: number | null; nwsId?: string }
+  >;
+};
+
 const CONFIG = configJson as Config;
+const ROADS = roadJson as RoadFile;
 const BINDINGS = bindingsJson as unknown as Bindings;
 
 /** Every station any place is bound to, before names and exclusions apply. */
@@ -136,6 +145,27 @@ export function killingtonStationConfigs(): Array<Pick<ConditionsStation, 'stati
 /** NWS cooperative observers (volunteers who report once a day), listed whether or not they have reported lately. */
 export function observerStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'tag' | 'state' | 'elevationFt'> & { coopId: string; network: string }> {
   return Object.entries(CONFIG.observers).map(([stationId, entry]) => ({ stationId, ...entry }));
+}
+
+/**
+ * State road weather stations (VTrans, NHDOT, MaineDOT) as New England Compass publishes them, from
+ * config/mountain-weather/road-stations.json (rebuild with scripts/mountain-weather/build-road-stations.ts).
+ * `nwsId`: the same sensor through NWS, which fills only gust, humidity and wind direction.
+ */
+export function roadStationConfigs(): Array<
+  Pick<ConditionsStation, 'stationId' | 'name' | 'state' | 'elevationFt'> & { tag: 'Road'; compassId: string; network: string; roadway: string | null; nwsId?: string }
+> {
+  return Object.entries(ROADS.stations).map(([stationId, e]) => ({
+    stationId,
+    name: e.name,
+    tag: 'Road' as const,
+    state: e.state,
+    elevationFt: e.elevationFt,
+    compassId: e.compassId,
+    network: e.network,
+    roadway: e.roadway,
+    ...(e.nwsId ? { nwsId: e.nwsId } : {}),
+  }));
 }
 
 /** Resort cameras that show a snow stake: no readings, but a page and a row of their own. */
