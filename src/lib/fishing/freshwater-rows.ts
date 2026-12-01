@@ -16,6 +16,7 @@ import {
   buildNyRiverRows,
   buildNyStockingRows,
   buildParkingWaterRows,
+  buildVtWaterRows,
   FISHING_WATER_TYPE_LABEL,
   type FishingWaterRow,
   type FishingWaterType,
@@ -23,6 +24,7 @@ import {
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
+import type { VtDashboardRow } from '@/lib/fishing/vt-waters'
 import { parseGaugeNumber, plainWaterName, type FieldState, type GaugeView } from '@/lib/fishing/readings'
 import type { ParkingArea } from '@/lib/fishing/pfr'
 import type { ActualStocking } from '@/lib/fishing/stocking'
@@ -41,6 +43,14 @@ export type FreshwaterTableKind =
   | 'Boat launch'
   | 'Fishing pier'
   | 'Angler parking'
+  | 'Fishing access'
+  | 'Special regulations (lake)'
+  | 'Restricted stream'
+  | 'Restricted lake'
+  | 'Wild trout'
+  | 'Streambank fishing'
+  | 'Family-friendly fishing'
+  | 'Fish & wildlife facility'
   | 'Link'
 
 export type FreshwaterLayout = 'summary' | FreshwaterTableKind
@@ -182,9 +192,10 @@ function fromWater(row: FishingWaterRow, gauge?: GaugeView): FreshwaterRow {
 /** All states or all types share one short table. One state and one type keep that type's columns. */
 export function freshwaterLayout(state: FreshwaterStateFilter, tab: FreshwaterTab): FreshwaterLayout {
   if (state === 'all' || tab === 'all') return 'summary'
+  if (tab === 'lakes' && state === 'vt') return 'summary'
   if (tab === 'lakes') return 'Lake'
   if (tab === 'stocking') return 'Stocking'
-  if (tab === 'rivers' && state === 'ny') return 'summary'
+  if (tab === 'rivers' && (state === 'ny' || state === 'vt')) return 'summary'
   return 'River'
 }
 
@@ -195,6 +206,7 @@ export type FreshwaterSources = {
   meStocking: MaineStockingRow[]
   nyDec: NyDecDashboardRow[]
   parking: ParkingArea[]
+  vt: VtDashboardRow[]
   stockingYear: string | null
 }
 
@@ -218,9 +230,24 @@ function tabIncludesType(tab: FreshwaterTab, type: FishingWaterType): boolean {
     return type !== 'link'
   }
   if (tab === 'rivers') {
-    return type === 'river' || type === 'trout_stream' || type === 'special_regulation'
+    return (
+      type === 'river'
+      || type === 'trout_stream'
+      || type === 'special_regulation'
+      || type === 'wild_trout'
+      || type === 'restricted_stream'
+      || type === 'streambank_fishing'
+    )
   }
-  if (tab === 'lakes') return type === 'lake'
+  if (tab === 'lakes') {
+    return (
+      type === 'lake'
+      || type === 'special_regulation_lake'
+      || type === 'restricted_lake'
+      || type === 'fishing_access'
+      || type === 'family_fishing'
+    )
+  }
   if (tab === 'stocking') return type === 'stocking'
   return false
 }
@@ -303,6 +330,11 @@ export function assembleFreshwaterRows(
     sourceLinks.push(...(STOCKING_LINKS.me ?? []))
   }
 
+  const vtRows = sources.vt.length > 0 && (state === 'all' || state === 'vt')
+  if (vtRows) {
+    waters.push(...buildVtWaterRows(sources.vt))
+  }
+
   if (state === 'all' || state === 'ny') {
     const decRows = buildNyDecWaterRows(sources.nyDec)
     for (const row of decRows) {
@@ -329,14 +361,19 @@ export function assembleFreshwaterRows(
   const nyLakesLoaded = nyLakes && sources.lakes.length > 0
   const nyStockLoaded = nyStocked
   const meStockLoaded = meStocked
+  const vtGisLoaded = sources.vt.length > 0
 
   for (const code of statesIn(state)) {
-    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded)) {
+    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded) && !(code === 'vt' && vtGisLoaded)) {
       for (const [index, link] of (LAKE_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Lake', link, index))
       }
     }
-    if ((tab === 'all' || tab === 'stocking') && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded))) {
+    if (
+      (tab === 'all' || tab === 'stocking')
+      && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded))
+      && !(code === 'vt' && vtGisLoaded && tab === 'all')
+    ) {
       for (const [index, link] of (STOCKING_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Stocking', link, index))
       }
@@ -376,6 +413,15 @@ function catalogPlaces(sources: FreshwaterSources): WaterPlace[] {
       state: 'ny',
       lat: area.lat,
       lon: area.lon,
+    })
+  }
+  for (const row of sources.vt) {
+    places.push({
+      name: row.water ?? row.name,
+      county: row.county,
+      state: 'vt',
+      lat: row.lat,
+      lon: row.lon,
     })
   }
   return places

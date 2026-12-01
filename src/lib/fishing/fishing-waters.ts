@@ -3,6 +3,8 @@ import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { ParkingArea } from '@/lib/fishing/pfr'
+import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types'
+import type { VtDashboardRow } from '@/lib/fishing/vt-waters'
 import { plainWaterName, type GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
 
@@ -16,6 +18,14 @@ export type FishingWaterType =
   | 'boat_launch'
   | 'fishing_pier'
   | 'angler_parking'
+  | 'fishing_access'
+  | 'special_regulation_lake'
+  | 'restricted_stream'
+  | 'restricted_lake'
+  | 'wild_trout'
+  | 'streambank_fishing'
+  | 'family_fishing'
+  | 'fishing_facility'
   | 'link'
 
 export type FishingWaterRow = {
@@ -60,7 +70,40 @@ export const FISHING_WATER_TYPE_LABEL: Record<FishingWaterType, string> = {
   boat_launch: 'Boat launch',
   fishing_pier: 'Fishing pier',
   angler_parking: 'Angler parking',
+  fishing_access: 'Fishing access',
+  special_regulation_lake: 'Special regulations (lake)',
+  restricted_stream: 'Restricted stream',
+  restricted_lake: 'Restricted lake',
+  wild_trout: 'Wild trout',
+  streambank_fishing: 'Streambank fishing',
+  family_fishing: 'Family-friendly fishing',
+  fishing_facility: 'Fish & wildlife facility',
   link: 'Link',
+}
+
+function vtGisKindToType(kind: FishingGisKind): FishingWaterType {
+  switch (kind) {
+    case 'fishing_access':
+      return 'fishing_access'
+    case 'special_regulation':
+      return 'special_regulation'
+    case 'special_regulation_lake':
+      return 'special_regulation_lake'
+    case 'restricted_stream':
+      return 'restricted_stream'
+    case 'restricted_lake':
+      return 'restricted_lake'
+    case 'wild_trout':
+      return 'wild_trout'
+    case 'streambank_fishing':
+      return 'streambank_fishing'
+    case 'family_fishing':
+      return 'family_fishing'
+    case 'fishing_facility':
+      return 'fishing_facility'
+    default:
+      return 'fishing_access'
+  }
 }
 
 export type FishingWaterSources = {
@@ -302,6 +345,49 @@ export function buildNyDecWaterRows(dec: NyDecDashboardRow[]): FishingWaterRow[]
       when: null,
       number: null,
       search: haystack(row.name, row.water, row.county, row.town, row.description, row.stockingInfo, row.regsText, label, 'ny', 'dec'),
+    }
+  })
+}
+
+export function buildVtWaterRows(rows: VtDashboardRow[]): FishingWaterRow[] {
+  return rows.map((row) => {
+    const type = vtGisKindToType(row.gisKind)
+    const label = FISHING_WATER_TYPE_LABEL[type]
+    const displayName =
+      row.gisKind === 'fishing_access' || row.gisKind === 'family_fishing' || row.gisKind === 'fishing_facility'
+        ? row.name
+        : row.water ?? row.name
+    return {
+      id: row.id,
+      name: plainWaterName(displayName),
+      state: 'vt',
+      stateLabel: 'VT',
+      county: row.county,
+      town: row.town,
+      type,
+      lat: row.lat,
+      lon: row.lon,
+      status: row.status,
+      species: row.species,
+      stockingInfo: null,
+      regsText: row.regsText,
+      sourceName: row.sourceName,
+      sourceHref: row.sourceHref,
+      updatedAt: row.sourceNote,
+      acres: null,
+      note: row.gisKind === 'fishing_facility' ? row.description : null,
+      description: row.description,
+      accessType: row.accessType,
+      photoHref: null,
+      linkOnly: false,
+      href: row.featureHref,
+      external: Boolean(row.featureHref),
+      usgsHref: null,
+      site: null,
+      launch: row.launch,
+      when: null,
+      number: null,
+      search: haystack(row.name, row.water, row.county, row.town, row.description, row.species, row.regsText, label, 'vt'),
     }
   })
 }

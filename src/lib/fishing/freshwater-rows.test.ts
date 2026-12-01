@@ -74,6 +74,7 @@ test('all states and all types share one list, with links where a state has no t
     meStocking: [meStock],
     nyDec: [],
     parking: [],
+    vt: [],
     stockingYear: '2025',
   })
   const kinds = listing.rows.map((row) => `${row.stateLabel}:${row.kind}:${row.name}`)
@@ -111,13 +112,13 @@ test('all states and all types share one list, with links where a state has no t
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], vt: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], vt: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
 })
@@ -133,6 +134,7 @@ test('a chosen state and type leave the other lists out', () => {
     meStocking: [meStock],
     nyDec: [],
     parking: [],
+    vt: [],
     stockingYear: null,
   })
   assert.deepEqual(listing.rows.map((row) => row.site), ['01445500'])
@@ -163,6 +165,7 @@ test('map points come from the water itself or one same-state name match', () =>
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
     parking: [],
+    vt: [],
     stockingYear: '2025',
   }
   const listing = assembleFreshwaterRows('all', 'all', sources)

@@ -16,6 +16,7 @@ Parked product work (fishing redesign, map, Dependabot #55, etc.): see [docs/int
 - `src/db/schema.ts` (Drizzle schema) and `drizzle/` (SQL migrations). `src/lib/` domain logic with `*.test.ts` beside it. `src/proxy.ts`.
 - `config/weather-regions.json` (adding a spot is a data change), `config/challenges/` (peak lists), `config/packing-templates.json`.
 - `API_DOCUMENTATION.md` covers weather endpoints.
+- **Freshwater fishing dashboard** (`/fishing/freshwater`): shared row model in `src/lib/fishing/fishing-waters.ts`; each state PR adds a `*-waters.ts` loader that maps official GIS/board data into rows with `lat`/`lon` and stable ids. NY uses `ny-waters-dec.ts`; Vermont uses `vt-waters.ts` (same VT ANR layers as the map). No invented values; link-only where the source has no table. See `docs/fishing/DASHBOARDS.md`.
 
 ## Commands
 - `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm test` (tsx --test; new test files must be added to the script list), `npm run check:ui` (fails on raw colors in components), `npm run shots` (Playwright screenshots; see `docs/internal/ui-system.md`).

@@ -8,7 +8,7 @@ import {
 import { parseBackcountryBbox } from '@/lib/backcountry/parse-bbox';
 import { bboxTouchesState } from '@/lib/backcountry/state-bbox';
 import { VT_ANR_INFO_URL } from '@/lib/backcountry/sources';
-import { vtAccessDetail, vtFacilityDetail, vtFamilyFishingDetail } from './fishing-detail';
+import { vtAccessDetail, vtAccessSpecies, vtFacilityDetail, vtFamilyFishingDetail } from './fishing-detail';
 import { emptyFishingGisLoad, pushFishingGisFeature } from './fishing-load-result';
 import { FISHING_BATTENKILL_TEST_BBOX, type FishingGisKind, type FishingGisLoadResult, type FishingGisProperties } from './fishing-gis-types';
 
@@ -155,14 +155,26 @@ function toFeatures(
     );
     const water = arcgisTextProp(propByFieldName(props, 'WaterBody') ?? propByFieldName(props, 'WaterbodyName')) ?? undefined;
     const troutStat = arcgisTextProp(propByFieldName(props, 'trout_stat')) ?? undefined;
+    const flatProps =
+      spec.kind === 'fishing_access'
+        ? Object.fromEntries(Object.keys(props).map((k) => [k.split('.').pop() ?? k, props[k]]))
+        : props;
+    const county =
+      arcgisTextProp(propByFieldName(props, 'County')) ?? undefined;
+    const town =
+      arcgisTextProp(propByFieldName(props, 'Town')) ?? undefined;
+    const species =
+      spec.kind === 'fishing_access' ? vtAccessSpecies(flatProps) ?? undefined : undefined;
     const accessDetail = spec.kind === 'fishing_access'
-      ? vtAccessDetail(Object.fromEntries(Object.keys(props).map((k) => [k.split('.').pop() ?? k, props[k]]))) || undefined
+      ? vtAccessDetail(flatProps) || undefined
       : spec.kind === 'family_fishing'
         ? vtFamilyFishingDetail(props) || undefined
         : spec.kind === 'fishing_facility'
           ? vtFacilityDetail(props) || undefined
           : undefined;
     const undated = spec.kind === 'family_fishing' || spec.kind === 'fishing_facility';
+    const regSection =
+      arcgisTextProp(propByFieldName(props, 'SectionDescription')) ?? undefined;
     const href = arcgisTextProp(propByFieldName(props, 'FeatureDetailURL')) ?? VT_ANR_INFO_URL;
     return [{
       type: 'Feature' as const,
@@ -176,6 +188,16 @@ function toFeatures(
         href,
         objectId,
         ...(water ? { water } : {}),
+        ...(county ? { county } : {}),
+        ...(town ? { town } : {}),
+        ...(species ? { species } : {}),
+        ...(spec.kind === 'fishing_access' && flatProps
+          ? {
+            accessLabel: arcgisTextProp(flatProps.AccessType) ?? undefined,
+            rampType: arcgisTextProp(flatProps.RampType) ?? undefined,
+          }
+          : {}),
+        ...(regSection ? { regulation: regSection } : {}),
         ...(troutStat ? { detail: troutStat } : {}),
         ...(accessDetail ? { detail: accessDetail } : {}),
         ...(undated ? { sourceNote: VT_UNDATED_NOTE } : {}),
