@@ -8,6 +8,8 @@ import {
 } from './fishing-gis-types';
 import { NY_DEC_FISHING_INFO_URL } from './ny-dec-types';
 
+export const PA_PFBC_INFO_URL = 'https://www.pa.gov/agencies/fishandboat/fishing';
+
 /**
  * Client-safe facts about each fishing GIS source (no loaders, so the map bundle stays light).
  * The server-side registry in `fishing-source-registry.ts` adds the loader for each entry.
@@ -27,6 +29,7 @@ export const FISHING_SOURCE_META: readonly FishingSourceMeta[] = [
   { id: 'vt', state: 'VT', attribution: FISHING_STATE_ATTRIBUTION.vt, infoUrl: VT_ANR_INFO_URL },
   { id: 'nh', state: 'NH', attribution: FISHING_STATE_ATTRIBUTION.nh, infoUrl: NH_GRANIT_INFO_URL },
   { id: 'ma', state: 'MA', attribution: FISHING_STATE_ATTRIBUTION.ma, infoUrl: MA_LICENSE_URL },
+  { id: 'pa', state: 'PA', attribution: FISHING_STATE_ATTRIBUTION.pa, infoUrl: PA_PFBC_INFO_URL },
 ];
 
 export function fishingSourceMeta(id: string): FishingSourceMeta | undefined {

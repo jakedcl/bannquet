@@ -23,8 +23,8 @@ describe('fishing source registry', () => {
     assert.ok(sources.includes('vt') && sources.includes('nh'));
   });
 
-  test('new state envelopes do not add fishing sources before their loaders exist', () => {
-    assert.deepEqual(fishingSourcesForBbox('-80.40,40.30,-80.10,40.60'), []);
+  test('a viewport outside every built state asks for nothing', () => {
+    assert.deepEqual(fishingSourcesForBbox('-82.0,40.3,-81.6,40.6'), []);
   });
 
   test('unknown source id is not in the registry; known ones are', () => {
@@ -58,6 +58,7 @@ describe('New York box and Massachusetts routing', () => {
     assert.ok(!ny('-73.20,41.55,-72.70,41.95'), 'Farmington, CT');
     assert.ok(!ny(FISHING_BERKSHIRES_TEST_BBOX), 'Berkshires, MA');
     assert.ok(!ny('-80.40,40.30,-80.10,40.60'), 'Pittsburgh');
+    assert.ok(!ny('-74.8,41.15,-74.6,41.4'), 'High Point, NJ');
   });
 
   test('Massachusetts is requested in the Berkshires and on Cape Cod only', () => {
@@ -85,5 +86,30 @@ describe('New York box and Massachusetts routing', () => {
     assert.ok(!ma('-72.8,41.6,-72.6,41.8'), 'Hartford, CT');
     assert.ok(!ma('-71.7,41.3,-71.5,41.5'), 'south Rhode Island');
     assert.ok(!ma('-73.2,41.55,-72.7,41.95'), 'Farmington, CT');
+  });
+
+  test('Pennsylvania is requested in its own corners and not in neighbouring states', () => {
+    const pa = (bbox: string) => fishingSourcesForBbox(bbox).includes('pa');
+    assert.ok(pa('-75.30,40.95,-74.90,41.30'), 'Poconos');
+    assert.ok(pa('-77.95,40.75,-77.70,40.95'), 'Spring Creek');
+    assert.ok(pa('-75.4,39.85,-74.9,40.15'), 'Philadelphia');
+    assert.ok(pa('-80.3,41.9,-79.8,42.2'), 'Erie');
+    assert.ok(pa('-80.4,40.3,-80.1,40.6'), 'Pittsburgh');
+    assert.ok(!pa('-81.0,40.8,-80.6,41.1'), 'Youngstown, OH');
+    assert.ok(!pa('-74.20,39.90,-73.90,40.20'), 'Sandy Hook, NJ');
+    assert.ok(!pa('-74.7,40.2,-74.4,40.4'), 'Trenton to Princeton, NJ');
+    assert.ok(!pa('-74.5,40.7,-74.3,40.9'), 'Morristown, NJ');
+    assert.ok(!pa('-74.05,44.15,-73.65,44.45'), 'Ausable, NY');
+    assert.ok(!pa('-76.4,42.2,-76.0,42.5'), 'Ithaca, NY');
+    assert.ok(!pa('-77.5,39.2,-77.0,39.6'), 'Maryland');
+    assert.ok(!pa('-73.20,41.55,-72.70,41.95'), 'Farmington, CT');
+  });
+
+  test('border viewports ask for both states, and New York is not asked for PA ground', () => {
+    const at = (bbox: string) => fishingSourcesForBbox(bbox);
+    assert.ok(at('-76.2,41.9,-76.0,42.1').includes('pa') && at('-76.2,41.9,-76.0,42.1').includes('ny-dec'), 'PA-NY line at Sayre');
+    assert.ok(at('-75.2,41.3,-74.8,41.6').includes('pa') && at('-75.2,41.3,-74.8,41.6').includes('ny-dec'), 'Delaware at Port Jervis');
+    assert.ok(!at('-76.2,41.3,-76.0,41.6').includes('ny-dec'), 'Wyoming Valley, PA');
+    assert.ok(!at('-75.9,40.9,-75.5,41.2').includes('ny-dec'), 'Wilkes-Barre, PA');
   });
 });

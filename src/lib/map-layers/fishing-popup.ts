@@ -22,6 +22,10 @@ export const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
   lake_guide: 'Lake or pond (fishing guide)',
   stocked_water: 'Stocked water (already stocked)',
   stocking_planned: 'Planned stocking (not yet stocked)',
+  wild_trout_stream: 'Wild trout stream',
+  trout_reproduction: 'Wild trout reproduce here',
+  best_fishing_stream: 'Best Fishing Waters (state list)',
+  best_fishing_lake: 'Best Fishing Waters (state list)',
 };
 
 export const FISHING_PLANNING_DISCLAIMER = 'Planning use only. Do not trespass.';

@@ -30,7 +30,8 @@ const STATE_VIEW_BOXES: Partial<Record<StateCode, readonly Box[]>> = {
   NY: [
     [-79.85, 42.0, -73.35, 45.05], // upstate, north of the Pennsylvania line
     [-75.3, 41.65, -74.55, 42.0], // Sullivan and Orange counties along the Delaware
-    [-74.55, 41.4, -73.5, 42.0], // lower Catskills and the Hudson Valley
+    [-74.75, 41.45, -73.5, 42.0], // Port Jervis, the lower Catskills and the Hudson Valley
+    [-74.95, 41.56, -74.75, 42.0], // Delaware River above Port Jervis
     [-73.85, 41.05, -73.5, 41.4], // Westchester and Putnam
     [-74.3, 40.48, -73.7, 40.95], // New York City
     [-73.75, 40.55, -71.85, 41.3], // Long Island
@@ -40,6 +41,15 @@ const STATE_VIEW_BOXES: Partial<Record<StateCode, readonly Box[]>> = {
     [-73.53, 42.0, -71.8, 42.88], // Berkshires, Pioneer Valley, Worcester
     [-71.4, 41.5, -69.92, 42.88], // Boston, the South Shore, Buzzards Bay
     [-70.95, 41.2, -69.92, 41.8], // Cape Cod, Martha's Vineyard, Nantucket
+  ],
+  // Pennsylvania's east edge is the Delaware River, and its north edge is 42.0 N except the Erie
+  // strip. One box spilled into New York, New Jersey and Ohio.
+  PA: [
+    [-80.5, 39.72, -75.3, 41.99], // most of the state, west of the upper Delaware
+    [-80.5, 41.99, -79.77, 42.25], // Erie
+    [-75.3, 40.95, -74.85, 41.85], // Poconos and Pike County, west of the river
+    [-75.3, 39.85, -75.0, 40.95], // Lehigh Valley, Bucks and Philadelphia
+    [-75.0, 40.05, -74.75, 40.35], // lower Bucks County along the river
   ],
 };
 

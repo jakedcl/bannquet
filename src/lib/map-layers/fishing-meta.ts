@@ -14,6 +14,8 @@ const FISHING_PIER_COLOR = '#4a4a6a';
 const FISHING_ACCESS_COLOR = '#2a5a6e';
 const STOCKED_LINE_COLOR = '#c45c26';
 const STOCKED_LAKE_COLOR = '#d4782e';
+const REPRODUCTION_COLOR = '#6a9a6a';
+const BEST_FISHING_COLOR = '#b8902a';
 const PLANNED_STOCKING_COLOR = '#d4782e';
 const FAMILY_FISHING_COLOR = '#a05a7a';
 const FACILITY_COLOR = '#7a6a5a';
@@ -21,13 +23,14 @@ export const LAKE_COLD_COLOR = '#3d6b4a';
 export const LAKE_WARM_COLOR = '#6a7a4a';
 export const LAKE_MIXED_COLOR = '#4a7a5a';
 
-export type FishingLegendGroup = 'conditions' | 'access' | 'lakes' | 'trout' | 'regulations' | 'stocking' | 'saltwater';
+export type FishingLegendGroup = 'conditions' | 'access' | 'lakes' | 'trout' | 'picks' | 'regulations' | 'stocking' | 'saltwater';
 
 export const FISHING_LEGEND_GROUPS: { id: FishingLegendGroup; label: string }[] = [
   { id: 'conditions', label: 'Conditions' },
   { id: 'access', label: 'Access' },
   { id: 'lakes', label: 'Lakes & ponds' },
   { id: 'trout', label: 'Trout waters' },
+  { id: 'picks', label: 'State picks' },
   { id: 'regulations', label: 'Regulations' },
   { id: 'stocking', label: 'Stocking' },
   { id: 'saltwater', label: 'Saltwater' },
@@ -54,6 +57,9 @@ export const FISHING_LEGEND_ENTRIES: FishingLegendEntry[] = [
   { id: 'lake_warm', label: 'Warmwater lake', color: LAKE_WARM_COLOR, group: 'lakes', variant: 'fill' },
   { id: 'lake_mixed', label: 'Cold and warm lake', color: LAKE_MIXED_COLOR, group: 'lakes', variant: 'fill' },
   { id: 'trout_stream', label: 'Trout stream', color: TROUT_STREAM_COLOR, group: 'trout', variant: 'line' },
+  { id: 'wild_trout_stream', label: 'Wild trout stream', color: WILD_TROUT_COLOR, group: 'trout', variant: 'line' },
+  { id: 'trout_reproduction', label: 'Wild trout reproduce', color: REPRODUCTION_COLOR, group: 'trout', variant: 'line' },
+  { id: 'best_fishing', label: 'Best Fishing Waters', color: BEST_FISHING_COLOR, group: 'picks' },
   { id: 'wild_trout', label: 'Wild trout water', color: WILD_TROUT_COLOR, group: 'trout', variant: 'fill' },
   { id: 'special_regulation', label: 'Special regulations', color: SPECIAL_REG_COLOR, group: 'regulations', variant: 'line' },
   { id: 'restricted_stream', label: 'Restricted waters', color: RESTRICTED_COLOR, group: 'regulations', variant: 'line' },
@@ -87,10 +93,13 @@ export const FISHING_PARKING_LAYER = 'bannquet-fishing-parking';
 export const FISHING_PARKING_SOURCE = 'bannquet-fishing-parking-src';
 
 export const FISHING_GIS_LINE_KINDS: FishingGisKind[] = [
+  'trout_reproduction',
   'trout_stream',
   'special_regulation',
   'restricted_stream',
   'stocked_stream',
+  'wild_trout_stream',
+  'best_fishing_stream',
 ];
 
 export const FISHING_GIS_FILL_KINDS: FishingGisKind[] = [
@@ -112,6 +121,7 @@ export const FISHING_GIS_POINT_KINDS: FishingGisKind[] = [
   'fishing_facility',
   'stocked_water',
   'stocking_planned',
+  'best_fishing_lake',
 ];
 
 export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color: string; radius?: number; ring?: boolean }> = {
@@ -134,6 +144,10 @@ export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color:
   lake_guide: { color: LAKE_MIXED_COLOR },
   stocked_water: { color: STOCKED_LAKE_COLOR, radius: 5 },
   stocking_planned: { color: PLANNED_STOCKING_COLOR, radius: 5, ring: true },
+  wild_trout_stream: { color: WILD_TROUT_COLOR },
+  trout_reproduction: { color: REPRODUCTION_COLOR },
+  best_fishing_stream: { color: BEST_FISHING_COLOR },
+  best_fishing_lake: { color: BEST_FISHING_COLOR, radius: 5 },
   dec_parking: { color: WATER_PIN_COLOR.parking, radius: 4 },
   pfr_parking: { color: WATER_PIN_COLOR.parking, radius: 4 },
 };
@@ -141,6 +155,9 @@ export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color:
 export const FISHING_POINT_MIN_ZOOM = 8;
 export const FISHING_LINE_MIN_ZOOM = 10;
 export const FISHING_FILL_MIN_ZOOM = 9;
+
+/** Heavy layers that only draw closer in. */
+export const FISHING_KIND_MIN_ZOOM: Partial<Record<FishingGisKind, number>> = { trout_reproduction: 11 };
 
 export function gisLayerId(kind: FishingGisKind): string {
   return `bannquet-fishing-${kind.replaceAll('_', '-')}`;
