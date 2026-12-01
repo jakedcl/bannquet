@@ -2,7 +2,7 @@ import raw from '../../../config/mountain-weather/webcams.json';
 import type { SourceTerms } from '@/lib/mountain-weather/source-types';
 
 export type WebcamKind = 'measured' | 'manual';
-export type WebcamPresentation = 'link' | 'embed-mp4';
+export type WebcamPresentation = 'link' | 'embed-mp4' | 'embed-image' | 'embed-iframe';
 
 export type WebcamDef = {
   id: string;

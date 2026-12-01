@@ -2,15 +2,14 @@ import Link from 'next/link';
 import { Card } from '@/components/hub/Card';
 import { Tag } from '@/components/hub/Button';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
-import { webcams, webcamPagePath, webcamTermsLabel } from '@/lib/mountain-weather/webcams';
+import { webcams, webcamPagePath } from '@/lib/mountain-weather/webcams';
 
 export function WebcamsList() {
   const rows = [...webcams()].sort((a, b) => a.name.localeCompare(b.name));
   return (
     <Card title={`All webcams (${rows.length})`}>
       <p className="mb-3 text-sm text-ink-2">
-        Cameras are not weather stations. Each one is named for what it shows and who operates it. Most link out; a few
-        embed where the operator allows it.
+        Cameras are not weather stations. Each one is named for what it shows and who operates it.
       </p>
       <ul className="divide-y divide-hairline text-sm">
         {rows.map((webcam) => (
@@ -28,10 +27,6 @@ export function WebcamsList() {
             <p className="mt-1 text-caption text-ink-2">
               {webcam.state}
               {webcam.elevationFt !== null ? ` · ${webcam.elevationFt.toLocaleString('en-US')} ft` : ''}
-              {' · '}
-              {webcam.presentation === 'embed-mp4' ? 'Embedded here' : 'Link only'}
-              {' · '}
-              {webcamTermsLabel(webcam.terms)}
             </p>
           </li>
         ))}
