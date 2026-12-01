@@ -3,14 +3,13 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import type { Map as MlMap } from 'maplibre-gl';
-import { LayersIcon } from '@/components/hub/Icons';
 import { ReplayControls } from '@/components/routes/ReplayControls';
 import { bindRouteMapReplay } from '@/components/map/routeMapReplay';
 import { routeReplayActivity } from '@/lib/route-replay/activity';
 import { enableReplayThreeD } from '@/lib/route-replay/replay-three-d';
 import { ReplayController } from '@/lib/route-replay/replay-controller';
 import { routeReplayTrack } from '@/lib/route-replay/replay-track';
-import { BASEMAPS, BASEMAP_LABELS, normalizeBasemap, type BasemapId } from '@/lib/map';
+import { BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/map';
 import { mapViewFromSearchParams } from '@/lib/map-view';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
@@ -42,7 +41,7 @@ import {
   type MapItem,
   type Selection,
 } from '@/lib/map-explore';
-import { chipClass } from '@/components/hub/Button';
+import { MapLayersControl } from '@/components/map/MapLayersControl';
 import { communityLegendGroupsFromFilters } from '@/lib/map-object/legend';
 import { toggleCommunityLegendFilter } from '@/lib/map-object/legend-filters';
 import type { MapFeatureCollection } from '@/lib/posts';
@@ -432,76 +431,30 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
         ) : null}
 
         {mapFailed ? null : (
-          <div ref={controlsRef} className="absolute right-2.5 top-[10.25rem] z-10 flex flex-col items-end gap-2">
-            <div className="relative">
+          <MapLayersControl
+            open={layersOpen}
+            onOpenChange={setLayersOpen}
+            menuRef={controlsRef}
+            basemap={basemap}
+            onBasemapChange={setBasemap}
+            basemapOptions={BASEMAPS}
+            legend={communityLegend}
+            onLegendToggle={(id) => setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id))}
+            footer={
+              basemap === 'fishing' ? <FishingBasemapNote /> : basemap === 'backcountry' ? <BackcountryBasemapNote /> : null
+            }
+            trailingControls={(
               <button
                 type="button"
-                aria-label="Map layers"
-                aria-expanded={layersOpen}
-                aria-haspopup="menu"
-                onClick={() => setLayersOpen((open) => !open)}
-                className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-ink ${layersOpen ? 'btn-yellow' : ''}`}
+                aria-pressed={threeD}
+                aria-label={threeD ? 'Switch to flat map' : 'Switch to 3D terrain'}
+                onClick={() => changeThreeD(!threeD)}
+                className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-sm font-bold ${threeD ? 'btn-green' : 'text-ink'}`}
               >
-                <LayersIcon className="h-5 w-5" />
+                3D
               </button>
-              {layersOpen ? (
-                <div role="menu" aria-label="Map layers" className="ui-panel ui-sheet-in absolute right-full top-0 z-20 mr-2 flex min-w-40 flex-col gap-1 p-1">
-                  {BASEMAPS.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={basemap === id}
-                      onClick={() => {
-                        setBasemap(id);
-                        setLayersOpen(false);
-                      }}
-                      className={`btn flex min-h-11 items-center !px-3 !py-0 text-left text-sm font-bold uppercase ${basemap === id ? 'btn-yellow' : 'text-ink'}`}
-                    >
-                      {BASEMAP_LABELS[id]}
-                    </button>
-                  ))}
-                  {communityLegend.length > 0 ? (
-                    <div className="mt-1 border-t border-hairline pt-1">
-                      <p className="px-2 pb-1 text-caption font-bold uppercase text-ink-3">On the map</p>
-                      {communityLegend.map((toggle) => (
-                        <button
-                          key={toggle.id}
-                          type="button"
-                          role="menuitemcheckbox"
-                          aria-checked={toggle.enabled}
-                          onClick={() => setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, toggle.id))}
-                          className={`${chipClass(toggle.enabled)} m-0.5 !min-h-9 w-[calc(100%-0.25rem)] justify-between !px-2.5 text-left text-caption normal-case`}
-                        >
-                          <span className="truncate">{toggle.label}</span>
-                          <span className="ml-2 shrink-0 tabular-nums">{toggle.count}</span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                  {basemap === 'fishing' ? (
-                    <div className="px-2 pb-1 pt-0.5 text-left">
-                      <FishingBasemapNote />
-                    </div>
-                  ) : null}
-                  {basemap === 'backcountry' ? (
-                    <div className="px-2 pb-1 pt-0.5 text-left">
-                      <BackcountryBasemapNote />
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-            <button
-              type="button"
-              aria-pressed={threeD}
-              aria-label={threeD ? 'Switch to flat map' : 'Switch to 3D terrain'}
-              onClick={() => changeThreeD(!threeD)}
-              className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-sm font-bold ${threeD ? 'btn-green' : 'text-ink'}`}
-            >
-              3D
-            </button>
-          </div>
+            )}
+          />
         )}
 
         {!mapFailed &&
