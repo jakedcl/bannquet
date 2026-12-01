@@ -59,6 +59,7 @@ test('MA stocking tab lists stocked and planned waters, not link-only', () => {
     ma: [maRow, planned],
     paPfbc: [],
     parking: [],
+    vt: [],
     stockingYear: null,
   })
   assert.ok(listing.rows.some((row) => row.id === maRow.id && row.kind === 'Stocked water'))
@@ -76,6 +77,7 @@ test('MA lakes tab shows OFBA access with coordinates', () => {
     ma: [maAccess],
     paPfbc: [],
     parking: [],
+    vt: [],
     stockingYear: null,
   })
   const [row] = listing.rows

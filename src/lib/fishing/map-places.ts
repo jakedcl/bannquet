@@ -69,6 +69,7 @@ export async function loadFishingMapLayerData(): Promise<FishingMapLayerData> {
     ma: [],
     paPfbc: [],
     parking,
+    vt: [],
     stockingYear: nyStock?.year ?? null,
   })
 
