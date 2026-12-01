@@ -63,7 +63,7 @@ describe('NH lake guide', () => {
   });
   test('detail has class, size, access and state note, and no species codes', () => {
     const detail = nhLakeGuideDetail({ FISHERY: 'Coldwater', ACRES: 1.125, ACCESS: 'shorebank', NOTES1: 'Stocked; trout pond, fly-fishing only', SPECIES: 'EBT' });
-    assert.equal(detail, 'Coldwater fishery · 1 acres · Access: shorebank · Stocked; trout pond, fly-fishing only');
+    assert.equal(detail, 'Coldwater fishery · 1 acre · Access: shorebank · Stocked; trout pond, fly-fishing only');
     assert.ok(!detail.includes('EBT'));
   });
 });

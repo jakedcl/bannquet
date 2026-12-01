@@ -104,7 +104,8 @@ export function nhLakeClass(props: Props): { lakeClass: 'cold' | 'warm' | 'mixed
  */
 export function nhLakeGuideDetail(props: Props): string {
   const cls = nhLakeClass(props);
-  const acres = typeof props.ACRES === 'number' && props.ACRES > 0 ? `${Math.round(props.ACRES).toLocaleString('en-US')} acres` : '';
+  const rounded = typeof props.ACRES === 'number' && props.ACRES > 0 ? Math.max(1, Math.round(props.ACRES)) : 0;
+  const acres = rounded ? `${rounded.toLocaleString('en-US')} ${rounded === 1 ? 'acre' : 'acres'}` : '';
   const access = text(props.ACCESS);
   const notes = text(props.NOTES1);
   return join([cls?.label ?? '', acres, access ? `Access: ${access}` : '', notes], ' · ');
