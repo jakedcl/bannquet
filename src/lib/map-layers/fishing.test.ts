@@ -18,7 +18,7 @@ describe('fishing map layer', () => {
   });
 
   test('legend lists multi-state GIS layers and depth', () => {
-    assert.equal(FISHING_LEGEND_ENTRIES.length, 30);
+    assert.equal(FISHING_LEGEND_ENTRIES.length, 32);
     assert.equal(FISHING_LEGEND_ENTRIES.find((e) => e.id === 'trout_stream')?.label, 'Trout stream');
     assert.equal(FISHING_LEGEND_ENTRIES.find((e) => e.id === 'depth')?.label, 'Lake & coastal depth');
   });

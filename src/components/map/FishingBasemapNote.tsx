@@ -1,5 +1,6 @@
 import { STOCKING_LINKS } from '@/lib/fishing/freshwater-states';
 import { MA_LICENSE_URL, NH_GRANIT_INFO_URL, VT_ANR_INFO_URL } from '@/lib/backcountry/sources';
+import { COOPS_TIDES_INFO_URL, USGS_WATER_DATA_INFO_URL } from '@/lib/fishing/fishing-gis-types';
 import {
   CT_DEEP_FISHING_URL,
   ME_IFW_FISHING_URL,
@@ -77,9 +78,19 @@ export function FishingBasemapNote() {
       <a href={ME_IFW_FISHING_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
         Maine IFW
       </a>
-      . Planning use only; do not trespass. Flow from{' '}
+      . Planning use only; do not trespass. River flow from{' '}
       <a href={FISHING_NOTE_LINKS.usgs} target="_blank" rel="noopener noreferrer" className={linkClass}>
         USGS
+      </a>
+      {' '}
+      (curated pins; extra{' '}
+      <a href={USGS_WATER_DATA_INFO_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        USGS
+      </a>
+      {' '}
+      gages at closer zoom). Coastal tides from{' '}
+      <a href={COOPS_TIDES_INFO_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        NOAA CO-OPS
       </a>
       . Stocking from{' '}
       <a href={FISHING_NOTE_LINKS.nyStocking} target="_blank" rel="noopener noreferrer" className={linkClass}>

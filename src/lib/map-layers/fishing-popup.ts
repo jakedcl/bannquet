@@ -30,6 +30,8 @@ export const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
   fish_consumption_advisory: 'Fish consumption health advisory',
   ocean_fishing_area: 'Ocean prime fishing area',
   artificial_reef: 'Artificial reef',
+  tide_station: 'NOAA tide station',
+  usgs_flow: 'USGS river flow (extra gage)',
 };
 
 export const FISHING_PLANNING_DISCLAIMER = 'Planning use only. Do not trespass.';
