@@ -9,22 +9,49 @@ import {
   type FreshwaterTab,
   type OutboundLink,
 } from '@/lib/fishing/freshwater-states'
+import {
+  buildLakeRows,
+  buildMeStockingRows,
+  buildNyDecWaterRows,
+  buildNyRiverRows,
+  buildNyStockingRows,
+  buildParkingWaterRows,
+  FISHING_WATER_TYPE_LABEL,
+  type FishingWaterRow,
+  type FishingWaterType,
+} from '@/lib/fishing/fishing-waters'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import { parseGaugeNumber, plainWaterName, type FieldState, type GaugeView } from '@/lib/fishing/readings'
+import type { ParkingArea } from '@/lib/fishing/pfr'
 import type { ActualStocking } from '@/lib/fishing/stocking'
 import { indexWaterPlaces, locateWater, type WaterPlace } from '@/lib/fishing/water-places'
 
-export type FreshwaterKind = 'River' | 'Lake' | 'Stocking'
-export type FreshwaterLayout = 'summary' | FreshwaterKind
+/** Map pins only use River, Lake, and Stocking. */
+export type MapFreshwaterKind = 'River' | 'Lake' | 'Stocking'
+
+/** @deprecated Map code — use MapFreshwaterKind. */
+export type FreshwaterKind = MapFreshwaterKind
+
+export type FreshwaterTableKind =
+  | MapFreshwaterKind
+  | 'Trout stream'
+  | 'Special regulations'
+  | 'Boat launch'
+  | 'Fishing pier'
+  | 'Angler parking'
+  | 'Link'
+
+export type FreshwaterLayout = 'summary' | FreshwaterTableKind
 
 export type FreshwaterRow = {
   id: string
   name: string
   stateLabel: string
   stateCode: FreshwaterState | null
-  kind: FreshwaterKind
-  /** Verdict, species, or last stocked date. Empty values render as a dash in the mixed list. */
+  kind: FreshwaterTableKind
+  /** Verdict, species, last stocked date, or "Link only". */
   status: string | null
   href: string | null
   external: boolean
@@ -38,13 +65,24 @@ export type FreshwaterRow = {
   tempState: FieldState | null
   verdict: string | null
   county: string | null
+  town: string | null
   species: string | null
+  acres: string | null
+  note: string | null
   launch: string | null
   when: string | null
   number: string | null
   numberSort: number | null
   lat: number | null
   lon: number | null
+  stockingInfo: string | null
+  regsText: string | null
+  description: string | null
+  accessType: string | null
+  photoHref: string | null
+  sourceName: string | null
+  sourceHref: string | null
+  linkOnly: boolean
 }
 
 const EMPTY_FIELDS = {
@@ -60,20 +98,93 @@ const EMPTY_FIELDS = {
   tempState: null,
   verdict: null,
   county: null,
+  town: null,
   species: null,
+  acres: null,
+  note: null,
   launch: null,
   when: null,
   number: null,
   numberSort: null,
   lat: null,
   lon: null,
+  stockingInfo: null,
+  regsText: null,
+  description: null,
+  accessType: null,
+  photoHref: null,
+  sourceName: null,
+  sourceHref: null,
+  linkOnly: false,
 } satisfies Omit<FreshwaterRow, 'id' | 'name' | 'stateLabel' | 'stateCode' | 'kind' | 'search'>
+
+function waterTypeToKind(type: FishingWaterType): FreshwaterTableKind {
+  if (type === 'link') return 'Link'
+  return FISHING_WATER_TYPE_LABEL[type] as FreshwaterTableKind
+}
+
+function countNumber(value: string | null): number | null {
+  if (!value) return null
+  const parsed = Number(value.replace(/,/g, ''))
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+function leadingNumber(value: string | null): number | null {
+  if (!value) return null
+  return parseGaugeNumber(value.split(' ')[0] ?? '')
+}
+
+function fromWater(row: FishingWaterRow, gauge?: GaugeView): FreshwaterRow {
+  const flow = gauge?.flowState === 'value' ? gauge.flow : null
+  const temp = gauge?.tempState === 'value' ? gauge.temp : null
+  const verdict = gauge?.verdict?.trim() ? gauge.verdict : null
+  return {
+    ...EMPTY_FIELDS,
+    id: row.id,
+    name: row.name,
+    stateLabel: row.stateLabel,
+    stateCode: row.state,
+    kind: waterTypeToKind(row.type),
+    status: row.status,
+    href: row.href,
+    external: row.external,
+    usgsHref: row.usgsHref,
+    search: row.search,
+    site: row.site,
+    flow,
+    flowSort: leadingNumber(flow),
+    flowState: gauge?.flowState ?? null,
+    temp,
+    tempState: gauge?.tempState ?? null,
+    verdict,
+    county: row.county,
+    town: row.town,
+    species: row.species,
+    acres: row.acres,
+    note: row.note,
+    launch: row.launch,
+    when: row.when,
+    number: row.number,
+    numberSort: countNumber(row.number),
+    lat: row.lat,
+    lon: row.lon,
+    stockingInfo: row.stockingInfo,
+    regsText: row.regsText,
+    description: row.description,
+    accessType: row.accessType,
+    photoHref: row.photoHref,
+    sourceName: row.sourceName,
+    sourceHref: row.sourceHref,
+    linkOnly: row.linkOnly,
+  }
+}
 
 /** All states or all types share one short table. One state and one type keep that type's columns. */
 export function freshwaterLayout(state: FreshwaterStateFilter, tab: FreshwaterTab): FreshwaterLayout {
   if (state === 'all' || tab === 'all') return 'summary'
   if (tab === 'lakes') return 'Lake'
   if (tab === 'stocking') return 'Stocking'
+  if (tab === 'rivers' && state === 'ny') return 'summary'
   return 'River'
 }
 
@@ -82,6 +193,9 @@ export type FreshwaterSources = {
   lakes: FishingLake[]
   nyStocking: ActualStocking[]
   meStocking: MaineStockingRow[]
+  nyDec: NyDecDashboardRow[]
+  parking: ParkingArea[]
+  stockingYear: string | null
 }
 
 export type FreshwaterListing = {
@@ -99,15 +213,16 @@ function haystack(...parts: (string | null | undefined)[]): string {
   return parts.filter((part) => part && part.trim()).join(' ').toLowerCase()
 }
 
-function leadingNumber(value: string | null): number | null {
-  if (!value) return null
-  return parseGaugeNumber(value.split(' ')[0] ?? '')
-}
-
-function countNumber(value: string | null): number | null {
-  if (!value) return null
-  const parsed = Number(value.replace(/,/g, ''))
-  return Number.isFinite(parsed) ? parsed : null
+function tabIncludesType(tab: FreshwaterTab, type: FishingWaterType): boolean {
+  if (tab === 'all') {
+    return type !== 'link'
+  }
+  if (tab === 'rivers') {
+    return type === 'river' || type === 'trout_stream' || type === 'special_regulation'
+  }
+  if (tab === 'lakes') return type === 'lake'
+  if (tab === 'stocking') return type === 'stocking'
+  return false
 }
 
 export function assembleFreshwaterRows(
@@ -118,127 +233,110 @@ export function assembleFreshwaterRows(
   const rows: FreshwaterRow[] = []
   const sourceLinks: OutboundLink[] = []
   const places = indexWaterPlaces(catalogPlaces(sources))
-  const showRivers = tab === 'all' || tab === 'rivers'
-  const showLakes = tab === 'all' || tab === 'lakes'
-  const showStocking = tab === 'all' || tab === 'stocking'
-  const nyLakes = showLakes && sources.lakes.length > 0 && (state === 'all' || state === 'ny')
-  const nyStocked = showStocking && sources.nyStocking.length > 0 && (state === 'all' || state === 'ny')
-  const meStocked = showStocking && sources.meStocking.length > 0 && (state === 'all' || state === 'me')
+  const locate = (name: string, county: string | null, code: FreshwaterState | null) =>
+    locateWater(name, county, code, places)
 
-  if (showRivers) {
-    for (const gauge of sources.gauges) {
-      const code = freshwaterStateCode(gauge.state)
-      if (state !== 'all' && code !== state) continue
-      const name = plainWaterName(gauge.name)
-      const flow = gauge.flowState === 'value' ? gauge.flow : null
-      const temp = gauge.tempState === 'value' ? gauge.temp : null
-      const verdict = gauge.verdict?.trim() ? gauge.verdict : null
-      rows.push({
-        ...EMPTY_FIELDS,
+  const gaugeBySite = new Map(sources.gauges.map((gauge) => [gauge.site, gauge]))
+  const waters: FishingWaterRow[] = []
+
+  for (const gauge of sources.gauges) {
+    const code = freshwaterStateCode(gauge.state)
+    if (state !== 'all' && code !== state) continue
+    if (code === 'ny') {
+      waters.push(...buildNyRiverRows([gauge], 'NY'))
+    } else if (code) {
+      const point = gauge.lat != null && gauge.lon != null ? { lat: gauge.lat, lon: gauge.lon } : null
+      if (!point) continue
+      waters.push({
         id: `river-${gauge.site}`,
-        name,
-        stateLabel: code ? freshwaterStateLabel(code) : '—',
-        stateCode: code,
-        kind: 'River',
-        status: verdict,
-        href: `/fishing/${gauge.site}`,
-        usgsHref: gauge.usgsHref,
-        search: haystack(name, gauge.name, gauge.county, gauge.state, gauge.region, gauge.site, verdict, flow, temp, 'river'),
-        site: gauge.site,
-        flow,
-        flowSort: leadingNumber(flow),
-        flowState: gauge.flowState,
-        temp,
-        tempState: gauge.tempState,
-        verdict,
+        name: plainWaterName(gauge.name),
+        state: code,
+        stateLabel: freshwaterStateLabel(code),
         county: gauge.county,
-        lat: gauge.lat,
-        lon: gauge.lon,
+        town: null,
+        type: 'river',
+        lat: point.lat,
+        lon: point.lon,
+        status: gauge.verdict?.trim() ? gauge.verdict : null,
+        species: null,
+        stockingInfo: null,
+        regsText: null,
+        sourceName: 'USGS',
+        sourceHref: gauge.usgsHref ?? 'https://waterdata.usgs.gov',
+        updatedAt: gauge.updatedAt,
+        acres: null,
+        note: null,
+        description: null,
+        accessType: null,
+        photoHref: null,
+        linkOnly: false,
+        href: `/fishing/${gauge.site}`,
+        external: false,
+        usgsHref: gauge.usgsHref,
+        site: gauge.site,
+        launch: null,
+        when: null,
+        number: null,
+        search: haystack(gauge.name, gauge.county, gauge.state, gauge.site, 'river'),
       })
     }
   }
 
-  if (nyLakes) {
-    for (const lake of sources.lakes) {
-      const name = plainWaterName(lake.name)
-      const point = lake.lat != null && lake.lon != null
-        ? { lat: lake.lat, lon: lake.lon }
-        : locateWater(name, lake.county, 'ny', places)
-      rows.push({
-        ...EMPTY_FIELDS,
-        id: `lake-${lake.id}`,
-        name,
-        stateLabel: 'NY',
-        stateCode: 'ny',
-        kind: 'Lake',
-        status: lake.species,
-        search: haystack(name, lake.county, lake.species, lake.launch, lake.note, 'lake', 'ny'),
-        county: lake.county,
-        species: lake.species,
-        launch: lake.launch,
-        lat: point?.lat ?? null,
-        lon: point?.lon ?? null,
-      })
-    }
+  const nyLakes = sources.lakes.length > 0 && (state === 'all' || state === 'ny')
+  if (nyLakes && (tab === 'all' || tab === 'lakes')) {
+    waters.push(...buildLakeRows(sources.lakes, 'ny', 'NY'))
   }
 
-  if (nyStocked) {
-    for (const row of sources.nyStocking) {
-      const name = plainWaterName(row.waterbody)
-      const point = locateWater(name, row.county, 'ny', places)
-      rows.push({
-        ...EMPTY_FIELDS,
-        id: `ny-stock-${row.id}`,
-        name,
-        stateLabel: 'NY',
-        stateCode: 'ny',
-        kind: 'Stocking',
-        status: row.when,
-        search: haystack(name, row.county, row.town, row.species, row.when, row.number, 'stocking', 'ny'),
-        county: row.county,
-        species: row.species,
-        when: row.when,
-        number: row.number,
-        numberSort: countNumber(row.number),
-        lat: point?.lat ?? null,
-        lon: point?.lon ?? null,
-      })
-    }
+  const nyStocked = sources.nyStocking.length > 0 && (state === 'all' || state === 'ny')
+  if (nyStocked && (tab === 'all' || tab === 'stocking')) {
+    waters.push(
+      ...buildNyStockingRows(sources.nyStocking, sources.stockingYear, (name, county) =>
+        locate(name, county, 'ny'),
+      ),
+    )
     sourceLinks.push(...(STOCKING_LINKS.ny ?? []))
   }
 
-  if (meStocked) {
-    sources.meStocking.forEach((row, index) => {
-      const name = plainWaterName(row.water)
-      const point = locateWater(name, row.county, 'me', places)
-      rows.push({
-        ...EMPTY_FIELDS,
-        id: `me-stock-${row.date}-${row.water}-${index}`,
-        name,
-        stateLabel: 'ME',
-        stateCode: 'me',
-        kind: 'Stocking',
-        status: row.date,
-        search: haystack(name, row.county, row.town, row.species, row.date, row.quantity, 'stocking', 'me'),
-        county: row.county,
-        species: row.species,
-        when: row.date,
-        number: row.quantity,
-        numberSort: countNumber(row.quantity),
-        lat: point?.lat ?? null,
-        lon: point?.lon ?? null,
-      })
-    })
+  const meStocked = sources.meStocking.length > 0 && (state === 'all' || state === 'me')
+  if (meStocked && (tab === 'all' || tab === 'stocking')) {
+    waters.push(...buildMeStockingRows(sources.meStocking, (name, county) => locate(name, county, 'me')))
     sourceLinks.push(...(STOCKING_LINKS.me ?? []))
   }
 
+  if (state === 'all' || state === 'ny') {
+    const decRows = buildNyDecWaterRows(sources.nyDec)
+    for (const row of decRows) {
+      if (tab === 'all') {
+        waters.push(row)
+      } else if (tab === 'rivers' && (row.type === 'trout_stream' || row.type === 'special_regulation')) {
+        waters.push(row)
+      }
+    }
+    if (tab === 'all') {
+      waters.push(...buildParkingWaterRows(sources.parking))
+    }
+  }
+
+  const seenIds = new Set<string>()
+  for (const water of waters) {
+    if (!tabIncludesType(tab, water.type)) continue
+    if (seenIds.has(water.id)) continue
+    seenIds.add(water.id)
+    const gauge = water.site ? gaugeBySite.get(water.site) : undefined
+    rows.push(fromWater(water, gauge))
+  }
+
+  const nyLakesLoaded = nyLakes && sources.lakes.length > 0
+  const nyStockLoaded = nyStocked
+  const meStockLoaded = meStocked
+
   for (const code of statesIn(state)) {
-    if (showLakes && !(code === 'ny' && nyLakes)) {
+    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded)) {
       for (const [index, link] of (LAKE_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Lake', link, index))
       }
     }
-    if (showStocking && !((code === 'ny' && nyStocked) || (code === 'me' && meStocked))) {
+    if ((tab === 'all' || tab === 'stocking') && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded))) {
       for (const [index, link] of (STOCKING_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Stocking', link, index))
       }
@@ -270,10 +368,20 @@ function catalogPlaces(sources: FreshwaterSources): WaterPlace[] {
       lon: lake.lon,
     })
   }
+  for (const area of sources.parking) {
+    if (area.lat == null || area.lon == null) continue
+    places.push({
+      name: area.water,
+      county: area.county,
+      state: 'ny',
+      lat: area.lat,
+      lon: area.lon,
+    })
+  }
   return places
 }
 
-function linkRow(code: FreshwaterState, kind: FreshwaterKind, link: OutboundLink, index: number): FreshwaterRow {
+function linkRow(code: FreshwaterState, kind: MapFreshwaterKind, link: OutboundLink, index: number): FreshwaterRow {
   return {
     ...EMPTY_FIELDS,
     id: `link-${kind.toLowerCase()}-${code}-${index}`,
@@ -281,8 +389,14 @@ function linkRow(code: FreshwaterState, kind: FreshwaterKind, link: OutboundLink
     stateLabel: freshwaterStateLabel(code),
     stateCode: code,
     kind,
+    status: 'Link only',
     href: link.href,
     external: true,
+    linkOnly: true,
+    sourceName: link.label,
+    sourceHref: link.href,
+    note: link.note,
+    description: link.note,
     search: haystack(link.label, link.note, kind, freshwaterStateLabel(code), 'link'),
   }
 }
@@ -297,3 +411,5 @@ function stateLinks(state: FreshwaterStateFilter): OutboundLink[] {
     return true
   })
 }
+
+export type { FishingWaterRow, FishingWaterType }

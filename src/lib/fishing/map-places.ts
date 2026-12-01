@@ -1,6 +1,6 @@
 import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats'
 import { withVerdicts } from '@/lib/fishing/flow-verdict'
-import { assembleFreshwaterRows, type FreshwaterKind, type FreshwaterRow } from '@/lib/fishing/freshwater-rows'
+import { assembleFreshwaterRows, type FreshwaterRow, type MapFreshwaterKind } from '@/lib/fishing/freshwater-rows'
 import { loadFishingLakes } from '@/lib/fishing/lakes'
 import { loadParkingAreas, type ParkingArea } from '@/lib/fishing/pfr'
 import type { GaugeView } from '@/lib/fishing/readings'
@@ -65,6 +65,9 @@ export async function loadFishingMapLayerData(): Promise<FishingMapLayerData> {
     lakes,
     nyStocking: nyStock?.rows ?? [],
     meStocking: maine?.rows ?? [],
+    nyDec: [],
+    parking,
+    stockingYear: nyStock?.year ?? null,
   })
 
   const places = rows.filter(hasPoint).map((row) => ({
@@ -82,10 +85,4 @@ export async function loadFishingMapLayerData(): Promise<FishingMapLayerData> {
   return { places, parking }
 }
 
-/** @deprecated Use loadFishingMapLayerData */
-export async function loadFishingMapPlaces(): Promise<FishingMapPlace[]> {
-  const data = await loadFishingMapLayerData()
-  return data.places
-}
-
-export type { FreshwaterKind }
+export type FreshwaterKind = MapFreshwaterKind
