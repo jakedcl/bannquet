@@ -46,6 +46,9 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 /** User-facing label for `/weather/maps` (not the site Map at `/map` or a place Maps tab). */
 export const WEATHER_MAPS_HUB_LABEL = 'Weather maps';
 
+/** Interactive Northeast weather layers at `/weather/map`. */
+export const WEATHER_EXPLORE_MAP_LABEL = 'Weather map';
+
 export const WEATHER_LINKS: NavLink[] = [
   { href: '/weather/places', label: 'Places' },
   { href: '/weather/stations', label: 'Stations' },
@@ -154,6 +157,7 @@ export const MENU_SECTIONS: MenuSection[] = [
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
       { href: '/weather/snow/avalanche', label: 'Avalanche' },
+      { href: '/weather/map', label: WEATHER_EXPLORE_MAP_LABEL },
       { href: '/weather/maps', label: WEATHER_MAPS_HUB_LABEL },
       ...REGION_OPTIONS.map((option) => ({
         href: mountainWeatherPath(option.code as MountainStateCode),
@@ -334,8 +338,17 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     };
   }
 
-  if (pathname === '/weather/maps' || pathname === '/weather/snow' || pathname === '/weather/forecast' || pathname === '/weather/alerts') {
-    const label = pathname.endsWith('/maps')
+  if (
+    pathname === '/weather/map'
+    || pathname === '/weather/maps'
+    || pathname === '/weather/snow'
+    || pathname === '/weather/forecast'
+    || pathname === '/weather/alerts'
+  ) {
+    const label =
+      pathname === '/weather/map'
+        ? WEATHER_EXPLORE_MAP_LABEL
+        : pathname.endsWith('/maps')
       ? WEATHER_MAPS_HUB_LABEL
       : pathname.endsWith('/forecast')
         ? 'Forecasts'
