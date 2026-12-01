@@ -25,7 +25,7 @@ export default async function AvalancheHubPage() {
 
   return (
     <PageWrapper>
-      <PageHero eyebrow="Mountain weather · Snow" title="Avalanche" subtitle="Official forecasts from the Mount Washington and Adirondack avalanche centers." />
+      <PageHero eyebrow="Weather · Snow" title="Avalanche" subtitle="Official forecasts from the Mount Washington and Adirondack avalanche centers." />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <p className="text-meta text-ink-2">Check the issued and expiration times. No forecast during the off-season does not mean low danger. The NWS avalanche weather guidance below describes weather, not avalanche danger.</p>
         <AvalancheSection data={overview} showAvg={false} />

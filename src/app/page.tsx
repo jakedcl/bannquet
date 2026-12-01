@@ -75,7 +75,7 @@ export default async function HomePage() {
       <PageHero photo title="Bannquet" subtitle="Northeast peaks, weather, maps and fishing." />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <div className="grid grid-cols-2 gap-3">
-          <Link href="/weather" className={buttonClass('green', 'lg')}>Mountain weather</Link>
+          <Link href="/weather" className={buttonClass('green', 'lg')}>Weather</Link>
           <Link href="/fishing" className={buttonClass('green', 'lg')}>Fishing</Link>
         </div>
 

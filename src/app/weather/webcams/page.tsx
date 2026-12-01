@@ -7,7 +7,7 @@ export const metadata = { title: 'Webcams' };
 export default function WebcamsPage() {
   return (
     <PageWrapper>
-      <HubPage eyebrow="Mountain weather" title="Webcams" width="4xl">
+      <HubPage eyebrow="Weather" title="Webcams" width="4xl">
         <WebcamsList />
       </HubPage>
     </PageWrapper>

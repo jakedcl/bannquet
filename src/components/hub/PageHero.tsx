@@ -19,7 +19,7 @@ export function PageHero({
   subtitle?: ReactNode;
   trailing?: ReactNode;
   innerClassName?: string;
-  /** Green-tinted mountain photo with a rounded bottom (Home, Mountain weather). */
+  /** Green-tinted mountain photo with a rounded bottom (Home, Weather hub). */
   photo?: boolean;
 }) {
   return (

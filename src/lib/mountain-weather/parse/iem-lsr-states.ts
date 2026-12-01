@@ -1,4 +1,4 @@
-/** States included in Bannquet's Northeast mountain weather scope. */
+/** States included in Bannquet's Northeast Weather scope. */
 export const NORTHEAST_LSR_STATES = new Set(['NY', 'VT', 'NH', 'ME', 'MA', 'CT', 'RI', 'NJ', 'PA']);
 
 export function isNortheastLsrState(state: string | null | undefined): boolean {

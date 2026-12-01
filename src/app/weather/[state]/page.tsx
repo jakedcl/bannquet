@@ -50,7 +50,7 @@ export default async function MountainStatePage({ params }: { params: Promise<{ 
   return (
     <PageWrapper>
       <PageHero
-        eyebrow="Mountain weather"
+        eyebrow="Weather"
         title={entry.name}
         subtitle={`${placeTotal} places in ${sections.length} sections`}
       />

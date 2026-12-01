@@ -541,7 +541,7 @@
     color: var(--color-on-dark);
   }
 
-  /* Photo hero (Home, Mountain weather): green-tinted mountain photo,
+  /* Photo hero (Home, Weather): green-tinted mountain photo,
      rounded bottom, faint scan lines. */
   .page-hero-photo {
     position: relative;

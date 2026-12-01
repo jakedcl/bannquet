@@ -58,7 +58,7 @@ After the latest push, open the branch preview (exact host may vary):
 - Place: `/weather/new-york/adirondack-high-peaks/mount-marcy`  
 - Snow hub: `/weather/snow`  
 - Avalanche hub: `/weather/snow/avalanche`  
-- Maps hub: `/weather/maps`  
+- Weather maps hub: `/weather/maps`  
 - VT Compass sample: `/weather/vermont/central-greens/mount-ellen`  
 - NH ticker extremes: home + `/weather/conditions`
 
