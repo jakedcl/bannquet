@@ -1,55 +1,32 @@
 import { unstable_cache } from 'next/cache';
+import { attachHonesty } from '@/lib/mountain-weather/official-maps/catalog-honesty';
 import { formatEt } from '@/lib/mountain-weather/format-display';
-import { officialMapCatalog } from '@/lib/mountain-weather/official-maps/catalog';
-import { discoverNohrscSfav2Maps } from '@/lib/mountain-weather/official-maps/discover-nohrsc-sfav2';
+import { fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
 import { headImageMeta, pickNewestImageUrl } from '@/lib/mountain-weather/official-maps/head-image';
-import type {
-  OfficialMapCatalogEntry,
-  OfficialMapGroupId,
-  OfficialMapsBundle,
-  ResolvedOfficialMap,
-} from '@/lib/mountain-weather/official-maps/types';
+import { MAP_PRODUCTS, type MapProductDef, type QuestionSection } from '@/lib/mountain-weather/official-maps/product-defs';
+import type { OfficialMapCard, OfficialMapsBundle, ResolvedMapVariant } from '@/lib/mountain-weather/official-maps/types';
+import { OFFICIAL_MAP_KIND_LABELS, OLD_GRAPHIC_DAYS } from '@/lib/mountain-weather/official-maps/types';
 import {
-  OFFICIAL_MAP_KIND_LABELS,
-  OLD_GRAPHIC_DAYS,
-} from '@/lib/mountain-weather/official-maps/types';
+  defaultVariantKey,
+  setSfav2HorizonUrls,
+  variantSpecForProduct,
+} from '@/lib/mountain-weather/official-maps/variant-url';
+import type { ErhWfo } from '@/lib/mountain-weather/official-maps/wfo';
+import { isMountainWfo } from '@/lib/mountain-weather/nws-office';
 
-const POOL = 6;
+async function resolveSpec(
+  product: MapProductDef,
+  variantKey: string,
+): Promise<ResolvedMapVariant | null> {
+  const spec = variantSpecForProduct(product, variantKey);
+  if (!spec) return null;
 
-async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
-  async function worker() {
-    while (next < items.length) {
-      const index = next;
-      next += 1;
-      results[index] = await fn(items[index]);
-    }
-  }
-  const workers = Math.min(limit, items.length);
-  if (workers === 0) return results;
-  await Promise.all(Array.from({ length: workers }, () => worker()));
-  return results;
-}
-
-function emptyGroups(): Record<OfficialMapGroupId, ResolvedOfficialMap[]> {
-  return {
-    'snow-winter': [],
-    forecast: [],
-    'satellite-radar': [],
-    'rivers-ice': [],
-    outlooks: [],
-    'space-weather': [],
-  };
-}
-
-async function resolveOne(entry: OfficialMapCatalogEntry): Promise<ResolvedOfficialMap | null> {
-  let imageUrl = entry.imageUrl;
+  let imageUrl = spec.imageUrl;
   let lastModified: string | null = null;
   let httpOk = false;
 
-  if (entry.imageUrlCandidates && entry.imageUrlCandidates.length > 1) {
-    const picked = await pickNewestImageUrl(entry.imageUrlCandidates);
+  if (spec.imageUrlCandidates?.length) {
+    const picked = await pickNewestImageUrl(spec.imageUrlCandidates);
     imageUrl = picked.url;
     lastModified = picked.lastModified;
     httpOk = picked.ok;
@@ -63,69 +40,152 @@ async function resolveOne(entry: OfficialMapCatalogEntry): Promise<ResolvedOffic
 
   const ageDays =
     lastModified != null ? (Date.now() - Date.parse(lastModified)) / (24 * 3_600_000) : null;
-  const veryOld = ageDays != null && ageDays > OLD_GRAPHIC_DAYS;
-  const stale = ageDays != null && ageDays > 2;
-
   return {
-    id: entry.id,
-    label: entry.label,
-    group: entry.group,
-    operator: entry.operator,
-    kind: entry.kind,
-    kindLabel: OFFICIAL_MAP_KIND_LABELS[entry.kind],
-    pageUrl: entry.pageUrl,
     imageUrl,
+    pageUrl: spec.pageUrl,
+    operator: spec.operator,
+    officialProductName: product.officialProductName,
+    description: product.description,
+    kindLabel: OFFICIAL_MAP_KIND_LABELS[product.kind],
     lastModified,
     lastModifiedEt: lastModified ? formatEt(lastModified) : null,
-    stale,
-    veryOld,
+    stale: ageDays != null && ageDays > 2,
+    veryOld: ageDays != null && ageDays > OLD_GRAPHIC_DAYS,
     httpOk,
-    offices: entry.offices ?? [],
   };
+}
+
+async function discoverSfav2Horizons(): Promise<Record<string, string>> {
+  const page = 'https://www.nohrsc.noaa.gov/snowfall/';
+  const fetched = await fetchSourceBody(page, 12_000);
+  if (!fetched.ok) return {};
+  const urls: Record<string, string> = {};
+  const re = /sfav2_CONUS_(06|24|48|72)h_(\d{10})\.png/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(fetched.text)) !== null) {
+    const horizon = `${m[1]}h`;
+    const token = `sfav2_CONUS_${m[1]}h_${m[2]}.png`;
+    const yyyymm = m[2].slice(0, 6);
+    urls[horizon] = `https://www.nohrsc.noaa.gov/snowfall/data/${yyyymm}/${token}`;
+  }
+  if (!Object.keys(urls).length) {
+    const one = fetched.text.match(/sfav2_CONUS_[^"'\s]+\.png/i)?.[0];
+    if (one) {
+      const yyyymm = one.match(/(\d{6})/)?.[1] ?? '';
+      const horizon = one.match(/sfav2_CONUS_(\d+h)_/i)?.[1] ?? '24h';
+      urls[horizon] = `https://www.nohrsc.noaa.gov/snowfall/data/${yyyymm}/${one}`;
+    }
+  }
+  return urls;
+}
+
+function sfav2Products(horizons: string[]): MapProductDef[] {
+  return horizons.map((h) =>
+    attachHonesty({
+      id: `nohrsc-sfav2-${h}`,
+      title: `NOHRSC snowfall analysis · ${h} · CONUS`,
+      placement: 'more',
+      questionSection: 'falling',
+      wholeUs: true,
+      operator: 'NOAA National Operational Hydrologic Remote Sensing Center',
+      kind: 'modeled',
+      pageUrl: 'https://www.nohrsc.noaa.gov/snowfall/',
+      scope: 'always',
+      snowHub: true,
+      snowTab: true,
+      mapsHub: true,
+    }),
+  );
+}
+
+function pickerOptions(product: MapProductDef, sfav2Keys: string[]): string[] {
+  if (product.picker?.type === 'office') return [...product.picker.offices];
+  if (product.picker?.type === 'period') return product.picker.periods.map(String);
+  if (product.id.startsWith('nohrsc-sfav2-')) return sfav2Keys.length ? sfav2Keys : ['24h'];
+  return [];
+}
+
+function emptySections(): Record<QuestionSection, OfficialMapCard[]> {
+  return { falling: [], coming: [], ground: [], sky: [], 'long-range': [] };
 }
 
 export type OfficialMapsQuery = {
   mapsHub?: boolean;
   snowHub?: boolean;
   snowTab?: boolean;
-  office?: string | null;
+  /** Default office for picker cards (place office or BTV on hub). */
+  defaultOffice?: string;
+  /** Include Maine-only regional cards (hub or Maine places). */
+  showMaineRegional?: boolean;
 };
 
-function matchesQuery(entry: OfficialMapCatalogEntry, q: OfficialMapsQuery): boolean {
-  if (q.mapsHub && !entry.mapsHub) return false;
-  if (q.snowHub && !entry.snowHub) return false;
-  if (q.snowTab && !entry.snowTab) return false;
-  if (q.office && entry.offices?.length && !entry.offices.includes(q.office)) return false;
+function matchesProduct(product: MapProductDef, q: OfficialMapsQuery): boolean {
+  if (q.mapsHub && !product.mapsHub) return false;
+  if (q.snowHub && !product.snowHub) return false;
+  if (q.snowTab && !product.snowTab) return false;
   return true;
 }
 
+function defaultOfficeForQuery(q: OfficialMapsQuery): ErhWfo {
+  const raw = q.defaultOffice?.toUpperCase() ?? 'BTV';
+  if (raw === 'BGM' || raw === 'BUF' || raw === 'PHI') return raw;
+  if (isMountainWfo(raw)) return raw;
+  return 'BTV';
+}
+
 async function loadOfficialMapsUncached(query: OfficialMapsQuery): Promise<OfficialMapsBundle> {
-  const nohrsc = await discoverNohrscSfav2Maps();
-  const catalog = [...officialMapCatalog(), ...nohrsc].filter((e) => matchesQuery(e, query));
-  const failedIds: string[] = [];
-  const resolved = await mapPool(catalog, POOL, async (entry) => {
-    const row = await resolveOne(entry);
-    if (!row) failedIds.push(entry.id);
-    return row;
-  });
-  const byGroup = emptyGroups();
-  for (const row of resolved) {
-    if (!row) continue;
-    byGroup[row.group].push(row);
+  const sfav2 = await discoverSfav2Horizons();
+  setSfav2HorizonUrls(sfav2);
+  const sfav2Keys = Object.keys(sfav2);
+  const office = defaultOfficeForQuery(query);
+  const mainBySection = emptySections();
+  const moreBySection = emptySections();
+  const failedProductIds: string[] = [];
+
+  const products: MapProductDef[] = [...MAP_PRODUCTS, ...sfav2Products(sfav2Keys)];
+
+  for (const product of products) {
+    if (!matchesProduct(product, query)) continue;
+    if (product.scope === 'maine' && !query.showMaineRegional) continue;
+
+    const selected = defaultVariantKey(product, office);
+    const resolved = await resolveSpec(product, selected);
+    if (!resolved) {
+      failedProductIds.push(product.id);
+      continue;
+    }
+
+    const card: OfficialMapCard = {
+      product,
+      picker: product.picker,
+      pickerOptions: pickerOptions(product, sfav2Keys),
+      selectedVariant: selected,
+      resolved,
+    };
+    const bucket = product.placement === 'main-dropdown' ? mainBySection : moreBySection;
+    bucket[product.questionSection].push(card);
   }
-  for (const group of Object.keys(byGroup) as OfficialMapGroupId[]) {
-    byGroup[group].sort((a, b) => a.label.localeCompare(b.label));
+
+  for (const section of Object.keys(mainBySection) as QuestionSection[]) {
+    mainBySection[section].sort((a, b) => (a.product.mainOrder ?? 999) - (b.product.mainOrder ?? 999));
   }
-  return { byGroup, failedIds, resolvedAt: new Date().toISOString() };
+
+  return {
+    mainBySection,
+    moreBySection,
+    failedProductIds,
+    resolvedAt: new Date().toISOString(),
+  };
 }
 
 function cacheKey(query: OfficialMapsQuery): string[] {
   return [
-    'official-maps-v1',
+    'official-maps-v3',
     query.mapsHub ? 'hub' : '',
     query.snowHub ? 'snow-hub' : '',
     query.snowTab ? 'snow-tab' : '',
-    query.office ?? 'all',
+    query.defaultOffice ?? 'BTV',
+    query.showMaineRegional ? 'maine' : '',
   ].filter(Boolean);
 }
 
@@ -133,4 +193,19 @@ export function readOfficialMaps(query: OfficialMapsQuery): Promise<OfficialMaps
   return unstable_cache(() => loadOfficialMapsUncached(query), cacheKey(query), {
     revalidate: 300,
   })();
+}
+
+/** Resolve one variant (API route / lazy picker). */
+export async function resolveOfficialMapVariant(
+  productId: string,
+  variantKey: string,
+): Promise<ResolvedMapVariant | null> {
+  const sfav2 = await discoverSfav2Horizons();
+  setSfav2HorizonUrls(sfav2);
+  const sfav2Keys = Object.keys(sfav2);
+  const product =
+    MAP_PRODUCTS.find((p) => p.id === productId) ??
+    sfav2Products(sfav2Keys).find((p) => p.id === productId);
+  if (!product) return null;
+  return resolveSpec(product, variantKey);
 }

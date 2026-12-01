@@ -7,6 +7,7 @@ import { readGoes19NeGeocolor, readGoes19NeGlm } from '@/lib/mountain-weather/re
 import { readNwsAlertsActiveNe } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { readSpcConvectiveOutlookImages } from '@/lib/mountain-weather/readers/spc-convective-outlook';
 import { readOfficialMaps } from '@/lib/mountain-weather/official-maps/read-official-maps';
+import { defaultOfficeForPlace } from '@/lib/mountain-weather/official-maps/wfo';
 import type { MapsHubData, OutlookLink, PlaceMapPin, PlaceMapsData } from '@/lib/mountain-weather/map-types';
 import { mountainWeatherPath, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { radarSiteForOffice } from '@/lib/mountain-weather/radar-sites';
@@ -71,7 +72,10 @@ async function loadPlacePin(
   };
 }
 
-async function loadSharedLayers(place?: MountainPlace | null): Promise<Omit<PlaceMapsData, 'pins'>> {
+async function loadSharedLayers(
+  place?: MountainPlace | null,
+  stateCode?: string,
+): Promise<Omit<PlaceMapsData, 'pins'>> {
   const siteId = place ? radarSiteForOffice(place.office) : null;
   const [mosaic, site, goes, glm, alerts, spc, officialMaps] = await Promise.all([
     readNwsRidgeNeMosaic(),
@@ -82,7 +86,8 @@ async function loadSharedLayers(place?: MountainPlace | null): Promise<Omit<Plac
     readSpcConvectiveOutlookImages(),
     readOfficialMaps({
       mapsHub: true,
-      office: place?.office ?? null,
+      defaultOffice: place ? defaultOfficeForPlace(place.office) : undefined,
+      showMaineRegional: !place || stateCode?.toLowerCase() === 'me',
     }),
   ]);
 
@@ -103,7 +108,7 @@ export async function readPlaceMaps(
   place: MountainPlace,
   meta?: { state: MountainStateCode; sectionId: string },
 ): Promise<PlaceMapsData> {
-  const shared = await loadSharedLayers(place);
+  const shared = await loadSharedLayers(place, meta?.state);
   if (!meta) return { ...shared };
   const pin = await loadPlacePin({ ...place, state: meta.state, sectionId: meta.sectionId }, new Date());
   return { ...shared, pins: [pin] };

@@ -1,11 +1,13 @@
-/** Hub group labels shown on /weather/maps and filtered snow panels. */
-export type OfficialMapGroupId =
-  | 'snow-winter'
-  | 'forecast'
-  | 'satellite-radar'
-  | 'rivers-ice'
-  | 'outlooks'
-  | 'space-weather';
+import type {
+  MapProductDef,
+  PickerDef,
+  QuestionSection,
+} from '@/lib/mountain-weather/official-maps/product-defs';
+import { QUESTION_SECTION_TITLES } from '@/lib/mountain-weather/official-maps/product-defs';
+
+export type { MapProductDef, PickerDef, QuestionSection as MapQuestionSection, QuestionSection };
+
+export const SECTION_TITLES = QUESTION_SECTION_TITLES;
 
 export type OfficialMapKind =
   | 'official-forecast-graphic'
@@ -13,55 +15,6 @@ export type OfficialMapKind =
   | 'satellite-imagery'
   | 'modeled'
   | 'outlook';
-
-export type OfficialMapCatalogEntry = {
-  id: string;
-  label: string;
-  group: OfficialMapGroupId;
-  operator: string;
-  kind: OfficialMapKind;
-  pageUrl: string;
-  /** Static image URL, or filled by a resolver at read time. */
-  imageUrl: string;
-  offices?: string[];
-  snowHub?: boolean;
-  snowTab?: boolean;
-  mapsHub?: boolean;
-  /** If set, try these URLs and pick the newest Last-Modified. */
-  imageUrlCandidates?: string[];
-};
-
-export type ResolvedOfficialMap = {
-  id: string;
-  label: string;
-  group: OfficialMapGroupId;
-  operator: string;
-  kind: OfficialMapKind;
-  kindLabel: string;
-  pageUrl: string;
-  imageUrl: string;
-  lastModified: string | null;
-  lastModifiedEt: string | null;
-  stale: boolean;
-  veryOld: boolean;
-  httpOk: boolean;
-  offices: string[];
-};
-
-export type OfficialMapsBundle = {
-  byGroup: Record<OfficialMapGroupId, ResolvedOfficialMap[]>;
-  failedIds: string[];
-  resolvedAt: string;
-};
-
-export const OFFICIAL_MAP_GROUP_TITLES: Record<OfficialMapGroupId, string> = {
-  'snow-winter': 'Snow and winter',
-  forecast: 'Forecast',
-  'satellite-radar': 'Satellite and radar',
-  'rivers-ice': 'Rivers and ice',
-  outlooks: 'Outlooks',
-  'space-weather': 'Space weather',
-};
 
 export const OFFICIAL_MAP_KIND_LABELS: Record<OfficialMapKind, string> = {
   'official-forecast-graphic': 'Official forecast graphic',
@@ -72,3 +25,52 @@ export const OFFICIAL_MAP_KIND_LABELS: Record<OfficialMapKind, string> = {
 };
 
 export const OLD_GRAPHIC_DAYS = 90;
+
+export type ResolvedMapVariant = {
+  imageUrl: string;
+  pageUrl: string;
+  operator: string;
+  officialProductName: string;
+  description: string;
+  kindLabel: string;
+  lastModified: string | null;
+  lastModifiedEt: string | null;
+  stale: boolean;
+  veryOld: boolean;
+  httpOk: boolean;
+};
+
+export type OfficialMapCard = {
+  product: MapProductDef;
+  picker?: PickerDef;
+  /** Keys the picker can select (office codes, period numbers, horizons). */
+  pickerOptions: string[];
+  selectedVariant: string;
+  resolved: ResolvedMapVariant;
+};
+
+export type OfficialMapsBundle = {
+  mainBySection: Record<QuestionSection, OfficialMapCard[]>;
+  moreBySection: Record<QuestionSection, OfficialMapCard[]>;
+  failedProductIds: string[];
+  resolvedAt: string;
+};
+
+/** @deprecated legacy flat catalog */
+export type OfficialMapGroupId = string;
+
+/** @deprecated legacy flat catalog */
+export type OfficialMapCatalogEntry = {
+  id: string;
+  label: string;
+  group: string;
+  operator: string;
+  kind: OfficialMapKind;
+  pageUrl: string;
+  imageUrl: string;
+  offices?: string[];
+  snowHub?: boolean;
+  snowTab?: boolean;
+  mapsHub?: boolean;
+  imageUrlCandidates?: string[];
+};

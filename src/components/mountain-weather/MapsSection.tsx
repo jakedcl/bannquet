@@ -33,33 +33,38 @@ export function MapsSection({ data, place }: MapsSectionProps) {
 
   return (
     <CollapsibleSection title="Maps" subtitle="Radar, satellite, lightning, alerts and outlooks, from government sources">
-      {place && data.radarSiteId ? (
-        <p className="text-sm text-ink-2">
-          Nearest radar: {radarSiteLabel(data.radarSiteId)} (WSR-88D) ·{' '}
-          <a href={nwsRidgeLoopUrl(data.radarSiteId)} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-            Full-size loop ›
-          </a>
-        </p>
-      ) : null}
+      <OfficialMapsPanel bundle={data.officialMaps} failedNote={!place} />
 
-      <MapImageGrid
-        title="Radar"
-        sourceUrl={NWS_RIDGE_NE_MOSAIC_DEF.url}
-        images={radarImages}
-        refreshNote="Radar loops (RIDGE), refreshed about every 5 minutes"
-      />
+      <section className="space-y-3">
+        <h3 className="text-sm font-bold uppercase tracking-wide">Sky now</h3>
+        {place && data.radarSiteId ? (
+          <p className="text-sm text-ink-2">
+            Nearest radar: {radarSiteLabel(data.radarSiteId)} (WSR-88D) ·{' '}
+            <a href={nwsRidgeLoopUrl(data.radarSiteId)} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+              Full-size loop ›
+            </a>
+          </p>
+        ) : null}
 
-      <MapImageGrid
-        title="Satellite"
-        sourceUrl={GOES19_NE_GEOCOLOR_DEF.url}
-        images={satelliteImages}
-        refreshNote="GOES-19 Northeast sector, refreshed about every 5 minutes"
-      />
+        <MapImageGrid
+          title="Radar"
+          sourceUrl={NWS_RIDGE_NE_MOSAIC_DEF.url}
+          images={radarImages}
+          refreshNote="Radar loops (RIDGE), refreshed about every 5 minutes"
+        />
 
-      <section className="panel panel-cream p-4">
+        <MapImageGrid
+          title="Satellite and lightning"
+          sourceUrl={GOES19_NE_GEOCOLOR_DEF.url}
+          images={satelliteImages}
+          refreshNote="GOES-19 Northeast sector, refreshed about every 5 minutes"
+        />
+      </section>
+
+      <section className="panel panel-cream p-4 space-y-3">
         <h3 className="text-sm font-bold uppercase tracking-wide">Weather alerts</h3>
         <p className="text-xs text-ink-2">
-          Active alerts (NWS) · {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME · {alertBundle?.mapGeoJson.features.length ?? 0} shaded on the map below
+          Active alerts (NWS) · {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME · {alertBundle?.mapGeoJson.features.length ?? 0} shaded on the places map below
         </p>
         {data.alerts.status === 'error' ? (
           <SourceErrorNote label="NWS active alerts" href={data.alerts.sourceUrl ?? ALERTS_DEF.url} />
@@ -90,9 +95,14 @@ export function MapsSection({ data, place }: MapsSectionProps) {
             </a>
           }
         />
-      </section>
 
-      <OfficialMapsPanel bundle={data.officialMaps} failedNote={!place} />
+        <h4 className="text-sm font-bold uppercase tracking-wide">Places and alerts map</h4>
+        <MountainWeatherPlacesMap
+          pins={data.pins ?? []}
+          alertMap={alertBundle}
+          focus={place ? { lat: place.lat, lon: place.lon, zoom: 9 } : null}
+        />
+      </section>
 
       <section className="panel panel-cream p-4">
         <h3 className="text-sm font-bold uppercase tracking-wide">Thunderstorm and long-range outlooks</h3>
@@ -121,20 +131,6 @@ export function MapsSection({ data, place }: MapsSectionProps) {
           <p className="text-sm font-bold text-red-800">SPC outlook images could not be resolved (pages or PNG checks failed).</p>
         ) : null}
       </section>
-
-      {data.pins?.length ? (
-        <MountainWeatherPlacesMap
-          pins={data.pins}
-          alertMap={alertBundle}
-          focus={place ? { lat: place.lat, lon: place.lon, zoom: 9 } : null}
-        />
-      ) : (
-        <MountainWeatherPlacesMap
-          pins={[]}
-          alertMap={alertBundle}
-          focus={place ? { lat: place.lat, lon: place.lon, zoom: 9 } : null}
-        />
-      )}
     </CollapsibleSection>
   );
 }

@@ -10,6 +10,7 @@ import { readNohrscStationSnowdepth } from '@/lib/mountain-weather/readers/nohrs
 import { nohrscIdsReplacedByScan, readNrcsScanSnowDepth } from '@/lib/mountain-weather/readers/nrcs-scan';
 import { readNwsEventTotalSnow } from '@/lib/mountain-weather/readers/nws-event-total-snow';
 import { readOfficialMaps } from '@/lib/mountain-weather/official-maps/read-official-maps';
+import { defaultOfficeForPlace } from '@/lib/mountain-weather/official-maps/wfo';
 import { readNwsPnsLatest } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import {
   nwsWinterPageUrl,
@@ -121,7 +122,11 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
     readMesonetLatest(),
     readNrcsScanSnowDepth(),
     readNwsEventTotalSnow(place.office),
-    readOfficialMaps({ snowTab: true, office: place.office }),
+    readOfficialMaps({
+      snowTab: true,
+      defaultOffice: defaultOfficeForPlace(place.office),
+      showMaineRegional: true,
+    }),
   ]);
 
   const scanNear = snowScanStationsNearPlace(place, scanResult.data ?? []);
@@ -176,7 +181,7 @@ export async function readSnowHub() {
     readNerfcSnowOpsImages(),
     readNohrscNortheastImages(),
     readMansfieldHyd(),
-    readOfficialMaps({ snowHub: true }),
+    readOfficialMaps({ snowHub: true, showMaineRegional: true }),
   ]);
   return {
     wpc,

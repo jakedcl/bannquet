@@ -280,7 +280,7 @@ export function SnowSection({
         </CollapsibleSection>
       ) : null}
 
-      <OfficialMapsPanel bundle={data.officialForecastMaps} />
+      <OfficialMapsPanel bundle={data.officialForecastMaps} snowSubset />
 
       <SnowImageGrid
         title="Chance of snow (forecast)"
