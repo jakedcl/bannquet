@@ -1,7 +1,7 @@
 import { ForecastPeriod, ForecastSnippet, WeatherData, WeatherHazard } from '@/types/weather';
 import { nwsApiFetch } from '@/lib/nws-api-fetch';
 import { logMountainWeatherSourceError } from '@/lib/mountain-weather/log-source-error';
-import { feelsLikeF, windMphFromText } from '@/lib/feels-like';
+import { forecastFeelsLikeF } from '@/lib/feels-like';
 import {
   formatGridWeatherLayer,
   gridElevationFt,
@@ -153,13 +153,7 @@ export async function getWeather(lat: number, lon: number): Promise<WeatherData>
   const precipRaw = currentPeriod?.probabilityOfPrecipitation?.value;
   const precipitation = precipRaw === null || precipRaw === undefined ? null : precipRaw;
 
-  const feelsLike = temperatureF === null
-    ? null
-    : feelsLikeF({
-        tempF: temperatureF,
-        windMph: windMphFromText(currentPeriod?.windSpeed),
-        heatIndexF: heatIndex,
-      });
+  const feelsLike = forecastFeelsLikeF(apparentTemperature);
 
   const weatherSeries = gridProps.weather as GridWeatherSeries | undefined;
   const hourlyForecast = enrichHourlyWithGridWeather(

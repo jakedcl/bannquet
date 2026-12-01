@@ -42,7 +42,7 @@ export function PlaceHero({
                 {temp !== null ? `${temp}°` : '—'}
               </p>
               <div className="min-w-0 text-meta">
-                {now.feelsLike != null ? <p>Feels like {Math.round(now.feelsLike)}°</p> : null}
+                {now.feelsLike != null ? <p>Feels like {Math.round(now.feelsLike)}° (NWS apparent temperature, forecast)</p> : null}
                 <p className="flex items-center gap-1">
                   <WindArrow from={now.windDirection} className="h-3.5 w-3.5 !text-yellow" />
                   {[now.windDirection, now.windSpeed].filter(Boolean).join(' ') || 'Wind —'}
