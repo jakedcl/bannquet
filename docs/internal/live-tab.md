@@ -58,12 +58,17 @@ npx tsx scripts/mountain-weather/report-place-stations.ts > docs/internal/live-t
 |---|---|
 | Change a distance or elevation rule | Edit `RULES` in `place-stations.ts`, run the tests and regenerate the report. The tests in `place-stations.test.ts` pin a few examples (Lafayette, Sugarloaf, Mansfield, Mount Washington); update them if a change is meant to alter those. |
 | Add a station | Add it to the station config as before, then rerun `npx tsx scripts/mountain-weather/build-station-locations.ts` so it has a location. A station with no location is never matched. Stations whose operator publishes no coordinates go in `station-locations-hand.json` with a stated basis, flagged approximate. |
-| Change what a card shows | `src/components/mountain-weather/LiveStationsSection.tsx`. |
+| Change what a card shows | `src/components/mountain-weather/LiveStationsSection.tsx` and distance copy in `place-station-display.ts`. |
 | Move a block between tabs | The tab list and which block goes where is in `src/app/weather/[state]/[section]/[place]/page.tsx`. The More tab's source list is `page-sources.ts`. |
+
+## Station distance on cards
+
+Straight-line distance is from the place coordinates in `places.json` to the station pin in `station-locations*.json` (great-circle, shown as km and mi). Cards say **distant — not a local reading** when that distance is over **15 km** (~9.3 mi). They say **large elevation gap** when the station is not at the place and the vertical gap is over **1,500 ft**. These flags do not remove stations from the list. Elevation picks within **50 ft** of each other break ties by distance (`place-stations.ts`).
 
 ## Files
 
 - `src/lib/mountain-weather/place-stations.ts`: the matching rules (and `place-stations.test.ts`).
+- `src/lib/mountain-weather/place-station-display.ts`: distance labels and flags (`place-station-display.test.ts`).
 - `src/lib/mountain-weather/read-place-live.ts`: reads the picked station reports and webcam embeds.
 - `src/lib/mountain-weather/place-webcams.ts`: webcam distance rules (`place-webcams.test.ts`, `npm run report:place-webcams`).
 - `src/components/mountain-weather/LiveStationsSection.tsx`: the cards.

@@ -19,13 +19,18 @@ export type WebcamDef = {
   state: string;
   elevationFt: number | null;
   about: string;
+  /** Config pin when the cam has no stationIds location (WGS84; JSON field is `lon`). */
+  lat: number | null;
+  lon: number | null;
   placeIds: string[];
   excludePlaceIds: string[];
   dynamic: boolean;
   stationIds: string[];
 };
 
-type RawEntry = Omit<WebcamDef, 'id' | 'termsNote' | 'embedUrl' | 'sourceId' | 'hostCredit' | 'excludePlaceIds' | 'dynamic'> & {
+type RawEntry = Omit<WebcamDef, 'id' | 'termsNote' | 'embedUrl' | 'sourceId' | 'hostCredit' | 'excludePlaceIds' | 'dynamic' | 'lat' | 'lon'> & {
+  lat?: number;
+  lon?: number;
   termsNote?: string;
   embedUrl?: string;
   sourceId?: string;
@@ -37,6 +42,8 @@ type RawEntry = Omit<WebcamDef, 'id' | 'termsNote' | 'embedUrl' | 'sourceId' | '
 const WEBCAMS: WebcamDef[] = Object.entries(raw.webcams as Record<string, RawEntry>).map(([id, entry]) => ({
   id,
   ...entry,
+  lat: entry.lat ?? null,
+  lon: entry.lon ?? null,
   hostCredit: entry.hostCredit ?? null,
   termsNote: entry.termsNote ?? null,
   embedUrl: entry.embedUrl ?? null,

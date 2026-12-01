@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { hubRiverRows, stockingHeadlines, tideExtremesToday } from '@/lib/fishing/fishing-hub'
+import { resolveSaltwaterPlace, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place'
 import type { GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
 import type { TideExtreme } from '@/lib/fishing/tides'
@@ -56,6 +57,20 @@ describe('hubRiverRows', () => {
     assert.equal(rows.length, 1)
     assert.equal(rows[0].site, 'a')
     assert.match(rows[0].detail, /High|Normal|Low/)
+  })
+})
+
+describe('fishing hub saltwater station param', () => {
+  it('defaults to Great Kills when station is missing or invalid', () => {
+    assert.equal(resolveSaltwaterPlace(undefined).id, '8519436')
+    assert.equal(resolveSaltwaterPlace('nope').id, '8519436')
+  })
+
+  it('builds saltwater board links that carry the chosen station', () => {
+    const sandy = resolveSaltwaterPlace('sandy-hook')
+    assert.equal(saltwaterConditionsHref(sandy), '/fishing/saltwater?station=sandy-hook')
+    const portland = resolveSaltwaterPlace('8418150')
+    assert.equal(saltwaterConditionsHref(portland), '/fishing/saltwater?station=8418150')
   })
 })
 

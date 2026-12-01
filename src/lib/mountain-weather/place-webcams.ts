@@ -27,8 +27,11 @@ export type WebcamPlaceLink = {
   atPlace: boolean;
 };
 
-/** Pin from the first station id that has a location; elevation from the webcam, else the station. */
+/** Pin from explicit lat/lon in config, else the first station id that has a location. */
 export function webcamPosition(webcam: WebcamDef): WebcamPosition | null {
+  if (webcam.lat != null && webcam.lon != null) {
+    return { lat: webcam.lat, lon: webcam.lon, elevationFt: webcam.elevationFt };
+  }
   for (const stationId of webcam.stationIds) {
     const loc = stationLocation(stationId);
     if (!loc) continue;

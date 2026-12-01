@@ -25,8 +25,10 @@
       "kind": "manual",
       "state": "VT",
       "elevationFt": 3900,
+      "lat": 44.136,
+      "lon": -72.894,
       "about": "Camera on a snow stake near the top of Lincoln Peak. The resort reads the stake by eye and clears it around 7 AM. It sends no temperature or wind.",
-      "placeIds": [],
+      "placeIds": ["mount-ellen"],
       "stationIds": [],
       "dynamic": false
     },
@@ -39,8 +41,10 @@
       "kind": "manual",
       "state": "VT",
       "elevationFt": 3125,
+      "lat": 44.131,
+      "lon": -72.891,
       "about": "Camera on a snow stake at mid-mountain on Lincoln Peak. The resort reads the stake by eye and clears it around 7 AM. It sends no temperature or wind.",
-      "placeIds": [],
+      "placeIds": ["mount-ellen"],
       "stationIds": [],
       "dynamic": false
     },
@@ -227,7 +231,7 @@
       "state": "NH",
       "elevationFt": null,
       "about": "A view of Conway New Hampshire from the summit of Cranmore Mountain Ski Area",
-      "placeIds": [],
+      "placeIds": ["baldface-mountain"],
       "stationIds": ["CRAN"]
     },
     "mwo-bretton-woods": {
@@ -242,7 +246,7 @@
       "state": "NH",
       "elevationFt": null,
       "about": "A view of Mount Washington, Mount Washington Cog Railway and the Omni Mount Washington Hotel from Bretton Woods Ski Area in New Hampshire.",
-      "placeIds": [],
+      "placeIds": ["mount-washington"],
       "stationIds": ["BRWD"]
     },
     "mwo-cog-waumbek-down": {
