@@ -1,8 +1,8 @@
 import { queryArcgisGeoJson, type ArcgisQueryTuning, nameFromFields } from '@/lib/backcountry/arcgis-geojson';
 import { parseBackcountryBbox } from '@/lib/backcountry/parse-bbox';
 import { bboxTouchesState } from '@/lib/backcountry/state-bbox';
-import { emptyNyDecFishingLoad, pushFishingFeature } from './ny-dec-load-result';
-import type { NyDecFishingKind, NyDecFishingProperties, NyDecFishingLoadResult } from './ny-dec-types';
+import { emptyFishingGisLoad, pushFishingGisFeature } from './fishing-load-result';
+import type { FishingGisKind, FishingGisLoadResult, FishingGisProperties } from './fishing-gis-types';
 import {
   FISHING_AUSABLE_TEST_BBOX,
   FISHING_CATSKILLS_TEST_BBOX,
@@ -19,7 +19,7 @@ export type NyDecFishingLoadOptions = {
 
 type LayerSpec = {
   layerId: number;
-  kind: NyDecFishingKind;
+  kind: FishingGisKind;
   where: string;
   outFields: string;
   nameFields: string[];
@@ -89,7 +89,7 @@ const LAYERS: LayerSpec[] = [
 function toFeature(
   raw: Awaited<ReturnType<typeof queryArcgisGeoJson>>,
   spec: LayerSpec,
-): GeoJSON.Feature<GeoJSON.Geometry, NyDecFishingProperties>[] {
+): GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[] {
   return raw.flatMap((feature) => {
     if (!feature.geometry) return [];
     const props = feature.properties ?? {};
@@ -103,6 +103,7 @@ function toFeature(
         kind: spec.kind,
         name: nameFromFields(props, spec.nameFields, spec.fallback),
         source: 'ny-dec' as const,
+        state: 'NY' as const,
         href: NY_DEC_FISHING_INFO_URL,
         objectId,
         ...(water ? { water } : {}),
@@ -111,11 +112,11 @@ function toFeature(
   });
 }
 
-export async function loadNyDecFishing(options: NyDecFishingLoadOptions): Promise<NyDecFishingLoadResult> {
+export async function loadNyDecFishing(options: NyDecFishingLoadOptions): Promise<FishingGisLoadResult> {
   const bbox = parseBackcountryBbox(options.bbox);
-  if (!bbox || !bboxTouchesState(bbox, 'NY')) return emptyNyDecFishingLoad();
+  if (!bbox || !bboxTouchesState(bbox, 'NY')) return emptyFishingGisLoad();
 
-  const result = emptyNyDecFishingLoad();
+  const result = emptyFishingGisLoad();
   const tuning: ArcgisQueryTuning = { zoom: options.zoom, bbox };
 
   await Promise.all(
@@ -130,7 +131,7 @@ export async function loadNyDecFishing(options: NyDecFishingLoadOptions): Promis
         bbox,
         resultRecordCount: spec.kind === 'pfr_access' ? 800 : 2000,
       });
-      for (const feature of toFeature(raw, spec)) pushFishingFeature(result, feature);
+      for (const feature of toFeature(raw, spec)) pushFishingGisFeature(result, feature);
     }),
   );
 
