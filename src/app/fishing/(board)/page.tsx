@@ -1,18 +1,40 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Card } from '@/components/hub/Card';
+import { chipClass } from '@/components/hub/Button';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { DashboardGrid } from '@/components/ui/DashboardGrid';
 import { DashboardWindow } from '@/components/ui/DashboardWindow';
 import PageWrapper from '@/components/ui/PageWrapper';
-import { addCalendarDays, easternDate, formatEasternTime } from '@/lib/fishing/clock';
+import {
+  addCalendarDays,
+  easternDate,
+  formatEasternRange,
+  formatEasternTime,
+} from '@/lib/fishing/clock';
+import {
+  hubRiverRows,
+  stockingHeadlines as pickStockingHeadlines,
+  tideExtremesToday,
+} from '@/lib/fishing/fishing-hub';
+import {
+  FRESHWATER_STATE_FILTERS,
+  freshwaterHref,
+} from '@/lib/fishing/freshwater-states';
 import { loadWater, loadWind, type WaterReading, type WindReading } from '@/lib/fishing/marine';
 import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats';
-import { withVerdicts } from '@/lib/fishing/flow-verdict';
-import { openSpecies } from '@/lib/fishing/marine-regs';
-import { plainWaterName, type GaugeView } from '@/lib/fishing/readings';
+import {
+  MARINE_REGS_CHECKED,
+  MARINE_REGS_SOURCE,
+  openSpecies,
+} from '@/lib/fishing/marine-regs';
 import { DEFAULT_TIDE_STATION } from '@/lib/fishing/tide-stations';
 import { loadTides, nextExtreme, type TideSet } from '@/lib/fishing/tides';
+import { loadActualStocking } from '@/lib/fishing/stocking';
+import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
+import { skyFor } from '@/lib/fishing/sky';
+import { TROUT_CHECKED, TROUT_SOURCE, troutStreamStatus } from '@/lib/fishing/trout';
+import type { GaugeView } from '@/lib/fishing/readings';
 import { loadMountainGauges } from '@/lib/fishing/usgs';
 import { HubPage } from '@/components/hub/Page';
 
@@ -21,6 +43,10 @@ export const metadata = { title: 'Fishing' };
 export const dynamic = 'force-dynamic';
 
 const UNAVAILABLE = 'Data unavailable';
+
+function pillClass(on: boolean): string {
+  return chipClass(on, 'min-h-10');
+}
 
 export default async function FishingPage({
   searchParams,
@@ -34,26 +60,28 @@ export default async function FishingPage({
   const now = Date.now();
   const station = DEFAULT_TIDE_STATION;
   const begin = easternDate(now);
+  const sky = skyFor(station.lat, station.lon, now);
+  const trout = troutStreamStatus(begin);
 
   let tides: TideSet | null = null;
   try {
     tides = await loadTides(station.id, begin, addCalendarDays(begin, 1));
   } catch {
-    console.error('Dashboard tides did not load');
+    console.error('Fishing hub tides did not load');
   }
 
   let water: WaterReading | null = null;
   try {
     water = await loadWater(station.lat, station.lon);
   } catch {
-    console.error('Dashboard water temperature did not load');
+    console.error('Fishing hub water temperature did not load');
   }
 
   let wind: WindReading | null = null;
   try {
     wind = await loadWind(station.lat, station.lon);
   } catch {
-    console.error('Dashboard wind did not load');
+    console.error('Fishing hub wind did not load');
   }
 
   let gauges: GaugeView[] = [];
@@ -61,7 +89,7 @@ export default async function FishingPage({
   try {
     gauges = await loadMountainGauges();
   } catch {
-    console.error('Dashboard gauges did not load');
+    console.error('Fishing hub gauges did not load');
     gaugesUnavailable = true;
   }
 
@@ -71,69 +99,237 @@ export default async function FishingPage({
       const { month, day } = easternMonthDay(now);
       medians = await loadDailyMedians(gauges.map((gauge) => gauge.site), month, day);
     } catch {
-      console.error('Dashboard medians did not load');
+      console.error('Fishing hub medians did not load');
     }
   }
 
+  let stockingNews: ReturnType<typeof pickStockingHeadlines> = [];
+  let stockingYear: string | null = null;
+  try {
+    const nyStock = await loadActualStocking();
+    stockingYear = nyStock.year;
+    stockingNews = pickStockingHeadlines(nyStock.rows, 6);
+  } catch {
+    console.error('Fishing hub NY stocking did not load');
+  }
+
   const next = tides ? nextExtreme(tides.extremes, now) : null;
-  const rivers = withVerdicts(gauges, medians).filter((gauge) => gauge.flowState === 'value' && gauge.flow).slice(0, 4);
+  const todayTides = tides ? tideExtremesToday(tides.extremes, now) : [];
+  const rivers = hubRiverRows(gauges, medians, 6);
   const inSeason = openSpecies(begin).filter((row) => row.id !== 'striped-bass-hudson' && row.id !== 'blackfish-sound');
+  const shorePeek = SHORE_SPOTS.slice(0, 4);
 
   return (
     <PageWrapper>
-      <HubPage title="Fishing" width="6xl">
-        <p className="mb-4 text-sm">
-          <Link href="/map?basemap=fishing" className="inline-flex min-h-10 items-center font-bold underline">
-            Open fishing map
-          </Link>
-        </p>
-        <DashboardGrid>
-          <DashboardWindow title="Next tide" href="/fishing/saltwater">
-            <p className="text-sm font-bold">{station.label}</p>
-            <p className="mt-1 text-sm">
-              {next ? `${next.kind === 'H' ? 'High' : 'Low'} ${next.feet.toFixed(1)} ft at ${formatEasternTime(next.time)}` : tides ? 'No upcoming tide' : UNAVAILABLE}
-            </p>
-          </DashboardWindow>
-          <DashboardWindow title="Water" href="/fishing/saltwater">
-            <p className="text-sm font-bold">{water ? `${water.fahrenheit.toFixed(1)} °F` : UNAVAILABLE}</p>
-            <p className="mt-1 text-sm">{water ? water.stationName : station.label}</p>
-          </DashboardWindow>
-          <DashboardWindow title="Wind" href="/fishing/saltwater">
-            <p className="text-sm font-bold">{wind ? wind.text : UNAVAILABLE}</p>
-            <p className="mt-1 text-sm">{wind ? wind.stationName : station.label}</p>
-          </DashboardWindow>
-          <DashboardWindow title="In season" href="/fishing/saltwater#in-season">
-            {inSeason.length === 0 ? <p className="text-sm">Nothing open.</p> : null}
-            <ul className="space-y-1">
-              {inSeason.slice(0, 6).map((row) => (
-                <li key={row.id} className="truncate text-sm">{row.name}</li>
+      <HubPage
+        title="Fishing"
+        subtitle="Tides, river flows, stocking, and public access across the Northeast. Shore, stream, and boat — start here, then dig into freshwater or saltwater."
+        width="6xl"
+      >
+        <Card title="Where to go" padded={false}>
+          <ListGroup bare>
+            <ListRow
+              href="/fishing/saltwater"
+              title="Saltwater"
+              subtitle="Tide stations, water temperature, wind, marine forecast, coastal GIS places, and eat-safe advisories"
+            />
+            <ListRow
+              href="/fishing/freshwater"
+              title="Freshwater"
+              subtitle="State dashboards for rivers, lakes, stocking, access, and USGS flows on the fishing map"
+            />
+            <ListRow
+              href="/map?basemap=fishing"
+              title="Fishing map"
+              subtitle="Official access, trout waters, stocking pins, gauges, and coastal layers in one map"
+            />
+          </ListGroup>
+        </Card>
+
+        <Card title="Freshwater by state">
+          <p className="mb-3 text-sm text-ink-2">Jump to a state table on the freshwater dashboard.</p>
+          <div className="flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap" role="group" aria-label="State">
+            {FRESHWATER_STATE_FILTERS.map((item) => (
+              <Link
+                key={item.code}
+                href={item.code === 'all' ? freshwaterHref('all', 'all') : freshwaterHref(item.code, 'all')}
+                className={pillClass(false)}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </Card>
+
+        <Card title={`Saltwater now · ${station.label}`}>
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+            <HubMetric
+              label="Next tide"
+              value={
+                next
+                  ? `${next.kind === 'H' ? 'High' : 'Low'} ${next.feet.toFixed(1)} ft`
+                  : tides
+                    ? 'No upcoming tide'
+                    : UNAVAILABLE
+              }
+              detail={next ? formatEasternTime(next.time) : station.officialName}
+            />
+            <HubMetric
+              label="Water"
+              value={water ? `${water.fahrenheit.toFixed(1)} °F` : UNAVAILABLE}
+              detail={water ? water.stationName : null}
+            />
+            <HubMetric label="Wind" value={wind ? wind.text : UNAVAILABLE} detail={wind ? wind.stationName : null} />
+            <HubMetric
+              label="Sun"
+              value={sky.sunrise && sky.sunset ? `${formatEasternTime(sky.sunrise)} – ${formatEasternTime(sky.sunset)}` : UNAVAILABLE}
+              detail={sky.moonPhase}
+            />
+          </div>
+          <div className="mt-4">
+            <p className="text-xs font-bold uppercase">Tides today</p>
+            {todayTides.length === 0 ? (
+              <p className="mt-1 text-sm">{tides ? 'No highs or lows listed for today.' : UNAVAILABLE}</p>
+            ) : (
+              <ul className="mt-1 space-y-1 text-sm">
+                {todayTides.map((row) => (
+                  <li key={row.id}>
+                    <span className="font-bold">{row.label}</span> {row.time}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <p className="mt-3 text-sm">
+            <Link href="/fishing/saltwater" className="font-bold underline">
+              Full saltwater dashboard
+            </Link>
+          </p>
+        </Card>
+
+        <Card title="Solunar, for fun">
+          {sky.periods.length === 0 ? (
+            <p className="text-sm">No periods listed today.</p>
+          ) : (
+            <ul className="space-y-1 text-sm">
+              {sky.periods.map((period) => (
+                <li key={`${period.label}-${period.start}`}>
+                  <span className="font-bold">{period.label}</span> {formatEasternRange(period.start, period.end)}
+                </li>
               ))}
             </ul>
-          </DashboardWindow>
-          <DashboardWindow title="Rivers" href="/fishing/freshwater">
+          )}
+          <p className="mt-3 text-sm text-ink-2">Moon and sun math only — not a bite forecast.</p>
+        </Card>
+
+        <DashboardGrid>
+          <DashboardWindow title="River flows" href="/fishing/freshwater?tab=rivers">
             {gaugesUnavailable ? <p className="text-sm font-bold">{UNAVAILABLE}</p> : null}
             {!gaugesUnavailable && rivers.length === 0 ? <p className="text-sm">No current readings.</p> : null}
             <ul className="space-y-1">
               {rivers.map((gauge) => (
                 <li key={gauge.site} className="truncate text-sm">
-                  <Link href={`/fishing/${gauge.site}`} className="font-bold underline">{plainWaterName(gauge.name)}</Link>
-                  {gauge.verdict ? ` ${gauge.verdict}` : ` ${gauge.flow} cfs`}
+                  <Link href={`/fishing/${gauge.site}`} className="font-bold underline">
+                    {gauge.name}
+                  </Link>
+                  {' '}
+                  {gauge.detail}
+                </li>
+              ))}
+            </ul>
+          </DashboardWindow>
+          <DashboardWindow title="Saltwater in season" href="/fishing/saltwater#in-season">
+            {inSeason.length === 0 ? <p className="text-sm">Nothing open.</p> : null}
+            <ul className="space-y-1">
+              {inSeason.slice(0, 8).map((row) => (
+                <li key={row.id} className="truncate text-sm">
+                  {row.name}
                 </li>
               ))}
             </ul>
           </DashboardWindow>
         </DashboardGrid>
-        <Card title="Fishing pages" padded={false}>
-          <ListGroup bare>
-            <ListRow
-              href="/fishing/freshwater"
-              title="Freshwater"
-              subtitle="Streams and rivers, flows, stocking schedules, and the map"
-            />
-            <ListRow href="/fishing/saltwater" title="Saltwater" subtitle="Tides, water temperature, wind and shore spots" />
-          </ListGroup>
+
+        <Card title="Stocking news">
+          {stockingNews.length === 0 ? (
+            <p className="text-sm">{stockingYear ? 'No recent rows in the NY file.' : UNAVAILABLE}</p>
+          ) : (
+            <>
+              <p className="mb-3 text-sm text-ink-2">
+                Recent lines from NY actual stocking{stockingYear ? ` (${stockingYear})` : ''}. Month and year only — not a day.
+              </p>
+              <ul className="space-y-2 text-sm">
+                {stockingNews.map((row) => (
+                  <li key={row.id}>
+                    <span className="font-bold">{row.waterbody}</span>
+                    {row.species ? ` · ${row.species}` : ''}
+                    {' '}
+                    <span className="text-ink-2">{row.when}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className="mt-3 text-sm">
+            <Link href="/fishing/freshwater?tab=stocking" className="font-bold underline">
+              All stocking tables and state links
+            </Link>
+          </p>
+        </Card>
+
+        <Card title="Rules and advisories">
+          <p className="text-sm">
+            <span className="font-bold">{trout.title}.</span> {trout.detail}{' '}
+            <a href={TROUT_SOURCE} target="_blank" rel="noopener noreferrer" className="underline">
+              NY trout — last checked {TROUT_CHECKED}
+            </a>
+          </p>
+          <p className="mt-3 text-sm">
+            <span className="font-bold">{inSeason.length} saltwater species</span> open in the NY Bight today.{' '}
+            <a href={MARINE_REGS_SOURCE} target="_blank" rel="noopener noreferrer" className="underline">
+              Marine limits — last checked {MARINE_REGS_CHECKED}
+            </a>
+          </p>
+          <p className="mt-3 text-sm">
+            <Link href="/fishing/saltwater#in-season" className="font-bold underline">
+              Full in-season table
+            </Link>
+            {' · '}
+            <Link href="/fishing/saltwater" className="font-bold underline">
+              Eat-safe fish advisories
+            </Link>
+          </p>
+        </Card>
+
+        <Card title="Shore spots">
+          <p className="mb-3 text-sm text-ink-2">Staten Island public shore access — each page has a small map and local tide station.</p>
+          <ul className="space-y-2 text-sm">
+            {shorePeek.map((spot) => (
+              <li key={spot.slug}>
+                <Link href={`/fishing/saltwater/${spot.slug}`} className="font-bold underline">
+                  {spot.name}
+                </Link>
+                <span className="text-ink-2"> · {spot.access}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm">
+            <Link href="/fishing/saltwater" className="font-bold underline">
+              Coastal places table and more shore pages
+            </Link>
+          </p>
         </Card>
       </HubPage>
     </PageWrapper>
+  );
+}
+
+function HubMetric({ label, value, detail }: { label: string; value: string; detail?: string | null }) {
+  return (
+    <div className="well min-w-0 bg-white px-2 py-2">
+      <p className="text-xs font-bold uppercase">{label}</p>
+      <p className="break-words text-sm font-bold">{value}</p>
+      {detail ? <p className="truncate text-xs text-ink-2">{detail}</p> : null}
+    </div>
   );
 }
