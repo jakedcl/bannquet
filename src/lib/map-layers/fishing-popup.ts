@@ -1,0 +1,91 @@
+import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types';
+import { fishingSourceMeta } from '@/lib/fishing/fishing-source-meta';
+
+export const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
+  trout_stream: 'Trout stream',
+  special_regulation: 'Special fishing regulations',
+  special_regulation_lake: 'Special regulation lake/pond',
+  restricted_stream: 'Restricted stream',
+  restricted_lake: 'Restricted lake/pond',
+  pfr_access: 'Public fishing rights',
+  streambank_fishing: 'Streambank fishing parcel',
+  wild_trout: 'Wild trout water',
+  boat_launch: 'Boat launch',
+  fishing_pier: 'Fishing pier / platform',
+  fishing_access: 'Fishing / boat access',
+  dec_parking: 'Parking area',
+  stocked_stream: 'Stocked stream',
+  stocked_lake: 'Stocked lake',
+  kids_pond: 'Kids fishing pond',
+};
+
+export const FISHING_PLANNING_DISCLAIMER = 'Planning use only. Do not trespass.';
+
+type Line = { text: string; className: string };
+
+export type FishingGisPopupModel = {
+  title: string;
+  lines: Line[];
+  link: { href: string; label: string };
+  disclaimer: string;
+};
+
+function kindLabel(kind: string | undefined): string {
+  if (!kind) return '';
+  return GIS_KIND_LABELS[kind as FishingGisKind] ?? kind;
+}
+
+/** Plain-data popup content for a Fishing GIS feature, in the order the map shows it. */
+export function fishingGisPopupModel(properties: Record<string, string | undefined>): FishingGisPopupModel {
+  const name = (properties.name ?? '').trim();
+  const water = (properties.water ?? '').trim();
+  const label = kindLabel(properties.kind);
+  const title = name || water || label || 'Site';
+
+  const lines: Line[] = [];
+  if (label) lines.push({ text: label, className: 'text-ink-2' });
+  if (water && water !== name) lines.push({ text: water, className: 'text-caption text-ink-2' });
+  if (properties.detail) lines.push({ text: properties.detail, className: 'text-caption text-ink-2' });
+  if (properties.regulation) {
+    lines.push({ text: `Regs (check current): ${properties.regulation}`, className: 'text-caption text-ink-2' });
+  }
+
+  const meta = fishingSourceMeta(properties.source ?? '');
+  return {
+    title,
+    lines,
+    link: {
+      href: properties.href || meta?.infoUrl || '',
+      label: meta?.attribution ?? 'Source info',
+    },
+    disclaimer: FISHING_PLANNING_DISCLAIMER,
+  };
+}
+
+/** One popup for every state's GIS features. */
+export function buildFishingGisPopup(properties: Record<string, string | undefined>): HTMLElement {
+  const model = fishingGisPopupModel(properties);
+  const root = document.createElement('div');
+  root.className = 'space-y-1 text-sm';
+
+  const add = (text: string, className: string) => {
+    const node = document.createElement('p');
+    node.className = className;
+    node.textContent = text;
+    root.append(node);
+  };
+
+  add(model.title, 'pr-6 font-bold');
+  for (const line of model.lines) add(line.text, line.className);
+  if (model.link.href) {
+    const link = document.createElement('a');
+    link.href = model.link.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.className = 'block font-bold underline';
+    link.textContent = model.link.label;
+    root.append(link);
+  }
+  add(model.disclaimer, 'text-caption text-ink-2');
+  return root;
+}

@@ -1,0 +1,2 @@
+export { emptyFishingGisLoad as emptyNyDecFishingLoad, pushFishingGisFeature as pushFishingFeature } from './fishing-load-result';
+export type { FishingGisLoadResult as NyDecFishingLoadResult } from './fishing-gis-types';
