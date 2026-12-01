@@ -5,7 +5,10 @@ import {
   FISHING_BERKSHIRES_TEST_BBOX,
   FISHING_FARMINGTON_TEST_BBOX,
   FISHING_GIS_SOURCES,
+  FISHING_MAINE_COAST_TEST_BBOX,
   FISHING_NORTH_JERSEY_TEST_BBOX,
+  FISHING_RANGELEY_TEST_BBOX,
+  FISHING_RHODE_ISLAND_TEST_BBOX,
   FISHING_SANDY_HOOK_TEST_BBOX,
   FISHING_WHITE_MOUNTAINS_TEST_BBOX,
 } from './fishing-gis-types';
@@ -149,5 +152,36 @@ describe('New York box and Massachusetts routing', () => {
     assert.ok(at('-75.05,40.55,-74.85,40.75').includes('nj') && at('-75.05,40.55,-74.85,40.75').includes('pa'), 'lower Delaware');
     assert.ok(at('-73.55,41.0,-73.25,41.25').some((s) => s === 'nj' || s === 'ny-dec'), 'western Long Island Sound');
     assert.ok(at('-73.55,42.0,-73.25,42.08').includes('ma') && at('-73.55,42.0,-73.25,42.08').includes('ct'), 'MA–CT line');
+  });
+
+  test('Rhode Island is requested in-state only', () => {
+    const ri = (bbox: string) => fishingSourcesForBbox(bbox).includes('ri');
+    assert.ok(ri(FISHING_RHODE_ISLAND_TEST_BBOX));
+    assert.ok(ri('-71.7,41.3,-71.5,41.5'), 'south RI');
+    assert.ok(!ri(FISHING_FARMINGTON_TEST_BBOX));
+    assert.ok(!ri(FISHING_BERKSHIRES_TEST_BBOX));
+    assert.ok(!ri('-71.4,44.0,-70.9,44.35'), 'White Mountains');
+  });
+
+  test('Narragansett Bay can ask for both Rhode Island and Massachusetts', () => {
+    const sources = fishingSourcesForBbox('-71.5,41.4,-71.2,41.7');
+    assert.ok(sources.includes('ri') && sources.includes('ma'));
+  });
+
+  test('Maine is requested in Rangeley and on the coast, not in Ohio or NH White Mountains', () => {
+    const me = (bbox: string) => fishingSourcesForBbox(bbox).includes('me');
+    assert.ok(me(FISHING_RANGELEY_TEST_BBOX));
+    assert.ok(me(FISHING_MAINE_COAST_TEST_BBOX));
+    assert.ok(!me('-82.0,40.3,-81.6,40.6'), 'Ohio');
+    assert.ok(!me(FISHING_WHITE_MOUNTAINS_TEST_BBOX), 'NH White Mountains');
+    assert.ok(!me('-71.25,44.35,-71.15,44.45'), 'Gorham NH');
+  });
+
+  test('Cape Ann and Portland coast edges stay in their states', () => {
+    const at = (bbox: string) => fishingSourcesForBbox(bbox);
+    assert.ok(at('-70.7,42.5,-70.4,42.7').includes('ma'));
+    assert.ok(!at('-70.7,42.5,-70.4,42.7').includes('me'));
+    assert.ok(at('-70.3,43.6,-70.0,43.85').includes('me'));
+    assert.ok(!at('-70.3,43.6,-70.0,43.85').includes('nh'));
   });
 });
