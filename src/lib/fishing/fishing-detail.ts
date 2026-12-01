@@ -1,5 +1,7 @@
 /** Plain-language popup lines built from state GIS attributes. No raw field names reach the popup. */
 
+import { PA_PFBC_INFO_URL } from './fishing-source-meta';
+
 type Props = Record<string, unknown>;
 
 function text(value: unknown): string {
@@ -324,6 +326,32 @@ const PA_BFW_SPECIES: [string, string][] = [
  * A second column (name ending in _1) is used only when its value says its category; a bare
  * "Yes" there could mean something else, so it is left off.
  */
+/** PFBC hatchery popup line. Hatcheries are not public fishing access sites. */
+export function paHatcheryDetail(props: Props): string {
+  const species = join([
+    yes(props.TROUT) ? 'Trout' : '',
+    yes(props.WARM_COOL) ? 'Warm- and cool-water fish' : '',
+    yes(props.STEEL_SALM) ? 'Steelhead' : '',
+  ], ' · ');
+  const county = text(props.COUNTY);
+  return join([
+    'State fish hatchery',
+    'Hatchery location, not a fishing access point',
+    county ? `${county} County` : '',
+    species,
+    yes(props.VISITOR_CE) ? 'Visitor center' : '',
+  ], ' · ');
+}
+
+/** Legacy fishandboat.com hatchery pages are still official PFBC links. */
+export function paHatcheryHref(props: Props): string {
+  const link = text(props.Link);
+  if (/^https?:\/\/(www\.)?(pa\.gov|fishandboat\.com)\//i.test(link)) {
+    return link.replace(/^http:\/\//i, 'https://');
+  }
+  return PA_PFBC_INFO_URL;
+}
+
 export function paBestFishingDetail(props: Props): string {
   const byCategory = new Map<string, string[]>();
   for (const [field, species] of PA_BFW_SPECIES) {

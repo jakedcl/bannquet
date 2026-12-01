@@ -6,6 +6,8 @@ import {
   paAccessKind,
   paBestFishingDetail,
   paClassADetail,
+  paHatcheryDetail,
+  paHatcheryHref,
   paReproductionDetail,
   paSpecialRegulation,
   paStockedDetail,
@@ -69,6 +71,34 @@ describe('PFBC trout and regulation text', () => {
   });
 });
 
+describe('PFBC state fish hatcheries', () => {
+  const BENNER = {
+    FULL_NAME: 'Benner Spring State Fish Hatchery',
+    NAME: 'Benner Spring',
+    COUNTY: 'Centre',
+    Link: 'http://fishandboat.com/Fish/Stocking/StateFishHatcheries/Pages/BennerSpringStateFishHatchery.aspx',
+    VISITOR_CE: ' ',
+    TROUT: 'y',
+    WARM_COOL: 'y',
+    STEEL_SALM: ' ',
+  };
+  test('detail says hatchery, not access', () => {
+    const detail = paHatcheryDetail(BENNER);
+    assert.ok(detail.includes('State fish hatchery'));
+    assert.ok(detail.includes('not a fishing access point'));
+    assert.ok(detail.includes('Centre County'));
+    assert.ok(detail.includes('Trout'));
+    assert.ok(detail.includes('Warm- and cool-water fish'));
+  });
+  test('official hatchery page links are https', () => {
+    assert.equal(
+      paHatcheryHref(BENNER),
+      'https://fishandboat.com/Fish/Stocking/StateFishHatcheries/Pages/BennerSpringStateFishHatchery.aspx',
+    );
+    assert.equal(paHatcheryHref({ Link: ' ' }), 'https://www.pa.gov/agencies/fishandboat/fishing');
+  });
+});
+
 describe('PFBC Best Fishing Waters', () => {
   test('uses the state\'s own category words', () => {
     assert.equal(paBestFishingDetail({ Brown_Trou: 'Yes - Wild Trout BFW Category' }), 'Best for brown trout (wild trout)');
@@ -93,6 +123,7 @@ describe('PASDA layer names change; the loader finds them by name', () => {
     { id: 36, name: 'Trout Natural Reproduction with Tributaries 202505' },
     { id: 26, name: 'Trout Stocked Sections 2026' },
     { id: 3, name: 'Stocked Trout Waters 202603' },
+    { id: 24, name: 'Hatcheries 201708' },
   ];
   const spec = (kind: string, index = 0) => PA_PASDA_LAYERS.filter((s) => s.kind === kind)[index]!;
 
@@ -105,6 +136,9 @@ describe('PASDA layer names change; the loader finds them by name', () => {
   test('matches the yearly stocked-sections layer', () => {
     assert.equal(pickLayerByName(layers, spec('stocked_stream').name)?.id, 26);
   });
+  test('matches the hatcheries layer by name', () => {
+    assert.equal(pickLayerByName(layers, spec('fishing_facility').name)?.id, 24);
+  });
   test('a renamed or missing layer is null, so it is left off', () => {
     assert.equal(pickLayerByName([{ id: 1, name: 'Something else' }], PA_PASDA_LAYERS[0]!.name), null);
   });
@@ -113,6 +147,7 @@ describe('PASDA layer names change; the loader finds them by name', () => {
     assert.equal(layerNameDate('Wilderness Trout Streams 202210'), 'Oct 2022');
     assert.equal(layerNameDate('Trout Stocked Sections 2026'), '2026');
     assert.equal(layerNameDate('Hatcheries'), null);
+    assert.equal(layerNameDate('Hatcheries 201708'), 'Aug 2017');
   });
   test('the heavy trout-with-tributaries layer is not in the list at all', () => {
     assert.ok(!PA_PASDA_LAYERS.some((s) => s.name.test('Trout Natural Reproduction with Tributaries 202505')));
@@ -136,13 +171,18 @@ describe('PA fishing loader (live)', { skip: !hasNetwork }, () => {
     assert.ok((body.counts.special_regulation ?? 0) >= 1);
     assert.ok(bytes < BUDGET_BYTES, `${bytes} bytes`);
   });
-  test('Spring Creek: Class A and natural reproduction; under the size budget at zoom 11 and 12', async () => {
+  test('Spring Creek: Class A, hatcheries and natural reproduction; under the size budget at zoom 11 and 12', async () => {
     for (const zoom of [11, 12]) {
       const { body, bytes } = await sized(FISHING_SPRING_CREEK_TEST_BBOX, zoom);
       assert.ok((body.counts.wild_trout_stream ?? 0) >= 10);
       assert.ok((body.counts.trout_reproduction ?? 0) >= 1);
+      assert.ok((body.counts.fishing_facility ?? 0) >= 2, 'Benner Spring and Bellefonte hatcheries');
       assert.ok(bytes < BUDGET_BYTES, `zoom ${zoom}: ${bytes} bytes`);
     }
+  });
+  test('statewide PA view includes all 13 hatcheries at zoom 8', async () => {
+    const body = await loadPaFishing({ bbox: '-80.55,39.72,-74.69,42.52', zoom: 8 });
+    assert.equal(body.counts.fishing_facility ?? 0, 13);
   });
   test('natural reproduction stays off below zoom 11 and is capped', async () => {
     const low = await loadPaFishing({ bbox: FISHING_POCONOS_TEST_BBOX, zoom: 10 });
@@ -156,7 +196,14 @@ describe('PA fishing loader (live)', { skip: !hasNetwork }, () => {
       assert.ok(f.properties.sourceNote, `${f.properties.kind} ${f.properties.name}`);
       assert.equal(f.properties.state, 'PA');
       assert.ok(!f.properties.href.includes('google.com'));
-      assert.ok(f.properties.href.startsWith('https://www.pa.gov/'));
+      assert.ok(
+        f.properties.href.startsWith('https://www.pa.gov/') || f.properties.href.startsWith('https://fishandboat.com/'),
+        f.properties.href,
+      );
+      if (f.properties.kind === 'fishing_facility') {
+        assert.ok(f.properties.sourceNote?.includes('hatcheries'));
+        assert.ok(f.properties.detail?.includes('State fish hatchery'));
+      }
     }
   });
   test('Ohio and New York are empty', async () => {

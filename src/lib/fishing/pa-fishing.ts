@@ -7,6 +7,8 @@ import {
   paAccessKind,
   paBestFishingDetail,
   paClassADetail,
+  paHatcheryDetail,
+  paHatcheryHref,
   paReproductionDetail,
   paSpecialRegulation,
   paStockedDetail,
@@ -50,6 +52,7 @@ type PasdaSpec = {
   regulation?: (props: Props) => string;
   /** Official per-feature link fields (pa.gov only). */
   linkFields?: string[];
+  href?: (props: Props) => string;
 };
 
 export const PA_PASDA_LAYERS: PasdaSpec[] = [
@@ -139,6 +142,17 @@ export const PA_PASDA_LAYERS: PasdaSpec[] = [
     list: 'PFBC Best Fishing Waters',
     detail: (p) => paBestFishingDetail(p),
   },
+  {
+    name: /^Hatcheries \d{6}$/,
+    kind: 'fishing_facility',
+    minZoom: 8,
+    outFields: 'OBJECTID,FULL_NAME,NAME,COUNTY,Link,VISITOR_CE,TROUT,WARM_COOL,STEEL_SALM',
+    nameFields: ['FULL_NAME', 'NAME'],
+    fallback: 'State fish hatchery',
+    list: 'PFBC state fish hatcheries',
+    detail: (p) => paHatcheryDetail(p),
+    href: paHatcheryHref,
+  },
 ];
 
 function text(value: unknown): string {
@@ -196,7 +210,7 @@ async function loadPasda(
             name: nameFromFields(props, spec.nameFields, spec.fallback),
             source: 'pa',
             state: 'PA',
-            href: officialLink(props, spec.linkFields),
+            href: spec.href ? spec.href(props) : officialLink(props, spec.linkFields),
             objectId,
             ...(detail ? { detail } : {}),
             ...(regulation ? { regulation } : {}),
