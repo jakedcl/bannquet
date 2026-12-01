@@ -1,8 +1,15 @@
 'use client';
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
+import type { Map as MlMap } from 'maplibre-gl';
 import { LayersIcon } from '@/components/hub/Icons';
+import { ReplayControls } from '@/components/routes/ReplayControls';
+import { bindRouteMapReplay } from '@/components/map/routeMapReplay';
+import { routeReplayActivity } from '@/lib/route-replay/activity';
+import { enableReplayThreeD } from '@/lib/route-replay/replay-three-d';
+import { ReplayController } from '@/lib/route-replay/replay-controller';
+import { routeReplayTrack } from '@/lib/route-replay/replay-track';
 import { BASEMAPS, BASEMAP_LABELS, normalizeBasemap, type BasemapId } from '@/lib/map';
 import { mapViewFromSearchParams } from '@/lib/map-view';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
@@ -123,6 +130,16 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
   const [layersOpen, setLayersOpen] = useState(false);
   const [mapZoom, setMapZoom] = useState(6.5);
   const controlsRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<MlMap | null>(null);
+  const [mapReady, setMapReady] = useState(false);
+  const threeDRef = useRef(false);
+  const replay = useMemo(() => new ReplayController(), []);
+  const replayHandle = useRef<ReturnType<typeof bindRouteMapReplay> | null>(null);
+  const [replayFraction, setReplayFraction] = useState<number | null>(null);
+  const sheetSnapBeforeReplay = useRef<SnapName | null>(null);
+
+  const subscribeReplay = useCallback((cb: () => void) => replay.subscribeState(cb), [replay]);
+  const replayState = useSyncExternalStore(subscribeReplay, () => replay.getState(), () => replay.getState());
 
   const setBasemap = (next: BasemapId) => {
     setBasemapState(next);
@@ -138,7 +155,19 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
     if (hintTimer.current) clearTimeout(hintTimer.current);
   }, []);
 
+  useEffect(() => {
+    threeDRef.current = threeD;
+  }, [threeD]);
+
+  useEffect(() => () => replay.dispose(), [replay]);
+
+  const onExploreMap = useCallback((map: MlMap | null, ready: boolean) => {
+    mapRef.current = map;
+    setMapReady(ready);
+  }, []);
+
   const changeThreeD = (next: boolean) => {
+    threeDRef.current = next;
     setThreeD(next);
     setLayersOpen(false);
     if (hintTimer.current) clearTimeout(hintTimer.current);
@@ -150,16 +179,39 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
     hintTimer.current = setTimeout(() => setHint(null), 5000);
   };
   // Tilting by hand turns 3D on, with no how-to hint: they clearly know how.
-  const onThreeDGesture = useCallback(() => setThreeD(true), []);
+  const onThreeDGesture = useCallback(() => {
+    threeDRef.current = true;
+    setThreeD(true);
+  }, []);
 
   // Any new selection (or a tap on empty map) closes the pile. On a phone, choosing something raises the sheet,
   // except a photo, whose card opens on the map itself.
+  const stopReplay = useCallback(() => {
+    replay.hide();
+    setReplayFraction(null);
+    if (sheetSnapBeforeReplay.current) {
+      setSnap(sheetSnapBeforeReplay.current);
+      sheetSnapBeforeReplay.current = null;
+    }
+  }, [replay]);
+
   const select = useCallback((next: Selection | null) => {
+    if (replay.getState().visible || replay.getState().playing) stopReplay();
     setPile(null);
     setScrub(null);
+    setReplayFraction(null);
     setSelection(next);
     if (next) setSnap(next.kind === 'photo' ? 'peek' : 'half');
-  }, []);
+  }, [replay, stopReplay]);
+
+  const startMapReplay = useCallback(() => {
+    enableReplayThreeD(setThreeD, threeDRef);
+    if (!isDesktop) {
+      sheetSnapBeforeReplay.current = snap;
+      setSnap('peek');
+    }
+    replay.play();
+  }, [isDesktop, replay, snap]);
 
   const openPile = useCallback((members: Member[]) => {
     setSelection(null);
@@ -203,6 +255,58 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
   const card = selection && visibleKeys.has(itemKey(selection)) ? selection : null;
   const cardItem = findItem(data, card);
   const total = data.items.length;
+  const routeCoords = cardItem?.kind === 'route' ? data.lines.get(cardItem.id) ?? null : null;
+  const canFlyover = Boolean(routeCoords && routeCoords.length >= 2);
+  const replayActive = replayState.visible || replayState.playing;
+
+  useEffect(() => {
+    if (!canFlyover || !routeCoords) {
+      replay.load(null);
+      return;
+    }
+    const activity = cardItem?.activity ?? 'other';
+    const track = routeReplayTrack(routeCoords, routeReplayActivity(activity));
+    replay.load(track);
+    return () => {
+      replay.load(null);
+    };
+  }, [canFlyover, cardItem?.activity, cardItem?.id, replay, routeCoords]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !canFlyover || !mapReady || cardItem?.kind !== 'route') {
+      replayHandle.current?.dispose();
+      replayHandle.current = null;
+      return;
+    }
+    replayHandle.current?.dispose();
+    replayHandle.current = bindRouteMapReplay({
+      map,
+      mapReady,
+      replay,
+      routeColor: cardItem.color,
+      threeDRef,
+      enabled: true,
+    });
+    return () => {
+      replayHandle.current?.dispose();
+      replayHandle.current = null;
+    };
+  }, [canFlyover, cardItem?.color, cardItem?.id, cardItem?.kind, mapReady, replay, routeCoords]);
+
+  useEffect(() => {
+    if (!replayState.visible && !replayState.playing) return;
+    return replay.subscribeFrames((frame) => {
+      setReplayFraction(frame.fraction);
+    });
+  }, [replay, replayState.playing, replayState.visible]);
+
+  useEffect(() => {
+    if (!replayState.visible && !replayState.playing && sheetSnapBeforeReplay.current) {
+      setSnap(sheetSnapBeforeReplay.current);
+      sheetSnapBeforeReplay.current = null;
+    }
+  }, [replayState.playing, replayState.visible]);
 
   const details = cardItem ? (
     <DetailsPanel
@@ -214,6 +318,9 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
       onOpenItem={(photo) => select({ kind: photo.kind, id: photo.id, fly: true })}
       onBack={() => select(null)}
       onScrub={onScrub}
+      canFlyover={canFlyover && !replayActive}
+      onFlyover={startMapReplay}
+      followFraction={replayActive ? replayFraction : null}
     />
   ) : null;
 
@@ -295,10 +402,27 @@ export function MapExplorer({ points, lines, initialSelection, fishingPlaces, fi
             onUserPan={lowerSheet}
             onMapError={() => setMapFailed(true)}
             onMapZoom={setMapZoom}
-            bottomInset={!isDesktop && card && card.kind !== 'photo' ? panelHeight : 0}
-            scrub={scrubOnMap}
+            bottomInset={!isDesktop && card && card.kind !== 'photo' ? (replayActive ? 0 : panelHeight) : 0}
+            scrub={replayActive ? null : scrubOnMap}
+            onMap={onExploreMap}
+            replayActive={replayActive}
           />
         )}
+
+        {canFlyover && replayActive ? (
+          <div
+            className="pointer-events-none absolute inset-x-0 z-20 flex justify-center px-2"
+            style={{
+              bottom: isDesktop
+                ? '0.75rem'
+                : `calc(env(safe-area-inset-bottom) + ${replayActive ? 8 : Math.max(panelHeight, 0) + 8}px)`,
+            }}
+          >
+            <div className="pointer-events-auto w-full max-w-xl rounded-panel shadow-panel ring-1 ring-ink/10">
+              <ReplayControls replay={replay} onPlay={startMapReplay} onStop={stopReplay} />
+            </div>
+          </div>
+        ) : null}
 
         {mapFailed ? null : (
           <div ref={controlsRef} className="absolute right-2.5 top-[10.25rem] z-10 flex flex-col items-end gap-2">

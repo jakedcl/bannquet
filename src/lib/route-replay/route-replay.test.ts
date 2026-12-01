@@ -23,6 +23,7 @@ import {
   timeAtDistance,
 } from './replay-track';
 import { LowPass } from './smooth';
+import { enableReplayThreeD } from './replay-three-d';
 
 test('route replay track: steady pace by activity', () => {
   const coords: [number, number][] = [
@@ -119,6 +120,16 @@ test('CameraFollower glides to target', () => {
   for (let i = 0; i < 400; i += 1) pose = follower.step(1 / 60, target);
   assert.ok(Math.abs(pose.lng + 74) < 0.00001);
   assert.ok(follower.isSettled(target));
+});
+
+test('enableReplayThreeD sets ref before React state', () => {
+  const ref = { current: false };
+  let seen = false;
+  enableReplayThreeD(() => {
+    seen = ref.current;
+  }, ref);
+  assert.equal(ref.current, true);
+  assert.equal(seen, true);
 });
 
 test('browsePoseAfterExit honors 3D toggle', () => {
