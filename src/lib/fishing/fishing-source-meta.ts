@@ -1,0 +1,39 @@
+import { NH_GRANIT_INFO_URL, VT_ANR_INFO_URL } from '@/lib/backcountry/sources';
+import { bboxTouchesState } from '@/lib/backcountry/state-bbox';
+import { parseBackcountryBbox } from '@/lib/backcountry/parse-bbox';
+import {
+  FISHING_STATE_ATTRIBUTION,
+  type FishingGisSourceId,
+  type FishingState,
+} from './fishing-gis-types';
+import { NY_DEC_FISHING_INFO_URL } from './ny-dec-types';
+
+/**
+ * Client-safe facts about each fishing GIS source (no loaders, so the map bundle stays light).
+ * The server-side registry in `fishing-source-registry.ts` adds the loader for each entry.
+ * Adding a state: one entry here, one loader file, one registry entry, tests.
+ */
+export type FishingSourceMeta = {
+  id: FishingGisSourceId;
+  state: FishingState;
+  /** Short map credit. */
+  attribution: string;
+  /** Official public page (not a raw REST URL). */
+  infoUrl: string;
+};
+
+export const FISHING_SOURCE_META: readonly FishingSourceMeta[] = [
+  { id: 'ny-dec', state: 'NY', attribution: FISHING_STATE_ATTRIBUTION['ny-dec'], infoUrl: NY_DEC_FISHING_INFO_URL },
+  { id: 'vt', state: 'VT', attribution: FISHING_STATE_ATTRIBUTION.vt, infoUrl: VT_ANR_INFO_URL },
+  { id: 'nh', state: 'NH', attribution: FISHING_STATE_ATTRIBUTION.nh, infoUrl: NH_GRANIT_INFO_URL },
+];
+
+export function fishingSourceMeta(id: string): FishingSourceMeta | undefined {
+  return FISHING_SOURCE_META.find((meta) => meta.id === id);
+}
+
+export function fishingSourceActiveForBbox(id: FishingGisSourceId, bbox: string): boolean {
+  const meta = fishingSourceMeta(id);
+  const parsed = parseBackcountryBbox(bbox);
+  return Boolean(meta && parsed && bboxTouchesState(parsed, meta.state));
+}

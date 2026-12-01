@@ -5,16 +5,16 @@ import {
   Popup as MlPopup,
 } from 'maplibre-gl';
 import type { FishingMapPlace, FreshwaterKind } from '@/lib/fishing/map-places';
-import { mergeFishingGisLoads } from '@/lib/fishing/fishing-gis-client';
 import {
   FISHING_GIS_KINDS,
-  FISHING_STATE_ATTRIBUTION,
   type FishingGisKind,
   type FishingGisLoadResult,
   type FishingGisProperties,
+  type FishingGisSourceId,
 } from '@/lib/fishing/fishing-gis-types';
-import { NY_DEC_FISHING_INFO_URL } from '@/lib/fishing/ny-dec-types';
 import { fishingSourcesForBbox } from '@/lib/fishing/fishing-source-routing';
+import { loadFishingViewport } from '@/lib/fishing/fishing-viewport-load';
+import { buildFishingGisPopup, GIS_KIND_LABELS } from './fishing-popup';
 import { mergeFishingParkingFeatures } from '@/lib/fishing/fishing-parking-dedupe';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
@@ -62,27 +62,10 @@ type HookState = {
   abort: AbortController | null;
   timer: ReturnType<typeof setTimeout> | null;
   parkingAreas: ParkingArea[];
+  lastGood: Map<FishingGisSourceId, FishingGisLoadResult>;
 };
 
 const hooks = new WeakMap<MlMap, HookState>();
-
-const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
-  trout_stream: 'Trout stream',
-  special_regulation: 'Special fishing regulations',
-  special_regulation_lake: 'Special regulation lake/pond',
-  restricted_stream: 'Restricted stream',
-  restricted_lake: 'Restricted lake/pond',
-  pfr_access: 'Public fishing rights',
-  streambank_fishing: 'Streambank fishing parcel',
-  wild_trout: 'Wild trout water',
-  boat_launch: 'Boat launch',
-  fishing_pier: 'Fishing pier / platform',
-  fishing_access: 'Fishing / boat access',
-  dec_parking: 'Parking area',
-  stocked_stream: 'Stocked stream',
-  stocked_lake: 'Stocked lake',
-  kids_pond: 'Kids fishing pond',
-};
 
 function placePoints(places: FishingMapPlace[], kind: FreshwaterKind) {
   return {
@@ -121,31 +104,6 @@ function popupTitle(properties: Record<string, string>): string {
   if (raw) return raw;
   const kind = properties.kind ? (GIS_KIND_LABELS[properties.kind as FishingGisKind] ?? properties.kind) : 'Site';
   return kind;
-}
-
-function gisPopup(properties: Record<string, string>): HTMLElement {
-  const root = document.createElement('div');
-  root.className = 'space-y-1 text-sm';
-  line(root, popupTitle(properties), 'pr-6 font-bold');
-  const label = properties.kind
-    ? (GIS_KIND_LABELS[properties.kind as FishingGisKind] ?? properties.kind)
-    : '';
-  if (label) line(root, label, 'text-ink-2');
-  if (properties.detail) line(root, properties.detail, 'text-caption text-ink-2');
-  if (properties.water && properties.water !== properties.name) {
-    line(root, properties.water, 'text-caption text-ink-2');
-  }
-  const source = properties.source ?? '';
-  const href = properties.href || NY_DEC_FISHING_INFO_URL;
-  const link = document.createElement('a');
-  link.href = href;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.className = 'block font-bold underline';
-  link.textContent = FISHING_STATE_ATTRIBUTION[source as keyof typeof FISHING_STATE_ATTRIBUTION] ?? 'Source info';
-  root.append(link);
-  line(root, 'Planning use only. Do not trespass.', 'text-caption text-ink-2');
-  return root;
 }
 
 function parkingPopup(properties: Record<string, string>): HTMLElement {
@@ -323,18 +281,21 @@ async function fetchGisViewport(map: MlMap, origin: string): Promise<void> {
   state.abort = abort;
 
   try {
-    const loaded = await Promise.all(
-      sources.map(async (source) => {
+    const { merged, good } = await loadFishingViewport(
+      sources,
+      async (source) => {
         const url = new URL(`${origin}/api/fishing/${source}`);
         url.searchParams.set('bbox', bbox);
         url.searchParams.set('zoom', String(Math.round(map.getZoom())));
         const response = await fetch(url, { signal: abort.signal });
-        if (!response.ok) return { type: 'FeatureCollection', features: [], counts: {} } satisfies FishingGisLoadResult;
+        if (!response.ok) throw new Error(`fishing ${source}: ${response.status}`);
         return (await response.json()) as FishingGisLoadResult;
-      }),
+      },
+      state.lastGood,
     );
     if (abort.signal.aborted) return;
-    applyGisData(map, mergeFishingGisLoads(loaded), state.parkingAreas);
+    for (const [source, body] of good) state.lastGood.set(source, body);
+    applyGisData(map, merged, state.parkingAreas);
   } catch {
     /* aborted */
   }
@@ -477,7 +438,7 @@ export function addFishingMapLayer(
     const properties = event.features?.[0]?.properties;
     if (!properties) return;
     popup.remove();
-    popup.setLngLat(event.lngLat).setDOMContent(gisPopup(properties as Record<string, string>)).addTo(map);
+    popup.setLngLat(event.lngLat).setDOMContent(buildFishingGisPopup(properties as Record<string, string>)).addTo(map);
   };
 
   const pointerOn = () => { map.getCanvas().style.cursor = 'pointer'; };
@@ -509,6 +470,7 @@ export function addFishingMapLayer(
     abort: null,
     timer: null,
     parkingAreas: options.parking ?? [],
+    lastGood: new Map(),
   });
   void fetchGisViewport(map, options.origin);
 }

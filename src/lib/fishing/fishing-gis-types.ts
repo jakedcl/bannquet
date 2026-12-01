@@ -1,5 +1,6 @@
 export const FISHING_GIS_SOURCES = ['ny-dec', 'vt', 'nh'] as const;
 export type FishingGisSourceId = (typeof FISHING_GIS_SOURCES)[number];
+export type FishingState = 'NY' | 'VT' | 'NH';
 
 export const FISHING_GIS_KINDS = [
   'trout_stream',
@@ -29,13 +30,18 @@ export type FishingGisProperties = {
   objectId: string;
   water?: string;
   detail?: string;
-  state: 'NY' | 'VT' | 'NH';
+  /** Longer official regulation text. Shown as "Regs (check current)" only when present. */
+  regulation?: string;
+  state: FishingState;
 };
 
 export type FishingGisLoadResult = {
   type: 'FeatureCollection';
   features: GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[];
   counts: Record<string, number>;
+  /** Set by the API when a state host failed; the client keeps its last good data for that source. */
+  degraded?: boolean;
+  degradedReason?: string;
 };
 
 export const FISHING_STATE_ATTRIBUTION = {
