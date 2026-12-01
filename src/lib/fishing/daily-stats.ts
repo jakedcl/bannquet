@@ -1,5 +1,5 @@
-import { unstable_cache } from 'next/cache'
 import { easternDate } from '@/lib/fishing/clock'
+import { readStoredFlowMedians } from '@/lib/fishing/usgs-median-store'
 import { outsideFetch } from '@/lib/outside-fetch'
 
 export function easternMonthDay(time: number): { month: number; day: number } {
@@ -57,4 +57,12 @@ export async function fetchDailyMedians(sites: string[], month: number, day: num
   return found
 }
 
-export const loadDailyMedians = unstable_cache(fetchDailyMedians, ['usgs-daily-median-v2'], { revalidate: 3600 })
+/** Read persisted medians only — USGS is refreshed by `/api/cron/usgs-flow-medians`. */
+export async function loadDailyMedians(sites: string[], month: number, day: number): Promise<Record<string, number>> {
+  try {
+    return await readStoredFlowMedians(month, day, sites);
+  } catch (error) {
+    console.error('USGS flow medians store read failed', error);
+    return {};
+  }
+}
