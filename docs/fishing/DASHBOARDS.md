@@ -2,9 +2,15 @@
 
 Shared row model: `FishingWaterRow` in `src/lib/fishing/fishing-waters.ts`.
 
+## Hub (`/fishing`)
+
+The section home summarizes cached loaders already used on the sub-pages (`loadTides`, `loadWater`, `loadWind`, `loadMountainGauges`, `loadDailyMedians`, `loadActualStocking`, `skyFor`). It offers entry rows to saltwater, freshwater, and the fishing map; freshwater state chips; saltwater conditions at the default tide station; solunar periods (labeled for fun); river-flow and in-season teasers; NY stocking headlines (`src/lib/fishing/fishing-hub.ts`); rules links with last-checked dates; and a short shore-spot list.
+
 ## Freshwater (`/fishing/freshwater`)
 
 Per-state tables use map GIS loaders in `*-waters.ts` files; `assembleFreshwaterRows` in `freshwater-rows.ts` merges them with USGS gauges and honest link-only fallbacks.
+
+The merged **All states / All types** list can serialize to many megabytes. Rows load from `GET /api/fishing/freshwater-board` (`FreshwaterBoardLoader` on the page), not the React Server Components Flight stream. That API builds **per-state cached slices in parallel**, returns **summary wire rows** (table columns only), and **paginates** (default 400 rows; server-side `q` and `kind` filters). Partial source failures surface in `problems` while other rows still render.
 
 ### Rules
 
