@@ -31,10 +31,10 @@ test('every hand-placed location is flagged approximate and names its basis', ()
     assert.ok(loc?.approximate, `${id} is hand-placed and must be approximate`);
     assert.ok(raw.basis.length > 20);
   }
-  for (const [id, reason] of Object.entries(hand.none)) assert.ok(reason.length > 10, `${id} needs a reason`);
+  for (const [id, reason] of Object.entries(hand.none as Record<string, string>)) assert.ok(reason.length > 10, `${id} needs a reason`);
 });
 
 test('hand entries are only for stations that exist, and never overlap the generated list', () => {
   const ids = new Set(stationDirectory().map((s) => s.id));
-  for (const id of [...Object.keys(hand.stations), ...Object.keys(hand.none)]) assert.ok(ids.has(id), `${id} is not a station`);
+  for (const id of [...Object.keys(hand.stations), ...Object.keys(hand.none as Record<string, string>)]) assert.ok(ids.has(id), `${id} is not a station`);
 });
