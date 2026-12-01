@@ -207,7 +207,7 @@ function ensureGisLayers(map: MlMap): void {
   }
 
   for (const kind of FISHING_GIS_FILL_KINDS) {
-    const id = gisLayerId(kind);
+    const id = kind === 'fish_consumption_advisory' ? `${gisLayerId(kind)}-fill` : gisLayerId(kind);
     const src = gisSourceId(kind);
     const paint = FISHING_KIND_PAINT[kind];
   if (!map.getSource(src)) map.addSource(src, { type: 'geojson', data: EMPTY });
@@ -224,8 +224,10 @@ function ensureGisLayers(map: MlMap): void {
           // Lake guide is a quiet background tint, lighter than the other fills.
           'fill-opacity': kind === 'lake_guide'
             ? ['interpolate', ['linear'], ['zoom'], 9, 0.1, 12, 0.18]
-            : ['interpolate', ['linear'], ['zoom'], 9, 0.16, 12, 0.28],
-          'fill-outline-color': 'rgba(90, 61, 46, 0.4)',
+            : kind === 'fish_consumption_advisory'
+              ? ['interpolate', ['linear'], ['zoom'], 9, 0.12, 12, 0.22]
+              : ['interpolate', ['linear'], ['zoom'], 9, 0.16, 12, 0.28],
+          'fill-outline-color': kind === 'fish_consumption_advisory' ? paint.color : 'rgba(90, 61, 46, 0.4)',
         },
       }, before);
     }
@@ -275,11 +277,18 @@ function applyGisData(map: MlMap, body: FishingGisLoadResult, parkingAreas: Park
   });
 }
 
+function gisLayerIdForStyle(kind: FishingGisKind, geometry: 'fill' | 'point' | 'line'): string {
+  if (kind === 'fish_consumption_advisory' && geometry === 'fill') {
+    return `${gisLayerId(kind)}-fill`;
+  }
+  return gisLayerId(kind);
+}
+
 function gisClickLayerIds(): string[] {
   return [
     ...FISHING_GIS_LINE_KINDS.map(gisLayerId),
-    ...FISHING_GIS_FILL_KINDS.map(gisLayerId),
-    ...FISHING_GIS_POINT_KINDS.map(gisLayerId),
+    ...FISHING_GIS_FILL_KINDS.map((kind) => gisLayerIdForStyle(kind, 'fill')),
+    ...FISHING_GIS_POINT_KINDS.map((kind) => gisLayerIdForStyle(kind, 'point')),
   ];
 }
 

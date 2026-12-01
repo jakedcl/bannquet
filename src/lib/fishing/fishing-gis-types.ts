@@ -1,6 +1,6 @@
-export const FISHING_GIS_SOURCES = ['ny-dec', 'vt', 'nh', 'ma', 'pa', 'ct', 'nj'] as const;
+export const FISHING_GIS_SOURCES = ['ny-dec', 'vt', 'nh', 'ma', 'pa', 'ct', 'nj', 'ri', 'me'] as const;
 export type FishingGisSourceId = (typeof FISHING_GIS_SOURCES)[number];
-export type FishingState = 'NY' | 'VT' | 'NH' | 'MA' | 'PA' | 'CT' | 'NJ';
+export type FishingState = 'NY' | 'VT' | 'NH' | 'MA' | 'PA' | 'CT' | 'NJ' | 'RI' | 'ME';
 
 export const FISHING_GIS_KINDS = [
   'trout_stream',
@@ -69,6 +69,8 @@ export const FISHING_STATE_ATTRIBUTION = {
   pa: 'PA Fish & Boat Commission (PASDA)',
   ct: 'CT DEEP',
   nj: 'NJDEP / NJ Fish & Wildlife',
+  ri: 'RI DEM',
+  me: 'Maine GeoLibrary / MDIFW',
 } as const;
 
 export const FISHING_BERKSHIRES_TEST_BBOX = '-73.05,42.35,-72.55,42.70';
@@ -79,3 +81,6 @@ export const FISHING_WHITE_MOUNTAINS_TEST_BBOX = '-71.4,44.0,-70.9,44.35';
 export const FISHING_NORTH_JERSEY_TEST_BBOX = '-75.15,40.70,-74.65,41.15';
 export const FISHING_SANDY_HOOK_TEST_BBOX = '-74.20,39.90,-73.90,40.20';
 export const FISHING_FARMINGTON_TEST_BBOX = '-73.20,41.55,-72.70,41.95';
+export const FISHING_RHODE_ISLAND_TEST_BBOX = '-71.90,41.30,-71.10,42.05';
+export const FISHING_RANGELEY_TEST_BBOX = '-70.80,44.75,-70.30,45.15';
+export const FISHING_MAINE_COAST_TEST_BBOX = '-70.40,43.70,-70.00,43.95';

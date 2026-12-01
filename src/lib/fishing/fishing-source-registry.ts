@@ -3,8 +3,10 @@ import type { FishingGisLoadResult, FishingGisSourceId } from './fishing-gis-typ
 import { fishingSourceMeta, type FishingSourceMeta } from './fishing-source-meta';
 import { loadCtFishing } from './ct-fishing';
 import { loadMaFishing } from './ma-fishing';
+import { loadMeFishing } from './me-fishing';
 import { loadNjFishing } from './nj-fishing';
 import { loadPaFishing } from './pa-fishing';
+import { loadRiFishing } from './ri-fishing';
 import { loadNhFishing } from './nh-fishing';
 import { loadNyDecFishing } from './ny-dec-fishing';
 import { loadVtFishing } from './vt-fishing';
@@ -26,6 +28,8 @@ const LOADERS: Record<FishingGisSourceId, FishingSourceDef['loader']> = {
   pa: loadPaFishing,
   ct: loadCtFishing,
   nj: loadNjFishing,
+  ri: loadRiFishing,
+  me: loadMeFishing,
 };
 
 /** Loaders that join current-season stocking dates refresh faster than the 24 h default. */

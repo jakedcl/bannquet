@@ -532,3 +532,108 @@ export function ctEnhancedFishingDetail(props: Props): string {
     county ? `${county} County` : '',
   ], ' · ');
 }
+
+export function riAccessKind(props: Props): 'boat_launch' | 'fishing_pier' | 'fishing_access' {
+  const type = text(props.TYPE).toLowerCase();
+  if (type.includes('pier') || type.includes('platform')) return 'fishing_pier';
+  if (type.includes('ramp') || type.includes('launch') || type.includes('smallcraft')) return 'boat_launch';
+  return 'fishing_access';
+}
+
+export function riAccessDetail(props: Props): string {
+  const waterType = text(props.Wat_Ttp);
+  const ramp = text(props.RMP_CNS);
+  const rampCond = text(props.RMP_CND);
+  const parking = text(props.PARK);
+  return join([
+    waterType ? `${waterType} water` : '',
+    ramp && !/^n\/a$/i.test(ramp) ? `Ramp: ${ramp}` : '',
+    rampCond && !/^n\/a$/i.test(rampCond) ? `Ramp condition: ${rampCond}` : '',
+    parking ? `Parking: ${parking}` : '',
+  ], ' · ');
+}
+
+export function riCrmcDetail(props: Props): string {
+  const town = text(props.Town);
+  const access = text(props.Means_of_A);
+  const coastal = text(props.Coastal_Fe);
+  return join([
+    town ? `${town}, RI` : '',
+    access ? `Shore access: ${access}` : 'CRMC public shoreline access',
+    coastal ? coastal : '',
+  ], ' · ');
+}
+
+export function riStockingPointDetail(props: Props): string {
+  const stk = text(props.STK20);
+  return join([
+    'RI DEM trout stocking location',
+    stk ? `Stocking class: ${stk}` : '',
+  ], ' · ');
+}
+
+export function riStockedStreamDetail(props: Props): string {
+  const trout = text(props.Trout);
+  const desc = text(props.WBDesc);
+  return join([
+    'RI DEM trout-stocked river',
+    trout ? `Trout: ${trout}` : '',
+    desc && desc.length < 80 ? desc : '',
+  ], ' · ');
+}
+
+export function riStockedLakeDetail(props: Props): string {
+  const trout = text(props.Trout_Stk);
+  const acres = num(props.ACRES);
+  const ramp = text(props.BoatRamp);
+  return join([
+    'RI DEM trout-stocked lake or pond',
+    trout ? `Stocking: ${trout}` : '',
+    acres ? `About ${acres.toLocaleString('en-US')} acres` : '',
+    ramp && !/^no$/i.test(ramp) ? 'Boat ramp on waterbody' : '',
+  ], ' · ');
+}
+
+export function meLaunchDetail(props: Props): string {
+  const ramp = text(props.TYPERAMP);
+  const tide = text(props.TIDE_COMBO);
+  const owner = text(props.OWNSHIP);
+  const town = text(props.MCD);
+  const ada = text(props.ADA);
+  return join([
+    town ? `${town}, ME` : '',
+    owner ? `Owner: ${owner}` : '',
+    ramp ? `Ramp: ${ramp}` : '',
+    tide ? `Tide: ${tide}` : '',
+    ada && /^y/i.test(ada) ? 'ADA accessible' : '',
+  ], ' · ');
+}
+
+export function meHeritageDetail(props: Props): string {
+  const species = text(props.Heritage_Fish);
+  const stocked = text(props.Last_Year_Stocked);
+  return join([
+    'Maine Heritage Fish Water',
+    species ? `Heritage species code: ${species}` : '',
+    stocked && !/^nrs$/i.test(stocked) ? `Last stocked: ${stocked}` : 'Not recently stocked (per MDIFW data)',
+  ], ' · ');
+}
+
+export function meCoastalDetail(props: Props): string {
+  const fishing = text(props.fishing_rec);
+  return join([
+    text(props.TOWN) ? `${text(props.TOWN)}, ME` : '',
+    fishing ? 'Fishing listed on official access site' : 'Maine coastal public access',
+  ], ' · ');
+}
+
+export function mePfasAdvisoryDetail(props: Props): string {
+  const desc = text(props.AreaDescription);
+  const short = desc.length > 160 ? `${desc.slice(0, 157)}…` : desc;
+  return join([
+    'PFAS fish consumption health advisory — not a fishing spot',
+    'Do not eat fish from this area (per Maine CDC / MDIFW)',
+    short ? short : '',
+    'Check current fish consumption advisories before eating fish',
+  ], ' · ');
+}
