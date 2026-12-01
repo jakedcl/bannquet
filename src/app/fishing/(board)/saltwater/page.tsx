@@ -10,6 +10,7 @@ import { nearestTideStation, SHORE_SPOTS } from '@/lib/fishing/shore-spots';
 import { skyFor } from '@/lib/fishing/sky';
 import { tideStation } from '@/lib/fishing/tide-stations';
 import { loadTides, type TideSet } from '@/lib/fishing/tides';
+import Link from 'next/link';
 import { HubPage } from '@/components/hub/Page';
 
 export const metadata = { title: 'Saltwater fishing' };
@@ -59,6 +60,11 @@ export default async function SaltwaterPage({
   return (
     <PageWrapper>
       <HubPage title="Saltwater" eyebrow="Fishing" width="6xl">
+        <p className="mb-4 text-sm">
+          <Link href="/map?basemap=fishing" className="inline-flex min-h-10 items-center font-bold underline">
+            Open fishing map
+          </Link>
+        </p>
         <SaltwaterConditions
           station={station}
           tides={tides}

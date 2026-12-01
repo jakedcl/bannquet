@@ -1,0 +1,345 @@
+import type { FreshwaterState } from '@/lib/fishing/freshwater-states'
+import type { FishingLake } from '@/lib/fishing/lakes'
+import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
+import type { ParkingArea } from '@/lib/fishing/pfr'
+import { plainWaterName, type GaugeView } from '@/lib/fishing/readings'
+import type { ActualStocking } from '@/lib/fishing/stocking'
+
+/** Dashboard row for a named water or access site. Every row has a location. */
+export type FishingWaterType =
+  | 'river'
+  | 'lake'
+  | 'stocking'
+  | 'trout_stream'
+  | 'special_regulation'
+  | 'boat_launch'
+  | 'fishing_pier'
+  | 'angler_parking'
+  | 'link'
+
+export type FishingWaterRow = {
+  id: string
+  name: string
+  state: FreshwaterState | null
+  stateLabel: string
+  county: string | null
+  town: string | null
+  type: FishingWaterType
+  lat: number | null
+  lon: number | null
+  status: string | null
+  species: string | null
+  stockingInfo: string | null
+  regsText: string | null
+  sourceName: string
+  sourceHref: string
+  updatedAt: string | null
+  acres: string | null
+  note: string | null
+  description: string | null
+  accessType: string | null
+  photoHref: string | null
+  linkOnly: boolean
+  href: string | null
+  external: boolean
+  usgsHref: string | null
+  site: string | null
+  launch: string | null
+  when: string | null
+  number: string | null
+  search: string
+}
+
+export const FISHING_WATER_TYPE_LABEL: Record<FishingWaterType, string> = {
+  river: 'River',
+  lake: 'Lake',
+  stocking: 'Stocking',
+  trout_stream: 'Trout stream',
+  special_regulation: 'Special regulations',
+  boat_launch: 'Boat launch',
+  fishing_pier: 'Fishing pier',
+  angler_parking: 'Angler parking',
+  link: 'Link',
+}
+
+export type FishingWaterSources = {
+  gauges: GaugeView[]
+  lakes: FishingLake[]
+  nyStocking: ActualStocking[]
+  meStocking: MaineStockingRow[]
+  nyDec: NyDecDashboardRow[]
+  parking: ParkingArea[]
+  stockingYear: string | null
+}
+
+function haystack(...parts: (string | null | undefined)[]): string {
+  return parts.filter((part) => part && part.trim()).join(' ').toLowerCase()
+}
+
+const NY_STOCKING_SOURCE = {
+  name: 'NY DEC actual stocking',
+  href: 'https://data.ny.gov/Recreation/Fish-Stocking-Lists-Actual-Beginning-2011/e52k-ymww',
+}
+
+const NY_LAKES_SOURCE = {
+  name: 'NY Open Data lakes',
+  href: 'https://data.ny.gov/Recreation/Fishing-Lakes-and-Ponds/mw8j-wduf',
+}
+
+const NY_DEC_SOURCE = {
+  name: 'NYSDEC',
+  href: 'https://www.dec.ny.gov/outdoor/fishing.html',
+}
+
+const NY_PFR_SOURCE = {
+  name: 'NY public fishing rights parking',
+  href: 'https://data.ny.gov/Recreation/Public-Fishing-Rights-Parking-Areas/9vef-6whi',
+}
+
+const ME_STOCKING_SOURCE = {
+  name: 'Maine IFW stocking PDF',
+  href: 'https://www.maine.gov/ifw/docs/current_stocking_report.pdf',
+}
+
+const USGS_SOURCE = {
+  name: 'USGS',
+  href: 'https://waterdata.usgs.gov',
+}
+
+export function buildNyRiverRows(gauges: GaugeView[], stateLabel: string): FishingWaterRow[] {
+  const rows: FishingWaterRow[] = []
+  for (const gauge of gauges) {
+    if (gauge.lat == null || gauge.lon == null) continue
+    const name = plainWaterName(gauge.name)
+    const flow = gauge.flowState === 'value' ? gauge.flow : null
+    const temp = gauge.tempState === 'value' ? gauge.temp : null
+    const verdict = gauge.verdict?.trim() ? gauge.verdict : null
+    rows.push({
+      id: `river-${gauge.site}`,
+      name,
+      state: 'ny',
+      stateLabel,
+      county: gauge.county,
+      town: null,
+      type: 'river',
+      lat: gauge.lat,
+      lon: gauge.lon,
+      status: verdict,
+      species: null,
+      stockingInfo: null,
+      regsText: null,
+      sourceName: USGS_SOURCE.name,
+      sourceHref: gauge.usgsHref ?? USGS_SOURCE.href,
+      updatedAt: gauge.updatedAt,
+      acres: null,
+      note: null,
+      description: null,
+      accessType: null,
+      photoHref: null,
+      linkOnly: false,
+      href: `/fishing/${gauge.site}`,
+      external: false,
+      usgsHref: gauge.usgsHref,
+      site: gauge.site,
+      launch: null,
+      when: null,
+      number: null,
+      search: haystack(name, gauge.name, gauge.county, gauge.region, gauge.site, verdict, flow, temp, 'river', 'ny'),
+    })
+  }
+  return rows
+}
+
+export function buildLakeRows(lakes: FishingLake[], state: FreshwaterState, stateLabel: string): FishingWaterRow[] {
+  return lakes.map((lake) => {
+      const name = plainWaterName(lake.name)
+      return {
+        id: `lake-${lake.id}`,
+        name,
+        state,
+        stateLabel,
+        county: lake.county,
+        town: null,
+        type: 'lake' as const,
+        lat: lake.lat,
+        lon: lake.lon,
+        status: lake.species,
+        species: lake.species,
+        stockingInfo: null,
+        regsText: null,
+        sourceName: NY_LAKES_SOURCE.name,
+        sourceHref: NY_LAKES_SOURCE.href,
+        updatedAt: null,
+        acres: lake.acres,
+        note: lake.note,
+        description: null,
+        accessType: null,
+        photoHref: null,
+        linkOnly: false,
+        href: null,
+        external: false,
+        usgsHref: null,
+        site: null,
+        launch: lake.launch,
+        when: null,
+        number: null,
+        search: haystack(name, lake.county, lake.species, lake.launch, lake.note, lake.acres, 'lake', stateLabel),
+      }
+    })
+}
+
+export function buildNyStockingRows(rows: ActualStocking[], year: string | null, locate: (name: string, county: string | null) => { lat: number; lon: number } | null): FishingWaterRow[] {
+  return rows.map((row) => {
+    const name = plainWaterName(row.waterbody)
+    const point = locate(name, row.county)
+    return {
+      id: `ny-stock-${row.id}`,
+      name,
+      state: 'ny' as const,
+      stateLabel: 'NY',
+      county: row.county,
+      town: row.town,
+      type: 'stocking' as const,
+      lat: point?.lat ?? null,
+      lon: point?.lon ?? null,
+      status: row.when,
+      species: row.species,
+      stockingInfo: row.when,
+      regsText: null,
+      sourceName: NY_STOCKING_SOURCE.name,
+      sourceHref: NY_STOCKING_SOURCE.href,
+      updatedAt: year ? `${year} season file` : null,
+      acres: null,
+      note: null,
+      description: null,
+      accessType: null,
+      photoHref: null,
+      linkOnly: false,
+      href: null,
+      external: false,
+      usgsHref: null,
+      site: null,
+      launch: null,
+      when: row.when,
+      number: row.number,
+      search: haystack(name, row.county, row.town, row.species, row.when, row.number, 'stocking', 'ny'),
+    }
+  })
+}
+
+export function buildMeStockingRows(rows: MaineStockingRow[], locate: (name: string, county: string | null) => { lat: number; lon: number } | null): FishingWaterRow[] {
+  return rows.map((row, index) => {
+    const name = plainWaterName(row.water)
+    const point = locate(name, row.county)
+    return {
+      id: `me-stock-${row.date}-${row.water}-${index}`,
+      name,
+      state: 'me' as const,
+      stateLabel: 'ME',
+      county: row.county,
+      town: row.town,
+      type: 'stocking' as const,
+      lat: point?.lat ?? null,
+      lon: point?.lon ?? null,
+      status: row.date,
+      species: row.species,
+      stockingInfo: row.date,
+      regsText: null,
+      sourceName: ME_STOCKING_SOURCE.name,
+      sourceHref: ME_STOCKING_SOURCE.href,
+      updatedAt: row.date,
+      acres: null,
+      note: null,
+      description: null,
+      accessType: null,
+      photoHref: null,
+      linkOnly: false,
+      href: null,
+      external: false,
+      usgsHref: null,
+      site: null,
+      launch: null,
+      when: row.date,
+      number: row.quantity,
+      search: haystack(name, row.county, row.town, row.species, row.date, row.quantity, 'stocking', 'me'),
+    }
+  })
+}
+
+export function buildNyDecWaterRows(dec: NyDecDashboardRow[]): FishingWaterRow[] {
+  return dec.map((row) => {
+    const type = row.kind
+    const label = FISHING_WATER_TYPE_LABEL[type]
+    return {
+      id: row.id,
+      name: plainWaterName(row.name),
+      state: 'ny' as const,
+      stateLabel: 'NY',
+      county: row.county,
+      town: row.town,
+      type,
+      lat: row.lat,
+      lon: row.lon,
+      status: row.status,
+      species: null,
+      stockingInfo: row.stockingInfo,
+      regsText: row.regsText,
+      sourceName: NY_DEC_SOURCE.name,
+      sourceHref: row.sourceHref,
+      updatedAt: null,
+      acres: null,
+      note: null,
+      description: row.description,
+      accessType: row.accessType,
+      photoHref: row.photoHref,
+      linkOnly: false,
+      href: null,
+      external: false,
+      usgsHref: null,
+      site: null,
+      launch: null,
+      when: null,
+      number: null,
+      search: haystack(row.name, row.water, row.county, row.town, row.description, row.stockingInfo, row.regsText, label, 'ny', 'dec'),
+    }
+  })
+}
+
+export function buildParkingWaterRows(areas: ParkingArea[]): FishingWaterRow[] {
+  return areas.flatMap((area) => {
+    if (area.lat == null || area.lon == null) return []
+    return [{
+      id: `parking-${area.id}`,
+      name: plainWaterName(area.water),
+      state: 'ny' as const,
+      stateLabel: 'NY',
+      county: area.county,
+      town: area.town,
+      type: 'angler_parking' as const,
+      lat: area.lat,
+      lon: area.lon,
+      status: area.stocked,
+      species: area.troutPresent,
+      stockingInfo: null,
+      regsText: null,
+      sourceName: NY_PFR_SOURCE.name,
+      sourceHref: NY_PFR_SOURCE.href,
+      updatedAt: null,
+      acres: null,
+      note: area.road,
+      description: null,
+      accessType: null,
+      photoHref: null,
+      linkOnly: false,
+      href: area.mapHref,
+      external: Boolean(area.mapHref),
+      usgsHref: null,
+      site: null,
+      launch: null,
+      when: null,
+      number: area.parkingNumber,
+      search: haystack(area.water, area.town, area.county, area.road, area.stocked, area.troutPresent, 'parking', 'ny'),
+    }]
+  })
+}
