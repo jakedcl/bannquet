@@ -117,7 +117,7 @@ function toAccessFeatures(
   })
 }
 
-async function fetchNhDashboardRows(): Promise<NhDashboardRow[]> {
+export async function fetchNhDashboardRows(): Promise<NhDashboardRow[]> {
   const bbox = parseBackcountryBbox(NH_WATERS_DASHBOARD_BBOX)
   if (!bbox) return []
   const tuning = { zoom: 10, bbox }
@@ -128,7 +128,8 @@ async function fetchNhDashboardRows(): Promise<NhDashboardRow[]> {
       serviceRoot: NH_FG_LAKE_GUIDE,
       layerId: 0,
       where: "FISHERY IN ('Coldwater','Warmwater','Cold/Warm')",
-      outFields: 'OBJECTID,WB_NAME,ALT_NAME,TOWN,COUNTY,FISHERY,ACCESS,NOTES1,ACRES,DEPTHAVG,DEPTHMAX,SPECIES,DIRECTNS,BATHYMAP,CONTACT',
+      // COUNTY, DIRECTNS, BATHYMAP, and CONTACT error the hosted query when requested with the polygon layer.
+      outFields: 'OBJECTID,WB_NAME,ALT_NAME,TOWN,FISHERY,ACCESS,NOTES1,ACRES,DEPTHAVG,DEPTHMAX,SPECIES',
       tuning,
       bbox,
       resultRecordCount: LAKE_GUIDE_CAP,
@@ -189,31 +190,28 @@ async function fetchNhDashboardRows(): Promise<NhDashboardRow[]> {
     const cls = nhLakeClass(props)!
     const depthNote = nhLakeDepthNote(props)
     const species = nhLakeSpeciesDisplay(props)
-    const directions = text(props.DIRECTNS)
-    const contact = text(props.CONTACT)
-    const bathy = text(props.BATHYMAP)
     const notes = text(props.NOTES1)
     rows.push({
       id: `nh-lake-${objectId}`,
       kind: 'lake',
       name: nameFromFields(props, ['WB_NAME', 'ALT_NAME'], 'Lake or pond'),
       water: text(props.WB_NAME),
-      county: text(props.COUNTY),
+      county: null,
       town: text(props.TOWN),
       lat: point.lat,
       lon: point.lon,
-      description: directions,
+      description: null,
       accessType: text(props.ACCESS),
       acres: formatAcres(props.ACRES),
       species,
       launch: text(props.ACCESS),
-      note: [depthNote, contact, bathy ? `Bathymetry map: ${bathy}` : null].filter(Boolean).join(' · ') || null,
+      note: depthNote,
       stockingInfo: null,
       regsText: notes,
       status: cls.label,
       sourceName: NH_LAKE_SOURCE.name,
       sourceHref: NH_LAKE_SOURCE.href,
-      href: bathy?.startsWith('http') ? bathy : null,
+      href: null,
       when: null,
       number: null,
     })

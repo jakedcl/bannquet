@@ -36,7 +36,7 @@ Branch: `lurk/fishing-phase-8-qa-03bf` (off `main` @ `ccee088` after Phases 1–
 
 ## NH Freshwater dashboard (Dec 2026)
 
-NH `state=nh` tabs load statewide GIS via `src/lib/fishing/nh-waters.ts` (lake guide labeled classes only, deduped FG+GRANIT access, stocking streams/lakes/kids ponds). Not copied: blank `FISHERY` guide polygons (596), Brook_Trout survey points, Saco/wshd layers, stocking **dates** (service has season text only).
+NH `state=nh` tabs load statewide GIS via `src/lib/fishing/nh-waters.ts` (lake guide labeled classes only, deduped FG+GRANIT access, stocking streams/lakes/kids ponds). Not copied: blank `FISHERY` guide polygons (596), Brook_Trout survey points, Saco/wshd layers, stocking **dates** (service has season text only). Lake rows omit `COUNTY`, `DIRECTNS`, `BATHYMAP`, and `CONTACT` because requesting those fields makes the ArcGIS layer return zero features.
 
 ## Next
 
