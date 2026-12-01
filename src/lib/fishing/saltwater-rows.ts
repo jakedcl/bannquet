@@ -1,0 +1,136 @@
+import {
+  buildSaltwaterGisRows,
+  buildShoreSpotRows,
+  FISHING_WATER_TYPE_LABEL,
+  type FishingWaterRow,
+  type FishingWaterType,
+} from '@/lib/fishing/fishing-waters'
+import type { SaltwaterGisFeature } from '@/lib/fishing/saltwater-waters-gis'
+import { nearestTideLink, tideBoardLink, type SaltwaterTideLink } from '@/lib/fishing/saltwater-tide-link'
+import { SHORE_SPOTS } from '@/lib/fishing/shore-spots'
+
+export type SaltwaterStateFilter = 'all' | 'ny' | 'nj' | 'ct' | 'ma' | 'ri' | 'me'
+
+export const SALTWATER_STATE_FILTERS: { code: SaltwaterStateFilter; label: string }[] = [
+  { code: 'all', label: 'All' },
+  { code: 'ny', label: 'NY' },
+  { code: 'nj', label: 'NJ' },
+  { code: 'ct', label: 'CT' },
+  { code: 'ri', label: 'RI' },
+  { code: 'ma', label: 'MA' },
+  { code: 'me', label: 'ME' },
+]
+
+const STATE_NAMES: Record<string, SaltwaterStateFilter> = {
+  all: 'all',
+  ny: 'ny',
+  nj: 'nj',
+  ct: 'ct',
+  ri: 'ri',
+  ma: 'ma',
+  me: 'me',
+}
+
+export function readSaltwaterState(raw: string | undefined): SaltwaterStateFilter {
+  const key = raw?.trim().toLowerCase() ?? 'all'
+  return STATE_NAMES[key] ?? 'all'
+}
+
+export function saltwaterHref(state: SaltwaterStateFilter, station?: string): string {
+  const params = new URLSearchParams()
+  if (state !== 'all') params.set('state', state)
+  if (station) params.set('station', station)
+  const query = params.toString()
+  return query ? `/fishing/saltwater?${query}` : '/fishing/saltwater'
+}
+
+export type SaltwaterRow = {
+  id: string
+  name: string
+  stateLabel: string
+  kind: string
+  lat: number
+  lon: number
+  status: string | null
+  county: string | null
+  town: string | null
+  tide: SaltwaterTideLink | null
+  sourceName: string
+  sourceHref: string
+  href: string | null
+  external: boolean
+  linkOnly: boolean
+  search: string
+}
+
+function haystack(...parts: (string | null | undefined)[]): string {
+  return parts.filter((part) => part && part.trim()).join(' ').toLowerCase()
+}
+
+function stateMatches(filter: SaltwaterStateFilter, label: string): boolean {
+  if (filter === 'all') return true
+  return label.toLowerCase() === filter
+}
+
+function tideForRow(row: FishingWaterRow): SaltwaterTideLink | null {
+  if (row.lat == null || row.lon == null) return null
+  if (row.type === 'tide_station' && row.site) {
+    const onBoard = tideBoardLink(row.site)
+    if (onBoard) return onBoard
+    return { label: row.name, href: row.href ?? row.sourceHref, external: true }
+  }
+  return nearestTideLink(row.lat, row.lon)
+}
+
+function fromWater(row: FishingWaterRow): SaltwaterRow | null {
+  if (row.lat == null || row.lon == null) return null
+  const tide = tideForRow(row)
+  return {
+    id: row.id,
+    name: row.name,
+    stateLabel: row.stateLabel,
+    kind: FISHING_WATER_TYPE_LABEL[row.type],
+    lat: row.lat,
+    lon: row.lon,
+    status: row.status,
+    county: row.county,
+    town: row.town,
+    tide,
+    sourceName: row.sourceName,
+    sourceHref: row.sourceHref,
+    href: row.href,
+    external: row.external,
+    linkOnly: row.linkOnly,
+    search: haystack(row.search, tide?.label, FISHING_WATER_TYPE_LABEL[row.type]),
+  }
+}
+
+function dedupeRows(rows: FishingWaterRow[]): FishingWaterRow[] {
+  const seen = new Set<string>()
+  const out: FishingWaterRow[] = []
+  for (const row of rows) {
+    if (seen.has(row.id)) continue
+    seen.add(row.id)
+    out.push(row)
+  }
+  return out
+}
+
+export function assembleSaltwaterRows(
+  state: SaltwaterStateFilter,
+  features: SaltwaterGisFeature[],
+): { rows: SaltwaterRow[] } {
+  const waters = dedupeRows([
+    ...buildSaltwaterGisRows(features),
+    ...buildShoreSpotRows(SHORE_SPOTS),
+  ])
+  const rows = waters
+    .map(fromWater)
+    .filter((row): row is SaltwaterRow => row != null && stateMatches(state, row.stateLabel))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
+  return { rows }
+}
+
+export function saltwaterTypeKind(type: FishingWaterType): string {
+  return FISHING_WATER_TYPE_LABEL[type]
+}
