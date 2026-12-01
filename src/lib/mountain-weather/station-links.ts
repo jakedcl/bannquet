@@ -65,6 +65,30 @@ export function stationSourceLink(input: {
         full: 'Saddleback Maine, public WeatherLink station',
         href: input.sourceUrl ?? 'https://www.saddlebackmaine.com/mountain-report/snow--weather',
       };
+    case 'NOHRSC':
+      return {
+        label: 'NOHRSC',
+        full: 'NOAA National Operational Hydrologic Remote Sensing Center snow table',
+        href: input.sourceUrl ?? 'https://www.nohrsc.noaa.gov/nsa/reports.html?region=Northeast&var=snowdepth',
+      };
+    case 'COCORAHS':
+      return {
+        label: 'CoCoRaHS',
+        full: 'Community Collaborative Rain, Hail and Snow Network',
+        href: 'https://www.cocorahs.org/',
+      };
+    case 'NRCS':
+      return {
+        label: 'NRCS SCAN',
+        full: 'USDA NRCS Soil Climate Analysis Network',
+        href: input.sourceUrl ?? 'https://wcc.sc.egov.usda.gov/',
+      };
+    case 'NWS_HYD':
+      return {
+        label: 'NWS BTV',
+        full: 'National Weather Service Burlington hydrologic summary (snow stake)',
+        href: input.sourceUrl ?? 'https://www.weather.gov/btv/',
+      };
     default:
       return {
         label: 'NWS',

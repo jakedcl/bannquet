@@ -83,6 +83,9 @@ export type SnowGroundReading = {
   elevationDiffFt: number | null;
   observedAt: string | null;
   observedAtEt: string | null;
+  ageMinutes: number | null;
+  stale: boolean;
+  source?: import('@/lib/mountain-weather/stations').StationSource;
   fields: SnowGroundField[];
   href: string | null;
   dedupeKey: string;

@@ -201,14 +201,12 @@ export async function readPageSources(
   if (pack) {
     const defs = Object.fromEntries(mansfieldPackSourceDefs().map((s) => [s.key, s.def]));
     rows.push(fromResult('forecast', 'mmn-profile', 'Elevation profile', 'Worked out from the Mountain Point Forecast', defs.profile.org, pack.profile, defs.profile.url, defs.profile.expectedEveryHours));
-    rows.push(fromResult('live', 'mmn-rr2', 'Mansfield summit temperature', 'Summit report (RR2, SHEF)', defs.rr2Summit.org, pack.rr2Summit, defs.rr2Summit.url, defs.rr2Summit.expectedEveryHours));
-    rows.push(fromResult('snow', 'mmn-hyd', 'Mansfield snow stake', 'Hydrologic Summary (HYD)', defs.hyd.org, pack.hyd, defs.hyd.url, defs.hyd.expectedEveryHours));
     rows.push(fromResult('snow', 'mmn-clim', 'Mansfield snow depth record', null, defs.climatology.org, pack.climatology, defs.climatology.url, defs.climatology.expectedEveryHours));
   }
 
   // Live tab: each station it shows, working when its newest reading is current.
-  const { atPlace, closestInElevation, nearest, observers } = live.stations;
-  for (const link of [...atPlace, closestInElevation, nearest, ...observers]) {
+  const { atPlace, closestInElevation, nearest, observers, snowDepthNear } = live.stations;
+  for (const link of [...atPlace, closestInElevation, nearest, ...observers, ...snowDepthNear]) {
     if (!link) continue;
     const reading = live.readings[link.station.id];
     const source = stationSourceLink({ source: link.station.source, stationId: link.station.id, state: link.station.state });

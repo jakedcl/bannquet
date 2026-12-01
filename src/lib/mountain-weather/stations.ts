@@ -12,8 +12,21 @@ import roadJson from '../../../config/mountain-weather/road-stations.json';
 /** Summit: on the summit. Mountainside: on a mountain, below the top. Airport and Weather station: towns, bases and valleys. Road: a state road weather station beside a highway. */
 export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station' | 'Road';
 
-/** Who the reading comes from: NWS, the Mount Washington Observatory mesonet (MWO), the New York State Mesonet (NYSM), the UAlbany Whiteface observatory (ASRC), or a public WeatherLink page (WEATHERLINK). COMPASS is a state DOT road weather station read through New England Compass. */
-export type StationSource = 'NWS' | 'MWO' | 'NYSM' | 'ASRC' | 'WEATHERLINK' | 'AMBIENT' | 'RESORT' | 'OBSERVER' | 'COMPASS';
+/** Who the reading comes from: NWS, the Mount Washington Observatory mesonet (MWO), the New York State Mesonet (NYSM), the UAlbany Whiteface observatory (ASRC), or a public WeatherLink page (WEATHERLINK). COMPASS is a state DOT road weather station read through New England Compass. NOHRSC and COCORAHS are snow-on-the-ground table rows; NRCS is SCAN sonic depth; NWS_HYD is the Mansfield hydrologic snow stake product. */
+export type StationSource =
+  | 'NWS'
+  | 'MWO'
+  | 'NYSM'
+  | 'ASRC'
+  | 'WEATHERLINK'
+  | 'AMBIENT'
+  | 'RESORT'
+  | 'OBSERVER'
+  | 'COMPASS'
+  | 'NOHRSC'
+  | 'COCORAHS'
+  | 'NRCS'
+  | 'NWS_HYD';
 
 export type NwsStation = {
   /** Where the reading comes from: the National Weather Service, the Mount Washington Observatory mesonet, or the New York State Mesonet. */

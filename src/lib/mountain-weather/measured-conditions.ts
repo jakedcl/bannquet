@@ -10,6 +10,17 @@ import { resolveCompassTimestamp } from '@/lib/mountain-weather/parse/compass-c2
 import { compassVisibilityMiles, compassWindMphValue, tmddAirTempFahrenheit } from '@/lib/mountain-weather/parse/compass-ess-units';
 import { coopPageUrl, readCoopNetwork } from '@/lib/mountain-weather/readers/coop-observers';
 import { KILLINGTON_PAGE, readKillington } from '@/lib/mountain-weather/readers/killington-report';
+import { readMansfieldHyd } from '@/lib/mountain-weather/readers/btv-mansfield-hyd';
+import { readNohrscStationSnowdepth } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
+import { readNrcsScanSnowDepth } from '@/lib/mountain-weather/readers/nrcs-scan';
+import { readRr2BtvMansfieldSummit } from '@/lib/mountain-weather/readers/nws-rr2-btv';
+import { stationFieldTempF } from '@/lib/mountain-weather/parse/nws-station-units';
+import {
+  measuredFromMansfieldHyd,
+  measuredFromNohrscRow,
+  measuredFromScanRow,
+} from '@/lib/mountain-weather/snow-depth-readings';
+import { snowDepthStationConfigs } from '@/lib/mountain-weather/snow-depth-stations';
 import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, roadStationConfigs, nwsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type NwsStation, type StationTag } from '@/lib/mountain-weather/stations';
 import {
   observationAgeMinutes,
@@ -111,13 +122,22 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
   const roadConfigs = keep(roadStationConfigs());
   const mesonetConfigs = keep(mesonetStationConfigs());
   const observerConfigs = keep(observerStationConfigs());
-  const [readings, mesonet, nysReadings, asrcReadings, weatherLinkReadings, ambientReadings] = await Promise.all([
+  const snowDepthConfigs = keep(snowDepthStationConfigs());
+  const wantMmnv1Rr2 = !only || only.has('MMNV1');
+  const [readings, mesonet, nysReadings, asrcReadings, weatherLinkReadings, ambientReadings, rr2Summit, nohrscTable, scanTable, mansfieldHyd] =
+    await Promise.all([
     mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const),
     mesonetConfigs.length > 0 ? readMesonetLatest() : Promise.resolve(null),
     mapPool(nysConfigs, 6, async (config) => [config, await readNysMesonetLatest(config.stationId)] as const),
     Promise.all(asrcConfigs.map(async (config) => [config, await readAsrcWhitefaceSummit()] as const)),
     Promise.all(weatherLinkConfigs.map(async (config) => [config, await readWeatherLinkLatest(config.shareId)] as const)),
     Promise.all(ambientConfigs.map(async (config) => [config, await readAmbientPublicLatest(config.slug)] as const)),
+    wantMmnv1Rr2 ? readRr2BtvMansfieldSummit() : Promise.resolve(null),
+    snowDepthConfigs.some((c) => c.source === 'NOHRSC' || c.source === 'COCORAHS')
+      ? readNohrscStationSnowdepth()
+      : Promise.resolve(null),
+    snowDepthConfigs.some((c) => c.source === 'NRCS') ? readNrcsScanSnowDepth() : Promise.resolve(null),
+    snowDepthConfigs.some((c) => c.stationId === 'MANSFIELD-HYD') ? readMansfieldHyd() : Promise.resolve(null),
   ]);
 
   const unavailable: string[] = [];
@@ -149,7 +169,19 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
       skip('no temperature or wind');
       continue;
     }
-    const temp = scalars.tempF;
+    let temp = scalars.tempF;
+    let observedAt = scalars.observedAt;
+    let ageMinutes = scalars.ageMinutes;
+    if (station.stationId === 'MMNV1' && rr2Summit?.status === 'ok' && rr2Summit.data?.summitTempF != null) {
+      const nwsTemp = stationFieldTempF(result.data.fields, 'temperature');
+      if (nwsTemp === null) {
+        temp = Math.round(rr2Summit.data.summitTempF);
+        if (rr2Summit.data.observedAt) {
+          observedAt = rr2Summit.data.observedAt;
+          ageMinutes = observationAgeMinutes(observedAt);
+        }
+      }
+    }
     stations.push({
       source: 'NWS',
       stationId: station.stationId,
@@ -157,8 +189,8 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
       tag: station.tag,
       state: station.state,
       elevationFt: station.elevationFt,
-      observedAt: scalars.observedAt,
-      ageMinutes: scalars.ageMinutes,
+      observedAt,
+      ageMinutes,
       stale,
       temperature: temp,
       windChill: scalars.windChillF,
@@ -386,6 +418,46 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     });
   }
 
+  const nohrscById = new Map((nohrscTable?.data ?? []).map((row) => [row.stationId, row]));
+  const scanByTriplet = new Map((scanTable?.data ?? []).map((row) => [row.config.triplet, row]));
+  for (const config of snowDepthConfigs) {
+    const skip = (why: string) => {
+      missing.push(config.name);
+      failures.push(`${config.name}: ${why}`);
+    };
+    let reading: MeasuredStation;
+    if (config.source === 'NRCS') {
+      const hit = scanByTriplet.get(config.triplet ?? '');
+      reading = measuredFromScanRow(config, hit);
+    } else if (config.stationId === 'MANSFIELD-HYD') {
+      if (!mansfieldHyd) {
+        skip('HYD not fetched');
+        continue;
+      }
+      reading = measuredFromMansfieldHyd(config, mansfieldHyd);
+    } else if (config.source === 'NOHRSC' || config.source === 'COCORAHS') {
+      if (!nohrscTable || nohrscTable.status !== 'ok') {
+        if (nohrscTable && !unavailable.includes('NOHRSC')) unavailable.push('NOHRSC');
+        skip(nohrscTable?.error ?? 'NOHRSC table unavailable');
+        continue;
+      }
+      reading = measuredFromNohrscRow(config, nohrscById.get(config.stationId));
+    } else {
+      skip('unknown snow-depth source');
+      continue;
+    }
+    const empty =
+      reading.temperature === null &&
+      reading.windSpeed === null &&
+      reading.windGust === null &&
+      reading.snowDepthIn == null;
+    if (empty && !reading.observer) {
+      skip('no snow depth or weather in the latest report');
+      continue;
+    }
+    stations.push(reading);
+  }
+
   const attempted =
     wanted.length +
     (mesonetAnswered ? mesonetConfigs.length : 0) +
@@ -395,7 +467,8 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     ambientReadings.length +
     killingtonConfigs.length +
     roadConfigs.length +
-    observerConfigs.length;
+    observerConfigs.length +
+    snowDepthConfigs.length;
 
   if (stations.length === 0) {
     return {

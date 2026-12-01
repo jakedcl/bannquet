@@ -8,6 +8,7 @@ import { WPC_PWPF_SNOW_DEF, WPC_SNOW_PAGE_URL } from '@/lib/mountain-weather/rea
 import { nwsPnsSourceDef } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import { iemLsrSnowSourceDef } from '@/lib/mountain-weather/readers/iem-lsr-snow';
 import { LOCAL_SNOW_RADIUS_MI } from '@/lib/mountain-weather/local-snow-reports';
+import { ObservationAgeText } from '@/components/mountain-weather/ObservationAgeLine';
 import { formatEt } from '@/lib/mountain-weather/format-display';
 import { SnowRemoteImage } from '@/components/mountain-weather/SnowRemoteImage';
 import { ImageCaption, SourceReceipt, shortOrg } from '@/components/mountain-weather/kit';
@@ -86,7 +87,15 @@ function GroundRow({ row }: { row: SnowGroundReading }) {
         ))}
       </ul>
       <p className="text-xs text-ink-2">
-        {row.observedAtEt ? `Reported ${row.observedAtEt} ET` : 'No timestamp on latest reading'}
+        <ObservationAgeText
+          reading={{
+            ageMinutes: row.ageMinutes,
+            stale: row.stale,
+            source: row.source,
+            manual: row.kind === 'manual',
+          }}
+        />
+        {row.observedAtEt ? ` · ${row.observedAtEt} ET` : null}
         {row.href ? (
           <>
             {' · '}

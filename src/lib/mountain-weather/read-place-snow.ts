@@ -1,7 +1,6 @@
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import { stationsForPlace } from '@/lib/mountain-weather/place-stations';
 import type { PlaceSnowData } from '@/lib/mountain-weather/snow-types';
-import { readMansfieldHyd } from '@/lib/mountain-weather/readers/btv-mansfield-hyd';
 import { readIemLsrSnow } from '@/lib/mountain-weather/readers/iem-lsr-snow';
 import { readMesonetLatest } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import { readNerfcSnowOpsImages } from '@/lib/mountain-weather/readers/nerfc-snow-ops';
@@ -23,10 +22,12 @@ import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-co
 import { stationIdsToRead } from '@/lib/mountain-weather/place-stations';
 import {
   observerPlaceholders,
+  snowGroundFromBindings,
   snowGroundFromLive,
   snowGroundFromNohrsc,
   snowGroundFromScan,
 } from '@/lib/mountain-weather/snow-place-ground';
+import { findSnowDepthStationConfig } from '@/lib/mountain-weather/snow-depth-stations';
 import { snowScanStationsNearPlace, snowStakeLinksForPlace } from '@/lib/mountain-weather/snow-place-extras';
 
 function formatEt(iso: string | null): string | null {
@@ -98,6 +99,10 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
   const bindings = snowMeasuredBindingsForPlace(place.id);
   const stationLayout = stationsForPlace(place);
   const skipNohrsc = nohrscIdsReplacedByScan();
+  const snowBindingIds = bindings
+    .map((b) => b.stationId)
+    .filter((id) => findSnowDepthStationConfig(id) && !skipNohrsc.has(id));
+  const liveIds = new Set([...stationIdsToRead(stationLayout), ...snowBindingIds]);
 
   const [
     wpc,
@@ -118,7 +123,7 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
     readNohrscStationSnowdepth(),
     readNwsPnsLatest(place.office),
     readIemLsrSnow(place.office),
-    loadMountainConditionsReport({ only: new Set(stationIdsToRead(stationLayout)) }),
+    loadMountainConditionsReport({ only: liveIds }),
     readMesonetLatest(),
     readNrcsScanSnowDepth(),
     readNwsEventTotalSnow(place.office),
@@ -144,13 +149,16 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
   const readings: Record<string, import('@/lib/mountain-weather/measured-conditions').MeasuredStation> = {};
   for (const row of liveReport.stations) readings[row.stationId] = row;
 
-  const nohrscGround = snowGroundFromNohrsc(measured, now).filter((row) => !skipNohrsc.has(row.stationId));
+  const bindingGround = snowGroundFromBindings(place, stationLayout, bindings, readings, skipNohrsc);
+  const nohrscFallback = snowGroundFromNohrsc(measured, now).filter(
+    (row) => !skipNohrsc.has(row.stationId) && !readings[row.stationId],
+  );
   const liveGround = snowGroundFromLive(place, stationLayout, readings, mesonetById);
-  const scanGround = snowGroundFromScan(place, scanNear);
+  const scanFallback = snowGroundFromScan(place, scanNear).filter((row) => !readings[row.stationId]);
   const observers = observerPlaceholders(stationLayout, readings, mesonetById);
 
   const seen = new Set<string>();
-  const onTheGround = [...liveGround, ...scanGround, ...nohrscGround, ...observers].filter((row) => {
+  const onTheGround = [...liveGround, ...bindingGround, ...scanFallback, ...nohrscFallback, ...observers].filter((row) => {
     if (seen.has(row.dedupeKey)) return false;
     seen.add(row.dedupeKey);
     return true;
@@ -176,18 +184,16 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
 }
 
 export async function readSnowHub() {
-  const [wpc, nerfc, nohrscImgs, mansfieldHyd, officialForecastMaps] = await Promise.all([
+  const [wpc, nerfc, nohrscImgs, officialForecastMaps] = await Promise.all([
     readWpcProbSnowImages(),
     readNerfcSnowOpsImages(),
     readNohrscNortheastImages(),
-    readMansfieldHyd(),
     readOfficialMaps({ snowHub: true, showMaineRegional: true }),
   ]);
   return {
     wpc,
     nerfc,
     nohrscImgs,
-    mansfieldStake: mansfieldHyd,
     officialForecastMaps,
     winterLinks: ['BTV', 'ALY', 'GYX', 'CAR'].map((office) => ({
       office,

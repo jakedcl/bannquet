@@ -4,10 +4,7 @@ import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import type { MansfieldPackData } from '@/lib/mountain-weather/read-mansfield-pack';
 import { mansfieldPackSourceDefs } from '@/lib/mountain-weather/read-mansfield-pack';
-import { Notice } from '@/components/hub/Notice';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
-import { SHEF_CODE_LABELS } from '@/lib/mountain-weather/parse/rr2-mansfield';
-import { defaultResumeHint } from '@/lib/mountain-weather/parse/seasonal-off';
 import type { MmnDepthPoint } from '@/lib/mountain-weather/mansfield-types';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 import type { SourceDef } from '@/lib/mountain-weather/source-types';
@@ -143,16 +140,10 @@ function PackBlock<T>({
   );
 }
 
-/**
- * Mount Mansfield's own readers, split by place-page tab: `measured` (the RR2 summit temperature report, on the
- * Live tab), `forecast` (elevation profile), `snow` (snow stake, snow depth climatology). Without `part`, everything.
- * The MMNV1 station itself is not shown here: it is an ordinary station on the Live tab and the Stations table.
- * RR2 stays until stations can have a second route (it is another NWS product carrying the same summit's temperature).
- */
-export function MansfieldPackSection({ pack, part }: { pack: MansfieldPackData | null; part?: 'measured' | 'forecast' | 'snow' }) {
+/** Mount Mansfield forecast-only products: elevation profile (Forecast tab) and snow depth climatology (Snow tab). Live stake and summit readings are stations MANSFIELD-HYD and MMNV1. */
+export function MansfieldPackSection({ pack, part }: { pack: MansfieldPackData | null; part?: 'forecast' | 'snow' }) {
   if (!pack) return null;
   const show = {
-    measured: !part || part === 'measured',
     forecast: !part || part === 'forecast',
     snow: !part || part === 'snow',
   };
@@ -163,37 +154,7 @@ export function MansfieldPackSection({ pack, part }: { pack: MansfieldPackData |
   >;
 
   return (
-    <>
-      {show.measured ? (
-      <PackBlock title="Mansfield summit temperature" subtitleName="Summit report (RR2, SHEF) · MMNV1" def={defs.rr2Summit} result={pack.rr2Summit}>
-        {pack.rr2Summit.data ? (
-          <>
-            {pack.rr2Summit.data.summitTempF !== null ? (
-              <p>
-                <span className="text-3xl font-bold text-ink">{pack.rr2Summit.data.summitTempF}°F</span>
-                {pack.rr2Summit.data.observedAt ? (
-                  <span className="ml-2 text-meta text-ink-2">at {formatEt(pack.rr2Summit.data.observedAt)} ET</span>
-                ) : null}
-              </p>
-            ) : (
-              <Notice>No summit temperature in the latest report.</Notice>
-            )}
-            <ul className="space-y-1 text-meta">
-              {pack.rr2Summit.data.shefFields
-                .filter((f) => !/^DH/i.test(f.code))
-                .map((f) => (
-                  <li key={f.code}>
-                    {SHEF_CODE_LABELS[f.code] ? <span className="font-bold">{SHEF_CODE_LABELS[f.code]}</span> : null}{' '}
-                    <span className="font-mono text-ink-2">{f.code}</span> {f.value ?? '—'}
-                  </li>
-                ))}
-            </ul>
-            <p className="font-mono text-xs text-ink-2 [overflow-wrap:anywhere]">{pack.rr2Summit.data.rawLine}</p>
-          </>
-        ) : null}
-      </PackBlock>
-      ) : null}
-
+  <>
       {show.forecast ? (
       <PackBlock
         title="Elevation profile"
@@ -248,50 +209,6 @@ export function MansfieldPackSection({ pack, part }: { pack: MansfieldPackData |
                 <span className="font-bold">LCL (ft):</span> {pack.profile.data.lclFt ?? '—'}
               </li>
             </ul>
-          </>
-        ) : null}
-      </PackBlock>
-      ) : null}
-
-      {show.snow ? (
-      <PackBlock title="Mansfield snow stake" subtitleName="Hydrologic Summary (HYD)" def={defs.hyd} result={pack.hyd}>
-        {pack.hyd.status === 'seasonal-off' ? (
-          <p className="border border-hairline bg-surface p-2 text-xs font-bold">
-            {defaultResumeHint('stake')}
-            {pack.hyd.issuedAt ? ` Last update ${formatEt(pack.hyd.issuedAt)} ET.` : ''}
-            {pack.hyd.data?.seasonalMessage ? ` ${pack.hyd.data.seasonalMessage}` : null}
-          </p>
-        ) : null}
-        {pack.hyd.data && pack.hyd.status !== 'seasonal-off' ? (
-          <>
-            {pack.hyd.data.headerLines.map((line) => (
-              <p key={line} className="text-xs text-ink">
-                {line}
-              </p>
-            ))}
-            <div className="overflow-x-auto">
-              <table className="min-w-full border border-hairline text-xs">
-                <tbody>
-                  {(
-                    [
-                      ['24 h precip', pack.hyd.data.row.precip24h],
-                      ['Max temp', pack.hyd.data.row.tempMax],
-                      ['Min temp', pack.hyd.data.row.tempMin],
-                      ['Current temp', pack.hyd.data.row.tempCur],
-                      ['Present weather', pack.hyd.data.row.presentWeather],
-                      ['New snow', pack.hyd.data.row.snowNew],
-                      ['Snow depth (total)', pack.hyd.data.row.snowTotal],
-                      ['SWE', pack.hyd.data.row.swe],
-                    ] as const
-                  ).map(([label, value]) => (
-                    <tr key={label} className="border-t border-hairline">
-                      <td className="px-2 py-1 font-bold">{label}</td>
-                      <td className="px-2 py-1">{value ?? '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </>
         ) : null}
       </PackBlock>

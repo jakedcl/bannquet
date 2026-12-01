@@ -54,12 +54,11 @@ Full explanation: `docs/internal/live-tab.md`.
 
 | What | Source | How it shows |
 |---|---|---|
-| Stations at the place, or else the station closest in elevation and the nearest | Every station source (NWS, MW Mesonet, NY Mesonet, UAlbany, resorts), through the Stations table's loader | One card each: distance, elevation, how much higher or lower, newest temp, wind, gust, the station's own feels-like, snow depth, age; links to the station page |
+| Stations at the place, or else the station closest in elevation and the nearest | Every station source (NWS, MW Mesonet, NY Mesonet, UAlbany, resorts, road), through the Stations table's loader | One card each: distance, elevation, gap, temp/wind/gust/feels-like/snow depth, shared age line; MMNV1 fills temperature from RR2 when NWS has none |
+| Snow depth nearby (up to 3 within 10 mi) | NOHRSC table, CoCoRaHS, NRCS SCAN, Mansfield HYD | Station cards; not weather picks |
 | Observer reports within 10 mi | NWS cooperative observers via IEM | One list, never a pick (they report once a day) |
-| Every other station within 10 mi | Station list | Collapsed list of links |
-| RR2 summit temperature (Mansfield only) | NWS BTV | Panel |
-| Whiteface summit timelapse (Whiteface, Marcy, Algonquin, Colden) | UAlbany ASRC | Panel (moves to webcams later) |
-| Nearest NE Compass road weather (ESS) | NE Compass | Panel (moves into stations later) |
+| Every other station within 10 mi | Station list | Collapsed list of links (snow-table stations excluded) |
+| Place webcams | `webcams.json` | Embed or link per `docs/internal/webcams.md` |
 
 Air quality (AirNow) moved to the More tab.
 
@@ -71,7 +70,7 @@ Air quality (AirNow) moved to the More tab.
 | Avalanche weather guidance (AVG), one or more points | NWS | Panel per point |
 | Nearest measured snow (NOHRSC / CoCoRaHS table, summit vs valley rows) | NOHRSC, CoCoRaHS | Table panel; "no report" rows say so |
 | Snowfall reports nearby (IEM local storm reports, 14 days) | IEM | Panel |
-| Mansfield snow stake and snow depth climatology | NWS BTV HYD | Panels (Mansfield only) |
+| Mansfield snow depth climatology | NWS BTV | Panel (Mansfield only). Live stake is station `MANSFIELD-HYD`. |
 | Office storm bulletin (PNS) | NWS | Panel, labeled "may include distant places" |
 | WPC probabilistic snowfall images | WPC | Image grid |
 | NOHRSC modeled layers, NERFC composites | NOHRSC, NERFC | Image grids |

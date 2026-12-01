@@ -33,5 +33,14 @@ export function parseStationResponse(source: StationSource, text: string, extra?
     case 'COMPASS':
       // A Compass record needs the feed's corrected report time; see parseCompassStation.
       throw new Error('Road stations are parsed by their own function');
+    case 'NOHRSC':
+    case 'COCORAHS':
+    case 'NRCS':
+    case 'NWS_HYD':
+      throw new Error('Snow-depth stations are loaded from the conditions loader');
+    default: {
+      const _exhaustive: never = source;
+      throw new Error(`Unknown station source: ${String(_exhaustive)}`);
+    }
   }
 }

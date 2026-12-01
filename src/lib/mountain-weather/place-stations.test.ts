@@ -79,3 +79,10 @@ test('only the picks and observers are read live; the collapsed list is links on
   assert.ok(ids.includes('CANN') && ids.includes('NHFN1'));
   for (const other of s.others) assert.ok(!ids.includes(other.station.id));
 });
+
+test('snow-depth-only stations do not steal weather picks', () => {
+  const s = stationsForPlace(place('mount-lafayette'));
+  assert.equal(s.nearest?.station.id, 'NHFN1');
+  assert.ok(s.snowDepthNear.length <= RULES.snowDepthLimit);
+  for (const link of s.snowDepthNear) assert.ok(link.station.snowDepthOnly);
+});

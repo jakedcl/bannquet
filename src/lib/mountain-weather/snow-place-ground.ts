@@ -12,7 +12,10 @@ import type {
 } from '@/lib/mountain-weather/snow-types';
 import { findStation } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
+import { observationAgeMinutes } from '@/lib/mountain-weather/station-scalars';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
+import type { MeasuredSnowBinding } from '@/lib/mountain-weather/snow-types';
+import { findSnowDepthStationConfig } from '@/lib/mountain-weather/snow-depth-stations';
 
 const OBSERVER_STALE_MS = 36 * 60 * 60 * 1000;
 const NOHRSC_STALE_MS = 8 * 24 * 60 * 60 * 1000;
@@ -38,6 +41,14 @@ function operatorForReading(reading: MeasuredStation): { operator: string; relay
       return { operator: reading.name.replace(/\s*\(observer\)\s*$/i, ''), relay: 'IEM (relay)' };
     case 'NYSM':
       return { operator: 'New York State Mesonet', relay: null };
+    case 'NOHRSC':
+      return { operator: 'NOHRSC', relay: null };
+    case 'COCORAHS':
+      return { operator: 'CoCoRaHS', relay: null };
+    case 'NRCS':
+      return { operator: 'USDA NRCS SCAN', relay: null };
+    case 'NWS_HYD':
+      return { operator: 'NWS Burlington', relay: null };
     default:
       return { operator: reading.name, relay: null };
   }
@@ -108,6 +119,7 @@ export function snowGroundFromLive(
   const ids = new Set([
     ...stations.atPlace.map((s) => s.station.id),
     ...stations.observers.map((s) => s.station.id),
+    ...stations.snowDepthNear.map((s) => s.station.id),
     ...(stations.closestInElevation ? [stations.closestInElevation.station.id] : []),
     ...(stations.nearest ? [stations.nearest.station.id] : []),
   ]);
@@ -138,9 +150,53 @@ export function snowGroundFromLive(
       elevationDiffFt,
       observedAt: reading.observedAt,
       observedAtEt: formatEt(reading.observedAt),
+      ageMinutes: reading.ageMinutes ?? observationAgeMinutes(reading.observedAt),
+      stale: reading.stale,
+      source: reading.source,
       fields,
       href,
       dedupeKey: `live:${stationId}:${reading.observedAt ?? 'na'}`,
+    });
+  }
+  return out;
+}
+
+export function snowGroundFromBindings(
+  place: MountainPlace,
+  stations: PlaceStations,
+  bindings: MeasuredSnowBinding[],
+  readings: Record<string, MeasuredStation>,
+  skipIds: Set<string>,
+): SnowGroundReading[] {
+  const out: SnowGroundReading[] = [];
+  for (const binding of bindings) {
+    if (skipIds.has(binding.stationId)) continue;
+    if (!findSnowDepthStationConfig(binding.stationId)) continue;
+    const reading = readings[binding.stationId];
+    if (!reading) continue;
+    if (!hasSnowSignal(reading, undefined)) continue;
+    const fields = fieldsFromMeasured(reading, undefined);
+    if (!fields.length) continue;
+    const { operator, relay } = operatorForReading(reading);
+    const { distanceMi, elevationDiffFt } = linkMeta(binding.stationId, stations, place);
+    const kind = reading.source === 'COCORAHS' || reading.observer ? 'manual' : 'measured';
+    out.push({
+      stationId: binding.stationId,
+      name: reading.name,
+      operator,
+      relay,
+      kind,
+      distanceMi: binding.distanceMi ?? distanceMi,
+      elevationFt: reading.elevationFt ?? binding.stationElevationFt,
+      elevationDiffFt: binding.elevationDiffFt ?? elevationDiffFt,
+      observedAt: reading.observedAt,
+      observedAtEt: formatEt(reading.observedAt),
+      ageMinutes: reading.ageMinutes ?? observationAgeMinutes(reading.observedAt),
+      stale: reading.stale,
+      source: reading.source,
+      fields,
+      href: stationPagePath(binding.stationId),
+      dedupeKey: `bind:${binding.stationId}:${reading.observedAt ?? 'na'}`,
     });
   }
   return out;
@@ -167,8 +223,11 @@ export function snowGroundFromNohrsc(measured: MeasuredSnowReport[], now = Date.
       elevationDiffFt: b.elevationDiffFt,
       observedAt: stale ? null : row.reportTimeUtc,
       observedAtEt: stale ? null : row.reportTimeEt,
+      ageMinutes: row.reportTimeUtc ? observationAgeMinutes(row.reportTimeUtc, now) : null,
+      stale,
+      source: b.source === 'COCORAHS' ? 'COCORAHS' : 'NOHRSC',
       fields,
-      href: 'https://www.nohrsc.noaa.gov/nsa/reports.html?region=Northeast&var=snowdepth',
+      href: stationPagePath(b.stationId),
       dedupeKey: row.dedupeKey,
     };
   });
@@ -193,8 +252,11 @@ export function snowGroundFromScan(place: MountainPlace, scan: NrcsScanReading[]
       elevationDiffFt,
       observedAt: row.observedAt,
       observedAtEt: formatEt(row.observedAt),
+      ageMinutes: observationAgeMinutes(row.observedAt),
+      stale: observationAgeMinutes(row.observedAt) === null || (observationAgeMinutes(row.observedAt) ?? 999) > 3 * 60,
+      source: 'NRCS',
       fields,
-      href: row.config.siteUrl,
+      href: stationPagePath(`SCAN-${row.config.sitenum}`),
       dedupeKey: `scan:${row.config.sitenum}:${row.observedAt ?? 'na'}`,
     };
   });
@@ -227,6 +289,9 @@ export function observerPlaceholders(
         elevationDiffFt: link.stationLowerByFt !== null ? -link.stationLowerByFt : null,
         observedAt: age <= OBSERVER_STALE_MS ? observedAt : null,
         observedAtEt: age <= OBSERVER_STALE_MS ? formatEt(observedAt) : null,
+        ageMinutes: observedAt ? Math.round(age / 60_000) : null,
+        stale: age > OBSERVER_STALE_MS,
+        source: 'OBSERVER',
         fields: [{ label: 'Snow report', value: note, element: 'unknown' as const }],
         href: entry?.coop ? coopPageUrl(entry.coop.network, entry.coop.id) : stationPagePath(link.station.id),
         dedupeKey: `obs-empty:${link.station.id}`,
