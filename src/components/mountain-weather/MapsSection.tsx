@@ -100,7 +100,7 @@ export function MapsSection({ data, place }: MapsSectionProps) {
         <MountainWeatherPlacesMap
           pins={data.pins ?? []}
           alertMap={alertBundle}
-          focus={place ? { lat: place.lat, lon: place.lon, zoom: 9 } : null}
+          focus={place ? { lat: place.lat, lng: place.lng, zoom: 9 } : null}
         />
       </section>
 

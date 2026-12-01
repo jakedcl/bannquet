@@ -79,7 +79,7 @@ function placePoints(places: FishingMapPlace[], kind: FreshwaterKind) {
       if (place.kind !== kind) return [];
       return [{
         type: 'Feature' as const,
-        geometry: { type: 'Point' as const, coordinates: [place.lon, place.lat] },
+        geometry: { type: 'Point' as const, coordinates: [place.lng, place.lat] },
         properties: {
           id: place.id,
           kind: place.kind,

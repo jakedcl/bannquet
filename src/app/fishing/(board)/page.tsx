@@ -28,7 +28,7 @@ import {
   MARINE_REGS_SOURCE,
   openSpecies,
 } from '@/lib/fishing/marine-regs';
-import { DEFAULT_TIDE_STATION } from '@/lib/fishing/tide-stations';
+import { resolveSaltwaterPlace, saltwaterConditionsHref } from '@/lib/fishing/tide-stations';
 import { loadTides, nextExtreme, type TideSet } from '@/lib/fishing/tides';
 import { loadActualStocking } from '@/lib/fishing/stocking';
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
@@ -51,14 +51,16 @@ function pillClass(on: boolean): string {
 export default async function FishingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ site?: string }>;
+  searchParams: Promise<{ site?: string; station?: string }>;
 }) {
-  const site = (await searchParams).site;
+  const query = await searchParams;
+  const site = query.site;
   if (site && /^\d+$/.test(site)) redirect(`/fishing/${site}`);
 
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
-  const station = DEFAULT_TIDE_STATION;
+  const station = resolveSaltwaterPlace(query.station);
+  const saltwaterBoardHref = saltwaterConditionsHref(station);
   const begin = easternDate(now);
   const sky = skyFor(station.lat, station.lon, now);
   const trout = troutStreamStatus(begin);
@@ -129,7 +131,7 @@ export default async function FishingPage({
         <Card title="Where to go" padded={false}>
           <ListGroup bare>
             <ListRow
-              href="/fishing/saltwater"
+              href={saltwaterBoardHref}
               title="Saltwater"
               subtitle="Tide stations, water temperature, wind, marine forecast, coastal GIS places, and eat-safe advisories"
             />
@@ -201,7 +203,7 @@ export default async function FishingPage({
             )}
           </div>
           <p className="mt-3 text-sm">
-            <Link href="/fishing/saltwater" className="font-bold underline">
+            <Link href={saltwaterBoardHref} className="font-bold underline">
               Full saltwater dashboard
             </Link>
           </p>
@@ -238,7 +240,7 @@ export default async function FishingPage({
               ))}
             </ul>
           </DashboardWindow>
-          <DashboardWindow title="Saltwater in season" href="/fishing/saltwater#in-season">
+          <DashboardWindow title="Saltwater in season" href={`${saltwaterBoardHref}#in-season`}>
             {inSeason.length === 0 ? <p className="text-sm">Nothing open.</p> : null}
             <ul className="space-y-1">
               {inSeason.slice(0, 8).map((row) => (
@@ -291,11 +293,11 @@ export default async function FishingPage({
             </a>
           </p>
           <p className="mt-3 text-sm">
-            <Link href="/fishing/saltwater#in-season" className="font-bold underline">
+            <Link href={`${saltwaterBoardHref}#in-season`} className="font-bold underline">
               Full in-season table
             </Link>
             {' · '}
-            <Link href="/fishing/saltwater" className="font-bold underline">
+            <Link href={saltwaterBoardHref} className="font-bold underline">
               Eat-safe fish advisories
             </Link>
           </p>
@@ -314,7 +316,7 @@ export default async function FishingPage({
             ))}
           </ul>
           <p className="mt-3 text-sm">
-            <Link href="/fishing/saltwater" className="font-bold underline">
+            <Link href={saltwaterBoardHref} className="font-bold underline">
               Coastal places table and more shore pages
             </Link>
           </p>

@@ -17,7 +17,7 @@ export function PlaceFactsSection({ place, stateName, sectionTitle }: { place: M
     ['Section', `${sectionTitle}, ${stateName}`],
     ['Elevation', place.elevationFt != null ? `${place.elevationFt.toLocaleString('en-US')} ft` : '—'],
     ['NWS office that forecasts here', OFFICE_NAME[place.office] ? `${OFFICE_NAME[place.office]} (${place.office})` : place.office],
-    ['Coordinates', `${place.lat.toFixed(4)}, ${place.lon.toFixed(4)}`],
+    ['Coordinates', `${place.lat.toFixed(4)}, ${place.lng.toFixed(4)}`],
   ];
   return (
     <CollapsibleSection title="Place facts" subtitle="From Bannquet's list of places">

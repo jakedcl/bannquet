@@ -68,7 +68,7 @@ async function loadPlacePin(
     ...glance,
     placeId: place.id,
     lat: place.lat,
-    lon: place.lon,
+    lng: place.lng,
   };
 }
 
@@ -90,7 +90,7 @@ async function loadSharedLayers(
             mapsHub: true,
             place: {
               lat: place.lat,
-              lon: place.lon,
+              lng: place.lng,
               office: place.office,
               state: stateCode,
             },

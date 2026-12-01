@@ -27,8 +27,11 @@ export type WebcamPlaceLink = {
   atPlace: boolean;
 };
 
-/** Pin from the first station id that has a location; elevation from the webcam, else the station. */
+/** Pin from explicit lat/lon in config, else the first station id that has a location. */
 export function webcamPosition(webcam: WebcamDef): WebcamPosition | null {
+  if (webcam.lat != null && webcam.lon != null) {
+    return { lat: webcam.lat, lon: webcam.lon, elevationFt: webcam.elevationFt };
+  }
   for (const stationId of webcam.stationIds) {
     const loc = stationLocation(stationId);
     if (!loc) continue;
@@ -49,7 +52,7 @@ function webcamLinksForPlace(place: PlacePoint, pool: WebcamDef[]): WebcamPlaceL
   for (const webcam of pool) {
     const pos = webcamPosition(webcam);
     if (!pos) continue;
-    const distanceMi = Math.round(milesBetween(place.lat, place.lon, pos.lat, pos.lon) * 10) / 10;
+    const distanceMi = Math.round(milesBetween(place.lat, place.lng, pos.lat, pos.lon) * 10) / 10;
     if (distanceMi > radiusMi()) continue;
     const gap = place.elevationFt !== null && pos.elevationFt !== null ? place.elevationFt - pos.elevationFt : null;
     const atPlace = distanceMi <= RULES.atPlace.miles && gap !== null && Math.abs(gap) <= RULES.atPlace.feet;
@@ -119,7 +122,7 @@ export function webcamsForPlaceWithPoint(placeId: string): WebcamDef[] {
   if (!catalog) return explicitWebcamsForPlace(placeId);
   const place: PlacePoint = {
     lat: catalog.lat,
-    lon: catalog.lon,
+    lng: catalog.lng,
     elevationFt: catalog.elevationFt,
     isBase: catalog.isBase,
   };

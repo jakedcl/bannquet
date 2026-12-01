@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Builds config/mountain-weather/places.json from the approved 90-place list
- * plus coordinates from config/weather-regions.json and peak-finder tiles.
+ * plus coordinates from place-coordinates.json, existing places.json, and peak-finder tiles.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -112,18 +112,23 @@ function parsePlanRows(text) {
   return out;
 }
 
-function loadLegacySpots() {
-  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/weather-regions.json'), 'utf8'));
+function loadExistingPlaceCoords() {
+  const placesPath = path.join(ROOT, 'config/mountain-weather/places.json');
+  if (!fs.existsSync(placesPath)) return new Map();
+  const raw = JSON.parse(fs.readFileSync(placesPath, 'utf8'));
   const map = new Map();
-  for (const region of raw.regions) {
-    for (const section of region.sections) {
-      for (const spot of section.spots) {
-        map.set(spot.name.toLowerCase(), {
-          lat: spot.lat,
-          lon: spot.lon,
-          elevationFt: spot.elevation,
-          id: spot.id,
-        });
+  for (const state of raw.states ?? []) {
+    for (const section of state.sections ?? []) {
+      for (const place of section.places ?? []) {
+        if (typeof place.lat !== 'number' || typeof place.lon !== 'number') continue;
+        const row = {
+          lat: place.lat,
+          lon: place.lon,
+          elevationFt: place.elevationFt ?? null,
+          id: place.id,
+        };
+        map.set(place.name.toLowerCase(), row);
+        if (place.id) map.set(place.id, row);
       }
     }
   }
@@ -164,7 +169,7 @@ function loadResolvedCoords() {
   return map;
 }
 
-function lookupCoords(name, legacy, peaks, resolved) {
+function lookupCoords(name, existingPlaces, peaks, resolved) {
   const key = slugify(name);
   if (resolved.has(key)) {
     const hit = resolved.get(key);
@@ -173,9 +178,13 @@ function lookupCoords(name, legacy, peaks, resolved) {
   if (COORD_OVERRIDES[key]) return { ...COORD_OVERRIDES[key], id: normalizePlaceId(key) };
 
   const plain = cleanName(name).toLowerCase();
-  if (legacy.has(plain)) {
-    const leg = legacy.get(plain);
-    return { ...leg, id: normalizePlaceId(leg.id ?? key) };
+  if (existingPlaces.has(plain)) {
+    const hit = existingPlaces.get(plain);
+    return { ...hit, id: normalizePlaceId(hit.id ?? key) };
+  }
+  if (existingPlaces.has(key)) {
+    const hit = existingPlaces.get(key);
+    return { ...hit, id: normalizePlaceId(hit.id ?? key) };
   }
 
   const aliases = {
@@ -185,6 +194,7 @@ function lookupCoords(name, legacy, peaks, resolved) {
     'tannersville (town)': 'tannersville',
     'manchester (town)': 'manchester',
     'gunks ridge (crag)': 'gunks ridge',
+    "gunks ridge": 'gunks ridge',
     'thacher state park (park)': 'thacher state park',
     'keene valley (valley)': 'keene valley',
     'pinkham notch (notch)': 'pinkham notch',
@@ -196,9 +206,9 @@ function lookupCoords(name, legacy, peaks, resolved) {
     'monadnock mountain (vt)': 'monadnock mountain',
   };
   const search = aliases[plain] ?? plain;
-  if (legacy.has(search)) {
-    const leg = legacy.get(search);
-    return { ...leg, id: normalizePlaceId(leg.id ?? key) };
+  if (existingPlaces.has(search)) {
+    const hit = existingPlaces.get(search);
+    return { ...hit, id: normalizePlaceId(hit.id ?? key) };
   }
   if (peaks.has(search)) {
     const hit = peaks.get(search);
@@ -222,7 +232,7 @@ function main() {
   if (rows.length !== 90) {
     throw new Error(`Expected 90 places, got ${rows.length}`);
   }
-  const legacy = loadLegacySpots();
+  const existingPlaces = loadExistingPlaceCoords();
   const peaks = loadPeakIndex();
   const resolved = loadResolvedCoords();
 
@@ -230,7 +240,7 @@ function main() {
   const missing = [];
 
   for (const row of rows) {
-    const coords = lookupCoords(row.name, legacy, peaks, resolved);
+    const coords = lookupCoords(row.name, existingPlaces, peaks, resolved);
     if (!coords) {
       missing.push(row.name);
       continue;

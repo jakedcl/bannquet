@@ -15,7 +15,7 @@ export type ProductCoverage =
 
 export type OfficialMapPlaceContext = {
   lat: number;
-  lon: number;
+  lng: number;
   office: string;
   state: string;
 };
@@ -34,9 +34,9 @@ export function placeGeoFlags(ctx: OfficialMapPlaceContext) {
   return {
     state,
     officeErh: isErhWfo(ctx.office.toUpperCase()),
-    inNdfdNortheast: inBbox(ctx.lat, ctx.lon, ndfd),
-    inGoesNe: inBbox(ctx.lat, ctx.lon, goes),
-    inWpcNe: inBbox(ctx.lat, ctx.lon, wpc),
+    inNdfdNortheast: inBbox(ctx.lat, ctx.lng, ndfd),
+    inGoesNe: inBbox(ctx.lat, ctx.lng, goes),
+    inWpcNe: inBbox(ctx.lat, ctx.lng, wpc),
     inNerfc: (regions.nerfcStates as string[]).includes(state),
     inMaine: state === 'me',
     inVermont: state === 'vt',
