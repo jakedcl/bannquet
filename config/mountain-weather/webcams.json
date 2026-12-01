@@ -1,5 +1,5 @@
 {
-  "note": "Hand-kept. Each webcam is its own object, linked to places and stations. Ingest first (sourceId readers), then embed URL, else link. See docs/internal/webcams.md.",
+  "note": "Hand-kept. Each webcam is its own object, linked to places and stations. Explicit placeIds include a webcam; excludePlaceIds block dynamic links; dynamic false skips distance matching. See docs/internal/webcams.md.",
   "webcams": {
     "whiteface-summit-timelapse": {
       "name": "Whiteface summit camera (timelapse)",
@@ -27,7 +27,8 @@
       "elevationFt": 3900,
       "about": "Camera on a snow stake near the top of Lincoln Peak. The resort reads the stake by eye and clears it around 7 AM. It sends no temperature or wind.",
       "placeIds": [],
-      "stationIds": []
+      "stationIds": [],
+      "dynamic": false
     },
     "sugarbush-mid-stake": {
       "name": "Sugarbush mid-mountain snow stake camera",
@@ -40,7 +41,8 @@
       "elevationFt": 3125,
       "about": "Camera on a snow stake at mid-mountain on Lincoln Peak. The resort reads the stake by eye and clears it around 7 AM. It sends no temperature or wind.",
       "placeIds": [],
-      "stationIds": []
+      "stationIds": [],
+      "dynamic": false
     },
     "nys-mesonet-camera-viewer": {
       "name": "NYS Mesonet camera viewer",
@@ -54,7 +56,8 @@
       "elevationFt": null,
       "about": "Multi-panel looper for site cameras at NYS Mesonet stations across the state.",
       "placeIds": [],
-      "stationIds": []
+      "stationIds": [],
+      "dynamic": false
     },
     "nysm-wfmb-cam": {
       "name": "Whiteface Mountain base camera",
@@ -123,7 +126,8 @@
       "elevationFt": null,
       "about": "View our live streaming and still-image weather webcams located on Mount Washington in New Hampshire and surrounding mountains.",
       "placeIds": ["mount-washington"],
-      "stationIds": []
+      "stationIds": [],
+      "dynamic": false
     },
     "mwo-observation-deck": {
       "name": "Observatory Deck Webcam",
@@ -282,7 +286,8 @@
       "elevationFt": null,
       "about": "State DOT road cameras in Vermont, New Hampshire and Maine. Locations come from the 511 map, not from Bannquet.",
       "placeIds": [],
-      "stationIds": []
+      "stationIds": [],
+      "dynamic": false
     }
   }
 }
