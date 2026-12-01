@@ -79,6 +79,11 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
               subtitle="Every live weather station: summits, mountainsides, towns and resorts"
             />
             <ListRow
+              href="/weather/webcams"
+              title="Webcams"
+              subtitle="Summit and road cameras linked to places and stations — mostly links, embed only where allowed"
+            />
+            <ListRow
               href="/weather/snow"
               title="Snow"
               subtitle="Chance of snow, snow cover and avalanche forecasts"

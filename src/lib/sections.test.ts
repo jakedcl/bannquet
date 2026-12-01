@@ -167,7 +167,7 @@ test('weather sub-pages back up one level', () => {
 test('the menu reaches every section and its sub-pages', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   for (const href of [
-    '/', '/weather', '/weather/extremes', '/weather/stations', '/weather/snow', '/weather/snow/avalanche',
+    '/', '/weather', '/weather/extremes', '/weather/stations', '/weather/webcams', '/weather/snow', '/weather/snow/avalanche',
     '/weather/maps', '/peak-finder', '/map', '/peaks', '/fishing', '/fishing/freshwater', '/fishing/saltwater',
     '/fishing/stocking', '/community', '/photos', '/posts', '/chat', '/members',
   ]) {

@@ -5,6 +5,8 @@ import { FIELD_GROUPS, type StationField } from '@/lib/mountain-weather/station-
 import { elapsedText, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import { stationLocation, stationWithoutLocationReason } from '@/lib/mountain-weather/station-locations';
 import type { StationPageData } from '@/lib/mountain-weather/station-snapshot';
+import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
+import { webcamsForStation, webcamPagePath } from '@/lib/mountain-weather/webcams';
 
 const STALE_AFTER_MINUTES = 120;
 /** Observers report once a day, so a report is not "old" until it is more than a day and a half. */
@@ -37,7 +39,12 @@ function readable(text: string): string {
 /** Everything a source sends about one station, grouped, with the raw response underneath. */
 export function StationView({ data }: { data: StationPageData }) {
   const { entry, parsed, raw, error, ageMinutes: age } = data;
-  const sourceUrl = data.camera?.url ?? (entry.slug ? `https://ambientweather.net/devices/public/${entry.slug}` : entry.shareId ? `https://www.weatherlink.com/embeddablePage/show/${entry.shareId}/summary` : undefined);
+  const sourceUrl = entry.slug
+    ? `https://ambientweather.net/devices/public/${entry.slug}`
+    : entry.shareId
+      ? `https://www.weatherlink.com/embeddablePage/show/${entry.shareId}/summary`
+      : undefined;
+  const stationWebcams = webcamsForStation(entry.id);
   const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl, state: entry.state });
   const location = stationLocation(entry.id);
   const noLocation = location ? null : stationWithoutLocationReason(entry.id);
@@ -88,18 +95,28 @@ export function StationView({ data }: { data: StationPageData }) {
 
       {entry.source === 'ASRC' && error ? <Notice>{ASRC_NOTE}</Notice> : null}
 
-      {data.camera ? (
-        <Card title="A camera, not a weather station">
-          <p className="text-sm">{data.camera.about}</p>
-          <p className="mt-3 text-sm">
-            <a href={data.camera.url} target="_blank" rel="noopener noreferrer" className="font-bold underline">
-              See the camera on the resort&apos;s site
-            </a>
-          </p>
+      {stationWebcams.length > 0 ? (
+        <Card title="Cameras at this station">
+          <ul className="divide-y divide-hairline text-sm">
+            {stationWebcams.map((webcam) => (
+              <li key={webcam.id} className="py-2 first:pt-0 last:pb-0">
+                <p className="font-bold">
+                  <a href={webcamPagePath(webcam.id)} className="underline">
+                    {webcam.name}
+                  </a>
+                </p>
+                <p className="text-caption text-ink-2">
+                  {webcamKindLabel(webcam.kind)} · {webcam.operator}
+                  {webcam.hostCredit ? ` · ${webcam.hostCredit}` : ''}
+                </p>
+                <p className="mt-1 text-caption text-ink-2">{webcam.about}</p>
+              </li>
+            ))}
+          </ul>
         </Card>
       ) : null}
 
-      {parsed && !data.camera && age === null && !error && entry.source === 'RESORT' ? (
+      {parsed && age === null && !error && entry.source === 'RESORT' ? (
         <Notice>The resort does not say when this temperature was taken, so it is shown without an age and never counts in the live extremes.</Notice>
       ) : null}
 

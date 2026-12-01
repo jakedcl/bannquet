@@ -1,8 +1,15 @@
 import { loadMountainConditionsReport, type MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import { stationsForPlace, stationIdsToRead, type PlacePoint, type PlaceStations } from '@/lib/mountain-weather/place-stations';
-import { stationBindingForPlace } from '@/lib/mountain-weather/station-bindings';
-import { readAscrWhitefaceTimelapse, type AscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
+import { readAscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
+import type { AscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
+import { webcamsForPlace, type WebcamDef } from '@/lib/mountain-weather/webcams';
+
+export type PlaceWebcamLive = {
+  webcam: WebcamDef;
+  /** Set when the webcam embeds a cached source (today: Whiteface timelapse MP4). */
+  media: SourceResult<AscrWhitefaceTimelapse> | null;
+};
 
 export type PlaceLiveData = {
   /** Which stations this place shows, and how far and how much higher or lower each is. */
@@ -11,9 +18,13 @@ export type PlaceLiveData = {
   readings: Record<string, MeasuredStation>;
   /** Sources that did not answer at all (for example the whole Mount Washington Observatory mesonet). */
   unavailable: string[];
-  /** Whiteface summit timelapse (UAlbany), for the four places that show it. Moves to webcams later. */
-  whitefaceTimelapse: SourceResult<AscrWhitefaceTimelapse> | null;
+  webcams: PlaceWebcamLive[];
 };
+
+async function loadWebcamMedia(webcam: WebcamDef): Promise<PlaceWebcamLive['media']> {
+  if (webcam.sourceId === 'uasrc-whiteface-timelapse') return readAscrWhitefaceTimelapse();
+  return null;
+}
 
 /**
  * Everything the Live tab shows for a place. The stations are matched by place-stations.ts; their readings come from
@@ -21,12 +32,16 @@ export type PlaceLiveData = {
  */
 export async function readPlaceLive(place: PlacePoint & { id: string }): Promise<PlaceLiveData> {
   const stations = stationsForPlace(place);
-  const wantsTimelapse = stationBindingForPlace(place.id)?.asrcTimelapse === true;
-  const [report, whitefaceTimelapse] = await Promise.all([
+  const placeWebcams = webcamsForPlace(place.id);
+  const [report, ...mediaResults] = await Promise.all([
     loadMountainConditionsReport({ only: new Set(stationIdsToRead(stations)) }),
-    wantsTimelapse ? readAscrWhitefaceTimelapse() : Promise.resolve(null),
+    ...placeWebcams.map((w) => loadWebcamMedia(w)),
   ]);
   const readings: Record<string, MeasuredStation> = {};
   for (const reading of report.stations) readings[reading.stationId] = reading;
-  return { stations, readings, unavailable: report.unavailable, whitefaceTimelapse };
+  const webcams: PlaceWebcamLive[] = placeWebcams.map((webcam, i) => ({
+    webcam,
+    media: webcam.presentation === 'embed-mp4' ? mediaResults[i] ?? null : null,
+  }));
+  return { stations, readings, unavailable: report.unavailable, webcams };
 }

@@ -19,7 +19,7 @@ const sourceOf = (row: ExtremeStation) => stationSourceLink(row);
 /** Stations run by a ski resort (Saddleback, Mad River Glen, Killington, Sugarbush) share one filter; the Source column still names which. */
 const isResortRun = (row: ExtremeStation) => row.source === 'WEATHERLINK' || row.source === 'AMBIENT' || row.source === 'RESORT';
 
-const TYPE_ORDER: Record<string, number> = { Summit: 0, Mountainside: 1, Airport: 2, 'Weather station': 3, Road: 4, Camera: 5 };
+const TYPE_ORDER: Record<string, number> = { Summit: 0, Mountainside: 1, Airport: 2, 'Weather station': 3, Road: 4 };
 
 /** A plain number from a station, or a dash when it sent none. */
 const plain = (row: ExtremeStation, value: number | null | undefined) => dim(row, value == null ? '—' : String(value));
@@ -47,8 +47,6 @@ const stationColumn: DataColumn<ExtremeStation> = {
         <span className="block text-xs text-ink-2">
           {row.ageMinutes == null ? 'Observer: no report yet, fills in when it reports' : 'Observer: a person reports once a day'}
         </span>
-      ) : row.tag === 'Camera' ? (
-        <span className="block text-xs text-ink-2">Camera only: no readings</span>
       ) : row.undated ? (
         <span className="block text-xs text-ink-2">The source gives no time for this reading</span>
       ) : null}

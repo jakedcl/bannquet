@@ -100,7 +100,18 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
       {hasMrg || hasResortPage ? (
         <p className="text-xs text-ink-2">
           {hasMrg ? "Mad River Glen's stations are the resort's own public Ambient Weather stations. " : ''}
-          {hasResortPage ? 'Killington temperatures are read from the resort\'s mountain report page and carry no time stamp, so they never count in the numbers above. Snow stake cameras have no readings.' : ''}
+          {hasResortPage ? (
+            <>
+              Killington temperatures are read from the resort&apos;s mountain report page and carry no time stamp, so they never count in the numbers above.{' '}
+              Snow stake cameras are on the{' '}
+              <Link href="/weather/webcams" className="font-bold underline">
+                Webcams
+              </Link>{' '}
+              page, not Stations.
+            </>
+          ) : (
+            ''
+          )}
         </p>
       ) : null}
 

@@ -10,7 +10,7 @@ import roadJson from '../../../config/mountain-weather/road-stations.json';
  */
 
 /** Summit: on the summit. Mountainside: on a mountain, below the top. Airport and Weather station: towns, bases and valleys. Road: a state road weather station beside a highway. */
-export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station' | 'Road' | 'Camera';
+export type StationTag = 'Summit' | 'Mountainside' | 'Airport' | 'Weather station' | 'Road';
 
 /** Who the reading comes from: NWS, the Mount Washington Observatory mesonet (MWO), the New York State Mesonet (NYSM), the UAlbany Whiteface observatory (ASRC), or a public WeatherLink page (WEATHERLINK). COMPASS is a state DOT road weather station read through New England Compass. */
 export type ConditionsSource = 'NWS' | 'MWO' | 'NYSM' | 'ASRC' | 'WEATHERLINK' | 'AMBIENT' | 'RESORT' | 'OBSERVER' | 'COMPASS';
@@ -37,7 +37,6 @@ type Config = {
   weatherLink: Record<string, { shareId: string; name: string; tag: StationTag; state: string }>;
   ambient: Record<string, { slug: string; name: string; tag: StationTag; state: string }>;
   killington: Record<string, { resortName: string; name: string; tag: StationTag; state: string; elevationFt: number }>;
-  cameras: Record<string, { name: string; state: string; elevationFt: number; url: string; about: string }>;
   observers: Record<string, { coopId: string; network: string; name: string; tag: StationTag; state: string; elevationFt: number | null }>;
 };
 
@@ -166,11 +165,6 @@ export function roadStationConfigs(): Array<
     roadway: e.roadway,
     ...(e.nwsId ? { nwsId: e.nwsId } : {}),
   }));
-}
-
-/** Resort cameras that show a snow stake: no readings, but a page and a row of their own. */
-export function cameraStationConfigs(): Array<Pick<ConditionsStation, 'stationId' | 'name' | 'state' | 'elevationFt'> & { url: string; about: string }> {
-  return Object.entries(CONFIG.cameras).map(([stationId, entry]) => ({ stationId, ...entry }));
 }
 
 /** "Mount Washington · summit, 6,262 ft": a station described by what it is. */

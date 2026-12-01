@@ -223,7 +223,23 @@ export async function readPageSources(
       href: stationPagePath(link.station.id),
     });
   }
-  if (live.whitefaceTimelapse) rows.push(fromResult('live', 'asrc', 'Whiteface summit timelapse', null, 'University at Albany ASRC', live.whitefaceTimelapse, ''));
+  for (const row of live.webcams) {
+    if (row.media) {
+      rows.push(fromResult('live', `webcam-${row.webcam.id}`, row.webcam.name, null, row.webcam.operator, row.media, row.webcam.viewUrl));
+    } else {
+      rows.push({
+        key: `webcam-${row.webcam.id}`,
+        tab: 'live',
+        name: row.webcam.name,
+        product: 'Webcam (link only)',
+        org: row.webcam.operator,
+        status: 'link-only',
+        at: null,
+        expectedEveryHours: undefined,
+        href: row.webcam.viewUrl,
+      });
+    }
+  }
 
   // Snow tab
   for (const center of avalanche?.centers ?? []) {

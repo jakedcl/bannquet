@@ -18,8 +18,6 @@ export type StationPageData = {
   /** Minutes since the station's newest report, at the moment of loading. */
   ageMinutes: number | null;
   error: string | null;
-  /** A camera with no readings: shown as an explanation and a link. */
-  camera: { url: string; about: string } | null;
 };
 
 const readers = new Map<string, () => Promise<SourceResult<string>>>();
@@ -45,16 +43,6 @@ const NYSM_LIST = 'https://api.nysmesonet.org/meta/geoinfo/index.php/geojson/nys
 export async function loadStationPage(entry: StationEntry): Promise<StationPageData> {
   const id = entry.id;
   const raw: RawResponse[] = [];
-  if (entry.camera) {
-    return {
-      entry,
-      parsed: { observedAt: null, fields: [], details: [], ignored: [] },
-      raw,
-      ageMinutes: null,
-      error: null,
-      camera: entry.camera,
-    };
-  }
   let main: SourceResult<string>;
   let extraText: string | null = null;
 
@@ -110,7 +98,7 @@ export async function loadStationPage(entry: StationEntry): Promise<StationPageD
       const url = `https://mesonet.agron.iastate.edu/api/1/currents.json?network=${network}`;
       const feed = await cachedText(`coop-${network}`, url, 900, 'application/json');
       if (feed.status === 'error' || !feed.data) {
-        return { entry, parsed: null, raw, ageMinutes: null, error: feed.error ?? 'The observer feed did not answer.', camera: null };
+        return { entry, parsed: null, raw, ageMinutes: null, error: feed.error ?? 'The observer feed did not answer.' };
       }
       let row: Record<string, unknown> | undefined;
       try {
@@ -134,16 +122,15 @@ export async function loadStationPage(entry: StationEntry): Promise<StationPageD
           raw,
           ageMinutes: null,
           error: null,
-          camera: null,
         };
       }
       raw.push({ label: 'Latest report', url, text: JSON.stringify(row) });
       try {
         const parsed = parseStationResponse('OBSERVER', JSON.stringify(row));
         const ageMinutes = parsed.observedAt ? Math.max(0, Math.round((Date.now() - Date.parse(parsed.observedAt)) / 60_000)) : null;
-        return { entry, parsed, raw, ageMinutes, error: null, camera: null };
+        return { entry, parsed, raw, ageMinutes, error: null };
       } catch (err) {
-        return { entry, parsed: null, raw, ageMinutes: null, error: err instanceof Error ? err.message : 'The report could not be read.', camera: null };
+        return { entry, parsed: null, raw, ageMinutes: null, error: err instanceof Error ? err.message : 'The report could not be read.' };
       }
     }
     case 'AMBIENT': {
@@ -162,12 +149,12 @@ export async function loadStationPage(entry: StationEntry): Promise<StationPageD
         nwsUrl ? cachedText(`nws-${nwsId}`, nwsUrl, 300, 'application/geo+json') : Promise.resolve(null),
       ]);
       if (bundle.status === 'error' || !bundle.data) {
-        return { entry, parsed: null, raw, ageMinutes: null, error: bundle.error ?? 'New England Compass did not answer.', camera: null };
+        return { entry, parsed: null, raw, ageMinutes: null, error: bundle.error ?? 'New England Compass did not answer.' };
       }
       const xml = bundle.data.rawEss?.[entry.road?.compassId ?? ''];
       const record = bundle.data.stations.find((s) => s.id === entry.road?.compassId);
       if (!xml || !record) {
-        return { entry, parsed: null, raw, ageMinutes: null, error: 'New England Compass no longer lists this station.', camera: null };
+        return { entry, parsed: null, raw, ageMinutes: null, error: 'New England Compass no longer lists this station.' };
       }
       raw.push({ label: 'Station record (XML)', url: bundle.sourceUrl, text: xml });
       if (nws?.data && nwsUrl) raw.push({ label: 'Same station through NWS (fills gust, humidity and direction only)', url: nwsUrl, text: nws.data });
@@ -175,9 +162,9 @@ export async function loadStationPage(entry: StationEntry): Promise<StationPageD
       try {
         const parsed = parseCompassStation(xml, { observedAt: ts.instant?.toISOString() ?? null, nwsText: nws?.data ?? null });
         const ageMinutes = parsed.observedAt ? Math.max(0, Math.round((Date.now() - Date.parse(parsed.observedAt)) / 60_000)) : null;
-        return { entry, parsed, raw, ageMinutes, error: null, camera: null };
+        return { entry, parsed, raw, ageMinutes, error: null };
       } catch (err) {
-        return { entry, parsed: null, raw, ageMinutes: null, error: err instanceof Error ? err.message : 'The record could not be read.', camera: null };
+        return { entry, parsed: null, raw, ageMinutes: null, error: err instanceof Error ? err.message : 'The record could not be read.' };
       }
     }
     case 'RESORT': {
@@ -190,11 +177,11 @@ export async function loadStationPage(entry: StationEntry): Promise<StationPageD
         block = null;
       }
       if (block) raw.push({ label: "The resort page's temperature block", url, text: block });
-      if (!block) return { entry, parsed: null, raw, ageMinutes: null, error: page.error ?? 'The resort page no longer has its temperature block.', camera: null };
+      if (!block) return { entry, parsed: null, raw, ageMinutes: null, error: page.error ?? 'The resort page no longer has its temperature block.' };
       try {
-        return { entry, parsed: parseKillingtonStation(block, entry.resortName ?? ''), raw, ageMinutes: null, error: null, camera: null };
+        return { entry, parsed: parseKillingtonStation(block, entry.resortName ?? ''), raw, ageMinutes: null, error: null };
       } catch (err) {
-        return { entry, parsed: null, raw, ageMinutes: null, error: err instanceof Error ? err.message : 'The reading could not be read.', camera: null };
+        return { entry, parsed: null, raw, ageMinutes: null, error: err instanceof Error ? err.message : 'The reading could not be read.' };
       }
     }
     case 'ASRC': {
@@ -206,14 +193,14 @@ export async function loadStationPage(entry: StationEntry): Promise<StationPageD
   }
 
   if (main.status === 'error' || !main.data) {
-    return { entry, parsed: null, raw: raw.filter((r) => r.text), ageMinutes: null, error: main.error ?? 'The source did not answer.', camera: null };
+    return { entry, parsed: null, raw: raw.filter((r) => r.text), ageMinutes: null, error: main.error ?? 'The source did not answer.' };
   }
   try {
     const parsed = parseStationResponse(entry.source, main.data, extraText);
     const ageMinutes = parsed.observedAt ? Math.max(0, Math.round((Date.now() - Date.parse(parsed.observedAt)) / 60_000)) : null;
-    return { entry, parsed, raw, ageMinutes, error: null, camera: null };
+    return { entry, parsed, raw, ageMinutes, error: null };
   } catch (err) {
     // The raw response is still shown, so nothing is hidden when parsing fails.
-    return { entry, parsed: null, raw, ageMinutes: null, error: err instanceof Error ? err.message : 'The reading could not be read.', camera: null };
+    return { entry, parsed: null, raw, ageMinutes: null, error: err instanceof Error ? err.message : 'The reading could not be read.' };
   }
 }
