@@ -1,0 +1,1178 @@
+pin_id,name,type,lat,lng,elevation_ft,match_layer,distance_m,confidence,verdict
+0,No name,canoe_access_points,44.340283,-74.4279244,,,,none,not_on_map
+1,No name,canoe_access_points,44.3131371,-74.3612627,,,,none,not_on_map
+2,No name,canoe_access_points,44.3589178,-74.295759,,ny_fish:boat_launch,50.6,possible,uncertain
+3,No name,canoe_access_points,44.3591983,-74.2941467,,ny_fish:boat_launch,84.4,possible,uncertain
+4,No name,canoe_access_points,44.324651,-74.4093949,,,,none,not_on_map
+5,No name,canoe_access_points,44.3299367,-74.398241,,,,none,not_on_map
+6,No name,canoe_access_points,44.3615732,-74.3031132,,,,none,not_on_map
+7,Moose Pond Hand Launch,canoe_access_points,44.378863,-74.0596639,,ny_fish:boat_launch,2.9,exact,on_map
+8,No name,canoe_access_points,44.36855,-74.3907224,,,,none,not_on_map
+9,No name,canoe_access_points,44.3691353,-74.3910301,,,,none,not_on_map
+10,Lake Colby Hand Launch,canoe_access_points,44.3486694,-74.1453542,,,,none,not_on_map
+11,No name,canoe_access_points,44.3123186,-74.3784397,,,,none,not_on_map
+12,No name,canoe_access_points,44.3118724,-74.3849155,,,,none,not_on_map
+13,No name,canoe_access_points,44.3047636,-74.3996797,,ny_fish:boat_launch,98.9,possible,uncertain
+14,No name,canoe_access_points,44.3097655,-74.3791523,,,,none,not_on_map
+15,Axton Landing Hand Launch,canoe_access_points,44.2035397,-74.326871,,ny_fish:boat_launch,26.6,likely,on_map
+16,Little Clear Pond Hand Launch,canoe_access_points,44.3558485,-74.2918012,,ny_fish:boat_launch,58.6,likely,on_map
+17,No name,canoe_access_points,44.3379881,-74.3437572,,,,none,not_on_map
+18,No name,canoe_access_points,44.336887,-74.3447526,,,,none,not_on_map
+19,No name,canoe_access_points,44.3242777,-74.3531598,,,,none,not_on_map
+20,No name,canoe_access_points,44.3246119,-74.3526366,,,,none,not_on_map
+21,No name,canoe_access_points,44.326142,-74.3620329,,,,none,not_on_map
+22,No name,canoe_access_points,44.3255993,-74.3610557,,,,none,not_on_map
+23,No name,canoe_access_points,44.3279761,-74.360453,,,,none,not_on_map
+24,No name,canoe_access_points,44.3281985,-74.3592668,,,,none,not_on_map
+25,No name,canoe_access_points,44.3361435,-74.3485531,,,,none,not_on_map
+26,No name,canoe_access_points,44.3360394,-74.3471691,,,,none,not_on_map
+27,No name,canoe_access_points,44.3138705,-74.358527,,,,none,not_on_map
+28,Follensby Clear Pond Hand Launch #1,canoe_access_points,44.3197489,-74.3359283,,ny_fish:boat_launch,74.8,likely,on_map
+29,Follensby Clear Pond Hand Launch #2,canoe_access_points,44.3105604,-74.3468937,,,,none,not_on_map
+30,No name,canoe_access_points,44.3394261,-74.3461524,,,,none,not_on_map
+31,No name,canoe_access_points,44.3476582,-74.401656,,,,none,not_on_map
+32,Floodwood Pond Hand Launch,canoe_access_points,44.3386485,-74.4051092,,ny_fish:boat_launch,62.9,likely,on_map
+33,No name,canoe_access_points,44.3234746,-74.4102506,,,,none,not_on_map
+34,The Dock,canoe_access_points,44.4339218,-74.2702489,,,,none,not_on_map
+35,No name,canoe_access_points,44.365925,-74.3902804,,,,none,not_on_map
+36,No name,canoe_access_points,44.3625616,-74.4049618,,,,none,not_on_map
+37,Mirror Lake Hand Launch,canoe_access_points,44.2962659,-73.9776016,,ny_fish:boat_launch,96.6,possible,uncertain
+38,No name,canoe_access_points,44.3478493,-74.4174884,,,,none,not_on_map
+39,No name,canoe_access_points,44.3606452,-74.4090389,,,,none,not_on_map
+40,No name,canoe_access_points,44.2534524,-74.2909299,,,,none,not_on_map
+41,Indian Carry Hand Launch (Upper Saranac Lake),canoe_access_points,44.238796,-74.3149721,,,,none,not_on_map
+42,No name,canoe_access_points,44.323868,-74.1310699,,,,none,not_on_map
+43,No name,canoe_access_points,44.3253162,-74.1329364,,,,none,not_on_map
+44,No name,canoe_access_points,44.3695515,-74.406947,,,,none,not_on_map
+45,No name,canoe_access_points,44.3700652,-74.411089,,,,none,not_on_map
+46,No name,canoe_access_points,44.3953903,-74.2698388,,,,none,not_on_map
+47,Ampersand Bay Hand Launch,canoe_access_points,44.3257843,-74.1549761,,ny_fish:boat_launch,10.3,exact,on_map
+48,Hoel Pond Hand Launch,canoe_access_points,44.3477591,-74.3441185,,ny_fish:boat_launch,98.2,possible,uncertain
+49,East Pine Pond Hand Launch,canoe_access_points,44.3395478,-74.4120906,,,,none,not_on_map
+50,No name,canoe_access_points,44.3380856,-74.4244274,,,,none,not_on_map
+51,No name,canoe_access_points,44.3385231,-74.4235496,,,,none,not_on_map
+52,Polliwog Pond Hand Launch,canoe_access_points,44.3399386,-74.351258,,ny_fish:boat_launch,28.4,likely,on_map
+53,South Creek Hand Launch (Middle Saranac Lake),canoe_access_points,44.2444788,-74.2690475,,ny_fish:boat_launch,25.6,likely,on_map
+54,No name,canoe_access_points,44.3294761,-74.1513448,,,,none,not_on_map
+55,No name,canoe_access_points,44.3239381,-74.4154309,,,,none,not_on_map
+56,No name,canoe_access_points,44.3237849,-74.4153809,,,,none,not_on_map
+57,Cloudspin Lounge and Deli,food,44.3538598,-73.8619522,,,,none,low_value_poi
+58,Lookout Cafe,food,44.3537584,-73.8618935,,,,none,low_value_poi
+59,Base Lodge Food Court,food,44.3538705,-73.8618135,,,,none,low_value_poi
+60,Mr. Mike's Pizza,food,44.2807261,-73.9815468,,,,none,low_value_poi
+61,Noon Mark Diner,food,44.1885845,-73.7861321,,,,none,low_value_poi
+62,Little Italy,food,44.3238348,-74.1248952,,,,none,low_value_poi
+63,King's Corner,food,44.046032,-73.5049341,,,,none,low_value_poi
+64,KANU,food,44.2971791,-74.0104559,,,,none,low_value_poi
+65,Cafe Rustica,food,44.2943475,-74.0101443,,,,none,low_value_poi
+66,The Cottage,food,44.2934591,-73.9824297,,,,none,low_value_poi
+67,The View,food,44.2938354,-73.9826229,,,,none,low_value_poi
+68,Smoke Signals,food,44.2884894,-73.9851059,,,,none,low_value_poi
+69,Bazzi's Pizza,food,44.2868785,-73.9853205,,,,none,low_value_poi
+70,Players Sports Bar & Grill,food,44.2914615,-73.984835,,,,none,low_value_poi
+71,Generations,food,44.2866922,-73.9849852,,,,none,low_value_poi
+72,China City,food,44.2909374,-73.9848672,,,,none,low_value_poi
+73,Emma's Lake Placid Creamery,food,44.2877867,-73.9851247,,,,none,low_value_poi
+74,"the breakfast club, etc.",food,44.2905553,-73.984953,,,,none,low_value_poi
+75,Delta Blue,food,44.2873796,-73.9853446,,,,none,low_value_poi
+76,Jimmy's 21 Restorante,food,44.2907723,-73.9849101,,,,none,low_value_poi
+77,Black Bear Restaurant,food,44.2913233,-73.9848269,,,,none,low_value_poi
+78,The Cabin Grill,food,44.2874891,-73.9853473,,,,none,low_value_poi
+79,The Dancing Bears,food,44.2914711,-73.9851703,,,,none,low_value_poi
+80,Soulshine Bagel,food,44.2872587,-73.9853446,,,,none,low_value_poi
+81,Milano,food,44.2883339,-73.985468,,,,none,low_value_poi
+82,Hunan Oshaka,food,44.2830824,-73.9834805,,,,none,low_value_poi
+83,Aki,food,44.2812389,-73.9820588,,,,none,low_value_poi
+84,Downtown Diner,food,44.2810316,-73.9818926,,,,none,low_value_poi
+85,Starbucks,food,44.2883166,-73.9853956,,,,none,low_value_poi
+86,Farmhouse Cafe,food,44.281184,-73.9820059,,,,none,low_value_poi
+87,Guido's Pizzeria,food,44.2236438,-74.4644358,,,,none,low_value_poi
+88,River View Cafe,food,44.3476049,-73.876802,,,,none,low_value_poi
+89,Origin Coffee Co.,food,44.3266939,-74.1316251,,,,none,low_value_poi
+90,Dack Shack,food,44.2955701,-73.9979823,,,,none,low_value_poi
+91,Ere's Pizza Ristorante,food,44.2902698,-73.984849,,,,none,low_value_poi
+92,Mountain Pass Lodge Café,food,44.2185171,-73.9225753,,,,none,low_value_poi
+93,The Pickled Pig,food,44.2836276,-73.9841239,,,,none,low_value_poi
+94,A-1 Buffet and Sushi,food,44.3131629,-74.1181488,,,,none,low_value_poi
+95,Casa del Sol,food,44.3141675,-74.118387,,,,none,low_value_poi
+96,Blue Line Brewery,food,44.3132246,-74.1163135,,,,none,low_value_poi
+97,Heritage Indian Grill,food,44.2974472,-73.9999579,,,,none,low_value_poi
+98,West Shore BBQ,food,44.296781,-74.0083395,,,,none,low_value_poi
+99,Anne's Crepes,food,44.3281001,-74.131852,,,,none,low_value_poi
+100,Our Plates,food,44.3270821,-74.1314838,,,,none,low_value_poi
+101,Owl's Nest Pizza Parlor,food,44.3258401,-74.1319828,,,,none,low_value_poi
+102,China Jade,food,44.326173,-74.1318641,,,,none,low_value_poi
+103,Uno Mas,food,44.2948762,-73.9971577,,,,none,low_value_poi
+104,No name,food,44.4424323,-73.6718912,,,,none,low_value_poi
+105,lake placid lodge,food,44.309298,-74.002451,,,,none,low_value_poi
+106,lake placid club boat house,food,44.287918,-73.979345,,,,none,low_value_poi
+107,the cottage,food,44.293318,-73.983238,,,,none,low_value_poi
+108,lisa g's,food,44.277717,-73.982238,,,,none,low_value_poi
+109,big mountain deli and crêperie,food,44.289032,-73.985198,,,,none,low_value_poi
+110,liquids and solids at the handlebar,food,44.277442,-73.982151,,,,none,low_value_poi
+111,jimmy's 21,food,44.290711,-73.984738,,,,none,low_value_poi
+112,generations,food,44.286671,-73.984989,,,,none,low_value_poi
+113,wiseguys sports bar & grille,food,44.281705,-73.98283,,,,none,low_value_poi
+114,the pickled pig,food,44.283713,-73.984124,,,,none,low_value_poi
+115,top of the park,food,44.29148,-73.984833,,,,none,low_value_poi
+116,downtown diner,food,44.281278,-73.981951,,,,none,low_value_poi
+117,high falls gorge,food,44.34755,-73.87692,,,,none,low_value_poi
+118,lakeview deli,food,44.323849,-74.12549,,,,none,low_value_poi
+119,upstairs grill,food,44.28838,-73.98549,,,,none,low_value_poi
+120,ray brook brewhouse,food,44.298908,-74.076366,,,,none,low_value_poi
+121,pizza hut,food,44.312903,-74.117352,,,,none,low_value_poi
+122,cornell maple program,food,44.255205,-73.983065,,,,none,low_value_poi
+123,subway,food,44.284521,-73.984051,,,,none,low_value_poi
+124,quality inn on lake placid,food,44.295985,-73.996546,,,,none,low_value_poi
+125,mcdonald's,food,44.312925,-74.11627,,,,none,low_value_poi
+126,Mount Marcy,peaks,44.113,-73.923,5344,peak_finder,60.1,likely,on_map
+127,Algonquin Peak,peaks,44.144,-73.987,5114,challenge:adk46,47.4,exact,on_map
+128,Haystack Mountain,peaks,44.106,-73.901,4960,challenge:adk46,28.4,exact,on_map
+129,Mount Skylight,peaks,44.099,-73.931,4926,peak_finder,47.3,exact,on_map
+130,Whiteface Mountain,peaks,44.366,-73.903,4867,weather:place,13.7,exact,on_map
+131,Dix Mountain,peaks,44.0824,-73.7867,4857,challenge:adk46,9.1,exact,on_map
+132,Gray Peak,peaks,44.111,-73.935,4840,challenge:adk46,81.5,likely,on_map
+133,Iroquois Peak,peaks,44.137,-73.999,4840,challenge:adk46,60.3,likely,on_map
+134,Basin Mountain,peaks,44.121,-73.887,4827,peak_finder,45.7,exact,on_map
+135,Gothics Mountain,peaks,44.128,-73.858,4736,challenge:adk46,52.5,likely,on_map
+136,Mount Colden,peaks,44.127,-73.96,4714,challenge:adk46,7.4,exact,on_map
+137,Giant Mountain,peaks,44.1613,-73.7204,4627,challenge:adk46,12.8,exact,on_map
+138,Nippletop Mountain,peaks,44.089,-73.816,4620,peak_finder,24.0,exact,on_map
+139,Santanoni Peak,peaks,44.082,-74.131,4607,weather:place,33.4,exact,on_map
+140,Redfield Peak,peaks,44.095,-73.95,4606,challenge:adk46,20.4,exact,on_map
+141,Wright Peak,peaks,44.152,-73.981,4580,challenge:adk46,102.1,possible,uncertain
+142,Saddleback Mountain,peaks,44.126,-73.875,4515,peak_finder,45.2,exact,on_map
+143,Panther Peak,peaks,44.098,-74.133,4442,challenge:adk46,74.7,likely,on_map
+144,Tabletop Mountain,peaks,44.1406,-73.9164,4427,challenge:adk46,7.1,exact,on_map
+145,Rocky Peak Ridge,peaks,44.1544,-73.7055,4420,challenge:adk46,6.0,exact,on_map
+146,Macomb Mountain,peaks,44.052,-73.781,4405,challenge:adk46,63.7,likely,on_map
+147,Armstrong Mountain,peaks,44.1346,-73.8497,4400,peak_finder,13.7,exact,on_map
+148,Hough Peak,peaks,44.069,-73.778,4400,peak_finder,57.8,likely,on_map
+149,Seward Mountain,peaks,44.1598,-74.1993,4361,peak_finder,0.0,exact,on_map
+150,Mount Marshall,peaks,44.1276,-74.0118,4360,challenge:adk46,44.5,exact,on_map
+151,Allen Mountain,peaks,44.0709,-73.9399,4340,peak_finder,13.7,exact,on_map
+152,Big Slide Mountain,peaks,44.1823,-73.8704,4240,challenge:adk46,35.2,exact,on_map
+153,Esther Mountain,peaks,44.3872,-73.8899,4240,challenge:adk46,4.9,exact,on_map
+154,Upper Wolfjaw Mountain,peaks,44.1404,-73.8453,4185,peak_finder,0.0,exact,on_map
+155,Lower Wolfjaw Mountain,peaks,44.1484,-73.8326,4175,challenge:adk46,22.7,exact,on_map
+156,Street Mountain,peaks,44.17943,-74.02696,4166,peak_finder,4.6,exact,on_map
+157,Phelps Mountain,peaks,44.157,-73.921,4161,challenge:adk46,40.6,exact,on_map
+158,Donaldson Mountain,peaks,44.154,-74.2116,4140,challenge:adk46,13.2,exact,on_map
+159,Seymour Mountain,peaks,44.158,-74.1726,4120,challenge:adk46,12.2,exact,on_map
+160,Sawteeth Mountain,peaks,44.1139,-73.8504,4100,challenge:adk46,59.5,likely,on_map
+161,Cascade Mountain,peaks,44.2187,-73.8601,4098,weather:place,0.0,exact,on_map
+162,South Dix Mountain,peaks,44.0601,-73.7743,4060,challenge:adk46,11.8,exact,on_map
+163,Porter Mountain,peaks,44.2124,-73.8538,4059,peak_finder,8.0,exact,on_map
+164,Mount Colvin,peaks,44.0939,-73.8343,4057,weather:place,26.4,exact,on_map
+165,Mount Emmons,peaks,44.1438,-74.2143,4040,challenge:adk46,7.4,exact,on_map
+166,Dial Mountain,peaks,44.1059,-73.796,4020,challenge:adk46,33.9,exact,on_map
+167,Grace Peak,peaks,44.0653,-73.7574,4012,challenge:adk46,5.7,exact,on_map
+168,Blake Peak,peaks,44.0813,-73.8445,3960,challenge:adk46,18.7,exact,on_map
+169,Cliff Mountain,peaks,44.1031,-73.9751,3960,peak_finder,22.2,exact,on_map
+170,Nye Mountain,peaks,44.1872,-74.02384,3895,peak_finder,3.2,exact,on_map
+171,Couchsachraga Peak,peaks,44.0955,-74.1603,3820,challenge:adk46,14.7,exact,on_map
+172,Calamity Lean-to,leantos,44.1129961,-73.9934875,,ny_dec:shelter,47.5,exact,on_map
+173,Flowed Lands Lean-to,leantos,44.1112152,-73.9918677,,ny_dec:shelter,47.7,likely,on_map
+174,Herbert Brook Lean-to,leantos,44.1176745,-73.9870732,,ny_dec:shelter,33.6,exact,on_map
+175,Cedar Point Lean-to,leantos,44.1197009,-73.9803251,,ny_dec:shelter,164.8,possible,uncertain
+176,Beaver Point Lean-to #1,leantos,44.1214695,-73.9832532,,ny_dec:shelter,102.5,possible,uncertain
+177,McMartin Lean-to,leantos,44.1192448,-73.9840899,,ny_dec:shelter,12.1,exact,on_map
+178,Lillian Brook Lean-to,leantos,44.0596927,-73.8091329,,ny_dec:shelter,117.6,possible,uncertain
+179,Henderson Lean-to,leantos,44.1108339,-74.059668,,ny_dec:shelter,109.4,possible,uncertain
+180,Orebed Brook Lean-to,leantos,44.1467207,-73.8628124,,ny_dec:shelter,45.7,exact,on_map
+181,Deer Brook Lean-to,leantos,44.1783475,-73.8343666,,ny_dec:shelter,68.2,likely,on_map
+182,Uphill Lean-to,leantos,44.1089937,-73.9618201,,ny_dec:shelter,37.0,exact,on_map
+183,Feldspar Lean-to,leantos,44.1144287,-73.9557156,,ny_dec:shelter,24.6,exact,on_map
+184,Opalescent Lean-to,leantos,44.1185252,-73.9839464,,ny_dec:shelter,17.2,likely,on_map
+185,Cold River Lean-to #4,leantos,44.0913521,-74.255757,,ny_dec:shelter,5.5,exact,on_map
+186,Ouluska lean-to,leantos,44.1202393,-74.1874695,,ny_dec:shelter,1.9,exact,on_map
+187,Boquet River Lean-to,leantos,44.107803,-73.7749352,,ny_dec:shelter,69.5,possible,uncertain
+188,Giant Mountain Lean-to,leantos,44.1752571,-73.717599,,,,none,not_on_map
+189,Ward Brook Lean-to,leantos,44.176846,-74.17053,,,,none,not_on_map
+190,Blueberry Lean-to,leantos,44.182738,-74.1847108,,,,none,not_on_map
+191,Kagel Lean-to,leantos,44.1489033,-73.9555974,,ny_dec:shelter,58.4,likely,on_map
+192,Avalanche Camp Lean-to,leantos,44.1448767,-73.9555061,,ny_dec:shelter,60.4,likely,on_map
+193,Howard Lean-to,leantos,44.1618107,-73.8558225,,ny_dec:shelter,18.2,exact,on_map
+194,Bushnell Falls Lean-to #1,leantos,44.1453462,-73.8843044,,ny_dec:shelter,83.8,likely,on_map
+195,Bushnell Falls Lean-to #2,leantos,44.1417294,-73.8851767,,,,none,not_on_map
+196,Slant Rock Lean-to,leantos,44.1275511,-73.9000332,,,,none,not_on_map
+197,Wolf Jaw Lean-to,leantos,44.1544932,-73.8502356,,ny_dec:shelter,90.3,likely,on_map
+198,Santanoni Lean-to,leantos,44.0994099,-74.1052969,,ny_dec:shelter,1.5,exact,on_map
+199,Henderson Lake Lean-to,leantos,44.1041994,-74.0673573,,ny_dec:shelter,35.3,exact,on_map
+200,Marcy Dam #2 Lean-to,leantos,44.1579969,-73.9510349,,ny_dec:shelter,45.8,exact,on_map
+201,Ed Hudowalski Lean-to,leantos,44.157322,-73.9543859,,ny_dec:shelter,79.6,possible,uncertain
+202,Marcy Dam #5 Lean-to,leantos,44.1586772,-73.9523979,,ny_dec:shelter,3.7,exact,on_map
+203,Cooper Kiln Pond Lean-to,leantos,44.4244661,-73.8485889,,ny_dec:shelter,10.0,exact,on_map
+204,Gulf Brook Lean-to,leantos,44.2525105,-73.7156974,,ny_dec:shelter,195.0,possible,uncertain
+205,Beisemeyer Lean-to,leantos,44.2600334,-73.7119206,,ny_dec:shelter,171.0,possible,uncertain
+206,Klondike Notch Lean-to,leantos,44.1701955,-73.9046424,,ny_dec:shelter,65.1,likely,on_map
+207,Slide Brook Lean-to,leantos,44.0447549,-73.8055408,,ny_dec:shelter,73.5,likely,on_map
+208,Crandall Lean-to,leantos,44.1584848,-73.8611024,,,,none,not_on_map
+209,Livingston Point Lean-To,leantos,44.1131786,-73.9890057,,ny_dec:shelter,21.9,exact,on_map
+210,Griffin Lean-to,leantos,44.1079708,-73.9917088,,ny_dec:shelter,47.4,exact,on_map
+211,Cold River Lean-to #3,leantos,44.0911943,-74.2582789,,ny_dec:shelter,59.2,likely,on_map
+212,Moose Island Lean-to,leantos,44.3324631,-73.9568442,,ny_dec:shelter,20.3,likely,on_map
+213,Whiteface Brook Lean-to,leantos,44.3453766,-73.9273734,,ny_dec:shelter,163.3,possible,uncertain
+214,Phelps Brook Lean-to,leantos,44.1620181,-73.9476986,,,,none,not_on_map
+215,Myers Lean-To,leantos,44.1594701,-73.8604896,,,,none,not_on_map
+216,Goodwin Lean-To,leantos,44.1594809,-73.8600386,,,,none,not_on_map
+217,Boreas Ponds Lean-To,leantos,44.0100767,-73.9357527,,ny_dec:shelter,10.7,exact,on_map
+218,Moose Pond Stream Lean-to #1,leantos,44.0795884,-74.2388908,,ny_dec:shelter,4.0,exact,on_map
+219,Moose Pond Stream Lean-to #2,leantos,44.079732,-74.2390124,,ny_dec:shelter,16.0,exact,on_map
+220,Calkins Brook Lean-to #2,leantos,44.1328126,-74.283466,,ny_dec:shelter,68.5,likely,on_map
+221,Calkins Brook Lean-to #1,leantos,44.1327491,-74.2834941,,ny_dec:shelter,61.6,likely,on_map
+222,Marcy Brook Lean-to,leantos,44.1435983,-73.9522931,,ny_dec:shelter,235.6,none,not_on_map
+223,Northern Lean-tos,leantos,44.1276924,-74.1537492,,,,none,not_on_map
+224,Ampersand Mountain,peaks,44.2345608,-74.2027329,3353,peak_finder,5.1,exact,on_map
+225,Mount Adams,peaks,44.0869511,-74.0255728,3520,peak_finder,5.9,exact,on_map
+226,Alec La Mountain Mountain,peaks,44.4497704,-73.5384688,1187,peak_finder,4.1,exact,on_map
+227,Alford Mountain,peaks,44.2303299,-74.1173774,2624,peak_finder,3.8,exact,on_map
+228,Mount Alton,peaks,44.3717139,-73.9662589,3195,peak_finder,3.6,exact,on_map
+229,Mount Andrew,peaks,44.0564482,-74.093483,3080,peak_finder,5.5,exact,on_map
+230,Armstrong Mountain,peaks,44.0736649,-73.5667953,2027,peak_finder,3.9,exact,on_map
+231,Arnold Mountain,peaks,44.3303257,-73.6637482,2798,peak_finder,4.8,exact,on_map
+232,Avalanche Mountain,peaks,44.1361639,-73.9695903,3809,peak_finder,4.1,exact,on_map
+233,Bailey Mountain,peaks,44.4483806,-73.6637499,961,peak_finder,4.5,exact,on_map
+234,Baker Mountain,peaks,44.3350506,-74.1034871,2440,peak_finder,5.6,exact,on_map
+235,Bald Mountain,peaks,44.4067146,-73.6204147,2116,peak_finder,2.0,exact,on_map
+236,Bald Peak,peaks,44.0042223,-73.5654046,2312,peak_finder,2.5,exact,on_map
+237,Bald Peak,peaks,44.1597731,-73.6654114,3018,peak_finder,3.1,exact,on_map
+238,Bald Peak,peaks,44.3128262,-73.6268024,2312,peak_finder,2.9,exact,on_map
+239,Baldface Mountain,peaks,44.4264374,-73.527357,2208,peak_finder,5.4,exact,on_map
+240,Baldwin Hill,peaks,44.3847694,-73.9195905,3228,peak_finder,3.5,exact,on_map
+241,Baldwin Mountain,peaks,44.0067294,-74.1809861,2831,peak_finder,3.5,exact,on_map
+242,Barber Mountain,peaks,44.4256039,-73.5459686,2080,peak_finder,2.5,exact,on_map
+243,Barnett Mountain,peaks,44.3031053,-73.5087432,813,peak_finder,3.5,exact,on_map
+244,Barton Mountain,peaks,44.0972756,-73.5323504,1883,peak_finder,4.8,exact,on_map
+245,Bassett Mountain,peaks,44.373658,-73.7606961,1965,peak_finder,4.7,exact,on_map
+246,Baxter Mountain,peaks,44.2169927,-73.7648607,2424,peak_finder,3.2,exact,on_map
+247,Bay Pond Hill,peaks,44.4181139,-74.3776639,2404,peak_finder,3.3,exact,on_map
+248,Bear Cubby,peaks,44.2350476,-73.8534764,2385,peak_finder,5.6,exact,on_map
+249,Bear Den Mountain,peaks,44.1194964,-73.792915,3379,peak_finder,1.3,exact,on_map
+250,Bear Mountain,peaks,44.0506096,-73.7206881,2276,peak_finder,1.4,exact,on_map
+251,Beck-horn,peaks,44.0799112,-73.7850364,4773,peak_finder,3.2,exact,on_map
+252,Beech Hill,peaks,44.3531043,-73.5643012,1128,peak_finder,0.5,exact,on_map
+253,Beede Hill,peaks,44.243103,-73.7859735,1423,peak_finder,2.1,exact,on_map
+254,Belfry Mountain,peaks,44.0978311,-73.5476287,1850,peak_finder,4.1,exact,on_map
+255,Big Brook Hills,peaks,44.0156166,-74.453498,2303,peak_finder,1.9,exact,on_map
+256,Big Burn Mountain,peaks,44.309215,-74.0390402,2923,peak_finder,3.6,exact,on_map
+257,Big Church Mountain,peaks,44.3303267,-73.5690231,1532,peak_finder,3.5,exact,on_map
+258,Big Crow Mountain,peaks,44.2664362,-73.7401386,2811,peak_finder,5.1,exact,on_map
+259,Big Lawler Mountain,peaks,44.3267142,-73.6993047,2473,peak_finder,1.6,exact,on_map
+260,Big Slash Mountain,peaks,44.2772705,-73.6493025,2529,peak_finder,3.3,exact,on_map
+261,Big Spur Mountain,peaks,44.341716,-73.5206886,1220,peak_finder,2.0,exact,on_map
+262,Billy Mountain,peaks,44.3469937,-73.5120773,1164,peak_finder,1.9,exact,on_map
+263,Bissle Hill,peaks,44.2875472,-73.7384721,2427,peak_finder,5.7,exact,on_map
+264,Bitch Mountain,peaks,44.3656034,-73.6518039,2611,peak_finder,0.5,exact,on_map
+265,Black Ash Mountain,peaks,44.3478257,-73.6570816,2388,peak_finder,3.2,exact,on_map
+266,Black Mountain,peaks,44.2722691,-73.8665329,2956,peak_finder,4.3,exact,on_map
+267,Black Mountain,peaks,44.3881036,-73.6148588,2129,peak_finder,3.3,exact,on_map
+268,Blais Hill,peaks,44.2697722,-73.5081869,767,peak_finder,3.3,exact,on_map
+269,Blake Peak,peaks,44.0812841,-73.8449726,3976,peak_finder,2.8,exact,on_map
+270,Bloody Mountain,peaks,43.9928337,-73.619017,1879,peak_finder,4.0,exact,on_map
+271,Blue Hill,peaks,43.997278,-73.5742936,2057,peak_finder,2.5,exact,on_map
+272,Blue Mountain,peaks,44.3939363,-73.9745923,2641,peak_finder,4.1,exact,on_map
+273,Blueberry Mountain,peaks,44.0217287,-74.3543274,2604,peak_finder,3.9,exact,on_map
+274,Blueberry Mountain,peaks,44.2181039,-73.8159742,2896,peak_finder,2.1,exact,on_map
+275,Blueberry Mountain,peaks,44.3153265,-73.5976349,2116,peak_finder,4.0,exact,on_map
+276,Bluff Mountain,peaks,44.3392148,-73.6359697,2929,peak_finder,2.9,exact,on_map
+277,Boot Bay Mountain,peaks,44.2978339,-74.2504384,2500,peak_finder,4.9,exact,on_map
+278,Boreas Mountain,peaks,44.0031138,-73.8806937,3779,peak_finder,1.6,exact,on_map
+279,Brewster Mountain,peaks,44.3772733,-74.117376,2185,peak_finder,3.5,exact,on_map
+280,Brown Mountain,peaks,44.2622692,-73.829309,2103,peak_finder,3.5,exact,on_map
+281,Buck Mountain,peaks,44.0444987,-73.7148545,2103,peak_finder,3.6,exact,on_map
+282,Buck Mountain,peaks,44.0528383,-74.5326687,2391,peak_finder,4.9,exact,on_map
+283,Buck Mountain,peaks,44.0645057,-74.362662,2664,peak_finder,3.1,exact,on_map
+284,Buck Mountain,peaks,44.1633932,-74.4165547,2575,peak_finder,3.7,exact,on_map
+285,Burbank Mountain,peaks,44.4333812,-73.5948589,1286,peak_finder,3.9,exact,on_map
+286,Burnt Mountain,peaks,44.3928263,-73.5604128,1528,peak_finder,3.1,exact,on_map
+287,Burt Mountain,peaks,44.4256036,-73.5931921,1502,peak_finder,0.7,exact,on_map
+288,Calamity Mountain,peaks,44.1028328,-74.0043132,3605,peak_finder,3.8,exact,on_map
+289,Calkins Hill,peaks,44.356438,-73.5192999,1030,peak_finder,4.2,exact,on_map
+290,Camel Mountain,peaks,44.0158884,-73.7465213,2690,peak_finder,2.1,exact,on_map
+291,Camels Hump,peaks,44.0183884,-73.7498548,2782,peak_finder,3.8,exact,on_map
+292,Campbell Mountain,peaks,44.1594964,-73.5245738,1935,peak_finder,2.1,exact,on_map
+293,Carl Mountain,peaks,44.4050486,-73.5323567,2237,peak_finder,6.4,exact,on_map
+294,Carson Mountain,peaks,44.3147709,-73.5918014,2106,peak_finder,3.2,exact,on_map
+295,Cassidy Mountain,peaks,44.4511594,-73.5262463,1089,peak_finder,5.8,exact,on_map
+296,Cat Mountain,peaks,44.0308938,-74.530446,2191,peak_finder,3.7,exact,on_map
+297,Catamount Mountain,peaks,44.0547762,-73.6709646,1423,peak_finder,3.9,exact,on_map
+298,Cathedral Rocks,peaks,44.148662,-73.7945825,1679,peak_finder,4.5,exact,on_map
+299,Catlin Mountain,peaks,44.0161742,-74.2323778,2664,peak_finder,3.4,exact,on_map
+300,Cedar Hill,peaks,44.3622713,-73.5226335,1184,peak_finder,4.2,exact,on_map
+301,Chase Mountain,peaks,44.2417145,-73.7248599,3188,peak_finder,3.6,exact,on_map
+302,Cheney Cobble,peaks,44.0445021,-73.9648654,3674,peak_finder,2.8,exact,on_map
+303,Clark Mountain,peaks,44.418658,-73.734307,1564,peak_finder,4.7,exact,on_map
+304,Claybed Mountain,peaks,44.0083887,-73.6665188,1522,peak_finder,2.0,exact,on_map
+305,Clear Pond Mountain,peaks,43.9871454,-73.8222207,2532,peak_finder,5.3,exact,on_map
+306,Clements Mountain,peaks,44.3119915,-73.7465282,2565,peak_finder,2.4,exact,on_map
+307,Coal Dirt Hill,peaks,44.2722698,-73.7126378,2926,peak_finder,4.5,exact,on_map
+308,Cobble Hill,peaks,44.2931024,-73.9626483,2335,peak_finder,3.9,exact,on_map
+309,Cobble Hill,peaks,44.2031057,-73.6215223,1781,peak_finder,1.9,exact,on_map
+310,Mount Colburn,peaks,44.3208809,-74.0184836,2903,peak_finder,2.5,exact,on_map
+311,Colby Mountain,peaks,44.4344922,-73.6126372,1095,peak_finder,3.1,exact,on_map
+312,Corliss Mountain,peaks,44.2506028,-73.7634726,1742,peak_finder,2.2,exact,on_map
+313,Daby Mountain,peaks,44.3817145,-73.6437484,2043,peak_finder,4.2,exact,on_map
+314,Death Mountain,peaks,44.3211592,-73.6462476,2837,peak_finder,5.9,exact,on_map
+315,Deer Mountain,peaks,44.1428292,-73.6656888,2201,peak_finder,3.4,exact,on_map
+316,Deerfield Mountain,peaks,44.3917154,-73.5359677,2093,peak_finder,3.1,exact,on_map
+317,Dewey Mountain,peaks,44.3103302,-74.151545,2080,peak_finder,4.9,exact,on_map
+318,Dial Mountain,peaks,44.1061605,-73.796634,3986,peak_finder,5.2,exact,on_map
+319,Mount Inez,peaks,44.2556053,-73.5454101,1551,peak_finder,1.0,exact,on_map
+320,Dry Mountain,peaks,44.3672713,-73.5145778,1230,peak_finder,3.6,exact,on_map
+321,Dry Mountain,peaks,44.3889374,-73.5579127,1610,peak_finder,4.3,exact,on_map
+322,Eagle Eyrie,peaks,44.3525471,-73.9468138,2631,peak_finder,5.4,exact,on_map
+323,Eagle Mountain,peaks,44.3983816,-73.5787468,1256,peak_finder,4.2,exact,on_map
+324,East Hill,peaks,44.2636583,-73.7626394,1663,peak_finder,5.6,exact,on_map
+325,East Pond Mountain,peaks,44.3861704,-74.416277,2132,peak_finder,3.8,exact,on_map
+326,Ebenezer Mountain,peaks,44.3544914,-73.7734742,1981,peak_finder,2.3,exact,on_map
+327,Echo Mountain,peaks,44.0648915,-74.0656246,2201,peak_finder,2.2,exact,on_map
+328,Eisenglass Mountain,peaks,44.2656026,-73.8206976,1660,peak_finder,0.3,exact,on_map
+329,Ellis Mountain,peaks,44.4050478,-73.6318039,1824,peak_finder,5.3,exact,on_map
+330,Mount Fay,peaks,44.3136597,-73.6023572,2299,peak_finder,5.6,exact,on_map
+331,Feeder Mountain,peaks,44.080609,-73.634853,1650,peak_finder,3.9,exact,on_map
+332,First Burnt Hill,peaks,44.4514363,-73.910979,1916,peak_finder,4.4,exact,on_map
+333,Flat Mountain,peaks,44.2103264,-73.7448597,2142,peak_finder,4.4,exact,on_map
+334,Fleury Mountain,peaks,44.3267155,-73.574301,1568,peak_finder,1.7,exact,on_map
+335,Floodwood Mountain,peaks,44.3279049,-74.4498197,2280,peak_finder,1.7,exact,on_map
+336,Forge Mountain,peaks,44.3775486,-73.555968,1220,peak_finder,6.0,exact,on_map
+337,Frenyea Mountain,peaks,44.2819924,-73.6759701,2647,peak_finder,2.5,exact,on_map
+338,Garvey Hill,peaks,44.3625491,-73.5173556,1122,peak_finder,6.5,exact,on_map
+339,Mount Gilligan,peaks,44.136163,-73.6187428,1377,peak_finder,5.3,exact,on_map
+340,Golf Ground Hill,peaks,44.450325,-73.6731946,918,peak_finder,2.8,exact,on_map
+341,Gooseberry Mountain,peaks,44.0592287,-74.2418236,2440,peak_finder,3.7,exact,on_map
+342,Gooseberry Mountain,peaks,44.1374808,-73.8751591,3562,peak_finder,3.9,exact,on_map
+343,Grampus Lake Mountain,peaks,44.0411721,-74.4418313,2772,peak_finder,4.0,exact,on_map
+344,Green Hill,peaks,44.203384,-73.5537425,1492,peak_finder,3.8,exact,on_map
+345,Green Mountain,peaks,44.1822824,-73.7148289,3946,peak_finder,3.0,exact,on_map
+346,Greenough Mountain,peaks,44.0258882,-73.662908,1581,peak_finder,1.5,exact,on_map
+347,Greenwood Mountain,peaks,44.422548,-73.5959699,1502,peak_finder,5.8,exact,on_map
+348,Guideboard Hill,peaks,44.0142276,-74.0648694,2178,peak_finder,3.9,exact,on_map
+349,Hail Mountain,peaks,43.9892227,-73.6045722,2598,peak_finder,3.4,exact,on_map
+350,Hale Hill,peaks,44.3439375,-73.5884684,1620,peak_finder,4.9,exact,on_map
+351,Hall Hill,peaks,44.3656042,-73.564857,1197,peak_finder,3.4,exact,on_map
+352,Hamlin Mountain,peaks,44.4000468,-73.7554185,2112,peak_finder,5.4,exact,on_map
+353,Spruce Knob,peaks,44.4125468,-73.7440294,1223,peak_finder,5.7,exact,on_map
+354,Hardwood Hill,peaks,44.3431034,-73.6693041,2240,peak_finder,0.5,exact,on_map
+355,Harris Hill,peaks,44.0222773,-73.6004061,2208,peak_finder,2.6,exact,on_map
+356,Harrison Hill,peaks,44.3522696,-73.7012496,1220,peak_finder,5.2,exact,on_map
+357,Hatton Hill,peaks,44.4122695,-73.9307019,1971,peak_finder,3.4,exact,on_map
+358,Haystack Mountain,peaks,44.3206045,-74.0540407,2864,peak_finder,3.3,exact,on_map
+359,Haystack Mountain,peaks,44.4197698,-73.6479157,1407,peak_finder,3.6,exact,on_map
+360,Heaven Hill,peaks,44.2489356,-74.0034838,2401,peak_finder,4.2,exact,on_map
+361,Hedgehog Hill,peaks,43.9906176,-74.0890365,2053,peak_finder,3.5,exact,on_map
+362,Hedgehog Mountain,peaks,44.159495,-73.8109724,3375,peak_finder,2.3,exact,on_map
+363,Henderson Mountain,peaks,44.0978353,-74.0976509,3707,peak_finder,5.5,exact,on_map
+364,Hennessy Mountain,peaks,44.2997703,-74.0343179,2522,peak_finder,3.6,exact,on_map
+365,Hiccock Mountain,peaks,44.3506026,-73.8468101,1935,peak_finder,0.9,exact,on_map
+366,Hickory Mountain,peaks,44.2772722,-73.500409,1020,peak_finder,3.2,exact,on_map
+367,Hog Back Mountain,peaks,44.3456037,-73.6376366,2664,peak_finder,2.9,exact,on_map
+368,Hogback Mountain,peaks,44.443937,-73.5668027,1446,peak_finder,4.1,exact,on_map
+369,Holcomb Mountain,peaks,44.133385,-73.6706887,2309,peak_finder,1.9,exact,on_map
+370,Hood Mountain,peaks,44.2928275,-73.5170765,836,peak_finder,3.6,exact,on_map
+371,Hopkins Mountain,peaks,44.1834905,-73.7491652,3156,peak_finder,3.0,exact,on_map
+372,Howard Mountain,peaks,44.0606096,-73.6304079,1706,peak_finder,1.2,exact,on_map
+373,Howard Mountain,peaks,44.1583844,-73.8912539,3838,peak_finder,4.1,exact,on_map
+374,Hurricane Mountain,peaks,44.235326,-73.7106926,3677,peak_finder,3.0,exact,on_map
+375,Indian Head,peaks,44.1131082,-73.8209717,2667,peak_finder,2.4,exact,on_map
+376,Iron Mountain,peaks,44.1869947,-73.6429114,2414,peak_finder,1.1,exact,on_map
+377,Iron Mountain,peaks,44.3206161,-74.4848915,2473,peak_finder,1.9,exact,on_map
+378,Jay Mountain,peaks,44.3125477,-73.685693,3372,peak_finder,5.3,exact,on_map
+379,Mount Jo,peaks,44.1894242,-73.9673982,2877,peak_finder,2.7,exact,on_map
+380,Jug Mountain,peaks,44.0214439,-73.7109649,1732,peak_finder,5.6,exact,on_map
+381,Jug Mountain,peaks,44.3708811,-73.6481928,2434,peak_finder,2.2,exact,on_map
+382,Kempshall Mountain,peaks,44.0236734,-74.3271041,3349,peak_finder,3.0,exact,on_map
+383,Kilburn Mountain,peaks,44.3028247,-73.8818114,3877,peak_finder,2.9,exact,on_map
+384,Kiln Mountain,peaks,44.3411599,-73.5665232,1095,peak_finder,4.8,exact,on_map
+385,Kiln Mountain,peaks,44.4044929,-73.5520795,1706,peak_finder,1.8,exact,on_map
+386,Knapp Hill,peaks,44.408103,-73.9590361,2332,peak_finder,2.9,exact,on_map
+387,Knob Lock Mountain,peaks,44.2003271,-73.7073583,3152,peak_finder,36.7,exact,on_map
+388,Landing Hill,peaks,44.0108955,-74.3609942,2234,peak_finder,0.7,exact,on_map
+389,Laramore Mountain,peaks,44.2258813,-73.8501427,3307,peak_finder,4.0,exact,on_map
+390,Lesperance Mountain,peaks,44.3222709,-73.5856902,1745,peak_finder,3.3,exact,on_map
+391,Lightning Hill,peaks,44.0303344,-73.8604157,2775,peak_finder,4.0,exact,on_map
+392,Limekiln Mountain,peaks,44.2536595,-73.6551357,2916,peak_finder,5.3,exact,on_map
+393,Lincoln Mountain,peaks,44.3647699,-73.662082,2342,peak_finder,3.6,exact,on_map
+394,Little Bluff Mountain,peaks,44.3392149,-73.6284695,2447,peak_finder,2.9,exact,on_map
+395,Little Burn Mountain,peaks,44.3039375,-74.0482073,2335,peak_finder,4.2,exact,on_map
+396,Little Church Mountain,peaks,44.3322711,-73.5673565,1332,peak_finder,4.7,exact,on_map
+397,Little Crow Mountain,peaks,44.2650472,-73.7479165,2568,peak_finder,5.4,exact,on_map
+398,Little Deerfield Mountain,peaks,44.3936598,-73.5287453,1847,peak_finder,5.7,exact,on_map
+399,Little Far Mountain,peaks,44.0167218,-73.714576,1755,peak_finder,3.1,exact,on_map
+400,Little Fay Mountain,peaks,44.311993,-73.6018016,2106,peak_finder,0.8,exact,on_map
+401,Little Haystack,peaks,44.1105357,-73.9005799,4662,peak_finder,4.3,exact,on_map
+402,Little John Mountain,peaks,44.3044924,-74.0315399,2821,peak_finder,3.3,exact,on_map
+403,Little Lawler Mountain,peaks,44.3336586,-73.6951381,1912,peak_finder,5.5,exact,on_map
+404,Little McKenzie Mountain,peaks,44.3392163,-74.0740413,2473,peak_finder,3.8,exact,on_map
+405,Little Mount Discovery,peaks,44.2567166,-73.5281873,836,peak_finder,2.1,exact,on_map
+406,Little Mountain,peaks,44.4250478,-73.6151372,1282,peak_finder,6.1,exact,on_map
+407,Little Nippletop,peaks,44.0853327,-73.9201422,3713,peak_finder,5.0,exact,on_map
+408,Little Porter Mountain,peaks,44.2005298,-73.8276306,2778,peak_finder,4.1,exact,on_map
+409,Little Raven Hill,peaks,44.2314392,-73.5340203,1391,peak_finder,4.6,exact,on_map
+410,Little Santanoni Mountain,peaks,44.0731156,-74.1670981,3471,peak_finder,1.7,exact,on_map
+411,Little Slash Mountain,peaks,44.278104,-73.6412468,2440,peak_finder,3.8,exact,on_map
+412,Little Spur Mountain,peaks,44.3300493,-73.5276331,889,peak_finder,6.1,exact,on_map
+413,Little Whiteface Mountain,peaks,44.3559226,-73.8919093,3645,peak_finder,2.6,exact,on_map
+414,Lock Mountain,peaks,44.0081111,-73.5920722,2063,peak_finder,2.5,exact,on_map
+415,Long Pond Mountain,peaks,44.3795872,-74.4075669,2345,peak_finder,3.0,exact,on_map
+416,Long Tom Mountain,peaks,44.397548,-73.6137478,2099,peak_finder,6.6,exact,on_map
+417,Lookout Mountain,peaks,44.3778249,-73.887645,4074,peak_finder,4.5,exact,on_map
+418,MacNaughton Mountain,peaks,44.1397768,-74.064317,3982,peak_finder,267.3,possible,uncertain
+419,Makomis Mountain,peaks,44.0881087,-73.6640207,1633,peak_finder,1.9,exact,on_map
+420,Marble Mountain,peaks,44.3846466,-73.8617476,2732,peak_finder,6.4,exact,on_map
+421,Marsh Pond Mountain,peaks,43.9870011,-73.776522,2326,peak_finder,1.8,exact,on_map
+422,Marshall Mountain,peaks,44.2986608,-73.5129098,935,peak_finder,4.4,exact,on_map
+423,McCray Mountain,peaks,44.3758818,-73.5759686,1217,peak_finder,3.2,exact,on_map
+424,McDonnel Mountain,peaks,44.0803332,-73.9340315,3937,peak_finder,4.5,exact,on_map
+425,McGuire Mountain,peaks,44.4175485,-73.5329125,2178,peak_finder,5.5,exact,on_map
+426,McKenzie Mountain,peaks,44.3362345,-74.0321668,3822,peak_finder,4.7,exact,on_map
+427,Mile Square Mountain,peaks,44.008111,-73.6520739,1745,peak_finder,2.4,exact,on_map
+428,Moose Mountain,peaks,44.0350619,-74.1957097,2988,peak_finder,4.3,exact,on_map
+429,Moose Mountain,peaks,44.0442237,-73.92153,2700,peak_finder,3.6,exact,on_map
+430,Morgan Mountain,peaks,44.4186582,-73.8593108,3444,peak_finder,4.7,exact,on_map
+431,Moriah Pond Mountain,peaks,44.0561653,-73.610685,1837,peak_finder,4.0,exact,on_map
+432,Morris Hill,peaks,44.4072695,-73.9376466,2007,peak_finder,5.0,exact,on_map
+433,Mount Morris,peaks,44.1595046,-74.475168,3116,peak_finder,2.6,exact,on_map
+434,Mosquito Pond Hill,peaks,44.0336721,-74.4476648,2440,peak_finder,4.2,exact,on_map
+435,Mud Pond Mountain,peaks,44.0358944,-74.4337753,2395,peak_finder,2.1,exact,on_map
+436,Negro Hill,peaks,44.1383853,-73.6090203,1482,peak_finder,2.3,exact,on_map
+437,Niagara Mountain,peaks,44.0014449,-73.7656884,2995,peak_finder,5.1,exact,on_map
+438,Nippletop Mountain,peaks,43.9922782,-73.7526322,2952,peak_finder,3.5,exact,on_map
+439,Noble Mountain,peaks,44.1306072,-73.6995784,2923,peak_finder,1.9,exact,on_map
+440,Noonmark Mountain,peaks,44.1285077,-73.7724994,3471,peak_finder,0.9,exact,on_map
+441,North River Mountains,peaks,44.0178377,-74.009589,2883,peak_finder,4.3,exact,on_map
+442,Notch Mountain,peaks,44.4064374,-73.5412459,2073,peak_finder,5.5,exact,on_map
+443,Nubble,peaks,44.1464397,-73.7443024,2742,peak_finder,4.4,exact,on_map
+444,Oak Hill,peaks,44.1792173,-73.6370778,1791,peak_finder,2.6,exact,on_map
+445,Oak Hill,peaks,44.2111596,-73.7654161,1781,peak_finder,4.7,exact,on_map
+446,Oak Hill,peaks,44.3050488,-73.5859677,1384,peak_finder,6.0,exact,on_map
+447,Oak Hill,peaks,44.3528269,-73.5234667,1020,peak_finder,4.0,exact,on_map
+448,Oak Hill,peaks,44.3567153,-73.5759683,1489,peak_finder,3.0,exact,on_map
+449,Oak Hill,peaks,44.3903248,-73.7276398,1227,peak_finder,4.2,exact,on_map
+450,Old Far Mountain,peaks,44.0158885,-73.7237429,2339,peak_finder,3.7,exact,on_map
+451,Old Rang Mountain,peaks,44.4158818,-73.5370793,2276,peak_finder,2.6,exact,on_map
+452,Ore Bed Mountain,peaks,44.4308813,-73.5859698,1062,peak_finder,3.2,exact,on_map
+453,Otis Mountain,peaks,44.184773,-73.6001324,1118,peak_finder,4.0,exact,on_map
+454,Owls Head,peaks,44.2486582,-73.8220864,2057,peak_finder,4.8,exact,on_map
+455,Owls Head,peaks,44.3883806,-73.9720923,2601,peak_finder,2.2,exact,on_map
+456,Owls Head Lookout,peaks,44.1894944,-73.6690234,2493,peak_finder,2.0,exact,on_map
+457,Owls Head Mountain,peaks,44.2544914,-73.813475,1683,peak_finder,2.2,exact,on_map
+458,Peacock Mountain,peaks,44.2256035,-73.9995941,2532,peak_finder,0.6,exact,on_map
+459,Peaked Mountain,peaks,44.2656034,-73.6993039,3221,peak_finder,0.5,exact,on_map
+460,Perkett Mountain,peaks,44.3633818,-73.5770795,1532,peak_finder,2.6,exact,on_map
+461,Perkett Mountain,peaks,44.4461595,-73.5165236,1223,peak_finder,4.9,exact,on_map
+462,Pigback Mountain,peaks,44.4386592,-73.5654137,1358,peak_finder,4.7,exact,on_map
+463,Pigeon Roost,peaks,44.3808806,-73.9709812,2755,peak_finder,2.6,exact,on_map
+464,Pine Hill,peaks,44.3514364,-73.6895826,1437,peak_finder,4.3,exact,on_map
+465,Pine Mountain,peaks,44.3383803,-73.8243092,2066,peak_finder,2.3,exact,on_map
+466,Pinnacle,peaks,44.0583887,-73.8640277,3346,peak_finder,2.5,exact,on_map
+467,Mount Pisgah,peaks,44.3408848,-74.1279324,2083,peak_finder,3.1,exact,on_map
+468,Pitchoff Mountain,peaks,44.222271,-73.6951362,2755,peak_finder,4.3,exact,on_map
+469,Pitchoff Mountain,peaks,44.2375474,-73.8776443,3497,peak_finder,6.3,exact,on_map
+470,Platt Hill,peaks,44.0478396,-74.3271046,2188,peak_finder,4.4,exact,on_map
+471,Plymouth Rock,peaks,44.2561681,-74.2807181,1545,peak_finder,3.8,exact,on_map
+472,Pokamoonshine Mountain,peaks,44.401715,-73.51319,2162,peak_finder,1.8,exact,on_map
+473,Pond Mountain,peaks,44.3842153,-73.5551348,1450,peak_finder,3.2,exact,on_map
+474,Popple Hill,peaks,44.0758902,-74.0226468,2828,peak_finder,3.9,exact,on_map
+475,Potter Hill,peaks,44.0672759,-73.6687426,1587,peak_finder,4.3,exact,on_map
+476,Quaker Mountain,peaks,44.3792137,-73.80792,1545,peak_finder,2.2,exact,on_map
+477,Ragged Mountain,peaks,44.4306031,-73.6473603,1295,peak_finder,3.2,exact,on_map
+478,Rattlesnake Knob,peaks,44.3569914,-73.777641,1873,peak_finder,3.4,exact,on_map
+479,Rattlesnake Mountain,peaks,44.2506052,-73.5534658,1263,peak_finder,2.8,exact,on_map
+480,Raven Hill,peaks,44.2192171,-73.5520761,1922,peak_finder,2.7,exact,on_map
+481,Reardon Hill,peaks,44.450881,-73.9682027,1922,peak_finder,2.1,exact,on_map
+482,Red Rock,peaks,44.2767138,-73.7520835,2500,peak_finder,2.0,exact,on_map
+483,Rist Mountain,peaks,44.027559,-73.987366,3838,peak_finder,5.3,exact,on_map
+484,Robertson Hill,peaks,44.3950473,-73.9401468,2175,peak_finder,6.4,exact,on_map
+485,Rock Pond Mountain,peaks,44.0597832,-74.4096081,2759,peak_finder,2.0,exact,on_map
+486,Rocky Mountain,peaks,44.4222705,-73.550413,2181,peak_finder,3.4,exact,on_map
+487,Rooster Comb,peaks,44.1727324,-73.8114839,2591,peak_finder,3.8,exact,on_map
+488,Round Hill,peaks,44.3283806,-73.7240277,1489,peak_finder,3.1,exact,on_map
+489,Round Top,peaks,44.2114374,-73.7526378,2253,peak_finder,5.1,exact,on_map
+490,Saddle Hill,peaks,44.2817164,-73.5229098,797,peak_finder,2.0,exact,on_map
+491,Saddleback Mountain,peaks,44.2950869,-73.6683093,3615,peak_finder,1.6,exact,on_map
+492,Saint Regis Mountain,peaks,44.4086408,-74.3296278,2837,peak_finder,5.0,exact,on_map
+493,Sanford Hill,peaks,44.0528364,-74.045425,2152,peak_finder,4.5,exact,on_map
+494,Saunders Mountain,peaks,44.048943,-73.7059654,1981,peak_finder,5.5,exact,on_map
+495,Sawtooth #1,peaks,44.1889081,-74.121062,3874,peak_finder,3.2,exact,on_map
+496,Scarface Mountain,peaks,44.2647717,-74.0737646,3054,peak_finder,4.2,exact,on_map
+497,Schofield Cobble,peaks,44.110502,-73.9265603,4970,peak_finder,3.2,exact,on_map
+498,Schoolhouse Mountain,peaks,44.3722705,-73.5920801,1325,peak_finder,3.6,exact,on_map
+499,Scotts Cobble,peaks,44.24912,-73.9281855,787,peak_finder,2.5,exact,on_map
+500,Sentinel Mountain,peaks,44.3061581,-73.8523658,3851,peak_finder,5.4,exact,on_map
+501,Seths Hill,peaks,44.2847708,-73.6187462,1712,peak_finder,4.9,exact,on_map
+502,Seventy Mountain,peaks,44.3167151,-73.6226357,2201,peak_finder,3.3,exact,on_map
+503,Seymour Mountain,peaks,44.268659,-74.032096,2457,peak_finder,4.6,exact,on_map
+504,Shed Hill,peaks,44.4094918,-73.9670919,2306,peak_finder,1.1,exact,on_map
+505,Sheep Mountain,peaks,44.4308811,-73.6156928,1171,peak_finder,2.2,exact,on_map
+506,Shingle Bay Mountain,peaks,44.3156106,-74.2240481,2322,peak_finder,4.0,exact,on_map
+507,Slash Hill,peaks,44.3506043,-73.5690235,1227,peak_finder,1.9,exact,on_map
+508,Slide Mountain,peaks,44.2767136,-73.8862561,3579,peak_finder,3.8,exact,on_map
+509,Slide Mountain,peaks,44.3836586,-74.0051491,2385,peak_finder,6.0,exact,on_map
+510,MacDonough Mountain,peaks,44.3050482,-73.644025,3320,peak_finder,5.7,exact,on_map
+511,Smith Hill,peaks,44.2656044,-73.6093011,1414,peak_finder,0.5,exact,on_map
+512,Snow Mountain,peaks,44.1681979,-73.7949023,2362,peak_finder,0.3,exact,on_map
+513,Spar Bed Hill,peaks,43.9864449,-73.5351257,1341,peak_finder,5.4,exact,on_map
+514,Spear Mountain,peaks,44.345882,-73.5684679,1282,peak_finder,3.2,exact,on_map
+515,Split Rock Mountain,peaks,44.1164412,-73.645132,1948,peak_finder,5.2,exact,on_map
+516,Spotted Mountain,peaks,44.0769975,-73.7440228,3464,peak_finder,1.8,exact,on_map
+517,Spread Eagle Mountain,peaks,44.1869938,-73.7565261,2818,peak_finder,2.2,exact,on_map
+518,Spruce Hill,peaks,44.2769923,-73.6818035,2568,peak_finder,0.9,exact,on_map
+519,Spruce Hill,peaks,43.9933956,-74.1229272,2119,peak_finder,2.2,exact,on_map
+520,Spruce Top,peaks,44.1025606,-74.3690517,2171,peak_finder,5.8,exact,on_map
+521,Stewart Mountain,peaks,44.3261581,-73.8562549,3622,peak_finder,5.9,exact,on_map
+522,Stiles Hill,peaks,44.0647762,-73.5967959,2237,peak_finder,2.7,exact,on_map
+523,Stony Creek Mountain,peaks,44.221312,-74.2657135,2985,peak_finder,1.7,exact,on_map
+524,Sugar Hill,peaks,44.3361598,-73.5806903,1512,peak_finder,4.5,exact,on_map
+525,Sugar Hill,peaks,44.4286691,-74.3662744,2135,peak_finder,4.0,exact,on_map
+526,Sugarloaf Mountain,peaks,44.2200482,-73.984871,2427,peak_finder,5.8,exact,on_map
+527,Sunrise Mountain,peaks,44.0247778,-73.7904124,3605,peak_finder,2.7,exact,on_map
+528,Sunset Hill,peaks,44.3531041,-73.5845796,1381,peak_finder,1.7,exact,on_map
+529,Sweet Fern Hill,peaks,43.9953336,-73.6492958,1469,peak_finder,3.8,exact,on_map
+530,Mount Tamarac,peaks,44.3267144,-74.0204281,3100,peak_finder,2.7,exact,on_map
+531,Taylor Mountain,peaks,44.3122713,-73.5612449,1056,peak_finder,4.8,exact,on_map
+532,The Brothers,peaks,44.1902948,-73.8350593,2719,peak_finder,3.3,exact,on_map
+533,The Cobble Mountain,peaks,44.3128248,-73.8129197,2103,peak_finder,3.2,exact,on_map
+534,The Cobbles,peaks,44.4381035,-74.0054262,2047,peak_finder,2.1,exact,on_map
+535,Three Peaks,peaks,44.1975518,-74.0676521,2555,peak_finder,6.6,exact,on_map
+536,Mount Tom,peaks,44.083387,-73.537628,1650,peak_finder,2.7,exact,on_map
+537,Toms Hill,peaks,44.2825485,-73.6256908,1840,peak_finder,5.4,exact,on_map
+538,Tripod Mountain,peaks,44.1983824,-73.736248,3284,peak_finder,4.3,exact,on_map
+539,Trout Pond Hill,peaks,44.0344991,-73.6187403,1653,peak_finder,3.2,exact,on_map
+540,U S Mountain,peaks,44.326159,-73.6640259,2854,peak_finder,5.0,exact,on_map
+541,Van Dorrien Mountain,peaks,44.2222766,-74.1704351,2992,peak_finder,3.8,exact,on_map
+542,Mount Van Hoevenberg,peaks,44.2101097,-73.9293254,2936,peak_finder,2.3,exact,on_map
+543,Wainwright Mountain,peaks,44.3672691,-73.7512513,1653,peak_finder,5.2,exact,on_map
+544,Wallface Mountain,peaks,44.1380491,-74.0367275,3710,peak_finder,5.9,exact,on_map
+545,Blue Hill,peaks,44.4486629,-74.1484872,2332,peak_finder,4.2,exact,on_map
+546,Bull Hill,peaks,44.3742141,-73.690694,1082,peak_finder,1.6,exact,on_map
+547,Jackson Hill,peaks,44.2475473,-73.7493052,2083,peak_finder,5.3,exact,on_map
+548,Jones Hill,peaks,44.4464412,-74.164599,2201,peak_finder,4.6,exact,on_map
+549,Moose Mountain,peaks,44.350602,-74.003205,3871,peak_finder,0.5,exact,on_map
+550,Negro Hill,peaks,44.4272738,-74.1379315,1902,peak_finder,3.8,exact,on_map
+551,Pine Hill,peaks,44.3486599,-73.56319,1125,peak_finder,4.5,exact,on_map
+552,Potash Mountain,peaks,44.2792139,-73.7437499,2864,peak_finder,4.3,exact,on_map
+553,Round Mountain,peaks,44.1317179,-73.7515245,3083,peak_finder,2.8,exact,on_map
+554,Weston Mountain,peaks,44.2642144,-73.7079152,3185,peak_finder,2.0,exact,on_map
+555,Weston Mountain,peaks,44.4283815,-73.558469,1784,peak_finder,3.2,exact,on_map
+556,Whales Tail Mountain,peaks,44.1642179,-73.9582016,2929,peak_finder,2.0,exact,on_map
+557,Mount Whitney,peaks,44.306158,-73.9593146,2637,peak_finder,4.8,exact,on_map
+558,Winch Mountain,peaks,44.3508803,-73.7965305,1938,peak_finder,3.3,exact,on_map
+559,Winch Mountain,peaks,44.4108804,-73.849866,2677,peak_finder,3.5,exact,on_map
+560,Wolf Pond Mountain,peaks,43.9892253,-73.8781933,3425,peak_finder,2.9,exact,on_map
+561,Wolf Pond Mountain,peaks,44.041451,-74.2170998,2473,peak_finder,5.4,exact,on_map
+562,Woods Hill,peaks,44.2253276,-73.5898552,1200,peak_finder,4.7,exact,on_map
+563,Wyman Mountain,peaks,44.0581093,-73.7445779,3303,peak_finder,2.0,exact,on_map
+564,Yard Hill,peaks,44.2750479,-73.6870814,2896,peak_finder,5.5,exact,on_map
+565,Yard Mountain,peaks,44.1743954,-73.8847887,3989,peak_finder,1.0,exact,on_map
+566,York Hill,peaks,44.3808824,-73.5065222,1062,peak_finder,2.6,exact,on_map
+567,Antediluvian Mountain,peaks,43.999505,-74.6073935,2312,peak_finder,0.8,exact,on_map
+568,Boundary Peak,peaks,44.1398509,-73.9938516,4826,peak_finder,6.7,exact,on_map
+569,Little Marcy,peaks,44.1202096,-73.9111184,4717,peak_finder,1.8,exact,on_map
+570,Arab Mountain,peaks,44.2042273,-74.5851741,2532,peak_finder,3.7,exact,on_map
+571,Coney Mountain,peaks,44.1017272,-74.5235024,2267,peak_finder,3.0,exact,on_map
+572,Hardwood Hills,peaks,44.3320059,-74.6098989,1896,peak_finder,0.7,exact,on_map
+573,Hedgehog Hill,peaks,44.2992279,-74.6146213,1587,peak_finder,3.5,exact,on_map
+574,Mount Matumbla,peaks,44.2825608,-74.5654516,2683,peak_finder,5.8,exact,on_map
+575,T R Mountain,peaks,44.1440432,-73.9353332,3822,peak_finder,5.5,exact,on_map
+576,Goodman Mountain,peaks,44.1226268,-74.530775,2162,peak_finder,3.6,exact,on_map
+577,Third Brother,peaks,44.1871724,-73.8511419,3720,peak_finder,4.5,exact,on_map
+578,Cliff Mountain,peaks,44.103266,-73.9750872,3940,peak_finder,3.9,exact,on_map
+579,Tommys Rock,peaks,44.3377213,-74.3195306,1571,peak_finder,44.3,exact,on_map
+580,Pyramid Peak,peaks,44.123517,-73.8559435,4596,peak_finder,4.0,exact,on_map
+581,Jay Benchmark,peaks,44.310915,-73.666428,3599,peak_finder,2.8,exact,on_map
+582,772,peaks,44.2247523,-74.0997603,2532,peak_finder,6.2,exact,on_map
+583,645,peaks,44.2273644,-74.068394,2116,peak_finder,4.0,exact,on_map
+584,865,peaks,44.214234,-74.0782859,2837,peak_finder,3.9,exact,on_map
+585,Sawtooth #4,peaks,44.2007768,-74.1624355,3415,peak_finder,3.8,exact,on_map
+586,776,peaks,44.1862229,-74.1679468,2545,peak_finder,4.5,exact,on_map
+587,584,peaks,44.2139375,-74.1950788,1916,peak_finder,4.5,exact,on_map
+588,Lost Pond Peak,peaks,44.1644103,-74.0339576,3900,peak_finder,3.6,exact,on_map
+589,Sawtooth #2,peaks,44.193318,-74.139862,3818,peak_finder,3.6,exact,on_map
+590,Sawtooth #3,peaks,44.1717893,-74.1079309,3700,peak_finder,2.7,exact,on_map
+591,Sawtooth #5,peaks,44.1767294,-74.1336158,3461,peak_finder,3.5,exact,on_map
+592,Oak Ridge,peaks,44.2749331,-73.7615726,2467,peak_finder,4.3,exact,on_map
+593,No name,parking,44.2428195,-74.6001564,,,,none,not_on_map
+594,No name,parking,44.1956858,-74.4838121,,,,none,not_on_map
+595,No name,parking,44.297746,-73.9786735,,ny_dec:parking,24.7,likely,on_map
+596,Copperas Pond parking,parking,44.3352256,-73.900004,,ny_fish:dec_parking,5.4,exact,on_map
+597,No name,parking,44.330764,-74.1263005,,,,none,not_on_map
+598,No name,parking,44.3478806,-73.7586224,,,,none,not_on_map
+599,Chapel Pond Parking,parking,44.1405614,-73.7466065,,ny_dec:parking,29.5,exact,on_map
+600,No name,parking,44.137124,-73.7425279,,ny_dec:parking,31.7,likely,on_map
+601,No name,parking,44.1451303,-73.7544771,,ny_dec:parking,139.2,possible,uncertain
+602,No name,parking,44.1465111,-73.7567922,,ny_dec:parking,114.8,possible,uncertain
+603,No name,parking,44.1472871,-73.7593551,,,,none,not_on_map
+604,Giant Mountain Wilderness Car Parking,parking,44.1491231,-73.7629194,,,,none,not_on_map
+605,Pitchoff Walls Car Parking,parking,44.2373192,-73.8624294,,,,none,not_on_map
+606,Monument Falls Car Parking,parking,44.3105263,-73.9156511,,ny_dec:parking,18.1,exact,on_map
+607,No name,parking,44.2981297,-74.0834926,,ny_dec:parking,12.3,exact,on_map
+608,No name,parking,44.3315562,-74.115951,,ny_dec:parking,9.6,exact,on_map
+609,No name,parking,44.3230765,-73.9126257,,ny_dec:parking,5.5,exact,on_map
+610,Hammond Pond Parking,parking,43.9919297,-73.6614098,,ny_dec:parking,8.4,exact,on_map
+611,No name,parking,44.3098204,-74.0049772,,,,none,not_on_map
+612,No name,parking,44.3105682,-74.0037562,,,,none,not_on_map
+613,No name,parking,44.3109598,-74.0040532,,,,none,not_on_map
+614,No name,parking,44.2231862,-73.628979,,,,none,not_on_map
+615,No name,parking,44.2273225,-73.6325352,,,,none,not_on_map
+616,No name,parking,44.2274636,-73.6349028,,,,none,not_on_map
+617,No name,parking,44.0435906,-73.677755,,,,none,not_on_map
+618,No name,parking,44.1860309,-73.6171417,,,,none,not_on_map
+619,No name,parking,44.3453717,-74.1414412,,,,none,not_on_map
+620,No name,parking,44.2256337,-73.8992781,,,,none,not_on_map
+621,No name,parking,44.0347776,-73.6045539,,,,none,not_on_map
+622,No name,parking,44.0790949,-73.6671587,,ny_dec:parking,242.6,none,not_on_map
+623,No name,parking,44.3146244,-74.1020107,,ny_dec:parking,5.9,exact,on_map
+624,No name,parking,44.2224978,-73.613416,,,,none,not_on_map
+625,No name,parking,44.2201349,-73.6124149,,,,none,not_on_map
+626,No name,parking,44.2290931,-73.6235808,,,,none,not_on_map
+627,No name,parking,44.2667552,-73.5635365,,,,none,not_on_map
+628,No name,parking,44.2570417,-73.5572688,,,,none,not_on_map
+629,No name,parking,44.0399546,-73.6815615,,ny_fish:dec_parking,5.3,exact,on_map
+630,No name,parking,43.9997912,-73.9433813,,,,none,not_on_map
+631,No name,parking,44.3125422,-74.0071328,,,,none,not_on_map
+632,No name,parking,44.1919756,-73.7872147,,,,none,not_on_map
+633,No name,parking,43.9870999,-73.7085046,,,,none,not_on_map
+634,No name,parking,43.9904772,-73.6965232,,,,none,not_on_map
+635,No name,parking,43.9923909,-73.6636555,,ny_dec:parking,179.2,none,not_on_map
+636,No name,parking,43.9924712,-73.6607232,,ny_dec:parking,82.3,possible,uncertain
+637,No name,parking,43.9973596,-73.6582365,,,,none,not_on_map
+638,No name,parking,44.0002944,-73.6505674,,,,none,not_on_map
+639,No name,parking,44.0056852,-73.6420182,,,,none,not_on_map
+640,No name,parking,44.0164272,-73.6327998,,,,none,not_on_map
+641,No name,parking,44.0240649,-73.6232629,,ny_dec:parking,28.6,likely,on_map
+642,No name,parking,44.027642,-73.6168145,,,,none,not_on_map
+643,No name,parking,44.3001759,-73.7672946,,ny_dec:parking,22.0,likely,on_map
+644,No name,parking,44.340952,-73.8897323,,ny_dec:parking,7.3,exact,on_map
+645,No name,parking,44.4159861,-74.0024236,,ny_dec:parking,19.8,likely,on_map
+646,No name,parking,44.3060421,-73.8090829,,,,none,not_on_map
+647,No name,parking,44.3076615,-74.113206,,ny_dec:parking,17.0,likely,on_map
+648,No name,parking,44.2638567,-74.2134964,,ny_dec:parking,4.8,exact,on_map
+649,No name,parking,44.2452404,-73.7796032,,,,none,not_on_map
+650,No name,parking,44.3977415,-73.8369745,,,,none,not_on_map
+651,No name,parking,44.1155813,-73.5620064,,,,none,not_on_map
+652,No name,parking,44.1132074,-73.5587871,,,,none,not_on_map
+653,No name,parking,44.0898224,-73.536834,,,,none,not_on_map
+654,No name,parking,44.0961815,-73.5540889,,,,none,not_on_map
+655,happy camping rv,parking,44.447239,-74.069489,,,,none,low_value_poi
+656,Cooper Kill Pond Trailhead,primitive_sites,44.4318349,-73.8004588,,ny_dec:campsite,42.5,likely,on_map
+657,Mountain Camp Dam,primitive_sites,44.139187,-74.5627795,,,,none,not_on_map
+658,No name,primitive_sites,44.1533083,-73.939981,,,,none,not_on_map
+659,Lincoln Pond Interior Campsites,primitive_sites,44.1539396,-73.5738884,,,,none,not_on_map
+660,Lincoln Pond Interior Campsites,primitive_sites,44.1650232,-73.5553918,,,,none,not_on_map
+661,No name,primitive_sites,44.0602741,-73.8089247,,,,none,not_on_map
+662,No name,primitive_sites,44.1311257,-73.9430052,,,,none,not_on_map
+663,Wanika Falls campsite,primitive_sites,44.1994209,-74.0563812,,ny_dec:campsite,21.0,exact,on_map
+664,No name,primitive_sites,44.1835075,-74.2413566,,,,none,not_on_map
+665,Calamity Brook,primitive_sites,44.1047831,-74.0217619,,ny_dec:campsite,8.3,exact,on_map
+666,No name,primitive_sites,44.1133289,-73.9934824,,,,none,not_on_map
+667,No name,primitive_sites,44.1134933,-73.9930069,,,,none,not_on_map
+668,No name,primitive_sites,44.1535663,-73.9393362,,,,none,not_on_map
+669,No name,primitive_sites,44.1465875,-73.9543799,,,,none,not_on_map
+670,No name,primitive_sites,44.1448749,-73.9546684,,,,none,not_on_map
+671,No name,primitive_sites,44.1145491,-73.9551506,,,,none,not_on_map
+672,No name,primitive_sites,44.11415,-73.9543999,,,,none,not_on_map
+673,No name,primitive_sites,44.0848325,-73.7497468,,,,none,not_on_map
+674,No name,primitive_sites,44.1593535,-73.9788616,,,,none,not_on_map
+675,Sno-bird,primitive_sites,44.1153933,-73.895828,,,,none,not_on_map
+676,No name,primitive_sites,44.1618136,-73.85689,,,,none,not_on_map
+677,No name,primitive_sites,44.1620887,-73.8573232,,,,none,not_on_map
+678,No name,primitive_sites,44.1619867,-73.8573795,,,,none,not_on_map
+679,No name,primitive_sites,44.1572769,-73.8647927,,,,none,not_on_map
+680,No name,primitive_sites,44.1575667,-73.8647178,,,,none,not_on_map
+681,No name,primitive_sites,44.1582656,-73.8639892,,,,none,not_on_map
+682,No name,primitive_sites,44.1457956,-73.8838673,,,,none,not_on_map
+683,No name,primitive_sites,44.1438113,-73.8843811,,,,none,not_on_map
+684,No name,primitive_sites,44.1268339,-73.8991963,,,,none,not_on_map
+685,No name,primitive_sites,44.1266308,-73.8991802,,,,none,not_on_map
+686,No name,primitive_sites,44.1260138,-73.8998831,,,,none,not_on_map
+687,No name,primitive_sites,44.155073,-73.8506657,,,,none,not_on_map
+688,No name,primitive_sites,44.129049,-73.9712779,,,,none,not_on_map
+689,No name,primitive_sites,44.1314126,-73.9434228,,,,none,not_on_map
+690,No name,primitive_sites,44.1248405,-73.9816502,,ny_dec:campsite,86.5,likely,on_map
+691,No name,primitive_sites,44.1147914,-73.8132083,,ny_dec:campsite,210.6,possible,uncertain
+692,No name,primitive_sites,44.1139013,-73.8144868,,ny_dec:campsite,131.6,possible,uncertain
+693,No name,primitive_sites,44.1105126,-73.8171531,,,,none,not_on_map
+694,No name,primitive_sites,44.1424184,-73.738957,,ny_dec:campsite,26.1,exact,on_map
+695,No name,primitive_sites,44.1425385,-73.7389285,,ny_dec:campsite,18.9,exact,on_map
+696,No name,primitive_sites,44.141717,-73.738823,,ny_dec:campsite,53.6,likely,on_map
+697,East River Trail,primitive_sites,44.0891918,-74.0036527,,ny_dec:campsite,72.9,likely,on_map
+698,No name,primitive_sites,44.1238069,-73.7311569,,,,none,not_on_map
+699,No name,primitive_sites,44.1238209,-73.7321588,,,,none,not_on_map
+700,No name,primitive_sites,44.0957939,-73.8256627,,ny_dec:campsite,112.0,possible,uncertain
+701,No name,primitive_sites,44.0963332,-73.8252816,,ny_dec:campsite,61.0,likely,on_map
+702,No name,primitive_sites,44.1449319,-73.8232806,,,,none,not_on_map
+703,Gulf Brook Campsite #2,primitive_sites,44.2532838,-73.717334,,ny_dec:campsite,73.5,likely,on_map
+704,Gulf Brook Campsite #1,primitive_sites,44.2527787,-73.7179645,,ny_dec:campsite,36.7,likely,on_map
+705,Lost Pond Campsite,primitive_sites,44.2600333,-73.7123513,,ny_dec:campsite,170.3,possible,uncertain
+706,No name,primitive_sites,44.0879937,-73.7140606,,,,none,not_on_map
+707,No name,primitive_sites,44.0608854,-73.8090746,,,,none,not_on_map
+708,No name,primitive_sites,44.0443871,-73.8056897,,,,none,not_on_map
+709,No name,primitive_sites,44.0449183,-73.8057339,,,,none,not_on_map
+710,No name,primitive_sites,44.0454466,-73.8057996,,,,none,not_on_map
+711,No name,primitive_sites,44.1808748,-73.8280258,,,,none,not_on_map
+712,No name,primitive_sites,44.1000361,-73.9138202,,,,none,not_on_map
+713,No name,primitive_sites,44.1422608,-73.7508506,,,,none,not_on_map
+714,No name,primitive_sites,44.141643,-73.7516043,,,,none,not_on_map
+715,No name,primitive_sites,44.1412926,-73.7504831,,,,none,not_on_map
+716,No name,primitive_sites,44.1418605,-73.749893,,,,none,not_on_map
+717,No name,primitive_sites,44.141899,-73.7500995,,,,none,not_on_map
+718,No name,primitive_sites,44.105721,-73.6869098,,ny_dec:campsite,100.9,possible,uncertain
+719,#2,primitive_sites,44.2015651,-74.3168132,,ny_dec:campsite,22.3,likely,on_map
+720,#3,primitive_sites,44.1999093,-74.3102944,,ny_dec:campsite,85.2,possible,uncertain
+721,#7,primitive_sites,44.1978026,-74.2907514,,,,none,not_on_map
+722,#6,primitive_sites,44.1967616,-74.2991061,,ny_dec:campsite,212.2,none,not_on_map
+723,#5,primitive_sites,44.1961912,-74.3010693,,ny_dec:campsite,43.8,likely,on_map
+724,#8,primitive_sites,44.1977249,-74.282219,,ny_dec:campsite,204.6,none,not_on_map
+725,#9,primitive_sites,44.1941429,-74.2697701,,ny_dec:campsite,60.2,possible,uncertain
+726,No name,primitive_sites,44.1828022,-74.1835606,,,,none,not_on_map
+727,No name,primitive_sites,44.1826848,-74.1833514,,,,none,not_on_map
+728,No name,primitive_sites,44.1462806,-73.8622467,,,,none,not_on_map
+729,No name,primitive_sites,44.1464832,-73.8622943,,,,none,not_on_map
+730,No name,primitive_sites,44.1465857,-73.8625042,,,,none,not_on_map
+731,No name,primitive_sites,44.1777021,-73.83312,,,,none,not_on_map
+732,#4,primitive_sites,44.1980426,-74.3073451,,ny_dec:campsite,204.6,none,not_on_map
+733,#10,primitive_sites,44.195576,-74.2698842,,ny_dec:campsite,136.0,possible,uncertain
+734,No name,primitive_sites,44.3818311,-74.3084302,,ny_dec:campsite,44.7,exact,on_map
+735,No name,primitive_sites,44.0287829,-74.366727,,ny_dec:campsite,36.7,exact,on_map
+736,No name,primitive_sites,44.0075206,-74.3811177,,,,none,not_on_map
+737,No name,primitive_sites,44.1476819,-74.0531432,,,,none,not_on_map
+738,No name,primitive_sites,44.1614993,-73.8490193,,,,none,not_on_map
+739,Cold River Campsite,primitive_sites,44.0893729,-74.2645794,,ny_dec:campsite,18.1,exact,on_map
+740,No name,primitive_sites,44.1087311,-73.7180262,,,,none,not_on_map
+741,Lillypad Pond campsite,primitive_sites,44.1017038,-73.7253365,,,,none,not_on_map
+742,No name,primitive_sites,44.1127706,-73.7110528,,,,none,not_on_map
+743,No name,primitive_sites,44.1128907,-73.7094005,,,,none,not_on_map
+744,Designated Campsite,primitive_sites,44.093141,-73.7390596,,,,none,not_on_map
+745,Designated Campsite,primitive_sites,44.0942718,-73.7354413,,,,none,not_on_map
+746,Designated Campsite,primitive_sites,44.1068168,-73.7753767,,ny_dec:campsite,170.9,possible,uncertain
+747,Camping site,primitive_sites,44.0616839,-73.8777593,,,,none,not_on_map
+748,No name,primitive_sites,44.4507315,-74.1881122,,,,none,not_on_map
+749,No name,primitive_sites,44.3841473,-74.3265357,,ny_dec:campsite,19.7,exact,on_map
+750,No name,primitive_sites,44.3815403,-74.3296899,,ny_dec:campsite,3.6,exact,on_map
+751,No name,primitive_sites,44.3836832,-74.3210267,,ny_dec:campsite,36.4,exact,on_map
+752,No name,primitive_sites,44.3868422,-74.3190526,,ny_dec:campsite,284.3,possible,uncertain
+753,No name,primitive_sites,44.3867655,-74.3130444,,ny_dec:campsite,94.8,likely,on_map
+754,No name,primitive_sites,44.3784383,-74.3045472,,ny_dec:campsite,26.3,exact,on_map
+755,No name,primitive_sites,44.3787604,-74.3135379,,ny_dec:campsite,37.3,exact,on_map
+756,No name,primitive_sites,44.375463,-74.3081306,,ny_dec:campsite,44.8,exact,on_map
+757,No name,primitive_sites,44.3738065,-74.3161129,,,,none,not_on_map
+758,No name,primitive_sites,44.3828938,-74.3025266,,ny_dec:campsite,107.5,possible,uncertain
+759,No name,primitive_sites,44.3836228,-74.3009353,,ny_dec:campsite,226.7,possible,uncertain
+760,No name,primitive_sites,44.3810924,-74.2977167,,ny_dec:campsite,77.9,likely,on_map
+761,No name,primitive_sites,44.3870577,-74.2976094,,ny_dec:campsite,48.9,exact,on_map
+762,No name,primitive_sites,44.3881311,-74.2912794,,ny_dec:campsite,16.2,exact,on_map
+763,No name,primitive_sites,44.3922098,-74.2946268,,ny_dec:campsite,12.1,exact,on_map
+764,No name,primitive_sites,44.3942644,-74.2907,,ny_dec:campsite,26.1,exact,on_map
+765,No name,primitive_sites,44.3927465,-74.2873741,,,,none,not_on_map
+766,No name,primitive_sites,44.3994006,-74.2902923,,ny_dec:campsite,66.0,likely,on_map
+767,No name,primitive_sites,44.3968555,-74.2848206,,,,none,not_on_map
+768,No name,primitive_sites,44.3192557,-74.3575382,,ny_dec:campsite,20.7,exact,on_map
+769,No name,primitive_sites,44.3223414,-74.3576455,,ny_dec:campsite,24.8,exact,on_map
+770,No name,primitive_sites,44.3246133,-74.3535042,,ny_dec:campsite,21.3,exact,on_map
+771,No name,primitive_sites,44.3247207,-74.3620658,,ny_dec:campsite,1.0,exact,on_map
+772,No name,primitive_sites,44.3268391,-74.3556714,,ny_dec:campsite,10.9,exact,on_map
+773,No name,primitive_sites,44.3331937,-74.3558645,,ny_dec:campsite,29.6,exact,on_map
+774,No name,primitive_sites,44.3304923,-74.3536115,,ny_dec:campsite,10.3,exact,on_map
+775,No name,primitive_sites,44.3310449,-74.3529248,,ny_dec:campsite,22.4,exact,on_map
+776,No name,primitive_sites,44.3324109,-74.3519592,,ny_dec:campsite,33.6,exact,on_map
+777,No name,primitive_sites,44.3350815,-74.3507147,,ny_dec:campsite,10.4,exact,on_map
+778,No name,primitive_sites,44.3352043,-74.3532252,,ny_dec:campsite,26.5,exact,on_map
+779,No name,primitive_sites,44.3355266,-74.356358,,ny_dec:campsite,18.0,exact,on_map
+780,No name,primitive_sites,44.3382891,-74.3574953,,ny_dec:campsite,33.7,exact,on_map
+781,No name,primitive_sites,44.3395169,-74.345994,,ny_dec:campsite,12.1,exact,on_map
+782,No name,primitive_sites,44.3394555,-74.3496632,,ny_dec:campsite,18.5,exact,on_map
+783,No name,primitive_sites,44.3398085,-74.352088,,ny_dec:campsite,13.5,exact,on_map
+784,No name,primitive_sites,44.3402842,-74.3808198,,ny_dec:campsite,11.4,exact,on_map
+785,No name,primitive_sites,44.3232931,-74.379189,,ny_dec:campsite,23.2,exact,on_map
+786,No name,primitive_sites,44.3225102,-74.3830299,,ny_dec:campsite,10.4,exact,on_map
+787,No name,primitive_sites,44.3222492,-74.3862486,,ny_dec:campsite,20.2,exact,on_map
+788,No name,primitive_sites,44.3226484,-74.3880296,,ny_dec:campsite,28.2,exact,on_map
+789,No name,primitive_sites,44.3181964,-74.3927073,,ny_dec:campsite,29.3,exact,on_map
+790,No name,primitive_sites,44.3233776,-74.3773973,,ny_dec:campsite,10.1,exact,on_map
+791,No name,primitive_sites,44.316569,-74.3737817,,ny_dec:campsite,17.5,exact,on_map
+792,No name,primitive_sites,44.315003,-74.3768072,,ny_dec:campsite,48.6,exact,on_map
+793,No name,primitive_sites,44.3139283,-74.3735456,,ny_dec:campsite,39.2,exact,on_map
+794,No name,primitive_sites,44.3125771,-74.3478179,,ny_dec:campsite,82.5,likely,on_map
+795,No name,primitive_sites,44.3131759,-74.3482685,,ny_dec:campsite,19.9,exact,on_map
+796,No name,primitive_sites,44.3131452,-74.3498778,,ny_dec:campsite,37.5,exact,on_map
+797,No name,primitive_sites,44.3151105,-74.3448138,,ny_dec:campsite,12.3,exact,on_map
+798,No name,primitive_sites,44.3155404,-74.3465304,,ny_dec:campsite,9.6,exact,on_map
+799,No name,primitive_sites,44.3163541,-74.3462729,,ny_dec:campsite,96.4,likely,on_map
+800,No name,primitive_sites,44.3171831,-74.3437409,,ny_dec:campsite,2.3,exact,on_map
+801,No name,primitive_sites,44.3142967,-74.3535685,,ny_dec:campsite,13.7,exact,on_map
+802,No name,primitive_sites,44.3136826,-74.3550491,,ny_dec:campsite,48.8,exact,on_map
+803,No name,primitive_sites,44.3169375,-74.352839,,,,none,not_on_map
+804,No name,primitive_sites,44.3169835,-74.3536544,,ny_dec:campsite,290.3,possible,uncertain
+805,No name,primitive_sites,44.3184574,-74.3511653,,ny_dec:campsite,142.0,possible,uncertain
+806,No name,primitive_sites,44.3193631,-74.3501568,,ny_dec:campsite,14.2,exact,on_map
+807,No name,primitive_sites,44.3192403,-74.3562078,,ny_dec:campsite,33.8,exact,on_map
+808,No name,primitive_sites,44.3218348,-74.3521094,,ny_dec:campsite,21.4,exact,on_map
+809,No name,primitive_sites,44.3201461,-74.3380761,,ny_dec:campsite,20.4,exact,on_map
+810,No name,primitive_sites,44.3207448,-74.3385911,,ny_dec:campsite,13.0,exact,on_map
+811,No name,primitive_sites,44.3219115,-74.3406296,,ny_dec:campsite,22.1,exact,on_map
+812,No name,primitive_sites,44.3221878,-74.341445,,ny_dec:campsite,22.8,exact,on_map
+813,No name,primitive_sites,44.3224488,-74.343183,,ny_dec:campsite,11.5,exact,on_map
+814,No name,primitive_sites,44.3218348,-74.3468738,,ny_dec:campsite,34.1,exact,on_map
+815,No name,primitive_sites,44.3224488,-74.3489337,,ny_dec:campsite,6.9,exact,on_map
+816,No name,primitive_sites,44.3233392,-74.3474531,,ny_dec:campsite,15.7,exact,on_map
+817,No name,primitive_sites,44.3260102,-74.3483543,,ny_dec:campsite,13.5,exact,on_map
+818,No name,primitive_sites,44.3252273,-74.3498349,,ny_dec:campsite,19.0,exact,on_map
+819,No name,primitive_sites,44.3295406,-74.3473726,,ny_dec:campsite,8.4,exact,on_map
+820,No name,primitive_sites,44.3319198,-74.3434244,,ny_dec:campsite,22.9,exact,on_map
+821,No name,primitive_sites,44.3320809,-74.3439609,,ny_dec:campsite,11.3,exact,on_map
+822,No name,primitive_sites,44.3332474,-74.3411821,,ny_dec:campsite,9.4,exact,on_map
+823,No name,primitive_sites,44.3354575,-74.3414611,,ny_dec:campsite,34.5,exact,on_map
+824,No name,primitive_sites,44.3368618,-74.3434244,,ny_dec:campsite,33.7,exact,on_map
+825,No name,primitive_sites,44.3371688,-74.3453127,,ny_dec:campsite,29.5,exact,on_map
+826,No name,primitive_sites,44.3619035,-74.4032645,,ny_dec:campsite,29.7,exact,on_map
+827,No name,primitive_sites,44.3583137,-74.3907118,,ny_dec:campsite,26.1,exact,on_map
+828,No name,primitive_sites,44.3614233,-74.375913,,,,none,not_on_map
+829,No name,primitive_sites,44.3646718,-74.3781729,,ny_dec:campsite,20.2,exact,on_map
+830,No name,primitive_sites,44.3666373,-74.3820773,,ny_dec:campsite,12.5,exact,on_map
+831,No name,primitive_sites,44.3388263,-74.4046593,,,,none,not_on_map
+832,No name,primitive_sites,44.332457,-74.40202,,ny_dec:campsite,224.7,possible,uncertain
+833,No name,primitive_sites,44.3325951,-74.4029856,,ny_dec:campsite,296.9,possible,uncertain
+834,No name,primitive_sites,44.331843,-74.4034147,,ny_dec:campsite,296.9,possible,uncertain
+835,No name,primitive_sites,44.3314132,-74.4028997,,ny_dec:campsite,248.7,possible,uncertain
+836,No name,primitive_sites,44.3072952,-74.4122553,,ny_dec:campsite,12.1,exact,on_map
+837,No name,primitive_sites,44.3082626,-74.3887806,,ny_dec:campsite,14.7,exact,on_map
+838,No name,primitive_sites,44.3474071,-74.3440094,,ny_dec:campsite,12.7,exact,on_map
+839,No name,primitive_sites,44.3482581,-74.3575444,,ny_dec:campsite,17.5,exact,on_map
+840,No name,primitive_sites,44.3528482,-74.3510654,,ny_dec:campsite,29.6,exact,on_map
+841,No name,primitive_sites,44.3532865,-74.3523636,,ny_dec:campsite,13.1,exact,on_map
+842,No name,primitive_sites,44.3571284,-74.3559577,,ny_dec:campsite,17.7,exact,on_map
+843,No name,primitive_sites,44.358727,-74.3582296,,ny_dec:campsite,60.6,likely,on_map
+844,No name,primitive_sites,44.3587528,-74.3627493,,,,none,not_on_map
+845,No name,primitive_sites,44.3626631,-74.36317,,,,none,not_on_map
+846,No name,primitive_sites,44.365499,-74.3692524,,,,none,not_on_map
+847,No name,primitive_sites,44.3607683,-74.3851972,,ny_dec:campsite,5.8,exact,on_map
+848,No name,primitive_sites,44.3634555,-74.3905453,,ny_dec:campsite,12.2,exact,on_map
+849,No name,primitive_sites,44.3598018,-74.3961191,,ny_dec:campsite,13.3,exact,on_map
+850,No name,primitive_sites,44.3573471,-74.4019771,,,,none,not_on_map
+851,No name,primitive_sites,44.3563499,-74.3948531,,ny_dec:campsite,22.8,exact,on_map
+852,No name,primitive_sites,44.3529898,-74.3974495,,,,none,not_on_map
+853,No name,primitive_sites,44.3503507,-74.3977928,,ny_dec:campsite,7.9,exact,on_map
+854,No name,primitive_sites,44.3476848,-74.4004393,,ny_dec:campsite,37.1,exact,on_map
+855,No name,primitive_sites,44.3495682,-74.4063544,,ny_dec:campsite,27.9,exact,on_map
+856,No name,primitive_sites,44.3481258,-74.4111395,,,,none,not_on_map
+857,No name,primitive_sites,44.3477823,-74.4170533,,ny_dec:campsite,8.9,exact,on_map
+858,No name,primitive_sites,44.3585591,-74.4052172,,,,none,not_on_map
+859,No name,primitive_sites,44.36017,-74.4092941,,ny_dec:campsite,32.4,exact,on_map
+860,No name,primitive_sites,44.3314439,-74.4014192,,ny_dec:campsite,132.3,possible,uncertain
+861,No name,primitive_sites,44.3314439,-74.3998313,,ny_dec:campsite,25.1,exact,on_map
+862,No name,primitive_sites,44.3295099,-74.3985009,,ny_dec:campsite,10.2,exact,on_map
+863,No name,primitive_sites,44.3320425,-74.3962049,,ny_dec:campsite,151.6,possible,uncertain
+864,No name,primitive_sites,44.330876,-74.3950677,,ny_dec:campsite,6.6,exact,on_map
+865,No name,primitive_sites,44.3278368,-74.3866777,,ny_dec:campsite,13.4,exact,on_map
+866,No name,primitive_sites,44.3320579,-74.3851757,,ny_dec:campsite,16.0,exact,on_map
+867,No name,primitive_sites,44.3342834,-74.3831158,,ny_dec:campsite,12.3,exact,on_map
+868,No name,primitive_sites,44.3288653,-74.4048524,,ny_dec:campsite,200.3,possible,uncertain
+869,No name,primitive_sites,44.3282052,-74.4071484,,ny_dec:campsite,4.7,exact,on_map
+870,No name,primitive_sites,44.1261417,-73.7305245,,,,none,not_on_map
+871,No name,primitive_sites,44.3802556,-74.386724,,ny_dec:campsite,20.8,exact,on_map
+872,No name,primitive_sites,44.3701442,-74.4111173,,ny_dec:campsite,48.5,exact,on_map
+873,No name,primitive_sites,44.1415555,-73.7508799,,,,none,not_on_map
+874,No name,primitive_sites,44.1422136,-73.7509625,,,,none,not_on_map
+875,No name,primitive_sites,44.2132495,-74.4850625,,,,none,not_on_map
+876,No name,primitive_sites,44.2109733,-74.4849338,,,,none,not_on_map
+877,No name,primitive_sites,44.2076049,-74.4851913,,,,none,not_on_map
+878,No name,primitive_sites,44.2027442,-74.4870152,,,,none,not_on_map
+879,No name,primitive_sites,44.1578092,-74.5349262,,,,none,not_on_map
+880,No name,primitive_sites,44.1546853,-74.5342913,,,,none,not_on_map
+881,No name,primitive_sites,44.1372864,-74.5349565,,,,none,not_on_map
+882,No name,primitive_sites,44.1354538,-74.5380893,,,,none,not_on_map
+883,No name,primitive_sites,44.1336828,-74.5374242,,,,none,not_on_map
+884,No name,primitive_sites,44.1635522,-74.5646539,,,,none,not_on_map
+885,No name,primitive_sites,44.1393691,-74.3323072,,ny_dec:campsite,41.4,exact,on_map
+886,No name,primitive_sites,44.1491495,-74.3181732,,ny_dec:campsite,138.3,possible,uncertain
+887,No name,primitive_sites,44.1489613,-74.3163942,,ny_dec:campsite,95.1,likely,on_map
+888,No name,primitive_sites,44.1669466,-74.3173343,,ny_dec:campsite,66.0,likely,on_map
+889,No name,primitive_sites,44.1988452,-74.3171995,,ny_dec:campsite,131.1,possible,uncertain
+890,No name,primitive_sites,44.2031474,-74.3282189,,ny_dec:campsite,46.8,exact,on_map
+891,No name,primitive_sites,44.2036403,-74.3441504,,ny_dec:campsite,6.1,exact,on_map
+892,No name,primitive_sites,44.2049478,-74.349944,,ny_dec:campsite,63.8,likely,on_map
+893,No name,primitive_sites,44.2089179,-74.3661881,,ny_dec:campsite,155.8,possible,uncertain
+894,No name,primitive_sites,44.2090709,-74.368176,,ny_dec:campsite,8.4,exact,on_map
+895,No name,primitive_sites,44.213426,-74.3783962,,ny_dec:campsite,25.3,exact,on_map
+896,No name,primitive_sites,44.2130637,-74.3737466,,ny_dec:campsite,12.3,exact,on_map
+897,No name,primitive_sites,44.2176117,-74.3784412,,ny_dec:campsite,102.0,possible,uncertain
+898,No name,primitive_sites,44.2193343,-74.3771945,,ny_dec:campsite,21.7,exact,on_map
+899,No name,primitive_sites,44.2267247,-74.3757812,,ny_dec:campsite,299.4,possible,uncertain
+900,No name,primitive_sites,44.2279999,-74.3848746,,ny_dec:campsite,6.7,exact,on_map
+901,No name,primitive_sites,44.2333183,-74.3840321,,ny_dec:campsite,30.4,exact,on_map
+902,No name,primitive_sites,44.2360967,-74.3836528,,ny_dec:campsite,36.4,exact,on_map
+903,No name,primitive_sites,44.2324727,-74.3998169,,ny_dec:campsite,62.9,likely,on_map
+904,No name,primitive_sites,44.2334995,-74.4032099,,ny_dec:campsite,58.0,likely,on_map
+905,No name,primitive_sites,44.1148316,-74.0558212,,,,none,not_on_map
+906,No name,primitive_sites,44.345828,-74.4437166,,ny_dec:campsite,6.4,exact,on_map
+907,Lake Colden Campground,primitive_sites,44.1189171,-73.9818525,,ny_dec:campsite,35.9,likely,on_map
+908,No name,primitive_sites,44.1770859,-74.1696224,,,,none,not_on_map
+909,No name,primitive_sites,44.1769606,-74.1708267,,,,none,not_on_map
+910,The Mark Twain Camp,primitive_sites,44.321661,-74.1584373,,,,none,not_on_map
+911,Deer's Head Inn,hotels,44.214535,-73.592342,,,,none,low_value_poi
+912,Adirondack Trail Inn,hotels,44.3094867,-73.7866325,,,,none,low_value_poi
+913,Edelweiss Motel,hotels,44.2785015,-73.9791574,,,,none,low_value_poi
+914,Schulte's Family Lodge,hotels,44.2702896,-73.9763304,,,,none,low_value_poi
+915,Northway Motel,hotels,44.279166,-73.9791253,,,,none,low_value_poi
+916,Lake Placid Lodge,hotels,44.3093264,-74.0026912,,,,none,low_value_poi
+917,Lake Placid Summit Hotel Resort & Suites,hotels,44.2923187,-73.9858254,,,,none,low_value_poi
+918,Hotel North Woods,hotels,44.2873575,-73.9854499,,,,none,low_value_poi
+919,Maple Leaf Inn,hotels,44.2934092,-73.992606,,,,none,low_value_poi
+920,The Boha Hotel,hotels,44.2931723,-73.989758,,,,none,low_value_poi
+921,High Peaks Resort,hotels,44.2913357,-73.9854821,,,,none,low_value_poi
+922,Alpine Motor Inn,hotels,44.2782327,-73.9766952,,,,none,low_value_poi
+923,Mountain View Inn,hotels,44.2863667,-73.9854714,,,,none,low_value_poi
+924,Town & Country Motor Inn,hotels,44.2935935,-73.9941939,,,,none,low_value_poi
+925,Wildwood On the Lake Motel,hotels,44.2949335,-73.9962378,,,,none,low_value_poi
+926,Alpine Country Inn and Suites,hotels,44.3878527,-73.8251909,,,,none,low_value_poi
+927,Birch Tree Lodge,hotels,44.3894167,-73.8212427,,,,none,low_value_poi
+928,North Pole Inn,hotels,44.3866413,-73.8247617,,,,none,low_value_poi
+929,Mountain Brook Lodge,hotels,44.3891407,-73.8204702,,,,none,low_value_poi
+930,The Haus,hotels,44.2903287,-73.9849825,,,,none,low_value_poi
+931,voco Saranac Lake NY - Waterfront,hotels,44.3219801,-74.123775,,,,none,low_value_poi
+932,Adirondack Backwoods Elegance,hotels,44.4428752,-74.0062984,,,,none,low_value_poi
+933,Alpine Country Inn & Suites,hotels,44.387883,-73.8251892,,,,none,low_value_poi
+934,The Mountain Home,hotels,44.4208696,-73.7048555,,,,none,low_value_poi
+935,Tupper Lake Motel,hotels,44.2249442,-74.4550684,,,,none,low_value_poi
+936,Town House Lodge,hotels,44.2936265,-73.9906763,,,,none,low_value_poi
+937,Gauthier Saranac Lake Inn,hotels,44.3143754,-74.1197424,,,,none,low_value_poi
+938,Best Western,hotels,44.3149229,-74.1188598,,,,none,low_value_poi
+939,Sara Placid Inn and Suites,hotels,44.3159957,-74.1200451,,,,none,low_value_poi
+940,The Spruce Inn,hotels,44.313938,-74.118024,,,,none,low_value_poi
+941,Lake Placid Inn: Residences,hotels,44.2958098,-74.0013046,,,,none,low_value_poi
+942,mountain brook lodge,stay,44.389146,-73.820609,,,,none,low_value_poi
+943,hampton inn & suites,stay,44.283318,-73.980621,,,,none,low_value_poi
+944,northwoods inn,stay,44.28731,-73.985549,,,,none,low_value_poi
+945,courtyard by marriott lake placid,stay,44.271115,-73.977827,,,,none,low_value_poi
+946,best western adirondack inn,stay,44.283921,-73.983835,,,,none,low_value_poi
+947,hotel saranac,stay,44.326857,-74.130736,,,,none,low_value_poi
+948,best western saranac lake,stay,44.314852,-74.118624,,,,none,low_value_poi
+949,gauthier's saranac lake inn,stay,44.314296,-74.119517,,,,none,low_value_poi
+950,the haus,stay,44.290251,-73.985029,,,,none,low_value_poi
+951,the pines inn of lake placid,stay,44.292428,-73.989526,,,,none,low_value_poi
+952,Trombley Landing Trailhead,trailheads,44.2438615,-74.3580849,,ny_dec:parking,6.2,exact,on_map
+953,Moose Pond Trailhead,trailheads,44.3751756,-74.0865722,,ny_dec:parking,70.0,likely,on_map
+954,Garden Trail Register,trailheads,44.1888713,-73.8163314,,,,none,not_on_map
+955,Indian Head Trailhead,trailheads,44.149747,-73.7678897,,ny_dec:parking,8.5,exact,on_map
+956,Floodwood Mountain Trailhead Sign,trailheads,44.3372909,-74.4449059,,,,none,not_on_map
+957,Scarface Mountain Trailhead,trailheads,44.2981378,-74.083438,,ny_dec:parking,16.2,exact,on_map
+958,Sunshine City trailhead register,trailheads,44.1273552,-73.7236116,,,,none,not_on_map
+959,cascade mountain summit,trailheads,44.218563,-73.860204,,peak_finder,4.1,exact,low_value_poi
+960,roostercomb trail head,trailheads,44.187497,-73.787012,,weather:place,268.5,none,low_value_poi
+961,cascade mountain foot trail,trailheads,44.218483,-73.887455,,ny_dec:parking,52.3,likely,low_value_poi
+962,henry's woods,trailheads,44.263777,-73.982532,,,,none,low_value_poi
+963,Mount Arab,viewpoints,44.2046262,-74.58853,,,,none,not_on_map
+964,Indian Falls Lookout,viewpoints,44.1405071,-73.9292171,,,,none,not_on_map
+965,No name,viewpoints,44.4004678,-73.5067209,,,,none,not_on_map
+966,No name,viewpoints,44.4010406,-73.5156853,,,,none,not_on_map
+967,Wanika Falls,viewpoints,44.1986092,-74.055717,,,,none,not_on_map
+968,No name,viewpoints,44.4335961,-74.2605921,,,,none,not_on_map
+969,No name,viewpoints,44.1573294,-73.6713122,,,,none,not_on_map
+970,No name,viewpoints,44.3310339,-74.0390129,,,,none,not_on_map
+971,No name,viewpoints,44.3351388,-74.0335315,,,,none,not_on_map
+972,No name,viewpoints,44.3361415,-74.0322541,,,,none,not_on_map
+973,No name,viewpoints,44.3362543,-74.0325745,,,,none,not_on_map
+974,No name,viewpoints,44.4087794,-74.3307484,,,,none,not_on_map
+975,No name,viewpoints,44.211956,-73.8564315,,,,none,not_on_map
+976,No name,viewpoints,44.1155011,-73.9727204,,,,none,not_on_map
+977,No name,viewpoints,44.1150284,-73.9724613,,,,none,not_on_map
+978,No name,viewpoints,44.1111584,-73.9362629,,,,none,not_on_map
+979,Great Slide Lookout,viewpoints,44.0664198,-73.7569187,,,,none,not_on_map
+980,Allen Lookout North,viewpoints,44.0709706,-73.9397822,,,,none,not_on_map
+981,Roger's Lookout,viewpoints,44.1840536,-73.9673623,,,,none,not_on_map
+982,MacIntyre Falls Lookout,viewpoints,44.1593353,-73.9795851,,,,none,not_on_map
+983,Summit Rock,viewpoints,44.135277,-74.0333908,,,,none,not_on_map
+984,No name,viewpoints,44.1182607,-73.8891154,,,,none,not_on_map
+985,No name,viewpoints,44.1215362,-73.8864963,,,,none,not_on_map
+986,No name,viewpoints,44.1257404,-73.87382,,,,none,not_on_map
+987,No name,viewpoints,44.0831775,-74.1306929,,,,none,not_on_map
+988,No name,viewpoints,44.2685301,-74.0822236,,,,none,not_on_map
+989,No name,viewpoints,44.3197985,-74.0559523,,,,none,not_on_map
+990,No name,viewpoints,44.3205611,-74.0543585,,,,none,not_on_map
+991,No name,viewpoints,44.4484281,-74.2629212,,,,none,not_on_map
+992,No name,viewpoints,44.4484166,-74.2645144,,,,none,not_on_map
+993,No name,viewpoints,44.4455559,-74.2591768,,,,none,not_on_map
+994,No name,viewpoints,44.3841273,-73.8634725,,,,none,not_on_map
+995,No name,viewpoints,44.3781025,-73.887253,,,,none,not_on_map
+996,Hitch-up Matilda,viewpoints,44.1332845,-73.9676899,,,,none,not_on_map
+997,Hitch-up Matilda,viewpoints,44.1324672,-73.9687588,,,,none,not_on_map
+998,No name,viewpoints,44.1274266,-74.0108568,,,,none,not_on_map
+999,No name,viewpoints,44.1275038,-74.0112578,,,,none,not_on_map
+1000,No name,viewpoints,44.0938436,-73.8348209,,,,none,not_on_map
+1001,South Dix Lookout,viewpoints,44.0604244,-73.7723998,,,,none,not_on_map
+1002,Ridge Lookout,viewpoints,44.1406303,-73.7390968,,,,none,not_on_map
+1003,Giant East Slide Lookout,viewpoints,44.1591851,-73.7166793,,,,none,not_on_map
+1004,No name,viewpoints,44.1594176,-74.2004307,,,,none,not_on_map
+1005,No name,viewpoints,44.1470555,-74.2147599,,,,none,not_on_map
+1006,No name,viewpoints,44.1546501,-74.211214,,,,none,not_on_map
+1007,No name,viewpoints,44.1866897,-74.0238923,,,,none,not_on_map
+1008,No name,viewpoints,44.1872607,-74.0236976,,,,none,not_on_map
+1009,No name,viewpoints,44.1792781,-74.0271053,,,,none,not_on_map
+1010,No name,viewpoints,44.2102202,-73.9312615,,,,none,not_on_map
+1011,No name,viewpoints,44.1250007,-73.7869689,,,,none,not_on_map
+1012,Big Slide Lookout,viewpoints,44.1823266,-73.8704589,,,,none,not_on_map
+1013,No name,viewpoints,44.1869985,-73.8516053,,,,none,not_on_map
+1014,No name,viewpoints,44.1582244,-74.1728633,,,,none,not_on_map
+1015,Jay Mountain Lookout,viewpoints,44.3156454,-73.6900652,,,,none,not_on_map
+1016,Wedge Brook Cascades Lookout,viewpoints,44.1360789,-73.8112709,,,,none,not_on_map
+1017,Valley View Ledge,viewpoints,44.1758152,-73.8079527,,,,none,not_on_map
+1018,Snow Mountain Lookout,viewpoints,44.1677691,-73.7944186,,,,none,not_on_map
+1019,Marble Point,viewpoints,44.1070796,-73.8440173,,,,none,not_on_map
+1020,Outlook #2,viewpoints,44.1086641,-73.8327398,,,,none,not_on_map
+1021,Outlook #1,viewpoints,44.1084548,-73.8323205,,,,none,not_on_map
+1022,Outlook #4,viewpoints,44.1104884,-73.8372277,,,,none,not_on_map
+1023,Outlook #5,viewpoints,44.1106473,-73.8441922,,,,none,not_on_map
+1024,Outlook #3,viewpoints,44.1094652,-73.8355217,,,,none,not_on_map
+1025,Rainbows Falls Lookout,viewpoints,44.1180002,-73.8296714,,,,none,not_on_map
+1026,Allen Lookout East,viewpoints,44.0707489,-73.9397076,,,,none,not_on_map
+1027,Gothic Window,viewpoints,44.1152514,-73.8234978,,,,none,not_on_map
+1028,South Outlook,viewpoints,44.1120974,-73.8237241,,,,none,not_on_map
+1029,North Outlook,viewpoints,44.1148924,-73.8189991,,,,none,not_on_map
+1030,Pyramid Peak Lookout,viewpoints,44.1235942,-73.85625,,,,none,not_on_map
+1031,High Bank,viewpoints,44.1737035,-73.6896345,,,,none,not_on_map
+1032,Roaring Brook Falls Lower Lookout,viewpoints,44.1503463,-73.7611301,,,,none,not_on_map
+1033,Roaring Brook Falls Upper Lookout,viewpoints,44.1506792,-73.7600438,,,,none,not_on_map
+1034,Sawteeth Lookout,viewpoints,44.113679,-73.8508031,,,,none,not_on_map
+1035,Blueberry Cobbles,viewpoints,44.1506735,-73.6494202,,,,none,not_on_map
+1036,Fish Hawk Cliffs Lookout,viewpoints,44.110022,-73.8244149,,,,none,not_on_map
+1037,No name,viewpoints,44.0598451,-73.7742475,,,,none,not_on_map
+1038,No name,viewpoints,44.0631906,-73.7768331,,,,none,not_on_map
+1039,No name,viewpoints,44.0680474,-73.7788649,,,,none,not_on_map
+1040,No name,viewpoints,44.0759879,-73.7791546,,,,none,not_on_map
+1041,No name,viewpoints,44.0785246,-73.7817784,,,,none,not_on_map
+1042,No name,viewpoints,44.0779408,-73.7800913,,,,none,not_on_map
+1043,Yard Lookout,viewpoints,44.174115,-73.8852657,,,,none,not_on_map
+1044,Big Slide Lookout West,viewpoints,44.1810081,-73.8749928,,,,none,not_on_map
+1045,72 Steps,viewpoints,44.0702626,-73.8525439,,,,none,not_on_map
+1046,Lookout Rock,viewpoints,44.0775275,-73.8468093,,,,none,not_on_map
+1047,No name,viewpoints,44.1186293,-73.8285863,,,,none,not_on_map
+1048,No name,viewpoints,44.1271782,-73.8229457,,,,none,not_on_map
+1049,No name,viewpoints,44.1263465,-73.8242331,,,,none,not_on_map
+1050,No name,viewpoints,44.4185722,-73.7341735,,,,none,not_on_map
+1051,No name,viewpoints,44.4179562,-73.7374269,,,,none,not_on_map
+1052,No name,viewpoints,44.4195435,-73.7357901,,,,none,not_on_map
+1053,No name,viewpoints,44.2155363,-73.7607419,,,,none,not_on_map
+1054,No name,viewpoints,44.1744047,-73.7621816,,,,none,not_on_map
+1055,No name,viewpoints,44.1868259,-73.7568238,,,,none,not_on_map
+1056,No name,viewpoints,44.1884069,-73.7595731,,,,none,not_on_map
+1057,No name,viewpoints,44.1468075,-73.7446828,,,,none,not_on_map
+1058,No name,viewpoints,44.1460352,-73.7434411,,,,none,not_on_map
+1059,No name,viewpoints,44.1529309,-73.6428541,,,,none,not_on_map
+1060,No name,viewpoints,44.3342934,-74.104076,,,,none,not_on_map
+1061,No name,viewpoints,44.365763,-73.9029995,,,,none,not_on_map
+1062,No name,viewpoints,44.3658387,-73.9030498,,,,none,not_on_map
+1063,No name,viewpoints,44.2336719,-73.6407075,,,,none,not_on_map
+1064,No name,viewpoints,44.3328938,-74.0373487,,,,none,not_on_map
+1065,No name,viewpoints,44.4044839,-73.8587998,,,,none,not_on_map
+1066,No name,viewpoints,44.1360593,-73.6240072,,,,none,not_on_map
+1067,No name,viewpoints,44.1347291,-73.627878,,,,none,not_on_map
+1068,No name,viewpoints,44.1354546,-73.6361892,,,,none,not_on_map
+1069,Southwest Corner Lookout,viewpoints,44.1750209,-73.9752217,853,,,none,not_on_map
+1070,No name,viewpoints,44.1543195,-73.6443052,,,,none,not_on_map
+1071,No name,viewpoints,44.3484749,-73.8745549,,,,none,not_on_map
+1072,No name,viewpoints,44.348706,-73.8744141,,,,none,not_on_map
+1073,No name,viewpoints,44.3490282,-73.8737918,,,,none,not_on_map
+1074,No name,viewpoints,44.3487098,-73.8741352,,,,none,not_on_map
+1075,No name,viewpoints,44.3490839,-73.8736416,,,,none,not_on_map
+1076,No name,viewpoints,44.215483,-73.8648746,,,,none,not_on_map
+1077,No name,viewpoints,44.3561627,-73.8925283,,,,none,not_on_map
+1078,west view,viewpoints,44.0400338,-73.6134578,,,,none,not_on_map
+1079,south view,viewpoints,44.0380581,-73.5977793,,,,none,not_on_map
+1080,Giant Washbowl Overlook,viewpoints,44.1457748,-73.741256,,,,none,not_on_map
+1081,Lake Placid Olympic Jumping Complex K-120 Meter Jump Observation Deck,viewpoints,44.254843,-73.967088,,,,none,not_on_map
+1082,No name,viewpoints,44.4314337,-74.2524689,,,,none,not_on_map
+1083,No name,viewpoints,44.4315831,-74.2510581,,,,none,not_on_map
+1084,No name,viewpoints,44.4350673,-74.2611179,,,,none,not_on_map
+1085,Giant Mountain,viewpoints,44.161092,-73.7202539,,,,none,not_on_map
+1086,California Overlook,viewpoints,44.1925791,-73.5966292,,,,none,not_on_map
+1087,Giant View,viewpoints,44.2219934,-73.6254078,,,,none,not_on_map
+1088,No name,viewpoints,44.2204867,-73.622882,,,,none,not_on_map
+1089,No name,viewpoints,44.2272179,-73.6187884,,,,none,not_on_map
+1090,No name,viewpoints,44.2369414,-73.643904,,,,none,not_on_map
+1091,No name,viewpoints,44.2167876,-73.7679056,,,,none,not_on_map
+1092,No name,viewpoints,44.2098742,-73.9308833,,,,none,not_on_map
+1093,No name,viewpoints,44.2095546,-73.9304038,,,,none,not_on_map
+1094,No name,viewpoints,44.1246258,-73.6923661,,,,none,not_on_map
+1095,No name,viewpoints,44.1252829,-73.6918805,,,,none,not_on_map
+1096,No name,viewpoints,44.1284203,-74.5449846,,,,none,not_on_map
+1097,No name,viewpoints,44.1289054,-74.5452697,,,,none,not_on_map
+1098,No name,viewpoints,44.3067956,-73.7816275,,,,none,not_on_map
+1099,No name,viewpoints,44.3269006,-74.4500524,,,,none,not_on_map
+1100,No name,viewpoints,44.3279974,-74.4497917,,,,none,not_on_map
+1101,No name,viewpoints,44.3123645,-73.8133037,,,,none,not_on_map
+1102,No name,viewpoints,44.3126953,-73.8134401,,,,none,not_on_map
+1103,No name,viewpoints,44.3121496,-73.8123898,,,,none,not_on_map
+1104,No name,viewpoints,44.0730725,-73.5672387,,,,none,not_on_map
+1105,No name,viewpoints,44.0493144,-73.5838731,,,,none,not_on_map
+1106,No name,viewpoints,44.411413,-73.7336464,,,,none,not_on_map
+1107,No name,viewpoints,44.3066244,-73.7734588,,,,none,not_on_map
+1108,No name,viewpoints,44.2726022,-73.7697732,,,,none,not_on_map
+1109,No name,viewpoints,44.2730324,-73.7711894,,,,none,not_on_map
+1110,No name,viewpoints,44.0224982,-74.3583187,,,,none,not_on_map
+1111,No name,viewpoints,44.0205745,-74.3556043,,,,none,not_on_map
+1112,No name,viewpoints,44.0227926,-73.5702784,,,,none,not_on_map
+1113,No name,viewpoints,44.1210716,-73.7288536,,,,none,not_on_map
+1114,No name,viewpoints,44.1237819,-73.7264318,,,,none,not_on_map
+1115,No name,viewpoints,44.1431221,-73.7539471,,,,none,not_on_map
+1116,No name,viewpoints,44.033521,-74.4313353,,,,none,not_on_map
+1117,No name,viewpoints,44.3699871,-73.9129418,,,,none,not_on_map
+1118,No name,viewpoints,44.3821461,-73.9039826,,,,none,not_on_map
+1119,No name,viewpoints,44.3563551,-73.7774306,,,,none,not_on_map
+1120,No name,viewpoints,44.3576289,-73.7786884,,,,none,not_on_map
+1121,No name,viewpoints,44.2642764,-73.7081994,,,,none,not_on_map
+1122,No name,viewpoints,44.2759785,-73.7309795,,,,none,not_on_map
+1123,No name,viewpoints,44.2719373,-73.7163806,,,,none,not_on_map
+1124,No name,viewpoints,44.2662085,-73.7396772,,,,none,not_on_map
+1125,No name,viewpoints,44.2762596,-73.7303785,,,,none,not_on_map
+1126,No name,viewpoints,44.273076,-73.7196671,,,,none,not_on_map
+1127,No name,viewpoints,44.269241,-73.7389009,,,,none,not_on_map
+1128,No name,viewpoints,44.3658923,-73.8413099,,,,none,not_on_map
+1129,No name,viewpoints,44.3662096,-73.8695559,,,,none,not_on_map
+1130,No name,viewpoints,44.3654702,-73.8683004,,,,none,not_on_map
+1131,No name,viewpoints,44.3678416,-73.8728362,,,,none,not_on_map
+1132,No name,viewpoints,44.3675471,-73.8719071,,,,none,not_on_map
+1133,No name,viewpoints,44.2340052,-73.7165977,,,,none,not_on_map
+1134,No name,viewpoints,44.2257572,-74.4663138,,,,none,not_on_map
+1135,No name,viewpoints,44.4015321,-73.51434,,,,none,not_on_map
+1136,No name,viewpoints,44.3974499,-73.508943,,,,none,not_on_map
+1137,High Falls (Rainbow),waterfalls,44.3489283,-73.8740161,,,,none,not_on_map
+1138,Upper Falls,waterfalls,44.1414137,-74.3294908,,,,none,not_on_map
+1139,Rocky Falls,waterfalls,44.171929,-73.9989754,,,,none,not_on_map
+1140,Shoebox Falls,waterfalls,44.1101045,-73.7189336,,,,none,not_on_map
+1141,Augerhole Falls,waterfalls,44.4207177,-74.5473537,,,,none,not_on_map
+1142,Indian Falls,waterfalls,44.1403995,-73.9292838,,,,none,not_on_map
+1143,High Falls (Main),waterfalls,44.3482919,-73.8747628,,,,none,not_on_map
+1144,No name,waterfalls,44.2228762,-73.8693893,,,,none,not_on_map
+1145,Cascade Falls,waterfalls,44.2234111,-73.8704273,,,,none,not_on_map
+1146,Roaring Brook Falls,waterfalls,44.1505721,-73.7601842,,,,none,not_on_map
+1147,Beaver Meadow Falls,waterfalls,44.1296665,-73.8166927,,,,none,not_on_map
+1148,Beede Brook Falls,waterfalls,44.1387137,-73.7324286,,,,none,not_on_map
+1149,MacIntyre Falls,waterfalls,44.159267,-73.9796404,,,,none,not_on_map
+1150,Bushnell Falls,waterfalls,44.1453187,-73.8823652,,,,none,not_on_map
+1151,Rainbow Falls,waterfalls,44.1183646,-73.8294866,,,,none,not_on_map
+1152,Wedge Brook Cascades,waterfalls,44.1361435,-73.8112834,,,,none,not_on_map
+1153,Russell Falls,waterfalls,44.1525671,-73.7820446,,,,none,not_on_map
+1154,Wanika Falls,waterfalls,44.1980542,-74.0555247,,,,none,not_on_map
+1155,Hanging Spear Falls,waterfalls,44.1019619,-73.9907254,,,,none,not_on_map
+1156,No name,waterfalls,44.3501713,-73.8642124,,,,none,not_on_map
+1157,Monument Falls,waterfalls,44.311525,-73.9151454,,,,none,not_on_map
+1158,High Falls (Mini),waterfalls,44.3485952,-73.874314,,,,none,not_on_map
+1159,High Falls (Climax),waterfalls,44.3491219,-73.8738315,,,,none,not_on_map
+1160,The Flume Fall,waterfalls,44.3664723,-73.8403823,,,,none,not_on_map
+1161,Flume Falls,waterfalls,44.3671742,-73.8394064,,,,none,not_on_map
+1162,Millers Falls,waterfalls,44.1060343,-74.2085648,,,,none,not_on_map
+1163,Lower Falls,waterfalls,44.1465202,-74.3221959,,,,none,not_on_map
+1164,Raquette Falls,waterfalls,44.145,-74.324032,,,,none,not_on_map
+1165,Swimming hole and water fall,waterfalls,44.0838498,-73.7503081,,,,none,not_on_map
+1166,No name,waterfalls,44.128226,-74.5449887,,,,none,not_on_map
+1167,No name,waterfalls,44.1374055,-73.7423513,,,,none,not_on_map
+1168,Split Rock Falls,waterfalls,44.1239041,-73.6579652,,,,none,not_on_map
+1169,Upper Stag Brook Falls,waterfalls,44.3569874,-73.8693444,,,,none,not_on_map
+1170,Lower Stag Brook Falls,waterfalls,44.3551234,-73.8640891,,,,none,not_on_map
+1171,The Falls,waterfalls,44.0777143,-73.8321924,,,,none,not_on_map
+1172,Fairy Ladder Falls,waterfalls,44.0997302,-73.8212822,,,,none,not_on_map
+1173,Artists Falls,waterfalls,44.1270163,-73.8091176,,,,none,not_on_map
+1174,No name,waterfalls,44.1287816,-74.544932,,,,none,not_on_map
+1175,Hulls Falls,waterfalls,44.2352972,-73.7947761,,,,none,not_on_map
+1176,No name,waterfalls,44.2215026,-73.6134832,,,,none,not_on_map

@@ -6,6 +6,7 @@ export const PIN_KINDS = [
   'view',
   'hazard',
   'put_in',
+  'parking',
   'crag',
   'other',
 ] as const;
@@ -20,6 +21,7 @@ export const PIN_KIND_LABELS: Record<PinKind, string> = {
   view: 'View',
   hazard: 'Hazard',
   put_in: 'Put-in',
+  parking: 'Parking',
   crag: 'Crag',
   other: 'Other',
 };
