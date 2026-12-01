@@ -1,5 +1,6 @@
 import type { CircleLayerSpecification, RasterLayerSpecification, SymbolLayerSpecification } from 'maplibre-gl';
 import type { Map as MlMap } from 'maplibre-gl';
+import { exploreMemberOverlayBeforeId, restackFishingMarkersAboveBasemapDecor } from '@/lib/map-overlay-stack';
 
 export const DEPTH_MIN_ZOOM = 8;
 
@@ -169,11 +170,7 @@ function vtLabelLayer(): SymbolLayerSpecification {
 }
 
 function overlayBeforeId(map: MlMap): string | undefined {
-  return (
-    map.getLayer('explore-pin-hit')?.id ??
-    map.getLayer('explore-route-casing')?.id ??
-    map.getStyle().layers?.find((layer) => layer.id.startsWith('explore-'))?.id
-  );
+  return exploreMemberOverlayBeforeId(map);
 }
 
 function removeDepthBasemapLayers(map: MlMap): void {
@@ -246,6 +243,7 @@ export function syncDepthBasemapLayers(map: MlMap, active: boolean, origin: stri
     if (!map.getLayer(id)) continue;
     map.moveLayer(id, before);
   }
+  restackFishingMarkersAboveBasemapDecor(map);
 }
 
 /** @deprecated — use syncDepthBasemapLayers */
