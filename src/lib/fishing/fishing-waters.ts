@@ -1,6 +1,7 @@
 import type { FreshwaterState } from '@/lib/fishing/freshwater-states'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { NhDashboardRow } from '@/lib/fishing/nh-waters'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { ParkingArea } from '@/lib/fishing/pfr'
 import { plainWaterName, type GaugeView } from '@/lib/fishing/readings'
@@ -14,6 +15,7 @@ export type FishingWaterType =
   | 'trout_stream'
   | 'special_regulation'
   | 'boat_launch'
+  | 'fishing_access'
   | 'fishing_pier'
   | 'angler_parking'
   | 'link'
@@ -58,6 +60,7 @@ export const FISHING_WATER_TYPE_LABEL: Record<FishingWaterType, string> = {
   trout_stream: 'Trout stream',
   special_regulation: 'Special regulations',
   boat_launch: 'Boat launch',
+  fishing_access: 'Fishing access',
   fishing_pier: 'Fishing pier',
   angler_parking: 'Angler parking',
   link: 'Link',
@@ -304,6 +307,54 @@ export function buildNyDecWaterRows(dec: NyDecDashboardRow[]): FishingWaterRow[]
       search: haystack(row.name, row.water, row.county, row.town, row.description, row.stockingInfo, row.regsText, label, 'ny', 'dec'),
     }
   })
+}
+
+export function buildNhWaterRows(dec: NhDashboardRow[]): FishingWaterRow[] {
+  return dec.map((row) => ({
+    id: row.id,
+    name: plainWaterName(row.name),
+    state: 'nh',
+    stateLabel: 'NH',
+    county: row.county,
+    town: row.town,
+    type: row.kind,
+    lat: row.lat,
+    lon: row.lon,
+    status: row.status,
+    species: row.species,
+    stockingInfo: row.stockingInfo,
+    regsText: row.regsText,
+    sourceName: row.sourceName,
+    sourceHref: row.sourceHref,
+    updatedAt: null,
+    acres: row.acres,
+    note: row.note,
+    description: row.description,
+    accessType: row.accessType,
+    photoHref: null,
+    linkOnly: false,
+    href: row.href,
+    external: Boolean(row.href?.startsWith('http')),
+    usgsHref: null,
+    site: null,
+    launch: row.launch,
+    when: row.when,
+    number: row.number,
+    search: haystack(
+      row.name,
+      row.water,
+      row.county,
+      row.town,
+      row.description,
+      row.stockingInfo,
+      row.regsText,
+      row.species,
+      row.status,
+      row.note,
+      row.acres,
+      'nh',
+    ),
+  }))
 }
 
 export function buildParkingWaterRows(areas: ParkingArea[]): FishingWaterRow[] {

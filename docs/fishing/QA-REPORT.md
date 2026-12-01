@@ -34,6 +34,10 @@ Branch: `lurk/fishing-phase-8-qa-03bf` (off `main` @ `ccee088` after Phases 1–
 - **`scripts/fishing-live-smoke.ts`:** Still optional per plan; manual node smoke script used instead for this phase.
 - **Peak finder live test** (`front ridges`): intermittently fails `fetch failed` (terrain tiles); unrelated to fishing, not changed here.
 
+## NH Freshwater dashboard (Dec 2026)
+
+NH `state=nh` tabs load statewide GIS via `src/lib/fishing/nh-waters.ts` (lake guide labeled classes only, deduped FG+GRANIT access, stocking streams/lakes/kids ponds). Not copied: blank `FISHERY` guide polygons (596), Brook_Trout survey points, Saco/wshd layers, stocking **dates** (service has season text only).
+
 ## Next
 
 - **Jake:** Review draft PR preview at a coastal NJ viewport (Barnegat Light) for tide dot clarity; merge when satisfied.

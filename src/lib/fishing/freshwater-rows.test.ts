@@ -5,6 +5,7 @@ import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
 import type { GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
+import type { NhDashboardRow } from '@/lib/fishing/nh-waters'
 
 function gauge(overrides: Partial<GaugeView> & Pick<GaugeView, 'site' | 'name' | 'state'>): GaugeView {
   return {
@@ -73,6 +74,7 @@ test('all states and all types share one list, with links where a state has no t
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    nhWaters: [],
     parking: [],
     stockingYear: '2025',
   })
@@ -110,14 +112,54 @@ test('all states and all types share one list, with links where a state has no t
   assert.equal(freshwaterLayout('me', 'stocking'), 'Stocking')
 })
 
+const nhLake: NhDashboardRow = {
+  id: 'nh-lake-99',
+  kind: 'lake',
+  name: 'Sunapee',
+  water: 'Sunapee',
+  county: 'Sullivan',
+  town: 'Newbury',
+  lat: 43.38,
+  lon: -72.07,
+  description: null,
+  accessType: 'boat launch',
+  acres: '120',
+  species: null,
+  launch: 'boat launch',
+  note: null,
+  stockingInfo: null,
+  regsText: null,
+  status: 'Coldwater fishery',
+  sourceName: 'NH Fish & Game Freshwater Fishing Guide',
+  sourceHref: 'https://www.wildlife.nh.gov/fishing',
+  href: null,
+  when: null,
+  number: null,
+}
+
+test('NH lakes tab uses GIS rows instead of link-only placeholders', () => {
+  const lakes = assembleFreshwaterRows('nh', 'lakes', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    nhWaters: [nhLake],
+    parking: [],
+    stockingYear: null,
+  })
+  assert.equal(lakes.rows.some((row) => row.name === 'Sunapee' && row.lat === 43.38), true)
+  assert.equal(lakes.rows.some((row) => row.linkOnly), false)
+})
+
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], nhWaters: [], parking: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], nhWaters: [], parking: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
 })
@@ -132,6 +174,7 @@ test('a chosen state and type leave the other lists out', () => {
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    nhWaters: [],
     parking: [],
     stockingYear: null,
   })
@@ -162,6 +205,7 @@ test('map points come from the water itself or one same-state name match', () =>
     ],
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
+    nhWaters: [],
     parking: [],
     stockingYear: '2025',
   }

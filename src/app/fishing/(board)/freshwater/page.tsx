@@ -18,8 +18,10 @@ import {
 } from '@/lib/fishing/freshwater-states';
 import { loadFishingLakes, type FishingLake } from '@/lib/fishing/lakes';
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking';
+import { loadNhDashboardRows } from '@/lib/fishing/nh-waters';
 import { loadNyDecDashboardRows } from '@/lib/fishing/ny-waters-dec';
 import { loadParkingAreas, type ParkingArea } from '@/lib/fishing/pfr';
+import type { NhDashboardRow } from '@/lib/fishing/nh-waters';
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec';
 import type { GaugeView } from '@/lib/fishing/readings';
 import { loadActualStocking, loadMaineStocking, type ActualStocking } from '@/lib/fishing/stocking';
@@ -60,6 +62,7 @@ export default async function FreshwaterPage({
     nyStocking: loaded.nyStocking,
     meStocking: loaded.meStocking,
     nyDec: loaded.nyDec,
+    nhWaters: loaded.nhWaters,
     parking: loaded.parking,
     stockingYear: loaded.stockingYear,
   });
@@ -111,6 +114,7 @@ type LoadedFreshwater = {
   nyStocking: ActualStocking[];
   meStocking: MaineStockingRow[];
   nyDec: NyDecDashboardRow[];
+  nhWaters: NhDashboardRow[];
   parking: ParkingArea[];
   stockingYear: string | null;
   parkingError: string | null;
@@ -126,6 +130,9 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
   const wantNyStock = (tab === 'all' || tab === 'stocking') && (state === 'all' || state === 'ny');
   const wantMeStock = (tab === 'all' || tab === 'stocking') && (state === 'all' || state === 'me');
   const wantNyDec = (state === 'all' || state === 'ny') && (tab === 'all' || tab === 'rivers');
+  const wantNhWaters =
+    (state === 'all' || state === 'nh')
+    && (tab === 'all' || tab === 'lakes' || tab === 'stocking');
   const wantParking = (state === 'all' || state === 'ny') && tab === 'all';
   const problems: string[] = [];
   // Stocking files have no coordinates. Lakes and gauges are the name catalog.
@@ -154,6 +161,9 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
     : [];
   const nyStock = wantNyStock ? await readOrNull(loadActualStocking(), 'NY stocking is unavailable.', problems) : null;
   const nyDecLoad = wantNyDec ? await readOrNull(loadNyDecDashboardRows(), 'NY DEC fishing layers are unavailable.', problems) : null;
+  const nhWatersLoad = wantNhWaters
+    ? await readOrNull(loadNhDashboardRows(), 'NH Fish & Game fishing layers are unavailable.', problems)
+    : null;
   const maine = wantMeStock ? await readOrNull(loadMaineStocking(), 'Maine stocking is unavailable.', problems) : null;
   let parking: Awaited<ReturnType<typeof loadParkingAreas>> | null = null;
   let parkingError: string | null = null;
@@ -177,6 +187,7 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
     nyStocking: nyStock?.rows ?? [],
     meStocking: maine?.rows ?? [],
     nyDec: nyDecLoad ?? [],
+    nhWaters: nhWatersLoad ?? [],
     parking: wantParking ? parking?.areas ?? [] : [],
     stockingYear: nyStock?.year ?? null,
     parkingError,

@@ -12,6 +12,7 @@ import {
 import {
   buildLakeRows,
   buildMeStockingRows,
+  buildNhWaterRows,
   buildNyDecWaterRows,
   buildNyRiverRows,
   buildNyStockingRows,
@@ -22,6 +23,7 @@ import {
 } from '@/lib/fishing/fishing-waters'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
+import type { NhDashboardRow } from '@/lib/fishing/nh-waters'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import { parseGaugeNumber, plainWaterName, type FieldState, type GaugeView } from '@/lib/fishing/readings'
 import type { ParkingArea } from '@/lib/fishing/pfr'
@@ -194,6 +196,7 @@ export type FreshwaterSources = {
   nyStocking: ActualStocking[]
   meStocking: MaineStockingRow[]
   nyDec: NyDecDashboardRow[]
+  nhWaters: NhDashboardRow[]
   parking: ParkingArea[]
   stockingYear: string | null
 }
@@ -317,6 +320,25 @@ export function assembleFreshwaterRows(
     }
   }
 
+  const nhLoaded = sources.nhWaters.length > 0 && (state === 'all' || state === 'nh')
+  const nhLakes = nhLoaded && (tab === 'all' || tab === 'lakes')
+  const nhStock = nhLoaded && (tab === 'all' || tab === 'stocking')
+  if (nhLoaded) {
+    const nhRows = buildNhWaterRows(sources.nhWaters)
+    for (const row of nhRows) {
+      if (tab === 'all') {
+        waters.push(row)
+      } else if (nhLakes && row.type === 'lake') {
+        waters.push(row)
+      } else if (nhStock && row.type === 'stocking') {
+        waters.push(row)
+      }
+    }
+    if (nhStock) {
+      sourceLinks.push(...(STOCKING_LINKS.nh ?? []))
+    }
+  }
+
   const seenIds = new Set<string>()
   for (const water of waters) {
     if (!tabIncludesType(tab, water.type)) continue
@@ -329,14 +351,19 @@ export function assembleFreshwaterRows(
   const nyLakesLoaded = nyLakes && sources.lakes.length > 0
   const nyStockLoaded = nyStocked
   const meStockLoaded = meStocked
+  const nhLakesLoaded = nhLoaded && sources.nhWaters.some((row) => row.kind === 'lake')
+  const nhStockLoaded = nhLoaded && sources.nhWaters.some((row) => row.kind === 'stocking')
 
   for (const code of statesIn(state)) {
-    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded)) {
+    if ((tab === 'all' || tab === 'lakes') && !(code === 'ny' && nyLakesLoaded) && !(code === 'nh' && nhLakesLoaded)) {
       for (const [index, link] of (LAKE_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Lake', link, index))
       }
     }
-    if ((tab === 'all' || tab === 'stocking') && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded))) {
+    if (
+      (tab === 'all' || tab === 'stocking')
+      && !((code === 'ny' && nyStockLoaded) || (code === 'me' && meStockLoaded) || (code === 'nh' && nhStockLoaded))
+    ) {
       for (const [index, link] of (STOCKING_LINKS[code] ?? []).entries()) {
         rows.push(linkRow(code, 'Stocking', link, index))
       }
