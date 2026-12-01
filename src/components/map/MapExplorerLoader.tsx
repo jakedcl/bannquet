@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
-import { selectionFromParams, type Selection } from '@/lib/map-explore';
+import type { Selection } from '@/lib/map-explore';
 import type { MapFeatureCollection } from '@/lib/posts';
 import type { BasemapId } from '@/lib/map';
 import { MapExplorer } from './MapExplorer';
@@ -68,13 +68,4 @@ export function MapExplorerLoader({
       fishingParking={payload.fishingParking}
     />
   );
-}
-
-export function selectionFromMapSearchParams(params: {
-  track?: string;
-  post?: string;
-  pin?: string;
-  photo?: string;
-}): Selection | null {
-  return selectionFromParams(params);
 }

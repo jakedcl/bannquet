@@ -1,5 +1,5 @@
 import { MapPageClient } from '@/components/map/MapPageClient';
-import { selectionFromMapSearchParams } from '@/components/map/MapExplorerLoader';
+import { selectionFromParams } from '@/lib/map-explore';
 import { normalizeBasemap } from '@/lib/map';
 
 export const metadata = { title: 'Map' };
@@ -18,7 +18,7 @@ export default async function MapPage({
   }>;
 }) {
   const params = await searchParams;
-  const initialSelection = selectionFromMapSearchParams(params);
+  const initialSelection = selectionFromParams(params);
   const initialBasemap = normalizeBasemap(params.basemap);
 
   return (
