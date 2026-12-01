@@ -15,7 +15,6 @@ import {
 } from '@/lib/fishing/freshwater-board-query';
 import { assembleFreshwaterRows, freshwaterLayout, type FreshwaterLayout, type FreshwaterRow } from '@/lib/fishing/freshwater-rows';
 import {
-  FRESHWATER_STATES,
   freshwaterStateCode,
   type FreshwaterState,
   type FreshwaterStateFilter,
@@ -90,8 +89,8 @@ export async function loadFreshwaterBoard(
   query: FreshwaterBoardQuery,
 ): Promise<FreshwaterBoardPayload> {
   const base = state === 'all'
-    ? await loadMergedAllStatesBoard(tab, now)
-    : await loadCachedSlice(state, tab, now);
+    ? await loadCachedAllBoard(tab)
+    : await loadCachedSlice(state, tab);
 
   const filtered = filterFreshwaterRows(base.rows as FreshwaterRow[], query.q, query.kind);
   const kinds = uniqueKinds(base.rows as FreshwaterRow[]);
@@ -126,70 +125,59 @@ export function hydrateWireRows(rows: FreshwaterRow[] | FreshwaterSummaryWireRow
   return (rows as FreshwaterSummaryWireRow[]).map(wireRowToFreshwaterRow);
 }
 
-async function loadMergedAllStatesBoard(tab: FreshwaterTab, now: number): Promise<FreshwaterBoardSlice> {
-  const slices = await Promise.all(
-    FRESHWATER_STATES.map((item) => loadCachedSlice(item.code, tab, now)),
-  );
-  return mergeSlices(freshwaterLayout('all', tab), slices, now, 'all', tab);
-}
+const loadCachedAllBoard = unstable_cache(
+  async (tab: FreshwaterTab) => buildAllBoardSlice(tab),
+  ['freshwater-board-all-v5'],
+  { revalidate: BOARD_CACHE_SECONDS, tags: ['freshwater-board-all'] },
+);
 
-function mergeSlices(
-  layout: FreshwaterLayout,
-  slices: FreshwaterBoardSlice[],
-  now: number,
-  state: FreshwaterStateFilter,
-  tab: FreshwaterTab,
-): FreshwaterBoardSlice {
-  const rows = slices.flatMap((slice) => slice.rows as FreshwaterRow[]);
-  rows.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-  const problems = [...new Set(slices.flatMap((slice) => slice.problems))];
-  const sourceLinks = dedupeLinks(slices.flatMap((slice) => slice.sourceLinks));
-  const emptyLinks = dedupeLinks(slices.flatMap((slice) => slice.emptyLinks));
-  const troutSlice = slices.find((slice) => slice.trout);
-  const showTrout = (state === 'all' || state === 'ny') && (tab === 'all' || tab === 'rivers');
-  const trout = showTrout && troutSlice?.trout
-    ? troutSlice.trout
-    : showTrout
-      ? (() => {
-        const troutStatus = troutStreamStatus(easternDate(now));
-        return { title: troutStatus.title, detail: troutStatus.detail, checked: TROUT_CHECKED, source: TROUT_SOURCE };
-      })()
-      : null;
+async function buildAllBoardSlice(tab: FreshwaterTab): Promise<FreshwaterBoardSlice> {
+  const now = Date.now();
+  const loaded = await loadFreshwater('all', tab, now);
+  const listing = assembleFreshwaterRows('all', tab, {
+    gauges: loaded.gauges,
+    lakes: loaded.lakes,
+    nyStocking: loaded.nyStocking,
+    meStocking: loaded.meStocking,
+    nyDec: loaded.nyDec,
+    njWaters: loaded.njWaters,
+    meDashboard: loaded.meDashboard,
+    nhWaters: loaded.nhWaters,
+    ctDeep: loaded.ctDeep,
+    ma: loaded.ma,
+    paPfbc: loaded.paPfbc,
+    riDem: loaded.riDem,
+    parking: loaded.parking,
+    vt: loaded.vt,
+    stockingYear: loaded.stockingYear,
+  });
+  const showTrout = tab === 'all' || tab === 'rivers';
+  const troutStatus = troutStreamStatus(easternDate(now));
 
   return {
-    layout,
-    rows,
-    sourceLinks,
-    emptyLinks,
-    trout,
-    stockingNote: slices.map((slice) => slice.stockingNote).find((note) => note) ?? null,
-    stockingTruncated: slices.some((slice) => slice.stockingTruncated),
-    problems,
-    parkingError: slices.map((slice) => slice.parkingError).find((err) => err) ?? null,
-    parkingTruncated: slices.some((slice) => slice.parkingTruncated),
+    layout: freshwaterLayout('all', tab),
+    rows: listing.rows,
+    sourceLinks: listing.sourceLinks,
+    emptyLinks: listing.emptyLinks,
+    trout: showTrout
+      ? { title: troutStatus.title, detail: troutStatus.detail, checked: TROUT_CHECKED, source: TROUT_SOURCE }
+      : null,
+    stockingNote: loaded.stockingNote,
+    stockingTruncated: loaded.stockingTruncated,
+    problems: loaded.problems,
+    parkingError: loaded.parkingError,
+    parkingTruncated: loaded.parkingTruncated,
   };
 }
 
-function dedupeLinks(links: OutboundLink[]): OutboundLink[] {
-  const seen = new Set<string>();
-  const out: OutboundLink[] = [];
-  for (const link of links) {
-    if (seen.has(link.href)) continue;
-    seen.add(link.href);
-    out.push(link);
-  }
-  return out;
-}
+const loadCachedSlice = unstable_cache(
+  async (state: FreshwaterState, tab: FreshwaterTab) => buildSlice(state, tab),
+  ['freshwater-board-slice-v4'],
+  { revalidate: BOARD_CACHE_SECONDS, tags: ['freshwater-board-slice'] },
+);
 
-function loadCachedSlice(state: FreshwaterState, tab: FreshwaterTab, now: number): Promise<FreshwaterBoardSlice> {
-  return unstable_cache(
-    async () => buildSlice(state, tab, now),
-    [`freshwater-board-slice-v3-${state}-${tab}`],
-    { revalidate: BOARD_CACHE_SECONDS, tags: [`freshwater-board-${state}-${tab}`] },
-  )();
-}
-
-async function buildSlice(state: FreshwaterState, tab: FreshwaterTab, now: number): Promise<FreshwaterBoardSlice> {
+async function buildSlice(state: FreshwaterState, tab: FreshwaterTab): Promise<FreshwaterBoardSlice> {
+  const now = Date.now();
   const loaded = await loadFreshwater(state, tab, now);
   const listing = assembleFreshwaterRows(state, tab, {
     gauges: loaded.gauges,
