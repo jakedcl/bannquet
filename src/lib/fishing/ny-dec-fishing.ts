@@ -1,6 +1,7 @@
 import { queryArcgisGeoJson, type ArcgisQueryTuning, nameFromFields } from '@/lib/backcountry/arcgis-geojson';
 import { parseBackcountryBbox } from '@/lib/backcountry/parse-bbox';
 import { bboxTouchesState } from '@/lib/backcountry/state-bbox';
+import { nyTroutDetail, nyTroutRegulation } from './fishing-detail';
 import { emptyFishingGisLoad, pushFishingGisFeature } from './fishing-load-result';
 import type { FishingGisKind, FishingGisLoadResult, FishingGisProperties } from './fishing-gis-types';
 import {
@@ -27,7 +28,8 @@ type LayerSpec = {
   minZoom: number;
 };
 
-const LINE_OUT = 'OBJECTID,WATER,DESCRIPTION,MGMTCAT,COMMENTS,RESTRICTIONS,SPEREGAREA';
+const LINE_OUT =
+  'OBJECTID,WATER,DESCRIPTION,MGMTCAT,COMMENTS,RESTRICTIONS,SPEREGAREA,HARVESTREG,CRREG,SCHEDULE,TOTALTROUT,STOCKEDSPECIES';
 
 const LAYERS: LayerSpec[] = [
   {
@@ -79,7 +81,7 @@ const LAYERS: LayerSpec[] = [
     layerId: 5,
     kind: 'boat_launch',
     where: '1=1',
-    outFields: 'OBJECTID,WATERBODY,TOWN,COUNTY,COMMENTS,WEBLINK',
+    outFields: 'OBJECTID,WATERBODY,TOWN,COUNTY,COMMENTS,WEBLINK,ACCESS_TYP',
     nameFields: ['WATERBODY', 'TOWN', 'COMMENTS'],
     fallback: 'Boat launch',
     minZoom: 8,
@@ -95,6 +97,10 @@ function toFeature(
     const props = feature.properties ?? {};
     const objectId = String(props.OBJECTID ?? props.objectid ?? '');
     const water = String(props.WATER ?? props.WATERBODY ?? '').trim() || undefined;
+    const isTrout = spec.kind === 'trout_stream' || spec.kind === 'special_regulation';
+    const detail = isTrout ? nyTroutDetail(props) : '';
+    const regulation = isTrout ? nyTroutRegulation(props) : '';
+    const weblink = typeof props.WEBLINK === 'string' && /^https?:\/\//i.test(props.WEBLINK.trim()) ? props.WEBLINK.trim() : '';
     return [{
       type: 'Feature' as const,
       id: `nyf-${spec.kind}-${objectId}`,
@@ -104,9 +110,11 @@ function toFeature(
         name: nameFromFields(props, spec.nameFields, spec.fallback),
         source: 'ny-dec' as const,
         state: 'NY' as const,
-        href: NY_DEC_FISHING_INFO_URL,
+        href: weblink || NY_DEC_FISHING_INFO_URL,
         objectId,
         ...(water ? { water } : {}),
+        ...(detail ? { detail } : {}),
+        ...(regulation ? { regulation } : {}),
       },
     }];
   });

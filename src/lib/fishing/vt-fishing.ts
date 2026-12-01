@@ -8,6 +8,7 @@ import {
 import { parseBackcountryBbox } from '@/lib/backcountry/parse-bbox';
 import { bboxTouchesState } from '@/lib/backcountry/state-bbox';
 import { VT_ANR_INFO_URL } from '@/lib/backcountry/sources';
+import { vtAccessDetail } from './fishing-detail';
 import { emptyFishingGisLoad, pushFishingGisFeature } from './fishing-load-result';
 import { FISHING_BATTENKILL_TEST_BBOX, type FishingGisKind, type FishingGisLoadResult, type FishingGisProperties } from './fishing-gis-types';
 
@@ -39,7 +40,8 @@ const LAYERS: LayerSpec[] = [
     layerId: 163,
     kind: 'fishing_access',
     where: '1=1',
-    outFields: 'OID,AccessName,WaterBody,Town,County,AccessType,RampType,Dock',
+    outFields:
+      'OID,AccessName,WaterBody,Town,County,AccessType,RampType,Dock,BrookTrout,BrownTrout,RainbowTrout,LakeTrout,LandlockedSalmon,SmallmouthBass,LargemouthBass,NorthernPike,Walleye,YellowPerch,Muskellunge,ChainPickerel,BlackCrappie,WhiteCrappie,Panfish,Bullhead,Burbot,LakeWhitefish,RainbowSmelt,AmericanShad,WhitePerch,ChannelCatfish,Carp,Bowfin,LongnoseGar,Sheepshead',
     nameFields: ['AccessName', 'WaterBody', 'Town'],
     fallback: 'Fishing access',
     minZoom: 8,
@@ -128,6 +130,9 @@ function toFeatures(
     );
     const water = arcgisTextProp(propByFieldName(props, 'WaterBody') ?? propByFieldName(props, 'WaterbodyName')) ?? undefined;
     const troutStat = arcgisTextProp(propByFieldName(props, 'trout_stat')) ?? undefined;
+    const accessDetail = spec.kind === 'fishing_access'
+      ? vtAccessDetail(Object.fromEntries(Object.keys(props).map((k) => [k.split('.').pop() ?? k, props[k]]))) || undefined
+      : undefined;
     const href = arcgisTextProp(propByFieldName(props, 'FeatureDetailURL')) ?? VT_ANR_INFO_URL;
     return [{
       type: 'Feature' as const,
@@ -142,6 +147,7 @@ function toFeatures(
         objectId,
         ...(water ? { water } : {}),
         ...(troutStat ? { detail: troutStat } : {}),
+        ...(accessDetail ? { detail: accessDetail } : {}),
       },
     }];
   });

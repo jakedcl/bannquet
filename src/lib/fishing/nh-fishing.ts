@@ -83,21 +83,57 @@ function pointCoord(geometry: GeoJSON.Geometry): [number, number] | null {
   return null;
 }
 
-function dedupeNhAccess(
-  fg: GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[],
-  granit: GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[],
-): GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[] {
-  const keptFg = [...fg];
-  const granitKept: typeof granit = [];
-  for (const g of granit) {
-    const loc = g.geometry ? pointCoord(g.geometry) : null;
-    if (!loc) continue;
-    const dup = keptFg.some(
-      (f) => f.geometry && pointCoord(f.geometry) && distanceMeters(loc, pointCoord(f.geometry)!) < 45,
+/** Same-name sites closer than this are one place (a duplicate record), not two. */
+export const NH_SAME_NAME_MERGE_METERS = 300;
+const NH_ANY_NAME_MERGE_METERS = 45;
+
+function normalizeName(value: string | undefined): string {
+  return (value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+type NhAccessFeature = GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>;
+
+/**
+ * Collapse duplicate NH access dots. NHFG wins over GRANIT.
+ * 1. Any name within 45 m of an NHFG point: drop the GRANIT point.
+ * 2. Same normalized name (and same water body when both have one) within 300 m: keep one,
+ *    even inside one source. Twins that were already dropped still count, so a second GRANIT
+ *    record of a site NHFG already shows is not left behind.
+ * Different names past 45 m, and same names 300 m or more apart (state-park scale), stay separate.
+ */
+export function dedupeNhAccess(fg: NhAccessFeature[], granit: NhAccessFeature[]): NhAccessFeature[] {
+  const kept: NhAccessFeature[] = [];
+  const seen: { name: string; water: string; loc: [number, number] }[] = [];
+
+  const sameName = (name: string, water: string, loc: [number, number]) =>
+    Boolean(name) &&
+    seen.some(
+      (other) =>
+        other.name === name &&
+        (!water || !other.water || other.water === water) &&
+        distanceMeters(loc, other.loc) < NH_SAME_NAME_MERGE_METERS,
     );
-    if (!dup) granitKept.push(g);
+
+  for (const feature of fg) {
+    const loc = feature.geometry ? pointCoord(feature.geometry) : null;
+    if (!loc) continue;
+    const name = normalizeName(feature.properties.name);
+    const water = normalizeName(feature.properties.water);
+    if (!sameName(name, water, loc)) kept.push(feature);
+    seen.push({ name, water, loc });
   }
-  return [...keptFg, ...granitKept];
+
+  const fgLocs = kept.flatMap((f) => (f.geometry ? [pointCoord(f.geometry)].filter((c): c is [number, number] => !!c) : []));
+  for (const feature of granit) {
+    const loc = feature.geometry ? pointCoord(feature.geometry) : null;
+    if (!loc) continue;
+    const name = normalizeName(feature.properties.name);
+    const water = normalizeName(feature.properties.water);
+    const nearFg = fgLocs.some((other) => distanceMeters(loc, other) < NH_ANY_NAME_MERGE_METERS);
+    if (!nearFg && !sameName(name, water, loc)) kept.push(feature);
+    seen.push({ name, water, loc });
+  }
+  return kept;
 }
 
 function toFeatures(
