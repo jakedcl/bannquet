@@ -82,6 +82,11 @@ export default async function FishingPage({
   return (
     <PageWrapper>
       <HubPage title="Fishing" width="6xl">
+        <p className="mb-4 text-sm">
+          <Link href="/map?basemap=fishing" className="inline-flex min-h-10 items-center font-bold underline">
+            Open fishing map
+          </Link>
+        </p>
         <DashboardGrid>
           <DashboardWindow title="Next tide" href="/fishing/saltwater">
             <p className="text-sm font-bold">{station.label}</p>

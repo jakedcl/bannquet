@@ -23,7 +23,7 @@ export function FilterPills({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(option.id)}
-            className={`${chipClass(on)}`}
+            className={chipClass(on, 'min-h-10')}
           >
             {option.label}
           </button>

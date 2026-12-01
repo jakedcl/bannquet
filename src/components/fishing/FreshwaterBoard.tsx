@@ -1,37 +1,122 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
-import type { FreshwaterKind, FreshwaterLayout, FreshwaterRow } from '@/lib/fishing/freshwater-rows';
-import type { ParkingArea } from '@/lib/fishing/pfr';
+import type { FreshwaterLayout, FreshwaterRow } from '@/lib/fishing/freshwater-rows';
 import type { FieldState } from '@/lib/fishing/readings';
-import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
-
-const FishingMap = dynamic(() => import('@/components/fishing/FishingMap'), {
-  ssr: false,
-  loading: () => <p className="text-sm">Loading the map.</p>,
-});
 
 const DASH = '—';
 
-const LEGEND: { kind: FreshwaterKind; label: string }[] = [
-  { kind: 'River', label: 'Rivers' },
-  { kind: 'Lake', label: 'Lakes & ponds' },
-  { kind: 'Stocking', label: 'Stocking' },
-];
+export function FreshwaterBoard({
+  rows,
+  layout,
+}: {
+  rows: FreshwaterRow[];
+  layout: FreshwaterLayout;
+}) {
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState('all');
 
-function hasPoint(row: FreshwaterRow): row is FreshwaterRow & { lat: number; lon: number } {
-  return row.lat != null && row.lon != null;
+  const kinds = useMemo(
+    () => [...new Set(rows.map((row) => row.kind))].sort((a, b) => a.localeCompare(b)),
+    [rows],
+  );
+
+  const shown = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return rows.filter((row) => {
+      if (kind !== 'all' && row.kind !== kind) return false;
+      if (!needle) return true;
+      return row.search.includes(needle);
+    });
+  }, [kind, query, rows]);
+
+  const nameColumn = (header: string, linked: boolean): DataColumn<FreshwaterRow> => ({
+    id: 'name',
+    header,
+    sticky: true,
+    sortValue: (row) => row.name,
+    cell: (row) => waterName(row, linked),
+  });
+
+  const columns: DataColumn<FreshwaterRow>[] = layout === 'summary'
+    ? [
+      nameColumn('Water', true),
+      { id: 'state', header: 'State', sortValue: (row) => row.stateLabel, cell: (row) => row.stateLabel },
+      { id: 'kind', header: 'Type', sortValue: (row) => row.kind, cell: (row) => row.kind },
+      { id: 'county', header: 'County', sortValue: (row) => row.county, cell: (row) => line(row.county) },
+      { id: 'town', header: 'Town', sortValue: (row) => row.town, cell: (row) => line(row.town) },
+      { id: 'status', header: 'Status', sortValue: (row) => row.status, cell: (row) => line(row.status) },
+      { id: 'stocking', header: 'Stocking', sortValue: (row) => row.stockingInfo, cell: (row) => line(row.stockingInfo) },
+      { id: 'regs', header: 'Regs', sortValue: (row) => row.regsText, cell: (row) => regCell(row.regsText) },
+      { id: 'source', header: 'Source', sortValue: (row) => row.sourceName, cell: sourceCell },
+      { id: 'link', header: 'Link', sortValue: (row) => (row.href ? (row.external ? 'Site' : 'Page') : null), cell: linkCell },
+    ]
+    : layout === 'River'
+      ? [
+        nameColumn('River', true),
+        { id: 'flow', header: 'Flow (cfs)', align: 'right', sortValue: (row) => row.flowSort, cell: (row) => reading(row.flowState, row.flow) },
+        { id: 'temp', header: 'Water', sortValue: (row) => row.temp, cell: (row) => reading(row.tempState, row.temp) },
+        { id: 'verdict', header: 'Verdict', sortValue: (row) => row.verdict, cell: (row) => line(row.verdict) },
+      ]
+      : layout === 'Lake'
+        ? [
+          nameColumn('Water', true),
+          { id: 'county', header: 'County', sortValue: (row) => row.county, cell: (row) => line(row.county) },
+          { id: 'acres', header: 'Acres', align: 'right', sortValue: (row) => row.acres, cell: (row) => line(row.acres) },
+          { id: 'species', header: 'Species', sortValue: (row) => row.species, cell: (row) => line(row.species) },
+          { id: 'launch', header: 'Launch', sortValue: (row) => row.launch, cell: (row) => line(row.launch) },
+          { id: 'note', header: 'Comments', sortValue: (row) => row.note, cell: (row) => line(row.note) },
+        ]
+        : [
+          nameColumn('Water', true),
+          { id: 'county', header: 'County', sortValue: (row) => row.county, cell: (row) => line(row.county) },
+          { id: 'town', header: 'Town', sortValue: (row) => row.town, cell: (row) => line(row.town) },
+          { id: 'when', header: 'When', sortValue: (row) => row.when, cell: (row) => line(row.when) },
+          { id: 'species', header: 'Species', sortValue: (row) => row.species, cell: (row) => line(row.species) },
+          { id: 'number', header: 'Number', align: 'right', sortValue: (row) => row.numberSort, cell: (row) => row.number || DASH },
+        ];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm">
+        <Link href="/map?basemap=fishing" className="inline-flex min-h-10 items-center font-bold underline">
+          Open fishing map
+        </Link>
+      </p>
+
+      <SearchBar value={query} onChange={setQuery} placeholder="Water, county, species, or regs" />
+      {kinds.length > 1 ? (
+        <FilterPills
+          label="Type"
+          value={kind}
+          options={[{ id: 'all', label: 'All types' }, ...kinds.map((item) => ({ id: item, label: item }))]}
+          onChange={setKind}
+        />
+      ) : null}
+      <DataTable
+        rows={shown}
+        columns={columns}
+        rowKey={(row) => row.id}
+        empty={query.trim() || kind !== 'all' ? 'Nothing matches.' : 'Nothing listed for this filter.'}
+        defaultSort={{ id: 'name', dir: 'asc' }}
+        collapsed
+      />
+    </div>
+  );
 }
 
 function line(value: string | null) {
   if (!value) return DASH;
   return <span className="block max-w-xs truncate" title={value}>{value}</span>;
+}
+
+function regCell(value: string | null) {
+  if (!value) return DASH;
+  return <span className="block max-w-sm truncate" title={value}>{value}</span>;
 }
 
 function reading(state: FieldState | null, value: string | null) {
@@ -49,198 +134,35 @@ function waterName(row: FreshwaterRow, linked: boolean) {
   return (
     <span className="inline-flex max-w-full items-baseline gap-2">
       {name}
-      <a href={row.usgsHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-sm underline">USGS</a>
+      <a href={row.usgsHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-sm underline">USGS</a>
     </span>
   );
 }
 
+function sourceCell(row: FreshwaterRow) {
+  if (!row.sourceHref || !row.sourceName) return DASH;
+  return (
+    <a href={row.sourceHref} target="_blank" rel="noopener noreferrer" className="underline" title={row.sourceName}>
+      {row.sourceName}
+    </a>
+  );
+}
+
 function linkCell(row: FreshwaterRow) {
+  if (row.photoHref) {
+    return (
+      <span className="whitespace-nowrap">
+        <a href={row.photoHref} target="_blank" rel="noopener noreferrer" className="underline">Photo</a>
+        {row.href ? ' · ' : null}
+        {row.href ? (row.external
+          ? <a href={row.href} target="_blank" rel="noopener noreferrer" className="underline">Site</a>
+          : <Link href={row.href} className="underline">Page</Link>) : null}
+      </span>
+    );
+  }
   if (!row.href) return DASH;
   const label = row.external ? 'Site' : 'Page';
   return row.external
     ? <a href={row.href} target="_blank" rel="noopener noreferrer" className="underline" title={row.href}>{label}</a>
     : <Link href={row.href} className="underline">{label}</Link>;
-}
-
-export function FreshwaterBoard({
-  rows,
-  layout,
-  parking,
-  parkingError,
-  parkingTruncated,
-}: {
-  rows: FreshwaterRow[];
-  layout: FreshwaterLayout;
-  parking: ParkingArea[];
-  parkingError: string | null;
-  parkingTruncated: boolean;
-}) {
-  const router = useRouter();
-  const [query, setQuery] = useState('');
-  const [showParking, setShowParking] = useState(false);
-  const [parkingQuery, setParkingQuery] = useState('');
-  const [county, setCounty] = useState('all');
-
-  const shown = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return rows;
-    return rows.filter((row) => row.search.includes(needle));
-  }, [query, rows]);
-
-  const plotted = useMemo(() => shown.filter(hasPoint), [shown]);
-  const legend = useMemo(() => {
-    const items: { label: string; color: string }[] = LEGEND
-      .filter((item) => plotted.some((row) => row.kind === item.kind))
-      .map((item) => ({ label: item.label, color: WATER_PIN_COLOR[item.kind] }));
-    if (showParking) items.push({ label: 'Angler parking', color: WATER_PIN_COLOR.parking });
-    return items;
-  }, [plotted, showParking]);
-
-  const counties = useMemo(
-    () => [...new Set(parking.flatMap((area) => (area.county ? [area.county] : [])))].sort((a, b) => a.localeCompare(b)),
-    [parking],
-  );
-
-  const parkingShown = useMemo(() => {
-    const needle = parkingQuery.trim().toLowerCase();
-    return parking.filter((area) => {
-      if (county !== 'all' && area.county !== county) return false;
-      if (!needle) return true;
-      return [area.water, area.town, area.county, area.road, area.stocked, area.troutPresent].some((value) =>
-        value?.toLowerCase().includes(needle),
-      );
-    });
-  }, [county, parking, parkingQuery]);
-
-  const nameColumn = (header: string, linked: boolean): DataColumn<FreshwaterRow> => ({
-    id: 'name',
-    header,
-    sticky: true,
-    sortValue: (row) => row.name,
-    cell: (row) => waterName(row, linked),
-  });
-  const columns: DataColumn<FreshwaterRow>[] = layout === 'summary'
-    ? [
-      nameColumn('Water', false),
-      { id: 'state', header: 'State', sortValue: (row) => row.stateLabel, cell: (row) => row.stateLabel },
-      { id: 'kind', header: 'Type', sortValue: (row) => row.kind, cell: (row) => row.kind },
-      { id: 'status', header: 'Status', sortValue: (row) => row.status, cell: (row) => line(row.status) },
-      { id: 'link', header: 'Link', sortValue: (row) => (row.href ? (row.external ? 'Site' : 'Page') : null), cell: linkCell },
-    ]
-    : layout === 'River'
-      ? [
-        nameColumn('River', true),
-        { id: 'flow', header: 'Flow (cfs)', align: 'right', sortValue: (row) => row.flowSort, cell: (row) => reading(row.flowState, row.flow) },
-        { id: 'temp', header: 'Water', sortValue: (row) => row.temp, cell: (row) => reading(row.tempState, row.temp) },
-        { id: 'verdict', header: 'Verdict', sortValue: (row) => row.verdict, cell: (row) => line(row.verdict) },
-      ]
-      : layout === 'Lake'
-        ? [
-          nameColumn('Water', true),
-          { id: 'county', header: 'County', sortValue: (row) => row.county, cell: (row) => line(row.county) },
-          { id: 'species', header: 'Species', sortValue: (row) => row.species, cell: (row) => line(row.species) },
-          { id: 'launch', header: 'Launch', sortValue: (row) => row.launch, cell: (row) => line(row.launch) },
-        ]
-        : [
-          nameColumn('Water', true),
-          { id: 'when', header: 'When', sortValue: (row) => row.when, cell: (row) => line(row.when) },
-          { id: 'species', header: 'Species', sortValue: (row) => row.species, cell: (row) => line(row.species) },
-          { id: 'number', header: 'Number', align: 'right', sortValue: (row) => row.numberSort, cell: (row) => row.number || DASH },
-        ];
-
-  const parkingColumns: DataColumn<ParkingArea>[] = [
-    {
-      id: 'water',
-      header: 'Water',
-      sticky: true,
-      sortValue: (area) => area.water,
-      cell: (area) => <span className="block truncate font-bold" title={area.water}>{area.water}</span>,
-    },
-    { id: 'town', header: 'Town', sortValue: (area) => area.town, cell: (area) => line(area.town ?? '—') },
-    { id: 'county', header: 'County', sortValue: (area) => area.county, cell: (area) => line(area.county ?? '—') },
-    { id: 'road', header: 'Road', sortValue: (area) => area.road, cell: (area) => line(area.road ?? '—') },
-    {
-      id: 'links',
-      header: 'Links',
-      sortValue: () => null,
-      cell: (area) => (
-        <span className="whitespace-nowrap">
-          {area.mapHref ? <a href={area.mapHref} target="_blank" rel="noopener noreferrer" className="underline">Map</a> : null}
-          {area.mapHref && area.rulesHref ? ' · ' : null}
-          {area.rulesHref ? <a href={area.rulesHref} target="_blank" rel="noopener noreferrer" className="underline">Rules</a> : null}
-        </span>
-      ),
-    },
-  ];
-
-  return (
-    <div className="space-y-4">
-      {plotted.length > 0 || parking.length > 0 ? (
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-bold uppercase">Map</p>
-            {parking.length > 0 ? (
-              <label className="flex items-center gap-2 text-sm font-bold">
-                <input type="checkbox" checked={showParking} onChange={(event) => setShowParking(event.target.checked)} />
-                Angler parking
-              </label>
-            ) : null}
-          </div>
-          <div className="well bg-white">
-            <FishingMap
-              places={plotted}
-              parking={showParking ? parkingShown : []}
-              showParking={showParking && parking.length > 0}
-              onSelect={(site) => router.push(`/fishing/${site}`)}
-            />
-          </div>
-          {legend.length > 0 ? (
-            <ul aria-label="Map legend" className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-              {legend.map((item) => (
-                <li key={item.label} className="flex items-center gap-1.5">
-                  <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full border border-black" style={{ backgroundColor: item.color }} />
-                  {item.label}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ) : null}
-      {parkingError ? <p className="text-sm font-bold">{parkingError}</p> : null}
-      {parkingTruncated ? <p className="text-sm font-bold">The parking list hit the request limit, so it may be incomplete.</p> : null}
-
-      <SearchBar value={query} onChange={setQuery} placeholder="Water, state, or species" />
-      <DataTable
-        rows={shown}
-        columns={columns}
-        rowKey={(row) => row.id}
-        empty={query.trim() ? 'Nothing matches.' : 'Nothing listed for this filter.'}
-        defaultSort={{ id: 'name', dir: 'asc' }}
-        collapsed
-      />
-
-      {parking.length > 0 ? (
-        <details className="space-y-3">
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-bold uppercase">Angler parking</summary>
-          <SearchBar value={parkingQuery} onChange={setParkingQuery} placeholder="Water or town" label="Search parking" />
-          {counties.length > 1 ? (
-            <FilterPills
-              label="County"
-              value={county}
-              options={[{ id: 'all', label: 'All' }, ...counties.map((item) => ({ id: item, label: item }))]}
-              onChange={setCounty}
-            />
-          ) : null}
-          <DataTable
-            rows={parkingShown}
-            columns={parkingColumns}
-            rowKey={(area) => area.id}
-            empty={parkingQuery.trim() || county !== 'all' ? 'No parking areas match.' : 'No parking areas came back.'}
-            defaultSort={{ id: 'water', dir: 'asc' }}
-            collapsed
-          />
-        </details>
-      ) : null}
-    </div>
-  );
 }

@@ -66,12 +66,15 @@ const meStock: MaineStockingRow = {
 test('all states and all types share one list, with links where a state has no table', () => {
   const listing = assembleFreshwaterRows('all', 'all', {
     gauges: [
-      gauge({ site: '01445500', name: 'PEQUEST RIVER AT PEQUEST NJ', state: 'New Jersey', region: 'New Jersey' }),
-      gauge({ site: '01400000', name: 'BEAVER KILL AT COOKS FALLS NY', state: 'New York' }),
+      gauge({ site: '01445500', name: 'PEQUEST RIVER AT PEQUEST NJ', state: 'New Jersey', region: 'New Jersey', lat: 40.8, lon: -74.9 }),
+      gauge({ site: '01400000', name: 'BEAVER KILL AT COOKS FALLS NY', state: 'New York', lat: 42.0, lon: -74.5 }),
     ],
     lakes: [lake],
     nyStocking: [nyStock],
     meStocking: [meStock],
+    nyDec: [],
+    parking: [],
+    stockingYear: '2025',
   })
   const kinds = listing.rows.map((row) => `${row.stateLabel}:${row.kind}:${row.name}`)
   assert.ok(kinds.includes('NJ:River:Pequest River at Pequest'))
@@ -97,22 +100,24 @@ test('all states and all types share one list, with links where a state has no t
   assert.equal(esopus?.status, 'April 2025')
   assert.equal(esopus?.number, '1000')
   const vermont = listing.rows.find((row) => row.stateCode === 'vt' && row.kind === 'Lake')
-  assert.equal(vermont?.status, null)
+  assert.equal(vermont?.status, 'Link only')
+  assert.equal(vermont?.linkOnly, true)
   assert.equal(freshwaterLayout('all', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'all'), 'summary')
   assert.equal(freshwaterLayout('nj', 'rivers'), 'River')
+  assert.equal(freshwaterLayout('ny', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'lakes'), 'Lake')
   assert.equal(freshwaterLayout('me', 'stocking'), 'Stocking')
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [] })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [] })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
 })
@@ -120,12 +125,15 @@ test('a state with only link-outs still has rows, and a rivers-only filter keeps
 test('a chosen state and type leave the other lists out', () => {
   const listing = assembleFreshwaterRows('nj', 'rivers', {
     gauges: [
-      gauge({ site: '01445500', name: 'PEQUEST RIVER AT PEQUEST NJ', state: 'New Jersey', region: 'New Jersey' }),
-      gauge({ site: '01400000', name: 'BEAVER KILL AT COOKS FALLS NY', state: 'New York' }),
+      gauge({ site: '01445500', name: 'PEQUEST RIVER AT PEQUEST NJ', state: 'New Jersey', region: 'New Jersey', lat: 40.8, lon: -74.9 }),
+      gauge({ site: '01400000', name: 'BEAVER KILL AT COOKS FALLS NY', state: 'New York', lat: 42.0, lon: -74.5 }),
     ],
     lakes: [lake],
     nyStocking: [nyStock],
     meStocking: [meStock],
+    nyDec: [],
+    parking: [],
+    stockingYear: null,
   })
   assert.deepEqual(listing.rows.map((row) => row.site), ['01445500'])
   assert.deepEqual(listing.sourceLinks, [])
@@ -153,6 +161,9 @@ test('map points come from the water itself or one same-state name match', () =>
       { ...nyStock, id: 'mystery', waterbody: 'No Such Pond', county: 'Essex' },
     ],
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
+    nyDec: [],
+    parking: [],
+    stockingYear: '2025',
   }
   const listing = assembleFreshwaterRows('all', 'all', sources)
   assert.equal(listing.rows.find((row) => row.site === '01445500')?.lat, 40.8)

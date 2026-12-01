@@ -5,7 +5,8 @@ import type { Map as MlMap } from 'maplibre-gl';
 import GroupMap from '@/components/map/GroupMap';
 import { ReplayControls } from '@/components/routes/ReplayControls';
 import { routeReplayActivity } from '@/lib/route-replay/activity';
-import { createRouteReplay } from '@/lib/route-replay/route-replay-map';
+import { enableReplayThreeD } from '@/lib/route-replay/replay-three-d';
+import { bindRouteMapReplay } from '@/components/map/routeMapReplay';
 import { ReplayController } from '@/lib/route-replay/replay-controller';
 import { routeReplayTrack } from '@/lib/route-replay/replay-track';
 import type { MapFeatureCollection } from '@/lib/posts';
@@ -25,7 +26,7 @@ export function RouteDetailMap({ points, lines, focus, replayCoords, activity, r
   const [terrain3d, setTerrain3d] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const replay = useMemo(() => new ReplayController(), []);
-  const replayHandle = useRef<ReturnType<typeof createRouteReplay> | null>(null);
+  const replayHandle = useRef<ReturnType<typeof bindRouteMapReplay> | null>(null);
   const canReplay = replayCoords.length >= 2;
 
   useEffect(() => {
@@ -49,6 +50,11 @@ export function RouteDetailMap({ points, lines, focus, replayCoords, activity, r
     setMapReady(Boolean(map));
   }, []);
 
+  const startReplay = useCallback(() => {
+    enableReplayThreeD(setTerrain3d, terrainRef);
+    replay.play();
+  }, [replay]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !canReplay || !mapReady) {
@@ -57,19 +63,13 @@ export function RouteDetailMap({ points, lines, focus, replayCoords, activity, r
       return;
     }
     replayHandle.current?.dispose();
-    replayHandle.current = createRouteReplay(map, {
-      isThreeD: () => terrainRef.current,
+    replayHandle.current = bindRouteMapReplay({
+      map,
+      mapReady: true,
       replay,
       routeColor,
-      syncBrowseMode: () => {
-        const active = mapRef.current;
-        if (!active) return;
-        if (terrainRef.current) {
-          active.easeTo({ pitch: 62, duration: 500 });
-          return;
-        }
-        active.easeTo({ pitch: 0, bearing: 0, duration: 400 });
-      },
+      threeDRef: terrainRef,
+      enabled: true,
     });
     return () => {
       replayHandle.current?.dispose();
@@ -93,7 +93,7 @@ export function RouteDetailMap({ points, lines, focus, replayCoords, activity, r
       {canReplay ? (
         <ReplayControls
           replay={replay}
-          onPlay={() => replay.play()}
+          onPlay={startReplay}
           onStop={() => replay.hide()}
         />
       ) : null}
