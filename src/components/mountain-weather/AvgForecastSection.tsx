@@ -161,6 +161,11 @@ export function AvgForecastSection({
   if (!results || results.length === 0) return null;
   return (
     <>
+      {collapsed ? (
+        <p className="text-xs text-ink-2">
+          The tables below are NWS Avalanche Weather Guidance (forecast weather), not an avalanche danger rating.
+        </p>
+      ) : null}
       {results.map((result, idx) => (
         <AvgBlock key={`${result.data?.pointMatch ?? 'err'}-${idx}`} result={result} collapsed={collapsed} />
       ))}

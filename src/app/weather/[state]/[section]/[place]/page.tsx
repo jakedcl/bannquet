@@ -23,7 +23,6 @@ import { Suspense, type ReactNode } from 'react';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import { BulletinsSection } from '@/components/mountain-weather/BulletinsSection';
 import { LiveStationsSection } from '@/components/mountain-weather/LiveStationsSection';
-import { AvalancheSection } from '@/components/mountain-weather/AvalancheSection';
 import { AvalancheStatus } from '@/components/mountain-weather/AvalancheStatus';
 import { SnowSection } from '@/components/mountain-weather/SnowSection';
 import { MapsSection } from '@/components/mountain-weather/MapsSection';
@@ -227,31 +226,28 @@ export default async function MountainPlacePage({
 
         {tab === 'snow' ? (
           <>
-            {/* Avalanche first, then what is on the ground and falling, then maps, then the
-                hour-by-hour avalanche weather table for experts. */}
-            <Stream label="Avalanche forecast" data={avalanche}>
-              {(avalanche) =>
-                avalanche ? (
-                  <div id="avalanche-guidance">
-                    <AvalancheSection data={avalanche} showAvg={false} />
-                  </div>
-                ) : null
-              }
-            </Stream>
-            <Stream label="Snow reports" data={Promise.all([snow, mansfieldPack])}>
-              {([snow, mansfieldPack]) =>
+            <Stream label="Snow" data={Promise.all([snow, mansfieldPack, avalanche])}>
+              {([snow, mansfieldPack, avalancheData]) =>
                 snow ? (
-                  <SnowSection
-                    data={snow}
-                    placeName={place.name}
-                    mansfield={<MansfieldPackSection pack={mansfieldPack} part="snow" />}
-                  />
+                  <div id="avalanche-guidance">
+                    <SnowSection
+                      data={snow}
+                      placeName={place.name}
+                      avalanche={avalancheData}
+                      adirondackPlace={sectionId === 'adirondack-high-peaks'}
+                      mansfield={
+                        place.id === 'mount-mansfield' ? (
+                          <MansfieldPackSection pack={mansfieldPack} part="snow" />
+                        ) : null
+                      }
+                    />
+                  </div>
                 ) : (
                   <MansfieldPackSection pack={mansfieldPack} part="snow" />
                 )
               }
             </Stream>
-            <Stream label="Avalanche weather" data={avg}>
+            <Stream label="Avalanche weather guidance" data={avg}>
               {(avg) => <AvgForecastSection results={avg ?? []} collapsed />}
             </Stream>
           </>
