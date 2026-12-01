@@ -34,12 +34,12 @@ NE Compass is New England only, and IEM's NY road network has 3 live stations th
 The feed is public and the site already read it before this change, but nobody has asked VTrans, NHDOT or MaineDOT whether it may be reused. Ask, like the Observatory and the others, and save the replies here.
 
 ### Small fixes
-- The forecast header calculates ("The summit is 1,670 ft higher, so expect about 6° colder"). Audit it with the forecast feels-like.
+- ~~The forecast header calculates ("The summit is 1,670 ft higher, so expect about 6° colder").~~ **Done (2026-12-01):** elevation note names NWS grid vs place elevation only.
 - ~~New England Compass road-station wind unit~~ Resolved 2026-12-01: tenths of a metre per second (matches the same stations on IEM); now converted to mph.
-- A bad station id returns 200 (page is noindex): make it a real 404.
+- ~~A bad station id returns 200 (page is noindex): make it a real 404.~~ **Done (2026-12-01).**
 - ~~Rename `conditions-*` files, `StationSource` and the config to match Stations/Extremes.~~ **Done (2026-12-01):** `stations.json`, `src/lib/mountain-weather/stations.ts`, `StationSource`, `NwsStation`, `nwsStations()`.
-- Forecast feels-like: switch to the NWS `apparentTemperature`; audit the "live banner" comment in `src/lib/feels-like.ts` so no forecast number reads as live.
-- Save the permission emails (Observatory, NY Mesonet, UAlbany, Saddleback, Killington: fine for non-commercial use) in the docs; add a credits page; update `AGENTS.md`.
+- ~~Forecast feels-like: switch to the NWS `apparentTemperature`; audit the "live banner" comment in `src/lib/feels-like.ts` so no forecast number reads as live.~~ **Done (2026-12-01).**
+- Save the permission emails (Observatory, NY Mesonet, UAlbany, Saddleback, Killington: fine for non-commercial use) in the docs; ~~add a credits page~~ **Done (2026-12-01):** `/weather/credits`; update `AGENTS.md`.
 
 ### Waiting on the owner
 - **Resorts: Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo.** The sandbox cannot test some of these pages. Owner offered to help: open the conditions page in Chrome, DevTools, Network, Fetch/XHR, reload, find the request with temperature and wind JSON, Copy as cURL (or paste the URL and a few lines), and note any station name or time shown. Likeliest real instruments: Jay, Smugglers', Burke, Gore, Whiteface Ski. Vail resorts use OpenSnow and Sugarloaf/Sunday River use Tomorrow.io (modeled, out).
