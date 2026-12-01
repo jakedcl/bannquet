@@ -72,6 +72,12 @@ function isYes(value: unknown): boolean {
   return text(value).toLowerCase() === 'yes';
 }
 
+/** Species flags the state lists at a VT access site (comma-separated). */
+export function vtAccessSpecies(props: Props): string | null {
+  const species = VT_SPECIES.filter(([field]) => isYes(props[field])).map(([, label]) => label);
+  return species.length > 0 ? species.join(', ') : null;
+}
+
 /** VT fishing access: type, ramp, dock and the species the state lists for the site. */
 export function vtAccessDetail(props: Props): string {
   const accessType = text(props.AccessType);
