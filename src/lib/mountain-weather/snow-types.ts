@@ -17,6 +17,7 @@ export type StormReportLine = {
   timeLabel: string;
   provider: string | null;
   isSnow: boolean;
+  isLiquid: boolean;
 };
 
 export type StormReportProduct = {
@@ -63,6 +64,38 @@ export type MeasuredSnowBinding = {
   bindReason: string;
 };
 
+export type SnowGroundField = {
+  label: string;
+  value: string;
+  element: SnowPhysicalElement;
+};
+
+export type SnowGroundReading = {
+  stationId: string;
+  name: string;
+  operator: string;
+  relay: string | null;
+  kind: 'measured' | 'manual';
+  distanceMi: number;
+  elevationFt: number | null;
+  /** Station minus place: negative means the station is lower. */
+  elevationDiffFt: number | null;
+  observedAt: string | null;
+  observedAtEt: string | null;
+  fields: SnowGroundField[];
+  href: string | null;
+  dedupeKey: string;
+};
+
+export type SnowStakeLink = {
+  id: string;
+  title: string;
+  operator: string;
+  href: string;
+  kind: 'manual-stake' | 'camera';
+  note: string | null;
+};
+
 export type MeasuredSnowReport = {
   binding: MeasuredSnowBinding;
   reportTimeUtc: string | null;
@@ -75,10 +108,17 @@ export type MeasuredSnowReport = {
   dedupeKey: string;
 };
 
-export type MansfieldStakeSnow = {
-  snowNew: string | null;
-  snowTotal: string | null;
-  asOf: string | null;
+/** WFO “StormTotalSnow.jpg” — NWS winter page event-total snowfall graphic (forecast). */
+export type NwsEventTotalSnowGraphic = {
+  office: MountainWfo;
+  operator: string;
+  product: string;
+  imageUrl: string;
+  winterPageUrl: string;
+  issuedAt: string | null;
+  validLabel: string | null;
+  hazardStatus: string | null;
+  fresh: boolean;
 };
 
 export type PlaceSnowData = {
@@ -90,6 +130,11 @@ export type PlaceSnowData = {
   wssiUrl: string;
   pns: StormReportProduct | null;
   lsrSnow: IemLsrSnowEvent[];
+  /** Legacy NOHRSC/CoCoRaHS bindings (kept for sources index). */
   measured: MeasuredSnowReport[];
-  mansfieldStake: MansfieldStakeSnow | null;
+  onTheGround: SnowGroundReading[];
+  stakes: SnowStakeLink[];
+  nohrscTableUrl: string | null;
+  nohrscTableIssuedAt: string | null;
+  eventTotalSnow: NwsEventTotalSnowGraphic | null;
 };

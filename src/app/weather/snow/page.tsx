@@ -21,15 +21,13 @@ export default async function MountainSnowHubPage() {
     winterPageUrl: nwsWinterPageUrl('BTV'),
     wssiUrl: wssiUrlForOffice('BTV'),
     measured: [],
+    onTheGround: [],
+    stakes: [],
+    nohrscTableUrl: null,
+    nohrscTableIssuedAt: null,
+    eventTotalSnow: null,
     pns: null,
     lsrSnow: [],
-    mansfieldStake: hub.mansfieldStake?.data?.row
-      ? {
-          snowNew: hub.mansfieldStake.data.row.snowNew,
-          snowTotal: hub.mansfieldStake.data.row.snowTotal,
-          asOf: hub.mansfieldStake.issuedAt,
-        }
-      : null,
   };
 
   return (

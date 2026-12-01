@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "ruleSummary": "Each WFO publishes StormTotalSnow.jpg on its winter weather page (verified 2026-12-01 via weather.gov/source/nws/winter/main.js). Places use place.office to pick the graphic. Image updates within ~18 hours mean an active storm-total map; valid times are printed on the graphic.",
+  "maxAgeHours": 18,
+  "imagePath": "/images/{office}/winter/StormTotalSnow.jpg",
+  "winterPagePath": "https://www.weather.gov/winter?sid={office}",
+  "wswStatusPath": "/source/{office}/winter/wsw.xml",
+  "offices": ["BTV", "ALY", "GYX", "CAR", "BOX", "OKX"]
+}

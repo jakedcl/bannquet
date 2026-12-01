@@ -1,43 +1,48 @@
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
-import type { PlaceSnowData } from '@/lib/mountain-weather/snow-types';
+import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
+import type { PlaceSnowData, SnowGroundReading } from '@/lib/mountain-weather/snow-types';
 import { NOHRSC_NE_INDEX_DEF } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
 import { NOHRSC_STATION_SNOWDEPTH_DEF } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
 import { NERFC_SNOW_OPS_DEF } from '@/lib/mountain-weather/readers/nerfc-snow-ops';
 import { WPC_PWPF_SNOW_DEF, WPC_SNOW_PAGE_URL } from '@/lib/mountain-weather/readers/wpc-pwpf-snow';
 import { nwsPnsSourceDef } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import { iemLsrSnowSourceDef } from '@/lib/mountain-weather/readers/iem-lsr-snow';
-import { NWS_BTV_MANSFIELD_HYD_DEF } from '@/lib/mountain-weather/registry';
 import { LOCAL_SNOW_RADIUS_MI } from '@/lib/mountain-weather/local-snow-reports';
 import { formatEt } from '@/lib/mountain-weather/format-display';
 import { SnowRemoteImage } from '@/components/mountain-weather/SnowRemoteImage';
 import { ImageCaption, SourceReceipt, shortOrg } from '@/components/mountain-weather/kit';
-import { tidyLabel } from '@/lib/mountain-weather/format-display';
+import { SnowAvalancheBlock } from '@/components/mountain-weather/SnowAvalancheBlock';
 
 function SnowImageGrid({
   title,
-  defaultOpen = true,
+  defaultOpen = false,
   product,
   org,
   sourceUrl,
+  modeled,
   images,
 }: {
   title: string;
   defaultOpen?: boolean;
-  /** Official product name, shown under the plain title. */
   product: string;
   org: string;
   sourceUrl: string;
+  modeled?: boolean;
   images: PlaceSnowData['wpcImages'];
 }) {
   if (!images.length) return null;
   return (
-    <CollapsibleSection title={title} subtitle={`${product} · ${shortOrg(org)}`} defaultOpen={defaultOpen}>
+    <CollapsibleSection
+      title={title}
+      subtitle={`${product} · ${shortOrg(org)}${modeled ? ' · modeled' : ' · forecast'}`}
+      defaultOpen={defaultOpen}
+    >
       <div className="grid gap-3 sm:grid-cols-2">
         {images.map((img) => (
           <figure key={img.id} className="space-y-1">
             <figcaption className="text-xs font-bold">{img.label}</figcaption>
             <SnowRemoteImage key={img.url} src={img.url} alt={img.label} sourceUrl={sourceUrl} />
-            <ImageCaption label={img.validTimeLabel} href={img.url} prefix="Model run" />
+            <ImageCaption label={img.validTimeLabel} href={img.url} prefix={modeled ? 'Model run' : 'Valid'} />
           </figure>
         ))}
       </div>
@@ -46,92 +51,133 @@ function SnowImageGrid({
   );
 }
 
-function MeasuredBlock({ data }: { data: PlaceSnowData }) {
-  if (!data.measured.length) {
-    return null;
-  }
-  // Only stations that actually reported; four "No report" rows told nobody anything.
-  const reported = data.measured.filter((row) => row.value !== null);
-  const silent = data.measured.length - reported.length;
+function elevationGapText(row: SnowGroundReading): string | null {
+  if (row.elevationDiffFt === null || Math.abs(row.elevationDiffFt) < 100) return null;
+  return `${Math.abs(row.elevationDiffFt).toLocaleString('en-US')} ft ${row.elevationDiffFt < 0 ? 'lower' : 'higher'} than this place`;
+}
+
+function GroundRow({ row }: { row: SnowGroundReading }) {
+  const distant = row.distanceMi > 25;
   return (
-    <CollapsibleSection title="Snow on the ground nearby" subtitle="Station snow depths · NOHRSC, CoCoRaHS" defaultOpen>
-      {reported.length === 0 ? (
+    <li className="border border-hairline bg-white/50 p-2 text-sm">
+      <p className="font-bold">
+        {row.name}
+        <span className="ml-1 font-normal text-ink-2">
+          · {row.kind === 'manual' ? 'Manual' : 'Measured'}
+          {row.elevationFt != null ? ` · ${row.elevationFt.toLocaleString('en-US')} ft` : ''}
+        </span>
+      </p>
+      <p className="text-xs text-ink">
+        {row.distanceMi} mi away
+        {elevationGapText(row) ? ` · ${elevationGapText(row)}` : ''}
+        {' · '}
+        {row.operator}
+        {row.relay ? ` (via ${row.relay})` : ''}
+      </p>
+      {distant ? (
+        <p className="text-xs font-bold text-amber-950">Distant station — conditions here may differ.</p>
+      ) : null}
+      <ul className="mt-1 space-y-0.5 text-sm">
+        {row.fields.map((f) => (
+          <li key={`${row.dedupeKey}-${f.label}`}>
+            <span className="font-bold">{f.label}:</span> {f.value}
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-ink-2">
+        {row.observedAtEt ? `Reported ${row.observedAtEt} ET` : 'No timestamp on latest reading'}
+        {row.href ? (
+          <>
+            {' · '}
+            <a href={row.href} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+              Source ›
+            </a>
+          </>
+        ) : null}
+      </p>
+    </li>
+  );
+}
+
+function OnTheGroundBlock({ data }: { data: PlaceSnowData }) {
+  const rows = data.onTheGround.filter((r) => r.fields.some((f) => f.value !== 'No report in table' && f.value !== 'No recent reading'));
+  const silent = data.onTheGround.length - rows.length;
+  return (
+    <CollapsibleSection title="On the ground" subtitle="Named stations — depth, new snow, elevation and distance" defaultOpen>
+      {rows.length === 0 ? (
         <p className="text-sm">
-          {data.measured.length === 1
-            ? 'The nearest snow station has not reported a depth today.'
-            : `None of the ${data.measured.length} nearest snow stations has reported a depth today.`}{' '}
-          <a href={NOHRSC_STATION_SNOWDEPTH_DEF.url} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+          No snow depth or snowfall reports from linked stations right now.{' '}
+          <a
+            href={data.nohrscTableUrl ?? NOHRSC_STATION_SNOWDEPTH_DEF.url}
+            className="font-bold underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             NOHRSC station table ›
           </a>
         </p>
       ) : (
-        <p className="text-xs text-ink-2">These are station snow depths, not summit conditions unless marked Summit. Check the station elevation, distance, and report time.</p>
+        <p className="text-xs text-ink-2">
+          Each line is one physical station or observer. Elevations are the instrument site, not the summit unless the
+          name says so.
+        </p>
       )}
       <ul className="space-y-3">
-        {reported.map((row) => {
-          const b = row.binding;
-          const distant = b.distanceMi > 25;
-          return (
-            <li key={row.dedupeKey} className="border border-hairline bg-white/50 p-2 text-sm">
-              <p className="font-bold">
-                {b.kind === 'summit' ? 'Summit' : b.kind === 'nearby-higher' ? 'Higher' : b.kind === 'valley' ? 'Valley' : 'Base'}:{' '}
-                {tidyLabel(b.stationName)} <span className="font-normal text-ink-2">({b.stationId})</span>
-              </p>
-              <p className="text-xs text-ink">
-                {b.distanceMi} mi away · {b.stationElevationFt?.toLocaleString('en-US') ?? '—'} ft
-                {b.elevationDiffFt !== null && Math.abs(b.elevationDiffFt) >= 100
-                  ? ` · ${Math.abs(b.elevationDiffFt).toLocaleString('en-US')} ft ${b.elevationDiffFt < 0 ? 'lower' : 'higher'} than this place`
-                  : ''}
-                {' · '}
-                {b.network} · {row.windowLabel}
-              </p>
-              {distant ? (
-                <p className="text-xs font-bold text-amber-950">
-                  Distant station: {b.distanceMi} mi away, may not reflect conditions here.
-                </p>
-              ) : null}
-              <p className="mt-1 text-base font-bold">
-                {row.value === null ? (
-                  <span className="text-ink">No report / missing</span>
-                ) : row.value === 0 ? (
-                  <span>0 in depth reported (not the same as “no snow season”)</span>
-                ) : (
-                  <span>
-                    {row.valueDisplay} in ({row.element})
-                  </span>
-                )}
-              </p>
-              <p className="text-xs text-ink-2">Reported {row.reportTimeEt ?? row.reportTimeUtc ?? '—'}</p>
-            </li>
-          );
-        })}
+        {data.onTheGround.map((row) => (
+          <GroundRow key={row.dedupeKey} row={row} />
+        ))}
       </ul>
-      {reported.length > 0 && silent > 0 ? (
-        <p className="text-xs text-ink-2">{silent} other nearby station{silent === 1 ? '' : 's'} sent no report.</p>
-      ) : null}
+      {silent > 0 ? <p className="text-xs text-ink-2">{silent} bound station{silent === 1 ? '' : 's'} had no snow row in the latest table.</p> : null}
       <SourceReceipt
         org={NOHRSC_STATION_SNOWDEPTH_DEF.org}
-        product="Station snow depth table (NOHRSC, CoCoRaHS)"
-        href={NOHRSC_STATION_SNOWDEPTH_DEF.url}
+        product="Station snow depth table (NOHRSC, CoCoRaHS) and linked mesonet / SCAN stations"
+        at={data.nohrscTableIssuedAt}
+        href={data.nohrscTableUrl ?? NOHRSC_STATION_SNOWDEPTH_DEF.url}
       />
     </CollapsibleSection>
   );
 }
 
+function StakesBlock({ data }: { data: PlaceSnowData }) {
+  if (!data.stakes.length) return null;
+  return (
+    <CollapsibleSection title="Stakes and snow cameras" subtitle="Manual stakes and resort snow cameras (link out)" defaultOpen>
+      <ul className="space-y-2 text-sm">
+        {data.stakes.map((stake) => (
+          <li key={stake.id} className="border border-hairline bg-white/50 p-2">
+            <p className="font-bold">
+              <a href={stake.href} className="underline" target="_blank" rel="noopener noreferrer">
+                {stake.title}
+              </a>
+            </p>
+            <p className="text-xs text-ink">
+              {stake.operator} · {stake.kind === 'camera' ? 'Camera' : 'Manual stake'}
+            </p>
+            {stake.note ? <p className="text-xs text-ink-2">{stake.note}</p> : null}
+          </li>
+        ))}
+      </ul>
+    </CollapsibleSection>
+  );
+}
+
 /**
- * Snow tab order: what is on the ground (stations, Mansfield), what fell recently, then the
- * chance of more, then model maps (closed).
+ * Snow tab order: on the ground, stakes, avalanche, recent reports, then forecast maps (collapsed).
  */
 export function SnowSection({
   data,
   placeName,
   isHub = false,
+  avalanche,
+  adirondackPlace = false,
   mansfield,
 }: {
   data: PlaceSnowData;
   placeName?: string;
   isHub?: boolean;
-  /** Mansfield's own snow panels, placed with the other on-the-ground readings. */
+  avalanche?: PlaceAvalancheData | null;
+  adirondackPlace?: boolean;
+  /** Mansfield HYD stake + climatology (snow part only); shown under Stakes. */
   mansfield?: React.ReactNode;
 }) {
   const pnsDef = nwsPnsSourceDef(data.office);
@@ -141,84 +187,127 @@ export function SnowSection({
     <>
       <h2 className="text-lg font-bold uppercase tracking-wide text-ink">Snow</h2>
       <p className="text-sm text-ink-2">
-        {isHub ? 'Chance of snow and snow cover across the Northeast. ' : 'Chance of snow, snow on the ground, recent snowfall and snow cover maps. '}
-        <a href={WPC_SNOW_PAGE_URL} className="font-bold underline" target="_blank" rel="noopener noreferrer">WPC snow forecast ›</a>
-        {!isHub ? <>
-        {' · '}
-        <a href={data.winterPageUrl} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-          NWS winter page ›
-        </a>
-        {' · '}
-        <a href={data.wssiUrl} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-          Winter Storm Severity Index (WSSI) ›
-        </a>
-        </> : null}
+        {isHub
+          ? 'Regional snow maps and links. Place pages list measured snow, stakes and avalanche notes for that mountain.'
+          : 'Measured and manual snow reports from linked stations, then stakes, avalanche notes and nearby storm reports. Maps below are forecast or modeled — not live on the ground.'}{' '}
+        {!isHub ? (
+          <a href={data.winterPageUrl} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+            NWS winter page ›
+          </a>
+        ) : (
+          <a href={WPC_SNOW_PAGE_URL} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+            WPC snow forecast ›
+          </a>
+        )}
       </p>
-      <MeasuredBlock data={data} />
-      {data.mansfieldStake ? (
-        <CollapsibleSection title="Mount Mansfield snow stake" subtitle={`Hydrologic Summary (HYD) · ${shortOrg(NWS_BTV_MANSFIELD_HYD_DEF.org)}`} defaultOpen>
-          <p className="text-sm">
-            New snow: {data.mansfieldStake.snowNew ?? '—'} · Total on stake: {data.mansfieldStake.snowTotal ?? '—'}
-          </p>
-          <SourceReceipt
-            org={NWS_BTV_MANSFIELD_HYD_DEF.org}
-            product="Hydrologic Summary (HYD)"
-            at={data.mansfieldStake.asOf}
-            expectedEveryHours={NWS_BTV_MANSFIELD_HYD_DEF.expectedEveryHours}
-            href={NWS_BTV_MANSFIELD_HYD_DEF.url}
-          />
+
+      {!isHub ? <OnTheGroundBlock data={data} /> : null}
+      {!isHub ? <StakesBlock data={data} /> : null}
+      {mansfield}
+      {!isHub && avalanche !== undefined ? <SnowAvalancheBlock data={avalanche} adirondackPlace={adirondackPlace} /> : null}
+
+      {placeName ? (
+        <CollapsibleSection
+          title="Recent snowfall reports"
+          subtitle={`Local Storm Reports (LSR) · ${lsrDef.org} · within ${LOCAL_SNOW_RADIUS_MI} mi, past 14 days`}
+        >
+          {data.lsrSnow.length ? (
+            <ul className="space-y-1 text-xs">
+              {data.lsrSnow.slice(0, 25).map((e) => (
+                <li key={e.id}>
+                  {e.distanceMi?.toFixed(1) ?? '—'} mi · {formatEt(e.valid)} · {e.city ?? '—'}, {e.county ?? ''}{' '}
+                  {e.state ?? ''} · {e.magnitude ?? '—'} {e.unit ?? ''}{' '}
+                  {e.remark && !/^[\s&$]*$/.test(e.remark) ? `· ${e.remark}` : ''}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm">No nearby snowfall LSRs in the past 14 days.</p>
+          )}
+          <SourceReceipt org={lsrDef.org} product="Local Storm Reports (LSR)" href={lsrDef.url} />
         </CollapsibleSection>
       ) : null}
-      {mansfield}
-      {placeName ? (
-      <CollapsibleSection title="Recent snowfall reports" subtitle={`Local Storm Reports (LSR) · ${lsrDef.org} · within ${LOCAL_SNOW_RADIUS_MI} mi of ${placeName}, past 14 days`}>
-          {data.lsrSnow.length ? (
+
+      {data.pns ? (
+        <CollapsibleSection
+          title="Office snowfall bulletin"
+          subtitle={`Public Information Statement (PNS) · ${shortOrg(pnsDef.org)} · snowfall only`}
+          defaultOpen={false}
+        >
           <ul className="space-y-1 text-xs">
-            {data.lsrSnow.slice(0, 25).map((e) => (
-              <li key={e.id}>
-                {e.distanceMi?.toFixed(1) ?? '—'} mi away · {formatEt(e.valid)} · {e.city ?? '—'}, {e.county ?? ''} {e.state ?? ''} · {e.magnitude ?? '—'} {e.unit ?? ''}{' '}
-                {e.remark && !/^[\s&$]*$/.test(e.remark) ? `· ${e.remark}` : ''}
+            {data.pns.parsedLines.slice(0, 30).map((line, i) => (
+              <li key={i}>
+                <span className="font-bold">{line.location}</span> · {line.amount} · {line.timeLabel}
+                {line.provider ? ` · ${line.provider}` : ''}
               </li>
             ))}
           </ul>
-          ) : <p className="text-sm">No nearby snowfall reports in the past 14 days. This does not mean there is no snow.</p>}
-        <SourceReceipt org={lsrDef.org} product="Local Storm Reports (LSR)" href={lsrDef.url} />
-      </CollapsibleSection>
+          {data.pns.issuanceTime ? (
+            <p className="mt-2 text-xs text-ink-2">Bulletin issued {formatEt(data.pns.issuanceTime)} ET (snowfall rows only).</p>
+          ) : null}
+          <SourceReceipt org={pnsDef.org} product="Public Information Statement (PNS)" at={data.pns.issuanceTime} href={pnsDef.url} />
+        </CollapsibleSection>
       ) : null}
-      {data.pns ? (
-      <CollapsibleSection title="Office storm bulletin" subtitle={`Public Information Statement (PNS) · ${shortOrg(pnsDef.org)} · may include distant places`} defaultOpen={false}>
-          <>
-            {data.pns.parseReliable ? (
-              <ul className="space-y-1 text-xs">
-                {data.pns.parsedLines.slice(0, 30).map((line, i) => (
-                  <li key={i}>
-                    <span className="font-bold">{line.location}</span> · {line.amount} · {line.timeLabel}
-                    {line.provider ? ` · ${line.provider}` : ''}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm">The latest bulletin from this office has no snow reports in it.</p>
-            )}
-            <details className="mt-2">
-              <summary className="cursor-pointer text-xs font-bold">Original bulletin text</summary>
-              <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap border border-hairline bg-surface p-2 text-[10px]">
-                {data.pns.fullText.trim()}
-              </pre>
-            </details>
-            <SourceReceipt
-              org={pnsDef.org}
-              product="Public Information Statement (PNS)"
-              at={data.pns.issuanceTime}
-              href={pnsDef.url}
+
+      {data.eventTotalSnow ? (
+        <CollapsibleSection
+          title="Event total snow accumulation"
+          subtitle={`NWS forecast graphic · ${shortOrg(data.eventTotalSnow.operator)} · WFO ${data.eventTotalSnow.office}`}
+          defaultOpen={false}
+        >
+          <p className="text-xs text-ink-2">
+            Storm-total snowfall forecast for this office&apos;s area — not a ground measurement.
+            {data.eventTotalSnow.validLabel ? ` ${data.eventTotalSnow.validLabel}.` : ''}
+            {data.eventTotalSnow.issuedAt
+              ? ` Graphic last updated ${formatEt(data.eventTotalSnow.issuedAt)} ET.`
+              : ''}
+          </p>
+          <figure className="mt-2 space-y-1">
+            <SnowRemoteImage
+              src={data.eventTotalSnow.imageUrl}
+              alt={`${data.eventTotalSnow.office} event total snow accumulation forecast`}
+              sourceUrl={data.eventTotalSnow.winterPageUrl}
             />
-          </>
-      </CollapsibleSection>
+          </figure>
+          <SourceReceipt
+            org={data.eventTotalSnow.operator}
+            product={data.eventTotalSnow.product}
+            at={data.eventTotalSnow.issuedAt}
+            href={data.eventTotalSnow.winterPageUrl}
+            linkLabel="NWS winter weather page"
+          />
+        </CollapsibleSection>
       ) : null}
-      <SnowImageGrid title="Chance of snow" product="Probabilistic Snowfall (PWPF)" org={WPC_PWPF_SNOW_DEF.org} sourceUrl={WPC_SNOW_PAGE_URL} images={data.wpcImages} />
-      {!data.wpcImages.length ? <p className="text-sm text-ink-2">Current WPC graphics are unavailable here. Use the official WPC snow forecast linked above.</p> : null}
-      <SnowImageGrid title="Snow cover maps (model)" product="NOHRSC snow model: depth, SWE (water in the snowpack), melt" org={NOHRSC_NE_INDEX_DEF.org} sourceUrl={NOHRSC_NE_INDEX_DEF.url} images={data.nohrscImages} defaultOpen={false} />
-      <SnowImageGrid title="Snow cover maps (river forecast center)" product="NERFC snow composites" org={NERFC_SNOW_OPS_DEF.org} sourceUrl={NERFC_SNOW_OPS_DEF.url} images={data.nerfcImages} defaultOpen={false} />
+
+      <SnowImageGrid
+        title="Chance of snow (forecast)"
+        product="Probabilistic Snowfall (PWPF)"
+        org={WPC_PWPF_SNOW_DEF.org}
+        sourceUrl={WPC_SNOW_PAGE_URL}
+        images={data.wpcImages}
+        defaultOpen={false}
+      />
+      {!data.wpcImages.length ? (
+        <p className="text-sm text-ink-2">WPC graphics unavailable — use the WPC snow forecast link.</p>
+      ) : null}
+      <SnowImageGrid
+        title="Snow cover maps (modeled)"
+        product="NOHRSC snow model"
+        org={NOHRSC_NE_INDEX_DEF.org}
+        sourceUrl={NOHRSC_NE_INDEX_DEF.url}
+        images={data.nohrscImages}
+        modeled
+        defaultOpen={false}
+      />
+      <SnowImageGrid
+        title="Snow cover maps (river forecast center)"
+        product="NERFC snow composites"
+        org={NERFC_SNOW_OPS_DEF.org}
+        sourceUrl={NERFC_SNOW_OPS_DEF.url}
+        images={data.nerfcImages}
+        modeled
+        defaultOpen={false}
+      />
     </>
   );
 }

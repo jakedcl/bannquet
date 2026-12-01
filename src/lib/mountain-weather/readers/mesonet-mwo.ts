@@ -40,6 +40,10 @@ export type MesonetStation = {
   gustMph: number | null;
   /** Snow depth on the ground, in inches, from the station's snow sensor. Null when it has none. */
   snowDepthIn: number | null;
+  /** New snow over the mesonet's reporting day, inches. */
+  snowfallDayIn: number | null;
+  /** Season snowfall total at the sensor, inches. */
+  snowfallSeasonIn: number | null;
   /** The other table columns (humidity, pressure, soil and so on), from the station-page parser. */
   columns: ColumnValues;
 };
@@ -118,6 +122,8 @@ export function parseMesonetLatest(jsonText: string): MesonetStation[] {
       windMph: toMph(firstGoodValue(measurements, 'wind_speed')),
       gustMph: toMph(firstGoodValue(measurements, 'wind_speed_peak')),
       snowDepthIn: toInches(firstGoodValue(measurements, 'snow_depth')),
+      snowfallDayIn: toInches(firstGoodValue(measurements, 'daily_snowfall')),
+      snowfallSeasonIn: toInches(firstGoodValue(measurements, 'snowfall_accumulated')),
       columns: safeColumns('MWO', () => parseMwoStation(JSON.stringify(raw))),
     });
   }

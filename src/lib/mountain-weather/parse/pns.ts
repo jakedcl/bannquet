@@ -25,10 +25,21 @@ export function parsePnsSnowReports(
     const amount = cols[1]?.trim() ?? '';
     const timeLabel = cols[2]?.trim() ?? '';
     const provider = cols[3]?.trim() ?? null;
-    const isSnow = /snow/i.test(`${amount} ${provider ?? ''} ${trimmed}`);
+    const liquidHint = /rain|liquid|drizzle|sleet/i.test(`${amount} ${provider ?? ''} ${trimmed}`);
+    const snowHint = /snow/i.test(`${amount} ${provider ?? ''} ${trimmed}`);
+    const isSnow = snowHint && !/rain/i.test(amount);
+    const isLiquid = liquidHint && !isSnow;
     const amountIn = parseAmountInches(amount);
-    if (isSnow || amountIn !== null) {
-      lines.push({ location, amount, amountIn, timeLabel, provider, isSnow: isSnow || /inch/i.test(amount) });
+    if (isSnow || isLiquid || amountIn !== null) {
+      lines.push({
+        location,
+        amount,
+        amountIn,
+        timeLabel,
+        provider,
+        isSnow,
+        isLiquid,
+      });
     }
   }
   const snowLines = lines.filter((l) => l.isSnow);
@@ -37,7 +48,7 @@ export function parsePnsSnowReports(
     productId,
     title: 'Public Information Statement — precipitation reports',
     issuanceTime,
-    parsedLines: snowLines.length ? snowLines : lines.slice(0, 40),
+    parsedLines: snowLines,
     fullText: text,
     parseReliable: snowLines.length >= 1,
   };

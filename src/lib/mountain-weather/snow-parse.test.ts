@@ -2,12 +2,20 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { parseNohrscStationSnowText } from '@/lib/mountain-weather/parse/nohrsc-stations';
+import { parseNohrscSnowdepthEnglishUrl, parseNohrscStationSnowText } from '@/lib/mountain-weather/parse/nohrsc-stations';
 import { parsePnsSnowReports } from '@/lib/mountain-weather/parse/pns';
 import { snowMeasuredBindingsForPlace } from '@/lib/mountain-weather/snow-measured-bindings';
 import { firstWpcCycle } from '@/lib/mountain-weather/readers/wpc-pwpf-snow';
 
 const FIX = path.resolve(process.cwd(), 'src/lib/mountain-weather/fixtures');
+
+test('NOHRSC reports page yields latest English snowdepth table path', () => {
+  const html =
+    '<a href="/nsa/discussions_text/Northeast/snowdepth/202612/snowdepth_2026120106_e.txt">Text file with English units</a>';
+  const hit = parseNohrscSnowdepthEnglishUrl(html);
+  assert.equal(hit?.reportToken, '2026120106');
+  assert.match(hit?.path ?? '', /2026120106_e/);
+});
 
 test('NOHRSC pipe table parses KMWN snow depth', () => {
   const sample =
@@ -20,11 +28,11 @@ test('NOHRSC pipe table parses KMWN snow depth', () => {
   assert.equal(rows[0].element, 'snowdepth');
 });
 
-test('PNS parser extracts precipitation rows when snow parsing is mixed', () => {
+test('PNS parser keeps snowfall rows only', () => {
   const text = readFileSync(path.join(FIX, 'pns-aly-sample.txt'), 'utf8');
   const parsed = parsePnsSnowReports(text, 'ALY', 'test', '2026-11-13T19:24:00+00:00');
   assert.ok(parsed.fullText.length > 100);
-  assert.ok(parsed.parsedLines.length >= 1);
+  assert.equal(parsed.parsedLines.every((l) => l.isSnow), true);
 });
 
 test('mount marcy has nearest measured snow bindings', () => {

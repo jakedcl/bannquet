@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "links": [
+    {
+      "id": "adkavy-conditions",
+      "title": "Adirondack avalanche and backcountry conditions",
+      "operator": "Adirondack Avalanche Project",
+      "href": "https://www.adkavy.org/",
+      "placeIds": [
+        "mount-marcy",
+        "mount-colden",
+        "algonquin-peak",
+        "whiteface-mountain",
+        "dix-mountain",
+        "giant-mountain",
+        "santanoni-peak",
+        "cascade-mountain",
+        "mount-colvin",
+        "mount-van-hoevenberg",
+        "mckenzie-mountain",
+        "ampersand-mountain",
+        "keene-valley"
+      ],
+      "note": "Community field notes; there is no official Adirondack avalanche forecast center."
+    },
+    {
+      "id": "dec-adk-winter",
+      "title": "DEC Adirondack backcountry conditions",
+      "operator": "New York State Department of Environmental Conservation",
+      "href": "https://dec.ny.gov/things-to-do/hiking/adirondack-hiking",
+      "placeIds": [
+        "mount-marcy",
+        "mount-colden",
+        "algonquin-peak",
+        "whiteface-mountain",
+        "dix-mountain",
+        "giant-mountain",
+        "santanoni-peak",
+        "cascade-mountain",
+        "mount-colvin",
+        "mount-van-hoevenberg",
+        "mckenzie-mountain",
+        "ampersand-mountain",
+        "keene-valley"
+      ],
+      "note": "Seasonal trail and backcountry messages from DEC."
+    },
+    {
+      "id": "lake-colden-stake",
+      "title": "Lake Colden Interior Cabin snow stake",
+      "operator": "New York State Department of Environmental Conservation",
+      "href": "https://www.dec.ny.gov/lands/49684.html",
+      "placeIds": ["mount-marcy", "mount-colden", "algonquin-peak", "mount-van-hoevenberg"],
+      "note": "Manual weekly snow stake at about 2,750 ft. Page may block automated access; open the link for the latest report."
+    }
+  ]
+}
