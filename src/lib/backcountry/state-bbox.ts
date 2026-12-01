@@ -35,6 +35,12 @@ const STATE_VIEW_BOXES: Partial<Record<StateCode, readonly Box[]>> = {
     [-74.3, 40.48, -73.7, 40.95], // New York City
     [-73.75, 40.55, -71.85, 41.3], // Long Island
   ],
+  // The single box stops at 41.93 N, which cut off Cape Cod, the islands and the south coast.
+  MA: [
+    [-73.53, 42.0, -71.8, 42.88], // Berkshires, Pioneer Valley, Worcester
+    [-71.4, 41.5, -69.92, 42.88], // Boston, the South Shore, Buzzards Bay
+    [-70.95, 41.2, -69.92, 41.8], // Cape Cod, Martha's Vineyard, Nantucket
+  ],
 };
 
 function intersects(

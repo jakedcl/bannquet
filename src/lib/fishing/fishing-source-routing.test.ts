@@ -70,4 +70,20 @@ describe('New York box and Massachusetts routing', () => {
     const sources = fishingSourcesForBbox('-73.7,42.2,-73.3,42.5');
     assert.ok(sources.includes('ny-dec') && sources.includes('ma'));
   });
+
+  test('Massachusetts covers Cape Cod, the islands and the south coast', () => {
+    const ma = (bbox: string) => fishingSourcesForBbox(bbox).includes('ma');
+    assert.ok(ma('-70.5,41.55,-70.0,41.8'), 'Cape Cod');
+    assert.ok(ma('-70.7,41.3,-70.4,41.5'), "Martha's Vineyard");
+    assert.ok(ma('-70.2,41.2,-69.9,41.35'), 'Nantucket');
+    assert.ok(ma('-71.2,41.55,-70.8,41.75'), 'Buzzards Bay');
+    assert.ok(ma('-71.2,42.2,-70.9,42.45'), 'Boston');
+  });
+
+  test('Massachusetts is not requested in Connecticut or Rhode Island', () => {
+    const ma = (bbox: string) => fishingSourcesForBbox(bbox).includes('ma');
+    assert.ok(!ma('-72.8,41.6,-72.6,41.8'), 'Hartford, CT');
+    assert.ok(!ma('-71.7,41.3,-71.5,41.5'), 'south Rhode Island');
+    assert.ok(!ma('-73.2,41.55,-72.7,41.95'), 'Farmington, CT');
+  });
 });

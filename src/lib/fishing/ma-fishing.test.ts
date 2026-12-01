@@ -101,6 +101,11 @@ describe('MA fishing loader (live)', { skip: !hasNetwork }, () => {
       assert.match(f.properties.detail ?? '', /^Stocked [A-Z][a-z]{2} \d{1,2}, \d{4}/);
     }
   });
+  test('Cape Cod: piers draw as piers, and it is not cut off by the state box', async () => {
+    const body = await loadMaFishing({ bbox: '-70.5,41.55,-70.0,41.8', zoom: 11 });
+    assert.ok((body.counts.fishing_pier ?? 0) >= 1);
+    assert.ok((body.counts.boat_launch ?? 0) >= 1);
+  });
   test('outside Massachusetts is empty', async () => {
     const body = await loadMaFishing({ bbox: '-74.05,44.15,-73.65,44.45', zoom: 11 });
     assert.equal(body.features.length, 0);
