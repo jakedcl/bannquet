@@ -26,6 +26,7 @@ export default async function MountainSnowHubPage() {
     nohrscTableUrl: null,
     nohrscTableIssuedAt: null,
     eventTotalSnow: null,
+    officialForecastMaps: hub.officialForecastMaps,
     pns: null,
     lsrSnow: [],
   };

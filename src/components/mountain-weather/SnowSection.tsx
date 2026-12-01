@@ -12,6 +12,7 @@ import { formatEt } from '@/lib/mountain-weather/format-display';
 import { SnowRemoteImage } from '@/components/mountain-weather/SnowRemoteImage';
 import { ImageCaption, SourceReceipt, shortOrg } from '@/components/mountain-weather/kit';
 import { SnowAvalancheBlock } from '@/components/mountain-weather/SnowAvalancheBlock';
+import { OfficialMapsPanel } from '@/components/mountain-weather/OfficialMapsPanel';
 
 function SnowImageGrid({
   title,
@@ -259,8 +260,8 @@ export function SnowSection({
             Storm-total snowfall forecast for this office&apos;s area — not a ground measurement.
             {data.eventTotalSnow.validLabel ? ` ${data.eventTotalSnow.validLabel}.` : ''}
             {data.eventTotalSnow.issuedAt
-              ? ` Graphic last updated ${formatEt(data.eventTotalSnow.issuedAt)} ET.`
-              : ''}
+              ? ` Graphic last updated ${formatEt(data.eventTotalSnow.issuedAt)} ET${data.eventTotalSnow.fresh ? '' : ' · may be stale'}`
+              : ' Graphic last-updated time not in HTTP headers.'}
           </p>
           <figure className="mt-2 space-y-1">
             <SnowRemoteImage
@@ -278,6 +279,8 @@ export function SnowSection({
           />
         </CollapsibleSection>
       ) : null}
+
+      <OfficialMapsPanel bundle={data.officialForecastMaps} snowSubset />
 
       <SnowImageGrid
         title="Chance of snow (forecast)"

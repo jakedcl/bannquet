@@ -1,4 +1,5 @@
 import type { MountainPlace } from '@/lib/mountain-weather/places';
+import type { OfficialMapsBundle } from '@/lib/mountain-weather/official-maps/types';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 import type { HubGlance } from '@/lib/mountain-weather/hub-glance';
 
@@ -55,6 +56,7 @@ export type PlaceMapsData = {
   alerts: SourceResult<NwsAlertsBundle>;
   outlooks: OutlookLink[];
   spcImages: SpcOutlookImage[];
+  officialMaps: OfficialMapsBundle;
   pins?: PlaceMapPin[];
 };
 

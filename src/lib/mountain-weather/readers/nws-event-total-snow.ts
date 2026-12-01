@@ -5,15 +5,10 @@ import type { NwsEventTotalSnowGraphic } from '@/lib/mountain-weather/snow-types
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
 import { nwsApiFetch } from '@/lib/nws-api-fetch';
 import { nwsWinterPageUrl } from '@/lib/mountain-weather/readers/wpc-pwpf-snow';
+import { pickNewestImageUrl } from '@/lib/mountain-weather/official-maps/head-image';
 
-import configJson from '../../../../config/mountain-weather/nws-event-total-snow.json';
-
-const CFG = configJson as {
-  maxAgeHours: number;
-  offices: MountainWfo[];
-};
-
-export const NWS_EVENT_TOTAL_SNOW_MAX_AGE_H = CFG.maxAgeHours;
+/** NWS winter page stsDiff window — used for stale labels only; graphics are never hidden by age. */
+export const NWS_EVENT_TOTAL_SNOW_MAX_AGE_H = 18;
 
 /** Verified on the NWS winter tab template (main.js): stsImage = `/images/${site}/winter/StormTotalSnow.jpg`. */
 export function nwsEventTotalSnowImageUrl(office: MountainWfo): string {
@@ -54,67 +49,47 @@ async function headLastModified(url: string): Promise<string | null> {
 
 async function loadOffice(office: MountainWfo): Promise<SourceResult<NwsEventTotalSnowGraphic>> {
   const def = eventTotalSnowDef(office);
-  const imageUrl = nwsEventTotalSnowImageUrl(office);
   const winterUrl = nwsWinterPageUrl(office);
   const wswUrl = `https://www.weather.gov/source/${office.toLowerCase()}/winter/wsw.xml`;
+  const low = office.toLowerCase();
+  const candidates = [
+    `https://www.weather.gov/images/${low}/winter/StormTotalSnow.jpg`,
+    `https://www.weather.gov/images/${low}/winter/StormTotalSnow.png`,
+  ];
 
-  const [lastModified, wswFetched] = await Promise.all([
-    headLastModified(imageUrl),
+  const [picked, wswFetched] = await Promise.all([
+    pickNewestImageUrl(candidates),
     fetchSourceBody(wswUrl, 10_000, { accept: 'application/xml,text/xml,text/plain' }),
   ]);
 
-  const wswStatus =
-    wswFetched.ok && wswFetched.text.trim() ? parseWswStatus(wswFetched.text) : null;
+  const wswStatus = wswFetched.ok && wswFetched.text.trim() ? parseWswStatus(wswFetched.text) : null;
 
-  const ageHours =
-    lastModified != null ? (Date.now() - Date.parse(lastModified)) / 3_600_000 : null;
-  const freshEnough = ageHours !== null && ageHours >= 0 && ageHours < NWS_EVENT_TOTAL_SNOW_MAX_AGE_H;
-  const hazardActive = wswStatus != null && wswStatus !== 'Inactive';
-
-  if (!freshEnough && !hazardActive) {
-    return {
-      status: 'not-in-issuance',
-      data: {
-        office,
-        operator: def.org,
-        product: 'Event total snow accumulation',
-        imageUrl,
-        winterPageUrl: winterUrl,
-        issuedAt: lastModified,
-        validLabel: null,
-        hazardStatus: wswStatus,
-        fresh: false,
-      },
-      issuedAt: lastModified,
-      validFrom: null,
-      validTo: null,
-      sourceUrl: winterUrl,
-    };
-  }
-
-  const headOk = await nwsApiFetch(imageUrl, { method: 'HEAD', next: { revalidate: 0 } }, 10_000);
-  if (!headOk.ok) {
+  if (!picked.ok) {
     return {
       status: 'error',
       data: null,
-      issuedAt: lastModified,
+      issuedAt: picked.lastModified,
       validFrom: null,
       validTo: null,
       sourceUrl: winterUrl,
-      error: `Storm total snow image HTTP ${headOk.status}`,
+      error: 'Storm total snow image not available (HTTP check failed)',
     };
   }
+
+  const lastModified = picked.lastModified ?? (await headLastModified(picked.url));
+  const ageHours = lastModified != null ? (Date.now() - Date.parse(lastModified)) / 3_600_000 : null;
+  const fresh = ageHours !== null && ageHours >= 0 && ageHours < NWS_EVENT_TOTAL_SNOW_MAX_AGE_H;
 
   const data: NwsEventTotalSnowGraphic = {
     office,
     operator: def.org,
     product: 'Event total snow accumulation',
-    imageUrl,
+    imageUrl: picked.url,
     winterPageUrl: winterUrl,
     issuedAt: lastModified,
     validLabel: 'Valid period printed on the graphic',
     hazardStatus: wswStatus,
-    fresh: true,
+    fresh,
   };
   return {
     status: 'ok',
@@ -122,7 +97,7 @@ async function loadOffice(office: MountainWfo): Promise<SourceResult<NwsEventTot
     issuedAt: lastModified,
     validFrom: null,
     validTo: null,
-    sourceUrl: imageUrl,
+    sourceUrl: picked.url,
   };
 }
 
@@ -133,7 +108,7 @@ export function readNwsEventTotalSnow(office: MountainWfo): Promise<SourceResult
   if (!read) {
     const def = eventTotalSnowDef(office);
     read = cachedSourceRead({
-      cacheKey: [def.id, 'v1'],
+      cacheKey: [def.id, 'v2'],
       def,
       read: () => loadOffice(office),
     });
