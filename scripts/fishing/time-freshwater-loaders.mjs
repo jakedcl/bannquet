@@ -3,7 +3,7 @@
  *   npx tsx scripts/fishing/time-freshwater-loaders.mjs
  */
 import { performance } from 'node:perf_hooks';
-import { easternMonthDay, fetchDailyMedians } from '../../src/lib/fishing/daily-stats.ts';
+import { easternMonthDay, loadDailyMedians } from '../../src/lib/fishing/daily-stats.ts';
 import { fetchCtDashboardRows } from '../../src/lib/fishing/ct-waters-deep.ts';
 import { fetchFishingLakes } from '../../src/lib/fishing/lakes.ts';
 import { fetchMaDashboardRows } from '../../src/lib/fishing/ma-waters.ts';
@@ -59,14 +59,14 @@ const byId = Object.fromEntries(jobs.map((job) => [job.id, job.result]));
 const gauges = byId['usgs-gauges'] ?? [];
 const siteList = gauges.map((gauge) => gauge.site);
 const { month, day } = easternMonthDay(now);
-const mediansTiming = await timeJob('usgs-medians', () => fetchDailyMedians(siteList, month, day));
+const mediansTiming = await timeJob('usgs-medians-read', () => loadDailyMedians(siteList, month, day));
 const nyStock = byId['ny-stocking'];
 const maine = byId['me-stocking'];
 const parking = byId['ny-parking'];
 
 const shapeStart = performance.now();
 const listing = assembleFreshwaterRows('all', 'all', {
-  gauges: withVerdicts(gauges, mediansTiming.result ?? {}),
+  gauges: withVerdicts(gauges, mediansTiming.result ?? {}), // store read, not USGS
   lakes: byId['ny-lakes'] ?? [],
   nyStocking: nyStock?.rows ?? [],
   meStocking: maine?.rows ?? [],

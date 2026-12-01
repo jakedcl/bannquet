@@ -5,9 +5,11 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -281,6 +283,18 @@ export const peaks = pgTable(
     info: text('info'),
   },
   (table) => [index('peaks_point_idx').using('gist', table.point)],
+);
+
+/** USGS daily flow medians (p50 cfs) by calendar day — refreshed off the request path. */
+export const usgsFlowMedianSnapshots = pgTable(
+  'usgs_flow_median_snapshots',
+  {
+    month: smallint('month').notNull(),
+    day: smallint('day').notNull(),
+    medians: jsonb('medians').$type<Record<string, number>>().notNull(),
+    refreshedAt: timestamp('refreshed_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.month, table.day] })],
 );
 
 /** Seen Sanity webhook idempotency keys (dedupe retries). */
