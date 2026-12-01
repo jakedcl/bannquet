@@ -18,14 +18,14 @@ describe('fishing map layer', () => {
   });
 
   test('legend lists multi-state GIS layers and depth', () => {
-    assert.equal(FISHING_LEGEND_ENTRIES.length, 26);
+    assert.equal(FISHING_LEGEND_ENTRIES.length, 30);
     assert.equal(FISHING_LEGEND_ENTRIES.find((e) => e.id === 'trout_stream')?.label, 'Trout stream');
     assert.equal(FISHING_LEGEND_ENTRIES.find((e) => e.id === 'depth')?.label, 'Lake & coastal depth');
   });
 
   test('legend is grouped, keeps every entry, and has no state suffixes', () => {
     const groups = fishingLegendByGroup();
-    assert.deepEqual(groups.map((g) => g.id), ['conditions', 'access', 'lakes', 'trout', 'picks', 'regulations', 'stocking']);
+    assert.deepEqual(groups.map((g) => g.id), ['conditions', 'access', 'lakes', 'trout', 'picks', 'regulations', 'stocking', 'saltwater']);
     assert.equal(groups.flatMap((g) => g.entries).length, FISHING_LEGEND_ENTRIES.length);
     for (const entry of FISHING_LEGEND_ENTRIES) assert.ok(!/\((NY|VT|NH)\)/.test(entry.label), entry.label);
   });

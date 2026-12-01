@@ -1,7 +1,9 @@
 import { emptyFishingGisLoad } from './fishing-load-result';
 import type { FishingGisLoadResult, FishingGisSourceId } from './fishing-gis-types';
 import { fishingSourceMeta, type FishingSourceMeta } from './fishing-source-meta';
+import { loadCtFishing } from './ct-fishing';
 import { loadMaFishing } from './ma-fishing';
+import { loadNjFishing } from './nj-fishing';
 import { loadPaFishing } from './pa-fishing';
 import { loadNhFishing } from './nh-fishing';
 import { loadNyDecFishing } from './ny-dec-fishing';
@@ -22,10 +24,12 @@ const LOADERS: Record<FishingGisSourceId, FishingSourceDef['loader']> = {
   nh: loadNhFishing,
   ma: loadMaFishing,
   pa: loadPaFishing,
+  ct: loadCtFishing,
+  nj: loadNjFishing,
 };
 
-/** MA joins current-season stocking dates, so it refreshes faster than the 24 h default. */
-const CACHE_SECONDS: Partial<Record<FishingGisSourceId, number>> = { ma: 6 * 3600 };
+/** Loaders that join current-season stocking dates refresh faster than the 24 h default. */
+const CACHE_SECONDS: Partial<Record<FishingGisSourceId, number>> = { ma: 6 * 3600, ct: 6 * 3600 };
 
 export function getFishingSource(id: string): FishingSourceDef | null {
   const meta = fishingSourceMeta(id);

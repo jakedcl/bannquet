@@ -15,6 +15,8 @@ const SOURCE_RANK: Record<FishingGisSourceId, number> = {
   'ny-dec': 2,
   ma: 3,
   pa: 4,
+  ct: 5,
+  nj: 6,
 };
 
 function pointCoord(geometry: GeoJSON.Geometry): [number, number] | null {

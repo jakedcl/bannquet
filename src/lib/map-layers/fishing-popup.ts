@@ -26,6 +26,10 @@ export const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
   trout_reproduction: 'Wild trout reproduce here',
   best_fishing_stream: 'Best Fishing Waters (state list)',
   best_fishing_lake: 'Best Fishing Waters (state list)',
+  coastal_access: 'Coastal / saltwater access',
+  fish_consumption_advisory: 'Fish consumption health advisory',
+  ocean_fishing_area: 'Ocean prime fishing area',
+  artificial_reef: 'Artificial reef',
 };
 
 export const FISHING_PLANNING_DISCLAIMER = 'Planning use only. Do not trespass.';
