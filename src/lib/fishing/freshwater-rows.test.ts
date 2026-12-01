@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { assembleFreshwaterRows, freshwaterLayout } from '@/lib/fishing/freshwater-rows'
+import type { RiDashboardRow } from '@/lib/fishing/ri-waters-dem'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
 import type { GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
+import type { NhDashboardRow } from '@/lib/fishing/nh-waters'
 
 function gauge(overrides: Partial<GaugeView> & Pick<GaugeView, 'site' | 'name' | 'state'>): GaugeView {
   return {
@@ -73,8 +75,15 @@ test('all states and all types share one list, with links where a state has no t
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    njWaters: [],
+    meDashboard: [],
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
     paPfbc: [],
+    riDem: [],
     parking: [],
+    vt: [],
     stockingYear: '2025',
   })
   const kinds = listing.rows.map((row) => `${row.stateLabel}:${row.kind}:${row.name}`)
@@ -82,7 +91,7 @@ test('all states and all types share one list, with links where a state has no t
   assert.ok(kinds.includes('NY:River:Beaver Kill at Cooks Falls'))
   assert.ok(kinds.includes('NY:Lake:Ashokan Reservoir'))
   assert.ok(kinds.includes('NY:Stocking:Esopus Creek'))
-  assert.ok(kinds.includes('ME:Stocking:Abol P'))
+  assert.equal(kinds.includes('ME:Stocking:Abol P'), false)
   assert.ok(listing.rows.some((row) => row.stateCode === 'vt' && row.kind === 'Lake' && row.external && row.href))
   assert.ok(listing.rows.some((row) => row.stateCode === 'nj' && row.kind === 'Stocking' && row.external))
   assert.equal(listing.rows.some((row) => row.stateCode === 'ny' && row.kind === 'Stocking' && row.external), false)
@@ -105,21 +114,112 @@ test('all states and all types share one list, with links where a state has no t
   assert.equal(vermont?.linkOnly, true)
   assert.equal(freshwaterLayout('all', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'all'), 'summary')
-  assert.equal(freshwaterLayout('nj', 'rivers'), 'River')
+  assert.equal(freshwaterLayout('nj', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('pa', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'lakes'), 'Lake')
   assert.equal(freshwaterLayout('me', 'stocking'), 'Stocking')
+  assert.equal(freshwaterLayout('me', 'rivers'), 'summary')
+  assert.equal(freshwaterLayout('ct', 'rivers'), 'summary')
+})
+
+test('Connecticut GIS rows replace stocking PDF link when loaded', () => {
+  const ctStream: import('@/lib/fishing/ct-waters-deep').CtDashboardRow = {
+    id: 'ctf-stocked_stream-99',
+    kind: 'stocking_stream',
+    name: 'Housatonic River',
+    county: 'Litchfield',
+    town: 'Cornwall',
+    lat: 41.8,
+    lon: -73.35,
+    sourceHref: 'https://portal.ct.gov/deep/fishing',
+    stockingInfo: 'Last stocked Mar 1, 2026 (per DEEP data)',
+    regsText: null,
+    status: 'Last stocked Mar 1, 2026',
+    description: null,
+    accessType: null,
+    launch: null,
+    when: 'Mar 1, 2026',
+    species: 'Trout',
+  }
+  const listing = assembleFreshwaterRows('ct', 'stocking', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    njWaters: [],
+    meDashboard: [],
+    nhWaters: [],
+    ctDeep: [ctStream],
+    ma: [],
+    paPfbc: [],
+    riDem: [],
+    parking: [],
+    vt: [],
+    stockingYear: null,
+  })
+  assert.equal(listing.rows.length, 1)
+  assert.equal(listing.rows[0]?.kind, 'Stocking')
+  assert.equal(listing.rows[0]?.lat, 41.8)
+  assert.equal(listing.rows.some((row) => row.linkOnly), false)
+})
+
+const nhLake: NhDashboardRow = {
+  id: 'nh-lake-99',
+  kind: 'lake',
+  name: 'Sunapee',
+  water: 'Sunapee',
+  county: 'Sullivan',
+  town: 'Newbury',
+  lat: 43.38,
+  lon: -72.07,
+  description: null,
+  accessType: 'boat launch',
+  acres: '120',
+  species: null,
+  launch: 'boat launch',
+  note: null,
+  stockingInfo: null,
+  regsText: null,
+  status: 'Coldwater fishery',
+  sourceName: 'NH Fish & Game Freshwater Fishing Guide',
+  sourceHref: 'https://www.wildlife.nh.gov/fishing',
+  href: null,
+  when: null,
+  number: null,
+}
+
+test('NH lakes tab uses GIS rows instead of link-only placeholders', () => {
+  const lakes = assembleFreshwaterRows('nh', 'lakes', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    njWaters: [],
+    meDashboard: [],
+    nhWaters: [nhLake],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [],
+    riDem: [],
+    parking: [],
+    vt: [],
+    stockingYear: null,
+  })
+  assert.equal(lakes.rows.some((row) => row.name === 'Sunapee' && row.lat === 43.38), true)
+  assert.equal(lakes.rows.some((row) => row.linkOnly), false)
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], paPfbc: [], parking: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], njWaters: [], meDashboard: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], riDem: [], parking: [], vt: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], paPfbc: [], parking: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], njWaters: [], meDashboard: [], nhWaters: [], ctDeep: [], ma: [], paPfbc: [], riDem: [], parking: [], vt: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
 })
@@ -151,8 +251,15 @@ test('Pennsylvania PFBC rows appear on state filters and drop link-only stocking
     nyStocking: [],
     meStocking: [],
     nyDec: [],
+    njWaters: [],
+    meDashboard: [],
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
     paPfbc: [paRow],
+    riDem: [],
     parking: [],
+    vt: [],
     stockingYear: null,
   })
   assert.equal(stocked.rows.length, 1)
@@ -171,8 +278,15 @@ test('a chosen state and type leave the other lists out', () => {
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    njWaters: [],
+    meDashboard: [],
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
     paPfbc: [],
+    riDem: [],
     parking: [],
+    vt: [],
     stockingYear: null,
   })
   assert.deepEqual(listing.rows.map((row) => row.site), ['01445500'])
@@ -202,8 +316,15 @@ test('map points come from the water itself or one same-state name match', () =>
     ],
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
+    njWaters: [],
+    meDashboard: [],
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
     paPfbc: [],
+    riDem: [],
     parking: [],
+    vt: [],
     stockingYear: '2025',
   }
   const listing = assembleFreshwaterRows('all', 'all', sources)
@@ -216,7 +337,7 @@ test('map points come from the water itself or one same-state name match', () =>
   assert.equal(listing.rows.find((row) => row.id === 'ny-stock-long-w')?.lat, 43.68)
   assert.equal(listing.rows.find((row) => row.id === 'ny-stock-long-open')?.lat, null)
   assert.equal(listing.rows.find((row) => row.name === 'No Such Pond')?.lat, null)
-  assert.equal(listing.rows.find((row) => row.stateCode === 'me' && row.name === 'Ashokan Reservoir')?.lat, null)
+  assert.equal(listing.rows.some((row) => row.stateCode === 'me' && row.name === 'Ashokan Reservoir'), false)
   assert.equal(listing.rows.find((row) => row.name === 'Mirror Lake')?.lat, 44.2)
   assert.equal(listing.rows.find((row) => row.name === 'Hidden Pond')?.lat, null)
 
@@ -229,4 +350,162 @@ test('map points come from the water itself or one same-state name match', () =>
   const stocked = assembleFreshwaterRows('ny', 'stocking', sources)
   assert.equal(stocked.rows.every((row) => row.kind === 'Stocking'), true)
   assert.equal(stocked.rows.find((row) => row.name === 'Ashokan Reservoir')?.lat, 41.95)
+})
+
+test('Maine GIS layers appear on the ME all view with coordinates', () => {
+  const meDashboard: import('@/lib/fishing/me-waters-dashboard').MeDashboardRow[] = [
+    {
+      id: 'mef-boat_launch-1',
+      kind: 'boat_launch',
+      name: 'Moosehead Lake boat launch',
+      water: 'Moosehead Lake',
+      county: 'Piscataquis',
+      town: 'Greenville',
+      lat: 45.5,
+      lon: -69.6,
+      description: null,
+      status: 'Freshwater',
+      species: null,
+      stockingInfo: null,
+      regsText: null,
+      accessType: 'Gravel',
+      href: 'https://www.maine.gov/ifw/fishing-boating/fishing/',
+      sourceName: 'Maine GeoLibrary boat launches',
+      sourceHref: 'https://example.com',
+      sourceNote: 'Maine GeoLibrary',
+    },
+  ]
+  const listing = assembleFreshwaterRows('me', 'all', {
+    gauges: [
+      gauge({ site: '01054200', name: 'PENOBSCOT RIVER AT WEST ENFIELD ME', state: 'Maine', region: 'Maine', lat: 45.1, lon: -68.5 }),
+    ],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    njWaters: [],
+    meDashboard,
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [],
+    riDem: [],
+    parking: [],
+    vt: [],
+    stockingYear: null,
+  })
+  assert.ok(listing.rows.some((row) => row.id.startsWith('mef-boat_launch') && row.lat === 45.5))
+  assert.ok(listing.rows.some((row) => row.kind === 'River'))
+})
+
+test('Rhode Island GIS rows replace link-only stocking placeholders', () => {
+  const riRow: RiDashboardRow = {
+    id: 'rif-stocked_water-1',
+    kind: 'stocking',
+    name: 'Meadowbrook Pond',
+    water: 'Meadowbrook Pond',
+    town: null,
+    lat: 41.5,
+    lon: -71.6,
+    description: 'RI DEM trout stocking location',
+    accessType: null,
+    stockingInfo: 'Stocking class: 2',
+    species: '2',
+    acres: null,
+    launch: null,
+    status: '2',
+    sourceHref: 'https://dem.ri.gov/natural-resources-bureau/fish-wildlife',
+    sourceName: 'RI DEM trout stocking points (same map)',
+  }
+  const listing = assembleFreshwaterRows('ri', 'stocking', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    njWaters: [],
+    meDashboard: [],
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [],
+    riDem: [riRow],
+    parking: [],
+    vt: [],
+    stockingYear: null,
+  })
+  assert.equal(listing.rows.length, 1)
+  assert.equal(listing.rows[0]?.linkOnly, false)
+  assert.equal(listing.rows[0]?.lat, 41.5)
+  assert.equal(listing.rows[0]?.sourceName, 'RI DEM trout stocking points (same map)')
+  assert.equal(freshwaterLayout('ri', 'rivers'), 'summary')
+})
+
+test('NJ GIS rows replace link-only lake and stocking placeholders', () => {
+  const njWaters = [
+    {
+      id: 'njf-stocked_lake-1',
+      kind: 'lake' as const,
+      name: 'Clinton Reservoir',
+      water: 'Clinton Reservoir',
+      county: null,
+      town: null,
+      lat: 40.7,
+      lon: -74.9,
+      description: null,
+      accessType: null,
+      photoHref: null,
+      sourceHref: 'https://example.com',
+      sourceName: 'NJDEP trout stocked waters (Feb 2022)',
+      stockingInfo: null,
+      regsText: null,
+      status: null,
+      acres: null,
+      when: null,
+      number: null,
+      href: null,
+    },
+    {
+      id: 'njf-schedule-lake-9',
+      kind: 'stocking' as const,
+      name: 'Lake Aeroflex',
+      water: 'Lake Aeroflex',
+      county: null,
+      town: null,
+      lat: 41.0,
+      lon: -74.8,
+      description: null,
+      accessType: null,
+      photoHref: null,
+      sourceHref: 'https://example.com/schedule',
+      sourceName: 'NJDEP trout stocking schedule',
+      stockingInfo: 'SPRING · 4/1/2025',
+      regsText: null,
+      status: 'SPRING · 4/1/2025',
+      acres: null,
+      when: 'SPRING · 4/1/2025',
+      number: '500',
+      href: null,
+    },
+  ]
+  const listing = assembleFreshwaterRows('nj', 'all', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    njWaters,
+    meDashboard: [],
+    nhWaters: [],
+    ctDeep: [],
+    ma: [],
+    paPfbc: [],
+    riDem: [],
+    parking: [],
+    vt: [],
+    stockingYear: null,
+  })
+  assert.equal(listing.rows.some((row) => row.linkOnly && row.stateCode === 'nj'), false)
+  assert.ok(listing.rows.some((row) => row.name === 'Clinton Reservoir' && row.kind === 'Lake'))
+  assert.ok(listing.rows.some((row) => row.name === 'Lake Aeroflex' && row.kind === 'Stocking' && row.number === '500'))
 })
