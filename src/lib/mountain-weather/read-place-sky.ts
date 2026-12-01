@@ -47,5 +47,5 @@ async function loadDays(lat: number, lon: number, start = new Date()): Promise<P
 }
 
 export async function readPlaceSky(place: MountainPlace): Promise<PlaceSkyData> {
-  return loadDays(place.lat, place.lon);
+  return loadDays(place.lat, place.lng);
 }

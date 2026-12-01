@@ -48,6 +48,8 @@ const data = exploreData(POINTS, LINES);
 
 test('exploreData turns features into typed items, once each', () => {
   assert.deepEqual(data.items.map((item) => `${item.kind}:${item.id}`), ['route:t1', 'route:t2', 'photo:p1', 'pin:n1', 'pin:n2']);
+  assert.equal(data.objects.length, data.items.length);
+  assert.ok(data.items.every((item) => item.plottable));
   assert.deepEqual(data.lines.get('t1'), [[-74, 44], [-74.01, 44.01]]);
   assert.equal(data.lines.size, 1);
 });

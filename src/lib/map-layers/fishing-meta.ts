@@ -218,10 +218,14 @@ export function layerId(kind: FreshwaterKind): string {
   return `bannquet-fishing-${kind.toLowerCase()}`;
 }
 
+export const FISHING_GIS_POINTS_LAYER = 'bannquet-fishing-gis-points';
+export const FISHING_GIS_CLUSTERS_LAYER = 'bannquet-fishing-gis-clusters';
+
 export const FISHING_INTERACTIVE_LAYER_IDS = [
   ...FISHING_GIS_LINE_KINDS.map(gisLayerId),
   ...FISHING_GIS_FILL_KINDS.map(gisLayerId),
-  ...FISHING_GIS_POINT_KINDS.map(gisLayerId),
+  FISHING_GIS_POINTS_LAYER,
+  FISHING_GIS_CLUSTERS_LAYER,
   ...KINDS.map((k) => layerId(k.id)),
   FISHING_PARKING_LAYER,
 ];

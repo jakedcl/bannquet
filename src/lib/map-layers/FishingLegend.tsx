@@ -2,6 +2,7 @@
 
 import { useMediaQuery } from '@/lib/use-media-query';
 import { fishingLegendByGroup, type FishingLegendEntry } from './fishing-meta';
+import { FISHING_LEGEND_UI_ENTRIES } from './fishing-legend-controls';
 
 function Swatch({ entry }: { entry: FishingLegendEntry }) {
   if (entry.variant === 'fill') {
@@ -54,7 +55,7 @@ function Swatch({ entry }: { entry: FishingLegendEntry }) {
 function LegendList() {
   return (
     <div aria-label="Fishing map legend" className="flex flex-col gap-2">
-      {fishingLegendByGroup().map((group) => (
+      {fishingLegendByGroup(FISHING_LEGEND_UI_ENTRIES).map((group) => (
         <section key={group.id} aria-label={group.label}>
           <h3 className="mb-0.5 text-caption font-bold uppercase text-ink">{group.label}</h3>
           <ul className="flex flex-col gap-1">

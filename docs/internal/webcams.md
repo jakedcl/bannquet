@@ -38,7 +38,7 @@ Each place page's Live tab calls `webcamsForPlace(placeId)`. Linking is **hybrid
 2. **Dynamic** — For other places, `place-webcams.ts` may add pinned webcams within about **10 km** (no elevation cap). Summits show explicit links plus up to **`8 − explicit count`** dynamic matches (explicit wins when the cap bites). Bases and towns add the **single nearest** dynamic match. At-place matches use the same **1 mi / 500 ft** rule as Live-tab stations and do not hide other nearby cams.
 3. **Overrides** — Optional `excludePlaceIds` blocks a bad dynamic link only. `dynamic: false` skips distance matching (hub viewers, link-only stakes, index pages).
 
-Run `npm run report:place-webcams` for explicit / dynamic / final per place. `place-webcams.test.ts` checks that every webcam in `webcams-for-place.snapshot.json` remains linked (superset).
+Run `npm run report:place-webcams` for explicit / dynamic / final per place. Run `npm run audit:webcam-places` for webcams still missing any place link and why. Explicit `placeIds` in config may reach **25 km** from the cam pin (or a hand `lat`/`lon` in `webcams.json`); auto dynamic links stay within **10 km**. Statewide hub viewers (NYS Mesonet looper, New England 511) stay intentionally unlinked. `place-webcams.test.ts` checks that every webcam in `webcams-for-place.snapshot.json` remains linked (superset); `webcam-place-audit.test.ts` guards the rest of the catalog.
 
 ## Code map
 

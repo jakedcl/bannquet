@@ -1,0 +1,42 @@
+{
+  "defaultRegion": "ny",
+  "mapStyle": "https://tiles.openfreemap.org/styles/positron",
+  "regions": [
+    {
+      "code": "ny",
+      "label": "NY",
+      "buttonTone": "yellow",
+      "map": {
+        "center": [-73.96, 44.127],
+        "bounds": [[-74.6, 43.85], [-73.5, 44.45]]
+      }
+    },
+    {
+      "code": "vt",
+      "label": "VT",
+      "buttonTone": "green",
+      "map": {
+        "center": [-72.7, 44.1],
+        "bounds": [[-73.5, 42.7], [-71.2, 45.3]]
+      }
+    },
+    {
+      "code": "nh",
+      "label": "NH",
+      "buttonTone": "blue",
+      "map": {
+        "center": [-71.35, 44.1],
+        "bounds": [[-72.5, 43.0], [-70.6, 45.4]]
+      }
+    },
+    {
+      "code": "me",
+      "label": "ME",
+      "buttonTone": "purple",
+      "map": {
+        "center": [-68.9, 45.4],
+        "bounds": [[-70.5, 44.0], [-67.0, 46.7]]
+      }
+    }
+  ]
+}

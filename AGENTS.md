@@ -14,7 +14,7 @@ Parked product work (fishing redesign, map, Dependabot #55, etc.): see [docs/int
 - `src/app/` routes incl. `peaks/`, `trips/`, `map/`, `weather/`, `fishing/`, `community/`, `admin/`, `user/[username]`, `api/`.
 - Peak Finder (`/peak-finder`) is public and has no database. Peaks are static files in `public/peak-finder/`, logic is `src/lib/peak-finder/`, and `scripts/peak-finder/` rebuilds the chunks. Terrain is fetched in the browser from AWS Terrain Tiles.
 - `src/db/schema.ts` (Drizzle schema) and `drizzle/` (SQL migrations). `src/lib/` domain logic with `*.test.ts` beside it. `src/proxy.ts`.
-- `config/weather-regions.json` (adding a spot is a data change), `config/challenges/` (peak lists), `config/packing-templates.json`.
+- `config/mountain-weather/places.json` (90-place catalog; adding a place is a data change), `config/mountain-weather/region-map.json` (NY/VT/NH/ME map bounds and picker tones), `config/challenges/` (peak lists), `config/packing-templates.json`.
 - `API_DOCUMENTATION.md` covers weather endpoints.
 - **Freshwater fishing dashboard** (`/fishing/freshwater`): shared row model in `src/lib/fishing/fishing-waters.ts`; each state PR adds a `*-waters.ts` loader that maps official GIS/board data into rows with `lat`/`lon` and stable ids. NY uses `ny-waters-dec.ts`; Vermont uses `vt-waters.ts` (same VT ANR layers as the map). No invented values; link-only where the source has no table. See `docs/fishing/DASHBOARDS.md`.
 
@@ -35,6 +35,7 @@ Parked product work (fishing redesign, map, Dependabot #55, etc.): see [docs/int
 - Old links redirect in `next.config.ts`: `/trips` and `/trip-reports` to `/posts`, `/trips/new` to `/upload?kind=post`, `/mountain-weather` to `/weather`, `/conditions`, `/weather/conditions`, and `/weather/extremes` to `/weather/stations`, `/weather/credits` to `/weather/sources`, `/fishing/stocking` to `/fishing/freshwater?tab=stocking`, `/hikers/<u>` to `/user/<u>`, `/routes` and `/pins` to `/map`. Keep those redirects.
 - Weather pages must work with no keys.
 - Place pages' **Live** tab (was Measured; `?tab=measured` still opens it) picks stations by distance and elevation in `src/lib/mountain-weather/place-stations.ts`, read through the Stations table's loader. Rules and how to change them: `docs/internal/live-tab.md`. Station locations: `config/mountain-weather/station-locations*.json` (rebuild with `scripts/mountain-weather/build-station-locations.ts`).
+- **Longitude field names:** App TypeScript and map-facing types use `lng`. Raw config JSON, external API payloads (NWS, USGS, station locations, fishing row loaders), and GeoJSON coordinate arrays stay `lon` / `[lon, lat]`; adapt at load boundaries (e.g. `mountainPlaceFromJson`, `loadFishingMapLayerData`).
 - **Route privacy:** a route with `hide_ends` loses its first and last ~400 m for everyone but its owner. Any query that sends route geometry to a page must go through `routeCutSql`/`shownLineSql` in `src/lib/route-privacy-sql.ts`, never `t.line` directly.
 - **Images:** Bannquet does not use Vercel Image Optimization (`next/image` with `unoptimized` on Blob and NWS URLs). Uploads get a browser-made ~480px JPEG thumb in Blob (`photos.thumb_url`); small UI uses that thumb. Legacy photos without `thumb_url` still fall back to Vercel resizing.
 
