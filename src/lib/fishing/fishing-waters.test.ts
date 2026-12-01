@@ -6,8 +6,10 @@ import {
   buildMeDashboardWaterRows,
   buildNyDecWaterRows,
   buildNyStockingRows,
+  buildRiWaterRows,
   FISHING_WATER_TYPE_LABEL,
 } from '@/lib/fishing/fishing-waters'
+import type { RiDashboardRow } from '@/lib/fishing/ri-waters-dem'
 import type { MeDashboardRow } from '@/lib/fishing/me-waters-dashboard'
 import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep'
 import type { FishingLake } from '@/lib/fishing/lakes'
@@ -100,6 +102,30 @@ test('CT coastal rows use coastal_access type with coordinates', () => {
   assert.equal(row.type, 'coastal_access')
   assert.equal(FISHING_WATER_TYPE_LABEL.coastal_access, 'Coastal access')
   assert.equal(row.lon, -72.52)
+})
+
+test('RI rows expose coastal access as its own type label', () => {
+  const coastal: RiDashboardRow = {
+    id: 'rif-coastal_access-3',
+    kind: 'coastal_access',
+    name: 'Scarborough State Beach',
+    water: 'Narragansett, RI',
+    town: 'Narragansett',
+    lat: 41.36,
+    lon: -71.47,
+    description: 'Shore access: path',
+    accessType: 'path',
+    stockingInfo: null,
+    species: null,
+    acres: null,
+    launch: null,
+    status: 'path',
+    sourceHref: 'https://dem.ri.gov/natural-resources-bureau/fish-wildlife',
+    sourceName: 'RI DEM CRMC shoreline access (same map)',
+  }
+  const [row] = buildRiWaterRows([coastal])
+  assert.equal(FISHING_WATER_TYPE_LABEL.coastal_access, 'Coastal access')
+  assert.equal(row.type, 'coastal_access')
 })
 
 test('ME GIS kinds use table labels', () => {

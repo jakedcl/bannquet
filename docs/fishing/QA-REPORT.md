@@ -42,3 +42,7 @@ NH `state=nh` tabs load statewide GIS via `src/lib/fishing/nh-waters.ts` (lake g
 
 - **Jake:** Review draft PR preview at a coastal NJ viewport (Barnegat Light) for tide dot clarity; merge when satisfied.
 - **No agent:** Do not start Weather, Land, or Slope.
+
+## Dashboard phase (RI)
+
+- **RI freshwater (`state=ri`):** statewide `ri-waters-dem.ts` read of RI DEM Outdoor Recreation Map v4 (layers 1–5), same fields and ids as the fishing map loader. Coastal access appears under All only (`coastal_access` type). Not on map: Salt Water Beach (layer 13), license vendors (layer 0). No stocking dates in GIS (only `STK20` class / `Trout` / `Trout_Stk`). No special-regulation layer on this service.

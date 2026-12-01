@@ -22,12 +22,14 @@ import type { MaineStockingRow } from '@/lib/fishing/maine-stocking';
 import { loadMeDashboardRows } from '@/lib/fishing/me-waters-dashboard';
 import { loadNhDashboardRows } from '@/lib/fishing/nh-waters';
 import { loadNyDecDashboardRows } from '@/lib/fishing/ny-waters-dec';
+import { loadRiDashboardRows } from '@/lib/fishing/ri-waters-dem';
 import { loadVtDashboardRows } from '@/lib/fishing/vt-waters';
 import { loadPaPfbcDashboardRows } from '@/lib/fishing/pa-waters-pfbc';
 import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep';
 import { loadParkingAreas, type ParkingArea } from '@/lib/fishing/pfr';
 import type { NhDashboardRow } from '@/lib/fishing/nh-waters';
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec';
+import type { RiDashboardRow } from '@/lib/fishing/ri-waters-dem';
 import { loadMaDashboardRows, type MaDashboardRow } from '@/lib/fishing/ma-waters';
 import type { PaPfbcDashboardRow } from '@/lib/fishing/pa-waters-pfbc';
 import type { GaugeView } from '@/lib/fishing/readings';
@@ -74,6 +76,7 @@ export default async function FreshwaterPage({
     ctDeep: loaded.ctDeep,
     ma: loaded.ma,
     paPfbc: loaded.paPfbc,
+    riDem: loaded.riDem,
     parking: loaded.parking,
     vt: loaded.vt,
     stockingYear: loaded.stockingYear,
@@ -131,6 +134,7 @@ type LoadedFreshwater = {
   ctDeep: CtDashboardRow[];
   ma: MaDashboardRow[];
   paPfbc: PaPfbcDashboardRow[];
+  riDem: RiDashboardRow[];
   parking: ParkingArea[];
   vt: Awaited<ReturnType<typeof loadVtDashboardRows>>;
   stockingYear: string | null;
@@ -153,6 +157,9 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
     (state === 'all' || state === 'nh')
     && (tab === 'all' || tab === 'lakes' || tab === 'stocking');
   const wantCtDeep = (state === 'all' || state === 'ct') && (tab === 'all' || state === 'ct');
+  const wantRiDem =
+    (state === 'all' || state === 'ri')
+    && (tab === 'all' || tab === 'rivers' || tab === 'lakes' || tab === 'stocking');
   const wantMaGis = state === 'all' || state === 'ma';
   const wantPaPfbc = state === 'all' || state === 'pa';
   const wantParking = (state === 'all' || state === 'ny') && tab === 'all';
@@ -184,6 +191,7 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
     : [];
   const nyStock = wantNyStock ? await readOrNull(loadActualStocking(), 'NY stocking is unavailable.', problems) : null;
   const nyDecLoad = wantNyDec ? await readOrNull(loadNyDecDashboardRows(), 'NY DEC fishing layers are unavailable.', problems) : null;
+  const riDemLoad = wantRiDem ? await readOrNull(loadRiDashboardRows(), 'RI DEM fishing layers are unavailable.', problems) : null;
   const nhWatersLoad = wantNhWaters
     ? await readOrNull(loadNhDashboardRows(), 'NH Fish & Game fishing layers are unavailable.', problems)
     : null;
@@ -226,6 +234,7 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
     ctDeep: ctDeepLoad ?? [],
     ma: maLoad ?? [],
     paPfbc: paPfbcLoad ?? [],
+    riDem: riDemLoad ?? [],
     parking: wantParking ? parking?.areas ?? [] : [],
     vt: vtLoad ?? [],
     stockingYear: nyStock?.year ?? null,

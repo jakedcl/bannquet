@@ -7,6 +7,7 @@ import { CT_DEEP_FISHING_URL } from '@/lib/fishing/fishing-source-meta'
 import type { MaDashboardRow } from '@/lib/fishing/ma-waters'
 import type { NhDashboardRow } from '@/lib/fishing/nh-waters'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
+import type { RiDashboardRow } from '@/lib/fishing/ri-waters-dem'
 import type { PaPfbcDashboardRow } from '@/lib/fishing/pa-waters-pfbc'
 import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types'
 import type { ParkingArea } from '@/lib/fishing/pfr'
@@ -704,6 +705,52 @@ export function buildMeDashboardWaterRows(rows: MeDashboardRow[]): FishingWaterR
       ),
     }
   })
+}
+
+export function buildRiWaterRows(rows: RiDashboardRow[]): FishingWaterRow[] {
+  return rows.map((row) => ({
+    id: row.id,
+    name: plainWaterName(row.name),
+    state: 'ri',
+    stateLabel: 'RI',
+    county: null,
+    town: row.town,
+    type: row.kind,
+    lat: row.lat,
+    lon: row.lon,
+    status: row.status,
+    species: row.species,
+    stockingInfo: row.stockingInfo,
+    regsText: null,
+    sourceName: row.sourceName,
+    sourceHref: row.sourceHref,
+    updatedAt: null,
+    acres: row.acres,
+    note: null,
+    description: row.description,
+    accessType: row.accessType,
+    photoHref: null,
+    linkOnly: false,
+    href: row.sourceHref,
+    external: true,
+    usgsHref: null,
+    site: null,
+    launch: row.launch,
+    when: row.kind === 'stocking' ? row.stockingInfo : null,
+    number: null,
+    search: haystack(
+      row.name,
+      row.water,
+      row.town,
+      row.description,
+      row.stockingInfo,
+      row.species,
+      row.accessType,
+      row.status,
+      FISHING_WATER_TYPE_LABEL[row.kind],
+      'ri',
+    ),
+  }))
 }
 
 export function buildParkingWaterRows(areas: ParkingArea[]): FishingWaterRow[] {
