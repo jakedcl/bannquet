@@ -17,13 +17,6 @@ import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 const POOL = 4;
 
 export type RegionGlance = HubGlance & { id: string };
-export type StateGlance = {
-  code: MountainStateCode;
-  slug: string;
-  name: string;
-  href: string;
-  regions: RegionGlance[];
-};
 
 export type SectionGlanceGroup = {
   sectionId: string;
@@ -81,26 +74,6 @@ async function loadSectionGlance(
   return { id: section.id, ...glance };
 }
 
-export async function loadWeatherHub(now = new Date()): Promise<StateGlance[]> {
-  const jobs = MOUNTAIN_STATES.flatMap((state) =>
-    state.sections.map((section) => ({ code: state.code, section })),
-  );
-  const regions = await mapPool(jobs, POOL, (job) => loadSectionGlance(job.code, job.section, now));
-  let cursor = 0;
-  return MOUNTAIN_STATES.map((state) => {
-    const count = state.sections.length;
-    const slice = regions.slice(cursor, cursor + count);
-    cursor += count;
-    return {
-      code: state.code,
-      slug: mountainStateSlug(state.code),
-      name: state.name,
-      href: mountainWeatherPath(state.code),
-      regions: slice,
-    };
-  });
-}
-
 export async function loadStateSectionGlances(
   stateCode: MountainStateCode,
   now = new Date(),
@@ -153,6 +126,8 @@ export type PlaceForecastRow = {
   section: string;
   elevationFt: number | null;
   office: string;
+  /** NWS grid forecast issuance time (same `issuedAt` as place Forecast tab receipts). */
+  issuedAt: string | null;
 };
 
 /** The NWS grid forecast for every place, for the forecast comparison page. */
@@ -167,6 +142,7 @@ export async function loadAllPlaceForecasts(now = new Date()): Promise<PlaceFore
       section: place.sectionTitle,
       elevationFt: place.elevationFt,
       office: place.office,
+      issuedAt: result.issuedAt,
     };
   });
 }

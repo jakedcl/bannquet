@@ -32,8 +32,10 @@ const nextConfig: NextConfig = {
       { source: "/studio", destination: "/admin", permanent: false },
       { source: "/studio/:path*", destination: "/admin", permanent: false },
       { source: "/hikers/:username", destination: "/user/:username", permanent: false },
-      { source: "/conditions", destination: "/weather/extremes", permanent: false },
-      { source: "/weather/conditions", destination: "/weather/extremes", permanent: true },
+      { source: "/conditions", destination: "/weather/stations", permanent: false },
+      { source: "/weather/conditions", destination: "/weather/stations", permanent: true },
+      { source: "/weather/extremes", destination: "/weather/stations", permanent: true },
+      { source: "/weather/credits", destination: "/weather/sources#weather-station-credits", permanent: true },
       { source: "/routes", destination: "/map", permanent: false },
       { source: "/pins", destination: "/map", permanent: false },
       { source: "/trips/new", destination: "/upload?kind=post", permanent: false },
@@ -46,6 +48,7 @@ const nextConfig: NextConfig = {
       { source: "/notifications", destination: "/community", permanent: false },
       { source: "/notifications/:path*", destination: "/community", permanent: false },
       { source: "/peak-finder/sw.js", destination: "/sw-peak-finder.js", permanent: false },
+      { source: "/fishing/stocking", destination: "/fishing/freshwater?tab=stocking", permanent: true },
     ];
   },
 };

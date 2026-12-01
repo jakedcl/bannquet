@@ -1,17 +1,13 @@
-import { Suspense } from 'react';
-import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PageHero } from '@/components/hub/PageHero';
 import { chipClass } from '@/components/hub/Button';
 import WeatherTicker from '@/components/ui/WeatherTicker';
-import { WeatherHub } from '@/components/weather/WeatherHub';
 import { Card } from '@/components/hub/Card';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { allMountainPlaces, MOUNTAIN_STATES, placeCount } from '@/lib/mountain-weather/places';
 import { MountainPlaceSearch } from '@/components/mountain-weather/MountainPlaceSearch';
-import { loadWeatherHub } from '@/lib/weather-hub';
 import { isRegionCode } from '@/lib/regions';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
@@ -32,16 +28,6 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
     sectionTitle: place.sectionTitle,
     stateName: MOUNTAIN_STATES.find((s) => s.code === place.state)?.name ?? place.state,
   }));
-
-  const counts = Object.fromEntries(
-    MOUNTAIN_STATES.map((entry) => [
-      entry.code,
-      {
-        sections: entry.sections.length,
-        places: entry.sections.reduce((n, section) => n + section.places.length, 0),
-      },
-    ]),
-  );
 
   return (
     <PageWrapper className="hub">
@@ -65,18 +51,8 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
           <ListGroup bare>
             <ListRow
               href="/weather/sources"
-              title="Sources"
-              subtitle="Every feed behind these pages, and how often it updates"
-            />
-            <ListRow
-              href="/weather/credits"
-              title="Credits"
-              subtitle="Who runs each station and webcam, with measured vs manual labeled"
-            />
-            <ListRow
-              href="/weather/extremes"
-              title="Extremes"
-              subtitle="The highest wind, lowest temperature and deepest snow measured right now"
+              title="Sources and credits"
+              subtitle="Every feed, how often it updates, and who runs each station and webcam"
             />
             <ListRow
               href="/weather/forecast"
@@ -86,7 +62,7 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
             <ListRow
               href="/weather/stations"
               title="Stations"
-              subtitle="Every live weather station: summits, mountainsides, towns and resorts"
+              subtitle="Live extremes plus every weather station: summits, mountainsides, towns and resorts"
             />
             <ListRow
               href="/weather/webcams"
@@ -105,15 +81,7 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
             />
           </ListGroup>
         </Card>
-        <Suspense fallback={<WeatherLoading label="Regional forecasts" />}>
-          <HubForecasts counts={counts} />
-        </Suspense>
       </div>
     </PageWrapper>
   );
-}
-
-async function HubForecasts({ counts }: { counts: Record<string, { sections: number; places: number }> }) {
-  const hub = await loadWeatherHub();
-  return <WeatherHub states={hub} counts={counts} />;
 }

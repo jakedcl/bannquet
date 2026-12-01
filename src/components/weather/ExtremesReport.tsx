@@ -6,57 +6,57 @@ import { formatObservationAge } from '@/lib/mountain-weather/format-display';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 
 /** The headline numbers across every live station, each naming and linking to the station that holds it. */
-export function ExtremesReport({ report }: { report: ExtremeReport }) {
+export function ExtremesReport({ report, compact = false }: { report: ExtremeReport; compact?: boolean }) {
   const hasMeasured = report.stations.length > 0 && report.stats.length > 0;
   const missing = report.missing ?? [];
 
   return (
-    <div className="space-y-5">
-      <Card title="Live extremes right now">
-        <p className="text-xs text-ink-2">
-          Measured by weather stations, not forecasts. Each reading is named for the place the station is in, and
-          readings over two hours old are left out.
-        </p>
-        {!hasMeasured ? (
-          <p className="text-sm font-bold">{report.error ?? 'The live extremes did not load.'}</p>
-        ) : (
-          <ul className="space-y-3 text-sm">
-            {report.stats.map((stat) => (
-              <li key={stat.label}>
-                <span className="font-bold">{stat.label}:</span> {stat.value}
-                <span className="block text-ink-2">
-                  {stat.stationId ? (
-                    <>
-                      @{' '}
-                      <Link href={stationPagePath(stat.stationId)} className="underline">
-                        {stat.location}
-                      </Link>
-                      {' · '}
-                      {stat.stationId}
-                      {stat.ageMinutes != null ? ` · ${formatObservationAge(stat.ageMinutes)}` : ''}
-                    </>
-                  ) : (
-                    stat.location
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-4 text-sm">
-          {hasMeasured ? (
-            <>
-              {report.attempted} stations.{' '}
-              {missing.length === 0 ? 'All are answering right now.' : `${missing.length} not reporting right now.`}
-            </>
-          ) : null}
-        </p>
+    <Card title="Live extremes right now">
+      <p className="text-xs text-ink-2">
+        Measured by weather stations, not forecasts. Each reading is named for the place the station is in, and
+        readings over two hours old are left out.
+      </p>
+      {!hasMeasured ? (
+        <p className="text-sm font-bold">{report.error ?? 'The live extremes did not load.'}</p>
+      ) : (
+        <ul className={compact ? 'mt-2 grid gap-2 sm:grid-cols-2' : 'mt-2 space-y-3 text-sm'}>
+          {report.stats.map((stat) => (
+            <li key={stat.label} className={compact ? 'min-w-0 text-sm' : undefined}>
+              <span className="font-bold">{stat.label}:</span> {stat.value}
+              <span className="block text-ink-2">
+                {stat.stationId ? (
+                  <>
+                    @{' '}
+                    <Link href={stationPagePath(stat.stationId)} className="underline">
+                      {stat.location}
+                    </Link>
+                    {' · '}
+                    {stat.stationId}
+                    {stat.ageMinutes != null ? ` · ${formatObservationAge(stat.ageMinutes)}` : ''}
+                  </>
+                ) : (
+                  stat.location
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-3 text-sm">
+        {hasMeasured ? (
+          <>
+            {report.attempted} stations.{' '}
+            {missing.length === 0 ? 'All are answering right now.' : `${missing.length} not reporting right now.`}
+          </>
+        ) : null}
+      </p>
+      {!compact ? (
         <p className="mt-3">
           <Link href="/weather/stations" className={buttonClass('green', 'md')}>
             See all stations
           </Link>
         </p>
-      </Card>
-    </div>
+      ) : null}
+    </Card>
   );
 }

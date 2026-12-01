@@ -39,7 +39,7 @@ Built (2026-12-01): about 110 RWIS stations in VT, NH and ME via Compass (`road-
 - ~~A bad station id returns 200 (page is noindex): make it a real 404.~~ **Done (2026-12-01).**
 - ~~Rename `conditions-*` files, `StationSource` and the config to match Stations/Extremes.~~ **Done (2026-12-01):** `stations.json`, `src/lib/mountain-weather/stations.ts`, `StationSource`, `NwsStation`, `nwsStations()`.
 - ~~Forecast feels-like: switch to the NWS `apparentTemperature`; audit the "live banner" comment in `src/lib/feels-like.ts` so no forecast number reads as live.~~ **Done (2026-12-01).**
-- Save the permission emails (Observatory, NY Mesonet, UAlbany, Saddleback, Killington: fine for non-commercial use) in the docs; ~~add a credits page~~ **Done (2026-12-01):** `/weather/credits`; update `AGENTS.md`.
+- Save the permission emails (Observatory, NY Mesonet, UAlbany, Saddleback, Killington: fine for non-commercial use) in the docs; ~~add a credits page~~ **Done (2026-12-01):** station and webcam credits on `/weather/sources` (old `/weather/credits` redirects there); update `AGENTS.md`.
 
 ### Waiting on the owner
 - **Resorts: Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo.** The sandbox cannot test some of these pages. Owner offered to help: open the conditions page in Chrome, DevTools, Network, Fetch/XHR, reload, find the request with temperature and wind JSON, Copy as cURL (or paste the URL and a few lines), and note any station name or time shown. Likeliest real instruments: Jay, Smugglers', Burke, Gore, Whiteface Ski. Vail resorts use OpenSnow and Sugarloaf/Sunday River use Tomorrow.io (modeled, out).
@@ -60,7 +60,7 @@ Massachusetts (needs research and implementation); the map layer for stations an
 
 ## 2. Where Bannquet is today (2026-11-30)
 
-- **Extremes** (`/weather/extremes`) shows the headline numbers and **Stations** (`/weather/stations`) is the table (formerly one page, Conditions) of about 100 stations, sorted by elevation, with Type, State and Source filters: NWS, the Mount Washington Observatory mesonet, the NY State Mesonet, Saddleback's WeatherLink pages and the UAlbany Whiteface summit feed. Old readings stay in the table greyed out; the headline numbers ignore them.
+- **Stations** (`/weather/stations`) shows live extremes at the top and the full table (formerly one page, Conditions, then split with Extremes) of about 100 stations, sorted by elevation, with Type, State and Source filters: NWS, the Mount Washington Observatory mesonet, the NY State Mesonet, Saddleback's WeatherLink pages and the UAlbany Whiteface summit feed. Old readings stay in the table greyed out; the headline numbers ignore them. `/weather/extremes` redirects here.
 - **Every station has a page**, `/weather/stations/<id>`, that shows everything its source sends (`station-pages-plan.md`; PR #107).
 - Real summit instruments now on the page: Mount Washington (Observatory tower and NWS ASOS), Cannon, Wildcat, Gunstock, Black Mountain, Mount Mansfield (wind only, from `MMNV1`), Saddleback. Whiteface summit is built but its feed was down; Cadillac has no source.
 - **Place pages** (Measured tab) are unchanged: they still show the nearest station even when it is far and far below. Labeled, but still the airport-on-a-peak pattern. Not touched yet (step 6).

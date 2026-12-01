@@ -1,6 +1,6 @@
 # Conditions page: decisions (2026-11)
 
-Walkthrough of the old Conditions page (now `/weather/extremes` and `/weather/stations`) and the home ticker. The rule behind all of it: **be honest about what a reading is.**
+Walkthrough of the old Conditions page (now `/weather/stations`, with extremes at the top; `/weather/extremes` redirects) and the home ticker. The rule behind all of it: **be honest about what a reading is.**
 
 ## What was wrong
 - The page listed ~87 peaks, but read them from only 39 stations. Saranac Lake airport stood in for 14 peaks (Algonquin: 20 mi away, 3,451 ft lower).
