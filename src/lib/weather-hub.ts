@@ -5,7 +5,11 @@ import {
   summitOfSection,
   type MountainSection,
 } from '@/lib/mountain-weather/places';
-import { hubGlanceFromBaseline, type HubGlance } from '@/lib/mountain-weather/hub-glance';
+import {
+  HUB_GLANCE_PRECIP_WIND_WINDOW_LABEL,
+  hubGlanceFromBaseline,
+  type HubGlance,
+} from '@/lib/mountain-weather/hub-glance';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
@@ -62,7 +66,7 @@ async function loadSectionGlance(
       low: null,
       precip: null,
       wind: null,
-      windowLabel: 'Next 48 hours',
+      windowLabel: HUB_GLANCE_PRECIP_WIND_WINDOW_LABEL,
       phrase: 'Forecast unavailable',
       alert: null,
       representativeNote: null,

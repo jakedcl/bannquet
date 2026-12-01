@@ -5,6 +5,7 @@ import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import type { PlaceForecastRow } from '@/lib/weather-hub';
 import { isMountainWfo, mountainWfoOrgLabel } from '@/lib/mountain-weather/nws-office';
+import { weatherGlanceListWindowBanner } from '@/lib/mountain-weather/hub-glance';
 
 const round = (n: number | null) => (n == null ? '—' : `${Math.round(n)}°`);
 
@@ -46,8 +47,13 @@ const columns: DataColumn<PlaceForecastRow>[] = [
 
 /** Every place's NWS forecast in one sortable list. These are forecasts, not readings. */
 export function ForecastTable({ rows }: { rows: PlaceForecastRow[] }) {
+  const banner = weatherGlanceListWindowBanner(rows.map((row) => row.glance));
   return (
-    <BrowseTable
+    <>
+      {banner ? (
+        <p className="border-b border-hairline bg-surface-cream px-3.5 py-2 text-caption text-ink-2">{banner}</p>
+      ) : null}
+      <BrowseTable
       rows={rows}
       columns={columns}
       rowKey={(row) => row.id}
@@ -57,5 +63,6 @@ export function ForecastTable({ rows }: { rows: PlaceForecastRow[] }) {
       searchText={(row) => `${row.glance.title} ${row.state} ${row.section}`}
       facets={[{ id: 'state', label: 'State', value: (row) => row.state.toUpperCase() }]}
     />
+    </>
   );
 }
