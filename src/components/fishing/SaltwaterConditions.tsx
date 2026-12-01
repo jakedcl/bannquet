@@ -4,7 +4,9 @@ import { TideTable, type TideRow } from '@/components/fishing/TideTable';
 import { FishingMetric } from '@/components/fishing/FishingMetric';
 import { FishingProvenance, FishingProvenanceFootnote } from '@/components/fishing/FishingProvenance';
 import { ForecastStrip } from '@/components/ui/ForecastStrip';
-import { SaltwaterStationPicker } from '@/components/fishing/SaltwaterStationPicker';
+import { SaltwaterPlaceSelector } from '@/components/fishing/SaltwaterPlaceSelector';
+import Link from 'next/link';
+import { shoreSpotsNear } from '@/lib/fishing/saltwater-nearby-shore';
 import { formatEasternDay, formatEasternRange, formatEasternTime } from '@/lib/fishing/clock';
 import {
   coopsWaterProvenance,
@@ -15,7 +17,7 @@ import {
 } from '@/lib/fishing/data-provenance';
 import type { MarineForecast, WaterReading, WindReading } from '@/lib/fishing/marine';
 import type { SkyDay } from '@/lib/fishing/sky';
-import { POPULAR_STATION_IDS, placeFromCatalog, type SaltwaterPlace } from '@/lib/fishing/tide-stations';
+import type { SaltwaterPlace } from '@/lib/fishing/tide-stations';
 import type { SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
 import { nextExtreme, type TideSet } from '@/lib/fishing/tides';
 
@@ -45,19 +47,6 @@ function sensorDetail(reading: WaterReading | WindReading | null): string | null
   return null;
 }
 
-const popular = POPULAR_STATION_IDS.flatMap((id) => {
-  const row = placeFromCatalog(id);
-  if (!row) return [];
-  return [{
-    id: row.id,
-    name: row.label,
-    state: row.state,
-    slug: row.slug,
-    waterTemp: row.waterTemp,
-    popular: true,
-  }];
-});
-
 export function SaltwaterConditions({
   station,
   tides,
@@ -78,12 +67,13 @@ export function SaltwaterConditions({
   coastState: SaltwaterStateFilter;
 }) {
   const next = tides ? nextExtreme(tides.extremes, now) : null;
+  const nearbyShore = shoreSpotsNear(station.lat, station.lon);
   return (
     <Card title={station.label}>
       <p className="text-sm text-ink-2">{station.officialName}{station.state ? ` · ${station.state}` : ''}</p>
       <div className="space-y-4">
         <div id="conditions">
-          <SaltwaterStationPicker current={station} popular={popular} coastState={coastState} />
+          <SaltwaterPlaceSelector current={station} coastState={coastState} />
         </div>
 
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -183,6 +173,24 @@ export function SaltwaterConditions({
           )}
           <p className="text-caption text-ink-2">Moon and sun math only — not a bite forecast.</p>
         </section>
+
+        {nearbyShore.length > 0 ? (
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold uppercase">Nearby shore spots</h2>
+            <ul className="space-y-1 text-sm">
+              {nearbyShore.map((spot) => (
+                <li key={spot.slug}>
+                  <Link href={`/fishing/saltwater/${spot.slug}`} className="font-bold underline">
+                    {spot.name}
+                  </Link>
+                  <span className="text-ink-2"> · {spot.access}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <p className="text-sm text-ink-2">No mapped shore spots within range — use the coastal places table below.</p>
+        )}
 
         <FishingProvenanceFootnote className="pt-2">
           Tide predictions are not live water levels. Observed water level is not shown on this dashboard.

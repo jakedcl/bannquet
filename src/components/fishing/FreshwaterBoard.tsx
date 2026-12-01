@@ -1,12 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
-import { FilterPills } from '@/components/ui/FilterPills';
-import { SearchBar } from '@/components/ui/SearchBar';
 import { FishingProvenanceFootnote } from '@/components/fishing/FishingProvenance';
 import { FLOW_VERDICT_NOTE } from '@/lib/fishing/data-provenance';
+import type { FreshwaterSortToggle } from '@/lib/fishing/freshwater-filter-ui';
+import { freshwaterDefaultSort } from '@/lib/fishing/freshwater-filter-ui';
 import type { FreshwaterLayout, FreshwaterRow } from '@/lib/fishing/freshwater-rows';
 import type { FieldState } from '@/lib/fishing/readings';
 
@@ -15,15 +15,13 @@ const DASH = '—';
 export function FreshwaterBoard({
   rows,
   layout,
-  kinds: kindsProp,
   total,
   serverFiltered = false,
   query = '',
   kind = 'all',
-  onQueryChange,
-  onKindChange,
   onLoadMore,
   loadingMore = false,
+  sortToggle = 'name',
 }: {
   rows: FreshwaterRow[];
   layout: FreshwaterLayout;
@@ -32,31 +30,14 @@ export function FreshwaterBoard({
   serverFiltered?: boolean;
   query?: string;
   kind?: string;
-  onQueryChange?: (value: string) => void;
-  onKindChange?: (value: string) => void;
   onLoadMore?: () => void;
   loadingMore?: boolean;
+  sortToggle?: FreshwaterSortToggle;
 }) {
-  const [localQuery, setLocalQuery] = useState('');
-  const [localKind, setLocalKind] = useState('all');
+  const activeQuery = query;
+  const activeKind = kind;
 
-  const activeQuery = serverFiltered ? query : localQuery;
-  const activeKind = serverFiltered ? kind : localKind;
-
-  const kinds = useMemo(() => {
-    if (kindsProp && kindsProp.length > 0) return kindsProp;
-    return [...new Set(rows.map((row) => row.kind))].sort((a, b) => a.localeCompare(b));
-  }, [kindsProp, rows]);
-
-  const shown = useMemo(() => {
-    if (serverFiltered) return rows;
-    const needle = localQuery.trim().toLowerCase();
-    return rows.filter((row) => {
-      if (localKind !== 'all' && row.kind !== localKind) return false;
-      if (!needle) return true;
-      return row.search.includes(needle);
-    });
-  }, [localKind, localQuery, rows, serverFiltered]);
+  const shown = useMemo(() => rows, [rows]);
 
   const nameColumn = (header: string, linked: boolean): DataColumn<FreshwaterRow> => ({
     id: 'name',
@@ -104,9 +85,8 @@ export function FreshwaterBoard({
           { id: 'number', header: 'Number', align: 'right', sortValue: (row) => row.numberSort, cell: (row) => row.number || DASH },
         ];
 
-  const setQuery = serverFiltered && onQueryChange ? onQueryChange : setLocalQuery;
-  const setKind = serverFiltered && onKindChange ? onKindChange : setLocalKind;
   const more = serverFiltered && total != null && total > shown.length;
+  const defaultSort = freshwaterDefaultSort(layout, sortToggle);
 
   return (
     <div className="space-y-4">
@@ -122,15 +102,6 @@ export function FreshwaterBoard({
         </p>
       ) : null}
 
-      <SearchBar value={activeQuery} onChange={setQuery} placeholder="Water, county, species, or regs" />
-      {kinds.length > 1 ? (
-        <FilterPills
-          label="Type"
-          value={activeKind}
-          options={[{ id: 'all', label: 'All types' }, ...kinds.map((item) => ({ id: item, label: item }))]}
-          onChange={setKind}
-        />
-      ) : null}
       {layout === 'River' ? (
         <p className="text-caption text-ink-2">
           Flow and water temp: measured at USGS when shown as a number. {FLOW_VERDICT_NOTE}
@@ -141,7 +112,7 @@ export function FreshwaterBoard({
         columns={columns}
         rowKey={(row) => row.id}
         empty={activeQuery.trim() || activeKind !== 'all' ? 'Nothing matches.' : 'Nothing listed for this filter.'}
-        defaultSort={{ id: 'name', dir: 'asc' }}
+        defaultSort={defaultSort}
         collapsed
       />
       {layout === 'River' ? (

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { FreshwaterBoard } from '@/components/fishing/FreshwaterBoard';
+import { FreshwaterFilterBar } from '@/components/fishing/FreshwaterFilterBar';
+import type { FreshwaterSortToggle } from '@/lib/fishing/freshwater-filter-ui';
 import { Card } from '@/components/hub/Card';
 import { LoadingLines } from '@/components/ui/LoadingLines';
 import { FRESHWATER_BOARD_DEFAULT_LIMIT } from '@/lib/fishing/freshwater-board-query';
@@ -54,6 +56,7 @@ export function FreshwaterBoardLoader({
   const [loadingMore, setLoadingMore] = useState(false);
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('all');
+  const [sortToggle, setSortToggle] = useState<FreshwaterSortToggle>('name');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
@@ -155,16 +158,25 @@ export function FreshwaterBoardLoader({
       {meta.parkingError ? <p className="mb-3 text-sm font-bold">{meta.parkingError}</p> : null}
       {meta.parkingTruncated ? <p className="mb-3 text-sm font-bold">The parking list hit the request limit, so it may be incomplete.</p> : null}
       {error && rows.length > 0 ? <p className="mb-3 text-sm font-bold">{error}</p> : null}
+      <FreshwaterFilterBar
+        tab={tab}
+        layout={meta.layout}
+        kinds={meta.kinds}
+        query={query}
+        kind={kind}
+        sortToggle={sortToggle}
+        onQueryChange={setQuery}
+        onKindChange={setKind}
+        onSortChange={setSortToggle}
+      />
       <FreshwaterBoard
         rows={rows}
         layout={meta.layout}
-        kinds={meta.kinds}
         total={total}
         serverFiltered
         query={query}
         kind={kind}
-        onQueryChange={setQuery}
-        onKindChange={setKind}
+        sortToggle={sortToggle}
         onLoadMore={rows.length < total ? loadMore : undefined}
         loadingMore={loadingMore}
       />
