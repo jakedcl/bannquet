@@ -73,6 +73,7 @@ test('all states and all types share one list, with links where a state has no t
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    ma: [],
     paPfbc: [],
     parking: [],
     stockingYear: '2025',
@@ -113,13 +114,13 @@ test('all states and all types share one list, with links where a state has no t
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], paPfbc: [], parking: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], ma: [], paPfbc: [], parking: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], paPfbc: [], parking: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], ma: [], paPfbc: [], parking: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
 })
@@ -151,6 +152,7 @@ test('Pennsylvania PFBC rows appear on state filters and drop link-only stocking
     nyStocking: [],
     meStocking: [],
     nyDec: [],
+    ma: [],
     paPfbc: [paRow],
     parking: [],
     stockingYear: null,
@@ -171,6 +173,7 @@ test('a chosen state and type leave the other lists out', () => {
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    ma: [],
     paPfbc: [],
     parking: [],
     stockingYear: null,
@@ -202,6 +205,7 @@ test('map points come from the water itself or one same-state name match', () =>
     ],
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
+    ma: [],
     paPfbc: [],
     parking: [],
     stockingYear: '2025',

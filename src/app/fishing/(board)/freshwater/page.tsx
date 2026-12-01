@@ -22,6 +22,7 @@ import { loadNyDecDashboardRows } from '@/lib/fishing/ny-waters-dec';
 import { loadPaPfbcDashboardRows } from '@/lib/fishing/pa-waters-pfbc';
 import { loadParkingAreas, type ParkingArea } from '@/lib/fishing/pfr';
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec';
+import { loadMaDashboardRows, type MaDashboardRow } from '@/lib/fishing/ma-waters';
 import type { PaPfbcDashboardRow } from '@/lib/fishing/pa-waters-pfbc';
 import type { GaugeView } from '@/lib/fishing/readings';
 import { loadActualStocking, loadMaineStocking, type ActualStocking } from '@/lib/fishing/stocking';
@@ -62,6 +63,7 @@ export default async function FreshwaterPage({
     nyStocking: loaded.nyStocking,
     meStocking: loaded.meStocking,
     nyDec: loaded.nyDec,
+    ma: loaded.ma,
     paPfbc: loaded.paPfbc,
     parking: loaded.parking,
     stockingYear: loaded.stockingYear,
@@ -114,6 +116,7 @@ type LoadedFreshwater = {
   nyStocking: ActualStocking[];
   meStocking: MaineStockingRow[];
   nyDec: NyDecDashboardRow[];
+  ma: MaDashboardRow[];
   paPfbc: PaPfbcDashboardRow[];
   parking: ParkingArea[];
   stockingYear: string | null;
@@ -130,6 +133,7 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
   const wantNyStock = (tab === 'all' || tab === 'stocking') && (state === 'all' || state === 'ny');
   const wantMeStock = (tab === 'all' || tab === 'stocking') && (state === 'all' || state === 'me');
   const wantNyDec = (state === 'all' || state === 'ny') && (tab === 'all' || tab === 'rivers');
+  const wantMaGis = state === 'all' || state === 'ma';
   const wantPaPfbc = state === 'all' || state === 'pa';
   const wantParking = (state === 'all' || state === 'ny') && tab === 'all';
   const problems: string[] = [];
@@ -159,6 +163,9 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
     : [];
   const nyStock = wantNyStock ? await readOrNull(loadActualStocking(), 'NY stocking is unavailable.', problems) : null;
   const nyDecLoad = wantNyDec ? await readOrNull(loadNyDecDashboardRows(), 'NY DEC fishing layers are unavailable.', problems) : null;
+  const maLoad = wantMaGis
+    ? await readOrNull(loadMaDashboardRows(), 'Massachusetts fishing layers are unavailable.', problems)
+    : null;
   const paPfbcLoad = wantPaPfbc
     ? await readOrNull(loadPaPfbcDashboardRows(), 'Pennsylvania PFBC layers are unavailable.', problems)
     : null;
@@ -185,6 +192,7 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
     nyStocking: nyStock?.rows ?? [],
     meStocking: maine?.rows ?? [],
     nyDec: nyDecLoad ?? [],
+    ma: maLoad ?? [],
     paPfbc: paPfbcLoad ?? [],
     parking: wantParking ? parking?.areas ?? [] : [],
     stockingYear: nyStock?.year ?? null,
