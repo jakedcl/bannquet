@@ -14,8 +14,14 @@ Merged: #105 (station-based Conditions, `/weather` rename, alerts and forecast p
 - No duplicate data, no added complexity. Same operator and same site: one station with routes (one primary route per measurement; the second route only fills gaps; never show a measurement twice). Different operators or instruments: separate stations, linked "also at this spot". Webcams are separate objects linked to stations and places.
 - NWS and IEM are relays. The real operator (VTrans, NHDOT...) is the origin; Source should say the operator, with "via NWS/IEM" as the route.
 
+### Decided for the place pages (2026-12-01)
+- The Measured tab is rebuilt and renamed **Live**: linked weather stations (incl. observers and road stations), road weather from road stations, and webcams. Nothing else.
+- Air quality (AirNow) moves to the **More** tab: EPA monitors in towns, an index, not weather.
+- Mansfield's measured blocks become ordinary station links (after checking the RR2 report adds nothing the stations lack). The Whiteface timelapse becomes a webcam.
+- Every station now has a location (`station-locations.json` from the feeds, `station-locations-hand.json` for owner-placed pins). Matching rules live in `src/lib/mountain-weather/place-stations.ts`; the review report is `docs/internal/live-tab-report.md`.
+
 ### Next, in this order
-1. **Location list** for every station (lat, lon, elevation, source, type). Hand-placed, flagged "approximate": Whiteface summit, Saddleback x2, Killington x3, Sugarbush cameras x2. Mad River Glen Base and Birdcage share one owner-listed coordinate.
+1. ~~**Location list**~~ **Done (2026-12-01).** For every station (lat, lon, elevation, source, type). Hand-placed, flagged "approximate": Whiteface summit, Saddleback x2, Killington x3, Sugarbush cameras x2. Mad River Glen Base and Birdcage share one owner-listed coordinate.
 2. **Rebind place pages (Measured tab).** 56 of 87 places lead with a station over 10 mi away; 15 still show gauges as "Valley station". Tiers: on the summit (1 mi and 500 ft), on this mountain (3 mi and 1,000 ft), nearby (about 10 mi), else "No live station here. Nearest: <station>, N mi, M ft lower". Produce a before/after report for review first. Read every source type, cap about 3 stations per place, cache. Keep the Mansfield pack and the Whiteface timelapse. Gauges stay excluded.
 3. **Road stations.** Add IEM pavement fields as columns: road surface temperature (`tsf0`), road condition wet/dry (`scond0`), subsurface (`rwis_subf`), strongest gust today. Skip IEM's "feel" (calculated). Look for more stations in notches and passes (about 36 VT, 21 NH). Add a "Road" type, a "Has" filter (pavement, snow, soil, webcam), Source = operator.
 4. **Multi-route station model** in the loader, with a test that no measurement comes from two routes.
