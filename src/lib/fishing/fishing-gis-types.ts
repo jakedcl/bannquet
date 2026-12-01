@@ -1,6 +1,6 @@
-export const FISHING_GIS_SOURCES = ['ny-dec', 'vt', 'nh', 'ma'] as const;
+export const FISHING_GIS_SOURCES = ['ny-dec', 'vt', 'nh', 'ma', 'pa'] as const;
 export type FishingGisSourceId = (typeof FISHING_GIS_SOURCES)[number];
-export type FishingState = 'NY' | 'VT' | 'NH' | 'MA';
+export type FishingState = 'NY' | 'VT' | 'NH' | 'MA' | 'PA';
 
 export const FISHING_GIS_KINDS = [
   'trout_stream',
@@ -23,6 +23,10 @@ export const FISHING_GIS_KINDS = [
   'lake_guide',
   'stocked_water',
   'stocking_planned',
+  'wild_trout_stream',
+  'trout_reproduction',
+  'best_fishing_stream',
+  'best_fishing_lake',
 ] as const;
 
 export type FishingGisKind = (typeof FISHING_GIS_KINDS)[number];
@@ -58,8 +62,11 @@ export const FISHING_STATE_ATTRIBUTION = {
   vt: 'VT ANR (VTANRGIS)',
   nh: 'NH GRANIT & NH Fish & Game',
   ma: 'MassWildlife / MassGIS',
+  pa: 'PA Fish & Boat Commission (PASDA)',
 } as const;
 
 export const FISHING_BERKSHIRES_TEST_BBOX = '-73.05,42.35,-72.55,42.70';
+export const FISHING_POCONOS_TEST_BBOX = '-75.30,40.95,-74.90,41.30';
+export const FISHING_SPRING_CREEK_TEST_BBOX = '-77.95,40.75,-77.70,40.95';
 export const FISHING_BATTENKILL_TEST_BBOX = '-73.75,42.95,-73.05,43.35';
 export const FISHING_WHITE_MOUNTAINS_TEST_BBOX = '-71.4,44.0,-70.9,44.35';

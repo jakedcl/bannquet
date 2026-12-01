@@ -1,5 +1,6 @@
 import { STOCKING_LINKS } from '@/lib/fishing/freshwater-states';
 import { MA_LICENSE_URL, NH_GRANIT_INFO_URL, VT_ANR_INFO_URL } from '@/lib/backcountry/sources';
+import { PA_PFBC_INFO_URL } from '@/lib/fishing/fishing-source-meta';
 import { NY_DEC_FISHING_INFO_URL } from '@/lib/fishing/ny-dec-types';
 import { DEPTH_NOTE_LINKS } from '@/lib/map-depth';
 
@@ -49,6 +50,10 @@ export function FishingBasemapNote() {
       ,{' '}
       <a href={MA_LICENSE_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
         MassWildlife / MassGIS
+      </a>
+      ,{' '}
+      <a href={PA_PFBC_INFO_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        PA Fish &amp; Boat Commission
       </a>
       . Planning use only; do not trespass. Flow from{' '}
       <a href={FISHING_NOTE_LINKS.usgs} target="_blank" rel="noopener noreferrer" className={linkClass}>

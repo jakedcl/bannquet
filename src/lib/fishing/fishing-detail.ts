@@ -210,3 +210,134 @@ export function maStockingStatus(props: Props, nowMs: number): MaStockingStatus 
     ], ' · '),
   };
 }
+
+// ---------------------------------------------------------------------------
+// Pennsylvania
+// ---------------------------------------------------------------------------
+
+function yes(value: unknown): boolean {
+  return /^y/i.test(text(value));
+}
+
+/** PFBC access point → map kind. A pier wins over a ramp. */
+export function paAccessKind(props: Props): 'fishing_pier' | 'boat_launch' | 'fishing_access' {
+  if (yes(props.PIER)) return 'fishing_pier';
+  if (yes(props.RAMP)) return 'boat_launch';
+  return 'fishing_access';
+}
+
+/**
+ * PFBC access popup line. The accessibility codes (1, 2, 3, U) and fee code "M" have no key in the
+ * data, so they are left off.
+ */
+export function paAccessDetail(props: Props): string {
+  const ramp = yes(props.RAMP) ? (yes(props.RAMP_PAVE) ? 'Paved ramp' : 'Ramp') : '';
+  return join([
+    yes(props.PIER) ? 'Fishing pier' : '',
+    ramp,
+    yes(props.SHORE_FISH) ? 'Shore fishing' : '',
+    yes(props.DOCK) ? 'Dock' : '',
+    text(props.HP_FullDes),
+    text(props.Parking_Fu) ? `Parking: ${text(props.Parking_Fu).toLowerCase()}` : '',
+    text(props.FEE).toUpperCase() === 'Y' ? 'Fee' : '',
+    text(props.OWNER) ? `Owner: ${text(props.OWNER)}` : '',
+  ], ' · ');
+}
+
+function troutKinds(value: unknown): string {
+  const raw = text(value).toLowerCase();
+  const kinds = ['brook', 'brown', 'rainbow'].filter((k) => raw.includes(k));
+  if (!kinds.length) return '';
+  return `${kinds.length > 1 ? `${kinds.slice(0, -1).join(', ')} and ${kinds.at(-1)}` : kinds[0]} trout`;
+}
+
+function sectionLimits(props: Props): string {
+  const up = text(props.SecUpper_1);
+  const down = text(props.SecLower_1);
+  return up && down ? `From ${up} to ${down}` : '';
+}
+
+export function paClassADetail(props: Props): string {
+  const fish = troutKinds(props.Fishery);
+  return join([fish ? `Class A wild ${fish}` : 'Class A wild trout', 'Not stocked', sectionLimits(props)], ' · ');
+}
+
+export function paWildernessDetail(props: Props): string {
+  const designated = typeof props.SecMgmtPro === 'number' && props.SecMgmtPro > 0
+    ? `designated ${new Date(props.SecMgmtPro).getUTCFullYear()}`
+    : '';
+  return join([join(['Wilderness trout stream', designated], ', '), sectionLimits(props)], ' · ');
+}
+
+export function paReproductionDetail(props: Props): string {
+  return join([
+    'Wild trout reproduce here. This is a biological finding, and the water may also be stocked',
+    text(props.Limits),
+  ], ' · ');
+}
+
+export function paStockedDetail(props: Props, year: string | null): string {
+  return join([
+    year ? `On the ${year} trout stocking list (no stocking dates in this data)` : 'On the trout stocking list (no stocking dates in this data)',
+    sectionLimits(props),
+  ], ' · ');
+}
+
+/** Official short rule text. The internal "Sec Mgmt Code #62" tag is dropped; the words are kept. */
+export function paSpecialRegulation(props: Props): string {
+  return join(
+    [props.Spec_Reg_1, props.Spec_Reg_2, props.Spec_Reg_3].map((v) => text(v).replace(/\s*Sec Mgmt Code #\d+\s*$/i, '')),
+    '; ',
+  );
+}
+
+const PA_BFW_SPECIES: [string, string][] = [
+  ['Brook_trou', 'brook trout'],
+  ['Brook_Tr_1', 'brook trout'],
+  ['Brown_Trou', 'brown trout'],
+  ['Brown_Tr_1', 'brown trout'],
+  ['Rainbow_Tr', 'rainbow trout'],
+  ['Rainbow_1', 'rainbow trout'],
+  ['Smallmouth', 'smallmouth bass'],
+  ['Largemouth', 'largemouth bass'],
+  ['Striped_Ba', 'striped bass'],
+  ['Striped_1', 'striped bass'],
+  ['White_Bass', 'white bass'],
+  ['Walleye', 'walleye'],
+  ['Muskellung', 'muskellunge'],
+  ['Tiger_Musk', 'tiger muskellunge'],
+  ['Northern_P', 'northern pike'],
+  ['Chain_Pick', 'chain pickerel'],
+  ['Yellow_Per', 'yellow perch'],
+  ['Black_Crap', 'black crappie'],
+  ['White_Crap', 'white crappie'],
+  ['Bluegill', 'bluegill'],
+  ['Pumpkinsee', 'pumpkinseed'],
+  ['Bullheads', 'bullheads'],
+  ['Channel_Ca', 'channel catfish'],
+  ['Flathead_C', 'flathead catfish'],
+  ['Common_Car', 'common carp'],
+];
+
+/**
+ * PFBC Best Fishing Waters: which fish, grouped by the state's own category words.
+ * A second column (name ending in _1) is used only when its value says its category; a bare
+ * "Yes" there could mean something else, so it is left off.
+ */
+export function paBestFishingDetail(props: Props): string {
+  const byCategory = new Map<string, string[]>();
+  for (const [field, species] of PA_BFW_SPECIES) {
+    const value = text(props[field]);
+    if (!/^yes/i.test(value)) continue;
+    const category = /^yes\s*-\s*(.+?)\s*(BFW Category)?$/i.exec(value)?.[1]?.trim() ?? '';
+    if (field.endsWith('_1') && !category) continue;
+    const key = category.toLowerCase();
+    const list = byCategory.get(key) ?? [];
+    if (!list.includes(species)) list.push(species);
+    byCategory.set(key, list);
+  }
+  const parts = [...byCategory.entries()].map(([category, list]) =>
+    category ? `${list.join(', ')} (${category})` : list.join(', '),
+  );
+  return parts.length ? `Best for ${parts.join('; ')}` : '';
+}
