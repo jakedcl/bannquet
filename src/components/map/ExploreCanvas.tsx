@@ -26,6 +26,7 @@ import { fitNortheastHomeView } from '@/lib/map-view';
 import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
+import type { MapLegendGroupId } from '@/lib/map-object/types';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import { FISHING_INTERACTIVE_LAYER_IDS } from '@/lib/map-layers/fishing-meta';
 import { BACKCOUNTRY_INTERACTIVE_LAYER_IDS } from '@/lib/map-layers/backcountry-meta';
@@ -107,7 +108,36 @@ type Props = {
   onMap?: (map: MlMap | null, ready: boolean) => void;
   /** While route replay is running, skip refitting the camera to the selection. */
   replayActive?: boolean;
+  fishingLegendEnabled?: ReadonlySet<MapLegendGroupId>;
+  backcountryLegendEnabled?: ReadonlySet<MapLegendGroupId>;
+  onFishingLegendCounts?: (counts: Record<string, number>) => void;
+  onBackcountryLegendCounts?: (counts: Record<string, number>) => void;
 };
+
+function fishingLayerOptions(
+  origin: string,
+  places: FishingMapPlace[],
+  parking: ParkingArea[],
+  props: Pick<Props, 'fishingLegendEnabled' | 'onFishingLegendCounts'>,
+) {
+  return {
+    origin,
+    places,
+    parking,
+    legendEnabled: props.fishingLegendEnabled,
+    onLegendCounts: props.onFishingLegendCounts,
+  };
+}
+
+function backcountryLayerOptions(
+  origin: string,
+  props: Pick<Props, 'backcountryLegendEnabled' | 'onBackcountryLegendCounts'>,
+) {
+  return {
+    legendEnabled: props.backcountryLegendEnabled,
+    onLegendCounts: props.onBackcountryLegendCounts,
+  };
+}
 
 const ROUTES = 'explore-routes';
 const PINS = 'explore-pins';
@@ -571,12 +601,18 @@ export function ExploreCanvas(props: Props) {
       }
       addOverlay(map, p.lines, p.threeD);
       try {
-        syncFishingMapLayer(map, p.basemap === 'fishing', {
-          origin: window.location.origin,
-          places: p.fishingPlaces,
-          parking: p.fishingParking,
-        });
-        syncBackcountryMapLayer(map, p.basemap === 'backcountry', window.location.origin);
+        syncFishingMapLayer(map, p.basemap === 'fishing', fishingLayerOptions(
+          window.location.origin,
+          p.fishingPlaces,
+          p.fishingParking,
+          p,
+        ));
+        syncBackcountryMapLayer(
+          map,
+          p.basemap === 'backcountry',
+          window.location.origin,
+          backcountryLayerOptions(window.location.origin, p),
+        );
       } catch {
         /* optional */
       }
@@ -591,12 +627,18 @@ export function ExploreCanvas(props: Props) {
       map.once('idle', () => {
         try {
           applyBasemapOnMap(map, latest.current.basemap);
-          syncFishingMapLayer(map, latest.current.basemap === 'fishing', {
-            origin: window.location.origin,
-            places: latest.current.fishingPlaces,
-            parking: latest.current.fishingParking,
-          });
-          syncBackcountryMapLayer(map, latest.current.basemap === 'backcountry', window.location.origin);
+          syncFishingMapLayer(map, latest.current.basemap === 'fishing', fishingLayerOptions(
+            window.location.origin,
+            latest.current.fishingPlaces,
+            latest.current.fishingParking,
+            latest.current,
+          ));
+          syncBackcountryMapLayer(
+            map,
+            latest.current.basemap === 'backcountry',
+            window.location.origin,
+            backcountryLayerOptions(window.location.origin, latest.current),
+          );
         } catch {
           /* optional */
         }
@@ -769,12 +811,18 @@ export function ExploreCanvas(props: Props) {
       if (cancelled || !mapRef.current) return;
       try {
         applyBasemapOnMap(map, latest.current.basemap);
-        syncFishingMapLayer(map, latest.current.basemap === 'fishing', {
-          origin: window.location.origin,
-          places: latest.current.fishingPlaces,
-          parking: latest.current.fishingParking,
-        });
-        syncBackcountryMapLayer(map, latest.current.basemap === 'backcountry', window.location.origin);
+        syncFishingMapLayer(map, latest.current.basemap === 'fishing', fishingLayerOptions(
+          window.location.origin,
+          latest.current.fishingPlaces,
+          latest.current.fishingParking,
+          latest.current,
+        ));
+        syncBackcountryMapLayer(
+          map,
+          latest.current.basemap === 'backcountry',
+          window.location.origin,
+          backcountryLayerOptions(window.location.origin, latest.current),
+        );
       } catch {
         /* optional */
       }
@@ -792,16 +840,31 @@ export function ExploreCanvas(props: Props) {
     if (!map || !readyRef.current) return;
     syncAttribution(map, basemap, threeD);
     try {
-      syncFishingMapLayer(map, basemap === 'fishing', {
-        origin: window.location.origin,
-        places: fishingPlaces,
-        parking: fishingParking,
-      });
-      syncBackcountryMapLayer(map, basemap === 'backcountry', window.location.origin);
+      syncFishingMapLayer(map, basemap === 'fishing', fishingLayerOptions(
+        window.location.origin,
+        fishingPlaces,
+        fishingParking,
+        props,
+      ));
+      syncBackcountryMapLayer(
+        map,
+        basemap === 'backcountry',
+        window.location.origin,
+        backcountryLayerOptions(window.location.origin, props),
+      );
     } catch {
       /* optional */
     }
-  }, [basemap, threeD, fishingPlaces, fishingParking]);
+  }, [
+    basemap,
+    threeD,
+    fishingPlaces,
+    fishingParking,
+    props.fishingLegendEnabled,
+    props.backcountryLegendEnabled,
+    props.onFishingLegendCounts,
+    props.onBackcountryLegendCounts,
+  ]);
 
   // 3D.
   const firstThreeD = useRef(true);
