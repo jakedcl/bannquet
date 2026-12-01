@@ -17,6 +17,15 @@ export const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
   stocked_stream: 'Stocked stream',
   stocked_lake: 'Stocked lake',
   kids_pond: 'Kids fishing pond',
+  family_fishing: 'Family-friendly fishing site',
+  fishing_facility: 'Fish & wildlife facility',
+  lake_guide: 'Lake or pond (fishing guide)',
+  stocked_water: 'Stocked water (already stocked)',
+  stocking_planned: 'Planned stocking (not yet stocked)',
+  wild_trout_stream: 'Wild trout stream',
+  trout_reproduction: 'Wild trout reproduce here',
+  best_fishing_stream: 'Best Fishing Waters (state list)',
+  best_fishing_lake: 'Best Fishing Waters (state list)',
 };
 
 export const FISHING_PLANNING_DISCLAIMER = 'Planning use only. Do not trespass.';
@@ -49,6 +58,8 @@ export function fishingGisPopupModel(properties: Record<string, string | undefin
   if (properties.regulation) {
     lines.push({ text: `Regs (check current): ${properties.regulation}`, className: 'text-caption text-ink-2' });
   }
+
+  if (properties.sourceNote) lines.push({ text: `Source: ${properties.sourceNote}`, className: 'text-caption text-ink-2' });
 
   const meta = fishingSourceMeta(properties.source ?? '');
   return {

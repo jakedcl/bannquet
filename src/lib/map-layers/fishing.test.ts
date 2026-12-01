@@ -18,14 +18,14 @@ describe('fishing map layer', () => {
   });
 
   test('legend lists multi-state GIS layers and depth', () => {
-    assert.equal(FISHING_LEGEND_ENTRIES.length, 16);
+    assert.equal(FISHING_LEGEND_ENTRIES.length, 26);
     assert.equal(FISHING_LEGEND_ENTRIES.find((e) => e.id === 'trout_stream')?.label, 'Trout stream');
     assert.equal(FISHING_LEGEND_ENTRIES.find((e) => e.id === 'depth')?.label, 'Lake & coastal depth');
   });
 
   test('legend is grouped, keeps every entry, and has no state suffixes', () => {
     const groups = fishingLegendByGroup();
-    assert.deepEqual(groups.map((g) => g.id), ['conditions', 'access', 'trout', 'regulations', 'stocking']);
+    assert.deepEqual(groups.map((g) => g.id), ['conditions', 'access', 'lakes', 'trout', 'picks', 'regulations', 'stocking']);
     assert.equal(groups.flatMap((g) => g.entries).length, FISHING_LEGEND_ENTRIES.length);
     for (const entry of FISHING_LEGEND_ENTRIES) assert.ok(!/\((NY|VT|NH)\)/.test(entry.label), entry.label);
   });
@@ -54,5 +54,10 @@ describe('fishing map layer', () => {
 
   test('gis popup falls back to the kind label for a nameless feature', () => {
     assert.equal(fishingGisPopupModel({ kind: 'boat_launch', source: 'vt' }).title, 'Boat launch');
+  });
+
+  test('popup shows the source note when a feature has one', () => {
+    const model = fishingGisPopupModel({ kind: 'lake_guide', name: 'Hoyt Pond', source: 'nh', sourceNote: 'NH Fish & Game Freshwater Fishing Guide, 2026' });
+    assert.ok(model.lines.some((l) => l.text === 'Source: NH Fish & Game Freshwater Fishing Guide, 2026'));
   });
 });

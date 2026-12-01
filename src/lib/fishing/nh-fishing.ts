@@ -3,6 +3,7 @@ import { parseBackcountryBbox } from '@/lib/backcountry/parse-bbox';
 import { bboxTouchesState } from '@/lib/backcountry/state-bbox';
 import { NH_GRANIT_INFO_URL, NH_GRANIT_URL } from '@/lib/backcountry/sources';
 import { distanceMeters } from '@/lib/backcountry/backcountry-merge';
+import { nhLakeClass, nhLakeGuideDetail } from './fishing-detail';
 import { emptyFishingGisLoad, pushFishingGisFeature } from './fishing-load-result';
 import {
   FISHING_WHITE_MOUNTAINS_TEST_BBOX,
@@ -16,6 +17,11 @@ export { FISHING_WHITE_MOUNTAINS_TEST_BBOX };
 const NH_FG_ROOT = 'https://services8.arcgis.com/hg1B9Egwk1I5p300/arcgis/rest/services';
 const NH_FG_INFO = 'https://www.wildlife.nh.gov/fishing';
 const NH_FG_ACCESS = `${NH_FG_ROOT}/nh_access_sites/FeatureServer`;
+const NH_FG_LAKE_GUIDE = `${NH_FG_ROOT}/NH_Freshwater_Fishing_Guide/FeatureServer`;
+/** Credit the service itself carries. */
+const NH_LAKE_GUIDE_NOTE = 'NH Fish & Game Freshwater Fishing Guide, 2026';
+const NH_LAKE_GUIDE_MIN_ZOOM = 9;
+const NH_LAKE_GUIDE_CAP = 800;
 const NH_FG_STOCKING = `${NH_FG_ROOT}/FishStocking_view/FeatureServer`;
 
 const GRANIT_ACCESS_WHERE = "prim_use IN ('Boat','Cartop') OR dock IN ('Y','y')";
@@ -83,21 +89,57 @@ function pointCoord(geometry: GeoJSON.Geometry): [number, number] | null {
   return null;
 }
 
-function dedupeNhAccess(
-  fg: GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[],
-  granit: GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[],
-): GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[] {
-  const keptFg = [...fg];
-  const granitKept: typeof granit = [];
-  for (const g of granit) {
-    const loc = g.geometry ? pointCoord(g.geometry) : null;
-    if (!loc) continue;
-    const dup = keptFg.some(
-      (f) => f.geometry && pointCoord(f.geometry) && distanceMeters(loc, pointCoord(f.geometry)!) < 45,
+/** Same-name sites closer than this are one place (a duplicate record), not two. */
+export const NH_SAME_NAME_MERGE_METERS = 300;
+const NH_ANY_NAME_MERGE_METERS = 45;
+
+function normalizeName(value: string | undefined): string {
+  return (value ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+type NhAccessFeature = GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>;
+
+/**
+ * Collapse duplicate NH access dots. NHFG wins over GRANIT.
+ * 1. Any name within 45 m of an NHFG point: drop the GRANIT point.
+ * 2. Same normalized name (and same water body when both have one) within 300 m: keep one,
+ *    even inside one source. Twins that were already dropped still count, so a second GRANIT
+ *    record of a site NHFG already shows is not left behind.
+ * Different names past 45 m, and same names 300 m or more apart (state-park scale), stay separate.
+ */
+export function dedupeNhAccess(fg: NhAccessFeature[], granit: NhAccessFeature[]): NhAccessFeature[] {
+  const kept: NhAccessFeature[] = [];
+  const seen: { name: string; water: string; loc: [number, number] }[] = [];
+
+  const sameName = (name: string, water: string, loc: [number, number]) =>
+    Boolean(name) &&
+    seen.some(
+      (other) =>
+        other.name === name &&
+        (!water || !other.water || other.water === water) &&
+        distanceMeters(loc, other.loc) < NH_SAME_NAME_MERGE_METERS,
     );
-    if (!dup) granitKept.push(g);
+
+  for (const feature of fg) {
+    const loc = feature.geometry ? pointCoord(feature.geometry) : null;
+    if (!loc) continue;
+    const name = normalizeName(feature.properties.name);
+    const water = normalizeName(feature.properties.water);
+    if (!sameName(name, water, loc)) kept.push(feature);
+    seen.push({ name, water, loc });
   }
-  return [...keptFg, ...granitKept];
+
+  const fgLocs = kept.flatMap((f) => (f.geometry ? [pointCoord(f.geometry)].filter((c): c is [number, number] => !!c) : []));
+  for (const feature of granit) {
+    const loc = feature.geometry ? pointCoord(feature.geometry) : null;
+    if (!loc) continue;
+    const name = normalizeName(feature.properties.name);
+    const water = normalizeName(feature.properties.water);
+    const nearFg = fgLocs.some((other) => distanceMeters(loc, other) < NH_ANY_NAME_MERGE_METERS);
+    if (!nearFg && !sameName(name, water, loc)) kept.push(feature);
+    seen.push({ name, water, loc });
+  }
+  return kept;
 }
 
 function toFeatures(
@@ -149,7 +191,19 @@ export async function loadNhFishing(options: NhFishingLoadOptions): Promise<Fish
     source: 'nh',
   };
 
-  const [fgAccessRaw, granitRaw, ...stocked] = await Promise.all([
+  const [lakeGuideRaw, fgAccessRaw, granitRaw, ...stocked] = await Promise.all([
+    // Only lakes the state has classed; the 596 with a blank class are left off.
+    options.zoom >= NH_LAKE_GUIDE_MIN_ZOOM
+      ? queryArcgisGeoJson({
+          serviceRoot: NH_FG_LAKE_GUIDE,
+          layerId: 0,
+          where: "FISHERY IN ('Coldwater','Warmwater','Cold/Warm')",
+          outFields: 'OBJECTID,WB_NAME,ALT_NAME,TOWN,FISHERY,ACCESS,NOTES1,ACRES',
+          tuning,
+          bbox,
+          resultRecordCount: NH_LAKE_GUIDE_CAP,
+        })
+      : Promise.resolve([]),
     options.zoom >= accessFgSpec.minZoom
       ? queryArcgisGeoJson({
           serviceRoot: accessFgSpec.serviceRoot,
@@ -185,6 +239,32 @@ export async function loadNhFishing(options: NhFishingLoadOptions): Promise<Fish
       });
     }),
   ]);
+
+  for (const feature of lakeGuideRaw) {
+    if (!feature.geometry) continue;
+    const props = feature.properties ?? {};
+    const cls = nhLakeClass(props);
+    if (!cls) continue;
+    const objectId = String(props.OBJECTID ?? '');
+    const detail = nhLakeGuideDetail(props);
+    pushFishingGisFeature(result, {
+      type: 'Feature',
+      id: `nhf-lake_guide-${objectId}`,
+      geometry: feature.geometry,
+      properties: {
+        kind: 'lake_guide',
+        name: nameFromFields(props, ['WB_NAME', 'ALT_NAME'], 'Lake or pond'),
+        source: 'nh',
+        state: 'NH',
+        href: NH_FG_INFO,
+        objectId,
+        lakeClass: cls.lakeClass,
+        sourceNote: NH_LAKE_GUIDE_NOTE,
+        ...(detail ? { detail } : {}),
+        ...(typeof props.TOWN === 'string' && props.TOWN.trim() ? { water: `${props.TOWN.trim()}, NH` } : {}),
+      },
+    });
+  }
 
   const fgAccess = toFeatures(fgAccessRaw, accessFgSpec, 'nhf');
   const granitAccess = toFeatures(granitRaw, {

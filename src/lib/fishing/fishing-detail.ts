@@ -1,0 +1,371 @@
+/** Plain-language popup lines built from state GIS attributes. No raw field names reach the popup. */
+
+import { PA_PFBC_INFO_URL } from './fishing-source-meta';
+
+type Props = Record<string, unknown>;
+
+function text(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return value.replace(/\s+/g, ' ').trim();
+}
+
+function num(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function join(parts: string[], sep: string): string {
+  return parts.filter(Boolean).join(sep);
+}
+
+/** NY DEC trout layers (0 and 1): management category and stocking, one line. */
+export function nyTroutDetail(props: Props): string {
+  const category = text(props.MGMTCAT);
+  const schedule = text(props.SCHEDULE);
+  const total = num(props.TOTALTROUT);
+  const species = text(props.STOCKEDSPECIES).replace(/[,\s]+$/, '').toLowerCase();
+  const stocked = schedule || total || species
+    ? `Stocked: ${join([
+        schedule,
+        total ? `${total.toLocaleString('en-US')} ${species || 'trout'}` : species,
+      ], ', ')}`
+    : '';
+  return join([category, stocked], ' · ');
+}
+
+/** NY DEC harvest, catch-and-release and extra restriction text, as the official wording. */
+export function nyTroutRegulation(props: Props): string {
+  return join([text(props.HARVESTREG), text(props.CRREG), text(props.RESTRICTIONS)], ' ');
+}
+
+const VT_SPECIES: [string, string][] = [
+  ['BrookTrout', 'brook trout'],
+  ['BrownTrout', 'brown trout'],
+  ['RainbowTrout', 'rainbow trout'],
+  ['LakeTrout', 'lake trout'],
+  ['LandlockedSalmon', 'landlocked salmon'],
+  ['SmallmouthBass', 'smallmouth bass'],
+  ['LargemouthBass', 'largemouth bass'],
+  ['NorthernPike', 'northern pike'],
+  ['Walleye', 'walleye'],
+  ['YellowPerch', 'yellow perch'],
+  ['Muskellunge', 'muskellunge'],
+  ['ChainPickerel', 'chain pickerel'],
+  ['BlackCrappie', 'black crappie'],
+  ['WhiteCrappie', 'white crappie'],
+  ['Panfish', 'panfish'],
+  ['Bullhead', 'bullhead'],
+  ['Burbot', 'burbot'],
+  ['LakeWhitefish', 'lake whitefish'],
+  ['RainbowSmelt', 'rainbow smelt'],
+  ['AmericanShad', 'American shad'],
+  ['WhitePerch', 'white perch'],
+  ['ChannelCatfish', 'channel catfish'],
+  ['Carp', 'carp'],
+  ['Bowfin', 'bowfin'],
+  ['LongnoseGar', 'longnose gar'],
+  ['Sheepshead', 'sheepshead'],
+];
+
+const MAX_SPECIES = 6;
+
+function isYes(value: unknown): boolean {
+  return text(value).toLowerCase() === 'yes';
+}
+
+/** VT fishing access: type, ramp, dock and the species the state lists for the site. */
+export function vtAccessDetail(props: Props): string {
+  const accessType = text(props.AccessType);
+  const ramp = text(props.RampType);
+  const hasRamp = ramp && !/^(none|no)$/i.test(ramp);
+  const dock = text(props.Dock);
+  const species = VT_SPECIES.filter(([field]) => isYes(props[field])).map(([, label]) => label);
+  const shown = species.slice(0, MAX_SPECIES).join(', ');
+  const more = species.length > MAX_SPECIES ? ` and ${species.length - MAX_SPECIES} more` : '';
+  return join([
+    accessType,
+    hasRamp ? `${ramp} ramp` : '',
+    dock ? `Dock: ${dock.toLowerCase()}` : '',
+    shown ? `${shown}${more}` : '',
+  ], ' · ');
+}
+
+const LAKE_CLASS_LABEL: Record<string, { lakeClass: 'cold' | 'warm' | 'mixed'; label: string }> = {
+  coldwater: { lakeClass: 'cold', label: 'Coldwater fishery' },
+  warmwater: { lakeClass: 'warm', label: 'Warmwater fishery' },
+  'cold/warm': { lakeClass: 'mixed', label: 'Cold and warm water fishery' },
+};
+
+/** NH Freshwater Fishing Guide class. Blank or unknown classes return null, so the lake is left off. */
+export function nhLakeClass(props: Props): { lakeClass: 'cold' | 'warm' | 'mixed'; label: string } | null {
+  return LAKE_CLASS_LABEL[text(props.FISHERY).toLowerCase()] ?? null;
+}
+
+/**
+ * NH lake guide popup line. The guide's species column is short codes with no key in the data,
+ * so species are left off rather than guessed.
+ */
+export function nhLakeGuideDetail(props: Props): string {
+  const cls = nhLakeClass(props);
+  const rounded = typeof props.ACRES === 'number' && props.ACRES > 0 ? Math.max(1, Math.round(props.ACRES)) : 0;
+  const acres = rounded ? `${rounded.toLocaleString('en-US')} ${rounded === 1 ? 'acre' : 'acres'}` : '';
+  const access = text(props.ACCESS);
+  const notes = text(props.NOTES1);
+  return join([cls?.label ?? '', acres, access ? `Access: ${access}` : '', notes], ' · ');
+}
+
+/** VT Fish & Wildlife facilities are offices, labs, hatcheries and camps, not fishing spots. */
+export function vtFacilityDetail(props: Props): string {
+  const place = join([text(props.Address), text(props.Town)], ', ');
+  return join([place, 'Facility location only, not a fishing access point'], ' · ');
+}
+
+export function vtFamilyFishingDetail(props: Props): string {
+  return join([text(props.StreetAddress), text(props.Town)], ', ');
+}
+
+// ---------------------------------------------------------------------------
+// Massachusetts
+// ---------------------------------------------------------------------------
+
+const MA_FACILITY_TYPES: Record<string, string> = {
+  A: 'General access',
+  B: 'Fisherman access',
+  C: 'Cartop access',
+  D: 'Canoe access',
+  E: 'Sport fishing pier',
+  F: 'Shore fishing area',
+};
+
+function maTypeCodes(props: Props): string[] {
+  return text(props.FACILITY_TYPE).split(',').map((c) => c.trim().toUpperCase()).filter(Boolean);
+}
+
+/** MassWildlife OFBA site → map kind. A code containing E is a sport fishing pier. */
+export function maOfbaKind(props: Props): 'fishing_pier' | 'boat_launch' | 'fishing_access' {
+  if (maTypeCodes(props).includes('E')) return 'fishing_pier';
+  const ramp = text(props.RAMPTYPE);
+  return ramp && !/^(none|no)$/i.test(ramp) ? 'boat_launch' : 'fishing_access';
+}
+
+/**
+ * OFBA popup line. The state's FISH_CODES column is numbers with no key in the data,
+ * so fish are left off rather than guessed.
+ */
+export function maOfbaDetail(props: Props): string {
+  const types = maTypeCodes(props).map((c) => MA_FACILITY_TYPES[c]).filter(Boolean);
+  const ramp = text(props.RAMPTYPE);
+  const parking = text(props.PARKING);
+  const fee = text(props.FEE).toLowerCase();
+  const restricted = text(props.RESTRICTED).toLowerCase();
+  const comments = text(props.COMMENTS);
+  const coastal = text(props.COASTAL_ACCESS).toLowerCase() === 'yes' ? 'Coastal' : '';
+  const accessible = text(props.BARRIER_FREE).toLowerCase() === 'yes' ? 'Barrier free' : '';
+  return join([
+    types.join(', '),
+    ramp ? `${ramp} ramp` : '',
+    parking ? `Parking: ${parking}` : '',
+    fee === 'yes' ? 'Fee' : '',
+    restricted === 'yes' ? 'Restricted use' : '',
+    coastal,
+    accessible,
+    comments,
+  ], ' · ');
+}
+
+const MA_DATE = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York',
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+});
+
+export type MaStockingStatus = {
+  kind: 'stocked_water' | 'stocking_planned';
+  detail: string;
+};
+
+/**
+ * MassWildlife's own map says a dated record is "already stocked" and a waterbody on this
+ * season's plan with no date is "not yet stocked". `Planned = N` means not on this season's plan,
+ * and is returned as null so it stays off the map. Dates are shown exactly as published.
+ */
+export function maStockingStatus(props: Props, nowMs: number): MaStockingStatus | null {
+  const planned = text(props.Planned).toUpperCase() === 'Y';
+  const stockedAt = typeof props.Stocked_Date_min === 'number' && props.Stocked_Date_min > 0 ? props.Stocked_Date_min : null;
+  if (!planned) return null;
+
+  const season = text(props.Season);
+  const seasonLine = season === 'Both' ? 'Spring and fall water' : season ? `${season} water` : '';
+  const trips = typeof props.join_count === 'number' && props.join_count > 1 ? `${props.join_count} stockings recorded` : '';
+
+  if (stockedAt !== null && stockedAt <= nowMs) {
+    return {
+      kind: 'stocked_water',
+      detail: join([`Stocked ${MA_DATE.format(stockedAt)} (earliest this season)`, trips, seasonLine], ' · '),
+    };
+  }
+  return {
+    kind: 'stocking_planned',
+    detail: join([
+      stockedAt !== null ? `Planned for ${MA_DATE.format(stockedAt)}, not yet stocked` : 'On this season\'s plan, not yet stocked',
+      seasonLine,
+    ], ' · '),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Pennsylvania
+// ---------------------------------------------------------------------------
+
+function yes(value: unknown): boolean {
+  return /^y/i.test(text(value));
+}
+
+/** PFBC access point → map kind. A pier wins over a ramp. */
+export function paAccessKind(props: Props): 'fishing_pier' | 'boat_launch' | 'fishing_access' {
+  if (yes(props.PIER)) return 'fishing_pier';
+  if (yes(props.RAMP)) return 'boat_launch';
+  return 'fishing_access';
+}
+
+/**
+ * PFBC access popup line. The accessibility codes (1, 2, 3, U) and fee code "M" have no key in the
+ * data, so they are left off.
+ */
+export function paAccessDetail(props: Props): string {
+  const ramp = yes(props.RAMP) ? (yes(props.RAMP_PAVE) ? 'Paved ramp' : 'Ramp') : '';
+  return join([
+    yes(props.PIER) ? 'Fishing pier' : '',
+    ramp,
+    yes(props.SHORE_FISH) ? 'Shore fishing' : '',
+    yes(props.DOCK) ? 'Dock' : '',
+    text(props.HP_FullDes),
+    text(props.Parking_Fu) ? `Parking: ${text(props.Parking_Fu).toLowerCase()}` : '',
+    text(props.FEE).toUpperCase() === 'Y' ? 'Fee' : '',
+    text(props.OWNER) ? `Owner: ${text(props.OWNER)}` : '',
+  ], ' · ');
+}
+
+function troutKinds(value: unknown): string {
+  const raw = text(value).toLowerCase();
+  const kinds = ['brook', 'brown', 'rainbow'].filter((k) => raw.includes(k));
+  if (!kinds.length) return '';
+  return `${kinds.length > 1 ? `${kinds.slice(0, -1).join(', ')} and ${kinds.at(-1)}` : kinds[0]} trout`;
+}
+
+function sectionLimits(props: Props): string {
+  const up = text(props.SecUpper_1);
+  const down = text(props.SecLower_1);
+  return up && down ? `From ${up} to ${down}` : '';
+}
+
+export function paClassADetail(props: Props): string {
+  const fish = troutKinds(props.Fishery);
+  return join([fish ? `Class A wild ${fish}` : 'Class A wild trout', 'Not stocked', sectionLimits(props)], ' · ');
+}
+
+export function paWildernessDetail(props: Props): string {
+  const designated = typeof props.SecMgmtPro === 'number' && props.SecMgmtPro > 0
+    ? `designated ${new Date(props.SecMgmtPro).getUTCFullYear()}`
+    : '';
+  return join([join(['Wilderness trout stream', designated], ', '), sectionLimits(props)], ' · ');
+}
+
+export function paReproductionDetail(props: Props): string {
+  return join([
+    'Wild trout reproduce here. This is a biological finding, and the water may also be stocked',
+    text(props.Limits),
+  ], ' · ');
+}
+
+export function paStockedDetail(props: Props, year: string | null): string {
+  return join([
+    year ? `On the ${year} trout stocking list (no stocking dates in this data)` : 'On the trout stocking list (no stocking dates in this data)',
+    sectionLimits(props),
+  ], ' · ');
+}
+
+/** Official short rule text. The internal "Sec Mgmt Code #62" tag is dropped; the words are kept. */
+export function paSpecialRegulation(props: Props): string {
+  return join(
+    [props.Spec_Reg_1, props.Spec_Reg_2, props.Spec_Reg_3].map((v) => text(v).replace(/\s*Sec Mgmt Code #\d+\s*$/i, '')),
+    '; ',
+  );
+}
+
+const PA_BFW_SPECIES: [string, string][] = [
+  ['Brook_trou', 'brook trout'],
+  ['Brook_Tr_1', 'brook trout'],
+  ['Brown_Trou', 'brown trout'],
+  ['Brown_Tr_1', 'brown trout'],
+  ['Rainbow_Tr', 'rainbow trout'],
+  ['Rainbow_1', 'rainbow trout'],
+  ['Smallmouth', 'smallmouth bass'],
+  ['Largemouth', 'largemouth bass'],
+  ['Striped_Ba', 'striped bass'],
+  ['Striped_1', 'striped bass'],
+  ['White_Bass', 'white bass'],
+  ['Walleye', 'walleye'],
+  ['Muskellung', 'muskellunge'],
+  ['Tiger_Musk', 'tiger muskellunge'],
+  ['Northern_P', 'northern pike'],
+  ['Chain_Pick', 'chain pickerel'],
+  ['Yellow_Per', 'yellow perch'],
+  ['Black_Crap', 'black crappie'],
+  ['White_Crap', 'white crappie'],
+  ['Bluegill', 'bluegill'],
+  ['Pumpkinsee', 'pumpkinseed'],
+  ['Bullheads', 'bullheads'],
+  ['Channel_Ca', 'channel catfish'],
+  ['Flathead_C', 'flathead catfish'],
+  ['Common_Car', 'common carp'],
+];
+
+/**
+ * PFBC Best Fishing Waters: which fish, grouped by the state's own category words.
+ * A second column (name ending in _1) is used only when its value says its category; a bare
+ * "Yes" there could mean something else, so it is left off.
+ */
+/** PFBC hatchery popup line. Hatcheries are not public fishing access sites. */
+export function paHatcheryDetail(props: Props): string {
+  const species = join([
+    yes(props.TROUT) ? 'Trout' : '',
+    yes(props.WARM_COOL) ? 'Warm- and cool-water fish' : '',
+    yes(props.STEEL_SALM) ? 'Steelhead' : '',
+  ], ' · ');
+  const county = text(props.COUNTY);
+  return join([
+    'State fish hatchery',
+    'Hatchery location, not a fishing access point',
+    county ? `${county} County` : '',
+    species,
+    yes(props.VISITOR_CE) ? 'Visitor center' : '',
+  ], ' · ');
+}
+
+/** Legacy fishandboat.com hatchery pages are still official PFBC links. */
+export function paHatcheryHref(props: Props): string {
+  const link = text(props.Link);
+  if (/^https?:\/\/(www\.)?(pa\.gov|fishandboat\.com)\//i.test(link)) {
+    return link.replace(/^http:\/\//i, 'https://');
+  }
+  return PA_PFBC_INFO_URL;
+}
+
+export function paBestFishingDetail(props: Props): string {
+  const byCategory = new Map<string, string[]>();
+  for (const [field, species] of PA_BFW_SPECIES) {
+    const value = text(props[field]);
+    if (!/^yes/i.test(value)) continue;
+    const category = /^yes\s*-\s*(.+?)\s*(BFW Category)?$/i.exec(value)?.[1]?.trim() ?? '';
+    if (field.endsWith('_1') && !category) continue;
+    const key = category.toLowerCase();
+    const list = byCategory.get(key) ?? [];
+    if (!list.includes(species)) list.push(species);
+    byCategory.set(key, list);
+  }
+  const parts = [...byCategory.entries()].map(([category, list]) =>
+    category ? `${list.join(', ')} (${category})` : list.join(', '),
+  );
+  return parts.length ? `Best for ${parts.join('; ')}` : '';
+}

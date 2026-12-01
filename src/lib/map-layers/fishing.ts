@@ -25,12 +25,16 @@ import {
   FISHING_GIS_LINE_KINDS,
   FISHING_GIS_POINT_KINDS,
   FISHING_KIND_PAINT,
+  FISHING_KIND_MIN_ZOOM,
   FISHING_LINE_MIN_ZOOM,
   FISHING_PARKING_LAYER,
   FISHING_PARKING_SOURCE,
   FISHING_POINT_MIN_ZOOM,
   FISHING_LEGEND_ENTRIES,
   KINDS,
+  LAKE_COLD_COLOR,
+  LAKE_MIXED_COLOR,
+  LAKE_WARM_COLOR,
   gisLayerId,
   gisSourceId,
   layerId,
@@ -187,12 +191,15 @@ function ensureGisLayers(map: MlMap): void {
         id,
         type: 'line',
         source: src,
-        minzoom: FISHING_LINE_MIN_ZOOM,
+        minzoom: FISHING_KIND_MIN_ZOOM[kind] ?? FISHING_LINE_MIN_ZOOM,
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': paint.color,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 2.5],
-          'line-opacity': 0.9,
+          // "Wild trout reproduce" is a thin background line under the named trout waters.
+          'line-width': kind === 'trout_reproduction'
+            ? ['interpolate', ['linear'], ['zoom'], 11, 0.6, 14, 1.6]
+            : ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 2.5],
+          'line-opacity': kind === 'trout_reproduction' ? 0.7 : 0.9,
           ...(dash ? { 'line-dasharray': dash } : {}),
         },
       }, before);
@@ -211,8 +218,13 @@ function ensureGisLayers(map: MlMap): void {
         source: src,
         minzoom: FISHING_FILL_MIN_ZOOM,
         paint: {
-          'fill-color': paint.color,
-          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.16, 12, 0.28],
+          'fill-color': kind === 'lake_guide'
+            ? ['match', ['get', 'lakeClass'], 'cold', LAKE_COLD_COLOR, 'warm', LAKE_WARM_COLOR, LAKE_MIXED_COLOR]
+            : paint.color,
+          // Lake guide is a quiet background tint, lighter than the other fills.
+          'fill-opacity': kind === 'lake_guide'
+            ? ['interpolate', ['linear'], ['zoom'], 9, 0.1, 12, 0.18]
+            : ['interpolate', ['linear'], ['zoom'], 9, 0.16, 12, 0.28],
           'fill-outline-color': 'rgba(90, 61, 46, 0.4)',
         },
       }, before);
@@ -232,9 +244,10 @@ function ensureGisLayers(map: MlMap): void {
         minzoom: FISHING_POINT_MIN_ZOOM,
         paint: {
           'circle-radius': paint.radius ?? 4.5,
-          'circle-color': paint.color,
-          'circle-stroke-width': 1,
-          'circle-stroke-color': '#1a1a1a',
+          // Planned (not yet stocked) is a hollow ring, so it never reads as "already stocked".
+          'circle-color': paint.ring ? '#ffffff' : paint.color,
+          'circle-stroke-width': paint.ring ? 2.5 : 1,
+          'circle-stroke-color': paint.ring ? paint.color : '#1a1a1a',
         },
       }, before);
     }
