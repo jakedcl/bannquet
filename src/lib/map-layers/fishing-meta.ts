@@ -15,31 +15,53 @@ const FISHING_ACCESS_COLOR = '#2a5a6e';
 const STOCKED_LINE_COLOR = '#c45c26';
 const STOCKED_LAKE_COLOR = '#d4782e';
 
+export type FishingLegendGroup = 'conditions' | 'access' | 'trout' | 'regulations' | 'stocking' | 'saltwater';
+
+export const FISHING_LEGEND_GROUPS: { id: FishingLegendGroup; label: string }[] = [
+  { id: 'conditions', label: 'Conditions' },
+  { id: 'access', label: 'Access' },
+  { id: 'trout', label: 'Trout waters' },
+  { id: 'regulations', label: 'Regulations' },
+  { id: 'stocking', label: 'Stocking' },
+  { id: 'saltwater', label: 'Saltwater' },
+];
+
 export type FishingLegendEntry = {
   id: string;
   label: string;
   color: string;
+  group: FishingLegendGroup;
   variant?: 'depth' | 'line' | 'fill';
 };
 
 export const FISHING_LEGEND_ENTRIES: FishingLegendEntry[] = [
-  { id: 'river', label: 'River gauge', color: WATER_PIN_COLOR.River, variant: 'line' },
-  { id: 'lake', label: 'Lake', color: WATER_PIN_COLOR.Lake },
-  { id: 'stocking', label: 'Stocking (flow data)', color: WATER_PIN_COLOR.Stocking },
-  { id: 'trout_stream', label: 'Trout stream (NY)', color: TROUT_STREAM_COLOR, variant: 'line' },
-  { id: 'special_regulation', label: 'Special regulations', color: SPECIAL_REG_COLOR, variant: 'line' },
-  { id: 'restricted_stream', label: 'Restricted waters', color: RESTRICTED_COLOR, variant: 'line' },
-  { id: 'pfr_access', label: 'Public fishing rights (NY)', color: PFR_ACCESS_COLOR, variant: 'fill' },
-  { id: 'streambank_fishing', label: 'Streambank fishing (VT)', color: STREAMBANK_COLOR, variant: 'fill' },
-  { id: 'wild_trout', label: 'Wild trout water', color: WILD_TROUT_COLOR, variant: 'fill' },
-  { id: 'stocked_stream', label: 'Stocked stream (NH)', color: STOCKED_LINE_COLOR, variant: 'line' },
-  { id: 'stocked_lake', label: 'Stocked lake (NH)', color: STOCKED_LAKE_COLOR, variant: 'fill' },
-  { id: 'fishing_access', label: 'Fishing / boat access', color: FISHING_ACCESS_COLOR },
-  { id: 'fishing_pier', label: 'Fishing pier (NY)', color: FISHING_PIER_COLOR },
-  { id: 'kids_pond', label: 'Kids fishing pond (NH)', color: WATER_PIN_COLOR.Stocking },
-  { id: 'parking', label: 'Fishing parking', color: WATER_PIN_COLOR.parking },
-  { id: 'depth', label: 'Lake & coastal depth', color: DEPTH_LEGEND_COLOR, variant: 'depth' },
+  { id: 'river', label: 'River gauge', color: WATER_PIN_COLOR.River, group: 'conditions', variant: 'line' },
+  { id: 'lake', label: 'Lake', color: WATER_PIN_COLOR.Lake, group: 'conditions' },
+  { id: 'depth', label: 'Lake & coastal depth', color: DEPTH_LEGEND_COLOR, group: 'conditions', variant: 'depth' },
+  { id: 'fishing_access', label: 'Fishing / boat access', color: FISHING_ACCESS_COLOR, group: 'access' },
+  { id: 'fishing_pier', label: 'Fishing pier', color: FISHING_PIER_COLOR, group: 'access' },
+  { id: 'parking', label: 'Fishing parking', color: WATER_PIN_COLOR.parking, group: 'access' },
+  { id: 'trout_stream', label: 'Trout stream', color: TROUT_STREAM_COLOR, group: 'trout', variant: 'line' },
+  { id: 'wild_trout', label: 'Wild trout water', color: WILD_TROUT_COLOR, group: 'trout', variant: 'fill' },
+  { id: 'special_regulation', label: 'Special regulations', color: SPECIAL_REG_COLOR, group: 'regulations', variant: 'line' },
+  { id: 'restricted_stream', label: 'Restricted waters', color: RESTRICTED_COLOR, group: 'regulations', variant: 'line' },
+  { id: 'pfr_access', label: 'Public fishing rights', color: PFR_ACCESS_COLOR, group: 'regulations', variant: 'fill' },
+  { id: 'streambank_fishing', label: 'Streambank fishing', color: STREAMBANK_COLOR, group: 'regulations', variant: 'fill' },
+  { id: 'stocked_stream', label: 'Stocked stream', color: STOCKED_LINE_COLOR, group: 'stocking', variant: 'line' },
+  { id: 'stocked_lake', label: 'Stocked lake', color: STOCKED_LAKE_COLOR, group: 'stocking', variant: 'fill' },
+  { id: 'kids_pond', label: 'Kids fishing pond', color: WATER_PIN_COLOR.Stocking, group: 'stocking' },
+  { id: 'stocking', label: 'Stocking (flow data)', color: WATER_PIN_COLOR.Stocking, group: 'stocking' },
 ];
+
+/** Legend entries by group, in display order; groups with no entries are left out. */
+export function fishingLegendByGroup(
+  entries: FishingLegendEntry[] = FISHING_LEGEND_ENTRIES,
+): { id: FishingLegendGroup; label: string; entries: FishingLegendEntry[] }[] {
+  return FISHING_LEGEND_GROUPS.map((group) => ({
+    ...group,
+    entries: entries.filter((entry) => entry.group === group.id),
+  })).filter((group) => group.entries.length > 0);
+}
 
 const KINDS: { id: FreshwaterKind; radius: number }[] = [
   { id: 'Lake', radius: 7 },
