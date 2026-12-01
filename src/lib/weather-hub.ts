@@ -8,11 +8,14 @@ import {
 import {
   HUB_GLANCE_PRECIP_WIND_WINDOW_LABEL,
   hubGlanceFromBaseline,
+  placeConditionsFromBaseline,
   type HubGlance,
+  type PlaceConditionsRow,
 } from '@/lib/mountain-weather/hub-glance';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
+import { unstable_cache } from 'next/cache';
 
 const POOL = 4;
 
@@ -23,6 +26,20 @@ export type SectionGlanceGroup = {
   title: string;
   href: string;
   places: HubGlance[];
+};
+
+export type SectionConditionsGroup = {
+  sectionId: string;
+  title: string;
+  href: string;
+  places: PlaceConditionsRow[];
+};
+
+export type StatePlacesDirectory = {
+  stateCode: MountainStateCode;
+  stateName: string;
+  stateHref: string;
+  sections: SectionConditionsGroup[];
 };
 
 async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
@@ -131,6 +148,46 @@ export type PlaceForecastRow = {
 };
 
 /** The NWS grid forecast for every place, for the forecast comparison page. */
+async function loadStatePlaceConditionsGrouped(
+  stateCode: MountainStateCode,
+): Promise<SectionConditionsGroup[]> {
+  const state = MOUNTAIN_STATES.find((entry) => entry.code === stateCode);
+  if (!state) return [];
+  return mapPool(state.sections, POOL, async (section) => {
+    const places = await mapPool(section.places, POOL, async (place) => {
+      const result = await readNwsGridBaseline(place);
+      const href = mountainWeatherPath(stateCode, section.id, place.id);
+      return placeConditionsFromBaseline(result, { title: place.name, href });
+    });
+    return {
+      sectionId: section.id,
+      title: section.title,
+      href: mountainWeatherPath(stateCode, section.id),
+      places,
+    };
+  });
+}
+
+/** Every place in config, grouped like state pages, with grid “now” temp and wind. */
+export async function loadAllPlacesDirectory(): Promise<StatePlacesDirectory[]> {
+  return mapPool(MOUNTAIN_STATES, 2, async (state) => ({
+    stateCode: state.code,
+    stateName: state.name,
+    stateHref: mountainWeatherPath(state.code),
+    sections: await loadStatePlaceConditionsGrouped(state.code),
+  }));
+}
+
+const loadAllPlacesDirectoryCached = unstable_cache(
+  loadAllPlacesDirectory,
+  ['weather-places-directory-v1'],
+  { revalidate: 300 },
+);
+
+export function loadPlacesDirectory(): Promise<StatePlacesDirectory[]> {
+  return loadAllPlacesDirectoryCached();
+}
+
 export async function loadAllPlaceForecasts(now = new Date()): Promise<PlaceForecastRow[]> {
   return mapPool(allMountainPlaces(), 6, async (place) => {
     const result = await readNwsGridBaseline(place);

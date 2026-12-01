@@ -95,6 +95,11 @@ test('a post, pin, route, and photo name the record', () => {
     pageTrail('/weather/sources', '', nobody).crumbs?.map((crumb) => crumb.label),
     ['Mountain Weather', 'Sources'],
   );
+  assert.deepEqual(
+    pageTrail('/weather/places', '', nobody).crumbs?.map((crumb) => crumb.label),
+    ['Mountain Weather', 'Places'],
+  );
+  assert.equal(pageTrail('/weather/places', '', nobody).parentHref, '/weather');
   assert.equal(
     MENU_SECTIONS.find((s) => s.href === '/weather')?.links.some((l) => l.href === '/weather/credits'),
     false,
@@ -193,7 +198,7 @@ test('weather sub-pages back up one level', () => {
 test('the menu reaches every section and its sub-pages', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   for (const href of [
-    '/', '/weather', '/weather/stations', '/weather/sources', '/weather/webcams', '/weather/snow', '/weather/snow/avalanche',
+    '/', '/weather', '/weather/places', '/weather/stations', '/weather/sources', '/weather/webcams', '/weather/snow', '/weather/snow/avalanche',
     '/weather/maps', '/peak-finder', '/map', '/fishing', '/fishing/freshwater', '/fishing/saltwater',
     '/community', '/photos', '/posts', '/chat', '/members', '/pins', '/routes', '/peaks',
   ]) {

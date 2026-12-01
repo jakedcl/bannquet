@@ -44,6 +44,7 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 ];
 
 export const WEATHER_LINKS: NavLink[] = [
+  { href: '/weather/places', label: 'Places' },
   { href: '/weather/stations', label: 'Stations' },
   { href: '/weather/webcams', label: 'Webcams' },
   { href: '/weather/sources', label: 'Sources' },
@@ -58,6 +59,7 @@ export const WEATHER_LINKS: NavLink[] = [
 /** Desktop weather menu: dashboard and stations first, then state sub-pages. */
 export const WEATHER_MENU_LINKS: NavLink[] = [
   { href: '/weather', label: 'Weather' },
+  { href: '/weather/places', label: 'Places' },
   { href: '/weather/stations', label: 'Stations' },
   { href: '/weather/webcams', label: 'Webcams' },
   { href: '/weather/sources', label: 'Sources' },
@@ -131,6 +133,7 @@ export const MENU_SECTIONS: MenuSection[] = [
     label: 'Mountain weather',
     note: 'Forecasts, stations, snow, maps',
     links: [
+      { href: '/weather/places', label: 'Places' },
       { href: '/weather/stations', label: 'Stations' },
       { href: '/weather/webcams', label: 'Webcams' },
       { href: '/weather/sources', label: 'Sources' },
@@ -348,6 +351,16 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
       crumbs: [
         { href: '/weather', label: 'Mountain Weather' },
         { href: '/weather/sources', label: 'Sources' },
+      ],
+    };
+  }
+
+  if (pathname === '/weather/places') {
+    return {
+      parentHref: '/weather',
+      crumbs: [
+        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather/places', label: 'Places' },
       ],
     };
   }
