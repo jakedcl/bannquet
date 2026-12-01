@@ -14,7 +14,11 @@ export function WeatherHub({ states, counts }: { states: StateGlance[]; counts: 
             key={state.code}
             title={state.name}
             titleHref={state.href}
-            action={<Link href={state.href} className="-my-2 inline-flex min-h-11 items-center no-underline">Forecasts ›</Link>}
+            action={
+              <Link href={state.href} className="-my-2 inline-flex min-h-11 items-center no-underline">
+                State forecasts ›
+              </Link>
+            }
             padded={false}
           >
             {count ? (

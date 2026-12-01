@@ -1,10 +1,13 @@
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { ForecastCollapsibleSection, ForecastOpenPanel } from '@/components/mountain-weather/ForecastPanel';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { HourlyStrip, ReadingGrid, ReadingTile, SourceReceipt, WindArrow } from '@/components/mountain-weather/kit';
+import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 import type { ForecastSnippet, GridValueSample } from '@/types/weather';
 import { NWS_GRID_BASELINE_DEF } from '@/lib/mountain-weather/registry';
+import { isMountainWfo, mountainWfoOrgLabel, type MountainWfo } from '@/lib/mountain-weather/nws-office';
 
 /*
  * The NWS gridpoint forecast for a place, as the Forecast tab's panels:
@@ -14,11 +17,24 @@ import { NWS_GRID_BASELINE_DEF } from '@/lib/mountain-weather/registry';
 
 type Baseline = SourceResult<BaselineForecast>;
 
+function gridOrgLabel(office: MountainWfo | null | undefined): string {
+  if (office && isMountainWfo(office)) return mountainWfoOrgLabel(office);
+  return NWS_GRID_BASELINE_DEF.org;
+}
+
 /** Receipt for a panel built from the NWS gridpoint forecast. */
-function GridReceipt({ result, product }: { result: Baseline; product: string }) {
+function GridReceipt({
+  result,
+  product,
+  office,
+}: {
+  result: Baseline;
+  product: string;
+  office: MountainWfo | null | undefined;
+}) {
   return (
     <SourceReceipt
-      org={NWS_GRID_BASELINE_DEF.org}
+      org={gridOrgLabel(office)}
       product={product}
       at={result.issuedAt}
       verb="updated"
@@ -36,35 +52,71 @@ function GridReceipt({ result, product }: { result: Baseline; product: string })
   );
 }
 
-function gridLine(result: Baseline, placeElevationFt: number | null): string {
+function gridElevDetail(result: Baseline, placeElevationFt: number | null): string | undefined {
   const gridElev = result.data?.gridExtras?.elevationFt;
-  return `NWS gridpoint forecast${gridElev != null ? ` at ${Math.round(gridElev).toLocaleString('en-US')} ft` : ''}${placeElevationFt != null ? ` · place ${placeElevationFt.toLocaleString('en-US')} ft` : ''}`;
+  const parts: string[] = [];
+  if (gridElev != null) parts.push(`grid point ${Math.round(gridElev).toLocaleString('en-US')} ft`);
+  if (placeElevationFt != null) parts.push(`place ${placeElevationFt.toLocaleString('en-US')} ft`);
+  return parts.length ? parts.join(' · ') : undefined;
+}
+
+function gridMeta(
+  result: Baseline,
+  product: string,
+  description: string,
+  office: MountainWfo | null | undefined,
+  placeElevationFt?: number | null,
+): ForecastPanelMeta {
+  return {
+    product,
+    org: gridOrgLabel(office),
+    description,
+    issuedAt: result.issuedAt,
+    verb: 'updated',
+    detail: placeElevationFt != null ? gridElevDetail(result, placeElevationFt) : gridElevDetail(result, null),
+  };
 }
 
 /** Shown in place of the panels when the grid did not load. */
-export function BaselineError({ result }: { result: Baseline }) {
+export function BaselineError({
+  result,
+  office,
+}: {
+  result: Baseline;
+  office: MountainWfo | null | undefined;
+}) {
   if (result.status !== 'error' && result.data) return null;
   return (
-    <CollapsibleSection title="Forecast" subtitle="NWS gridpoint forecast (could not load)">
+    <ForecastCollapsibleSection
+      title="Forecast"
+      meta={gridMeta(result, 'Gridpoint Forecast', 'NWS forecast for this map point', office, null)}
+      subtitleExtra="could not load"
+    >
       <SourceErrorNote label="NWS forecast" href={result.sourceUrl ?? NWS_GRID_BASELINE_DEF.url} />
-    </CollapsibleSection>
+    </ForecastCollapsibleSection>
   );
 }
 
 /** Right now, from the forecast grid (not a measurement). */
 export function ForecastNowPanel({
   result,
+  office,
   placeElevationFt,
   defaultOpen = true,
 }: {
   result: Baseline;
+  office: MountainWfo | null | undefined;
   placeElevationFt: number | null;
   defaultOpen?: boolean;
 }) {
   const data = result.data;
   if (!data) return null;
   return (
-    <CollapsibleSection title="This hour (forecast)" subtitle={gridLine(result, placeElevationFt)} defaultOpen={defaultOpen}>
+    <ForecastCollapsibleSection
+      title="This hour"
+      meta={gridMeta(result, 'Gridpoint Forecast', 'Current hour from the NWS digital forecast grid', office, placeElevationFt)}
+      defaultOpen={defaultOpen}
+    >
       <ReadingGrid>
         <ReadingTile
           label="Temp"
@@ -94,36 +146,51 @@ export function ForecastNowPanel({
         <ReadingTile label="Precip amount" value={qpfLabel(data.quantitativePrecipitation)} sub="This hour" />
         <ReadingTile label="Thunder chance" value={fmtScalar(data.probabilityOfThunderstorm, '%')} sub={data.probabilityOfThunderstorm == null ? 'Not in the forecast' : undefined} />
       </ReadingGrid>
-      <GridReceipt result={result} product="Gridpoint forecast, this hour" />
-    </CollapsibleSection>
+      <GridReceipt result={result} product="Gridpoint forecast, this hour" office={office} />
+    </ForecastCollapsibleSection>
   );
 }
 
 /** The next 48 hours strip, with every hour behind "All hours". */
-export function Next48Panel({ result }: { result: Baseline }) {
+export function Next48Panel({
+  result,
+  office,
+}: {
+  result: Baseline;
+  office: MountainWfo | null | undefined;
+}) {
   const periods = result.data?.hourlyForecast ?? [];
   if (periods.length === 0) return null;
   return (
-    <section className="panel">
-      <h2 className="panel-bar">Next 48 hours</h2>
-      <div className="space-y-3 px-3.5 py-3 sm:px-4">
-        <HourlyStrip periods={periods} />
-        <CollapsibleSection title={`All ${periods.length} hours`} subtitle="Hour by hour, as NWS issues it" defaultOpen={false}>
-          <HourlyTable periods={periods} />
-        </CollapsibleSection>
-        <GridReceipt result={result} product="Hourly forecast, shown in 3-hour steps" />
-      </div>
-    </section>
+    <ForecastOpenPanel
+      title="Next 48 hours"
+      meta={gridMeta(result, 'Hourly Forecast', 'Hour-by-hour temperatures, wind and precip chance from NWS', office)}
+    >
+      <HourlyStrip periods={periods} />
+      <CollapsibleSection title={`All ${periods.length} hours`} subtitle="Full hourly table from NWS" defaultOpen={false}>
+        <HourlyTable periods={periods} />
+      </CollapsibleSection>
+      <GridReceipt result={result} product="Hourly forecast, shown in 3-hour steps" office={office} />
+    </ForecastOpenPanel>
   );
 }
 
 /** 7-day highs and lows, then each named period with its full text. */
-export function SevenDayPanel({ result }: { result: Baseline }) {
+export function SevenDayPanel({
+  result,
+  office,
+}: {
+  result: Baseline;
+  office: MountainWfo | null | undefined;
+}) {
   const daily = result.data?.dailyForecast?.slice(0, 7) ?? [];
   const periods = result.data?.forecastPeriods ?? [];
   if (daily.length === 0 && periods.length === 0) return null;
   return (
-    <CollapsibleSection title="7-day forecast" subtitle="NWS forecast periods, with the forecaster's wording">
+    <ForecastCollapsibleSection
+      title="7-day forecast"
+      meta={gridMeta(result, 'Gridpoint Forecast', "Named periods with the forecaster's short and detailed text", office)}
+    >
       <div className="space-y-3">
         {daily.length ? <DailyList periods={daily} /> : null}
         {periods.length ? <PeriodNarratives periods={periods.slice(0, 4)} /> : null}
@@ -133,8 +200,8 @@ export function SevenDayPanel({ result }: { result: Baseline }) {
           </CollapsibleSection>
         ) : null}
       </div>
-      <GridReceipt result={result} product="7-day forecast" />
-    </CollapsibleSection>
+      <GridReceipt result={result} product="7-day forecast" office={office} />
+    </ForecastCollapsibleSection>
   );
 }
 
@@ -160,11 +227,21 @@ function qpfLabel(inches: number | null | undefined): string {
 }
 
 /** Every grid series NWS publishes for the point (collapsed). */
-export function GridDetailsPanel({ result }: { result: Baseline }) {
+export function GridDetailsPanel({
+  result,
+  office,
+}: {
+  result: Baseline;
+  office: MountainWfo | null | undefined;
+}) {
   const g = result.data?.gridExtras;
   if (!g) return null;
   return (
-    <CollapsibleSection title="Forecast numbers by hour" subtitle="NWS gridpoint data: dewpoint, cloud cover, precip, snow level, snowfall, ice, cloud ceiling" defaultOpen={false}>
+    <ForecastCollapsibleSection
+      title="Forecast numbers by hour"
+      meta={gridMeta(result, 'Digital Forecast Database (NDFD) gridpoint', 'Raw grid time series for this map point', office)}
+      defaultOpen={false}
+    >
       <div className="space-y-3 text-caption">
         <SeriesRow title="Dewpoint (°F)" samples={g.dewpoint} />
         <SeriesRow title="Cloud cover (%)" samples={g.skyCover} />
@@ -175,8 +252,8 @@ export function GridDetailsPanel({ result }: { result: Baseline }) {
         <SeriesRow title="Ice (in)" samples={g.iceAccumulation} />
         <SeriesRow title="Cloud base, ceiling (ft)" samples={g.ceilingHeight} />
       </div>
-      <GridReceipt result={result} product="Gridpoint data" />
-    </CollapsibleSection>
+      <GridReceipt result={result} product="Gridpoint data" office={office} />
+    </ForecastCollapsibleSection>
   );
 }
 

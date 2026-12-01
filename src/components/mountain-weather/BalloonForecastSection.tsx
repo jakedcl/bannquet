@@ -1,7 +1,8 @@
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { ForecastCollapsibleSection } from '@/components/mountain-weather/ForecastPanel';
+import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
 import { NotInIssuanceNote } from '@/components/mountain-weather/NotInIssuanceNote';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
-import { SourceReceipt, shortOrg } from '@/components/mountain-weather/kit';
+import { SourceReceipt } from '@/components/mountain-weather/kit';
 import { tidyLabel } from '@/lib/mountain-weather/format-display';
 import type { BalloonCell, BalloonPlaceSlice, BalloonRow } from '@/lib/mountain-weather/balloon-types';
 import { defaultResumeHint } from '@/lib/mountain-weather/parse/seasonal-off';
@@ -37,41 +38,51 @@ function formatCell(cell: BalloonCell, row: BalloonRow): string {
   return String(cell);
 }
 
+function balloonMeta(result: SourceResult<BalloonPlaceSlice>, detail?: string): ForecastPanelMeta {
+  return {
+    product: 'Hot Air Balloon Forecast',
+    org: NWS_BTV_BALLOON_DEF.org,
+    description: 'Ridge-level wind forecast for pilots, not a surface measurement',
+    issuedAt: result.issuedAt,
+    verb: 'issued',
+    detail,
+  };
+}
+
 export function BalloonForecastSection({ result }: { result: SourceResult<BalloonPlaceSlice> | null }) {
   if (!result) return null;
   const def = NWS_BTV_BALLOON_DEF;
 
   if (result.status === 'not-in-issuance') {
     return (
-      <CollapsibleSection title="Winds aloft" subtitle={`Hot Air Balloon Forecast · ${shortOrg(def.org)} · not in this issue`}>
+      <ForecastCollapsibleSection title="Winds aloft" meta={balloonMeta(result, 'Not in this issue')}>
         <NotInIssuanceNote
           label="Ridge / balloon wind forecast"
           href={result.sourceUrl ?? def.url}
           latestIssuanceEt={formatEt(result.issuedAt)}
         />
         <SourceReceipt org={def.org} product="Hot Air Balloon Forecast" at={result.issuedAt} status={result.status} href={result.sourceUrl ?? def.url} />
-      </CollapsibleSection>
+      </ForecastCollapsibleSection>
     );
   }
 
   if (result.status === 'error' || !result.data) {
     return (
-      <CollapsibleSection title="Winds aloft" subtitle="Hot Air Balloon Forecast (could not load)">
+      <ForecastCollapsibleSection title="Winds aloft" meta={balloonMeta(result)} subtitleExtra="could not load">
         <SourceErrorNote label="Balloon wind forecast" href={result.sourceUrl ?? def.url} />
         <SourceReceipt org={def.org} product="Hot Air Balloon Forecast" status="error" href={result.sourceUrl ?? def.url} />
-      </CollapsibleSection>
+      </ForecastCollapsibleSection>
     );
   }
 
   const { region, regionMatch, nearbyLabel, matchedRegionTitle } = result.data;
   const seasonal = result.status === 'seasonal-off';
+  const detail = [tidyLabel(matchedRegionTitle ?? region.regionTitle), nearbyLabel, seasonal ? 'off season' : null]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <CollapsibleSection
-      title="Winds aloft"
-      subtitle={`Ridge and Hot Air Balloon Forecast · ${shortOrg(def.org)} · ${tidyLabel(matchedRegionTitle ?? region.regionTitle)}${nearbyLabel ? ` · ${nearbyLabel}` : ''}${seasonal ? ' · off season' : ''}`}
-      defaultOpen={false}
-    >
+    <ForecastCollapsibleSection title="Winds aloft" meta={balloonMeta(result, detail || undefined)} defaultOpen={false}>
       <div className="space-y-3 text-sm">
         <p className="text-xs text-ink">
           Wind speed and direction above the ground, from the forecast for balloon pilots.{' '}
@@ -156,6 +167,6 @@ export function BalloonForecastSection({ result }: { result: SourceResult<Balloo
           href={result.sourceUrl}
         />
       </div>
-    </CollapsibleSection>
+    </ForecastCollapsibleSection>
   );
 }

@@ -12,7 +12,10 @@ import {
   type GlancePeriod,
 } from '@/lib/weather-glance';
 
-const SUMMARY_WINDOW = 'next 48 hours';
+/** Precip, wind, and phrase on hub glances use `inForecastWindow` (48 h) in weather-glance. */
+export const HUB_GLANCE_PRECIP_WIND_WINDOW_LABEL = 'Next 48 hours';
+
+const SUMMARY_WINDOW = HUB_GLANCE_PRECIP_WIND_WINDOW_LABEL;
 
 export type HubGlance = {
   title: string;
@@ -86,6 +89,29 @@ function periodsFromForecastPeriods(data: BaselineForecast): GlancePeriod[] {
       icon: period.icon ?? null,
     }];
   }).slice(0, 8);
+}
+
+/** High / low on hub rows come from NWS daily day-night, not max/min temperature in 48 h. */
+export function hubGlanceHighLowUses48hWindow(): boolean {
+  return false;
+}
+
+/**
+ * One-line list intro when every row shares the same precip/wind window label.
+ * Returns null if any row differs — those rows keep their own label.
+ */
+export function weatherGlanceListWindowBanner(items: Pick<HubGlance, 'windowLabel'>[]): string | null {
+  if (items.length === 0) return null;
+  const labels = items.map((item) => item.windowLabel?.trim()).filter((label): label is string => Boolean(label));
+  if (labels.length !== items.length) return null;
+  const unique = new Set(labels.map((label) => label.toLowerCase()));
+  if (unique.size !== 1) return null;
+  const only = [...unique][0];
+  if (only !== SUMMARY_WINDOW.toLowerCase()) return null;
+  const highLowPart = hubGlanceHighLowUses48hWindow()
+    ? ' High and low in the column use the same window.'
+    : '';
+  return `Next 48 hours: highest precip chance and peak sustained wind in this window.${highLowPart}`;
 }
 
 export function hubGlanceFromBaseline(
