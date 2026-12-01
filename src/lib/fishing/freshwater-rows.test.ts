@@ -73,6 +73,7 @@ test('all states and all types share one list, with links where a state has no t
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    ctDeep: [],
     ma: [],
     paPfbc: [],
     parking: [],
@@ -112,16 +113,55 @@ test('all states and all types share one list, with links where a state has no t
   assert.equal(freshwaterLayout('pa', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'lakes'), 'Lake')
   assert.equal(freshwaterLayout('me', 'stocking'), 'Stocking')
+  assert.equal(freshwaterLayout('ct', 'rivers'), 'summary')
+})
+
+test('Connecticut GIS rows replace stocking PDF link when loaded', () => {
+  const ctStream: import('@/lib/fishing/ct-waters-deep').CtDashboardRow = {
+    id: 'ctf-stocked_stream-99',
+    kind: 'stocking_stream',
+    name: 'Housatonic River',
+    county: 'Litchfield',
+    town: 'Cornwall',
+    lat: 41.8,
+    lon: -73.35,
+    sourceHref: 'https://portal.ct.gov/deep/fishing',
+    stockingInfo: 'Last stocked Mar 1, 2026 (per DEEP data)',
+    regsText: null,
+    status: 'Last stocked Mar 1, 2026',
+    description: null,
+    accessType: null,
+    launch: null,
+    when: 'Mar 1, 2026',
+    species: 'Trout',
+  }
+  const listing = assembleFreshwaterRows('ct', 'stocking', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    ctDeep: [ctStream],
+    ma: [],
+    paPfbc: [],
+    parking: [],
+    vt: [],
+    stockingYear: null,
+  })
+  assert.equal(listing.rows.length, 1)
+  assert.equal(listing.rows[0]?.kind, 'Stocking')
+  assert.equal(listing.rows[0]?.lat, 41.8)
+  assert.equal(listing.rows.some((row) => row.linkOnly), false)
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], ma: [], paPfbc: [], parking: [], vt: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], ctDeep: [], ma: [], paPfbc: [], parking: [], vt: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], ma: [], paPfbc: [], parking: [], vt: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], ctDeep: [], ma: [], paPfbc: [], parking: [], vt: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
 })
@@ -153,6 +193,7 @@ test('Pennsylvania PFBC rows appear on state filters and drop link-only stocking
     nyStocking: [],
     meStocking: [],
     nyDec: [],
+    ctDeep: [],
     ma: [],
     paPfbc: [paRow],
     parking: [],
@@ -175,6 +216,7 @@ test('a chosen state and type leave the other lists out', () => {
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    ctDeep: [],
     ma: [],
     paPfbc: [],
     parking: [],
@@ -208,6 +250,7 @@ test('map points come from the water itself or one same-state name match', () =>
     ],
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
+    ctDeep: [],
     ma: [],
     paPfbc: [],
     parking: [],

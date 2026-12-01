@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  buildCtWaterRows,
   buildLakeRows,
   buildNyDecWaterRows,
   buildNyStockingRows,
   FISHING_WATER_TYPE_LABEL,
 } from '@/lib/fishing/fishing-waters'
+import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { ActualStocking } from '@/lib/fishing/stocking'
@@ -71,6 +73,31 @@ test('DEC dashboard rows map stocking and regulation text', () => {
   assert.equal(row.stockingInfo, 'Stocked: Spring, 2,400 brown trout')
   assert.equal(row.regsText, 'Artificial lures only')
   assert.equal(row.type, 'trout_stream')
+})
+
+test('CT coastal rows use coastal_access type with coordinates', () => {
+  const coastal: CtDashboardRow = {
+    id: 'ctf-coastal_access-2',
+    kind: 'coastal_access',
+    name: 'Hammonasset',
+    county: null,
+    town: 'Madison',
+    lat: 41.27,
+    lon: -72.52,
+    sourceHref: 'https://portal.ct.gov/deep/fishing',
+    stockingInfo: null,
+    regsText: null,
+    status: 'Fee: Yes',
+    description: 'Madison, CT',
+    accessType: 'Coastal public access',
+    launch: null,
+    when: null,
+    species: null,
+  }
+  const [row] = buildCtWaterRows([coastal])
+  assert.equal(row.type, 'coastal_access')
+  assert.equal(FISHING_WATER_TYPE_LABEL.coastal_access, 'Coastal access')
+  assert.equal(row.lon, -72.52)
 })
 
 test('geometry helper picks midpoint on a line', () => {
