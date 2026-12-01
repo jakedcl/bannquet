@@ -33,7 +33,7 @@ import { syncBackcountryMapLayer } from '@/lib/map-layers/backcountry';
 import { syncFishingMapLayer } from '@/lib/map-layers/fishing';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
 import {
-  ensureUsgsRasterOnMap,
+  applyBasemapOnMap,
   hybridBasemapWithoutLabels,
   styleForBasemap,
   topoRasterOnlyStyle,
@@ -434,6 +434,7 @@ export function ExploreCanvas(props: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const readyRef = useRef(false);
+  const persistentStyleRef = useRef(false);
   const markersRef = useRef(new Map<string, Marker>());
   const scrubMarkerRef = useRef<Marker | null>(null);
   const gestureRef = useRef(false);
@@ -528,7 +529,7 @@ export function ExploreCanvas(props: Props) {
       const p = latest.current;
       if (isBootPlaceholderStyle(map)) return;
       try {
-        ensureUsgsRasterOnMap(map, p.basemap);
+        applyBasemapOnMap(map, p.basemap);
       } catch {
         /* basemap layers optional until raster is added */
       }
@@ -564,7 +565,7 @@ export function ExploreCanvas(props: Props) {
       syncAttribution(map, p.basemap, p.threeD);
       map.once('idle', () => {
         try {
-          ensureUsgsRasterOnMap(map, latest.current.basemap);
+          applyBasemapOnMap(map, latest.current.basemap);
           syncFishingMapLayer(map, latest.current.basemap === 'fishing', {
             origin: window.location.origin,
             places: latest.current.fishingPlaces,
@@ -685,27 +686,58 @@ export function ExploreCanvas(props: Props) {
 
   }, []);
 
-  // Basemap.
+  // Basemap — setStyle once after init; later switches only toggle raster stacks.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     let cancelled = false;
-    void basemapStyle(basemap).then((style) => {
-      if (cancelled || !mapRef.current) return;
-      readyRef.current = false;
-      latest.current.onMap?.(map, false);
-      map.setStyle(style, { diff: false });
-      if (basemap === 'hybrid') {
-        map.once('style.load', () => {
-          if (cancelled || !mapRef.current) return;
-          try {
-            applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleCache.get('hybrid') ?? null);
-          } catch {
-            /* overlays optional */
-          }
-        });
+
+    const runHybridOverlays = () => {
+      if (latest.current.basemap !== 'hybrid') return;
+      try {
+        applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleCache.get('hybrid') ?? null);
+      } catch {
+        /* overlays optional */
       }
+    };
+
+    if (!persistentStyleRef.current) {
+      void basemapStyle(basemap).then((style) => {
+        if (cancelled || !mapRef.current) return;
+        readyRef.current = false;
+        latest.current.onMap?.(map, false);
+        map.setStyle(style, { diff: false });
+        persistentStyleRef.current = true;
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    try {
+      applyBasemapOnMap(map, basemap);
+    } catch {
+      /* optional */
+    }
+    syncAttribution(map, basemap, latest.current.threeD);
+    runHybridOverlays();
+    map.once('idle', () => {
+      if (cancelled || !mapRef.current) return;
+      try {
+        applyBasemapOnMap(map, latest.current.basemap);
+        syncFishingMapLayer(map, latest.current.basemap === 'fishing', {
+          origin: window.location.origin,
+          places: latest.current.fishingPlaces,
+          parking: latest.current.fishingParking,
+        });
+        syncBackcountryMapLayer(map, latest.current.basemap === 'backcountry', window.location.origin);
+      } catch {
+        /* optional */
+      }
+      syncAttribution(map, latest.current.basemap, latest.current.threeD);
+      runHybridOverlays();
     });
+
     return () => {
       cancelled = true;
     };
