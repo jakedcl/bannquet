@@ -4,8 +4,6 @@
 import { performance } from 'node:perf_hooks';
 import { fetchNhDashboardRows } from '../../src/lib/fishing/nh-waters.ts';
 import { fetchRiDashboardRows } from '../../src/lib/fishing/ri-waters-dem.ts';
-import { fetchNhDashboardRows } from '../../src/lib/fishing/nh-waters.ts';
-import { fetchRiDashboardRows } from '../../src/lib/fishing/ri-waters-dem.ts';
 
 /** State GIS endpoints with exported fetch helpers (others use the same pattern behind unstable_cache). */
 const jobs = [
