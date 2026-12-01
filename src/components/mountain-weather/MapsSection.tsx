@@ -3,7 +3,7 @@ import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { ImageCaption, SourceReceipt } from '@/components/mountain-weather/kit';
 import { MapImageGrid } from '@/components/mountain-weather/MapImageGrid';
 import { MapRemoteImage } from '@/components/mountain-weather/MapRemoteImage';
-import { MountainWeatherPlacesMap } from '@/components/mountain-weather/MountainWeatherPlacesMap';
+import { MountainWeatherPlacesMap } from '@/components/mountain-weather/MountainWeatherPlacesMapLazy';
 import { OfficialMapsPanel } from '@/components/mountain-weather/OfficialMapsPanel';
 import type { MapsSectionProps } from '@/lib/mountain-weather/map-types';
 import { NWS_ALERTS_MAP_URL } from '@/lib/mountain-weather/read-place-maps';

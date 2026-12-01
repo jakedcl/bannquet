@@ -44,7 +44,7 @@ async function loadSummits(): Promise<HubGlance[]> {
 async function loadLatest(viewerId: string | null) {
   if (!isDatabaseConfigured()) return { feed: [], photos: [] as GalleryPhoto[] };
   try {
-    const [peek, gallery] = await Promise.all([loadMapFeedPeek(8), listGalleryPhotos({ handle: null, before: null })]);
+    const [peek, gallery] = await Promise.all([loadMapFeedPeek(8, viewerId), listGalleryPhotos({ handle: null, before: null })]);
     const feed = peek.slice(0, 3).map((row) => ({
       id: row.id,
       href: row.href,

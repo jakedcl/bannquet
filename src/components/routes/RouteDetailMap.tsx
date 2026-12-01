@@ -1,8 +1,10 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Map as MlMap } from 'maplibre-gl';
-import GroupMap from '@/components/map/GroupMap';
+
+const GroupMap = dynamic(() => import('@/components/map/GroupMap'), { ssr: false });
 import { ReplayControls } from '@/components/routes/ReplayControls';
 import { routeReplayActivity } from '@/lib/route-replay/activity';
 import { enableReplayThreeD } from '@/lib/route-replay/replay-three-d';

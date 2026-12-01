@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { hydrateSaltwaterWireRows, saltwaterSearchHaystack } from '@/lib/fishing/saltwater-board-query';
 import type { SaltwaterRow, SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
 
 const DASH = '—';
@@ -73,7 +74,7 @@ export function SaltwaterBoard({ state }: { state: SaltwaterStateFilter }) {
       })
       .then((body) => {
         if (cancelled) return;
-        setRows(body.rows);
+        setRows(hydrateSaltwaterWireRows(body.rows));
         setProblems(body.problems);
         setStatus('ready');
       })
@@ -95,7 +96,8 @@ export function SaltwaterBoard({ state }: { state: SaltwaterStateFilter }) {
     return rows.filter((row) => {
       if (kind !== 'all' && row.kind !== kind) return false;
       if (!needle) return true;
-      return row.search.includes(needle);
+      const haystack = row.search || saltwaterSearchHaystack(row);
+      return haystack.includes(needle);
     });
   }, [kind, query, rows]);
 

@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
 import { describeStation, type StationSource, type StationTag } from '@/lib/mountain-weather/stations';
 
@@ -122,8 +123,16 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   return out;
 }
 
+const STATIONS_REPORT_SECONDS = 300;
+
+const loadCachedMountainConditionsReport = unstable_cache(
+  () => loadMountainConditionsReport(),
+  ['mwx-stations-report-v1'],
+  { revalidate: STATIONS_REPORT_SECONDS, tags: ['weather-stations'] },
+);
+
 export async function loadWeatherExtremes(): Promise<ExtremeReport> {
-  const report = await loadMountainConditionsReport();
+  const report = await loadCachedMountainConditionsReport();
   const stations: ExtremeStation[] = report.stations.map((s) => ({
     source: s.source,
     sourceUrl: s.sourceUrl,

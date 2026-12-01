@@ -166,9 +166,11 @@ export type MapFeedPeekRow = {
   pinLabel: string | null;
 };
 
-/** Recent routes and pins for home/community previews — no GeoJSON. */
-export async function loadMapFeedPeek(limit = 12): Promise<MapFeedPeekRow[]> {
+const FEED_PEEK_CACHE_LIMIT = 24;
+
+async function selectMapFeedPeekUncached(limit: number): Promise<MapFeedPeekRow[]> {
   if (!isDatabaseConfigured()) return [];
+  const cap = Math.min(Math.max(limit, 1), 50);
   const db = getDb();
   const result = await db.execute(sql`
     (
@@ -181,7 +183,7 @@ export async function loadMapFeedPeek(limit = 12): Promise<MapFeedPeekRow[]> {
       left join users u on u.id = t.user_id
       where t.line is not null
       order by coalesce(t.started_at, t.created_at) desc
-      limit ${limit}
+      limit ${cap}
     )
     union all
     (
@@ -194,7 +196,7 @@ export async function loadMapFeedPeek(limit = 12): Promise<MapFeedPeekRow[]> {
       left join users u on u.id = p.created_by
       where p.point is not null
       order by p.visited_on desc nulls last, p.created_at desc
-      limit ${limit}
+      limit ${cap}
     )
   `);
   return asRows(result)
@@ -202,7 +204,7 @@ export async function loadMapFeedPeek(limit = 12): Promise<MapFeedPeekRow[]> {
       id: text(row.id) ?? '',
       href: text(row.href) ?? '',
       title: text(row.kind) === 'pin'
-        ? (text(row.title) ?? 'Pin')
+        ? (text(row.raw_title) ?? text(row.title) ?? 'Pin')
         : routeTitle(text(row.raw_title) ?? ''),
       who: text(row.who) ?? 'Friend',
       date: text(row.trip_date),
@@ -211,7 +213,26 @@ export async function loadMapFeedPeek(limit = 12): Promise<MapFeedPeekRow[]> {
     }))
     .filter((row) => row.id && row.href)
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
-    .slice(0, limit);
+    .slice(0, cap);
+}
+
+const loadCachedMapFeedPeek = unstable_cache(
+  () => selectMapFeedPeekUncached(FEED_PEEK_CACHE_LIMIT),
+  ['map-feed-peek-v2'],
+  { tags: [MAP_TAG] },
+);
+
+/** Recent routes and pins for home/community previews — no GeoJSON lines or photo pins. */
+export async function loadMapFeedPeek(limit = 12, viewerId: string | null = null): Promise<MapFeedPeekRow[]> {
+  if (!isDatabaseConfigured()) return [];
+  if (viewerId && await viewerOwnsHiddenEnds(viewerId)) {
+    return selectMapFeedPeekUncached(limit);
+  }
+  if (limit <= FEED_PEEK_CACHE_LIMIT) {
+    const rows = await loadCachedMapFeedPeek();
+    return rows.slice(0, limit);
+  }
+  return selectMapFeedPeekUncached(limit);
 }
 
 /** Only what sits within `radiusM` of the anchor, for the small map on an item page. */

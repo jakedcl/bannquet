@@ -102,23 +102,29 @@ export type SaltwaterGisLoad = {
   problems: string[]
 }
 
-async function fetchSaltwaterGis(): Promise<SaltwaterGisLoad> {
+export async function fetchSaltwaterGis(): Promise<SaltwaterGisLoad> {
   const ids: FishingGisSourceId[] = ['nj', 'ct', 'ri', 'me', 'ma']
   const problems: string[] = []
   const featureById = new Map<string, SaltwaterGisFeature>()
   const counts: Partial<Record<FishingGisSourceId, number>> = {}
 
-  for (const id of ids) {
-    try {
-      const rows = await loadSourceFeatures(id)
-      counts[id] = rows.length
-      for (const feature of rows) {
-        const key = String(feature.id ?? feature.properties.objectId)
-        featureById.set(key, feature)
+  const loaded = await Promise.all(
+    ids.map(async (id) => {
+      try {
+        const rows = await loadSourceFeatures(id)
+        return { id, ok: true as const, rows }
+      } catch (error) {
+        console.error('Saltwater GIS did not load', id, error)
+        problems.push(`${FISHING_STATE_ATTRIBUTION[id]} data is unavailable.`)
+        return { id, ok: false as const, rows: [] as SaltwaterGisFeature[] }
       }
-    } catch (error) {
-      console.error('Saltwater GIS did not load', id, error)
-      problems.push(`${FISHING_STATE_ATTRIBUTION[id]} data is unavailable.`)
+    }),
+  )
+  for (const { id, rows } of loaded) {
+    counts[id] = rows.length
+    for (const feature of rows) {
+      const key = String(feature.id ?? feature.properties.objectId)
+      featureById.set(key, feature)
     }
   }
 
@@ -150,6 +156,6 @@ async function fetchSaltwaterGis(): Promise<SaltwaterGisLoad> {
   return { features: [...featureById.values()], sourceNotes, problems }
 }
 
-export const loadSaltwaterGisFeatures = unstable_cache(fetchSaltwaterGis, ['saltwater-waters-gis-v1'], {
+export const loadSaltwaterGisFeatures = unstable_cache(fetchSaltwaterGis, ['saltwater-waters-gis-v2'], {
   revalidate: 6 * 3600,
 })
