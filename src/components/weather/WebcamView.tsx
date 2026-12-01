@@ -1,23 +1,28 @@
 import Link from 'next/link';
 import { Card } from '@/components/hub/Card';
 import { Tag } from '@/components/hub/Button';
-import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
-import { SourceReceipt } from '@/components/mountain-weather/kit';
+import { WebcamEmbedContent } from '@/components/weather/WebcamEmbedContent';
 import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
+import { parseNysmCamSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import { readAscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
-import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { findStation } from '@/lib/mountain-weather/station-directory';
 import type { WebcamDef } from '@/lib/mountain-weather/webcams';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
-import { webcamTermsLabel } from '@/lib/mountain-weather/webcams';
+
+async function loadMedia(webcam: WebcamDef) {
+  if (webcam.sourceId === 'uasrc-whiteface-timelapse' && webcam.presentation === 'embed-mp4') {
+    return readAscrWhitefaceTimelapse();
+  }
+  const stid = parseNysmCamSourceId(webcam.sourceId);
+  if (stid && webcam.presentation === 'embed-image') return readNysmCam(stid);
+  return null;
+}
 
 export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
-  const media =
-    webcam.sourceId === 'uasrc-whiteface-timelapse' && webcam.presentation === 'embed-mp4'
-      ? await readAscrWhitefaceTimelapse()
-      : null;
+  const media = await loadMedia(webcam);
+  const embedded = webcam.presentation !== 'link';
 
   return (
     <div className="space-y-5">
@@ -39,39 +44,20 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
             </>
           ) : null}
         </p>
-        <p className="mt-2 text-sm text-ink-2">
-          License on Bannquet: <span className="text-ink">{webcamTermsLabel(webcam.terms)}</span>
-          {webcam.termsNote ? ` — ${webcam.termsNote}` : ''}
-        </p>
         <p className="mt-3 text-sm">{webcam.about}</p>
       </Card>
 
-      {webcam.presentation === 'embed-mp4' && media ? (
+      {embedded ? (
         <Card title="Live view">
-          {media.status === 'error' || !media.data ? (
-            <SourceErrorNote label={webcam.name} href={media.sourceUrl ?? ASRC_WHITEFACE_TIMELAPSE_DEF.url} />
-          ) : (
-            <>
-              <video className="max-h-96 w-full well bg-black" controls playsInline preload="metadata" src={media.data.mp4Url}>
-                Timelapse MP4
-              </video>
-              <SourceReceipt
-                org={ASRC_WHITEFACE_TIMELAPSE_DEF.org}
-                product={webcam.name}
-                at={media.issuedAt}
-                verb="updated"
-                status={media.status}
-                expectedEveryHours={ASRC_WHITEFACE_TIMELAPSE_DEF.expectedEveryHours}
-                href={media.sourceUrl}
-              />
-            </>
-          )}
+          <WebcamEmbedContent webcam={webcam} media={media} />
+          <p className="mt-3 text-sm">
+            <a href={webcam.viewUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
+              Full camera page on {webcam.operator}&apos;s site ›
+            </a>
+          </p>
         </Card>
       ) : (
         <Card title="View">
-          <p className="text-sm">
-            Bannquet links to this camera on the operator&apos;s site; it does not embed the image here.
-          </p>
           <p className="mt-3 text-sm">
             <a href={webcam.viewUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
               Open {webcam.name} ›

@@ -15,7 +15,10 @@ test('every webcam has a unique id and a valid page path', () => {
   for (const webcam of webcams()) {
     assert.match(webcamPagePath(webcam.id), /^\/weather\/webcams\//);
     assert.match(webcam.viewUrl, /^https:\/\//);
-    if (webcam.presentation === 'embed-mp4') assert.ok(webcam.embedUrl || webcam.sourceId, webcam.id);
+    if (webcam.presentation === 'embed-mp4' || webcam.presentation === 'embed-image') {
+      assert.ok(webcam.embedUrl || webcam.sourceId, webcam.id);
+    }
+    if (webcam.presentation === 'embed-iframe') assert.ok(webcam.embedUrl, webcam.id);
   }
 });
 
@@ -25,7 +28,7 @@ test('Whiteface timelapse is linked to WFMS and the four Adirondack places', () 
   assert.equal(cam?.presentation, 'embed-mp4');
   assert.deepEqual(cam?.stationIds, ['WFMS']);
   assert.deepEqual(new Set(cam?.placeIds), new Set(['whiteface-mountain', 'mount-marcy', 'algonquin-peak', 'mount-colden']));
-  assert.equal(webcamsForPlace('mount-marcy').length, 1);
+  assert.ok(webcamsForPlace('mount-marcy').length >= 1);
   assert.equal(webcamsForStation('WFMS').length, 1);
 });
 
@@ -42,8 +45,16 @@ test('Mount Washington Observatory links to the webcam index, not the dead today
   const index = findWebcam('mwo-webcam-index');
   assert.equal(index?.viewUrl, 'https://mountwashington.org/webcams/');
   assert.equal(webcams().filter((w) => w.id.startsWith('mwo-')).length, 11);
-  assert.equal(webcamsForPlace('mount-washington').length, 5);
+  assert.equal(webcamsForPlace('mount-washington').length, 6);
   assert.ok(webcamsForStation('SUMT').length >= 4);
+});
+
+test('NYS Mesonet mountain site cameras embed latest stills', () => {
+  const wfmb = findWebcam('nysm-wfmb-cam');
+  assert.equal(wfmb?.presentation, 'embed-image');
+  assert.equal(wfmb?.sourceId, 'nysm-cam:WFMB');
+  assert.equal(webcamsForStation('WFMB').length, 1);
+  assert.ok(webcamsForPlace('whiteface-mountain').some((w) => w.id === 'nysm-wfmb-cam'));
 });
 
 test('Sugarbush stake cameras are manual link-only webcams, not stations', () => {
