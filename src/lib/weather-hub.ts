@@ -5,7 +5,11 @@ import {
   summitOfSection,
   type MountainSection,
 } from '@/lib/mountain-weather/places';
-import { hubGlanceFromBaseline, type HubGlance } from '@/lib/mountain-weather/hub-glance';
+import {
+  HUB_GLANCE_PRECIP_WIND_WINDOW_LABEL,
+  hubGlanceFromBaseline,
+  type HubGlance,
+} from '@/lib/mountain-weather/hub-glance';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
@@ -55,7 +59,7 @@ async function loadSectionGlance(
       low: null,
       precip: null,
       wind: null,
-      windowLabel: 'Next 48 hours',
+      windowLabel: HUB_GLANCE_PRECIP_WIND_WINDOW_LABEL,
       phrase: 'Forecast unavailable',
       alert: null,
       representativeNote: null,
@@ -121,6 +125,7 @@ export type PlaceForecastRow = {
   state: MountainStateCode;
   section: string;
   elevationFt: number | null;
+  office: string;
   /** NWS grid forecast issuance time (same `issuedAt` as place Forecast tab receipts). */
   issuedAt: string | null;
 };
@@ -136,6 +141,7 @@ export async function loadAllPlaceForecasts(now = new Date()): Promise<PlaceFore
       state: place.state,
       section: place.sectionTitle,
       elevationFt: place.elevationFt,
+      office: place.office,
       issuedAt: result.issuedAt,
     };
   });

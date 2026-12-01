@@ -57,6 +57,7 @@ import { readPlaceSky } from '@/lib/mountain-weather/read-place-sky';
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { USNO_API_TWILIGHT_NOTE } from '@/lib/mountain-weather/read-place-sky';
 import { formatClock12 } from '@/lib/mountain-weather/format-display';
+import { ForecastTabIntro } from '@/components/mountain-weather/ForecastPanel';
 
 export const dynamic = 'force-dynamic';
 
@@ -150,6 +151,7 @@ export default async function MountainPlacePage({
         <Stream label="Avalanche status" data={avalanche}>
           {(avalanche) => <AvalancheStatus data={avalanche} snowHref={tabHref('snow')} onlyIssued />}
         </Stream>
+        {tab === 'forecast' ? <ForecastTabIntro /> : null}
         <Stream label="Sunrise and sunset" data={sky}>
           {(sky) => {
             const today = sky.days[0];
@@ -180,10 +182,10 @@ export default async function MountainPlacePage({
             <Stream label="Forecast" data={baseline}>
               {(baseline) => (
                 <>
-                  <BaselineError result={baseline} />
-                  <ForecastNowPanel result={baseline} placeElevationFt={place.elevationFt} defaultOpen={false} />
-                  <Next48Panel result={baseline} />
-                  <SevenDayPanel result={baseline} />
+                  <BaselineError result={baseline} office={place.office} />
+                  <ForecastNowPanel result={baseline} office={place.office} placeElevationFt={place.elevationFt} defaultOpen={false} />
+                  <Next48Panel result={baseline} office={place.office} />
+                  <SevenDayPanel result={baseline} office={place.office} />
                 </>
               )}
             </Stream>
@@ -203,7 +205,7 @@ export default async function MountainPlacePage({
               {(bulletins) => <BulletinsSection bundle={bulletins} />}
             </Stream>
             <Stream label="Grid details" data={baseline}>
-              {(baseline) => <GridDetailsPanel result={baseline} />}
+              {(baseline) => <GridDetailsPanel result={baseline} office={place.office} />}
             </Stream>
             <Stream label="Winds aloft" data={balloon}>
               {(balloon) => <BalloonForecastSection result={balloon} />}

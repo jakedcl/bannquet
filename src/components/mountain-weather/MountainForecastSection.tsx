@@ -1,6 +1,8 @@
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { ForecastCollapsibleSection } from '@/components/mountain-weather/ForecastPanel';
+import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
-import { SourceReceipt, shortOrg } from '@/components/mountain-weather/kit';
+import { SourceReceipt } from '@/components/mountain-weather/kit';
 import { tidyLabel } from '@/lib/mountain-weather/format-display';
 import { buildMtnDisplay, fmtMtnAmount, fmtMtnLightning } from '@/lib/mountain-weather/mtn-display';
 import type { MtnPointBundle } from '@/lib/mountain-weather/mtn-point-types';
@@ -11,13 +13,6 @@ import {
   NWS_MTN_BTV_ENHANCED_DEF,
   NWS_MTN_BTV_STANDARD_DEF,
 } from '@/lib/mountain-weather/registry';
-
-function sourceLabel(office: 'BTV' | 'ALY'): { org: string } {
-  if (office === 'BTV') {
-    return { org: `${NWS_MTN_BTV_ENHANCED_DEF.org} mountain point` };
-  }
-  return { org: `${NWS_MTN_ALY_ENHANCED_DEF.org} mountain point` };
-}
 
 function fmtNum(value: number | null | undefined, suffix = ''): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
@@ -88,16 +83,33 @@ export function MountainForecastSection({
 }) {
   if (!result) return null;
 
-  const source = result.data ? sourceLabel(result.data.office) : null;
+  const mtnPanelMeta = (detail?: string): ForecastPanelMeta => {
+    const office = result.data?.office;
+    const org =
+      office === 'BTV'
+        ? NWS_MTN_BTV_ENHANCED_DEF.org
+        : office === 'ALY'
+          ? NWS_MTN_ALY_ENHANCED_DEF.org
+          : 'National Weather Service';
+    return {
+      product: `Mountain Point Forecast (${result.data?.enhanced ? 'enhanced' : 'standard'})`,
+      org,
+      description: 'Hour-by-hour mountain table and forecaster narratives',
+      issuedAt: result.issuedAt,
+      verb: 'updated',
+      detail,
+    };
+  };
 
   if (result.status === 'error' || !result.data) {
     return (
-      <CollapsibleSection
+      <ForecastCollapsibleSection
         title="Mountain forecast, hour by hour"
-        subtitle="Mountain Point Forecast (could not load)"
+        meta={mtnPanelMeta()}
+        subtitleExtra="could not load"
       >
         <SourceErrorNote label="Mountain forecast" href={result.sourceUrl ?? NWS_MTN_BTV_STANDARD_DEF.url} />
-      </CollapsibleSection>
+      </ForecastCollapsibleSection>
     );
   }
 
@@ -106,11 +118,12 @@ export function MountainForecastSection({
   const { meta, hourly, snowIce } = display;
   const elev =
     meta.nwsElevationFt !== null ? `${meta.nwsElevationFt.toLocaleString('en-US')} ft` : null;
+  const locationDetail = [tidyLabel(data.loc), elev].filter(Boolean).join(' · ');
 
   return (
-    <CollapsibleSection
+    <ForecastCollapsibleSection
       title="Mountain forecast, hour by hour"
-      subtitle={`Mountain Point Forecast (${data.enhanced ? 'enhanced' : 'standard'}) · ${shortOrg(source?.org ?? '')} · ${tidyLabel(data.loc)}${elev ? ` · ${elev}` : ''}`}
+      meta={mtnPanelMeta(locationDetail || undefined)}
       defaultOpen
     >
       <div className="space-y-4 text-sm">
@@ -157,7 +170,7 @@ export function MountainForecastSection({
           href={result.sourceUrl}
         />
       </div>
-    </CollapsibleSection>
+    </ForecastCollapsibleSection>
   );
 }
 

@@ -58,7 +58,7 @@ export default async function MountainStatePage({ params }: { params: Promise<{ 
         <ScopeBulletinsSection bundles={bulletins} />
         <Card title="Places by section" padded={false}>
           <p className="border-b border-hairline bg-surface-cream px-3.5 py-2 text-caption text-ink-2">
-            NWS forecasts for each place. Open a place for hourly detail and nearby measured conditions.
+            NWS Gridpoint Forecast for each place (predictions, not live readings). Open a place for hourly detail and nearby measured conditions.
           </p>
           {sections.map((group) => (
             <section key={group.sectionId} className="min-w-0 border-b border-hairline last:border-b-0">

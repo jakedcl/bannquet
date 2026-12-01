@@ -1,7 +1,8 @@
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { ForecastCollapsibleSection } from '@/components/mountain-weather/ForecastPanel';
+import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
 import { NotInIssuanceNote } from '@/components/mountain-weather/NotInIssuanceNote';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
-import { SourceReceipt, shortOrg } from '@/components/mountain-weather/kit';
+import { SourceReceipt } from '@/components/mountain-weather/kit';
 import { tidyLabel } from '@/lib/mountain-weather/format-display';
 import type { AllLocationsPlaceSlice } from '@/lib/mountain-weather/all-locations-types';
 import { defaultResumeHint } from '@/lib/mountain-weather/parse/seasonal-off';
@@ -29,43 +30,59 @@ function formatEt(value: string | null): string {
   });
 }
 
+function allLocationsMeta(
+  result: SourceResult<AllLocationsPlaceSlice>,
+  def: (typeof OFFICE_DEF)[keyof typeof OFFICE_DEF] | null,
+  detail?: string,
+): ForecastPanelMeta {
+  return {
+    product: 'allLocations map narrative',
+    org: def?.org ?? 'National Weather Service',
+    description: 'Forecaster-written mountain text from the office map file',
+    issuedAt: result.issuedAt,
+    verb: 'updated',
+    detail,
+  };
+}
+
 function AllLocationsBlock({ result }: { result: SourceResult<AllLocationsPlaceSlice> }) {
   const def = result.data ? OFFICE_DEF[result.data.office] : null;
-  const stale = result.status === 'stale' ? ' · stale' : '';
   const seasonal = result.status === 'seasonal-off';
 
   if (result.status === 'not-in-issuance') {
     return (
-      <CollapsibleSection
+      <ForecastCollapsibleSection
         title="Forecaster's mountain forecast (map file)"
-        subtitle={def ? `${def.org} · not in this issuance${stale}` : 'allLocations not in this issuance'}
+        meta={allLocationsMeta(result, def, 'Not in this issuance')}
       >
         <NotInIssuanceNote
           label="allLocations narrative"
           href={result.sourceUrl ?? def?.url ?? 'https://www.weather.gov/'}
           latestIssuanceEt={formatEt(result.issuedAt)}
         />
-      </CollapsibleSection>
+      </ForecastCollapsibleSection>
     );
   }
 
   if (result.status === 'error' || !result.data) {
     return (
-      <CollapsibleSection
+      <ForecastCollapsibleSection
         title="Forecaster's mountain forecast (map file)"
-        subtitle={def ? `${def.org} (unavailable)${stale}` : 'allLocations unavailable'}
+        meta={allLocationsMeta(result, def)}
+        subtitleExtra="unavailable"
       >
         <SourceErrorNote label="allLocations narrative" href={result.sourceUrl ?? def?.url ?? 'https://www.weather.gov/'} />
-      </CollapsibleSection>
+      </ForecastCollapsibleSection>
     );
   }
 
   const { marker, loc, bandLabel } = result.data;
+  const detail = [tidyLabel(loc), bandLabel, seasonal ? 'off season' : null].filter(Boolean).join(' · ');
 
   return (
-    <CollapsibleSection
+    <ForecastCollapsibleSection
       title="Forecaster's mountain forecast (map file)"
-      subtitle={`allLocations · ${shortOrg(def?.org ?? '')} · ${tidyLabel(loc)}${bandLabel ? ` · ${bandLabel}` : ''}${seasonal ? ' · off season' : ''}`}
+      meta={allLocationsMeta(result, def, detail || undefined)}
       defaultOpen={!seasonal}
     >
       <div className="space-y-2 text-sm">
@@ -88,7 +105,7 @@ function AllLocationsBlock({ result }: { result: SourceResult<AllLocationsPlaceS
           href={result.sourceUrl ?? def?.url ?? 'https://www.weather.gov/'}
         />
       </div>
-    </CollapsibleSection>
+    </ForecastCollapsibleSection>
   );
 }
 

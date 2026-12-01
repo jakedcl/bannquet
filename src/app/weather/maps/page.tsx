@@ -15,7 +15,7 @@ export default async function MountainMapsHubPage() {
       <PageHero eyebrow="Mountain weather" title="Maps" />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <p className="text-meta text-ink-2">
-          Radar loops (NWS RIDGE), GOES-19 satellite and GLM lightning, active NWS alerts, and {placeCount()} places on one map, from the same sources as the place pages.
+          Official forecast and analysis graphics, radar and satellite, and active alerts — grouped by product type with last-updated times in Eastern Time.
         </p>
         <MapsSection data={hub} />
       </div>

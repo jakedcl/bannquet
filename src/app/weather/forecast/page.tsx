@@ -7,6 +7,7 @@ import { HubPage } from '@/components/hub/Page';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import { ForecastTable } from '@/components/weather/ForecastTable';
+import { PredictionTag } from '@/components/mountain-weather/ForecastPanel';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { readOfficeBulletins } from '@/lib/mountain-weather/read-office-bulletins';
 import type { BulletinOffice } from '@/lib/mountain-weather/bulletin-types';
@@ -22,12 +23,15 @@ export default function ForecastPage() {
   return (
     <PageWrapper>
       <HubPage title="Forecasts" width="4xl">
-        <p className="text-sm text-ink-2">
-          Predictions from the National Weather Service, not readings. For what stations are measuring right now, see{' '}
-          <Link href="/weather/stations" className="font-bold underline">
-            Stations
-          </Link>
-          .
+        <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+          <PredictionTag />
+          <span>
+            Predictions from the National Weather Service, not readings. For what stations are measuring right now, see{' '}
+            <Link href="/weather/stations" className="font-bold underline">
+              Stations
+            </Link>
+            .
+          </span>
         </p>
         <Suspense fallback={<WeatherLoading label="Forecasts" />}>
           <ForecastsByPlace />
@@ -61,9 +65,12 @@ async function ForecasterDiscussions() {
   const bundles = await Promise.all(offices.sort().map((office) => readOfficeBulletins(office)));
   return (
     <Card title="What the forecasters are thinking">
-      <p className="text-xs text-ink-2">
-        One discussion per National Weather Service office that covers these mountains, written by the forecasters
-        themselves.
+      <p className="border-b border-hairline bg-surface-cream px-3.5 py-1.5 text-caption text-ink-2">
+        Area Forecast Discussion (AFD) · National Weather Service · Forecaster-written pattern discussion
+      </p>
+      <p className="flex flex-wrap items-center gap-2 text-xs text-ink-2">
+        <PredictionTag />
+        <span>One discussion per National Weather Service office that covers these mountains.</span>
       </p>
       <div className="mt-3 space-y-3">
         {bundles.map((bundle) => (

@@ -55,6 +55,11 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
               subtitle="Every feed, how often it updates, and who runs each station and webcam"
             />
             <ListRow
+              href="/weather/forecast"
+              title="Forecasts"
+              subtitle="NWS forecasts for every place and what the forecasters are saying"
+            />
+            <ListRow
               href="/weather/stations"
               title="Stations"
               subtitle="Live extremes plus every weather station: summits, mountainsides, towns and resorts"
