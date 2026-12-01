@@ -27,8 +27,8 @@ export default function ForecastPage() {
           <PredictionTag />
           <span>
             Predictions from the National Weather Service, not readings. For what stations are measuring right now, see{' '}
-            <Link href="/weather/extremes" className="font-bold underline">
-              Extremes
+            <Link href="/weather/stations" className="font-bold underline">
+              Stations
             </Link>
             .
           </span>
@@ -55,12 +55,6 @@ async function ForecastsByPlace() {
   if (error || !rows) return <Notice>{error ?? 'The place forecasts did not load.'}</Notice>;
   return (
     <Card title="Forecast for every place" padded={false}>
-      <p className="flex flex-wrap items-center gap-2 border-b border-hairline bg-surface-cream px-3.5 py-1.5 text-caption text-ink-2">
-        <PredictionTag />
-        <span>
-          Gridpoint Forecast · issuing office named on each row · Full issuance time on each place page
-        </span>
-      </p>
       <ForecastTable rows={rows} />
     </Card>
   );

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
+import { formatEt } from '@/lib/mountain-weather/format-display';
 import type { PlaceForecastRow } from '@/lib/weather-hub';
 import { isMountainWfo, mountainWfoOrgLabel } from '@/lib/mountain-weather/nws-office';
 import { weatherGlanceListWindowBanner } from '@/lib/mountain-weather/hub-glance';
@@ -42,6 +43,23 @@ const columns: DataColumn<PlaceForecastRow>[] = [
     cell: (row) => (row.glance.precip == null ? '—' : `${Math.round(row.glance.precip)}%`),
   },
   { id: 'wind', header: 'Wind', align: 'right', sortValue: (row) => windSort(row.glance.wind), cell: (row) => row.glance.wind ?? '—' },
+  {
+    id: 'updated',
+    header: 'Updated',
+    shortHeader: 'Upd.',
+    align: 'right',
+    hint: 'When the National Weather Service last updated the grid forecast for this place (Eastern time).',
+    sortValue: (row) => {
+      if (!row.issuedAt) return null;
+      const t = new Date(row.issuedAt).getTime();
+      return Number.isFinite(t) ? t : null;
+    },
+    cell: (row) => (
+      <span className="block min-w-28 text-caption [overflow-wrap:anywhere] sm:whitespace-nowrap">
+        {formatEt(row.issuedAt)}
+      </span>
+    ),
+  },
   { id: 'sky', header: 'Forecast', sortValue: (row) => row.glance.phrase, cell: (row) => row.glance.phrase },
 ];
 
