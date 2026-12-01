@@ -31,6 +31,9 @@ import {
   FISHING_POINT_MIN_ZOOM,
   FISHING_LEGEND_ENTRIES,
   KINDS,
+  LAKE_COLD_COLOR,
+  LAKE_MIXED_COLOR,
+  LAKE_WARM_COLOR,
   gisLayerId,
   gisSourceId,
   layerId,
@@ -211,8 +214,13 @@ function ensureGisLayers(map: MlMap): void {
         source: src,
         minzoom: FISHING_FILL_MIN_ZOOM,
         paint: {
-          'fill-color': paint.color,
-          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0.16, 12, 0.28],
+          'fill-color': kind === 'lake_guide'
+            ? ['match', ['get', 'lakeClass'], 'cold', LAKE_COLD_COLOR, 'warm', LAKE_WARM_COLOR, LAKE_MIXED_COLOR]
+            : paint.color,
+          // Lake guide is a quiet background tint, lighter than the other fills.
+          'fill-opacity': kind === 'lake_guide'
+            ? ['interpolate', ['linear'], ['zoom'], 9, 0.1, 12, 0.18]
+            : ['interpolate', ['linear'], ['zoom'], 9, 0.16, 12, 0.28],
           'fill-outline-color': 'rgba(90, 61, 46, 0.4)',
         },
       }, before);

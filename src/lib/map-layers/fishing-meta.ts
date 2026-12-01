@@ -14,12 +14,18 @@ const FISHING_PIER_COLOR = '#4a4a6a';
 const FISHING_ACCESS_COLOR = '#2a5a6e';
 const STOCKED_LINE_COLOR = '#c45c26';
 const STOCKED_LAKE_COLOR = '#d4782e';
+const FAMILY_FISHING_COLOR = '#a05a7a';
+const FACILITY_COLOR = '#7a6a5a';
+export const LAKE_COLD_COLOR = '#3d6b4a';
+export const LAKE_WARM_COLOR = '#6a7a4a';
+export const LAKE_MIXED_COLOR = '#4a7a5a';
 
-export type FishingLegendGroup = 'conditions' | 'access' | 'trout' | 'regulations' | 'stocking' | 'saltwater';
+export type FishingLegendGroup = 'conditions' | 'access' | 'lakes' | 'trout' | 'regulations' | 'stocking' | 'saltwater';
 
 export const FISHING_LEGEND_GROUPS: { id: FishingLegendGroup; label: string }[] = [
   { id: 'conditions', label: 'Conditions' },
   { id: 'access', label: 'Access' },
+  { id: 'lakes', label: 'Lakes & ponds' },
   { id: 'trout', label: 'Trout waters' },
   { id: 'regulations', label: 'Regulations' },
   { id: 'stocking', label: 'Stocking' },
@@ -41,6 +47,11 @@ export const FISHING_LEGEND_ENTRIES: FishingLegendEntry[] = [
   { id: 'fishing_access', label: 'Fishing / boat access', color: FISHING_ACCESS_COLOR, group: 'access' },
   { id: 'fishing_pier', label: 'Fishing pier', color: FISHING_PIER_COLOR, group: 'access' },
   { id: 'parking', label: 'Fishing parking', color: WATER_PIN_COLOR.parking, group: 'access' },
+  { id: 'family_fishing', label: 'Family-friendly fishing', color: FAMILY_FISHING_COLOR, group: 'access' },
+  { id: 'fishing_facility', label: 'Fish & wildlife facility', color: FACILITY_COLOR, group: 'access' },
+  { id: 'lake_cold', label: 'Coldwater lake', color: LAKE_COLD_COLOR, group: 'lakes', variant: 'fill' },
+  { id: 'lake_warm', label: 'Warmwater lake', color: LAKE_WARM_COLOR, group: 'lakes', variant: 'fill' },
+  { id: 'lake_mixed', label: 'Cold and warm lake', color: LAKE_MIXED_COLOR, group: 'lakes', variant: 'fill' },
   { id: 'trout_stream', label: 'Trout stream', color: TROUT_STREAM_COLOR, group: 'trout', variant: 'line' },
   { id: 'wild_trout', label: 'Wild trout water', color: WILD_TROUT_COLOR, group: 'trout', variant: 'fill' },
   { id: 'special_regulation', label: 'Special regulations', color: SPECIAL_REG_COLOR, group: 'regulations', variant: 'line' },
@@ -80,6 +91,7 @@ export const FISHING_GIS_LINE_KINDS: FishingGisKind[] = [
 ];
 
 export const FISHING_GIS_FILL_KINDS: FishingGisKind[] = [
+  'lake_guide',
   'pfr_access',
   'special_regulation_lake',
   'restricted_lake',
@@ -93,6 +105,8 @@ export const FISHING_GIS_POINT_KINDS: FishingGisKind[] = [
   'fishing_pier',
   'fishing_access',
   'kids_pond',
+  'family_fishing',
+  'fishing_facility',
 ];
 
 export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color: string; radius?: number }> = {
@@ -110,6 +124,9 @@ export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color:
   fishing_pier: { color: FISHING_PIER_COLOR, radius: 4.5 },
   fishing_access: { color: FISHING_ACCESS_COLOR, radius: 5 },
   kids_pond: { color: WATER_PIN_COLOR.Stocking, radius: 4 },
+  family_fishing: { color: FAMILY_FISHING_COLOR, radius: 5 },
+  fishing_facility: { color: FACILITY_COLOR, radius: 4 },
+  lake_guide: { color: LAKE_MIXED_COLOR },
   dec_parking: { color: WATER_PIN_COLOR.parking, radius: 4 },
   pfr_parking: { color: WATER_PIN_COLOR.parking, radius: 4 },
 };

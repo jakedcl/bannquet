@@ -3,6 +3,7 @@ import { parseBackcountryBbox } from '@/lib/backcountry/parse-bbox';
 import { bboxTouchesState } from '@/lib/backcountry/state-bbox';
 import { NH_GRANIT_INFO_URL, NH_GRANIT_URL } from '@/lib/backcountry/sources';
 import { distanceMeters } from '@/lib/backcountry/backcountry-merge';
+import { nhLakeClass, nhLakeGuideDetail } from './fishing-detail';
 import { emptyFishingGisLoad, pushFishingGisFeature } from './fishing-load-result';
 import {
   FISHING_WHITE_MOUNTAINS_TEST_BBOX,
@@ -16,6 +17,11 @@ export { FISHING_WHITE_MOUNTAINS_TEST_BBOX };
 const NH_FG_ROOT = 'https://services8.arcgis.com/hg1B9Egwk1I5p300/arcgis/rest/services';
 const NH_FG_INFO = 'https://www.wildlife.nh.gov/fishing';
 const NH_FG_ACCESS = `${NH_FG_ROOT}/nh_access_sites/FeatureServer`;
+const NH_FG_LAKE_GUIDE = `${NH_FG_ROOT}/NH_Freshwater_Fishing_Guide/FeatureServer`;
+/** Credit the service itself carries. */
+const NH_LAKE_GUIDE_NOTE = 'NH Fish & Game Freshwater Fishing Guide, 2026';
+const NH_LAKE_GUIDE_MIN_ZOOM = 9;
+const NH_LAKE_GUIDE_CAP = 800;
 const NH_FG_STOCKING = `${NH_FG_ROOT}/FishStocking_view/FeatureServer`;
 
 const GRANIT_ACCESS_WHERE = "prim_use IN ('Boat','Cartop') OR dock IN ('Y','y')";
@@ -185,7 +191,19 @@ export async function loadNhFishing(options: NhFishingLoadOptions): Promise<Fish
     source: 'nh',
   };
 
-  const [fgAccessRaw, granitRaw, ...stocked] = await Promise.all([
+  const [lakeGuideRaw, fgAccessRaw, granitRaw, ...stocked] = await Promise.all([
+    // Only lakes the state has classed; the 596 with a blank class are left off.
+    options.zoom >= NH_LAKE_GUIDE_MIN_ZOOM
+      ? queryArcgisGeoJson({
+          serviceRoot: NH_FG_LAKE_GUIDE,
+          layerId: 0,
+          where: "FISHERY IN ('Coldwater','Warmwater','Cold/Warm')",
+          outFields: 'OBJECTID,WB_NAME,ALT_NAME,TOWN,FISHERY,ACCESS,NOTES1,ACRES',
+          tuning,
+          bbox,
+          resultRecordCount: NH_LAKE_GUIDE_CAP,
+        })
+      : Promise.resolve([]),
     options.zoom >= accessFgSpec.minZoom
       ? queryArcgisGeoJson({
           serviceRoot: accessFgSpec.serviceRoot,
@@ -221,6 +239,32 @@ export async function loadNhFishing(options: NhFishingLoadOptions): Promise<Fish
       });
     }),
   ]);
+
+  for (const feature of lakeGuideRaw) {
+    if (!feature.geometry) continue;
+    const props = feature.properties ?? {};
+    const cls = nhLakeClass(props);
+    if (!cls) continue;
+    const objectId = String(props.OBJECTID ?? '');
+    const detail = nhLakeGuideDetail(props);
+    pushFishingGisFeature(result, {
+      type: 'Feature',
+      id: `nhf-lake_guide-${objectId}`,
+      geometry: feature.geometry,
+      properties: {
+        kind: 'lake_guide',
+        name: nameFromFields(props, ['WB_NAME', 'ALT_NAME'], 'Lake or pond'),
+        source: 'nh',
+        state: 'NH',
+        href: NH_FG_INFO,
+        objectId,
+        lakeClass: cls.lakeClass,
+        sourceNote: NH_LAKE_GUIDE_NOTE,
+        ...(detail ? { detail } : {}),
+        ...(typeof props.TOWN === 'string' && props.TOWN.trim() ? { water: `${props.TOWN.trim()}, NH` } : {}),
+      },
+    });
+  }
 
   const fgAccess = toFeatures(fgAccessRaw, accessFgSpec, 'nhf');
   const granitAccess = toFeatures(granitRaw, {

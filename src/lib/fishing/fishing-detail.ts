@@ -86,3 +86,36 @@ export function vtAccessDetail(props: Props): string {
     shown ? `${shown}${more}` : '',
   ], ' · ');
 }
+
+const LAKE_CLASS_LABEL: Record<string, { lakeClass: 'cold' | 'warm' | 'mixed'; label: string }> = {
+  coldwater: { lakeClass: 'cold', label: 'Coldwater fishery' },
+  warmwater: { lakeClass: 'warm', label: 'Warmwater fishery' },
+  'cold/warm': { lakeClass: 'mixed', label: 'Cold and warm water fishery' },
+};
+
+/** NH Freshwater Fishing Guide class. Blank or unknown classes return null, so the lake is left off. */
+export function nhLakeClass(props: Props): { lakeClass: 'cold' | 'warm' | 'mixed'; label: string } | null {
+  return LAKE_CLASS_LABEL[text(props.FISHERY).toLowerCase()] ?? null;
+}
+
+/**
+ * NH lake guide popup line. The guide's species column is short codes with no key in the data,
+ * so species are left off rather than guessed.
+ */
+export function nhLakeGuideDetail(props: Props): string {
+  const cls = nhLakeClass(props);
+  const acres = typeof props.ACRES === 'number' && props.ACRES > 0 ? `${Math.round(props.ACRES).toLocaleString('en-US')} acres` : '';
+  const access = text(props.ACCESS);
+  const notes = text(props.NOTES1);
+  return join([cls?.label ?? '', acres, access ? `Access: ${access}` : '', notes], ' · ');
+}
+
+/** VT Fish & Wildlife facilities are offices, labs, hatcheries and camps, not fishing spots. */
+export function vtFacilityDetail(props: Props): string {
+  const place = join([text(props.Address), text(props.Town)], ', ');
+  return join([place, 'Facility location only, not a fishing access point'], ' · ');
+}
+
+export function vtFamilyFishingDetail(props: Props): string {
+  return join([text(props.StreetAddress), text(props.Town)], ', ');
+}

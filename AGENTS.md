@@ -36,6 +36,20 @@ Parked product work (fishing redesign, map, Dependabot #55, etc.): see [docs/int
 - **Route privacy:** a route with `hide_ends` loses its first and last ~400 m for everyone but its owner. Any query that sends route geometry to a page must go through `routeCutSql`/`shownLineSql` in `src/lib/route-privacy-sql.ts`, never `t.line` directly.
 - **Images:** Bannquet does not use Vercel Image Optimization (`next/image` with `unoptimized` on Blob and NWS URLs). Uploads get a browser-made ~480px JPEG thumb in Blob (`photos.thumb_url`); small UI uses that thumb. Legacy photos without `thumb_url` still fall back to Vercel resizing.
 
+## Working with multiple agents
+One draft pull request per phase, on one branch. Before you start, read this file, `HANDOFF.md` if it is present, and the newest handoff comment on the open PR for this branch.
+
+Do exactly the Next ask in that comment. End each turn with a PR comment that uses these headings:
+
+- **Done** — what you changed
+- **Checked** — what you verified, including a Vercel share link to the preview (previews need a login; a share link lasts about 23 hours)
+- **Open** — anything still unclear
+- **Next** — Who and Ask
+
+Never merge. Only Jake says when to merge. Squash-only, and do not add co-author lines. Do not put secrets in comments. If you are blocked or the plan is wrong, comment and stop.
+
+Run lint, typecheck, tests, and build before every push. Keep the work at $0. No new API keys. No toggles or checkboxes. Never run `db:migrate` on main.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

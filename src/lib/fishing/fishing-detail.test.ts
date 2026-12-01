@@ -49,3 +49,31 @@ describe('VT access detail', () => {
     assert.equal(vtAccessDetail({}), '');
   });
 });
+
+import { nhLakeClass, nhLakeGuideDetail, vtFacilityDetail, vtFamilyFishingDetail } from './fishing-detail';
+
+// Recorded from the NH Freshwater Fishing Guide and VT ANR Atlas layers 51 and 53 (1 Dec 2026).
+describe('NH lake guide', () => {
+  test('classes map to fill classes; blank is left off', () => {
+    assert.equal(nhLakeClass({ FISHERY: 'Coldwater' })?.lakeClass, 'cold');
+    assert.equal(nhLakeClass({ FISHERY: 'Warmwater' })?.lakeClass, 'warm');
+    assert.equal(nhLakeClass({ FISHERY: 'Cold/Warm' })?.lakeClass, 'mixed');
+    assert.equal(nhLakeClass({ FISHERY: ' ' }), null);
+    assert.equal(nhLakeClass({}), null);
+  });
+  test('detail has class, size, access and state note, and no species codes', () => {
+    const detail = nhLakeGuideDetail({ FISHERY: 'Coldwater', ACRES: 1.125, ACCESS: 'shorebank', NOTES1: 'Stocked; trout pond, fly-fishing only', SPECIES: 'EBT' });
+    assert.equal(detail, 'Coldwater fishery · 1 acres · Access: shorebank · Stocked; trout pond, fly-fishing only');
+    assert.ok(!detail.includes('EBT'));
+  });
+});
+
+describe('VT facilities and family fishing', () => {
+  test('facility says it is not a fishing spot', () => {
+    const detail = vtFacilityDetail({ Address: '1 National Life Drive, Davis 2', Town: 'Montpelier' });
+    assert.equal(detail, '1 National Life Drive, Davis 2, Montpelier · Facility location only, not a fishing access point');
+  });
+  test('family site shows address and town', () => {
+    assert.equal(vtFamilyFishingDetail({ StreetAddress: '3410 US Route 2 North', Town: 'Alburg' }), '3410 US Route 2 North, Alburg');
+  });
+});

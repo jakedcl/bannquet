@@ -8,7 +8,7 @@ import {
 import { parseBackcountryBbox } from '@/lib/backcountry/parse-bbox';
 import { bboxTouchesState } from '@/lib/backcountry/state-bbox';
 import { VT_ANR_INFO_URL } from '@/lib/backcountry/sources';
-import { vtAccessDetail } from './fishing-detail';
+import { vtAccessDetail, vtFacilityDetail, vtFamilyFishingDetail } from './fishing-detail';
 import { emptyFishingGisLoad, pushFishingGisFeature } from './fishing-load-result';
 import { FISHING_BATTENKILL_TEST_BBOX, type FishingGisKind, type FishingGisLoadResult, type FishingGisProperties } from './fishing-gis-types';
 
@@ -116,7 +116,32 @@ const LAYERS: LayerSpec[] = [
     minZoom: 9,
     cap: 500,
   },
+  {
+    serviceRoot: VT_FISH_ATLAS,
+    layerId: 53,
+    noPaging: true,
+    kind: 'family_fishing',
+    where: '1=1',
+    outFields: 'ID,FacilityName,StreetAddress,Town,ZipCode',
+    nameFields: ['FacilityName'],
+    fallback: 'Family-friendly fishing site',
+    minZoom: 8,
+  },
+  {
+    serviceRoot: VT_FISH_ATLAS,
+    layerId: 51,
+    noPaging: true,
+    kind: 'fishing_facility',
+    where: '1=1',
+    outFields: 'OBJECTID,Facility,Address,Town,Zip',
+    nameFields: ['Facility'],
+    fallback: 'Fish & wildlife facility',
+    minZoom: 8,
+  },
 ];
+
+/** Both layers are the state's own lists and carry no publication date. */
+const VT_UNDATED_NOTE = 'VT Fish & Wildlife, ANR Atlas (no date published)';
 
 function toFeatures(
   raw: Awaited<ReturnType<typeof queryArcgisGeoJson>>,
@@ -126,13 +151,18 @@ function toFeatures(
     if (!feature.geometry) return [];
     const props = feature.properties ?? {};
     const objectId = String(
-      propByFieldName(props, 'OBJECTID') ?? propByFieldName(props, 'OID') ?? propByFieldName(props, 'GlobalID') ?? '',
+      propByFieldName(props, 'OBJECTID') ?? propByFieldName(props, 'OID') ?? propByFieldName(props, 'GlobalID') ?? propByFieldName(props, 'ID') ?? '',
     );
     const water = arcgisTextProp(propByFieldName(props, 'WaterBody') ?? propByFieldName(props, 'WaterbodyName')) ?? undefined;
     const troutStat = arcgisTextProp(propByFieldName(props, 'trout_stat')) ?? undefined;
     const accessDetail = spec.kind === 'fishing_access'
       ? vtAccessDetail(Object.fromEntries(Object.keys(props).map((k) => [k.split('.').pop() ?? k, props[k]]))) || undefined
-      : undefined;
+      : spec.kind === 'family_fishing'
+        ? vtFamilyFishingDetail(props) || undefined
+        : spec.kind === 'fishing_facility'
+          ? vtFacilityDetail(props) || undefined
+          : undefined;
+    const undated = spec.kind === 'family_fishing' || spec.kind === 'fishing_facility';
     const href = arcgisTextProp(propByFieldName(props, 'FeatureDetailURL')) ?? VT_ANR_INFO_URL;
     return [{
       type: 'Feature' as const,
@@ -148,6 +178,7 @@ function toFeatures(
         ...(water ? { water } : {}),
         ...(troutStat ? { detail: troutStat } : {}),
         ...(accessDetail ? { detail: accessDetail } : {}),
+        ...(undated ? { sourceNote: VT_UNDATED_NOTE } : {}),
       },
     }];
   });
