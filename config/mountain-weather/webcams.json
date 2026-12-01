@@ -253,7 +253,7 @@
       "state": "NH",
       "elevationFt": 3806,
       "about": "A view of the Cog Railway. Trains come by about every 30 minutes during operating hours.",
-      "placeIds": [],
+      "placeIds": ["mount-washington"],
       "stationIds": ["CWAU"]
     },
     "mwo-cog-waumbek-up": {
@@ -268,7 +268,7 @@
       "state": "NH",
       "elevationFt": 3806,
       "about": "A view from the Cog Railway looking up the tracks from Waumbek Station. Trains come by about every 30 minutes during operating hours.",
-      "placeIds": [],
+      "placeIds": ["mount-washington"],
       "stationIds": ["CWAU"]
     },
     "new-england-511-cameras": {

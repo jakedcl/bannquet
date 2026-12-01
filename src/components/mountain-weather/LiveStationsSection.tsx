@@ -8,6 +8,7 @@ import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
 import { PlaceWebcamsSection } from '@/components/mountain-weather/PlaceWebcamsSection';
 import { formatColumnValue } from '@/lib/mountain-weather/station-columns';
+import { ObservationAgeText } from '@/components/mountain-weather/ObservationAgeLine';
 import { elapsedText, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 
 type PlaceInfo = { isBase: boolean };
@@ -37,9 +38,8 @@ function StationName({ link }: { link: PlaceStationLink }) {
   );
 }
 
-function whenText(reading: MeasuredStation): string {
-  if (reading.undated || reading.ageMinutes === null) return 'The source gives no time for this reading.';
-  return `Reported ${elapsedText(reading.ageMinutes)} ago.`;
+function whenText(reading: MeasuredStation): React.ReactNode {
+  return <ObservationAgeText reading={reading} />;
 }
 
 /** One picked station: its place relative to here, then its newest reading as the Stations table has it. */
@@ -129,7 +129,7 @@ function ObserversCard({ links, readings, place }: { links: PlaceStationLink[]; 
  * observers on their own line; everything else within 10 mi as links. Rules: docs/internal/live-tab.md.
  */
 export function LiveStationsSection({ data, place }: { data: PlaceLiveData; place: PlaceInfo }) {
-  const { atPlace, closestInElevation, nearest, observers, others, fallback } = data.stations;
+  const { atPlace, closestInElevation, nearest, observers, snowDepthNear, others, fallback } = data.stations;
   const atWord = place.isBase ? 'At this place' : 'On the summit';
   const pushPicks = (into: Array<{ label: string; link: PlaceStationLink }>, ce: PlaceStationLink | null, n: PlaceStationLink | null) => {
     if (ce) into.push({ label: n ? 'Closest in elevation' : 'Closest in elevation and nearest', link: ce });
@@ -175,6 +175,20 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
         </>
       ) : null}
       {observers.length > 0 ? <ObserversCard links={observers} readings={data.readings} place={place} /> : null}
+      {snowDepthNear.length > 0 ? (
+        <>
+          <p className="text-meta text-ink-2">Snow depth from nearby table and SCAN stations (not used for wind or temperature picks).</p>
+          {snowDepthNear.map((link) => (
+            <PickCard
+              key={`snow-${link.station.id}`}
+              label="Snow depth nearby"
+              link={link}
+              reading={data.readings[link.station.id]}
+              place={place}
+            />
+          ))}
+        </>
+      ) : null}
       {allOthers.length > 0 ? (
         <CollapsibleSection title={`All other stations within 10 mi (${allOthers.length})`} subtitle="Links to each station's page" defaultOpen={false}>
           <ul className="divide-y divide-hairline text-sm">

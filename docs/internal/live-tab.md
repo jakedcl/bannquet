@@ -7,12 +7,14 @@ This page explains what the tab shows, how it picks stations, where the code liv
 ## What the tab shows, top to bottom
 
 1. **A short note** saying each station shows how far away it is and how much higher or lower. On a summit with no station on it: "No weather station on this summit. The stations below are not on it. For the summit itself, use the Forecast tab."
-2. **The picked stations** (one card each), described below. Each card shows the station's name (linked to its station page), type, source, distance, elevation and how much higher or lower, then its newest temperature, wind, gust, the station's own feels-like (only if the station reports one) and snow depth, and how long ago it reported. Old reports are greyed out and say so. A station with nothing in the last day says "Not reporting right now."
-3. **Observer reports near here.** Up to 3 NWS cooperative observers within 10 mi: snow depth, new snow, precipitation and when they reported. Observers report once a day, so they are never one of the picks.
-4. **All other stations within 10 mi**, collapsed. Links only (no readings are fetched for these).
-5. **Whiteface summit camera** (UAlbany timelapse) on the four places that have it: Whiteface, Marcy, Algonquin and Colden. It moves to webcams once those exist.
-6. **Mansfield summit temperature** (Mount Mansfield only). An NWS text report (RR2) that carries the summit temperature. It stays until a station can have a second route (see the plan board): then it becomes the MMNV1 station's second route and this block goes away.
-7. **Road weather** is no longer a separate block. State road weather stations are ordinary stations of type **Road** and can be a pick like any other (labeled "Road", with a note that they sit beside a highway). Their cards add the pavement temperature and the road surface. See `docs/internal/road-stations.md`.
+2. **The picked stations** (one card each), described below. Each card shows the station's name (linked to its station page), type, source, distance, elevation and how much higher or lower, then its newest temperature, wind, gust, the station's own feels-like (only if the station reports one) and snow depth, and a shared age line (`Live · 12 min ago` or `Recorded · 6 hours ago`, greyed when stale). A station with nothing in the last day says "Not reporting right now."
+3. **Snow depth nearby.** Up to 3 snow-table stations within 10 mi (NOHRSC, CoCoRaHS, NRCS SCAN, Mansfield HYD). They have station pages and appear on the Snow tab too; they never take the elevation or nearest weather pick.
+4. **Observer reports near here.** Up to 3 NWS cooperative observers within 10 mi: snow depth, new snow, precipitation and when they reported. Observers report once a day, so they are never one of the picks.
+5. **All other stations within 10 mi**, collapsed. Links only (no readings are fetched for these). Snow-table stations are omitted here so the list is not flooded.
+6. **Place webcams** (configured in `config/mountain-weather/webcams.json`), embedded or linked per `docs/internal/webcams.md`.
+7. **Road weather** is not a separate block. State road weather stations are ordinary stations of type **Road** and can be a pick like any other (labeled "Road", with a note that they sit beside a highway). Their cards add the pavement temperature and the road surface. See `docs/internal/road-stations.md`.
+
+**Mansfield:** MMNV1 is the summit pick; when the NWS observation has no temperature, the MMNV1 card fills it from the latest RR2 (second route). The snow stake is station `MANSFIELD-HYD` (same approximate pin as MMNV1; exact stake coordinates unverified). SCAN #2041 replaces NOHRSC `MMSV1` on the Snow tab.
 
 Air quality (AirNow) moved to the **More** tab: EPA monitors in towns, often far away, and an index rather than a weather reading.
 
@@ -67,11 +69,13 @@ npx tsx scripts/mountain-weather/report-place-stations.ts > docs/internal/live-t
 - `src/lib/mountain-weather/station-locations.ts`, `config/mountain-weather/station-locations.json` (generated) and `station-locations-hand.json` (owner-placed pins): where each station is.
 - `config/mountain-weather/station-bindings.json`: the old NWS-only bindings. No longer used to pick stations for the tab, but still used for three things: which NWS stations exist at all (the station list is built from it), which places show the Whiteface timelapse, and the Snow tab's snow bindings script. Do not delete it.
 
+## Snow-depth station directory
+
+NOHRSC and CoCoRaHS pins from `snow-measured-bindings.json` (minus duplicates `KMWN`, `MMNV1`, `LBKV1`) plus NRCS SCAN and `MANSFIELD-HYD` live in `config/mountain-weather/snow-depth-stations.json` (rebuild with `scripts/mountain-weather/build-snow-depth-stations.mjs`). Each has a station page and coordinates from the NOHRSC catalog.
+
 ## Not done yet
 
-- **Webcams.** The Whiteface timelapse becomes a webcam linked to its places; the two Sugarbush stake cameras leave the station list.
-- **Second routes.** Mansfield's RR2 report becomes a second route for MMNV1.
-- **The Snow tab** still uses its own older snow bindings (`snow-measured-bindings.ts`); it could use `place-stations.ts` too.
+- **The Snow tab** still lists bindings explicitly for the "On the ground" table; readings come from the same station loader as Live.
 
 ## Found while building (2026-12-01)
 

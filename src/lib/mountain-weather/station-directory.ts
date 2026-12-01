@@ -11,6 +11,7 @@ import {
   type StationSource,
   type StationTag,
 } from '@/lib/mountain-weather/stations';
+import { snowDepthStationConfigs } from '@/lib/mountain-weather/snow-depth-stations';
 
 /** Every station that has a page: one entry, one unique id. */
 export type StationEntry = {
@@ -30,6 +31,9 @@ export type StationEntry = {
   coop?: { id: string; network: string };
   /** Road stations only: the Compass record, and the NWS id of the same sensor when NWS fills gaps. */
   road?: { compassId: string; network: string; roadway: string | null; nwsId?: string };
+  /** Snow-depth / SCAN / HYD stations: not listed in the collapsed Live "other stations" links. */
+  snowDepthOnly?: boolean;
+  nrcs?: { sitenum: number; triplet: string; siteUrl: string };
 };
 
 export function stationDirectory(): StationEntry[] {
@@ -67,6 +71,20 @@ export function stationDirectory(): StationEntry[] {
       state: s.state,
       elevationFt: s.elevationFt,
       road: { compassId: s.compassId, network: s.network, roadway: s.roadway, ...(s.nwsId ? { nwsId: s.nwsId } : {}) },
+    });
+  }
+  for (const s of snowDepthStationConfigs()) {
+    entries.push({
+      id: s.stationId,
+      source: s.source as StationSource,
+      name: s.name,
+      tag: s.tag,
+      state: s.state,
+      elevationFt: s.elevationFt,
+      snowDepthOnly: true,
+      ...(s.sitenum && s.triplet && s.siteUrl
+        ? { nrcs: { sitenum: s.sitenum, triplet: s.triplet, siteUrl: s.siteUrl } }
+        : {}),
     });
   }
   return entries;

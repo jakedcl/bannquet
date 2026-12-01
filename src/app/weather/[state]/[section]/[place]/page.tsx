@@ -115,7 +115,7 @@ export default async function MountainPlacePage({
   const allLocations = tab === 'forecast' ? readAllLocationsForPlace(place.id) : skip;
   const balloon = tab === 'forecast' ? readBalloonForPlace(place.id) : skip;
   const bulletins = tab === 'forecast' && bulletinOffice ? readOfficeBulletins(bulletinOffice) : skip;
-  const mansfieldPack = ['forecast', 'live', 'snow'].includes(tab) ? readMansfieldPack(place.id) : skip;
+  const mansfieldPack = ['forecast', 'snow'].includes(tab) ? readMansfieldPack(place.id) : skip;
   const live = tab === 'live' ? readPlaceLive(place) : skip;
   const ground = tab === 'more' ? readPlaceGround(place, stateCode, sectionId) : skip;
   const avg = tab === 'snow' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
@@ -215,13 +215,8 @@ export default async function MountainPlacePage({
 
         {tab === 'live' ? (
           <>
-            <Stream label="Live readings" data={Promise.all([mansfieldPack, live])}>
-              {([mansfieldPack, live]) => (
-                <>
-                  {live ? <LiveStationsSection data={live} place={place} /> : null}
-                  <MansfieldPackSection pack={mansfieldPack} part="measured" />
-                </>
-              )}
+            <Stream label="Live readings" data={live}>
+              {(live) => (live ? <LiveStationsSection data={live} place={place} /> : null)}
             </Stream>
           </>
         ) : null}

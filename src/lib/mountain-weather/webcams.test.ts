@@ -45,7 +45,9 @@ test('Mount Washington Observatory links to the webcam index, not the dead today
   const index = findWebcam('mwo-webcam-index');
   assert.equal(index?.viewUrl, 'https://mountwashington.org/webcams/');
   assert.equal(webcams().filter((w) => w.id.startsWith('mwo-')).length, 11);
-  assert.equal(webcamsForPlace('mount-washington').length, 6);
+  assert.equal(webcamsForPlace('mount-washington').length, 8);
+  assert.ok(webcamsForPlace('mount-washington').some((w) => w.id === 'mwo-cog-waumbek-down'));
+  assert.ok(webcamsForPlace('mount-washington').some((w) => w.id === 'mwo-cog-waumbek-up'));
   assert.ok(webcamsForStation('SUMT').length >= 4);
 });
 

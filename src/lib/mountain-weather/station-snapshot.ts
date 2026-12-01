@@ -7,6 +7,9 @@ import { parseCompassStation } from '@/lib/mountain-weather/station-fields/compa
 import { readCompassNeEss, type CompassNetwork } from '@/lib/mountain-weather/readers/compass-ne-ess';
 import { resolveCompassTimestamp } from '@/lib/mountain-weather/parse/compass-c2c';
 import type { StationEntry } from '@/lib/mountain-weather/station-directory';
+import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
+import { stationSourceLink } from '@/lib/mountain-weather/station-links';
+import type { StationField } from '@/lib/mountain-weather/station-fields/types';
 
 export type RawResponse = { label: string; url: string; text: string };
 
@@ -189,6 +192,46 @@ export async function loadStationPage(entry: StationEntry): Promise<StationPageD
       main = await cachedText('asrc-summit', url, 300, 'application/json');
       raw.push({ label: 'Latest reading', url, text: main.data ?? '' });
       break;
+    }
+    case 'NOHRSC':
+    case 'COCORAHS':
+    case 'NRCS':
+    case 'NWS_HYD': {
+      const report = await loadMountainConditionsReport({ only: new Set([entry.id]) });
+      const hit = report.stations.find((s) => s.stationId === entry.id);
+      if (!hit) {
+        return { entry, parsed: null, raw, ageMinutes: null, error: report.error ?? 'No recent snow-depth report.' };
+      }
+      const fields: StationField[] = [];
+      if (hit.snowDepthIn != null) {
+        fields.push({
+          sourceKey: 'snow_depth',
+          label: 'Snow on the ground',
+          group: 'snow',
+          value: hit.snowDepthIn,
+          unit: 'in',
+          primary: true,
+        });
+      }
+      if (hit.temperature != null) {
+        fields.push({
+          sourceKey: 'temperature',
+          label: 'Air temperature',
+          group: 'temperature',
+          value: hit.temperature,
+          unit: '°F',
+          primary: true,
+        });
+      }
+      const href = stationSourceLink({ source: hit.source, stationId: hit.stationId, sourceUrl: hit.sourceUrl }).href;
+      raw.push({ label: 'Latest reading (via conditions loader)', url: href, text: JSON.stringify(hit) });
+      return {
+        entry,
+        parsed: { observedAt: hit.observedAt, fields, details: [], ignored: [] },
+        raw,
+        ageMinutes: hit.ageMinutes,
+        error: null,
+      };
     }
   }
 

@@ -1,0 +1,1200 @@
+{
+  "version": 1,
+  "skipDupes": [
+    "KMWN",
+    "MMNV1",
+    "LBKV1",
+    "MMSV1"
+  ],
+  "ruleSummary": "Snow-depth and specialty stations for Live/Snow. NOHRSC/CoCoRaHS from snow measured bindings; SCAN and Mansfield HYD added by hand.",
+  "stations": {
+    "LPLN6": {
+      "source": "NOHRSC",
+      "name": "LAKE PLACID 2 S",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1877,
+      "lat": 44.3042,
+      "lon": -73.9839,
+      "manual": false
+    },
+    "NY-ES-18": {
+      "source": "COCORAHS",
+      "name": "MORIAH 1.9 ESE, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 423,
+      "lat": 44.0327,
+      "lon": -73.4723,
+      "manual": true
+    },
+    "NY-FK-7": {
+      "source": "COCORAHS",
+      "name": "SARANAC LAKE 6.2 N, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1722,
+      "lat": 44.41359,
+      "lon": -74.15211,
+      "manual": true
+    },
+    "NY-HM-8": {
+      "source": "COCORAHS",
+      "name": "LONG LAKE 1.2 N, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1821,
+      "lat": 43.9907,
+      "lon": -74.4188,
+      "manual": true
+    },
+    "CLTV1": {
+      "source": "NOHRSC",
+      "name": "CHARLOTTE",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 246,
+      "lat": 44.3108,
+      "lon": -73.2492,
+      "manual": false
+    },
+    "VRGV1": {
+      "source": "NOHRSC",
+      "name": "VERGENNES",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 200,
+      "lat": 44.1719,
+      "lon": -73.2472,
+      "manual": false
+    },
+    "NY-WR-21": {
+      "source": "COCORAHS",
+      "name": "BRANT LAKE 1.7 ENE, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1257,
+      "lat": 43.68223,
+      "lon": -73.71838,
+      "manual": true
+    },
+    "INDN6": {
+      "source": "NOHRSC",
+      "name": "INDIAN LAKE",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1650,
+      "lat": 43.755,
+      "lon": -74.2756,
+      "manual": false
+    },
+    "VT-AD-24": {
+      "source": "COCORAHS",
+      "name": "MIDDLEBURY 0.3 N, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 377,
+      "lat": 44.01808,
+      "lon": -73.16844,
+      "manual": true
+    },
+    "MALN6": {
+      "source": "NOHRSC",
+      "name": "MALONE",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 876,
+      "lat": 44.8418,
+      "lon": -74.306,
+      "manual": false
+    },
+    "VT-FR-21": {
+      "source": "COCORAHS",
+      "name": "FAIRFAX 4.9 WNW, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 400,
+      "lat": 44.6888,
+      "lon": -73.1034,
+      "manual": true
+    },
+    "NY-HM-10": {
+      "source": "COCORAHS",
+      "name": "LAKE PLEASANT 2.3 WSW, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1759,
+      "lat": 43.4549,
+      "lon": -74.45287,
+      "manual": true
+    },
+    "NCKN6": {
+      "source": "NOHRSC",
+      "name": "NORTH CREEK 5 SE",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 879,
+      "lat": 43.6611,
+      "lon": -73.8969,
+      "manual": false
+    },
+    "NVLN6": {
+      "source": "NOHRSC",
+      "name": "NORTHVILLE",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 869,
+      "lat": 43.2333,
+      "lon": -74.1667,
+      "manual": false
+    },
+    "NY-WR-10": {
+      "source": "COCORAHS",
+      "name": "WARRENSBURG 2.1 WNW, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 682,
+      "lat": 43.51784,
+      "lon": -73.81069,
+      "manual": true
+    },
+    "NY-WR-17": {
+      "source": "COCORAHS",
+      "name": "LAKE GEORGE 1.0 N, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 591,
+      "lat": 43.4403,
+      "lon": -73.7126,
+      "manual": true
+    },
+    "NY-SR-22": {
+      "source": "COCORAHS",
+      "name": "GREENFIELD CENTER 1.6 W, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 620,
+      "lat": 43.12684,
+      "lon": -73.8786,
+      "manual": true
+    },
+    "NY-UL-28": {
+      "source": "COCORAHS",
+      "name": "KERHONKSON 3.7 N, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 915,
+      "lat": 41.83214,
+      "lon": -74.30115,
+      "manual": true
+    },
+    "NY-UL-19": {
+      "source": "COCORAHS",
+      "name": "WOODSTOCK 0.8 ENE, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 499,
+      "lat": 42.04097,
+      "lon": -74.09588,
+      "manual": true
+    },
+    "NY-GR-14": {
+      "source": "COCORAHS",
+      "name": "LEXINGTON 1.5 N, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1913,
+      "lat": 42.26024,
+      "lon": -74.35875,
+      "manual": true
+    },
+    "NY-UL-31": {
+      "source": "COCORAHS",
+      "name": "HURLEY 2.2 S, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 171,
+      "lat": 41.88149,
+      "lon": -74.05626,
+      "manual": true
+    },
+    "NY-UL-37": {
+      "source": "COCORAHS",
+      "name": "SAUGERTIES 4.7 NW, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 374,
+      "lat": 42.12165,
+      "lon": -74.01407,
+      "manual": true
+    },
+    "NY-GR-6": {
+      "source": "COCORAHS",
+      "name": "FREEHOLD 3.4 E, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 696,
+      "lat": 42.36045,
+      "lon": -73.9835,
+      "manual": true
+    },
+    "NY-UL-53": {
+      "source": "COCORAHS",
+      "name": "TILLSON 2.2 ENE, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 318,
+      "lat": 41.84135,
+      "lon": -74.02804,
+      "manual": true
+    },
+    "NY-DL-25": {
+      "source": "COCORAHS",
+      "name": "HOBART 4.8 ESE, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 2205,
+      "lat": 42.3523,
+      "lon": -74.5783,
+      "manual": true
+    },
+    "NY-GR-7": {
+      "source": "COCORAHS",
+      "name": "GREENVILLE 0.7 E, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 810,
+      "lat": 42.414,
+      "lon": -74.009,
+      "manual": true
+    },
+    "NY-DT-24": {
+      "source": "COCORAHS",
+      "name": "RED HOOK 1.2 NNE, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 217,
+      "lat": 42.00967,
+      "lon": -73.86419,
+      "manual": true
+    },
+    "NY-UL-46": {
+      "source": "COCORAHS",
+      "name": "PINE BUSH 3.3 N, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 463,
+      "lat": 41.65649,
+      "lon": -74.2937,
+      "manual": true
+    },
+    "NY-AB-1": {
+      "source": "COCORAHS",
+      "name": "ALTAMONT 2.7 SSW, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1450,
+      "lat": 42.66696,
+      "lon": -74.0509,
+      "manual": true
+    },
+    "NY-SC-44": {
+      "source": "COCORAHS",
+      "name": "WESTMERE 0.7 W, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 259,
+      "lat": 42.68828,
+      "lon": -73.88907,
+      "manual": true
+    },
+    "NY-AB-66": {
+      "source": "COCORAHS",
+      "name": "ALTAMONT 3.5 NW, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 853,
+      "lat": 42.73785,
+      "lon": -74.08938,
+      "manual": true
+    },
+    "NY-AB-23": {
+      "source": "COCORAHS",
+      "name": "ALBANY 0.7 SW, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 253,
+      "lat": 42.66019,
+      "lon": -73.8103,
+      "manual": true
+    },
+    "ENFV1": {
+      "source": "NOHRSC",
+      "name": "ENOSBURG FALLS 2",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 423,
+      "lat": 44.9096,
+      "lon": -72.8137,
+      "manual": false
+    },
+    "VT-OL-26": {
+      "source": "COCORAHS",
+      "name": "CRAFTSBURY COMMON 0.8 NW, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 912,
+      "lat": 44.66338,
+      "lon": -72.39245,
+      "manual": true
+    },
+    "VT-OL-37": {
+      "source": "COCORAHS",
+      "name": "BROWNINGTON 4.7 ESE, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 1467,
+      "lat": 44.80632,
+      "lon": -72.08213,
+      "manual": true
+    },
+    "VT-OL-12": {
+      "source": "COCORAHS",
+      "name": "GREENSBORO 3.9 NNE, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 2080,
+      "lat": 44.631,
+      "lon": -72.28,
+      "manual": true
+    },
+    "VT-CH-11": {
+      "source": "COCORAHS",
+      "name": "UNDERHILL 5.1 NNE, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 925,
+      "lat": 44.59811,
+      "lon": -72.9188,
+      "manual": true
+    },
+    "VT-CH-4": {
+      "source": "COCORAHS",
+      "name": "UNDERHILL 4.4 NNE, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 955,
+      "lat": 44.58774,
+      "lon": -72.9225,
+      "manual": true
+    },
+    "VT-CH-57": {
+      "source": "COCORAHS",
+      "name": "UNDERHILL 3.6 ESE, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 1102,
+      "lat": 44.50112,
+      "lon": -72.88108,
+      "manual": true
+    },
+    "NVLV1": {
+      "source": "NOHRSC",
+      "name": "NASHVILLE",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 797,
+      "lat": 44.4497,
+      "lon": -72.9264,
+      "manual": false
+    },
+    "VT-CH-7": {
+      "source": "COCORAHS",
+      "name": "HUNTINGTON 1.1 E, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 968,
+      "lat": 44.32488,
+      "lon": -72.9657,
+      "manual": true
+    },
+    "VT-CH-53": {
+      "source": "COCORAHS",
+      "name": "HINESBURG 1.5 SW, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 427,
+      "lat": 44.31655,
+      "lon": -73.13531,
+      "manual": true
+    },
+    "SLNV1": {
+      "source": "NOHRSC",
+      "name": "SOUTH LINCOLN",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1368,
+      "lat": 44.0746,
+      "lon": -72.9718,
+      "manual": false
+    },
+    "BRIV1": {
+      "source": "NOHRSC",
+      "name": "BRISTOL",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 541,
+      "lat": 44.1402,
+      "lon": -73.0872,
+      "manual": false
+    },
+    "VT-WS-10": {
+      "source": "COCORAHS",
+      "name": "NORTHFIELD 1.5 N, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 699,
+      "lat": 44.16986,
+      "lon": -72.652,
+      "manual": true
+    },
+    "VT-AD-20": {
+      "source": "COCORAHS",
+      "name": "HANCOCK 0.3 S, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 906,
+      "lat": 43.92166,
+      "lon": -72.84042,
+      "manual": true
+    },
+    "VT-OG-10": {
+      "source": "COCORAHS",
+      "name": "BRAINTREE 2.8 SW, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 1591,
+      "lat": 43.93491,
+      "lon": -72.74855,
+      "manual": true
+    },
+    "PLFV1": {
+      "source": "NOHRSC",
+      "name": "PLAINFIELD",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 846,
+      "lat": 44.2761,
+      "lon": -72.415,
+      "manual": false
+    },
+    "WTPV1": {
+      "source": "NOHRSC",
+      "name": "WEST TOPSHAM 2SW",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1302,
+      "lat": 44.0935,
+      "lon": -72.3497,
+      "manual": false
+    },
+    "VT-CL-23": {
+      "source": "COCORAHS",
+      "name": "RYEGATE 1.5 N, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 1207,
+      "lat": 44.23024,
+      "lon": -72.10523,
+      "manual": true
+    },
+    "CORV1": {
+      "source": "NOHRSC",
+      "name": "CORINTH",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1201,
+      "lat": 44.0069,
+      "lon": -72.3194,
+      "manual": false
+    },
+    "LUNV1": {
+      "source": "NOHRSC",
+      "name": "LUNENBURG 2 NNW",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1470,
+      "lat": 44.4933,
+      "lon": -71.7046,
+      "manual": false
+    },
+    "VT-ES-3": {
+      "source": "COCORAHS",
+      "name": "LUNENBURG 2.3 NNW, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 1473,
+      "lat": 44.49324,
+      "lon": -71.70446,
+      "manual": true
+    },
+    "VT-CL-47": {
+      "source": "COCORAHS",
+      "name": "ST. JOHNSBURY 0.4 N, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 696,
+      "lat": 44.42423,
+      "lon": -72.02189,
+      "manual": true
+    },
+    "SJBV1": {
+      "source": "NOHRSC",
+      "name": "SAINT JOHNSBURY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 705,
+      "lat": 44.42,
+      "lon": -72.0194,
+      "manual": false
+    },
+    "AVLV1": {
+      "source": "NOHRSC",
+      "name": "AVERILL",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1703,
+      "lat": 44.9988,
+      "lon": -71.7098,
+      "manual": false
+    },
+    "PTBN3": {
+      "source": "NOHRSC",
+      "name": "PITTSBURG RESERVOIR",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1329,
+      "lat": 45.0469,
+      "lon": -71.383,
+      "manual": false
+    },
+    "NUMN3": {
+      "source": "NOHRSC",
+      "name": "NORTHUMBERLAND",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1089,
+      "lat": 44.5283,
+      "lon": -71.5044,
+      "manual": false
+    },
+    "VT-RT-28": {
+      "source": "COCORAHS",
+      "name": "SHREWSBURY 0.8 W, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 1460,
+      "lat": 43.50806,
+      "lon": -72.88238,
+      "manual": true
+    },
+    "VT-RT-7": {
+      "source": "COCORAHS",
+      "name": "RUTLAND 1.2 N, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 630,
+      "lat": 43.62533,
+      "lon": -72.9779,
+      "manual": true
+    },
+    "RUTV1": {
+      "source": "NOHRSC",
+      "name": "RUTLAND",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 627,
+      "lat": 43.6253,
+      "lon": -72.9781,
+      "manual": false
+    },
+    "VT-RT-1": {
+      "source": "COCORAHS",
+      "name": "WEST RUTLAND 1.2 N, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 686,
+      "lat": 43.61068,
+      "lon": -73.0466,
+      "manual": true
+    },
+    "VT-BN-24": {
+      "source": "COCORAHS",
+      "name": "BONDVILLE 2.4 WNW, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 1722,
+      "lat": 43.16211,
+      "lon": -72.91708,
+      "manual": true
+    },
+    "VT-WH-43": {
+      "source": "COCORAHS",
+      "name": "LONDONDERRY 0.1 NE, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 1165,
+      "lat": 43.2271,
+      "lon": -72.806,
+      "manual": true
+    },
+    "PERV1": {
+      "source": "NOHRSC",
+      "name": "PERU",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1827,
+      "lat": 43.2667,
+      "lon": -72.9,
+      "manual": false
+    },
+    "NY-WS-11": {
+      "source": "COCORAHS",
+      "name": "PAWLET 6.2 SW, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 584,
+      "lat": 43.29429,
+      "lon": -73.27743,
+      "manual": true
+    },
+    "VT-RT-25": {
+      "source": "COCORAHS",
+      "name": "WALLINGFORD 2.7 SSW, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 617,
+      "lat": 43.43371,
+      "lon": -72.99031,
+      "manual": true
+    },
+    "VT-BN-3": {
+      "source": "COCORAHS",
+      "name": "LANDGROVE 1.1 NNE, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 1818,
+      "lat": 43.29092,
+      "lon": -72.8326,
+      "manual": true
+    },
+    "VT-BN-12": {
+      "source": "COCORAHS",
+      "name": "STAMFORD 5.0 NNE, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 2260,
+      "lat": 42.82,
+      "lon": -73.02,
+      "manual": true
+    },
+    "MA-FR-31": {
+      "source": "COCORAHS",
+      "name": "COLRAIN 3.7 WNW, MA",
+      "state": "MA",
+      "tag": "Weather station",
+      "elevationFt": 787,
+      "lat": 42.68716,
+      "lon": -72.75112,
+      "manual": true
+    },
+    "VT-WR-10": {
+      "source": "COCORAHS",
+      "name": "WEST WINDSOR 1.7 S, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 741,
+      "lat": 43.46164,
+      "lon": -72.49197,
+      "manual": true
+    },
+    "NOSV1": {
+      "source": "NOHRSC",
+      "name": "NORTH SPRINGFIELD LAKE",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 568,
+      "lat": 43.3392,
+      "lon": -72.5056,
+      "manual": false
+    },
+    "NOHV1": {
+      "source": "NOHRSC",
+      "name": "NORTH HARTLAND LAKE",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 571,
+      "lat": 43.6027,
+      "lon": -72.3621,
+      "manual": false
+    },
+    "NH-SL-3": {
+      "source": "COCORAHS",
+      "name": "WEST UNITY 0.7 WSW, NH",
+      "state": "NH",
+      "tag": "Weather station",
+      "elevationFt": 919,
+      "lat": 43.28652,
+      "lon": -72.3297,
+      "manual": true
+    },
+    "BSKN6": {
+      "source": "NOHRSC",
+      "name": "BUSKIRK",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 505,
+      "lat": 42.9361,
+      "lon": -73.4325,
+      "manual": false
+    },
+    "NY-WS-15": {
+      "source": "COCORAHS",
+      "name": "CAMBRIDGE 4.2 SW, NY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 702,
+      "lat": 42.99079,
+      "lon": -73.44839,
+      "manual": true
+    },
+    "NH-CS-19": {
+      "source": "COCORAHS",
+      "name": "CARROLL 4.6 NE, NH",
+      "state": "NH",
+      "tag": "Weather station",
+      "elevationFt": 1722,
+      "lat": 44.33765,
+      "lon": -71.46461,
+      "manual": true
+    },
+    "BRLN3": {
+      "source": "NOHRSC",
+      "name": "BERLIN",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 932,
+      "lat": 44.4535,
+      "lon": -71.1854,
+      "manual": false
+    },
+    "NCON3": {
+      "source": "NOHRSC",
+      "name": "NORTH CONWAY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 535,
+      "lat": 44.0562,
+      "lon": -71.1297,
+      "manual": false
+    },
+    "NH-CR-11": {
+      "source": "COCORAHS",
+      "name": "NORTH CONWAY 1.4 SSW, NH",
+      "state": "NH",
+      "tag": "Weather station",
+      "elevationFt": 538,
+      "lat": 44.03556,
+      "lon": -71.1401,
+      "manual": true
+    },
+    "ME-OX-46": {
+      "source": "COCORAHS",
+      "name": "LOVELL 5.2 N, ME",
+      "state": "ME",
+      "tag": "Weather station",
+      "elevationFt": 436,
+      "lat": 44.19985,
+      "lon": -70.90239,
+      "manual": true
+    },
+    "WENN3": {
+      "source": "NOHRSC",
+      "name": "P.O. BOX 197 WENTWORTH, NH",
+      "state": "NH",
+      "tag": "Weather station",
+      "elevationFt": 935,
+      "lat": 43.9519,
+      "lon": -71.9156,
+      "manual": false
+    },
+    "VT-OG-14": {
+      "source": "COCORAHS",
+      "name": "BRADFORD 2.2 NNW, VT",
+      "state": "VT",
+      "tag": "Weather station",
+      "elevationFt": 1132,
+      "lat": 44.02268,
+      "lon": -72.14756,
+      "manual": true
+    },
+    "HDEN3": {
+      "source": "NOHRSC",
+      "name": "HOLDERNESS 4.6 NW",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 846,
+      "lat": 43.7738,
+      "lon": -71.6555,
+      "manual": false
+    },
+    "MSRN3": {
+      "source": "NOHRSC",
+      "name": "MASCOMA RIVER",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1404,
+      "lat": 43.7833,
+      "lon": -72.0333,
+      "manual": false
+    },
+    "ESDN3": {
+      "source": "NOHRSC",
+      "name": "EAST SANDWICH",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 735,
+      "lat": 43.8099,
+      "lon": -71.3425,
+      "manual": false
+    },
+    "NH-CR-26": {
+      "source": "COCORAHS",
+      "name": "CENTER SANDWICH 4.9 E, NH",
+      "state": "NH",
+      "tag": "Weather station",
+      "elevationFt": 751,
+      "lat": 43.80976,
+      "lon": -71.3415,
+      "manual": true
+    },
+    "TMWN3": {
+      "source": "NOHRSC",
+      "name": "TAMWORTH 4",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 538,
+      "lat": 43.8639,
+      "lon": -71.2661,
+      "manual": false
+    },
+    "NH-BK-18": {
+      "source": "COCORAHS",
+      "name": "NEW HAMPTON 4.1 N, NH",
+      "state": "NH",
+      "tag": "Weather station",
+      "elevationFt": 719,
+      "lat": 43.66397,
+      "lon": -71.6427,
+      "manual": true
+    },
+    "JAPN3": {
+      "source": "NOHRSC",
+      "name": "JAFFREY SILVER RANCH AIRPARK",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1053,
+      "lat": 42.8088,
+      "lon": -72.0053,
+      "manual": false
+    },
+    "MCDN3": {
+      "source": "NOHRSC",
+      "name": "EDWARD MACDOWELL LAKE",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 974,
+      "lat": 42.8941,
+      "lon": -71.9842,
+      "manual": false
+    },
+    "OTTN3": {
+      "source": "NOHRSC",
+      "name": "OTTER BROOK LAKE",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 810,
+      "lat": 42.95,
+      "lon": -72.2333,
+      "manual": false
+    },
+    "NH-CH-27": {
+      "source": "COCORAHS",
+      "name": "KEENE 1.3 SW, NH",
+      "state": "NH",
+      "tag": "Weather station",
+      "elevationFt": 535,
+      "lat": 42.9373,
+      "lon": -72.3157,
+      "manual": true
+    },
+    "NH-HL-103": {
+      "source": "COCORAHS",
+      "name": "TEMPLE 1.2 ENE, NH",
+      "state": "NH",
+      "tag": "Weather station",
+      "elevationFt": 925,
+      "lat": 42.826,
+      "lon": -71.82923,
+      "manual": true
+    },
+    "NH-CH-20": {
+      "source": "COCORAHS",
+      "name": "RINDGE 3.2 ESE, NH",
+      "state": "NH",
+      "tag": "Weather station",
+      "elevationFt": 1207,
+      "lat": 42.731,
+      "lon": -71.952,
+      "manual": true
+    },
+    "MWTM1": {
+      "source": "NOHRSC",
+      "name": "MILLINOCKET WWTP",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 358,
+      "lat": 45.6404,
+      "lon": -68.6747,
+      "manual": false
+    },
+    "LNKM1": {
+      "source": "NOHRSC",
+      "name": "LINCOLN SANITARY DISTRICT/WTP",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 180,
+      "lat": 45.3752,
+      "lon": -68.5082,
+      "manual": false
+    },
+    "LNCM1": {
+      "source": "NOHRSC",
+      "name": "LINCOLN WATER DISTRICT",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 200,
+      "lat": 45.3241,
+      "lon": -68.583,
+      "manual": false
+    },
+    "DFXM1": {
+      "source": "NOHRSC",
+      "name": "DOVER-FOXCROFT",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 325,
+      "lat": 45.1872,
+      "lon": -69.1841,
+      "manual": false
+    },
+    "RKWM1": {
+      "source": "NOHRSC",
+      "name": "MOOSEHEAD LAKE",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1033,
+      "lat": 45.5833,
+      "lon": -69.7167,
+      "manual": false
+    },
+    "BRAM1": {
+      "source": "NOHRSC",
+      "name": "BRASSUA DAM",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1043,
+      "lat": 45.6602,
+      "lon": -69.8119,
+      "manual": false
+    },
+    "KINM1": {
+      "source": "NOHRSC",
+      "name": "KINGFIELD",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 597,
+      "lat": 44.9595,
+      "lon": -70.1753,
+      "manual": false
+    },
+    "PPSM1": {
+      "source": "NOHRSC",
+      "name": "PHILLIPS 3",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1152,
+      "lat": 44.8187,
+      "lon": -70.3866,
+      "manual": false
+    },
+    "RANM1": {
+      "source": "NOHRSC",
+      "name": "RANGELEY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1772,
+      "lat": 44.9891,
+      "lon": -70.6719,
+      "manual": false
+    },
+    "RGNM1": {
+      "source": "NOHRSC",
+      "name": "RANGELEY 2NW",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 1772,
+      "lat": 44.9894,
+      "lon": -70.6722,
+      "manual": false
+    },
+    "NNNM1": {
+      "source": "NOHRSC",
+      "name": "NORTH ANSON",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 358,
+      "lat": 44.8945,
+      "lon": -69.9373,
+      "manual": false
+    },
+    "FISM1": {
+      "source": "NOHRSC",
+      "name": "FORT KENT COOP",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 659,
+      "lat": 47.2386,
+      "lon": -68.6119,
+      "manual": false
+    },
+    "ME-AR-18": {
+      "source": "COCORAHS",
+      "name": "NEW SWEDEN 4.9 NNW, ME",
+      "state": "ME",
+      "tag": "Weather station",
+      "elevationFt": 840,
+      "lat": 47.0108,
+      "lon": -68.1439,
+      "manual": true
+    },
+    "ME-AR-46": {
+      "source": "COCORAHS",
+      "name": "PRESQUE ISLE 1.1 W, ME",
+      "state": "ME",
+      "tag": "Weather station",
+      "elevationFt": 463,
+      "lat": 46.68529,
+      "lon": -68.01025,
+      "manual": true
+    },
+    "ME-AR-15": {
+      "source": "COCORAHS",
+      "name": "PRESQUE ISLE 1.3 WSW, ME",
+      "state": "ME",
+      "tag": "Weather station",
+      "elevationFt": 463,
+      "lat": 46.68172,
+      "lon": -68.02802,
+      "manual": true
+    },
+    "CARM1": {
+      "source": "NOHRSC",
+      "name": "CARIBOU WFO",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 627,
+      "lat": 46.8681,
+      "lon": -68.0125,
+      "manual": false
+    },
+    "ME-HN-68": {
+      "source": "COCORAHS",
+      "name": "SOUTHWEST HARBOR 2.2 SE, ME",
+      "state": "ME",
+      "tag": "Weather station",
+      "elevationFt": 49,
+      "lat": 44.25436,
+      "lon": -68.29771,
+      "manual": true
+    },
+    "ME-HN-2": {
+      "source": "COCORAHS",
+      "name": "EAST SURRY, ME",
+      "state": "ME",
+      "tag": "Weather station",
+      "elevationFt": 112,
+      "lat": 44.49367,
+      "lon": -68.45775,
+      "manual": true
+    },
+    "ESUM1": {
+      "source": "NOHRSC",
+      "name": "EAST SURRY",
+      "state": "NY",
+      "tag": "Weather station",
+      "elevationFt": 102,
+      "lat": 44.4934,
+      "lon": -68.4582,
+      "manual": false
+    },
+    "ME-HN-4": {
+      "source": "COCORAHS",
+      "name": "MARIAVILLE 1.4 ESE, ME",
+      "state": "ME",
+      "tag": "Weather station",
+      "elevationFt": 121,
+      "lat": 44.7181,
+      "lon": -68.3881,
+      "manual": true
+    },
+    "SCAN-2041": {
+      "source": "NRCS",
+      "name": "Mount Mansfield (SCAN #2041)",
+      "state": "VT",
+      "tag": "Mountainside",
+      "elevationFt": 2310,
+      "lat": 44.5245,
+      "lon": -72.8155,
+      "manual": false,
+      "sitenum": 2041,
+      "siteUrl": "https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=2041",
+      "triplet": "2041:VT:SCAN"
+    },
+    "SCAN-2042": {
+      "source": "NRCS",
+      "name": "Lye Brook (SCAN #2042)",
+      "state": "VT",
+      "tag": "Mountainside",
+      "elevationFt": 2440,
+      "lat": 43.1933,
+      "lon": -73.0422,
+      "manual": false,
+      "sitenum": 2042,
+      "siteUrl": "https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=2042",
+      "triplet": "2042:VT:SCAN"
+    },
+    "MANSFIELD-HYD": {
+      "source": "NWS_HYD",
+      "name": "Mount Mansfield snow stake",
+      "state": "VT",
+      "tag": "Summit",
+      "elevationFt": 3891,
+      "lat": 44.52472,
+      "lon": -72.81528,
+      "manual": false,
+      "approximate": true,
+      "note": "Pin matches MMNV1; exact stake coordinates unverified"
+    }
+  }
+}

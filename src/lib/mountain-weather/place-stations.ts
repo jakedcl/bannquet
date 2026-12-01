@@ -32,6 +32,8 @@ export const RULES = {
   listMiles: 10,
   /** At most this many observers are listed. */
   observerLimit: 3,
+  /** Snow-table stations (NOHRSC, CoCoRaHS, SCAN, HYD): listed on Live, never the elevation/nearest pick. */
+  snowDepthLimit: 3,
 } as const;
 
 export type PlaceStationLink = {
@@ -54,6 +56,8 @@ export type PlaceStations = {
   nearest: PlaceStationLink | null;
   observers: PlaceStationLink[];
   others: PlaceStationLink[];
+  /** Snow-depth stations within listMiles (table or SCAN); capped; shown on Live like observers but measured. */
+  snowDepthNear: PlaceStationLink[];
   /** Picks among the stations not at the place, for when none of the at-place stations is reporting. */
   fallback: { closestInElevation: PlaceStationLink | null; nearest: PlaceStationLink | null } | null;
 };
@@ -61,6 +65,7 @@ export type PlaceStations = {
 export type PlacePoint = { lat: number; lon: number; elevationFt: number | null; isBase?: boolean };
 
 const isObserver = (link: PlaceStationLink) => link.station.source === 'OBSERVER';
+const isSnowDepthOnly = (link: PlaceStationLink) => link.station.snowDepthOnly === true;
 const gapOf = (link: PlaceStationLink) => Math.abs(link.stationLowerByFt ?? Infinity);
 
 /** Every located station with its distance and elevation gap from the place, nearest first. Cameras are left out. */
@@ -110,7 +115,10 @@ function twoPicks(live: PlaceStationLink[], place: PlacePoint): { closestInEleva
 
 export function stationsForPlace(place: PlacePoint): PlaceStations {
   const all = linksForPlace(place);
-  const live = all.filter((link) => !isObserver(link));
+  const snowDepthNear = all
+    .filter((link) => isSnowDepthOnly(link) && link.distanceMi <= RULES.listMiles)
+    .slice(0, RULES.snowDepthLimit);
+  const live = all.filter((link) => !isObserver(link) && !isSnowDepthOnly(link));
   const observers = all.filter((link) => isObserver(link) && link.distanceMi <= RULES.listMiles).slice(0, RULES.observerLimit);
 
   const atPlace = live.filter((link) => link.atPlace);
@@ -123,13 +131,13 @@ export function stationsForPlace(place: PlacePoint): PlaceStations {
       .map((link) => link!.station.id),
   );
   const others = live.filter((link) => link.distanceMi <= RULES.listMiles && !shown.has(link.station.id));
-  return { atPlace, ...picks, observers, others, fallback };
+  return { atPlace, ...picks, observers, snowDepthNear, others, fallback };
 }
 
 /** The ids whose readings the Live tab needs (picks, fallback picks and observers; the collapsed list is links only). */
 export function stationIdsToRead(stations: PlaceStations): string[] {
   const fallback = stations.fallback ? [stations.fallback.closestInElevation, stations.fallback.nearest] : [];
-  return [...stations.atPlace, stations.closestInElevation, stations.nearest, ...fallback, ...stations.observers]
+  return [...stations.atPlace, stations.closestInElevation, stations.nearest, ...fallback, ...stations.observers, ...stations.snowDepthNear]
     .filter((link): link is PlaceStationLink => link !== null)
     .map((link) => link.station.id);
 }
