@@ -54,6 +54,12 @@ test('a station at the place replaces the two picks', () => {
   for (const link of s.atPlace) assert.ok(link.distanceMi <= RULES.atPlace.miles && Math.abs(link.stationLowerByFt!) <= RULES.atPlace.feet);
 });
 
+test('similar elevation gaps break toward the nearer station', () => {
+  const lafayette = stationsForPlace(place('mount-lafayette'));
+  assert.equal(lafayette.closestInElevation?.station.id, 'CANN');
+  assert.ok((lafayette.closestInElevation?.distanceMi ?? 99) < 5);
+});
+
 test('the elevation pick looks within 10 mi first, and farther only when nothing close is good enough', () => {
   // Cannon (2.7 mi, about 1,200 ft lower) is good enough, so a closer-in-elevation station 14 mi away does not win.
   assert.equal(stationsForPlace(place('mount-lafayette')).closestInElevation?.station.id, 'CANN');

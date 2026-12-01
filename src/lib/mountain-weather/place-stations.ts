@@ -1,4 +1,5 @@
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
+import { STATION_DISTANCE_RULES } from '@/lib/mountain-weather/place-station-display';
 import { stationDirectory, type StationEntry } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 
@@ -89,12 +90,19 @@ export function linksForPlace(place: PlacePoint): PlaceStationLink[] {
   return links.sort((a, b) => a.distanceMi - b.distanceMi || a.station.id.localeCompare(b.station.id));
 }
 
-/** The station within `miles` whose elevation is nearest the place's; ties go to the nearer one. */
+/** The station within `miles` whose elevation is nearest the place's; similar gaps break on distance. */
 function closestInElevationWithin(links: PlaceStationLink[], miles: number): PlaceStationLink | null {
   let best: PlaceStationLink | null = null;
   for (const link of links) {
     if (link.distanceMi > miles || link.stationLowerByFt === null) continue;
-    if (!best || gapOf(link) < gapOf(best)) best = link;
+    if (!best) {
+      best = link;
+      continue;
+    }
+    const g = gapOf(link);
+    const bg = gapOf(best);
+    if (g + STATION_DISTANCE_RULES.elevationGapTieFt < bg) best = link;
+    else if (g <= bg + STATION_DISTANCE_RULES.elevationGapTieFt && link.distanceMi < best.distanceMi) best = link;
   }
   return best;
 }

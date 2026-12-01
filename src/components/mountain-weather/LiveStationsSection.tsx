@@ -9,21 +9,10 @@ import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
 import { PlaceWebcamsSection } from '@/components/mountain-weather/PlaceWebcamsSection';
 import { formatColumnValue } from '@/lib/mountain-weather/station-columns';
 import { ObservationAgeText } from '@/components/mountain-weather/ObservationAgeLine';
+import { stationPlacementLine } from '@/lib/mountain-weather/place-station-display';
 import { elapsedText, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 
 type PlaceInfo = { isBase: boolean };
-
-/** "2.7 mi away · 4,080 ft · 1,207 ft lower than this summit · location approximate". */
-function placement(link: PlaceStationLink, place: PlaceInfo): string {
-  const parts = [link.distanceMi < 0.1 ? 'Right here' : `${link.distanceMi} mi away`];
-  if (link.stationElevationFt !== null) parts.push(`${link.stationElevationFt.toLocaleString('en-US')} ft`);
-  const gap = link.stationLowerByFt;
-  const here = place.isBase ? 'this place' : 'this summit';
-  if (gap !== null && Math.abs(gap) >= 100) parts.push(`${Math.abs(gap).toLocaleString('en-US')} ft ${gap > 0 ? 'lower' : 'higher'} than ${here}`);
-  else if (gap !== null) parts.push(`about level with ${here}`);
-  if (link.approximate) parts.push('location approximate');
-  return parts.join(' · ');
-}
 
 function StationName({ link }: { link: PlaceStationLink }) {
   const source = stationSourceLink({ source: link.station.source, stationId: link.station.id, state: link.station.state });
@@ -58,7 +47,7 @@ function PickCard({ label, link, reading, place }: { label: string; link: PlaceS
   return (
     <Card title={label}>
       <StationName link={link} />
-      <p className="mt-1 text-caption text-ink-2">{placement(link, place)}</p>
+      <p className="mt-1 text-caption text-ink-2">{stationPlacementLine(link, place)}</p>
       {link.station.tag === 'Road' ? (
         <p className="mt-1 text-caption text-ink-2">
           A state road weather station beside a highway: wind and temperature can differ from the surrounding terrain.
@@ -114,7 +103,7 @@ function ObserversCard({ links, readings, place }: { links: PlaceStationLink[]; 
           return (
             <li key={link.station.id} className="py-2 first:pt-0 last:pb-0">
               <StationName link={link} />
-              <p className="text-caption text-ink-2">{placement(link, place)}</p>
+              <p className="text-caption text-ink-2">{stationPlacementLine(link, place)}</p>
               <p className="mt-1">{when ? `${bits.length ? bits.join(', ') : 'Report has no snow or precipitation'} (${when})` : 'No report lately.'}</p>
             </li>
           );
@@ -195,7 +184,7 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
             {allOthers.map((link) => (
               <li key={link.station.id} className="py-2 first:pt-0 last:pb-0">
                 <StationName link={link} />
-                <p className="text-caption text-ink-2">{placement(link, place)}</p>
+                <p className="text-caption text-ink-2">{stationPlacementLine(link, place)}</p>
               </li>
             ))}
           </ul>
