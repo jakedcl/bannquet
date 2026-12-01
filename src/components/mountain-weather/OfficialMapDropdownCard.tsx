@@ -7,12 +7,15 @@ import { ImageCaption } from '@/components/mountain-weather/kit';
 import type { OfficialMapCard, ResolvedMapVariant } from '@/lib/mountain-weather/official-maps/types';
 import { OFFICE_DROPDOWN_LABELS, type ErhWfo } from '@/lib/mountain-weather/official-maps/wfo';
 
-function optionLabel(card: OfficialMapCard, key: string): string {
+function optionLabel(card: OfficialMapCard, key: string, resolved: ResolvedMapVariant): string {
   if (card.picker?.type === 'office') {
     const code = key.toUpperCase() as ErhWfo;
     return OFFICE_DROPDOWN_LABELS[code] ?? key;
   }
-  if (card.picker?.type === 'period') return `Period ${key}`;
+  if (card.picker?.type === 'period') {
+    const labels = resolved.periodOptionLabels ?? card.periodOptionLabels;
+    return labels?.[key] ?? `Rank ${key} (time not published)`;
+  }
   return key;
 }
 
@@ -63,7 +66,7 @@ export function OfficialMapDropdownCard({
             >
               {card.pickerOptions.map((key) => (
                 <option key={key} value={key}>
-                  {optionLabel(card, key)}
+                  {optionLabel(card, key, resolved)}
                 </option>
               ))}
             </select>

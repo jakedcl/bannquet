@@ -38,6 +38,12 @@ export type ResolvedMapVariant = {
   stale: boolean;
   veryOld: boolean;
   httpOk: boolean;
+  /** NDFD Northeast period picker: human window for the selected rank. */
+  periodLabel?: string | null;
+  /** Extra fine print for the selected forecast period. */
+  periodTimingNote?: string | null;
+  /** All period dropdown options (same reference time). */
+  periodOptionLabels?: Record<string, string>;
 };
 
 export type OfficialMapCard = {
@@ -47,6 +53,8 @@ export type OfficialMapCard = {
   pickerOptions: string[];
   selectedVariant: string;
   resolved: ResolvedMapVariant;
+  /** Period dropdown labels (NDFD Northeast). */
+  periodOptionLabels?: Record<string, string>;
 };
 
 export type OfficialMapsBundle = {

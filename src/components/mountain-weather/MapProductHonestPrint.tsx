@@ -14,6 +14,7 @@ export function MapProductHonestPrint({ resolved }: { resolved: ResolvedMapVaria
         {resolved.operator}
       </p>
       <p>{resolved.description}</p>
+      {resolved.periodTimingNote ? <p>{resolved.periodTimingNote}</p> : null}
       <p>{updated}</p>
     </div>
   );

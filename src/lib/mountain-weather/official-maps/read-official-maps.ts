@@ -12,6 +12,11 @@ import {
   variantSpecForProduct,
 } from '@/lib/mountain-weather/official-maps/variant-url';
 import {
+  isNdfdNePeriodProduct,
+  ndfdNePeriodOptionLabels,
+  ndfdNePeriodTimingNote,
+} from '@/lib/mountain-weather/official-maps/ndfd-ne-period-labels';
+import {
   defaultOfficeForPlaceContext,
   placeProductPanel,
   placeProductVisible,
@@ -46,7 +51,7 @@ async function resolveSpec(
 
   const ageDays =
     lastModified != null ? (Date.now() - Date.parse(lastModified)) / (24 * 3_600_000) : null;
-  return {
+  const base: ResolvedMapVariant = {
     imageUrl,
     pageUrl: spec.pageUrl,
     operator: spec.operator,
@@ -59,6 +64,15 @@ async function resolveSpec(
     veryOld: ageDays != null && ageDays > OLD_GRAPHIC_DAYS,
     httpOk,
   };
+  if (product.picker?.type === 'period' && isNdfdNePeriodProduct(product.id)) {
+    const referenceIso = lastModified ?? new Date().toISOString();
+    const periodOptionLabels = ndfdNePeriodOptionLabels(product.id, referenceIso);
+    const period = Number(variantKey);
+    base.periodOptionLabels = periodOptionLabels;
+    base.periodLabel = periodOptionLabels[String(period)] ?? null;
+    base.periodTimingNote = ndfdNePeriodTimingNote(product.id, period, referenceIso);
+  }
+  return base;
 }
 
 async function discoverSfav2Horizons(): Promise<Record<string, string>> {
@@ -175,6 +189,7 @@ async function loadOfficialMapsUncached(query: OfficialMapsQuery): Promise<Offic
       pickerOptions: pickerOptions(product, sfav2Keys),
       selectedVariant: selected,
       resolved,
+      periodOptionLabels: resolved.periodOptionLabels,
     };
     const tier = query.place
       ? placeProductPanel(product, query.place)
@@ -199,7 +214,7 @@ async function loadOfficialMapsUncached(query: OfficialMapsQuery): Promise<Offic
 
 function cacheKey(query: OfficialMapsQuery): string[] {
   return [
-    'official-maps-v4',
+    'official-maps-v5',
     query.mapsHub ? 'hub' : '',
     query.snowHub ? 'snow-hub' : '',
     query.snowTab ? 'snow-tab' : '',
