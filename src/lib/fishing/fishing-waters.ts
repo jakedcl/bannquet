@@ -3,10 +3,20 @@ import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { PaPfbcDashboardRow } from '@/lib/fishing/pa-waters-pfbc'
-import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types'
+import type { FishingGisKind, FishingGisProperties, FishingState } from '@/lib/fishing/fishing-gis-types'
+import { COOPS_TIDES_INFO_URL, FISHING_STATE_ATTRIBUTION, type FishingGisSourceId } from '@/lib/fishing/fishing-gis-types'
+import {
+  CT_DEEP_FISHING_URL,
+  ME_IFW_FISHING_URL,
+  NJ_FW_FISHING_URL,
+  RI_DEM_FISHING_URL,
+} from '@/lib/fishing/fishing-source-meta'
+import { MA_LICENSE_URL } from '@/lib/backcountry/sources'
 import type { ParkingArea } from '@/lib/fishing/pfr'
+import { locationFromGeometry } from '@/lib/fishing/fishing-waters-geometry'
 import { plainWaterName, type GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
+import type { ShoreSpot } from '@/lib/fishing/shore-spots'
 
 /** Dashboard row for a named water or access site. Every row has a location. */
 export type FishingWaterType =
@@ -22,6 +32,11 @@ export type FishingWaterType =
   | 'fishing_access'
   | 'hatchery'
   | 'link'
+  | 'coastal_access'
+  | 'tide_station'
+  | 'consumption_advisory'
+  | 'ocean_area'
+  | 'artificial_reef'
 
 export type FishingWaterRow = {
   id: string
@@ -69,6 +84,47 @@ export const FISHING_WATER_TYPE_LABEL: Record<FishingWaterType, string> = {
   fishing_access: 'Fishing access',
   hatchery: 'Hatchery',
   link: 'Link',
+  coastal_access: 'Coastal access',
+  tide_station: 'Tide station',
+  consumption_advisory: 'Consumption advisory',
+  ocean_area: 'Ocean fishing area',
+  artificial_reef: 'Artificial reef',
+}
+
+const GIS_SOURCE_PAGE: Partial<Record<FishingGisSourceId, string>> = {
+  coops: COOPS_TIDES_INFO_URL,
+  nj: NJ_FW_FISHING_URL,
+  ct: CT_DEEP_FISHING_URL,
+  ri: RI_DEM_FISHING_URL,
+  me: ME_IFW_FISHING_URL,
+  ma: MA_LICENSE_URL,
+}
+
+function fishingStateLabel(code: FishingState | string | undefined): string {
+  return typeof code === 'string' && code.length === 2 ? code.toUpperCase() : '—'
+}
+
+function gisKindToWaterType(kind: FishingGisKind): FishingWaterType {
+  switch (kind) {
+    case 'coastal_access':
+      return 'coastal_access'
+    case 'tide_station':
+      return 'tide_station'
+    case 'fish_consumption_advisory':
+      return 'consumption_advisory'
+    case 'ocean_fishing_area':
+      return 'ocean_area'
+    case 'artificial_reef':
+      return 'artificial_reef'
+    case 'boat_launch':
+      return 'boat_launch'
+    case 'fishing_pier':
+      return 'fishing_pier'
+    case 'fishing_access':
+      return 'fishing_access'
+    default:
+      return 'link'
+  }
 }
 
 export type FishingWaterSources = {
@@ -392,6 +448,94 @@ export function buildPaWaterRows(rows: PaPfbcDashboardRow[]): FishingWaterRow[] 
       ),
     }
   })
+}
+
+export function buildSaltwaterGisRows(
+  features: GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[],
+): FishingWaterRow[] {
+  const rows: FishingWaterRow[] = []
+  for (const feature of features) {
+    const props = feature.properties
+    if (!props) continue
+    const point = locationFromGeometry(feature.geometry)
+    if (!point) continue
+    const type = gisKindToWaterType(props.kind)
+    const stateLabel = fishingStateLabel(props.state)
+    const sourceName = props.sourceNote
+      ? `${FISHING_STATE_ATTRIBUTION[props.source]} · ${props.sourceNote}`
+      : FISHING_STATE_ATTRIBUTION[props.source]
+    const linkOnly = type === 'ocean_area' || type === 'artificial_reef' || type === 'consumption_advisory'
+    const name = plainWaterName(props.name)
+    const id = String(feature.id ?? `${props.source}-${props.kind}-${props.objectId}`)
+    rows.push({
+      id,
+      name,
+      state: null,
+      stateLabel,
+      county: null,
+      town: null,
+      type,
+      lat: point.lat,
+      lon: point.lon,
+      status: props.detail?.trim() ? props.detail : null,
+      species: null,
+      stockingInfo: null,
+      regsText: props.regulation ?? null,
+      sourceName,
+      sourceHref: props.href || GIS_SOURCE_PAGE[props.source] || props.href,
+      updatedAt: null,
+      acres: null,
+      note: props.water ?? null,
+      description: props.detail ?? null,
+      accessType: null,
+      photoHref: null,
+      linkOnly,
+      href: props.href || null,
+      external: Boolean(props.href),
+      usgsHref: null,
+      site: props.objectId,
+      launch: null,
+      when: null,
+      number: null,
+      search: haystack(name, props.water, props.detail, props.sourceNote, stateLabel, FISHING_WATER_TYPE_LABEL[type]),
+    })
+  }
+  return rows
+}
+
+export function buildShoreSpotRows(spots: ShoreSpot[]): FishingWaterRow[] {
+  return spots.map((spot) => ({
+    id: `shore-${spot.slug}`,
+    name: spot.name,
+    state: 'ny',
+    stateLabel: 'NY',
+    county: 'Richmond',
+    town: 'Staten Island',
+    type: 'coastal_access' as const,
+    lat: spot.lat,
+    lon: spot.lon,
+    status: spot.access,
+    species: null,
+    stockingInfo: null,
+    regsText: null,
+    sourceName: 'NYC Parks / NPS / NYS DEC (curated shore spots)',
+    sourceHref: 'https://www.dec.ny.gov/things-to-do/saltwater-fishing',
+    updatedAt: '2026-10-17',
+    acres: null,
+    note: null,
+    description: spot.access,
+    accessType: 'Shore',
+    photoHref: null,
+    linkOnly: false,
+    href: `/fishing/saltwater/${spot.slug}`,
+    external: false,
+    usgsHref: null,
+    site: spot.slug,
+    launch: null,
+    when: null,
+    number: null,
+    search: haystack(spot.name, spot.access, 'staten island', 'ny', 'shore'),
+  }))
 }
 
 export function buildParkingWaterRows(areas: ParkingArea[]): FishingWaterRow[] {

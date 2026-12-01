@@ -1,29 +1,42 @@
+import Link from 'next/link';
+import { SaltwaterBoard } from '@/components/fishing/SaltwaterBoard';
 import { SaltwaterConditions } from '@/components/fishing/SaltwaterConditions';
 import { FishingRows } from '@/components/fishing/FishingRows';
 import { Card } from '@/components/hub/Card';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { ADVISORIES, ADVISORIES_CHECKED, ADVISORIES_SOURCE, waterBody } from '@/lib/fishing/advisories';
+import { chipClass } from '@/components/hub/Button';
 import { addCalendarDays, easternDate } from '@/lib/fishing/clock';
 import { loadMarine, loadWater, loadWind, type MarineForecast, type WaterReading, type WindReading } from '@/lib/fishing/marine';
 import { MARINE_REGS_CHECKED, MARINE_REGS_SOURCE, regulationsToday } from '@/lib/fishing/marine-regs';
-import { nearestTideStation, SHORE_SPOTS } from '@/lib/fishing/shore-spots';
+import {
+  assembleSaltwaterRows,
+  readSaltwaterState,
+  SALTWATER_STATE_FILTERS,
+  saltwaterHref,
+} from '@/lib/fishing/saltwater-rows';
+import { loadSaltwaterGisFeatures } from '@/lib/fishing/saltwater-waters-gis';
 import { skyFor } from '@/lib/fishing/sky';
 import { tideStation } from '@/lib/fishing/tide-stations';
 import { loadTides, type TideSet } from '@/lib/fishing/tides';
-import Link from 'next/link';
 import { HubPage } from '@/components/hub/Page';
 
 export const metadata = { title: 'Saltwater fishing' };
 
 export const dynamic = 'force-dynamic';
 
+function pillClass(on: boolean): string {
+  return chipClass(on);
+}
+
 export default async function SaltwaterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ station?: string }>;
+  searchParams: Promise<{ station?: string; state?: string }>;
 }) {
-  const station = tideStation((await searchParams).station);
-  // Server clock so tide "next" and the solunar day match the rendered HTML.
+  const query = await searchParams;
+  const station = tideStation(query.station);
+  const state = readSaltwaterState(query.state);
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   const begin = easternDate(now);
@@ -57,14 +70,12 @@ export default async function SaltwaterPage({
     console.error('Marine forecast did not load', station.id);
   }
 
+  const gis = await loadSaltwaterGisFeatures();
+  const { rows } = assembleSaltwaterRows(state, gis.features);
+
   return (
     <PageWrapper>
       <HubPage title="Saltwater" eyebrow="Fishing" width="6xl">
-        <p className="mb-4 text-sm">
-          <Link href="/map?basemap=fishing" className="inline-flex min-h-10 items-center font-bold underline">
-            Open fishing map
-          </Link>
-        </p>
         <SaltwaterConditions
           station={station}
           tides={tides}
@@ -112,18 +123,23 @@ export default async function SaltwaterPage({
             </a>
           </p>
         </Card>
-        <Card title="Staten Island shore">
-          <FishingRows
-            rows={SHORE_SPOTS.map((spot) => ({
-              id: spot.slug,
-              name: spot.name,
-              detail: nearestTideStation(spot).label,
-              extra: spot.access,
-              href: `/fishing/saltwater/${spot.slug}`,
-            }))}
-            headers={{ name: 'Spot', detail: 'Tide station', extra: 'Access' }}
-            empty="No shore spots listed."
-          />
+        <Card title="Coastal places">
+          <div className="mb-4 flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap" role="group" aria-label="State">
+            {SALTWATER_STATE_FILTERS.map((item) => (
+              <Link
+                key={item.code}
+                href={saltwaterHref(item.code, station.slug)}
+                aria-current={item.code === state ? 'page' : undefined}
+                className={pillClass(item.code === state)}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+          {gis.problems.map((problem) => (
+            <p key={problem} className="mb-3 text-sm font-bold">{problem}</p>
+          ))}
+          <SaltwaterBoard rows={rows} />
         </Card>
       </HubPage>
     </PageWrapper>
