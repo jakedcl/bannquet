@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { FishingProvenanceFootnote } from '@/components/fishing/FishingProvenance';
+import { FLOW_VERDICT_NOTE } from '@/lib/fishing/data-provenance';
 import type { FreshwaterLayout, FreshwaterRow } from '@/lib/fishing/freshwater-rows';
 import type { FieldState } from '@/lib/fishing/readings';
 
@@ -82,7 +84,7 @@ export function FreshwaterBoard({
         nameColumn('River', true),
         { id: 'flow', header: 'Flow (cfs)', align: 'right', sortValue: (row) => row.flowSort, cell: (row) => reading(row.flowState, row.flow) },
         { id: 'temp', header: 'Water', sortValue: (row) => row.temp, cell: (row) => reading(row.tempState, row.temp) },
-        { id: 'verdict', header: 'Verdict', sortValue: (row) => row.verdict, cell: (row) => line(row.verdict) },
+        { id: 'verdict', header: 'Flow vs typical', sortValue: (row) => row.verdict, cell: (row) => line(row.verdict) },
       ]
       : layout === 'Lake'
         ? [
@@ -129,6 +131,11 @@ export function FreshwaterBoard({
           onChange={setKind}
         />
       ) : null}
+      {layout === 'River' ? (
+        <p className="text-caption text-ink-2">
+          Flow and water temp: measured at USGS when shown as a number. {FLOW_VERDICT_NOTE}
+        </p>
+      ) : null}
       <DataTable
         rows={shown}
         columns={columns}
@@ -137,6 +144,11 @@ export function FreshwaterBoard({
         defaultSort={{ id: 'name', dir: 'asc' }}
         collapsed
       />
+      {layout === 'River' ? (
+        <FishingProvenanceFootnote className="mt-2">
+          River table columns do not include sensor timestamps; open the gauge page or USGS for as-of times.
+        </FishingProvenanceFootnote>
+      ) : null}
       {more && onLoadMore ? (
         <p className="text-sm">
           <button

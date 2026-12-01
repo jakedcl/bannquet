@@ -1,9 +1,18 @@
 import { Card } from '@/components/hub/Card';
 import { TideChart } from '@/components/fishing/TideChart';
 import { TideTable, type TideRow } from '@/components/fishing/TideTable';
+import { FishingMetric } from '@/components/fishing/FishingMetric';
+import { FishingProvenance, FishingProvenanceFootnote } from '@/components/fishing/FishingProvenance';
 import { ForecastStrip } from '@/components/ui/ForecastStrip';
 import { SaltwaterStationPicker } from '@/components/fishing/SaltwaterStationPicker';
 import { formatEasternDay, formatEasternRange, formatEasternTime } from '@/lib/fishing/clock';
+import {
+  coopsWaterProvenance,
+  coopsWindProvenance,
+  nwsMarineProvenance,
+  solunarProvenance,
+  tidePredictionProvenance,
+} from '@/lib/fishing/data-provenance';
 import type { MarineForecast, WaterReading, WindReading } from '@/lib/fishing/marine';
 import type { SkyDay } from '@/lib/fishing/sky';
 import { POPULAR_STATION_IDS, placeFromCatalog, type SaltwaterPlace } from '@/lib/fishing/tide-stations';
@@ -78,17 +87,29 @@ export function SaltwaterConditions({
         </div>
 
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-          <Metric
-            label="Next tide"
+          <FishingMetric
+            label="Next tide (prediction)"
             value={next ? `${next.kind === 'H' ? 'High' : 'Low'} ${feet(next.feet)} ft` : tides ? 'No upcoming tide' : UNAVAILABLE}
             detail={next ? formatEasternTime(next.time) : station.officialName}
+            provenance={tides ? tidePredictionProvenance(station.id, station.officialName) : null}
           />
-          <Metric label="Water" value={water ? `${water.fahrenheit.toFixed(1)} °F` : UNAVAILABLE} detail={sensorDetail(water)} />
-          <Metric label="Wind" value={wind ? wind.text : UNAVAILABLE} detail={sensorDetail(wind)} />
-          <Metric
-            label="Sun"
+          <FishingMetric
+            label="Water temp"
+            value={water ? `${water.fahrenheit.toFixed(1)} °F` : UNAVAILABLE}
+            detail={sensorDetail(water)}
+            provenance={water ? coopsWaterProvenance(water) : null}
+          />
+          <FishingMetric
+            label="Wind"
+            value={wind ? wind.text : UNAVAILABLE}
+            detail={sensorDetail(wind)}
+            provenance={wind ? coopsWindProvenance(wind) : null}
+          />
+          <FishingMetric
+            label="Sunrise / sunset"
             value={sky.sunrise && sky.sunset ? `${formatEasternTime(sky.sunrise)} – ${formatEasternTime(sky.sunset)}` : UNAVAILABLE}
             detail={sky.moonPhase}
+            provenance={solunarProvenance()}
           />
         </div>
 
@@ -111,31 +132,44 @@ export function SaltwaterConditions({
               now={now}
               latitude={station.lat}
               longitude={station.lon}
+              stationId={station.id}
             />
           </div>
         ) : (
           <p className="text-sm font-bold">{UNAVAILABLE}</p>
         )}
 
-        {tides ? <TideTable rows={tideRows(tides)} /> : null}
+        {tides ? (
+          <>
+            <FishingProvenance
+              provenance={tidePredictionProvenance(station.id, station.officialName)}
+              className="px-1"
+            />
+            <TideTable rows={tideRows(tides)} />
+          </>
+        ) : null}
 
         {marine ? (
-          <ForecastStrip
-            label={marine.zoneName}
-            variant="text"
-            items={marine.periods.map((period, index) => ({
-              name: period.name,
-              startTime: `${marine.zoneId}-${index}`,
-              temperature: 0,
-              shortForecast: period.text,
-            }))}
-          />
+          <div className="space-y-1">
+            <FishingProvenance provenance={nwsMarineProvenance(marine.zoneName)} />
+            <ForecastStrip
+              label={marine.zoneName}
+              variant="text"
+              items={marine.periods.map((period, index) => ({
+                name: period.name,
+                startTime: `${marine.zoneId}-${index}`,
+                temperature: 0,
+                shortForecast: period.text,
+              }))}
+            />
+          </div>
         ) : (
           <p className="text-sm font-bold">Marine forecast unavailable</p>
         )}
 
         <section className="space-y-2">
           <h2 className="text-sm font-bold uppercase">Best times, for fun</h2>
+          <FishingProvenance provenance={solunarProvenance()} />
           {sky.periods.length === 0 ? (
             <p className="text-sm">None today.</p>
           ) : (
@@ -147,18 +181,13 @@ export function SaltwaterConditions({
               ))}
             </ul>
           )}
+          <p className="text-caption text-ink-2">Moon and sun math only — not a bite forecast.</p>
         </section>
+
+        <FishingProvenanceFootnote className="pt-2">
+          Tide predictions are not live water levels. Observed water level is not shown on this dashboard.
+        </FishingProvenanceFootnote>
       </div>
     </Card>
-  );
-}
-
-function Metric({ label, value, detail }: { label: string; value: string; detail?: string | null }) {
-  return (
-    <div className="well min-w-0 bg-white px-2 py-2">
-      <p className="text-xs font-bold uppercase">{label}</p>
-      <p className="break-words text-sm font-bold">{value}</p>
-      {detail ? <p className="break-words text-xs text-ink-2">{detail}</p> : null}
-    </div>
   );
 }

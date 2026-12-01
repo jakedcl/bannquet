@@ -44,7 +44,17 @@ import { skyFor } from '@/lib/fishing/sky';
 import { TROUT_CHECKED, TROUT_SOURCE, troutStreamStatus } from '@/lib/fishing/trout';
 import type { GaugeView } from '@/lib/fishing/readings';
 import { loadMountainGauges } from '@/lib/fishing/usgs';
+import { FishingMetric } from '@/components/fishing/FishingMetric';
+import { FishingProvenance, FishingProvenanceFootnote } from '@/components/fishing/FishingProvenance';
 import { HubPage } from '@/components/hub/Page';
+import {
+  coopsWaterProvenance,
+  coopsWindProvenance,
+  FLOW_VERDICT_NOTE,
+  solunarProvenance,
+  tidePredictionProvenance,
+  usgsVerdictProvenance,
+} from '@/lib/fishing/data-provenance';
 
 export const metadata = { title: 'Fishing' };
 
@@ -172,10 +182,10 @@ export default async function FishingPage({
           </div>
         </Card>
 
-        <Card title={`Saltwater now · ${station.label}`}>
+        <Card title={`Saltwater conditions · ${station.label}`}>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-            <HubMetric
-              label="Next tide"
+            <FishingMetric
+              label="Next tide (prediction)"
               value={
                 next
                   ? `${next.kind === 'H' ? 'High' : 'Low'} ${next.feet.toFixed(1)} ft`
@@ -184,25 +194,32 @@ export default async function FishingPage({
                     : UNAVAILABLE
               }
               detail={next ? formatEasternTime(next.time) : station.officialName}
+              provenance={tides ? tidePredictionProvenance(station.id, station.officialName) : null}
             />
-            <HubMetric
-              label="Water"
+            <FishingMetric
+              label="Water temp"
               value={water ? `${water.fahrenheit.toFixed(1)} °F` : UNAVAILABLE}
               detail={sensorReadingDetail(water)}
+              provenance={water ? coopsWaterProvenance(water) : null}
             />
-            <HubMetric
+            <FishingMetric
               label="Wind"
               value={wind ? wind.text : UNAVAILABLE}
               detail={sensorReadingDetail(wind)}
+              provenance={wind ? coopsWindProvenance(wind) : null}
             />
-            <HubMetric
-              label="Sun"
+            <FishingMetric
+              label="Sunrise / sunset"
               value={sky.sunrise && sky.sunset ? `${formatEasternTime(sky.sunrise)} – ${formatEasternTime(sky.sunset)}` : UNAVAILABLE}
               detail={sky.moonPhase}
+              provenance={solunarProvenance()}
             />
           </div>
+          {tides ? (
+            <FishingProvenance provenance={tidePredictionProvenance(station.id, station.officialName)} className="mt-3" />
+          ) : null}
           <div className="mt-4">
-            <p className="text-xs font-bold uppercase">Tides today</p>
+            <p className="text-xs font-bold uppercase">Tides today (predictions)</p>
             {todayTides.length === 0 ? (
               <p className="mt-1 text-sm">{tides ? 'No highs or lows listed for today.' : UNAVAILABLE}</p>
             ) : (
@@ -223,6 +240,7 @@ export default async function FishingPage({
         </Card>
 
         <Card title="Solunar, for fun">
+          <FishingProvenance provenance={solunarProvenance()} className="mb-3" />
           {sky.periods.length === 0 ? (
             <p className="text-sm">No periods listed today.</p>
           ) : (
@@ -239,6 +257,8 @@ export default async function FishingPage({
 
         <DashboardGrid>
           <DashboardWindow title="River flows" href="/fishing/freshwater?tab=rivers">
+            <FishingProvenance provenance={usgsVerdictProvenance()} className="mb-2" />
+            <p className="mb-2 text-caption text-ink-2">{FLOW_VERDICT_NOTE}</p>
             {gaugesUnavailable ? <p className="text-sm font-bold">{UNAVAILABLE}</p> : null}
             {!gaugesUnavailable && rivers.length === 0 ? <p className="text-sm">No current readings.</p> : null}
             <ul className="space-y-1">
@@ -360,17 +380,11 @@ export default async function FishingPage({
             </Link>
           </p>
         </Card>
+
+        <FishingProvenanceFootnote>
+          Numbers here mix measured sensors, official predictions, and calculated fields — see each card.
+        </FishingProvenanceFootnote>
       </HubPage>
     </PageWrapper>
-  );
-}
-
-function HubMetric({ label, value, detail }: { label: string; value: string; detail?: string | null }) {
-  return (
-    <div className="well min-w-0 bg-white px-2 py-2">
-      <p className="text-xs font-bold uppercase">{label}</p>
-      <p className="break-words text-sm font-bold">{value}</p>
-      {detail ? <p className="truncate text-xs text-ink-2">{detail}</p> : null}
-    </div>
   );
 }
