@@ -13,26 +13,48 @@ const DASH = '—';
 export function FreshwaterBoard({
   rows,
   layout,
+  kinds: kindsProp,
+  total,
+  serverFiltered = false,
+  query = '',
+  kind = 'all',
+  onQueryChange,
+  onKindChange,
+  onLoadMore,
+  loadingMore = false,
 }: {
   rows: FreshwaterRow[];
   layout: FreshwaterLayout;
+  kinds?: string[];
+  total?: number;
+  serverFiltered?: boolean;
+  query?: string;
+  kind?: string;
+  onQueryChange?: (value: string) => void;
+  onKindChange?: (value: string) => void;
+  onLoadMore?: () => void;
+  loadingMore?: boolean;
 }) {
-  const [query, setQuery] = useState('');
-  const [kind, setKind] = useState('all');
+  const [localQuery, setLocalQuery] = useState('');
+  const [localKind, setLocalKind] = useState('all');
 
-  const kinds = useMemo(
-    () => [...new Set(rows.map((row) => row.kind))].sort((a, b) => a.localeCompare(b)),
-    [rows],
-  );
+  const activeQuery = serverFiltered ? query : localQuery;
+  const activeKind = serverFiltered ? kind : localKind;
+
+  const kinds = useMemo(() => {
+    if (kindsProp && kindsProp.length > 0) return kindsProp;
+    return [...new Set(rows.map((row) => row.kind))].sort((a, b) => a.localeCompare(b));
+  }, [kindsProp, rows]);
 
   const shown = useMemo(() => {
-    const needle = query.trim().toLowerCase();
+    if (serverFiltered) return rows;
+    const needle = localQuery.trim().toLowerCase();
     return rows.filter((row) => {
-      if (kind !== 'all' && row.kind !== kind) return false;
+      if (localKind !== 'all' && row.kind !== localKind) return false;
       if (!needle) return true;
       return row.search.includes(needle);
     });
-  }, [kind, query, rows]);
+  }, [localKind, localQuery, rows, serverFiltered]);
 
   const nameColumn = (header: string, linked: boolean): DataColumn<FreshwaterRow> => ({
     id: 'name',
@@ -80,6 +102,10 @@ export function FreshwaterBoard({
           { id: 'number', header: 'Number', align: 'right', sortValue: (row) => row.numberSort, cell: (row) => row.number || DASH },
         ];
 
+  const setQuery = serverFiltered && onQueryChange ? onQueryChange : setLocalQuery;
+  const setKind = serverFiltered && onKindChange ? onKindChange : setLocalKind;
+  const more = serverFiltered && total != null && total > shown.length;
+
   return (
     <div className="space-y-4">
       <p className="text-sm">
@@ -88,11 +114,17 @@ export function FreshwaterBoard({
         </Link>
       </p>
 
-      <SearchBar value={query} onChange={setQuery} placeholder="Water, county, species, or regs" />
+      {serverFiltered && total != null ? (
+        <p className="text-sm">
+          {total.toLocaleString()} {total === 1 ? 'water matches' : 'waters match'} this filter.
+        </p>
+      ) : null}
+
+      <SearchBar value={activeQuery} onChange={setQuery} placeholder="Water, county, species, or regs" />
       {kinds.length > 1 ? (
         <FilterPills
           label="Type"
-          value={kind}
+          value={activeKind}
           options={[{ id: 'all', label: 'All types' }, ...kinds.map((item) => ({ id: item, label: item }))]}
           onChange={setKind}
         />
@@ -101,10 +133,22 @@ export function FreshwaterBoard({
         rows={shown}
         columns={columns}
         rowKey={(row) => row.id}
-        empty={query.trim() || kind !== 'all' ? 'Nothing matches.' : 'Nothing listed for this filter.'}
+        empty={activeQuery.trim() || activeKind !== 'all' ? 'Nothing matches.' : 'Nothing listed for this filter.'}
         defaultSort={{ id: 'name', dir: 'asc' }}
         collapsed
       />
+      {more && onLoadMore ? (
+        <p className="text-sm">
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center font-bold underline"
+            disabled={loadingMore}
+            onClick={onLoadMore}
+          >
+            {loadingMore ? 'Loading…' : `Load more (${shown.length} of ${total?.toLocaleString()})`}
+          </button>
+        </p>
+      ) : null}
     </div>
   );
 }

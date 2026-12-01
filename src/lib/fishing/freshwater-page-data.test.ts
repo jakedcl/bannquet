@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { slimFreshwaterRow } from '@/lib/fishing/freshwater-board-query';
 import { assembleFreshwaterRows, freshwaterLayout } from '@/lib/fishing/freshwater-rows';
-import type { FreshwaterBoardPayload } from '@/lib/fishing/freshwater-page-data';
 import { readFreshwaterState, readFreshwaterTab } from '@/lib/fishing/freshwater-states';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -60,19 +60,18 @@ test('merged all-states payload is JSON-sized, not flight-sized', () => {
     nyDec: [],
     stockingYear: null,
   });
-  const payload: FreshwaterBoardPayload = {
-    layout: freshwaterLayout('all', 'all'),
-    rows: listing.rows,
-    sourceLinks: listing.sourceLinks,
-    emptyLinks: listing.emptyLinks,
-    trout: null,
-    stockingNote: null,
-    stockingTruncated: false,
-    problems: [],
-    parkingError: null,
-    parkingTruncated: false,
-  };
-  const bytes = Buffer.byteLength(JSON.stringify(payload), 'utf8');
-  assert.ok(bytes > 500_000, 'fixture should exceed half a megabyte');
-  assert.ok(payload.rows.length >= 800);
+  const slimRows = listing.rows.map((item) => slimFreshwaterRow(item));
+  const page = { ...listing, rows: slimRows.slice(0, 400), total: slimRows.length, offset: 0, limit: 400, kinds: ['Lake'] };
+  const bytes = Buffer.byteLength(JSON.stringify(page), 'utf8');
+  assert.ok(bytes < 500_000, 'one paginated slim page should stay under half a megabyte');
+  assert.ok(slimRows.length >= 800);
+  const fullBytes = Buffer.byteLength(JSON.stringify({ rows: listing.rows }), 'utf8');
+  const slimBytes = Buffer.byteLength(JSON.stringify({ rows: slimRows }), 'utf8');
+  assert.ok(slimBytes < fullBytes * 0.6, 'slim rows should materially shrink JSON');
+});
+
+test('per-state slices use parallel-friendly loaders (no all-state-only assembly on page)', () => {
+  const src = readFileSync(join(repoRoot, 'src/lib/fishing/freshwater-page-data.ts'), 'utf8');
+  assert.match(src, /Promise\.all/);
+  assert.match(src, /loadMergedAllStatesBoard/);
 });

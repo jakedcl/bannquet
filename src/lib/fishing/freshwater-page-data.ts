@@ -1,9 +1,23 @@
+import { unstable_cache } from 'next/cache';
 import { easternDate } from '@/lib/fishing/clock';
 import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats';
 import { withVerdicts } from '@/lib/fishing/flow-verdict';
-import { assembleFreshwaterRows, freshwaterLayout, type FreshwaterRow } from '@/lib/fishing/freshwater-rows';
 import {
+  filterFreshwaterRows,
+  paginateRows,
+  readFreshwaterBoardQuery,
+  shouldSlimRows,
+  slimFreshwaterRow,
+  uniqueKinds,
+  wireRowToFreshwaterRow,
+  type FreshwaterBoardQuery,
+  type FreshwaterSummaryWireRow,
+} from '@/lib/fishing/freshwater-board-query';
+import { assembleFreshwaterRows, freshwaterLayout, type FreshwaterLayout, type FreshwaterRow } from '@/lib/fishing/freshwater-rows';
+import {
+  FRESHWATER_STATES,
   freshwaterStateCode,
+  type FreshwaterState,
   type FreshwaterStateFilter,
   type FreshwaterTab,
   type OutboundLink,
@@ -25,9 +39,15 @@ import { loadActualStocking, loadMaineStocking, type ActualStocking } from '@/li
 import { TROUT_CHECKED, TROUT_SOURCE, troutStreamStatus } from '@/lib/fishing/trout';
 import { loadMountainGauges } from '@/lib/fishing/usgs';
 
+const BOARD_CACHE_SECONDS = 3600;
+
 export type FreshwaterBoardPayload = {
-  layout: ReturnType<typeof freshwaterLayout>;
-  rows: FreshwaterRow[];
+  layout: FreshwaterLayout;
+  rows: FreshwaterRow[] | FreshwaterSummaryWireRow[];
+  total: number;
+  offset: number;
+  limit: number;
+  kinds: string[];
   sourceLinks: OutboundLink[];
   emptyLinks: OutboundLink[];
   trout: { title: string; detail: string; checked: string; source: string } | null;
@@ -37,6 +57,8 @@ export type FreshwaterBoardPayload = {
   parkingError: string | null;
   parkingTruncated: boolean;
 };
+
+type FreshwaterBoardSlice = Omit<FreshwaterBoardPayload, 'total' | 'offset' | 'limit' | 'kinds'>;
 
 type LoadedFreshwater = {
   gauges: GaugeView[];
@@ -65,7 +87,109 @@ export async function loadFreshwaterBoard(
   state: FreshwaterStateFilter,
   tab: FreshwaterTab,
   now: number,
+  query: FreshwaterBoardQuery,
 ): Promise<FreshwaterBoardPayload> {
+  const base = state === 'all'
+    ? await loadMergedAllStatesBoard(tab, now)
+    : await loadCachedSlice(state, tab, now);
+
+  const filtered = filterFreshwaterRows(base.rows as FreshwaterRow[], query.q, query.kind);
+  const kinds = uniqueKinds(base.rows as FreshwaterRow[]);
+  const page = paginateRows(filtered, query.offset, query.limit);
+
+  const slim = shouldSlimRows(base.layout);
+  const rows = slim
+    ? page.map((row) => slimFreshwaterRow(row))
+  : page;
+
+  return {
+    layout: base.layout,
+    rows,
+    total: filtered.length,
+    offset: query.offset,
+    limit: query.limit,
+    kinds,
+    sourceLinks: base.sourceLinks,
+    emptyLinks: base.emptyLinks,
+    trout: base.trout,
+    stockingNote: base.stockingNote,
+    stockingTruncated: base.stockingTruncated,
+    problems: base.problems,
+    parkingError: base.parkingError,
+    parkingTruncated: base.parkingTruncated,
+  };
+}
+
+export function hydrateWireRows(rows: FreshwaterRow[] | FreshwaterSummaryWireRow[]): FreshwaterRow[] {
+  if (rows.length === 0) return [];
+  if ('flow' in rows[0]!) return rows as FreshwaterRow[];
+  return (rows as FreshwaterSummaryWireRow[]).map(wireRowToFreshwaterRow);
+}
+
+async function loadMergedAllStatesBoard(tab: FreshwaterTab, now: number): Promise<FreshwaterBoardSlice> {
+  const slices = await Promise.all(
+    FRESHWATER_STATES.map((item) => loadCachedSlice(item.code, tab, now)),
+  );
+  return mergeSlices(freshwaterLayout('all', tab), slices, now, 'all', tab);
+}
+
+function mergeSlices(
+  layout: FreshwaterLayout,
+  slices: FreshwaterBoardSlice[],
+  now: number,
+  state: FreshwaterStateFilter,
+  tab: FreshwaterTab,
+): FreshwaterBoardSlice {
+  const rows = slices.flatMap((slice) => slice.rows as FreshwaterRow[]);
+  rows.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  const problems = [...new Set(slices.flatMap((slice) => slice.problems))];
+  const sourceLinks = dedupeLinks(slices.flatMap((slice) => slice.sourceLinks));
+  const emptyLinks = dedupeLinks(slices.flatMap((slice) => slice.emptyLinks));
+  const troutSlice = slices.find((slice) => slice.trout);
+  const showTrout = (state === 'all' || state === 'ny') && (tab === 'all' || tab === 'rivers');
+  const trout = showTrout && troutSlice?.trout
+    ? troutSlice.trout
+    : showTrout
+      ? (() => {
+        const troutStatus = troutStreamStatus(easternDate(now));
+        return { title: troutStatus.title, detail: troutStatus.detail, checked: TROUT_CHECKED, source: TROUT_SOURCE };
+      })()
+      : null;
+
+  return {
+    layout,
+    rows,
+    sourceLinks,
+    emptyLinks,
+    trout,
+    stockingNote: slices.map((slice) => slice.stockingNote).find((note) => note) ?? null,
+    stockingTruncated: slices.some((slice) => slice.stockingTruncated),
+    problems,
+    parkingError: slices.map((slice) => slice.parkingError).find((err) => err) ?? null,
+    parkingTruncated: slices.some((slice) => slice.parkingTruncated),
+  };
+}
+
+function dedupeLinks(links: OutboundLink[]): OutboundLink[] {
+  const seen = new Set<string>();
+  const out: OutboundLink[] = [];
+  for (const link of links) {
+    if (seen.has(link.href)) continue;
+    seen.add(link.href);
+    out.push(link);
+  }
+  return out;
+}
+
+function loadCachedSlice(state: FreshwaterState, tab: FreshwaterTab, now: number): Promise<FreshwaterBoardSlice> {
+  return unstable_cache(
+    async () => buildSlice(state, tab, now),
+    [`freshwater-board-slice-v3-${state}-${tab}`],
+    { revalidate: BOARD_CACHE_SECONDS, tags: [`freshwater-board-${state}-${tab}`] },
+  )();
+}
+
+async function buildSlice(state: FreshwaterState, tab: FreshwaterTab, now: number): Promise<FreshwaterBoardSlice> {
   const loaded = await loadFreshwater(state, tab, now);
   const listing = assembleFreshwaterRows(state, tab, {
     gauges: loaded.gauges,
@@ -84,7 +208,7 @@ export async function loadFreshwaterBoard(
     vt: loaded.vt,
     stockingYear: loaded.stockingYear,
   });
-  const showTrout = (state === 'all' || state === 'ny') && (tab === 'all' || tab === 'rivers');
+  const showTrout = state === 'ny' && (tab === 'all' || tab === 'rivers');
   const troutStatus = troutStreamStatus(easternDate(now));
 
   return {
@@ -124,9 +248,55 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
   const wantParking = (state === 'all' || state === 'ny') && tab === 'all';
   const wantVt = (state === 'all' || state === 'vt') && tab !== 'stocking';
   const problems: string[] = [];
-  const rawGauges = (wantRivers || wantNyStock)
-    ? await readOrNull(loadMountainGauges(), wantRivers ? 'River readings are unavailable.' : null, problems)
-    : [];
+
+  const [
+    rawGauges,
+    lakes,
+    nyStock,
+    nyDecLoad,
+    njWatersLoad,
+    riDemLoad,
+    nhWatersLoad,
+    ctDeepLoad,
+    vtLoad,
+    maLoad,
+    paPfbcLoad,
+    meDashboardLoad,
+    maine,
+    parking,
+  ] = await Promise.all([
+    (wantRivers || wantNyStock)
+      ? readOrNull(loadMountainGauges(), wantRivers ? 'River readings are unavailable.' : null, problems)
+      : Promise.resolve(null),
+    (wantLakes || wantNyStock)
+      ? readOrNull(
+        loadFishingLakes(),
+        wantLakes ? 'NY lakes are unavailable.' : 'Lake locations are unavailable, so some stocking pins are missing.',
+        problems,
+      )
+      : Promise.resolve(null),
+    wantNyStock ? readOrNull(loadActualStocking(), 'NY stocking is unavailable.', problems) : Promise.resolve(null),
+    wantNyDec ? readOrNull(loadNyDecDashboardRows(), 'NY DEC fishing layers are unavailable.', problems) : Promise.resolve(null),
+    wantNjWaters ? readOrNull(loadNjDashboardRows(), 'NJ freshwater layers are unavailable.', problems) : Promise.resolve(null),
+    wantRiDem ? readOrNull(loadRiDashboardRows(), 'RI DEM fishing layers are unavailable.', problems) : Promise.resolve(null),
+    wantNhWaters
+      ? readOrNull(loadNhDashboardRows(), 'NH Fish & Game fishing layers are unavailable.', problems)
+      : Promise.resolve(null),
+    wantCtDeep ? readOrNull(loadCtDashboardRows(), 'Connecticut DEEP fishing layers are unavailable.', problems) : Promise.resolve(null),
+    wantVt ? readOrNull(loadVtDashboardRows(), 'Vermont ANR fishing layers are unavailable.', problems) : Promise.resolve(null),
+    wantMaGis ? readOrNull(loadMaDashboardRows(), 'Massachusetts fishing layers are unavailable.', problems) : Promise.resolve(null),
+    wantPaPfbc ? readOrNull(loadPaPfbcDashboardRows(), 'Pennsylvania PFBC layers are unavailable.', problems) : Promise.resolve(null),
+    wantMeDashboard
+      ? readOrNull(loadMeDashboardRows(), 'Maine fishing GIS layers are unavailable.', problems)
+      : Promise.resolve(null),
+    wantMeStock ? readOrNull(loadMaineStocking(), 'Maine stocking is unavailable.', problems) : Promise.resolve(null),
+    wantParking ? loadParkingAreas().catch((error) => {
+      console.error('Angler parking did not load', error);
+      problems.push('Angler parking is unavailable.');
+      return null;
+    }) : Promise.resolve(null),
+  ]);
+
   let medians: Record<string, number> = {};
   if (wantRivers && rawGauges && rawGauges.length > 0) {
     try {
@@ -140,49 +310,15 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
     }
   }
 
-  const lakes = (wantLakes || wantNyStock)
-    ? await readOrNull(
-      loadFishingLakes(),
-      wantLakes ? 'NY lakes are unavailable.' : 'Lake locations are unavailable, so some stocking pins are missing.',
-      problems,
-    )
-    : [];
-  const nyStock = wantNyStock ? await readOrNull(loadActualStocking(), 'NY stocking is unavailable.', problems) : null;
-  const nyDecLoad = wantNyDec ? await readOrNull(loadNyDecDashboardRows(), 'NY DEC fishing layers are unavailable.', problems) : null;
-  const njWatersLoad = wantNjWaters
-    ? await readOrNull(loadNjDashboardRows(), 'NJ freshwater layers are unavailable.', problems)
-    : null;
-  const riDemLoad = wantRiDem ? await readOrNull(loadRiDashboardRows(), 'RI DEM fishing layers are unavailable.', problems) : null;
-  const nhWatersLoad = wantNhWaters
-    ? await readOrNull(loadNhDashboardRows(), 'NH Fish & Game fishing layers are unavailable.', problems)
-    : null;
-  const ctDeepLoad = wantCtDeep ? await readOrNull(loadCtDashboardRows(), 'Connecticut DEEP fishing layers are unavailable.', problems) : null;
-  const vtLoad = wantVt ? await readOrNull(loadVtDashboardRows(), 'Vermont ANR fishing layers are unavailable.', problems) : null;
-  const maLoad = wantMaGis
-    ? await readOrNull(loadMaDashboardRows(), 'Massachusetts fishing layers are unavailable.', problems)
-    : null;
-  const paPfbcLoad = wantPaPfbc
-    ? await readOrNull(loadPaPfbcDashboardRows(), 'Pennsylvania PFBC layers are unavailable.', problems)
-    : null;
-  const meDashboardLoad = wantMeDashboard
-    ? await readOrNull(loadMeDashboardRows(), 'Maine fishing GIS layers are unavailable.', problems)
-    : null;
-  const maine = wantMeStock ? await readOrNull(loadMaineStocking(), 'Maine stocking is unavailable.', problems) : null;
-  let parking: Awaited<ReturnType<typeof loadParkingAreas>> | null = null;
-  let parkingError: string | null = null;
-  if (wantParking) {
-    try {
-      parking = await loadParkingAreas();
-    } catch (error) {
-      console.error('Angler parking did not load', error);
-      parkingError = 'Angler parking is unavailable.';
-    }
-  }
-
   const year = Number(easternDate(now).slice(0, 4));
   const stockingNote = nyStock
     ? `Actual stockings for ${nyStock.year}. The file has a month, not a day.${Number(nyStock.year) < year ? ' The newer season is not in this file yet.' : ''}`
     : null;
+
+  let parkingError: string | null = null;
+  if (wantParking && problems.includes('Angler parking is unavailable.')) {
+    parkingError = 'Angler parking is unavailable.';
+  }
 
   return {
     gauges: rawGauges ? (wantRivers ? withVerdicts(rawGauges, medians) : rawGauges) : [],
@@ -217,3 +353,5 @@ async function readOrNull<T>(work: Promise<T>, problem: string | null, problems:
     return null;
   }
 }
+
+export { readFreshwaterBoardQuery };
