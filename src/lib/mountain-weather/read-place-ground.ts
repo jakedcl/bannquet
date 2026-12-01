@@ -32,7 +32,7 @@ export async function readPlaceGround(
     validTo: null,
     sourceUrl: 'https://usdmdataservices.unl.edu/',
   };
-  const airNow = await readAirNowCurrent(place.lat, place.lon);
+  const airNow = await readAirNowCurrent(place.lat, place.lng);
 
   const airNowKeyConfigured = Boolean(process.env.AIRNOW_API_KEY?.trim());
   const airQualityNote = airNowKeyConfigured

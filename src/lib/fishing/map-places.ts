@@ -9,7 +9,7 @@ import { loadMountainGauges } from '@/lib/fishing/usgs'
 
 export type FishingMapPlace = Pick<FreshwaterRow, 'id' | 'kind' | 'name' | 'status' | 'href' | 'external' | 'site'> & {
   lat: number
-  lon: number
+  lng: number
 }
 
 export type FishingMapLayerData = {
@@ -87,7 +87,7 @@ export async function loadFishingMapLayerData(): Promise<FishingMapLayerData> {
     external: row.external,
     site: row.site,
     lat: row.lat,
-    lon: row.lon,
+    lng: row.lon,
   }))
 
   return { places, parking }

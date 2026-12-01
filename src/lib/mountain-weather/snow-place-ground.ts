@@ -79,7 +79,7 @@ function linkMeta(
   const entry = findStation(stationId);
   const loc = stationLocation(stationId);
   if (!loc) return { distanceMi: 0, elevationDiffFt: null };
-  const distanceMi = Math.round(milesBetween(place.lat, place.lon, loc.lat, loc.lon) * 10) / 10;
+  const distanceMi = Math.round(milesBetween(place.lat, place.lng, loc.lat, loc.lon) * 10) / 10;
   const elev = entry?.elevationFt ?? loc.elevationFt;
   const elevationDiffFt = elev != null && place.elevationFt != null ? elev - place.elevationFt : null;
   return { distanceMi, elevationDiffFt };
@@ -235,7 +235,7 @@ export function snowGroundFromNohrsc(measured: MeasuredSnowReport[], now = Date.
 
 export function snowGroundFromScan(place: MountainPlace, scan: NrcsScanReading[]): SnowGroundReading[] {
   return scan.map((row) => {
-    const distanceMi = Math.round(milesBetween(place.lat, place.lon, row.config.lat, row.config.lon) * 10) / 10;
+    const distanceMi = Math.round(milesBetween(place.lat, place.lng, row.config.lat, row.config.lon) * 10) / 10;
     const elevationDiffFt = place.elevationFt != null ? row.config.elevationFt - place.elevationFt : null;
     const fields: SnowGroundField[] =
       row.snowDepthIn === null

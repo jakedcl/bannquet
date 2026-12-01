@@ -81,7 +81,7 @@ function statusForKind(kind: FishingGisKind, detail: string | undefined): string
   return head || null
 }
 
-async function fetchMaDashboardRows(): Promise<MaDashboardRow[]> {
+export async function fetchMaDashboardRows(): Promise<MaDashboardRow[]> {
   const load = await loadMaFishing({ bbox: MA_DASHBOARD_BBOX, zoom: 10 })
   const rows: MaDashboardRow[] = []
   for (const feature of load.features) {

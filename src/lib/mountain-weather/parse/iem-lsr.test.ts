@@ -77,9 +77,9 @@ test('place reports exclude distant events and duplicate IDs while retaining nea
     near,
     { ...near, id: 'bad-coordinates', lat: 999 },
     { ...near, id: 'old', valid: '2026-10-01T12:00:00Z' },
-  ], { lat: 44.1, lon: -73.9 }, Date.parse('2026-11-16T12:00:00Z'));
+  ], { lat: 44.1, lng: -73.9 }, Date.parse('2026-11-16T12:00:00Z'));
   assert.equal(rows.length, 1);
   assert.equal(rows[0].city, 'Keene');
   assert.ok((rows[0].distanceMi ?? Infinity) < 35);
-  assert.deepEqual(localSnowReports([], { lat: 44.1, lon: -73.9 }), []);
+  assert.deepEqual(localSnowReports([], { lat: 44.1, lng: -73.9 }), []);
 });

@@ -42,27 +42,25 @@ function shortDate(value: string | null): string | null {
 
 async function loadPeek(viewerId: string | null): Promise<CommunityPeek> {
   const peakNames = new Map(allPeaks().map((peak) => [peak.slug, peak.name]));
-  const [gallery, posts, messages, peek, peakSlugs, members] = await Promise.all([
+  const [gallery, posts, messages, mapPeek, peakSlugs, members] = await Promise.all([
     listGalleryPhotos({ handle: null, before: null }),
     listPostsPeek(POSTS),
     listChatMessages(null, CHAT),
-    loadMapFeedPeek(viewerId, FEED + 4),
+    loadMapFeedPeek(FEED * 2, viewerId),
     recentCrewPeaks(PEAKS),
     listApprovedMembers(),
   ]);
 
-  const feed = peek
-    .slice(0, FEED)
-    .map((item) => {
-      const date = shortDate(item.date);
-      return {
-        id: item.id,
-        href: item.href,
-        title: item.title,
-        byline: [item.who, date].filter(Boolean).join(' · '),
-        tag: item.kind === 'route' ? 'Route' : item.pinKind && isPinKind(item.pinKind) ? PIN_KIND_LABELS[item.pinKind] : 'Pin',
-      };
-    });
+  const feed = mapPeek.slice(0, FEED).map((row) => {
+    const date = shortDate(row.date);
+    return {
+      id: row.id,
+      href: row.href,
+      title: row.title,
+      byline: [row.who, date].filter(Boolean).join(' · '),
+      tag: row.kind === 'route' ? 'Route' : row.pinLabel && isPinKind(row.pinLabel) ? PIN_KIND_LABELS[row.pinLabel] : 'Pin',
+    };
+  });
 
   return {
     photos: gallery.photos.slice(0, PHOTOS),

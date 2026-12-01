@@ -44,13 +44,13 @@ async function loadSummits(): Promise<HubGlance[]> {
 async function loadLatest(viewerId: string | null) {
   if (!isDatabaseConfigured()) return { feed: [], photos: [] as GalleryPhoto[] };
   try {
-    const [peek, gallery] = await Promise.all([loadMapFeedPeek(viewerId, 8), listGalleryPhotos({ handle: null, before: null })]);
-    const feed = peek.slice(0, 3).map((item) => ({
-      id: item.id,
-      href: item.href,
-      title: item.title,
-      who: item.who,
-      tag: item.kind === 'route' ? 'Route' : item.pinKind && isPinKind(item.pinKind) ? PIN_KIND_LABELS[item.pinKind] : 'Pin',
+    const [peek, gallery] = await Promise.all([loadMapFeedPeek(8, viewerId), listGalleryPhotos({ handle: null, before: null })]);
+    const feed = peek.slice(0, 3).map((row) => ({
+      id: row.id,
+      href: row.href,
+      title: row.title,
+      who: row.who,
+      tag: row.kind === 'route' ? 'Route' : row.pinLabel && isPinKind(row.pinLabel) ? PIN_KIND_LABELS[row.pinLabel] : 'Pin',
     }));
     return { feed, photos: gallery.photos.slice(0, 3) };
   } catch {

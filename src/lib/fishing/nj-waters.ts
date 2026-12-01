@@ -231,7 +231,7 @@ export function njScheduleStreamRows(
   return rows
 }
 
-async function fetchNjDashboardRows(): Promise<NjDashboardRow[]> {
+export async function fetchNjDashboardRows(): Promise<NjDashboardRow[]> {
   const bbox = parseBackcountryBbox(NJ_WATERS_DASHBOARD_BBOX)
   if (!bbox) return []
   const tuning = { zoom: 10, bbox, offsetScale: 2 }

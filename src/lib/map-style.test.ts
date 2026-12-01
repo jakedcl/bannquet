@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BASEMAP_ATTRIBUTION, TERRAIN_ATTRIBUTION, USGS_TILE_BOUNDS, clusterHeading } from './map';
 import {
+  basemapRasterVisibility,
   HYBRID_QUADS_LAYER,
   hybridBasemapWithoutLabels,
   rasterBeforeLayerId,
@@ -76,6 +77,28 @@ test('a cluster popup counts marker types instead of calling them stops', () => 
   assert.equal(clusterHeading(['', 'note']), '2 items here');
   assert.equal(clusterHeading(['route', '']), '1 route, 1 item');
 });
+test('basemapRasterVisibility selects topo, imagery, hybrid quads, and vector labels', () => {
+  assert.deepEqual(basemapRasterVisibility('topo'), {
+    topo: true,
+    imagery: false,
+    hybridQuads: false,
+    openFreeMap: false,
+  });
+  assert.deepEqual(basemapRasterVisibility('fishing'), basemapRasterVisibility('topo'));
+  assert.deepEqual(basemapRasterVisibility('satellite'), {
+    topo: false,
+    imagery: true,
+    hybridQuads: false,
+    openFreeMap: true,
+  });
+  assert.deepEqual(basemapRasterVisibility('hybrid'), {
+    topo: false,
+    imagery: true,
+    hybridQuads: true,
+    openFreeMap: true,
+  });
+});
+
 test('the Topo / Satellite raster sits under routes and pins, never on top of them', () => {
   const basemap = [
     { id: 'background', type: 'background' },

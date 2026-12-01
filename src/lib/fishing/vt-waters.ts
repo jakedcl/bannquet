@@ -42,7 +42,7 @@ function sourceForKind(kind: FishingGisKind): { name: string; href: string } {
   return VT_ATLAS_SOURCE
 }
 
-async function fetchVtDashboardRows(): Promise<VtDashboardRow[]> {
+export async function fetchVtDashboardRows(): Promise<VtDashboardRow[]> {
   const load = await loadVtFishing({ bbox: VT_DASHBOARD_BBOX, zoom: 10 })
   const rows: VtDashboardRow[] = []
   for (const feature of load.features) {

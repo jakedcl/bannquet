@@ -11,7 +11,7 @@ import {
 function ctx(placeId: string, state: string, section: string) {
   const place = getMountainPlace(state, section, placeId);
   assert.ok(place);
-  return { lat: place.lat, lon: place.lon, office: place.office, state };
+  return { lat: place.lat, lng: place.lng, office: place.office, state };
 }
 
 test('every catalog product declares coverage', () => {

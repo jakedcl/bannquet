@@ -33,7 +33,7 @@ import { syncBackcountryMapLayer } from '@/lib/map-layers/backcountry';
 import { syncFishingMapLayer } from '@/lib/map-layers/fishing';
 import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
 import {
-  ensureUsgsRasterOnMap,
+  applyBasemapOnMap,
   hybridBasemapWithoutLabels,
   styleForBasemap,
   topoRasterOnlyStyle,
@@ -65,6 +65,7 @@ import {
   type ScreenItem,
   type Selection,
 } from '@/lib/map-explore';
+import { communityPinClusterGeoJson } from '@/lib/map-object/community';
 import type { MapFeatureCollection } from '@/lib/posts';
 import { PhotoPopupCard } from './ExplorePanel';
 
@@ -110,6 +111,10 @@ type Props = {
 
 const ROUTES = 'explore-routes';
 const PINS = 'explore-pins';
+const PIN_CLUSTERS = 'explore-pin-clusters';
+const PIN_CLUSTER_COUNT = 'explore-pin-cluster-count';
+const CLUSTER_MAX_ZOOM = 14;
+const CLUSTER_RADIUS = 48;
 const DEM = 'explore-dem';
 const TILT_PITCH = 62;
 const GESTURE_TILT_DEGREES = 6;
@@ -158,33 +163,53 @@ function clickReach(): number {
   return window.matchMedia('(pointer: coarse)').matches ? 24 : 12;
 }
 
-function pinsGeoJson(items: MapItem[]): GeoJSON.FeatureCollection {
-  return {
-    type: 'FeatureCollection',
-    features: items
-      .filter((item) => item.kind === 'pin')
-      .map((item) => ({
-        type: 'Feature',
-        id: item.id,
-        geometry: { type: 'Point', coordinates: [item.lng, item.lat] },
-        properties: { id: item.id, color: item.color },
-      })),
-  };
-}
-
 function addPinLayers(map: MlMap) {
   if (map.getSource(PINS)) return;
-  map.addSource(PINS, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' });
+  map.addSource(PINS, {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] },
+    promoteId: 'id',
+    cluster: true,
+    clusterRadius: CLUSTER_RADIUS,
+    clusterMaxZoom: CLUSTER_MAX_ZOOM,
+  });
+  map.addLayer({
+    id: PIN_CLUSTERS,
+    type: 'circle',
+    source: PINS,
+    filter: ['has', 'point_count'],
+    paint: {
+      'circle-color': '#1a1a1a',
+      'circle-radius': ['step', ['get', 'point_count'], 16, 8, 20, 20, 26],
+      'circle-stroke-width': 2,
+      'circle-stroke-color': '#f4f1ea',
+    },
+  });
+  map.addLayer({
+    id: PIN_CLUSTER_COUNT,
+    type: 'symbol',
+    source: PINS,
+    filter: ['has', 'point_count'],
+    layout: {
+      'text-field': ['get', 'point_count_abbreviated'],
+      'text-font': ['Noto Sans Bold'],
+      'text-size': 13,
+    },
+    paint: { 'text-color': '#ffffff' },
+  });
+  const unclustered = ['!', ['has', 'point_count']] as const;
   map.addLayer({
     id: 'explore-pin-hit',
     type: 'circle',
     source: PINS,
+    filter: unclustered as never,
     paint: { 'circle-radius': mapPinDotHitRadius(), 'circle-opacity': 0, 'circle-color': '#000000' },
   });
   map.addLayer({
     id: 'explore-pin-dot',
     type: 'circle',
     source: PINS,
+    filter: unclustered as never,
     paint: {
       'circle-color': mapPinDotFill(),
       'circle-radius': mapPinDotRadiusActive(),
@@ -434,6 +459,7 @@ export function ExploreCanvas(props: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const readyRef = useRef(false);
+  const persistentStyleRef = useRef(false);
   const markersRef = useRef(new Map<string, Marker>());
   const scrubMarkerRef = useRef<Marker | null>(null);
   const gestureRef = useRef(false);
@@ -528,7 +554,7 @@ export function ExploreCanvas(props: Props) {
       const p = latest.current;
       if (isBootPlaceholderStyle(map)) return;
       try {
-        ensureUsgsRasterOnMap(map, p.basemap);
+        applyBasemapOnMap(map, p.basemap);
       } catch {
         /* basemap layers optional until raster is added */
       }
@@ -554,7 +580,7 @@ export function ExploreCanvas(props: Props) {
       } catch {
         /* optional */
       }
-      (map.getSource(PINS) as GeoJSONSource | undefined)?.setData(pinsGeoJson(p.items));
+      (map.getSource(PINS) as GeoJSONSource | undefined)?.setData(communityPinClusterGeoJson(p.items));
       selectedRouteRef.current = null;
       activePinRef.current = null;
       syncSelectedRoute(map, p.selection);
@@ -564,7 +590,7 @@ export function ExploreCanvas(props: Props) {
       syncAttribution(map, p.basemap, p.threeD);
       map.once('idle', () => {
         try {
-          ensureUsgsRasterOnMap(map, latest.current.basemap);
+          applyBasemapOnMap(map, latest.current.basemap);
           syncFishingMapLayer(map, latest.current.basemap === 'fishing', {
             origin: window.location.origin,
             places: latest.current.fishingPlaces,
@@ -587,7 +613,11 @@ export function ExploreCanvas(props: Props) {
         openDefaultView(map, p.bottomInset);
       }
       latest.current.onMapZoom?.(map.getZoom());
-      const limit = panLimit(p.data.items.map((item) => [item.lng, item.lat] as [number, number]));
+      const limit = panLimit(
+        p.data.items
+          .filter((item) => item.plottable)
+          .map((item) => [item.lng, item.lat] as [number, number]),
+      );
       map.setMaxBounds(limit);
       if (p.threeD) applyTerrain(map, true, true);
       const attrib = container.querySelector('.maplibregl-ctrl-attrib');
@@ -615,7 +645,22 @@ export function ExploreCanvas(props: Props) {
       }
       p.onSelect({ kind: 'pin', id });
     };
+    const onPinCluster = (event: { features?: GeoJSON.Feature[] }) => {
+      const feature = event.features?.[0];
+      const clusterId = feature?.properties?.cluster_id;
+      const source = map.getSource(PINS) as GeoJSONSource | undefined;
+      if (!source || clusterId == null || !feature?.geometry || feature.geometry.type !== 'Point') return;
+      const coordinates = (feature.geometry as GeoJSON.Point).coordinates as [number, number];
+      void source.getClusterExpansionZoom(Number(clusterId)).then((zoom) => {
+        map.easeTo({ center: coordinates, zoom, duration: 500 });
+      }).catch(() => {
+        map.easeTo({ center: coordinates, zoom: map.getZoom() + 2, duration: 500 });
+      });
+    };
+    map.on('click', PIN_CLUSTERS, onPinCluster);
     map.on('click', 'explore-pin-hit', onPinTap);
+    map.on('mouseenter', PIN_CLUSTERS, () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', PIN_CLUSTERS, () => { map.getCanvas().style.cursor = ''; });
     map.on('click', (event) => {
       if (map.queryRenderedFeatures(event.point, { layers: ['explore-pin-hit'] }).length > 0) return;
       if (clickHitsFishingLayer(map, event.point)) return;
@@ -685,27 +730,58 @@ export function ExploreCanvas(props: Props) {
 
   }, []);
 
-  // Basemap.
+  // Basemap — setStyle once after init; later switches only toggle raster stacks.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     let cancelled = false;
-    void basemapStyle(basemap).then((style) => {
-      if (cancelled || !mapRef.current) return;
-      readyRef.current = false;
-      latest.current.onMap?.(map, false);
-      map.setStyle(style, { diff: false });
-      if (basemap === 'hybrid') {
-        map.once('style.load', () => {
-          if (cancelled || !mapRef.current) return;
-          try {
-            applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleCache.get('hybrid') ?? null);
-          } catch {
-            /* overlays optional */
-          }
-        });
+
+    const runHybridOverlays = () => {
+      if (latest.current.basemap !== 'hybrid') return;
+      try {
+        applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleCache.get('hybrid') ?? null);
+      } catch {
+        /* overlays optional */
       }
+    };
+
+    if (!persistentStyleRef.current) {
+      void basemapStyle(basemap).then((style) => {
+        if (cancelled || !mapRef.current) return;
+        readyRef.current = false;
+        latest.current.onMap?.(map, false);
+        map.setStyle(style, { diff: false });
+        persistentStyleRef.current = true;
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    try {
+      applyBasemapOnMap(map, basemap);
+    } catch {
+      /* optional */
+    }
+    syncAttribution(map, basemap, latest.current.threeD);
+    runHybridOverlays();
+    map.once('idle', () => {
+      if (cancelled || !mapRef.current) return;
+      try {
+        applyBasemapOnMap(map, latest.current.basemap);
+        syncFishingMapLayer(map, latest.current.basemap === 'fishing', {
+          origin: window.location.origin,
+          places: latest.current.fishingPlaces,
+          parking: latest.current.fishingParking,
+        });
+        syncBackcountryMapLayer(map, latest.current.basemap === 'backcountry', window.location.origin);
+      } catch {
+        /* optional */
+      }
+      syncAttribution(map, latest.current.basemap, latest.current.threeD);
+      runHybridOverlays();
     });
+
     return () => {
       cancelled = true;
     };
@@ -748,7 +824,7 @@ export function ExploreCanvas(props: Props) {
     const map = mapRef.current;
     if (!map || !readyRef.current) return;
     (map.getSource(ROUTES) as GeoJSONSource | undefined)?.setData(lines);
-    (map.getSource(PINS) as GeoJSONSource | undefined)?.setData(pinsGeoJson(items));
+    (map.getSource(PINS) as GeoJSONSource | undefined)?.setData(communityPinClusterGeoJson(items));
     selectedRouteRef.current = null;
     activePinRef.current = null;
     syncSelectedRoute(map, latest.current.selection);

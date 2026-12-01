@@ -44,7 +44,7 @@ function coordinate(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null
 }
 
-async function fetchParking(): Promise<ParkingLoad> {
+export async function fetchParking(): Promise<ParkingLoad> {
   const counties = MOUNTAIN_NY_COUNTIES.map((county) => `'${county.toUpperCase()}'`).join(',')
   const url = new URL('https://data.ny.gov/resource/9vef-6whi.json')
   url.searchParams.set(

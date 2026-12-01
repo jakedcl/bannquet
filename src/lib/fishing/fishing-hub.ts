@@ -1,8 +1,19 @@
 import { easternDate, formatEasternTime } from '@/lib/fishing/clock'
 import { withVerdicts } from '@/lib/fishing/flow-verdict'
+import type { WaterReading, WindReading } from '@/lib/fishing/marine'
 import { plainWaterName, type GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
 import type { TideExtreme } from '@/lib/fishing/tides'
+
+/** Secondary line for NOAA sensor readings that may come from a nearby station. */
+export function sensorReadingDetail(reading: WaterReading | WindReading | null): string | null {
+  if (!reading) return null
+  if (reading.milesAway != null && reading.milesAway > 0) {
+    return `From ${reading.stationName}, about ${reading.milesAway} mi away`
+  }
+  if (reading.stationName) return `At ${reading.stationName}`
+  return null
+}
 
 export type HubRiverRow = {
   site: string

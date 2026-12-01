@@ -70,9 +70,10 @@ test('merged all-states payload is JSON-sized, not flight-sized', () => {
   assert.ok(slimBytes < fullBytes * 0.6, 'slim rows should materially shrink JSON');
 });
 
-test('board loader fan-out uses Promise.all and caches All separately from per-state slices', () => {
+test('board loader fan-out uses Promise.all and avoids oversized board data cache', () => {
   const src = readFileSync(join(repoRoot, 'src/lib/fishing/freshwater-page-data.ts'), 'utf8');
   assert.match(src, /Promise\.all/);
-  assert.match(src, /loadCachedAllBoard/);
-  assert.match(src, /loadCachedSlice/);
+  assert.doesNotMatch(src, /loadCachedAllBoard/);
+  assert.doesNotMatch(src, /unstable_cache/);
+  assert.match(src, /rowsForBoardCache/);
 });
