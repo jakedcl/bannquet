@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { communitySection, HOME_ACTIONS, linkOn, matchSection, MENU_SECTIONS, menuAccountLinks, pageTrail, settingsHref, visibleLinks, settingsLinks } from './sections';
+import {
+  communitySection,
+  HOME_ACTIONS,
+  linkOn,
+  matchSection,
+  MENU_SECTIONS,
+  menuAccountLinks,
+  pageTrail,
+  settingsHref,
+  visibleLinks,
+  settingsLinks,
+  WEATHER_MAPS_HUB_LABEL,
+} from './sections';
 
 const nobody = null;
 
@@ -36,9 +48,9 @@ test('every section page has a breadcrumb, including the parent', () => {
   assert.deepEqual(pageTrail('/members', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Members']);
   assert.deepEqual(pageTrail('/map', '', nobody).crumbs?.map((crumb) => crumb.label), ['Map']);
   assert.deepEqual(pageTrail('/upload', '', nobody).crumbs?.map((crumb) => crumb.label), ['Upload']);
-  assert.deepEqual(pageTrail('/weather', '', nobody).crumbs?.map((crumb) => crumb.label), ['Mountain Weather']);
+  assert.deepEqual(pageTrail('/weather', '', nobody).crumbs?.map((crumb) => crumb.label), ['Weather']);
   assert.equal(pageTrail('/weather', '', nobody).parentHref, '/');
-  assert.deepEqual(pageTrail('/weather/vermont', '', nobody).crumbs?.map((crumb) => crumb.label), ['Mountain Weather', 'Vermont']);
+  assert.deepEqual(pageTrail('/weather/vermont', '', nobody).crumbs?.map((crumb) => crumb.label), ['Weather', 'Vermont']);
   assert.equal(pageTrail('/weather/new-york', '', nobody).parentHref, '/weather');
   assert.deepEqual(pageTrail('/fishing', '', nobody).crumbs?.map((crumb) => crumb.label), ['Fishing']);
   assert.equal(pageTrail('/fishing', '', nobody).parentHref, '/');
@@ -89,15 +101,15 @@ test('a post, pin, route, and photo name the record', () => {
   assert.deepEqual(pageTrail('/photos', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Photos']);
   assert.deepEqual(
     pageTrail('/weather/stations', '', nobody).crumbs?.map((crumb) => crumb.label),
-    ['Mountain Weather', 'Stations'],
+    ['Weather', 'Stations'],
   );
   assert.deepEqual(
     pageTrail('/weather/sources', '', nobody).crumbs?.map((crumb) => crumb.label),
-    ['Mountain Weather', 'Sources'],
+    ['Weather', 'Sources'],
   );
   assert.deepEqual(
     pageTrail('/weather/places', '', nobody).crumbs?.map((crumb) => crumb.label),
-    ['Mountain Weather', 'Places'],
+    ['Weather', 'Places'],
   );
   assert.equal(pageTrail('/weather/places', '', nobody).parentHref, '/weather');
   assert.equal(
@@ -118,13 +130,19 @@ test('the home hero opens fishing the same way as the other parent sections', ()
   ]);
   assert.deepEqual(
     HOME_ACTIONS.filter((action) => action.links.length > 0).map((action) => action.label),
-    ['Mountain Weather', 'Fishing', 'Community'],
+    ['Weather', 'Fishing', 'Community'],
   );
   assert.deepEqual(HOME_ACTIONS.find((action) => action.id === 'map')?.links, []);
   const community = HOME_ACTIONS.find((action) => action.id === 'community');
   assert.deepEqual(community?.links.map((link) => link.label), [
     'Posts', 'Photos', 'Chat', 'Members', 'Pins', 'Routes', 'Peaks',
   ]);
+});
+
+test('grouped menu sections have titles and chips only, no subtitle line', () => {
+  for (const section of MENU_SECTIONS.filter((s) => s.links.length > 0)) {
+    assert.equal(Object.hasOwn(section, 'note'), false);
+  }
 });
 
 test('community nav has no separate top-level Peaks row', () => {
@@ -189,10 +207,18 @@ test('fishing is its own section, outside community', () => {
 test('weather sub-pages back up one level', () => {
   assert.equal(pageTrail('/weather/snow', '', nobody).parentHref, '/weather');
   assert.equal(pageTrail('/weather/maps', '', nobody).parentHref, '/weather');
+  assert.deepEqual(pageTrail('/weather/maps', '', nobody).crumbs?.map((crumb) => crumb.label), [
+    'Weather',
+    WEATHER_MAPS_HUB_LABEL,
+  ]);
+  assert.equal(
+    MENU_SECTIONS.find((s) => s.href === '/weather')?.links.find((l) => l.href === '/weather/maps')?.label,
+    WEATHER_MAPS_HUB_LABEL,
+  );
   assert.equal(pageTrail('/weather/snow/avalanche', '', nobody).parentHref, '/weather/snow');
   const point = pageTrail('/weather/snow/avalanche/mwac', '', nobody, 'Mount Washington');
   assert.equal(point.parentHref, '/weather/snow/avalanche');
-  assert.deepEqual(point.crumbs?.map((crumb) => crumb.label), ['Mountain Weather', 'Snow', 'Avalanche', 'Mount Washington']);
+  assert.deepEqual(point.crumbs?.map((crumb) => crumb.label), ['Weather', 'Snow', 'Avalanche', 'Mount Washington']);
 });
 
 test('the menu reaches every section and its sub-pages', () => {

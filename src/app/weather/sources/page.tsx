@@ -11,17 +11,17 @@ function kindLabel(kind: 'measured' | 'manual') {
   return kind === 'measured' ? 'Measured' : 'Manual';
 }
 
-/** Every feed mountain weather reads, who runs it, how often it updates, and operator credits. */
+/** Every feed Weather reads, who runs it, how often it updates, and operator credits. */
 export default function MountainWeatherSourcesPage() {
   const { rows, stationCount, notes } = sourceCatalog();
   const { stations, webcams } = weatherCredits();
   const tabs = [...new Set(rows.map((row) => row.tab))];
   return (
     <PageWrapper>
-      <PageHero eyebrow="Mountain weather" title="Sources" />
+      <PageHero eyebrow="Weather" title="Sources" />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <p className="text-meta text-ink-2">
-          Everything on mountain weather comes from these feeds, all from government or university sources. For whether
+          Every feed on Weather comes from these sources, all from government or university hosts. For whether
           each is working right now for a place, open that place&rsquo;s More tab: &ldquo;Sources for this page&rdquo;
           shows a live dot and the age of every source.
         </p>

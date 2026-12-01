@@ -11,7 +11,7 @@ type WeatherStat = {
   ageMinutes?: number | null;
 };
 
-/** Live Northeast extremes for the mountain weather hub. Refreshes every 5 minutes. */
+/** Live Northeast extremes for the Weather hub. Refreshes every 5 minutes. */
 export default function WeatherTicker() {
   const [stats, setStats] = useState<WeatherStat[]>([]);
   const [loading, setLoading] = useState(true);

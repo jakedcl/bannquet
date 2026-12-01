@@ -1,4 +1,4 @@
-# Mountain weather: what every page shows today, and where it goes
+# Weather: what every page shows today, and where it goes
 
 Inventory for UI revamp stage 4a. Taken from the code and the live pages
 (Mount Washington, Mount Mansfield, Mount Marcy, Katahdin, and every hub
@@ -123,7 +123,7 @@ Air quality (AirNow) moved to the More tab.
 | Snow | WSSI and winter links, WPC, NOHRSC, NERFC images, Mansfield stake, link to Avalanche | Same panels; Avalanche as a shortcut row |
 | Avalanche | MWAC, NYSAC, AVG points, example place links | Panels per center with the danger scale; AVG point rows |
 | Avalanche point | Center guidance and AVG for that point | Same, restyled |
-| Maps | Radar, satellite, alerts, SPC and CPC outlooks | Same, as map tiles and outlook panels |
+| Weather maps | Radar, satellite, alerts, SPC and CPC outlooks | Same, as map tiles and outlook panels |
 
 ## Shared pieces to build (from `Wx-Kit`)
 

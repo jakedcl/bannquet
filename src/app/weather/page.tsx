@@ -11,8 +11,9 @@ import { MountainPlaceSearch } from '@/components/mountain-weather/MountainPlace
 import { isRegionCode } from '@/lib/regions';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
+import { WEATHER_MAPS_HUB_LABEL } from '@/lib/sections';
 
-export const metadata = { title: 'Mountain weather' };
+export const metadata = { title: 'Weather' };
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +34,7 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
     <PageWrapper className="hub">
       <PageHero
         photo
-        title="Mountain weather"
+        title="Weather"
         subtitle={`${placeCount()} peaks and bases across New York, Vermont, New Hampshire and Maine.`}
       />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
@@ -76,7 +77,7 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
             />
             <ListRow
               href="/weather/maps"
-              title="Maps"
+              title={WEATHER_MAPS_HUB_LABEL}
               subtitle="Radar, satellite, lightning, alerts and outlooks"
             />
           </ListGroup>

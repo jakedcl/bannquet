@@ -115,7 +115,6 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
                     <MenuRow
                       href={section.href}
                       title={section.label}
-                      subtitle={section.note}
                       current={pathname === section.href}
                       inGroup={grouped}
                     />

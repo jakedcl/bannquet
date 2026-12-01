@@ -1,6 +1,6 @@
 # AGENTS.md — bannquet
 
-Mountain weather, trip posts, peaks challenges, trips, and a map for a Northeast hiking crew (Adirondacks, Catskills, Gunks, Greens, Whites, Maine). Live at www.bannquet.com.
+Weather, trip posts, peaks challenges, trips, and a map for a Northeast hiking crew (Adirondacks, Catskills, Gunks, Greens, Whites, Maine). Live at www.bannquet.com.
 
 Parked product work (fishing redesign, map, Dependabot #55, etc.): see [docs/internal/parked.md](docs/internal/parked.md).
 

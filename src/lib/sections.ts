@@ -43,6 +43,9 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
   ...COMMUNITY_LINKS,
 ];
 
+/** User-facing label for `/weather/maps` (not the site Map at `/map` or a place Maps tab). */
+export const WEATHER_MAPS_HUB_LABEL = 'Weather maps';
+
 export const WEATHER_LINKS: NavLink[] = [
   { href: '/weather/places', label: 'Places' },
   { href: '/weather/stations', label: 'Stations' },
@@ -120,7 +123,7 @@ export const FISHING_MENU_LINKS: NavLink[] = [
 ];
 
 /** A main row in the menu, with its sub-pages shown as small links under it. */
-export type MenuSection = NavLink & { note?: string; links: NavLink[] };
+export type MenuSection = NavLink & { links: NavLink[] };
 
 /**
  * The menu. Every page is reachable from here: a main row, or a link under
@@ -130,8 +133,7 @@ export const MENU_SECTIONS: MenuSection[] = [
   { href: '/', label: 'Home', links: [] },
   {
     href: '/weather',
-    label: 'Mountain weather',
-    note: 'Forecasts, stations, snow, maps',
+    label: 'Weather',
     links: [
       { href: '/weather/places', label: 'Places' },
       { href: '/weather/stations', label: 'Stations' },
@@ -141,7 +143,7 @@ export const MENU_SECTIONS: MenuSection[] = [
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
       { href: '/weather/snow/avalanche', label: 'Avalanche' },
-      { href: '/weather/maps', label: 'Maps' },
+      { href: '/weather/maps', label: WEATHER_MAPS_HUB_LABEL },
       ...REGION_OPTIONS.map((option) => ({
         href: mountainWeatherPath(option.code as MountainStateCode),
         label: option.label,
@@ -153,7 +155,6 @@ export const MENU_SECTIONS: MenuSection[] = [
   {
     href: '/fishing',
     label: 'Fishing',
-    note: 'Streams, tides, stocking',
     links: [
       { href: '/fishing/freshwater', label: 'Freshwater' },
       { href: '/fishing/saltwater', label: 'Saltwater' },
@@ -162,7 +163,6 @@ export const MENU_SECTIONS: MenuSection[] = [
   {
     href: '/community',
     label: 'Community',
-    note: 'Posts, photos, chat, pins, routes and peaks',
     links: COMMUNITY_LINKS,
   },
 ];
@@ -186,7 +186,7 @@ export type HomeAction = {
 };
 
 export const HOME_ACTIONS: HomeAction[] = [
-  { id: 'weather', href: '/weather', label: 'Mountain Weather', links: WEATHER_LINKS },
+  { id: 'weather', href: '/weather', label: 'Weather', links: WEATHER_LINKS },
   { id: 'map', href: '/map', label: 'Map', links: [] },
   { id: 'fishing', href: '/fishing', label: 'Fishing', links: FISHING_LINKS },
   { id: 'community', href: '/community', label: 'Community', links: COMMUNITY_LINKS },
@@ -324,11 +324,17 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
   }
 
   if (pathname === '/weather/maps' || pathname === '/weather/snow' || pathname === '/weather/forecast' || pathname === '/weather/alerts') {
-    const label = pathname.endsWith('/maps') ? 'Maps' : pathname.endsWith('/forecast') ? 'Forecasts' : pathname.endsWith('/alerts') ? 'Alerts' : 'Snow';
+    const label = pathname.endsWith('/maps')
+      ? WEATHER_MAPS_HUB_LABEL
+      : pathname.endsWith('/forecast')
+        ? 'Forecasts'
+        : pathname.endsWith('/alerts')
+          ? 'Alerts'
+          : 'Snow';
     return {
       parentHref: '/weather',
       crumbs: [
-        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather', label: 'Weather' },
         { href: pathname, label },
       ],
     };
@@ -336,7 +342,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
 
   if (pathOn(pathname, '/weather/snow/avalanche')) {
     const crumbs: Crumb[] = [
-      { href: '/weather', label: 'Mountain Weather' },
+      { href: '/weather', label: 'Weather' },
       { href: '/weather/snow', label: 'Snow' },
       { href: '/weather/snow/avalanche', label: 'Avalanche' },
     ];
@@ -349,7 +355,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     return {
       parentHref: '/weather',
       crumbs: [
-        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather', label: 'Weather' },
         { href: '/weather/sources', label: 'Sources' },
       ],
     };
@@ -359,7 +365,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     return {
       parentHref: '/weather',
       crumbs: [
-        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather', label: 'Weather' },
         { href: '/weather/places', label: 'Places' },
       ],
     };
@@ -369,7 +375,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     return {
       parentHref: '/weather/stations',
       crumbs: [
-        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather', label: 'Weather' },
         { href: '/weather/stations', label: 'Stations' },
         { href: pathname, label: decodeURIComponent(pathname.split('/').pop() ?? 'Station') },
       ],
@@ -380,7 +386,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     return {
       parentHref: '/weather/webcams',
       crumbs: [
-        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather', label: 'Weather' },
         { href: '/weather/webcams', label: 'Webcams' },
         { href: pathname, label: decodeURIComponent(pathname.split('/').pop() ?? 'Webcam') },
       ],
@@ -391,7 +397,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     return {
       parentHref: '/weather',
       crumbs: [
-        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather', label: 'Weather' },
         { href: '/weather/webcams', label: 'Webcams' },
       ],
     };
@@ -401,7 +407,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     return {
       parentHref: '/weather',
       crumbs: [
-        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather', label: 'Weather' },
         { href: '/weather/stations', label: 'Stations' },
       ],
     };
@@ -477,7 +483,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
   }
 
   if (pathname === '/weather') {
-    return { parentHref: '/', crumbs: [{ href: '/weather', label: 'Mountain Weather' }] };
+    return { parentHref: '/', crumbs: [{ href: '/weather', label: 'Weather' }] };
   }
 
   const mountainPlace = pathname.match(/^\/weather\/([^/]+)\/([^/]+)\/([^/]+)$/);
@@ -493,7 +499,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
         return {
           parentHref: `/weather/${stateSlug}/${sectionId}`,
           crumbs: [
-            { href: '/weather', label: 'Mountain Weather' },
+            { href: '/weather', label: 'Weather' },
             { href: `/weather/${stateSlug}`, label: state.name },
             { href: `/weather/${stateSlug}/${sectionId}`, label: section.title },
             { href: pathname, label: leaf ?? place.name },
@@ -515,7 +521,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
         return {
           parentHref: `/weather/${stateSlug}`,
           crumbs: [
-            { href: '/weather', label: 'Mountain Weather' },
+            { href: '/weather', label: 'Weather' },
             { href: `/weather/${stateSlug}`, label: state.name },
             { href: pathname, label: section.title },
           ],
@@ -533,7 +539,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
         return {
           parentHref: '/weather',
           crumbs: [
-            { href: '/weather', label: 'Mountain Weather' },
+            { href: '/weather', label: 'Weather' },
             { href: pathname, label: state.name },
           ],
         };

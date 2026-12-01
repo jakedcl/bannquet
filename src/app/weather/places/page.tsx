@@ -23,7 +23,7 @@ export default async function WeatherPlacesPage() {
   return (
     <PageWrapper>
       <PageHero
-        eyebrow="Mountain weather"
+        eyebrow="Weather"
         title="Places"
         subtitle={`${placeCount()} peaks and bases — current NWS grid temperature and wind.`}
       />

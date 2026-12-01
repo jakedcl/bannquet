@@ -1,13 +1,13 @@
 # Bannquet
 
-[Bannquet](https://www.bannquet.com) is a Northeast hiking crew site: mountain weather for summits and trails, a shared trail map, fishing conditions, peak challenges, photos, posts, and chat.
+[Bannquet](https://www.bannquet.com) is a Northeast hiking crew site: weather for summits and trails, a shared trail map, fishing conditions, peak challenges, photos, posts, and chat.
 
 ![Bannquet homepage](docs/screenshot.png)
 
 ## Features
 
 - **Home / map** (`/` and `/map`) — MapLibre map of crew **pins** and **GPX routes** with three base layers (USGS Satellite, USGS Topo, Hybrid imagery + Terrarium hillshade + OpenFreeMap labels; OpenFreeMap fallback outside U.S. coverage; 3D tilt uses AWS Terrarium terrain). No paid tile APIs. `/routes` and `/pins` redirect here.
-- **Mountain weather** (`/weather`) — **90 catalog peaks and trailheads** in NY, VT, NH, and ME, each tied to an NWS forecast office (Burlington/BTV, Albany/ALY, Gray/GYX, or Caribou/CAR). Place pages pull hourly and daily NWS grid forecasts, station observations, area discussions, hazardous weather outlooks, summit (REC) and avalanche (AVG) text, snow graphics and measured depth tables, alert polygons, and regional radar/GOES layers. Attribution stays on-page.
+- **Weather** (`/weather`) — **90 catalog peaks and trailheads** in NY, VT, NH, and ME, each tied to an NWS forecast office (Burlington/BTV, Albany/ALY, Gray/GYX, or Caribou/CAR). Place pages pull hourly and daily NWS grid forecasts, station observations, area discussions, hazardous weather outlooks, summit (REC) and avalanche (AVG) text, snow graphics and measured depth tables, alert polygons, and regional radar/GOES layers. Attribution stays on-page.
   - **Ingested on place pages:** NWS API products, Iowa Environmental Mesonet local storm reports (nearby snow), NOAA/USGS drought monitor by county, NE Compass road weather (ESS XML), and—when `AIRNOW_API_KEY` is set—AirNow `/aq/data/` for regional PM2.5 and ozone.
   - **Links only (not parsed in-app):** NY DEC and other land-manager pages, WFAS/DEC fire-danger maps, state 511 pages, Baxter’s Google Doc conditions, and the long “more sources” link lists (CoCoRaHS, office product pages, etc.).
 - **Stations** (`/weather/stations`; `/conditions`, `/weather/conditions`, and `/weather/extremes` redirect here) — live extremes at the top (highest wind, highest and lowest temperature, deepest snow and more), then a table of every station (about 108: NWS, the Mount Washington Observatory and NY State mesonets, road-weather stations, and a few ski resorts), each with its own page at `/weather/stations/<id>` showing everything its source reports. The homepage ticker All link goes to Stations.
