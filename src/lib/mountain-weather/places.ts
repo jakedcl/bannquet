@@ -6,7 +6,7 @@ export type MountainPlace = {
   id: string;
   name: string;
   lat: number;
-  lon: number;
+  lng: number;
   elevationFt: number | null;
   /** NWS WFO from api.weather.gov/points (properties.cwa). */
   office: MountainWfo;
@@ -26,14 +26,50 @@ export type MountainState = {
   sections: MountainSection[];
 };
 
+type MountainPlaceJson = {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  elevationFt: number | null;
+  office: MountainWfo;
+  gridId?: string;
+  isBase: boolean;
+};
+
 type PlacesFile = {
   version: number;
-  states: MountainState[];
+  states: Array<{
+    code: MountainStateCode;
+    name: string;
+    sections: Array<{
+      id: string;
+      title: string;
+      places: MountainPlaceJson[];
+    }>;
+  }>;
 };
+
+function mountainPlaceFromJson(raw: MountainPlaceJson): MountainPlace {
+  const { lon, ...rest } = raw;
+  return { ...rest, lng: lon };
+}
+
+function mountainStateFromJson(state: PlacesFile['states'][number]): MountainState {
+  return {
+    code: state.code,
+    name: state.name,
+    sections: state.sections.map((section) => ({
+      id: section.id,
+      title: section.title,
+      places: section.places.map(mountainPlaceFromJson),
+    })),
+  };
+}
 
 const FILE = placesJson as PlacesFile;
 
-export const MOUNTAIN_STATES = FILE.states;
+export const MOUNTAIN_STATES = FILE.states.map(mountainStateFromJson);
 
 export {
   STATE_CODES,

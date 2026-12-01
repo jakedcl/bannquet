@@ -44,7 +44,7 @@ export type SpcOutlookImage = MapImageAsset & {
 export type PlaceMapPin = HubGlance & {
   placeId: string;
   lat: number;
-  lon: number;
+  lng: number;
 };
 
 export type PlaceMapsData = {

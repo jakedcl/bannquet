@@ -85,7 +85,7 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
   const state = stateCode.toUpperCase();
   const offices = place ? [place.office] : OFFICES_BY_STATE[stateCode];
   const lat = place?.lat ?? null;
-  const lon = place?.lon ?? null;
+  const lon = place?.lng ?? null;
   const cocorahs = `https://data.cocorahs.org/export/exportreports.aspx?ReportType=Daily&dtf=1&Format=CSV&State=${state}&ReportDateType=reportdate&Date=${m}/${day}/${y}&TimesInGMT=False`;
   const iem = `${state}_COOP`;
 
