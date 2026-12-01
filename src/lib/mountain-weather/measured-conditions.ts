@@ -10,7 +10,7 @@ import { resolveCompassTimestamp } from '@/lib/mountain-weather/parse/compass-c2
 import { compassVisibilityMiles, compassWindMphValue, tmddAirTempFahrenheit } from '@/lib/mountain-weather/parse/compass-ess-units';
 import { coopPageUrl, readCoopNetwork } from '@/lib/mountain-weather/readers/coop-observers';
 import { KILLINGTON_PAGE, readKillington } from '@/lib/mountain-weather/readers/killington-report';
-import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, roadStationConfigs, cameraStationConfigs, conditionsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
+import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, roadStationConfigs, conditionsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type ConditionsStation, type StationTag } from '@/lib/mountain-weather/conditions-stations';
 import {
   observationAgeMinutes,
   stationHasPlaceholderName,
@@ -110,7 +110,6 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
   const ambientConfigs = keep(ambientStationConfigs());
   const roadConfigs = keep(roadStationConfigs());
   const mesonetConfigs = keep(mesonetStationConfigs());
-  const cameraConfigs = keep(cameraStationConfigs());
   const observerConfigs = keep(observerStationConfigs());
   const [readings, mesonet, nysReadings, asrcReadings, weatherLinkReadings, ambientReadings] = await Promise.all([
     mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const),
@@ -357,27 +356,6 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     );
   }
 
-  // Cameras that show a snow stake: no readings, but they get a row and a page.
-  for (const config of cameraConfigs) {
-    stations.push({
-      source: 'RESORT',
-      sourceUrl: config.url,
-      stationId: config.stationId,
-      name: config.name,
-      tag: 'Camera',
-      state: config.state,
-      elevationFt: config.elevationFt,
-      observedAt: null,
-      ageMinutes: null,
-      undated: true,
-      stale: false,
-      temperature: null,
-      windChill: null,
-      windSpeed: null,
-      windGust: null,
-    });
-  }
-
   // Cooperative observers: once a day, listed whether or not they have reported lately. An observer with no recent report
   // keeps its row (blank) and fills in when it reports; it is not counted as missing.
   const observerNetworks = [...new Set(observerConfigs.map((c) => c.network))];
@@ -416,7 +394,6 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     weatherLinkReadings.length +
     ambientReadings.length +
     killingtonConfigs.length +
-    cameraConfigs.length +
     roadConfigs.length +
     observerConfigs.length;
 

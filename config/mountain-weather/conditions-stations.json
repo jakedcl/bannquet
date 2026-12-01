@@ -362,22 +362,6 @@
       "elevationFt": 2500
     }
   },
-  "cameras": {
-    "SB-SUMMIT-STAKE": {
-      "name": "Sugarbush summit snow stake camera",
-      "state": "VT",
-      "elevationFt": 3900,
-      "url": "https://sugarbush.com/mountain/webcams",
-      "about": "A camera pointed at a snow stake near the top of Lincoln Peak. Not a weather station: it shows how deep the snow is on a stake, which the resort reads by eye and clears around 7 AM, measuring in the morning and again around 1 PM. It sends no temperature or wind."
-    },
-    "SB-MID-STAKE": {
-      "name": "Sugarbush mid-mountain snow stake camera",
-      "state": "VT",
-      "elevationFt": 3125,
-      "url": "https://sugarbush.com/mountain/webcams",
-      "about": "A camera pointed at a snow stake at mid-mountain on Lincoln Peak. Not a weather station: it shows how deep the snow is on a stake, which the resort reads by eye and clears around 7 AM, measuring in the morning and again around 1 PM. It sends no temperature or wind."
-    }
-  },
   "observersNote": "NWS cooperative observers (volunteers and agencies) in the mountain regions at 1,000 ft or higher, plus the whole Catskills, listed whether or not they have reported lately. Each reports once a day, mostly around 7 AM, and some only in winter. Read through the Iowa Environmental Mesonet (IEM); the station id here is COOP- plus IEM's id. State is the observer's own state.",
   "observers": {
     "COOP-GKBN3": {

@@ -36,20 +36,6 @@
       "basis": "Placed by Bannquet's owner on a map (K-1 Lodge); ground elevation at that point from USGS. The operator publishes no coordinates.",
       "approximate": true
     },
-    "SB-SUMMIT-STAKE": {
-      "lat": 44.12759,
-      "lon": -72.92845,
-      "elevationFt": 3922,
-      "basis": "Placed by Bannquet's owner on a map (Lincoln Peak summit; the resort says only that the stake is near the top); ground elevation at that point from USGS. The operator publishes no coordinates.",
-      "approximate": true
-    },
-    "SB-MID-STAKE": {
-      "lat": 44.12851,
-      "lon": -72.91573,
-      "elevationFt": 3117,
-      "basis": "Placed by Bannquet's owner on a map (near Allyn's Lodge, where the resort says the stake is); ground elevation at that point from USGS. The operator publishes no coordinates.",
-      "approximate": true
-    },
     "KILL-BEAR": {
       "lat": 43.60196,
       "lon": -72.79437,

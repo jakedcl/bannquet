@@ -2,12 +2,11 @@ import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import { Tag } from '@/components/hub/Button';
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
-import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
-import { ReadingGrid, ReadingTile, SourceReceipt } from '@/components/mountain-weather/kit';
+import { ReadingGrid, ReadingTile } from '@/components/mountain-weather/kit';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
-import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
+import { PlaceWebcamsSection } from '@/components/mountain-weather/PlaceWebcamsSection';
 import { formatColumnValue } from '@/lib/mountain-weather/station-columns';
 import { elapsedText, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 
@@ -125,38 +124,6 @@ function ObserversCard({ links, readings, place }: { links: PlaceStationLink[]; 
   );
 }
 
-function WhitefaceTimelapse({ result }: { result: NonNullable<PlaceLiveData['whitefaceTimelapse']> }) {
-  const def = ASRC_WHITEFACE_TIMELAPSE_DEF;
-  return (
-    <CollapsibleSection title="Whiteface summit camera" subtitle={`Timelapse · ${def.org}`} defaultOpen>
-      {result.status === 'error' || !result.data ? (
-        <SourceErrorNote label="Whiteface timelapse" href={result.sourceUrl ?? def.url} />
-      ) : (
-        <>
-          <video className="max-h-72 w-full well bg-black" controls playsInline preload="metadata" src={result.data.mp4Url}>
-            Timelapse MP4
-          </video>
-          <p className="text-xs text-ink-2">
-            Summit cam timelapse from UAlbany ASRC.{' '}
-            <a href={result.data.dashboardUrl} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-              ASRC Whiteface dashboard
-            </a>
-          </p>
-        </>
-      )}
-      <SourceReceipt
-        org={def.org}
-        product="Whiteface summit timelapse"
-        at={result.issuedAt}
-        verb="updated"
-        status={result.status}
-        expectedEveryHours={def.expectedEveryHours}
-        href={result.sourceUrl}
-      />
-    </CollapsibleSection>
-  );
-}
-
 /**
  * The Live tab's stations: stations at the place, or else the station closest in elevation and the nearest one;
  * observers on their own line; everything else within 10 mi as links. Rules: docs/internal/live-tab.md.
@@ -220,7 +187,7 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
           </ul>
         </CollapsibleSection>
       ) : null}
-      {data.whitefaceTimelapse ? <WhitefaceTimelapse result={data.whitefaceTimelapse} /> : null}
+      <PlaceWebcamsSection webcams={data.webcams} />
     </>
   );
 }

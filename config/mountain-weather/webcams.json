@@ -1,0 +1,91 @@
+{
+  "note": "Hand-kept. Each webcam is its own object, linked to places and stations. Link by default; embed only where terms allow. See docs/internal/webcams.md for the inventory and terms review.",
+  "webcams": {
+    "whiteface-summit-timelapse": {
+      "name": "Whiteface summit camera (timelapse)",
+      "operator": "University at Albany Atmospheric Sciences Research Center",
+      "terms": "non-commercial",
+      "termsNote": "ASRC cleared weather and camera products for non-commercial use (email, 2026-11-30).",
+      "presentation": "embed-mp4",
+      "viewUrl": "https://whiteface.asrc.albany.edu/",
+      "embedUrl": "https://research.asrc.albany.edu/wfm_summit_cam/today/wfmstl_today.mp4",
+      "sourceId": "uasrc-whiteface-timelapse",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": 4867,
+      "about": "Automated summit camera on Whiteface Mountain. Today's timelapse MP4 is published by ASRC; still images and numeric WFMS data use separate feeds.",
+      "placeIds": ["whiteface-mountain", "mount-marcy", "algonquin-peak", "mount-colden"],
+      "stationIds": ["WFMS"]
+    },
+    "sugarbush-summit-stake": {
+      "name": "Sugarbush summit snow stake camera",
+      "operator": "Sugarbush Resort",
+      "terms": "link-only",
+      "termsNote": "No reuse terms found. Images use rotating webcam.io URLs; Bannquet links to the resort page.",
+      "presentation": "link",
+      "viewUrl": "https://sugarbush.com/mountain/webcams",
+      "kind": "manual",
+      "state": "VT",
+      "elevationFt": 3900,
+      "about": "Camera on a snow stake near the top of Lincoln Peak. The resort reads the stake by eye and clears it around 7 AM. It sends no temperature or wind.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "sugarbush-mid-stake": {
+      "name": "Sugarbush mid-mountain snow stake camera",
+      "operator": "Sugarbush Resort",
+      "terms": "link-only",
+      "termsNote": "No reuse terms found. Images use rotating webcam.io URLs; Bannquet links to the resort page.",
+      "presentation": "link",
+      "viewUrl": "https://sugarbush.com/mountain/webcams",
+      "kind": "manual",
+      "state": "VT",
+      "elevationFt": 3125,
+      "about": "Camera on a snow stake at mid-mountain on Lincoln Peak. The resort reads the stake by eye and clears it around 7 AM. It sends no temperature or wind.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "nys-mesonet-camera-viewer": {
+      "name": "NYS Mesonet camera viewer",
+      "operator": "New York State Mesonet",
+      "terms": "non-commercial",
+      "termsNote": "Weather data cleared non-commercial (email 2026-11-30). Site terms forbid copying graphics without written consent; link only.",
+      "presentation": "link",
+      "viewUrl": "https://operations.nysmesonet.org/~nbain/cam/viewer/",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Still images from automated site cameras at NYS Mesonet stations across the state. This is a directory on the Mesonet site, not one mountaintop camera.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "mount-washington-observatory-cams": {
+      "name": "Mount Washington Observatory summit cameras",
+      "operator": "Mount Washington Observatory",
+      "terms": "non-commercial",
+      "termsNote": "Mesonet data cleared non-commercial (verbal 2026-11-30). Camera embed terms not verified on the public site; link only.",
+      "presentation": "link",
+      "viewUrl": "https://mountwashington.org/weather/todays-summit-conditions/",
+      "kind": "measured",
+      "state": "NH",
+      "elevationFt": 6288,
+      "about": "Summit conditions page includes camera imagery from the Observatory. Not the same as the NWS ASOS reading at KMWN.",
+      "placeIds": ["mount-washington"],
+      "stationIds": ["KMWN", "SUMT"]
+    },
+    "new-england-511-cameras": {
+      "name": "New England 511 road cameras",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "termsNote": "Road weather data is already used for stations; camera reuse has not been requested. Link to the public 511 viewer.",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": null,
+      "about": "State DOT road cameras in Vermont, New Hampshire and Maine. Locations come from the 511 map, not from Bannquet.",
+      "placeIds": [],
+      "stationIds": []
+    }
+  }
+}

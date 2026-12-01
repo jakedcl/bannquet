@@ -67,7 +67,6 @@ const gapOf = (link: PlaceStationLink) => Math.abs(link.stationLowerByFt ?? Infi
 export function linksForPlace(place: PlacePoint): PlaceStationLink[] {
   const links: PlaceStationLink[] = [];
   for (const station of stationDirectory()) {
-    if (station.tag === 'Camera') continue;
     const loc = stationLocation(station.id);
     if (!loc) continue;
     const distanceMi = Math.round(milesBetween(place.lat, place.lon, loc.lat, loc.lon) * 10) / 10;

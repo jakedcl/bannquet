@@ -28,13 +28,12 @@ test('a place with a station on it also has fallback picks among the others, nev
   assert.equal(stationsForPlace(place('mount-lafayette')).fallback, null);
 });
 
-test('observers and cameras are never picks', () => {
+test('observers are never picks', () => {
   for (const p of allMountainPlaces()) {
     const s = stationsForPlace(p);
     for (const link of [...s.atPlace, s.closestInElevation, s.nearest, ...s.others]) {
       if (!link) continue;
       assert.notEqual(link.station.source, 'OBSERVER', `${p.id}: observer ${link.station.id} is a pick`);
-      assert.notEqual(link.station.tag, 'Camera', `${p.id}: camera ${link.station.id} is listed`);
     }
     for (const link of s.observers) assert.equal(link.station.source, 'OBSERVER');
     assert.ok(s.observers.length <= RULES.observerLimit);

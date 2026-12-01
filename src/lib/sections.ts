@@ -46,6 +46,7 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 export const WEATHER_LINKS: NavLink[] = [
   { href: '/weather/extremes', label: 'Extremes' },
   { href: '/weather/stations', label: 'Stations' },
+  { href: '/weather/webcams', label: 'Webcams' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
@@ -59,6 +60,7 @@ export const WEATHER_MENU_LINKS: NavLink[] = [
   { href: '/weather', label: 'Weather' },
   { href: '/weather/extremes', label: 'Extremes' },
   { href: '/weather/stations', label: 'Stations' },
+  { href: '/weather/webcams', label: 'Webcams' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
@@ -131,6 +133,7 @@ export const MENU_SECTIONS: MenuSection[] = [
     links: [
       { href: '/weather/extremes', label: 'Extremes' },
       { href: '/weather/stations', label: 'Stations' },
+      { href: '/weather/webcams', label: 'Webcams' },
       { href: '/weather/forecast', label: 'Forecasts' },
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
@@ -360,6 +363,27 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
         { href: '/weather', label: 'Mountain Weather' },
         { href: '/weather/stations', label: 'Stations' },
         { href: pathname, label: decodeURIComponent(pathname.split('/').pop() ?? 'Station') },
+      ],
+    };
+  }
+
+  if (/^\/weather\/webcams\/[^/]+$/.test(pathname)) {
+    return {
+      parentHref: '/weather/webcams',
+      crumbs: [
+        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather/webcams', label: 'Webcams' },
+        { href: pathname, label: decodeURIComponent(pathname.split('/').pop() ?? 'Webcam') },
+      ],
+    };
+  }
+
+  if (pathname === '/weather/webcams') {
+    return {
+      parentHref: '/weather',
+      crumbs: [
+        { href: '/weather', label: 'Mountain Weather' },
+        { href: '/weather/webcams', label: 'Webcams' },
       ],
     };
   }
