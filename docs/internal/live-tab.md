@@ -76,7 +76,7 @@ npx tsx scripts/mountain-weather/report-place-stations.ts > docs/internal/live-t
 
 ## Found while building (2026-12-01)
 
-- **New England Compass wind has no stated unit.** The reader had assumed whole mph from an old sample (2 to 40). On 2026-12-01 the Franconia Notch road station read 109 while the NWS feed for Franconia Notch had a 50 mph gust. The road weather block now shows the number "as the feed sends it, unit not stated" instead of calling it mph (`parse/compass-ess-units.ts`). Confirm the unit (the C2C/TMDD spec, or compare with the same station on IEM) before converting it.
+- **New England Compass wind is in tenths of a metre per second**, not mph. The reader had shown the raw number as mph (Franconia Notch read "109 mph" beside a 50 mph NWS gust). Compared on 2026-12-01 with the same 18 New Hampshire stations on IEM, which states its units: Compass 112 at Franconia Notch is 11.2 m/s (25 mph) and IEM had 21 kt; 17 of 18 agreed within rounding. It is now converted to mph (`parse/compass-ess-units.ts`, with a test). Temperatures and pressure in the same feed were already read as tenths.
 - **The same road station through two feeds.** Compass "93 S 108.2 RWIS - LaFayette" and NWS "Franconia Notch (I-93)" (NHFN1) look like the same NHDOT station (both 2.2 mi from Lafayette). This is the duplicate the road-station work must resolve: one station, one primary route per measurement.
 - **The forecast header calculates.** The place header says, for example, "Forecast is for 3,579 ft. The summit is 1,670 ft higher, so expect about 6° colder." That is a calculation from elevation, on the Forecast side (not the Live tab). It is on the audit list with the forecast feels-like (switch to NWS apparent temperature).
 

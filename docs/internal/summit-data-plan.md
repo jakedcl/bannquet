@@ -29,7 +29,7 @@ Merged: #105 (station-based Conditions, `/weather` rename, alerts and forecast p
 
 ### Small fixes
 - The forecast header calculates ("The summit is 1,670 ft higher, so expect about 6° colder"). Audit it with the forecast feels-like.
-- New England Compass road-station wind has no stated unit (shown without one since 2026-12-01). Confirm the unit before converting.
+- ~~New England Compass road-station wind unit~~ Resolved 2026-12-01: tenths of a metre per second (matches the same stations on IEM); now converted to mph.
 - A bad station id returns 200 (page is noindex): make it a real 404.
 - Rename `conditions-*` files, `ConditionsSource` and the config to match Stations/Extremes.
 - Forecast feels-like: switch to the NWS `apparentTemperature`; audit the "live banner" comment in `src/lib/feels-like.ts` so no forecast number reads as live.

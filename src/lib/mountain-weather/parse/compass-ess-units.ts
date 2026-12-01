@@ -44,17 +44,21 @@ function tmddPressureTenthsHpa(raw: unknown): DecodedQuantity {
 }
 
 /**
- * NE Compass essData windSpeed: the feed does not state its unit. It was once read as whole mph from a sample in the
- * 2–40 range, but on 2026-12-01 Franconia Notch read 109 while the NWS feed of the same notch had a 50 mph gust, so mph
- * is not safe. Until the unit is confirmed, the number is shown as the feed sends it, without a unit.
+ * NE Compass essData windSpeed is in tenths of a metre per second, like the temperatures (tenths of °C) and pressure
+ * (tenths of hPa) in the same feed: the NTCIP 1204 road-weather standard. An earlier version showed the raw number as
+ * mph (Franconia Notch read "109 mph"). Checked 2026-12-01 against the same stations on IEM, which states its units:
+ * Compass 112 at Franconia Notch is 11.2 m/s = 21.8 kt, and IEM had 21.0 kt; 17 of 18 NH stations agreed within
+ * rounding (IEM sends whole m/s). Converted to mph here; nothing else is done to the number.
  */
+const MPH_PER_MPS = 2.2369363;
 function compassWindMph(raw: unknown): DecodedQuantity {
   const n = Number(raw);
   if (!Number.isFinite(n)) return { raw: null, display: null, note: 'Missing' };
+  const mph = Math.round(n * 0.1 * MPH_PER_MPS);
   return {
     raw: n,
-    display: `${n} (unit not stated by the feed)`,
-    note: 'The feed does not state the unit of windSpeed; not converted',
+    display: `${mph} mph`,
+    note: 'Tenths of a metre per second in NE Compass essData, converted to mph',
   };
 }
 
