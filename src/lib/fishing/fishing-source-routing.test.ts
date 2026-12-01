@@ -35,6 +35,15 @@ describe('fishing source registry', () => {
     assert.deepEqual(fishingSourcesForBbox('-82.0,40.3,-81.6,40.6'), []);
   });
 
+  test('Sandy Hook asks for NOAA tides and extra USGS; Wyoming Valley does not', () => {
+    const coast = fishingSourcesForBbox('-74.20,39.90,-73.90,40.50');
+    assert.ok(coast.includes('coops'));
+    assert.ok(coast.includes('usgs-extra'));
+    const inland = fishingSourcesForBbox('-76.2,41.3,-76.0,41.6');
+    assert.ok(!inland.includes('coops'));
+    assert.ok(inland.includes('usgs-extra'));
+  });
+
   test('unknown source id is not in the registry; known ones are', () => {
     assert.equal(getFishingSource('zz'), null);
     for (const id of FISHING_GIS_SOURCES) assert.equal(getFishingSource(id)?.id, id);
@@ -70,7 +79,9 @@ describe('New York box and Massachusetts routing', () => {
   });
 
   test('Massachusetts is requested in the Berkshires and on Cape Cod only', () => {
-    assert.deepEqual(fishingSourcesForBbox(FISHING_BERKSHIRES_TEST_BBOX), ['ma']);
+    const berkshires = fishingSourcesForBbox(FISHING_BERKSHIRES_TEST_BBOX);
+    assert.ok(berkshires.includes('ma'));
+    assert.ok(!berkshires.includes('ny-dec'));
     assert.ok(fishingSourcesForBbox('-70.7,41.5,-69.9,41.95').includes('ma'));
     assert.ok(!fishingSourcesForBbox('-74.05,44.15,-73.65,44.45').includes('ma'));
   });

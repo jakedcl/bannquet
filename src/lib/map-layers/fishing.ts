@@ -241,7 +241,7 @@ function ensureGisLayers(map: MlMap): void {
         id,
         type: 'circle',
         source: src,
-        minzoom: FISHING_POINT_MIN_ZOOM,
+        minzoom: FISHING_KIND_MIN_ZOOM[kind] ?? FISHING_POINT_MIN_ZOOM,
         paint: {
           'circle-radius': paint.radius ?? 4.5,
           // Planned (not yet stocked) is a hollow ring, so it never reads as "already stocked".

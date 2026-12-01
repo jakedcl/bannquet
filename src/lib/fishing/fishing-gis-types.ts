@@ -1,6 +1,19 @@
-export const FISHING_GIS_SOURCES = ['ny-dec', 'vt', 'nh', 'ma', 'pa', 'ct', 'nj'] as const;
+export const FISHING_GIS_SOURCES = ['ny-dec', 'vt', 'nh', 'ma', 'pa', 'ct', 'nj', 'coops', 'usgs-extra'] as const;
 export type FishingGisSourceId = (typeof FISHING_GIS_SOURCES)[number];
-export type FishingState = 'NY' | 'VT' | 'NH' | 'MA' | 'PA' | 'CT' | 'NJ';
+export type FishingState =
+  | 'NY'
+  | 'VT'
+  | 'NH'
+  | 'MA'
+  | 'PA'
+  | 'CT'
+  | 'NJ'
+  | 'RI'
+  | 'ME'
+  | 'DE'
+  | 'MD'
+  | 'DC'
+  | 'VA';
 
 export const FISHING_GIS_KINDS = [
   'trout_stream',
@@ -31,6 +44,8 @@ export const FISHING_GIS_KINDS = [
   'fish_consumption_advisory',
   'ocean_fishing_area',
   'artificial_reef',
+  'tide_station',
+  'usgs_flow',
 ] as const;
 
 export type FishingGisKind = (typeof FISHING_GIS_KINDS)[number];
@@ -69,7 +84,12 @@ export const FISHING_STATE_ATTRIBUTION = {
   pa: 'PA Fish & Boat Commission (PASDA)',
   ct: 'CT DEEP',
   nj: 'NJDEP / NJ Fish & Wildlife',
+  coops: 'NOAA CO-OPS',
+  'usgs-extra': 'USGS Water Data',
 } as const;
+
+export const COOPS_TIDES_INFO_URL = 'https://tidesandcurrents.noaa.gov/';
+export const USGS_WATER_DATA_INFO_URL = 'https://waterdata.usgs.gov/';
 
 export const FISHING_BERKSHIRES_TEST_BBOX = '-73.05,42.35,-72.55,42.70';
 export const FISHING_POCONOS_TEST_BBOX = '-75.30,40.95,-74.90,41.30';
