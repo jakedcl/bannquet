@@ -3,13 +3,13 @@ import test from 'node:test'
 import { adviceFor } from '@/lib/fishing/advisories'
 import { nearestTideStation, SHORE_SPOTS, shoreSpot } from '@/lib/fishing/shore-spots'
 
-test('Staten Island spots use the nearest of the five tide stations', () => {
+test('Staten Island spots link to the nearest NOAA tide station in the catalog', () => {
   assert.equal(SHORE_SPOTS.length, 13)
-  assert.equal(nearestTideStation(shoreSpot('great-kills')!).slug, 'great-kills')
-  assert.equal(nearestTideStation(shoreSpot('conference-house')!).slug, 'princes-bay')
-  assert.equal(nearestTideStation(shoreSpot('faber-park')!).slug, 'bergen-point')
-  assert.equal(nearestTideStation(shoreSpot('st-george')!).slug, 'st-george')
-  assert.equal(nearestTideStation(shoreSpot('mount-loretto')!).slug, 'princes-bay')
+  assert.equal(nearestTideStation(shoreSpot('great-kills')!).id, '8519436')
+  assert.equal(nearestTideStation(shoreSpot('conference-house')!).id, '8531232')
+  assert.equal(nearestTideStation(shoreSpot('faber-park')!).id, '8519483')
+  assert.equal(nearestTideStation(shoreSpot('st-george')!).id, '8530985')
+  assert.equal(nearestTideStation(shoreSpot('mount-loretto')!).id, '8519726')
 })
 
 test('Arthur Kill and Kill Van Kull stripers are do not eat', () => {

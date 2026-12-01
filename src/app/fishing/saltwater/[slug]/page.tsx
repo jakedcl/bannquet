@@ -6,6 +6,7 @@ import { ShoreMapFrame } from '@/components/fishing/ShoreMapFrame';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { ADVISORIES_CHECKED, ADVISORIES_SOURCE, adviceFor, waterBody } from '@/lib/fishing/advisories';
 import { nearestTideStation, shoreSpot } from '@/lib/fishing/shore-spots';
+import { stationQueryParam } from '@/lib/fishing/tide-stations';
 import { HubPage } from '@/components/hub/Page';
 
 export const dynamic = 'force-dynamic';
@@ -23,8 +24,13 @@ export default async function ShoreSpotPage({ params }: { params: Promise<{ slug
         <Card>
           <p className="text-sm">
             Tide station{' '}
-            <Link href={`/fishing/saltwater?station=${station.slug}`} className="font-bold underline">
+            <Link href={`/fishing/saltwater?station=${stationQueryParam(station)}`} className="font-bold underline">
               {station.label}
+            </Link>
+          </p>
+          <p className="mt-2 text-sm">
+            <Link href={`/fishing/saltwater/place/shore-${spot.slug}`} className="underline">
+              Same place in the coastal table
             </Link>
           </p>
           <div className="well mt-4 bg-white">

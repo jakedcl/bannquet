@@ -43,8 +43,11 @@ State-specific `*-waters*.ts` loaders; see each state's test file and `freshwate
 
 ## Saltwater (`/fishing/saltwater`)
 
-- **Conditions** — five NY Bight CO-OPS stations (`tide-stations.ts`); Great Kills default; no combined "All tides" view.
-- **Coastal places** — same GIS sources as the Fishing map's saltwater legend (NJ/CT/RI/ME/MA coastal access, advisories, ocean areas, reefs, NOAA tide catalog, coastal boat launches and piers, plus curated Staten Island shore spots). Loaded at state zoom 12 via `saltwater-waters-gis.ts`.
-- **Tide column** — nearest CO-OPS station; links to this board when one of the five picker stations, otherwise NOAA (no invented predictions).
+Region-first board: one **place** (any NOAA CO-OPS tide station in `coops-ne-tide-catalog.json`, legacy slugs still work) drives tides, water °F, wind, marine forecast, and solunar. Water and wind use the nearest catalog station with water temperature when needed; the UI says when readings are from another station miles away.
+
+- **Conditions** — searchable station list via `/api/fishing/saltwater-stations` plus popular shortcuts; Great Kills default (`?station=` slug or CO-OPS id).
+- **In season now** — always shown. Full curated **NY DEC** species table when the station state is NY; otherwise a placeholder row and official regulation links (no invented limits).
+- **Eat safe** — always shown. Full **NYS DOH** NYC marine table when NY applies, plus GIS fish advisories for that state when the map has them; otherwise GIS rows and/or official consumption links only.
+- **Coastal places** — client-loaded JSON from `/api/fishing/saltwater-places` (not inlined in RSC). Same GIS sources as the fishing map (NJ/CT/RI/ME/MA coastal access, advisories, ocean areas, reefs, full NOAA tide catalog, launches/piers, Staten Island shore spots). Row **Use here** sets conditions to the nearest tide station.
 
 Honest **Link only** in Source for layers without live readings on the board (ocean areas, reefs, consumption advisories).
