@@ -16,6 +16,7 @@ import {
   osmMountainPeakLayer,
   pickHybridOsmLayers,
 } from '@/lib/map-hybrid-layers';
+import { restackFishingMarkersAboveBasemapDecor } from '@/lib/map-overlay-stack';
 
 const HYBRID_OS_PREFIX = 'bannquet-hybrid-osm-';
 
@@ -92,4 +93,5 @@ export function applyHybridTopoOverlays(
       map.moveLayer(layer.id, overlayTop);
     }
   }
+  restackFishingMarkersAboveBasemapDecor(map);
 }
