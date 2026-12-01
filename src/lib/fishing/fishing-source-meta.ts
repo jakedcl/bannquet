@@ -9,6 +9,9 @@ import {
 import { NY_DEC_FISHING_INFO_URL } from './ny-dec-types';
 
 export const PA_PFBC_INFO_URL = 'https://www.pa.gov/agencies/fishandboat/fishing';
+export const CT_DEEP_FISHING_URL = 'https://portal.ct.gov/deep/fishing';
+export const NJ_FW_FISHING_URL = 'https://dep.nj.gov/njfw/fishing/';
+export const NJ_CONSUMPTION_ADVISORY_URL = 'https://dep.nj.gov/fishandwildlife/advisories/';
 
 /**
  * Client-safe facts about each fishing GIS source (no loaders, so the map bundle stays light).
@@ -30,6 +33,8 @@ export const FISHING_SOURCE_META: readonly FishingSourceMeta[] = [
   { id: 'nh', state: 'NH', attribution: FISHING_STATE_ATTRIBUTION.nh, infoUrl: NH_GRANIT_INFO_URL },
   { id: 'ma', state: 'MA', attribution: FISHING_STATE_ATTRIBUTION.ma, infoUrl: MA_LICENSE_URL },
   { id: 'pa', state: 'PA', attribution: FISHING_STATE_ATTRIBUTION.pa, infoUrl: PA_PFBC_INFO_URL },
+  { id: 'ct', state: 'CT', attribution: FISHING_STATE_ATTRIBUTION.ct, infoUrl: CT_DEEP_FISHING_URL },
+  { id: 'nj', state: 'NJ', attribution: FISHING_STATE_ATTRIBUTION.nj, infoUrl: NJ_FW_FISHING_URL },
 ];
 
 export function fishingSourceMeta(id: string): FishingSourceMeta | undefined {

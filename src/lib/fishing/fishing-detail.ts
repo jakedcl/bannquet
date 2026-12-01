@@ -369,3 +369,166 @@ export function paBestFishingDetail(props: Props): string {
   );
   return parts.length ? `Best for ${parts.join('; ')}` : '';
 }
+
+function epochMsToUsDate(value: unknown): string | null {
+  const ms = num(value);
+  if (ms == null || ms < 1) return null;
+  try {
+    return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  } catch {
+    return null;
+  }
+}
+
+function njYes(value: unknown): boolean {
+  const raw = text(value).toUpperCase();
+  return raw === 'Y' || raw === 'YES';
+}
+
+export function njCloseToHomeKind(props: Props): 'boat_launch' | 'fishing_access' {
+  if (njYes(props.BOAT_RAMP)) return 'boat_launch';
+  return 'fishing_access';
+}
+
+export function njCloseToHomeDetail(props: Props): string {
+  return join([
+    njYes(props.BOAT_RAMP) ? 'Boat ramp' : '',
+    njYes(props.CAR_TOP_LAUNCH) ? 'Car-top launch' : '',
+    njYes(props.OUTBOARD_ALLOWED) ? 'Outboards allowed' : 'No outboards',
+    njYes(props.PERMIT_REQ) ? 'Permit required' : '',
+    text(props.OWNER) ? `Owner: ${text(props.OWNER)}` : '',
+    typeof props.ACRES === 'number' && props.ACRES > 0 ? `${Math.round(props.ACRES)} acres` : '',
+  ], ' · ');
+}
+
+export function njPublicAccessKind(props: Props): 'fishing_pier' | 'boat_launch' | 'fishing_access' {
+  if (njYes(props.PIER)) return 'fishing_pier';
+  if (njYes(props.BOATLNCH)) return 'boat_launch';
+  return 'fishing_access';
+}
+
+export function njPublicAccessDetail(props: Props): string {
+  const town = text(props.MUN_LABEL) || text(props.COUNTY_LAB);
+  return join([
+    text(props.ACCESS_TYP) ? `Access: ${text(props.ACCESS_TYP)}` : '',
+    njYes(props.FISHING) ? 'Fishing allowed' : '',
+    njYes(props.PARKING) ? 'Parking' : '',
+    town ? `Near ${town}` : '',
+  ], ' · ');
+}
+
+export function njSaltwaterDetail(props: Props): string {
+  return join([
+    text(props.SHORE_MODE) ? `Shore access: ${text(props.SHORE_MODE)}` : '',
+    text(props.SITE_ADDRESS) ? text(props.SITE_ADDRESS) : '',
+    text(props.COUNTY) ? `${text(props.COUNTY)} County` : '',
+  ], ' · ');
+}
+
+/** Significant closure text from NJ stocked waters; always reminds anglers to check current regs. */
+export function njStockedRegulation(closures: unknown): string {
+  const line = text(closures);
+  if (!line || /^none$/i.test(line)) return '';
+  if (line.length < 12) return '';
+  return `${line} Check current regs.`;
+}
+
+export function njStockedStreamDetail(props: Props): string {
+  return join([
+    'On NJ trout stocking list (schedule on NJ Fish & Wildlife site)',
+    text(props.CLOSURES) && !/^none$/i.test(text(props.CLOSURES)) ? text(props.CLOSURES) : '',
+  ], ' · ');
+}
+
+export function njOceanPrimeDetail(props: Props): string {
+  const name = text(props.AREANAME) || text(props.ALTNAME) || 'Ocean area';
+  const depth =
+    typeof props.DEPTHMIN === 'number' && typeof props.DEPTHMAX === 'number'
+      ? `Depth about ${props.DEPTHMIN}–${props.DEPTHMAX} ft`
+      : '';
+  return join([name, depth], ' · ');
+}
+
+export function njReefDetail(props: Props): string {
+  return join(['Artificial reef fishing area', text(props.REEF_NAME) ? `Reef: ${text(props.REEF_NAME)}` : ''], ' · ');
+}
+
+export function njConsumptionAdvisoryDetail(props: Props): string {
+  const site = text(props.SITETYPE);
+  return join([
+    'State fish consumption health advisory — not a fishing spot',
+    site ? `Site type: ${site}` : '',
+    'Check current fish consumption advisories before eating fish from here',
+  ], ' · ');
+}
+
+export function ctLaunchKind(props: Props): 'boat_launch' | 'fishing_access' {
+  const launchType = text(props.LAUNCHTYPE).toLowerCase();
+  return launchType.includes('trailered') || launchType.includes('ramp') ? 'boat_launch' : 'fishing_access';
+}
+
+export function ctLaunchDetail(props: Props): string {
+  return join([
+    text(props.LAUNCHTYPE) ? `Launch type: ${text(props.LAUNCHTYPE)}` : '',
+  ], ' · ');
+}
+
+export function ctStockedStreamDetail(props: Props): string {
+  const stocked = epochMsToUsDate(props.STOCKING_TABLE_STOCKDATE);
+  const mgt = text(props.STOCKING_TABLE_MGT);
+  return join([
+    stocked ? `Last stocked ${stocked} (per DEEP data)` : 'Active trout stocking site (date not in this record)',
+    mgt && !/^no special/i.test(mgt) ? mgt : '',
+  ], ' · ');
+}
+
+export function ctStockedLakeDetail(props: Props): string {
+  const mgt = text(props.STOCKING_TABLE_MGT);
+  const stocked = epochMsToUsDate(props.STOCKING_TABLE_STOCKDATE);
+  return join([
+    stocked ? `Last stocked ${stocked} (per DEEP data)` : 'Active trout stocking water',
+    mgt && !/^no special/i.test(mgt) ? mgt : '',
+  ], ' · ');
+}
+
+/** Longer CT FMA text only when it looks like a real rule, not a label. */
+export function ctFmaRegulation(props: Props): string {
+  const comment = text(props.COMMENT);
+  const mgmt = text(props.MGMT_AREA);
+  const fish = text(props.FISH_TYPE);
+  const bits = [
+    comment && comment.length > 8 && !/^bass management/i.test(comment) ? comment : '',
+    mgmt && /catch|release|slot|limit|closed|fly|bait|trophy/i.test(mgmt) ? mgmt : '',
+  ].filter(Boolean);
+  if (!bits.length) return '';
+  const prefix = fish ? `${fish}: ` : '';
+  return `${prefix}${bits.join(' · ')} Check current regs.`;
+}
+
+export function ctFmaDetail(props: Props): string {
+  const fish = text(props.FISH_TYPE);
+  const mgmt = text(props.MGMT_AREA);
+  return join([
+    fish ? `Fisheries management: ${fish}` : 'Fisheries management area',
+    mgmt && mgmt !== fish ? mgmt : '',
+  ], ' · ');
+}
+
+export function ctCoastalDetail(props: Props): string {
+  const fee = text(props.Fee);
+  return join([
+    text(props.Town) ? `${text(props.Town)}, CT` : '',
+    fee && !/^no$/i.test(fee) && fee !== '0' ? 'Fee may apply' : '',
+    text(props.Directions) ? 'Directions on official site' : '',
+  ], ' · ');
+}
+
+export function ctEnhancedFishingDetail(props: Props): string {
+  const owner = text(props.Owner);
+  const county = text(props.County);
+  return join([
+    'CT DEEP enhanced fishing opportunity list',
+    owner ? `Owner: ${owner}` : '',
+    county ? `${county} County` : '',
+  ], ' · ');
+}

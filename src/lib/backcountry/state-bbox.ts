@@ -51,6 +51,18 @@ const STATE_VIEW_BOXES: Partial<Record<StateCode, readonly Box[]>> = {
     [-75.3, 39.85, -75.0, 40.95], // Lehigh Valley, Bucks and Philadelphia
     [-75.0, 40.05, -74.75, 40.35], // lower Bucks County along the river
   ],
+  // Inset from New York: Hudson estuary, Staten Island, and Long Island do not pull NJ data.
+  NJ: [
+    [-75.58, 40.15, -74.35, 41.36], // inland and north Jersey
+    [-75.0, 40.05, -74.55, 40.48], // lower Delaware River shore
+    [-74.35, 40.48, -74.08, 41.12], // northeast edge west of the Hudson
+    [-74.35, 39.85, -73.95, 40.48], // Atlantic coast south of Raritan Bay
+  ],
+  // Inset from New York (Long Island Sound) and from Massachusetts and Rhode Island.
+  CT: [
+    [-73.73, 41.35, -71.78, 42.05], // most of Connecticut
+    [-73.55, 40.98, -72.95, 41.35], // southwest corner along Long Island Sound
+  ],
 };
 
 function intersects(
