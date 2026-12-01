@@ -25,7 +25,6 @@ export function FreshwaterBoard({
 }: {
   rows: FreshwaterRow[];
   layout: FreshwaterLayout;
-  kinds?: string[];
   total?: number;
   serverFiltered?: boolean;
   query?: string;
