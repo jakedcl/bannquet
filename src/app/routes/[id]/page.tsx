@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
-import { MapCanvas } from '@/components/map/MapCanvas';
+import { RouteDetailMap } from '@/components/routes/RouteDetailMap';
 import { ConfirmDelete } from '@/components/delete/ConfirmDelete';
 import { RoutePhotoGrid, RoutePhotoLinkManager } from '@/components/routes/RoutePhotoLinks';
 import { RouteTitleForm } from '@/components/routes/RouteTitleForm';
@@ -9,7 +9,7 @@ import { Card } from '@/components/hub/Card';
 import { deleteRouteAction } from '@/app/library/actions';
 import { getViewer } from '@/app/sign-in/actions';
 import { isDatabaseConfigured } from '@/db';
-import { ACTIVITY_META, isActivity } from '@/lib/activities';
+import { ACTIVITY_META, isActivity, mapColorForActivity } from '@/lib/activities';
 import { LinkedText } from '@/components/ui/LinkedText';
 import { formatFeetGain, formatMiles } from '@/lib/gpx';
 import { loadRoute } from '@/lib/library';
@@ -123,11 +123,30 @@ export default async function RoutePage({
             <RoutePhotoGrid photos={linkedPhotos} />
           </Card>
         ) : null}
-        {map && route.lat != null && route.lng != null ? (
-          <div className="h-80 min-h-[420px] overflow-hidden bg-white panel">
-            <MapCanvas points={map.points} lines={map.lines} focus={{ lng: route.lng, lat: route.lat, zoom: 12 }} />
-          </div>
-        ) : null}
+        {map && route.lat != null && route.lng != null ? (() => {
+          const feature = map.lines.features.find(
+            (item) => item.properties?.trackId === route.id && item.geometry.type === 'LineString',
+          );
+          const coords =
+            feature?.geometry.type === 'LineString'
+              ? (feature.geometry.coordinates as [number, number][])
+              : [];
+          const routeColor = mapColorForActivity(
+            isActivity(route.activity) ? route.activity : 'walk',
+          );
+          return (
+            <div className="h-80 min-h-[420px]">
+              <RouteDetailMap
+                points={map.points}
+                lines={map.lines}
+                focus={{ lng: route.lng, lat: route.lat, zoom: 12 }}
+                replayCoords={coords}
+                activity={route.activity}
+                routeColor={routeColor}
+              />
+            </div>
+          );
+        })() : null}
         {manage && pickerPhotos.length > 0 ? (
           <Card title="Photos">
             <RoutePhotoLinkManager trackId={route.id} photos={pickerPhotos} />
