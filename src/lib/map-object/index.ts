@@ -22,3 +22,13 @@ export {
   type CommunityLegendLayer,
 } from './legend';
 export { communityMapObjectsFromGeoJson, communityPinClusterGeoJson, communityRoutesGeoJson } from './community';
+export { MAP_LEGEND_SECTION_LABEL, OUTDOOR_BASEMAP_IDS } from './layers-menu';
+export {
+  defaultWeatherLegendEnabled,
+  objectMatchesWeatherLegend,
+  toggleWeatherLegendEnabled,
+  weatherLegendGroups,
+  weatherLegendLayerIsLazy,
+} from './weather-legend';
+export { weatherLegendIdForObject, weatherMapObjectsFromConfig, type WeatherLegendLayerId } from './weather';
+export { weatherMapInventory, weatherMapInventoryUnmapped, type WeatherMapInventoryRow } from './weather-map-inventory';
