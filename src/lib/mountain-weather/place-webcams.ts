@@ -49,7 +49,7 @@ function webcamLinksForPlace(place: PlacePoint, pool: WebcamDef[]): WebcamPlaceL
   for (const webcam of pool) {
     const pos = webcamPosition(webcam);
     if (!pos) continue;
-    const distanceMi = Math.round(milesBetween(place.lat, place.lon, pos.lat, pos.lon) * 10) / 10;
+    const distanceMi = Math.round(milesBetween(place.lat, place.lng, pos.lat, pos.lon) * 10) / 10;
     if (distanceMi > radiusMi()) continue;
     const gap = place.elevationFt !== null && pos.elevationFt !== null ? place.elevationFt - pos.elevationFt : null;
     const atPlace = distanceMi <= RULES.atPlace.miles && gap !== null && Math.abs(gap) <= RULES.atPlace.feet;
@@ -119,7 +119,7 @@ export function webcamsForPlaceWithPoint(placeId: string): WebcamDef[] {
   if (!catalog) return explicitWebcamsForPlace(placeId);
   const place: PlacePoint = {
     lat: catalog.lat,
-    lon: catalog.lon,
+    lng: catalog.lng,
     elevationFt: catalog.elevationFt,
     isBase: catalog.isBase,
   };

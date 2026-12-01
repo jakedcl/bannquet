@@ -52,7 +52,7 @@ function readerFor(placeId: string, lat: number, lon: number) {
 export async function readNwsGridBaseline(place: {
   id: string;
   lat: number;
-  lon: number;
+  lng: number;
 }): Promise<SourceResult<BaselineForecast>> {
-  return readerFor(place.id, place.lat, place.lon)();
+  return readerFor(place.id, place.lat, place.lng)();
 }

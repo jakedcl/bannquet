@@ -45,7 +45,7 @@ export function snowStakeLinksForPlace(placeId: string): SnowStakeLink[] {
 
 export function snowScanStationsNearPlace(place: MountainPlace, scan: import('@/lib/mountain-weather/readers/nrcs-scan').NrcsScanReading[]): typeof scan {
   return scan.filter((row) => {
-    const dist = milesBetween(place.lat, place.lon, row.config.lat, row.config.lon);
+    const dist = milesBetween(place.lat, place.lng, row.config.lat, row.config.lon);
     return dist <= 40;
   });
 }

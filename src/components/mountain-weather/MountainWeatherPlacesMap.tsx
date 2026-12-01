@@ -17,7 +17,7 @@ const MapShell = forwardRef<HTMLDivElement>(function MapShell(_, ref) {
 type Props = {
   pins: PlaceMapPin[];
   alertMap?: NwsAlertsBundle | null;
-  focus?: { lat: number; lon: number; zoom?: number } | null;
+  focus?: { lat: number; lng: number; zoom?: number } | null;
   className?: string;
 };
 
@@ -106,7 +106,7 @@ export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: P
             low: pin.low,
             wind: pin.wind,
           },
-          geometry: { type: 'Point', coordinates: [pin.lon, pin.lat] },
+          geometry: { type: 'Point', coordinates: [pin.lng, pin.lat] },
         })),
       };
       map.addSource('mw-places', { type: 'geojson', data: placesGeo, cluster: true, clusterMaxZoom: 10, clusterRadius: 36 });
@@ -154,9 +154,9 @@ export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: P
       });
 
       if (focus) {
-        map.jumpTo({ center: [focus.lon, focus.lat], zoom: focus.zoom ?? 9 });
+        map.jumpTo({ center: [focus.lng, focus.lat], zoom: focus.zoom ?? 9 });
       } else if (pins.length) {
-        const coords = pins.map((p) => [p.lon, p.lat] as [number, number]);
+        const coords = pins.map((p) => [p.lng, p.lat] as [number, number]);
         const bounds = coords.reduce((b, c) => b.extend(c), new LngLatBounds(coords[0], coords[0]));
         map.fitBounds(bounds, { padding: 32, maxZoom: 8, animate: false });
       }

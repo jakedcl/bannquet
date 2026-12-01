@@ -836,10 +836,10 @@
     "gunks-ridge": {
       "lat": 41.7361,
       "lon": -74.2361,
-      "source": "config/weather-regions.json",
+      "source": "config/mountain-weather/places.json",
       "gnisId": null,
       "flagged": false,
-      "note": "No unambiguous GNIS feature; legacy mountain-weather spot coords.",
+      "note": "No unambiguous GNIS feature; catalog coords from places.json.",
       "previous": {
         "lat": 41.7361,
         "lon": -74.2361
@@ -848,10 +848,10 @@
     "thacher-park": {
       "lat": 42.652,
       "lon": -74.0083,
-      "source": "config/weather-regions.json",
+      "source": "config/mountain-weather/places.json",
       "gnisId": null,
       "flagged": false,
-      "note": "No unambiguous GNIS feature; legacy mountain-weather spot coords.",
+      "note": "No unambiguous GNIS feature; catalog coords from places.json.",
       "previous": {
         "lat": 42.652,
         "lon": -74.0083

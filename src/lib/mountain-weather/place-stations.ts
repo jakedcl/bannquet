@@ -62,7 +62,7 @@ export type PlaceStations = {
   fallback: { closestInElevation: PlaceStationLink | null; nearest: PlaceStationLink | null } | null;
 };
 
-export type PlacePoint = { lat: number; lon: number; elevationFt: number | null; isBase?: boolean };
+export type PlacePoint = { lat: number; lng: number; elevationFt: number | null; isBase?: boolean };
 
 const isObserver = (link: PlaceStationLink) => link.station.source === 'OBSERVER';
 const isSnowDepthOnly = (link: PlaceStationLink) => link.station.snowDepthOnly === true;
@@ -74,7 +74,7 @@ export function linksForPlace(place: PlacePoint): PlaceStationLink[] {
   for (const station of stationDirectory()) {
     const loc = stationLocation(station.id);
     if (!loc) continue;
-    const distanceMi = Math.round(milesBetween(place.lat, place.lon, loc.lat, loc.lon) * 10) / 10;
+    const distanceMi = Math.round(milesBetween(place.lat, place.lng, loc.lat, loc.lon) * 10) / 10;
     const stationElevationFt = station.elevationFt ?? loc.elevationFt;
     const gap = place.elevationFt !== null && stationElevationFt !== null ? place.elevationFt - stationElevationFt : null;
     links.push({

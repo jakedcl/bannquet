@@ -3,17 +3,15 @@
 import { useEffect, useRef } from 'react';
 import { type GeoJSONSource, LngLatBounds, Map as MlMap, NavigationControl, Popup, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { FreshwaterKind, FreshwaterRow } from '@/lib/fishing/freshwater-rows';
+import type { FreshwaterKind } from '@/lib/fishing/freshwater-rows';
+import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import { MAP_CENTER, OPENFREEMAP_STYLE_URL } from '@/lib/map';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
 
 setWorkerUrl('/maplibre-gl-worker.mjs');
 
-export type MapPlace = Pick<FreshwaterRow, 'id' | 'kind' | 'name' | 'status' | 'href' | 'external' | 'site'> & {
-  lat: number;
-  lon: number;
-};
+export type MapPlace = FishingMapPlace;
 
 type PointCollection = {
   type: 'FeatureCollection';
@@ -40,7 +38,7 @@ function placePoints(places: MapPlace[], kind: FreshwaterKind): PointCollection 
       if (place.kind !== kind) return [];
       return [{
         type: 'Feature' as const,
-        geometry: { type: 'Point' as const, coordinates: [place.lon, place.lat] as [number, number] },
+        geometry: { type: 'Point' as const, coordinates: [place.lng, place.lat] as [number, number] },
         properties: {
           id: place.id,
           kind: place.kind,
@@ -133,7 +131,7 @@ function placePopup(properties: Record<string, string>): HTMLElement {
 
 function fit(map: MlMap, places: MapPlace[], parking: ParkingArea[], showParking: boolean) {
   const bounds = new LngLatBounds();
-  for (const place of places) bounds.extend([place.lon, place.lat]);
+  for (const place of places) bounds.extend([place.lng, place.lat]);
   if (showParking) {
     for (const area of parking) {
       if (area.lat != null && area.lon != null) bounds.extend([area.lon, area.lat]);
