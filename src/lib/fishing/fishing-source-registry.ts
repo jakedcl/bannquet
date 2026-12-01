@@ -4,8 +4,10 @@ import { fishingSourceMeta, type FishingSourceMeta } from './fishing-source-meta
 import { loadCoopsTidesFishing } from './coops-tides-fishing';
 import { loadCtFishing } from './ct-fishing';
 import { loadMaFishing } from './ma-fishing';
+import { loadMeFishing } from './me-fishing';
 import { loadNjFishing } from './nj-fishing';
 import { loadPaFishing } from './pa-fishing';
+import { loadRiFishing } from './ri-fishing';
 import { loadUsgsExtraFishing } from './usgs-extra-fishing';
 import { loadNhFishing } from './nh-fishing';
 import { loadNyDecFishing } from './ny-dec-fishing';
@@ -28,6 +30,8 @@ const LOADERS: Record<FishingGisSourceId, FishingSourceDef['loader']> = {
   pa: loadPaFishing,
   ct: loadCtFishing,
   nj: loadNjFishing,
+  ri: loadRiFishing,
+  me: loadMeFishing,
   coops: loadCoopsTidesFishing,
   'usgs-extra': loadUsgsExtraFishing,
 };

@@ -124,6 +124,7 @@ export const FISHING_GIS_FILL_KINDS: FishingGisKind[] = [
   'stocked_lake',
   'ocean_fishing_area',
   'artificial_reef',
+  'fish_consumption_advisory',
 ];
 
 export const FISHING_GIS_POINT_KINDS: FishingGisKind[] = [

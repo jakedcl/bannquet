@@ -8,6 +8,8 @@ import {
 export type ArcgisQueryTuning = {
   zoom: number;
   bbox: [number, number, number, number] | null;
+  /** Multiply the default maxAllowableOffset (e.g. 3 for a statewide viewport at z11). */
+  offsetScale?: number;
 };
 
 type GeoJsonFeature = {
@@ -48,7 +50,7 @@ export async function queryArcgisGeoJson(layer: ArcgisLayerQuery): Promise<GeoJs
   }
   url.searchParams.set('geometryPrecision', String(geometryPrecisionForZoom(layer.tuning.zoom)));
   const centerLat = layer.bbox ? bboxCenterLat(layer.bbox) : 44;
-  const offset = halfPixelDegrees(layer.tuning.zoom, centerLat);
+  const offset = halfPixelDegrees(layer.tuning.zoom, centerLat) * (layer.tuning.offsetScale ?? 1);
   if (offset > 0) {
     url.searchParams.set('maxAllowableOffset', String(offset));
   }

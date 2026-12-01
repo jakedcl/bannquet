@@ -63,6 +63,15 @@ const STATE_VIEW_BOXES: Partial<Record<StateCode, readonly Box[]>> = {
     [-73.73, 41.35, -71.78, 42.05], // most of Connecticut
     [-73.55, 40.98, -72.95, 41.35], // southwest corner along Long Island Sound
   ],
+  // Inset from Massachusetts and Connecticut (does not need multi-box; state is small).
+  RI: [[-71.9, 41.14, -71.11, 42.02]],
+  // Inset from New Hampshire so the White Mountains viewport does not fetch Maine GIS.
+  ME: [
+    [-71.08, 42.97, -70.1, 43.25], // far south — York and Kittery
+    [-70.75, 43.5, -66.9, 44.3], // southern and mid-coast (Portland / Casco Bay)
+    [-70.75, 44.3, -66.9, 47.46], // Down East and northern coast
+    [-71.08, 44.45, -69.5, 47.46], // western lakes and mountains (Rangeley, Moosehead)
+  ],
 };
 
 function intersects(
