@@ -11,7 +11,7 @@ Built in the 2026 UI revamp (plan: `ui-revamp-plan.md`, weather sources: `weathe
 | Text sizes, letter spacing (13px floor, 12px only for caps tags) | `tokens.css` (`--text-*`, `--tracking-*`) |
 | Animation speeds | `tokens.css` (`--duration-*`, `--ease-soft`); motion rules in `motion.css` |
 | How buttons, chips, tags, panels, fields, switches, hero look | `src/app/styles/components.css` |
-| Top bar and the menu | `src/components/hub/TopBar.tsx`; menu contents `MENU_SECTIONS` in `src/lib/sections.ts` |
+| Top bar and the menu | `src/components/hub/TopBar.tsx`; menu contents `MENU_SECTIONS` in `src/lib/sections.ts`. Grouped sections: tap the card (gaps outside chips) goes to the section home; chips stay separate links. |
 | Back button and breadcrumbs | `BackBar.tsx`, `.back-bar` in `shell.css`, parents in `pageTrail` (`sections.ts`) |
 | Weather pieces (tiles, hourly strip, danger scale, freshness line) | `src/components/mountain-weather/kit.tsx` |
 

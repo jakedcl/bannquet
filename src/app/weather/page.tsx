@@ -51,7 +51,7 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
           <ListGroup bare>
             <ListRow
               href="/weather/sources"
-              title="Sources and credits"
+              title="Sources"
               subtitle="Every feed, how often it updates, and who runs each station and webcam"
             />
             <ListRow

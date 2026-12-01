@@ -46,7 +46,7 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 export const WEATHER_LINKS: NavLink[] = [
   { href: '/weather/stations', label: 'Stations' },
   { href: '/weather/webcams', label: 'Webcams' },
-  { href: '/weather/sources', label: 'Sources and credits' },
+  { href: '/weather/sources', label: 'Sources' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
@@ -60,7 +60,7 @@ export const WEATHER_MENU_LINKS: NavLink[] = [
   { href: '/weather', label: 'Weather' },
   { href: '/weather/stations', label: 'Stations' },
   { href: '/weather/webcams', label: 'Webcams' },
-  { href: '/weather/sources', label: 'Sources and credits' },
+  { href: '/weather/sources', label: 'Sources' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
@@ -133,7 +133,7 @@ export const MENU_SECTIONS: MenuSection[] = [
     links: [
       { href: '/weather/stations', label: 'Stations' },
       { href: '/weather/webcams', label: 'Webcams' },
-      { href: '/weather/sources', label: 'Sources and credits' },
+      { href: '/weather/sources', label: 'Sources' },
       { href: '/weather/forecast', label: 'Forecasts' },
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
@@ -347,7 +347,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
       parentHref: '/weather',
       crumbs: [
         { href: '/weather', label: 'Mountain Weather' },
-        { href: '/weather/sources', label: 'Sources and credits' },
+        { href: '/weather/sources', label: 'Sources' },
       ],
     };
   }

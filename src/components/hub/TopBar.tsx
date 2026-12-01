@@ -103,7 +103,15 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
               {MENU_SECTIONS.map((section) => {
                 const grouped = section.links.length > 0;
                 return (
-                  <li key={section.href} className={grouped ? 'menu-section-block' : undefined}>
+                  <li key={section.href} className={grouped ? 'menu-section-block relative' : undefined}>
+                    {grouped ? (
+                      <Link
+                        href={section.href}
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        className="menu-section-back absolute inset-0 z-0 rounded-[inherit]"
+                      />
+                    ) : null}
                     <MenuRow
                       href={section.href}
                       title={section.label}
@@ -112,13 +120,13 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
                       inGroup={grouped}
                     />
                     {grouped ? (
-                      <div className="menu-section-chips flex flex-wrap gap-1.5 px-3 pb-3 pt-0.5">
+                      <div className="menu-section-chips pointer-events-none relative z-[1] flex flex-wrap gap-1.5 px-3 pb-3 pt-0.5">
                         {section.links.map((link) => (
                           <Link
                             key={link.href}
                             href={link.href}
                             aria-current={pathname === link.href ? 'page' : undefined}
-                            className="chip !min-h-8 !text-tag"
+                            className="chip pointer-events-auto relative z-[1] !min-h-8 !text-tag"
                           >
                             {link.label}
                           </Link>

@@ -93,7 +93,7 @@ test('a post, pin, route, and photo name the record', () => {
   );
   assert.deepEqual(
     pageTrail('/weather/sources', '', nobody).crumbs?.map((crumb) => crumb.label),
-    ['Mountain Weather', 'Sources and credits'],
+    ['Mountain Weather', 'Sources'],
   );
   assert.equal(
     MENU_SECTIONS.find((s) => s.href === '/weather')?.links.some((l) => l.href === '/weather/credits'),
