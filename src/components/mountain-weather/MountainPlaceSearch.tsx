@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { chipClass } from '@/components/hub/Button';
 
 export type MountainPlaceSearchItem = {
   name: string;
@@ -10,7 +11,18 @@ export type MountainPlaceSearchItem = {
   stateName: string;
 };
 
-export function MountainPlaceSearch({ places }: { places: MountainPlaceSearchItem[] }) {
+export type MountainPlaceShortcut = {
+  name: string;
+  href: string;
+};
+
+export function MountainPlaceSearch({
+  places,
+  shortcuts,
+}: {
+  places: MountainPlaceSearchItem[];
+  shortcuts?: MountainPlaceShortcut[];
+}) {
   const [query, setQuery] = useState('');
   const hits = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -25,15 +37,30 @@ export function MountainPlaceSearch({ places }: { places: MountainPlaceSearchIte
       <label className="block text-sm font-bold uppercase tracking-wide" htmlFor="mw-place-search">
         Find a mountain
       </label>
-      <input
-        id="mw-place-search"
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Marcy, Washington, Stratton…"
-        className="mt-2 w-full border border-hairline bg-white px-3 py-2 text-sm"
-        autoComplete="off"
-      />
+      <div className="mt-2 border border-hairline bg-white p-2.5">
+        <input
+          id="mw-place-search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Marcy, Washington, Stratton…"
+          className="w-full border border-hairline bg-page px-3 py-2 text-sm"
+          autoComplete="off"
+        />
+        {shortcuts && shortcuts.length > 0 ? (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {shortcuts.map((shortcut) => (
+              <Link
+                key={shortcut.href}
+                href={shortcut.href}
+                className={chipClass(false, '!min-h-10 !px-2.5 !py-1 !text-caption normal-case')}
+              >
+                {shortcut.name}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+      </div>
       {query.trim() && hits.length === 0 ? (
         <p className="mt-2 text-sm text-ink-2">No matching places.</p>
       ) : null}

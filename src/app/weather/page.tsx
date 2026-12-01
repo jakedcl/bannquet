@@ -1,8 +1,6 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PageHero } from '@/components/hub/PageHero';
-import { chipClass } from '@/components/hub/Button';
 import WeatherTicker from '@/components/ui/WeatherTicker';
 import { Card } from '@/components/hub/Card';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
@@ -39,15 +37,13 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
       />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <WeatherTicker />
-        <MountainPlaceSearch places={searchPlaces} />
-        <div className="flex flex-wrap gap-2">
-          <Link href={mountainWeatherPath('ny', 'adirondack-high-peaks', 'mount-marcy')} className={chipClass(false)}>
-            Mount Marcy
-          </Link>
-          <Link href={mountainWeatherPath('nh', 'presidential-range', 'mount-washington')} className={chipClass(false)}>
-            Mount Washington
-          </Link>
-        </div>
+        <MountainPlaceSearch
+          places={searchPlaces}
+          shortcuts={[
+            { name: 'Mount Marcy', href: mountainWeatherPath('ny', 'adirondack-high-peaks', 'mount-marcy') },
+            { name: 'Mount Washington', href: mountainWeatherPath('nh', 'presidential-range', 'mount-washington') },
+          ]}
+        />
         <Card padded={false}>
           <ListGroup bare>
             <ListRow
