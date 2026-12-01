@@ -73,6 +73,7 @@ test('all states and all types share one list, with links where a state has no t
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    njWaters: [],
     parking: [],
     stockingYear: '2025',
   })
@@ -111,13 +112,13 @@ test('all states and all types share one list, with links where a state has no t
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], njWaters: [], parking: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], njWaters: [], parking: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
 })
@@ -132,6 +133,7 @@ test('a chosen state and type leave the other lists out', () => {
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    njWaters: [],
     parking: [],
     stockingYear: null,
   })
@@ -162,6 +164,7 @@ test('map points come from the water itself or one same-state name match', () =>
     ],
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
+    njWaters: [],
     parking: [],
     stockingYear: '2025',
   }
@@ -188,4 +191,66 @@ test('map points come from the water itself or one same-state name match', () =>
   const stocked = assembleFreshwaterRows('ny', 'stocking', sources)
   assert.equal(stocked.rows.every((row) => row.kind === 'Stocking'), true)
   assert.equal(stocked.rows.find((row) => row.name === 'Ashokan Reservoir')?.lat, 41.95)
+})
+
+test('NJ GIS rows replace link-only lake and stocking placeholders', () => {
+  const njWaters = [
+    {
+      id: 'njf-stocked_lake-1',
+      kind: 'lake' as const,
+      name: 'Clinton Reservoir',
+      water: 'Clinton Reservoir',
+      county: null,
+      town: null,
+      lat: 40.7,
+      lon: -74.9,
+      description: null,
+      accessType: null,
+      photoHref: null,
+      sourceHref: 'https://example.com',
+      sourceName: 'NJDEP trout stocked waters (Feb 2022)',
+      stockingInfo: null,
+      regsText: null,
+      status: null,
+      acres: null,
+      when: null,
+      number: null,
+      href: null,
+    },
+    {
+      id: 'njf-schedule-lake-9',
+      kind: 'stocking' as const,
+      name: 'Lake Aeroflex',
+      water: 'Lake Aeroflex',
+      county: null,
+      town: null,
+      lat: 41.0,
+      lon: -74.8,
+      description: null,
+      accessType: null,
+      photoHref: null,
+      sourceHref: 'https://example.com/schedule',
+      sourceName: 'NJDEP trout stocking schedule',
+      stockingInfo: 'SPRING · 4/1/2025',
+      regsText: null,
+      status: 'SPRING · 4/1/2025',
+      acres: null,
+      when: 'SPRING · 4/1/2025',
+      number: '500',
+      href: null,
+    },
+  ]
+  const listing = assembleFreshwaterRows('nj', 'all', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    njWaters,
+    parking: [],
+    stockingYear: null,
+  })
+  assert.equal(listing.rows.some((row) => row.linkOnly && row.stateCode === 'nj'), false)
+  assert.ok(listing.rows.some((row) => row.name === 'Clinton Reservoir' && row.kind === 'Lake'))
+  assert.ok(listing.rows.some((row) => row.name === 'Lake Aeroflex' && row.kind === 'Stocking' && row.number === '500'))
 })
