@@ -46,7 +46,7 @@ async function loadPeek(viewerId: string | null): Promise<CommunityPeek> {
     listGalleryPhotos({ handle: null, before: null }),
     listPostsPeek(POSTS),
     listChatMessages(null, CHAT),
-    loadMapFeedPeek(FEED * 2),
+    loadMapFeedPeek(FEED * 2, viewerId),
     recentCrewPeaks(PEAKS),
     listApprovedMembers(),
   ]);

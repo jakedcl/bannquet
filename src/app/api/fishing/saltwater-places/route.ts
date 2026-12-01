@@ -20,7 +20,9 @@ export async function GET(request: Request) {
       );
     }
     return Response.json(payload, {
-      headers: { 'Cache-Control': 'public, max-age=3600, stale-while-revalidate=21600' },
+      headers: {
+        'Cache-Control': `public, s-maxage=${3600}, stale-while-revalidate=21600`,
+      },
     });
   } catch (error) {
     console.error('Saltwater places API failed', error);

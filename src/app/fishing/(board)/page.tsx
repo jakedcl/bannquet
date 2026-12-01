@@ -83,34 +83,28 @@ export default async function FishingPage({
   const sky = skyFor(station.lat, station.lon, now);
   const trout = troutStreamStatus(begin);
 
-  let tides: TideSet | null = null;
-  try {
-    tides = await loadTides(station.id, begin, addCalendarDays(begin, 1));
-  } catch {
-    console.error('Fishing hub tides did not load');
-  }
+  const [tideResult, waterResult, windResult, gaugeResult] = await Promise.allSettled([
+    loadTides(station.id, begin, addCalendarDays(begin, 1)),
+    loadWater(station.lat, station.lon),
+    loadWind(station.lat, station.lon),
+    loadMountainGauges(),
+  ]);
 
-  let water: WaterReading | null = null;
-  try {
-    water = await loadWater(station.lat, station.lon);
-  } catch {
-    console.error('Fishing hub water temperature did not load');
-  }
+  const tides: TideSet | null = tideResult.status === 'fulfilled' ? tideResult.value : null;
+  if (tideResult.status === 'rejected') console.error('Fishing hub tides did not load');
 
-  let wind: WindReading | null = null;
-  try {
-    wind = await loadWind(station.lat, station.lon);
-  } catch {
-    console.error('Fishing hub wind did not load');
-  }
+  const water: WaterReading | null = waterResult.status === 'fulfilled' ? waterResult.value : null;
+  if (waterResult.status === 'rejected') console.error('Fishing hub water temperature did not load');
+
+  const wind: WindReading | null = windResult.status === 'fulfilled' ? windResult.value : null;
+  if (windResult.status === 'rejected') console.error('Fishing hub wind did not load');
 
   let gauges: GaugeView[] = [];
-  let gaugesUnavailable = false;
-  try {
-    gauges = await loadMountainGauges();
-  } catch {
+  let gaugesUnavailable = gaugeResult.status !== 'fulfilled';
+  if (gaugeResult.status === 'fulfilled') {
+    gauges = gaugeResult.value;
+  } else {
     console.error('Fishing hub gauges did not load');
-    gaugesUnavailable = true;
   }
 
   let medians: Record<string, number> = {};

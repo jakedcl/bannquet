@@ -1,17 +1,21 @@
 import { NextResponse } from 'next/server';
 import { loadWeatherExtremes } from '@/lib/weather-extremes';
 
-export async function GET() {
+export async function GET(request: Request) {
   const report = await loadWeatherExtremes();
+  const headlineOnly = new URL(request.url).searchParams.get('headline') === '1';
+
   const response = NextResponse.json(report.success ? {
     success: true,
     stats: report.stats,
-    stations: report.stations,
-    missing: report.missing,
-    unavailable: report.unavailable,
-    attempted: report.attempted,
-    succeeded: report.succeeded,
-    failed: report.failed,
+    ...(headlineOnly ? {} : {
+      stations: report.stations,
+      missing: report.missing,
+      unavailable: report.unavailable,
+      attempted: report.attempted,
+      succeeded: report.succeeded,
+      failed: report.failed,
+    }),
   } : {
     success: false,
     error: report.error,
