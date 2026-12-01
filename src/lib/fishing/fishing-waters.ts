@@ -4,6 +4,7 @@ import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
 import type { CtDashboardRow } from '@/lib/fishing/ct-waters-deep'
 import { CT_DEEP_FISHING_URL } from '@/lib/fishing/fishing-source-meta'
 import type { MaDashboardRow } from '@/lib/fishing/ma-waters'
+import type { NhDashboardRow } from '@/lib/fishing/nh-waters'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
 import type { PaPfbcDashboardRow } from '@/lib/fishing/pa-waters-pfbc'
 import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types'
@@ -20,10 +21,10 @@ export type FishingWaterType =
   | 'trout_stream'
   | 'special_regulation'
   | 'boat_launch'
+  | 'fishing_access'
   | 'fishing_pier'
   | 'angler_parking'
   | 'wild_trout'
-  | 'fishing_access'
   | 'stocked_water'
   | 'stocking_planned'
   | 'hatchery'
@@ -76,10 +77,10 @@ export const FISHING_WATER_TYPE_LABEL: Record<FishingWaterType, string> = {
   trout_stream: 'Trout stream',
   special_regulation: 'Special regulations',
   boat_launch: 'Boat launch',
+  fishing_access: 'Fishing access',
   fishing_pier: 'Fishing pier',
   angler_parking: 'Angler parking',
   wild_trout: 'Wild trout',
-  fishing_access: 'Fishing access',
   stocked_water: 'Stocked water',
   stocking_planned: 'Planned stocking',
   hatchery: 'Hatchery',
@@ -381,6 +382,54 @@ export function buildNyDecWaterRows(dec: NyDecDashboardRow[]): FishingWaterRow[]
       search: haystack(row.name, row.water, row.county, row.town, row.description, row.stockingInfo, row.regsText, label, 'ny', 'dec'),
     }
   })
+}
+
+export function buildNhWaterRows(dec: NhDashboardRow[]): FishingWaterRow[] {
+  return dec.map((row) => ({
+    id: row.id,
+    name: plainWaterName(row.name),
+    state: 'nh',
+    stateLabel: 'NH',
+    county: row.county,
+    town: row.town,
+    type: row.kind,
+    lat: row.lat,
+    lon: row.lon,
+    status: row.status,
+    species: row.species,
+    stockingInfo: row.stockingInfo,
+    regsText: row.regsText,
+    sourceName: row.sourceName,
+    sourceHref: row.sourceHref,
+    updatedAt: null,
+    acres: row.acres,
+    note: row.note,
+    description: row.description,
+    accessType: row.accessType,
+    photoHref: null,
+    linkOnly: false,
+    href: row.href,
+    external: Boolean(row.href?.startsWith('http')),
+    usgsHref: null,
+    site: null,
+    launch: row.launch,
+    when: row.when,
+    number: row.number,
+    search: haystack(
+      row.name,
+      row.water,
+      row.county,
+      row.town,
+      row.description,
+      row.stockingInfo,
+      row.regsText,
+      row.species,
+      row.status,
+      row.note,
+      row.acres,
+      'nh',
+    ),
+  }))
 }
 
 export function buildMaWaterRows(rows: MaDashboardRow[]): FishingWaterRow[] {
