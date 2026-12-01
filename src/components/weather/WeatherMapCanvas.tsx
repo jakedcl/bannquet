@@ -1,0 +1,263 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { canUseWebGl2 } from '@/lib/map-webgl';
+import { MAP_CENTER, NEUTRAL_PIN_COLOR, NORTHEAST_VIEW_BOUNDS, OPENFREEMAP_STYLE_URL, ESRI_WORLD_IMAGERY_TILES, type BasemapId } from '@/lib/map';
+import { hybridBasemapWithoutLabels, topoRasterOnlyStyle, usgsRasterOnlyStyle } from '@/lib/map-style';
+import { hasMapLocation, pointFromGeometry } from '@/lib/map-object/location';
+import { objectMatchesWeatherLegend } from '@/lib/map-object/weather-legend';
+import type { MapLegendGroupId } from '@/lib/map-object/types';
+import type { MapObject } from '@/lib/map-object/types';
+import { LngLatBounds, Map as MlMap, NavigationControl, Popup, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import type { StyleSpecification } from 'maplibre-gl';
+
+setWorkerUrl('/maplibre-gl-worker.mjs');
+
+const CLUSTER_MAX_ZOOM = 12;
+const CLUSTER_RADIUS = 40;
+
+type GeoLayers = Partial<Record<MapLegendGroupId, GeoJSON.FeatureCollection>>;
+
+const PIN_COLORS: Record<string, string> = {
+  'weather-place': '#8b4513',
+  'weather-forecast': '#5c3a1e',
+  'weather-station': '#444444',
+  'weather-webcam': '#2d5016',
+  'weather-snow': '#1a6b8a',
+  'weather-observation': '#4a7c2a',
+  'weather-lsr': '#6a8a9a',
+  'weather-aqi': '#7a6a5a',
+  'weather-drought': '#8a6a4a',
+  'weather-avg': '#9a4a2a',
+};
+
+function featuresForObjects(objects: MapObject[], enabled: ReadonlySet<MapLegendGroupId>): GeoJSON.Feature[] {
+  return objects.flatMap((object) => {
+    if (!objectMatchesWeatherLegend(object, enabled)) return [];
+    if (!hasMapLocation(object)) return [];
+    const pt = pointFromGeometry(object.geometry);
+    if (!pt) return [];
+    return [{
+      type: 'Feature' as const,
+      id: `${object.type}:${object.id}`,
+      geometry: { type: 'Point' as const, coordinates: [pt.lng, pt.lat] },
+      properties: {
+        id: object.id,
+        type: object.type,
+        name: object.name,
+        href: object.link,
+        detail: object.status ?? '',
+        color: PIN_COLORS[object.type] ?? NEUTRAL_PIN_COLOR,
+      },
+    }];
+  });
+}
+
+function polygonCollection(objects: MapObject[], enabled: ReadonlySet<MapLegendGroupId>, type: string): GeoJSON.FeatureCollection {
+  const features = objects.flatMap((object) => {
+    if (object.type !== type || !objectMatchesWeatherLegend(object, enabled)) return [];
+    if (object.geometry.kind !== 'polygon') return [];
+    return [{
+      type: 'Feature' as const,
+      properties: { id: object.id, name: object.name, href: object.link },
+      geometry: { type: 'Polygon' as const, coordinates: object.geometry.coordinates },
+    }];
+  });
+  return { type: 'FeatureCollection', features };
+}
+
+function initialMapStyle(basemap: BasemapId): StyleSpecification | string {
+  if (basemap === 'hybrid') return hybridBasemapWithoutLabels() as unknown as StyleSpecification;
+  if (basemap === 'topo') return topoRasterOnlyStyle() as unknown as StyleSpecification;
+  if (basemap === 'satellite') return usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as unknown as StyleSpecification;
+  return OPENFREEMAP_STYLE_URL;
+}
+
+export function WeatherMapCanvas({
+  objects,
+  enabled,
+  geoLayers,
+  basemap,
+  focusKey,
+  onMapError,
+}: {
+  objects: MapObject[];
+  enabled: ReadonlySet<MapLegendGroupId>;
+  geoLayers: GeoLayers;
+  basemap: BasemapId;
+  focusKey: string | null;
+  onMapError: () => void;
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<MlMap | null>(null);
+  const popupRef = useRef<Popup | null>(null);
+
+  useEffect(() => {
+    if (!canUseWebGl2()) {
+      onMapError();
+      return;
+    }
+    const container = containerRef.current;
+    if (!container || mapRef.current) return;
+
+    let map: MlMap;
+    try {
+      map = new MlMap({
+        container,
+        style: initialMapStyle(basemap),
+        center: [MAP_CENTER.lng, MAP_CENTER.lat],
+        zoom: 6,
+        maxBounds: NORTHEAST_VIEW_BOUNDS,
+      });
+    } catch {
+      onMapError();
+      return;
+    }
+    map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    mapRef.current = map;
+    map.on('error', (event) => {
+      const msg = event.error?.message ?? String(event.error ?? '');
+      if (/webgl|gpu|context/i.test(msg)) onMapError();
+    });
+
+    map.on('load', () => {
+      map.addSource('wm-points', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+        cluster: true,
+        clusterRadius: CLUSTER_RADIUS,
+        clusterMaxZoom: CLUSTER_MAX_ZOOM,
+      });
+      map.addLayer({
+        id: 'wm-cluster',
+        type: 'circle',
+        source: 'wm-points',
+        filter: ['has', 'point_count'],
+        paint: {
+          'circle-color': NEUTRAL_PIN_COLOR,
+          'circle-radius': ['step', ['get', 'point_count'], 14, 25, 18, 80, 22],
+          'circle-stroke-width': 1,
+          'circle-stroke-color': '#fff',
+        },
+      });
+      map.addLayer({
+        id: 'wm-point',
+        type: 'circle',
+        source: 'wm-points',
+        filter: ['!', ['has', 'point_count']],
+        paint: {
+          'circle-color': ['get', 'color'],
+          'circle-radius': 6,
+          'circle-stroke-width': 1,
+          'circle-stroke-color': '#ffffff',
+        },
+      });
+      map.addSource('wm-avalanche', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({
+        id: 'wm-avalanche-fill',
+        type: 'fill',
+        source: 'wm-avalanche',
+        paint: { 'fill-color': '#9a4a2a', 'fill-opacity': 0.2 },
+      });
+      map.addLayer({
+        id: 'wm-avalanche-line',
+        type: 'line',
+        source: 'wm-avalanche',
+        paint: { 'line-color': '#5c3a1e', 'line-width': 2 },
+      });
+      for (const [id, color] of [
+        ['wm-alerts', '#c45c26'],
+        ['wm-zones', '#6a7a8a'],
+        ['wm-spc', '#8a4a6a'],
+      ] as const) {
+        map.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+        map.addLayer({
+          id: `${id}-fill`,
+          type: 'fill',
+          source: id,
+          paint: { 'fill-color': color, 'fill-opacity': 0.25 },
+        });
+        map.addLayer({
+          id: `${id}-line`,
+          type: 'line',
+          source: id,
+          paint: { 'line-color': color, 'line-width': 1.5 },
+        });
+      }
+
+      const showPopup = (feature: GeoJSON.Feature, lngLat: { lng: number; lat: number }) => {
+        const props = feature.properties as Record<string, string>;
+        popupRef.current?.remove();
+        const lines = [props.detail, props.name].filter(Boolean);
+        popupRef.current = new Popup()
+          .setLngLat(lngLat)
+          .setHTML(
+            `<div class="text-sm"><a class="font-bold underline" href="${props.href ?? '#'}">${props.name ?? 'Details'}</a>${lines.length ? `<p class="mt-1">${lines.join('<br/>')}</p>` : ''}</div>`,
+          )
+          .addTo(map);
+      };
+
+      map.on('click', 'wm-point', (event) => {
+        const feature = event.features?.[0];
+        if (!feature) return;
+        showPopup(feature as GeoJSON.Feature, event.lngLat);
+      });
+      map.on('click', 'wm-cluster', (event) => {
+        const feature = event.features?.[0];
+        const clusterId = feature?.properties?.cluster_id;
+        const source = map.getSource('wm-points') as GeoJSONSource | undefined;
+        if (!source || clusterId == null) return;
+        void source.getClusterExpansionZoom(Number(clusterId)).then((zoom) => {
+          const coords = (feature!.geometry as GeoJSON.Point).coordinates as [number, number];
+          map.easeTo({ center: coords, zoom });
+        });
+      });
+      map.fitBounds(
+        new LngLatBounds([NORTHEAST_VIEW_BOUNDS[0], NORTHEAST_VIEW_BOUNDS[1]], [NORTHEAST_VIEW_BOUNDS[2], NORTHEAST_VIEW_BOUNDS[3]]),
+        { padding: 24, animate: false },
+      );
+    });
+
+    return () => {
+      popupRef.current?.remove();
+      map.remove();
+      mapRef.current = null;
+    };
+  }, [basemap, onMapError]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const points = map.getSource('wm-points') as GeoJSONSource | undefined;
+    if (points) {
+      points.setData({ type: 'FeatureCollection', features: featuresForObjects(objects, enabled) });
+    }
+    const avy = map.getSource('wm-avalanche') as GeoJSONSource | undefined;
+    if (avy) avy.setData(polygonCollection(objects, enabled, 'weather-avalanche'));
+    const bindGeo = (sourceId: string, key: MapLegendGroupId) => {
+      const source = map.getSource(sourceId) as GeoJSONSource | undefined;
+      if (!source) return;
+      source.setData(
+        enabled.has(key) && geoLayers[key]
+          ? geoLayers[key]!
+          : { type: 'FeatureCollection', features: [] },
+      );
+    };
+    bindGeo('wm-alerts', 'alerts');
+    bindGeo('wm-zones', 'forecast-zones');
+    bindGeo('wm-spc', 'spc-outlook');
+  }, [objects, enabled, geoLayers]);
+
+  useEffect(() => {
+    if (!focusKey) return;
+    const object = objects.find((o) => `${o.type}:${o.id}` === focusKey);
+    const map = mapRef.current;
+    if (!object || !map) return;
+    const pt = pointFromGeometry(object.geometry);
+    if (!pt) return;
+    map.easeTo({ center: [pt.lng, pt.lat], zoom: Math.max(map.getZoom(), 10) });
+  }, [focusKey, objects]);
+
+  return <div ref={containerRef} className="h-full w-full" />;
+}

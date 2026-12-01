@@ -156,6 +156,7 @@ test('hamburger accordion chip lists match desktop: section home first', () => {
   assert.deepEqual(menuAccordionLinks(community)[0], { href: '/community', label: 'Community' });
   assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/weather/snow'));
   assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/weather/maps'));
+  assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/weather/map'));
 });
 
 test('community nav has no separate top-level Peaks row', () => {
@@ -238,7 +239,7 @@ test('the menu reaches every section and its sub-pages', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   for (const href of [
     '/', '/weather', '/weather/places', '/weather/stations', '/weather/sources', '/weather/webcams', '/weather/snow', '/weather/snow/avalanche',
-    '/weather/maps', '/peak-finder', '/map', '/fishing', '/fishing/freshwater', '/fishing/saltwater',
+    '/weather/maps', '/weather/map', '/peak-finder', '/map', '/fishing', '/fishing/freshwater', '/fishing/saltwater',
     '/community', '/photos', '/posts', '/chat', '/members', '/pins', '/routes', '/peaks',
   ]) {
     assert.ok(hrefs.includes(href), href);

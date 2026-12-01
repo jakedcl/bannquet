@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { defaultWeatherLegendEnabled, weatherLegendGroups } from '@/lib/map-object/weather-legend';
+import { weatherMapObjectsFromConfig } from '@/lib/map-object/weather';
+
+test('weather legend defaults keep first paint light', () => {
+  const objects = weatherMapObjectsFromConfig();
+  const enabled = defaultWeatherLegendEnabled(objects);
+  assert.ok(enabled.has('places'));
+  assert.ok(enabled.has('avalanche'));
+  assert.equal(enabled.has('stations'), false);
+  const toggles = weatherLegendGroups(objects, enabled);
+  const stations = toggles.find((t) => t.id === 'stations');
+  assert.equal(stations?.enabled, false);
+});
