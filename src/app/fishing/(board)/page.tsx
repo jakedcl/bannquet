@@ -14,6 +14,7 @@ import {
 } from '@/lib/fishing/clock';
 import {
   hubRiverRows,
+  sensorReadingDetail,
   stockingHeadlines as pickStockingHeadlines,
   tideExtremesToday,
 } from '@/lib/fishing/fishing-hub';
@@ -28,10 +29,17 @@ import {
   MARINE_REGS_SOURCE,
   openSpecies,
 } from '@/lib/fishing/marine-regs';
-import { resolveSaltwaterPlace, saltwaterConditionsHref } from '@/lib/fishing/tide-stations';
+import { resolveSaltwaterPlace, saltwaterConditionsHref, stationQueryParam } from '@/lib/fishing/tide-stations';
 import { loadTides, nextExtreme, type TideSet } from '@/lib/fishing/tides';
 import { loadActualStocking } from '@/lib/fishing/stocking';
-import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
+import {
+  fishingHubHref,
+  statenIslandAreaStations,
+  statenIslandCoastalTableHref,
+  statenIslandShoreHref,
+  statenIslandStationBoardHref,
+  STATEN_ISLAND_SHORE_SPOTS,
+} from '@/lib/fishing/staten-island-hub';
 import { skyFor } from '@/lib/fishing/sky';
 import { TROUT_CHECKED, TROUT_SOURCE, troutStreamStatus } from '@/lib/fishing/trout';
 import type { GaugeView } from '@/lib/fishing/readings';
@@ -119,7 +127,8 @@ export default async function FishingPage({
   const todayTides = tides ? tideExtremesToday(tides.extremes, now) : [];
   const rivers = hubRiverRows(gauges, medians, 6);
   const inSeason = openSpecies(begin).filter((row) => row.id !== 'striped-bass-hudson' && row.id !== 'blackfish-sound');
-  const shorePeek = SHORE_SPOTS.slice(0, 4);
+  const statenStations = statenIslandAreaStations();
+  const currentStationParam = stationQueryParam(station);
 
   return (
     <PageWrapper>
@@ -179,9 +188,13 @@ export default async function FishingPage({
             <HubMetric
               label="Water"
               value={water ? `${water.fahrenheit.toFixed(1)} °F` : UNAVAILABLE}
-              detail={water ? water.stationName : null}
+              detail={sensorReadingDetail(water)}
             />
-            <HubMetric label="Wind" value={wind ? wind.text : UNAVAILABLE} detail={wind ? wind.stationName : null} />
+            <HubMetric
+              label="Wind"
+              value={wind ? wind.text : UNAVAILABLE}
+              detail={sensorReadingDetail(wind)}
+            />
             <HubMetric
               label="Sun"
               value={sky.sunrise && sky.sunset ? `${formatEasternTime(sky.sunrise)} – ${formatEasternTime(sky.sunset)}` : UNAVAILABLE}
@@ -303,21 +316,47 @@ export default async function FishingPage({
           </p>
         </Card>
 
-        <Card title="Shore spots">
-          <p className="mb-3 text-sm text-ink-2">Staten Island public shore access — each page has a small map and local tide station.</p>
-          <ul className="space-y-2 text-sm">
-            {shorePeek.map((spot) => (
-              <li key={spot.slug}>
-                <Link href={`/fishing/saltwater/${spot.slug}`} className="font-bold underline">
-                  {spot.name}
+        <Card title="Staten Island">
+          <p className="mb-3 text-sm text-ink-2">
+            Shore-first home water: five NOAA tide stations (Great Kills default), thirteen public shore-access pages with maps and eat-safe advice, and the full Northeast catalog beyond that. Great Kills and Sandy Hook are popular shortcuts on the saltwater board; the other three stations are in the search table only unless you use the links here.
+          </p>
+          <p className="text-xs font-bold uppercase text-ink-2">Tide stations</p>
+          <div className="mt-2 flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap" role="group" aria-label="Staten Island tide stations">
+            {statenStations.map((place) => {
+              const param = stationQueryParam(place);
+              const on = param === currentStationParam;
+              return (
+                <Link key={place.id} href={fishingHubHref(place)} aria-current={on ? 'page' : undefined} className={pillClass(on)}>
+                  {place.label}
                 </Link>
-                <span className="text-ink-2"> · {spot.access}</span>
-              </li>
-            ))}
-          </ul>
+              );
+            })}
+          </div>
           <p className="mt-3 text-sm">
+            {statenStations.map((place, index) => (
+              <span key={place.id}>
+                {index > 0 ? ' · ' : null}
+                <Link href={statenIslandStationBoardHref(place)} className="underline">
+                  {place.label} on saltwater
+                </Link>
+              </span>
+            ))}
+          </p>
+          <p className="mt-4 text-xs font-bold uppercase text-ink-2">Shore access</p>
+          <div className="mt-2 flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap" role="group" aria-label="Staten Island shore access">
+            {STATEN_ISLAND_SHORE_SPOTS.map((spot) => (
+              <Link key={spot.slug} href={statenIslandShoreHref(spot.slug)} className={pillClass(false)}>
+                {spot.name}
+              </Link>
+            ))}
+          </div>
+          <p className="mt-3 text-sm">
+            <Link href={statenIslandCoastalTableHref()} className="font-bold underline">
+              All NY coastal places in the saltwater table
+            </Link>
+            {' · '}
             <Link href={saltwaterBoardHref} className="font-bold underline">
-              Coastal places table and more shore pages
+              Full saltwater dashboard
             </Link>
           </p>
         </Card>
