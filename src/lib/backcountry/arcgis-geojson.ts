@@ -30,6 +30,8 @@ export type ArcgisLayerQuery = {
   tuning: ArcgisQueryTuning;
   bbox: [number, number, number, number] | null;
   resultRecordCount?: number;
+  /** Some VT MapServer layers error on resultRecordCount. */
+  omitResultRecordCount?: boolean;
 };
 
 export async function queryArcgisGeoJson(layer: ArcgisLayerQuery): Promise<GeoJsonFeature[]> {
@@ -39,7 +41,9 @@ export async function queryArcgisGeoJson(layer: ArcgisLayerQuery): Promise<GeoJs
   url.searchParams.set('where', layer.where);
   url.searchParams.set('outFields', layer.outFields);
   url.searchParams.set('returnGeometry', 'true');
-  url.searchParams.set('resultRecordCount', String(layer.resultRecordCount ?? 2000));
+  if (!layer.omitResultRecordCount) {
+    url.searchParams.set('resultRecordCount', String(layer.resultRecordCount ?? 2000));
+  }
   url.searchParams.set('geometryPrecision', String(geometryPrecisionForZoom(layer.tuning.zoom)));
   const centerLat = layer.bbox ? bboxCenterLat(layer.bbox) : 44;
   const offset = halfPixelDegrees(layer.tuning.zoom, centerLat);
@@ -69,11 +73,17 @@ export function textProp(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
+export function propByFieldName(props: Record<string, unknown>, field: string): unknown {
+  if (field in props) return props[field];
+  const qualified = Object.keys(props).find((key) => key === field || key.endsWith(`.${field}`));
+  return qualified ? props[qualified] : undefined;
+}
+
 export function nameFromFields(props: Record<string, unknown>, fields: string[], fallback: string): string {
   for (const field of fields) {
-    const next = textProp(props[field]);
+    const next = textProp(propByFieldName(props, field));
     if (next) return next;
   }
-  const id = props.OBJECTID ?? props.objectid;
+  const id = propByFieldName(props, 'OBJECTID') ?? propByFieldName(props, 'OID') ?? props.objectid;
   return typeof id === 'number' || typeof id === 'string' ? `${fallback} ${id}` : fallback;
 }
