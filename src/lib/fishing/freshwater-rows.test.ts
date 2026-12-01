@@ -73,6 +73,7 @@ test('all states and all types share one list, with links where a state has no t
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    paPfbc: [],
     parking: [],
     stockingYear: '2025',
   })
@@ -106,20 +107,58 @@ test('all states and all types share one list, with links where a state has no t
   assert.equal(freshwaterLayout('ny', 'all'), 'summary')
   assert.equal(freshwaterLayout('nj', 'rivers'), 'River')
   assert.equal(freshwaterLayout('ny', 'rivers'), 'summary')
+  assert.equal(freshwaterLayout('pa', 'rivers'), 'summary')
   assert.equal(freshwaterLayout('ny', 'lakes'), 'Lake')
   assert.equal(freshwaterLayout('me', 'stocking'), 'Stocking')
 })
 
 test('a state with only link-outs still has rows, and a rivers-only filter keeps a links section', () => {
-  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const lakes = assembleFreshwaterRows('vt', 'lakes', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], paPfbc: [], parking: [], stockingYear: null })
   assert.equal(lakes.rows.length > 0, true)
   assert.equal(lakes.rows.every((row) => row.external && row.kind === 'Lake' && row.stateCode === 'vt'), true)
   assert.equal(lakes.rows.every((row) => row.lat == null && row.lon == null), true)
   assert.deepEqual(lakes.emptyLinks, [])
 
-  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], parking: [], stockingYear: null })
+  const rivers = assembleFreshwaterRows('nh', 'rivers', { gauges: [], lakes: [], nyStocking: [], meStocking: [], nyDec: [], paPfbc: [], parking: [], stockingYear: null })
   assert.deepEqual(rivers.rows, [])
   assert.equal(rivers.emptyLinks.length > 0, true)
+})
+
+test('Pennsylvania PFBC rows appear on state filters and drop link-only stocking', () => {
+  const paRow: import('@/lib/fishing/pa-waters-pfbc').PaPfbcDashboardRow = {
+    id: 'paf-stocked_stream-26-9',
+    gisKind: 'stocked_stream',
+    name: 'Bushkill Creek',
+    water: 'Bushkill Creek',
+    county: 'Northampton',
+    town: null,
+    lat: 40.7,
+    lon: -75.2,
+    description: 'On the 2026 trout stocking list',
+    accessType: null,
+    stockingInfo: 'On the 2026 trout stocking list',
+    regsText: null,
+    sourceHref: 'https://www.pa.gov/agencies/fishandboat/fishing',
+    sourceName: 'PASDA PAFishBoat',
+    sourceNote: null,
+    status: 'On stocking list',
+    acres: null,
+    href: null,
+  }
+  const stocked = assembleFreshwaterRows('pa', 'stocking', {
+    gauges: [],
+    lakes: [],
+    nyStocking: [],
+    meStocking: [],
+    nyDec: [],
+    paPfbc: [paRow],
+    parking: [],
+    stockingYear: null,
+  })
+  assert.equal(stocked.rows.length, 1)
+  assert.equal(stocked.rows[0]?.kind, 'Stocking')
+  assert.equal(stocked.rows[0]?.lat, 40.7)
+  assert.equal(stocked.rows.some((row) => row.linkOnly), false)
 })
 
 test('a chosen state and type leave the other lists out', () => {
@@ -132,6 +171,7 @@ test('a chosen state and type leave the other lists out', () => {
     nyStocking: [nyStock],
     meStocking: [meStock],
     nyDec: [],
+    paPfbc: [],
     parking: [],
     stockingYear: null,
   })
@@ -162,6 +202,7 @@ test('map points come from the water itself or one same-state name match', () =>
     ],
     meStocking: [{ ...meStock, water: 'ASHOKAN RESERVOIR', county: 'Ulster' }],
     nyDec: [],
+    paPfbc: [],
     parking: [],
     stockingYear: '2025',
   }

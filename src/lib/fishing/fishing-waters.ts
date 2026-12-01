@@ -2,6 +2,8 @@ import type { FreshwaterState } from '@/lib/fishing/freshwater-states'
 import type { FishingLake } from '@/lib/fishing/lakes'
 import type { MaineStockingRow } from '@/lib/fishing/maine-stocking'
 import type { NyDecDashboardRow } from '@/lib/fishing/ny-waters-dec'
+import type { PaPfbcDashboardRow } from '@/lib/fishing/pa-waters-pfbc'
+import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types'
 import type { ParkingArea } from '@/lib/fishing/pfr'
 import { plainWaterName, type GaugeView } from '@/lib/fishing/readings'
 import type { ActualStocking } from '@/lib/fishing/stocking'
@@ -16,6 +18,9 @@ export type FishingWaterType =
   | 'boat_launch'
   | 'fishing_pier'
   | 'angler_parking'
+  | 'wild_trout'
+  | 'fishing_access'
+  | 'hatchery'
   | 'link'
 
 export type FishingWaterRow = {
@@ -60,6 +65,9 @@ export const FISHING_WATER_TYPE_LABEL: Record<FishingWaterType, string> = {
   boat_launch: 'Boat launch',
   fishing_pier: 'Fishing pier',
   angler_parking: 'Angler parking',
+  wild_trout: 'Wild trout',
+  fishing_access: 'Fishing access',
+  hatchery: 'Hatchery',
   link: 'Link',
 }
 
@@ -302,6 +310,86 @@ export function buildNyDecWaterRows(dec: NyDecDashboardRow[]): FishingWaterRow[]
       when: null,
       number: null,
       search: haystack(row.name, row.water, row.county, row.town, row.description, row.stockingInfo, row.regsText, label, 'ny', 'dec'),
+    }
+  })
+}
+
+export function paGisKindToWaterType(kind: FishingGisKind): FishingWaterType {
+  switch (kind) {
+    case 'wild_trout_stream':
+      return 'wild_trout'
+    case 'trout_reproduction':
+      return 'trout_stream'
+    case 'stocked_stream':
+      return 'stocking'
+    case 'special_regulation':
+      return 'special_regulation'
+    case 'special_regulation_lake':
+      return 'lake'
+    case 'best_fishing_stream':
+      return 'trout_stream'
+    case 'best_fishing_lake':
+      return 'lake'
+    case 'fishing_facility':
+      return 'hatchery'
+    case 'fishing_pier':
+      return 'fishing_pier'
+    case 'boat_launch':
+      return 'boat_launch'
+    case 'fishing_access':
+      return 'fishing_access'
+    default:
+      return 'trout_stream'
+  }
+}
+
+export function buildPaWaterRows(rows: PaPfbcDashboardRow[]): FishingWaterRow[] {
+  return rows.map((row) => {
+    const type = paGisKindToWaterType(row.gisKind)
+    const sourceName = row.sourceNote ? `${row.sourceName} · ${row.sourceNote}` : row.sourceName
+    return {
+      id: row.id,
+      name: plainWaterName(row.name),
+      state: 'pa',
+      stateLabel: 'PA',
+      county: row.county,
+      town: row.town,
+      type,
+      lat: row.lat,
+      lon: row.lon,
+      status: row.status,
+      species: type === 'lake' ? row.description : null,
+      stockingInfo: row.stockingInfo,
+      regsText: row.regsText,
+      sourceName,
+      sourceHref: row.sourceHref,
+      updatedAt: row.sourceNote,
+      acres: row.acres,
+      note: row.description,
+      description: row.description,
+      accessType: row.accessType,
+      photoHref: null,
+      linkOnly: false,
+      href: row.href,
+      external: Boolean(row.href),
+      usgsHref: null,
+      site: null,
+      launch: type === 'boat_launch' ? row.accessType : null,
+      when: type === 'stocking' ? row.stockingInfo : null,
+      number: null,
+      search: haystack(
+        row.name,
+        row.water,
+        row.county,
+        row.town,
+        row.description,
+        row.stockingInfo,
+        row.regsText,
+        row.sourceName,
+        sourceName,
+        FISHING_WATER_TYPE_LABEL[type],
+        'pa',
+      ),
     }
   })
 }
