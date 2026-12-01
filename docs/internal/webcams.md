@@ -30,10 +30,20 @@ Bannquet treats each webcam as its own object in `config/mountain-weather/webcam
 - Show the **operator** as source; relays are routes, not origins.
 - No API keys, no scraping tokens from page scripts, $0.
 
+## Linking webcams to places
+
+Each place page's Live tab calls `webcamsForPlace(placeId)`. Linking is **hybrid**:
+
+1. **Explicit** — `placeIds` on each webcam in `config/mountain-weather/webcams.json` always include that webcam on those places (first in the list).
+2. **Dynamic** — For every other place, distance matching in `src/lib/mountain-weather/place-webcams.ts` may add webcams that have a map pin (from the first `stationIds` entry in `station-locations*.json`), within about **10 km**, with **no elevation cap**. Summits take up to **8** dynamic matches; bases and towns take the **single nearest**. An at-place match (same **1 mi / 500 ft** rule as the Live tab's stations) does **not** hide other nearby cams. Elevation for matching comes from `elevationFt` on the webcam, else the station.
+3. **Overrides** — `excludePlaceIds` on a webcam blocks that dynamic link only. `dynamic: false` keeps hub viewers, link-only stakes, and index pages off dynamic matching entirely (explicit `placeIds` still work).
+
+Run `npm run report:place-webcams` to print explicit vs dynamic vs final per place. The snapshot test in `place-webcams.test.ts` pins today's visible lists (`config/mountain-weather/webcams-for-place.snapshot.json`).
+
 ## Code map
 
 - Config: `config/mountain-weather/webcams.json`
-- Library: `src/lib/mountain-weather/webcams.ts`
+- Library: `src/lib/mountain-weather/webcams.ts`, `src/lib/mountain-weather/place-webcams.ts`
 - Readers: `readers/asrc-whiteface-timelapse.ts`, `readers/nys-mesonet-cam.ts`
 - Pages: `/weather/webcams`, `/weather/webcams/<id>`
 - Live tab: `PlaceWebcamsSection` in `src/components/mountain-weather/PlaceWebcamsSection.tsx`

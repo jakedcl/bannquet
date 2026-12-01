@@ -1,0 +1,23 @@
+{
+  "note": "Expected webcamsForPlace ids per place (explicit config only as of hybrid launch). Test fails if hybrid output differs.",
+  "places": {
+    "mount-marcy": ["whiteface-summit-timelapse", "nysm-newc-cam"],
+    "whiteface-mountain": ["whiteface-summit-timelapse", "nysm-wfmb-cam", "nysm-lkpl-cam"],
+    "algonquin-peak": ["whiteface-summit-timelapse", "nysm-newc-cam"],
+    "mount-colden": ["whiteface-summit-timelapse", "nysm-newc-cam"],
+    "mount-van-hoevenberg": ["nysm-lkpl-cam"],
+    "ampersand-mountain": ["nysm-tupp-cam"],
+    "st-regis-mountain": ["nysm-tupp-cam"],
+    "mount-washington": [
+      "mwo-webcam-index",
+      "mwo-observation-deck",
+      "mwo-observatory-tower",
+      "mwo-west-view",
+      "mwo-north-view",
+      "mwo-wildcat",
+      "mwo-cog-waumbek-down",
+      "mwo-cog-waumbek-up"
+    ],
+    "cannon-mountain": ["mwo-cannon-mountain"]
+  }
+}

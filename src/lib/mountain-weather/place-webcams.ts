@@ -1,0 +1,105 @@
+import { milesBetween } from '@/lib/mountain-weather/geo-miles';
+import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
+import { RULES, type PlacePoint } from '@/lib/mountain-weather/place-stations';
+import { stationDirectory } from '@/lib/mountain-weather/station-directory';
+import { stationLocation } from '@/lib/mountain-weather/station-locations';
+import { webcams, type WebcamDef } from '@/lib/mountain-weather/webcam-registry';
+
+/**
+ * Which webcams a place gets beyond explicit config `placeIds`. Worked out on each call from saved files.
+ * Full explanation: docs/internal/webcams.md.
+ */
+export const WEBCAM_RULES = {
+  radiusKm: 10,
+  /** Summits may show up to this many dynamically matched webcams (explicit links are extra). */
+  summitCap: 8,
+  /** Bases and towns get at most one nearest webcam within the radius. */
+  baseMax: 1,
+} as const;
+
+const radiusMi = () => WEBCAM_RULES.radiusKm / 1.609344;
+
+export type WebcamPosition = { lat: number; lon: number; elevationFt: number | null };
+
+export type WebcamPlaceLink = {
+  webcam: WebcamDef;
+  distanceMi: number;
+  atPlace: boolean;
+};
+
+/** Pin from the first station id that has a location; elevation from the webcam, else the station. */
+export function webcamPosition(webcam: WebcamDef): WebcamPosition | null {
+  for (const stationId of webcam.stationIds) {
+    const loc = stationLocation(stationId);
+    if (!loc) continue;
+    const station = stationDirectory().find((row) => row.id === stationId);
+    const elevationFt = webcam.elevationFt ?? station?.elevationFt ?? loc.elevationFt;
+    return { lat: loc.lat, lon: loc.lon, elevationFt };
+  }
+  return null;
+}
+
+function isDynamicEligible(webcam: WebcamDef): boolean {
+  if (webcam.dynamic === false) return false;
+  return webcamPosition(webcam) !== null;
+}
+
+function webcamLinksForPlace(place: PlacePoint, pool: WebcamDef[]): WebcamPlaceLink[] {
+  const links: WebcamPlaceLink[] = [];
+  for (const webcam of pool) {
+    const pos = webcamPosition(webcam);
+    if (!pos) continue;
+    const distanceMi = Math.round(milesBetween(place.lat, place.lon, pos.lat, pos.lon) * 10) / 10;
+    if (distanceMi > radiusMi()) continue;
+    const gap = place.elevationFt !== null && pos.elevationFt !== null ? place.elevationFt - pos.elevationFt : null;
+    const atPlace = distanceMi <= RULES.atPlace.miles && gap !== null && Math.abs(gap) <= RULES.atPlace.feet;
+    links.push({ webcam, distanceMi, atPlace });
+  }
+  return links.sort((a, b) => a.distanceMi - b.distanceMi || a.webcam.id.localeCompare(b.webcam.id));
+}
+
+/** Webcams from `placeIds` in config. */
+export function explicitWebcamsForPlace(placeId: string, all: WebcamDef[] = webcams()): WebcamDef[] {
+  return all.filter((w) => w.placeIds.includes(placeId));
+}
+
+/** Distance-based matches; honors `dynamic: false`, missing pins, and per-webcam `excludePlaceIds`. */
+export function dynamicWebcamsForPlace(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): WebcamDef[] {
+  const pool = all.filter(
+    (w) => isDynamicEligible(w) && !w.excludePlaceIds.includes(placeId) && !w.placeIds.includes(placeId),
+  );
+  const links = webcamLinksForPlace(place, pool);
+  if (place.isBase) return links.slice(0, WEBCAM_RULES.baseMax).map((link) => link.webcam);
+  const atPlace = links.filter((link) => link.atPlace);
+  const rest = links.filter((link) => !link.atPlace);
+  return [...atPlace, ...rest].slice(0, WEBCAM_RULES.summitCap).map((link) => link.webcam);
+}
+
+export type PlaceWebcamBreakdown = {
+  explicit: WebcamDef[];
+  dynamic: WebcamDef[];
+  final: WebcamDef[];
+};
+
+export function placeWebcamBreakdown(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): PlaceWebcamBreakdown {
+  const explicit = explicitWebcamsForPlace(placeId, all);
+  const explicitIds = new Set(explicit.map((w) => w.id));
+  const dynamic = dynamicWebcamsForPlace(placeId, place, all).filter((w) => !explicitIds.has(w.id));
+  return { explicit, dynamic, final: [...explicit, ...dynamic] };
+}
+
+export function mergeWebcamsForPlace(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): WebcamDef[] {
+  return placeWebcamBreakdown(placeId, place, all).final;
+}
+
+export function webcamsForPlaceWithPoint(placeId: string): WebcamDef[] {
+  const catalog = findMountainPlaceCatalogEntry(placeId);
+  if (!catalog) return explicitWebcamsForPlace(placeId);
+  const place: PlacePoint = {
+    lat: catalog.lat,
+    lon: catalog.lon,
+    elevationFt: catalog.elevationFt,
+    isBase: catalog.isBase,
+  };
+  return mergeWebcamsForPlace(placeId, place);
+}

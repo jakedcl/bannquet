@@ -1,5 +1,5 @@
 {
-  "note": "Hand-kept. Each webcam is its own object, linked to places and stations. Ingest first (sourceId readers), then embed URL, else link. See docs/internal/webcams.md.",
+  "note": "Hand-kept. Each webcam is its own object, linked to places and stations. Explicit placeIds include a webcam; excludePlaceIds block dynamic links; dynamic false skips distance matching. See docs/internal/webcams.md.",
   "webcams": {
     "whiteface-summit-timelapse": {
       "name": "Whiteface summit camera (timelapse)",
@@ -27,7 +27,8 @@
       "elevationFt": 3900,
       "about": "Camera on a snow stake near the top of Lincoln Peak. The resort reads the stake by eye and clears it around 7 AM. It sends no temperature or wind.",
       "placeIds": [],
-      "stationIds": []
+      "stationIds": [],
+      "dynamic": false
     },
     "sugarbush-mid-stake": {
       "name": "Sugarbush mid-mountain snow stake camera",
@@ -40,7 +41,8 @@
       "elevationFt": 3125,
       "about": "Camera on a snow stake at mid-mountain on Lincoln Peak. The resort reads the stake by eye and clears it around 7 AM. It sends no temperature or wind.",
       "placeIds": [],
-      "stationIds": []
+      "stationIds": [],
+      "dynamic": false
     },
     "nys-mesonet-camera-viewer": {
       "name": "NYS Mesonet camera viewer",
@@ -54,7 +56,8 @@
       "elevationFt": null,
       "about": "Multi-panel looper for site cameras at NYS Mesonet stations across the state.",
       "placeIds": [],
-      "stationIds": []
+      "stationIds": [],
+      "dynamic": false
     },
     "nysm-wfmb-cam": {
       "name": "Whiteface Mountain base camera",
@@ -82,6 +85,7 @@
       "elevationFt": 1645,
       "about": "Automated site camera at the Newcomb Mesonet station near the High Peaks trailheads.",
       "placeIds": ["mount-marcy", "algonquin-peak", "mount-colden"],
+      "excludePlaceIds": ["fishing-brook-range"],
       "stationIds": ["NEWC"]
     },
     "nysm-lkpl-cam": {
@@ -123,7 +127,8 @@
       "elevationFt": null,
       "about": "View our live streaming and still-image weather webcams located on Mount Washington in New Hampshire and surrounding mountains.",
       "placeIds": ["mount-washington"],
-      "stationIds": []
+      "stationIds": [],
+      "dynamic": false
     },
     "mwo-observation-deck": {
       "name": "Observatory Deck Webcam",
@@ -137,6 +142,7 @@
       "elevationFt": 6288,
       "about": "Looking east: A view of the Sherman Adams observation deck at Mount Washington State Park.",
       "placeIds": ["mount-washington"],
+      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["SUMT"]
     },
     "mwo-observatory-tower": {
@@ -151,6 +157,7 @@
       "elevationFt": 6288,
       "about": "Looking south: A view from the Observatory's instrumentation tower.",
       "placeIds": ["mount-washington"],
+      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["SUMT"]
     },
     "mwo-west-view": {
@@ -165,6 +172,7 @@
       "elevationFt": 6288,
       "about": "Looking west: A view from the Observatory's weather room window.",
       "placeIds": ["mount-washington"],
+      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["SUMT"]
     },
     "mwo-north-view": {
@@ -179,6 +187,7 @@
       "elevationFt": 6288,
       "about": "Looking north: A view from the Observatory's summit weather station.",
       "placeIds": ["mount-washington"],
+      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["SUMT", "KMWN"]
     },
     "mwo-wildcat": {
@@ -194,6 +203,7 @@
       "elevationFt": null,
       "about": "A view of the eastern flank of Mount Washington from Wildcat Mountain.",
       "placeIds": ["mount-washington"],
+      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["WILD"]
     },
     "mwo-cannon-mountain": {
@@ -209,6 +219,7 @@
       "elevationFt": null,
       "about": "A view from the near the summit of Cannon Mountain – Franconia Notch State Park.",
       "placeIds": ["cannon-mountain"],
+      "excludePlaceIds": ["franconia-notch", "mount-lafayette"],
       "stationIds": ["CANN"]
     },
     "mwo-cranmore-meister": {
@@ -254,6 +265,7 @@
       "elevationFt": 3806,
       "about": "A view of the Cog Railway. Trains come by about every 30 minutes during operating hours.",
       "placeIds": ["mount-washington"],
+      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["CWAU"]
     },
     "mwo-cog-waumbek-up": {
@@ -269,6 +281,7 @@
       "elevationFt": 3806,
       "about": "A view from the Cog Railway looking up the tracks from Waumbek Station. Trains come by about every 30 minutes during operating hours.",
       "placeIds": ["mount-washington"],
+      "excludePlaceIds": ["mount-adams", "pinkham-notch"],
       "stationIds": ["CWAU"]
     },
     "new-england-511-cameras": {
@@ -282,7 +295,8 @@
       "elevationFt": null,
       "about": "State DOT road cameras in Vermont, New Hampshire and Maine. Locations come from the 511 map, not from Bannquet.",
       "placeIds": [],
-      "stationIds": []
+      "stationIds": [],
+      "dynamic": false
     }
   }
 }
