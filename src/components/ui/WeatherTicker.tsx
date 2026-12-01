@@ -54,7 +54,7 @@ export default function WeatherTicker() {
           <span className="animate-pulse motion-reduce:animate-none" aria-hidden="true">●</span>
           Live across the Northeast
         </p>
-        <Link href="/weather/extremes" className="caps -my-2 inline-flex min-h-11 items-center px-2 text-meta text-on-dark no-underline hover:underline">
+        <Link href="/weather/stations" className="caps -my-2 inline-flex min-h-11 items-center px-2 text-meta text-on-dark no-underline hover:underline">
           All ›
         </Link>
       </div>

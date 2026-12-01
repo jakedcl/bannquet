@@ -44,10 +44,9 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 ];
 
 export const WEATHER_LINKS: NavLink[] = [
-  { href: '/weather/extremes', label: 'Extremes' },
   { href: '/weather/stations', label: 'Stations' },
   { href: '/weather/webcams', label: 'Webcams' },
-  { href: '/weather/credits', label: 'Credits' },
+  { href: '/weather/sources', label: 'Sources and credits' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
@@ -56,13 +55,12 @@ export const WEATHER_LINKS: NavLink[] = [
   })),
 ];
 
-/** Desktop weather menu: dashboard and live extremes first, then state sub-pages. */
+/** Desktop weather menu: dashboard and stations first, then state sub-pages. */
 export const WEATHER_MENU_LINKS: NavLink[] = [
   { href: '/weather', label: 'Weather' },
-  { href: '/weather/extremes', label: 'Extremes' },
   { href: '/weather/stations', label: 'Stations' },
   { href: '/weather/webcams', label: 'Webcams' },
-  { href: '/weather/credits', label: 'Credits' },
+  { href: '/weather/sources', label: 'Sources and credits' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...REGION_OPTIONS.map((option) => ({
@@ -131,12 +129,11 @@ export const MENU_SECTIONS: MenuSection[] = [
   {
     href: '/weather',
     label: 'Mountain weather',
-    note: 'Forecasts, extremes, stations, snow, maps',
+    note: 'Forecasts, stations, snow, maps',
     links: [
-      { href: '/weather/extremes', label: 'Extremes' },
       { href: '/weather/stations', label: 'Stations' },
       { href: '/weather/webcams', label: 'Webcams' },
-      { href: '/weather/credits', label: 'Credits' },
+      { href: '/weather/sources', label: 'Sources and credits' },
       { href: '/weather/forecast', label: 'Forecasts' },
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
@@ -354,17 +351,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
       parentHref: '/weather',
       crumbs: [
         { href: '/weather', label: 'Mountain Weather' },
-        { href: '/weather/sources', label: 'Sources' },
-      ],
-    };
-  }
-
-  if (pathname === '/weather/credits') {
-    return {
-      parentHref: '/weather',
-      crumbs: [
-        { href: '/weather', label: 'Mountain Weather' },
-        { href: '/weather/credits', label: 'Credits' },
+        { href: '/weather/sources', label: 'Sources and credits' },
       ],
     };
   }
@@ -401,13 +388,12 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     };
   }
 
-  if (pathname === '/weather/extremes' || pathname === '/weather/stations') {
-    const label = pathname.endsWith('/extremes') ? 'Extremes' : 'Stations';
+  if (pathname === '/weather/stations') {
     return {
       parentHref: '/weather',
       crumbs: [
         { href: '/weather', label: 'Mountain Weather' },
-        { href: pathname, label },
+        { href: '/weather/stations', label: 'Stations' },
       ],
     };
   }

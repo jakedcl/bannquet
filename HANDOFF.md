@@ -13,7 +13,7 @@ A data hub for Northeast mountain weather. The owner (Jake) set these rules; do 
 
 ## What exists (all merged to main)
 - **Stations** (`/weather/stations`, `/weather/stations/<id>`): 251 stations from NWS, MW Mesonet, NY Mesonet, UAlbany, resorts (Saddleback, Mad River Glen, Killington), 44 NWS cooperative observers, and ~110 state road stations. The table has 23 columns; columns that are empty for the stations shown hide.
-- **Extremes** (`/weather/extremes`): the live headline numbers.
+- **Stations** (`/weather/stations`): live extremes panel plus the full station table (old `/weather/extremes` redirects here).
 - **Live tab** on every place page (was Measured): picks stations by distance and elevation. Rules and examples: `docs/internal/live-tab.md`; review report: `docs/internal/live-tab-report.md`.
 - **Road stations** from New England Compass (VT, NH, ME): `docs/internal/road-stations.md`.
 - **Station locations** for every station: `config/mountain-weather/station-locations.json` (generated) and `station-locations-hand.json` (owner-placed pins, flagged approximate).

@@ -65,23 +65,13 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
           <ListGroup bare>
             <ListRow
               href="/weather/sources"
-              title="Sources"
-              subtitle="Every feed behind these pages, and how often it updates"
-            />
-            <ListRow
-              href="/weather/credits"
-              title="Credits"
-              subtitle="Who runs each station and webcam, with measured vs manual labeled"
-            />
-            <ListRow
-              href="/weather/extremes"
-              title="Extremes"
-              subtitle="The highest wind, lowest temperature and deepest snow measured right now"
+              title="Sources and credits"
+              subtitle="Every feed, how often it updates, and who runs each station and webcam"
             />
             <ListRow
               href="/weather/stations"
               title="Stations"
-              subtitle="Every live weather station: summits, mountainsides, towns and resorts"
+              subtitle="Live extremes plus every weather station: summits, mountainsides, towns and resorts"
             />
             <ListRow
               href="/weather/webcams"

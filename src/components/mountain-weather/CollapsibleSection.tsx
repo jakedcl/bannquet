@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useId, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useState } from 'react';
 
 /** True inside another CollapsibleSection, so nested ones draw lighter. */
 const Nested = createContext(false);
@@ -15,17 +15,33 @@ export function CollapsibleSection({
   title,
   subtitle,
   defaultOpen = true,
+  anchorId,
   children,
 }: {
   title: string;
   /** Source and context line, e.g. "National Weather Service · measured". */
   subtitle?: string;
   defaultOpen?: boolean;
+  /** When set, the section gets this id and opens if the URL hash matches. */
+  anchorId?: string;
   children: React.ReactNode;
 }) {
   const nested = useContext(Nested);
   const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
+
+  useEffect(() => {
+    if (!anchorId) return;
+    const match = () => {
+      if (typeof window !== 'undefined' && window.location.hash === `#${anchorId}`) {
+        setOpen(true);
+        document.getElementById(anchorId)?.scrollIntoView({ block: 'start' });
+      }
+    };
+    match();
+    window.addEventListener('hashchange', match);
+    return () => window.removeEventListener('hashchange', match);
+  }, [anchorId]);
 
   const body = (
     <div id={panelId} className="collapse-body" data-open={open ? 'true' : 'false'}>
@@ -39,7 +55,7 @@ export function CollapsibleSection({
 
   if (nested) {
     return (
-      <section className="tile my-2 overflow-hidden">
+      <section id={anchorId} className="tile my-2 overflow-hidden scroll-mt-4">
         <button
           type="button"
           className="flex min-h-11 w-full items-center gap-2 px-3 py-2 text-left"
@@ -59,7 +75,7 @@ export function CollapsibleSection({
   }
 
   return (
-    <section className="panel">
+    <section id={anchorId} className="panel scroll-mt-4">
       <button
         type="button"
         className="panel-bar w-full text-left"
