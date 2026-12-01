@@ -19,6 +19,7 @@ import { mergeFishingParkingFeatures } from '@/lib/fishing/fishing-parking-dedup
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
 import { syncDepthBasemapLayers } from '@/lib/map-depth';
+import { exploreMemberOverlayBeforeId, restackFishingMarkersAboveBasemapDecor } from '@/lib/map-overlay-stack';
 import {
   FISHING_FILL_MIN_ZOOM,
   FISHING_GIS_FILL_KINDS,
@@ -158,11 +159,7 @@ function placePopup(properties: Record<string, string>): HTMLElement {
 }
 
 function overlayBeforeId(map: MlMap): string | undefined {
-  return (
-    map.getLayer('explore-pin-hit')?.id ??
-    map.getLayer('explore-pin-dot')?.id ??
-    map.getStyle().layers?.find((layer) => layer.id.startsWith('explore-'))?.id
-  );
+  return exploreMemberOverlayBeforeId(map);
 }
 
 function byKind(features: GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>[]) {
@@ -254,6 +251,7 @@ function ensureGisLayers(map: MlMap): void {
       }, before);
     }
   }
+  restackFishingMarkersAboveBasemapDecor(map);
 }
 
 function applyGisData(map: MlMap, body: FishingGisLoadResult, parkingAreas: ParkingArea[]): void {
@@ -430,6 +428,8 @@ export function addFishingMapLayer(
       },
     }, before);
   }
+
+  restackFishingMarkersAboveBasemapDecor(map);
 
   detachHooks(map);
   const popup = new MlPopup({ closeButton: true, maxWidth: '18rem', className: 'bnqt-popup', offset: 8 });

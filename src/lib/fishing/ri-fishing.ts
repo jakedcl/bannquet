@@ -48,20 +48,29 @@ function riBboxIsBulk(bbox: [number, number, number, number]): boolean {
   return (bbox[2] - bbox[0]) * (bbox[3] - bbox[1]) > 0.32;
 }
 
-/** Nearly-statewide z11 views ease simplification so payloads stay under budget. */
+/** Nearly-statewide views ease simplification so payloads stay under budget. */
 function riTuning(
   bbox: [number, number, number, number],
   zoom: number,
   geometry: 'point' | 'line' | 'fill' = 'point',
+  wideViewport = false,
 ): ArcgisQueryTuning {
   const bulk = riBboxIsBulk(bbox);
+  if (wideViewport) {
+    const offsetScale = geometry === 'point' ? 3 : geometry === 'line' ? 8 : 9;
+    return { zoom: 8, bbox, offsetScale };
+  }
   if (!bulk || zoom < 11) return { zoom, bbox };
   const offsetScale = geometry === 'point' ? 2.25 : 4;
   if (geometry === 'point') return { zoom: 9, bbox, offsetScale };
   return { zoom: 8, bbox, offsetScale: 6 };
 }
 
-async function loadAccess(bbox: [number, number, number, number], tuning: ArcgisQueryTuning): Promise<Feature[]> {
+async function loadAccess(
+  bbox: [number, number, number, number],
+  tuning: ArcgisQueryTuning,
+  cap = 500,
+): Promise<Feature[]> {
   const raw = await queryArcgisGeoJson({
     serviceRoot: RI_SERVICE,
     layerId: 1,
@@ -69,7 +78,7 @@ async function loadAccess(bbox: [number, number, number, number], tuning: Arcgis
     outFields: 'OBJECTID,ID,NAME,TYPE,Wat_Ttp,RMP_CNS,RMP_CND,PARK,RSTRCTN',
     tuning,
     bbox,
-    resultRecordCount: 500,
+    resultRecordCount: cap,
     throwOnError: true,
   });
   return raw.flatMap((f): Feature[] => {
@@ -91,7 +100,11 @@ async function loadAccess(bbox: [number, number, number, number], tuning: Arcgis
   });
 }
 
-async function loadCrmc(bbox: [number, number, number, number], tuning: ArcgisQueryTuning): Promise<Feature[]> {
+async function loadCrmc(
+  bbox: [number, number, number, number],
+  tuning: ArcgisQueryTuning,
+  cap = 500,
+): Promise<Feature[]> {
   const raw = await queryArcgisGeoJson({
     serviceRoot: RI_SERVICE,
     layerId: 2,
@@ -99,7 +112,7 @@ async function loadCrmc(bbox: [number, number, number, number], tuning: ArcgisQu
     outFields: 'OBJECTID,Name,Town,Means_of_A',
     tuning,
     bbox,
-    resultRecordCount: 500,
+    resultRecordCount: cap,
     throwOnError: true,
   });
   return raw.flatMap((f): Feature[] => {
@@ -151,13 +164,17 @@ async function loadStockingPoints(bbox: [number, number, number, number], tuning
   });
 }
 
-async function loadStockedRivers(bbox: [number, number, number, number], _tuning: ArcgisQueryTuning): Promise<Feature[]> {
+async function loadStockedRivers(
+  bbox: [number, number, number, number],
+  zoom: number,
+  wideViewport: boolean,
+): Promise<Feature[]> {
   const raw = await queryArcgisGeoJson({
     serviceRoot: RI_SERVICE,
     layerId: 4,
     where: '1=1',
     outFields: 'OBJECTID,NAME,Trout',
-    tuning: riTuning(bbox, _tuning.zoom, 'line'),
+    tuning: riTuning(bbox, zoom, 'line', wideViewport),
     bbox,
     resultRecordCount: 300,
     throwOnError: true,
@@ -180,13 +197,17 @@ async function loadStockedRivers(bbox: [number, number, number, number], _tuning
   });
 }
 
-async function loadStockedLakes(bbox: [number, number, number, number], _tuning: ArcgisQueryTuning): Promise<Feature[]> {
+async function loadStockedLakes(
+  bbox: [number, number, number, number],
+  zoom: number,
+  wideViewport: boolean,
+): Promise<Feature[]> {
   const raw = await queryArcgisGeoJson({
     serviceRoot: RI_SERVICE,
     layerId: 5,
     where: '1=1',
     outFields: 'OBJECTID,NAME,Trout_Stk,ACRES,BoatRamp',
-    tuning: riTuning(bbox, _tuning.zoom, 'fill'),
+    tuning: riTuning(bbox, zoom, 'fill', wideViewport),
     bbox,
     resultRecordCount: 200,
     throwOnError: true,
@@ -215,15 +236,18 @@ export async function loadRiFishing(options: RiFishingLoadOptions): Promise<Fish
   if (!bbox || !bboxTouchesState(bbox, 'RI')) return emptyFishingGisLoad();
 
   const zoom = options.zoom;
-  const tuning = riTuning(bbox, zoom, 'point');
-  const bulk = riBboxIsBulk(bbox) && zoom >= 11;
+  const bulkViewport = riBboxIsBulk(bbox);
+  const quietPoints = bulkViewport && zoom >= 10;
+  const tuning = riTuning(bbox, zoom, 'point', quietPoints);
+  const pointCap = quietPoints ? 400 : 500;
 
   const [access, crmc, stockPts, rivers, lakes] = await Promise.all([
-    zoom >= 8 ? loadAccess(bbox, tuning) : Promise.resolve([]),
-    zoom >= 8 ? loadCrmc(bbox, tuning) : Promise.resolve([]),
-    zoom >= 8 && !(bulk && zoom >= 11) ? loadStockingPoints(bbox, tuning) : Promise.resolve([]),
-    zoom >= 10 ? loadStockedRivers(bbox, tuning) : Promise.resolve([]),
-    zoom >= 9 ? loadStockedLakes(bbox, tuning) : Promise.resolve([]),
+    zoom >= 8 ? loadAccess(bbox, tuning, pointCap) : Promise.resolve([]),
+    zoom >= 8 ? loadCrmc(bbox, tuning, pointCap) : Promise.resolve([]),
+    // API routes pass the zoom bucket (client 11 → bucket 10); duplicate stocking dots are hidden in wide views.
+    zoom >= 8 && !(bulkViewport && zoom >= 10) ? loadStockingPoints(bbox, tuning) : Promise.resolve([]),
+    zoom >= 10 ? loadStockedRivers(bbox, zoom, quietPoints) : Promise.resolve([]),
+    zoom >= 9 ? loadStockedLakes(bbox, zoom, quietPoints) : Promise.resolve([]),
   ]);
 
   const result = emptyFishingGisLoad();

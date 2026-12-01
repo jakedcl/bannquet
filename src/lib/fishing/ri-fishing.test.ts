@@ -34,6 +34,13 @@ describe('RI fishing loader (live)', { skip: !hasNetwork }, () => {
     assert.ok(bytes < BUDGET_BYTES, `${bytes} bytes`);
   });
 
+  test('API zoom bucket 10 (client 11) stays under budget without duplicate stocking pins', async () => {
+    const { body, bytes } = await sized(FISHING_RHODE_ISLAND_TEST_BBOX, 10);
+    assert.ok((body.counts.stocked_stream ?? 0) + (body.counts.stocked_lake ?? 0) >= 1);
+    assert.equal(body.counts.stocked_water ?? 0, 0);
+    assert.ok(bytes < BUDGET_BYTES, `${bytes} bytes`);
+  });
+
   test('every feature is RI with source note and https link', async () => {
     const { body } = await sized(FISHING_RHODE_ISLAND_TEST_BBOX, 11);
     for (const f of body.features) {
