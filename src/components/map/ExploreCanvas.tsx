@@ -22,6 +22,7 @@ import {
   mapCreditLine,
   type BasemapId,
 } from '@/lib/map';
+import { rasterBasemapForLayers, type MapBaseMode } from '@/lib/maps/map-base-mode';
 import { fitNortheastHomeView } from '@/lib/map-view';
 import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
@@ -89,6 +90,8 @@ type Props = {
   onPile: (members: PileMember[]) => void;
   pile: PileMember[] | null;
   basemap: BasemapId;
+  /** Satellite / topo / hybrid under fishing & backcountry layer profiles. */
+  baseMode?: MapBaseMode;
   initialView?: { lng: number; lat: number; zoom: number } | null;
   fishingPlaces: FishingMapPlace[];
   fishingParking: ParkingArea[];
@@ -484,8 +487,13 @@ function clickHitsBackcountryLayer(map: MlMap, point: { x: number; y: number }):
   return map.queryRenderedFeatures([point.x, point.y], { layers }).length > 0;
 }
 
+function rasterBasemap(props: Props): BasemapId {
+  return rasterBasemapForLayers(props.basemap, props.baseMode ?? 'topo');
+}
+
 export function ExploreCanvas(props: Props) {
-  const { items, lines, selection, highlight, pile, basemap, fishingPlaces, fishingParking, threeD, bottomInset, scrub, replayActive } = props;
+  const { items, lines, selection, highlight, pile, basemap, baseMode, fishingPlaces, fishingParking, threeD, bottomInset, scrub, replayActive } = props;
+  const styleBasemap = rasterBasemapForLayers(basemap, baseMode ?? 'topo');
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const readyRef = useRef(false);
@@ -584,11 +592,11 @@ export function ExploreCanvas(props: Props) {
       const p = latest.current;
       if (isBootPlaceholderStyle(map)) return;
       try {
-        applyBasemapOnMap(map, p.basemap);
+        applyBasemapOnMap(map, rasterBasemap(p));
       } catch {
         /* basemap layers optional until raster is added */
       }
-      if (p.basemap === 'hybrid') {
+      if (rasterBasemap(p) === 'hybrid') {
         const runOverlays = () => {
           try {
             applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleCache.get('hybrid') ?? null);
@@ -626,7 +634,7 @@ export function ExploreCanvas(props: Props) {
       syncAttribution(map, p.basemap, p.threeD);
       map.once('idle', () => {
         try {
-          applyBasemapOnMap(map, latest.current.basemap);
+          applyBasemapOnMap(map, rasterBasemap(latest.current));
           syncFishingMapLayer(map, latest.current.basemap === 'fishing', fishingLayerOptions(
             window.location.origin,
             latest.current.fishingPlaces,
@@ -779,7 +787,7 @@ export function ExploreCanvas(props: Props) {
     let cancelled = false;
 
     const runHybridOverlays = () => {
-      if (latest.current.basemap !== 'hybrid') return;
+      if (rasterBasemap(latest.current) !== 'hybrid') return;
       try {
         applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleCache.get('hybrid') ?? null);
       } catch {
@@ -788,7 +796,7 @@ export function ExploreCanvas(props: Props) {
     };
 
     if (!persistentStyleRef.current) {
-      void basemapStyle(basemap).then((style) => {
+      void basemapStyle(styleBasemap).then((style) => {
         if (cancelled || !mapRef.current) return;
         readyRef.current = false;
         latest.current.onMap?.(map, false);
@@ -801,7 +809,7 @@ export function ExploreCanvas(props: Props) {
     }
 
     try {
-      applyBasemapOnMap(map, basemap);
+      applyBasemapOnMap(map, styleBasemap);
     } catch {
       /* optional */
     }
@@ -810,7 +818,7 @@ export function ExploreCanvas(props: Props) {
     map.once('idle', () => {
       if (cancelled || !mapRef.current) return;
       try {
-        applyBasemapOnMap(map, latest.current.basemap);
+        applyBasemapOnMap(map, rasterBasemap(latest.current));
         syncFishingMapLayer(map, latest.current.basemap === 'fishing', fishingLayerOptions(
           window.location.origin,
           latest.current.fishingPlaces,
@@ -833,7 +841,7 @@ export function ExploreCanvas(props: Props) {
     return () => {
       cancelled = true;
     };
-  }, [basemap]);
+  }, [basemap, baseMode, styleBasemap]);
 
   useEffect(() => {
     const map = mapRef.current;
