@@ -4,7 +4,6 @@ import {
   communitySection,
   FOOTER_NAV_LINKS,
   HEADER_NAV_LINKS,
-  HOME_ACTIONS,
   linkOn,
   matchSection,
   MENU_SECTIONS,
@@ -136,26 +135,6 @@ test('a post, pin, route, and photo name the record', () => {
     MENU_SECTIONS.find((s) => s.href === '/weather')?.links.some((l) => l.href === '/weather/extremes'),
     false,
   );
-});
-
-test('the home hero opens fishing the same way as the other parent sections', () => {
-  const fishing = HOME_ACTIONS.find((action) => action.id === 'fishing');
-  assert.deepEqual(fishing && visibleLinks(fishing.links).map((link) => [link.href, link.label]), [
-    ['/fishing/saltwater', 'Saltwater'],
-    ['/fishing/freshwater', 'Freshwater'],
-  ]);
-  assert.deepEqual(
-    HOME_ACTIONS.filter((action) => action.links.length > 0).map((action) => action.label),
-    ['Weather', 'Fishing', 'Community'],
-  );
-  assert.deepEqual(HOME_ACTIONS.find((action) => action.id === 'map')?.links, []);
-  assert.equal(HOME_ACTIONS.find((action) => action.id === 'peaks')?.href, '/peaks');
-  assert.equal(HOME_ACTIONS.find((action) => action.id === 'chat')?.href, '/chat');
-  assert.equal(HOME_ACTIONS.find((action) => action.id === 'peak-finder')?.href, PEAK_FINDER_LINK.href);
-  const community = HOME_ACTIONS.find((action) => action.id === 'community');
-  assert.deepEqual(community?.links.map((link) => link.label), [
-    'Posts', 'Photos', 'Chat', 'Members', 'Pins', 'Routes', 'Peaks',
-  ]);
 });
 
 test('header and footer link lists reach the main hubs', () => {

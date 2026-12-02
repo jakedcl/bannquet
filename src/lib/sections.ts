@@ -210,23 +210,6 @@ export function menuAccountLinks(account: NavAccount): Array<NavLink & { note?: 
   return links;
 }
 
-export type HomeAction = {
-  id: string;
-  href: string;
-  label: string;
-  links: NavLink[];
-};
-
-export const HOME_ACTIONS: HomeAction[] = [
-  { id: 'weather', href: '/weather', label: 'Weather', links: WEATHER_LINKS },
-  { id: 'map', href: '/map', label: 'Map', links: [] },
-  { id: 'fishing', href: '/fishing', label: 'Fishing', links: FISHING_LINKS },
-  { id: 'community', href: '/community', label: 'Community', links: COMMUNITY_LINKS },
-  { id: 'peaks', href: '/peaks', label: 'Peaks', links: [] },
-  { id: 'peak-finder', href: PEAK_FINDER_LINK.href, label: PEAK_FINDER_LINK.label, links: [] },
-  { id: 'chat', href: '/chat', label: 'Chat', links: [] },
-];
-
 export type SectionMatch = {
   id: 'community' | 'upload' | 'weather' | 'settings' | 'fishing';
   href: string;

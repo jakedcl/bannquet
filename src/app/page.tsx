@@ -6,7 +6,6 @@ import { Card } from '@/components/hub/Card';
 import { PageHero } from '@/components/hub/PageHero';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { SmallPhotoImage } from '@/components/ui/SmallPhotoImage';
-import { HomeHeroActions } from '@/components/home/HomeHeroActions';
 import { HomeTiles } from '@/components/home/HomeTiles';
 import { WeatherGlanceList } from '@/components/weather/WeatherGlanceList';
 import { isDatabaseConfigured } from '@/db';
@@ -68,8 +67,6 @@ export default async function HomePage() {
     <PageWrapper>
       <PageHero photo title="Bannquet" subtitle="Northeast peaks, weather, maps and fishing." />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
-        <HomeHeroActions />
-
         <WeatherTicker />
 
         <Card title="Summit forecast" action={<Link href="/weather/forecast" className="-my-2 inline-flex min-h-11 items-center no-underline">Forecasts ›</Link>} padded={false}>
