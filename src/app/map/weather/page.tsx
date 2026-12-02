@@ -1,12 +1,13 @@
 import { WeatherMapExplorer } from '@/components/weather/WeatherMapExplorer';
+import { mapPageTitle } from '@/lib/maps/map-types';
 import { weatherMapInventoryUnmapped } from '@/lib/map-object/weather-map-inventory';
 import { weatherMapObjectsFromConfig } from '@/lib/map-object/weather';
 
-export const metadata = { title: 'Weather map' };
+export const metadata = { title: mapPageTitle('weather') };
 
 export const dynamic = 'force-dynamic';
 
-export default function WeatherMapPage() {
+export default function WeatherLayersMapPage() {
   const staticObjects = weatherMapObjectsFromConfig();
   const unmappedRows = weatherMapInventoryUnmapped();
   return (

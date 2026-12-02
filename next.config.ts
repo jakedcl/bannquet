@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { mapLegacyRedirects } from "./src/lib/maps/legacy-redirects";
 import { mountainWeatherRedirects } from "./src/lib/mountain-weather/redirects";
 import { securityHeaderRules } from "./src/lib/security-headers";
 
@@ -29,6 +30,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...mountainWeatherRedirects(),
+      ...mapLegacyRedirects(),
       { source: "/studio", destination: "/admin", permanent: false },
       { source: "/studio/:path*", destination: "/admin", permanent: false },
       { source: "/hikers/:username", destination: "/user/:username", permanent: false },
@@ -36,8 +38,6 @@ const nextConfig: NextConfig = {
       { source: "/weather/conditions", destination: "/weather/stations", permanent: true },
       { source: "/weather/extremes", destination: "/weather/stations", permanent: true },
       { source: "/weather/credits", destination: "/weather/sources#weather-station-credits", permanent: true },
-      { source: "/routes", destination: "/map", permanent: false },
-      { source: "/pins", destination: "/map", permanent: false },
       { source: "/trips/new", destination: "/upload?kind=post", permanent: false },
       { source: "/trips/:path*", destination: "/posts", permanent: false },
       { source: "/trips", destination: "/posts", permanent: false },

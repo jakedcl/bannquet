@@ -1,0 +1,30 @@
+import { MapPageClient } from '@/components/map/MapPageClient';
+import { selectionFromParams } from '@/lib/map-explore';
+import { normalizeBasemap } from '@/lib/map';
+import { mapPageTitle } from '@/lib/maps/map-types';
+
+export const metadata = { title: mapPageTitle('fishing') };
+
+export const dynamic = 'force-dynamic';
+
+export default async function FishingMapPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    track?: string;
+    post?: string;
+    pin?: string;
+    photo?: string;
+    basemap?: string;
+  }>;
+}) {
+  const params = await searchParams;
+  const initialSelection = selectionFromParams(params);
+  const initialBasemap = normalizeBasemap(params.basemap) ?? 'fishing';
+
+  return (
+    <div className="map-bleed hub fixed inset-x-0 top-[var(--bar-h)] bottom-0 z-0 overflow-hidden">
+      <MapPageClient initialSelection={initialSelection} initialBasemap={initialBasemap} />
+    </div>
+  );
+}

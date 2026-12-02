@@ -7,6 +7,7 @@ import {
   type MountainStateCode,
 } from '@/lib/mountain-weather/places';
 import { mountainStateSlug, mountainWeatherPath } from '@/lib/mountain-weather/slugs';
+import { MAP_MENU_LINKS } from '@/lib/maps/map-types';
 import { REGION_OPTIONS } from '@/lib/regions';
 
 export type NavLink = {
@@ -66,7 +67,7 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 /** User-facing label for `/weather/maps` (not the site Map at `/map` or a place Maps tab). */
 export const WEATHER_MAPS_HUB_LABEL = 'Weather maps';
 
-/** Interactive Northeast weather layers at `/weather/map`. */
+/** Interactive Northeast weather layers at `/map/weather`. */
 export const WEATHER_EXPLORE_MAP_LABEL = 'Weather map';
 
 export const WEATHER_LINKS: NavLink[] = [
@@ -177,7 +178,7 @@ export const MENU_SECTIONS: MenuSection[] = [
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
       { href: '/weather/snow/avalanche', label: 'Avalanche' },
-      { href: '/weather/map', label: WEATHER_EXPLORE_MAP_LABEL },
+      { href: '/map/weather', label: WEATHER_EXPLORE_MAP_LABEL },
       { href: '/weather/maps', label: WEATHER_MAPS_HUB_LABEL },
       ...REGION_OPTIONS.map((option) => ({
         href: mountainWeatherPath(option.code as MountainStateCode),
@@ -186,7 +187,7 @@ export const MENU_SECTIONS: MenuSection[] = [
     ],
   },
   { href: PEAK_FINDER_LINK.href, label: PEAK_FINDER_LINK.label, links: [] },
-  { href: '/map', label: 'Map', links: [] },
+  { href: '/map', label: 'Map', links: MAP_MENU_LINKS.filter((link) => link.href !== '/map') },
   {
     href: '/fishing',
     label: 'Fishing',
@@ -356,16 +357,13 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
   }
 
   if (
-    pathname === '/weather/map'
-    || pathname === '/weather/maps'
+    pathname === '/weather/maps'
     || pathname === '/weather/snow'
     || pathname === '/weather/forecast'
     || pathname === '/weather/alerts'
   ) {
     const label =
-      pathname === '/weather/map'
-        ? WEATHER_EXPLORE_MAP_LABEL
-        : pathname.endsWith('/maps')
+      pathname.endsWith('/maps')
       ? WEATHER_MAPS_HUB_LABEL
       : pathname.endsWith('/forecast')
         ? 'Forecasts'
@@ -638,6 +636,24 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
 
   if (pathname === '/map') {
     return { parentHref: '/', crumbs: [{ href: '/map', label: 'Map' }] };
+  }
+
+  const mapChild = pathname.match(/^\/map\/(community|weather|fishing|backcountry)$/);
+  if (mapChild) {
+    const labels: Record<string, string> = {
+      community: 'Community',
+      weather: WEATHER_EXPLORE_MAP_LABEL,
+      fishing: 'Fishing',
+      backcountry: 'Backcountry',
+    };
+    const label = labels[mapChild[1]] ?? mapChild[1];
+    return {
+      parentHref: '/map',
+      crumbs: [
+        { href: '/map', label: 'Map' },
+        { href: pathname, label },
+      ],
+    };
   }
 
   if (pathname === '/peak-finder') {

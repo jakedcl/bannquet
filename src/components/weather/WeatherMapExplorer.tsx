@@ -2,8 +2,15 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MapLayersControl } from '@/components/map/MapLayersControl';
-import { GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/map';
+import { MapLayersPanel } from '@/components/map/MapLayersPanel';
+import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/map';
+import { weatherLegendPanelSections } from '@/lib/maps/layers-panel';
+import {
+  isMapBaseMode,
+  loadMapBaseMode,
+  persistMapBaseMode,
+  type MapBaseMode,
+} from '@/lib/maps/map-base-mode';
 import {
   defaultWeatherLegendEnabled,
   toggleWeatherLegendEnabled,
@@ -21,16 +28,6 @@ const WeatherMapCanvas = dynamic(
   { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-surface-gray" aria-busy="true" /> },
 );
 
-const BASEMAP_KEY = 'bannquet:weather-map-basemap';
-
-function loadBasemap(): BasemapId {
-  try {
-    return normalizeBasemap(localStorage.getItem(BASEMAP_KEY)) ?? 'topo';
-  } catch {
-    return 'topo';
-  }
-}
-
 import type { WeatherMapInventoryRow } from '@/lib/map-object/weather-map-inventory';
 
 export function WeatherMapExplorer({
@@ -41,8 +38,8 @@ export function WeatherMapExplorer({
   unmappedRows: WeatherMapInventoryRow[];
 }) {
   const isDesktop = useMediaQuery('(min-width: 768px)', true);
-  const [basemap, setBasemap] = useState<BasemapId>(() =>
-    typeof window === 'undefined' ? 'topo' : loadBasemap(),
+  const [basemap, setBasemap] = useState<MapBaseMode>(() =>
+    typeof window === 'undefined' ? 'topo' : loadMapBaseMode(),
   );
   const [layersOpen, setLayersOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -66,13 +63,12 @@ export function WeatherMapExplorer({
   );
 
   const setBasemapPersist = (next: BasemapId) => {
+    if (!isMapBaseMode(next)) return;
     setBasemap(next);
-    try {
-      localStorage.setItem(BASEMAP_KEY, next);
-    } catch {
-      /* private mode */
-    }
+    persistMapBaseMode(next);
   };
+
+  const layersSections = useMemo(() => weatherLegendPanelSections(legend), [legend]);
 
   const ensureLazy = useCallback((layerId: MapLegendGroupId) => {
     if (!weatherLegendLayerIsLazy(layerId)) return;
@@ -108,22 +104,6 @@ export function WeatherMapExplorer({
   useEffect(() => {
     for (const id of enabled) ensureLazy(id);
   }, [enabled, ensureLazy]);
-
-  useEffect(() => {
-    if (!layersOpen) return;
-    const close = (event: PointerEvent) => {
-      if (!controlsRef.current?.contains(event.target as Node)) setLayersOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLayersOpen(false);
-    };
-    document.addEventListener('pointerdown', close);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', close);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [layersOpen]);
 
   const onLegendToggle = (id: MapLegendGroupId) => {
     setEnabled((current) => toggleWeatherLegendEnabled(current, id));
@@ -192,16 +172,16 @@ export function WeatherMapExplorer({
           />
         )}
         {!mapFailed ? (
-          <MapLayersControl
+          <MapLayersPanel
             open={layersOpen}
             onOpenChange={setLayersOpen}
-            menuRef={controlsRef}
+            anchorRef={controlsRef}
             basemap={basemap}
             onBasemapChange={setBasemapPersist}
             basemapOptions={GROUP_MAP_BASEMAPS}
-            legend={legend}
+            sections={layersSections}
             onLegendToggle={onLegendToggle}
-            legendLoadingIds={loadingLayers}
+            loadingIds={loadingLayers}
             footer={
               layerErrors.size > 0 ? (
                 <p className="px-2 pb-1 text-caption text-ink-2">

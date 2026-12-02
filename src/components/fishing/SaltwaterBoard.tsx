@@ -120,7 +120,7 @@ export function SaltwaterBoard({ state }: { state: SaltwaterStateFilter }) {
   return (
     <div className="space-y-4">
       <p className="text-sm">
-        <Link href="/map?basemap=fishing" className="inline-flex min-h-10 items-center font-bold underline">
+        <Link href="/map/fishing" className="inline-flex min-h-10 items-center font-bold underline">
           Open fishing map
         </Link>
       </p>

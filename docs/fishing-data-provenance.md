@@ -105,7 +105,7 @@ Every number, label, or badge on Bannquet fishing surfaces: what it is, how it i
 
 ---
 
-## Fishing map (`/map?basemap=fishing`)
+## Fishing map (`/map/fishing`)
 
 | Layer / popup | Nature | Source | UI notes |
 |---------------|--------|--------|----------|

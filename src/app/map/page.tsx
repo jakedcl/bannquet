@@ -1,29 +1,28 @@
-import { MapPageClient } from '@/components/map/MapPageClient';
-import { selectionFromParams } from '@/lib/map-explore';
-import { normalizeBasemap } from '@/lib/map';
+import Link from 'next/link';
+import PageWrapper from '@/components/ui/PageWrapper';
+import { PageHero } from '@/components/hub/PageHero';
+import { Card } from '@/components/hub/Card';
+import { MAP_TYPES } from '@/lib/maps/map-types';
 
 export const metadata = { title: 'Map' };
 
-export const dynamic = 'force-dynamic';
-
-export default async function MapPage({
-  searchParams,
-}: {
-  searchParams: Promise<{
-    track?: string;
-    post?: string;
-    pin?: string;
-    photo?: string;
-    basemap?: string;
-  }>;
-}) {
-  const params = await searchParams;
-  const initialSelection = selectionFromParams(params);
-  const initialBasemap = normalizeBasemap(params.basemap);
-
+export default function MapHubPage() {
   return (
-    <div className="map-bleed hub fixed inset-x-0 top-[var(--bar-h)] bottom-0 z-0 overflow-hidden">
-      <MapPageClient initialSelection={initialSelection} initialBasemap={initialBasemap} />
-    </div>
+    <PageWrapper className="hub">
+      <PageHero
+        title="Map"
+        subtitle="Pick a map — community posts and tracks, live weather, fishing layers, or backcountry trails."
+      />
+      <div className="mx-auto grid max-w-3xl gap-4 px-4 pb-12 pt-4 sm:grid-cols-2">
+        {MAP_TYPES.map((type) => (
+          <Link key={type.id} href={type.href} className="block no-underline">
+            <Card title={type.label} className="h-full transition-shadow hover:shadow-md">
+              <p className="text-meta text-ink-2">{type.blurb}</p>
+              <p className="mt-3 text-caption font-bold text-ink">Open map ›</p>
+            </Card>
+          </Link>
+        ))}
+      </div>
+    </PageWrapper>
   );
 }

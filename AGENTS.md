@@ -11,7 +11,8 @@ Parked product work (fishing redesign, map, Dependabot #55, etc.): see [docs/int
 - Vercel (builds on push). Local checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Layout
-- `src/app/` routes incl. `peaks/`, `trips/`, `map/`, `weather/`, `fishing/`, `community/`, `admin/`, `user/[username]`, `api/`.
+- `src/app/` routes incl. `peaks/`, `trips/`, `map/` (hub plus `map/community`, `map/weather`, `map/fishing`, `map/backcountry`; registry in `src/lib/maps/map-types.ts`), `weather/`, `fishing/`, `community/`, `admin/`, `user/[username]`, `api/`.
+- **Map layers UI:** all four interactive maps use `src/components/map/MapLayersPanel.tsx` (base mode + collapsible legend groups). Per-map toggle lists live in `src/lib/maps/layers-panel.ts` and the existing `*-legend*` modules; shared base mode storage is `src/lib/maps/map-base-mode.ts` (`bannquet:map-base-mode`, migrates `bannquet:weather-map-basemap`).
 - Peak Finder (`/peak-finder`) is public and has no database. Peaks are static files in `public/peak-finder/`, logic is `src/lib/peak-finder/`, and `scripts/peak-finder/` rebuilds the chunks. Terrain is fetched in the browser from AWS Terrain Tiles.
 - `src/db/schema.ts` (Drizzle schema) and `drizzle/` (SQL migrations). `src/lib/` domain logic with `*.test.ts` beside it. `src/proxy.ts`.
 - `config/mountain-weather/places.json` (90-place catalog; adding a place is a data change), `config/mountain-weather/region-map.json` (NY/VT/NH/ME map bounds and picker tones), `config/challenges/` (peak lists), `config/packing-templates.json`.
@@ -32,7 +33,7 @@ Parked product work (fishing redesign, map, Dependabot #55, etc.): see [docs/int
 - **Read `docs/environments.md` before any DB, auth or preview work.** In short: Vercel previews and local dev use the Neon `preview` branch (its own data and auth rows in `neon_auth`), and only production uses `main`. Migrations from 0010 on are applied by hand with `IF NOT EXISTS` SQL. Cloud agents write the SQL file but don't apply it. Test with the standing `bqtester` account on preview only. Blob is still shared with live.
 - New sign-ups can read but can't post until approved on `/admin`; invite links skip that. `ADMIN_EMAIL` (comma-separated) are admins.
 - **Edits and deletes:** the author or an admin. Show controls with `canEditOwned`/`canDeleteOwned`; enforce in SQL with `(admin or <owner column> = actor id)`. An edit never changes the owner column. Admins don't edit other people's accounts or settings.
-- Old links redirect in `next.config.ts`: `/trips` and `/trip-reports` to `/posts`, `/trips/new` to `/upload?kind=post`, `/mountain-weather` to `/weather`, `/conditions`, `/weather/conditions`, and `/weather/extremes` to `/weather/stations`, `/weather/credits` to `/weather/sources`, `/fishing/stocking` to `/fishing/freshwater?tab=stocking`, `/hikers/<u>` to `/user/<u>`, `/routes` and `/pins` to `/map`. Keep those redirects.
+- Old links redirect in `next.config.ts`: `/trips` and `/trip-reports` to `/posts`, `/trips/new` to `/upload?kind=post`, `/mountain-weather` to `/weather`, `/conditions`, `/weather/conditions`, and `/weather/extremes` to `/weather/stations`, `/weather/credits` to `/weather/sources`, `/fishing/stocking` to `/fishing/freshwater?tab=stocking`, `/hikers/<u>` to `/user/<u>`, `/routes` and `/pins` to `/map/community`, `/weather/map` to `/map/weather`, and legacy `/map?…` deep links to the right `/map/<type>` (see `src/lib/maps/legacy-redirects.ts`). Keep those redirects.
 - Weather pages must work with no keys.
 - Place pages' **Live** tab (was Measured; `?tab=measured` still opens it) picks stations by distance and elevation in `src/lib/mountain-weather/place-stations.ts`, read through the Stations table's loader. Rules and how to change them: `docs/internal/live-tab.md`. Station locations: `config/mountain-weather/station-locations*.json` (rebuild with `scripts/mountain-weather/build-station-locations.ts`).
 - **Longitude field names:** App TypeScript and map-facing types use `lng`. Raw config JSON, external API payloads (NWS, USGS, station locations, fishing row loaders), and GeoJSON coordinate arrays stay `lon` / `[lon, lat]`; adapt at load boundaries (e.g. `mountainPlaceFromJson`, `loadFishingMapLayerData`).
@@ -51,7 +52,7 @@ Do exactly the Next ask in that comment. End each turn with a PR comment that us
 
 Never merge. Only Jake says when to merge. Squash-only, and do not add co-author lines. Do not put secrets in comments. If you are blocked or the plan is wrong, comment and stop.
 
-Run lint, typecheck, tests, and build before every push. Keep the work at $0. No new API keys. No toggles or checkboxes. Never run `db:migrate` on main.
+Run lint, typecheck, tests, and build before every push. Keep the work at $0. No new API keys. Map layer toggles (by legend group) are allowed; do not add unrelated product toggles or checkboxes. Never run `db:migrate` on main.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
