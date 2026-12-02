@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   communitySection,
+  FOOTER_NAV_LINKS,
+  HEADER_NAV_LINKS,
   HOME_ACTIONS,
   linkOn,
   matchSection,
@@ -9,6 +11,7 @@ import {
   menuAccordionLinks,
   menuAccountLinks,
   pageTrail,
+  PEAK_FINDER_LINK,
   settingsHref,
   visibleLinks,
   settingsLinks,
@@ -143,10 +146,24 @@ test('the home hero opens fishing the same way as the other parent sections', ()
     ['Weather', 'Fishing', 'Community'],
   );
   assert.deepEqual(HOME_ACTIONS.find((action) => action.id === 'map')?.links, []);
+  assert.equal(HOME_ACTIONS.find((action) => action.id === 'peaks')?.href, '/peaks');
+  assert.equal(HOME_ACTIONS.find((action) => action.id === 'chat')?.href, '/chat');
+  assert.equal(HOME_ACTIONS.find((action) => action.id === 'peak-finder')?.href, PEAK_FINDER_LINK.href);
   const community = HOME_ACTIONS.find((action) => action.id === 'community');
   assert.deepEqual(community?.links.map((link) => link.label), [
     'Posts', 'Photos', 'Chat', 'Members', 'Pins', 'Routes', 'Peaks',
   ]);
+});
+
+test('header and footer link lists reach the main hubs', () => {
+  assert.deepEqual(
+    HEADER_NAV_LINKS.map((link) => link.href),
+    ['/weather', '/map', '/fishing', '/community'],
+  );
+  const footerHrefs = FOOTER_NAV_LINKS.map((link) => link.href);
+  for (const href of ['/weather', '/map', '/fishing', '/community', '/peaks', PEAK_FINDER_LINK.href, '/chat', '/members', '/photos']) {
+    assert.ok(footerHrefs.includes(href), href);
+  }
 });
 
 test('grouped menu sections have titles and chips only, no subtitle line', () => {

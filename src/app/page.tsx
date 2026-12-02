@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import PageWrapper from '@/components/ui/PageWrapper';
 import WeatherTicker from '@/components/ui/WeatherTicker';
-import { buttonClass, tagClass } from '@/components/hub/Button';
+import { tagClass } from '@/components/hub/Button';
 import { Card } from '@/components/hub/Card';
 import { PageHero } from '@/components/hub/PageHero';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { SmallPhotoImage } from '@/components/ui/SmallPhotoImage';
+import { HomeHeroActions } from '@/components/home/HomeHeroActions';
 import { HomeTiles } from '@/components/home/HomeTiles';
 import { WeatherGlanceList } from '@/components/weather/WeatherGlanceList';
 import { isDatabaseConfigured } from '@/db';
@@ -67,10 +68,7 @@ export default async function HomePage() {
     <PageWrapper>
       <PageHero photo title="Bannquet" subtitle="Northeast peaks, weather, maps and fishing." />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
-        <div className="grid grid-cols-2 gap-3">
-          <Link href="/weather" className={buttonClass('green', 'lg')}>Weather</Link>
-          <Link href="/fishing" className={buttonClass('green', 'lg')}>Fishing</Link>
-        </div>
+        <HomeHeroActions />
 
         <WeatherTicker />
 

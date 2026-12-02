@@ -608,6 +608,53 @@
     font-weight: 700;
   }
 
+  /* ---- Header / footer chrome -------------------------------------- */
+  .header-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.625rem;
+    font-size: var(--text-meta);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-decoration: none;
+    text-transform: uppercase;
+    color: var(--color-on-dark);
+    white-space: nowrap;
+  }
+
+  .header-nav-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .header-nav-link[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-decoration: none;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+
+  .footer-link:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .site-footer .btn {
+    text-transform: uppercase;
+  }
+
   /* ---- Opening sections: height animates from 0fr to 1fr ---------- */
   .collapse-body {
     display: grid;

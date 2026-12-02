@@ -7,7 +7,17 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOutAction } from '@/app/sign-in/actions';
 import { SubmitButton } from '@/components/ui/SubmitButton';
-import { MENU_SECTIONS, menuAccordionLinks, menuAccountLinks, pathOn, type MenuSection, type NavAccount } from '@/lib/sections';
+import {
+  HEADER_NAV_LINKS,
+  MENU_SECTIONS,
+  menuAccordionLinks,
+  menuAccountLinks,
+  pathOn,
+  settingsHref,
+  type MenuSection,
+  type NavAccount,
+} from '@/lib/sections';
+import { Avatar } from './Avatar';
 import { buttonClass } from './Button';
 import { ChevronIcon, CloseIcon } from './Icons';
 
@@ -29,7 +39,7 @@ function PendingBadge({ count }: { count?: number }) {
   );
 }
 
-/** The green banner: logo home, and the menu button at every width. */
+/** The green banner: logo, desktop section links, sign-in, and the menu button. */
 export function TopBar({ account }: { account: BarAccount }) {
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -37,16 +47,45 @@ export function TopBar({ account }: { account: BarAccount }) {
 
   return (
     <header className="site-header hub-bar fixed inset-x-0 top-0 z-50 border-b-4 border-brand-dark bg-banner text-on-dark shadow-bar" style={{ height: 'var(--bar-h)' }}>
-      <div className="flex h-full w-full items-center gap-2 px-3.5 sm:px-6">
+      <div className="mx-auto flex h-full w-full max-w-6xl items-center gap-2 px-3.5 sm:px-6">
         <Link href="/" aria-label="Bannquet home" className="ui-press flex min-h-11 shrink-0 items-center">
           <Image src="/logo.png" alt="BANNQUET" width={398} height={114} priority unoptimized className="header-logo !h-[34px]" />
         </Link>
-        <button
+        <nav aria-label="Main sections" className="hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex">
+          {HEADER_NAV_LINKS.map((item) => {
+            const active = pathOn(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className="header-nav-link"
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {account ? (
+            <Link
+              href={settingsHref(account)}
+              aria-label={account.displayName ? `Profile for ${account.displayName}` : 'Your profile'}
+              className="ui-press flex min-h-11 min-w-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
+            >
+              <Avatar name={account.displayName ?? account.handle ?? 'Member'} src={null} size={34} />
+            </Link>
+          ) : (
+            <Link href="/sign-in" className={`${buttonClass('yellow', 'sm')} max-md:min-h-11`}>
+              Sign in
+            </Link>
+          )}
+          <button
           type="button"
           onClick={() => setOpenOn(pathname)}
           aria-label="Menu"
           aria-expanded={open}
-          className="ui-press relative ml-auto flex h-11 w-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
+          className="ui-press relative flex h-11 w-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
         >
           <span className="flex w-6 flex-col items-end justify-center gap-1.5" aria-hidden="true">
             <span className="block h-0.5 w-6 bg-on-dark" />
@@ -57,6 +96,7 @@ export function TopBar({ account }: { account: BarAccount }) {
             <span className="absolute -right-0.5 -top-0.5"><PendingBadge count={account.pendingCount} /></span>
           ) : null}
         </button>
+        </div>
       </div>
       {open ? <MenuPanel account={account} pathname={pathname} onClose={() => setOpenOn(null)} /> : null}
     </header>

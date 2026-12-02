@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { SiteFooter } from '@/components/hub/SiteFooter';
 import { TopBar } from '@/components/hub/TopBar';
 import { HomeScreenTip } from '@/components/ui/HomeScreenTip';
 import { LoadEntrance } from '@/components/ui/LoadEntrance';
@@ -66,6 +67,7 @@ export default async function RootLayout({
             <main className="route-stage flex-1 bg-page">
               {children}
             </main>
+            <SiteFooter account={account} />
           </div>
         </Providers>
       </body>
