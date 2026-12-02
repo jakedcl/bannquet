@@ -55,6 +55,9 @@ export const MAP_TYPE_BY_ID: Record<MapTypeId, MapType> = Object.fromEntries(
 
 export const MAP_HUB_HREF = '/map';
 
+/** Interactive Northeast weather map (single href for nav and hubs). */
+export const WEATHER_INTERACTIVE_MAP_HREF = MAP_TYPE_BY_ID.weather.href;
+
 export const MAP_MENU_LINKS: NavLink[] = [
   { href: MAP_HUB_HREF, label: 'Maps hub' },
   ...MAP_TYPES.map((type) => ({ href: type.href, label: type.label })),

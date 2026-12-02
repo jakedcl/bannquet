@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MAP_MENU_LINKS, MAP_TYPES, mapTypeForPath } from './map-types';
+import { MAP_MENU_LINKS, MAP_TYPES, mapTypeForPath, WEATHER_INTERACTIVE_MAP_HREF } from './map-types';
 
 test('MAP_TYPES lists four map kinds with stable hrefs', () => {
   assert.equal(MAP_TYPES.length, 4);
@@ -20,4 +20,9 @@ test('menu links include the hub and every map type', () => {
 test('mapTypeForPath resolves child routes', () => {
   assert.equal(mapTypeForPath('/map/fishing')?.id, 'fishing');
   assert.equal(mapTypeForPath('/map'), null);
+});
+
+test('WEATHER_INTERACTIVE_MAP_HREF matches the weather map type', () => {
+  assert.equal(WEATHER_INTERACTIVE_MAP_HREF, '/map/weather');
+  assert.equal(mapTypeForPath(WEATHER_INTERACTIVE_MAP_HREF)?.id, 'weather');
 });

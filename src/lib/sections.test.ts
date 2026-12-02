@@ -15,8 +15,12 @@ import {
   settingsHref,
   visibleLinks,
   settingsLinks,
+  WEATHER_EXPLORE_MAP_LABEL,
   WEATHER_MAPS_HUB_LABEL,
+  WEATHER_MENU_LINKS,
+  WEATHER_STATE_LINKS,
 } from './sections';
+import { WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 
 const nobody = null;
 
@@ -238,6 +242,29 @@ test('fishing is its own section, outside community', () => {
   assert.equal(spot.parentHref, '/fishing/freshwater');
   assert.deepEqual(spot.crumbs?.map((crumb) => crumb.label), ['Fishing', 'Freshwater', 'Esopus Creek']);
   assert.deepEqual(pageTrail('/fishing/01362500', '', nobody).crumbs?.map((crumb) => crumb.label), ['Fishing', 'Freshwater', 'Gauge']);
+});
+
+test('weather map labels distinguish interactive map from radar hub', () => {
+  assert.equal(WEATHER_MAPS_HUB_LABEL, 'Radar and outlooks');
+  assert.equal(WEATHER_EXPLORE_MAP_LABEL, 'Weather map');
+  assert.notEqual(WEATHER_MAPS_HUB_LABEL, WEATHER_EXPLORE_MAP_LABEL);
+  const weatherMenu = MENU_SECTIONS.find((s) => s.href === '/weather');
+  assert.equal(
+    weatherMenu?.links.find((l) => l.href === '/weather/maps')?.label,
+    WEATHER_MAPS_HUB_LABEL,
+  );
+  assert.equal(
+    weatherMenu?.links.find((l) => l.href === WEATHER_INTERACTIVE_MAP_HREF)?.label,
+    WEATHER_EXPLORE_MAP_LABEL,
+  );
+});
+
+test('weather state hub chips match menu state links', () => {
+  assert.equal(WEATHER_STATE_LINKS.length, 4);
+  assert.deepEqual(WEATHER_STATE_LINKS.map((link) => link.label), ['NY', 'VT', 'NH', 'ME']);
+  for (const link of WEATHER_STATE_LINKS) {
+    assert.ok(WEATHER_MENU_LINKS.some((menu) => menu.href === link.href && menu.label === link.label));
+  }
 });
 
 test('weather sub-pages back up one level', () => {
