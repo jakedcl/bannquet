@@ -15,6 +15,9 @@ import { loadMapDataNear } from '@/lib/posts';
 import { adminPowerActing, adminPowerLabel } from '@/lib/admin-ui';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
+import { Button } from '@/components/hub/Button';
+import { MentionedInPosts } from '@/components/cross-links/MentionedInPosts';
+import { listPostsMentioning } from '@/lib/post-attachments';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,7 +74,12 @@ export default async function PhotoPage({
     ownerId: photo.userId,
   }));
   const editAdminPower = deleteAdminPower;
-  const map = photo.lat != null && photo.lng != null ? await loadMapDataNear(viewer?.id ?? null, { lng: photo.lng, lat: photo.lat }).catch(() => null) : null;
+  const [map, mentioned] = await Promise.all([
+    photo.lat != null && photo.lng != null
+      ? loadMapDataNear(viewer?.id ?? null, { lng: photo.lng, lat: photo.lat }).catch(() => null)
+      : Promise.resolve(null),
+    listPostsMentioning('photo', photo.id).catch(() => []),
+  ]);
 
   return (
     <PageWrapper leaf={photo.caption || 'Photo'}>
@@ -98,7 +106,11 @@ export default async function PhotoPage({
               />
             </EditDetails>
           ) : null}
+          <div className="mt-4">
+            <Button href={`/map/community?photo=${photo.id}`} kind="brown">Open on the map</Button>
+          </div>
         </Card>
+        <MentionedInPosts posts={mentioned} />
         {map && photo.lat != null && photo.lng != null ? (
           <div className="h-80 min-h-[420px] overflow-hidden bg-white panel">
             <MapCanvas points={map.points} lines={map.lines} focus={{ lng: photo.lng, lat: photo.lat, zoom: 12 }} />

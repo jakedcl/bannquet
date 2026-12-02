@@ -20,6 +20,9 @@ import { adminPowerActing, adminPowerLabel } from '@/lib/admin-ui';
 import { loadFailed } from '@/lib/load-error';
 import { formatTripDate } from '@/lib/utils';
 import { HubPage } from '@/components/hub/Page';
+import { Button } from '@/components/hub/Button';
+import { MentionedInPosts } from '@/components/cross-links/MentionedInPosts';
+import { listPostsMentioning } from '@/lib/post-attachments';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,10 +80,11 @@ export default async function RoutePage({
   }));
   const editAdminPower = deleteAdminPower;
   const { loadLinkedPhotosForRoute, loadOwnerPhotosForRouteLink } = await import('@/lib/photo-route-links');
-  const [map, linkedPhotos, pickerPhotos] = await Promise.all([
+  const [map, linkedPhotos, pickerPhotos, mentioned] = await Promise.all([
     route.lat != null && route.lng != null ? loadMapDataNear(viewer?.id ?? null, { routeId: route.id }).catch(() => null) : null,
     loadLinkedPhotosForRoute(route.id, viewer?.id ?? null),
     manage && route.userId ? loadOwnerPhotosForRouteLink(route.id, route.userId) : Promise.resolve([]),
+    listPostsMentioning('route', route.id).catch(() => []),
   ]);
 
   return (
@@ -117,7 +121,11 @@ export default async function RoutePage({
               adminPower={editAdminPower}
             />
           ) : null}
+          <div className={route.notes || manage ? 'mt-4' : undefined}>
+            <Button href={`/map/community?track=${route.id}`} kind="brown">Open on the map</Button>
+          </div>
         </Card>
+        <MentionedInPosts posts={mentioned} />
         {linkedPhotos.length > 0 ? (
           <Card title="Photos on this route">
             <RoutePhotoGrid photos={linkedPhotos} />
