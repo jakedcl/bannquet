@@ -42,11 +42,13 @@ async function loadProfileSection(section: Section, memberId: string, page: numb
   }
   if (section === 'routes') {
     const routes = (await loadProfileLibrary(memberId)).routes;
-    return { kind: 'routes', routes, total: routes.length, pages: 1, page: 1 };
+    const sliced = slicePage(routes, page);
+    return { kind: 'routes', routes: sliced.rows, total: sliced.total, pages: sliced.pages, page: sliced.page };
   }
   if (section === 'pins') {
     const pins = await loadProfilePins(memberId);
-    return { kind: 'pins', pins, total: pins.length, pages: 1, page: 1 };
+    const sliced = slicePage(pins, page);
+    return { kind: 'pins', pins: sliced.rows, total: sliced.total, pages: sliced.pages, page: sliced.page };
   }
   const sliced = slicePage((await loadProfileLibrary(memberId)).photos, page);
   return { kind: 'photos', photos: sliced.rows, total: sliced.total, pages: sliced.pages, page: sliced.page };
@@ -112,7 +114,9 @@ export default async function ProfileSectionPage({
       >
         <Card>
           {error ? <p className="text-sm font-bold">{error}</p> : body}
-          {error || loaded?.kind !== 'photos' ? null : <Pager page={loaded.page} pages={loaded.pages} path={path} />}
+          {error || !loaded || loaded.kind === 'posts' ? null : (
+            <Pager page={loaded.page} pages={loaded.pages} path={path} />
+          )}
         </Card>
       </HubPage>
     </PageWrapper>

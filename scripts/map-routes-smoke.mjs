@@ -14,7 +14,8 @@ const cases = [
   { path: '/map?pin=test-pin', expectStatus: 307, follow: '/map/community' },
   { path: '/map?basemap=fishing', expectStatus: 307, follow: '/map/fishing' },
   { path: '/weather/map', expectStatus: 307, follow: '/map/weather' },
-  { path: '/pins', expectStatus: 307, follow: '/map/community' },
+  { path: '/pins', expectBody: 'Name' },
+  { path: '/routes', expectBody: 'Route' },
 ];
 
 let failed = 0;
