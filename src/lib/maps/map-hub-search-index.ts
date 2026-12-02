@@ -2,8 +2,7 @@ import { unstable_cache } from 'next/cache';
 import { isDatabaseConfigured } from '@/db';
 import { allPeaks } from '@/lib/challenges';
 import { listCommunityPins, listCommunityRoutes } from '@/lib/community-lists';
-import { FRESHWATER_BOARD_MAX_LIMIT } from '@/lib/fishing/freshwater-board-query';
-import { loadFreshwaterBoard } from '@/lib/fishing/freshwater-page-data';
+import { loadFishingMapLayerData } from '@/lib/fishing/map-places';
 import { hydrateSaltwaterWireRows } from '@/lib/fishing/saltwater-board-query';
 import { loadSaltwaterPlacesPayload } from '@/lib/fishing/saltwater-places-load';
 import { listApprovedMembers } from '@/lib/members-directory';
@@ -47,22 +46,16 @@ async function buildMapHubSearchIndex(): Promise<MapHubSearchItem[]> {
   }
 
   try {
-    const board = await loadFreshwaterBoard('all', 'all', 0, {
-      q: '',
-      kind: 'all',
-      offset: 0,
-      limit: FRESHWATER_BOARD_MAX_LIMIT,
-    });
-    for (const row of board.rows) {
-      if (row.lat == null || row.lon == null) continue;
+    const { places } = await loadFishingMapLayerData();
+    for (const row of places) {
       items.push({
         id: row.id,
         group: 'freshwater',
         title: row.name,
-        subtitle: [row.kind, row.stateLabel].filter(Boolean).join(' · ') || null,
-        href: row.href && !row.external ? row.href : null,
-        mapHref: mapOpenHref('fishing', row.lat, row.lon),
-        search: haystack(row.name, row.kind, row.stateLabel, row.county, row.town, row.status, 'freshwater'),
+        subtitle: row.kind,
+        href: row.href && row.external !== true ? row.href : null,
+        mapHref: mapOpenHref('fishing', row.lat, row.lng),
+        search: haystack(row.name, row.kind, row.status, row.site, 'freshwater'),
       });
     }
   } catch (error) {

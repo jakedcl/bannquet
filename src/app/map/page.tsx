@@ -3,22 +3,18 @@ import { MapHubFind } from '@/components/map/MapHubFind';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PageHero } from '@/components/hub/PageHero';
 import { Card } from '@/components/hub/Card';
-import { loadMapHubSearchIndex } from '@/lib/maps/map-hub-search-index';
 import { MAP_TYPES } from '@/lib/maps/map-types';
 
 export const metadata = { title: 'Map' };
 
-export const dynamic = 'force-dynamic';
-
-export default async function MapHubPage() {
-  const searchItems = await loadMapHubSearchIndex();
+export default function MapHubPage() {
   return (
     <PageWrapper className="hub">
       <PageHero
         title="Map"
         subtitle="Pick a map — community posts and tracks, live weather, fishing layers, or backcountry trails."
       />
-      <MapHubFind items={searchItems} />
+      <MapHubFind />
       <div className="mx-auto grid max-w-3xl gap-4 px-4 pb-12 pt-4 sm:grid-cols-2">
         {MAP_TYPES.map((type) => (
           <Link key={type.id} href={type.href} className="block no-underline">

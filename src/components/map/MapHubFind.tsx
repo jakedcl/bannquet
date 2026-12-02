@@ -5,14 +5,38 @@ import Link from 'next/link';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { searchMapHubIndex, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
 
-export function MapHubFind({ items, anchorId = 'map-find' }: { items: MapHubSearchItem[]; anchorId?: string }) {
+export function MapHubFind({ anchorId = 'map-find' }: { anchorId?: string }) {
   const [query, setQuery] = useState('');
+  const [items, setItems] = useState<MapHubSearchItem[]>([]);
+  const [indexState, setIndexState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const inputWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined' || window.location.hash !== `#${anchorId}`) return;
     inputWrapRef.current?.querySelector<HTMLInputElement>('input')?.focus();
   }, [anchorId]);
+
+  useEffect(() => {
+  let cancelled = false;
+  const load = async () => {
+    setIndexState('loading');
+    try {
+      const response = await fetch('/api/map/hub-search');
+      if (!response.ok) throw new Error('index');
+      const body = (await response.json()) as { items: MapHubSearchItem[] };
+      if (!cancelled) {
+        setItems(body.items);
+        setIndexState('ready');
+      }
+    } catch {
+      if (!cancelled) setIndexState('error');
+    }
+  };
+  void load();
+  return () => {
+    cancelled = true;
+  };
+  }, []);
 
   const groups = useMemo(() => searchMapHubIndex(items, query), [items, query]);
   const showResults = query.trim().length > 0;
@@ -27,6 +51,12 @@ export function MapHubFind({ items, anchorId = 'map-find' }: { items: MapHubSear
           label="Find on Bannquet"
         />
       </div>
+      {indexState === 'loading' ? (
+        <p className="mt-2 text-caption text-ink-2">Loading search index…</p>
+      ) : null}
+      {indexState === 'error' ? (
+        <p className="mt-2 text-caption text-ink-2">Search index did not load. Try again in a minute.</p>
+      ) : null}
       {showResults ? (
         groups.length === 0 ? (
           <p className="mt-3 text-sm text-ink-2">No matches.</p>
