@@ -1,15 +1,129 @@
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
+import { afterEach, describe, test } from 'node:test';
 import { FRANCONIA_TEST_BBOX, VT_AT_TEST_BBOX } from './at';
 import { loadNhBackcountry, NH_PRESIDENTIALS_TEST_BBOX } from './nh';
 import { loadMaBackcountry, MA_BLUE_HILLS_WACHUSETT_TEST_BBOX, MA_GREYLOCK_TEST_BBOX } from './ma';
 import { loadVtBackcountry, VT_GREEN_MOUNTAINS_TEST_BBOX } from './vt';
 import { backcountrySourcesForBbox } from './source-routing';
 
-const hasNetwork =
-  process.env.CI !== 'true' || process.env.BACKCOUNTRY_LIVE_TEST === '1';
+const TEST_LINE: GeoJSON.LineString = {
+  type: 'LineString',
+  coordinates: [[-71.28, 44.22], [-71.27, 44.23]],
+};
+const TEST_POINT: GeoJSON.Point = { type: 'Point', coordinates: [-71.28, 44.22] };
+const TEST_POLYGON: GeoJSON.Polygon = {
+  type: 'Polygon',
+  coordinates: [[[-71.28, 44.22], [-71.27, 44.22], [-71.27, 44.23], [-71.28, 44.23], [-71.28, 44.22]]],
+};
 
-describe('backcountry regional loaders', { skip: !hasNetwork }, () => {
+function featureCollection(features: GeoJSON.Feature[]): Response {
+  return Response.json({ type: 'FeatureCollection', features });
+}
+
+function lineFeatures(n: number, props: (i: number) => Record<string, unknown>): GeoJSON.Feature[] {
+  return Array.from({ length: n }, (_, i) => ({
+    type: 'Feature',
+    geometry: TEST_LINE,
+    properties: props(i),
+  }));
+}
+
+function pointFeatures(propsList: Record<string, unknown>[]): GeoJSON.Feature[] {
+  return propsList.map((properties) => ({
+    type: 'Feature',
+    geometry: TEST_POINT,
+    properties,
+  }));
+}
+
+function mockArcgisFetch(input: RequestInfo | URL): Response | Promise<Response> {
+  const url = String(input);
+  if (!url.includes('f=geojson') && !url.includes('/query')) {
+    return Response.json({ error: 'unexpected' }, { status: 404 });
+  }
+
+  const layerMatch = url.match(/\/(\d+)\/query/);
+  const layerId = layerMatch ? Number(layerMatch[1]) : -1;
+
+  if (url.includes('CSD_RecreationResources')) {
+    if (layerId === 2) {
+      return featureCollection(lineFeatures(40, (i) => ({
+        objectid: i,
+        trailname: `Trail ${i}`,
+        hiking: 'Y',
+      })));
+    }
+    if (layerId === 1) {
+      return featureCollection(pointFeatures([
+        { objectid: 1, poiname: 'Lot A', type: 'Parking' },
+        { objectid: 2, poiname: 'TH', type: 'Trailhead' },
+        { objectid: 3, poiname: 'Lean', type: 'Shelter' },
+      ]));
+    }
+  }
+
+  if (url.includes('FIRE_TOWERS')) {
+    return featureCollection(pointFeatures([{ OBJECTID: 1, POINTID: 1, NAME: 'Tower', TOWNNAME: 'Town' }]));
+  }
+
+  if (url.includes('OpenSpaceLevProt')) {
+    return featureCollection([]);
+  }
+
+  if (url.includes('DCR_Roads_and_Trails_Arcs')) {
+    if (layerId === 0) {
+      return featureCollection(lineFeatures(60, (i) => ({
+        OBJECTID: i,
+        NAME: `Trail ${i}`,
+        TYPE: 'Trail',
+      })));
+    }
+  }
+
+  if (url.includes('DCR_Roads_and_Trails_Pts')) {
+    return featureCollection(pointFeatures([
+      { OBJECTID: 1, TYPE: 'Parking Area' },
+      { OBJECTID: 2, TYPE: 'Vista' },
+    ]));
+  }
+
+  if (url.includes('MAP_ANR_ANRATLASFPR_WM_NOCACHE') || url.includes('anrmaps.vermont.gov')) {
+    if (layerId === 3) {
+      return featureCollection(lineFeatures(8, (i) => ({
+        OBJECTID: i,
+        TrailName: `Hike ${i}`,
+        RouteType: 'Trail',
+        Designed_Use: 'HIKE',
+      })));
+    }
+    if (layerId === 2) {
+      return featureCollection(pointFeatures([
+        { OBJECTID: 1, Name: 'TH', SType: 'Trailhead' },
+        { OBJECTID: 2, Name: 'Shelter', SType: 'Trail Shelter' },
+        { OBJECTID: 3, Name: 'View', SType: 'Vista' },
+      ]));
+    }
+    if (layerId === 23) {
+      return featureCollection(pointFeatures([{ OBJECTID: 1, Name: 'Lot' }]));
+    }
+    if (layerId === 22) {
+      return featureCollection([{
+        type: 'Feature',
+        geometry: TEST_POLYGON,
+        properties: { OBJECTID: 1, ANRUnit: 'GMNF', Notes: 'Camp' },
+      }]);
+    }
+  }
+
+  return featureCollection([]);
+}
+
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
+describe('backcountry regional loaders', () => {
   test('source routing for Franconia skips NY DEC', () => {
     const sources = backcountrySourcesForBbox(FRANCONIA_TEST_BBOX);
     assert.ok(sources.includes('nh'));
@@ -17,6 +131,7 @@ describe('backcountry regional loaders', { skip: !hasNetwork }, () => {
   });
 
   test('NH Franconia / Presidentials mix GRANIT trails and DESC towers', async () => {
+    globalThis.fetch = async (input) => mockArcgisFetch(input);
     const zoom = 11;
     const [franconia, pres] = await Promise.all([
       loadNhBackcountry({ bbox: FRANCONIA_TEST_BBOX, zoom }),
@@ -34,6 +149,7 @@ describe('backcountry regional loaders', { skip: !hasNetwork }, () => {
   });
 
   test('MA Greylock and Blue Hills / Wachusett DCR data', async () => {
+    globalThis.fetch = async (input) => mockArcgisFetch(input);
     const zoom = 11;
     const [greylock, metro] = await Promise.all([
       loadMaBackcountry({ bbox: MA_GREYLOCK_TEST_BBOX, zoom }),
@@ -48,6 +164,7 @@ describe('backcountry regional loaders', { skip: !hasNetwork }, () => {
   });
 
   test('VT Camel Hump / Mansfield atlas features', async () => {
+    globalThis.fetch = async (input) => mockArcgisFetch(input);
     const zoom = 11;
     const [greens, vtAt] = await Promise.all([
       loadVtBackcountry({ bbox: VT_GREEN_MOUNTAINS_TEST_BBOX, zoom }),
