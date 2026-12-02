@@ -52,7 +52,7 @@ export default function WeatherTicker() {
     <section aria-label="Live conditions" className="panel panel-green">
       <Link
         href="/weather/stations"
-        className="ui-row-press flex min-h-11 items-center justify-between gap-3 px-3.5 pt-2.5 no-underline"
+        className="transition-colors hover:bg-on-dark/10 active:bg-on-dark/15 flex min-h-11 items-center justify-between gap-3 px-3.5 pt-2.5 no-underline"
       >
         <span className="eyebrow flex items-center gap-2 text-yellow">
           <span className="animate-pulse motion-reduce:animate-none" aria-hidden="true">●</span>
@@ -90,7 +90,7 @@ export default function WeatherTicker() {
                 className="border-t border-on-dark/15 first:border-t-0"
               >
                 {stat.stationId ? (
-                  <Link href={stationPagePath(stat.stationId)} className={`${rowClass} ui-row-press no-underline`}>
+                  <Link href={stationPagePath(stat.stationId)} className={`${rowClass} transition-colors hover:bg-on-dark/10 active:bg-on-dark/15 no-underline`}>
                     {body}
                   </Link>
                 ) : (
