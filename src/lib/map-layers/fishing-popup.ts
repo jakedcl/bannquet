@@ -1,4 +1,5 @@
 import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types';
+import { fishingGisBannquetLink } from '@/lib/fishing/fishing-gis-bannquet-link';
 import { fishingSourceMeta } from '@/lib/fishing/fishing-source-meta';
 
 export const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
@@ -43,7 +44,8 @@ type Line = { text: string; className: string };
 export type FishingGisPopupModel = {
   title: string;
   lines: Line[];
-  link: { href: string; label: string };
+  link: { href: string; label: string } | null;
+  siteLink: { href: string; label: string } | null;
   disclaimer: string;
 };
 
@@ -53,7 +55,10 @@ function kindLabel(kind: string | undefined): string {
 }
 
 /** Plain-data popup content for a Fishing GIS feature, in the order the map shows it. */
-export function fishingGisPopupModel(properties: Record<string, string | undefined>): FishingGisPopupModel {
+export function fishingGisPopupModel(
+  properties: Record<string, string | undefined>,
+  featureId?: string,
+): FishingGisPopupModel {
   const name = (properties.name ?? '').trim();
   const water = (properties.water ?? '').trim();
   const label = kindLabel(properties.kind);
@@ -70,20 +75,35 @@ export function fishingGisPopupModel(properties: Record<string, string | undefin
   if (properties.sourceNote) lines.push({ text: `Source: ${properties.sourceNote}`, className: 'text-caption text-ink-2' });
 
   const meta = fishingSourceMeta(properties.source ?? '');
+  const officialHref = (properties.href || meta?.infoUrl || '').trim();
+  const siteLink = fishingGisBannquetLink(properties, featureId);
   return {
     title,
     lines,
-    link: {
-      href: properties.href || meta?.infoUrl || '',
-      label: meta?.attribution ?? 'Source info',
-    },
+    link: officialHref ? { href: officialHref, label: 'Official source' } : null,
+    siteLink,
     disclaimer: FISHING_PLANNING_DISCLAIMER,
   };
 }
 
+function appendLink(root: HTMLElement, href: string, label: string) {
+  const link = document.createElement('a');
+  link.href = href;
+  if (href.startsWith('http')) {
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+  link.className = 'block font-bold underline';
+  link.textContent = label;
+  root.append(link);
+}
+
 /** One popup for every state's GIS features. */
-export function buildFishingGisPopup(properties: Record<string, string | undefined>): HTMLElement {
-  const model = fishingGisPopupModel(properties);
+export function buildFishingGisPopup(
+  properties: Record<string, string | undefined>,
+  featureId?: string,
+): HTMLElement {
+  const model = fishingGisPopupModel(properties, featureId);
   const root = document.createElement('div');
   root.className = 'space-y-1 text-sm';
 
@@ -96,15 +116,8 @@ export function buildFishingGisPopup(properties: Record<string, string | undefin
 
   add(model.title, 'pr-6 font-bold');
   for (const line of model.lines) add(line.text, line.className);
-  if (model.link.href) {
-    const link = document.createElement('a');
-    link.href = model.link.href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.className = 'block font-bold underline';
-    link.textContent = model.link.label;
-    root.append(link);
-  }
+  if (model.siteLink) appendLink(root, model.siteLink.href, model.siteLink.label);
+  if (model.link) appendLink(root, model.link.href, model.link.label);
   add(model.disclaimer, 'text-caption text-ink-2');
   return root;
 }

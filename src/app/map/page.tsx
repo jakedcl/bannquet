@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MapHubFind } from '@/components/map/MapHubFind';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PageHero } from '@/components/hub/PageHero';
 import { Card } from '@/components/hub/Card';
@@ -13,6 +14,7 @@ export default function MapHubPage() {
         title="Map"
         subtitle="Pick a map — community posts and tracks, live weather, fishing layers, or backcountry trails."
       />
+      <MapHubFind />
       <div className="mx-auto grid max-w-3xl gap-4 px-4 pb-12 pt-4 sm:grid-cols-2">
         {MAP_TYPES.map((type) => (
           <Link key={type.id} href={type.href} className="block no-underline">

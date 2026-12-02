@@ -10,6 +10,7 @@ import {
 } from '@/lib/fishing/fishing-source-registry';
 import { fishingSourcesForBbox } from '@/lib/fishing/fishing-source-routing';
 import type { FishingGisLoadResult, FishingGisSourceId } from '@/lib/fishing/fishing-gis-types';
+import { enrichFishingGisLoad } from '@/lib/fishing/fishing-gis-enrich';
 
 function cacheHeaders(seconds: number): HeadersInit {
   return {
@@ -55,7 +56,7 @@ export async function GET(request: Request) {
 
   const sources = fishingSourcesForBbox(bbox);
   const loaded = await Promise.all(sources.map((id) => loadFishingSource(id, bbox, zoom)));
-  const merged = mergeFishingGisLoads(loaded);
+  const merged = await enrichFishingGisLoad(mergeFishingGisLoads(loaded));
 
   return Response.json(
     { ...merged, sourceCount: sources.length },
