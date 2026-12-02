@@ -149,7 +149,7 @@ td.cell-primary :is(img, .avatar-frame, svg) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-align: left;
+  text-align: right;
   color: var(--color-ink-2);
   font-size: var(--text-caption);
 }
