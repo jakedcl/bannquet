@@ -1,0 +1,42 @@
+{
+  "units": "feet",
+  "sensors": [
+    {
+      "status": 1,
+      "refdatum": "Site Elevation",
+      "sensorID": "C1",
+      "name": "Wind",
+      "elevation": 54.00262,
+      "message": "",
+      "dcp": 1
+    },
+    {
+      "status": 1,
+      "refdatum": "Site Elevation",
+      "sensorID": "D1",
+      "name": "Air Temperature",
+      "elevation": 53.083992,
+      "message": "",
+      "dcp": 1
+    },
+    {
+      "status": 1,
+      "refdatum": "MSL",
+      "sensorID": "F1",
+      "name": "Barometric Pressure",
+      "elevation": null,
+      "message": "",
+      "dcp": 1
+    },
+    {
+      "status": 1,
+      "refdatum": "MSL",
+      "sensorID": "site",
+      "name": "site",
+      "elevation": 14.993439,
+      "message": "",
+      "dcp": 0
+    }
+  ],
+  "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8530973/sensors.json"
+}

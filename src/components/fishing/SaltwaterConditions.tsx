@@ -20,6 +20,8 @@ import type { SkyDay } from '@/lib/fishing/sky';
 import type { SaltwaterPlace } from '@/lib/fishing/tide-stations';
 import type { SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
 import { nextExtreme, type TideSet } from '@/lib/fishing/tides';
+import { SaltwaterHarborMeasured } from '@/components/fishing/SaltwaterHarborMeasured';
+import type { HarborMetBundle, HarborWaterLevelBundle } from '@/lib/fishing/coops-ny-harbor-measured';
 
 const UNAVAILABLE = 'Data unavailable';
 
@@ -56,6 +58,8 @@ export function SaltwaterConditions({
   sky,
   now,
   coastState,
+  harborMet,
+  harborWaterLevel,
 }: {
   station: SaltwaterPlace;
   tides: TideSet | null;
@@ -65,6 +69,8 @@ export function SaltwaterConditions({
   sky: SkyDay;
   now: number;
   coastState: SaltwaterStateFilter;
+  harborMet: HarborMetBundle | null;
+  harborWaterLevel: HarborWaterLevelBundle | null;
 }) {
   const next = tides ? nextExtreme(tides.extremes, now) : null;
   const nearbyShore = shoreSpotsNear(station.lat, station.lon);
@@ -102,6 +108,10 @@ export function SaltwaterConditions({
             provenance={solunarProvenance()}
           />
         </div>
+
+        {harborMet && harborWaterLevel ? (
+          <SaltwaterHarborMeasured met={harborMet} waterLevel={harborWaterLevel} />
+        ) : null}
 
         {marine && marine.alerts.length > 0 ? (
           <div className="well bg-white p-3">
@@ -193,7 +203,8 @@ export function SaltwaterConditions({
         )}
 
         <FishingProvenanceFootnote className="pt-2">
-          Tide predictions are not live water levels. Observed water level is not shown on this dashboard.
+          Tide chart heights are NOAA predictions unless labeled measured above. Harbor PORTS readings use the nearest
+          met or water-level station and may be miles from your tide place.
         </FishingProvenanceFootnote>
       </div>
     </Card>

@@ -1,0 +1,24 @@
+{
+  "units": "feet",
+  "sensors": [
+    {
+      "status": 1,
+      "refdatum": "Site Elevation",
+      "sensorID": "C1",
+      "name": "Wind",
+      "elevation": 150.91864,
+      "message": "",
+      "dcp": 1
+    },
+    {
+      "status": 1,
+      "refdatum": "MSL",
+      "sensorID": "site",
+      "name": "site",
+      "elevation": 8.418635,
+      "message": "",
+      "dcp": 0
+    }
+  ],
+  "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8519532/sensors.json"
+}

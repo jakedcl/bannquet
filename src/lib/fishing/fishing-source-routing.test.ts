@@ -38,9 +38,10 @@ describe('fishing source registry', () => {
     assert.deepEqual(fishingSourcesForBbox('-82.0,40.3,-81.6,40.6'), []);
   });
 
-  test('Sandy Hook asks for NOAA tides and extra USGS; Wyoming Valley does not', () => {
+  test('Sandy Hook asks for NOAA tides, harbor measured, and extra USGS; Wyoming Valley does not', () => {
     const coast = fishingSourcesForBbox('-74.20,39.90,-73.90,40.50');
     assert.ok(coast.includes('coops'));
+    assert.ok(coast.includes('coops-harbor'));
     assert.ok(coast.includes('usgs-extra'));
     const inland = fishingSourcesForBbox('-76.2,41.3,-76.0,41.6');
     assert.ok(!inland.includes('coops'));

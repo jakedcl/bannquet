@@ -2,6 +2,7 @@ import { emptyFishingGisLoad } from './fishing-load-result';
 import type { FishingGisLoadResult, FishingGisSourceId } from './fishing-gis-types';
 import { fishingSourceMeta, type FishingSourceMeta } from './fishing-source-meta';
 import { loadCoopsTidesFishing } from './coops-tides-fishing';
+import { loadCoopsNyHarborFishing } from './coops-ny-harbor-fishing';
 import { loadCtFishing } from './ct-fishing';
 import { loadMaFishing } from './ma-fishing';
 import { loadMeFishing } from './me-fishing';
@@ -33,6 +34,7 @@ const LOADERS: Record<FishingGisSourceId, FishingSourceDef['loader']> = {
   ri: loadRiFishing,
   me: loadMeFishing,
   coops: loadCoopsTidesFishing,
+  'coops-harbor': loadCoopsNyHarborFishing,
   'usgs-extra': loadUsgsExtraFishing,
 };
 
@@ -41,6 +43,7 @@ const CACHE_SECONDS: Partial<Record<FishingGisSourceId, number>> = {
   ma: 6 * 3600,
   ct: 6 * 3600,
   coops: 3 * 3600,
+  'coops-harbor': 900,
   'usgs-extra': 3600,
 };
 

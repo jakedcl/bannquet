@@ -37,7 +37,10 @@ export default function FishingDataSourcesPage() {
         </Card>
         <Card title="Not shown">
           <ul className="list-inside list-disc space-y-2 text-sm">
-            <li>NOAA observed water level — we use tide <em>predictions</em> and optional measured water temperature, not live stage sensors.</li>
+            <li>
+              Harbor observed water level — only on NY/NJ Harbor PORTS stations (The Battery, Sandy Hook) with predicted
+              tide at the same timestamp for comparison; other coast places still use tide predictions only.
+            </li>
             <li>Wave height or period — not on fishing dashboards (marine NWS text may mention seas).</li>
             <li>Bite scores or fishing ratings — none; solunar is labeled for fun only.</li>
           </ul>

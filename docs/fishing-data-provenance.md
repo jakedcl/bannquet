@@ -19,7 +19,7 @@ Every number, label, or badge on Bannquet fishing surfaces: what it is, how it i
 
 | Item | Status |
 |------|--------|
-| NOAA observed water level (`product=water_level`) | **Not used** — only tide *predictions* and optional measured water temp |
+| NOAA observed water level (`product=water_level`) | **NY/NJ Harbor only** — The Battery (8518750) and Sandy Hook (8531680) on saltwater + fishing map; compared to prediction at same time |
 | Wave height / period | **Not used** on fishing dashboards (NWS marine text may mention seas) |
 | Bite index / fishing score / rating | **None** — solunar is explicitly “for fun” |
 | PR #161 median store | **Not merged** on this branch — medians still from `loadDailyMedians` → USGS NWIS stat API, `unstable_cache` 3600s |
@@ -53,6 +53,7 @@ Every number, label, or badge on Bannquet fishing surfaces: what it is, how it i
 | UI element | What it is | Nature | Source | Cache | Misleading before? |
 |------------|------------|--------|--------|-------|-------------------|
 | Conditions metrics | Same as hub for selected station | Mixed | Same | Same | Water/wind lacked Measured + as-of |
+| Harbor PORTS block | Nearest met + water-level station | Measured / Forecast | `coops-ny-harbor-measured.ts` | 900s | New on saltwater when place is in harbor range |
 | Tide chart curve | NOAA 30-min predictions or cosine between highs/lows | Forecast / Estimated | `tides.ts` / `tide-curve.ts` `cosineCurve` | 3600s | Curve not labeled |
 | Tide chart “Now ~X ft” | `heightAt` on curve at `Date.now()` | Calculated or Estimated | `TideChart` + `heightAt` | N/A | **“Now X ft”** implied live stage → **~** + provenance |
 | Tide table | High/low predictions | Forecast | NOAA hilo | 3600s | No header → provenance above table |
@@ -104,12 +105,14 @@ Every number, label, or badge on Bannquet fishing surfaces: what it is, how it i
 
 ---
 
-## Fishing map (`/map?basemap=fishing`)
+## Fishing map (`/map/fishing`)
 
 | Layer / popup | Nature | Source | UI notes |
 |---------------|--------|--------|----------|
 | River / Stocking pins | Mixed | `loadFishingMapLayerData` | Popup `status` may be verdict — **popup explains** |
 | `tide_station` enriched popup | Forecast + Measured temp | `buildCoopsTideDetail` | “Next tide”, “Water temp” with NOAA note |
+| `harbor_met` | Measured (per product) | `coops-ny-harbor-fishing` | Robbins Reef (8530973) wind, air, pressure; Mariners Harbor (8519532) wind only |
+| `harbor_water_level` | Measured + Forecast | `coops-ny-harbor-fishing` | Observed MLLW vs prediction at observation time |
 | `tide_station` thin zoom | — | Catalog only | “Open NOAA for latest…” |
 | `usgs_flow` extra gages | Measured | USGS OGCAPI latest-continuous | Stale if >48h; detail says so |
 | State GIS features | Official schedule | ArcGIS | `fishingGisPopupModel` + sourceNote |
