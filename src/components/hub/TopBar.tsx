@@ -52,6 +52,9 @@ export function TopBar({ account }: { account: BarAccount }) {
           <Image src="/logo.png" alt="BANNQUET" width={398} height={114} priority unoptimized className="header-logo !h-[34px]" />
         </Link>
         <nav aria-label="Main sections" className="hidden min-w-0 flex-1 items-center justify-center gap-1 md:flex">
+          <Link href="/map#map-find" className="header-nav-link hidden lg:inline">
+            Find
+          </Link>
           {HEADER_NAV_LINKS.map((item) => {
             const active = pathOn(pathname, item.href);
             return (

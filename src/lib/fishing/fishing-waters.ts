@@ -129,7 +129,7 @@ function fishingStateLabel(code: FishingState | string | undefined): string {
   return typeof code === 'string' && code.length === 2 ? code.toUpperCase() : '—'
 }
 
-function gisKindToWaterType(kind: FishingGisKind): FishingWaterType {
+export function gisKindToWaterType(kind: FishingGisKind): FishingWaterType {
   switch (kind) {
     case 'coastal_access':
       return 'coastal_access'

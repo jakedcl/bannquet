@@ -144,7 +144,7 @@ function popupContent(properties: Record<string, string>): HTMLElement {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.className = 'block font-bold underline';
-    link.textContent = 'Source info';
+    link.textContent = 'Official source';
     root.append(link);
   }
   return root;

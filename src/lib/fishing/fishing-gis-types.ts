@@ -85,6 +85,8 @@ export type FishingGisProperties = {
   accessLabel?: string;
   rampType?: string;
   state: FishingState;
+  /** Internal Bannquet page when one exists (board row, gauge, saltwater place). */
+  bannquetHref?: string;
 };
 
 export type FishingGisLoadResult = {

@@ -543,7 +543,11 @@ export function addFishingMapLayer(
     const properties = event.features?.[0]?.properties;
     if (!properties?.kind) return;
     popup.remove();
-    popup.setLngLat(event.lngLat).setDOMContent(buildFishingGisPopup(properties as Record<string, string>)).addTo(map);
+    const featureId = event.features?.[0]?.id != null ? String(event.features[0].id) : undefined;
+    popup
+      .setLngLat(event.lngLat)
+      .setDOMContent(buildFishingGisPopup(properties as Record<string, string>, featureId))
+      .addTo(map);
   };
   const onCluster = (event: MapLayerMouseEvent) => {
     const feature = event.features?.[0];

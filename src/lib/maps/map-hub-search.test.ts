@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+import {
+  matchesMapHubQuery,
+  searchMapHubIndex,
+  type MapHubSearchItem,
+} from '@/lib/maps/map-hub-search';
+
+const sample: MapHubSearchItem[] = [
+  {
+    id: '1',
+    group: 'peak',
+    title: 'Mount Marcy',
+    subtitle: '5,344 ft',
+    href: '/peaks/adk46_marcy',
+    mapHref: '/map/community?lat=44&lng=-74&zoom=12',
+    search: 'mount marcy adk peak',
+  },
+  {
+    id: '2',
+    group: 'freshwater',
+    title: 'Ausable River',
+    subtitle: 'River · NY',
+    href: '/fishing/04279310',
+    mapHref: '/map/fishing?lat=44&lng=-73&zoom=12',
+    search: 'ausable river ny freshwater',
+  },
+  {
+    id: '3',
+    group: 'pin',
+    title: 'Lean-to night',
+    subtitle: 'Jake',
+    href: '/pins/abc',
+    mapHref: '/map/community?pin=abc',
+    search: 'lean-to night jake pin',
+  },
+];
+
+describe('map hub search', () => {
+  test('matches query against search haystack', () => {
+    assert.ok(matchesMapHubQuery(sample[0]!, 'marcy'));
+    assert.ok(!matchesMapHubQuery(sample[0]!, 'ausable'));
+  });
+
+  test('groups results and caps per group', () => {
+    const groups = searchMapHubIndex(sample, 'river', 5);
+    assert.deepEqual(
+      groups.map((group) => group.group),
+      ['freshwater'],
+    );
+    assert.equal(groups[0]?.items[0]?.title, 'Ausable River');
+  });
+
+  test('empty query returns nothing', () => {
+    assert.deepEqual(searchMapHubIndex(sample, ''), []);
+    assert.deepEqual(searchMapHubIndex(sample, '   '), []);
+  });
+});

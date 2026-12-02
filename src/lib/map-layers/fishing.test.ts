@@ -49,8 +49,8 @@ describe('fishing map layer', () => {
       'Wild-Quality',
       'Regs (check current): 3 trout, 9 in. minimum',
     ]);
-    assert.equal(model.link.label, 'NYSDEC');
-    assert.ok(model.link.href.startsWith('https://'));
+    assert.equal(model.link?.label, 'Official source');
+    assert.ok(model.link?.href.startsWith('https://'));
     assert.equal(model.disclaimer, 'Planning use only. Do not trespass.');
   });
 
