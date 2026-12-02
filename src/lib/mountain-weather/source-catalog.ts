@@ -44,12 +44,12 @@ const PLAIN: Record<string, { name: string; tab: string }> = {
   'uasrc-whiteface-timelapse': { name: 'Whiteface summit camera', tab: 'Live' },
   'compass-ne-ess': { name: 'State road weather stations (New England Compass)', tab: 'Stations page' },
   'airnow-aqi': { name: 'Air quality', tab: 'More' },
-  'nws-ridge-ne-mosaic': { name: 'Radar', tab: 'Maps' },
-  'goes19-ne-geocolor': { name: 'Satellite', tab: 'Maps' },
-  'goes19-ne-glm': { name: 'Lightning from space', tab: 'Maps' },
-  'nws-alerts-active-ne': { name: 'Weather alerts', tab: 'Maps' },
-  'spc-convective-outlook': { name: 'Thunderstorm outlooks', tab: 'Maps' },
-  'nws-zone-geojson': { name: 'Alert zone shapes for the map', tab: 'Maps' },
+  'nws-ridge-ne-mosaic': { name: 'Radar', tab: 'Radar' },
+  'goes19-ne-geocolor': { name: 'Satellite', tab: 'Radar' },
+  'goes19-ne-glm': { name: 'Lightning from space', tab: 'Radar' },
+  'nws-alerts-active-ne': { name: 'Weather alerts', tab: 'Radar' },
+  'spc-convective-outlook': { name: 'Thunderstorm outlooks', tab: 'Radar' },
+  'nws-zone-geojson': { name: 'Alert zone shapes for the map', tab: 'Radar' },
   'usno-rstt-oneday': { name: 'Sun and moon', tab: 'More' },
   'usdm-county-drought': { name: 'County drought', tab: 'More' },
 };
@@ -90,7 +90,7 @@ export function sourceCatalog(): { rows: SourceCatalogRow[]; stationCount: numbe
     const plain = PLAIN[id];
     rows.push({ id, name: plain?.name ?? id, tab: plain?.tab ?? 'Other', org: def.org, every: every(def), terms: TERMS[def.terms], url: def.url });
   }
-  const tabOrder = ['Forecast', 'Live', 'Snow', 'Maps', 'More', 'Other'];
+  const tabOrder = ['Forecast', 'Live', 'Snow', 'Radar', 'More', 'Other'];
   rows.sort((a, b) => tabOrder.indexOf(a.tab) - tabOrder.indexOf(b.tab) || a.name.localeCompare(b.name));
   const notes = [
     'Weather station readings come from the National Weather Service. We read the last few reports for each station, because the "latest" report drops any value that failed a quality check.',

@@ -59,7 +59,7 @@ import { SPC_CONVECTIVE_OUTLOOK_DEF } from '@/lib/mountain-weather/readers/spc-c
  * the same cache entries the tabs filled.
  */
 
-export type PageSourceTab = 'forecast' | 'live' | 'snow' | 'maps' | 'more';
+export type PageSourceTab = 'forecast' | 'live' | 'snow' | 'radar' | 'more';
 
 export type PageSourceRow = {
   key: string;
@@ -272,13 +272,13 @@ export async function readPageSources(
     fixed('snow', 'lsr', 'Recent snowfall reports', 'Local Storm Reports (LSR)', lsrDef.org, snow.lsrSnow.length > 0, lsrDef.url),
   );
 
-  // Maps tab
+  // Radar tab
   rows.push(
-    fixed('maps', 'radar', 'Radar', 'NWS RIDGE loops', NWS_RIDGE_NE_MOSAIC_DEF.org, Boolean(maps.radarMosaic || maps.radarSite), NWS_RIDGE_NE_MOSAIC_DEF.url),
-    fixed('maps', 'satellite', 'Satellite and lightning', 'GOES-19 GeoColor and GLM', GOES19_NE_GEOCOLOR_DEF.org, Boolean(maps.goesColor || maps.goesGlm), GOES19_NE_GEOCOLOR_DEF.url),
+    fixed('radar', 'radar', 'Radar', 'NWS RIDGE loops', NWS_RIDGE_NE_MOSAIC_DEF.org, Boolean(maps.radarMosaic || maps.radarSite), NWS_RIDGE_NE_MOSAIC_DEF.url),
+    fixed('radar', 'satellite', 'Satellite and lightning', 'GOES-19 GeoColor and GLM', GOES19_NE_GEOCOLOR_DEF.org, Boolean(maps.goesColor || maps.goesGlm), GOES19_NE_GEOCOLOR_DEF.url),
   );
-  rows.push(fromResult('maps', 'alerts', 'Weather alerts', 'Active alerts', NWS_ALERTS_ACTIVE_NE_DEF.org, maps.alerts, NWS_ALERTS_ACTIVE_NE_DEF.url));
-  rows.push(fixed('maps', 'spc', 'Thunderstorm outlooks', 'SPC convective outlooks', SPC_CONVECTIVE_OUTLOOK_DEF.org, maps.spcImages.length > 0, SPC_CONVECTIVE_OUTLOOK_DEF.url));
+  rows.push(fromResult('radar', 'alerts', 'Weather alerts', 'Active alerts', NWS_ALERTS_ACTIVE_NE_DEF.org, maps.alerts, NWS_ALERTS_ACTIVE_NE_DEF.url));
+  rows.push(fixed('radar', 'spc', 'Thunderstorm outlooks', 'SPC convective outlooks', SPC_CONVECTIVE_OUTLOOK_DEF.org, maps.spcImages.length > 0, SPC_CONVECTIVE_OUTLOOK_DEF.url));
 
   // More tab
   rows.push(fromResult('more', 'usno', 'Sun and moon', 'Sun and moon data (RSTT)', USNO_RSTT_ONEDAY_DEF.org, sky.bundle, USNO_RSTT_ONEDAY_DEF.url));

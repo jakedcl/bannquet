@@ -7,7 +7,7 @@ const TAB_LABEL: Record<PageSourceTab, string> = {
   forecast: 'Forecast tab',
   live: 'Live tab',
   snow: 'Snow tab',
-  maps: 'Maps tab',
+  radar: 'Radar tab',
   more: 'More tab',
 };
 
