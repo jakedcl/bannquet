@@ -1,0 +1,25 @@
+{
+  "verifiedAt": "2026-12-02",
+  "api": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/{id}/sensors.json and datagetter date=latest",
+  "metStations": [
+    {
+      "id": "8530973",
+      "name": "Robbins Reef",
+      "lat": 40.658375,
+      "lon": -74.06473,
+      "datagetterProducts": ["wind", "air_temperature", "air_pressure"]
+    },
+    {
+      "id": "8519532",
+      "name": "Mariners Harbor",
+      "lat": 40.6383,
+      "lon": -74.16,
+      "datagetterProducts": ["wind"],
+      "notReportedProducts": ["air_temperature", "air_pressure"]
+    }
+  ],
+  "waterLevelStations": [
+    { "id": "8518750", "name": "The Battery", "lat": 40.7006, "lon": -74.0142, "datum": "MLLW" },
+    { "id": "8531680", "name": "Sandy Hook", "lat": 40.4669, "lon": -74.0094, "datum": "MLLW" }
+  ]
+}

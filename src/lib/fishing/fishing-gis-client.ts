@@ -20,6 +20,7 @@ const SOURCE_RANK: Record<FishingGisSourceId, number> = {
   ri: 7,
   me: 8,
   coops: 9,
+  'coops-harbor': 9,
   'usgs-extra': 10,
 };
 
