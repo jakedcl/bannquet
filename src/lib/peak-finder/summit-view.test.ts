@@ -1,93 +1,16 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { inflateSync } from 'node:zlib';
 import test from 'node:test';
 import { DEFAULT_HFOV_DEG, RAY_STEP_DEG } from './constants';
 import { labelsInView, legacyLabelsInView } from './label-placement';
 import { bearingDeg, distanceM, wrap180 } from './geo';
 import type { Peak } from './peaks';
 import { angleBefore, castSkyline, rayAt, skylineAngle, skylineDistance, viewProfile } from './skyline';
-import { sampleHeight, terrainTiles, terrariumHeight } from './tiles';
-
-const SUMMIT_TILE_FIXTURES = path.join(fileURLToPath(new URL('.', import.meta.url)), 'fixtures/summit-view-tiles');
+import { loadSummitViewGrids, sampleHeight } from './summit-view-fixture';
 import { burialM, eyeHeightM, raiseSummit, visiblePeaks } from './visibility';
 
 type ListedPeak = Peak & { elevationM: number };
-
-function paeth(left: number, up: number, upLeft: number): number {
-  const guess = left + up - upLeft;
-  const leftDiff = Math.abs(guess - left);
-  const upDiff = Math.abs(guess - up);
-  const diagDiff = Math.abs(guess - upLeft);
-  if (leftDiff <= upDiff && leftDiff <= diagDiff) return left;
-  if (upDiff <= diagDiff) return up;
-  return upLeft;
-}
-
-function decodeTerrariumPng(buf: Buffer): Float32Array {
-  let offset = 8;
-  let width = 0;
-  let height = 0;
-  let colorType = 2;
-  const parts: Buffer[] = [];
-  while (offset + 8 <= buf.length) {
-    const length = buf.readUInt32BE(offset);
-    const type = buf.toString('ascii', offset + 4, offset + 8);
-    const data = buf.subarray(offset + 8, offset + 8 + length);
-    if (type === 'IHDR') {
-      width = data.readUInt32BE(0);
-      height = data.readUInt32BE(4);
-      colorType = data[9];
-      if (data[8] !== 8 || (colorType !== 2 && colorType !== 6)) throw new Error(`Unexpected terrain PNG ${data[8]}/${colorType}`);
-    } else if (type === 'IDAT') parts.push(Buffer.from(data));
-    else if (type === 'IEND') break;
-    offset += 12 + length;
-  }
-  const inflated = inflateSync(Buffer.concat(parts));
-  const channels = colorType === 6 ? 4 : 3;
-  const stride = width * channels;
-  const raw = Buffer.alloc(height * stride);
-  let src = 0;
-  for (let y = 0; y < height; y += 1) {
-    const filter = inflated[src];
-    src += 1;
-    const row = y * stride;
-    for (let x = 0; x < stride; x += 1) {
-      const byte = inflated[src];
-      src += 1;
-      const left = x >= channels ? raw[row + x - channels] : 0;
-      const up = y > 0 ? raw[row - stride + x] : 0;
-      const upLeft = y > 0 && x >= channels ? raw[row - stride + x - channels] : 0;
-      let value = byte;
-      if (filter === 1) value = (byte + left) & 255;
-      else if (filter === 2) value = (byte + up) & 255;
-      else if (filter === 3) value = (byte + Math.floor((left + up) / 2)) & 255;
-      else if (filter === 4) value = (byte + paeth(left, up, upLeft)) & 255;
-      else if (filter !== 0) throw new Error(`PNG filter ${filter}`);
-      raw[row + x] = value;
-    }
-  }
-  const heights = new Float32Array(width * height);
-  for (let i = 0; i < heights.length; i += 1) {
-    const pixel = i * channels;
-    heights[i] = terrariumHeight(raw[pixel], raw[pixel + 1], raw[pixel + 2]);
-  }
-  return heights;
-}
-
-async function loadGrids(lat: number, lng: number): Promise<Map<string, Float32Array>> {
-  const grids = new Map<string, Float32Array>();
-  for (const tile of terrainTiles(lat, lng)) {
-    const file = path.join(SUMMIT_TILE_FIXTURES, `${tile.z}-${tile.x}-${tile.y}.png`);
-    if (!existsSync(file)) {
-      throw new Error(`Missing summit-view tile fixture ${tile.z}/${tile.x}/${tile.y} (${file})`);
-    }
-    grids.set(`${tile.z}/${tile.x}/${tile.y}`, decodeTerrariumPng(readFileSync(file)));
-  }
-  return grids;
-}
 
 function readPeaks(file: URL): ListedPeak[] {
   const data = JSON.parse(readFileSync(fileURLToPath(file), 'utf8')) as { peaks: { name: string; lat: number; lng: number; elevationFt: number }[] };
@@ -197,7 +120,7 @@ const MARCY_SEES = [
 test('from Marcy, the High Peaks in view are labeled and Couchsachraga stays hidden', async () => {
   const peaks = readPeaks(new URL('../../../config/challenges/adk46.json', import.meta.url));
   const others = peaks.filter((peak) => peak.name !== 'Mount Marcy');
-  const { visible, hidden, eyeM } = report(MARCY_SUMMIT, others, await loadGrids(MARCY_SUMMIT.lat, MARCY_SUMMIT.lng));
+  const { visible, hidden, eyeM } = report(MARCY_SUMMIT, others, loadSummitViewGrids(MARCY_SUMMIT.lat, MARCY_SUMMIT.lng));
   const names = new Set(visible.map((peak) => peak.name));
   const missing = MARCY_SEES.filter((name) => !names.has(name));
   const hiddenText = hidden.map((peak) => `${peak.name} ${Math.round(peak.buried)}m`).join(', ');
@@ -207,7 +130,7 @@ test('from Marcy, the High Peaks in view are labeled and Couchsachraga stays hid
 });
 
 test('from Mount Colden, Marcy\'s ridgeline shapes the skyline toward Marcy', async () => {
-  const grids = await loadGrids(COLDEN_SUMMIT.lat, COLDEN_SUMMIT.lng);
+  const grids = loadSummitViewGrids(COLDEN_SUMMIT.lat, COLDEN_SUMMIT.lng);
   const sample = (lat: number, lng: number, metres: number) => sampleHeight(grids, lat, lng, metres);
   const eyeM = eyeHeightM(COLDEN_SUMMIT.lat, COLDEN_SUMMIT.lng, (lat, lng) => sample(lat, lng, 0));
   const skyline = castSkyline(
@@ -236,9 +159,9 @@ test('from Mount Colden, Marcy\'s ridgeline shapes the skyline toward Marcy', as
 
 test('front ridges are drawn and labeled at default zoom from Marcy and Lower Ausable Lake', async () => {
   const peaks = readPeaks(new URL('../../../config/challenges/adk46.json', import.meta.url));
-  const marcy = await loadGrids(MARCY_SUMMIT.lat, MARCY_SUMMIT.lng);
+  const marcy = loadSummitViewGrids(MARCY_SUMMIT.lat, MARCY_SUMMIT.lng);
   assertFrontRidgeView(MARCY_SUMMIT, peaks.filter((peak) => peak.name !== 'Mount Marcy'), marcy, ['Gray Peak', 'Mount Colden', 'Algonquin Peak']);
-  const ausable = await loadGrids(LOWER_AUSABLE.lat, LOWER_AUSABLE.lng);
+  const ausable = loadSummitViewGrids(LOWER_AUSABLE.lat, LOWER_AUSABLE.lng);
   assertFrontRidgeView(LOWER_AUSABLE, peaks, ausable, ['Mount Haystack', 'Basin Mountain', 'Mount Marcy']);
 });
 
@@ -248,7 +171,7 @@ const PHONE_HEIGHT = 700;
 
 test('Mount Colden phone view declutters overlapping labels but keeps Marcy', async () => {
   const peaks = readPeaks(new URL('../../../config/challenges/adk46.json', import.meta.url));
-  const grids = await loadGrids(COLDEN_SUMMIT.lat, COLDEN_SUMMIT.lng);
+  const grids = loadSummitViewGrids(COLDEN_SUMMIT.lat, COLDEN_SUMMIT.lng);
   const sample = (lat: number, lng: number, metres: number) => sampleHeight(grids, lat, lng, metres);
   const eyeM = eyeHeightM(COLDEN_SUMMIT.lat, COLDEN_SUMMIT.lng, (lat, lng) => sample(lat, lng, 0));
   const skyline = castSkyline(
@@ -303,7 +226,7 @@ test('Mount Colden phone view declutters overlapping labels but keeps Marcy', as
 
 test('from Keene Valley valley floor, labels stay sparse without hiding major summits in view', async () => {
   const peaks = readPeaks(new URL('../../../config/challenges/adk46.json', import.meta.url));
-  const grids = await loadGrids(KEENE_VALLEY.lat, KEENE_VALLEY.lng);
+  const grids = loadSummitViewGrids(KEENE_VALLEY.lat, KEENE_VALLEY.lng);
   const sample = (lat: number, lng: number, metres: number) => sampleHeight(grids, lat, lng, metres);
   const eyeM = eyeHeightM(KEENE_VALLEY.lat, KEENE_VALLEY.lng, (lat, lng) => sample(lat, lng, 0));
   const skyline = castSkyline(
@@ -327,7 +250,7 @@ test('from Keene Valley valley floor, labels stay sparse without hiding major su
 test('from Mount Washington, the neighboring Presidential summits are labeled', async () => {
   const peaks = readPeaks(new URL('../../../config/challenges/nh48.json', import.meta.url));
   const want = ['Mount Adams', 'Mount Jefferson', 'Mount Madison', 'Mount Monroe'];
-  const { visible, hidden } = report(WASHINGTON, peaks.filter((peak) => peak.name !== 'Mount Washington'), await loadGrids(WASHINGTON.lat, WASHINGTON.lng));
+  const { visible, hidden } = report(WASHINGTON, peaks.filter((peak) => peak.name !== 'Mount Washington'), loadSummitViewGrids(WASHINGTON.lat, WASHINGTON.lng));
   const names = new Set(visible.map((peak) => peak.name));
   const missing = want.filter((name) => !names.has(name));
   assert.equal(missing.length, 0, `missing ${missing.join(', ')}; hidden ${hidden.map((peak) => peak.name).join(', ')}`);
