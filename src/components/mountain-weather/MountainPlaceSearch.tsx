@@ -35,7 +35,7 @@ export function MountainPlaceSearch({
   return (
     <div className="panel bg-surface px-4 py-3">
       <label className="block text-sm font-bold uppercase tracking-wide" htmlFor="mw-place-search">
-        Find a mountain
+        Find a place
       </label>
       <input
         id="mw-place-search"

@@ -15,7 +15,7 @@ import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 import {
   WEATHER_EXPLORE_MAP_LABEL,
-  WEATHER_MAPS_HUB_LABEL,
+  WEATHER_RADAR_LABEL,
   WEATHER_STATE_LINKS,
 } from '@/lib/sections';
 
@@ -92,8 +92,8 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
               subtitle="Chance of snow, snow cover and avalanche forecasts"
             />
             <ListRow
-              href="/weather/maps"
-              title={WEATHER_MAPS_HUB_LABEL}
+              href="/weather/radar"
+              title={WEATHER_RADAR_LABEL}
               subtitle="Radar, satellite, lightning, alerts and outlooks"
             />
           </ListGroup>

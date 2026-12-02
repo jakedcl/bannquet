@@ -93,7 +93,7 @@ function collectRoutes() {
     '/',
     '/weather',
     '/weather/conditions',
-    '/weather/maps',
+    '/weather/radar',
     '/weather/snow',
     '/weather/snow/avalanche',
     ...loadPlaces(),

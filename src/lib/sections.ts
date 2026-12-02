@@ -64,8 +64,8 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
   ...COMMUNITY_LINKS,
 ];
 
-/** User-facing label for `/weather/maps` (not the site Map at `/map` or a place Maps tab). */
-export const WEATHER_MAPS_HUB_LABEL = 'Radar and outlooks';
+/** User-facing label for `/weather/radar` (not the site Map at `/map` or a place Maps tab). */
+export const WEATHER_RADAR_LABEL = 'Radar';
 
 /** Interactive Northeast weather layers at `/map/weather`. */
 export const WEATHER_EXPLORE_MAP_LABEL = 'Weather map';
@@ -178,7 +178,7 @@ export const MENU_SECTIONS: MenuSection[] = [
       { href: '/weather/snow', label: 'Snow' },
       { href: '/weather/snow/avalanche', label: 'Avalanche' },
       { href: WEATHER_INTERACTIVE_MAP_HREF, label: WEATHER_EXPLORE_MAP_LABEL },
-      { href: '/weather/maps', label: WEATHER_MAPS_HUB_LABEL },
+      { href: '/weather/radar', label: WEATHER_RADAR_LABEL },
       ...WEATHER_STATE_LINKS,
     ],
   },
@@ -336,14 +336,14 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
   }
 
   if (
-    pathname === '/weather/maps'
+    pathname === '/weather/radar'
     || pathname === '/weather/snow'
     || pathname === '/weather/forecast'
     || pathname === '/weather/alerts'
   ) {
     const label =
-      pathname.endsWith('/maps')
-      ? WEATHER_MAPS_HUB_LABEL
+      pathname.endsWith('/radar')
+      ? WEATHER_RADAR_LABEL
       : pathname.endsWith('/forecast')
         ? 'Forecasts'
         : pathname.endsWith('/alerts')

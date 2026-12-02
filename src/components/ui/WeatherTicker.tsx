@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { stationPagePath } from '@/lib/mountain-weather/station-links';
 
 type WeatherStat = {
   label: string;
@@ -49,15 +50,16 @@ export default function WeatherTicker() {
 
   return (
     <section aria-label="Live conditions" className="panel panel-green">
-      <div className="flex items-center justify-between gap-3 px-3.5 pt-2.5">
-        <p className="eyebrow flex items-center gap-2 text-yellow">
+      <Link
+        href="/weather/stations"
+        className="ui-row-press flex min-h-11 items-center justify-between gap-3 px-3.5 pt-2.5 no-underline"
+      >
+        <span className="eyebrow flex items-center gap-2 text-yellow">
           <span className="animate-pulse motion-reduce:animate-none" aria-hidden="true">●</span>
           Live across the Northeast
-        </p>
-        <Link href="/weather/stations" className="caps -my-2 inline-flex min-h-11 items-center px-2 text-meta text-on-dark no-underline hover:underline">
-          All ›
-        </Link>
-      </div>
+        </span>
+        <span className="caps text-meta text-on-dark" aria-hidden="true">All ›</span>
+      </Link>
       {loading ? (
         <p className="animate-pulse px-3.5 pb-3 pt-2 text-caption font-bold uppercase text-on-dark/80">Loading conditions…</p>
       ) : error || stats.length === 0 ? (
@@ -70,11 +72,8 @@ export default function WeatherTicker() {
               stat.stationId ? stat.stationId : null,
               stat.ageMinutes != null ? `${stat.ageMinutes}m` : null,
             ].filter(Boolean).join(' · ');
-            return (
-              <li
-                key={`${stat.label}-${stat.location}`}
-                className="flex min-h-11 min-w-0 items-start justify-between gap-3 border-t border-on-dark/15 py-2.5 first:border-t-0"
-              >
+            const body = (
+              <>
                 <span className="min-w-0 flex-1">
                   <span className="caps block text-caption text-on-dark/90">{stat.label}</span>
                   <span className="mt-0.5 line-clamp-2 text-caption text-on-dark/70 [overflow-wrap:anywhere]">
@@ -82,6 +81,21 @@ export default function WeatherTicker() {
                   </span>
                 </span>
                 <span className="shrink-0 pt-0.5 text-heading font-bold tabular-nums text-yellow">{stat.value}</span>
+              </>
+            );
+            const rowClass = 'flex min-h-11 min-w-0 items-start justify-between gap-3 py-2.5';
+            return (
+              <li
+                key={`${stat.label}-${stat.location}`}
+                className="border-t border-on-dark/15 first:border-t-0"
+              >
+                {stat.stationId ? (
+                  <Link href={stationPagePath(stat.stationId)} className={`${rowClass} ui-row-press no-underline`}>
+                    {body}
+                  </Link>
+                ) : (
+                  <div className={rowClass}>{body}</div>
+                )}
               </li>
             );
           })}

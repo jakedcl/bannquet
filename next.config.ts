@@ -37,6 +37,7 @@ const nextConfig: NextConfig = {
       { source: "/conditions", destination: "/weather/stations", permanent: false },
       { source: "/weather/conditions", destination: "/weather/stations", permanent: true },
       { source: "/weather/extremes", destination: "/weather/stations", permanent: true },
+      { source: "/weather/maps", destination: "/weather/radar", permanent: true },
       { source: "/weather/credits", destination: "/weather/sources#weather-station-credits", permanent: true },
       { source: "/trips/new", destination: "/upload?kind=post", permanent: false },
       { source: "/trips/:path*", destination: "/posts", permanent: false },

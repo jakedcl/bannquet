@@ -1,10 +1,8 @@
 import Link from 'next/link';
 import PageWrapper from '@/components/ui/PageWrapper';
 import WeatherTicker from '@/components/ui/WeatherTicker';
-import { tagClass } from '@/components/hub/Button';
 import { Card } from '@/components/hub/Card';
 import { PageHero } from '@/components/hub/PageHero';
-import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { SmallPhotoImage } from '@/components/ui/SmallPhotoImage';
 import { HomeTiles } from '@/components/home/HomeTiles';
 import { WeatherGlanceList } from '@/components/weather/WeatherGlanceList';
@@ -14,9 +12,6 @@ import { getMountainPlace } from '@/lib/mountain-weather/places';
 import { hubGlanceFromBaseline, type HubGlance } from '@/lib/mountain-weather/hub-glance';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
-import { loadMapFeedPeek } from '@/lib/posts';
-import { getViewer } from '@/app/sign-in/actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,28 +35,20 @@ async function loadSummits(): Promise<HubGlance[]> {
   return rows.filter((row): row is HubGlance => row !== null);
 }
 
-/** Newest pins and routes, and the newest photos. Empty without a database. */
-async function loadLatest(viewerId: string | null) {
-  if (!isDatabaseConfigured()) return { feed: [], photos: [] as GalleryPhoto[] };
+/** The newest photos for the home strip. Empty without a database. */
+async function loadRecentPhotos(): Promise<GalleryPhoto[]> {
+  if (!isDatabaseConfigured()) return [];
   try {
-    const [peek, gallery] = await Promise.all([loadMapFeedPeek(8, viewerId), listGalleryPhotos({ handle: null, before: null })]);
-    const feed = peek.slice(0, 3).map((row) => ({
-      id: row.id,
-      href: row.href,
-      title: row.title,
-      who: row.who,
-      tag: row.kind === 'route' ? 'Route' : row.pinLabel && isPinKind(row.pinLabel) ? PIN_KIND_LABELS[row.pinLabel] : 'Pin',
-    }));
-    return { feed, photos: gallery.photos.slice(0, 3) };
+    const gallery = await listGalleryPhotos({ handle: null, before: null });
+    return gallery.photos.slice(0, 12);
   } catch {
-    return { feed: [], photos: [] as GalleryPhoto[] };
+    return [];
   }
 }
 
-/** Home: a hero, the two main tools, live conditions, summits, and short cuts to the map, fishing and photos. */
+/** Home: a hero, live conditions, summits, short cuts to the map and fishing, and recent photos. */
 export default async function HomePage() {
-  const viewer = await getViewer();
-  const [summits, latest] = await Promise.all([loadSummits(), loadLatest(viewer?.id ?? null)]);
+  const [summits, photos] = await Promise.all([loadSummits(), loadRecentPhotos()]);
 
   return (
     <PageWrapper>
@@ -75,30 +62,12 @@ export default async function HomePage() {
 
         <HomeTiles />
 
-        <Card title="Latest from the crew" action={<Link href="/map" className="-my-2 inline-flex min-h-11 items-center no-underline">Open map ›</Link>} padded={false}>
-          {latest.feed.length > 0 ? (
-            <ListGroup bare>
-              {latest.feed.map((item) => (
-                <ListRow
-                  key={`${item.tag}-${item.id}`}
-                  href={item.href}
-                  title={item.title}
-                  subtitle={item.who}
-                  trailing={<span className={tagClass('arrow')}>{item.tag}</span>}
-                />
-              ))}
-            </ListGroup>
-          ) : (
-            <p className="px-3.5 py-3 text-meta text-ink-2">Pins, routes and photos from the crew, on one map.</p>
-          )}
-        </Card>
-
-        {latest.photos.length > 0 ? (
+        {photos.length > 0 ? (
           <Card title="Recent photos" action={<Link href="/photos" className="-my-2 inline-flex min-h-11 items-center no-underline">Gallery ›</Link>}>
-            <div className="grid grid-cols-3 gap-2">
-              {latest.photos.map((photo) => (
-                <Link key={photo.id} href={`/photos/${photo.id}`} className="panel block aspect-square !border-2">
-                  <SmallPhotoImage url={photo.url} thumbUrl={photo.thumbUrl} alt={photo.caption ?? 'Photo'} width={240} height={240} className="h-full w-full object-cover" />
+            <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
+              {photos.map((photo) => (
+                <Link key={photo.id} href={`/photos/${photo.id}`} className="panel block aspect-square">
+                  <SmallPhotoImage url={photo.url} thumbUrl={photo.thumbUrl} alt={photo.caption ?? 'Photo'} width={160} height={160} className="h-full w-full object-cover" />
                 </Link>
               ))}
             </div>
