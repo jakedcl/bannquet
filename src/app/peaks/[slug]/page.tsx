@@ -13,6 +13,8 @@ import { isDatabaseConfigured } from '@/db';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
 import { PeakFinderLink } from '@/components/peaks/PeakFinderLink';
+import { PeakCrossLinks } from '@/components/cross-links/DerivedNearbyCard';
+import { communityMapHref, derivedNearestWeatherPlace } from '@/lib/pin-derived-near';
 
 // Dynamic because it reads the viewer's cookie; the visitor list itself is cached (listPeakVisitors).
 export const dynamic = 'force-dynamic';
@@ -54,6 +56,9 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
     }
   }
 
+  const weatherPlace = derivedNearestWeatherPlace(peak.lat, peak.lng);
+  const mapHref = communityMapHref(peak.lng, peak.lat);
+
   const canMark = Boolean(!error && viewerCanContribute(viewer));
   const mine = (viewer && people.find((person) => person.userId === viewer.id)?.count) || 0;
   const visitors = [...people].sort((a, b) => a.name.localeCompare(b.name));
@@ -77,6 +82,8 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
         ) : null}
 
         <PeakFinderLink subtitle="See this peak and the others around you through your phone camera" />
+
+        <PeakCrossLinks weatherPlace={weatherPlace} mapHref={mapHref} />
 
         <Card title="Who has been here">
           {visitors.length === 0 ? (

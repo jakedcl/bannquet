@@ -18,6 +18,10 @@ import { loadMapDataNear } from '@/lib/posts';
 import { formatTripDate } from '@/lib/utils';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
+import { MentionedInPosts } from '@/components/cross-links/MentionedInPosts';
+import { DerivedNearbyCard } from '@/components/cross-links/DerivedNearbyCard';
+import { derivedCatalogLink } from '@/lib/pin-derived-near';
+import { listPostsMentioning } from '@/lib/post-attachments';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,7 +76,11 @@ export default async function PinPage({
     actorId: viewer.id,
     ownerId: pin.createdBy,
   }));
-  const data = await loadMapDataNear(viewer?.id ?? null, { lng: pin.lng, lat: pin.lat });
+  const [data, mentioned, nearby] = await Promise.all([
+    loadMapDataNear(viewer?.id ?? null, { lng: pin.lng, lat: pin.lat }),
+    listPostsMentioning('pin', pin.id).catch(() => []),
+    Promise.resolve(derivedCatalogLink(pin.lat, pin.lng)),
+  ]);
   const activity = pin.activity && isActivity(pin.activity) ? ACTIVITY_META[pin.activity].label : null;
   const category = isPinKind(pin.kind) ? PIN_KIND_LABELS[pin.kind] : 'Other';
 
@@ -115,6 +123,8 @@ export default async function PinPage({
             <Button href={`/map/community?pin=${pin.id}`} kind="brown">Open on the map</Button>
           </div>
         </Card>
+        {nearby ? <DerivedNearbyCard link={nearby} /> : null}
+        <MentionedInPosts posts={mentioned} />
         <div className="panel h-80 min-h-[420px] overflow-hidden bg-white">
           <MapCanvas
             points={data.points}

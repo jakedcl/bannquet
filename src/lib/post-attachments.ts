@@ -163,3 +163,66 @@ export async function attachToNewPost(
 ): Promise<void> {
   await insertAttachments(tx, postId, attachments);
 }
+
+export type PostMentionSummary = {
+  id: string;
+  title: string;
+  createdAt: string;
+  authorName: string | null;
+  authorHandle: string | null;
+};
+
+/** Posts that attached this pin, route, or photo (join tables only; no schema change). */
+export async function listPostsMentioning(
+  kind: AttachKind,
+  entityId: string,
+  limit = 20,
+): Promise<PostMentionSummary[]> {
+  const capped = Math.max(1, Math.min(limit, 40));
+  const result = kind === 'pin'
+    ? await getDb().execute(sql`
+        select p.id::text as id, p.title, p.created_at::text as created_at,
+          coalesce(nullif(u.display_name, ''), nullif(u.handle, ''), 'Friend') as author_name,
+          u.handle as author_handle
+        from post_pins pp
+        join posts p on p.id = pp.post_id
+        left join users u on u.id = p.created_by
+        where pp.pin_id = ${entityId}::uuid
+        order by p.created_at desc
+        limit ${capped}
+      `)
+    : kind === 'route'
+      ? await getDb().execute(sql`
+          select p.id::text as id, p.title, p.created_at::text as created_at,
+            coalesce(nullif(u.display_name, ''), nullif(u.handle, ''), 'Friend') as author_name,
+            u.handle as author_handle
+          from post_routes pr
+          join posts p on p.id = pr.post_id
+          left join users u on u.id = p.created_by
+          where pr.track_id = ${entityId}::uuid
+          order by p.created_at desc
+          limit ${capped}
+        `)
+      : await getDb().execute(sql`
+          select p.id::text as id, p.title, p.created_at::text as created_at,
+            coalesce(nullif(u.display_name, ''), nullif(u.handle, ''), 'Friend') as author_name,
+            u.handle as author_handle
+          from post_photos pp
+          join posts p on p.id = pp.post_id
+          left join users u on u.id = p.created_by
+          where pp.photo_id = ${entityId}::uuid
+          order by p.created_at desc
+          limit ${capped}
+        `);
+  return asRows(result).flatMap((row) => {
+    const id = text(row.id);
+    if (!id) return [];
+    return [{
+      id,
+      title: text(row.title) ?? 'Post',
+      createdAt: text(row.created_at) ?? '',
+      authorName: text(row.author_name),
+      authorHandle: text(row.author_handle),
+    }];
+  });
+}

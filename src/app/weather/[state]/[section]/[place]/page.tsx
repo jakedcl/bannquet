@@ -58,6 +58,8 @@ import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { USNO_API_TWILIGHT_NOTE } from '@/lib/mountain-weather/read-place-sky';
 import { formatClock12 } from '@/lib/mountain-weather/format-display';
 import { ForecastTabIntro } from '@/components/mountain-weather/ForecastPanel';
+import { DerivedPeakLinksCard } from '@/components/cross-links/DerivedNearbyCard';
+import { peaksNearPoint } from '@/lib/pin-derived-near';
 
 export const dynamic = 'force-dynamic';
 
@@ -121,6 +123,7 @@ export default async function MountainPlacePage({
   const avg = tab === 'snow' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
   const snow = tab === 'snow' ? readPlaceSnow(place) : skip;
   const maps = tab === 'maps' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
+  const nearbyPeaks = peaksNearPoint(place.lat, place.lng);
 
   return (
     <PageWrapper leaf={place.name}>
@@ -143,6 +146,9 @@ export default async function MountainPlacePage({
             href: tabHref(t.id),
           }))}
         />
+        {nearbyPeaks.length > 0 ? (
+          <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} />
+        ) : null}
         <Stream label="Weather alerts" data={baseline}>
           {(baseline) =>
             baseline.data?.hazards?.length ? <WeatherHazardsHeader hazards={baseline.data.hazards} /> : null
