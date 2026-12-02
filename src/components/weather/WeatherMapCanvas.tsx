@@ -3,6 +3,14 @@
 import { useEffect, useRef } from 'react';
 import { canUseWebGl2 } from '@/lib/map-webgl';
 import { MAP_CENTER, NEUTRAL_PIN_COLOR, NORTHEAST_VIEW_BOUNDS, OPENFREEMAP_STYLE_URL, ESRI_WORLD_IMAGERY_TILES, type BasemapId } from '@/lib/map';
+import {
+  WEATHER_MAP_AVALANCHE_FILL,
+  WEATHER_MAP_AVALANCHE_LINE,
+  WEATHER_MAP_OVERLAY_FILLS,
+  WEATHER_MAP_PIN_COLORS,
+  WEATHER_MAP_STROKE_CLUSTER,
+  WEATHER_MAP_STROKE_LIGHT,
+} from '@/lib/map-object/weather-map-paint';
 import { hybridBasemapWithoutLabels, topoRasterOnlyStyle, usgsRasterOnlyStyle } from '@/lib/map-style';
 import { hasMapLocation, pointFromGeometry } from '@/lib/map-object/location';
 import { objectMatchesWeatherLegend } from '@/lib/map-object/weather-legend';
@@ -18,19 +26,6 @@ const CLUSTER_MAX_ZOOM = 12;
 const CLUSTER_RADIUS = 40;
 
 type GeoLayers = Partial<Record<MapLegendGroupId, GeoJSON.FeatureCollection>>;
-
-const PIN_COLORS: Record<string, string> = {
-  'weather-place': '#8b4513',
-  'weather-forecast': '#5c3a1e',
-  'weather-station': '#444444',
-  'weather-webcam': '#2d5016',
-  'weather-snow': '#1a6b8a',
-  'weather-observation': '#4a7c2a',
-  'weather-lsr': '#6a8a9a',
-  'weather-aqi': '#7a6a5a',
-  'weather-drought': '#8a6a4a',
-  'weather-avg': '#9a4a2a',
-};
 
 function featuresForObjects(objects: MapObject[], enabled: ReadonlySet<MapLegendGroupId>): GeoJSON.Feature[] {
   return objects.flatMap((object) => {
@@ -48,7 +43,7 @@ function featuresForObjects(objects: MapObject[], enabled: ReadonlySet<MapLegend
         name: object.name,
         href: object.link,
         detail: object.status ?? '',
-        color: PIN_COLORS[object.type] ?? NEUTRAL_PIN_COLOR,
+        color: WEATHER_MAP_PIN_COLORS[object.type] ?? NEUTRAL_PIN_COLOR,
       },
     }];
   });
@@ -138,7 +133,7 @@ export function WeatherMapCanvas({
           'circle-color': NEUTRAL_PIN_COLOR,
           'circle-radius': ['step', ['get', 'point_count'], 14, 25, 18, 80, 22],
           'circle-stroke-width': 1,
-          'circle-stroke-color': '#fff',
+          'circle-stroke-color': WEATHER_MAP_STROKE_CLUSTER,
         },
       });
       map.addLayer({
@@ -150,7 +145,7 @@ export function WeatherMapCanvas({
           'circle-color': ['get', 'color'],
           'circle-radius': 6,
           'circle-stroke-width': 1,
-          'circle-stroke-color': '#ffffff',
+          'circle-stroke-color': WEATHER_MAP_STROKE_LIGHT,
         },
       });
       map.addSource('wm-avalanche', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
@@ -158,18 +153,18 @@ export function WeatherMapCanvas({
         id: 'wm-avalanche-fill',
         type: 'fill',
         source: 'wm-avalanche',
-        paint: { 'fill-color': '#9a4a2a', 'fill-opacity': 0.2 },
+        paint: { 'fill-color': WEATHER_MAP_AVALANCHE_FILL, 'fill-opacity': 0.2 },
       });
       map.addLayer({
         id: 'wm-avalanche-line',
         type: 'line',
         source: 'wm-avalanche',
-        paint: { 'line-color': '#5c3a1e', 'line-width': 2 },
+        paint: { 'line-color': WEATHER_MAP_AVALANCHE_LINE, 'line-width': 2 },
       });
       for (const [id, color] of [
-        ['wm-alerts', '#c45c26'],
-        ['wm-zones', '#6a7a8a'],
-        ['wm-spc', '#8a4a6a'],
+        ['wm-alerts', WEATHER_MAP_OVERLAY_FILLS.alerts],
+        ['wm-zones', WEATHER_MAP_OVERLAY_FILLS.zones],
+        ['wm-spc', WEATHER_MAP_OVERLAY_FILLS.spc],
       ] as const) {
         map.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
         map.addLayer({

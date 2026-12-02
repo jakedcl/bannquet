@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import test from 'node:test';
@@ -8,7 +9,9 @@ import { labelsInView, legacyLabelsInView } from './label-placement';
 import { bearingDeg, distanceM, wrap180 } from './geo';
 import type { Peak } from './peaks';
 import { angleBefore, castSkyline, rayAt, skylineAngle, skylineDistance, viewProfile } from './skyline';
-import { sampleHeight, terrainTiles, terrariumHeight, terrariumUrl, type TileId } from './tiles';
+import { sampleHeight, terrainTiles, terrariumHeight } from './tiles';
+
+const SUMMIT_TILE_FIXTURES = path.join(fileURLToPath(new URL('.', import.meta.url)), 'fixtures/summit-view-tiles');
 import { burialM, eyeHeightM, raiseSummit, visiblePeaks } from './visibility';
 
 type ListedPeak = Peak & { elevationM: number };
@@ -75,26 +78,14 @@ function decodeTerrariumPng(buf: Buffer): Float32Array {
 }
 
 async function loadGrids(lat: number, lng: number): Promise<Map<string, Float32Array>> {
-  const cache = '/tmp/pf-summit-tiles';
-  mkdirSync(cache, { recursive: true });
   const grids = new Map<string, Float32Array>();
-  const tiles = terrainTiles(lat, lng);
-  let cursor = 0;
-  async function worker() {
-    while (cursor < tiles.length) {
-      const index = cursor;
-      cursor += 1;
-      const tile: TileId = tiles[index];
-      const file = `${cache}/${tile.z}-${tile.x}-${tile.y}.png`;
-      if (!existsSync(file)) {
-        const response = await fetch(terrariumUrl(tile));
-        if (!response.ok) throw new Error(`Tile ${tile.z}/${tile.x}/${tile.y} failed`);
-        writeFileSync(file, Buffer.from(await response.arrayBuffer()));
-      }
-      grids.set(`${tile.z}/${tile.x}/${tile.y}`, decodeTerrariumPng(readFileSync(file)));
+  for (const tile of terrainTiles(lat, lng)) {
+    const file = path.join(SUMMIT_TILE_FIXTURES, `${tile.z}-${tile.x}-${tile.y}.png`);
+    if (!existsSync(file)) {
+      throw new Error(`Missing summit-view tile fixture ${tile.z}/${tile.x}/${tile.y} (${file})`);
     }
+    grids.set(`${tile.z}/${tile.x}/${tile.y}`, decodeTerrariumPng(readFileSync(file)));
   }
-  await Promise.all(Array.from({ length: 6 }, () => worker()));
   return grids;
 }
 

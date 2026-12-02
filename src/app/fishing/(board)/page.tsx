@@ -100,7 +100,7 @@ export default async function FishingPage({
   if (windResult.status === 'rejected') console.error('Fishing hub wind did not load');
 
   let gauges: GaugeView[] = [];
-  let gaugesUnavailable = gaugeResult.status !== 'fulfilled';
+  const gaugesUnavailable = gaugeResult.status !== 'fulfilled';
   if (gaugeResult.status === 'fulfilled') {
     gauges = gaugeResult.value;
   } else {
