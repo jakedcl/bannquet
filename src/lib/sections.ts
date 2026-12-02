@@ -7,7 +7,7 @@ import {
   type MountainStateCode,
 } from '@/lib/mountain-weather/places';
 import { mountainStateSlug, mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { MAP_MENU_LINKS } from '@/lib/maps/map-types';
+import { MAP_MENU_LINKS, WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 import { REGION_OPTIONS } from '@/lib/regions';
 
 export type NavLink = {
@@ -38,6 +38,26 @@ export const COMMUNITY_LINKS: NavLink[] = [
   { href: '/peaks', label: 'Peaks' },
 ];
 
+/** Desktop header and site footer main destinations. */
+export const HEADER_NAV_LINKS: NavLink[] = [
+  { href: '/weather', label: 'Weather' },
+  { href: '/map', label: 'Map' },
+  { href: '/fishing', label: 'Fishing' },
+  { href: '/community', label: 'Community' },
+];
+
+export const FOOTER_NAV_LINKS: NavLink[] = [
+  { href: '/weather', label: 'Weather' },
+  { href: '/map', label: 'Maps' },
+  { href: '/fishing', label: 'Fishing' },
+  { href: '/community', label: 'Community' },
+  { href: '/peaks', label: 'Peaks' },
+  { href: PEAK_FINDER_LINK.href, label: 'Peak Finder' },
+  { href: '/chat', label: 'Chat' },
+  { href: '/members', label: 'Members' },
+  { href: '/photos', label: 'Photos' },
+];
+
 /** Desktop community menu: section home first, then sub-pages. */
 export const COMMUNITY_MENU_LINKS: NavLink[] = [
   { href: '/community', label: 'Community' },
@@ -45,10 +65,15 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 ];
 
 /** User-facing label for `/weather/maps` (not the site Map at `/map` or a place Maps tab). */
-export const WEATHER_MAPS_HUB_LABEL = 'Weather maps';
+export const WEATHER_MAPS_HUB_LABEL = 'Radar and outlooks';
 
 /** Interactive Northeast weather layers at `/map/weather`. */
 export const WEATHER_EXPLORE_MAP_LABEL = 'Weather map';
+
+export const WEATHER_STATE_LINKS: NavLink[] = REGION_OPTIONS.map((option) => ({
+  href: mountainWeatherPath(option.code as MountainStateCode),
+  label: option.label,
+}));
 
 export const WEATHER_LINKS: NavLink[] = [
   { href: '/weather/places', label: 'Places' },
@@ -57,10 +82,7 @@ export const WEATHER_LINKS: NavLink[] = [
   { href: '/weather/sources', label: 'Sources' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
-  ...REGION_OPTIONS.map((option) => ({
-    href: mountainWeatherPath(option.code as MountainStateCode),
-    label: option.label,
-  })),
+  ...WEATHER_STATE_LINKS,
 ];
 
 /** Desktop weather menu: dashboard and stations first, then state sub-pages. */
@@ -72,10 +94,7 @@ export const WEATHER_MENU_LINKS: NavLink[] = [
   { href: '/weather/sources', label: 'Sources' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
-  ...REGION_OPTIONS.map((option) => ({
-    href: mountainWeatherPath(option.code as MountainStateCode),
-    label: option.label,
-  })),
+  ...WEATHER_STATE_LINKS,
 ];
 
 export const UPLOAD_LINKS: NavLink[] = [
@@ -158,12 +177,9 @@ export const MENU_SECTIONS: MenuSection[] = [
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
       { href: '/weather/snow/avalanche', label: 'Avalanche' },
-      { href: '/map/weather', label: WEATHER_EXPLORE_MAP_LABEL },
+      { href: WEATHER_INTERACTIVE_MAP_HREF, label: WEATHER_EXPLORE_MAP_LABEL },
       { href: '/weather/maps', label: WEATHER_MAPS_HUB_LABEL },
-      ...REGION_OPTIONS.map((option) => ({
-        href: mountainWeatherPath(option.code as MountainStateCode),
-        label: option.label,
-      })),
+      ...WEATHER_STATE_LINKS,
     ],
   },
   { href: PEAK_FINDER_LINK.href, label: PEAK_FINDER_LINK.label, links: [] },
@@ -206,6 +222,9 @@ export const HOME_ACTIONS: HomeAction[] = [
   { id: 'map', href: '/map', label: 'Map', links: [] },
   { id: 'fishing', href: '/fishing', label: 'Fishing', links: FISHING_LINKS },
   { id: 'community', href: '/community', label: 'Community', links: COMMUNITY_LINKS },
+  { id: 'peaks', href: '/peaks', label: 'Peaks', links: [] },
+  { id: 'peak-finder', href: PEAK_FINDER_LINK.href, label: PEAK_FINDER_LINK.label, links: [] },
+  { id: 'chat', href: '/chat', label: 'Chat', links: [] },
 ];
 
 export type SectionMatch = {
@@ -280,12 +299,6 @@ export function settingsLinks(account: NavAccount): NavLink[] {
 export function settingsHref(account: NavAccount): string {
   if (account?.handle) return `/user/${account.handle}`;
   return '/account';
-}
-
-export function settingsSection(pathname: string, account: NavAccount): boolean {
-  if (!account) return false;
-  if (pathOn(pathname, '/settings') || pathOn(pathname, '/account') || pathOn(pathname, '/admin')) return true;
-  return ownProfile(pathname, account);
 }
 
 function named(href: string, label: string, leaf: string | null | undefined): Crumb {

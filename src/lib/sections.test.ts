@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   communitySection,
+  FOOTER_NAV_LINKS,
+  HEADER_NAV_LINKS,
   HOME_ACTIONS,
   linkOn,
   matchSection,
@@ -9,11 +11,16 @@ import {
   menuAccordionLinks,
   menuAccountLinks,
   pageTrail,
+  PEAK_FINDER_LINK,
   settingsHref,
   visibleLinks,
   settingsLinks,
+  WEATHER_EXPLORE_MAP_LABEL,
   WEATHER_MAPS_HUB_LABEL,
+  WEATHER_MENU_LINKS,
+  WEATHER_STATE_LINKS,
 } from './sections';
+import { WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 
 const nobody = null;
 
@@ -142,10 +149,24 @@ test('the home hero opens fishing the same way as the other parent sections', ()
     ['Weather', 'Fishing', 'Community'],
   );
   assert.deepEqual(HOME_ACTIONS.find((action) => action.id === 'map')?.links, []);
+  assert.equal(HOME_ACTIONS.find((action) => action.id === 'peaks')?.href, '/peaks');
+  assert.equal(HOME_ACTIONS.find((action) => action.id === 'chat')?.href, '/chat');
+  assert.equal(HOME_ACTIONS.find((action) => action.id === 'peak-finder')?.href, PEAK_FINDER_LINK.href);
   const community = HOME_ACTIONS.find((action) => action.id === 'community');
   assert.deepEqual(community?.links.map((link) => link.label), [
     'Posts', 'Photos', 'Chat', 'Members', 'Pins', 'Routes', 'Peaks',
   ]);
+});
+
+test('header and footer link lists reach the main hubs', () => {
+  assert.deepEqual(
+    HEADER_NAV_LINKS.map((link) => link.href),
+    ['/weather', '/map', '/fishing', '/community'],
+  );
+  const footerHrefs = FOOTER_NAV_LINKS.map((link) => link.href);
+  for (const href of ['/weather', '/map', '/fishing', '/community', '/peaks', PEAK_FINDER_LINK.href, '/chat', '/members', '/photos']) {
+    assert.ok(footerHrefs.includes(href), href);
+  }
 });
 
 test('grouped menu sections have titles and chips only, no subtitle line', () => {
@@ -224,6 +245,29 @@ test('fishing is its own section, outside community', () => {
   assert.equal(spot.parentHref, '/fishing/freshwater');
   assert.deepEqual(spot.crumbs?.map((crumb) => crumb.label), ['Fishing', 'Freshwater', 'Esopus Creek']);
   assert.deepEqual(pageTrail('/fishing/01362500', '', nobody).crumbs?.map((crumb) => crumb.label), ['Fishing', 'Freshwater', 'Gauge']);
+});
+
+test('weather map labels distinguish interactive map from radar hub', () => {
+  assert.equal(WEATHER_MAPS_HUB_LABEL, 'Radar and outlooks');
+  assert.equal(WEATHER_EXPLORE_MAP_LABEL, 'Weather map');
+  assert.notEqual(WEATHER_MAPS_HUB_LABEL, WEATHER_EXPLORE_MAP_LABEL);
+  const weatherMenu = MENU_SECTIONS.find((s) => s.href === '/weather');
+  assert.equal(
+    weatherMenu?.links.find((l) => l.href === '/weather/maps')?.label,
+    WEATHER_MAPS_HUB_LABEL,
+  );
+  assert.equal(
+    weatherMenu?.links.find((l) => l.href === WEATHER_INTERACTIVE_MAP_HREF)?.label,
+    WEATHER_EXPLORE_MAP_LABEL,
+  );
+});
+
+test('weather state hub chips match menu state links', () => {
+  assert.equal(WEATHER_STATE_LINKS.length, 4);
+  assert.deepEqual(WEATHER_STATE_LINKS.map((link) => link.label), ['NY', 'VT', 'NH', 'ME']);
+  for (const link of WEATHER_STATE_LINKS) {
+    assert.ok(WEATHER_MENU_LINKS.some((menu) => menu.href === link.href && menu.label === link.label));
+  }
 });
 
 test('weather sub-pages back up one level', () => {
