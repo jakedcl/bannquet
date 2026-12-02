@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  DERIVED_CROSS_LINK_MAX_M,
   DERIVED_NEAR_MAX_MI,
+  derivedCatalogLink,
   derivedNearPlaceName,
+  derivedNearestWeatherPlace,
   nearCatalogPoints,
+  peaksNearPoint,
   pinSourceBucket,
   pinSourceFacetLabel,
 } from './pin-derived-near';
+import { allPeaks } from '@/lib/challenges';
+import { allMountainPlaces } from '@/lib/mountain-weather/places';
 
 test('derivedNearPlaceName picks the closest catalog point within range', () => {
   const catalog = [
@@ -38,4 +44,32 @@ test('pin source bucket and labels', () => {
 
 test('radius constant is sensible', () => {
   assert.equal(DERIVED_NEAR_MAX_MI, 10);
+});
+
+test('derivedCatalogLink returns href for the nearest catalog entry', () => {
+  const marcy = allPeaks().find((p) => p.slug === 'adk46_marcy');
+  assert.ok(marcy);
+  const link = derivedCatalogLink(marcy!.lat, marcy!.lng, DERIVED_CROSS_LINK_MAX_M);
+  assert.ok(link);
+  assert.equal(link!.name, marcy!.name);
+  assert.equal(link!.href, `/peaks/${marcy!.slug}`);
+});
+
+test('derivedNearestWeatherPlace finds Mount Marcy weather place at the summit', () => {
+  const marcyPeak = allPeaks().find((p) => p.slug === 'adk46_marcy');
+  const marcyPlace = allMountainPlaces().find((p) => p.id === 'mount-marcy');
+  assert.ok(marcyPeak && marcyPlace);
+  const link = derivedNearestWeatherPlace(marcyPeak!.lat, marcyPeak!.lng);
+  assert.ok(link);
+  assert.equal(link!.kind, 'place');
+  assert.equal(link!.name, marcyPlace!.name);
+  assert.ok(link!.href.includes('mount-marcy'));
+});
+
+test('peaksNearPoint lists co-located summits within the cross-link radius', () => {
+  const marcy = allPeaks().find((p) => p.slug === 'adk46_marcy');
+  assert.ok(marcy);
+  const near = peaksNearPoint(marcy!.lat, marcy!.lng);
+  assert.ok(near.some((p) => p.name === marcy!.name));
+  assert.ok(near.every((p) => p.distanceM <= DERIVED_CROSS_LINK_MAX_M));
 });
