@@ -49,7 +49,5 @@ export function mapLegacyRedirects(): Redirect[] {
     ...basemapToCommunity,
     ...toCommunity,
     { source: '/weather/map', destination: '/map/weather', permanent: false },
-    { source: '/routes', destination: '/map/community', permanent: false },
-    { source: '/pins', destination: '/map/community', permanent: false },
   ];
 }

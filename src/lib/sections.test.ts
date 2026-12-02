@@ -112,6 +112,9 @@ test('a post, pin, route, and photo name the record', () => {
   assert.equal(pageTrail('/photos/abc', '', nobody).crumbs?.at(-1)?.label, 'Photo');
   assert.deepEqual(pageTrail('/photos/abc', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Photos', 'Photo']);
   assert.deepEqual(pageTrail('/photos', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Photos']);
+  assert.deepEqual(pageTrail('/pins', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Pins']);
+  assert.equal(pageTrail('/pins/abc', '', nobody, 'Lookout').crumbs?.at(-1)?.label, 'Lookout');
+  assert.deepEqual(pageTrail('/routes', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Routes']);
   assert.deepEqual(
     pageTrail('/weather/stations', '', nobody).crumbs?.map((crumb) => crumb.label),
     ['Weather', 'Stations'],
