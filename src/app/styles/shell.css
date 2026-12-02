@@ -168,8 +168,21 @@ td.cell-primary :is(img, .avatar-frame, svg) {
   .crumb-narrow { display: none; }
 }
 
+/* Brown community section bar sticks under the fixed header. */
+.section-nav {
+  top: var(--bar-h);
+}
+
+.has-pending .section-nav {
+  top: calc(var(--bar-h) + 3.5rem);
+}
+
 /* Anchors and Next's scroll-into-view land below the fixed bars. */
 html { scroll-padding-top: var(--bar-h); }
+
+html:has(.section-nav) {
+  scroll-padding-top: calc(var(--bar-h) + var(--sub-h, 3.75rem));
+}
 
 
 /* The header is fixed, so a banner in normal flow sits underneath it. */
