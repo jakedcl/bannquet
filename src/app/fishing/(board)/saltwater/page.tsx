@@ -24,6 +24,7 @@ import {
 import { skyFor } from '@/lib/fishing/sky';
 import { resolveSaltwaterPlace, stationQueryParam } from '@/lib/fishing/tide-stations';
 import { loadTides, type TideSet } from '@/lib/fishing/tides';
+import { loadHarborMet, loadHarborWaterLevel } from '@/lib/fishing/coops-ny-harbor-measured';
 import { HubPage } from '@/components/hub/Page';
 
 export const metadata = { title: 'Saltwater fishing' };
@@ -54,11 +55,13 @@ export default async function SaltwaterPage({
   const begin = easternDate(now);
   const end = addCalendarDays(begin, 3);
 
-  const [tideResult, waterResult, windResult, marineResult] = await Promise.allSettled([
+  const [tideResult, waterResult, windResult, marineResult, harborMetResult, harborWlResult] = await Promise.allSettled([
     loadTides(station.id, begin, end),
     loadWater(station.lat, station.lon, station.id),
     loadWind(station.lat, station.lon, station.id),
     loadMarine(station.lat, station.lon),
+    loadHarborMet(station.lat, station.lon),
+    loadHarborWaterLevel(station.lat, station.lon),
   ]);
 
   const tides: TideSet | null = tideResult.status === 'fulfilled' ? tideResult.value : null;
@@ -72,6 +75,12 @@ export default async function SaltwaterPage({
 
   const marine: MarineForecast | null = marineResult.status === 'fulfilled' ? marineResult.value : null;
   if (marineResult.status === 'rejected') console.error('Marine forecast did not load', station.id);
+
+  const harborMet = harborMetResult.status === 'fulfilled' ? harborMetResult.value : null;
+  if (harborMetResult.status === 'rejected') console.error('Harbor met did not load', station.id);
+
+  const harborWaterLevel = harborWlResult.status === 'fulfilled' ? harborWlResult.value : null;
+  if (harborWlResult.status === 'rejected') console.error('Harbor water level did not load', station.id);
 
   const gisState = jurisdictionStateFilter(jurisdiction, state);
   const advisoriesPayload = await loadSaltwaterConsumptionAdvisories(gisState).catch(() => null);
@@ -127,6 +136,8 @@ export default async function SaltwaterPage({
           sky={skyFor(station.lat, station.lon, now)}
           now={now}
           coastState={state}
+          harborMet={harborMet}
+          harborWaterLevel={harborWaterLevel}
         />
 
         <Card title="In season now">

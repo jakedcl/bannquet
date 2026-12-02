@@ -85,6 +85,48 @@ export function coopsWindProvenance(reading: {
   return coopsWaterProvenance(reading)
 }
 
+export function coopsHarborMetProvenance(reading: {
+  stationId: string
+  stationName: string
+  at: string | null
+  milesAway: number | null
+}): FishingProvenanceInput {
+  return {
+    kind: 'Measured',
+    source: 'NOAA CO-OPS PORTS meteorology',
+    stationId: reading.stationId,
+    stationName: reading.stationName,
+    milesAway: reading.milesAway,
+    asOf: reading.at,
+  }
+}
+
+export function coopsWaterLevelObservedProvenance(reading: {
+  stationId: string
+  stationName: string
+  at: string | null
+  milesAway: number | null
+  datum: string
+}): FishingProvenanceInput {
+  return {
+    kind: 'Measured',
+    source: `NOAA CO-OPS water level (${reading.datum})`,
+    stationId: reading.stationId,
+    stationName: reading.stationName,
+    milesAway: reading.milesAway,
+    asOf: reading.at,
+  }
+}
+
+export function coopsWaterLevelPredictedProvenance(stationId: string, stationName: string): FishingProvenanceInput {
+  return {
+    kind: 'Forecast',
+    source: 'NOAA CO-OPS tide predictions at observation time',
+    stationId,
+    stationName,
+  }
+}
+
 export function tidePredictionProvenance(stationId: string, stationName?: string): FishingProvenanceInput {
   return {
     kind: 'Forecast',

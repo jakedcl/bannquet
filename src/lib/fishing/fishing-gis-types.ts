@@ -9,6 +9,7 @@ export const FISHING_GIS_SOURCES = [
   'ri',
   'me',
   'coops',
+  'coops-harbor',
   'usgs-extra',
 ] as const;
 export type FishingGisSourceId = (typeof FISHING_GIS_SOURCES)[number];
@@ -57,6 +58,8 @@ export const FISHING_GIS_KINDS = [
   'ocean_fishing_area',
   'artificial_reef',
   'tide_station',
+  'harbor_met',
+  'harbor_water_level',
   'usgs_flow',
 ] as const;
 
@@ -104,6 +107,7 @@ export const FISHING_STATE_ATTRIBUTION = {
   ri: 'RI DEM',
   me: 'Maine GeoLibrary / MDIFW',
   coops: 'NOAA CO-OPS',
+  'coops-harbor': 'NOAA CO-OPS (NY/NJ Harbor measured)',
   'usgs-extra': 'USGS Water Data',
 } as const;
 

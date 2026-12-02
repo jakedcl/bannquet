@@ -52,6 +52,8 @@ const GIS_KIND_BY_LEGEND: Record<string, string | string[]> = {
   ocean_fishing_area: 'ocean_fishing_area',
   artificial_reef: 'artificial_reef',
   tide_station: 'tide_station',
+  harbor_met: 'harbor_met',
+  harbor_water_level: 'harbor_water_level',
   usgs_flow: 'usgs_flow',
 };
 

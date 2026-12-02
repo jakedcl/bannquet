@@ -24,6 +24,8 @@ const ADVISORY_COLOR = '#8a6a4a';
 const OCEAN_AREA_COLOR = '#1a4a6a';
 const REEF_COLOR = '#2a5a7a';
 const TIDE_STATION_COLOR = '#3a6a7a';
+const HARBOR_MET_COLOR = '#4a6a8a';
+const HARBOR_WATER_LEVEL_COLOR = '#2a5a7a';
 const USGS_EXTRA_FLOW_COLOR = '#4a7a5a';
 export const LAKE_COLD_COLOR = '#3d6b4a';
 export const LAKE_WARM_COLOR = '#6a7a4a';
@@ -78,6 +80,18 @@ export const FISHING_LEGEND_ENTRIES: FishingLegendEntry[] = [
   { id: 'kids_pond', label: 'Kids fishing pond', color: WATER_PIN_COLOR.Stocking, group: 'stocking' },
   { id: 'stocking', label: 'Stocking (flow data)', color: WATER_PIN_COLOR.Stocking, group: 'stocking' },
   { id: 'usgs_flow', label: 'Extra river flow (USGS)', color: USGS_EXTRA_FLOW_COLOR, group: 'conditions', variant: 'line' },
+  {
+    id: 'harbor_met',
+    label: 'NY Harbor met (measured)',
+    color: HARBOR_MET_COLOR,
+    group: 'conditions',
+  },
+  {
+    id: 'harbor_water_level',
+    label: 'NY Harbor water level (measured vs predicted)',
+    color: HARBOR_WATER_LEVEL_COLOR,
+    group: 'conditions',
+  },
   { id: 'coastal_access', label: 'Coastal / shore access', color: COASTAL_ACCESS_COLOR, group: 'saltwater' },
   { id: 'fish_consumption_advisory', label: 'Fish consumption advisory', color: ADVISORY_COLOR, group: 'saltwater' },
   { id: 'ocean_fishing_area', label: 'Ocean fishing area', color: OCEAN_AREA_COLOR, group: 'saltwater', variant: 'fill' },
@@ -140,6 +154,8 @@ export const FISHING_GIS_POINT_KINDS: FishingGisKind[] = [
   'coastal_access',
   'fish_consumption_advisory',
   'tide_station',
+  'harbor_met',
+  'harbor_water_level',
   'usgs_flow',
 ];
 
@@ -174,6 +190,8 @@ export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color:
   ocean_fishing_area: { color: OCEAN_AREA_COLOR },
   artificial_reef: { color: REEF_COLOR },
   tide_station: { color: TIDE_STATION_COLOR, radius: 4 },
+  harbor_met: { color: HARBOR_MET_COLOR, radius: 5 },
+  harbor_water_level: { color: HARBOR_WATER_LEVEL_COLOR, radius: 5, ring: true },
   usgs_flow: { color: USGS_EXTRA_FLOW_COLOR, radius: 3 },
 };
 
@@ -187,6 +205,8 @@ export const FISHING_KIND_MIN_ZOOM: Partial<Record<FishingGisKind, number>> = {
   ocean_fishing_area: 9,
   artificial_reef: 9,
   tide_station: 8,
+  harbor_met: 9,
+  harbor_water_level: 9,
   usgs_flow: 10,
 };
 
