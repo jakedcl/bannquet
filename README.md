@@ -6,7 +6,7 @@
 
 ## Features
 
-- **Home / map** (`/` and `/map`) — MapLibre map of crew **pins** and **GPX routes** with three base layers (USGS Satellite, USGS Topo, Hybrid imagery + Terrarium hillshade + OpenFreeMap labels; OpenFreeMap fallback outside U.S. coverage; 3D tilt uses AWS Terrarium terrain). No paid tile APIs. `/routes` and `/pins` redirect here.
+- **Home / map** (`/` and `/map`) — MapLibre map of crew **pins** and **GPX routes** with three base layers (USGS Satellite, USGS Topo, Hybrid imagery + Terrarium hillshade + OpenFreeMap labels; OpenFreeMap fallback outside U.S. coverage; 3D tilt uses AWS Terrarium terrain). No paid tile APIs. **`/pins` and `/routes`** are searchable community list pages; each row links to the record and **Open on map** on `/map/community`.
 - **Weather** (`/weather`) — **90 catalog peaks and trailheads** in NY, VT, NH, and ME, each tied to an NWS forecast office (Burlington/BTV, Albany/ALY, Gray/GYX, or Caribou/CAR). Place pages pull hourly and daily NWS grid forecasts, station observations, area discussions, hazardous weather outlooks, summit (REC) and avalanche (AVG) text, snow graphics and measured depth tables, alert polygons, and regional radar/GOES layers. Attribution stays on-page.
   - **Ingested on place pages:** NWS API products, Iowa Environmental Mesonet local storm reports (nearby snow), NOAA/USGS drought monitor by county, NE Compass road weather (ESS XML), and—when `AIRNOW_API_KEY` is set—AirNow `/aq/data/` for regional PM2.5 and ozone.
   - **Links only (not parsed in-app):** NY DEC and other land-manager pages, WFAS/DEC fire-danger maps, state 511 pages, Baxter’s Google Doc conditions, and the long “more sources” link lists (CoCoRaHS, office product pages, etc.).
