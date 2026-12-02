@@ -3,14 +3,13 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import type { Map as MlMap } from 'maplibre-gl';
-import { LayersIcon } from '@/components/hub/Icons';
 import { ReplayControls } from '@/components/routes/ReplayControls';
 import { bindRouteMapReplay } from '@/components/map/routeMapReplay';
 import { routeReplayActivity } from '@/lib/route-replay/activity';
 import { enableReplayThreeD } from '@/lib/route-replay/replay-three-d';
 import { ReplayController } from '@/lib/route-replay/replay-controller';
 import { routeReplayTrack } from '@/lib/route-replay/replay-track';
-import { BASEMAPS, BASEMAP_LABELS, normalizeBasemap, type BasemapId } from '@/lib/map';
+import { BASEMAPS, GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/map';
 import { mapViewFromSearchParams } from '@/lib/map-view';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
@@ -33,7 +32,17 @@ import {
   FISHING_POINT_MIN_ZOOM,
 } from '@/lib/map-layers/fishing';
 import type { MapLegendGroupId } from '@/lib/map-object/types';
-import { BasemapLegendMenu } from './BasemapLegendMenu';
+import {
+  flatLegendSection,
+  groupedLegendSections,
+} from '@/lib/maps/layers-panel';
+import {
+  isMapBaseMode,
+  loadMapBaseMode,
+  persistMapBaseMode,
+  type MapBaseMode,
+} from '@/lib/maps/map-base-mode';
+import { MapLayersPanel } from './MapLayersPanel';
 import { BackcountryBasemapNote } from './BackcountryBasemapNote';
 import { FishingBasemapNote } from './FishingBasemapNote';
 import {
@@ -52,7 +61,6 @@ import {
   type MapItem,
   type Selection,
 } from '@/lib/map-explore';
-import { chipClass } from '@/components/hub/Button';
 import { communityLegendGroupsFromFilters } from '@/lib/map-object/legend';
 import { toggleCommunityLegendFilter } from '@/lib/map-object/legend-filters';
 import type { MapFeatureCollection } from '@/lib/posts';
@@ -141,6 +149,9 @@ export function MapExplorer({
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [panelHeight, setPanelHeight] = useState(0);
   const [scrub, setScrub] = useState<RouteScrubPoint | null>(null);
+  const [baseMode, setBaseMode] = useState<MapBaseMode>(() =>
+    typeof window === 'undefined' ? 'topo' : loadMapBaseMode(),
+  );
   const [basemap, setBasemapState] = useState<BasemapId>(() => {
     if (initialBasemap) {
       try {
@@ -193,6 +204,10 @@ export function MapExplorer({
 
   const setBasemap = (next: BasemapId) => {
     setBasemapState(next);
+    if (isMapBaseMode(next)) {
+      setBaseMode(next);
+      persistMapBaseMode(next);
+    }
     try {
       window.localStorage.setItem(BASEMAP_KEY, next);
       window.localStorage.setItem(BASEMAP_CHOSEN_KEY, '1');
@@ -200,6 +215,42 @@ export function MapExplorer({
       /* private mode */
     }
   };
+
+  const onPanelBasemapChange = (next: BasemapId) => {
+    const layerProfile = basemap === 'fishing' || basemap === 'backcountry';
+    if (layerProfile && isMapBaseMode(next)) {
+      setBaseMode(next);
+      persistMapBaseMode(next);
+      return;
+    }
+    setBasemap(next);
+  };
+
+  const panelBasemapOptions = basemap === 'fishing' || basemap === 'backcountry' ? GROUP_MAP_BASEMAPS : BASEMAPS;
+  const panelActiveBasemap = basemap === 'fishing' || basemap === 'backcountry' ? baseMode : basemap;
+
+  const layersSections = useMemo(() => {
+    if (basemap === 'fishing') {
+      return groupedLegendSections(fishingLegendGroups);
+    }
+    if (basemap === 'backcountry') {
+      return groupedLegendSections(backcountryLegendGroups);
+    }
+    if (communityLegend.length > 0) {
+      return [flatLegendSection('community', 'On the map', communityLegend)];
+    }
+    return [];
+  }, [basemap, backcountryLegendGroups, communityLegend, fishingLegendGroups]);
+
+  const layersFooter = basemap === 'fishing' ? (
+    <div className="px-2 pb-1 pt-0.5 text-left">
+      <FishingBasemapNote />
+    </div>
+  ) : basemap === 'backcountry' ? (
+    <div className="px-2 pb-1 pt-0.5 text-left">
+      <BackcountryBasemapNote />
+    </div>
+  ) : null;
 
   useEffect(() => () => {
     if (hintTimer.current) clearTimeout(hintTimer.current);
@@ -281,23 +332,6 @@ export function MapExplorer({
     if (selection) url.searchParams.set(selection.kind === 'route' ? 'track' : selection.kind, selection.id);
     window.history.replaceState(window.history.state, '', url);
   }, [selection]);
-
-  // The layers menu closes on an outside tap or Escape.
-  useEffect(() => {
-    if (!layersOpen) return;
-    const close = (event: PointerEvent) => {
-      if (!controlsRef.current?.contains(event.target as Node)) setLayersOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLayersOpen(false);
-    };
-    document.addEventListener('pointerdown', close);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', close);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [layersOpen]);
 
   const pickResult = useCallback((item: MapItem) => select({ kind: item.kind, id: item.id, fly: true }), [select]);
 
@@ -444,6 +478,7 @@ export function MapExplorer({
             onPile={openPile}
             pile={pile}
             basemap={basemap}
+            baseMode={baseMode}
             initialView={mapViewQuery}
             fishingPlaces={fishingPlaces}
             fishingParking={fishingParking}
@@ -479,94 +514,38 @@ export function MapExplorer({
         ) : null}
 
         {mapFailed ? null : (
-          <div ref={controlsRef} className="absolute right-2.5 top-[10.25rem] z-10 flex flex-col items-end gap-2">
-            <div className="relative">
+          <MapLayersPanel
+            open={layersOpen}
+            onOpenChange={setLayersOpen}
+            anchorRef={controlsRef}
+            basemap={panelActiveBasemap}
+            onBasemapChange={onPanelBasemapChange}
+            basemapOptions={panelBasemapOptions}
+            sections={layersSections}
+            onLegendToggle={(id) => {
+              if (basemap === 'fishing') {
+                setFishingLegendEnabled((current) => toggleFishingLegend(current, id));
+                return;
+              }
+              if (basemap === 'backcountry') {
+                setBackcountryLegendEnabled((current) => toggleBackcountryLegend(current, id));
+                return;
+              }
+              setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id));
+            }}
+            footer={layersFooter}
+            trailingControls={(
               <button
                 type="button"
-                aria-label="Map layers"
-                aria-expanded={layersOpen}
-                aria-haspopup="menu"
-                onClick={() => setLayersOpen((open) => !open)}
-                className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-ink ${layersOpen ? 'btn-yellow' : ''}`}
+                aria-pressed={threeD}
+                aria-label={threeD ? 'Switch to flat map' : 'Switch to 3D terrain'}
+                onClick={() => changeThreeD(!threeD)}
+                className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-sm font-bold ${threeD ? 'btn-green' : 'text-ink'}`}
               >
-                <LayersIcon className="h-5 w-5" />
+                3D
               </button>
-              {layersOpen ? (
-                <div
-                  role="menu"
-                  aria-label="Map layers"
-                  className={`ui-panel ui-sheet-in absolute right-full top-0 z-20 mr-2 flex flex-col gap-1 p-1 ${basemap === 'fishing' || basemap === 'backcountry' ? 'min-w-52 max-w-64' : 'min-w-40'}`}
-                >
-                  {BASEMAPS.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={basemap === id}
-                      onClick={() => {
-                        setBasemap(id);
-                        setLayersOpen(false);
-                      }}
-                      className={`btn flex min-h-11 items-center !px-3 !py-0 text-left text-sm font-bold uppercase ${basemap === id ? 'btn-yellow' : 'text-ink'}`}
-                    >
-                      {BASEMAP_LABELS[id]}
-                    </button>
-                  ))}
-                  {basemap === 'fishing' ? (
-                    <BasemapLegendMenu
-                      title="Fishing layers"
-                      groups={fishingLegendGroups}
-                      onToggle={(id) => setFishingLegendEnabled((current) => toggleFishingLegend(current, id))}
-                    />
-                  ) : null}
-                  {basemap === 'backcountry' ? (
-                    <BasemapLegendMenu
-                      title="Backcountry layers"
-                      groups={backcountryLegendGroups}
-                      onToggle={(id) => setBackcountryLegendEnabled((current) => toggleBackcountryLegend(current, id))}
-                    />
-                  ) : null}
-                  {basemap !== 'fishing' && basemap !== 'backcountry' && communityLegend.length > 0 ? (
-                    <div className="mt-1 border-t border-hairline pt-1">
-                      <p className="px-2 pb-1 text-caption font-bold uppercase text-ink-3">On the map</p>
-                      {communityLegend.map((toggle) => (
-                        <button
-                          key={toggle.id}
-                          type="button"
-                          role="menuitemcheckbox"
-                          aria-checked={toggle.enabled}
-                          onClick={() => setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, toggle.id))}
-                          className={`${chipClass(toggle.enabled)} m-0.5 !min-h-9 w-[calc(100%-0.25rem)] justify-between !px-2.5 text-left text-caption normal-case`}
-                        >
-                          <span className="truncate">{toggle.label}</span>
-                          <span className="ml-2 shrink-0 tabular-nums">{toggle.count}</span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                  {basemap === 'fishing' ? (
-                    <div className="px-2 pb-1 pt-0.5 text-left">
-                      <FishingBasemapNote />
-                    </div>
-                  ) : null}
-                  {basemap === 'backcountry' ? (
-                    <div className="px-2 pb-1 pt-0.5 text-left">
-                      <BackcountryBasemapNote />
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-            <button
-              type="button"
-              aria-pressed={threeD}
-              aria-label={threeD ? 'Switch to flat map' : 'Switch to 3D terrain'}
-              onClick={() => changeThreeD(!threeD)}
-              className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-sm font-bold ${threeD ? 'btn-green' : 'text-ink'}`}
-            >
-              3D
-            </button>
-          </div>
+            )}
+          />
         )}
 
         {!mapFailed &&
