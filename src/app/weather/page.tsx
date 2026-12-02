@@ -67,7 +67,7 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
               subtitle="Radar, stations, snow and other live layers on an interactive map"
             />
             <ListRow
-              href="/weather/sources"
+              href="/sources?tab=weather"
               title="Sources"
               subtitle="Every feed, how often it updates, and who runs each station and webcam"
             />

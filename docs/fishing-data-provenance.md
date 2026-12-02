@@ -2,7 +2,7 @@
 
 Every number, label, or badge on Bannquet fishing surfaces: what it is, how it is produced, upstream API, cache, and what the UI says. Verified against code on branch `lurk/fishing-data-provenance-5efb` (2026-12-01).
 
-**Surfaced in the app:** summary at [`/fishing/sources`](/fishing/sources). Short labels use `FishingProvenance` (`src/components/fishing/FishingProvenance.tsx`).
+**Surfaced in the app:** summary at [`/sources?tab=fishing`](/sources?tab=fishing). Short labels use `FishingProvenance` (`src/components/fishing/FishingProvenance.tsx`).
 
 ## Legend — nature
 

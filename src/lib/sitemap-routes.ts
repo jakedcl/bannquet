@@ -49,7 +49,7 @@ export function publicSitemapPaths(): string[] {
 
   paths.add('/sign-in');
   paths.add('/sign-up');
-  paths.add('/fishing/sources');
+  paths.add('/sources');
 
   return [...paths].sort((a, b) => a.localeCompare(b));
 }

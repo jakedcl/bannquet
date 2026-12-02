@@ -23,8 +23,8 @@ export function SiteFooter({ account }: { account: NavAccount }) {
               Sign in
             </Link>
           )}
-          <Link href="/fishing/sources" className="footer-link">
-            Fishing data sources
+          <Link href="/sources" className="footer-link">
+            Sources
           </Link>
         </div>
       </div>

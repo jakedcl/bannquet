@@ -28,6 +28,9 @@ export type NavAccount = {
 /** Peak Finder is in beta: every place it is named says so. */
 export const PEAK_FINDER_LINK: NavLink = { href: '/peak-finder', label: 'Peak Finder (beta)' };
 
+/** One Sources page for the whole site, with a tab per part of it. */
+export const SOURCES_LINK: NavLink = { href: '/sources', label: 'Sources' };
+
 export const COMMUNITY_LINKS: NavLink[] = [
   { href: '/posts', label: 'Posts' },
   { href: '/photos', label: 'Photos' },
@@ -79,7 +82,6 @@ export const WEATHER_LINKS: NavLink[] = [
   { href: '/weather/places', label: 'Places' },
   { href: '/weather/stations', label: 'Stations' },
   { href: '/weather/webcams', label: 'Webcams' },
-  { href: '/weather/sources', label: 'Sources' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...WEATHER_STATE_LINKS,
@@ -91,7 +93,6 @@ export const WEATHER_MENU_LINKS: NavLink[] = [
   { href: '/weather/places', label: 'Places' },
   { href: '/weather/stations', label: 'Stations' },
   { href: '/weather/webcams', label: 'Webcams' },
-  { href: '/weather/sources', label: 'Sources' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...WEATHER_STATE_LINKS,
@@ -172,8 +173,7 @@ export const MENU_SECTIONS: MenuSection[] = [
       { href: '/weather/places', label: 'Places' },
       { href: '/weather/stations', label: 'Stations' },
       { href: '/weather/webcams', label: 'Webcams' },
-      { href: '/weather/sources', label: 'Sources' },
-      { href: '/weather/forecast', label: 'Forecasts' },
+          { href: '/weather/forecast', label: 'Forecasts' },
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
       { href: '/weather/snow/avalanche', label: 'Avalanche' },
@@ -197,6 +197,7 @@ export const MENU_SECTIONS: MenuSection[] = [
     label: 'Community',
     links: COMMUNITY_LINKS,
   },
+  { href: SOURCES_LINK.href, label: SOURCES_LINK.label, links: [] },
 ];
 
 /** The signed-in part of the menu. */
@@ -369,14 +370,8 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     return { parentHref: '/weather/snow/avalanche', crumbs };
   }
 
-  if (pathname === '/weather/sources') {
-    return {
-      parentHref: '/weather',
-      crumbs: [
-        { href: '/weather', label: 'Weather' },
-        { href: '/weather/sources', label: 'Sources' },
-      ],
-    };
+  if (pathname === '/sources') {
+    return { parentHref: '/', crumbs: [{ href: SOURCES_LINK.href, label: SOURCES_LINK.label }] };
   }
 
   if (pathname === '/weather/places') {
