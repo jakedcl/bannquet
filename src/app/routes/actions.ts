@@ -22,6 +22,6 @@ export async function toggleRoutePhotoLinkAction(
     : await addManualPhotoRouteLink(trackId, photoId!, who.viewer);
   if (!ok) return { error: 'You can only edit your own routes and photos.' };
   revalidatePath(`/routes/${trackId}`);
-  revalidatePath('/map');
+  revalidatePath('/map/community');
   return { saved: true };
 }

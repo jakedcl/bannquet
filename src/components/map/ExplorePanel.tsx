@@ -275,7 +275,7 @@ function BackIcon() {
 function useShare(item: MapItem) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
-    const url = new URL('/map', window.location.origin);
+    const url = new URL('/map/community', window.location.origin);
     url.searchParams.set(shareParam(item.kind), item.id);
     try {
       if (navigator.share) {

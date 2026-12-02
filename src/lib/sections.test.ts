@@ -48,6 +48,11 @@ test('every section page has a breadcrumb, including the parent', () => {
   assert.deepEqual(pageTrail('/chat', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Chat']);
   assert.deepEqual(pageTrail('/members', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Members']);
   assert.deepEqual(pageTrail('/map', '', nobody).crumbs?.map((crumb) => crumb.label), ['Map']);
+  assert.deepEqual(pageTrail('/map/community', '', nobody).crumbs?.map((crumb) => crumb.label), [
+    'Map',
+    'Community',
+  ]);
+  assert.equal(pageTrail('/map/community', '', nobody).parentHref, '/map');
   assert.deepEqual(pageTrail('/upload', '', nobody).crumbs?.map((crumb) => crumb.label), ['Upload']);
   assert.deepEqual(pageTrail('/weather', '', nobody).crumbs?.map((crumb) => crumb.label), ['Weather']);
   assert.equal(pageTrail('/weather', '', nobody).parentHref, '/');
@@ -156,7 +161,7 @@ test('hamburger accordion chip lists match desktop: section home first', () => {
   assert.deepEqual(menuAccordionLinks(community)[0], { href: '/community', label: 'Community' });
   assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/weather/snow'));
   assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/weather/maps'));
-  assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/weather/map'));
+  assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/map/weather'));
 });
 
 test('community nav has no separate top-level Peaks row', () => {
@@ -239,7 +244,8 @@ test('the menu reaches every section and its sub-pages', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   for (const href of [
     '/', '/weather', '/weather/places', '/weather/stations', '/weather/sources', '/weather/webcams', '/weather/snow', '/weather/snow/avalanche',
-    '/weather/maps', '/weather/map', '/peak-finder', '/map', '/fishing', '/fishing/freshwater', '/fishing/saltwater',
+    '/weather/maps', '/map/weather', '/peak-finder', '/map', '/map/community', '/map/fishing', '/map/backcountry',
+    '/fishing', '/fishing/freshwater', '/fishing/saltwater',
     '/community', '/photos', '/posts', '/chat', '/members', '/pins', '/routes', '/peaks',
   ]) {
     assert.ok(hrefs.includes(href), href);
