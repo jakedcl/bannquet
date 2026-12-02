@@ -1,16 +1,23 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PageHero } from '@/components/hub/PageHero';
 import WeatherTicker from '@/components/ui/WeatherTicker';
+import { chipClass } from '@/components/hub/Button';
 import { Card } from '@/components/hub/Card';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { hubPlaceShortcutsByState } from '@/lib/mountain-weather/place-coverage-score';
 import { allMountainPlaces, MOUNTAIN_STATES, placeCount } from '@/lib/mountain-weather/places';
 import { MountainPlaceSearch } from '@/components/mountain-weather/MountainPlaceSearch';
 import { isRegionCode } from '@/lib/regions';
+import { WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
-import { WEATHER_MAPS_HUB_LABEL } from '@/lib/sections';
+import {
+  WEATHER_EXPLORE_MAP_LABEL,
+  WEATHER_MAPS_HUB_LABEL,
+  WEATHER_STATE_LINKS,
+} from '@/lib/sections';
 
 export const metadata = { title: 'Weather' };
 
@@ -45,6 +52,21 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
         <Card padded={false}>
           <ListGroup bare>
             <ListRow
+              href="/weather/places"
+              title="Places"
+              subtitle="Every peak and base with current grid temperature and wind"
+            />
+            <ListRow
+              href="/weather/alerts"
+              title="Alerts"
+              subtitle="Active NWS warnings, watches and advisories for the Northeast"
+            />
+            <ListRow
+              href={WEATHER_INTERACTIVE_MAP_HREF}
+              title={WEATHER_EXPLORE_MAP_LABEL}
+              subtitle="Radar, stations, snow and other live layers on an interactive map"
+            />
+            <ListRow
               href="/weather/sources"
               title="Sources"
               subtitle="Every feed, how often it updates, and who runs each station and webcam"
@@ -75,6 +97,19 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
               subtitle="Radar, satellite, lightning, alerts and outlooks"
             />
           </ListGroup>
+        </Card>
+        <Card title="State pages">
+          <div className="flex flex-wrap gap-1">
+            {WEATHER_STATE_LINKS.map((state) => (
+              <Link
+                key={state.href}
+                href={state.href}
+                className={chipClass(false, '!min-h-8 !px-1.5 !py-0.5 !text-tag !leading-tight normal-case')}
+              >
+                {state.label}
+              </Link>
+            ))}
+          </div>
         </Card>
       </div>
     </PageWrapper>

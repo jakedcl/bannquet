@@ -7,7 +7,7 @@ import {
   type MountainStateCode,
 } from '@/lib/mountain-weather/places';
 import { mountainStateSlug, mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { MAP_MENU_LINKS } from '@/lib/maps/map-types';
+import { MAP_MENU_LINKS, WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 import { REGION_OPTIONS } from '@/lib/regions';
 
 export type NavLink = {
@@ -45,10 +45,15 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 ];
 
 /** User-facing label for `/weather/maps` (not the site Map at `/map` or a place Maps tab). */
-export const WEATHER_MAPS_HUB_LABEL = 'Weather maps';
+export const WEATHER_MAPS_HUB_LABEL = 'Radar and outlooks';
 
 /** Interactive Northeast weather layers at `/map/weather`. */
 export const WEATHER_EXPLORE_MAP_LABEL = 'Weather map';
+
+export const WEATHER_STATE_LINKS: NavLink[] = REGION_OPTIONS.map((option) => ({
+  href: mountainWeatherPath(option.code as MountainStateCode),
+  label: option.label,
+}));
 
 export const WEATHER_LINKS: NavLink[] = [
   { href: '/weather/places', label: 'Places' },
@@ -57,10 +62,7 @@ export const WEATHER_LINKS: NavLink[] = [
   { href: '/weather/sources', label: 'Sources' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
-  ...REGION_OPTIONS.map((option) => ({
-    href: mountainWeatherPath(option.code as MountainStateCode),
-    label: option.label,
-  })),
+  ...WEATHER_STATE_LINKS,
 ];
 
 /** Desktop weather menu: dashboard and stations first, then state sub-pages. */
@@ -72,10 +74,7 @@ export const WEATHER_MENU_LINKS: NavLink[] = [
   { href: '/weather/sources', label: 'Sources' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
-  ...REGION_OPTIONS.map((option) => ({
-    href: mountainWeatherPath(option.code as MountainStateCode),
-    label: option.label,
-  })),
+  ...WEATHER_STATE_LINKS,
 ];
 
 export const UPLOAD_LINKS: NavLink[] = [
@@ -158,12 +157,9 @@ export const MENU_SECTIONS: MenuSection[] = [
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
       { href: '/weather/snow/avalanche', label: 'Avalanche' },
-      { href: '/map/weather', label: WEATHER_EXPLORE_MAP_LABEL },
+      { href: WEATHER_INTERACTIVE_MAP_HREF, label: WEATHER_EXPLORE_MAP_LABEL },
       { href: '/weather/maps', label: WEATHER_MAPS_HUB_LABEL },
-      ...REGION_OPTIONS.map((option) => ({
-        href: mountainWeatherPath(option.code as MountainStateCode),
-        label: option.label,
-      })),
+      ...WEATHER_STATE_LINKS,
     ],
   },
   { href: PEAK_FINDER_LINK.href, label: PEAK_FINDER_LINK.label, links: [] },
