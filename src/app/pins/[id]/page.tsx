@@ -112,7 +112,7 @@ export default async function PinPage({
             </div>
           ) : null}
           <div>
-            <Button href={`/map?pin=${pin.id}`} kind="brown">Open on the map</Button>
+            <Button href={`/map/community?pin=${pin.id}`} kind="brown">Open on the map</Button>
           </div>
         </Card>
         <div className="panel h-80 min-h-[420px] overflow-hidden bg-white">

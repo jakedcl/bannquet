@@ -154,7 +154,7 @@ export default async function FishingPage({
               subtitle="State dashboards for rivers, lakes, stocking, access, and USGS flows on the fishing map"
             />
             <ListRow
-              href="/map?basemap=fishing"
+              href="/map/fishing"
               title="Fishing map"
               subtitle="Official access, trout waters, stocking pins, gauges, and coastal layers in one map"
             />

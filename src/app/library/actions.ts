@@ -33,7 +33,7 @@ export async function updateRouteTitleAction(
   const ok = await updateRouteTitle(id, title, notes, who.viewer, hideEnds);
   if (!ok) return { error: 'You can only edit your own routes.' };
   revalidatePath(`/routes/${id}`);
-  revalidatePath('/map');
+  revalidatePath('/map/community');
   return { saved: true };
 }
 
@@ -63,7 +63,7 @@ export async function deleteRouteAction(
   if (!UUID.test(id)) return { error: 'That route is missing.' };
   const ok = await deleteRoute(id, who.viewer);
   if (!ok) return { error: 'You can only delete your own routes.' };
-  revalidatePath('/map');
+  revalidatePath('/map/community');
   redirect(safePath(formData, who.viewer.handle ? `/user/${who.viewer.handle}` : '/'));
 }
 
@@ -77,7 +77,7 @@ export async function deletePhotoAction(
   if (!UUID.test(id)) return { error: 'That photo is missing.' };
   const ok = await deletePhoto(id, who.viewer);
   if (!ok) return { error: 'You can only delete your own photos.' };
-  revalidatePath('/map');
+  revalidatePath('/map/community');
   redirect(safePath(formData, who.viewer.handle ? `/user/${who.viewer.handle}` : '/'));
 }
 
