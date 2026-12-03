@@ -60,6 +60,8 @@ export type GaugeView = {
   heightState: FieldState
   tempState: FieldState
   updatedAt: string | null
+  /** Time of the discharge reading, when there is one. */
+  flowAt?: string | null
   tempAt: string | null
   status: string | null
   usgsHref: string
@@ -177,7 +179,7 @@ export function formatTemperature(value: string, unit: string | null): string | 
 }
 
 const SMALL_WORDS = new Set(['near', 'at', 'below', 'above', 'of', 'the', 'and', 'on', 'for', 'by'])
-const TRAILING_STATE = /\s+(NY|NJ|PA|CT|MA|VT|NH|ME)$/i
+const TRAILING_STATE = /,?\s+(NY|NJ|PA|CT|MA|VT|NH|ME)$/i
 
 export function plainWaterName(name: string): string {
   const trimmed = name.replace(TRAILING_STATE, '').replace(/\s+/g, ' ').trim()
@@ -339,6 +341,7 @@ export function assembleGauges(input: {
       heightState: height.state,
       tempState: temp.state === 'value' && !tempText ? 'no-reading' : temp.state,
       updatedAt,
+      flowAt: flow.state === 'value' ? flow.time : null,
       tempAt: temp.time,
       status: statusLabel([flow, height, temp]),
       usgsHref: `https://waterdata.usgs.gov/monitoring-location/USGS-${gauge.site}/`,

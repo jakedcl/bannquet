@@ -6,11 +6,11 @@ import { Card } from '@/components/hub/Card';
 import { PageHero } from '@/components/hub/PageHero';
 import { SmallPhotoImage } from '@/components/ui/SmallPhotoImage';
 import { HomeTiles } from '@/components/home/HomeTiles';
-import { WeatherGlanceList } from '@/components/weather/WeatherGlanceList';
+import { SummitForecastPanel } from '@/components/home/SummitForecastPanel';
 import { isDatabaseConfigured } from '@/db';
 import { listGalleryPhotos, type GalleryPhoto } from '@/lib/gallery';
 import { getMountainPlace } from '@/lib/mountain-weather/places';
-import { hubGlanceFromBaseline, type HubGlance } from '@/lib/mountain-weather/hub-glance';
+import { summitForecastFromBaseline, type SummitForecast } from '@/lib/mountain-weather/summit-forecast';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 
@@ -23,17 +23,16 @@ const SUMMITS = [
   ['me', 'baxter-state-park', 'katahdin'],
 ] as const;
 
-async function loadSummits(): Promise<HubGlance[]> {
-  const now = new Date();
+async function loadSummits(): Promise<SummitForecast[]> {
   const rows = await Promise.all(
     SUMMITS.map(async ([state, section, id]) => {
       const place = getMountainPlace(state, section, id);
       if (!place) return null;
       const result = await readNwsGridBaseline(place);
-      return hubGlanceFromBaseline(result, { title: place.name, href: mountainWeatherPath(state, section, id) }, now);
+      return summitForecastFromBaseline(result, { title: place.name, href: mountainWeatherPath(state, section, id) });
     }),
   );
-  return rows.filter((row): row is HubGlance => row !== null);
+  return rows.filter((row): row is SummitForecast => row !== null);
 }
 
 /**
@@ -59,7 +58,7 @@ async function loadRecentPhotos(): Promise<GalleryPhoto[]> {
   }
 }
 
-/** Home: a hero, live conditions, summits, short cuts to the map and fishing, and recent photos. */
+/** Home: a hero, then one dashboard: live conditions, summit forecasts, fishing, the map, and recent photos. */
 export default async function HomePage() {
   const [summits, photos] = await Promise.all([loadSummits(), loadRecentPhotos()]);
 
@@ -69,9 +68,7 @@ export default async function HomePage() {
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <WeatherTicker />
 
-        <Card title="Summit forecast" action={<Link href="/weather/forecast" className="-my-2 inline-flex min-h-11 items-center no-underline">Forecasts ›</Link>} padded={false}>
-          <WeatherGlanceList items={summits} />
-        </Card>
+        <SummitForecastPanel rows={summits} />
 
         <HomeTiles />
 

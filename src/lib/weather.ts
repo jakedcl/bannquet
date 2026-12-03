@@ -93,6 +93,8 @@ type GridpointResponse = {
 type ForecastResponse = {
   properties: {
     periods: ForecastPeriod[];
+    /** When the forecaster last issued this forecast (NWS `updateTime`). */
+    updateTime?: string;
   };
 };
 
@@ -188,6 +190,7 @@ export async function getWeather(lat: number, lon: number): Promise<WeatherData>
     gridExtras,
     hazards,
     timestamp: currentPeriod?.startTime ?? null,
+    forecastIssuedAt: typeof dailyData?.properties?.updateTime === 'string' ? dailyData.properties.updateTime : null,
     icon: currentPeriod?.icon,
     hourlyForecast,
     dailyForecast,
