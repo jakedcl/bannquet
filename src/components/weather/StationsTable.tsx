@@ -5,9 +5,9 @@ import type { ReactNode } from 'react';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { EXTRA_COLUMNS, formatColumnValue, type ColumnId } from '@/lib/mountain-weather/station-columns';
-import { describeStation } from '@/lib/mountain-weather/stations';
 import { elapsedText as elapsed, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import type { ExtremeStation } from '@/lib/weather-extremes';
+import { stationSearchText } from './station-search';
 
 /** An old reading is shown, greyed out, so it is never mistaken for a current one. */
 function dim(row: ExtremeStation, content: ReactNode): ReactNode {
@@ -208,13 +208,12 @@ export function StationsTable({ stations }: { stations: ExtremeStation[] }) {
       empty="No stations reported."
       defaultSort={{ id: 'elevation', dir: 'desc' }}
       placeholder="Station, town, state or ID"
-      searchText={(row) => `${row.name} ${row.state} ${row.stationId} ${row.tag} ${describeStation(row)}`}
+      searchText={stationSearchText}
       facets={[
         { id: 'type', label: 'Type', value: (row) => row.tag },
         { id: 'state', label: 'State', value: (row) => row.state },
         { id: 'source', label: 'Source', value: (row) => (isResortRun(row) ? 'Resort' : sourceOf(row).label) },
       ]}
-      collapsed
       hideEmptyColumns
     />
   );
