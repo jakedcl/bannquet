@@ -39,6 +39,14 @@ import {
   defaultCommunityMapLegendRows,
 } from '@/lib/maps/community-map-legend';
 import {
+  buildBackcountryMapLegendRows,
+  defaultBackcountryMapLegendRows,
+  BACKCOUNTRY_MAP_LEGEND_GROUP_SPECS,
+  BACKCOUNTRY_MAP_LEGEND_ID,
+  backcountryHubSearchGroupAllowed,
+  backcountryLegendEnabledFromCheckedRowIds,
+} from '@/lib/maps/backcountry-map-legend';
+import {
   buildFishingMapLegendRows,
   defaultFishingMapLegendRows,
   FISHING_MAP_LEGEND_GROUP_SPECS,
@@ -46,7 +54,7 @@ import {
   fishingHubSearchGroupAllowed,
   fishingLegendEnabledFromCheckedRowIds,
 } from '@/lib/maps/fishing-map-legend';
-import { FISHING_MAP_SEARCH_GROUPS } from '@/lib/maps/map-hub-search';
+import { BACKCOUNTRY_MAP_SEARCH_GROUPS, FISHING_MAP_SEARCH_GROUPS } from '@/lib/maps/map-hub-search';
 import {
   resolveMapLegendCheckedIds,
   saveMapLegendCheckedIds,
@@ -135,12 +143,14 @@ export function MapExplorer({
 }) {
   const isCommunityMap = mapProfile === 'community';
   const isFishingMap = mapProfile === 'fishing';
+  const isBackcountryMap = mapProfile === 'backcountry';
+  const isProfileMap = isFishingMap || isBackcountryMap;
   const data = useMemo(() => exploreData(points, lines), [points, lines]);
   const isDesktop = useMediaQuery('(min-width: 768px)', true);
   const [selection, setSelection] = useState<Selection | null>(
-    !isFishingMap && initialSelection && findItem(data, initialSelection) ? initialSelection : null,
+    !isProfileMap && initialSelection && findItem(data, initialSelection) ? initialSelection : null,
   );
-  const [snap, setSnap] = useState<SnapName>(!isFishingMap && initialSelection ? 'half' : 'peek');
+  const [snap, setSnap] = useState<SnapName>(!isProfileMap && initialSelection ? 'half' : 'peek');
   // Pills and search text are kept apart so typing never redraws the map.
   const [pills, setPills] = useState<ExploreFilters>(emptyFilters);
   const [query, setQuery] = useState('');
@@ -174,10 +184,15 @@ export function MapExplorer({
   const [scrub, setScrub] = useState<RouteScrubPoint | null>(null);
   const [baseMode, setBaseMode] = useState<MapBaseMode>(() => {
     if (typeof window === 'undefined') return 'topo';
-    if ((isCommunityMap || isFishingMap) && initialBasemap && isMapBaseMode(initialBasemap)) return initialBasemap;
+    if ((isCommunityMap || isProfileMap) && initialBasemap && isMapBaseMode(initialBasemap)) return initialBasemap;
     return loadMapBaseMode();
   });
   const [basemap, setBasemapState] = useState<BasemapId>(() => {
+    if (isBackcountryMap) {
+      if (typeof window === 'undefined') return 'backcountry';
+      if (initialBasemap && isMapBaseMode(initialBasemap)) return 'backcountry';
+      return 'backcountry';
+    }
     if (isFishingMap) {
       if (typeof window === 'undefined') return 'fishing';
       if (initialBasemap && isMapBaseMode(initialBasemap)) return 'fishing';
@@ -211,6 +226,10 @@ export function MapExplorer({
     () => defaultBackcountryLegendEnabled(),
   );
   const [backcountryLegendCounts, setBackcountryLegendCounts] = useState<Record<string, number>>({});
+  const backcountryLegendRows = useMemo(
+    () => (isBackcountryMap ? buildBackcountryMapLegendRows(backcountryLegendCounts, backcountryLegendEnabled) : []),
+    [backcountryLegendCounts, backcountryLegendEnabled, isBackcountryMap],
+  );
   const fishingLegendGroups = useMemo(
     () => fishingLegendToggles(fishingLegendCounts, fishingLegendEnabled),
     [fishingLegendCounts, fishingLegendEnabled],
@@ -256,11 +275,11 @@ export function MapExplorer({
   };
 
   const onPanelBasemapChange = (next: BasemapId) => {
-    if (isCommunityMap || isFishingMap) {
+    if (isCommunityMap || isProfileMap) {
       if (!isMapBaseMode(next)) return;
       setBaseMode(next);
       persistMapBaseMode(next);
-      if (isFishingMap) return;
+      if (isProfileMap) return;
       setBasemapState(next);
       return;
     }
@@ -274,16 +293,23 @@ export function MapExplorer({
   };
 
   const panelBasemapOptions = GROUP_MAP_BASEMAPS;
-  const panelActiveBasemap = isCommunityMap || isFishingMap || basemap === 'fishing' || basemap === 'backcountry' ? baseMode : basemap;
-  const canvasBasemap = isCommunityMap ? baseMode : isFishingMap ? 'fishing' : basemap;
+  const panelActiveBasemap =
+    isCommunityMap || isProfileMap || basemap === 'fishing' || basemap === 'backcountry' ? baseMode : basemap;
+  const canvasBasemap = isCommunityMap
+    ? baseMode
+    : isFishingMap
+      ? 'fishing'
+      : isBackcountryMap
+        ? 'backcountry'
+        : basemap;
 
-  const canvasItems = isFishingMap ? [] : items;
-  const canvasShownLines = isFishingMap
+  const canvasItems = isProfileMap ? [] : items;
+  const canvasShownLines = isProfileMap
     ? ({ type: 'FeatureCollection', features: [] } as MapFeatureCollection)
     : shownLines;
 
   const layersSections = useMemo(() => {
-    if (isCommunityMap || isFishingMap) return [];
+    if (isCommunityMap || isProfileMap) return [];
     if (basemap === 'fishing') {
       return groupedLegendSections(fishingLegendGroups);
     }
@@ -291,13 +317,13 @@ export function MapExplorer({
       return groupedLegendSections(backcountryLegendGroups);
     }
     return [];
-  }, [basemap, backcountryLegendGroups, fishingLegendGroups, isCommunityMap, isFishingMap]);
+  }, [basemap, backcountryLegendGroups, fishingLegendGroups, isCommunityMap, isProfileMap]);
 
   const layersFooter = basemap === 'fishing' && !isFishingMap ? (
     <div className="px-2 pb-1 pt-0.5 text-left">
       <FishingBasemapNote />
     </div>
-  ) : basemap === 'backcountry' ? (
+  ) : basemap === 'backcountry' && !isBackcountryMap ? (
     <div className="px-2 pb-1 pt-0.5 text-left">
       <BackcountryBasemapNote />
     </div>
@@ -354,6 +380,29 @@ export function MapExplorer({
     saveMapLegendCheckedIds(FISHING_MAP_LEGEND_ID, ids);
   }, [fishingLegendCounts, fishingLegendEnabled, isFishingMap, legendStorageReady]);
 
+  useEffect(() => {
+    if (!isBackcountryMap) return;
+    const rows = defaultBackcountryMapLegendRows();
+    const checked = resolveMapLegendCheckedIds(BACKCOUNTRY_MAP_LEGEND_ID, rows);
+    const sameAsDefault =
+      checked.size === rows.filter((row) => row.checked).length
+      && rows.filter((row) => row.checked).every((row) => checked.has(row.id));
+    const enabled = sameAsDefault
+      ? defaultBackcountryLegendEnabled()
+      : backcountryLegendEnabledFromCheckedRowIds(rows, checked);
+    queueMicrotask(() => {
+      setBackcountryLegendEnabled(enabled);
+      setLegendStorageReady(true);
+    });
+  }, [isBackcountryMap]);
+
+  useEffect(() => {
+    if (!isBackcountryMap || !legendStorageReady) return;
+    const rows = buildBackcountryMapLegendRows(backcountryLegendCounts, backcountryLegendEnabled);
+    const ids = rows.filter((row) => row.checked).map((row) => row.id);
+    saveMapLegendCheckedIds(BACKCOUNTRY_MAP_LEGEND_ID, ids);
+  }, [backcountryLegendCounts, backcountryLegendEnabled, isBackcountryMap, legendStorageReady]);
+
   useEffect(() => () => {
     if (hintTimer.current) clearTimeout(hintTimer.current);
   }, []);
@@ -390,6 +439,20 @@ export function MapExplorer({
       return fishingHubSearchGroupAllowed(fishingLegendEnabled, item.group);
     },
     [fishingLegendEnabled],
+  );
+
+  const backcountrySearchFilter = useCallback(
+    (item: MapHubSearchItem) => {
+      if (
+        item.group !== 'backcountry_trails'
+        && item.group !== 'backcountry_land'
+        && item.group !== 'backcountry_sites'
+      ) {
+        return false;
+      }
+      return backcountryHubSearchGroupAllowed(backcountryLegendEnabled, item.group);
+    },
+    [backcountryLegendEnabled],
   );
 
   const changeThreeD = (next: boolean) => {
@@ -580,6 +643,18 @@ export function MapExplorer({
               filterItem={fishingSearchFilter}
               placeholder="Search lakes, rivers, coastal waters…"
               label="Search fishing waters"
+              emptyStateHint="Search fishing waters and access by name."
+              onFlyTo={flyToHubItem}
+            />
+          </aside>
+        ) : isBackcountryMap ? (
+          <aside aria-label="Backcountry map search" className="relative z-20 flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3">
+            <MapProfileHubSearch
+              groups={BACKCOUNTRY_MAP_SEARCH_GROUPS}
+              filterItem={backcountrySearchFilter}
+              placeholder="Search shelters, trailheads, trails…"
+              label="Search backcountry"
+              emptyStateHint="Search lean-tos, trailheads, trails, and public land by name."
               onFlyTo={flyToHubItem}
             />
           </aside>
@@ -674,6 +749,19 @@ export function MapExplorer({
           />
         ) : null}
 
+        {!mapFailed && isBackcountryMap && backcountryLegendRows.length > 0 ? (
+          <MapLegend
+            rows={backcountryLegendRows}
+            groups={BACKCOUNTRY_MAP_LEGEND_GROUP_SPECS}
+            title="Legend"
+            ariaLabel="Backcountry map legend"
+            notes={<BackcountryBasemapNote />}
+            onToggle={(id) => {
+              setBackcountryLegendEnabled((current) => toggleBackcountryLegend(current, id as MapLegendGroupId));
+            }}
+          />
+        ) : null}
+
         {mapFailed ? null : (
           <MapLayersPanel
             open={layersOpen}
@@ -688,7 +776,7 @@ export function MapExplorer({
                 setFishingLegendEnabled((current) => toggleFishingLegend(current, id));
                 return;
               }
-              if (basemap === 'backcountry') {
+              if (basemap === 'backcountry' && !isBackcountryMap) {
                 setBackcountryLegendEnabled((current) => toggleBackcountryLegend(current, id));
               }
             }}
@@ -725,7 +813,7 @@ export function MapExplorer({
                 <FishingBasemapNote />
               </div>
             ) : null}
-            {basemap === 'backcountry' ? (
+            {basemap === 'backcountry' && !isBackcountryMap ? (
               <div className="pointer-events-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel">
                 <BackcountryBasemapNote />
               </div>
@@ -759,7 +847,7 @@ export function MapExplorer({
           </div>
         ) : null}
 
-        {!mapFailed && basemap === 'backcountry' ? (
+        {!mapFailed && (isBackcountryMap || basemap === 'backcountry') ? (
           <div
             className="pointer-events-none absolute left-3 z-10 flex max-w-[12.5rem] flex-col gap-1.5"
             style={{
@@ -777,7 +865,7 @@ export function MapExplorer({
                   ? 'Zoom in to see trail sites and open land.'
                   : `Zoom in to level ${BACKCOUNTRY_ZOOM_HINT_TRAILS}+ for hiking trails.`}
               </p>
-            ) : (
+            ) : isBackcountryMap ? null : (
               <p className="ui-panel rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel">
                 Layer toggles and counts are in the stack icon.
               </p>
@@ -821,6 +909,25 @@ export function MapExplorer({
               filterItem={fishingSearchFilter}
               placeholder="Search lakes, rivers, coastal waters…"
               label="Search fishing waters"
+              emptyStateHint="Search fishing waters and access by name."
+              onFlyTo={flyToHubItem}
+            />
+          </div>
+        </MapSheet>
+      ) : isBackcountryMap ? (
+        <MapSheet
+          snap={snap}
+          onSnapChange={setSnap}
+          onHeightChange={setPanelHeight}
+          header={null}
+        >
+          <div className="flex h-full min-h-0 flex-col px-2 pb-2 pt-1">
+            <MapProfileHubSearch
+              groups={BACKCOUNTRY_MAP_SEARCH_GROUPS}
+              filterItem={backcountrySearchFilter}
+              placeholder="Search shelters, trailheads, trails…"
+              label="Search backcountry"
+              emptyStateHint="Search lean-tos, trailheads, trails, and public land by name."
               onFlyTo={flyToHubItem}
             />
           </div>

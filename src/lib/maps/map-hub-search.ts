@@ -6,6 +6,9 @@ export const MAP_HUB_SEARCH_GROUPS = [
   'member',
   'freshwater',
   'saltwater',
+  'backcountry_trails',
+  'backcountry_land',
+  'backcountry_sites',
 ] as const;
 
 export type MapHubSearchGroup = (typeof MAP_HUB_SEARCH_GROUPS)[number];
@@ -16,6 +19,13 @@ export const COMMUNITY_MAP_SEARCH_GROUPS = ['pin', 'route', 'peak'] as const sat
 /** Groups searchable on the fishing map (freshwater + saltwater waters only). */
 export const FISHING_MAP_SEARCH_GROUPS = ['freshwater', 'saltwater'] as const satisfies readonly MapHubSearchGroup[];
 
+/** Groups searchable on the backcountry map (trails, land, and sites). */
+export const BACKCOUNTRY_MAP_SEARCH_GROUPS = [
+  'backcountry_trails',
+  'backcountry_land',
+  'backcountry_sites',
+] as const satisfies readonly MapHubSearchGroup[];
+
 export const MAP_HUB_SEARCH_GROUP_LABELS: Record<MapHubSearchGroup, string> = {
   pin: 'Pins',
   route: 'Routes',
@@ -24,6 +34,9 @@ export const MAP_HUB_SEARCH_GROUP_LABELS: Record<MapHubSearchGroup, string> = {
   member: 'Members',
   freshwater: 'Freshwater',
   saltwater: 'Saltwater',
+  backcountry_trails: 'Trails',
+  backcountry_land: 'Public land',
+  backcountry_sites: 'Sites',
 };
 
 export type MapHubSearchItem = {
@@ -42,7 +55,11 @@ export type MapHubSearchGroupResult = {
   items: MapHubSearchItem[];
 };
 
-export function mapOpenHref(mapType: 'community' | 'weather' | 'fishing', lat: number, lng: number): string {
+export function mapOpenHref(
+  mapType: 'community' | 'weather' | 'fishing' | 'backcountry',
+  lat: number,
+  lng: number,
+): string {
   const params = new URLSearchParams({
     lat: String(lat),
     lng: String(lng),

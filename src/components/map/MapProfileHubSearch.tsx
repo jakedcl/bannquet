@@ -14,11 +14,13 @@ export function MapProfileHubSearch({
   placeholder,
   label,
   onFlyTo,
+  emptyStateHint,
 }: {
   groups: readonly MapHubSearchGroup[];
   filterItem?: (item: MapHubSearchItem) => boolean;
   placeholder: string;
   label: string;
+  emptyStateHint: string;
   onFlyTo?: (item: MapHubSearchItem) => void;
 }) {
   const [query, setQuery] = useState('');
@@ -98,7 +100,7 @@ export function MapProfileHubSearch({
             </ul>
           )
         ) : (
-          <p className="px-2 text-caption text-ink-2">Search fishing waters and access by name.</p>
+          <p className="px-2 text-caption text-ink-2">{emptyStateHint}</p>
         )}
       </div>
     </div>
