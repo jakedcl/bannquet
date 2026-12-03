@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   communitySection,
+  headerActiveHref,
+  headerDropdownLinks,
+  headerSectionFor,
   FOOTER_NAV_LINKS,
   HEADER_NAV_LINKS,
   linkOn,
@@ -282,4 +285,44 @@ test('the menu reaches every section and its sub-pages', () => {
   assert.deepEqual(admin, ['/user/jake', '/upload', '/account', '/admin']);
   const pending = menuAccountLinks({ handle: 'new', role: 'pending' }).map((link) => link.href);
   assert.ok(!pending.includes('/upload'));
+});
+
+test('headerSectionFor maps pathnames to header sections', () => {
+  const href = (p: string, a: Parameters<typeof headerSectionFor>[1] = null) => headerSectionFor(p, a)?.href ?? null;
+  assert.equal(href('/weather'), '/weather');
+  assert.equal(href('/weather/stations/KMWN'), '/weather');
+  assert.equal(href('/map'), '/map');
+  assert.equal(href('/map/weather'), '/map');
+  assert.equal(href('/fishing/freshwater'), '/fishing');
+  assert.equal(href('/community'), '/community');
+  assert.equal(href('/posts/abc'), '/community');
+  assert.equal(href('/user/someone'), '/community');
+  assert.equal(href('/user/me', { handle: 'me', role: 'member' }), null);
+  for (const p of ['/', '/sources', '/sign-in', '/peak-finder', '/weatherish']) assert.equal(href(p), null, p);
+});
+
+test('headerDropdownLinks come from the menu lists and the maps registry', () => {
+  const labels = (h: string) => headerDropdownLinks(h).map((l) => l.label);
+  assert.deepEqual(labels('/map'), ['Community', 'Weather', 'Fishing', 'Backcountry']);
+  assert.deepEqual(
+    headerDropdownLinks('/map').map((l) => l.href),
+    ['/map/community', '/map/weather', '/map/fishing', '/map/backcountry'],
+  );
+  assert.deepEqual(labels('/fishing'), ['Saltwater', 'Freshwater']);
+  assert.ok(labels('/weather').includes('Stations'));
+  assert.ok(labels('/community').includes('Posts'));
+  for (const href of ['/weather', '/map', '/fishing', '/community']) {
+    assert.ok(!headerDropdownLinks(href).some((l) => l.href === href), `${href} home not repeated`);
+  }
+  assert.deepEqual(headerDropdownLinks('/peak-finder'), []);
+});
+
+test('headerActiveHref marks the most specific subpage', () => {
+  const weather = headerDropdownLinks('/weather');
+  assert.equal(headerActiveHref('/weather/stations/KMWN', '', weather), '/weather/stations');
+  assert.equal(headerActiveHref('/weather/snow/avalanche', '', weather), '/weather/snow/avalanche');
+  assert.equal(headerActiveHref('/weather', '', weather), null);
+  assert.equal(headerActiveHref('/map/weather', '', headerDropdownLinks('/map')), '/map/weather');
+  assert.equal(headerActiveHref('/map', '', headerDropdownLinks('/map')), null);
+  assert.equal(headerActiveHref('/user/someone', '', headerDropdownLinks('/community')), '/members');
 });
