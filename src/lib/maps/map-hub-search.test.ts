@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
+  COMMUNITY_MAP_SEARCH_GROUPS,
   matchesMapHubQuery,
   searchMapHubIndex,
   type MapHubSearchItem,
@@ -54,5 +55,15 @@ describe('map hub search', () => {
   test('empty query returns nothing', () => {
     assert.deepEqual(searchMapHubIndex(sample, ''), []);
     assert.deepEqual(searchMapHubIndex(sample, '   '), []);
+  });
+
+  test('groups option limits results to that map', () => {
+    const groups = searchMapHubIndex(sample, 'marcy', 5, { groups: COMMUNITY_MAP_SEARCH_GROUPS });
+    assert.deepEqual(
+      groups.map((g) => g.group),
+      ['peak'],
+    );
+    const noFish = searchMapHubIndex(sample, 'river', 5, { groups: COMMUNITY_MAP_SEARCH_GROUPS });
+    assert.equal(noFish.length, 0);
   });
 });

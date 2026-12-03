@@ -1,6 +1,6 @@
 # Handoff: one map system (the big map project)
 
-**Status (2026-12-03):** header dropdowns (#194), station data (#195), `/fishing` menu (#196) and the unfolded stations table (#198) are merged. Step 1 (shared legend component) is open as draft PR #197 on branch `feat/map-legend-shared`: it has no review comment and conflicts with main on the `package.json` test list. Rebase it first, run the checks, review it, then continue at step 2. Steps 2 to 6 are not started. Update this status line and `docs/internal/roadmap.md` as steps land.
+**Status (2026-12-03):** Step 1 merged (#197). Step 2 (community map) in progress on branch `lurk/map-community-legend-9453` (draft PR when open). Steps 3–6 not started. Update this status line and `docs/internal/roadmap.md` as steps land.
 
 Repo jakedcl/bannquet. Start from latest `main` (header dropdowns #194 are merged). Read first: `AGENTS.md`, `docs/internal/roadmap.md` (item 3 "One map system" is the plan, approved by Jake), `docs/internal/ui-system.md`. Ignore `HANDOFF.md` (stale). Check for the newest handoff comment on the open PR for your branch.
 

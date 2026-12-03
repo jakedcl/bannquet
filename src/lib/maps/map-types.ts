@@ -2,6 +2,9 @@ import type { NavLink } from '@/lib/sections';
 
 export type MapTypeId = 'community' | 'weather' | 'fishing' | 'backcountry';
 
+/** Which `/map/<type>` page is driving `MapExplorer` (not weather). */
+export type MapExplorerProfile = 'community' | 'fishing' | 'backcountry';
+
 export type MapBaseMode = 'topo' | 'satellite' | 'hybrid';
 
 export type MapType = {

@@ -9,7 +9,7 @@ import { routeReplayActivity } from '@/lib/route-replay/activity';
 import { enableReplayThreeD } from '@/lib/route-replay/replay-three-d';
 import { ReplayController } from '@/lib/route-replay/replay-controller';
 import { routeReplayTrack } from '@/lib/route-replay/replay-track';
-import { BASEMAPS, GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/map';
+import { GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/map';
 import { mapViewFromSearchParams } from '@/lib/map-view';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
@@ -32,10 +32,17 @@ import {
   FISHING_POINT_MIN_ZOOM,
 } from '@/lib/map-layers/fishing';
 import type { MapLegendGroupId } from '@/lib/map-object/types';
+import { groupedLegendSections } from '@/lib/maps/layers-panel';
 import {
-  flatLegendSection,
-  groupedLegendSections,
-} from '@/lib/maps/layers-panel';
+  buildCommunityMapLegendRows,
+  COMMUNITY_MAP_LEGEND_ID,
+  defaultCommunityMapLegendRows,
+} from '@/lib/maps/community-map-legend';
+import {
+  resolveMapLegendCheckedIds,
+  saveMapLegendCheckedIds,
+} from '@/lib/maps/map-legend';
+import type { MapExplorerProfile } from '@/lib/maps/map-types';
 import {
   isMapBaseMode,
   loadMapBaseMode,
@@ -43,6 +50,7 @@ import {
   type MapBaseMode,
 } from '@/lib/maps/map-base-mode';
 import { MapLayersPanel } from './MapLayersPanel';
+import { MapLegend } from './MapLegend';
 import { BackcountryBasemapNote } from './BackcountryBasemapNote';
 import { FishingBasemapNote } from './FishingBasemapNote';
 import {
@@ -61,8 +69,7 @@ import {
   type MapItem,
   type Selection,
 } from '@/lib/map-explore';
-import { communityLegendGroupsFromFilters } from '@/lib/map-object/legend';
-import { toggleCommunityLegendFilter } from '@/lib/map-object/legend-filters';
+import { toggleCommunityLegendFilter, exploreFiltersFromLegendEnabled } from '@/lib/map-object/legend-filters';
 import type { MapFeatureCollection } from '@/lib/posts';
 import type { RouteScrubPoint } from '@/lib/route-elevation';
 import type { SnapName } from '@/lib/sheet-snap';
@@ -103,6 +110,7 @@ export function MapExplorer({
   lines,
   initialSelection,
   initialBasemap = null,
+  mapProfile = 'community',
   fishingPlaces,
   fishingParking,
 }: {
@@ -110,9 +118,11 @@ export function MapExplorer({
   lines: MapFeatureCollection;
   initialSelection: Selection | null;
   initialBasemap?: BasemapId | null;
+  mapProfile?: MapExplorerProfile;
   fishingPlaces: FishingMapPlace[];
   fishingParking: ParkingArea[];
 }) {
+  const isCommunityMap = mapProfile === 'community';
   const data = useMemo(() => exploreData(points, lines), [points, lines]);
   const isDesktop = useMediaQuery('(min-width: 768px)', true);
   const [selection, setSelection] = useState<Selection | null>(
@@ -136,10 +146,11 @@ export function MapExplorer({
   );
   const options = useMemo(() => filterOptions(data), [data]);
   const results = useMemo(() => resultList(data, filters), [data, filters]);
-  const communityLegend = useMemo(
-    () => communityLegendGroupsFromFilters(data.objects, pills),
-    [data.objects, pills],
+  const communityLegendRows = useMemo(
+    () => (isCommunityMap ? buildCommunityMapLegendRows(data.objects, pills) : []),
+    [data.objects, isCommunityMap, pills],
   );
+  const [legendStorageReady, setLegendStorageReady] = useState(false);
 
   const [pile, setPile] = useState<Member[] | null>(null);
   const [pileIndex, setPileIndex] = useState(0);
@@ -149,10 +160,17 @@ export function MapExplorer({
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [panelHeight, setPanelHeight] = useState(0);
   const [scrub, setScrub] = useState<RouteScrubPoint | null>(null);
-  const [baseMode, setBaseMode] = useState<MapBaseMode>(() =>
-    typeof window === 'undefined' ? 'topo' : loadMapBaseMode(),
-  );
+  const [baseMode, setBaseMode] = useState<MapBaseMode>(() => {
+    if (typeof window === 'undefined') return 'topo';
+    if (isCommunityMap && initialBasemap && isMapBaseMode(initialBasemap)) return initialBasemap;
+    return loadMapBaseMode();
+  });
   const [basemap, setBasemapState] = useState<BasemapId>(() => {
+    if (isCommunityMap) {
+      if (typeof window === 'undefined') return 'topo';
+      if (initialBasemap && isMapBaseMode(initialBasemap)) return initialBasemap;
+      return loadMapBaseMode();
+    }
     if (initialBasemap) {
       try {
         window.localStorage.setItem(BASEMAP_KEY, initialBasemap);
@@ -217,6 +235,13 @@ export function MapExplorer({
   };
 
   const onPanelBasemapChange = (next: BasemapId) => {
+    if (isCommunityMap) {
+      if (!isMapBaseMode(next)) return;
+      setBaseMode(next);
+      setBasemapState(next);
+      persistMapBaseMode(next);
+      return;
+    }
     const layerProfile = basemap === 'fishing' || basemap === 'backcountry';
     if (layerProfile && isMapBaseMode(next)) {
       setBaseMode(next);
@@ -226,21 +251,20 @@ export function MapExplorer({
     setBasemap(next);
   };
 
-  const panelBasemapOptions = basemap === 'fishing' || basemap === 'backcountry' ? GROUP_MAP_BASEMAPS : BASEMAPS;
-  const panelActiveBasemap = basemap === 'fishing' || basemap === 'backcountry' ? baseMode : basemap;
+  const panelBasemapOptions = GROUP_MAP_BASEMAPS;
+  const panelActiveBasemap = isCommunityMap || basemap === 'fishing' || basemap === 'backcountry' ? baseMode : basemap;
+  const canvasBasemap = isCommunityMap ? baseMode : basemap;
 
   const layersSections = useMemo(() => {
+    if (isCommunityMap) return [];
     if (basemap === 'fishing') {
       return groupedLegendSections(fishingLegendGroups);
     }
     if (basemap === 'backcountry') {
       return groupedLegendSections(backcountryLegendGroups);
     }
-    if (communityLegend.length > 0) {
-      return [flatLegendSection('community', 'On the map', communityLegend)];
-    }
     return [];
-  }, [basemap, backcountryLegendGroups, communityLegend, fishingLegendGroups]);
+  }, [basemap, backcountryLegendGroups, fishingLegendGroups, isCommunityMap]);
 
   const layersFooter = basemap === 'fishing' ? (
     <div className="px-2 pb-1 pt-0.5 text-left">
@@ -251,6 +275,34 @@ export function MapExplorer({
       <BackcountryBasemapNote />
     </div>
   ) : null;
+
+  useEffect(() => {
+    if (!isCommunityMap) return;
+    const defaults = defaultCommunityMapLegendRows(data.objects);
+    let nextPills: ExploreFilters | null = null;
+    if (defaults.length > 0) {
+      const checked = resolveMapLegendCheckedIds(COMMUNITY_MAP_LEGEND_ID, defaults);
+      const defaultsAll = new Set(defaults.filter((row) => row.checked).map((row) => row.id));
+      const sameAsDefault =
+        checked.size === defaultsAll.size && [...checked].every((id) => defaultsAll.has(id));
+      if (!sameAsDefault) {
+        nextPills = exploreFiltersFromLegendEnabled(checked);
+      }
+    }
+    queueMicrotask(() => {
+      if (nextPills) {
+        setPills((current) => (samePills(current, emptyFilters) ? { ...nextPills, query: '' } : current));
+      }
+      setLegendStorageReady(true);
+    });
+  }, [data.objects, isCommunityMap]);
+
+  useEffect(() => {
+    if (!isCommunityMap || !legendStorageReady) return;
+    const rows = buildCommunityMapLegendRows(data.objects, pills);
+    const ids = rows.filter((row) => row.checked).map((row) => row.id);
+    saveMapLegendCheckedIds(COMMUNITY_MAP_LEGEND_ID, ids);
+  }, [data.objects, isCommunityMap, legendStorageReady, pills]);
 
   useEffect(() => () => {
     if (hintTimer.current) clearTimeout(hintTimer.current);
@@ -477,7 +529,7 @@ export function MapExplorer({
             onSelect={select}
             onPile={openPile}
             pile={pile}
-            basemap={basemap}
+            basemap={canvasBasemap}
             baseMode={baseMode}
             initialView={mapViewQuery}
             fishingPlaces={fishingPlaces}
@@ -513,6 +565,17 @@ export function MapExplorer({
           </div>
         ) : null}
 
+        {!mapFailed && isCommunityMap && communityLegendRows.length > 0 ? (
+          <MapLegend
+            rows={communityLegendRows}
+            title="Legend"
+            ariaLabel="Community map legend"
+            onToggle={(id) => {
+              setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id));
+            }}
+          />
+        ) : null}
+
         {mapFailed ? null : (
           <MapLayersPanel
             open={layersOpen}
@@ -529,9 +592,7 @@ export function MapExplorer({
               }
               if (basemap === 'backcountry') {
                 setBackcountryLegendEnabled((current) => toggleBackcountryLegend(current, id));
-                return;
               }
-              setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id));
             }}
             footer={layersFooter}
             trailingControls={(
