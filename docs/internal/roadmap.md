@@ -20,15 +20,21 @@ The one place for what is done, in progress, next and later. Any session or agen
 - `/weather/radar` rename; Places List/Map toggle with small pins (#179).
 - Stations: each not-reporting station says why (#184); last good reading is stored per station and shown, labelled old, when a source does not answer (#185, table `station_latest_readings`, applied on Neon `main` and `preview`).
 - Chat polling backs off when quiet; home photos cached (#186).
+- Home: Summit forecast and Fishing panels in the Live-panel style (NWS period as written, USGS rivers with age); Radar subtitle on `/weather` (#187).
+- Real 404 for unknown station ids (proxy check, because the weather loading screen streams first); feels-like only when NWS reports it (#188). The conditions-* renames and the "expect about N° colder" removal were already done on main (#127).
+- Place Snow tab rebuilt: measured first (sensors and observers, one row per station), then forecasts, then links (#190).
+- NOHRSC snow table read directly from its 6-hourly file (the old failure was a 12 s timeout on the reports page, not a parser bug); source requests capped at 8 at once for the whole load, 4 per source (#191).
 
-## In progress (draft PRs, not merged)
-- #187 Home: Summit forecast and Fishing panels in the Live-panel style; Radar subtitle on `/weather`.
-- NOHRSC snow table parser fix (broken since 2026-12-01) and a cap on how many source requests fire at once (likely cause of the 2026-12-03 timeouts).
-- Weather HANDOFF items: station 404s, conditions-* renames, NWS feels-like, remove "expect about N° colder" estimates.
-- Place Snow tab rebuild.
-- Audit of stale cutoffs per source (read-only report; nothing changes until Jake sees it).
+## In progress
+- Nothing is open right now.
 
 ## Next
+0. **Station data correctness (do first).** From the cutoff audit (2026-12-03):
+   - Backfilled NWS fields are shown with the newest report's age (`parseNwsStationRecent`, `BACKFILL_WINDOW_MS`), so an old questionable gust (MMNV1 "208 mph") became the home headline. Give each field its own time, keep backfilled fields out of the headline, cap the backfill at the source's stale cutoff.
+   - One per-source cutoff table read by the list, `StationView`, the headline and the stored fallback. Recommended stale / drop: NWS 90 min / 6 h (grey, not dropped at 2 h); MW Observatory and NY Mesonet 20 min / 6 h; Compass 30 min / 6 h; WeatherLink and Ambient 15 min / 6 h; observers 36 h / blank after 72 h; NOHRSC 36 h / 4 days; SCAN 3 h / 24 h; ASRC unverified (1 h / 6 h meanwhile).
+   - NRCS SCAN reader bugs in `nrcs-scan.ts`: a bare `endDate` stops at local midnight (newest reading ~13 h old, nulled as stale), and local standard times are parsed as UTC.
+   - Cached `ageMinutes` can understate the real age by about 15 min (no `observedAt` in the payload).
+   - The live test "Battenkill VT layers load" (`src/lib/fishing/vt-nh-fishing-load.test.ts`) depends on a Vermont server and fails by timeout; make it not depend on the network.
 1. **Home dashboard** per the decisions above: Live, Summits, Fishing, Maps picker, Photos. Mock it first and get Jake's yes before code.
 2. **Section menus** for Maps, Community and Fishing like `/weather`; move the fishing tables to their own pages with redirects.
 3. **Maps structure.** `/map` and the four maps (community, weather, fishing, backcountry) need a more standard structure and better UX. Look at the current hub and each map, then propose. Folds in the old "richer map" idea (one map with photos, pins, weather, fishing spots and region layers).
