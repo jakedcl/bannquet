@@ -18,7 +18,7 @@ Walkthrough of the old Conditions page (now `/weather/stations`, with extremes a
 ## Not changed (decided later)
 - Place pages (Measured tab) still show the nearest station, labeled Valley or Summit, including the excluded gauges. Same honesty problem as above; separate decision.
 - A peak with no station on it should say "No live station on this mountain. Nearest reading: <town>, <miles>, <feet lower>" instead of putting a valley temperature in its tiles.
-- /fishing could show "Local weather" by a gauge, from the nearest real weather station to the gauge (not the peak bindings). Belongs to the fishing redesign (`parked.md`).
+- /fishing could show "Local weather" by a gauge, from the nearest real weather station to the gauge (not the peak bindings). Belongs to the fishing redesign (`roadmap.md`).
 - Finding more real summit sensors (ski areas, observers, CWOP, MADIS) is a research question, not a code one.
 - Known: right now Whiteface, Cadillac and Mansfield publish no recent observations, so often only Mount Washington is live in the summit table. The page lists the ones not reporting.
 - The ticker endpoint also loads the forecast for every place just to show three numbers; not measured, worth a look.
