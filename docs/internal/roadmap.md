@@ -28,7 +28,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Station data correctness: every NWS field keeps its own observation time, so a backfilled field is no longer passed off with the newest report's age (the "208 mph" gust at MMNV1 was 2.5 h old) and the backfill is capped at the NWS stale cutoff; fields NWS quality control marks X, Q or B are shown with a note and kept out of the headline (the 208 mph gust was flagged `C`, a pass, so QC alone would not have caught it). One per-source cutoff table (`src/lib/mountain-weather/freshness-cutoffs.ts`: stale, drop and headline window) read by the live list, the station page, the headline, the "Live" label, the snow readers and the stored-reading fallback; NWS rows are greyed with their age and dropped at 6 h instead of at 2 h. NRCS SCAN reader: the request now runs through tomorrow's date and times are read as the station's fixed -05:00 data time. Ages on the home panel and Stations table are worked out in the browser from `observedAt`, not from the cached load.
 
 ## In progress
-- Nothing is open right now.
+- **Map system** (`docs/internal/map-handoff.md`): step 1 merged (#197); step 2 community map in draft.
 
 ## Next
 0. **Station data follow-ups.** Left over from the station data correctness PR:

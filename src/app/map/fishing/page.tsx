@@ -24,7 +24,11 @@ export default async function FishingMapPage({
 
   return (
     <div className="map-bleed hub fixed inset-x-0 top-[var(--bar-h)] bottom-0 z-0 overflow-hidden">
-      <MapPageClient initialSelection={initialSelection} initialBasemap={initialBasemap} />
+      <MapPageClient
+        initialSelection={initialSelection}
+        initialBasemap={initialBasemap}
+        mapProfile="fishing"
+      />
     </div>
   );
 }
