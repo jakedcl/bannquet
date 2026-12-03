@@ -6,6 +6,7 @@ import {
   processSelfHostedAuthMiddleware,
 } from '@/lib/auth/proxy-middleware';
 import { signInPath } from '@/lib/sign-in-next';
+import { stationPageParamFromPath } from '@/lib/mountain-weather/station-links';
 
 const PROTECTED = ['/settings', '/account', '/admin'];
 
@@ -21,6 +22,18 @@ function isProtected(pathname: string): boolean {
 export async function proxy(request: NextRequest) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return NextResponse.next();
   const { pathname, search } = request.nextUrl;
+
+  // A station page for an id we don't have must be a real 404. The weather
+  // loading screen starts streaming (status 200) before the page can call
+  // notFound(), so the check happens here. The directory loads only for these paths.
+  const stationParam = stationPageParamFromPath(pathname);
+  if (stationParam !== null) {
+    const { stationForPageParam } = await import('@/lib/mountain-weather/station-page-route');
+    if (!stationForPageParam(stationParam)) {
+      return NextResponse.rewrite(new URL('/station-not-found', request.url), { status: 404 });
+    }
+  }
+
   const guarded = isProtected(pathname);
   const headOnly = request.method === 'HEAD';
 

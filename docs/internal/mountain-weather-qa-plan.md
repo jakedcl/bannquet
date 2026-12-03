@@ -135,7 +135,7 @@ exactly which product it is.
 | **Recent snowfall reports** | Local Storm Reports (LSR) via IEM |
 | **Radar** / **Satellite** / **Lightning** | NWS RIDGE · KGYX WSR-88D / GOES-19 GeoColor / GOES-19 GLM |
 | **Thunderstorm outlook: today** | SPC Day 1 Categorical Outlook (0100Z) |
-| **This hour (forecast)** | NWS gridpoint at 5,650 ft · summit 6,288 ft, about 2° colder |
+| **This hour (forecast)** | NWS gridpoint at 5,650 ft · summit 6,288 ft (elevations only; no "°colder" estimate) |
 
 Other wording fixes:
 - Times are shown in local time first, with the original UTC time beside it where the product

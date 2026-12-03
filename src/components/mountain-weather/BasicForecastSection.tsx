@@ -123,11 +123,10 @@ export function ForecastNowPanel({
           value={data.temperature !== null ? `${Math.round(data.temperature)}°F` : '—'}
           sub={data.conditions[0] ?? undefined}
         />
-        <ReadingTile
-          label="Feels like"
-          value={data.feelsLike !== null ? `${Math.round(data.feelsLike)}°F` : '—'}
-          sub={feelsLikeWhy(data)}
-        />
+        {/* Only when NWS publishes an apparent temperature for this hour; never worked out here. */}
+        {data.feelsLike !== null ? (
+          <ReadingTile label="Feels like" value={`${Math.round(data.feelsLike)}°F`} sub={feelsLikeWhy(data)} />
+        ) : null}
         <ReadingTile
           label="Wind"
           value={
@@ -213,7 +212,7 @@ function feelsLikeWhy(data: BaselineForecast): string {
   }
   if (data.windChill != null && Number.isFinite(data.windChill)) parts.push(`wind chill ${Math.round(data.windChill)}°`);
   if (data.heatIndex != null && Number.isFinite(data.heatIndex)) parts.push(`heat index ${Math.round(data.heatIndex)}°`);
-  return parts.join(' · ') || 'NWS did not publish apparent temperature for this hour';
+  return parts.join(' · ');
 }
 
 function fmtScalar(value: number | null | undefined, suffix = ''): string {
