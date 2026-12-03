@@ -24,6 +24,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Real 404 for unknown station ids (proxy check, because the weather loading screen streams first); feels-like only when NWS reports it (#188). The conditions-* renames and the "expect about N° colder" removal were already done on main (#127).
 - Place Snow tab rebuilt: measured first (sensors and observers, one row per station), then forecasts, then links (#190).
 - NOHRSC snow table read directly from its 6-hourly file (the old failure was a 12 s timeout on the reports page, not a parser bug); source requests capped at 8 at once for the whole load, 4 per source (#191).
+- Header section dropdowns: Weather, Maps, Fishing and Community in the top bar are dropdowns of their subpages (label still links to the section page); below md the bar shows only the current section's dropdown. Lists come from `menuAccordionLinks` and the maps registry via `headerDropdownLinks` in `src/lib/sections.ts`; component `HeaderSectionNav`.
 
 ## In progress
 - Nothing is open right now.

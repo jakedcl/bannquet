@@ -7,7 +7,7 @@ import {
   type MountainStateCode,
 } from '@/lib/mountain-weather/places';
 import { mountainStateSlug, mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { MAP_MENU_LINKS, WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
+import { MAP_HUB_HREF, MAP_MENU_LINKS, MAP_TYPES, WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 import { REGION_OPTIONS } from '@/lib/regions';
 
 export type NavLink = {
@@ -44,7 +44,7 @@ export const COMMUNITY_LINKS: NavLink[] = [
 /** Desktop header and site footer main destinations. */
 export const HEADER_NAV_LINKS: NavLink[] = [
   { href: '/weather', label: 'Weather' },
-  { href: '/map', label: 'Map' },
+  { href: '/map', label: 'Maps' },
   { href: '/fishing', label: 'Fishing' },
   { href: '/community', label: 'Community' },
 ];
@@ -683,4 +683,33 @@ export function matchSection(pathname: string, search: string, account: NavAccou
   }
 
   return null;
+}
+
+/**
+ * Pages listed in a header section's dropdown. Same lists as the hamburger
+ * accordion (`menuAccordionLinks`), minus the section home (the header label
+ * already links there). Maps lists the four maps from the registry. Empty
+ * means the section is a plain link.
+ */
+export function headerDropdownLinks(sectionHref: string): NavLink[] {
+  if (sectionHref === MAP_HUB_HREF) return MAP_TYPES.map((type) => ({ href: type.href, label: type.label }));
+  const section = MENU_SECTIONS.find((row) => row.href === sectionHref);
+  if (!section) return [];
+  return menuAccordionLinks(section).filter((link) => link.href !== sectionHref);
+}
+
+/** The header section a pathname belongs to, or null (home, sources, sign-in, own profile...). */
+export function headerSectionFor(pathname: string, account: NavAccount = null): NavLink | null {
+  return (
+    HEADER_NAV_LINKS.find((item) =>
+      item.href === '/community' ? communitySection(pathname, account) : pathOn(pathname, item.href),
+    ) ?? null
+  );
+}
+
+/** The dropdown link for the current page: the most specific match, or null on the section page itself. */
+export function headerActiveHref(pathname: string, search: string, links: readonly NavLink[]): string | null {
+  const on = links.filter((link) => linkOn(pathname, search, link.href));
+  on.sort((a, b) => b.href.length - a.href.length);
+  return on[0]?.href ?? null;
 }
