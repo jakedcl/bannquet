@@ -22,36 +22,29 @@ import {
 } from '@/lib/mountain-weather/snow-depth-readings';
 import { snowDepthStationConfigs } from '@/lib/mountain-weather/snow-depth-stations';
 import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, roadStationConfigs, nwsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type NwsStation, type StationTag } from '@/lib/mountain-weather/stations';
+import { notReportingReasonText, type NotReportingEntry } from '@/lib/mountain-weather/not-reporting';
 import {
   observationAgeMinutes,
   stationHasPlaceholderName,
   stationMeasuredScalars,
-  stationObservationStale,
+  type ScalarFieldKey,
 } from '@/lib/mountain-weather/station-scalars';
+import { dropAfterMinutes, dropAfterPhrase, isDroppedFor, isStaleFor } from '@/lib/mountain-weather/freshness-cutoffs';
+import { fillFromStore, type StoreCandidate, type StoredReason } from '@/lib/mountain-weather/station-store-merge';
+import { readStoredStationReadings } from '@/lib/mountain-weather/station-store';
+import { createLoadLimit, mapPool } from '@/lib/mountain-weather/load-pool';
 
+/**
+ * How many outside reads one load runs at once, across every source. A cold load (empty caches, right after a deploy)
+ * makes about 90 reads; unbounded, 20+ sockets opened in the same instant and unrelated hosts timed out together.
+ * A read's 8 s fetch timeout starts only when it gets a slot, so waiting in line never counts against it.
+ */
+const LOAD_LIMIT = 8;
+/** No one source takes more than this many of the load's slots, so a long list (NWS) cannot starve the others. */
 const POOL = 4;
 
-/** A reading older than this is dropped as "not reporting". Between the stale cutoff and this it is shown greyed out. */
-const DROP_AFTER_MINUTES = 24 * 60;
-
-/** Observers report once a day, so their report is only "old" after a day and a half. */
-const OBSERVER_STALE_AFTER_MINUTES = 36 * 60;
-
-async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
-  async function worker() {
-    while (next < items.length) {
-      const index = next;
-      next += 1;
-      results[index] = await fn(items[index]);
-    }
-  }
-  const workers = Math.min(limit, items.length);
-  if (workers === 0) return results;
-  await Promise.all(Array.from({ length: workers }, () => worker()));
-  return results;
-}
+/** How old is too old, per source (stale = greyed out, drop = "not reporting"): freshness-cutoffs.ts. */
+const droppedReason = (source: MeasuredStation['source']) => `no report in the last ${dropAfterPhrase(source)}`;
 
 /** Pavement readings from a state road weather station. Any part is null when the station did not send it. */
 export type RoadReading = {
@@ -91,6 +84,17 @@ export type MeasuredStation = {
   /** Null when the station sends a gust but no sustained wind. */
   windSpeed: number | null;
   windGust: number | null;
+  /**
+   * When each of temperature, wind, gust and feels-like was observed, when the station sent a time for it. A field can be
+   * older than `observedAt` (an earlier report filled it in); the headline and the table use these, not the row's time.
+   */
+  fieldObservedAt?: Partial<Record<ScalarFieldKey, string>>;
+  /** Numbers the source's own quality control marked failed, questioned or bad. Shown, but never in the headline numbers. */
+  unverified?: ScalarFieldKey[];
+  /** A saved reading (the station's last good one) shown because the live load had none. Always stale; never live. */
+  fromStore?: boolean;
+  /** Why the saved reading is shown instead of a live one. */
+  fromStoreReason?: StoredReason;
 };
 
 export type MountainConditionsReport = {
@@ -98,6 +102,8 @@ export type MountainConditionsReport = {
   stations: MeasuredStation[];
   /** Names of stations that did not report, so the page can say which. */
   missing: string[];
+  /** The same stations, each with the reason in plain words. */
+  notReporting: NotReportingEntry[];
   /** Whole sources that did not answer, such as the Mount Washington Observatory mesonet. */
   unavailable: string[];
   error?: string;
@@ -110,7 +116,13 @@ export type MountainConditionsReport = {
  * Reads every station (the Stations table and Extremes), or only the ids in `only` (a place's Live tab). Both go
  * through this one function, so a station reads the same everywhere. A source with no wanted station is not fetched.
  */
-export async function loadMountainConditionsReport(options: { only?: ReadonlySet<string> } = {}): Promise<MountainConditionsReport> {
+export async function loadMountainConditionsReport(
+  options: {
+    only?: ReadonlySet<string>;
+    /** Fill stations that did not report from their last saved reading (greyed, labelled). Off unless asked for. */
+    storedFallback?: boolean;
+  } = {},
+): Promise<MountainConditionsReport> {
   const only = options.only;
   const keep = <T extends { stationId: string }>(configs: T[]): T[] => (only ? configs.filter((c) => only.has(c.stationId)) : configs);
   const wanted = keep(nwsStations());
@@ -124,34 +136,70 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
   const observerConfigs = keep(observerStationConfigs());
   const snowDepthConfigs = keep(snowDepthStationConfigs());
   const wantMmnv1Rr2 = !only || only.has('MMNV1');
-  const [readings, mesonet, nysReadings, asrcReadings, weatherLinkReadings, ambientReadings, rr2Summit, nohrscTable, scanTable, mansfieldHyd] =
-    await Promise.all([
-    mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const),
-    mesonetConfigs.length > 0 ? readMesonetLatest() : Promise.resolve(null),
-    mapPool(nysConfigs, 6, async (config) => [config, await readNysMesonetLatest(config.stationId)] as const),
-    Promise.all(asrcConfigs.map(async (config) => [config, await readAsrcWhitefaceSummit()] as const)),
-    Promise.all(weatherLinkConfigs.map(async (config) => [config, await readWeatherLinkLatest(config.shareId)] as const)),
-    Promise.all(ambientConfigs.map(async (config) => [config, await readAmbientPublicLatest(config.slug)] as const)),
-    wantMmnv1Rr2 ? readRr2BtvMansfieldSummit() : Promise.resolve(null),
+  const roadNetworks = [...new Set(roadConfigs.map((c) => c.network))] as CompassNetwork[];
+  const observerNetworks = [...new Set(observerConfigs.map((c) => c.network))];
+  // Every outside read below goes through one shared limit (see LOAD_LIMIT), and lists also through a per-source pool.
+  const slot = createLoadLimit(LOAD_LIMIT);
+  const each = <T, R>(items: T[], read: (item: T) => Promise<R>) =>
+    mapPool(items, POOL, async (item) => [item, await slot(() => read(item))] as const);
+  const [
+    readings,
+    mesonet,
+    nysReadings,
+    asrcReadings,
+    weatherLinkReadings,
+    ambientReadings,
+    rr2Summit,
+    nohrscTable,
+    scanTable,
+    mansfieldHyd,
+    roadFeedRows,
+    roadNwsFillRows,
+    killington,
+    observerFeedRows,
+  ] = await Promise.all([
+    each(wanted, (station) => readNwsStationLatest(station.stationId)),
+    mesonetConfigs.length > 0 ? slot(() => readMesonetLatest()) : Promise.resolve(null),
+    each(nysConfigs, (config) => readNysMesonetLatest(config.stationId)),
+    each(asrcConfigs, () => readAsrcWhitefaceSummit()),
+    each(weatherLinkConfigs, (config) => readWeatherLinkLatest(config.shareId)),
+    each(ambientConfigs, (config) => readAmbientPublicLatest(config.slug)),
+    wantMmnv1Rr2 ? slot(() => readRr2BtvMansfieldSummit()) : Promise.resolve(null),
     snowDepthConfigs.some((c) => c.source === 'NOHRSC' || c.source === 'COCORAHS')
-      ? readNohrscStationSnowdepth()
+      ? slot(() => readNohrscStationSnowdepth())
       : Promise.resolve(null),
-    snowDepthConfigs.some((c) => c.source === 'NRCS') ? readNrcsScanSnowDepth() : Promise.resolve(null),
-    snowDepthConfigs.some((c) => c.stationId === 'MANSFIELD-HYD') ? readMansfieldHyd() : Promise.resolve(null),
+    snowDepthConfigs.some((c) => c.source === 'NRCS') ? slot(() => readNrcsScanSnowDepth()) : Promise.resolve(null),
+    snowDepthConfigs.some((c) => c.stationId === 'MANSFIELD-HYD') ? slot(() => readMansfieldHyd()) : Promise.resolve(null),
+    each(roadNetworks, (network) => readCompassNeEss(network)),
+    each(roadConfigs.filter((c) => c.nwsId), (c) => readNwsStationLatest(c.nwsId!)),
+    killingtonConfigs.length > 0 ? slot(() => readKillington()) : Promise.resolve(null),
+    each(observerNetworks, (network) => readCoopNetwork(network)),
   ]);
 
   const unavailable: string[] = [];
   const missing: string[] = [];
   const failures: string[] = [];
+  const notReporting: NotReportingEntry[] = [];
   const stations: MeasuredStation[] = [];
+  /** Stations not shown live, which a saved reading may fill. */
+  const notShown: StoreCandidate[] = [];
+  const notReported = (config: { name: string; stationId: string }, why: string, reason: StoredReason = 'station not reporting') => {
+    missing.push(config.name);
+    failures.push(`${config.name}: ${why}`);
+    notReporting.push({ name: config.name, stationId: config.stationId, reason: notReportingReasonText(why) });
+    notShown.push({ stationId: config.stationId, name: config.name, reason });
+  };
+  const sourceDown = (configs: Array<{ stationId: string; name: string }>) => {
+    for (const config of configs) notShown.push({ stationId: config.stationId, name: config.name, reason: 'source did not answer' });
+  };
 
   for (const [station, result] of readings) {
-    const skip = (why: string) => {
-      missing.push(station.name);
-      failures.push(`${station.name}: ${why}`);
-    };
+    const skip = (why: string, reason?: StoredReason) => notReported(station, why, reason);
     if (result.status !== 'ok' || !result.data) {
-      skip(result.error ?? 'no station data');
+      skip(
+        result.error ?? (result.status === 'stale' ? 'no report in the last two hours' : 'no station data'),
+        result.status === 'stale' ? undefined : 'source did not answer',
+      );
       continue;
     }
     if (stationHasPlaceholderName(result.data)) {
@@ -159,9 +207,8 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
       continue;
     }
     const scalars = stationMeasuredScalars(result.data);
-    const stale = stationObservationStale(scalars.observedAt);
-    if (stale && (scalars.ageMinutes === null || scalars.ageMinutes > DROP_AFTER_MINUTES)) {
-      skip('no report in the last day');
+    if (isDroppedFor('NWS', scalars.ageMinutes)) {
+      skip(droppedReason('NWS'));
       continue;
     }
     // A station with wind but no temperature still shows its wind; the temperature cells stay blank.
@@ -171,17 +218,19 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     }
     let temp = scalars.tempF;
     let observedAt = scalars.observedAt;
-    let ageMinutes = scalars.ageMinutes;
+    const fieldObservedAt = { ...scalars.fieldObservedAt };
     if (station.stationId === 'MMNV1' && rr2Summit?.status === 'ok' && rr2Summit.data?.summitTempF != null) {
       const nwsTemp = stationFieldTempF(result.data.fields, 'temperature');
-      if (nwsTemp === null) {
+      const rr2At = rr2Summit.data.observedAt;
+      // The NWS product's own temperature, used only when it is dated and no older than an NWS report may be.
+      if (nwsTemp === null && rr2At && !isStaleFor('NWS', observationAgeMinutes(rr2At))) {
         temp = Math.round(rr2Summit.data.summitTempF);
-        if (rr2Summit.data.observedAt) {
-          observedAt = rr2Summit.data.observedAt;
-          ageMinutes = observationAgeMinutes(observedAt);
-        }
+        fieldObservedAt.temperature = rr2At;
+        if (!observedAt || Date.parse(rr2At) > Date.parse(observedAt)) observedAt = rr2At;
       }
     }
+    const ageMinutes = observationAgeMinutes(observedAt);
+    const stale = isStaleFor('NWS', ageMinutes);
     stations.push({
       source: 'NWS',
       stationId: station.stationId,
@@ -196,11 +245,13 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
       windChill: scalars.windChillF,
       windSpeed: scalars.windMph,
       windGust: scalars.gustMph,
+      fieldObservedAt,
+      ...(scalars.unverified.length > 0 ? { unverified: scalars.unverified } : {}),
       columns: columnsFromNws(result.data.fields),
     });
   }
 
-  /** Adds one reading from a non-NWS source. Old readings stay (greyed out) for a day, then drop to "not reporting". */
+  /** Adds one reading from a non-NWS source. Old readings stay (greyed out) until the source's drop cutoff, then "not reporting". */
   type OtherReading = {
     tempF: number | null;
     windMph: number | null;
@@ -218,17 +269,13 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     source: MeasuredStation['source'],
     config: { stationId: string; name: string; tag: StationTag; state: string; sourceUrl?: string },
     reading: OtherReading,
-    staleAfterHours: number,
     options: { undated?: boolean } = {},
   ) => {
-    const skip = (why: string) => {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${why}`);
-    };
+    const skip = (why: string) => notReported(config, why);
     const age = options.undated ? null : observationAgeMinutes(reading.observedAt);
-    const stale = options.undated ? false : stationObservationStale(reading.observedAt, staleAfterHours);
+    const stale = options.undated ? false : isStaleFor(source, age);
     if (age === null && !options.undated) return skip('no readable time stamp');
-    if (stale && age !== null && age > DROP_AFTER_MINUTES) return skip('no report in the last day');
+    if (!options.undated && isDroppedFor(source, age)) return skip(droppedReason(source));
     if (reading.tempF === null && reading.windMph === null && reading.gustMph === null && reading.road?.pavementTempF == null) return skip('no temperature or wind');
     const temp = reading.tempF === null ? null : Math.round(reading.tempF);
     // Only a feels-like the station itself reports. We never work one out.
@@ -259,16 +306,16 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
   const mesonetAnswered = mesonet !== null && mesonet.status !== 'error' && mesonet.data !== null;
   if (mesonet !== null && !mesonetAnswered) {
     unavailable.push('Mount Washington Observatory mesonet');
+    sourceDown(mesonetConfigs);
   } else if (mesonet !== null) {
     const live = new Map((mesonet?.data ?? []).map((s) => [s.id, s]));
     for (const config of mesonetConfigs) {
       const reading = live.get(config.stationId);
       if (!reading) {
-        missing.push(config.name);
-        failures.push(`${config.name}: not in the mesonet feed`);
+        notReported(config, 'not in the mesonet feed');
         continue;
       }
-      addReading('MWO', { ...config, state: 'NH' }, reading, 0.5);
+      addReading('MWO', { ...config, state: 'NH' }, reading);
     }
   }
 
@@ -277,58 +324,53 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
   for (const [config, result] of nysReadings) {
     if (result.status === 'error' || !result.data) {
       if (!unavailable.includes('New York State Mesonet')) unavailable.push('New York State Mesonet');
+      sourceDown([config]);
       continue;
     }
     nysAnswered += 1;
-    addReading('NYSM', { ...config, state: 'NY' }, result.data, 0.5);
+    addReading('NYSM', { ...config, state: 'NY' }, result.data);
   }
 
   // Whiteface summit (UAlbany ASRC) and Saddleback (public WeatherLink pages): single stations that can simply be quiet.
   for (const [config, result] of asrcReadings) {
     if (result.status === 'error' || !result.data) {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${result.error ?? 'no data'}`);
+      notReported(config, result.error ?? 'no data', 'source did not answer');
       continue;
     }
-    addReading('ASRC', { ...config, sourceUrl: ASRC_WHITEFACE_PAGE }, { ...result.data, gustMph: null, elevationFt: config.elevationFt }, 0.5);
+    addReading('ASRC', { ...config, sourceUrl: ASRC_WHITEFACE_PAGE }, { ...result.data, gustMph: null, elevationFt: config.elevationFt });
   }
   for (const [config, result] of weatherLinkReadings) {
     if (result.status === 'error' || !result.data) {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${result.error ?? 'no data'}`);
+      notReported(config, result.error ?? 'no data', 'source did not answer');
       continue;
     }
-    addReading('WEATHERLINK', { ...config, sourceUrl: weatherLinkPageUrl(config.shareId) }, { ...result.data, gustMph: null, elevationFt: null }, 0.5);
+    addReading('WEATHERLINK', { ...config, sourceUrl: weatherLinkPageUrl(config.shareId) }, { ...result.data, gustMph: null, elevationFt: null });
   }
 
   // Mad River Glen's three Ambient Weather stations.
   for (const [config, result] of ambientReadings) {
     if (result.status === 'error' || !result.data) {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${result.error ?? 'no data'}`);
+      notReported(config, result.error ?? 'no data', 'source did not answer');
       continue;
     }
-    addReading('AMBIENT', { ...config, sourceUrl: ambientPageUrl(config.slug) }, { ...result.data, elevationFt: null }, 0.5);
+    addReading('AMBIENT', { ...config, sourceUrl: ambientPageUrl(config.slug) }, { ...result.data, elevationFt: null });
   }
 
   // State road weather stations: New England Compass is the one feed for each. For the ones we also had through NWS, NWS
   // fills only gust, humidity and wind direction (what Compass does not send), and only from a report taken within
   // 30 minutes of Compass's, so one row never mixes readings from different times.
-  const roadNetworks = [...new Set(roadConfigs.map((c) => c.network))] as CompassNetwork[];
-  const [roadFeeds, roadNwsFills] = await Promise.all([
-    Promise.all(roadNetworks.map(async (network) => [network, await readCompassNeEss(network)] as const)).then((rows) => new Map(rows)),
-    mapPool(roadConfigs.filter((c) => c.nwsId), POOL, async (c) => [c.stationId, await readNwsStationLatest(c.nwsId!)] as const).then((rows) => new Map(rows)),
-  ]);
+  const roadFeeds = new Map(roadFeedRows);
+  const roadNwsFills = new Map(roadNwsFillRows.map(([config, result]) => [config.stationId, result] as const));
   for (const config of roadConfigs) {
     const feed = roadFeeds.get(config.network as CompassNetwork);
     if (!feed || feed.status === 'error' || !feed.data) {
       if (!unavailable.includes('New England Compass')) unavailable.push('New England Compass');
+      sourceDown([config]);
       continue;
     }
     const ess = feed.data.stations.find((s) => s.id === config.compassId);
     if (!ess) {
-      missing.push(config.name);
-      failures.push(`${config.name}: not in the Compass feed`);
+      notReported(config, 'not in the Compass feed');
       continue;
     }
     const ts = resolveCompassTimestamp(ess.timestampRaw, new Date(feed.data.fetchAt), feed.data.liveConfirmed);
@@ -342,13 +384,17 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     const fill = roadNwsFills.get(config.stationId);
     if (fill?.status === 'ok' && fill.data && observedAt) {
       const nws = stationMeasuredScalars(fill.data);
-      const apart = nws.observedAt ? Math.abs(Date.parse(nws.observedAt) - Date.parse(observedAt)) : Infinity;
-      if (apart <= 30 * 60_000) {
-        gustMph = nws.gustMph;
-        const nwsColumns = columnsFromNws(fill.data.fields);
-        if (nwsColumns.humidity !== undefined) columns.humidity = nwsColumns.humidity;
-        if (nwsColumns.windDir !== undefined) columns.windDir = nwsColumns.windDir;
-      }
+      // Each filled number must itself have been observed within 30 minutes of Compass's reading (its own time, not the
+      // newest report's), so a backfilled older value never fills a road station's row.
+      const near = (at: string | null | undefined) => Boolean(at) && Math.abs(Date.parse(at!) - Date.parse(observedAt)) <= 30 * 60_000;
+      const fieldAt = (key: string) => {
+        const f = fill.data!.fields.find((row) => row.key === key);
+        return f ? (f.observedAt ?? fill.data!.timestamp) : null;
+      };
+      if (near(nws.fieldObservedAt.windGust)) gustMph = nws.gustMph;
+      const nwsColumns = columnsFromNws(fill.data.fields);
+      if (nwsColumns.humidity !== undefined && near(fieldAt('relativeHumidity'))) columns.humidity = nwsColumns.humidity;
+      if (nwsColumns.windDir !== undefined && near(fieldAt('windDirection'))) columns.windDir = nwsColumns.windDir;
     }
     addReading(
       'COMPASS',
@@ -366,35 +412,32 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
           condition: ess.roadSurfaceCond && ess.roadSurfaceCond !== 'Unknown' ? ess.roadSurfaceCond : null,
         },
       },
-      1,
     );
   }
 
   // Killington: temperature only, with no time stamp.
-  const killington = killingtonConfigs.length > 0 ? await readKillington() : null;
   for (const config of killingtonConfigs) {
     const sensor = killington?.data?.sensors.find((s) => s.name === config.resortName);
     if (!sensor) {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${killington?.error ?? 'not on the resort page'}`);
+      notReported(config, killington?.error ?? 'not on the resort page');
       continue;
     }
     addReading(
       'RESORT',
       { ...config, sourceUrl: KILLINGTON_PAGE },
       { tempF: sensor.tempF, windMph: null, gustMph: null, elevationFt: config.elevationFt, observedAt: null },
-      0.5,
       { undated: true },
     );
   }
 
   // Cooperative observers: once a day, listed whether or not they have reported lately. An observer with no recent report
   // keeps its row (blank) and fills in when it reports; it is not counted as missing.
-  const observerNetworks = [...new Set(observerConfigs.map((c) => c.network))];
-  const observerFeeds = new Map(await Promise.all(observerNetworks.map(async (network) => [network, await readCoopNetwork(network)] as const)));
+  const observerFeeds = new Map(observerFeedRows);
   for (const config of observerConfigs) {
     const report = observerFeeds.get(config.network)?.data?.find((r) => r.station === config.coopId);
     const age = report ? observationAgeMinutes(report.observedAt) : null;
+    // Past the drop cutoff the values go blank; the row stays listed and fills in when the observer reports again.
+    const blank = age !== null && age > dropAfterMinutes('OBSERVER');
     stations.push({
       source: 'OBSERVER',
       sourceUrl: coopPageUrl(config.network, config.coopId),
@@ -407,24 +450,20 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
       ageMinutes: age,
       observer: true,
       undated: age === null,
-      // A report is old after a day and a half, since observers report once a day.
-      stale: age !== null && age > OBSERVER_STALE_AFTER_MINUTES,
+      stale: isStaleFor('OBSERVER', age) && age !== null,
       temperature: null,
       windChill: null,
       windSpeed: null,
       windGust: null,
-      snowDepthIn: report?.snowDepthIn ?? null,
-      columns: report?.columns,
+      snowDepthIn: blank ? null : (report?.snowDepthIn ?? null),
+      columns: blank ? undefined : report?.columns,
     });
   }
 
   const nohrscById = new Map((nohrscTable?.data ?? []).map((row) => [row.stationId, row]));
   const scanByTriplet = new Map((scanTable?.data ?? []).map((row) => [row.config.triplet, row]));
   for (const config of snowDepthConfigs) {
-    const skip = (why: string) => {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${why}`);
-    };
+    const skip = (why: string, reason?: StoredReason) => notReported(config, why, reason);
     let reading: MeasuredStation;
     if (config.source === 'NRCS') {
       const hit = scanByTriplet.get(config.triplet ?? '');
@@ -438,7 +477,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     } else if (config.source === 'NOHRSC' || config.source === 'COCORAHS') {
       if (!nohrscTable || nohrscTable.status !== 'ok') {
         if (nohrscTable && !unavailable.includes('NOHRSC')) unavailable.push('NOHRSC');
-        skip(nohrscTable?.error ?? 'NOHRSC table unavailable');
+        skip(nohrscTable?.error ?? 'NOHRSC table unavailable', 'source did not answer');
         continue;
       }
       reading = measuredFromNohrscRow(config, nohrscById.get(config.stationId));
@@ -470,11 +509,26 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     observerConfigs.length +
     snowDepthConfigs.length;
 
+  const liveCount = stations.length;
+  if (options.storedFallback && notShown.length > 0) {
+    const stored = await readStoredStationReadings(notShown.map((c) => c.stationId));
+    const filled = fillFromStore(notShown, stored, new Set(stations.map((s) => s.stationId)));
+    if (filled.length > 0) {
+      stations.push(...filled);
+      const filledIds = new Set(filled.map((s) => s.stationId));
+      const filledNames = new Set(notShown.filter((c) => filledIds.has(c.stationId)).map((c) => c.name));
+      const stillMissing = missing.filter((name) => !filledNames.has(name));
+      missing.length = 0;
+      missing.push(...stillMissing);
+    }
+  }
+
   if (stations.length === 0) {
     return {
       success: false,
       stations: [],
       missing,
+      notReporting,
       unavailable,
       error: failures[0] ?? 'No measured station results',
       attempted,
@@ -487,9 +541,10 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     success: true,
     stations,
     missing,
+    notReporting,
     unavailable,
     attempted,
-    succeeded: stations.length,
+    succeeded: liveCount,
     failed: failures.length,
   };
 }

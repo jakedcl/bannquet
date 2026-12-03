@@ -2,15 +2,16 @@ import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import { Tag } from '@/components/hub/Button';
 import { FIELD_GROUPS, type StationField } from '@/lib/mountain-weather/station-fields/types';
+import { staleAfterMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
 import { elapsedText, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import { stationLocation, stationWithoutLocationReason } from '@/lib/mountain-weather/station-locations';
 import type { StationPageData } from '@/lib/mountain-weather/station-snapshot';
+import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
+import { formatColumnValue, EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
+import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
 import { webcamsForStation, webcamPagePath } from '@/lib/mountain-weather/webcams';
 
-const STALE_AFTER_MINUTES = 120;
-/** Observers report once a day, so a report is not "old" until it is more than a day and a half. */
-const OBSERVER_STALE_AFTER_MINUTES = 36 * 60;
 
 function formatValue(field: StationField): string {
   const value = typeof field.value === 'number' ? field.value.toLocaleString('en-US') : field.value;
@@ -36,8 +37,44 @@ function readable(text: string): string {
   }
 }
 
+/** The station's last saved reading: its own numbers and time, greyed and labelled so it never reads as live. */
+function StoredReadingCard({ stored }: { stored: MeasuredStation }) {
+  const rows: Array<{ label: string; value: string }> = [];
+  if (stored.temperature != null) rows.push({ label: 'Air temperature', value: `${stored.temperature}°F` });
+  if (stored.windSpeed != null) rows.push({ label: 'Wind', value: `${stored.windSpeed} mph` });
+  if (stored.windGust != null) rows.push({ label: 'Gust', value: `${stored.windGust} mph` });
+  if (stored.windChill != null) rows.push({ label: 'Feels like (reported by the station)', value: `${stored.windChill}°F` });
+  if (stored.snowDepthIn != null) rows.push({ label: 'Snow on the ground', value: `${stored.snowDepthIn} in` });
+  if (stored.road?.pavementTempF != null) rows.push({ label: 'Pavement', value: `${Math.round(stored.road.pavementTempF)}°F` });
+  if (stored.road?.condition) rows.push({ label: 'Road surface', value: stored.road.condition });
+  for (const column of EXTRA_COLUMNS) {
+    const value = stored.columns?.[column.id];
+    if (value != null) rows.push({ label: column.header, value: formatColumnValue(column.id, value) });
+  }
+  return (
+    <Card title="Last saved reading">
+      <p className="text-sm font-bold">
+        {stored.ageMinutes != null ? storedReadingLine(elapsedText(stored.ageMinutes), stored.fromStoreReason) : 'Last saved reading'}
+      </p>
+      <p className="mt-1 text-xs text-ink-2">
+        Taken by the station at {formatTime(stored.observedAt) ?? 'an unknown time'} and saved on an earlier refresh. It is not current.
+      </p>
+      {rows.length > 0 ? (
+        <dl className="mt-3 divide-y divide-hairline text-sm text-ink-3">
+          {rows.map((row) => (
+            <div key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0">
+              <dt>{row.label}</dt>
+              <dd className="text-right tabular-nums">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </Card>
+  );
+}
+
 /** Everything a source sends about one station, grouped, with the raw response underneath. */
-export function StationView({ data }: { data: StationPageData }) {
+export function StationView({ data, notReportingReason = null, stored = null }: { data: StationPageData; notReportingReason?: string | null; stored?: MeasuredStation | null }) {
   const { entry, parsed, raw, error, ageMinutes: age } = data;
   const sourceUrl = entry.slug
     ? `https://ambientweather.net/devices/public/${entry.slug}`
@@ -48,7 +85,9 @@ export function StationView({ data }: { data: StationPageData }) {
   const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl, state: entry.state });
   const location = stationLocation(entry.id);
   const noLocation = location ? null : stationWithoutLocationReason(entry.id);
-  const stale = age !== null && age > (entry.source === 'OBSERVER' ? OBSERVER_STALE_AFTER_MINUTES : STALE_AFTER_MINUTES);
+  // How old is too old depends on the source: freshness-cutoffs.ts (a mesonet report is old at 20 minutes, an observer's at 36 hours).
+  const staleLimit = staleAfterMinutes(entry.source);
+  const stale = age !== null && staleLimit !== null && age > staleLimit;
 
   return (
     <div className="space-y-5">
@@ -88,6 +127,7 @@ export function StationView({ data }: { data: StationPageData }) {
             <span className="text-ink-2">none published. {noLocation}</span>
           )}
         </p>
+        {notReportingReason ? <p className="mt-2 text-sm font-bold">Not in the live list: {notReportingReason}.</p> : null}
         {stale ? (
           <p className="mt-2 text-sm font-bold">This report is old. It is shown for reference and is not current.</p>
         ) : null}
@@ -124,8 +164,11 @@ export function StationView({ data }: { data: StationPageData }) {
         <Notice tone="warn">
           {entry.name} is not reporting right now: {error}
           {raw.length > 0 ? ' What the source did send is shown at the bottom.' : ''}
+          {stored ? ' Its last saved reading is shown below.' : ''}
         </Notice>
       ) : null}
+
+      {stored ? <StoredReadingCard stored={stored} /> : null}
 
       {parsed
         ? FIELD_GROUPS.map((group) => {

@@ -43,7 +43,7 @@ export async function readPlaceLive(place: PlacePoint & { id: string }): Promise
   const stations = stationsForPlace(place);
   const placeWebcams = webcamsForPlace(place.id);
   const [report, ...mediaResults] = await Promise.all([
-    loadMountainConditionsReport({ only: new Set(stationIdsToRead(stations)) }),
+    loadMountainConditionsReport({ only: new Set(stationIdsToRead(stations)), storedFallback: true }),
     ...placeWebcams.map((w) => (webcamNeedsMedia(w) ? loadWebcamMedia(w) : Promise.resolve(null))),
   ]);
   const readings: Record<string, MeasuredStation> = {};

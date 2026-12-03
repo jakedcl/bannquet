@@ -7,6 +7,9 @@ import { HubPage } from '@/components/hub/Page';
 import { StationView } from '@/components/weather/StationView';
 import { stationForPageParam } from '@/lib/mountain-weather/station-page-route';
 import { loadStationPage } from '@/lib/mountain-weather/station-snapshot';
+import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
+import { notReportingReasonFor } from '@/lib/mountain-weather/not-reporting';
+import { readStoredStation } from '@/lib/mountain-weather/station-store';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +38,16 @@ export default async function StationPage({ params }: Params) {
 async function Loaded({ id }: { id: string }) {
   const entry = stationForPageParam(id);
   if (!entry) notFound();
-  const data = await loadStationPage(entry);
-  return <StationView data={data} />;
+  // Observers are always listed (never "not reporting"), so only the other sources are checked against the live list.
+  const [data, notReportingReason] = await Promise.all([
+    loadStationPage(entry),
+    entry.source === 'OBSERVER'
+      ? Promise.resolve(null)
+      : loadMountainConditionsReport({ only: new Set([entry.id]) })
+          .then((report) => notReportingReasonFor(report.notReporting, entry.id))
+          .catch(() => null),
+  ]);
+  // When the source sent nothing usable, show the station's last saved reading (if any, within 12 hours), labelled as such.
+  const stored = data.error && !data.parsed ? await readStoredStation(entry.id) : null;
+  return <StationView data={data} notReportingReason={notReportingReason} stored={stored} />;
 }

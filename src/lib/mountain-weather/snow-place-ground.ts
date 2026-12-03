@@ -1,24 +1,33 @@
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
-import type { PlaceStationLink, PlaceStations } from '@/lib/mountain-weather/place-stations';
+import { RULES, type PlaceStationLink, type PlaceStations } from '@/lib/mountain-weather/place-stations';
+import { distanceKmFromMi, STATION_DISTANCE_RULES } from '@/lib/mountain-weather/place-station-display';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import { coopPageUrl } from '@/lib/mountain-weather/readers/coop-observers';
 import type { MesonetStation } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import type { NrcsScanReading } from '@/lib/mountain-weather/readers/nrcs-scan';
 import type {
+  MeasuredSnowBinding,
   MeasuredSnowReport,
   SnowGroundField,
   SnowGroundReading,
 } from '@/lib/mountain-weather/snow-types';
+import { formatColumnValue } from '@/lib/mountain-weather/station-columns';
 import { findStation } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { observationAgeMinutes } from '@/lib/mountain-weather/station-scalars';
-import { stationPagePath } from '@/lib/mountain-weather/station-links';
-import type { MeasuredSnowBinding } from '@/lib/mountain-weather/snow-types';
+import { isDroppedFor, isStaleFor } from '@/lib/mountain-weather/freshness-cutoffs';
+import { elapsedText, stationPagePath } from '@/lib/mountain-weather/station-links';
 import { findSnowDepthStationConfig } from '@/lib/mountain-weather/snow-depth-stations';
 
-const OBSERVER_STALE_MS = 36 * 60 * 60 * 1000;
-const NOHRSC_STALE_MS = 8 * 24 * 60 * 60 * 1000;
+/*
+ * The Snow tab's "On the ground" rows: one per physical station or observer, with only what it reported.
+ * Nothing is estimated; numbers are shown as the source sent them. Stale cutoffs are the loaders' own
+ * (measured-conditions.ts, snow-depth-readings.ts); the NOHRSC and SCAN fallbacks below read the same table
+ * (freshness-cutoffs.ts): greyed when old, blank only past the drop cutoff.
+ */
+
+const SOURCE_DAY = 'source’s day';
 
 function formatEt(iso: string | null): string | null {
   if (!iso) return null;
@@ -33,18 +42,23 @@ function formatEt(iso: string | null): string | null {
   });
 }
 
+/** Bannquet's station page, only when the station is in the directory (so the link never 404s). */
+function pageFor(stationId: string): string | null {
+  return findStation(stationId) ? stationPagePath(stationId) : null;
+}
+
 function operatorForReading(reading: MeasuredStation): { operator: string; relay: string | null } {
   switch (reading.source) {
     case 'MWO':
       return { operator: 'Mount Washington Observatory', relay: null };
     case 'OBSERVER':
-      return { operator: reading.name.replace(/\s*\(observer\)\s*$/i, ''), relay: 'IEM (relay)' };
+      return { operator: 'NWS cooperative observer', relay: 'IEM' };
     case 'NYSM':
       return { operator: 'New York State Mesonet', relay: null };
     case 'NOHRSC':
       return { operator: 'NOHRSC', relay: null };
     case 'COCORAHS':
-      return { operator: 'CoCoRaHS', relay: null };
+      return { operator: 'CoCoRaHS volunteer', relay: 'NOHRSC' };
     case 'NRCS':
       return { operator: 'USDA NRCS SCAN', relay: null };
     case 'NWS_HYD':
@@ -54,10 +68,15 @@ function operatorForReading(reading: MeasuredStation): { operator: string; relay
   }
 }
 
+function isManual(reading: MeasuredStation): boolean {
+  return Boolean(reading.observer) || reading.source === 'COCORAHS';
+}
+
 function linksForMeta(stations: PlaceStations): PlaceStationLink[] {
   return [
     ...stations.atPlace,
     ...stations.observers,
+    ...stations.snowDepthNear,
     ...(stations.closestInElevation ? [stations.closestInElevation] : []),
     ...(stations.nearest ? [stations.nearest] : []),
     ...stations.others,
@@ -85,31 +104,65 @@ function linkMeta(
   return { distanceMi, elevationDiffFt };
 }
 
-function hasSnowSignal(reading: MeasuredStation, mesonet?: MesonetStation): boolean {
-  if (reading.snowDepthIn != null) return true;
-  if (reading.columns?.snowfallDay != null) return true;
-  if (mesonet?.snowfallDayIn != null || mesonet?.snowfallSeasonIn != null) return true;
-  return Boolean(reading.observer);
-}
-
-function fieldsFromMeasured(reading: MeasuredStation, mesonet?: MesonetStation): SnowGroundField[] {
+/** Snow depth, new snow, season snowfall and (observers only) precipitation, exactly as reported. */
+export function fieldsFromMeasured(reading: MeasuredStation, mesonet?: MesonetStation): SnowGroundField[] {
   const fields: SnowGroundField[] = [];
   if (reading.snowDepthIn != null) {
-    fields.push({ label: 'Snow on the ground', value: `${reading.snowDepthIn} in`, element: 'snowdepth' });
+    fields.push({ label: 'Snow depth', value: `${reading.snowDepthIn} in`, element: 'snowdepth' });
   }
   const dayCol = reading.columns?.snowfallDay;
   if (dayCol !== undefined && dayCol !== null) {
-    fields.push({ label: 'New snow (source day)', value: `${dayCol} in`, element: 'snowfall' });
+    fields.push({ label: 'New snow', value: `${formatColumnValue('snowfallDay', dayCol)} in`, element: 'snowfall', sub: SOURCE_DAY });
   }
   if (mesonet?.snowfallDayIn != null && !fields.some((f) => f.element === 'snowfall')) {
-    fields.push({ label: 'New snow (source day)', value: `${mesonet.snowfallDayIn} in`, element: 'snowfall' });
+    fields.push({ label: 'New snow', value: `${mesonet.snowfallDayIn} in`, element: 'snowfall', sub: SOURCE_DAY });
   }
   if (mesonet?.snowfallSeasonIn != null) {
-    fields.push({ label: 'Season snowfall total', value: `${mesonet.snowfallSeasonIn} in`, element: 'snowfall' });
+    fields.push({ label: 'Season snowfall', value: `${mesonet.snowfallSeasonIn} in`, element: 'snowfall', sub: 'as the station counts it' });
+  }
+  // Precipitation only for once-a-day reports: a sensor's running total has no common start, so it stays on the Live tab.
+  const precip = reading.columns?.precipDay;
+  if (isManual(reading) && precip !== undefined && precip !== null) {
+    fields.push({ label: 'Precipitation', value: `${formatColumnValue('precipDay', precip)} in`, element: 'precip', sub: SOURCE_DAY });
   }
   return fields;
 }
 
+function rowFromReading(
+  reading: MeasuredStation,
+  meta: { distanceMi: number; elevationDiffFt: number | null },
+  fields: SnowGroundField[],
+  keyPrefix: string,
+): SnowGroundReading {
+  const { operator, relay } = operatorForReading(reading);
+  const entry = findStation(reading.stationId);
+  return {
+    stationId: reading.stationId,
+    name: reading.name.replace(/\s*\(observer\)\s*$/i, ''),
+    operator,
+    relay,
+    kind: isManual(reading) ? 'manual' : 'measured',
+    distanceMi: meta.distanceMi,
+    elevationFt: reading.elevationFt,
+    elevationDiffFt: meta.elevationDiffFt,
+    observedAt: reading.observedAt,
+    observedAtEt: formatEt(reading.observedAt),
+    ageMinutes: reading.ageMinutes ?? observationAgeMinutes(reading.observedAt),
+    stale: reading.stale,
+    source: reading.source,
+    fields,
+    href: pageFor(reading.stationId),
+    sourceHref:
+      reading.source === 'OBSERVER' && entry?.coop ? coopPageUrl(entry.coop.network, entry.coop.id) : reading.sourceUrl ?? null,
+    dedupeKey: `${keyPrefix}:${reading.stationId}`,
+  };
+}
+
+/**
+ * Rows for the stations the Live tab already matches to this place: stations at it, the two picks, snow-table
+ * stations within 10 mi, and observers. Sensor stations appear only when they report snow; observers always
+ * appear, so a quiet observer still shows when it last reported.
+ */
 export function snowGroundFromLive(
   place: MountainPlace,
   stations: PlaceStations,
@@ -118,7 +171,6 @@ export function snowGroundFromLive(
 ): SnowGroundReading[] {
   const ids = new Set([
     ...stations.atPlace.map((s) => s.station.id),
-    ...stations.observers.map((s) => s.station.id),
     ...stations.snowDepthNear.map((s) => s.station.id),
     ...(stations.closestInElevation ? [stations.closestInElevation.station.id] : []),
     ...(stations.nearest ? [stations.nearest.station.id] : []),
@@ -127,40 +179,42 @@ export function snowGroundFromLive(
   for (const stationId of ids) {
     const reading = readings[stationId];
     if (!reading) continue;
-    const mesonet = mesonetById.get(stationId);
-    if (!hasSnowSignal(reading, mesonet)) continue;
-    const { operator, relay } = operatorForReading(reading);
-    const { distanceMi, elevationDiffFt } = linkMeta(stationId, stations, place);
-    const kind = reading.observer ? 'manual' : 'measured';
-    const fields = fieldsFromMeasured(reading, mesonet);
-    if (!fields.length) continue;
-    const entry = findStation(stationId);
-    const href =
-      reading.source === 'OBSERVER' && entry?.coop
-        ? coopPageUrl(entry.coop.network, entry.coop.id)
-        : stationPagePath(stationId);
+    const fields = fieldsFromMeasured(reading, mesonetById.get(stationId));
+    if (!fields.length && !stations.snowDepthNear.some((s) => s.station.id === stationId)) continue;
+    out.push(rowFromReading(reading, linkMeta(stationId, stations, place), fields, 'live'));
+  }
+  for (const link of stations.observers) {
+    const reading = readings[link.station.id];
+    const meta = { distanceMi: link.distanceMi, elevationDiffFt: link.stationLowerByFt !== null ? -link.stationLowerByFt : null };
+    if (reading) {
+      out.push(rowFromReading(reading, meta, fieldsFromMeasured(reading), 'live'));
+      continue;
+    }
+    const entry = findStation(link.station.id);
     out.push({
-      stationId,
-      name: reading.name,
-      operator,
-      relay,
-      kind,
-      distanceMi,
-      elevationFt: reading.elevationFt,
-      elevationDiffFt,
-      observedAt: reading.observedAt,
-      observedAtEt: formatEt(reading.observedAt),
-      ageMinutes: reading.ageMinutes ?? observationAgeMinutes(reading.observedAt),
-      stale: reading.stale,
-      source: reading.source,
-      fields,
-      href,
-      dedupeKey: `live:${stationId}:${reading.observedAt ?? 'na'}`,
+      stationId: link.station.id,
+      name: link.station.name.replace(/\s*\(observer\)\s*$/i, ''),
+      operator: 'NWS cooperative observer',
+      relay: 'IEM',
+      kind: 'manual',
+      distanceMi: link.distanceMi,
+      elevationFt: link.stationElevationFt,
+      elevationDiffFt: meta.elevationDiffFt,
+      observedAt: null,
+      observedAtEt: null,
+      ageMinutes: null,
+      stale: true,
+      source: 'OBSERVER',
+      fields: [],
+      href: pageFor(link.station.id),
+      sourceHref: entry?.coop ? coopPageUrl(entry.coop.network, entry.coop.id) : null,
+      dedupeKey: `live:${link.station.id}`,
     });
   }
   return out;
 }
 
+/** Rows for this place's snow bindings (snow-measured-bindings.json) that the station loader read. */
 export function snowGroundFromBindings(
   place: MountainPlace,
   stations: PlaceStations,
@@ -174,77 +228,66 @@ export function snowGroundFromBindings(
     if (!findSnowDepthStationConfig(binding.stationId)) continue;
     const reading = readings[binding.stationId];
     if (!reading) continue;
-    if (!hasSnowSignal(reading, undefined)) continue;
-    const fields = fieldsFromMeasured(reading, undefined);
-    if (!fields.length) continue;
-    const { operator, relay } = operatorForReading(reading);
-    const { distanceMi, elevationDiffFt } = linkMeta(binding.stationId, stations, place);
-    const kind = reading.source === 'COCORAHS' || reading.observer ? 'manual' : 'measured';
-    out.push({
-      stationId: binding.stationId,
-      name: reading.name,
-      operator,
-      relay,
-      kind,
-      distanceMi: binding.distanceMi ?? distanceMi,
-      elevationFt: reading.elevationFt ?? binding.stationElevationFt,
-      elevationDiffFt: binding.elevationDiffFt ?? elevationDiffFt,
-      observedAt: reading.observedAt,
-      observedAtEt: formatEt(reading.observedAt),
-      ageMinutes: reading.ageMinutes ?? observationAgeMinutes(reading.observedAt),
-      stale: reading.stale,
-      source: reading.source,
-      fields,
-      href: stationPagePath(binding.stationId),
-      dedupeKey: `bind:${binding.stationId}:${reading.observedAt ?? 'na'}`,
-    });
+    const meta = linkMeta(binding.stationId, stations, place);
+    const row = rowFromReading(
+      reading,
+      { distanceMi: binding.distanceMi ?? meta.distanceMi, elevationDiffFt: binding.elevationDiffFt ?? meta.elevationDiffFt },
+      fieldsFromMeasured(reading),
+      'bind',
+    );
+    out.push({ ...row, elevationFt: reading.elevationFt ?? binding.stationElevationFt });
   }
   return out;
 }
 
+/** Bound NOHRSC / CoCoRaHS stations the loader did not return (for example when the NOHRSC table is down). */
 export function snowGroundFromNohrsc(measured: MeasuredSnowReport[], now = Date.now()): SnowGroundReading[] {
   return measured.map((row) => {
     const b = row.binding;
     const reportMs = row.reportTimeUtc ? Date.parse(row.reportTimeUtc) : NaN;
-    const stale = !Number.isFinite(reportMs) || now - reportMs > NOHRSC_STALE_MS;
-    const value = stale ? null : row.value;
+    const age = Number.isFinite(reportMs) ? observationAgeMinutes(row.reportTimeUtc, now) : null;
+    const cocorahs = b.source === 'COCORAHS';
+    const stale = isStaleFor(cocorahs ? 'COCORAHS' : 'NOHRSC', age);
+    const value = isDroppedFor(cocorahs ? 'COCORAHS' : 'NOHRSC', age) ? null : row.value;
     const fields: SnowGroundField[] =
-      value === null
-        ? [{ label: 'Snow on the ground', value: 'No report in table', element: 'snowdepth' }]
-        : [{ label: 'Snow on the ground', value: `${row.valueDisplay} in`, element: row.element }];
+      value === null ? [] : [{ label: 'Snow depth', value: `${row.valueDisplay} in`, element: row.element }];
     return {
       stationId: b.stationId,
       name: b.stationName,
-      operator: b.source === 'COCORAHS' ? 'CoCoRaHS' : b.network,
-      relay: null,
-      kind: b.source === 'COCORAHS' ? 'manual' : 'measured',
+      operator: cocorahs ? 'CoCoRaHS volunteer' : b.network,
+      relay: cocorahs ? 'NOHRSC' : null,
+      kind: cocorahs ? 'manual' : 'measured',
       distanceMi: b.distanceMi,
       elevationFt: b.stationElevationFt,
       elevationDiffFt: b.elevationDiffFt,
-      observedAt: stale ? null : row.reportTimeUtc,
-      observedAtEt: stale ? null : row.reportTimeEt,
-      ageMinutes: row.reportTimeUtc ? observationAgeMinutes(row.reportTimeUtc, now) : null,
+      observedAt: row.reportTimeUtc,
+      observedAtEt: row.reportTimeEt,
+      ageMinutes: age,
       stale,
-      source: b.source === 'COCORAHS' ? 'COCORAHS' : 'NOHRSC',
+      source: cocorahs ? 'COCORAHS' : 'NOHRSC',
       fields,
-      href: stationPagePath(b.stationId),
-      dedupeKey: row.dedupeKey,
+      href: pageFor(b.stationId),
+      sourceHref: null,
+      dedupeKey: `nohrsc:${b.stationId}`,
     };
   });
 }
 
+/** NRCS SCAN sites within 40 mi that the station loader did not return. */
 export function snowGroundFromScan(place: MountainPlace, scan: NrcsScanReading[]): SnowGroundReading[] {
   return scan.map((row) => {
     const distanceMi = Math.round(milesBetween(place.lat, place.lng, row.config.lat, row.config.lon) * 10) / 10;
     const elevationDiffFt = place.elevationFt != null ? row.config.elevationFt - place.elevationFt : null;
+    const age = observationAgeMinutes(row.observedAt);
     const fields: SnowGroundField[] =
-      row.snowDepthIn === null
-        ? [{ label: 'Snow on the ground', value: 'No recent reading', element: 'snowdepth' }]
-        : [{ label: 'Snow on the ground', value: `${row.snowDepthIn} in`, element: 'snowdepth' }];
+      row.snowDepthIn === null || isDroppedFor('NRCS', age)
+        ? []
+        : [{ label: 'Snow depth', value: `${row.snowDepthIn} in`, element: 'snowdepth' }];
+    const id = `SCAN-${row.config.sitenum}`;
     return {
-      stationId: `SCAN-${row.config.sitenum}`,
+      stationId: id,
       name: `${row.config.name} SCAN #${row.config.sitenum}`,
-      operator: 'USDA NRCS',
+      operator: 'USDA NRCS SCAN',
       relay: null,
       kind: 'measured',
       distanceMi,
@@ -252,49 +295,69 @@ export function snowGroundFromScan(place: MountainPlace, scan: NrcsScanReading[]
       elevationDiffFt,
       observedAt: row.observedAt,
       observedAtEt: formatEt(row.observedAt),
-      ageMinutes: observationAgeMinutes(row.observedAt),
-      stale: observationAgeMinutes(row.observedAt) === null || (observationAgeMinutes(row.observedAt) ?? 999) > 3 * 60,
+      ageMinutes: age,
+      stale: isStaleFor('NRCS', age),
       source: 'NRCS',
       fields,
-      href: stationPagePath(`SCAN-${row.config.sitenum}`),
-      dedupeKey: `scan:${row.config.sitenum}:${row.observedAt ?? 'na'}`,
+      href: pageFor(id),
+      sourceHref: row.config.siteUrl ?? null,
+      dedupeKey: `scan:${row.config.sitenum}`,
     };
   });
 }
 
-export function observerPlaceholders(
-  stations: PlaceStations,
-  readings: Record<string, MeasuredStation>,
-  mesonetById: Map<string, MesonetStation>,
-): SnowGroundReading[] {
-  return stations.observers
-    .filter((link) => {
-      const r = readings[link.station.id];
-      return r && !hasSnowSignal(r, mesonetById.get(link.station.id));
-    })
-    .map((link) => {
-      const reading = readings[link.station.id]!;
-      const entry = findStation(link.station.id);
-      const observedAt = reading.observedAt;
-      const age = observedAt ? Date.now() - Date.parse(observedAt) : Infinity;
-      const note = age > OBSERVER_STALE_MS ? 'No recent report' : 'Waiting for today’s report';
-      return {
-        stationId: link.station.id,
-        name: reading.name,
-        operator: reading.name.replace(/\s*\(observer\)\s*$/i, ''),
-        relay: 'IEM (relay)',
-        kind: 'manual' as const,
-        distanceMi: link.distanceMi,
-        elevationFt: reading.elevationFt,
-        elevationDiffFt: link.stationLowerByFt !== null ? -link.stationLowerByFt : null,
-        observedAt: age <= OBSERVER_STALE_MS ? observedAt : null,
-        observedAtEt: age <= OBSERVER_STALE_MS ? formatEt(observedAt) : null,
-        ageMinutes: observedAt ? Math.round(age / 60_000) : null,
-        stale: age > OBSERVER_STALE_MS,
-        source: 'OBSERVER',
-        fields: [{ label: 'Snow report', value: note, element: 'unknown' as const }],
-        href: entry?.coop ? coopPageUrl(entry.coop.network, entry.coop.id) : stationPagePath(link.station.id),
-        dedupeKey: `obs-empty:${link.station.id}`,
-      };
-    });
+/** One row per station: the first source to name a station wins (Live matches first, then bindings, then fallbacks). */
+export function dedupeSnowGround(rows: SnowGroundReading[]): SnowGroundReading[] {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    const key = row.stationId.toUpperCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export type SnowGroundGroups = {
+  /** Instruments that reported snow, nearest first. */
+  measured: SnowGroundReading[];
+  /** People who measure once a day (observers, CoCoRaHS) with something in their report, nearest first. */
+  manual: SnowGroundReading[];
+  /** Stations and observers with nothing recent to show, nearest first. */
+  quiet: SnowGroundReading[];
+};
+
+export function groupSnowGround(rows: SnowGroundReading[]): SnowGroundGroups {
+  const byDistance = (a: SnowGroundReading, b: SnowGroundReading) => a.distanceMi - b.distanceMi || a.name.localeCompare(b.name);
+  const reporting = rows.filter((r) => r.fields.length > 0);
+  return {
+    measured: reporting.filter((r) => r.kind === 'measured').sort(byDistance),
+    manual: reporting.filter((r) => r.kind === 'manual').sort(byDistance),
+    quiet: rows.filter((r) => r.fields.length === 0).sort(byDistance),
+  };
+}
+
+/**
+ * "4.2 km (2.6 mi) from this summit · 1,877 ft at station · 3,280 ft lower than this summit", the same wording as
+ * the Live tab's cards (place-station-display.ts). "Right here" within 0.1 mi.
+ */
+export function snowPlacementLine(row: Pick<SnowGroundReading, 'distanceMi' | 'elevationFt' | 'elevationDiffFt'>, place: { isBase?: boolean }): string {
+  const here = place.isBase ? 'this place' : 'this summit';
+  const parts: string[] = [];
+  parts.push(row.distanceMi < 0.1 ? 'Right here' : `${distanceKmFromMi(row.distanceMi)} km (${row.distanceMi} mi) from ${here}`);
+  if (row.elevationFt != null) parts.push(`${row.elevationFt.toLocaleString('en-US')} ft at station`);
+  const diff = row.elevationDiffFt;
+  if (diff !== null && Math.abs(diff) >= 100) {
+    parts.push(`${Math.abs(diff).toLocaleString('en-US')} ft ${diff < 0 ? 'lower' : 'higher'} than ${here}`);
+  } else if (diff !== null) parts.push(`about level with ${here}`);
+  if (distanceKmFromMi(row.distanceMi) > STATION_DISTANCE_RULES.farKm) parts.push('distant — not a local reading');
+  const atPlace = row.distanceMi <= RULES.atPlace.miles && diff !== null && Math.abs(diff) <= RULES.atPlace.feet;
+  if (!atPlace && diff !== null && Math.abs(diff) > STATION_DISTANCE_RULES.largeElevationGapFt) parts.push('large elevation gap');
+  return parts.join(' · ');
+}
+
+/** Why a quiet row has no numbers: no report, an old report, or a current report without snow or precipitation. */
+export function quietReason(row: Pick<SnowGroundReading, 'ageMinutes' | 'stale'>): string {
+  if (row.ageMinutes === null) return 'No report lately';
+  if (row.stale) return `No recent report (last one ${elapsedText(row.ageMinutes)} ago)`;
+  return `Latest report (${elapsedText(row.ageMinutes)} ago) has no snow or precipitation`;
 }

@@ -6,9 +6,14 @@ import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
 import { stationIdForName } from '@/lib/mountain-weather/station-directory';
+import { groupNotReporting } from '@/lib/mountain-weather/not-reporting';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { MWO_MESONET_PAGE } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import { NYS_MESONET_PAGE } from '@/lib/mountain-weather/readers/nys-mesonet';
+
+function upperFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 export function StationsReport({ report }: { report: ExtremeReport }) {
   const unavailable = report.unavailable ?? [];
@@ -21,6 +26,9 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
   const hasObservers = report.stations.some((station) => station.source === 'OBSERVER');
   const hasMeasured = report.stations.length > 0;
   const missing = report.missing ?? [];
+  // An older cached report has names only; those show as one list without a reason.
+  const notReportingGroups = groupNotReporting(report.notReporting ?? missing.map((name) => ({ name, reason: '' })));
+  const savedCount = report.stations.filter((station) => station.fromStore).length;
 
   return (
     <div className="space-y-5">
@@ -29,7 +37,10 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
       <p className="text-sm text-ink-2">
         Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Type says
         where a station is: on a summit, on a mountainside below the top, at an airport, beside a state road (Road: a VTrans, NHDOT or MaineDOT road weather station), or in a town or valley (called
-        &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is over two hours old.
+        &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is older than that source’s usual update interval.
+        {savedCount > 0
+          ? ' Rows marked "Last saved reading" are a station\'s last good reading, kept from an earlier refresh because the station or its source did not answer this time. They keep the station\'s own time and are never counted as current.'
+          : ''}
       </p>
 
       {!hasMeasured ? (
@@ -71,8 +82,17 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
 
       {unavailable.length > 0 ? (
         <Notice>
-          {unavailable.join(' and ')} did not answer, so its stations are not shown. They will come back on the next
-          refresh.
+          {savedCount > 0 ? (
+            <>
+              {unavailable.join(' and ')} did not answer. Their stations show their last saved reading from the last 12 hours, greyed out
+              and marked with its age; a station with no saved reading is not shown. Live readings come back on the next refresh.
+            </>
+          ) : (
+            <>
+              {unavailable.join(' and ')} did not answer, so its stations are not shown. They will come back on the next
+              refresh.
+            </>
+          )}
         </Notice>
       ) : null}
 
@@ -131,23 +151,31 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
       ) : null}
 
       {missing.length > 0 ? (
-        <Notice>
-          Not reporting right now ({missing.length} of {report.attempted}):{' '}
-          {missing.map((name, index) => {
-            const id = stationIdForName(name);
-            return (
-              <span key={name}>
-                {id ? (
-                  <Link href={stationPagePath(id)} className="underline">
-                    {name}
-                  </Link>
-                ) : (
-                  name
-                )}
-                {index < missing.length - 1 ? ', ' : '.'}
-              </span>
-            );
-          })}
+        <Notice title={`Not reporting right now (${missing.length} of ${report.attempted})`}>
+          <div className="space-y-2">
+            {notReportingGroups.map((group) => (
+              <div key={group.reason || 'none'}>
+                {group.reason ? <p className="text-caption font-bold text-ink">{upperFirst(group.reason)}</p> : null}
+                <p>
+                  {group.stations.map((station, index) => {
+                    const id = station.stationId ?? stationIdForName(station.name);
+                    return (
+                      <span key={station.stationId ?? station.name}>
+                        {id ? (
+                          <Link href={stationPagePath(id)} className="underline">
+                            {station.name}
+                          </Link>
+                        ) : (
+                          station.name
+                        )}
+                        {index < group.stations.length - 1 ? ', ' : ''}
+                      </span>
+                    );
+                  })}
+                </p>
+              </div>
+            ))}
+          </div>
         </Notice>
       ) : null}
     </div>

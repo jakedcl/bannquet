@@ -21,7 +21,7 @@ import { localSnowReports } from '@/lib/mountain-weather/local-snow-reports';
 import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
 import { stationIdsToRead } from '@/lib/mountain-weather/place-stations';
 import {
-  observerPlaceholders,
+  dedupeSnowGround,
   snowGroundFromBindings,
   snowGroundFromLive,
   snowGroundFromNohrsc,
@@ -155,14 +155,7 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
   );
   const liveGround = snowGroundFromLive(place, stationLayout, readings, mesonetById);
   const scanFallback = snowGroundFromScan(place, scanNear).filter((row) => !readings[row.stationId]);
-  const observers = observerPlaceholders(stationLayout, readings, mesonetById);
-
-  const seen = new Set<string>();
-  const onTheGround = [...liveGround, ...bindingGround, ...scanFallback, ...nohrscFallback, ...observers].filter((row) => {
-    if (seen.has(row.dedupeKey)) return false;
-    seen.add(row.dedupeKey);
-    return true;
-  });
+  const onTheGround = dedupeSnowGround([...liveGround, ...bindingGround, ...scanFallback, ...nohrscFallback]);
 
   return {
     office: place.office,
@@ -180,6 +173,8 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
     nohrscTableIssuedAt: nohrscStations.issuedAt,
     eventTotalSnow: eventTotal.status === 'ok' && eventTotal.data ? eventTotal.data : null,
     officialForecastMaps,
+    nohrscTableOk: nohrscStations.status !== 'error' && Boolean(nohrscStations.data?.length),
+    unavailable: liveReport.unavailable,
   };
 }
 

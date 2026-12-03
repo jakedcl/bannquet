@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
+import { agoText } from '@/lib/age-text';
+import { liveAgeMinutes, useNow } from '@/components/weather/LiveAge';
 
 type WeatherStat = {
   label: string;
@@ -10,20 +12,16 @@ type WeatherStat = {
   location: string;
   stationId?: string;
   ageMinutes?: number | null;
+  /** When the number shown was observed; the age is worked out from it here, since the response is cached for minutes. */
+  observedAt?: string | null;
   valueMain?: string;
   valueNote?: string;
   stationName?: string;
   stationKind?: string;
   extras?: string[];
-  sensorSnow?: { value: string; stationName: string; stationId: string; ageMinutes?: number | null };
+  sensorSnow?: { value: string; stationName: string; stationId: string; ageMinutes?: number | null; observedAt?: string | null };
 };
 
-/** "5 min", "17 h", "2 d": short enough to always fit beside the label. */
-function agoText(minutes: number): string {
-  if (minutes < 60) return `${Math.max(0, Math.round(minutes))} min`;
-  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h`;
-  return `${Math.floor(minutes / 1440)} d`;
-}
 
 const isObserver = (stat: WeatherStat) => stat.label.includes('OBSERVER');
 
@@ -48,7 +46,8 @@ function splitValue(main: string): [string, string] {
   return m ? [m[1], m[2]] : [main, ''];
 }
 
-function StatCell({ stat, index }: { stat: WeatherStat; index: number }) {
+function StatCell({ stat, index, now }: { stat: WeatherStat; index: number; now: number | null }) {
+  const statAge = liveAgeMinutes(stat.observedAt, stat.ageMinutes, now);
   const [num, unit] = splitValue(stat.valueMain ?? stat.value);
   const name = stat.stationName ?? stat.location;
   const meta = [isObserver(stat) ? 'Observer' : null, stat.stationName ? stat.stationKind : null, stat.stationId].filter(Boolean).join(' · ');
@@ -59,11 +58,11 @@ function StatCell({ stat, index }: { stat: WeatherStat; index: number }) {
     <>
       <span className="flex items-baseline justify-between gap-2">
         <span className="caps min-w-0 text-tag text-on-dark/70">{cellLabel(stat)}</span>
-        {stat.ageMinutes != null ? (
-          <span className="shrink-0 whitespace-nowrap text-tag text-on-dark/70">{agoText(stat.ageMinutes)}</span>
+        {statAge != null ? (
+          <span className="shrink-0 whitespace-nowrap text-tag text-on-dark/70">{agoText(statAge)}</span>
         ) : null}
       </span>
-      <span className="mt-2.5 flex items-baseline gap-1">
+      <span className="mt-2.5 flex flex-wrap items-baseline gap-1">
         <span className="text-display font-bold leading-none tabular-nums tracking-tight text-yellow">{num}</span>
         {unit ? <span className="text-meta font-bold text-on-dark">{unit}</span> : null}
         {stat.valueNote ? (
@@ -80,7 +79,9 @@ function StatCell({ stat, index }: { stat: WeatherStat; index: number }) {
           {sensor ? (
             <span className="block">
               Deepest sensor: <b className="text-yellow">{sensor.value}</b> at {sensor.stationName}
-              {sensor.ageMinutes != null ? <span className="whitespace-nowrap"> · {agoText(sensor.ageMinutes)}</span> : null}
+              {liveAgeMinutes(sensor.observedAt, sensor.ageMinutes, now) != null ? (
+                <span className="whitespace-nowrap"> · {agoText(liveAgeMinutes(sensor.observedAt, sensor.ageMinutes, now)!)}</span>
+              ) : null}
             </span>
           ) : null}
         </span>
@@ -102,6 +103,7 @@ export default function WeatherTicker() {
   const [stats, setStats] = useState<WeatherStat[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const now = useNow();
 
   useEffect(() => {
     async function fetchStats() {
@@ -153,7 +155,7 @@ export default function WeatherTicker() {
         <ul className="mx-3.5 grid min-w-0 grid-cols-2 border-t border-on-dark/20">
           {pickCells(stats).map((stat, i) => (
             <li key={`${stat.label}-${stat.location}`} className="min-w-0">
-              <StatCell stat={stat} index={i} />
+              <StatCell stat={stat} index={i} now={now} />
             </li>
           ))}
         </ul>

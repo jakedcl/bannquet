@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Card } from '@/components/hub/Card';
 import { buttonClass } from '@/components/hub/Button';
 import type { ExtremeReport } from '@/lib/weather-extremes';
-import { formatObservationAge } from '@/lib/mountain-weather/format-display';
+import { LiveAge } from '@/components/weather/LiveAge';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 
 /** The headline numbers across every live station, each naming and linking to the station that holds it. */
@@ -14,7 +14,8 @@ export function ExtremesReport({ report, compact = false }: { report: ExtremeRep
     <Card title="Live extremes right now">
       <p className="text-xs text-ink-2">
         Measured by weather stations, not forecasts. Each reading is named for the place the station is in, and
-        readings over two hours old are left out.
+        readings too old to be current are left out (each source has its own limit: 20 minutes for the mesonets, 90
+        for NWS stations).
       </p>
       {!hasMeasured ? (
         <p className="text-sm font-bold">{report.error ?? 'The live extremes did not load.'}</p>
@@ -32,7 +33,12 @@ export function ExtremesReport({ report, compact = false }: { report: ExtremeRep
                     </Link>
                     {' · '}
                     {stat.stationId}
-                    {stat.ageMinutes != null ? ` · ${formatObservationAge(stat.ageMinutes)}` : ''}
+                    {stat.ageMinutes != null ? (
+                      <>
+                        {' · '}
+                        <LiveAge observedAt={stat.observedAt} ageMinutes={stat.ageMinutes} />
+                      </>
+                    ) : null}
                   </>
                 ) : (
                   stat.location
