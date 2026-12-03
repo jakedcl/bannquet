@@ -1,6 +1,7 @@
 import { MapPageClient } from '@/components/map/MapPageClient';
 import { selectionFromParams } from '@/lib/map-explore';
 import { normalizeBasemap } from '@/lib/map';
+import { isMapBaseMode } from '@/lib/maps/map-base-mode';
 import { mapPageTitle } from '@/lib/maps/map-types';
 
 export const metadata = { title: mapPageTitle('fishing') };
@@ -20,7 +21,8 @@ export default async function FishingMapPage({
 }) {
   const params = await searchParams;
   const initialSelection = selectionFromParams(params);
-  const initialBasemap = normalizeBasemap(params.basemap) ?? 'fishing';
+  const basemapParam = normalizeBasemap(params.basemap);
+  const initialBasemap = basemapParam && isMapBaseMode(basemapParam) ? basemapParam : null;
 
   return (
     <div className="map-bleed hub fixed inset-x-0 top-[var(--bar-h)] bottom-0 z-0 overflow-hidden">

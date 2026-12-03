@@ -13,6 +13,9 @@ export type MapHubSearchGroup = (typeof MAP_HUB_SEARCH_GROUPS)[number];
 /** Groups searchable on the community map (same item families as the community legend). */
 export const COMMUNITY_MAP_SEARCH_GROUPS = ['pin', 'route', 'peak'] as const satisfies readonly MapHubSearchGroup[];
 
+/** Groups searchable on the fishing map (freshwater + saltwater waters only). */
+export const FISHING_MAP_SEARCH_GROUPS = ['freshwater', 'saltwater'] as const satisfies readonly MapHubSearchGroup[];
+
 export const MAP_HUB_SEARCH_GROUP_LABELS: Record<MapHubSearchGroup, string> = {
   pin: 'Pins',
   route: 'Routes',

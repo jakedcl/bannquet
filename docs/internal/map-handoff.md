@@ -1,6 +1,6 @@
 # Handoff: one map system (the big map project)
 
-**Status (2026-12-03):** Step 1 merged (#197). Step 2 (community map) in progress on branch `lurk/map-community-legend-9453` (draft PR when open). Steps 3–6 not started. Update this status line and `docs/internal/roadmap.md` as steps land.
+**Status (2026-12-03):** Step 1 merged (#197). Step 2 merged (#200). Step 3 (fishing map) in draft on branch `lurk/map-fishing-legend-9453`. Steps 4–6 not started. Update this status line and `docs/internal/roadmap.md` as steps land.
 
 Repo jakedcl/bannquet. Start from latest `main` (header dropdowns #194 are merged). Read first: `AGENTS.md`, `docs/internal/roadmap.md` (item 3 "One map system" is the plan, approved by Jake), `docs/internal/ui-system.md`. Ignore `HANDOFF.md` (stale). Check for the newest handoff comment on the open PR for your branch.
 
