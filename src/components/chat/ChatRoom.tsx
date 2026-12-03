@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { deleteChatAction, sendChatAction } from '@/app/chat/actions';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { SubmitButton } from '@/components/ui/SubmitButton';
+import { chatPollDelayMs } from '@/lib/chat-poll';
 import { formatChatTime, type ChatCatalogItem, type ChatMessage, type ChatRefKind } from '@/lib/chat-view';
 import { buttonClass, chipClass } from '@/components/hub/Button';
 import { CloseIcon } from '@/components/hub/Icons';
@@ -47,10 +48,13 @@ export function ChatRoom({
   const scroller = useRef<HTMLDivElement | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
   const latest = useRef(initial.at(-1) ?? null);
+  /** When the room last had anything new; the poll slows down the longer it stays quiet. */
+  const lastActivity = useRef(0);
   const [acked, setAcked] = useState(state);
 
   useEffect(() => {
     latest.current = messages.at(-1) ?? null;
+    lastActivity.current = Date.now();
     const node = scroller.current;
     if (node) node.scrollTop = node.scrollHeight;
   }, [messages]);
@@ -91,14 +95,21 @@ export function ChatRoom({
   useEffect(() => {
     let timer: number | undefined;
 
+    function schedule() {
+      timer = window.setTimeout(async () => {
+        await pull();
+        if (timer != null) schedule();
+      }, chatPollDelayMs(Date.now() - lastActivity.current));
+    }
+
     function startPolling() {
       if (timer != null) return;
-      timer = window.setInterval(() => void pull(), 5000);
+      schedule();
     }
 
     function stopPolling() {
       if (timer == null) return;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       timer = undefined;
     }
 
