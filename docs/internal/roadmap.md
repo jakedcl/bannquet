@@ -37,7 +37,7 @@ The one place for what is done, in progress, next and later. Any session or agen
    - NWS columns other than temperature, wind and gust (humidity, pressure and so on) can still come from a report up to 90 min older than the row's time; they carry no age of their own yet.
 1. **Home dashboard** per the decisions above: Live, Summits, Fishing, Maps picker, Photos. Mock it first and get Jake's yes before code.
 2. **Section menus** for Maps, Community and Fishing like `/weather`; move the fishing tables to their own pages with redirects.
-3. **One map system** (decided 2026-12-03; order matters, one PR per step, after the header dropdowns PR lands):
+3. **One map system** (full agent brief: `docs/internal/map-handoff.md`) (decided 2026-12-03; order matters, one PR per step, after the header dropdowns PR lands):
    - Header: each section button is a dropdown of its subpages (Maps lists the four maps from `MAP_TYPES`); mobile shows only the current section. Hamburger stays.
    - `/map` is the hub with four buttons (community, weather, fishing, backcountry). The only ways to change maps: the header or hamburger dropdown, a link, or the hub. No map switcher anywhere inside a map.
    - Layers button: only Topo / Satellite / Hybrid (plus the 3D toggle beside it). Remove fishing/backcountry as "basemap" options; the community explorer stops switching maps.
