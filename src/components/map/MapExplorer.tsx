@@ -39,6 +39,15 @@ import {
   defaultCommunityMapLegendRows,
 } from '@/lib/maps/community-map-legend';
 import {
+  buildFishingMapLegendRows,
+  defaultFishingMapLegendRows,
+  FISHING_MAP_LEGEND_GROUP_SPECS,
+  FISHING_MAP_LEGEND_ID,
+  fishingHubSearchGroupAllowed,
+  fishingLegendEnabledFromCheckedRowIds,
+} from '@/lib/maps/fishing-map-legend';
+import { FISHING_MAP_SEARCH_GROUPS } from '@/lib/maps/map-hub-search';
+import {
   resolveMapLegendCheckedIds,
   saveMapLegendCheckedIds,
 } from '@/lib/maps/map-legend';
@@ -76,7 +85,9 @@ import type { SnapName } from '@/lib/sheet-snap';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { DetailsPanel, FilterPills, PanelHeading, ResultsList, SearchBar } from './ExplorePanel';
 import { MapSheet } from './MapSheet';
+import { MapProfileHubSearch } from './MapProfileHubSearch';
 import { PileStrip } from './PileStrip';
+import type { MapHubSearchItem } from '@/lib/maps/map-hub-search';
 
 const ExploreCanvas = dynamic(() => import('./ExploreCanvas').then((mod) => mod.ExploreCanvas), {
   ssr: false,
@@ -123,12 +134,13 @@ export function MapExplorer({
   fishingParking: ParkingArea[];
 }) {
   const isCommunityMap = mapProfile === 'community';
+  const isFishingMap = mapProfile === 'fishing';
   const data = useMemo(() => exploreData(points, lines), [points, lines]);
   const isDesktop = useMediaQuery('(min-width: 768px)', true);
   const [selection, setSelection] = useState<Selection | null>(
-    initialSelection && findItem(data, initialSelection) ? initialSelection : null,
+    !isFishingMap && initialSelection && findItem(data, initialSelection) ? initialSelection : null,
   );
-  const [snap, setSnap] = useState<SnapName>(initialSelection ? 'half' : 'peek');
+  const [snap, setSnap] = useState<SnapName>(!isFishingMap && initialSelection ? 'half' : 'peek');
   // Pills and search text are kept apart so typing never redraws the map.
   const [pills, setPills] = useState<ExploreFilters>(emptyFilters);
   const [query, setQuery] = useState('');
@@ -162,10 +174,15 @@ export function MapExplorer({
   const [scrub, setScrub] = useState<RouteScrubPoint | null>(null);
   const [baseMode, setBaseMode] = useState<MapBaseMode>(() => {
     if (typeof window === 'undefined') return 'topo';
-    if (isCommunityMap && initialBasemap && isMapBaseMode(initialBasemap)) return initialBasemap;
+    if ((isCommunityMap || isFishingMap) && initialBasemap && isMapBaseMode(initialBasemap)) return initialBasemap;
     return loadMapBaseMode();
   });
   const [basemap, setBasemapState] = useState<BasemapId>(() => {
+    if (isFishingMap) {
+      if (typeof window === 'undefined') return 'fishing';
+      if (initialBasemap && isMapBaseMode(initialBasemap)) return 'fishing';
+      return 'fishing';
+    }
     if (isCommunityMap) {
       if (typeof window === 'undefined') return 'topo';
       if (initialBasemap && isMapBaseMode(initialBasemap)) return initialBasemap;
@@ -186,6 +203,10 @@ export function MapExplorer({
     () => defaultFishingLegendEnabled(),
   );
   const [fishingLegendCounts, setFishingLegendCounts] = useState<Record<string, number>>({});
+  const fishingLegendRows = useMemo(
+    () => (isFishingMap ? buildFishingMapLegendRows(fishingLegendCounts, fishingLegendEnabled) : []),
+    [fishingLegendCounts, fishingLegendEnabled, isFishingMap],
+  );
   const [backcountryLegendEnabled, setBackcountryLegendEnabled] = useState<Set<MapLegendGroupId>>(
     () => defaultBackcountryLegendEnabled(),
   );
@@ -235,11 +256,12 @@ export function MapExplorer({
   };
 
   const onPanelBasemapChange = (next: BasemapId) => {
-    if (isCommunityMap) {
+    if (isCommunityMap || isFishingMap) {
       if (!isMapBaseMode(next)) return;
       setBaseMode(next);
-      setBasemapState(next);
       persistMapBaseMode(next);
+      if (isFishingMap) return;
+      setBasemapState(next);
       return;
     }
     const layerProfile = basemap === 'fishing' || basemap === 'backcountry';
@@ -252,11 +274,16 @@ export function MapExplorer({
   };
 
   const panelBasemapOptions = GROUP_MAP_BASEMAPS;
-  const panelActiveBasemap = isCommunityMap || basemap === 'fishing' || basemap === 'backcountry' ? baseMode : basemap;
-  const canvasBasemap = isCommunityMap ? baseMode : basemap;
+  const panelActiveBasemap = isCommunityMap || isFishingMap || basemap === 'fishing' || basemap === 'backcountry' ? baseMode : basemap;
+  const canvasBasemap = isCommunityMap ? baseMode : isFishingMap ? 'fishing' : basemap;
+
+  const canvasItems = isFishingMap ? [] : items;
+  const canvasShownLines = isFishingMap
+    ? ({ type: 'FeatureCollection', features: [] } as MapFeatureCollection)
+    : shownLines;
 
   const layersSections = useMemo(() => {
-    if (isCommunityMap) return [];
+    if (isCommunityMap || isFishingMap) return [];
     if (basemap === 'fishing') {
       return groupedLegendSections(fishingLegendGroups);
     }
@@ -264,9 +291,9 @@ export function MapExplorer({
       return groupedLegendSections(backcountryLegendGroups);
     }
     return [];
-  }, [basemap, backcountryLegendGroups, fishingLegendGroups, isCommunityMap]);
+  }, [basemap, backcountryLegendGroups, fishingLegendGroups, isCommunityMap, isFishingMap]);
 
-  const layersFooter = basemap === 'fishing' ? (
+  const layersFooter = basemap === 'fishing' && !isFishingMap ? (
     <div className="px-2 pb-1 pt-0.5 text-left">
       <FishingBasemapNote />
     </div>
@@ -304,6 +331,29 @@ export function MapExplorer({
     saveMapLegendCheckedIds(COMMUNITY_MAP_LEGEND_ID, ids);
   }, [data.objects, isCommunityMap, legendStorageReady, pills]);
 
+  useEffect(() => {
+    if (!isFishingMap) return;
+    const rows = defaultFishingMapLegendRows();
+    const checked = resolveMapLegendCheckedIds(FISHING_MAP_LEGEND_ID, rows);
+    const sameAsDefault =
+      checked.size === rows.filter((row) => row.checked).length
+      && rows.filter((row) => row.checked).every((row) => checked.has(row.id));
+    const enabled = sameAsDefault
+      ? defaultFishingLegendEnabled()
+      : fishingLegendEnabledFromCheckedRowIds(rows, checked);
+    queueMicrotask(() => {
+      setFishingLegendEnabled(enabled);
+      setLegendStorageReady(true);
+    });
+  }, [isFishingMap]);
+
+  useEffect(() => {
+    if (!isFishingMap || !legendStorageReady) return;
+    const rows = buildFishingMapLegendRows(fishingLegendCounts, fishingLegendEnabled);
+    const ids = rows.filter((row) => row.checked).map((row) => row.id);
+    saveMapLegendCheckedIds(FISHING_MAP_LEGEND_ID, ids);
+  }, [fishingLegendCounts, fishingLegendEnabled, isFishingMap, legendStorageReady]);
+
   useEffect(() => () => {
     if (hintTimer.current) clearTimeout(hintTimer.current);
   }, []);
@@ -318,6 +368,29 @@ export function MapExplorer({
     mapRef.current = map;
     setMapReady(ready);
   }, []);
+
+  const flyToHubItem = useCallback((item: MapHubSearchItem) => {
+    if (!item.mapHref) return;
+    try {
+      const url = new URL(item.mapHref, window.location.origin);
+      const lat = Number(url.searchParams.get('lat'));
+      const lng = Number(url.searchParams.get('lng'));
+      const zoom = Number(url.searchParams.get('zoom') ?? 12);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      mapRef.current?.flyTo({ center: [lng, lat], zoom: Number.isFinite(zoom) ? zoom : 12, essential: true });
+      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}`);
+    } catch {
+      /* invalid href */
+    }
+  }, []);
+
+  const fishingSearchFilter = useCallback(
+    (item: MapHubSearchItem) => {
+      if (item.group !== 'freshwater' && item.group !== 'saltwater') return false;
+      return fishingHubSearchGroupAllowed(fishingLegendEnabled, item.group);
+    },
+    [fishingLegendEnabled],
+  );
 
   const changeThreeD = (next: boolean) => {
     threeDRef.current = next;
@@ -500,14 +573,26 @@ export function MapExplorer({
       data-strip={pile && pile.length > 1 && !card ? 'true' : 'false'}
     >
       {isDesktop ? (
-        <aside aria-label="Map search and results" className="relative z-20 flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface">
-          {cardItem ? null : (
-            <div className="flex shrink-0 items-center gap-2 px-4 py-3">
-              <SearchBar state={filters} onChange={setFilters} />
-            </div>
-          )}
-          {details ?? listBody}
-        </aside>
+        isFishingMap ? (
+          <aside aria-label="Fishing map search" className="relative z-20 flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3">
+            <MapProfileHubSearch
+              groups={FISHING_MAP_SEARCH_GROUPS}
+              filterItem={fishingSearchFilter}
+              placeholder="Search lakes, rivers, coastal waters…"
+              label="Search fishing waters"
+              onFlyTo={flyToHubItem}
+            />
+          </aside>
+        ) : (
+          <aside aria-label="Map search and results" className="relative z-20 flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface">
+            {cardItem ? null : (
+              <div className="flex shrink-0 items-center gap-2 px-4 py-3">
+                <SearchBar state={filters} onChange={setFilters} />
+              </div>
+            )}
+            {details ?? listBody}
+          </aside>
+        )
       ) : null}
 
       <div className="relative min-h-0 min-w-0 flex-1">
@@ -522,8 +607,8 @@ export function MapExplorer({
         ) : (
           <ExploreCanvas
             data={data}
-            items={items}
-            lines={shownLines}
+            items={canvasItems}
+            lines={canvasShownLines}
             selection={card}
             highlight={current}
             onSelect={select}
@@ -576,6 +661,19 @@ export function MapExplorer({
           />
         ) : null}
 
+        {!mapFailed && isFishingMap && fishingLegendRows.length > 0 ? (
+          <MapLegend
+            rows={fishingLegendRows}
+            groups={FISHING_MAP_LEGEND_GROUP_SPECS}
+            title="Legend"
+            ariaLabel="Fishing map legend"
+            notes={<FishingBasemapNote />}
+            onToggle={(id) => {
+              setFishingLegendEnabled((current) => toggleFishingLegend(current, id as MapLegendGroupId));
+            }}
+          />
+        ) : null}
+
         {mapFailed ? null : (
           <MapLayersPanel
             open={layersOpen}
@@ -586,7 +684,7 @@ export function MapExplorer({
             basemapOptions={panelBasemapOptions}
             sections={layersSections}
             onLegendToggle={(id) => {
-              if (basemap === 'fishing') {
+              if (basemap === 'fishing' && !isFishingMap) {
                 setFishingLegendEnabled((current) => toggleFishingLegend(current, id));
                 return;
               }
@@ -622,7 +720,7 @@ export function MapExplorer({
                 Nothing matches your filters.
               </p>
             ) : null}
-            {basemap === 'fishing' ? (
+            {basemap === 'fishing' && !isFishingMap ? (
               <div className="pointer-events-auto hidden max-h-[min(40vh,14rem)] overflow-y-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel md:block">
                 <FishingBasemapNote />
               </div>
@@ -635,7 +733,7 @@ export function MapExplorer({
           </div>
         ) : null}
 
-        {!mapFailed && basemap === 'fishing' ? (
+        {!mapFailed && (isFishingMap || basemap === 'fishing') ? (
           <div
             className="pointer-events-none absolute left-3 z-10 flex max-w-[12.5rem] flex-col gap-1.5"
             style={{
@@ -653,7 +751,7 @@ export function MapExplorer({
                   ? 'Zoom in for NY / VT / NH access sites.'
                   : `Zoom in to level ${FISHING_LINE_MIN_ZOOM}+ for regulation lines and stocked waters.`}
               </p>
-            ) : (
+            ) : isFishingMap ? null : (
               <p className="ui-panel rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel">
                 Layer toggles and counts are in the stack icon.
               </p>
@@ -710,7 +808,24 @@ export function MapExplorer({
         ) : null}
       </div>
 
-      {isDesktop ? null : (
+      {isDesktop ? null : isFishingMap ? (
+        <MapSheet
+          snap={snap}
+          onSnapChange={setSnap}
+          onHeightChange={setPanelHeight}
+          header={null}
+        >
+          <div className="flex h-full min-h-0 flex-col px-2 pb-2 pt-1">
+            <MapProfileHubSearch
+              groups={FISHING_MAP_SEARCH_GROUPS}
+              filterItem={fishingSearchFilter}
+              placeholder="Search lakes, rivers, coastal waters…"
+              label="Search fishing waters"
+              onFlyTo={flyToHubItem}
+            />
+          </div>
+        </MapSheet>
+      ) : (
         <MapSheet
           snap={snap}
           onSnapChange={setSnap}

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
   COMMUNITY_MAP_SEARCH_GROUPS,
+  FISHING_MAP_SEARCH_GROUPS,
   matchesMapHubQuery,
   searchMapHubIndex,
   type MapHubSearchItem,
@@ -65,5 +66,15 @@ describe('map hub search', () => {
     );
     const noFish = searchMapHubIndex(sample, 'river', 5, { groups: COMMUNITY_MAP_SEARCH_GROUPS });
     assert.equal(noFish.length, 0);
+  });
+
+  test('fishing groups option keeps freshwater and saltwater only', () => {
+    const groups = searchMapHubIndex(sample, 'river', 5, { groups: FISHING_MAP_SEARCH_GROUPS });
+    assert.deepEqual(
+      groups.map((g) => g.group),
+      ['freshwater'],
+    );
+    const marcy = searchMapHubIndex(sample, 'marcy', 5, { groups: FISHING_MAP_SEARCH_GROUPS });
+    assert.equal(marcy.length, 0);
   });
 });
