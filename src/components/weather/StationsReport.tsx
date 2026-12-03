@@ -28,6 +28,7 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
   const missing = report.missing ?? [];
   // An older cached report has names only; those show as one list without a reason.
   const notReportingGroups = groupNotReporting(report.notReporting ?? missing.map((name) => ({ name, reason: '' })));
+  const savedCount = report.stations.filter((station) => station.fromStore).length;
 
   return (
     <div className="space-y-5">
@@ -37,6 +38,9 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
         Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Type says
         where a station is: on a summit, on a mountainside below the top, at an airport, beside a state road (Road: a VTrans, NHDOT or MaineDOT road weather station), or in a town or valley (called
         &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is over two hours old.
+        {savedCount > 0
+          ? ' Rows marked "Last saved reading" are a station\'s last good reading, kept from an earlier refresh because the station or its source did not answer this time. They keep the station\'s own time and are never counted as current.'
+          : ''}
       </p>
 
       {!hasMeasured ? (
@@ -78,8 +82,17 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
 
       {unavailable.length > 0 ? (
         <Notice>
-          {unavailable.join(' and ')} did not answer, so its stations are not shown. They will come back on the next
-          refresh.
+          {savedCount > 0 ? (
+            <>
+              {unavailable.join(' and ')} did not answer. Their stations show their last saved reading from the last 12 hours, greyed out
+              and marked with its age; a station with no saved reading is not shown. Live readings come back on the next refresh.
+            </>
+          ) : (
+            <>
+              {unavailable.join(' and ')} did not answer, so its stations are not shown. They will come back on the next
+              refresh.
+            </>
+          )}
         </Notice>
       ) : null}
 

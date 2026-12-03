@@ -2,6 +2,8 @@ import { unstable_cache } from 'next/cache';
 import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
 import { describeStation, type StationSource, type StationTag } from '@/lib/mountain-weather/stations';
 import type { NotReportingEntry } from '@/lib/mountain-weather/not-reporting';
+import type { StoredReason } from '@/lib/mountain-weather/station-store-merge';
+import { saveStationReadings } from '@/lib/mountain-weather/station-store';
 
 export type ExtremeStat = {
   label: string;
@@ -51,6 +53,9 @@ export type ExtremeStation = {
   observer?: boolean;
   /** The source gives no time for the reading; shown without an age and never in the headline numbers. */
   undated?: boolean;
+  /** The station's last saved reading, shown because the live load had none. Always stale; never in the headline numbers. */
+  fromStore?: boolean;
+  fromStoreReason?: StoredReason;
 };
 
 export type ExtremeReport = {
@@ -95,7 +100,7 @@ function humidityExtra(s: ExtremeStation): string[] | undefined {
 export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   if (all.length === 0) return [];
   // Prefer fresh readings. If every station is old, rank them anyway; each line shows its age.
-  const dated = all.filter((s) => !s.undated && !s.observer);
+  const dated = all.filter((s) => !s.undated && !s.observer && !s.fromStore);
   const fresh = dated.filter((s) => !s.stale && (s.ageMinutes == null || s.ageMinutes <= HEADLINE_MAX_AGE_MINUTES));
   const stations = fresh.length > 0 ? fresh : dated.filter((s) => !s.stale);
   if (stations.length === 0) return [];
@@ -182,8 +187,18 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
 
 const STATIONS_REPORT_SECONDS = 300;
 
+/**
+ * The full load, cached for five minutes. On each refresh it also saves every fresh reading as that station's last good
+ * reading (station-store.ts), and fills stations that did not report from theirs. Both steps are skipped quietly when
+ * there is no database. The save runs here, inside the cached refresh, so it happens at most once per refresh window
+ * and never on a cache hit.
+ */
 const loadCachedMountainConditionsReport = unstable_cache(
-  () => loadMountainConditionsReport(),
+  async () => {
+    const report = await loadMountainConditionsReport({ storedFallback: true });
+    await saveStationReadings(report.stations);
+    return report;
+  },
   ['mwx-stations-report-v2'],
   { revalidate: STATIONS_REPORT_SECONDS, tags: ['weather-stations'] },
 );
@@ -209,6 +224,8 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     ageMinutes: s.ageMinutes,
     stale: s.stale,
     undated: s.undated,
+    fromStore: s.fromStore,
+    fromStoreReason: s.fromStoreReason,
   }));
 
   return {

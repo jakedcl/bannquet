@@ -11,6 +11,7 @@ import { formatColumnValue } from '@/lib/mountain-weather/station-columns';
 import { ObservationAgeText } from '@/components/mountain-weather/ObservationAgeLine';
 import { stationPlacementLine } from '@/lib/mountain-weather/place-station-display';
 import { elapsedText, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
+import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 
 type PlaceInfo = { isBase: boolean };
 
@@ -69,7 +70,12 @@ function PickCard({ label, link, reading, place }: { label: string; link: PlaceS
             )}
           </div>
         )}
-        {reading ? (
+        {reading?.fromStore && reading.ageMinutes != null ? (
+          <p className="mt-2 text-caption text-ink-2">
+            <span className="font-bold text-ink">{storedReadingLine(elapsedText(reading.ageMinutes), reading.fromStoreReason)}. </span>
+            Not current.
+          </p>
+        ) : reading ? (
           <p className="mt-2 text-caption text-ink-2">
             {reading.stale ? <span className="font-bold text-ink">Old report, not current. </span> : null}
             {whenText(reading)}
@@ -128,7 +134,8 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
   if (atPlace.length > 0) for (const link of atPlace) picks.push({ label: atWord, link });
   else pushPicks(picks, closestInElevation, nearest);
   // When every station at the place is silent, show the picks among the others too, and say why.
-  const atPlaceSilent = atPlace.length > 0 && atPlace.every((link) => !data.readings[link.station.id]);
+  // A saved reading is not live, so a place whose stations only have saved readings still gets the live picks nearby.
+  const atPlaceSilent = atPlace.length > 0 && atPlace.every((link) => !data.readings[link.station.id] || data.readings[link.station.id].fromStore);
   const fallbackPicks: Array<{ label: string; link: PlaceStationLink }> = [];
   if (atPlaceSilent && fallback) pushPicks(fallbackPicks, fallback.closestInElevation, fallback.nearest);
   const fallbackIds = new Set(fallbackPicks.map((p) => p.link.station.id));
@@ -148,7 +155,12 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
           No weather station on this summit. The stations below are not on it. For the summit itself, use the Forecast tab.
         </Notice>
       ) : null}
-      {data.unavailable.length > 0 ? <Notice tone="warn">Not answering right now: {data.unavailable.join(', ')}.</Notice> : null}
+      {data.unavailable.length > 0 ? (
+        <Notice tone="warn">
+          Not answering right now: {data.unavailable.join(', ')}.
+          {Object.values(data.readings).some((r) => r.fromStore) ? ' Their stations show the last saved reading, marked with its age; it is not current.' : ''}
+        </Notice>
+      ) : null}
       {picks.map(({ label, link }) => (
         <PickCard key={`${label}-${link.station.id}`} label={label} link={link} reading={data.readings[link.station.id]} place={place} />
       ))}
