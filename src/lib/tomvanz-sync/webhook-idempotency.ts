@@ -19,3 +19,12 @@ export async function claimWebhookIdempotency(idempotencyKey: string): Promise<b
   `);
   return asRows(result).length > 0;
 }
+
+/** Drop a claimed key so a failed delivery can be retried. */
+export async function releaseWebhookIdempotency(idempotencyKey: string): Promise<void> {
+  const db = getDb();
+  await db.execute(sql`
+    delete from webhook_deliveries
+    where idempotency_key = ${idempotencyKey}
+  `);
+}

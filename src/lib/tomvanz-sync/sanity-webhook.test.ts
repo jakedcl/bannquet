@@ -18,6 +18,7 @@ function mockDeps(overrides: Partial<Parameters<typeof handleSanityWebhook>[1]> 
   return {
     syncOne: async () => ({ outcome: 'updated' }),
     claimIdempotency: async () => true,
+    releaseIdempotency: async () => {},
     postSyncSideEffects: async () => {},
     ...overrides,
   };
@@ -90,6 +91,39 @@ test('repeat idempotency key is a no-op', async () => {
   const body = (await response.json()) as { skipped?: string };
   assert.equal(body.skipped, 'duplicate');
   assert.equal(syncCalls, 0);
+});
+
+test('sync failure releases idempotency key so retries can run', async () => {
+  const { rawBody, signature } = await signedBody({ _id: 'photo-1', _type: 'photo', op: 'update' });
+  const released: string[] = [];
+  const response = await handleSanityWebhook(
+    { rawBody, signature, idempotencyKey: 'retry-key', secret: SECRET },
+    mockDeps({
+      syncOne: async () => {
+        throw new Error('boom');
+      },
+      releaseIdempotency: async (key) => {
+        released.push(key);
+      },
+    }),
+  );
+  assert.equal(response.status, 500);
+  assert.deepEqual(released, ['retry-key']);
+});
+
+test('successful sync does not release idempotency key', async () => {
+  const { rawBody, signature } = await signedBody({ _id: 'photo-2', _type: 'photo', op: 'update' });
+  let released = false;
+  const response = await handleSanityWebhook(
+    { rawBody, signature, idempotencyKey: 'done-key', secret: SECRET },
+    mockDeps({
+      releaseIdempotency: async () => {
+        released = true;
+      },
+    }),
+  );
+  assert.equal(response.status, 200);
+  assert.equal(released, false);
 });
 
 test('delete routes to syncOne', async () => {

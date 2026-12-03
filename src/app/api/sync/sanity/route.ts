@@ -1,6 +1,6 @@
 // Full Tomvanz ↔ Bannquet sync rules: https://github.com/jakedcl/tomvanz (project docs).
 
-import { claimWebhookIdempotency } from '@/lib/tomvanz-sync/webhook-idempotency';
+import { claimWebhookIdempotency, releaseWebhookIdempotency } from '@/lib/tomvanz-sync/webhook-idempotency';
 import {
   handleSanityWebhook,
   IDEMPOTENCY_HEADER_NAME,
@@ -25,6 +25,7 @@ export async function POST(request: Request) {
     {
       syncOne: (sanityId) => syncOne(sanityId),
       claimIdempotency: claimWebhookIdempotency,
+      releaseIdempotency: releaseWebhookIdempotency,
       postSyncSideEffects,
     },
   );
