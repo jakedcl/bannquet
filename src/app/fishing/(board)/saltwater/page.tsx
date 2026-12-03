@@ -23,6 +23,13 @@ import {
 } from '@/lib/fishing/saltwater-rows';
 import { skyFor } from '@/lib/fishing/sky';
 import { resolveSaltwaterPlace, stationQueryParam } from '@/lib/fishing/tide-stations';
+import {
+  statenIslandAreaStations,
+  statenIslandCoastalTableHref,
+  statenIslandShoreHref,
+  statenIslandStationBoardHref,
+  STATEN_ISLAND_SHORE_SPOTS,
+} from '@/lib/fishing/staten-island-hub';
 import { loadTides, type TideSet } from '@/lib/fishing/tides';
 import { loadHarborMet, loadHarborWaterLevel } from '@/lib/fishing/coops-ny-harbor-measured';
 import { HubPage } from '@/components/hub/Page';
@@ -223,6 +230,54 @@ export default async function SaltwaterPage({
             <p key={problem} className="mb-3 text-sm font-bold">{problem}</p>
           ))}
           <SaltwaterBoard key={state} state={state} />
+        </Card>
+
+        <Card title="Staten Island">
+          <p className="mb-3 text-sm text-ink-2">
+            Shore-first home water: five NOAA tide stations (Great Kills default), thirteen public shore-access pages
+            with maps and eat-safe advice, and the full Northeast catalog beyond that.
+          </p>
+          <p className="text-xs font-bold uppercase text-ink-2">Tide stations</p>
+          <div
+            className="mt-2 flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap"
+            role="group"
+            aria-label="Staten Island tide stations"
+          >
+            {statenIslandAreaStations().map((place) => {
+              const on = place.id === station.id;
+              return (
+                <Link
+                  key={place.id}
+                  href={statenIslandStationBoardHref(place)}
+                  aria-current={on ? 'page' : undefined}
+                  className={chipClass(on, 'min-h-10')}
+                >
+                  {place.label}
+                </Link>
+              );
+            })}
+          </div>
+          <p className="mt-4 text-xs font-bold uppercase text-ink-2">Shore access</p>
+          <div
+            className="mt-2 flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap"
+            role="group"
+            aria-label="Staten Island shore access"
+          >
+            {STATEN_ISLAND_SHORE_SPOTS.map((spot) => (
+              <Link
+                key={spot.slug}
+                href={statenIslandShoreHref(spot.slug)}
+                className={chipClass(false, 'min-h-10')}
+              >
+                {spot.name}
+              </Link>
+            ))}
+          </div>
+          <p className="mt-3 text-sm">
+            <Link href={statenIslandCoastalTableHref()} className="font-bold underline">
+              All NY coastal places in the saltwater table
+            </Link>
+          </p>
         </Card>
       </HubPage>
     </PageWrapper>
