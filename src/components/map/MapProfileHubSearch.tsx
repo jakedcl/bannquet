@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { SearchBar } from '@/components/ui/SearchBar';
 import {
   MAP_HUB_SEARCH_GROUP_LABELS,
   searchMapHubIndex,
@@ -63,14 +64,7 @@ export function MapProfileHubSearch({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
-      <input
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder={placeholder}
-        aria-label={label}
-        className="h-11 min-w-0 w-full !rounded-full !px-4"
-      />
+      <SearchBar value={query} onChange={setQuery} placeholder={placeholder} label={label} />
       {indexState === 'loading' ? (
         <p className="px-4 text-caption text-ink-2">Loading search index…</p>
       ) : null}

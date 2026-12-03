@@ -1,6 +1,6 @@
 # Handoff: one map system (the big map project)
 
-**Status (2026-12-03):** Steps 1–4 merged (#197, #200, #201, #202). Step 5 (weather map) in draft on branch `lurk/map-weather-legend-9453`. Step 6 (hub + redirects polish) not started. Update this status line and `docs/internal/roadmap.md` as steps land.
+**Status (2026-12-03):** Steps 1–6 shipped on branches #197–#203 plus step-6 hub PR. All six steps are in code; merge step 6 when reviewed. Update this status line and `docs/internal/roadmap.md` when step 6 lands on `main`.
 
 Repo jakedcl/bannquet. Start from latest `main` (header dropdowns #194 are merged). Read first: `AGENTS.md`, `docs/internal/roadmap.md` (item 3 "One map system" is the plan, approved by Jake), `docs/internal/ui-system.md`. Ignore `HANDOFF.md` (stale). Check for the newest handoff comment on the open PR for your branch.
 
@@ -23,7 +23,7 @@ One draft PR per step below, in order, each on its own branch from latest main. 
 
 ## Where things are now
 - `src/lib/maps/map-types.ts`: `MAP_TYPES`, `MAP_MENU_LINKS`, `mapTypeForPath`.
-- `src/app/map/page.tsx`: the hub (4 cards + `MapHubFind`).
+- `src/app/map/page.tsx`: the hub (four map buttons + global `MapHubFind`).
 - `src/components/map/MapLayersPanel.tsx`: base mode options plus collapsible legend toggle chips with counts; `trailingControls` carries the 3D button (see `MapExplorer.tsx` near line 537).
 - `src/lib/maps/layers-panel.ts`: `flatLegendSection`, `groupedLegendSections`, `weatherLegendPanelSections`.
 - `MapExplorer.tsx` is the community explorer, and its `basemap` state also takes 'fishing' and 'backcountry' (this is the "map switcher" to remove). `WeatherMapExplorer.tsx` is separate.

@@ -1,52 +1,48 @@
 import type { Redirect } from 'next/dist/lib/load-custom-routes';
 
+/** Query keys on legacy `/map?…` that imply the community explorer (other params pass through). */
+export const MAP_LEGACY_COMMUNITY_QUERY_KEYS = [
+  'pin',
+  'track',
+  'photo',
+  'post',
+  'lng',
+  'lat',
+  'zoom',
+] as const;
+
+/** `?basemap=` values that resolve to a `/map/<type>` route (documented for hub PRs and tests). */
+export const MAP_LEGACY_BASEMAP_DESTINATIONS: Readonly<Record<string, string>> = {
+  fishing: '/map/fishing',
+  backcountry: '/map/backcountry',
+  depth: '/map/fishing',
+  satellite: '/map/community',
+  topo: '/map/community',
+  hybrid: '/map/community',
+  standard: '/map/community',
+};
+
 /**
- * Legacy /map and weather-map URLs → the maps hub layout (step 1).
+ * Legacy `/map` and weather-map URLs → the maps hub layout.
  * `/map` with no matching query stays on the hub (no rule here).
  */
 export function mapLegacyRedirects(): Redirect[] {
-  const toCommunity: Redirect[] = [
-    'pin',
-    'track',
-    'photo',
-    'post',
-    'lng',
-    'lat',
-    'zoom',
-  ].map((key) => ({
+  const toCommunity: Redirect[] = MAP_LEGACY_COMMUNITY_QUERY_KEYS.map((key) => ({
     source: '/map',
     has: [{ type: 'query' as const, key }],
     destination: '/map/community',
     permanent: false,
   }));
 
-  const basemapToCommunity: Redirect[] = (['satellite', 'topo', 'hybrid'] as const).map((value) => ({
+  const basemapRules: Redirect[] = Object.entries(MAP_LEGACY_BASEMAP_DESTINATIONS).map(([value, destination]) => ({
     source: '/map',
     has: [{ type: 'query' as const, key: 'basemap', value }],
-    destination: '/map/community',
+    destination,
     permanent: false,
   }));
 
   return [
-    {
-      source: '/map',
-      has: [{ type: 'query', key: 'basemap', value: 'fishing' }],
-      destination: '/map/fishing',
-      permanent: false,
-    },
-    {
-      source: '/map',
-      has: [{ type: 'query', key: 'basemap', value: 'backcountry' }],
-      destination: '/map/backcountry',
-      permanent: false,
-    },
-    {
-      source: '/map',
-      has: [{ type: 'query', key: 'basemap', value: 'depth' }],
-      destination: '/map/fishing',
-      permanent: false,
-    },
-    ...basemapToCommunity,
+    ...basemapRules,
     ...toCommunity,
     { source: '/weather/map', destination: '/map/weather', permanent: false },
   ];

@@ -4,6 +4,7 @@ import {
   COMMUNITY_MAP_SEARCH_GROUPS,
   BACKCOUNTRY_MAP_SEARCH_GROUPS,
   FISHING_MAP_SEARCH_GROUPS,
+  WEATHER_MAP_SEARCH_GROUPS,
   matchesMapHubQuery,
   searchMapHubIndex,
   type MapHubSearchItem,
@@ -95,6 +96,26 @@ describe('map hub search', () => {
       ['backcountry_sites'],
     );
     const marcy = searchMapHubIndex(sample, 'marcy', 5, { groups: BACKCOUNTRY_MAP_SEARCH_GROUPS });
+    assert.equal(marcy.length, 0);
+  });
+
+  test('weather groups option keeps weather buckets only', () => {
+    const weatherPlace: MapHubSearchItem = {
+      id: 'whiteface',
+      group: 'weather_place',
+      title: 'Whiteface',
+      subtitle: 'Adirondacks',
+      href: '/weather/ny/foo/whiteface',
+      mapHref: '/map/weather?lat=44&lng=-73&zoom=12',
+      search: 'whiteface adirondacks weather',
+    };
+    const withWeather = [...sample, weatherPlace];
+    const groups = searchMapHubIndex(withWeather, 'whiteface', 5, { groups: WEATHER_MAP_SEARCH_GROUPS });
+    assert.deepEqual(
+      groups.map((g) => g.group),
+      ['weather_place'],
+    );
+    const marcy = searchMapHubIndex(withWeather, 'marcy', 5, { groups: WEATHER_MAP_SEARCH_GROUPS });
     assert.equal(marcy.length, 0);
   });
 });

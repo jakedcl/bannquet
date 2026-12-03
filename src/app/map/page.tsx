@@ -1,8 +1,7 @@
-import Link from 'next/link';
 import { MapHubFind } from '@/components/map/MapHubFind';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PageHero } from '@/components/hub/PageHero';
-import { Card } from '@/components/hub/Card';
+import { Button } from '@/components/hub/Button';
 import { MAP_TYPES } from '@/lib/maps/map-types';
 
 export const metadata = { title: 'Map' };
@@ -15,16 +14,23 @@ export default function MapHubPage() {
         subtitle="Pick a map — community posts and tracks, live weather, fishing layers, or backcountry trails."
       />
       <MapHubFind />
-      <div className="mx-auto grid max-w-3xl gap-4 px-4 pb-12 pt-4 sm:grid-cols-2">
+      <nav
+        aria-label="Choose a map"
+        className="mx-auto grid max-w-3xl gap-3 px-4 pb-12 pt-2 sm:grid-cols-2"
+      >
         {MAP_TYPES.map((type) => (
-          <Link key={type.id} href={type.href} className="block no-underline">
-            <Card title={type.label} className="h-full transition-shadow hover:shadow-md">
-              <p className="text-meta text-ink-2">{type.blurb}</p>
-              <p className="mt-3 text-caption font-bold text-ink">Open map ›</p>
-            </Card>
-          </Link>
+          <Button
+            key={type.id}
+            href={type.href}
+            kind="brown"
+            size="full"
+            className="!min-h-[5.5rem] !flex-col !items-start !justify-center gap-1 !py-4 !text-left"
+          >
+            <span className="text-base font-bold uppercase tracking-wide">{type.label}</span>
+            <span className="text-caption font-normal normal-case text-ink-2">{type.blurb}</span>
+          </Button>
         ))}
-      </div>
+      </nav>
     </PageWrapper>
   );
 }
