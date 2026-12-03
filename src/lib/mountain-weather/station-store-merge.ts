@@ -1,4 +1,6 @@
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
+import { dropAfterMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
+import type { StationSource } from '@/lib/mountain-weather/stations';
 
 /**
  * Pure rules for the last-good-reading store (no database here; the DB side is station-store.ts).
@@ -6,14 +8,19 @@ import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions
  * marked stale and `fromStore`, so it never counts in the headline numbers or the home panel.
  */
 
-/** A saved reading older than this (by the station's own time) is not shown at all. */
-export const STORED_READING_MAX_AGE_MINUTES = 12 * 60;
+/**
+ * A saved reading older than its source's drop cutoff (freshness-cutoffs.ts, by the station's own time) is not shown at
+ * all: the live list would have dropped it too, so the store never shows what the live list refuses.
+ */
+export function storedReadingMaxAgeMinutes(source: string): number {
+  return dropAfterMinutes(source as StationSource);
+}
 
 /** Why a station is shown from the store. */
 export type StoredReason = 'source did not answer' | 'station not reporting';
 
 /** The fields saved for a station: the reading as it came in, without anything worked out at load time (age, stale). */
-export type StoredReading = Omit<MeasuredStation, 'ageMinutes' | 'stale' | 'undated' | 'observer' | 'fromStore' | 'fromStoreReason'> & {
+export type StoredReading = Omit<MeasuredStation, 'ageMinutes' | 'stale' | 'undated' | 'observer' | 'fromStore' | 'fromStoreReason' | 'fieldObservedAt' | 'unverified'> & {
   observedAt: string;
 };
 
@@ -34,6 +41,13 @@ export function readingsToStore(stations: MeasuredStation[]): StoredReadingRow[]
   for (const s of stations) {
     if (s.fromStore || s.stale || s.undated || s.observer || !s.observedAt) continue;
     if (Number.isNaN(Date.parse(s.observedAt))) continue;
+    // A number from an earlier report than the row's time, or one NWS quality control doubted, is not saved: a saved
+    // reading carries one time, so every number in it must be from that time.
+    const atRowTime = (key: 'temperature' | 'windSpeed' | 'windGust' | 'windChill') => {
+      if (s.unverified?.includes(key)) return false;
+      const at = s.fieldObservedAt?.[key];
+      return at === undefined || Date.parse(at) === Date.parse(s.observedAt!);
+    };
     const reading: StoredReading = {
       source: s.source,
       sourceUrl: s.sourceUrl,
@@ -46,10 +60,10 @@ export function readingsToStore(stations: MeasuredStation[]): StoredReadingRow[]
       columns: s.columns,
       snowDepthIn: s.snowDepthIn,
       road: s.road,
-      temperature: s.temperature,
-      windChill: s.windChill,
-      windSpeed: s.windSpeed,
-      windGust: s.windGust,
+      temperature: atRowTime('temperature') ? s.temperature : null,
+      windChill: atRowTime('windChill') ? s.windChill : null,
+      windSpeed: atRowTime('windSpeed') ? s.windSpeed : null,
+      windGust: atRowTime('windGust') ? s.windGust : null,
     };
     rows.push({ source: s.source, stationId: s.stationId, reading, observedAt: s.observedAt });
   }
@@ -74,9 +88,9 @@ function ageFrom(observedAt: string, nowMs: number): number | null {
 }
 
 /** A saved row turned back into a station row: its real age, always stale, always marked as saved. */
-export function storedToMeasured(row: StoredReadingRow, reason: StoredReason, nowMs = Date.now(), maxAgeMinutes = STORED_READING_MAX_AGE_MINUTES): MeasuredStation | null {
+export function storedToMeasured(row: StoredReadingRow, reason: StoredReason, nowMs = Date.now(), maxAgeMinutes?: number): MeasuredStation | null {
   const age = ageFrom(row.observedAt, nowMs);
-  if (age === null || age > maxAgeMinutes) return null;
+  if (age === null || age > (maxAgeMinutes ?? storedReadingMaxAgeMinutes(row.source))) return null;
   const r = row.reading;
   return {
     source: r.source,
@@ -110,7 +124,7 @@ export function fillFromStore(
   rows: StoredReadingRow[],
   shownIds: ReadonlySet<string>,
   nowMs = Date.now(),
-  maxAgeMinutes = STORED_READING_MAX_AGE_MINUTES,
+  maxAgeMinutes?: number,
 ): MeasuredStation[] {
   const newest = new Map<string, StoredReadingRow>();
   for (const row of rows) {

@@ -16,16 +16,17 @@ import { formatColumnValue } from '@/lib/mountain-weather/station-columns';
 import { findStation } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { observationAgeMinutes } from '@/lib/mountain-weather/station-scalars';
+import { isDroppedFor, isStaleFor } from '@/lib/mountain-weather/freshness-cutoffs';
 import { elapsedText, stationPagePath } from '@/lib/mountain-weather/station-links';
 import { findSnowDepthStationConfig } from '@/lib/mountain-weather/snow-depth-stations';
 
 /*
  * The Snow tab's "On the ground" rows: one per physical station or observer, with only what it reported.
  * Nothing is estimated; numbers are shown as the source sent them. Stale cutoffs are the loaders' own
- * (measured-conditions.ts, snow-depth-readings.ts); the two below are the NOHRSC and SCAN fallbacks'.
+ * (measured-conditions.ts, snow-depth-readings.ts); the NOHRSC and SCAN fallbacks below read the same table
+ * (freshness-cutoffs.ts): greyed when old, blank only past the drop cutoff.
  */
 
-const NOHRSC_STALE_MS = 8 * 24 * 60 * 60 * 1000;
 const SOURCE_DAY = 'source’s day';
 
 function formatEt(iso: string | null): string | null {
@@ -244,11 +245,12 @@ export function snowGroundFromNohrsc(measured: MeasuredSnowReport[], now = Date.
   return measured.map((row) => {
     const b = row.binding;
     const reportMs = row.reportTimeUtc ? Date.parse(row.reportTimeUtc) : NaN;
-    const stale = !Number.isFinite(reportMs) || now - reportMs > NOHRSC_STALE_MS;
-    const value = stale ? null : row.value;
+    const age = Number.isFinite(reportMs) ? observationAgeMinutes(row.reportTimeUtc, now) : null;
+    const cocorahs = b.source === 'COCORAHS';
+    const stale = isStaleFor(cocorahs ? 'COCORAHS' : 'NOHRSC', age);
+    const value = isDroppedFor(cocorahs ? 'COCORAHS' : 'NOHRSC', age) ? null : row.value;
     const fields: SnowGroundField[] =
       value === null ? [] : [{ label: 'Snow depth', value: `${row.valueDisplay} in`, element: row.element }];
-    const cocorahs = b.source === 'COCORAHS';
     return {
       stationId: b.stationId,
       name: b.stationName,
@@ -258,9 +260,9 @@ export function snowGroundFromNohrsc(measured: MeasuredSnowReport[], now = Date.
       distanceMi: b.distanceMi,
       elevationFt: b.stationElevationFt,
       elevationDiffFt: b.elevationDiffFt,
-      observedAt: stale ? null : row.reportTimeUtc,
-      observedAtEt: stale ? null : row.reportTimeEt,
-      ageMinutes: row.reportTimeUtc ? observationAgeMinutes(row.reportTimeUtc, now) : null,
+      observedAt: row.reportTimeUtc,
+      observedAtEt: row.reportTimeEt,
+      ageMinutes: age,
       stale,
       source: cocorahs ? 'COCORAHS' : 'NOHRSC',
       fields,
@@ -276,9 +278,11 @@ export function snowGroundFromScan(place: MountainPlace, scan: NrcsScanReading[]
   return scan.map((row) => {
     const distanceMi = Math.round(milesBetween(place.lat, place.lng, row.config.lat, row.config.lon) * 10) / 10;
     const elevationDiffFt = place.elevationFt != null ? row.config.elevationFt - place.elevationFt : null;
-    const fields: SnowGroundField[] =
-      row.snowDepthIn === null ? [] : [{ label: 'Snow depth', value: `${row.snowDepthIn} in`, element: 'snowdepth' }];
     const age = observationAgeMinutes(row.observedAt);
+    const fields: SnowGroundField[] =
+      row.snowDepthIn === null || isDroppedFor('NRCS', age)
+        ? []
+        : [{ label: 'Snow depth', value: `${row.snowDepthIn} in`, element: 'snowdepth' }];
     const id = `SCAN-${row.config.sitenum}`;
     return {
       stationId: id,
@@ -292,7 +296,7 @@ export function snowGroundFromScan(place: MountainPlace, scan: NrcsScanReading[]
       observedAt: row.observedAt,
       observedAtEt: formatEt(row.observedAt),
       ageMinutes: age,
-      stale: age === null || age > 3 * 60,
+      stale: isStaleFor('NRCS', age),
       source: 'NRCS',
       fields,
       href: pageFor(id),

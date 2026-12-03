@@ -68,7 +68,9 @@ export type NwsStationField = {
   unit: string | null;
   qualityControl: string | null;
   qcFailed: boolean;
-  /** Set when the value came from an earlier report than the station's newest one. */
+  /** NWS quality control marked the value failed, questioned or bad (X, Q, B). The value is kept but never ranks in the headline. */
+  qcSuspect?: boolean;
+  /** The time of the report this value came from. Older than `timestamp` when an earlier report filled the field. */
   observedAt?: string | null;
 };
 

@@ -32,20 +32,33 @@ export const NRCS_SCAN_DEF: SourceDef = {
   season: 'winter',
 };
 
-type AwdbRow = {
+export type AwdbRow = {
   stationTriplet?: string;
   data?: Array<{
     values?: Array<{ date?: string; value?: number | null }>;
   }>;
 };
 
-function latestSnwd(row: AwdbRow): { snowDepthIn: number | null; observedAt: string | null } {
+/**
+ * AWDB hourly timestamps ("2026-12-03 13:00") are in the station's own data time zone, a fixed offset all year with no
+ * daylight saving: the station record (`/stations?stationTriplets=...`) gives `dataTimeZone` -5.0 for both Vermont SCAN
+ * stations (checked 2026-12-03; the newest value that afternoon was one hour behind the clock in EST, not six).
+ */
+export const SCAN_DATA_UTC_OFFSET = '-05:00';
+
+/** An AWDB local timestamp as a UTC instant (ISO), or null when it cannot be read. */
+export function scanTimeToIso(date: string | undefined): string | null {
+  if (!date || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(date.trim())) return null;
+  const t = Date.parse(`${date.trim().replace(' ', 'T')}:00${SCAN_DATA_UTC_OFFSET}`);
+  return Number.isNaN(t) ? null : new Date(t).toISOString();
+}
+
+export function latestSnwd(row: AwdbRow): { snowDepthIn: number | null; observedAt: string | null } {
   const values = row.data?.[0]?.values ?? [];
   for (let i = values.length - 1; i >= 0; i--) {
     const cell = values[i];
     if (cell?.value === null || cell?.value === undefined) continue;
-    const observedAt = cell.date ? new Date(cell.date.replace(' ', 'T') + ':00Z').toISOString() : null;
-    return { snowDepthIn: cell.value, observedAt };
+    return { snowDepthIn: cell.value, observedAt: scanTimeToIso(cell.date) };
   }
   return { snowDepthIn: null, observedAt: null };
 }
@@ -68,9 +81,12 @@ export function nohrscIdsReplacedByScan(): Set<string> {
   return new Set(SCAN_CFG.stations.flatMap((s) => s.nohrscDupes));
 }
 
-async function load(): Promise<SourceResult<NrcsScanReading[]>> {
-  const end = new Date();
-  const begin = new Date(end.getTime() - 3 * 86400000);
+/** The AWDB request for the SCAN depth readings up to now (see the endDate note below). */
+export function scanQueryUrl(now = new Date()): string {
+  const begin = new Date(now.getTime() - 3 * 86400000);
+  // A bare endDate stops at 00:00 of that day (local midnight), which cut off the whole current day and left the newest
+  // reading about 13 h old. Asking through tomorrow's date returns everything up to now.
+  const through = new Date(now.getTime() + 86400000);
   const fmt = (d: Date) => d.toISOString().slice(0, 10);
   const triplets = SCAN_CFG.stations.map((s) => s.triplet);
   const qs = new URLSearchParams({
@@ -78,9 +94,13 @@ async function load(): Promise<SourceResult<NrcsScanReading[]>> {
     elements: 'SNWD',
     duration: 'HOURLY',
     beginDate: fmt(begin),
-    endDate: fmt(end),
+    endDate: fmt(through),
   });
-  const url = `${NRCS_SCAN_DEF.url}?${qs}`;
+  return `${NRCS_SCAN_DEF.url}?${qs}`;
+}
+
+async function load(): Promise<SourceResult<NrcsScanReading[]>> {
+  const url = scanQueryUrl();
   const fetched = await fetchSourceBody(url, 15_000, { accept: 'application/json' });
   return buildSourceResult({
     fetched: fetched.ok ? { ...fetched, sourceUrl: url } : fetched,
@@ -96,7 +116,7 @@ async function load(): Promise<SourceResult<NrcsScanReading[]>> {
 }
 
 const readCached = cachedSourceRead({
-  cacheKey: [NRCS_SCAN_DEF.id, 'snwd-v1'],
+  cacheKey: [NRCS_SCAN_DEF.id, 'snwd-v2'],
   def: NRCS_SCAN_DEF,
   read: load,
 });

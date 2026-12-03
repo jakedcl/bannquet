@@ -25,6 +25,11 @@ export function isPlaceholderStationName(name: string | null | undefined): boole
   return /^crew\s+\d+/i.test(n);
 }
 
+/** True for a measurement field that carries a usable value (not blank, not a failed check). */
+export function isUsableMeasurement(f: NwsStationField): boolean {
+  return MEASUREMENT_KEYS.has(f.key) && !f.qcFailed && f.value !== null && f.value !== undefined && f.value !== '';
+}
+
 export function stationHasReadableMeasurements(fields: NwsStationField[]): boolean {
   return fields.some(
     (f) =>

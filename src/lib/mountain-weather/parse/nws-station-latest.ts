@@ -1,5 +1,13 @@
 import type { NwsStationField, NwsStationLatest } from '@/lib/mountain-weather/mansfield-types';
 import { nwsObservationProperties } from '@/lib/mountain-weather/parse/nws-observation-properties';
+import { staleAfterMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
+
+/**
+ * NWS quality-control codes that mean the value failed or is doubtful: X (failed), Q (questioned), B (subjective bad).
+ * Z (none), C (coarse pass), S (screened), V (verified), G (subjective good) and T are passes or unchecked. Note a
+ * wrong value can still carry C: the 334 km/h gust at MMNV1 on 2026-12-03 was flagged C, so QC alone cannot keep it out.
+ */
+const QC_SUSPECT = new Set(['X', 'Q', 'B']);
 
 const FIELD_LABELS: Record<string, string> = {
   temperature: 'Temperature',
@@ -79,6 +87,7 @@ export function parseNwsStationLatest(jsonText: string): NwsStationLatest {
     const entry = val as { value: unknown; unitCode?: string; qualityControl?: string };
     const qc = entry.qualityControl ?? null;
     const qcFailed = (qc === 'Z' || qc === 'z') && (entry.value === null || entry.value === undefined);
+    const qcSuspect = qc !== null && QC_SUSPECT.has(qc.toUpperCase()) && entry.value !== null && entry.value !== undefined;
     const value = formatObservationValue(entry.value);
     fields.push({
       key,
@@ -87,6 +96,7 @@ export function parseNwsStationLatest(jsonText: string): NwsStationLatest {
       unit: unitLabel(entry.unitCode),
       qualityControl: qc,
       qcFailed,
+      ...(qcSuspect ? { qcSuspect: true } : {}),
     });
   }
 
@@ -98,16 +108,14 @@ export function parseNwsStationLatest(jsonText: string): NwsStationLatest {
   };
 }
 
-/** Older reports may fill a missing field only if they are this close to the newest report. */
-const BACKFILL_WINDOW_MS = 3 * 60 * 60 * 1000;
-
 /**
- * Parse `/stations/{id}/observations?limit=N` (newest reports first). The newest report is the
- * base; any field it lacks (or that failed QC) is filled from the newest earlier report within
- * three hours that has it, with `observedAt` set so the page can show that reading's own time.
- * `/observations/latest` drops QC-flagged values entirely, which blanked KMWN's temp and wind.
+ * Parse `/stations/{id}/observations?limit=N` (newest reports first). The newest report is the base; any field it lacks
+ * (or that failed QC) is filled from the newest earlier report that has it, but only if that report is no older than
+ * the NWS stale cutoff (freshness-cutoffs.ts) counted from `now`: an older value would be passed off as current.
+ * Every field carries `observedAt`, the time of the report it came from, so the row and the headline can use each
+ * reading's own time. `/observations/latest` drops QC-flagged values entirely, which blanked KMWN's temp and wind.
  */
-export function parseNwsStationRecent(jsonText: string): NwsStationLatest {
+export function parseNwsStationRecent(jsonText: string, now = Date.now()): NwsStationLatest {
   const doc = JSON.parse(jsonText) as { features?: unknown };
   if (!Array.isArray(doc.features)) return parseNwsStationLatest(jsonText);
   const reports = (doc.features as Record<string, unknown>[])
@@ -117,18 +125,18 @@ export function parseNwsStationRecent(jsonText: string): NwsStationLatest {
   if (reports.length === 0) throw new Error('No observations published for this station');
 
   const [newest, ...older] = reports;
-  const newestMs = Date.parse(newest.timestamp!);
+  const backfillMs = (staleAfterMinutes('NWS') ?? 0) * 60_000;
   const hasValue = (f: NwsStationField | undefined) =>
     Boolean(f) && f!.value !== null && f!.value !== '' && !f!.qcFailed;
 
-  const fields = newest.fields.map((field) => {
-    if (hasValue(field)) return field;
+  const fields = newest.fields.map((field): NwsStationField => {
+    if (hasValue(field)) return { ...field, observedAt: newest.timestamp };
     for (const report of older) {
-      if (newestMs - Date.parse(report.timestamp!) > BACKFILL_WINDOW_MS) break;
+      if (now - Date.parse(report.timestamp!) > backfillMs) break;
       const earlier = report.fields.find((f) => f.key === field.key);
       if (hasValue(earlier)) return { ...earlier!, observedAt: report.timestamp };
     }
-    return field;
+    return { ...field, observedAt: newest.timestamp };
   });
   return { ...newest, fields };
 }

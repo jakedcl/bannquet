@@ -87,10 +87,45 @@ test('an old reading cannot win a headline while a fresh one is available', () =
   assert.match(byLabel([old, fresh])['HIGHEST WIND'].location, /Saranac Lake/);
 });
 
-test('when every reading is old they still rank, and each line carries its age', () => {
-  const old: ExtremeStation = { ...washington, ageMinutes: 118 };
-  const stats = extremeStatsFromStations([old]);
-  assert.equal(stats[0]?.ageMinutes, 118);
+test('when every reading is past its window there is no headline, and an in-window line carries its age', () => {
+  assert.deepEqual(extremeStatsFromStations([{ ...washington, ageMinutes: 118 }]), []);
+  assert.equal(extremeStatsFromStations([{ ...washington, ageMinutes: 80 }])[0]?.ageMinutes, 80);
+});
+
+test('the 208 mph case: a gust filled in from an earlier report never feeds the headline', () => {
+  // MMNV1 2026-12-03: row is 6 min old (the newest report), the 334 km/h (208 mph) gust is 150 min old.
+  const mansfield: ExtremeStation = {
+    source: 'NWS', stationId: 'MMNV1', name: 'Mount Mansfield', tag: 'Summit', state: 'VT', elevationFt: 3891,
+    temperature: null, windChill: null, windSpeed: null, windGust: 208, ageMinutes: 6, fieldAgeMinutes: { windGust: 150 },
+  };
+  const calm: ExtremeStation = { ...saranac, source: 'NWS', ageMinutes: 10 };
+  const wind = byLabel([mansfield, calm])['HIGHEST WIND'];
+  assert.match(wind.location, /Saranac Lake/);
+  assert.equal(wind.value, '20 mph, gusts 35');
+  // With nothing else reporting, there is no wind line at all.
+  assert.deepEqual(extremeStatsFromStations([mansfield]), []);
+});
+
+test('a number inside the window shows its own age, not the row age', () => {
+  const s: ExtremeStation = { ...washington, source: 'NWS', ageMinutes: 6, fieldAgeMinutes: { windGust: 70 } };
+  const wind = byLabel([s])['HIGHEST WIND'];
+  assert.equal(wind.value, '40 mph, gusts 55');
+  assert.equal(wind.ageMinutes, 70);
+  assert.equal(byLabel([s])['HIGHEST TEMP'].ageMinutes, 6);
+});
+
+test('the window is per source: a 5-minute mesonet at 30 minutes does not claim "right now"', () => {
+  const mesonet: ExtremeStation = { ...washington, source: 'MWO', windSpeed: 120, windGust: 150, ageMinutes: 30 };
+  const nws: ExtremeStation = { ...saranac, source: 'NWS', ageMinutes: 30 };
+  assert.match(byLabel([mesonet, nws])['HIGHEST WIND'].location, /Saranac Lake/);
+  const fresh = { ...mesonet, ageMinutes: 12 };
+  assert.match(byLabel([fresh, nws])['HIGHEST WIND'].location, /Mount Washington/);
+});
+
+test('a number the source quality control failed stays out of the headline', () => {
+  const flagged: ExtremeStation = { ...washington, source: 'NWS', windSpeed: 30, windGust: 208, ageMinutes: 5, unverified: ['windGust'] };
+  const wind = byLabel([flagged])['HIGHEST WIND'];
+  assert.equal(wind.value, '30 mph');
 });
 
 test('on an exact tie the newer reading wins, whatever the list order', () => {
