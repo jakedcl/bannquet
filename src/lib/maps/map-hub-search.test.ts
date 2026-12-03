@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
   COMMUNITY_MAP_SEARCH_GROUPS,
+  BACKCOUNTRY_MAP_SEARCH_GROUPS,
   FISHING_MAP_SEARCH_GROUPS,
   matchesMapHubQuery,
   searchMapHubIndex,
@@ -35,6 +36,15 @@ const sample: MapHubSearchItem[] = [
     href: '/pins/abc',
     mapHref: '/map/community?pin=abc',
     search: 'lean-to night jake pin',
+  },
+  {
+    id: '4',
+    group: 'backcountry_sites',
+    title: 'Lake Colden',
+    subtitle: 'shelter · NY',
+    href: null,
+    mapHref: '/map/backcountry?lat=44&lng=-73&zoom=12',
+    search: 'lake colden shelter ny backcountry',
   },
 ];
 
@@ -75,6 +85,16 @@ describe('map hub search', () => {
       ['freshwater'],
     );
     const marcy = searchMapHubIndex(sample, 'marcy', 5, { groups: FISHING_MAP_SEARCH_GROUPS });
+    assert.equal(marcy.length, 0);
+  });
+
+  test('backcountry groups option keeps backcountry buckets only', () => {
+    const groups = searchMapHubIndex(sample, 'colden', 5, { groups: BACKCOUNTRY_MAP_SEARCH_GROUPS });
+    assert.deepEqual(
+      groups.map((g) => g.group),
+      ['backcountry_sites'],
+    );
+    const marcy = searchMapHubIndex(sample, 'marcy', 5, { groups: BACKCOUNTRY_MAP_SEARCH_GROUPS });
     assert.equal(marcy.length, 0);
   });
 });
