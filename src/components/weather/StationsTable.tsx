@@ -7,6 +7,7 @@ import type { DataColumn } from '@/components/ui/DataTable';
 import { EXTRA_COLUMNS, formatColumnValue, type ColumnId } from '@/lib/mountain-weather/station-columns';
 import { describeStation } from '@/lib/mountain-weather/stations';
 import { elapsedText as elapsed, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
+import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 import type { ExtremeStation } from '@/lib/weather-extremes';
 
 /** An old reading is shown, greyed out, so it is never mistaken for a current one. */
@@ -40,7 +41,9 @@ const stationColumn: DataColumn<ExtremeStation> = {
       <span className="block text-xs text-ink-2">
         {row.state} · {row.stationId}
       </span>
-      {row.stale && row.ageMinutes != null ? (
+      {row.fromStore && row.ageMinutes != null ? (
+        <span className="block text-xs font-bold text-ink-3">{storedReadingLine(elapsed(row.ageMinutes), row.fromStoreReason)}</span>
+      ) : row.stale && row.ageMinutes != null ? (
         <span className="block text-xs text-ink-3">Last report {elapsed(row.ageMinutes)} ago</span>
       ) : null}
       {row.observer ? (

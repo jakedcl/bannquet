@@ -9,6 +9,7 @@ import { stationForPageParam } from '@/lib/mountain-weather/station-page-route';
 import { loadStationPage } from '@/lib/mountain-weather/station-snapshot';
 import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
 import { notReportingReasonFor } from '@/lib/mountain-weather/not-reporting';
+import { readStoredStation } from '@/lib/mountain-weather/station-store';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,5 +47,7 @@ async function Loaded({ id }: { id: string }) {
           .then((report) => notReportingReasonFor(report.notReporting, entry.id))
           .catch(() => null),
   ]);
-  return <StationView data={data} notReportingReason={notReportingReason} />;
+  // When the source sent nothing usable, show the station's last saved reading (if any, within 12 hours), labelled as such.
+  const stored = data.error && !data.parsed ? await readStoredStation(entry.id) : null;
+  return <StationView data={data} notReportingReason={notReportingReason} stored={stored} />;
 }

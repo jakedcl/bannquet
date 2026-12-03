@@ -5,6 +5,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -288,6 +289,23 @@ export const peaks = pgTable(
     info: text('info'),
   },
   (table) => [index('peaks_point_idx').using('gist', table.point)],
+);
+
+/**
+ * The last good reading from each weather station, exactly as the station sent it, so a station can still be shown
+ * (greyed, labelled as a saved reading) when its source does not answer. One row per station; no history.
+ */
+export const stationLatestReadings = pgTable(
+  'station_latest_readings',
+  {
+    source: text('source').notNull(),
+    stationId: text('station_id').notNull(),
+    reading: jsonb('reading').$type<Record<string, unknown>>().notNull(),
+    /** The station's own time for the reading, never the time we fetched it. */
+    observedAt: timestamp('observed_at', { withTimezone: true }).notNull(),
+    savedAt: timestamp('saved_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.source, table.stationId] })],
 );
 
 /** Seen Sanity webhook idempotency keys (dedupe retries). */
