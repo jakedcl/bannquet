@@ -1,4 +1,5 @@
 import type { StationSource } from '@/lib/mountain-weather/stations';
+import { staleAfterMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
 import { formatObservationAge } from '@/lib/mountain-weather/format-display';
 
 export type ObservationAgeInput = {
@@ -29,7 +30,9 @@ export function observationAgeLine(input: ObservationAgeInput): ObservationAgeLi
     input.manual === true || input.source === 'OBSERVER' || input.source === 'COCORAHS';
   const liveSources: StationSource[] = ['NWS', 'MWO', 'NYSM', 'ASRC', 'WEATHERLINK', 'AMBIENT', 'RESORT', 'COMPASS', 'NRCS'];
   const canBeLive = !manual && (input.source == null || liveSources.includes(input.source));
-  const freshEnough = input.ageMinutes !== null && input.ageMinutes <= 120;
+  // "Live" means inside the source's own stale cutoff (freshness-cutoffs.ts); a source with no time is never live.
+  const limit = staleAfterMinutes(input.source);
+  const freshEnough = input.ageMinutes !== null && limit !== null && input.ageMinutes <= limit;
   const live = canBeLive && freshEnough && !input.stale;
   return {
     prefix: live ? 'Live' : manual || !canBeLive ? 'Recorded' : 'Recorded',

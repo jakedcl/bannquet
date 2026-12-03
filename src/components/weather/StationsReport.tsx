@@ -37,7 +37,7 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
       <p className="text-sm text-ink-2">
         Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Type says
         where a station is: on a summit, on a mountainside below the top, at an airport, beside a state road (Road: a VTrans, NHDOT or MaineDOT road weather station), or in a town or valley (called
-        &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is over two hours old.
+        &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is older than that source’s usual update interval.
         {savedCount > 0
           ? ' Rows marked "Last saved reading" are a station\'s last good reading, kept from an earlier refresh because the station or its source did not answer this time. They keep the station\'s own time and are never counted as current.'
           : ''}

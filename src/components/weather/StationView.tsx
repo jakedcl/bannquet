@@ -2,6 +2,7 @@ import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import { Tag } from '@/components/hub/Button';
 import { FIELD_GROUPS, type StationField } from '@/lib/mountain-weather/station-fields/types';
+import { staleAfterMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
 import { elapsedText, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import { stationLocation, stationWithoutLocationReason } from '@/lib/mountain-weather/station-locations';
 import type { StationPageData } from '@/lib/mountain-weather/station-snapshot';
@@ -11,9 +12,6 @@ import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
 import { webcamsForStation, webcamPagePath } from '@/lib/mountain-weather/webcams';
 
-const STALE_AFTER_MINUTES = 120;
-/** Observers report once a day, so a report is not "old" until it is more than a day and a half. */
-const OBSERVER_STALE_AFTER_MINUTES = 36 * 60;
 
 function formatValue(field: StationField): string {
   const value = typeof field.value === 'number' ? field.value.toLocaleString('en-US') : field.value;
@@ -87,7 +85,9 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
   const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl, state: entry.state });
   const location = stationLocation(entry.id);
   const noLocation = location ? null : stationWithoutLocationReason(entry.id);
-  const stale = age !== null && age > (entry.source === 'OBSERVER' ? OBSERVER_STALE_AFTER_MINUTES : STALE_AFTER_MINUTES);
+  // How old is too old depends on the source: freshness-cutoffs.ts (a mesonet report is old at 20 minutes, an observer's at 36 hours).
+  const staleLimit = staleAfterMinutes(entry.source);
+  const stale = age !== null && staleLimit !== null && age > staleLimit;
 
   return (
     <div className="space-y-5">

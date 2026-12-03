@@ -1,9 +1,11 @@
 import { unstable_cache } from 'next/cache';
-import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
+import { loadMountainConditionsReport, type MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import { describeStation, type StationSource, type StationTag } from '@/lib/mountain-weather/stations';
 import type { NotReportingEntry } from '@/lib/mountain-weather/not-reporting';
 import type { StoredReason } from '@/lib/mountain-weather/station-store-merge';
 import { saveStationReadings } from '@/lib/mountain-weather/station-store';
+import { headlineWindowMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
+import { observationAgeMinutes, type ScalarFieldKey } from '@/lib/mountain-weather/station-scalars';
 
 export type ExtremeStat = {
   label: string;
@@ -12,6 +14,8 @@ export type ExtremeStat = {
   location: string;
   stationId?: string;
   ageMinutes?: number | null;
+  /** When the number shown was observed (ISO). The page works the age out from this at display time, so a cached response does not understate it. */
+  observedAt?: string | null;
   /** `value` split for cards: the main number, and a second line such as "gusts 55". */
   valueMain?: string;
   valueNote?: string;
@@ -21,7 +25,7 @@ export type ExtremeStat = {
   /** Other readings the same station sent ("From NW", "Humidity 58%"). Only what the station reported; never calculated. */
   extras?: string[];
   /** On the observer snow report: the deepest live snow-sensor reading, with its own station and age. */
-  sensorSnow?: { value: string; stationName: string; stationId: string; ageMinutes?: number | null };
+  sensorSnow?: { value: string; stationName: string; stationId: string; ageMinutes?: number | null; observedAt?: string | null };
 };
 
 /** One live reading from one weather station. */
@@ -47,6 +51,14 @@ export type ExtremeStation = {
   /** The other table columns (humidity, pressure, soil and so on). A key is missing when the station did not send it. */
   columns?: import('@/lib/mountain-weather/station-columns').ColumnValues;
   ageMinutes?: number | null;
+  /** When the station's data was observed (ISO). The page can work out the age from this, so a cached page does not understate it. */
+  observedAt?: string | null;
+  /** Each number's own age in minutes, when it is older than the row's (an earlier report filled it in). Missing means the row's age. */
+  fieldAgeMinutes?: Partial<Record<ScalarFieldKey, number>>;
+  /** Each number's own observation time (ISO), the same numbers as `fieldAgeMinutes` plus those at the row's time. */
+  fieldObservedAt?: Partial<Record<ScalarFieldKey, string>>;
+  /** Numbers the source's quality control marked failed, questioned or bad. Never in the headline numbers. */
+  unverified?: ScalarFieldKey[];
   /** Old enough that it is not "right now"; shown greyed out, never in the headline numbers. */
   stale?: boolean;
   /** A once-a-day report from a volunteer observer: its own headline line, never mixed into the live numbers. */
@@ -82,8 +94,8 @@ export type ExtremeReport = {
 /** The snow headline needs at least this many stations with a snow sensor reporting. */
 export const MIN_SNOW_STATIONS = 5;
 
-/** A reading older than this does not get to claim "right now" in the headline numbers. */
-export const HEADLINE_MAX_AGE_MINUTES = 90;
+// How old a reading may be and still count in the headline numbers is per source: headlineWindowMinutes()
+// in freshness-cutoffs.ts (a 5-minute mesonet cannot claim "right now" at 90 minutes).
 
 const COMPASS_POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 
@@ -97,12 +109,55 @@ function humidityExtra(s: ExtremeStation): string[] | undefined {
   return h != null ? [`Humidity ${Math.round(h)}%`] : undefined;
 }
 
+/**
+ * The station as the headline may use it. Each number counts only if its own time is inside the source's headline
+ * window and the source's quality control did not fail it, so a gust filled in from an earlier report, or flagged bad,
+ * never ranks. `windAge` and `tempAge` are the ages of the numbers actually used, which is what the stat shows.
+ */
+type Eligible = ExtremeStation & { windAge: number | null; tempAge: number | null; windAt: string | null; tempAt: string | null };
+
+function eligibleForHeadline(s: ExtremeStation): Eligible {
+  const window = headlineWindowMinutes(s.source);
+  const usable = (key: ScalarFieldKey): { ok: boolean; age: number | null; at: string | null } => {
+    const age = s.fieldAgeMinutes?.[key] ?? s.ageMinutes ?? null;
+    const ok = !s.unverified?.includes(key) && (age === null || age <= window);
+    return { ok, age, at: s.fieldObservedAt?.[key] ?? s.observedAt ?? null };
+  };
+  /** The oldest of the times used: the stat is only as new as its oldest number. */
+  const oldest = (times: Array<string | null>): string | null => {
+    const known = times.filter((t): t is string => t !== null);
+    return known.length > 0 ? known.reduce((a, b) => (Date.parse(a) <= Date.parse(b) ? a : b)) : null;
+  };
+  const speed = s.windSpeed != null ? usable('windSpeed') : null;
+  const gust = s.windGust != null ? usable('windGust') : null;
+  const temp = s.temperature != null ? usable('temperature') : null;
+  const chill = s.windChill != null ? usable('windChill') : null;
+  const windSpeed = speed?.ok ? s.windSpeed : null;
+  const windGust = gust?.ok ? s.windGust : null;
+  const ages = [speed?.ok ? speed.age : null, gust?.ok ? gust.age : null].filter((a): a is number => a !== null);
+  return {
+    ...s,
+    windSpeed,
+    windGust,
+    temperature: temp?.ok ? s.temperature : null,
+    windChill: chill?.ok ? s.windChill : null,
+    windAge: ages.length > 0 ? Math.max(...ages) : (s.ageMinutes ?? null),
+    tempAge: temp?.age ?? s.ageMinutes ?? null,
+    windAt: oldest([speed?.ok ? speed.at : null, gust?.ok ? gust.at : null]) ?? s.observedAt ?? null,
+    tempAt: temp?.at ?? s.observedAt ?? null,
+  };
+}
+
 export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   if (all.length === 0) return [];
-  // Prefer fresh readings. If every station is old, rank them anyway; each line shows its age.
-  const dated = all.filter((s) => !s.undated && !s.observer && !s.fromStore);
-  const fresh = dated.filter((s) => !s.stale && (s.ageMinutes == null || s.ageMinutes <= HEADLINE_MAX_AGE_MINUTES));
-  const stations = fresh.length > 0 ? fresh : dated.filter((s) => !s.stale);
+  // Only fresh, dated readings: a stale row, an undated one, an observer or a saved reading never ranks (their
+  // own lines carry their age). Then each number is checked on its own (eligibleForHeadline).
+  const dated = all.filter((s) => !s.undated && !s.observer && !s.fromStore && !s.stale);
+  if (dated.length === 0) return [];
+  // A row past its source's window never claims "right now", even when no row is inside one (then there is no headline).
+  const stations = dated
+    .filter((s) => s.ageMinutes == null || s.ageMinutes <= headlineWindowMinutes(s.source))
+    .map(eligibleForHeadline);
   if (stations.length === 0) return [];
 
   const gust = (s: ExtremeStation) => (s.windGust != null && s.windGust > 0 ? s.windGust : null);
@@ -113,63 +168,66 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   const beats = (a: number, b: number, curr: ExtremeStation, max: ExtremeStation, higherWins = true) =>
     a === b ? newer(curr, max) : higherWins ? a > b : a < b;
 
-  const windiest = stations.reduce((max, curr) => (beats(peakWind(curr), peakWind(max), curr, max) ? curr : max), stations[0]);
-  const withTemp = stations.filter((s): s is ExtremeStation & { temperature: number } => s.temperature != null);
+  const windStations = stations.filter((s) => s.windSpeed != null || s.windGust != null);
+  const windiest = windStations.length > 0 ? windStations.reduce((max, curr) => (beats(peakWind(curr), peakWind(max), curr, max) ? curr : max), windStations[0]) : null;
+  const withTemp = stations.filter((s): s is Eligible & { temperature: number } => s.temperature != null);
   const warmest = withTemp.reduce<(typeof withTemp)[number] | null>((max, curr) => (!max || beats(curr.temperature, max.temperature, curr, max) ? curr : max), null);
   const coldest = withTemp.reduce<(typeof withTemp)[number] | null>((min, curr) => (!min || beats(curr.temperature, min.temperature, curr, min, false) ? curr : min), null);
 
-  const at = (s: ExtremeStation) => {
+  /** The station for a stat. The age is that of the number shown, not just the station's newest report. */
+  const at = (s: ExtremeStation, age: number | null | undefined = s.ageMinutes, observedAt: string | null | undefined = s.observedAt) => {
     const location = describeStation(s);
     const prefix = `${s.name} · `;
     return {
       location,
       stationId: s.stationId,
-      ageMinutes: s.ageMinutes,
+      ageMinutes: age,
+      observedAt,
       stationName: s.name,
       stationKind: location.startsWith(prefix) ? location.slice(prefix.length) : undefined,
     };
   };
-  const windGust = gust(windiest);
+  const out: ExtremeStat[] = [];
+  if (windiest) {
+    const windGust = gust(windiest);
+    const sustained = windiest.windSpeed;
+    const windValue =
+      sustained == null
+        ? `gusts ${windGust} mph`
+        : windGust != null && windGust > sustained
+          ? `${sustained} mph, gusts ${windGust}`
+          : `${sustained} mph`;
 
-  const sustained = windiest.windSpeed;
-  const windValue =
-    sustained == null
-      ? `gusts ${windGust} mph`
-      : windGust != null && windGust > sustained
-        ? `${sustained} mph, gusts ${windGust}`
-        : `${sustained} mph`;
+    const windMain = sustained == null ? `${windGust} mph` : `${sustained} mph`;
+    const windNote = sustained == null ? 'gusts only' : windGust != null && windGust > sustained ? `gusts ${windGust}` : undefined;
 
-  const windMain = sustained == null ? `${windGust} mph` : `${sustained} mph`;
-  const windNote = sustained == null ? 'gusts only' : windGust != null && windGust > sustained ? `gusts ${windGust}` : undefined;
+    const dir = windiest.columns?.windDir;
+    const windExtras = [
+      dir != null ? `From ${compassPoint(dir)}` : null,
+      windiest.windChill != null ? `feels like ${windiest.windChill}°` : null,
+    ].filter((x): x is string => x != null);
 
-  const dir = windiest.columns?.windDir;
-  const windExtras = [
-    dir != null ? `From ${compassPoint(dir)}` : null,
-    windiest.windChill != null ? `feels like ${windiest.windChill}°` : null,
-  ].filter((x): x is string => x != null);
-
-  const out: ExtremeStat[] = [
-    {
+    out.push({
       label: 'HIGHEST WIND',
       value: windValue,
       valueMain: windMain,
       valueNote: windNote,
       extras: windExtras.length ? [windExtras.join(' · ')] : undefined,
-      ...at(windiest),
-    },
-  ];
-  if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, valueMain: `${warmest.temperature}°F`, extras: humidityExtra(warmest), ...at(warmest) });
-  if (coldest) out.push({ label: 'LOWEST TEMP', value: `${coldest.temperature}°F`, valueMain: `${coldest.temperature}°F`, extras: humidityExtra(coldest), ...at(coldest) });
+      ...at(windiest, windiest.windAge, windiest.windAt),
+    });
+  }
+  if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, valueMain: `${warmest.temperature}°F`, extras: humidityExtra(warmest), ...at(warmest, warmest.tempAge, warmest.tempAt) });
+  if (coldest) out.push({ label: 'LOWEST TEMP', value: `${coldest.temperature}°F`, valueMain: `${coldest.temperature}°F`, extras: humidityExtra(coldest), ...at(coldest, coldest.tempAge, coldest.tempAt) });
 
   // Snow depth, from stations that have a snow sensor (not observers' daily reports). Only shown when enough stations measure it to mean something.
   let sensorSnow: ExtremeStat['sensorSnow'];
-  const snowStations = stations.filter((s): s is ExtremeStation & { snowDepthIn: number } => s.snowDepthIn != null);
+  const snowStations = stations.filter((s): s is Eligible & { snowDepthIn: number } => s.snowDepthIn != null);
   if (snowStations.length >= MIN_SNOW_STATIONS) {
     const deepest = snowStations.reduce((max, curr) => (beats(curr.snowDepthIn, max.snowDepthIn, curr, max) ? curr : max), snowStations[0]);
     if (deepest.snowDepthIn > 0) {
       const depth = `${Math.round(deepest.snowDepthIn * 10) / 10} in`;
       out.push({ label: 'DEEPEST SNOW', value: depth, valueMain: depth, ...at(deepest) });
-      sensorSnow = { value: depth, stationName: deepest.name, stationId: deepest.stationId, ageMinutes: deepest.ageMinutes };
+      sensorSnow = { value: depth, stationName: deepest.name, stationId: deepest.stationId, ageMinutes: deepest.ageMinutes, ...(deepest.observedAt ? { observedAt: deepest.observedAt } : {}) };
     } else {
       out.push({ label: 'DEEPEST SNOW', value: 'No snow', location: `at any of the ${snowStations.length} stations that measure it` });
     }
@@ -203,6 +261,17 @@ const loadCachedMountainConditionsReport = unstable_cache(
   { revalidate: STATIONS_REPORT_SECONDS, tags: ['weather-stations'] },
 );
 
+/** Each number's own age, for the ones an earlier report filled in (older than the row's observedAt). */
+function fieldAges(s: MeasuredStation): ExtremeStation['fieldAgeMinutes'] {
+  if (!s.fieldObservedAt || !s.observedAt) return undefined;
+  const out: NonNullable<ExtremeStation['fieldAgeMinutes']> = {};
+  for (const [key, at] of Object.entries(s.fieldObservedAt) as Array<[ScalarFieldKey, string]>) {
+    const age = observationAgeMinutes(at);
+    if (age !== null && Date.parse(at) !== Date.parse(s.observedAt)) out[key] = age;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 export async function loadWeatherExtremes(): Promise<ExtremeReport> {
   const report = await loadCachedMountainConditionsReport();
   const stations: ExtremeStation[] = report.stations.map((s) => ({
@@ -222,6 +291,10 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     columns: s.columns,
     observer: s.observer,
     ageMinutes: s.ageMinutes,
+    observedAt: s.observedAt,
+    fieldAgeMinutes: fieldAges(s),
+    fieldObservedAt: s.fieldObservedAt,
+    unverified: s.unverified,
     stale: s.stale,
     undated: s.undated,
     fromStore: s.fromStore,

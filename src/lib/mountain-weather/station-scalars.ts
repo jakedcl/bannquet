@@ -1,6 +1,8 @@
 import type { NwsStationLatest } from '@/lib/mountain-weather/mansfield-types';
 import {
   isPlaceholderStationName,
+  isUsableMeasurement,
+  stationFieldByKey,
   stationFieldTempF,
   stationFieldWindMph,
 } from '@/lib/mountain-weather/parse/nws-station-units';
@@ -34,17 +36,57 @@ export function stationObservationStale(
   return age > expectedEveryHours * 2 * 60;
 }
 
-export function stationMeasuredScalars(station: NwsStationLatest) {
+/** The fields the live list and the headline read, each of which keeps its own observation time. */
+export type ScalarFieldKey = 'temperature' | 'windSpeed' | 'windGust' | 'windChill';
+
+/**
+ * The station's live numbers, each from the report it actually came from. `observedAt` and `ageMinutes` are the time
+ * of the newest data shown (not simply the newest report, which may have been empty), and `fieldObservedAt` gives
+ * each number's own time. `unverified` lists numbers NWS quality control marked failed, questioned or bad.
+ */
+export function stationMeasuredScalars(station: NwsStationLatest, now = Date.now()) {
   const tempF = stationFieldTempF(station.fields, 'temperature');
   const windMph = stationFieldWindMph(station.fields, 'windSpeed');
   const gustMph = stationFieldWindMph(station.fields, 'windGust');
   const windChillF = feelsLikeFromStation(station);
+  const feelsKey = stationFieldTempF(station.fields, 'windChill') !== null ? 'windChill' : 'heatIndex';
+
+  const timeOf = (key: string): string | null => {
+    const field = stationFieldByKey(station.fields, key);
+    return field ? (field.observedAt ?? station.timestamp) : null;
+  };
+  const fieldObservedAt: Partial<Record<ScalarFieldKey, string>> = {};
+  const note = (name: ScalarFieldKey, value: number | null, key: string) => {
+    const at = timeOf(key);
+    if (value !== null && at) fieldObservedAt[name] = at;
+  };
+  note('temperature', tempF, 'temperature');
+  note('windSpeed', windMph, 'windSpeed');
+  note('windGust', gustMph, 'windGust');
+  note('windChill', windChillF, feelsKey);
+
+  const unverified: ScalarFieldKey[] = [];
+  const suspect = (name: ScalarFieldKey, key: string, value: number | null) => {
+    if (value !== null && stationFieldByKey(station.fields, key)?.qcSuspect) unverified.push(name);
+  };
+  suspect('temperature', 'temperature', tempF);
+  suspect('windSpeed', 'windSpeed', windMph);
+  suspect('windGust', 'windGust', gustMph);
+
+  // The row's time is that of the newest usable data, so a newest report with nothing in it does not date the row.
+  const times = station.fields
+    .filter(isUsableMeasurement)
+    .map((f) => Date.parse(f.observedAt ?? station.timestamp ?? ''))
+    .filter((t) => !Number.isNaN(t));
+  const observedAt = times.length > 0 ? new Date(Math.max(...times)).toISOString() : station.timestamp;
   return {
     tempF,
     windMph,
     gustMph,
     windChillF,
-    observedAt: station.timestamp,
-    ageMinutes: observationAgeMinutes(station.timestamp),
+    observedAt,
+    ageMinutes: observationAgeMinutes(observedAt, now),
+    fieldObservedAt,
+    unverified,
   };
 }

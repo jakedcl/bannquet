@@ -7,13 +7,15 @@ import type { DataColumn } from '@/components/ui/DataTable';
 import { EXTRA_COLUMNS, formatColumnValue, type ColumnId } from '@/lib/mountain-weather/station-columns';
 import { describeStation } from '@/lib/mountain-weather/stations';
 import { elapsedText as elapsed, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
-import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
+import { LiveAge } from '@/components/weather/LiveAge';
 import type { ExtremeStation } from '@/lib/weather-extremes';
 
 /** An old reading is shown, greyed out, so it is never mistaken for a current one. */
 function dim(row: ExtremeStation, content: ReactNode): ReactNode {
   return <span className={`whitespace-nowrap ${row.stale ? 'text-ink-3' : ''}`}>{content}</span>;
 }
+
+const UNVERIFIED_NAMES = { temperature: 'temperature', windSpeed: 'wind', windGust: 'gust', windChill: 'feels-like' } as const;
 
 const sourceOf = (row: ExtremeStation) => stationSourceLink(row);
 
@@ -22,8 +24,20 @@ const isResortRun = (row: ExtremeStation) => row.source === 'WEATHERLINK' || row
 
 const TYPE_ORDER: Record<string, number> = { Summit: 0, Mountainside: 1, Airport: 2, 'Weather station': 3, Road: 4 };
 
-/** A plain number from a station, or a dash when it sent none. */
-const plain = (row: ExtremeStation, value: number | null | undefined) => dim(row, value == null ? '—' : String(value));
+/**
+ * A plain number from a station, or a dash when it sent none. A number from an earlier report than the row's (so its own
+ * age differs) says how old it is, since the Age column is the newest data's.
+ */
+const plain = (row: ExtremeStation, value: number | null | undefined, key?: 'temperature' | 'windSpeed' | 'windGust') => {
+  const own = key ? row.fieldAgeMinutes?.[key] : undefined;
+  if (value == null || own == null) return dim(row, value == null ? '—' : String(value));
+  return dim(
+    row,
+    <>
+      {value} <span className="text-xs text-ink-3">{elapsed(own)} ago</span>
+    </>,
+  );
+};
 
 const right = { align: 'right' as const };
 
@@ -42,9 +56,18 @@ const stationColumn: DataColumn<ExtremeStation> = {
         {row.state} · {row.stationId}
       </span>
       {row.fromStore && row.ageMinutes != null ? (
-        <span className="block text-xs font-bold text-ink-3">{storedReadingLine(elapsed(row.ageMinutes), row.fromStoreReason)}</span>
+        <span className="block text-xs font-bold text-ink-3">
+          Last saved reading · <LiveAge observedAt={row.observedAt} ageMinutes={row.ageMinutes} kind="elapsed" /> ago · {row.fromStoreReason ?? 'not live'}
+        </span>
       ) : row.stale && row.ageMinutes != null ? (
-        <span className="block text-xs text-ink-3">Last report {elapsed(row.ageMinutes)} ago</span>
+        <span className="block text-xs text-ink-3">
+          Last report <LiveAge observedAt={row.observedAt} ageMinutes={row.ageMinutes} kind="elapsed" /> ago
+        </span>
+      ) : null}
+      {row.unverified && row.unverified.length > 0 ? (
+        <span className="block text-xs font-bold text-ink-3">
+          The source&rsquo;s quality control doubts the {row.unverified.map((k) => UNVERIFIED_NAMES[k]).join(' and ')}; it is not in the headline numbers.
+        </span>
       ) : null}
       {row.observer ? (
         <span className="block text-xs text-ink-2">
@@ -92,7 +115,7 @@ const leadingColumns: DataColumn<ExtremeStation>[] = [
     header: 'Age',
     ...right,
     sortValue: (row) => row.ageMinutes ?? null,
-    cell: (row) => dim(row, row.ageMinutes == null ? '—' : elapsed(row.ageMinutes)),
+    cell: (row) => dim(row, row.ageMinutes == null ? '—' : <LiveAge observedAt={row.observedAt} ageMinutes={row.ageMinutes} kind="elapsed" />),
   },
 ];
 
@@ -105,7 +128,7 @@ const OWN: Record<string, DataColumn<ExtremeStation>> = {
     ...right,
     hint: 'Air temperature right now.',
     sortValue: (row) => row.temperature ?? null,
-    cell: (row) => plain(row, row.temperature),
+    cell: (row) => plain(row, row.temperature, 'temperature'),
   },
   wind: {
     id: 'wind',
@@ -114,7 +137,7 @@ const OWN: Record<string, DataColumn<ExtremeStation>> = {
     ...right,
     hint: 'Sustained wind speed.',
     sortValue: (row) => row.windSpeed ?? null,
-    cell: (row) => plain(row, row.windSpeed),
+    cell: (row) => plain(row, row.windSpeed, 'windSpeed'),
   },
   gust: {
     id: 'gust',
@@ -123,7 +146,7 @@ const OWN: Record<string, DataColumn<ExtremeStation>> = {
     ...right,
     hint: 'The strongest gust in the latest reporting interval. A day’s strongest gust is on the station page.',
     sortValue: (row) => row.windGust ?? null,
-    cell: (row) => plain(row, row.windGust),
+    cell: (row) => plain(row, row.windGust, 'windGust'),
   },
   pavement: {
     id: 'pavement',

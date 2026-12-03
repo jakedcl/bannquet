@@ -6,9 +6,9 @@ import type { NrcsScanReading } from '@/lib/mountain-weather/readers/nrcs-scan';
 import type { SnowDepthStationConfig } from '@/lib/mountain-weather/snow-depth-stations';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 
-const NOHRSC_STALE_MINUTES = 8 * 24 * 60;
-const MANUAL_STALE_MINUTES = 36 * 60;
-const SCAN_STALE_MINUTES = 3 * 60;
+import { isDroppedFor, isStaleFor } from '@/lib/mountain-weather/freshness-cutoffs';
+
+// How old is too old (stale: greyed with its age; dropped: the depth goes blank) is one table: freshness-cutoffs.ts.
 
 function parseHydInches(raw: string | null): number | null {
   if (raw === null) return null;
@@ -27,10 +27,11 @@ function parseHydTempF(raw: string | null): number | null {
 export function measuredFromNohrscRow(config: SnowDepthStationConfig & { stationId: string }, row: NohrscStationRow | undefined): MeasuredStation {
   const observedAt = row?.reportTimeUtc ?? null;
   const ageMinutes = observationAgeMinutes(observedAt);
-  const stale = ageMinutes === null || ageMinutes > NOHRSC_STALE_MINUTES;
   const manual = config.manual || config.source === 'COCORAHS';
-  const staleCutoff = manual ? MANUAL_STALE_MINUTES : NOHRSC_STALE_MINUTES;
-  const reportStale = ageMinutes !== null && ageMinutes > staleCutoff;
+  // A volunteer's report (CoCoRaHS or a manual NOHRSC row) follows the observer cutoffs; a station report the NOHRSC ones.
+  const cutoffSource = manual ? 'COCORAHS' : 'NOHRSC';
+  const stale = isStaleFor(cutoffSource, ageMinutes);
+  const blank = isDroppedFor(cutoffSource, ageMinutes);
   return {
     source: config.source === 'COCORAHS' ? 'COCORAHS' : 'NOHRSC',
     stationId: config.stationId,
@@ -38,15 +39,15 @@ export function measuredFromNohrscRow(config: SnowDepthStationConfig & { station
     tag: config.tag,
     state: config.state,
     elevationFt: config.elevationFt,
-    observedAt: reportStale ? null : observedAt,
-    ageMinutes: reportStale ? ageMinutes : ageMinutes,
+    observedAt,
+    ageMinutes,
     observer: manual,
-    stale: reportStale || stale,
+    stale,
     temperature: null,
     windChill: null,
     windSpeed: null,
     windGust: null,
-    snowDepthIn: reportStale || row?.amountIn == null ? null : row.amountIn,
+    snowDepthIn: blank || row?.amountIn == null ? null : row.amountIn,
     sourceUrl: 'https://www.nohrsc.noaa.gov/nsa/reports.html?region=Northeast&var=snowdepth',
   };
 }
@@ -54,7 +55,8 @@ export function measuredFromNohrscRow(config: SnowDepthStationConfig & { station
 export function measuredFromScanRow(config: SnowDepthStationConfig & { stationId: string }, hit: NrcsScanReading | undefined): MeasuredStation {
   const observedAt = hit?.observedAt ?? null;
   const ageMinutes = observationAgeMinutes(observedAt);
-  const stale = ageMinutes === null || ageMinutes > SCAN_STALE_MINUTES;
+  const stale = isStaleFor('NRCS', ageMinutes);
+  const blank = isDroppedFor('NRCS', ageMinutes);
   return {
     source: 'NRCS',
     sourceUrl: config.siteUrl,
@@ -70,7 +72,8 @@ export function measuredFromScanRow(config: SnowDepthStationConfig & { stationId
     windChill: null,
     windSpeed: null,
     windGust: null,
-    snowDepthIn: stale ? null : hit?.snowDepthIn ?? null,
+    // Greyed with its age once old, blank only past the drop cutoff.
+    snowDepthIn: blank ? null : hit?.snowDepthIn ?? null,
   };
 }
 
@@ -84,7 +87,8 @@ export function measuredFromMansfieldHyd(
   const row = result.data?.row;
   const snowDepthIn = row ? parseHydInches(row.snowTotal) : null;
   const temp = row ? parseHydTempF(row.tempCur) : null;
-  const stale = seasonal || ageMinutes === null || ageMinutes > 36 * 60;
+  const stale = seasonal || isStaleFor('NWS_HYD', ageMinutes);
+  const blank = seasonal || isDroppedFor('NWS_HYD', ageMinutes);
   return {
     source: 'NWS_HYD',
     sourceUrl: result.sourceUrl,
@@ -96,11 +100,11 @@ export function measuredFromMansfieldHyd(
     observedAt: issuedAt,
     ageMinutes,
     stale,
-    temperature: stale ? null : temp,
+    temperature: blank ? null : temp,
     windChill: null,
     windSpeed: null,
     windGust: null,
-    snowDepthIn: stale ? null : snowDepthIn,
+    snowDepthIn: blank ? null : snowDepthIn,
     columns: row
       ? {
           snowfallDay: parseHydInches(row.snowNew) ?? undefined,

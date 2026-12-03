@@ -1,8 +1,6 @@
 import { buildSourceResult, cachedSourceRead, fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
-import { freshnessFromIssued, mergeFreshness } from '@/lib/mountain-weather/freshness';
 import type { NwsStationLatest } from '@/lib/mountain-weather/mansfield-types';
 import { parseNwsStationRecent } from '@/lib/mountain-weather/parse/nws-station-latest';
-import { stationHasReadableMeasurements } from '@/lib/mountain-weather/parse/nws-station-units';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
 
 export function nwsStationSourceDef(stationId: string): SourceDef {
@@ -44,21 +42,16 @@ function loadFactory(stationId: string): () => Promise<SourceResult<NwsStationLa
     }
     const base = buildSourceResult({
       fetched,
-      parse: parseNwsStationRecent,
+      parse: (text) => parseNwsStationRecent(text),
       issuedAt: fetched.ok ? fetched.issuedAt : null,
     });
     // The observation list has no Last-Modified header; the newest report's time is its issue time.
     if (base.data?.timestamp) base.issuedAt = base.data.timestamp;
     if (base.status === 'error' || !base.data) return base;
 
-    if (!stationHasReadableMeasurements(base.data.fields)) {
-      return {
-        ...base,
-        status: 'ok',
-      };
-    }
-
-    return mergeFreshness(freshnessFromIssued(base.issuedAt, def.expectedEveryHours), base);
+    // No stale status here: how old is too old is one table (freshness-cutoffs.ts), applied by the live list, which
+    // greys an old report with its age and drops it at the drop cutoff. A 2 h report is shown greyed, not hidden.
+    return base;
   };
 }
 
@@ -68,7 +61,7 @@ export function readNwsStationLatest(stationId: string): Promise<SourceResult<Nw
     const def = nwsStationSourceDef(stationId);
     const load = loadFactory(stationId);
     reader = cachedSourceRead({
-      cacheKey: [def.id, 'recent-v2'],
+      cacheKey: [def.id, 'recent-v3'],
       def,
       read: load,
     });

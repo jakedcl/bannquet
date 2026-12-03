@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import {
-  STORED_READING_MAX_AGE_MINUTES,
+  storedReadingMaxAgeMinutes,
   fillFromStore,
   isNewerReading,
   newSaveMemory,
@@ -84,8 +84,10 @@ test('a saved reading comes back stale, marked, with its real age and source', (
 });
 
 test('a saved reading past the cap, or dated in the future, is not shown', () => {
-  assert.equal(storedToMeasured(row(STORED_READING_MAX_AGE_MINUTES + 1), 'station not reporting', NOW), null);
-  assert.ok(storedToMeasured(row(STORED_READING_MAX_AGE_MINUTES), 'station not reporting', NOW));
+  const cap = storedReadingMaxAgeMinutes('MWO');
+  assert.equal(cap, 6 * 60);
+  assert.equal(storedToMeasured(row(cap + 1), 'station not reporting', NOW), null);
+  assert.ok(storedToMeasured(row(cap), 'station not reporting', NOW));
   assert.equal(storedToMeasured(row(-30), 'station not reporting', NOW), null);
 });
 
