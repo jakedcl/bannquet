@@ -68,11 +68,6 @@ export default async function FishingPage({
               title="Stocking"
               subtitle="Recent stocking lists and state stocking links across the Northeast"
             />
-            <ListRow
-              href="/sources?tab=fishing"
-              title="Data sources"
-              subtitle="Official agencies, tide stations, gauges, and advisory links"
-            />
           </ListGroup>
         </Card>
         <Card title="Freshwater by state">
