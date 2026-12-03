@@ -72,6 +72,8 @@ export interface WeatherData {
   hazards: WeatherHazard[];
   /** Start time of the current hourly period; null when the API sends none. */
   timestamp: string | null;
+  /** NWS `updateTime` of the 12-hour forecast: when it was issued. */
+  forecastIssuedAt?: string | null;
   icon?: string;
   hourlyForecast?: ForecastSnippet[];
   dailyForecast?: ForecastSnippet[];

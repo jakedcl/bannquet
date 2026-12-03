@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
+import { agoText } from '@/lib/age-text';
 
 type WeatherStat = {
   label: string;
@@ -18,12 +19,6 @@ type WeatherStat = {
   sensorSnow?: { value: string; stationName: string; stationId: string; ageMinutes?: number | null };
 };
 
-/** "5 min", "17 h", "2 d": short enough to always fit beside the label. */
-function agoText(minutes: number): string {
-  if (minutes < 60) return `${Math.max(0, Math.round(minutes))} min`;
-  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h`;
-  return `${Math.floor(minutes / 1440)} d`;
-}
 
 const isObserver = (stat: WeatherStat) => stat.label.includes('OBSERVER');
 
@@ -63,7 +58,7 @@ function StatCell({ stat, index }: { stat: WeatherStat; index: number }) {
           <span className="shrink-0 whitespace-nowrap text-tag text-on-dark/70">{agoText(stat.ageMinutes)}</span>
         ) : null}
       </span>
-      <span className="mt-2.5 flex items-baseline gap-1">
+      <span className="mt-2.5 flex flex-wrap items-baseline gap-1">
         <span className="text-display font-bold leading-none tabular-nums tracking-tight text-yellow">{num}</span>
         {unit ? <span className="text-meta font-bold text-on-dark">{unit}</span> : null}
         {stat.valueNote ? (

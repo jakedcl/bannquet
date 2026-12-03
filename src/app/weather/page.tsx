@@ -89,7 +89,7 @@ export default async function MountainWeatherPage({ searchParams }: { searchPara
             <ListRow
               href="/weather/radar"
               title={WEATHER_RADAR_LABEL}
-              subtitle="Radar, satellite, lightning, alerts and outlooks"
+              subtitle="Radar and satellite loops, lightning, and NWS maps of rain, snow and what's coming"
             />
           </ListGroup>
         </Card>

@@ -19,6 +19,8 @@ export type BaselineForecast = {
   quantitativePrecipitation: number | null;
   probabilityOfThunderstorm: number | null;
   timestamp: string | null;
+  /** When NWS issued the 12-hour forecast (`updateTime`); null if not sent. */
+  forecastIssuedAt?: string | null;
   icon?: string;
   hourlyForecast: WeatherData['hourlyForecast'];
   dailyForecast: WeatherData['dailyForecast'];
@@ -47,6 +49,7 @@ export function baselineFromWeather(data: WeatherData, lat: number, lon: number)
     quantitativePrecipitation: data.quantitativePrecipitation ?? null,
     probabilityOfThunderstorm: data.probabilityOfThunderstorm ?? null,
     timestamp: data.timestamp,
+    forecastIssuedAt: data.forecastIssuedAt ?? null,
     icon: data.icon,
     hourlyForecast: data.hourlyForecast,
     dailyForecast: data.dailyForecast,
