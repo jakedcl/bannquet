@@ -31,6 +31,7 @@ export function notReportingReasonText(why: string): string {
   if (KNOWN[reason]) return KNOWN[reason];
   if (/no latest observation published/i.test(reason)) return 'the source has published no report for it';
   if (/^Source data could not be parsed/i.test(reason)) return 'the source sent something unreadable';
+  if (/^Could not load the latest NOHRSC/i.test(reason)) return KNOWN['NOHRSC table unavailable']!;
   if (/^HTTP \d{3}$/.test(reason) || /\b(timed? ?out|abort|fetch failed|ECONN|ENOTFOUND|network)\b/i.test(reason)) {
     return 'source did not answer';
   }
