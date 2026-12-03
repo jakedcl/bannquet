@@ -24,7 +24,7 @@ import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import { BulletinsSection } from '@/components/mountain-weather/BulletinsSection';
 import { LiveStationsSection } from '@/components/mountain-weather/LiveStationsSection';
 import { AvalancheStatus } from '@/components/mountain-weather/AvalancheStatus';
-import { SnowSection } from '@/components/mountain-weather/SnowSection';
+import { SnowLinksSection, SnowSection } from '@/components/mountain-weather/SnowSection';
 import { MapsSection } from '@/components/mountain-weather/MapsSection';
 import { SkySection } from '@/components/mountain-weather/SkySection';
 import {
@@ -229,13 +229,14 @@ export default async function MountainPlacePage({
 
         {tab === 'snow' ? (
           <>
+            {/* Measured first, then forecasts, then links: see SnowSection. */}
             <Stream label="Snow" data={Promise.all([snow, mansfieldPack, avalanche])}>
               {([snow, mansfieldPack, avalancheData]) =>
                 snow ? (
-                  <div id="avalanche-guidance">
+                  <div id="avalanche-guidance" className="space-y-4">
                     <SnowSection
                       data={snow}
-                      placeName={place.name}
+                      place={place}
                       avalanche={avalancheData}
                       adirondackPlace={sectionId === 'adirondack-high-peaks'}
                       mansfield={
@@ -252,6 +253,9 @@ export default async function MountainPlacePage({
             </Stream>
             <Stream label="Avalanche weather guidance" data={avg}>
               {(avg) => <AvgForecastSection results={avg ?? []} collapsed />}
+            </Stream>
+            <Stream label="Snow links" data={snow}>
+              {(snow) => (snow ? <SnowLinksSection data={snow} /> : null)}
             </Stream>
           </>
         ) : null}
