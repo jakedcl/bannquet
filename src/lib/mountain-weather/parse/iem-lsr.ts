@@ -33,6 +33,7 @@ export function parseIemLsrSnowGeoJson(text: string): IemLsrSnowEvent[] {
       magnitude: Number.isFinite(mag) ? mag : null,
       unit: typeof p.unit === 'string' ? p.unit : null,
       remark: typeof p.remark === 'string' ? p.remark : null,
+      source: typeof p.source === 'string' && p.source.trim() ? p.source.trim() : null,
     });
   }
   return out.sort((a, b) => Date.parse(b.valid) - Date.parse(a.valid));

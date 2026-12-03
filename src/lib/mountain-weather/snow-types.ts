@@ -42,6 +42,8 @@ export type IemLsrSnowEvent = {
   magnitude: number | null;
   unit: string | null;
   remark: string | null;
+  /** Who made the report, as IEM lists it (e.g. "Trained Spotter", "CoCoRaHS"). */
+  source?: string | null;
   distanceMi?: number;
 };
 
@@ -69,6 +71,8 @@ export type SnowGroundField = {
   label: string;
   value: string;
   element: SnowPhysicalElement;
+  /** Small print under the value, e.g. "source's day". */
+  sub?: string;
 };
 
 export type SnowGroundReading = {
@@ -86,8 +90,12 @@ export type SnowGroundReading = {
   ageMinutes: number | null;
   stale: boolean;
   source?: import('@/lib/mountain-weather/stations').StationSource;
+  /** Only real readings. Empty means the station has nothing recent to show. */
   fields: SnowGroundField[];
+  /** The station's page on Bannquet, when it has one. */
   href: string | null;
+  /** The operator's or relay's own page for this reading. */
+  sourceHref: string | null;
   dedupeKey: string;
 };
 
@@ -142,4 +150,8 @@ export type PlaceSnowData = {
   nohrscTableIssuedAt: string | null;
   eventTotalSnow: NwsEventTotalSnowGraphic | null;
   officialForecastMaps: OfficialMapsBundle;
+  /** False when the NOHRSC station table did not load (its NOHRSC and CoCoRaHS stations are then missing). */
+  nohrscTableOk?: boolean;
+  /** Whole station sources that did not answer. */
+  unavailable?: string[];
 };
