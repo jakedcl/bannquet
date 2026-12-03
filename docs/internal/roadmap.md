@@ -37,7 +37,12 @@ The one place for what is done, in progress, next and later. Any session or agen
    - The live test "Battenkill VT layers load" (`src/lib/fishing/vt-nh-fishing-load.test.ts`) depends on a Vermont server and fails by timeout; make it not depend on the network.
 1. **Home dashboard** per the decisions above: Live, Summits, Fishing, Maps picker, Photos. Mock it first and get Jake's yes before code.
 2. **Section menus** for Maps, Community and Fishing like `/weather`; move the fishing tables to their own pages with redirects.
-3. **Maps structure.** `/map` and the four maps (community, weather, fishing, backcountry) need a more standard structure and better UX. Look at the current hub and each map, then propose. Folds in the old "richer map" idea (one map with photos, pins, weather, fishing spots and region layers).
+3. **One map system** (decided 2026-12-03; order matters, one PR per step, after the header dropdowns PR lands):
+   - Header: each section button is a dropdown of its subpages (Maps lists the four maps from `MAP_TYPES`); mobile shows only the current section. Hamburger stays.
+   - `/map` is the hub with four buttons (community, weather, fishing, backcountry). The only ways to change maps: the header or hamburger dropdown, a link, or the hub. No map switcher anywhere inside a map.
+   - Layers button: only Topo / Satellite / Hybrid (plus the 3D toggle beside it). Remove fishing/backcountry as "basemap" options; the community explorer stops switching maps.
+   - New shared legend, bottom-left of every map: one row per pin or line style with a checkbox on the left, then a swatch of the real symbol, the name, and a count where useful. Groups kept for fishing and backcountry. On phones it is a "Legend" chip that opens upward as a scrollable card. Weather raster layers (radar, snow, satellite) get gradient swatches; radar time and animation controls sit with the legend or timeline, not in Layers. Source and license notes move to an "i" button on the legend. Checked rows are remembered per map. Keep the Find box on `/map`. Old `?basemap=` and `/map?...` links keep redirecting to the right map.
+   - Migrate one map per PR (community, then fishing, backcountry, weather), each feeding rows to the shared legend component.
 4. **Stale cutoffs**: apply the audit's per-source cutoffs once Jake agrees.
 5. **Stations table**: it opens folded to 8 of ~350 rows, so people miss stations. Unfold, or move the search box up.
 6. Small cleanups: Dependabot PRs #146-#148 (and #55 / the Next.js 16.4.3 advisory, on hold until Jake decides), #161 USGS medians cron.
