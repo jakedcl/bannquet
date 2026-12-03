@@ -1,0 +1,41 @@
+import Link from 'next/link';
+import { OPENFREEMAP_STYLE_URL } from '@/lib/map';
+
+const linkClass = 'font-bold underline underline-offset-2';
+
+/** On-map Weather basemap note with outbound source links. */
+export function WeatherBasemapNote() {
+  return (
+    <p className="text-caption leading-snug text-ink-2">
+      Basemap:{' '}
+      <a href={OPENFREEMAP_STYLE_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        OpenFreeMap
+      </a>
+      , USGS / Esri imagery, AWS Terrain Tiles (3D). Observations and forecasts from{' '}
+      <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer" className={linkClass}>
+        NWS
+      </a>
+      {' · '}
+      <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener noreferrer" className={linkClass}>
+        Iowa Environmental Mesonet
+      </a>
+      . Alerts, zones, and drought from NWS /{' '}
+      <a href="https://www.spc.noaa.gov/" target="_blank" rel="noopener noreferrer" className={linkClass}>
+        SPC
+      </a>
+      {' / '}
+      <a href="https://droughtmonitor.unl.edu/" target="_blank" rel="noopener noreferrer" className={linkClass}>
+        US Drought Monitor
+      </a>
+      . Air quality from{' '}
+      <a href="https://www.airnow.gov/" target="_blank" rel="noopener noreferrer" className={linkClass}>
+        AirNow
+      </a>
+      . Avalanche zones from MWAC and NYSAC. Radar and satellite imagery loops live on the{' '}
+      <Link href="/weather/radar" className={linkClass}>
+        weather radar hub
+      </Link>
+      . Station age and measured vs forecast rules match place and station pages.
+    </p>
+  );
+}

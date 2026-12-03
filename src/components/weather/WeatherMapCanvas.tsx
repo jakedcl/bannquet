@@ -2,7 +2,15 @@
 
 import { useEffect, useRef } from 'react';
 import { canUseWebGl2 } from '@/lib/map-webgl';
-import { MAP_CENTER, NEUTRAL_PIN_COLOR, NORTHEAST_VIEW_BOUNDS, OPENFREEMAP_STYLE_URL, ESRI_WORLD_IMAGERY_TILES, type BasemapId } from '@/lib/map';
+import {
+  MAP_CENTER,
+  NEUTRAL_PIN_COLOR,
+  NORTHEAST_VIEW_BOUNDS,
+  OPENFREEMAP_STYLE_URL,
+  ESRI_WORLD_IMAGERY_TILES,
+  TERRAIN_ATTRIBUTION,
+  type BasemapId,
+} from '@/lib/map';
 import {
   WEATHER_MAP_AVALANCHE_FILL,
   WEATHER_MAP_AVALANCHE_LINE,
@@ -16,11 +24,54 @@ import { hasMapLocation, pointFromGeometry } from '@/lib/map-object/location';
 import { objectMatchesWeatherLegend } from '@/lib/map-object/weather-legend';
 import type { MapLegendGroupId } from '@/lib/map-object/types';
 import type { MapObject } from '@/lib/map-object/types';
-import { LngLatBounds, Map as MlMap, NavigationControl, Popup, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl';
+import {
+  LngLatBounds,
+  Map as MlMap,
+  NavigationControl,
+  Popup,
+  setWorkerUrl,
+  type GeoJSONSource,
+} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { StyleSpecification } from 'maplibre-gl';
 
 setWorkerUrl('/maplibre-gl-worker.mjs');
+
+const WEATHER_DEM = 'weather-dem';
+const TILT_PITCH = 58;
+const SKY = {
+  'sky-color': '#8fb8e8',
+  'horizon-color': '#dbe9f6',
+  'fog-color': '#e8eef4',
+  'sky-horizon-blend': 0.6,
+  'horizon-fog-blend': 0.7,
+  'fog-ground-blend': 0.2,
+} as const;
+
+function applyWeatherTerrain(map: MlMap, on: boolean, ease: boolean) {
+  if (on) {
+    if (!map.getSource(WEATHER_DEM)) {
+      map.addSource(WEATHER_DEM, {
+        type: 'raster-dem',
+        tiles: [`${window.location.origin}/api/terrain/{z}/{x}/{y}`],
+        encoding: 'terrarium',
+        tileSize: 256,
+        maxzoom: 13,
+        attribution: TERRAIN_ATTRIBUTION,
+      });
+    }
+    map.setTerrain({ source: WEATHER_DEM, exaggeration: 1.05 });
+    map.setSky(SKY);
+    if (ease) map.easeTo({ pitch: TILT_PITCH, duration: 900 });
+    return;
+  }
+  if (!ease) {
+    map.setTerrain(null);
+    return;
+  }
+  map.easeTo({ pitch: 0, bearing: 0, duration: 700 });
+  map.once('moveend', () => map.setTerrain(null));
+}
 
 const CLUSTER_MAX_ZOOM = 12;
 const CLUSTER_RADIUS = 40;
@@ -75,6 +126,7 @@ export function WeatherMapCanvas({
   geoLayers,
   basemap,
   focusKey,
+  threeD,
   onMapError,
 }: {
   objects: MapObject[];
@@ -82,6 +134,7 @@ export function WeatherMapCanvas({
   geoLayers: GeoLayers;
   basemap: BasemapId;
   focusKey: string | null;
+  threeD: boolean;
   onMapError: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -219,6 +272,8 @@ export function WeatherMapCanvas({
       map.remove();
       mapRef.current = null;
     };
+    // threeD is applied in a separate effect after the map exists.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- basemap remount only
   }, [basemap, onMapError]);
 
   useEffect(() => {
@@ -253,6 +308,12 @@ export function WeatherMapCanvas({
     if (!pt) return;
     map.easeTo({ center: [pt.lng, pt.lat], zoom: Math.max(map.getZoom(), 10) });
   }, [focusKey, objects]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    applyWeatherTerrain(map, threeD, true);
+  }, [threeD]);
 
   return <div ref={containerRef} className="h-full w-full" />;
 }
