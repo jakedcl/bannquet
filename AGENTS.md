@@ -2,7 +2,7 @@
 
 Weather, trip posts, peaks challenges, trips, and a map for a Northeast hiking crew (Adirondacks, Catskills, Gunks, Greens, Whites, Maine). Live at www.bannquet.com.
 
-Parked product work (fishing redesign, map, Dependabot #55, etc.): see [docs/internal/parked.md](docs/internal/parked.md).
+What is done, in progress, next and later, plus the decisions already made: see [docs/internal/roadmap.md](docs/internal/roadmap.md). Update it in the same PR as the work.
 
 ## Stack
 - Next.js 16.3 (App Router), React 19.2, TypeScript, Tailwind CSS 4, MapLibre GL 6. Motion is CSS only.

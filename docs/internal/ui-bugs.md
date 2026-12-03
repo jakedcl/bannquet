@@ -17,7 +17,7 @@ Running list after the UI revamp (merged to `main` 2026-11-20). Add new items at
 - [ ] Weather place tabs: `?tab=` links reload the page; check scroll position and speed on a phone.
 - [ ] Back goes up one level, so a pin or route returns to Community, not to the map it was opened from. Confirm this feels right.
 - [x] **Stocking (2026-12-01):** removed from Fishing menu; `/fishing/stocking` redirects permanently to Freshwater stocking tab. Guides redirect unchanged.
-- [ ] Next.js 16.4.3 security notice on `npm run build` (parked with Dependabot #55, `docs/internal/parked.md`).
+- [ ] Next.js 16.4.3 security notice on `npm run build` (parked with Dependabot #55, `docs/internal/roadmap.md`).
 - [ ] `src/lib/mountain-weather/more-sources-links.test.ts` pings about 40 outside sites. It fails whenever the network blocks them (cloud agents), so it is not a reliable check.
 
 ### Phase 2 ideas (need new data or features; see the handoff on the `design-handoff-clean` branch)
