@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { canUseWebGl2 } from '@/lib/map-webgl';
 import {
   MAP_CENTER,
@@ -125,7 +125,7 @@ export function WeatherMapCanvas({
   enabled,
   geoLayers,
   basemap,
-  focusKey,
+  focus,
   threeD,
   onMapError,
 }: {
@@ -133,17 +133,26 @@ export function WeatherMapCanvas({
   enabled: ReadonlySet<MapLegendGroupId>;
   geoLayers: GeoLayers;
   basemap: BasemapId;
-  focusKey: string | null;
+  /** `seq` changes on every request so picking the same result again flies there again. */
+  focus: { key: string; seq: number } | null;
   threeD: boolean;
   onMapError: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const popupRef = useRef<Popup | null>(null);
+  // The parent passes an inline callback; keep it out of the effect deps so a parent
+  // re-render never tears down and rebuilds the map.
+  const onMapErrorRef = useRef(onMapError);
+  useEffect(() => {
+    onMapErrorRef.current = onMapError;
+  });
+  // Set once the style has loaded and the data sources/layers exist.
+  const [readyMap, setReadyMap] = useState<MlMap | null>(null);
 
   useEffect(() => {
     if (!canUseWebGl2()) {
-      onMapError();
+      onMapErrorRef.current();
       return;
     }
     const container = containerRef.current;
@@ -159,14 +168,14 @@ export function WeatherMapCanvas({
         maxBounds: NORTHEAST_VIEW_BOUNDS,
       });
     } catch {
-      onMapError();
+      onMapErrorRef.current();
       return;
     }
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
     mapRef.current = map;
     map.on('error', (event) => {
       const msg = event.error?.message ?? String(event.error ?? '');
-      if (/webgl|gpu|context/i.test(msg)) onMapError();
+      if (/webgl|gpu|context/i.test(msg)) onMapErrorRef.current();
     });
 
     map.on('load', () => {
@@ -265,19 +274,21 @@ export function WeatherMapCanvas({
         new LngLatBounds([NORTHEAST_VIEW_BOUNDS[0], NORTHEAST_VIEW_BOUNDS[1]], [NORTHEAST_VIEW_BOUNDS[2], NORTHEAST_VIEW_BOUNDS[3]]),
         { padding: 24, animate: false },
       );
+      setReadyMap(map);
     });
 
     return () => {
       popupRef.current?.remove();
       map.remove();
       mapRef.current = null;
+      setReadyMap(null);
     };
     // threeD is applied in a separate effect after the map exists.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- basemap remount only
-  }, [basemap, onMapError]);
+  }, [basemap]);
 
   useEffect(() => {
-    const map = mapRef.current;
+    const map = readyMap;
     if (!map) return;
     const points = map.getSource('wm-points') as GeoJSONSource | undefined;
     if (points) {
@@ -297,23 +308,24 @@ export function WeatherMapCanvas({
     bindGeo('wm-alerts', 'alerts');
     bindGeo('wm-zones', 'forecast-zones');
     bindGeo('wm-spc', 'spc-outlook');
-  }, [objects, enabled, geoLayers]);
+  }, [readyMap, objects, enabled, geoLayers]);
 
   useEffect(() => {
-    if (!focusKey) return;
-    const object = objects.find((o) => `${o.type}:${o.id}` === focusKey);
-    const map = mapRef.current;
+    if (!focus) return;
+    const object = objects.find((o) => `${o.type}:${o.id}` === focus.key);
+    const map = readyMap;
     if (!object || !map) return;
     const pt = pointFromGeometry(object.geometry);
     if (!pt) return;
     map.easeTo({ center: [pt.lng, pt.lat], zoom: Math.max(map.getZoom(), 10) });
-  }, [focusKey, objects]);
+    // Fly on a new request or when the map becomes ready; not when `objects` merely grows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus, readyMap]);
 
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    applyWeatherTerrain(map, threeD, true);
-  }, [threeD]);
+    if (!readyMap) return;
+    applyWeatherTerrain(readyMap, threeD, true);
+  }, [readyMap, threeD]);
 
   return <div ref={containerRef} className="h-full w-full" />;
 }
