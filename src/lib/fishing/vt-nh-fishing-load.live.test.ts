@@ -5,10 +5,7 @@ import { FISHING_WHITE_MOUNTAINS_TEST_BBOX } from './fishing-gis-types';
 import { loadNhFishing } from './nh-fishing';
 import { loadVtFishing } from './vt-fishing';
 
-const hasNetwork =
-  process.env.CI !== 'true' || process.env.FISHING_LIVE_TEST === '1';
-
-describe('VT/NH fishing loaders', { skip: !hasNetwork }, () => {
+describe('VT/NH fishing loaders', () => {
   test('Battenkill VT layers load', async () => {
     const body = await loadVtFishing({ bbox: FISHING_BATTENKILL_TEST_BBOX, zoom: 11 });
     assert.ok((body.counts.fishing_access ?? 0) >= 2);

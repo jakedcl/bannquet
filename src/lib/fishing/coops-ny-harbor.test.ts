@@ -37,6 +37,7 @@ const mockFetch: typeof fetch = async (input) => {
   if (url.includes('8519532') && url.includes('product=wind')) return fixtureResponse('8519532-wind.json');
   if (url.includes('8518750') && url.includes('product=water_level')) return fixtureResponse('8518750-water_level.json');
   if (url.includes('8518750') && url.includes('product=predictions')) return fixtureResponse('8518750-predictions.json');
+  if (url.includes('8531680') && url.includes('product=water_level')) return fixtureResponse('8531680-water_level.json');
   return new Response(JSON.stringify({ error: { message: 'unexpected url in test' } }), { status: 200 });
 };
 
@@ -79,10 +80,17 @@ test('water level pairs observed with nearest prediction time', async () => {
 });
 
 test('map loader returns harbor legend kinds in Sandy Hook bbox', async () => {
-  const body = await loadCoopsNyHarborFishing({
-    bbox: FISHING_SANDY_HOOK_TEST_BBOX,
-    zoom: 11,
-  });
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = mockFetch;
+  let body: Awaited<ReturnType<typeof loadCoopsNyHarborFishing>>;
+  try {
+    body = await loadCoopsNyHarborFishing({
+      bbox: FISHING_SANDY_HOOK_TEST_BBOX,
+      zoom: 11,
+    });
+  } finally {
+    globalThis.fetch = realFetch;
+  }
   assert.ok((body.counts.harbor_met ?? 0) >= 2);
   assert.ok((body.counts.harbor_water_level ?? 0) >= 2);
   const mariners = body.features.find((f) => f.properties?.objectId === '8519532');
