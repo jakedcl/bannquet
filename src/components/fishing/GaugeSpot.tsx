@@ -67,7 +67,6 @@ export function GaugeSpot({
         <FishingProvenance
           provenance={usgsFlowProvenance(gauge.site, gauge.updatedAt, gauge.name)}
           className="mb-2"
-          showDocLink
         />
       ) : null}
       {gauge.trend ? <FishingProvenance provenance={usgsTrendProvenance()} className="mb-2" /> : null}
