@@ -123,7 +123,7 @@ export default async function MountainPlacePage({
   const avg = tab === 'snow' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
   const snow = tab === 'snow' ? readPlaceSnow(place) : skip;
   const maps = tab === 'radar' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
-  const nearbyPeaks = peaksNearPoint(place.lat, place.lng);
+  const nearbyPeaks = tab === 'more' ? peaksNearPoint(place.lat, place.lng) : [];
 
   return (
     <PageWrapper leaf={place.name}>
@@ -146,7 +146,7 @@ export default async function MountainPlacePage({
             href: tabHref(t.id),
           }))}
         />
-        {nearbyPeaks.length > 0 ? (
+        {tab === 'more' && nearbyPeaks.length > 0 ? (
           <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} />
         ) : null}
         <Stream label="Weather alerts" data={baseline}>
