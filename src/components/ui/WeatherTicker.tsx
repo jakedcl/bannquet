@@ -10,7 +10,92 @@ type WeatherStat = {
   location: string;
   stationId?: string;
   ageMinutes?: number | null;
+  valueMain?: string;
+  valueNote?: string;
+  stationName?: string;
+  stationKind?: string;
+  extras?: string[];
+  sensorSnow?: { value: string; stationName: string; stationId: string; ageMinutes?: number | null };
 };
+
+/** "5 min", "17 h", "2 d": short enough to always fit beside the label. */
+function agoText(minutes: number): string {
+  if (minutes < 60) return `${Math.max(0, Math.round(minutes))} min`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h`;
+  return `${Math.floor(minutes / 1440)} d`;
+}
+
+const isObserver = (stat: WeatherStat) => stat.label.includes('OBSERVER');
+
+/** Four cells: wind, high, low, and one snow report. The observer's report wins; the sensor reading rides along under it. */
+function pickCells(stats: WeatherStat[]): WeatherStat[] {
+  const observer = stats.find(isObserver);
+  return stats.filter((s) => (s.label === 'DEEPEST SNOW' ? !observer : true)).sort((a, b) => order(a) - order(b));
+}
+function order(stat: WeatherStat): number {
+  if (stat.label === 'HIGHEST WIND') return 0;
+  if (stat.label === 'HIGHEST TEMP') return 1;
+  if (stat.label === 'LOWEST TEMP') return 2;
+  return 3;
+}
+function cellLabel(stat: WeatherStat): string {
+  return isObserver(stat) ? 'Snow report' : stat.label === 'DEEPEST SNOW' ? 'Deepest snow' : stat.label.toLowerCase().replace(/^./, (c) => c.toUpperCase());
+}
+
+/** "41 mph" -> ["41", "mph"]; "50°F" -> ["50", "°F"]; "No snow" stays whole. */
+function splitValue(main: string): [string, string] {
+  const m = /^(-?[\d.,]+)\s*(.*)$/.exec(main);
+  return m ? [m[1], m[2]] : [main, ''];
+}
+
+function StatCell({ stat, index }: { stat: WeatherStat; index: number }) {
+  const [num, unit] = splitValue(stat.valueMain ?? stat.value);
+  const name = stat.stationName ?? stat.location;
+  const meta = [isObserver(stat) ? 'Observer' : null, stat.stationName ? stat.stationKind : null, stat.stationId].filter(Boolean).join(' · ');
+  const sensor = stat.sensorSnow;
+  const edge = index % 2 === 0 ? 'pr-3' : 'border-l border-on-dark/20 pl-3';
+  const row = index >= 2 ? 'border-t border-on-dark/20' : '';
+  const body = (
+    <>
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="caps min-w-0 text-tag text-on-dark/70">{cellLabel(stat)}</span>
+        {stat.ageMinutes != null ? (
+          <span className="shrink-0 whitespace-nowrap text-tag text-on-dark/70">{agoText(stat.ageMinutes)}</span>
+        ) : null}
+      </span>
+      <span className="mt-2.5 flex items-baseline gap-1">
+        <span className="text-display font-bold leading-none tabular-nums tracking-tight text-yellow">{num}</span>
+        {unit ? <span className="text-meta font-bold text-on-dark">{unit}</span> : null}
+        {stat.valueNote ? (
+          <span className="ml-auto min-w-0 self-center whitespace-nowrap rounded-full bg-yellow px-1.5 py-0.5 text-tag font-bold text-brand-dark">
+            {stat.valueNote.replace(/^gusts/, 'Gusts')}
+          </span>
+        ) : null}
+      </span>
+      <span className="mt-2.5 block text-meta font-bold leading-snug text-on-dark [overflow-wrap:anywhere]">{name}</span>
+      {meta ? <span className="mt-0.5 block text-caption text-on-dark/70 [overflow-wrap:anywhere]">{meta}</span> : null}
+      {stat.extras?.length || sensor ? (
+        <span className="mt-2 block space-y-0.5 border-t border-dashed border-on-dark/20 pt-1.5 text-caption text-on-dark/85">
+          {stat.extras?.map((x) => <span key={x} className="block">{x}</span>)}
+          {sensor ? (
+            <span className="block">
+              Deepest sensor: <b className="text-yellow">{sensor.value}</b> at {sensor.stationName}
+              {sensor.ageMinutes != null ? <span className="whitespace-nowrap"> · {agoText(sensor.ageMinutes)}</span> : null}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
+    </>
+  );
+  const cellClass = `block h-full min-w-0 py-3.5 no-underline transition-colors hover:bg-on-dark/10 active:bg-on-dark/15 ${edge} ${row}`;
+  return stat.stationId ? (
+    <Link href={stationPagePath(stat.stationId)} className={cellClass}>
+      {body}
+    </Link>
+  ) : (
+    <div className={cellClass}>{body}</div>
+  );
+}
 
 /** Live Northeast extremes for the Weather hub. Refreshes every 5 minutes. */
 export default function WeatherTicker() {
@@ -65,40 +150,12 @@ export default function WeatherTicker() {
       ) : error || stats.length === 0 ? (
         <p className="px-3.5 pb-3 pt-2 text-caption font-bold text-on-dark/80">{error ?? 'No live readings yet.'}</p>
       ) : (
-        <ul className="min-w-0 px-3.5 pb-3 pt-2">
-          {stats.map((stat) => {
-            const detail = [
-              stat.location,
-              stat.stationId ? stat.stationId : null,
-              stat.ageMinutes != null ? `${stat.ageMinutes}m` : null,
-            ].filter(Boolean).join(' · ');
-            const body = (
-              <>
-                <span className="min-w-0 flex-1">
-                  <span className="caps block text-caption text-on-dark/90">{stat.label}</span>
-                  <span className="mt-0.5 line-clamp-2 text-caption text-on-dark/70 [overflow-wrap:anywhere]">
-                    @ {detail}
-                  </span>
-                </span>
-                <span className="shrink-0 pt-0.5 text-heading font-bold tabular-nums text-yellow">{stat.value}</span>
-              </>
-            );
-            const rowClass = 'flex min-h-11 min-w-0 items-start justify-between gap-3 py-2.5';
-            return (
-              <li
-                key={`${stat.label}-${stat.location}`}
-                className="border-t border-on-dark/15 first:border-t-0"
-              >
-                {stat.stationId ? (
-                  <Link href={stationPagePath(stat.stationId)} className={`${rowClass} transition-colors hover:bg-on-dark/10 active:bg-on-dark/15 no-underline`}>
-                    {body}
-                  </Link>
-                ) : (
-                  <div className={rowClass}>{body}</div>
-                )}
-              </li>
-            );
-          })}
+        <ul className="mx-3.5 grid min-w-0 grid-cols-2 border-t border-on-dark/20">
+          {pickCells(stats).map((stat, i) => (
+            <li key={`${stat.label}-${stat.location}`} className="min-w-0">
+              <StatCell stat={stat} index={i} />
+            </li>
+          ))}
         </ul>
       )}
     </section>

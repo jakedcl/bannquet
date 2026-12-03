@@ -9,6 +9,16 @@ export type ExtremeStat = {
   location: string;
   stationId?: string;
   ageMinutes?: number | null;
+  /** `value` split for cards: the main number, and a second line such as "gusts 55". */
+  valueMain?: string;
+  valueNote?: string;
+  /** The station's name alone, and what kind of station it is ("summit, 6,262 ft"). */
+  stationName?: string;
+  stationKind?: string;
+  /** Other readings the same station sent ("From NW", "Humidity 58%"). Only what the station reported; never calculated. */
+  extras?: string[];
+  /** On the observer snow report: the deepest live snow-sensor reading, with its own station and age. */
+  sensorSnow?: { value: string; stationName: string; stationId: string; ageMinutes?: number | null };
 };
 
 /** One live reading from one weather station. */
@@ -67,6 +77,18 @@ export const MIN_SNOW_STATIONS = 5;
 /** A reading older than this does not get to claim "right now" in the headline numbers. */
 export const HEADLINE_MAX_AGE_MINUTES = 90;
 
+const COMPASS_POINTS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+
+/** Degrees the wind blows from → "NW". A unit change only; the degrees are the station's. */
+export function compassPoint(degrees: number): string {
+  return COMPASS_POINTS[Math.round((((degrees % 360) + 360) % 360) / 22.5) % 16];
+}
+
+function humidityExtra(s: ExtremeStation): string[] | undefined {
+  const h = s.columns?.humidity;
+  return h != null ? [`Humidity ${Math.round(h)}%`] : undefined;
+}
+
 export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   if (all.length === 0) return [];
   // Prefer fresh readings. If every station is old, rank them anyway; each line shows its age.
@@ -88,7 +110,17 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   const warmest = withTemp.reduce<(typeof withTemp)[number] | null>((max, curr) => (!max || beats(curr.temperature, max.temperature, curr, max) ? curr : max), null);
   const coldest = withTemp.reduce<(typeof withTemp)[number] | null>((min, curr) => (!min || beats(curr.temperature, min.temperature, curr, min, false) ? curr : min), null);
 
-  const at = (s: ExtremeStation) => ({ location: describeStation(s), stationId: s.stationId, ageMinutes: s.ageMinutes });
+  const at = (s: ExtremeStation) => {
+    const location = describeStation(s);
+    const prefix = `${s.name} · `;
+    return {
+      location,
+      stationId: s.stationId,
+      ageMinutes: s.ageMinutes,
+      stationName: s.name,
+      stationKind: location.startsWith(prefix) ? location.slice(prefix.length) : undefined,
+    };
+  };
   const windGust = gust(windiest);
 
   const sustained = windiest.windSpeed;
@@ -99,16 +131,37 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
         ? `${sustained} mph, gusts ${windGust}`
         : `${sustained} mph`;
 
-  const out: ExtremeStat[] = [{ label: 'HIGHEST WIND', value: windValue, ...at(windiest) }];
-  if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, ...at(warmest) });
-  if (coldest) out.push({ label: 'LOWEST TEMP', value: `${coldest.temperature}°F`, ...at(coldest) });
+  const windMain = sustained == null ? `${windGust} mph` : `${sustained} mph`;
+  const windNote = sustained == null ? 'gusts only' : windGust != null && windGust > sustained ? `gusts ${windGust}` : undefined;
+
+  const dir = windiest.columns?.windDir;
+  const windExtras = [
+    dir != null ? `From ${compassPoint(dir)}` : null,
+    windiest.windChill != null ? `feels like ${windiest.windChill}°` : null,
+  ].filter((x): x is string => x != null);
+
+  const out: ExtremeStat[] = [
+    {
+      label: 'HIGHEST WIND',
+      value: windValue,
+      valueMain: windMain,
+      valueNote: windNote,
+      extras: windExtras.length ? [windExtras.join(' · ')] : undefined,
+      ...at(windiest),
+    },
+  ];
+  if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, valueMain: `${warmest.temperature}°F`, extras: humidityExtra(warmest), ...at(warmest) });
+  if (coldest) out.push({ label: 'LOWEST TEMP', value: `${coldest.temperature}°F`, valueMain: `${coldest.temperature}°F`, extras: humidityExtra(coldest), ...at(coldest) });
 
   // Snow depth, from stations that have a snow sensor (not observers' daily reports). Only shown when enough stations measure it to mean something.
+  let sensorSnow: ExtremeStat['sensorSnow'];
   const snowStations = stations.filter((s): s is ExtremeStation & { snowDepthIn: number } => s.snowDepthIn != null);
   if (snowStations.length >= MIN_SNOW_STATIONS) {
     const deepest = snowStations.reduce((max, curr) => (beats(curr.snowDepthIn, max.snowDepthIn, curr, max) ? curr : max), snowStations[0]);
     if (deepest.snowDepthIn > 0) {
-      out.push({ label: 'DEEPEST SNOW', value: `${Math.round(deepest.snowDepthIn * 10) / 10} in`, ...at(deepest) });
+      const depth = `${Math.round(deepest.snowDepthIn * 10) / 10} in`;
+      out.push({ label: 'DEEPEST SNOW', value: depth, valueMain: depth, ...at(deepest) });
+      sensorSnow = { value: depth, stationName: deepest.name, stationId: deepest.stationId, ageMinutes: deepest.ageMinutes };
     } else {
       out.push({ label: 'DEEPEST SNOW', value: 'No snow', location: `at any of the ${snowStations.length} stations that measure it` });
     }
@@ -118,7 +171,8 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   const observed = all.filter((s): s is ExtremeStation & { snowDepthIn: number } => Boolean(s.observer) && !s.stale && s.snowDepthIn != null && s.snowDepthIn > 0);
   if (observed.length > 0) {
     const deepest = observed.reduce((max, curr) => (beats(curr.snowDepthIn, max.snowDepthIn, curr, max) ? curr : max), observed[0]);
-    out.push({ label: 'DEEPEST SNOW, OBSERVER REPORT', value: `${Math.round(deepest.snowDepthIn * 10) / 10} in`, ...at(deepest) });
+    const depth = `${Math.round(deepest.snowDepthIn * 10) / 10} in`;
+    out.push({ label: 'DEEPEST SNOW, OBSERVER REPORT', value: depth, valueMain: depth, sensorSnow, ...at(deepest) });
   }
   return out;
 }

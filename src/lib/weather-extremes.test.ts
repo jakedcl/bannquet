@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { extremeStatsFromStations, type ExtremeStation } from './weather-extremes';
+import { compassPoint, extremeStatsFromStations, type ExtremeStation } from './weather-extremes';
 
 const saranac: ExtremeStation = {
   stationId: 'KSLK', name: 'Saranac Lake', tag: 'Airport', state: 'NY', elevationFt: 1663,
@@ -22,6 +22,20 @@ test('each extreme names the station it came from, with what kind of station it 
   assert.equal(stats['HIGHEST TEMP'].location, 'Saranac Lake · airport, 1,663 ft');
   assert.equal(stats['LOWEST TEMP'].value, '12°F');
   assert.equal(stats['LOWEST TEMP'].stationId, 'KMWN');
+});
+
+test('cards get the wind split: main speed, gusts on a second line, station name apart from its kind', () => {
+  const wind = byLabel([saranac, washington])['HIGHEST WIND'];
+  assert.equal(wind.valueMain, '40 mph');
+  assert.equal(wind.valueNote, 'gusts 55');
+  assert.equal(wind.stationName, 'Mount Washington');
+  assert.equal(wind.stationKind, 'summit, 6,262 ft');
+  const steady = byLabel([{ ...washington, windGust: null }])['HIGHEST WIND'];
+  assert.equal(steady.valueMain, '40 mph');
+  assert.equal(steady.valueNote, undefined);
+  const gustsOnly = byLabel([{ ...washington, windSpeed: null }])['HIGHEST WIND'];
+  assert.equal(gustsOnly.valueMain, '55 mph');
+  assert.equal(gustsOnly.valueNote, 'gusts only');
 });
 
 test('labels never say summit or valley: the station name says it', () => {
@@ -127,4 +141,34 @@ test('an old or undated snow reading cannot be the deepest', () => {
   const stations = [snowy('A', 1), snowy('B', 0), snowy('C', 0), snowy('D', 0), snowy('E', 0), snowy('OLD', 30, { stale: true, ageMinutes: 400 }), snowy('UNDATED', 40, { undated: true, ageMinutes: null })];
   const stat = extremeStatsFromStations(stations).find((s) => s.label === 'DEEPEST SNOW');
   assert.equal(stat?.stationId, 'A');
+});
+
+test('cards carry extra readings only when the same station sent them', () => {
+  const withExtras = { ...washington, columns: { windDir: 315, humidity: 71 } };
+  const stats = byLabel([saranac, withExtras]);
+  assert.deepEqual(stats['HIGHEST WIND'].extras, ['From NW · feels like -2°']);
+  assert.deepEqual(stats['LOWEST TEMP'].extras, ['Humidity 71%']);
+  assert.equal(stats['HIGHEST TEMP'].extras, undefined);
+  assert.deepEqual(byLabel([washington])['HIGHEST WIND'].extras, ['feels like -2°']);
+});
+
+test('compass points come from the degrees the station sent', () => {
+  assert.equal(compassPoint(0), 'N');
+  assert.equal(compassPoint(360), 'N');
+  assert.equal(compassPoint(315), 'NW');
+  assert.equal(compassPoint(95), 'E');
+});
+
+test('the observer snow report carries the deepest live sensor reading with its own station and age', () => {
+  const sensors: ExtremeStation[] = [3, 2, 1, 0.5, 0.2].map((d, i) => ({
+    stationId: `S${i}`, name: `Sensor ${i}`, tag: 'Mountainside', state: 'NY', elevationFt: 3000,
+    temperature: 20, windChill: null, windSpeed: 5, windGust: null, snowDepthIn: d, ageMinutes: 5,
+  }));
+  const observer: ExtremeStation = {
+    stationId: 'COOP1', name: 'Mansfield', tag: 'Summit', state: 'VT', elevationFt: 3944,
+    temperature: null, windChill: null, windSpeed: null, windGust: null, snowDepthIn: 8, observer: true, ageMinutes: 1080,
+  };
+  const stat = byLabel([...sensors, observer])['DEEPEST SNOW, OBSERVER REPORT'];
+  assert.equal(stat.valueMain, '8 in');
+  assert.deepEqual(stat.sensorSnow, { value: '3 in', stationName: 'Sensor 0', stationId: 'S0', ageMinutes: 5 });
 });
