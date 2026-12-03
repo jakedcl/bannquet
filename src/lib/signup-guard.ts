@@ -7,13 +7,23 @@ const LIMIT = 5;
 
 const hits = new Map<string, number[]>();
 
-function stampSecret(): string {
-  return process.env.NEON_AUTH_COOKIE_SECRET || 'bannquet-signup';
+const SIGNUP_STAMP_LABEL = 'bannquet:signup-stamp:v1';
+
+function stampSecret(): string | null {
+  const neon = process.env.NEON_AUTH_COOKIE_SECRET?.trim();
+  if (neon) return neon;
+  const auth = process.env.BETTER_AUTH_SECRET?.trim();
+  if (auth) {
+    return createHmac('sha256', auth).update(SIGNUP_STAMP_LABEL).digest('hex');
+  }
+  return null;
 }
 
 export function issueSignupStamp(now = Date.now()): string {
+  const secret = stampSecret();
+  if (!secret) throw new Error('Signup stamp secret is not configured');
   const issued = String(now);
-  const sig = createHmac('sha256', stampSecret()).update(issued).digest('base64url');
+  const sig = createHmac('sha256', secret).update(issued).digest('base64url');
   return `${issued}.${sig}`;
 }
 
@@ -24,7 +34,9 @@ export function readSignupStamp(stamp: string, now = Date.now()): 'ok' | 'fast' 
   const sig = stamp.slice(dot + 1);
   const at = Number(issued);
   if (!/^\d+$/.test(issued) || !Number.isFinite(at)) return 'bad';
-  const expected = createHmac('sha256', stampSecret()).update(issued).digest('base64url');
+  const secret = stampSecret();
+  if (!secret) return 'bad';
+  const expected = createHmac('sha256', secret).update(issued).digest('base64url');
   const left = Buffer.from(sig);
   const right = Buffer.from(expected);
   if (left.length !== right.length || !timingSafeEqual(left, right)) return 'bad';

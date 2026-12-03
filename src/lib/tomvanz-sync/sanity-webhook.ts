@@ -23,6 +23,7 @@ export function shouldIgnoreSanityWebhookPayload(payload: SanityWebhookPayload):
 export type SanityWebhookHandlerDeps = {
   syncOne: (sanityId: string) => Promise<unknown>;
   claimIdempotency: (key: string) => Promise<boolean>;
+  releaseIdempotency: (key: string) => Promise<void>;
   postSyncSideEffects: (sanityId: string) => Promise<void>;
 };
 
@@ -68,6 +69,9 @@ export async function handleSanityWebhook(
     await deps.syncOne(payload._id);
     await deps.postSyncSideEffects(payload._id);
   } catch (error) {
+    if (input.idempotencyKey) {
+      await deps.releaseIdempotency(input.idempotencyKey);
+    }
     const message = error instanceof Error ? error.message : 'sync failed';
     console.error('[sanity-webhook] sync failed', { id: payload._id, message });
     return Response.json({ error: 'Sync failed' }, { status: 500 });

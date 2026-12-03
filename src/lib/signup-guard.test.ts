@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import test from 'node:test';
 import {
   dropGibberishGmail,
@@ -8,6 +9,23 @@ import {
   readSignupStamp,
   signupLimited,
 } from './signup-guard';
+
+const stampEnv = { BETTER_AUTH_SECRET: 'unit-test-auth-secret-only' };
+
+function withStampEnv(run: () => void): void {
+  const priorAuth = process.env.BETTER_AUTH_SECRET;
+  const priorNeon = process.env.NEON_AUTH_COOKIE_SECRET;
+  process.env.BETTER_AUTH_SECRET = stampEnv.BETTER_AUTH_SECRET;
+  delete process.env.NEON_AUTH_COOKIE_SECRET;
+  try {
+    run();
+  } finally {
+    if (priorAuth === undefined) delete process.env.BETTER_AUTH_SECRET;
+    else process.env.BETTER_AUTH_SECRET = priorAuth;
+    if (priorNeon === undefined) delete process.env.NEON_AUTH_COOKIE_SECRET;
+    else process.env.NEON_AUTH_COOKIE_SECRET = priorNeon;
+  }
+}
 
 test('ordinary names are not gibberish', () => {
   for (const name of ['Jake', 'John Giacon', 'Mary-Jane', 'Christopher McAllister', 'DeAndre Hopkins', 'Szczytnicki']) {
@@ -35,11 +53,45 @@ test('both the name and the gmail pattern are required', () => {
 });
 
 test('a signed stamp rejects anything faster than 3 seconds', () => {
-  const now = 1_700_000_000_000;
-  const stamp = issueSignupStamp(now);
-  assert.equal(readSignupStamp(stamp, now + 1000), 'fast');
-  assert.equal(readSignupStamp(stamp, now + 3000), 'ok');
-  assert.equal(readSignupStamp('1.nope', now + 5000), 'bad');
+  withStampEnv(() => {
+    const now = 1_700_000_000_000;
+    const stamp = issueSignupStamp(now);
+    assert.equal(readSignupStamp(stamp, now + 1000), 'fast');
+    assert.equal(readSignupStamp(stamp, now + 3000), 'ok');
+    assert.equal(readSignupStamp('1.nope', now + 5000), 'bad');
+  });
+});
+
+test('signup stamp uses BETTER_AUTH_SECRET when legacy cookie secret is unset', () => {
+  withStampEnv(() => {
+    const now = 1_700_000_000_000;
+    const stamp = issueSignupStamp(now);
+    assert.equal(readSignupStamp(stamp, now + 5000), 'ok');
+  });
+});
+
+test('signup stamp rejects forgery with the old public constant', () => {
+  withStampEnv(() => {
+    const now = 1_700_000_000_000;
+    const sig = createHmac('sha256', 'bannquet-signup').update(String(now)).digest('base64url');
+    assert.equal(readSignupStamp(`${now}.${sig}`, now + 5000), 'bad');
+  });
+});
+
+test('signup stamp requires a server secret', () => {
+  const priorAuth = process.env.BETTER_AUTH_SECRET;
+  const priorNeon = process.env.NEON_AUTH_COOKIE_SECRET;
+  delete process.env.BETTER_AUTH_SECRET;
+  delete process.env.NEON_AUTH_COOKIE_SECRET;
+  try {
+    assert.throws(() => issueSignupStamp(), { message: /not configured/ });
+    assert.equal(readSignupStamp('1.fake', Date.now()), 'bad');
+  } finally {
+    if (priorAuth === undefined) delete process.env.BETTER_AUTH_SECRET;
+    else process.env.BETTER_AUTH_SECRET = priorAuth;
+    if (priorNeon === undefined) delete process.env.NEON_AUTH_COOKIE_SECRET;
+    else process.env.NEON_AUTH_COOKIE_SECRET = priorNeon;
+  }
 });
 
 test('five sign-ups an hour from one address are allowed', () => {
