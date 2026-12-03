@@ -11,6 +11,7 @@ export async function GET(request: Request) {
     ...(headlineOnly ? {} : {
       stations: report.stations,
       missing: report.missing,
+      notReporting: report.notReporting,
       unavailable: report.unavailable,
       attempted: report.attempted,
       succeeded: report.succeeded,

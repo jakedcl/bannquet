@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
 import { describeStation, type StationSource, type StationTag } from '@/lib/mountain-weather/stations';
+import type { NotReportingEntry } from '@/lib/mountain-weather/not-reporting';
 
 export type ExtremeStat = {
   label: string;
@@ -58,6 +59,8 @@ export type ExtremeReport = {
   stations: ExtremeStation[];
   /** Names of stations that did not report. */
   missing?: string[];
+  /** The same stations, each with its station id and the reason in plain words. */
+  notReporting?: NotReportingEntry[];
   /** Whole sources that did not answer. */
   unavailable?: string[];
   error?: string;
@@ -181,7 +184,7 @@ const STATIONS_REPORT_SECONDS = 300;
 
 const loadCachedMountainConditionsReport = unstable_cache(
   () => loadMountainConditionsReport(),
-  ['mwx-stations-report-v1'],
+  ['mwx-stations-report-v2'],
   { revalidate: STATIONS_REPORT_SECONDS, tags: ['weather-stations'] },
 );
 
@@ -213,6 +216,7 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     stats: extremeStatsFromStations(stations),
     stations,
     missing: report.missing,
+    notReporting: report.notReporting,
     unavailable: report.unavailable,
     error: report.error,
     attempted: report.attempted,

@@ -22,6 +22,7 @@ import {
 } from '@/lib/mountain-weather/snow-depth-readings';
 import { snowDepthStationConfigs } from '@/lib/mountain-weather/snow-depth-stations';
 import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, roadStationConfigs, nwsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type NwsStation, type StationTag } from '@/lib/mountain-weather/stations';
+import { notReportingReasonText, type NotReportingEntry } from '@/lib/mountain-weather/not-reporting';
 import {
   observationAgeMinutes,
   stationHasPlaceholderName,
@@ -98,6 +99,8 @@ export type MountainConditionsReport = {
   stations: MeasuredStation[];
   /** Names of stations that did not report, so the page can say which. */
   missing: string[];
+  /** The same stations, each with the reason in plain words. */
+  notReporting: NotReportingEntry[];
   /** Whole sources that did not answer, such as the Mount Washington Observatory mesonet. */
   unavailable: string[];
   error?: string;
@@ -143,15 +146,20 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
   const unavailable: string[] = [];
   const missing: string[] = [];
   const failures: string[] = [];
+  const notReporting: NotReportingEntry[] = [];
+  const notReported = (config: { name: string; stationId: string }, why: string) => {
+    missing.push(config.name);
+    failures.push(`${config.name}: ${why}`);
+    notReporting.push({ name: config.name, stationId: config.stationId, reason: notReportingReasonText(why) });
+  };
   const stations: MeasuredStation[] = [];
 
   for (const [station, result] of readings) {
     const skip = (why: string) => {
-      missing.push(station.name);
-      failures.push(`${station.name}: ${why}`);
+      notReported(station, why);
     };
     if (result.status !== 'ok' || !result.data) {
-      skip(result.error ?? 'no station data');
+      skip(result.error ?? (result.status === 'stale' ? 'no report in the last two hours' : 'no station data'));
       continue;
     }
     if (stationHasPlaceholderName(result.data)) {
@@ -222,8 +230,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     options: { undated?: boolean } = {},
   ) => {
     const skip = (why: string) => {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${why}`);
+      notReported(config, why);
     };
     const age = options.undated ? null : observationAgeMinutes(reading.observedAt);
     const stale = options.undated ? false : stationObservationStale(reading.observedAt, staleAfterHours);
@@ -264,8 +271,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     for (const config of mesonetConfigs) {
       const reading = live.get(config.stationId);
       if (!reading) {
-        missing.push(config.name);
-        failures.push(`${config.name}: not in the mesonet feed`);
+        notReported(config, 'not in the mesonet feed');
         continue;
       }
       addReading('MWO', { ...config, state: 'NH' }, reading, 0.5);
@@ -286,16 +292,14 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
   // Whiteface summit (UAlbany ASRC) and Saddleback (public WeatherLink pages): single stations that can simply be quiet.
   for (const [config, result] of asrcReadings) {
     if (result.status === 'error' || !result.data) {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${result.error ?? 'no data'}`);
+      notReported(config, result.error ?? 'no data');
       continue;
     }
     addReading('ASRC', { ...config, sourceUrl: ASRC_WHITEFACE_PAGE }, { ...result.data, gustMph: null, elevationFt: config.elevationFt }, 0.5);
   }
   for (const [config, result] of weatherLinkReadings) {
     if (result.status === 'error' || !result.data) {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${result.error ?? 'no data'}`);
+      notReported(config, result.error ?? 'no data');
       continue;
     }
     addReading('WEATHERLINK', { ...config, sourceUrl: weatherLinkPageUrl(config.shareId) }, { ...result.data, gustMph: null, elevationFt: null }, 0.5);
@@ -304,8 +308,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
   // Mad River Glen's three Ambient Weather stations.
   for (const [config, result] of ambientReadings) {
     if (result.status === 'error' || !result.data) {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${result.error ?? 'no data'}`);
+      notReported(config, result.error ?? 'no data');
       continue;
     }
     addReading('AMBIENT', { ...config, sourceUrl: ambientPageUrl(config.slug) }, { ...result.data, elevationFt: null }, 0.5);
@@ -327,8 +330,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     }
     const ess = feed.data.stations.find((s) => s.id === config.compassId);
     if (!ess) {
-      missing.push(config.name);
-      failures.push(`${config.name}: not in the Compass feed`);
+      notReported(config, 'not in the Compass feed');
       continue;
     }
     const ts = resolveCompassTimestamp(ess.timestampRaw, new Date(feed.data.fetchAt), feed.data.liveConfirmed);
@@ -375,8 +377,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
   for (const config of killingtonConfigs) {
     const sensor = killington?.data?.sensors.find((s) => s.name === config.resortName);
     if (!sensor) {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${killington?.error ?? 'not on the resort page'}`);
+      notReported(config, killington?.error ?? 'not on the resort page');
       continue;
     }
     addReading(
@@ -422,8 +423,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
   const scanByTriplet = new Map((scanTable?.data ?? []).map((row) => [row.config.triplet, row]));
   for (const config of snowDepthConfigs) {
     const skip = (why: string) => {
-      missing.push(config.name);
-      failures.push(`${config.name}: ${why}`);
+      notReported(config, why);
     };
     let reading: MeasuredStation;
     if (config.source === 'NRCS') {
@@ -475,6 +475,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
       success: false,
       stations: [],
       missing,
+      notReporting,
       unavailable,
       error: failures[0] ?? 'No measured station results',
       attempted,
@@ -487,6 +488,7 @@ export async function loadMountainConditionsReport(options: { only?: ReadonlySet
     success: true,
     stations,
     missing,
+    notReporting,
     unavailable,
     attempted,
     succeeded: stations.length,
