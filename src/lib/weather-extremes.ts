@@ -9,6 +9,12 @@ export type ExtremeStat = {
   location: string;
   stationId?: string;
   ageMinutes?: number | null;
+  /** `value` split for cards: the main number, and a second line such as "gusts 55". */
+  valueMain?: string;
+  valueNote?: string;
+  /** The station's name alone, and what kind of station it is ("summit, 6,262 ft"). */
+  stationName?: string;
+  stationKind?: string;
 };
 
 /** One live reading from one weather station. */
@@ -88,7 +94,17 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   const warmest = withTemp.reduce<(typeof withTemp)[number] | null>((max, curr) => (!max || beats(curr.temperature, max.temperature, curr, max) ? curr : max), null);
   const coldest = withTemp.reduce<(typeof withTemp)[number] | null>((min, curr) => (!min || beats(curr.temperature, min.temperature, curr, min, false) ? curr : min), null);
 
-  const at = (s: ExtremeStation) => ({ location: describeStation(s), stationId: s.stationId, ageMinutes: s.ageMinutes });
+  const at = (s: ExtremeStation) => {
+    const location = describeStation(s);
+    const prefix = `${s.name} · `;
+    return {
+      location,
+      stationId: s.stationId,
+      ageMinutes: s.ageMinutes,
+      stationName: s.name,
+      stationKind: location.startsWith(prefix) ? location.slice(prefix.length) : undefined,
+    };
+  };
   const windGust = gust(windiest);
 
   const sustained = windiest.windSpeed;
@@ -99,16 +115,22 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
         ? `${sustained} mph, gusts ${windGust}`
         : `${sustained} mph`;
 
-  const out: ExtremeStat[] = [{ label: 'HIGHEST WIND', value: windValue, ...at(windiest) }];
-  if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, ...at(warmest) });
-  if (coldest) out.push({ label: 'LOWEST TEMP', value: `${coldest.temperature}°F`, ...at(coldest) });
+  const windMain = sustained == null ? `${windGust} mph` : `${sustained} mph`;
+  const windNote = sustained == null ? 'gusts only' : windGust != null && windGust > sustained ? `gusts ${windGust}` : undefined;
+
+  const out: ExtremeStat[] = [
+    { label: 'HIGHEST WIND', value: windValue, valueMain: windMain, valueNote: windNote, ...at(windiest) },
+  ];
+  if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, valueMain: `${warmest.temperature}°F`, ...at(warmest) });
+  if (coldest) out.push({ label: 'LOWEST TEMP', value: `${coldest.temperature}°F`, valueMain: `${coldest.temperature}°F`, ...at(coldest) });
 
   // Snow depth, from stations that have a snow sensor (not observers' daily reports). Only shown when enough stations measure it to mean something.
   const snowStations = stations.filter((s): s is ExtremeStation & { snowDepthIn: number } => s.snowDepthIn != null);
   if (snowStations.length >= MIN_SNOW_STATIONS) {
     const deepest = snowStations.reduce((max, curr) => (beats(curr.snowDepthIn, max.snowDepthIn, curr, max) ? curr : max), snowStations[0]);
     if (deepest.snowDepthIn > 0) {
-      out.push({ label: 'DEEPEST SNOW', value: `${Math.round(deepest.snowDepthIn * 10) / 10} in`, ...at(deepest) });
+      const depth = `${Math.round(deepest.snowDepthIn * 10) / 10} in`;
+      out.push({ label: 'DEEPEST SNOW', value: depth, valueMain: depth, ...at(deepest) });
     } else {
       out.push({ label: 'DEEPEST SNOW', value: 'No snow', location: `at any of the ${snowStations.length} stations that measure it` });
     }
@@ -118,7 +140,8 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
   const observed = all.filter((s): s is ExtremeStation & { snowDepthIn: number } => Boolean(s.observer) && !s.stale && s.snowDepthIn != null && s.snowDepthIn > 0);
   if (observed.length > 0) {
     const deepest = observed.reduce((max, curr) => (beats(curr.snowDepthIn, max.snowDepthIn, curr, max) ? curr : max), observed[0]);
-    out.push({ label: 'DEEPEST SNOW, OBSERVER REPORT', value: `${Math.round(deepest.snowDepthIn * 10) / 10} in`, ...at(deepest) });
+    const depth = `${Math.round(deepest.snowDepthIn * 10) / 10} in`;
+    out.push({ label: 'DEEPEST SNOW, OBSERVER REPORT', value: depth, valueMain: depth, ...at(deepest) });
   }
   return out;
 }

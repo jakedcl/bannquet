@@ -24,6 +24,20 @@ test('each extreme names the station it came from, with what kind of station it 
   assert.equal(stats['LOWEST TEMP'].stationId, 'KMWN');
 });
 
+test('cards get the wind split: main speed, gusts on a second line, station name apart from its kind', () => {
+  const wind = byLabel([saranac, washington])['HIGHEST WIND'];
+  assert.equal(wind.valueMain, '40 mph');
+  assert.equal(wind.valueNote, 'gusts 55');
+  assert.equal(wind.stationName, 'Mount Washington');
+  assert.equal(wind.stationKind, 'summit, 6,262 ft');
+  const steady = byLabel([{ ...washington, windGust: null }])['HIGHEST WIND'];
+  assert.equal(steady.valueMain, '40 mph');
+  assert.equal(steady.valueNote, undefined);
+  const gustsOnly = byLabel([{ ...washington, windSpeed: null }])['HIGHEST WIND'];
+  assert.equal(gustsOnly.valueMain, '55 mph');
+  assert.equal(gustsOnly.valueNote, 'gusts only');
+});
+
 test('labels never say summit or valley: the station name says it', () => {
   const labels = extremeStatsFromStations([saranac, washington]).map((stat) => stat.label);
   assert.deepEqual(labels, ['HIGHEST WIND', 'HIGHEST TEMP', 'LOWEST TEMP']);
