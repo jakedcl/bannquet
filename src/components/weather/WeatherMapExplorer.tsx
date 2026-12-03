@@ -2,9 +2,11 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MapLegend } from '@/components/map/MapLegend';
 import { MapLayersPanel } from '@/components/map/MapLayersPanel';
+import { MapProfileHubSearch } from '@/components/map/MapProfileHubSearch';
+import { WeatherBasemapNote } from '@/components/map/WeatherBasemapNote';
 import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/map';
-import { weatherLegendPanelSections } from '@/lib/maps/layers-panel';
 import {
   isMapBaseMode,
   loadMapBaseMode,
@@ -12,16 +14,28 @@ import {
   type MapBaseMode,
 } from '@/lib/maps/map-base-mode';
 import {
+  buildWeatherMapLegendRowsFromObjects,
+  defaultWeatherMapLegendRows,
+  WEATHER_MAP_LEGEND_GROUP_SPECS,
+  WEATHER_MAP_LEGEND_ID,
+  weatherHubSearchGroupAllowed,
+  weatherLegendEnabledFromCheckedRowIds,
+} from '@/lib/maps/weather-map-legend';
+import {
+  resolveMapLegendCheckedIds,
+  saveMapLegendCheckedIds,
+} from '@/lib/maps/map-legend';
+import { WEATHER_MAP_SEARCH_GROUPS, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
+import {
   defaultWeatherLegendEnabled,
   toggleWeatherLegendEnabled,
-  weatherLegendGroups,
   weatherLegendLayerIsLazy,
 } from '@/lib/map-object/weather-legend';
 import type { MapLegendGroupId } from '@/lib/map-object/types';
 import type { MapObject } from '@/lib/map-object/types';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
-import { weatherMapListItems, type WeatherMapListItem } from '@/lib/mountain-weather/weather-map-list';
 import { useMediaQuery } from '@/lib/use-media-query';
+import { WeatherMapRadarControls } from './WeatherMapRadarControls';
 
 const WeatherMapCanvas = dynamic(
   () => import('./WeatherMapCanvas').then((mod) => mod.WeatherMapCanvas),
@@ -32,7 +46,7 @@ import type { WeatherMapInventoryRow } from '@/lib/map-object/weather-map-invent
 
 export function WeatherMapExplorer({
   staticObjects,
-  unmappedRows,
+  unmappedRows: _unmappedRows,
 }: {
   staticObjects: MapObject[];
   unmappedRows: WeatherMapInventoryRow[];
@@ -42,8 +56,9 @@ export function WeatherMapExplorer({
     typeof window === 'undefined' ? 'topo' : loadMapBaseMode(),
   );
   const [layersOpen, setLayersOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [threeD, setThreeD] = useState(false);
   const [enabled, setEnabled] = useState<Set<MapLegendGroupId>>(() => defaultWeatherLegendEnabled(staticObjects));
+  const [legendHydrated, setLegendHydrated] = useState(false);
   const [dynamicObjects, setDynamicObjects] = useState<MapObject[]>([]);
   const [geoLayers, setGeoLayers] = useState<Partial<Record<MapLegendGroupId, GeoJSON.FeatureCollection>>>({});
   const [loadingLayers, setLoadingLayers] = useState<Set<MapLegendGroupId>>(new Set());
@@ -55,20 +70,40 @@ export function WeatherMapExplorer({
 
   const allObjects = useMemo(() => [...staticObjects, ...dynamicObjects], [staticObjects, dynamicObjects]);
 
-  const legend = useMemo(() => weatherLegendGroups(allObjects, enabled), [allObjects, enabled]);
-
-  const listItems = useMemo(
-    () => weatherMapListItems(allObjects, enabled, query, unmappedRows),
-    [allObjects, enabled, query, unmappedRows],
+  const legendRows = useMemo(
+    () => buildWeatherMapLegendRowsFromObjects(allObjects, enabled, loadingLayers),
+    [allObjects, enabled, loadingLayers],
   );
+
+  useEffect(() => {
+    const defaults = defaultWeatherMapLegendRows(staticObjects);
+    const checked = resolveMapLegendCheckedIds(WEATHER_MAP_LEGEND_ID, defaults);
+    const defaultEnabled = defaultWeatherLegendEnabled(staticObjects);
+    const sameAsDefault =
+      checked.size === defaults.filter((row) => row.checked).length
+      && defaults.filter((row) => row.checked).every((row) => checked.has(row.id));
+    const nextEnabled = sameAsDefault
+      ? defaultEnabled
+      : weatherLegendEnabledFromCheckedRowIds(defaults, checked);
+    queueMicrotask(() => {
+      setEnabled(nextEnabled);
+      setLegendHydrated(true);
+    });
+  }, [staticObjects]);
+
+  useEffect(() => {
+    if (!legendHydrated) return;
+    saveMapLegendCheckedIds(
+      WEATHER_MAP_LEGEND_ID,
+      legendRows.filter((row) => row.checked).map((row) => row.id),
+    );
+  }, [legendHydrated, legendRows]);
 
   const setBasemapPersist = (next: BasemapId) => {
     if (!isMapBaseMode(next)) return;
     setBasemap(next);
     persistMapBaseMode(next);
   };
-
-  const layersSections = useMemo(() => weatherLegendPanelSections(legend), [legend]);
 
   const ensureLazy = useCallback((layerId: MapLegendGroupId) => {
     if (!weatherLegendLayerIsLazy(layerId)) return;
@@ -86,7 +121,10 @@ export function WeatherMapExplorer({
           setGeoLayers((prev) => ({ ...prev, [layerId]: result.geojson! }));
         }
         if ('objects' in result && result.objects?.length) {
-          setDynamicObjects((prev) => [...prev.filter((o) => !result.objects!.some((n) => n.id === o.id && n.type === o.type)), ...result.objects!]);
+          setDynamicObjects((prev) => [
+            ...prev.filter((o) => !result.objects!.some((n) => n.id === o.id && n.type === o.type)),
+            ...result.objects!,
+          ]);
         }
       })
       .catch((err: Error) => {
@@ -105,57 +143,49 @@ export function WeatherMapExplorer({
     for (const id of enabled) ensureLazy(id);
   }, [enabled, ensureLazy]);
 
-  const onLegendToggle = (id: MapLegendGroupId) => {
-    setEnabled((current) => toggleWeatherLegendEnabled(current, id));
-    if (!enabled.has(id)) ensureLazy(id);
+  const onLegendToggle = (id: string) => {
+    const layerId = id as MapLegendGroupId;
+    setEnabled((current) => toggleWeatherLegendEnabled(current, layerId));
+    if (!enabled.has(layerId)) ensureLazy(layerId);
   };
 
-  const pick = (item: WeatherMapListItem) => {
-    if (item.plottable && item.lng != null && item.lat != null) {
-      setFocusKey(item.key);
-    }
-  };
+  const weatherSearchFilter = useCallback(
+    (item: MapHubSearchItem) => {
+      if (item.group === 'weather_place') return weatherHubSearchGroupAllowed(enabled, 'weather_place');
+      if (item.group === 'weather_station') return weatherHubSearchGroupAllowed(enabled, 'weather_station');
+      if (item.group === 'weather_webcam') return weatherHubSearchGroupAllowed(enabled, 'weather_webcam');
+      return false;
+    },
+    [enabled],
+  );
 
-  const enabledForMap = enabled;
+  const onFlyToHubItem = useCallback((item: MapHubSearchItem) => {
+    if (item.group === 'weather_place') setFocusKey(`weather-place:${item.id}`);
+    else if (item.group === 'weather_station') setFocusKey(`weather-station:${item.id}`);
+    else if (item.group === 'weather_webcam') setFocusKey(`weather-webcam:${item.id}`);
+  }, []);
+
+  const searchAside = (
+    <MapProfileHubSearch
+      groups={WEATHER_MAP_SEARCH_GROUPS}
+      filterItem={weatherSearchFilter}
+      placeholder="Search places, stations, webcams…"
+      label="Search the weather map"
+      emptyStateHint="Search mountain places, stations, and webcams on this map."
+      onFlyTo={onFlyToHubItem}
+    />
+  );
 
   return (
     <div className="hub relative flex h-full w-full overflow-hidden overscroll-none bg-surface-gray">
       {isDesktop ? (
-        <aside aria-label="Weather map list" className="flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface">
-          <div className="flex shrink-0 items-center gap-2 px-4 py-3">
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search places, stations, webcams"
-              aria-label="Search the weather map"
-              className="input h-11 min-w-0 flex-1 !rounded-full !px-4"
-            />
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
-            <p className="px-2 py-1 text-caption text-ink-2">{listItems.length} items</p>
-            <ul className="space-y-1">
-              {listItems.map((item) => (
-                <li key={item.key}>
-                  <button
-                    type="button"
-                    onClick={() => pick(item)}
-                    className="btn w-full !justify-start !px-3 !py-2 text-left text-sm"
-                  >
-                    <span className="block font-bold">{item.title}</span>
-                    <span className="block text-caption text-ink-2">{item.subtitle}</span>
-                    {item.listLocationNote ? (
-                      <span className="block text-caption text-ink-3">{item.listLocationNote}</span>
-                    ) : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <aside aria-label="Weather map search" className="flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3">
+          {searchAside}
         </aside>
       ) : null}
 
       <div className="relative min-h-0 min-w-0 flex-1">
+        <div ref={controlsRef} className="pointer-events-none absolute right-3 top-3 z-10 h-0 w-0" aria-hidden />
         {mapFailed ? (
           <div className="flex h-full items-center justify-center p-6 text-center text-meta text-ink-2">
             Map unavailable in this browser.
@@ -164,13 +194,27 @@ export function WeatherMapExplorer({
           <WeatherMapCanvas
             key={basemap}
             objects={allObjects}
-            enabled={enabledForMap}
+            enabled={enabled}
             geoLayers={geoLayers}
             basemap={basemap}
             focusKey={focusKey}
+            threeD={threeD}
             onMapError={() => setMapFailed(true)}
           />
         )}
+
+        {!mapFailed && legendRows.length > 0 ? (
+          <MapLegend
+            rows={legendRows}
+            groups={WEATHER_MAP_LEGEND_GROUP_SPECS}
+            title="Legend"
+            ariaLabel="Weather map legend"
+            notes={<WeatherBasemapNote />}
+            extraControls={<WeatherMapRadarControls />}
+            onToggle={onLegendToggle}
+          />
+        ) : null}
+
         {!mapFailed ? (
           <MapLayersPanel
             open={layersOpen}
@@ -179,7 +223,7 @@ export function WeatherMapExplorer({
             basemap={basemap}
             onBasemapChange={setBasemapPersist}
             basemapOptions={GROUP_MAP_BASEMAPS}
-            sections={layersSections}
+            sections={[]}
             onLegendToggle={onLegendToggle}
             loadingIds={loadingLayers}
             footer={
@@ -189,7 +233,24 @@ export function WeatherMapExplorer({
                 </p>
               ) : null
             }
+            trailingControls={(
+              <button
+                type="button"
+                aria-pressed={threeD}
+                aria-label={threeD ? 'Switch to flat map' : 'Switch to 3D terrain'}
+                onClick={() => setThreeD((current) => !current)}
+                className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-sm font-bold ${threeD ? 'btn-green' : 'text-ink'}`}
+              >
+                3D
+              </button>
+            )}
           />
+        ) : null}
+
+        {!isDesktop && !mapFailed ? (
+          <div className="absolute inset-x-0 bottom-0 z-20 max-h-[45%] rounded-t-panel border-t border-hairline bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-panel">
+            {searchAside}
+          </div>
         ) : null}
       </div>
     </div>

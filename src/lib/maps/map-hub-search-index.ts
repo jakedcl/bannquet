@@ -9,6 +9,7 @@ import { listApprovedMembers } from '@/lib/members-directory';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { loadBackcountryHubSearchItems } from '@/lib/maps/map-hub-backcountry-index';
+import { loadWeatherHubSearchItems } from '@/lib/maps/map-hub-weather-index';
 import { mapOpenHref, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
 
 function haystack(...parts: (string | null | undefined)[]): string {
@@ -87,6 +88,12 @@ async function buildMapHubSearchIndex(): Promise<MapHubSearchItem[]> {
     console.error('Map hub search backcountry index failed', error);
   }
 
+  try {
+    items.push(...loadWeatherHubSearchItems());
+  } catch (error) {
+    console.error('Map hub search weather stations/webcams failed', error);
+  }
+
   if (isDatabaseConfigured()) {
     try {
       const pins = await listCommunityPins();
@@ -146,6 +153,6 @@ async function buildMapHubSearchIndex(): Promise<MapHubSearchItem[]> {
 
 export const loadMapHubSearchIndex = unstable_cache(
   buildMapHubSearchIndex,
-  ['map-hub-search-index-v2'],
+  ['map-hub-search-index-v3'],
   { revalidate: 600, tags: ['map-hub-search'] },
 );

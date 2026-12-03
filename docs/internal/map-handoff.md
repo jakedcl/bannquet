@@ -1,6 +1,6 @@
 # Handoff: one map system (the big map project)
 
-**Status (2026-12-03):** Steps 1–3 merged (#197, #200, #201). Step 4 (backcountry map) in draft on branch `lurk/map-backcountry-legend-9453`. Steps 5–6 not started. Update this status line and `docs/internal/roadmap.md` as steps land.
+**Status (2026-12-03):** Steps 1–4 merged (#197, #200, #201, #202). Step 5 (weather map) in draft on branch `lurk/map-weather-legend-9453`. Step 6 (hub + redirects polish) not started. Update this status line and `docs/internal/roadmap.md` as steps land.
 
 Repo jakedcl/bannquet. Start from latest `main` (header dropdowns #194 are merged). Read first: `AGENTS.md`, `docs/internal/roadmap.md` (item 3 "One map system" is the plan, approved by Jake), `docs/internal/ui-system.md`. Ignore `HANDOFF.md` (stale). Check for the newest handoff comment on the open PR for your branch.
 

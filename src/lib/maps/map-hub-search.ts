@@ -9,6 +9,8 @@ export const MAP_HUB_SEARCH_GROUPS = [
   'backcountry_trails',
   'backcountry_land',
   'backcountry_sites',
+  'weather_station',
+  'weather_webcam',
 ] as const;
 
 export type MapHubSearchGroup = (typeof MAP_HUB_SEARCH_GROUPS)[number];
@@ -26,6 +28,13 @@ export const BACKCOUNTRY_MAP_SEARCH_GROUPS = [
   'backcountry_sites',
 ] as const satisfies readonly MapHubSearchGroup[];
 
+/** Groups searchable on the weather map (places, stations, webcams with coordinates). */
+export const WEATHER_MAP_SEARCH_GROUPS = [
+  'weather_place',
+  'weather_station',
+  'weather_webcam',
+] as const satisfies readonly MapHubSearchGroup[];
+
 export const MAP_HUB_SEARCH_GROUP_LABELS: Record<MapHubSearchGroup, string> = {
   pin: 'Pins',
   route: 'Routes',
@@ -37,6 +46,8 @@ export const MAP_HUB_SEARCH_GROUP_LABELS: Record<MapHubSearchGroup, string> = {
   backcountry_trails: 'Trails',
   backcountry_land: 'Public land',
   backcountry_sites: 'Sites',
+  weather_station: 'Stations',
+  weather_webcam: 'Webcams',
 };
 
 export type MapHubSearchItem = {
