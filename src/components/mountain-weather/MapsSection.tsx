@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { ImageCaption, SourceReceipt } from '@/components/mountain-weather/kit';
@@ -32,7 +34,7 @@ export function MapsSection({ data, place }: MapsSectionProps) {
   const alertBundle = data.alerts.status === 'ok' && data.alerts.data ? data.alerts.data : null;
 
   return (
-    <CollapsibleSection title="Maps" subtitle="Radar, satellite, lightning, alerts and outlooks, from government sources">
+    <CollapsibleSection title="Radar" subtitle="Radar, satellite, lightning, alerts and outlooks, from government sources">
       <OfficialMapsPanel bundle={data.officialMaps} failedNote={!place} />
 
       <section className="space-y-3">
@@ -64,7 +66,7 @@ export function MapsSection({ data, place }: MapsSectionProps) {
       <section className="panel panel-cream p-4 space-y-3">
         <h3 className="text-sm font-bold uppercase tracking-wide">Weather alerts</h3>
         <p className="text-xs text-ink-2">
-          Active alerts (NWS) · {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME · {alertBundle?.mapGeoJson.features.length ?? 0} shaded on the places map below
+          Active alerts (NWS) · {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME {place ? `· ${alertBundle?.mapGeoJson.features.length ?? 0} shaded on the places map below` : ''}
         </p>
         {data.alerts.status === 'error' ? (
           <SourceErrorNote label="NWS active alerts" href={data.alerts.sourceUrl ?? ALERTS_DEF.url} />
@@ -96,12 +98,22 @@ export function MapsSection({ data, place }: MapsSectionProps) {
           }
         />
 
-        <h4 className="text-sm font-bold uppercase tracking-wide">Places and alerts map</h4>
-        <MountainWeatherPlacesMap
-          pins={data.pins ?? []}
-          alertMap={alertBundle}
-          focus={place ? { lat: place.lat, lng: place.lng, zoom: 9 } : null}
-        />
+        {place ? (
+          <>
+            <h4 className="text-sm font-bold uppercase tracking-wide">Places and alerts map</h4>
+            <MountainWeatherPlacesMap
+              pins={data.pins ?? []}
+              alertMap={alertBundle}
+              focus={{ lat: place.lat, lng: place.lng, zoom: 9 }}
+            />
+          </>
+        ) : (
+          <p className="text-sm">
+            <Link href={WEATHER_INTERACTIVE_MAP_HREF} className="font-bold underline">
+              See alerts and places on the Weather map ›
+            </Link>
+          </p>
+        )}
       </section>
 
       <section className="panel panel-cream p-4">

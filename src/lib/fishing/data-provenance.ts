@@ -7,7 +7,7 @@ export type FishingDataKind =
   | 'Official schedule'
   | 'Hand-checked'
 
-export const FISHING_PROVENANCE_DOC_PATH = '/fishing/data-sources'
+export const FISHING_PROVENANCE_DOC_PATH = '/sources?tab=fishing'
 
 export const GITHUB_PROVENANCE_DOC =
   'https://github.com/jakedcl/bannquet/blob/main/docs/fishing-data-provenance.md'

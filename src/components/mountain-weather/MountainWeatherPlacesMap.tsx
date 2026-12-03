@@ -5,7 +5,7 @@ import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavail
 import { canUseWebGl2 } from '@/lib/map-webgl';
 import { LngLatBounds, Map as MlMap, NavigationControl, Popup, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { MAP_CENTER, NEUTRAL_PIN_COLOR, OPENFREEMAP_STYLE_URL } from '@/lib/map';
+import { MAP_CENTER, OPENFREEMAP_STYLE_URL } from '@/lib/map';
 import type { NwsAlertsBundle, PlaceMapPin } from '@/lib/mountain-weather/map-types';
 
 setWorkerUrl('/maplibre-gl-worker.mjs');
@@ -109,23 +109,17 @@ export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: P
           geometry: { type: 'Point', coordinates: [pin.lng, pin.lat] },
         })),
       };
-      map.addSource('mw-places', { type: 'geojson', data: placesGeo, cluster: true, clusterMaxZoom: 10, clusterRadius: 36 });
-      map.addLayer({
-        id: 'mw-places-cluster',
-        type: 'circle',
-        source: 'mw-places',
-        filter: ['has', 'point_count'],
-        paint: {
-          'circle-color': NEUTRAL_PIN_COLOR,
-          'circle-radius': ['step', ['get', 'point_count'], 14, 20, 18, 50, 22],
-        },
-      });
+      map.addSource('mw-places', { type: 'geojson', data: placesGeo });
       map.addLayer({
         id: 'mw-places-point',
         type: 'circle',
         source: 'mw-places',
-        filter: ['!', ['has', 'point_count']],
-        paint: { 'circle-color': '#8b4513', 'circle-radius': 6, 'circle-stroke-width': 1, 'circle-stroke-color': '#fff' },
+        paint: {
+          'circle-color': '#8b4513',
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 3.5, 9, 5.5],
+          'circle-stroke-width': 1,
+          'circle-stroke-color': '#fff',
+        },
       });
 
       map.on('click', 'mw-places-point', (event) => {
@@ -175,7 +169,8 @@ export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: P
   return (
     <div className={className}>
       <p className="mb-2 text-xs text-ink-2">
-        Shaded areas are active NWS alerts. Pins show each place&rsquo;s forecast. Map: OpenFreeMap (OpenStreetMap).
+        {alertMap ? 'Shaded areas are active NWS alerts. ' : ''}
+        Tap a pin for {alertMap ? 'its forecast' : 'current conditions'}. Map: OpenFreeMap (OpenStreetMap).
       </p>
       {alertMap?.legend.length ? (
         <ul className="mb-2 flex flex-wrap gap-2 text-[10px]">

@@ -75,7 +75,7 @@ Air quality (AirNow) moved to the More tab.
 | WPC probabilistic snowfall images | WPC | Image grid |
 | NOHRSC modeled layers, NERFC composites | NOHRSC, NERFC | Image grids |
 
-### Maps tab
+### Radar tab
 
 | Today | Source | New |
 |---|---|---|

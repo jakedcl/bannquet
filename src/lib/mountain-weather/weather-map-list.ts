@@ -58,7 +58,7 @@ export function weatherMapListItems(
         key: `source:${inv.sourceId}`,
         title: inv.name,
         subtitle: inv.sourceId,
-        href: '/weather/sources',
+        href: '/sources?tab=weather',
         lng: null,
         lat: null,
         plottable: false,

@@ -67,7 +67,7 @@ const TABS = [
   { id: 'forecast', label: 'Forecast' },
   { id: 'live', label: 'Live' },
   { id: 'snow', label: 'Snow' },
-  { id: 'maps', label: 'Maps' },
+  { id: 'radar', label: 'Radar' },
   { id: 'more', label: 'More' },
 ] as const;
 
@@ -75,8 +75,8 @@ type TabId = (typeof TABS)[number]['id'];
 
 function tabOf(value: string | string[] | undefined): TabId {
   const raw = Array.isArray(value) ? value[0] : value;
-  // The Live tab was called Measured until December 2026; old links still open it.
-  const id = raw === 'measured' ? 'live' : raw;
+  // The Live tab was called Measured until December 2026, and the Radar tab was called Maps; old links still open them.
+  const id = raw === 'measured' ? 'live' : raw === 'maps' ? 'radar' : raw;
   return TABS.find((tab) => tab.id === id)?.id ?? 'forecast';
 }
 
@@ -122,7 +122,7 @@ export default async function MountainPlacePage({
   const ground = tab === 'more' ? readPlaceGround(place, stateCode, sectionId) : skip;
   const avg = tab === 'snow' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
   const snow = tab === 'snow' ? readPlaceSnow(place) : skip;
-  const maps = tab === 'maps' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
+  const maps = tab === 'radar' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
   const nearbyPeaks = peaksNearPoint(place.lat, place.lng);
 
   return (
@@ -256,8 +256,8 @@ export default async function MountainPlacePage({
           </>
         ) : null}
 
-        {tab === 'maps' ? (
-          <Stream label="Maps" data={maps}>
+        {tab === 'radar' ? (
+          <Stream label="Radar" data={maps}>
             {(maps) => (maps ? <MapsSection data={maps} place={place} /> : null)}
           </Stream>
         ) : null}

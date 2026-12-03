@@ -15,7 +15,7 @@ import {
   visibleLinks,
   settingsLinks,
   WEATHER_EXPLORE_MAP_LABEL,
-  WEATHER_MAPS_HUB_LABEL,
+  WEATHER_RADAR_LABEL,
   WEATHER_MENU_LINKS,
   WEATHER_STATE_LINKS,
 } from './sections';
@@ -119,8 +119,8 @@ test('a post, pin, route, and photo name the record', () => {
     ['Weather', 'Stations'],
   );
   assert.deepEqual(
-    pageTrail('/weather/sources', '', nobody).crumbs?.map((crumb) => crumb.label),
-    ['Weather', 'Sources'],
+    pageTrail('/sources', '', nobody).crumbs?.map((crumb) => crumb.label),
+    ['Sources'],
   );
   assert.deepEqual(
     pageTrail('/weather/places', '', nobody).crumbs?.map((crumb) => crumb.label),
@@ -163,7 +163,7 @@ test('hamburger accordion chip lists match desktop: section home first', () => {
   assert.deepEqual(menuAccordionLinks(fishing)[0], { href: '/fishing', label: 'Fishing' });
   assert.deepEqual(menuAccordionLinks(community)[0], { href: '/community', label: 'Community' });
   assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/weather/snow'));
-  assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/weather/maps'));
+  assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/weather/radar'));
   assert.ok(menuAccordionLinks(weather).some((l) => l.href === '/map/weather'));
 });
 
@@ -227,13 +227,13 @@ test('fishing is its own section, outside community', () => {
 });
 
 test('weather map labels distinguish interactive map from radar hub', () => {
-  assert.equal(WEATHER_MAPS_HUB_LABEL, 'Radar and outlooks');
+  assert.equal(WEATHER_RADAR_LABEL, 'Radar');
   assert.equal(WEATHER_EXPLORE_MAP_LABEL, 'Weather map');
-  assert.notEqual(WEATHER_MAPS_HUB_LABEL, WEATHER_EXPLORE_MAP_LABEL);
+  assert.notEqual(WEATHER_RADAR_LABEL, WEATHER_EXPLORE_MAP_LABEL);
   const weatherMenu = MENU_SECTIONS.find((s) => s.href === '/weather');
   assert.equal(
-    weatherMenu?.links.find((l) => l.href === '/weather/maps')?.label,
-    WEATHER_MAPS_HUB_LABEL,
+    weatherMenu?.links.find((l) => l.href === '/weather/radar')?.label,
+    WEATHER_RADAR_LABEL,
   );
   assert.equal(
     weatherMenu?.links.find((l) => l.href === WEATHER_INTERACTIVE_MAP_HREF)?.label,
@@ -251,14 +251,14 @@ test('weather state hub chips match menu state links', () => {
 
 test('weather sub-pages back up one level', () => {
   assert.equal(pageTrail('/weather/snow', '', nobody).parentHref, '/weather');
-  assert.equal(pageTrail('/weather/maps', '', nobody).parentHref, '/weather');
-  assert.deepEqual(pageTrail('/weather/maps', '', nobody).crumbs?.map((crumb) => crumb.label), [
+  assert.equal(pageTrail('/weather/radar', '', nobody).parentHref, '/weather');
+  assert.deepEqual(pageTrail('/weather/radar', '', nobody).crumbs?.map((crumb) => crumb.label), [
     'Weather',
-    WEATHER_MAPS_HUB_LABEL,
+    WEATHER_RADAR_LABEL,
   ]);
   assert.equal(
-    MENU_SECTIONS.find((s) => s.href === '/weather')?.links.find((l) => l.href === '/weather/maps')?.label,
-    WEATHER_MAPS_HUB_LABEL,
+    MENU_SECTIONS.find((s) => s.href === '/weather')?.links.find((l) => l.href === '/weather/radar')?.label,
+    WEATHER_RADAR_LABEL,
   );
   assert.equal(pageTrail('/weather/snow/avalanche', '', nobody).parentHref, '/weather/snow');
   const point = pageTrail('/weather/snow/avalanche/mwac', '', nobody, 'Mount Washington');
@@ -269,8 +269,8 @@ test('weather sub-pages back up one level', () => {
 test('the menu reaches every section and its sub-pages', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   for (const href of [
-    '/', '/weather', '/weather/places', '/weather/stations', '/weather/sources', '/weather/webcams', '/weather/snow', '/weather/snow/avalanche',
-    '/weather/maps', '/map/weather', '/peak-finder', '/map', '/map/community', '/map/fishing', '/map/backcountry',
+    '/', '/weather', '/weather/places', '/weather/stations', '/sources', '/weather/webcams', '/weather/snow', '/weather/snow/avalanche',
+    '/weather/radar', '/map/weather', '/peak-finder', '/map', '/map/community', '/map/fishing', '/map/backcountry',
     '/fishing', '/fishing/freshwater', '/fishing/saltwater',
     '/community', '/photos', '/posts', '/chat', '/members', '/pins', '/routes', '/peaks',
   ]) {

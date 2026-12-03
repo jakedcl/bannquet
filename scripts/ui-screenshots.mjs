@@ -45,7 +45,7 @@ const PUBLIC_ROUTES = [
   '/weather/conditions',
   '/weather/snow',
   '/weather/snow/avalanche',
-  '/weather/maps',
+  '/weather/radar',
   '/fishing',
   '/fishing/freshwater',
   '/fishing/saltwater',

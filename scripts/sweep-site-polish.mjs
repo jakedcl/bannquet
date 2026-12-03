@@ -48,7 +48,7 @@ function loadMountainWeatherRoutes() {
   const routes = [
     '/weather',
     '/weather/conditions',
-    '/weather/maps',
+    '/weather/radar',
     '/weather/snow',
     '/weather/snow/avalanche',
   ];

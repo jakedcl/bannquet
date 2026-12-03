@@ -7,7 +7,7 @@ const TAB_LABEL: Record<PageSourceTab, string> = {
   forecast: 'Forecast tab',
   live: 'Live tab',
   snow: 'Snow tab',
-  maps: 'Maps tab',
+  radar: 'Radar tab',
   more: 'More tab',
 };
 
@@ -41,7 +41,7 @@ export function PageSourcesSection({ sources, tabHref }: { sources: PageSources;
     <CollapsibleSection title="Sources for this page" subtitle={summary || 'Every source this page reads'}>
       <p className="text-meta text-ink-2">
         Everything on this page comes from these sources. The dot shows whether each one is working right now. Tap a row to see the original.{' '}
-        <Link href="/weather/sources" className="font-bold underline">All sources on Bannquet ›</Link>
+        <Link href="/sources?tab=weather" className="font-bold underline">All sources on Bannquet ›</Link>
       </p>
       <div className="mt-3 space-y-4">
         {tabs.map((tab) => (
