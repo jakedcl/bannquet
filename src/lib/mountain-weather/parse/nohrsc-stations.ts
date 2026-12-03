@@ -80,6 +80,25 @@ export function parseNohrscSnowdepthEnglishUrl(html: string): { path: string; re
   return { path: m[1]!, reportToken: m[2]! };
 }
 
+/**
+ * NOHRSC writes the Northeast snow depth table every 6 hours (00, 06, 12, 18 UTC) to a fixed path, so the newest
+ * tables can be named from the clock without loading the 100 KB reports page. Newest first: the current 6-hour slot,
+ * then each earlier one. NOHRSC also writes header-only files ahead of time, so callers step back past empty ones.
+ */
+export function nohrscSnowdepthCandidates(now: Date, count: number): Array<{ path: string; reportToken: string }> {
+  const slot = new Date(now.getTime());
+  slot.setUTCMinutes(0, 0, 0);
+  slot.setUTCHours(slot.getUTCHours() - (slot.getUTCHours() % 6));
+  const out: Array<{ path: string; reportToken: string }> = [];
+  for (let i = 0; i < count; i += 1) {
+    const t = new Date(slot.getTime() - i * 6 * 3_600_000);
+    const yyyymm = `${t.getUTCFullYear()}${String(t.getUTCMonth() + 1).padStart(2, '0')}`;
+    const token = `${yyyymm}${String(t.getUTCDate()).padStart(2, '0')}${String(t.getUTCHours()).padStart(2, '0')}`;
+    out.push({ path: `/nsa/discussions_text/Northeast/snowdepth/${yyyymm}/snowdepth_${token}_e.txt`, reportToken: token });
+  }
+  return out;
+}
+
 /** Run time embedded in a NOHRSC snowdepth filename (YYYYMMDDHH, UTC). */
 export function reportTimeFromNohrscToken(token: string): string | null {
   if (!/^\d{10}$/.test(token)) return null;

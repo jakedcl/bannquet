@@ -31,7 +31,15 @@ import {
 } from '@/lib/mountain-weather/station-scalars';
 import { fillFromStore, type StoreCandidate, type StoredReason } from '@/lib/mountain-weather/station-store-merge';
 import { readStoredStationReadings } from '@/lib/mountain-weather/station-store';
+import { createLoadLimit, mapPool } from '@/lib/mountain-weather/load-pool';
 
+/**
+ * How many outside reads one load runs at once, across every source. A cold load (empty caches, right after a deploy)
+ * makes about 90 reads; unbounded, 20+ sockets opened in the same instant and unrelated hosts timed out together.
+ * A read's 8 s fetch timeout starts only when it gets a slot, so waiting in line never counts against it.
+ */
+const LOAD_LIMIT = 8;
+/** No one source takes more than this many of the load's slots, so a long list (NWS) cannot starve the others. */
 const POOL = 4;
 
 /** A reading older than this is dropped as "not reporting". Between the stale cutoff and this it is shown greyed out. */
@@ -39,22 +47,6 @@ const DROP_AFTER_MINUTES = 24 * 60;
 
 /** Observers report once a day, so their report is only "old" after a day and a half. */
 const OBSERVER_STALE_AFTER_MINUTES = 36 * 60;
-
-async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
-  async function worker() {
-    while (next < items.length) {
-      const index = next;
-      next += 1;
-      results[index] = await fn(items[index]);
-    }
-  }
-  const workers = Math.min(limit, items.length);
-  if (workers === 0) return results;
-  await Promise.all(Array.from({ length: workers }, () => worker()));
-  return results;
-}
 
 /** Pavement readings from a state road weather station. Any part is null when the station did not send it. */
 export type RoadReading = {
@@ -139,20 +131,44 @@ export async function loadMountainConditionsReport(
   const observerConfigs = keep(observerStationConfigs());
   const snowDepthConfigs = keep(snowDepthStationConfigs());
   const wantMmnv1Rr2 = !only || only.has('MMNV1');
-  const [readings, mesonet, nysReadings, asrcReadings, weatherLinkReadings, ambientReadings, rr2Summit, nohrscTable, scanTable, mansfieldHyd] =
-    await Promise.all([
-    mapPool(wanted, POOL, async (station) => [station, await readNwsStationLatest(station.stationId)] as const),
-    mesonetConfigs.length > 0 ? readMesonetLatest() : Promise.resolve(null),
-    mapPool(nysConfigs, 6, async (config) => [config, await readNysMesonetLatest(config.stationId)] as const),
-    Promise.all(asrcConfigs.map(async (config) => [config, await readAsrcWhitefaceSummit()] as const)),
-    Promise.all(weatherLinkConfigs.map(async (config) => [config, await readWeatherLinkLatest(config.shareId)] as const)),
-    Promise.all(ambientConfigs.map(async (config) => [config, await readAmbientPublicLatest(config.slug)] as const)),
-    wantMmnv1Rr2 ? readRr2BtvMansfieldSummit() : Promise.resolve(null),
+  const roadNetworks = [...new Set(roadConfigs.map((c) => c.network))] as CompassNetwork[];
+  const observerNetworks = [...new Set(observerConfigs.map((c) => c.network))];
+  // Every outside read below goes through one shared limit (see LOAD_LIMIT), and lists also through a per-source pool.
+  const slot = createLoadLimit(LOAD_LIMIT);
+  const each = <T, R>(items: T[], read: (item: T) => Promise<R>) =>
+    mapPool(items, POOL, async (item) => [item, await slot(() => read(item))] as const);
+  const [
+    readings,
+    mesonet,
+    nysReadings,
+    asrcReadings,
+    weatherLinkReadings,
+    ambientReadings,
+    rr2Summit,
+    nohrscTable,
+    scanTable,
+    mansfieldHyd,
+    roadFeedRows,
+    roadNwsFillRows,
+    killington,
+    observerFeedRows,
+  ] = await Promise.all([
+    each(wanted, (station) => readNwsStationLatest(station.stationId)),
+    mesonetConfigs.length > 0 ? slot(() => readMesonetLatest()) : Promise.resolve(null),
+    each(nysConfigs, (config) => readNysMesonetLatest(config.stationId)),
+    each(asrcConfigs, () => readAsrcWhitefaceSummit()),
+    each(weatherLinkConfigs, (config) => readWeatherLinkLatest(config.shareId)),
+    each(ambientConfigs, (config) => readAmbientPublicLatest(config.slug)),
+    wantMmnv1Rr2 ? slot(() => readRr2BtvMansfieldSummit()) : Promise.resolve(null),
     snowDepthConfigs.some((c) => c.source === 'NOHRSC' || c.source === 'COCORAHS')
-      ? readNohrscStationSnowdepth()
+      ? slot(() => readNohrscStationSnowdepth())
       : Promise.resolve(null),
-    snowDepthConfigs.some((c) => c.source === 'NRCS') ? readNrcsScanSnowDepth() : Promise.resolve(null),
-    snowDepthConfigs.some((c) => c.stationId === 'MANSFIELD-HYD') ? readMansfieldHyd() : Promise.resolve(null),
+    snowDepthConfigs.some((c) => c.source === 'NRCS') ? slot(() => readNrcsScanSnowDepth()) : Promise.resolve(null),
+    snowDepthConfigs.some((c) => c.stationId === 'MANSFIELD-HYD') ? slot(() => readMansfieldHyd()) : Promise.resolve(null),
+    each(roadNetworks, (network) => readCompassNeEss(network)),
+    each(roadConfigs.filter((c) => c.nwsId), (c) => readNwsStationLatest(c.nwsId!)),
+    killingtonConfigs.length > 0 ? slot(() => readKillington()) : Promise.resolve(null),
+    each(observerNetworks, (network) => readCoopNetwork(network)),
   ]);
 
   const unavailable: string[] = [];
@@ -336,11 +352,8 @@ export async function loadMountainConditionsReport(
   // State road weather stations: New England Compass is the one feed for each. For the ones we also had through NWS, NWS
   // fills only gust, humidity and wind direction (what Compass does not send), and only from a report taken within
   // 30 minutes of Compass's, so one row never mixes readings from different times.
-  const roadNetworks = [...new Set(roadConfigs.map((c) => c.network))] as CompassNetwork[];
-  const [roadFeeds, roadNwsFills] = await Promise.all([
-    Promise.all(roadNetworks.map(async (network) => [network, await readCompassNeEss(network)] as const)).then((rows) => new Map(rows)),
-    mapPool(roadConfigs.filter((c) => c.nwsId), POOL, async (c) => [c.stationId, await readNwsStationLatest(c.nwsId!)] as const).then((rows) => new Map(rows)),
-  ]);
+  const roadFeeds = new Map(roadFeedRows);
+  const roadNwsFills = new Map(roadNwsFillRows.map(([config, result]) => [config.stationId, result] as const));
   for (const config of roadConfigs) {
     const feed = roadFeeds.get(config.network as CompassNetwork);
     if (!feed || feed.status === 'error' || !feed.data) {
@@ -393,7 +406,6 @@ export async function loadMountainConditionsReport(
   }
 
   // Killington: temperature only, with no time stamp.
-  const killington = killingtonConfigs.length > 0 ? await readKillington() : null;
   for (const config of killingtonConfigs) {
     const sensor = killington?.data?.sensors.find((s) => s.name === config.resortName);
     if (!sensor) {
@@ -411,8 +423,7 @@ export async function loadMountainConditionsReport(
 
   // Cooperative observers: once a day, listed whether or not they have reported lately. An observer with no recent report
   // keeps its row (blank) and fills in when it reports; it is not counted as missing.
-  const observerNetworks = [...new Set(observerConfigs.map((c) => c.network))];
-  const observerFeeds = new Map(await Promise.all(observerNetworks.map(async (network) => [network, await readCoopNetwork(network)] as const)));
+  const observerFeeds = new Map(observerFeedRows);
   for (const config of observerConfigs) {
     const report = observerFeeds.get(config.network)?.data?.find((r) => r.station === config.coopId);
     const age = report ? observationAgeMinutes(report.observedAt) : null;

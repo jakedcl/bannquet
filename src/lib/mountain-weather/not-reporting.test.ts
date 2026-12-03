@@ -8,6 +8,10 @@ test('loader reasons get plain wording', () => {
   assert.equal(notReportingReasonText('no temperature or wind'), 'sends no temperature or wind');
   assert.equal(notReportingReasonText('no readable time stamp'), 'its report has no time');
   assert.equal(notReportingReasonText('NOHRSC table unavailable'), 'the snow depth table did not answer');
+  assert.equal(
+    notReportingReasonText('Could not load the latest NOHRSC Northeast snow depth table (HTTP 404)'),
+    'the snow depth table did not answer',
+  );
 });
 
 test('source errors read as the source not answering', () => {
