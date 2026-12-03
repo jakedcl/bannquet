@@ -108,3 +108,13 @@ export function elapsedText(minutes: number): string {
 export function stationPagePath(stationId: string): string {
   return `/weather/stations/${encodeURIComponent(stationId)}`;
 }
+
+/**
+ * The raw `<id>` of a `/weather/stations/<id>` path, or null for any other path.
+ * `src/proxy.ts` checks it before rendering: `src/app/weather/loading.tsx` starts the
+ * response streaming, so a `notFound()` inside the page could only send a 200.
+ */
+export function stationPageParamFromPath(pathname: string): string | null {
+  const match = /^\/weather\/stations\/([^/]+)\/?$/.exec(pathname);
+  return match ? match[1] : null;
+}

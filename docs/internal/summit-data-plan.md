@@ -36,7 +36,7 @@ Built (2026-12-01): about 110 RWIS stations in VT, NH and ME via Compass (`road-
 ### Small fixes
 - ~~The forecast header calculates ("The summit is 1,670 ft higher, so expect about 6° colder").~~ **Done (2026-12-01):** elevation note names NWS grid vs place elevation only.
 - ~~New England Compass road-station wind unit~~ Resolved 2026-12-01: tenths of a metre per second (matches the same stations on IEM); now converted to mph.
-- ~~A bad station id returns 200 (page is noindex): make it a real 404.~~ **Done (2026-12-01).**
+- ~~A bad station id returns 200 (page is noindex): make it a real 404.~~ **Done (2026-12-03):** the 2026-12-01 fix called `notFound()` in the page, but `src/app/weather/loading.tsx` starts streaming first, so the status stayed 200. `src/proxy.ts` now checks the id before rendering and answers 404. `station-page-ids.test.ts` checks every station id in the config files resolves to a page.
 - ~~Rename `conditions-*` files, `StationSource` and the config to match Stations/Extremes.~~ **Done (2026-12-01):** `stations.json`, `src/lib/mountain-weather/stations.ts`, `StationSource`, `NwsStation`, `nwsStations()`.
 - ~~Forecast feels-like: switch to the NWS `apparentTemperature`; audit the "live banner" comment in `src/lib/feels-like.ts` so no forecast number reads as live.~~ **Done (2026-12-01).**
 - Save the permission emails (Observatory, NY Mesonet, UAlbany, Saddleback, Killington: fine for non-commercial use) in the docs; ~~add a credits page~~ **Done (2026-12-01):** station and webcam credits on `/weather/sources` (old `/weather/credits` redirects there); update `AGENTS.md`.
