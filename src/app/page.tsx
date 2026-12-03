@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { unstable_cache } from 'next/cache';
 import PageWrapper from '@/components/ui/PageWrapper';
 import WeatherTicker from '@/components/ui/WeatherTicker';
 import { Card } from '@/components/hub/Card';
@@ -35,12 +36,24 @@ async function loadSummits(): Promise<HubGlance[]> {
   return rows.filter((row): row is HubGlance => row !== null);
 }
 
-/** The newest photos for the home strip. Empty without a database. */
+/**
+ * The newest photos for the home strip, read from the database at most every
+ * 10 minutes however many people (or crawlers) visit, so the home page does not
+ * keep the database awake. A failed read is not cached. Empty without a database.
+ */
+const readRecentPhotos = unstable_cache(
+  async (): Promise<GalleryPhoto[]> => {
+    const gallery = await listGalleryPhotos({ handle: null, before: null });
+    return gallery.photos.slice(0, 12);
+  },
+  ['home-recent-photos-v1'],
+  { revalidate: 600, tags: ['home-photos'] },
+);
+
 async function loadRecentPhotos(): Promise<GalleryPhoto[]> {
   if (!isDatabaseConfigured()) return [];
   try {
-    const gallery = await listGalleryPhotos({ handle: null, before: null });
-    return gallery.photos.slice(0, 12);
+    return await readRecentPhotos();
   } catch {
     return [];
   }
