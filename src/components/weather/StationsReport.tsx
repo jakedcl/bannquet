@@ -6,9 +6,14 @@ import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
 import { stationIdForName } from '@/lib/mountain-weather/station-directory';
+import { groupNotReporting } from '@/lib/mountain-weather/not-reporting';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { MWO_MESONET_PAGE } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import { NYS_MESONET_PAGE } from '@/lib/mountain-weather/readers/nys-mesonet';
+
+function upperFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 export function StationsReport({ report }: { report: ExtremeReport }) {
   const unavailable = report.unavailable ?? [];
@@ -21,6 +26,8 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
   const hasObservers = report.stations.some((station) => station.source === 'OBSERVER');
   const hasMeasured = report.stations.length > 0;
   const missing = report.missing ?? [];
+  // An older cached report has names only; those show as one list without a reason.
+  const notReportingGroups = groupNotReporting(report.notReporting ?? missing.map((name) => ({ name, reason: '' })));
 
   return (
     <div className="space-y-5">
@@ -131,23 +138,31 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
       ) : null}
 
       {missing.length > 0 ? (
-        <Notice>
-          Not reporting right now ({missing.length} of {report.attempted}):{' '}
-          {missing.map((name, index) => {
-            const id = stationIdForName(name);
-            return (
-              <span key={name}>
-                {id ? (
-                  <Link href={stationPagePath(id)} className="underline">
-                    {name}
-                  </Link>
-                ) : (
-                  name
-                )}
-                {index < missing.length - 1 ? ', ' : '.'}
-              </span>
-            );
-          })}
+        <Notice title={`Not reporting right now (${missing.length} of ${report.attempted})`}>
+          <div className="space-y-2">
+            {notReportingGroups.map((group) => (
+              <div key={group.reason || 'none'}>
+                {group.reason ? <p className="text-caption font-bold text-ink">{upperFirst(group.reason)}</p> : null}
+                <p>
+                  {group.stations.map((station, index) => {
+                    const id = station.stationId ?? stationIdForName(station.name);
+                    return (
+                      <span key={station.stationId ?? station.name}>
+                        {id ? (
+                          <Link href={stationPagePath(id)} className="underline">
+                            {station.name}
+                          </Link>
+                        ) : (
+                          station.name
+                        )}
+                        {index < group.stations.length - 1 ? ', ' : ''}
+                      </span>
+                    );
+                  })}
+                </p>
+              </div>
+            ))}
+          </div>
         </Notice>
       ) : null}
     </div>

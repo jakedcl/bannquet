@@ -37,7 +37,7 @@ function readable(text: string): string {
 }
 
 /** Everything a source sends about one station, grouped, with the raw response underneath. */
-export function StationView({ data }: { data: StationPageData }) {
+export function StationView({ data, notReportingReason = null }: { data: StationPageData; notReportingReason?: string | null }) {
   const { entry, parsed, raw, error, ageMinutes: age } = data;
   const sourceUrl = entry.slug
     ? `https://ambientweather.net/devices/public/${entry.slug}`
@@ -88,6 +88,7 @@ export function StationView({ data }: { data: StationPageData }) {
             <span className="text-ink-2">none published. {noLocation}</span>
           )}
         </p>
+        {notReportingReason ? <p className="mt-2 text-sm font-bold">Not in the live list: {notReportingReason}.</p> : null}
         {stale ? (
           <p className="mt-2 text-sm font-bold">This report is old. It is shown for reference and is not current.</p>
         ) : null}
