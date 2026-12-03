@@ -64,7 +64,7 @@ export function WeatherMapExplorer({
   const [loadingLayers, setLoadingLayers] = useState<Set<MapLegendGroupId>>(new Set());
   const [layerErrors, setLayerErrors] = useState<Map<MapLegendGroupId, string>>(new Map());
   const [mapFailed, setMapFailed] = useState(false);
-  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const [focus, setFocus] = useState<{ key: string; seq: number } | null>(null);
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const loadedLazy = useRef<Set<MapLegendGroupId>>(new Set());
 
@@ -160,9 +160,12 @@ export function WeatherMapExplorer({
   );
 
   const onFlyToHubItem = useCallback((item: MapHubSearchItem) => {
-    if (item.group === 'weather_place') setFocusKey(`weather-place:${item.id}`);
-    else if (item.group === 'weather_station') setFocusKey(`weather-station:${item.id}`);
-    else if (item.group === 'weather_webcam') setFocusKey(`weather-webcam:${item.id}`);
+    const key =
+      item.group === 'weather_place' ? `weather-place:${item.id}`
+      : item.group === 'weather_station' ? `weather-station:${item.id}`
+      : item.group === 'weather_webcam' ? `weather-webcam:${item.id}`
+      : null;
+    if (key) setFocus((prev) => ({ key, seq: (prev?.seq ?? 0) + 1 }));
   }, []);
 
   const searchAside = (
@@ -197,7 +200,7 @@ export function WeatherMapExplorer({
             enabled={enabled}
             geoLayers={geoLayers}
             basemap={basemap}
-            focusKey={focusKey}
+            focus={focus}
             threeD={threeD}
             onMapError={() => setMapFailed(true)}
           />
