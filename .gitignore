@@ -41,3 +41,6 @@ next-env.d.ts
 
 # UI revamp screenshots
 /.ui-shots/
+
+# Sentry build plugin
+.env.sentry-build-plugin

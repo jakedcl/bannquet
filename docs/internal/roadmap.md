@@ -14,6 +14,8 @@ The one place for what is done, in progress, next and later. Any session or agen
 - No leaderboards or comparisons between members.
 
 ## Done
+- **Floating map preview on location pages (first wave, #210).** A static topo thumbnail (or a phone chip) is fixed at the bottom-left of peak, station, photo, pin, route, fishing-gauge, and saltwater pages. Tap opens the matching full map at that place. Shared `PageMapPreview` uses the overlay `preview` slot / `.page-map-preview`. Later: places, webcams, state/section pages, avalanche-via-place, and posts with a located attachment.
+
 - Home: Find button removed, recent photos strip (12, cached 10 min), crew panel removed (#179, #186).
 - New Live across the Northeast panel: 2x2 grid, real same-station extras (#180).
 - `/sources` with tabs; fishing sources moved there; in-page Sources links removed (#179, #183).
@@ -31,7 +33,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Station data correctness: every NWS field keeps its own observation time, so a backfilled field is no longer passed off with the newest report's age (the "208 mph" gust at MMNV1 was 2.5 h old) and the backfill is capped at the NWS stale cutoff; fields NWS quality control marks X, Q or B are shown with a note and kept out of the headline (the 208 mph gust was flagged `C`, a pass, so QC alone would not have caught it). One per-source cutoff table (`src/lib/mountain-weather/freshness-cutoffs.ts`: stale, drop and headline window) read by the live list, the station page, the headline, the "Live" label, the snow readers and the stored-reading fallback; NWS rows are greyed with their age and dropped at 6 h instead of at 2 h. NRCS SCAN reader: the request now runs through tomorrow's date and times are read as the station's fixed -05:00 data time. Ages on the home panel and Stations table are worked out in the browser from `observedAt`, not from the cached load.
 
 ## In progress
-- **Floating map preview on location pages (first wave).** A static topo thumbnail (or a phone chip) is fixed at the bottom-left of peak, station, photo, pin, route, fishing-gauge, and saltwater pages. Tap opens the matching full map at that place. Shared `PageMapPreview` uses the overlay `preview` slot / `.page-map-preview`. Later: places, webcams, state/section pages, avalanche-via-place, and posts with a located attachment.
+- **Platform upgrade P0 monitoring.** Sentry error tracking (off until env vars are set), structured JSON logs for upstream failures, `GET /api/health`, and a GitHub Actions cron that fails and opens an issue when the site or a key feed is down. See `docs/monitoring.md`.
 
 ## Next
 0. **Station data follow-ups.** Left over from the station data correctness PR:

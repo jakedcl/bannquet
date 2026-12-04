@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { mapLegacyRedirects } from "./src/lib/maps/legacy-redirects";
 import { mountainWeatherRedirects } from "./src/lib/mountain-weather/redirects";
 import { securityHeaderRules } from "./src/lib/security-headers";
@@ -57,4 +58,28 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const uploadSourceMaps = Boolean(process.env.SENTRY_AUTH_TOKEN);
+
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  // Stay silent (and skip upload) until Jake adds the auth token. A failed
+  // upload must not fail the build.
+  silent: !uploadSourceMaps,
+  telemetry: false,
+  sourcemaps: {
+    disable: !uploadSourceMaps,
+  },
+  widenClientFileUpload: uploadSourceMaps,
+  errorHandler(err) {
+    console.warn(`Sentry source maps upload skipped: ${err.message}`);
+  },
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    excludeTracing: true,
+    excludeReplayIframe: true,
+    excludeReplayShadowDom: true,
+    excludeReplayWorker: true,
+  },
+});
