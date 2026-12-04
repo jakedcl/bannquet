@@ -63,6 +63,21 @@
   max-width: 100%;
 }
 
+.map-overlay__notice {
+  transition: opacity var(--motion) var(--motion-ease);
+}
+
+.map-overlay__notice--fade {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-overlay__notice {
+    transition: none;
+  }
+}
+
 /* Top-right: zoom, Layers, 3D. The Layers panel (desktop) drops down below the buttons. */
 .map-overlay__controls {
   position: absolute;

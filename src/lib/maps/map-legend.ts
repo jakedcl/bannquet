@@ -101,6 +101,14 @@ export function groupMapLegendRows<TRow extends MapLegendRowBase<unknown>>(
   return sections;
 }
 
+/** Flatten grouped legend rows into one list, keeping the section order. */
+export function flattenMapLegendRows<TRow extends MapLegendRowBase<unknown>>(
+  rows: readonly TRow[],
+  groups?: readonly MapLegendGroupSpec[],
+): TRow[] {
+  return groupMapLegendRows(rows, groups).flatMap((section) => section.rows);
+}
+
 /** Extract the set of row IDs whose `checked` flag is true. */
 export function defaultCheckedLegendIds(
   rows: readonly Pick<MapLegendRowBase<unknown>, 'id' | 'checked'>[],

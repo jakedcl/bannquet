@@ -4,6 +4,7 @@ import {
   applyCheckedLegendIds,
   clearMapLegendCheckedIds,
   defaultCheckedLegendIds,
+  flattenMapLegendRows,
   groupMapLegendRows,
   loadMapLegendCheckedIds,
   mapLegendStorageKey,
@@ -105,6 +106,21 @@ test('groupMapLegendRows opens first grouped section by default when no groups s
       { id: 'access', defaultOpen: false },
       { id: 'stocking', defaultOpen: false },
     ],
+  );
+});
+
+test('flattenMapLegendRows drops group headers and keeps section order', () => {
+  const rows: MapLegendRowBase[] = [
+    { id: 'loose', label: 'Loose', swatch: { kind: 'dot', color: '#111111' }, checked: true },
+    ...SAMPLE_ROWS,
+  ];
+  assert.deepEqual(
+    flattenMapLegendRows(rows, [
+      { id: 'access', label: 'Access' },
+      { id: 'conditions', label: 'Conditions' },
+      { id: 'stocking', label: 'Stocking' },
+    ]).map((row) => row.id),
+    ['loose', 'access', 'river', 'lake', 'stocked'],
   );
 });
 

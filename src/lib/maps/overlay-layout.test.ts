@@ -4,12 +4,15 @@ import { resolve } from 'node:path';
 import test from 'node:test';
 import {
   CLOSED_PANELS,
+  collapseCompactAttribution,
   defaultLegendOpen,
   enforceSheet,
   loadMapLegendOpen,
   mapLegendOpenKey,
+  MAP_OVERLAY_AUTO_HIDE_MS,
   panelsAllowed,
   saveMapLegendOpen,
+  scheduleCompactAttributionCollapse,
   setPanelOpen,
   stackVisible,
 } from './overlay-layout';
@@ -107,4 +110,61 @@ test('map screens use overlay slots, not ad hoc absolute/fixed/z-index', () => {
     const hit = source.split('\n').findIndex((line) => banned.test(line) && /class(Name)?=|`|'/.test(line));
     assert.equal(hit, -1, `${rel}:${hit + 1} positions itself; use a MapOverlayLayout slot (see AGENTS.md map system)`);
   }
+});
+
+test('compact attribution collapse removes the expanded-credits state', () => {
+  assert.equal(MAP_OVERLAY_AUTO_HIDE_MS, 1000);
+  const el = {
+    classes: new Set(['maplibregl-ctrl-attrib', 'maplibregl-compact', 'maplibregl-compact-show']),
+    attrs: { open: '' } as Record<string, string>,
+    classList: {
+      remove: (...names: string[]) => {
+        for (const name of names) el.classes.delete(name);
+      },
+    },
+    removeAttribute: (name: string) => {
+      delete el.attrs[name];
+    },
+  };
+  collapseCompactAttribution(el as unknown as Element);
+  assert.equal(el.classes.has('maplibregl-compact-show'), false);
+  assert.equal(el.classes.has('maplibregl-compact'), true);
+  assert.equal('open' in el.attrs, false);
+});
+
+test('scheduleCompactAttributionCollapse closes the box after the delay, unless the (i) is tapped', async () => {
+  const listeners = new Map<string, () => void>();
+  const button = {
+    addEventListener: (type: string, fn: () => void) => listeners.set(type, fn),
+    removeEventListener: (type: string) => listeners.delete(type),
+  };
+  const el = {
+    classes: new Set(['maplibregl-ctrl-attrib', 'maplibregl-compact-show']),
+    attrs: { open: '' } as Record<string, string>,
+    classList: {
+      remove: (...names: string[]) => {
+        for (const name of names) el.classes.delete(name);
+      },
+    },
+    removeAttribute: (name: string) => {
+      delete el.attrs[name];
+    },
+    querySelector: () => button,
+  };
+  const root = { querySelector: () => el };
+
+  const cancel = scheduleCompactAttributionCollapse(root as unknown as ParentNode, 20);
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.equal(el.classes.has('maplibregl-compact-show'), false);
+  assert.equal('open' in el.attrs, false);
+  cancel();
+
+  el.classes.add('maplibregl-compact-show');
+  el.attrs.open = '';
+  const cancelEarly = scheduleCompactAttributionCollapse(root as unknown as ParentNode, 20);
+  listeners.get('click')?.();
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.equal(el.classes.has('maplibregl-compact-show'), true, 'a tap on the (i) cancels auto-collapse');
+  assert.equal(el.attrs.open, '');
+  cancelEarly();
 });

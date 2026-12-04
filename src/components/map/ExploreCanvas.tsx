@@ -22,6 +22,7 @@ import {
   type BasemapId,
 } from '@/lib/map';
 import { rasterBasemapForLayers, type MapBaseMode } from '@/lib/maps/map-base-mode';
+import { scheduleCompactAttributionCollapse } from '@/lib/maps/overlay-layout';
 import { fitNortheastHomeView } from '@/lib/map-view';
 import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
@@ -564,6 +565,7 @@ export function ExploreCanvas(props: Props) {
     }
     mapRef.current = map;
     map.setRenderWorldCopies(false);
+    let cancelAttribCollapse = () => {};
     const syncHybridPerf = () => {
       const steep = map.getPitch() > 22;
       const visibility = steep ? 'none' : 'visible';
@@ -668,9 +670,8 @@ export function ExploreCanvas(props: Props) {
       );
       map.setMaxBounds(limit);
       if (p.threeD) applyTerrain(map, true, true);
-      const attrib = container.querySelector('.maplibregl-ctrl-attrib');
-      attrib?.classList.remove('maplibregl-compact-show');
-      attrib?.removeAttribute('open');
+      cancelAttribCollapse();
+      cancelAttribCollapse = scheduleCompactAttributionCollapse(container);
     });
 
     const onPinTap = (event: { point: { x: number; y: number }; features?: GeoJSON.Feature[] }) => {
@@ -767,6 +768,7 @@ export function ExploreCanvas(props: Props) {
 
     const markers = markersRef.current;
     return () => {
+      cancelAttribCollapse();
       resize.disconnect();
       markers.forEach((marker) => marker.remove());
       markers.clear();

@@ -20,6 +20,7 @@ import {
   WEATHER_MAP_STROKE_LIGHT,
 } from '@/lib/map-object/weather-map-paint';
 import { hybridBasemapWithoutLabels, topoRasterOnlyStyle, usgsRasterOnlyStyle } from '@/lib/map-style';
+import { scheduleCompactAttributionCollapse } from '@/lib/maps/overlay-layout';
 import { hasMapLocation, pointFromGeometry } from '@/lib/map-object/location';
 import { objectMatchesWeatherLegend } from '@/lib/map-object/weather-legend';
 import type { MapLegendGroupId } from '@/lib/map-object/types';
@@ -183,6 +184,7 @@ export function WeatherMapCanvas({
     }
     mapRef.current = map;
     onMapRef.current?.(map);
+    let cancelAttribCollapse = () => {};
     map.on('error', (event) => {
       const msg = event.error?.message ?? String(event.error ?? '');
       if (/webgl|gpu|context/i.test(msg)) onMapErrorRef.current();
@@ -290,9 +292,12 @@ export function WeatherMapCanvas({
         );
       }
       setReadyMap(map);
+      cancelAttribCollapse();
+      cancelAttribCollapse = scheduleCompactAttributionCollapse(container);
     });
 
     return () => {
+      cancelAttribCollapse();
       popupRef.current?.remove();
       map.remove();
       mapRef.current = null;

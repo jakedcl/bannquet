@@ -1,7 +1,7 @@
 'use client';
 
-import type { CSSProperties, ReactNode } from 'react';
-import { stackVisible } from '@/lib/maps/overlay-layout';
+import { useEffect, useState, type CSSProperties, ReactNode } from 'react';
+import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS, stackVisible } from '@/lib/maps/overlay-layout';
 import type { SnapName } from '@/lib/sheet-snap';
 
 /**
@@ -75,20 +75,52 @@ export function MapOverlayLayout({
   );
 }
 
-/** A status message for the `notices` slot (`tone="dark"` for a short-lived hint). */
-export function MapNotice({
-  children,
-  tone = 'default',
-  className = '',
-}: {
+function noticeHideKey(node: ReactNode): string {
+  if (node == null || typeof node === 'boolean') return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(noticeHideKey).join('');
+  return '';
+}
+
+type MapNoticeProps = {
   children: ReactNode;
   tone?: 'default' | 'dark';
   className?: string;
-}) {
+  /** Fade out after ~1s. Restarts when the message text changes. Real errors should leave this off. */
+  autoHide?: boolean;
+};
+
+/** A status message for the `notices` slot (`tone="dark"` for a short-lived hint). */
+export function MapNotice({ autoHide = false, ...props }: MapNoticeProps) {
+  const hideKey = autoHide ? noticeHideKey(props.children) : 'static';
+  return <MapNoticeBody key={hideKey} autoHide={autoHide} {...props} />;
+}
+
+function MapNoticeBody({
+  children,
+  tone = 'default',
+  className = '',
+  autoHide = false,
+}: MapNoticeProps) {
+  const [fading, setFading] = useState(false);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    if (!autoHide) return;
+    const fade = window.setTimeout(() => setFading(true), MAP_OVERLAY_AUTO_HIDE_MS);
+    const hide = window.setTimeout(() => setHidden(true), MAP_OVERLAY_AUTO_HIDE_MS + MAP_OVERLAY_FADE_MS);
+    return () => {
+      window.clearTimeout(fade);
+      window.clearTimeout(hide);
+    };
+  }, [autoHide]);
+
+  if (autoHide && hidden) return null;
+
   return (
     <div
       role="status"
-      className={`${
+      className={`map-overlay__notice${fading ? ' map-overlay__notice--fade' : ''} ${
         tone === 'dark'
           ? 'rounded-panel bg-ink/85 px-3 py-2 text-on-dark shadow-panel'
           : 'ui-panel map-panel bg-surface/90 px-2.5 py-1 text-ink-2'

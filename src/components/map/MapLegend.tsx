@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { CloseIcon } from '@/components/hub/Icons';
 import {
-  groupMapLegendRows,
+  flattenMapLegendRows,
   type MapLegendGroupSpec,
   type MapLegendRowBase,
   type MapLegendSwatch,
@@ -183,8 +183,8 @@ export function MapLegend({
   const isMobile = useMediaQuery('(max-width: 767px)', false);
   const [notesOpen, setNotesOpen] = useState(false);
 
-  const sections = groupMapLegendRows(rows, groups);
-  const hasContent = sections.length > 0 || Boolean(extraControls) || Boolean(notes);
+  const flatRows = flattenMapLegendRows(rows, groups);
+  const hasContent = flatRows.length > 0 || Boolean(extraControls) || Boolean(notes);
   if (!hasContent) return null;
 
   const cardClass = 'ui-panel map-panel ui-sheet-in flex max-h-[min(50vh,22rem)] w-[min(19rem,100%)] flex-col overflow-hidden md:max-h-[min(65vh,30rem)]';
@@ -224,42 +224,12 @@ export function MapLegend({
         </div>
       ) : null}
 
-      {sections.length > 0 ? (
+      {flatRows.length > 0 ? (
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
-          <div className="flex flex-col gap-1">
-            {sections.map((section) => {
-              const list = (
-                <div className="flex flex-col gap-0.5">
-                  {section.rows.map((row) => (
-                    <LegendRowButton key={row.id} row={row} onToggle={onToggle} />
-                  ))}
-                </div>
-              );
-
-              if (section.label === null) {
-                return (
-                  <div key={section.id} className="flex flex-col gap-0.5">
-                    {list}
-                  </div>
-                );
-              }
-
-              return (
-                <details
-                  key={section.id}
-                  open={section.defaultOpen}
-                  className="rounded-panel border border-hairline bg-surface/50 px-1 py-0.5 squircle"
-                >
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-2 text-caption font-bold uppercase tracking-caps text-ink [&::-webkit-details-marker]:hidden">
-                    <span className="truncate">{section.label}</span>
-                    <span className="shrink-0 text-caption font-normal tabular-nums text-ink-3">
-                      {section.rows.length}
-                    </span>
-                  </summary>
-                  <div className="pb-1">{list}</div>
-                </details>
-              );
-            })}
+          <div className="flex flex-col gap-0.5">
+            {flatRows.map((row) => (
+              <LegendRowButton key={row.id} row={row} onToggle={onToggle} />
+            ))}
           </div>
         </div>
       ) : null}
