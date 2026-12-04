@@ -2,7 +2,9 @@ import { unstable_cache } from 'next/cache';
 import { isDatabaseConfigured } from '@/db';
 import { allPeaks } from '@/lib/challenges';
 import { listCommunityPins, listCommunityRoutes } from '@/lib/community-lists';
+import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog';
 import { loadFishingMapLayerData } from '@/lib/fishing/map-places';
+import { placeFromCatalog, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place';
 import { hydrateSaltwaterWireRows } from '@/lib/fishing/saltwater-board-query';
 import { loadSaltwaterPlacesPayload } from '@/lib/fishing/saltwater-places-load';
 import { listApprovedMembers } from '@/lib/members-directory';
@@ -72,13 +74,26 @@ async function buildMapHubSearchIndex(): Promise<MapHubSearchItem[]> {
         group: 'saltwater',
         title: row.name,
         subtitle: row.kind || row.stateLabel,
-        href: row.href && !row.external ? row.href : row.conditionsHref.startsWith('/') ? row.conditionsHref : null,
+        href: row.href && !row.external ? row.href : null,
         mapHref: mapOpenHref('fishing', row.lat, row.lon),
         search: haystack(row.name, row.kind, row.stateLabel, row.town, row.county, 'saltwater'),
       });
     }
   } catch (error) {
     console.error('Map hub search saltwater index failed', error);
+  }
+
+  for (const station of COOPS_NE_TIDE_CATALOG) {
+    const place = placeFromCatalog(station.id);
+    items.push({
+      id: `coops-tide-${station.id}`,
+      group: 'saltwater',
+      title: place?.label ?? station.name,
+      subtitle: 'Tide station',
+      href: place ? saltwaterConditionsHref(place) : null,
+      mapHref: mapOpenHref('fishing', station.lat, station.lon),
+      search: haystack(station.name, station.id, station.state, 'tide station', 'saltwater'),
+    });
   }
 
   try {

@@ -575,13 +575,13 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     };
   }
 
-  if (/^\/fishing\/saltwater\/[^/]+$/.test(pathname)) {
+  if (/^\/fishing\/saltwater\/(?:[^/]+|station\/[^/]+|place\/[^/]+)$/.test(pathname)) {
     return {
       parentHref: '/fishing/saltwater',
       crumbs: [
         { href: '/fishing', label: 'Fishing' },
         { href: '/fishing/saltwater', label: 'Saltwater' },
-        named(pathname, 'Spot', leaf),
+        named(pathname, pathname.includes('/station/') ? 'Tide station' : 'Spot', leaf),
       ],
     };
   }

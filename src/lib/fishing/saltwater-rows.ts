@@ -6,7 +6,12 @@ import {
   type FishingWaterType,
 } from '@/lib/fishing/fishing-waters'
 import type { SaltwaterGisFeature } from '@/lib/fishing/saltwater-waters-gis'
-import { nearestTideLink, tideBoardLink, type SaltwaterTideLink } from '@/lib/fishing/saltwater-tide-link'
+import {
+  nearestSensorWithin,
+  nearestTideWithin,
+  type SaltwaterSensorLink,
+  type SaltwaterTideLink,
+} from '@/lib/fishing/saltwater-tide-link'
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots'
 
 export type SaltwaterStateFilter = 'all' | 'ny' | 'nj' | 'ct' | 'ma' | 'ri' | 'me'
@@ -36,13 +41,20 @@ export function readSaltwaterState(raw: string | undefined): SaltwaterStateFilte
   return STATE_NAMES[key] ?? 'all'
 }
 
-export function saltwaterHref(state: SaltwaterStateFilter, station?: string): string {
-  const params = new URLSearchParams()
-  if (state !== 'all') params.set('state', state)
-  if (station) params.set('station', station)
-  const query = params.toString()
-  return query ? `/fishing/saltwater?${query}` : '/fishing/saltwater'
+export function saltwaterHref(state: SaltwaterStateFilter): string {
+  return state === 'all' ? '/fishing/saltwater' : `/fishing/saltwater?state=${state}`
 }
+
+/**
+ * The Fishing spots table is places you stand and fish. Tide stations (their own table), ocean areas,
+ * reefs and advisory pins are not spots.
+ */
+export const SALTWATER_SPOT_TYPES: ReadonlySet<FishingWaterType> = new Set<FishingWaterType>([
+  'coastal_access',
+  'fishing_access',
+  'fishing_pier',
+  'boat_launch',
+])
 
 export type SaltwaterRow = {
   id: string
@@ -54,14 +66,16 @@ export type SaltwaterRow = {
   status: string | null
   county: string | null
   town: string | null
+  /** Nearest tide station within the cutoff, with miles. Null shows a dash. */
   tide: SaltwaterTideLink | null
+  /** Nearest live water-temperature sensor within the cutoff, with miles. Null shows a dash. */
+  sensor: SaltwaterSensorLink | null
   sourceName: string
   sourceHref: string
   href: string | null
   external: boolean
   linkOnly: boolean
   search: string
-  conditionsHref: string
 }
 
 function haystack(...parts: (string | null | undefined)[]): string {
@@ -73,18 +87,10 @@ function stateMatches(filter: SaltwaterStateFilter, label: string): boolean {
   return label.toLowerCase() === filter
 }
 
-function tideForRow(row: FishingWaterRow): SaltwaterTideLink | null {
-  if (row.lat == null || row.lon == null) return null
-  if (row.type === 'tide_station' && row.site) {
-    const onBoard = tideBoardLink(row.site)
-    if (onBoard) return onBoard
-  }
-  return nearestTideLink(row.lat, row.lon)
-}
-
 function fromWater(row: FishingWaterRow): SaltwaterRow | null {
   if (row.lat == null || row.lon == null) return null
-  const tide = tideForRow(row)
+  const tide = nearestTideWithin(row.lat, row.lon)
+  const sensor = nearestSensorWithin(row.lat, row.lon)
   return {
     id: row.id,
     name: row.name,
@@ -96,13 +102,13 @@ function fromWater(row: FishingWaterRow): SaltwaterRow | null {
     county: row.county,
     town: row.town,
     tide,
+    sensor,
     sourceName: row.sourceName,
     sourceHref: row.sourceHref,
     href: row.href,
     external: row.external,
     linkOnly: row.linkOnly,
-    search: haystack(row.search, tide?.label, FISHING_WATER_TYPE_LABEL[row.type]),
-    conditionsHref: tide?.href ?? '/fishing/saltwater',
+    search: haystack(row.search, tide?.label, sensor?.label, FISHING_WATER_TYPE_LABEL[row.type]),
   }
 }
 
@@ -122,7 +128,7 @@ export function assembleSaltwaterRows(
   features: SaltwaterGisFeature[],
 ): { rows: SaltwaterRow[] } {
   const waters = dedupeRows([
-    ...buildSaltwaterGisRows(features),
+    ...buildSaltwaterGisRows(features).filter((row) => SALTWATER_SPOT_TYPES.has(row.type)),
     ...buildShoreSpotRows(SHORE_SPOTS),
   ])
   const rows = waters

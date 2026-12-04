@@ -1,11 +1,12 @@
 /** How a fishing value was produced — labels match docs/fishing-data-provenance.md. */
 export type FishingDataKind =
-  | 'Measured'
-  | 'Forecast'
+  | 'Measured' // a live instrument reading, with station and time
+  | 'Predicted' // NOAA tide predictions: astronomical/harmonic, not weather
+  | 'Forecast' // NWS forecasts (marine zone, point)
+  | 'Curated' // hand-checked from agency pages, with the date checked
   | 'Calculated'
   | 'Estimated'
   | 'Official schedule'
-  | 'Hand-checked'
 
 export const GITHUB_PROVENANCE_DOC =
   'https://github.com/jakedcl/bannquet/blob/main/docs/fishing-data-provenance.md'
@@ -54,7 +55,9 @@ export function formatFishingProvenance(input: FishingProvenanceInput): string {
   if (input.milesAway != null && input.milesAway >= 0.5) {
     parts.push(`~${input.milesAway} mi away`)
   }
-  if (input.asOf?.trim()) parts.push(`as of ${formatAsOf(input.asOf)}`)
+  if (input.asOf?.trim()) {
+    parts.push(input.kind === 'Curated' ? `last checked ${input.asOf.trim()}` : `as of ${formatAsOf(input.asOf)}`)
+  }
   return parts.join(' · ')
 }
 
@@ -118,7 +121,7 @@ export function coopsWaterLevelObservedProvenance(reading: {
 
 export function coopsWaterLevelPredictedProvenance(stationId: string, stationName: string): FishingProvenanceInput {
   return {
-    kind: 'Forecast',
+    kind: 'Predicted',
     source: 'NOAA CO-OPS tide predictions at observation time',
     stationId,
     stationName,
@@ -127,7 +130,7 @@ export function coopsWaterLevelPredictedProvenance(stationId: string, stationNam
 
 export function tidePredictionProvenance(stationId: string, stationName?: string): FishingProvenanceInput {
   return {
-    kind: 'Forecast',
+    kind: 'Predicted',
     source: 'NOAA CO-OPS tide predictions',
     stationId,
     stationName: stationName ?? null,
@@ -179,6 +182,15 @@ export function nwsPointForecastProvenance(): FishingProvenanceInput {
   return {
     kind: 'Forecast',
     source: 'National Weather Service',
+  }
+}
+
+/** Hand-checked rules or advisories. `checked` is the date they were last compared with the agency page. */
+export function curatedProvenance(source: string, checked: string): FishingProvenanceInput {
+  return {
+    kind: 'Curated',
+    source,
+    asOf: checked,
   }
 }
 

@@ -5,6 +5,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
 - **Section pages become menus.** `/weather`, `/map`, `/community`, `/fishing` each become a list of rows with subtitles linking to everything in that section, the way `/weather` already does. No live panels on them.
+- **Saltwater revamp (preview PR).** `/fishing/saltwater` is a Fishing spots table plus a collapsed All tide stations table. Spot and station pages label every value Measured, Predicted, Forecast, Curated or Calculated, with the source station and miles (15-mile cutoff). `/fishing` drops River flows, Stocking and the state chips. Curated regs past NY, DB tables and live numbers on the landing are not done.
 - **Fishing split.** `/fishing` becomes a menu. The freshwater and saltwater tables get their own pages (`/fishing/freshwater`, `/fishing/saltwater`). Old links must redirect.
 - **Community on home is photos only.** No posts, pins or routes on home.
 - **State pages stay** (they feel professional), even if little links to them.

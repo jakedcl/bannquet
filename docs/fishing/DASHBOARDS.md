@@ -49,11 +49,11 @@ State-specific `*-waters*.ts` loaders; see each state's test file and `freshwate
 
 ## Saltwater (`/fishing/saltwater`)
 
-Region-first board: one **place** (any NOAA CO-OPS tide station in `coops-ne-tide-catalog.json`, legacy slugs still work) drives tides, water °F, wind, marine forecast, and solunar. Water and wind use the nearest catalog station with water temperature when needed; the UI says when readings are from another station miles away.
+Table-first. See `docs/fishing-data-provenance.md` ("Saltwater revamp") for labels and the 15-mile cutoff.
 
-- **Conditions** — searchable station list via `/api/fishing/saltwater-stations` plus popular shortcuts; Great Kills default (`?station=` slug or CO-OPS id).
-- **In season now** — always shown. Full curated **NY DEC** species table when the station state is NY; otherwise a placeholder row and official regulation links (no invented limits).
-- **Eat safe** — always shown. Full **NYS DOH** NYC marine table when NY applies, plus GIS fish advisories for that state when the map has them; otherwise GIS rows and/or official consumption links only.
-- **Coastal places** — client-loaded JSON from `/api/fishing/saltwater-places` (not inlined in RSC). Same GIS sources as the fishing map (NJ/CT/RI/ME/MA coastal access, advisories, ocean areas, reefs, full NOAA tide catalog, launches/piers, Staten Island shore spots). Row **Use here** sets conditions to the nearest tide station.
-
+- **Fishing spots** — client-loaded JSON from `/api/fishing/saltwater-places`. Places you fish from: NJ/CT/RI/ME/MA coastal access, piers and launches, plus the 13 Staten Island shore spots. Filters: state, type, Staten Island area. Columns show the nearest tide station and nearest temp/wind sensor with miles, or a dash past 15 miles. No live values on the landing.
+- **Spot pages** (`/fishing/saltwater/place/[id]`, `/fishing/saltwater/[slug]`) — one component. Predicted tides, Measured water temp and wind (named sensor, miles), Forecast NWS marine, Curated NY regs, and Curated NYS DOH eat-safe only when the spot has a DOH `waterId`. Other states link to official regulations and consumption pages.
+- **Tide station pages** (`/fishing/saltwater/station/[id-or-slug]`) — "Tide station: {name}", says whether the station is a prediction point, live sensors, or a live gauge (from NOAA's instrument lists).
+- **All tide stations** — collapsed table of all 702 stations at the bottom of the landing, so none is hidden.
+- Old `?station=` links redirect to the station page.
 Honest **Link only** in Source for layers without live readings on the board (ocean areas, reefs, consumption advisories).

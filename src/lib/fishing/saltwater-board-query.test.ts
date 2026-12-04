@@ -15,17 +15,18 @@ const sample: SaltwaterRow = {
   town: 'Staten Island',
   tide: {
     label: 'Great Kills',
-    href: '/fishing/saltwater?station=great-kills',
+    href: '/fishing/saltwater/station/great-kills',
     station: '8519436',
     external: false,
+    miles: 2.1,
   },
+  sensor: { label: 'Sandy Hook', href: '/fishing/saltwater/station/sandy-hook', station: 'sandy-hook', miles: 8.7 },
   sourceName: 'NOAA · CO-OPS',
   sourceHref: 'https://tidesandcurrents.noaa.gov/',
   href: null,
   external: false,
   linkOnly: false,
   search: 'great kills',
-  conditionsHref: '/fishing/saltwater?station=great-kills',
 };
 
 test('slimSaltwaterRow drops no fields the client table needs', () => {
