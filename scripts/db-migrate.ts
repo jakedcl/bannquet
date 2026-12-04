@@ -104,17 +104,22 @@ async function main() {
     }
 
     for (const m of pending) {
-      await client.query('BEGIN');
+      // Postgres will not let a new enum value be used in the transaction that adds it
+      // (0023 adds `requested` and indexes on it), so files with ADD VALUE run statement by
+      // statement without a wrapping transaction. Everything else is all-or-nothing.
+      const transactional = !/ADD\s+VALUE/i.test(m.sql);
+      if (transactional) await client.query('BEGIN');
       try {
         for (const stmt of m.sql.split('--> statement-breakpoint')) {
           if (stmt.trim()) await client.query(stmt);
         }
         await client.query('INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES ($1, $2)', [m.hash, m.entry.when]);
-        await client.query('COMMIT');
-        console.log(`  applied  ${m.entry.tag}`);
+        if (transactional) await client.query('COMMIT');
+        console.log(`  applied  ${m.entry.tag}${transactional ? '' : ' (no transaction: enum ADD VALUE)'}`);
       } catch (err) {
-        await client.query('ROLLBACK');
-        throw new Error(`Migration ${m.entry.tag} failed and was rolled back: ${(err as Error).message}`);
+        if (transactional) await client.query('ROLLBACK');
+        const note = transactional ? 'rolled back' : 'NOT rolled back (enum ADD VALUE file); check what was applied, fix the cause, then re-run';
+        throw new Error(`Migration ${m.entry.tag} failed and was ${note}: ${(err as Error).message}`);
       }
     }
     console.log('Done.');
