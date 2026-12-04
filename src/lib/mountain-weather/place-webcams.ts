@@ -1,6 +1,6 @@
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
-import { RULES, type PlacePoint } from '@/lib/mountain-weather/place-stations';
+import { RULES, stationsForPlace, type PlacePoint, type PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import { stationDirectory } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { webcams, type WebcamDef } from '@/lib/mountain-weather/webcam-registry';
@@ -11,7 +11,7 @@ import { webcams, type WebcamDef } from '@/lib/mountain-weather/webcam-registry'
  */
 export const WEBCAM_RULES = {
   radiusKm: 10,
-  /** Summits may show up to this many dynamic matches; explicit `placeIds` links are always included first. */
+  /** Summits may show up to this many dynamic matches; explicit `placeIds` and linked-station cams come first and are never dropped for the cap. */
   summitCap: 8,
   /** Bases and towns get at most one nearest webcam within the radius. */
   baseMax: 1,
@@ -66,6 +66,38 @@ export function explicitWebcamsForPlace(placeId: string, all: WebcamDef[] = webc
   return all.filter((w) => w.placeIds.includes(placeId));
 }
 
+/** Station ids the Live tab shows for this place (picks, observers, snow-depth, and the collapsed nearby list). */
+function linkedStationIds(place: PlacePoint): Set<string> {
+  const layout = stationsForPlace(place);
+  const ids = new Set<string>();
+  const add = (link: PlaceStationLink | null | undefined) => {
+    if (link) ids.add(link.station.id.toUpperCase());
+  };
+  for (const link of layout.atPlace) add(link);
+  add(layout.closestInElevation);
+  add(layout.nearest);
+  for (const link of layout.observers) add(link);
+  for (const link of layout.snowDepthNear) add(link);
+  for (const link of layout.others) add(link);
+  add(layout.fallback?.closestInElevation);
+  add(layout.fallback?.nearest);
+  return ids;
+}
+
+/**
+ * Webcams whose `stationIds` include a station this place shows on its Live tab.
+ * `excludePlaceIds` still blocks a cam. Already-listed `placeIds` matches are omitted.
+ */
+export function stationWebcamsForPlace(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): WebcamDef[] {
+  const stationIds = linkedStationIds(place);
+  return all.filter(
+    (w) =>
+      !w.excludePlaceIds.includes(placeId) &&
+      !w.placeIds.includes(placeId) &&
+      w.stationIds.some((id) => stationIds.has(id.toUpperCase())),
+  );
+}
+
 /** Distance-based matches; honors `dynamic: false`, missing pins, and per-webcam `excludePlaceIds`. */
 export function dynamicWebcamsForPlace(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): WebcamDef[] {
   const pool = all.filter(
@@ -80,19 +112,21 @@ export function dynamicWebcamsForPlace(placeId: string, place: PlacePoint, all: 
 
 export type PlaceWebcamBreakdown = {
   explicit: WebcamDef[];
+  fromStations: WebcamDef[];
   dynamic: WebcamDef[];
   final: WebcamDef[];
 };
 
 export function placeWebcamBreakdown(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): PlaceWebcamBreakdown {
   const explicit = explicitWebcamsForPlace(placeId, all);
-  const explicitIds = new Set(explicit.map((w) => w.id));
-  let dynamic = dynamicWebcamsForPlace(placeId, place, all).filter((w) => !explicitIds.has(w.id));
+  const fromStations = stationWebcamsForPlace(placeId, place, all);
+  const taken = new Set([...explicit, ...fromStations].map((w) => w.id));
+  let dynamic = dynamicWebcamsForPlace(placeId, place, all).filter((w) => !taken.has(w.id));
   if (!place.isBase) {
-    const room = Math.max(0, WEBCAM_RULES.summitCap - explicit.length);
+    const room = Math.max(0, WEBCAM_RULES.summitCap - explicit.length - fromStations.length);
     dynamic = dynamic.slice(0, room);
   }
-  return { explicit, dynamic, final: [...explicit, ...dynamic] };
+  return { explicit, fromStations, dynamic, final: [...explicit, ...fromStations, ...dynamic] };
 }
 
 export function mergeWebcamsForPlace(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): WebcamDef[] {
