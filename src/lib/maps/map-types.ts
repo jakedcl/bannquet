@@ -32,7 +32,7 @@ export const MAP_TYPES: readonly MapType[] = [
     href: '/map/weather',
     blurb: 'Stations, radar, snow, and other live Northeast weather layers.',
     defaultBase: 'topo',
-    deepLinkParams: [],
+    deepLinkParams: ['lng', 'lat', 'zoom'],
   },
   {
     id: 'fishing',

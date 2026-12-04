@@ -1,6 +1,6 @@
 /* Map overlay layout: the ONE place that owns where things sit on top of a map and in what order.
    Used by MapOverlayLayout (src/components/map/MapOverlayLayout.tsx) on all four maps. Map screens drop content
-   into slots (notices, controls, stack, sheet); they never use absolute/fixed/z-index themselves.
+   into slots (notices, controls, stack, sheet, preview); they never use absolute/fixed/z-index themselves.
    Rules are in AGENTS.md (Map system) and tested in src/lib/maps/overlay-layout.test.ts. */
 
 .map-overlay {
@@ -10,6 +10,7 @@
   --map-z-controls: 20;
   --map-z-stack: 20;
   --map-z-sheet: 30;
+  --map-z-preview: 40;
 
   /* Spacing and control size. */
   --map-gap: 0.5rem;
@@ -200,4 +201,145 @@
   position: relative;
   z-index: var(--map-z-sheet);
   width: clamp(17.5rem, 22vw, 20rem);
+}
+
+
+/* Preview slot (bottom-left). Unused on the four map screens; content pages use .page-map-preview. */
+.map-overlay__preview {
+  position: absolute;
+  left: var(--map-gap);
+  bottom: calc(var(--map-sheet-h) + var(--map-gap));
+  z-index: var(--map-z-preview);
+  pointer-events: none;
+}
+
+.map-overlay__preview > * {
+  pointer-events: auto;
+}
+
+/* Floating static map on location pages (peaks, stations, photos, and so on). */
+.page-map-preview {
+  /* Tokens live on .map-overlay; content pages are not inside it, so set them here too. */
+  --map-gap: 0.5rem;
+  --map-z-preview: 40;
+  position: fixed;
+  left: max(var(--map-gap), env(safe-area-inset-left, 0px));
+  bottom: max(var(--map-gap), env(safe-area-inset-bottom, 0px));
+  z-index: var(--map-z-preview);
+  text-decoration: none;
+  color: inherit;
+}
+
+.page-map-preview:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+  border-radius: var(--radius-control);
+}
+
+.page-map-preview__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: var(--border-control) outset var(--color-bevel);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.page-map-preview__card {
+  display: none;
+  width: 11rem;
+  overflow: hidden;
+  border: var(--border-control) outset var(--color-bevel);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.page-map-preview__stage {
+  position: relative;
+  display: block;
+  width: 11rem;
+  height: 8rem;
+  overflow: hidden;
+  background: var(--color-surface-gray);
+}
+
+.page-map-preview__tile {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.page-map-preview__marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.page-map-preview__line {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.page-map-preview__dot {
+  fill: var(--color-ink);
+  stroke: var(--color-surface);
+  stroke-width: 1.25;
+}
+
+.page-map-preview__dot--focus {
+  fill: var(--color-brand);
+  stroke-width: 2;
+}
+
+.page-map-preview__credit {
+  display: block;
+  padding: 0.2rem 0.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font-size: 0.625rem;
+  line-height: 1.2;
+}
+
+.page-map-preview-spacer {
+  height: 3.75rem;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .page-map-preview {
+    --map-gap: 0.75rem;
+  }
+
+  .page-map-preview__chip {
+    display: none;
+  }
+
+  .page-map-preview__card {
+    display: block;
+  }
+
+  .page-map-preview-spacer {
+    height: 10rem;
+  }
 }

@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { MapCanvas } from '@/components/map/MapCanvas';
+import { PageMapPreview } from '@/components/map/PageMapPreview';
+import { marksFromMapData } from '@/lib/maps/page-preview';
 import { DeletePinButton, PinForm } from '@/components/pins/PinForm';
 import { Tag } from '@/components/hub/Button';
 import { Button } from '@/components/hub/Button';
@@ -132,6 +134,15 @@ export default async function PinPage({
             focus={{ lng: pin.lng, lat: pin.lat, zoom: 12 }}
           />
         </div>
+        <PageMapPreview
+          mapId="community"
+          lat={pin.lat}
+          lng={pin.lng}
+          label={pin.title}
+          selection={{ kind: 'pin', id: pin.id }}
+          pins={marksFromMapData(data).pins}
+          lines={marksFromMapData(data).lines}
+        />
         {manage && viewer ? (
           <Card title="Edit">
             <PinForm

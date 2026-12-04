@@ -10,6 +10,9 @@ import { loadStationPage } from '@/lib/mountain-weather/station-snapshot';
 import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
 import { notReportingReasonFor } from '@/lib/mountain-weather/not-reporting';
 import { readStoredStation } from '@/lib/mountain-weather/station-store';
+import { stationLocation } from '@/lib/mountain-weather/station-locations';
+import { PageMapPreview } from '@/components/map/PageMapPreview';
+import { weatherPreviewPins } from '@/lib/maps/page-preview';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,5 +52,19 @@ async function Loaded({ id }: { id: string }) {
   ]);
   // When the source sent nothing usable, show the station's last saved reading (if any, within 12 hours), labelled as such.
   const stored = data.error && !data.parsed ? await readStoredStation(entry.id) : null;
-  return <StationView data={data} notReportingReason={notReportingReason} stored={stored} />;
+  const location = stationLocation(entry.id);
+  return (
+    <>
+      <StationView data={data} notReportingReason={notReportingReason} stored={stored} />
+      {location ? (
+        <PageMapPreview
+          mapId="weather"
+          lat={location.lat}
+          lng={location.lon}
+          label={entry.name}
+          pins={weatherPreviewPins(location.lat, location.lon)}
+        />
+      ) : null}
+    </>
+  );
 }
