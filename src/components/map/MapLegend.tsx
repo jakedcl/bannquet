@@ -138,7 +138,7 @@ function LegendRowButton({
       aria-busy={row.loading || undefined}
       disabled={row.loading}
       onClick={() => onToggle(row.id)}
-      className={`flex min-h-9 w-full items-center gap-2.5 rounded-control px-2 py-1 text-left transition-colors squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+      className={`flex min-h-8 w-full items-center gap-2 rounded-control px-1.5 py-0 text-left transition-colors squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
         row.loading ? 'cursor-wait opacity-70' : 'cursor-pointer'
       }`}
     >
@@ -225,8 +225,8 @@ export function MapLegend({
       ) : null}
 
       {flatRows.length > 0 ? (
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
-          <div className="flex flex-col gap-0.5">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-0.5">
+          <div className="flex flex-col">
             {flatRows.map((row) => (
               <LegendRowButton key={row.id} row={row} onToggle={onToggle} />
             ))}
