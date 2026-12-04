@@ -20,6 +20,7 @@ type WeatherStat = {
   stationKind?: string;
   extras?: string[];
   sensorSnow?: { value: string; stationName: string; stationId: string; ageMinutes?: number | null; observedAt?: string | null };
+  lowestWindChill?: { value: string; stationName: string; stationId: string; ageMinutes?: number | null; observedAt?: string | null };
 };
 
 
@@ -52,6 +53,7 @@ function StatCell({ stat, index, now }: { stat: WeatherStat; index: number; now:
   const name = stat.stationName ?? stat.location;
   const meta = [isObserver(stat) ? 'Observer' : null, stat.stationName ? stat.stationKind : null, stat.stationId].filter(Boolean).join(' · ');
   const sensor = stat.sensorSnow;
+  const chill = stat.lowestWindChill;
   const edge = index % 2 === 0 ? 'pr-3' : 'border-l border-on-dark/20 pl-3';
   const row = index >= 2 ? 'border-t border-on-dark/20' : '';
   const body = (
@@ -73,9 +75,17 @@ function StatCell({ stat, index, now }: { stat: WeatherStat; index: number; now:
       </span>
       <span className="mt-2.5 block text-meta font-bold leading-snug text-on-dark [overflow-wrap:anywhere]">{name}</span>
       {meta ? <span className="mt-0.5 block text-caption text-on-dark/70 [overflow-wrap:anywhere]">{meta}</span> : null}
-      {stat.extras?.length || sensor ? (
+      {stat.extras?.length || sensor || chill ? (
         <span className="mt-2 block space-y-0.5 border-t border-dashed border-on-dark/20 pt-1.5 text-caption text-on-dark/85">
           {stat.extras?.map((x) => <span key={x} className="block">{x}</span>)}
+          {chill ? (
+            <span className="block">
+              Lowest wind chill: <b className="text-yellow">{chill.value}</b> at {chill.stationName} ({chill.stationId})
+              {liveAgeMinutes(chill.observedAt, chill.ageMinutes, now) != null ? (
+                <span className="whitespace-nowrap"> · {agoText(liveAgeMinutes(chill.observedAt, chill.ageMinutes, now)!)}</span>
+              ) : null}
+            </span>
+          ) : null}
           {sensor ? (
             <span className="block">
               Deepest sensor: <b className="text-yellow">{sensor.value}</b> at {sensor.stationName}
@@ -143,7 +153,7 @@ export default function WeatherTicker() {
       >
         <span className="eyebrow flex items-center gap-2 text-yellow">
           <span className="animate-pulse motion-reduce:animate-none" aria-hidden="true">●</span>
-          Live across the Northeast
+          Weather stations
         </span>
         <span className="caps text-meta text-on-dark" aria-hidden="true">All ›</span>
       </Link>

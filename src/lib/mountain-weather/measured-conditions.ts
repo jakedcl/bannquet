@@ -80,7 +80,10 @@ export type MeasuredStation = {
   road?: RoadReading;
   /** Null when the station sends no temperature. */
   temperature: number | null;
+  /** The station's own feels-like (wind chill or heat index) when it reports one. Never calculated here. */
   windChill: number | null;
+  /** A wind chill the station itself reported (not a heat index or generic feels-like). Never calculated here. */
+  reportedWindChill?: number | null;
   /** Null when the station sends a gust but no sustained wind. */
   windSpeed: number | null;
   windGust: number | null;
@@ -243,6 +246,7 @@ export async function loadMountainConditionsReport(
       stale,
       temperature: temp,
       windChill: scalars.windChillF,
+      reportedWindChill: scalars.reportedWindChillF,
       windSpeed: scalars.windMph,
       windGust: scalars.gustMph,
       fieldObservedAt,
@@ -262,6 +266,8 @@ export async function loadMountainConditionsReport(
     columns?: ColumnValues;
     /** The station's own feels-like, when it sends one. */
     feelsLikeF?: number | null;
+    /** A wind chill the station itself reported, when that is what feelsLikeF is. */
+    reportedWindChillF?: number | null;
     elevationFt: number | null;
     observedAt: string | null;
   };
@@ -280,6 +286,7 @@ export async function loadMountainConditionsReport(
     const temp = reading.tempF === null ? null : Math.round(reading.tempF);
     // Only a feels-like the station itself reports. We never work one out.
     const chill = reading.feelsLikeF != null ? Math.round(reading.feelsLikeF) : null;
+    const reportedChill = reading.reportedWindChillF != null ? Math.round(reading.reportedWindChillF) : null;
     stations.push({
       source,
       sourceUrl: config.sourceUrl,
@@ -294,6 +301,7 @@ export async function loadMountainConditionsReport(
       stale,
       temperature: temp,
       windChill: chill,
+      reportedWindChill: reportedChill,
       windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
       windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
       snowDepthIn: reading.snowDepthIn ?? null,
@@ -337,7 +345,7 @@ export async function loadMountainConditionsReport(
       notReported(config, result.error ?? 'no data', 'source did not answer');
       continue;
     }
-    addReading('ASRC', { ...config, sourceUrl: ASRC_WHITEFACE_PAGE }, { ...result.data, gustMph: null, elevationFt: config.elevationFt });
+    addReading('ASRC', { ...config, sourceUrl: ASRC_WHITEFACE_PAGE }, { ...result.data, gustMph: null, elevationFt: config.elevationFt, reportedWindChillF: result.data.feelsLikeF });
   }
   for (const [config, result] of weatherLinkReadings) {
     if (result.status === 'error' || !result.data) {

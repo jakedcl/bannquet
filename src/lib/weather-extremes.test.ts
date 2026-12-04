@@ -207,3 +207,42 @@ test('the observer snow report carries the deepest live sensor reading with its 
   assert.equal(stat.valueMain, '8 in');
   assert.deepEqual(stat.sensorSnow, { value: '3 in', stationName: 'Sensor 0', stationId: 'S0', ageMinutes: 5 });
 });
+
+test('the lowest temp card carries the lowest reported wind chill, with its station and age', () => {
+  const cold: ExtremeStation = { ...washington, reportedWindChill: -2, ageMinutes: 8, observedAt: '2026-12-03T20:00:00Z' };
+  const chillier: ExtremeStation = {
+    ...saranac, temperature: 18, windChill: -8, reportedWindChill: -8, ageMinutes: 4, observedAt: '2026-12-03T20:04:00Z',
+  };
+  const low = byLabel([cold, chillier])['LOWEST TEMP'];
+  assert.equal(low.value, '12°F');
+  assert.equal(low.stationId, 'KMWN');
+  assert.deepEqual(low.lowestWindChill, {
+    value: '-8°F', stationName: 'Saranac Lake', stationId: 'KSLK', ageMinutes: 4, observedAt: '2026-12-03T20:04:00Z',
+  });
+});
+
+test('a feels-like that is not a reported wind chill does not appear on the lowest temp card', () => {
+  const heat: ExtremeStation = { ...saranac, temperature: 86, windChill: 91, reportedWindChill: undefined, ageMinutes: 5 };
+  const low = byLabel([heat, { ...washington, temperature: 80, windChill: 80, ageMinutes: 5 }])['LOWEST TEMP'];
+  assert.equal(low.lowestWindChill, undefined);
+});
+
+test('a stale or out-of-window reported wind chill cannot be the lowest, and none means no extra line', () => {
+  const stale: ExtremeStation = { ...washington, reportedWindChill: -40, ageMinutes: 300, stale: true };
+  const oldField: ExtremeStation = {
+    ...saranac, source: 'NWS', reportedWindChill: -30, ageMinutes: 6, fieldAgeMinutes: { windChill: 200 },
+  };
+  const fresh: ExtremeStation = { ...washington, stationId: 'SUMT', name: 'Observatory tower', reportedWindChill: -5, ageMinutes: 3 };
+  const low = byLabel([stale, oldField, fresh])['LOWEST TEMP'];
+  assert.deepEqual(low.lowestWindChill, { value: '-5°F', stationName: 'Observatory tower', stationId: 'SUMT', ageMinutes: 3 });
+  assert.equal(byLabel([saranac, washington])['LOWEST TEMP'].lowestWindChill, undefined);
+});
+
+test('the lowest wind chill still leaves the humidity line on the lowest temp card', () => {
+  const cold: ExtremeStation = {
+    ...washington, reportedWindChill: -2, columns: { humidity: 71 }, ageMinutes: 5,
+  };
+  const low = byLabel([saranac, cold])['LOWEST TEMP'];
+  assert.deepEqual(low.extras, ['Humidity 71%']);
+  assert.equal(low.lowestWindChill?.value, '-2°F');
+});

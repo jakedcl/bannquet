@@ -20,6 +20,7 @@ test('stationMeasuredScalars converts °C and km/h like KMWN-class obs', () => {
   assert.equal(s.windMph, 20);
   assert.equal(s.gustMph, null);
   assert.equal(s.windChillF, 4);
+  assert.equal(s.reportedWindChillF, 4);
 });
 
 test('feels-like is only what the station reports; with no wind chill it is null, never calculated', () => {
@@ -32,5 +33,22 @@ test('feels-like is only what the station reports; with no wind chill it is null
       { key: 'windSpeed', label: 'Wind speed', value: 50, unit: 'km/h', qualityControl: null, qcFailed: false },
     ],
   };
-  assert.equal(stationMeasuredScalars(station).windChillF, null);
+  const s = stationMeasuredScalars(station);
+  assert.equal(s.windChillF, null);
+  assert.equal(s.reportedWindChillF, null);
+});
+
+test('a heat index fills feels-like but is not a reported wind chill', () => {
+  const station: NwsStationLatest = {
+    stationId: 'K1',
+    stationName: 'Somewhere',
+    timestamp: '2026-07-14T18:00:00+00:00',
+    fields: [
+      { key: 'temperature', label: 'Temperature', value: 30, unit: '°C', qualityControl: null, qcFailed: false },
+      { key: 'heatIndex', label: 'Heat index', value: 33, unit: '°C', qualityControl: null, qcFailed: false },
+    ],
+  };
+  const s = stationMeasuredScalars(station);
+  assert.equal(s.windChillF, 91);
+  assert.equal(s.reportedWindChillF, null);
 });
