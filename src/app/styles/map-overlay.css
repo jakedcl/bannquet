@@ -238,7 +238,7 @@
   --map-gap: 0.5rem;
   --map-z-preview: 40;
   position: fixed;
-  left: max(var(--map-gap), env(safe-area-inset-left, 0px));
+  right: max(var(--map-gap), env(safe-area-inset-right, 0px));
   bottom: max(var(--map-gap), env(safe-area-inset-bottom, 0px));
   z-index: var(--map-z-preview);
   text-decoration: none;

@@ -58,7 +58,12 @@ export function PageMapPreview({
   return (
     <>
       <Link href={link} className="page-map-preview" aria-label={aria}>
-        <span className="page-map-preview__chip">Map</span>
+        <span className="page-map-preview__chip">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" />
+            <path d="M9 4v14M15 6v14" />
+          </svg>
+        </span>
         <span className="page-map-preview__card">
           <span className="page-map-preview__stage" aria-hidden="true">
             {view.tiles.map((tile) => {
