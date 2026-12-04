@@ -19,10 +19,12 @@
     "check:official-map-urls": "node scripts/mountain-weather/check-official-map-urls.mjs",
     "shots": "node scripts/ui-screenshots.mjs",
     "test": "tsx --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\""
+
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.25",
     "@sanity/webhook": "^4.0.4",
+    "@sentry/nextjs": "^11.23.0",
     "@vercel/blob": "^2.9.0",
     "@vercel/functions": "^3.11.3",
     "better-auth": "^1.7.25",

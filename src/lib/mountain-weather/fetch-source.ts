@@ -31,8 +31,8 @@ export async function fetchSourceBody(
     }, timeoutMs);
     const sourceUrl = response.url || url;
     if (!response.ok) {
+      // HTTP failures are already logged by outsideFetch.
       const errMsg = `HTTP ${response.status}`;
-      logMountainWeatherSourceError('fetch', sourceUrl, errMsg);
       return { ok: false, error: errMsg, httpStatus: response.status, sourceUrl };
     }
     const text = await response.text();
@@ -41,8 +41,8 @@ export async function fetchSourceBody(
     const fetchedAt = dateHdr ? new Date(dateHdr).toISOString() : new Date().toISOString();
     return { ok: true, text, issuedAt, fetchedAt, httpStatus: response.status, sourceUrl };
   } catch (err) {
+    // Network/timeout failures are already logged by outsideFetch.
     const errMsg = err instanceof Error ? err.message : String(err);
-    logMountainWeatherSourceError('fetch', url, errMsg);
     return {
       ok: false,
       error: errMsg,
@@ -113,7 +113,6 @@ export function cachedSourceRead<T>(options: {
   const compute = async (): Promise<SourceResult<T>> => {
     const result = await options.read();
     if (result.status === 'error' && result.error) {
-      logMountainWeatherSourceError(options.def.id, result.sourceUrl ?? options.def.url, result.error);
       throw new SourceCacheSkip(result);
     }
     return result;
