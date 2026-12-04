@@ -106,6 +106,28 @@ test('the 208 mph case: a gust filled in from an earlier report never feeds the 
   assert.deepEqual(extremeStatsFromStations([mansfield]), []);
 });
 
+test('a fresh MMNV1 168 mph gust-only spike never wins the headline', () => {
+  const mansfield: ExtremeStation = {
+    source: 'NWS', stationId: 'MMNV1', name: 'Mount Mansfield', tag: 'Summit', state: 'VT', elevationFt: 3891,
+    temperature: null, windChill: null, windSpeed: null, windGust: 168, ageMinutes: 6,
+  };
+  const wind = byLabel([mansfield, saranac])['HIGHEST WIND'];
+  assert.match(wind.location, /Saranac Lake/);
+  assert.equal(wind.value, '20 mph, gusts 35');
+  assert.deepEqual(extremeStatsFromStations([mansfield]), []);
+});
+
+test('a 0 mph sustained wind with a 280 mph gust does not fall back to the bad gust', () => {
+  const mansfield: ExtremeStation = {
+    source: 'NWS', stationId: 'MMNV1', name: 'Mount Mansfield', tag: 'Summit', state: 'VT', elevationFt: 3891,
+    temperature: null, windChill: null, windSpeed: 0, windGust: 280, ageMinutes: 5,
+  };
+  // Calm wind is kept; the gust is missing, so this station cannot beat a real reading.
+  const wind = byLabel([mansfield, washington])['HIGHEST WIND'];
+  assert.equal(wind.value, '40 mph, gusts 55');
+  assert.match(wind.location, /Mount Washington/);
+});
+
 test('a number inside the window shows its own age, not the row age', () => {
   const s: ExtremeStation = { ...washington, source: 'NWS', ageMinutes: 6, fieldAgeMinutes: { windGust: 70 } };
   const wind = byLabel([s])['HIGHEST WIND'];

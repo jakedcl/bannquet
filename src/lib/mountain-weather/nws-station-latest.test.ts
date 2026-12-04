@@ -33,8 +33,10 @@ test('recent observations fill fields the newest KMWN report lacks, with their o
   // Every field carries the time of the report it came from, the newest report's fields included.
   assert.equal(temp?.observedAt, '2026-11-19T23:56:00+00:00');
   const wind = parsed.fields.find((f) => f.key === 'windSpeed');
-  assert.equal(wind?.value, 66.6);
-  assert.equal(wind?.observedAt, '2026-11-19T22:57:00+00:00');
+  // The newest METAR is `28041KT`; use that instead of backfilling the older structured 66.6 km/h.
+  assert.equal(Math.round((wind?.value as number) * 0.621371), 47);
+  assert.equal(wind?.observedAt, '2026-11-19T23:56:00+00:00');
+  assert.equal(parsed.fields.find((f) => f.key === 'windDirection')?.value, 280);
 });
 
 const MMNV1 = readFileSync(path.join(FIX, 'mmnv1-observations-2026-12-03.json'), 'utf8');
@@ -58,13 +60,14 @@ test('a backfilled field inside the cutoff keeps its own time, and so does the Q
   assert.equal(gust?.observedAt, '2026-12-03T16:05:00+00:00');
 });
 
-test('the row is dated by the newest data shown, and each number keeps its own time', () => {
+test('an implausible backfilled gust is dropped and does not date the row', () => {
   const parsed = parseNwsStationRecent(MMNV1, Date.parse('2026-12-03T17:15:00Z'));
   const s = stationMeasuredScalars(parsed, Date.parse('2026-12-03T17:15:00Z'));
-  // The newest report has nothing in it; the only data is the gust from 16:05Z, so the row is 70 min old, not 10.
-  assert.equal(s.observedAt, '2026-12-03T16:05:00.000Z');
-  assert.equal(s.ageMinutes, 70);
-  assert.equal(s.fieldObservedAt.windGust, '2026-12-03T16:05:00+00:00');
+  // The 334 km/h (208 mph) gust is a bad spike with no sustained wind, so it is missing, not shown.
+  assert.equal(s.gustMph, null);
+  assert.equal(s.fieldObservedAt.windGust, undefined);
+  // With nothing usable, the row keeps the newest report's time, not the spike's 16:05Z.
+  assert.equal(s.observedAt, '2026-12-03T18:05:00+00:00');
 });
 
 test('NWS quality control X, Q and B mark a value unverified; C (a pass) does not', () => {
@@ -73,13 +76,13 @@ test('NWS quality control X, Q and B mark a value unverified; C (a pass) does no
       properties: {
         timestamp: '2026-12-03T18:00:00+00:00',
         stationId: 'K1',
-        windGust: { unitCode: 'wmoUnit:km_h-1', value: 100, qualityControl: qc },
+        windGust: { unitCode: 'wmoUnit:km_h-1', value: 80, qualityControl: qc },
       },
     });
   for (const qc of ['X', 'Q', 'B']) {
     const field = parseNwsStationLatest(doc(qc)).fields.find((f) => f.key === 'windGust');
     assert.equal(field?.qcSuspect, true, qc);
-    assert.equal(field?.value, 100, 'the value itself is kept');
+    assert.equal(field?.value, 80, 'the value itself is kept');
   }
   for (const qc of ['C', 'S', 'V', 'Z', 'G']) {
     assert.equal(parseNwsStationLatest(doc(qc)).fields.find((f) => f.key === 'windGust')?.qcSuspect, undefined, qc);

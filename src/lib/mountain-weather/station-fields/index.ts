@@ -6,27 +6,33 @@ import { parseMwoStation } from './mwo';
 import { parseNwsStation } from './nws';
 import { parseNysmStation } from './nysm';
 import type { ParsedStation } from './types';
+import { omitImplausibleWindFields } from '@/lib/mountain-weather/wind-plausibility';
 import { parseWeatherLinkStation } from './weatherlink';
 
 export * from './types';
 
 /** `extra` is the source's optional second response: the NWS station record, or the NYS Mesonet station-list entry. */
+function withPlausibleWind(parsed: ParsedStation): ParsedStation {
+  const { fields, rejected } = omitImplausibleWindFields(parsed.fields);
+  return { ...parsed, fields, ignored: [...parsed.ignored, ...rejected] };
+}
+
 export function parseStationResponse(source: StationSource, text: string, extra?: string | null): ParsedStation {
   switch (source) {
     case 'NWS':
-      return parseNwsStation(text, extra);
+      return withPlausibleWind(parseNwsStation(text, extra));
     case 'MWO':
-      return parseMwoStation(text);
+      return withPlausibleWind(parseMwoStation(text));
     case 'NYSM':
-      return parseNysmStation(text, extra);
+      return withPlausibleWind(parseNysmStation(text, extra));
     case 'WEATHERLINK':
-      return parseWeatherLinkStation(text);
+      return withPlausibleWind(parseWeatherLinkStation(text));
     case 'ASRC':
-      return parseAsrcStation(text);
+      return withPlausibleWind(parseAsrcStation(text));
     case 'AMBIENT':
-      return parseAmbientStation(text);
+      return withPlausibleWind(parseAmbientStation(text));
     case 'OBSERVER':
-      return parseCoopStation(text);
+      return withPlausibleWind(parseCoopStation(text));
     case 'RESORT':
       // Resort pages are read per station with parseKillingtonStation; there is no whole-page parser.
       throw new Error('Resort stations are parsed by their own function');

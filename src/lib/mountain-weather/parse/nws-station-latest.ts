@@ -1,5 +1,6 @@
 import type { NwsStationField, NwsStationLatest } from '@/lib/mountain-weather/mansfield-types';
 import { nwsObservationProperties } from '@/lib/mountain-weather/parse/nws-observation-properties';
+import { fillMissingWindFromMetar } from '@/lib/mountain-weather/parse/metar-wind';
 import { staleAfterMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
 
 /**
@@ -100,10 +101,12 @@ export function parseNwsStationLatest(jsonText: string): NwsStationLatest {
     });
   }
 
+  const timestamp = typeof p.timestamp === 'string' ? p.timestamp : null;
+  fillMissingWindFromMetar(fields, typeof p.rawMessage === 'string' ? p.rawMessage : null, timestamp);
   return {
     stationId: String(p.stationId ?? ''),
     stationName: typeof p.stationName === 'string' ? p.stationName : null,
-    timestamp: typeof p.timestamp === 'string' ? p.timestamp : null,
+    timestamp,
     fields,
   };
 }

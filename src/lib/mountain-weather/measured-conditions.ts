@@ -15,6 +15,7 @@ import { readNohrscStationSnowdepth } from '@/lib/mountain-weather/readers/nohrs
 import { readNrcsScanSnowDepth } from '@/lib/mountain-weather/readers/nrcs-scan';
 import { readRr2BtvMansfieldSummit } from '@/lib/mountain-weather/readers/nws-rr2-btv';
 import { stationFieldTempF } from '@/lib/mountain-weather/parse/nws-station-units';
+import { plausibleWind } from '@/lib/mountain-weather/wind-plausibility';
 import {
   measuredFromMansfieldHyd,
   measuredFromNohrscRow,
@@ -214,11 +215,6 @@ export async function loadMountainConditionsReport(
       skip(droppedReason('NWS'));
       continue;
     }
-    // A station with wind but no temperature still shows its wind; the temperature cells stay blank.
-    if (scalars.tempF === null && scalars.windMph === null && scalars.gustMph === null) {
-      skip('no temperature or wind');
-      continue;
-    }
     let temp = scalars.tempF;
     let observedAt = scalars.observedAt;
     const fieldObservedAt = { ...scalars.fieldObservedAt };
@@ -231,6 +227,12 @@ export async function loadMountainConditionsReport(
         fieldObservedAt.temperature = rr2At;
         if (!observedAt || Date.parse(rr2At) > Date.parse(observedAt)) observedAt = rr2At;
       }
+    }
+    // A station with wind but no temperature still shows its wind; the temperature cells stay blank.
+    // Plausible-wind filtering happens inside stationMeasuredScalars, so a lone bad gust does not keep the row.
+    if (temp === null && scalars.windMph === null && scalars.gustMph === null) {
+      skip('no temperature or wind');
+      continue;
     }
     const ageMinutes = observationAgeMinutes(observedAt);
     const stale = isStaleFor('NWS', ageMinutes);
@@ -282,11 +284,15 @@ export async function loadMountainConditionsReport(
     const stale = options.undated ? false : isStaleFor(source, age);
     if (age === null && !options.undated) return skip('no readable time stamp');
     if (!options.undated && isDroppedFor(source, age)) return skip(droppedReason(source));
-    if (reading.tempF === null && reading.windMph === null && reading.gustMph === null && reading.road?.pavementTempF == null) return skip('no temperature or wind');
     const temp = reading.tempF === null ? null : Math.round(reading.tempF);
     // Only a feels-like the station itself reports. We never work one out.
     const chill = reading.feelsLikeF != null ? Math.round(reading.feelsLikeF) : null;
     const reportedChill = reading.reportedWindChillF != null ? Math.round(reading.reportedWindChillF) : null;
+    const wind = plausibleWind(
+      reading.windMph === null ? null : Math.round(reading.windMph),
+      reading.gustMph === null ? null : Math.round(reading.gustMph),
+    );
+    if (temp === null && wind.windSpeed === null && wind.windGust === null && reading.road?.pavementTempF == null) return skip('no temperature or wind');
     stations.push({
       source,
       sourceUrl: config.sourceUrl,
@@ -302,8 +308,8 @@ export async function loadMountainConditionsReport(
       temperature: temp,
       windChill: chill,
       reportedWindChill: reportedChill,
-      windSpeed: reading.windMph === null ? null : Math.round(reading.windMph),
-      windGust: reading.gustMph === null ? null : Math.round(reading.gustMph),
+      windSpeed: wind.windSpeed,
+      windGust: wind.windGust,
       snowDepthIn: reading.snowDepthIn ?? null,
       road: reading.road,
       columns: reading.columns,
