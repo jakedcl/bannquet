@@ -23,6 +23,7 @@ import { ChevronIcon, CloseIcon } from './Icons';
 
 export type BarAccount = (NonNullable<NavAccount> & {
   displayName: string | null;
+  avatarUrl?: string | null;
   pendingCount?: number;
 }) | null;
 
@@ -59,7 +60,7 @@ export function TopBar({ account }: { account: BarAccount }) {
               aria-label={account.displayName ? `Profile for ${account.displayName}` : 'Your profile'}
               className="ui-press flex min-h-11 min-w-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
             >
-              <Avatar name={account.displayName ?? account.handle ?? 'Member'} src={null} size={34} />
+              <Avatar name={account.displayName ?? account.handle ?? 'Member'} src={account.avatarUrl} size={34} />
             </Link>
           ) : (
             <Link href="/sign-in" className={`${buttonClass('yellow', 'sm')} max-md:min-h-11 max-[400px]:!px-3`}>

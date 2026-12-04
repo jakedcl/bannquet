@@ -41,6 +41,7 @@ export default async function RootLayout({
     ? {
         handle: viewer.handle,
         displayName: viewer.displayName,
+        avatarUrl: viewer.avatarUrl,
         role: viewer.role,
         pendingCount,
       }
