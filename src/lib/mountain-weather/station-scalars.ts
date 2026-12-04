@@ -6,6 +6,7 @@ import {
   stationFieldTempF,
   stationFieldWindMph,
 } from '@/lib/mountain-weather/parse/nws-station-units';
+import { plausibleWind } from '@/lib/mountain-weather/wind-plausibility';
 
 export function observationAgeMinutes(timestamp: string | null, now = Date.now()): number | null {
   if (!timestamp) return null;
@@ -51,8 +52,12 @@ export type ScalarFieldKey = 'temperature' | 'windSpeed' | 'windGust' | 'windChi
  */
 export function stationMeasuredScalars(station: NwsStationLatest, now = Date.now()) {
   const tempF = stationFieldTempF(station.fields, 'temperature');
-  const windMph = stationFieldWindMph(station.fields, 'windSpeed');
-  const gustMph = stationFieldWindMph(station.fields, 'windGust');
+  const rawWind = plausibleWind(
+    stationFieldWindMph(station.fields, 'windSpeed'),
+    stationFieldWindMph(station.fields, 'windGust'),
+  );
+  const windMph = rawWind.windSpeed;
+  const gustMph = rawWind.windGust;
   const reportedWindChillF = reportedWindChillFromStation(station);
   const windChillF = feelsLikeFromStation(station);
   const feelsKey = stationFieldTempF(station.fields, 'windChill') !== null ? 'windChill' : 'heatIndex';
@@ -82,6 +87,7 @@ export function stationMeasuredScalars(station: NwsStationLatest, now = Date.now
   // The row's time is that of the newest usable data, so a newest report with nothing in it does not date the row.
   const times = station.fields
     .filter(isUsableMeasurement)
+    .filter((f) => (f.key !== 'windSpeed' || windMph !== null) && (f.key !== 'windGust' || gustMph !== null))
     .map((f) => Date.parse(f.observedAt ?? station.timestamp ?? ''))
     .filter((t) => !Number.isNaN(t));
   const observedAt = times.length > 0 ? new Date(Math.max(...times)).toISOString() : station.timestamp;

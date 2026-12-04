@@ -6,6 +6,7 @@ import type { StoredReason } from '@/lib/mountain-weather/station-store-merge';
 import { saveStationReadings } from '@/lib/mountain-weather/station-store';
 import { headlineWindowMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
 import { observationAgeMinutes, type ScalarFieldKey } from '@/lib/mountain-weather/station-scalars';
+import { plausibleWind } from '@/lib/mountain-weather/wind-plausibility';
 
 export type ExtremeStat = {
   label: string;
@@ -137,9 +138,10 @@ function eligibleForHeadline(s: ExtremeStation): Eligible {
   const temp = s.temperature != null ? usable('temperature') : null;
   const chill = s.windChill != null ? usable('windChill') : null;
   const reportedChill = s.reportedWindChill != null ? usable('windChill') : null;
-  const windSpeed = speed?.ok ? s.windSpeed : null;
-  const windGust = gust?.ok ? s.windGust : null;
-  const ages = [speed?.ok ? speed.age : null, gust?.ok ? gust.age : null].filter((a): a is number => a !== null);
+  const wind = plausibleWind(speed?.ok ? s.windSpeed : null, gust?.ok ? s.windGust : null);
+  const windSpeed = wind.windSpeed;
+  const windGust = wind.windGust;
+  const ages = [windSpeed != null ? speed?.age : null, windGust != null ? gust?.age : null].filter((a): a is number => a !== null);
   return {
     ...s,
     windSpeed,
@@ -150,7 +152,7 @@ function eligibleForHeadline(s: ExtremeStation): Eligible {
     windAge: ages.length > 0 ? Math.max(...ages) : (s.ageMinutes ?? null),
     tempAge: temp?.age ?? s.ageMinutes ?? null,
     chillAge: reportedChill?.age ?? s.ageMinutes ?? null,
-    windAt: oldest([speed?.ok ? speed.at : null, gust?.ok ? gust.at : null]) ?? s.observedAt ?? null,
+    windAt: oldest([windSpeed != null ? speed?.at ?? null : null, windGust != null ? gust?.at ?? null : null]) ?? s.observedAt ?? null,
     tempAt: temp?.at ?? s.observedAt ?? null,
     chillAt: reportedChill?.at ?? s.observedAt ?? null,
   };

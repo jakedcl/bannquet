@@ -1,6 +1,7 @@
 import { XMLParser } from 'fast-xml-parser';
 import { parseNwsStation } from './nws';
 import { type ParsedStation, type StationDetail, type StationField, cToF, humanize, metersToMiles, numberOrNull, round1 } from './types';
+import { omitImplausibleWindFields } from '@/lib/mountain-weather/wind-plausibility';
 
 /**
  * One state road weather station (RWIS) from the New England Compass feed: a single `<ess>` element.
@@ -174,5 +175,7 @@ export function parseCompassStation(essXml: string, options: { observedAt: strin
     }
   }
 
-  return { observedAt: options.observedAt, fields, details, ignored };
+  const wind = omitImplausibleWindFields(fields);
+  return { observedAt: options.observedAt, fields: wind.fields, details, ignored: [...ignored, ...wind.rejected] };
 }
+

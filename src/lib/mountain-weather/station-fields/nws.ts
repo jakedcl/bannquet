@@ -6,6 +6,7 @@ import {
   cToF,
   humanize,
   kmhToMph,
+  knotsToMph,
   metersToMiles,
   mmToIn,
   mpsToMph,
@@ -13,6 +14,7 @@ import {
   paToInHg,
   round1,
 } from './types';
+import { parseMetarWind } from '@/lib/mountain-weather/parse/metar-wind';
 
 const LABELS: Record<string, { label: string; group: FieldGroup; primary?: boolean }> = {
   temperature: { label: 'Air temperature', group: 'temperature', primary: true },
@@ -136,6 +138,42 @@ export function parseNwsStation(observationsText: string, stationMetaText?: stri
     // Anything else the source sends is kept as an "other" reading.
     if (raw !== null && raw !== undefined && raw !== '' && !(Array.isArray(raw) && raw.length === 0)) {
       fields.push({ sourceKey: key, label: humanize(key), group: 'other', value: typeof raw === 'object' ? JSON.stringify(raw) : String(raw), unit: null });
+    }
+  }
+
+  const rawMessage = typeof newest.rawMessage === 'string' ? newest.rawMessage : null;
+  const metar = parseMetarWind(rawMessage);
+  if (metar) {
+    const toMph = (value: number) => (metar.unit === 'MPS' ? mpsToMph(value) : knotsToMph(value));
+    const has = (key: string) => fields.some((f) => f.sourceKey === key);
+    if (!has('windSpeed')) {
+      fields.push({
+        sourceKey: 'windSpeed',
+        label: 'Wind speed',
+        group: 'wind',
+        value: toMph(metar.speed),
+        unit: 'mph',
+        primary: true,
+      });
+    }
+    if (metar.gust != null && !has('windGust')) {
+      fields.push({
+        sourceKey: 'windGust',
+        label: 'Wind gust',
+        group: 'wind',
+        value: toMph(metar.gust),
+        unit: 'mph',
+        primary: true,
+      });
+    }
+    if (metar.directionDeg != null && !has('windDirection')) {
+      fields.push({
+        sourceKey: 'windDirection',
+        label: 'Wind direction',
+        group: 'wind',
+        value: metar.directionDeg,
+        unit: '°',
+      });
     }
   }
 

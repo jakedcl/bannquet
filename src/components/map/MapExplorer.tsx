@@ -67,6 +67,7 @@ import {
   persistMapBaseMode,
   type MapBaseMode,
 } from '@/lib/maps/map-base-mode';
+import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overlay-layout';
 import { MapLayersButton, MapLayersPanelCard } from './MapLayersPanel';
 import { MapNotice, MapOverlayLayout } from './MapOverlayLayout';
 import { MapThreeDButton, MapZoomControls } from './MapZoomControls';
@@ -482,7 +483,7 @@ export function MapExplorer({
       return;
     }
     setHint(window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse');
-    hintTimer.current = setTimeout(() => setHint(null), 5000);
+    hintTimer.current = setTimeout(() => setHint(null), MAP_OVERLAY_AUTO_HIDE_MS + MAP_OVERLAY_FADE_MS);
   };
   // Tilting by hand turns 3D on, with no how-to hint: they clearly know how.
   const onThreeDGesture = useCallback(() => {
@@ -684,28 +685,32 @@ export function MapExplorer({
       ) : null}
       {showFishingNotices ? (
         mapZoom < FISHING_LINE_MIN_ZOOM ? (
-          <MapNotice>
-            {mapZoom < FISHING_POINT_MIN_ZOOM
-              ? 'Zoom in for NY / VT / NH access sites.'
-              : `Zoom in to level ${FISHING_LINE_MIN_ZOOM}+ for regulation lines and stocked waters.`}
-          </MapNotice>
+          mapReady ? (
+            <MapNotice autoHide>
+              {mapZoom < FISHING_POINT_MIN_ZOOM
+                ? 'Zoom in for NY / VT / NH access sites.'
+                : `Zoom in to level ${FISHING_LINE_MIN_ZOOM}+ for regulation lines and stocked waters.`}
+            </MapNotice>
+          ) : null
         ) : isFishingMap ? null : (
           <MapNotice>Layer toggles and counts are in the stack icon.</MapNotice>
         )
       ) : null}
       {showBackcountryNotices ? (
         mapZoom < BACKCOUNTRY_ZOOM_HINT_TRAILS ? (
-          <MapNotice>
-            {mapZoom < BACKCOUNTRY_POINT_MIN_ZOOM
-              ? 'Zoom in to see trail sites and open land.'
-              : `Zoom in to level ${BACKCOUNTRY_ZOOM_HINT_TRAILS}+ for hiking trails.`}
-          </MapNotice>
+          mapReady ? (
+            <MapNotice autoHide>
+              {mapZoom < BACKCOUNTRY_POINT_MIN_ZOOM
+                ? 'Zoom in to see trail sites and open land.'
+                : `Zoom in to level ${BACKCOUNTRY_ZOOM_HINT_TRAILS}+ for hiking trails.`}
+            </MapNotice>
+          ) : null
         ) : isBackcountryMap ? null : (
           <MapNotice>Layer toggles and counts are in the stack icon.</MapNotice>
         )
       ) : null}
       {hint ? (
-        <MapNotice tone="dark">
+        <MapNotice tone="dark" autoHide>
           {hint === 'touch'
             ? 'Drag with two fingers up or down to tilt, twist to rotate, pinch to zoom.'
             : 'Right-click and drag (or Ctrl + drag) to tilt and rotate. Scroll to zoom.'}

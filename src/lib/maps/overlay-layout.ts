@@ -20,6 +20,49 @@ export type OpenPanels = { layers: boolean; legend: boolean };
 
 export const CLOSED_PANELS: OpenPanels = { layers: false, legend: false };
 
+/** Auto-hide delay for zoom/3D hint notices and the compact map credits box. */
+export const MAP_OVERLAY_AUTO_HIDE_MS = 1000;
+
+/** Fade length; matches `--motion` in `src/app/styles/motion.css`. */
+export const MAP_OVERLAY_FADE_MS = 160;
+
+/** Collapse MapLibre's compact attribution to the small (i) button. */
+export function collapseCompactAttribution(el: Element): void {
+  el.classList.remove('maplibregl-compact-show');
+  el.removeAttribute('open');
+}
+
+/**
+ * After `delayMs`, collapse the compact credits box once. A tap on the (i) button
+ * cancels the timer so the box still opens and closes by hand.
+ */
+export function scheduleCompactAttributionCollapse(
+  root: ParentNode,
+  delayMs: number = MAP_OVERLAY_AUTO_HIDE_MS,
+): () => void {
+  const el = root.querySelector('.maplibregl-ctrl-attrib');
+  if (!el) return () => {};
+
+  let cancelled = false;
+  const onUserClick = () => {
+    cancelled = true;
+  };
+  const button = el.querySelector('.maplibregl-ctrl-attrib-button, summary');
+  button?.addEventListener('click', onUserClick);
+
+  const timer = setTimeout(() => {
+    button?.removeEventListener('click', onUserClick);
+    if (!cancelled) collapseCompactAttribution(el);
+  }, delayMs);
+
+  return () => {
+    cancelled = true;
+    clearTimeout(timer);
+    button?.removeEventListener('click', onUserClick);
+  };
+}
+
+
 /**
  * Opening a panel on a phone closes the other one (they share the bottom stack). On desktop they sit in
  * different corners, so both may stay open.

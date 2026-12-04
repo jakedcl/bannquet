@@ -52,3 +52,38 @@ test('a heat index fills feels-like but is not a reported wind chill', () => {
   assert.equal(s.windChillF, 91);
   assert.equal(s.reportedWindChillF, null);
 });
+
+test('MMNV1 271 km/h gust with no sustained wind is treated as missing, not 168 mph', () => {
+  const station: NwsStationLatest = {
+    stationId: 'MMNV1',
+    stationName: 'Mount Mansfield',
+    timestamp: '2026-12-04T02:05:00+00:00',
+    fields: [
+      { key: 'windSpeed', label: 'Wind speed', value: null, unit: 'km/h', qualityControl: 'Z', qcFailed: false },
+      { key: 'windGust', label: 'Wind gust', value: 271.116, unit: 'km/h', qualityControl: 'S', qcFailed: false, observedAt: '2026-12-04T02:05:00+00:00' },
+    ],
+  };
+  const s = stationMeasuredScalars(station, Date.parse('2026-12-04T03:20:00Z'));
+  assert.equal(s.gustMph, null);
+  assert.equal(s.windMph, null);
+  assert.equal(s.fieldObservedAt.windGust, undefined);
+});
+
+test('a backfilled but plausible gust keeps its own time and still counts', () => {
+  const station: NwsStationLatest = {
+    stationId: 'KMWN',
+    stationName: 'Mount Washington',
+    timestamp: '2026-12-04T02:00:00+00:00',
+    fields: [
+      { key: 'temperature', label: 'Temperature', value: -1, unit: '°C', qualityControl: 'V', qcFailed: false, observedAt: '2026-12-04T02:00:00+00:00' },
+      { key: 'windSpeed', label: 'Wind speed', value: 100, unit: 'km/h', qualityControl: 'V', qcFailed: false, observedAt: '2026-12-04T02:00:00+00:00' },
+      { key: 'windGust', label: 'Wind gust', value: 116.64, unit: 'km/h', qualityControl: 'C', qcFailed: false, observedAt: '2026-12-04T01:00:00+00:00' },
+    ],
+  };
+  const s = stationMeasuredScalars(station, Date.parse('2026-12-04T02:10:00Z'));
+  assert.equal(s.windMph, 62);
+  assert.equal(s.gustMph, 72);
+  assert.equal(s.fieldObservedAt.windGust, '2026-12-04T01:00:00+00:00');
+  assert.equal(s.observedAt, '2026-12-04T02:00:00.000Z');
+});
+
