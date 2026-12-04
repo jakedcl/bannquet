@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { CameraThumbPlaceholder, CameraThumbStill } from '@/components/weather/CameraThumbStill';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import { Tag } from '@/components/hub/Button';
@@ -17,19 +18,7 @@ function CameraThumb({ webcam, imageUrl }: { webcam: WebcamDef; imageUrl: string
   return (
     <li className="w-24 shrink-0">
       <a href={webcamPagePath(webcam.id)} className="block no-underline">
-        {imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- operator-hosted still, not Blob/NWS
-          <img
-            src={imageUrl}
-            alt={webcam.name}
-            width={96}
-            height={64}
-            loading="lazy"
-            className="h-16 w-24 well object-cover"
-          />
-        ) : (
-          <span className="flex h-16 w-24 items-center justify-center well bg-surface-sunken" aria-hidden="true" />
-        )}
+        {imageUrl ? <CameraThumbStill src={imageUrl} alt={webcam.name} /> : <CameraThumbPlaceholder />}
         <span className="mt-1 block truncate text-caption text-ink-2">{webcam.name}</span>
       </a>
     </li>

@@ -48,13 +48,15 @@ export function webcamTermsLabel(terms: SourceTerms): string {
   }
 }
 
-/** True when this camera can supply a latest still (NYS Mesonet embed-image cams). */
+/** True when this camera can supply a latest still (config stillUrl or a NYS Mesonet cam). */
 export function webcamMayHaveStillImage(webcam: WebcamDef): boolean {
+  if (webcam.stillUrl) return true;
   return webcam.presentation === 'embed-image' && parseNysmCamSourceId(webcam.sourceId) != null;
 }
 
 /** Latest still URL when the camera has one; otherwise null (use a placeholder). */
 export async function webcamStillImageUrl(webcam: WebcamDef): Promise<string | null> {
+  if (webcam.stillUrl) return webcam.stillUrl;
   const stid = parseNysmCamSourceId(webcam.sourceId);
   if (!stid || webcam.presentation !== 'embed-image') return null;
   const media = await readNysmCam(stid);
