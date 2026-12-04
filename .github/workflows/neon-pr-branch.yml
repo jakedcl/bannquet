@@ -1,0 +1,86 @@
+name: Neon branch per PR
+
+# Gives every pull request its own copy of the database (a Neon branch of `preview`),
+# applies the PR's migrations to it, and deletes it when the PR closes.
+# Never touches `main` (production) or the shared `preview` branch itself.
+#
+# Switched off until Jake sets the repo variable NEON_PROJECT_ID and the secret
+# NEON_API_KEY. Steps: docs/ci-and-migrations.md.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+concurrency:
+  group: neon-pr-${{ github.event.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+  NEON_BRANCH: preview/pr-${{ github.event.number }}
+
+jobs:
+  create-and-migrate:
+    name: Create branch and migrate
+    # Skipped when not configured, and for fork PRs (they get no secrets).
+    if: >-
+      github.event.action != 'closed' &&
+      vars.NEON_PROJECT_ID != '' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Branch expiry (safety net if cleanup is ever skipped)
+        run: echo "EXPIRES_AT=$(date -u --date '+14 days' +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
+
+      - name: Create Neon branch from preview
+        id: branch
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          parent_branch: preview
+          branch_name: ${{ env.NEON_BRANCH }}
+          expires_at: ${{ env.EXPIRES_AT }}
+
+      - run: npm ci
+
+      - name: Apply this PR's migrations to the PR branch only
+        env:
+          DATABASE_URL_UNPOOLED: ${{ steps.branch.outputs.db_url }}
+        run: |
+          npm run db:status
+          npm run db:migrate -- --yes
+
+      - name: Summary
+        run: |
+          {
+            echo "### Neon branch \`${{ env.NEON_BRANCH }}\`"
+            echo "Created from \`preview\`, migrations applied. Deleted when this PR closes."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  delete:
+    name: Delete branch
+    if: >-
+      github.event.action == 'closed' &&
+      vars.NEON_PROJECT_ID != '' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete this PR's Neon branch
+        continue-on-error: true  # branch may never have existed
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch: ${{ env.NEON_BRANCH }}

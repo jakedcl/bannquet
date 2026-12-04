@@ -21,8 +21,8 @@ What is done, in progress, next and later, plus the decisions already made: see 
 - **Freshwater fishing dashboard** (`/fishing/freshwater`): shared row model in `src/lib/fishing/fishing-waters.ts`; each state PR adds a `*-waters.ts` loader that maps official GIS/board data into rows with `lat`/`lon` and stable ids. NY uses `ny-waters-dec.ts`; Vermont uses `vt-waters.ts` (same VT ANR layers as the map). No invented values; link-only where the source has no table. See `docs/fishing/DASHBOARDS.md`.
 
 ## Commands
-- `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm test` (tsx --test; new test files must be added to the script list; no network calls — tests that hit live servers are named `*.live.test.ts` and run by hand with `npm run test:live`), `npm run check:ui` (fails on raw colors in components), `npm run shots` (Playwright screenshots; see `docs/internal/ui-system.md`).
-- `npm run db:generate` (SQL from schema). Do **not** run `npm run db:migrate` on production; see `docs/environments.md`.
+- `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm test` (tsx --test over every `src/**/*.test.ts` and `scripts/**/*.test.ts`, so new tests are picked up automatically; no network calls — tests that hit live servers are named `*.live.test.ts` and run by hand with `npm run test:live`), `npm run check:ui` (fails on raw colors in components), `npm run shots` (Playwright screenshots; see `docs/internal/ui-system.md`).
+- `npm run db:generate` (SQL from schema), `npm run db:status` (what is pending), `npm run db:migrate -- --yes` (apply pending; never on production `main`). Flow and CI: `docs/ci-and-migrations.md`.
 
 ## UI
 - Design values live in `src/app/styles/tokens.css`; shared looks in `components.css`. Use `Button`, `Card`, `Notice`, `Tag`, `PageHero` and friends from `src/components/hub`, never raw hex, `retro-*` or arbitrary color classes (`npm run check:ui` enforces it). Where to change what: `docs/internal/ui-system.md`.
@@ -31,7 +31,7 @@ What is done, in progress, next and later, plus the decisions already made: see 
 
 ## Gotchas
 - `DATABASE_URL` is the pooled Neon URL (`-pooler`); `DATABASE_URL_UNPOOLED` is the direct one.
-- **Read `docs/environments.md` before any DB, auth or preview work.** In short: Vercel previews and local dev use the Neon `preview` branch (its own data and auth rows in `neon_auth`), and only production uses `main`. Migrations from 0010 on are applied by hand with `IF NOT EXISTS` SQL. Cloud agents write the SQL file but don't apply it. Test with the standing `bqtester` account on preview only. Blob is still shared with live.
+- **Read `docs/environments.md` before any DB, auth or preview work.** In short: Vercel previews and local dev use the Neon `preview` branch (its own data and auth rows in `neon_auth`), and only production uses `main`. Migrations are versioned in `drizzle/` and applied with `npm run db:migrate`; each PR gets its own Neon branch when that is switched on (`docs/ci-and-migrations.md`). Cloud agents write the SQL file but don't apply it to any shared database. Test with the standing `bqtester` account on preview only. Blob is still shared with live.
 - New sign-ups can read but can't post until approved on `/admin`; invite links skip that. `ADMIN_EMAIL` (comma-separated) are admins.
 - **Edits and deletes:** the author or an admin. Show controls with `canEditOwned`/`canDeleteOwned`; enforce in SQL with `(admin or <owner column> = actor id)`. An edit never changes the owner column. Admins don't edit other people's accounts or settings.
 - Old links redirect in `next.config.ts`: `/trips` and `/trip-reports` to `/posts`, `/trips/new` to `/upload?kind=post`, `/mountain-weather` to `/weather`, `/conditions`, `/weather/conditions`, and `/weather/extremes` to `/weather/stations`, `/weather/credits`, `/weather/sources`, `/fishing/sources` and `/fishing/data-sources` to the tabs of `/sources`, `/weather/maps` to `/weather/radar`, `/fishing/stocking` to `/fishing/freshwater?tab=stocking`, `/hikers/<u>` to `/user/<u>`, `/weather/map` to `/map/weather`, and legacy `/map?…` deep links to the right `/map/<type>` (see `src/lib/maps/legacy-redirects.ts`). Keep those redirects. **`/pins` and `/routes` are public list pages** (not redirects).
@@ -53,7 +53,7 @@ Do exactly the Next ask in that comment. End each turn with a PR comment that us
 
 Never merge. Only Jake says when to merge. Squash-only, and do not add co-author lines. Do not put secrets in comments. If you are blocked or the plan is wrong, comment and stop.
 
-Run lint, typecheck, tests, and build before every push. Keep the work at $0. No new API keys. Map layer toggles (by legend group) are allowed; do not add unrelated product toggles or checkboxes. Never run `db:migrate` on main.
+Run lint, typecheck, tests, and build before every push. Keep the work at $0 with no paid plans (a paid plan needs Jake's approval). Data sources stay free and public: no paid data APIs (no OpenSnow, paid air-quality APIs and the like). Free-tier developer services that need an API key, such as Sentry or an AI model, are allowed (Jake, Dec 3, 2026); keep keys in env vars, never in the repo. Map layer toggles (by legend group) are allowed; do not add unrelated product toggles or checkboxes. Never run `db:migrate` on main.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
