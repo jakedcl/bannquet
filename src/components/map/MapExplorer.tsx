@@ -66,7 +66,10 @@ import {
   persistMapBaseMode,
   type MapBaseMode,
 } from '@/lib/maps/map-base-mode';
-import { MapLayersPanel } from './MapLayersPanel';
+import { MapLayersButton, MapLayersPanelCard } from './MapLayersPanel';
+import { MapNotice, MapOverlayLayout } from './MapOverlayLayout';
+import { MapThreeDButton, MapZoomControls } from './MapZoomControls';
+import { useMapOverlayPanels } from './useMapOverlayPanels';
 import { MapLegend } from './MapLegend';
 import { BackcountryBasemapNote } from './BackcountryBasemapNote';
 import { FishingBasemapNote } from './FishingBasemapNote';
@@ -246,9 +249,15 @@ export function MapExplorer({
       return null;
     }
   }, []);
-  const [layersOpen, setLayersOpen] = useState(false);
+  const requestPeek = useCallback(() => setSnap('peek'), []);
+  const { layersOpen, legendOpen, setLayersOpen, setLegendOpen } = useMapOverlayPanels({
+    mapId: mapProfile,
+    phone: !isDesktop,
+    sheetSnap: snap,
+    onRequestPeek: requestPeek,
+  });
+  const [zoomMap, setZoomMap] = useState<MlMap | null>(null);
   const [mapZoom, setMapZoom] = useState(6.5);
-  const controlsRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const threeDRef = useRef(false);
@@ -415,6 +424,7 @@ export function MapExplorer({
 
   const onExploreMap = useCallback((map: MlMap | null, ready: boolean) => {
     mapRef.current = map;
+    setZoomMap(map);
     setMapReady(ready);
   }, []);
 
@@ -630,36 +640,231 @@ export function MapExplorer({
 
   const scrubOnMap = scrub && cardItem ? { lng: scrub.lng, lat: scrub.lat, color: cardItem.color } : null;
 
+  const phone = !isDesktop;
+
+  const profileSearch = (profile: 'fishing' | 'backcountry') => (
+    <MapProfileHubSearch
+      groups={profile === 'fishing' ? FISHING_MAP_SEARCH_GROUPS : BACKCOUNTRY_MAP_SEARCH_GROUPS}
+      filterItem={profile === 'fishing' ? fishingSearchFilter : backcountrySearchFilter}
+      placeholder={profile === 'fishing' ? 'Search lakes, rivers, coastal waters…' : 'Search shelters, trailheads, trails…'}
+      label={profile === 'fishing' ? 'Search fishing waters' : 'Search backcountry'}
+      emptyStateHint={
+        profile === 'fishing'
+          ? 'Search fishing waters and access by name.'
+          : 'Search lean-tos, trailheads, trails, and public land by name.'
+      }
+      onFlyTo={flyToHubItem}
+      onPicked={phone ? lowerSheet : undefined}
+    />
+  );
+
+  const showFishingNotices = isFishingMap || basemap === 'fishing';
+  const showBackcountryNotices = isBackcountryMap || basemap === 'backcountry';
+  const notices = mapFailed ? null : (
+    <>
+      {!isProfileMap && total === 0 ? <MapNotice>Nothing on the map yet.</MapNotice> : null}
+      {!isProfileMap && total > 0 && items.length === 0 ? <MapNotice>Nothing matches your filters.</MapNotice> : null}
+      {basemap === 'fishing' && !isFishingMap ? (
+        <MapNotice className="hidden max-h-[min(40vh,14rem)] overflow-y-auto md:block">
+          <FishingBasemapNote />
+        </MapNotice>
+      ) : null}
+      {basemap === 'backcountry' && !isBackcountryMap ? (
+        <MapNotice>
+          <BackcountryBasemapNote />
+        </MapNotice>
+      ) : null}
+      {showFishingNotices ? (
+        mapZoom < FISHING_LINE_MIN_ZOOM ? (
+          <MapNotice>
+            {mapZoom < FISHING_POINT_MIN_ZOOM
+              ? 'Zoom in for NY / VT / NH access sites.'
+              : `Zoom in to level ${FISHING_LINE_MIN_ZOOM}+ for regulation lines and stocked waters.`}
+          </MapNotice>
+        ) : isFishingMap ? null : (
+          <MapNotice>Layer toggles and counts are in the stack icon.</MapNotice>
+        )
+      ) : null}
+      {showBackcountryNotices ? (
+        mapZoom < BACKCOUNTRY_ZOOM_HINT_TRAILS ? (
+          <MapNotice>
+            {mapZoom < BACKCOUNTRY_POINT_MIN_ZOOM
+              ? 'Zoom in to see trail sites and open land.'
+              : `Zoom in to level ${BACKCOUNTRY_ZOOM_HINT_TRAILS}+ for hiking trails.`}
+          </MapNotice>
+        ) : isBackcountryMap ? null : (
+          <MapNotice>Layer toggles and counts are in the stack icon.</MapNotice>
+        )
+      ) : null}
+      {hint ? (
+        <MapNotice tone="dark">
+          {hint === 'touch'
+            ? 'Drag with two fingers up or down to tilt, twist to rotate, pinch to zoom.'
+            : 'Right-click and drag (or Ctrl + drag) to tilt and rotate. Scroll to zoom.'}
+        </MapNotice>
+      ) : null}
+    </>
+  );
+
+  const controls = mapFailed ? null : (
+    <>
+      <MapZoomControls map={zoomMap} />
+      <MapLayersButton open={layersOpen} onOpenChange={setLayersOpen} />
+      <MapThreeDButton on={threeD} onToggle={() => changeThreeD(!threeD)} />
+    </>
+  );
+
+  const layersPanel = !mapFailed && layersOpen ? (
+    <MapLayersPanelCard
+      onOpenChange={setLayersOpen}
+      basemap={panelActiveBasemap}
+      onBasemapChange={onPanelBasemapChange}
+      basemapOptions={panelBasemapOptions}
+      sections={layersSections}
+      onLegendToggle={(id) => {
+        if (basemap === 'fishing' && !isFishingMap) {
+          setFishingLegendEnabled((current) => toggleFishingLegend(current, id));
+          return;
+        }
+        if (basemap === 'backcountry' && !isBackcountryMap) {
+          setBackcountryLegendEnabled((current) => toggleBackcountryLegend(current, id));
+        }
+      }}
+      footer={layersFooter}
+    />
+  ) : null;
+
+  const legend = mapFailed ? null : isCommunityMap && communityLegendRows.length > 0 ? (
+    <MapLegend
+      rows={communityLegendRows}
+      title="Legend"
+      ariaLabel="Community map legend"
+      open={legendOpen}
+      onOpenChange={setLegendOpen}
+      onToggle={(id) => {
+        setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id));
+      }}
+    />
+  ) : isFishingMap && fishingLegendRows.length > 0 ? (
+    <MapLegend
+      rows={fishingLegendRows}
+      groups={FISHING_MAP_LEGEND_GROUP_SPECS}
+      title="Legend"
+      ariaLabel="Fishing map legend"
+      notes={<FishingBasemapNote />}
+      open={legendOpen}
+      onOpenChange={setLegendOpen}
+      onToggle={(id) => {
+        setFishingLegendEnabled((current) => toggleFishingLegend(current, id as MapLegendGroupId));
+      }}
+    />
+  ) : isBackcountryMap && backcountryLegendRows.length > 0 ? (
+    <MapLegend
+      rows={backcountryLegendRows}
+      groups={BACKCOUNTRY_MAP_LEGEND_GROUP_SPECS}
+      title="Legend"
+      ariaLabel="Backcountry map legend"
+      notes={<BackcountryBasemapNote />}
+      open={legendOpen}
+      onOpenChange={setLegendOpen}
+      onToggle={(id) => {
+        setBackcountryLegendEnabled((current) => toggleBackcountryLegend(current, id as MapLegendGroupId));
+      }}
+    />
+  ) : null;
+
+  const dock = (
+    <>
+      {canFlyover && replayActive ? (
+        <div className="w-full max-w-xl rounded-panel shadow-panel ring-1 ring-ink/10">
+          <ReplayControls replay={replay} onPlay={startMapReplay} onStop={stopReplay} />
+        </div>
+      ) : null}
+      {pile && pile.length > 1 && !card ? (
+        <PileStrip
+          data={data}
+          members={pile}
+          index={pileIndex}
+          onIndexChange={setPileIndex}
+          onOpen={(member) => select({ ...member, fly: true })}
+          onClose={() => select(null)}
+        />
+      ) : null}
+    </>
+  );
+  const hasDock = Boolean((canFlyover && replayActive) || (pile && pile.length > 1 && !card));
+
+  const sheet = isFishingMap || isBackcountryMap ? (
+    <MapSheet snap={snap} onSnapChange={setSnap} onHeightChange={setPanelHeight} header={null}>
+      <div className="flex h-full min-h-0 flex-col px-2 pb-2 pt-1">
+        {profileSearch(isFishingMap ? 'fishing' : 'backcountry')}
+      </div>
+    </MapSheet>
+  ) : (
+    <MapSheet
+      snap={snap}
+      onSnapChange={setSnap}
+      onHeightChange={setPanelHeight}
+      header={<SearchBar state={filters} onChange={setFilters} onFocus={raiseSheetForSearch} />}
+    >
+      {details ?? listBody}
+    </MapSheet>
+  );
+
+  const mapNode = mapFailed ? (
+    <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+      <p className="text-meta font-bold text-ink">Map unavailable</p>
+      <p className="mt-2 max-w-md text-meta text-ink-2">
+        This browser cannot use WebGL2, so the interactive map did not start. Try another browser or turn on
+        hardware acceleration. The list still works.
+      </p>
+    </div>
+  ) : (
+    <ExploreCanvas
+      data={data}
+      items={canvasItems}
+      lines={canvasShownLines}
+      selection={card}
+      highlight={current}
+      onSelect={select}
+      onPile={openPile}
+      pile={pile}
+      basemap={canvasBasemap}
+      baseMode={baseMode}
+      initialView={mapViewQuery}
+      fishingPlaces={fishingPlaces}
+      fishingParking={fishingParking}
+      threeD={threeD}
+      onThreeDGesture={onThreeDGesture}
+      onUserPan={lowerSheet}
+      onMapError={() => setMapFailed(true)}
+      onMapZoom={setMapZoom}
+      bottomInset={!isDesktop && card && card.kind !== 'photo' ? (replayActive ? 0 : panelHeight) : 0}
+      scrub={replayActive ? null : scrubOnMap}
+      onMap={onExploreMap}
+      replayActive={replayActive}
+      fishingLegendEnabled={fishingLegendEnabled}
+      backcountryLegendEnabled={backcountryLegendEnabled}
+      onFishingLegendCounts={setFishingLegendCounts}
+      onBackcountryLegendCounts={setBackcountryLegendCounts}
+    />
+  );
+
   return (
     <div
       className="hub relative flex h-full w-full overflow-hidden overscroll-none bg-surface-gray"
       data-strip={pile && pile.length > 1 && !card ? 'true' : 'false'}
     >
       {isDesktop ? (
-        isFishingMap ? (
-          <aside aria-label="Fishing map search" className="relative z-20 flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3">
-            <MapProfileHubSearch
-              groups={FISHING_MAP_SEARCH_GROUPS}
-              filterItem={fishingSearchFilter}
-              placeholder="Search lakes, rivers, coastal waters…"
-              label="Search fishing waters"
-              emptyStateHint="Search fishing waters and access by name."
-              onFlyTo={flyToHubItem}
-            />
-          </aside>
-        ) : isBackcountryMap ? (
-          <aside aria-label="Backcountry map search" className="relative z-20 flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3">
-            <MapProfileHubSearch
-              groups={BACKCOUNTRY_MAP_SEARCH_GROUPS}
-              filterItem={backcountrySearchFilter}
-              placeholder="Search shelters, trailheads, trails…"
-              label="Search backcountry"
-              emptyStateHint="Search lean-tos, trailheads, trails, and public land by name."
-              onFlyTo={flyToHubItem}
-            />
+        isProfileMap ? (
+          <aside
+            aria-label={isFishingMap ? 'Fishing map search' : 'Backcountry map search'}
+            className="map-sidebar flex h-full shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3"
+          >
+            {profileSearch(isFishingMap ? 'fishing' : 'backcountry')}
           </aside>
         ) : (
-          <aside aria-label="Map search and results" className="relative z-20 flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface">
+          <aside aria-label="Map search and results" className="map-sidebar flex h-full shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface">
             {cardItem ? null : (
               <div className="flex shrink-0 items-center gap-2 px-4 py-3">
                 <SearchBar state={filters} onChange={setFilters} />
@@ -670,278 +875,20 @@ export function MapExplorer({
         )
       ) : null}
 
-      <div className="relative min-h-0 min-w-0 flex-1">
-        {mapFailed ? (
-          <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-            <p className="text-meta font-bold text-ink">Map unavailable</p>
-            <p className="mt-2 max-w-md text-meta text-ink-2">
-              This browser cannot use WebGL2, so the interactive map did not start. Try another browser or turn on
-              hardware acceleration. The list still works.
-            </p>
-          </div>
-        ) : (
-          <ExploreCanvas
-            data={data}
-            items={canvasItems}
-            lines={canvasShownLines}
-            selection={card}
-            highlight={current}
-            onSelect={select}
-            onPile={openPile}
-            pile={pile}
-            basemap={canvasBasemap}
-            baseMode={baseMode}
-            initialView={mapViewQuery}
-            fishingPlaces={fishingPlaces}
-            fishingParking={fishingParking}
-            threeD={threeD}
-            onThreeDGesture={onThreeDGesture}
-            onUserPan={lowerSheet}
-            onMapError={() => setMapFailed(true)}
-            onMapZoom={setMapZoom}
-            bottomInset={!isDesktop && card && card.kind !== 'photo' ? (replayActive ? 0 : panelHeight) : 0}
-            scrub={replayActive ? null : scrubOnMap}
-            onMap={onExploreMap}
-            replayActive={replayActive}
-            fishingLegendEnabled={fishingLegendEnabled}
-            backcountryLegendEnabled={backcountryLegendEnabled}
-            onFishingLegendCounts={setFishingLegendCounts}
-            onBackcountryLegendCounts={setBackcountryLegendCounts}
-          />
-        )}
-
-        {canFlyover && replayActive ? (
-          <div
-            className="pointer-events-none absolute inset-x-0 z-20 flex justify-center px-2"
-            style={{
-              bottom: isDesktop
-                ? '0.75rem'
-                : `calc(env(safe-area-inset-bottom) + ${replayActive ? 8 : Math.max(panelHeight, 0) + 8}px)`,
-            }}
-          >
-            <div className="pointer-events-auto w-full max-w-xl rounded-panel shadow-panel ring-1 ring-ink/10">
-              <ReplayControls replay={replay} onPlay={startMapReplay} onStop={stopReplay} />
-            </div>
-          </div>
-        ) : null}
-
-        {!mapFailed && isCommunityMap && communityLegendRows.length > 0 ? (
-          <MapLegend
-            rows={communityLegendRows}
-            title="Legend"
-            ariaLabel="Community map legend"
-            onToggle={(id) => {
-              setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id));
-            }}
-          />
-        ) : null}
-
-        {!mapFailed && isFishingMap && fishingLegendRows.length > 0 ? (
-          <MapLegend
-            rows={fishingLegendRows}
-            groups={FISHING_MAP_LEGEND_GROUP_SPECS}
-            title="Legend"
-            ariaLabel="Fishing map legend"
-            notes={<FishingBasemapNote />}
-            onToggle={(id) => {
-              setFishingLegendEnabled((current) => toggleFishingLegend(current, id as MapLegendGroupId));
-            }}
-          />
-        ) : null}
-
-        {!mapFailed && isBackcountryMap && backcountryLegendRows.length > 0 ? (
-          <MapLegend
-            rows={backcountryLegendRows}
-            groups={BACKCOUNTRY_MAP_LEGEND_GROUP_SPECS}
-            title="Legend"
-            ariaLabel="Backcountry map legend"
-            notes={<BackcountryBasemapNote />}
-            onToggle={(id) => {
-              setBackcountryLegendEnabled((current) => toggleBackcountryLegend(current, id as MapLegendGroupId));
-            }}
-          />
-        ) : null}
-
-        {mapFailed ? null : (
-          <MapLayersPanel
-            open={layersOpen}
-            onOpenChange={setLayersOpen}
-            anchorRef={controlsRef}
-            basemap={panelActiveBasemap}
-            onBasemapChange={onPanelBasemapChange}
-            basemapOptions={panelBasemapOptions}
-            sections={layersSections}
-            onLegendToggle={(id) => {
-              if (basemap === 'fishing' && !isFishingMap) {
-                setFishingLegendEnabled((current) => toggleFishingLegend(current, id));
-                return;
-              }
-              if (basemap === 'backcountry' && !isBackcountryMap) {
-                setBackcountryLegendEnabled((current) => toggleBackcountryLegend(current, id));
-              }
-            }}
-            footer={layersFooter}
-            trailingControls={(
-              <button
-                type="button"
-                aria-pressed={threeD}
-                aria-label={threeD ? 'Switch to flat map' : 'Switch to 3D terrain'}
-                onClick={() => changeThreeD(!threeD)}
-                className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-sm font-bold ${threeD ? 'btn-green' : 'text-ink'}`}
-              >
-                3D
-              </button>
-            )}
-          />
-        )}
-
-        {!mapFailed &&
-        (basemap === 'fishing' || basemap === 'backcountry' || total === 0 || (total > 0 && items.length === 0)) ? (
-          <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[min(calc(100%-7rem),18.5rem)] flex-col gap-1.5 md:max-w-sm">
-            {total === 0 ? (
-              <p className="rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
-                Nothing on the map yet.
-              </p>
-            ) : null}
-            {total > 0 && items.length === 0 ? (
-              <p className="rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
-                Nothing matches your filters.
-              </p>
-            ) : null}
-            {basemap === 'fishing' && !isFishingMap ? (
-              <div className="pointer-events-auto hidden max-h-[min(40vh,14rem)] overflow-y-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel md:block">
-                <FishingBasemapNote />
-              </div>
-            ) : null}
-            {basemap === 'backcountry' && !isBackcountryMap ? (
-              <div className="pointer-events-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel">
-                <BackcountryBasemapNote />
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-
-        {!mapFailed && (isFishingMap || basemap === 'fishing') ? (
-          <div
-            className="pointer-events-none absolute left-3 z-10 flex max-w-[12.5rem] flex-col gap-1.5"
-            style={{
-              bottom: isDesktop
-                ? '2.75rem'
-                : `calc(env(safe-area-inset-bottom) + ${Math.max(panelHeight, 0) + 52}px)`,
-            }}
-          >
-            {mapZoom < FISHING_LINE_MIN_ZOOM ? (
-              <p
-                role="status"
-                className="ui-panel rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel"
-              >
-                {mapZoom < FISHING_POINT_MIN_ZOOM
-                  ? 'Zoom in for NY / VT / NH access sites.'
-                  : `Zoom in to level ${FISHING_LINE_MIN_ZOOM}+ for regulation lines and stocked waters.`}
-              </p>
-            ) : isFishingMap ? null : (
-              <p className="ui-panel rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel">
-                Layer toggles and counts are in the stack icon.
-              </p>
-            )}
-          </div>
-        ) : null}
-
-        {!mapFailed && (isBackcountryMap || basemap === 'backcountry') ? (
-          <div
-            className="pointer-events-none absolute left-3 z-10 flex max-w-[12.5rem] flex-col gap-1.5"
-            style={{
-              bottom: isDesktop
-                ? '2.75rem'
-                : `calc(env(safe-area-inset-bottom) + ${Math.max(panelHeight, 0) + 52}px)`,
-            }}
-          >
-            {mapZoom < BACKCOUNTRY_ZOOM_HINT_TRAILS ? (
-              <p
-                role="status"
-                className="ui-panel rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel"
-              >
-                {mapZoom < BACKCOUNTRY_POINT_MIN_ZOOM
-                  ? 'Zoom in to see trail sites and open land.'
-                  : `Zoom in to level ${BACKCOUNTRY_ZOOM_HINT_TRAILS}+ for hiking trails.`}
-              </p>
-            ) : isBackcountryMap ? null : (
-              <p className="ui-panel rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel">
-                Layer toggles and counts are in the stack icon.
-              </p>
-            )}
-          </div>
-        ) : null}
-
-        {hint ? (
-          <div role="status" className="explore-hint pointer-events-none absolute inset-x-0 bottom-[calc(108px+env(safe-area-inset-bottom))] z-10 flex justify-center px-14 md:bottom-16">
-            <p className="max-w-[340px] rounded-panel bg-ink/85 px-4 py-2.5 text-center text-caption text-on-dark shadow-panel backdrop-blur-md">
-              {hint === 'touch'
-                ? 'Drag with two fingers up or down to tilt, twist to rotate, pinch to zoom.'
-                : 'Right-click and drag (or Ctrl + drag) to tilt and rotate. Scroll to zoom.'}
-            </p>
-          </div>
-        ) : null}
-
-        {pile && pile.length > 1 && !card ? (
-          <PileStrip
-            data={data}
-            members={pile}
-            index={pileIndex}
-            onIndexChange={setPileIndex}
-            onOpen={(member) => select({ ...member, fly: true })}
-            onClose={() => select(null)}
-            bottomOffset={isDesktop ? 0 : panelHeight}
-          />
-        ) : null}
+      <div className="min-h-0 min-w-0 flex-1">
+        <MapOverlayLayout
+          phone={phone}
+          map={mapNode}
+          notices={notices}
+          controls={controls}
+          layersPanel={layersPanel}
+          legend={legend}
+          dock={hasDock ? dock : null}
+          sheet={sheet}
+          sheetHeight={panelHeight}
+          sheetSnap={snap}
+        />
       </div>
-
-      {isDesktop ? null : isFishingMap ? (
-        <MapSheet
-          snap={snap}
-          onSnapChange={setSnap}
-          onHeightChange={setPanelHeight}
-          header={null}
-        >
-          <div className="flex h-full min-h-0 flex-col px-2 pb-2 pt-1">
-            <MapProfileHubSearch
-              groups={FISHING_MAP_SEARCH_GROUPS}
-              filterItem={fishingSearchFilter}
-              placeholder="Search lakes, rivers, coastal waters…"
-              label="Search fishing waters"
-              emptyStateHint="Search fishing waters and access by name."
-              onFlyTo={flyToHubItem}
-            />
-          </div>
-        </MapSheet>
-      ) : isBackcountryMap ? (
-        <MapSheet
-          snap={snap}
-          onSnapChange={setSnap}
-          onHeightChange={setPanelHeight}
-          header={null}
-        >
-          <div className="flex h-full min-h-0 flex-col px-2 pb-2 pt-1">
-            <MapProfileHubSearch
-              groups={BACKCOUNTRY_MAP_SEARCH_GROUPS}
-              filterItem={backcountrySearchFilter}
-              placeholder="Search shelters, trailheads, trails…"
-              label="Search backcountry"
-              emptyStateHint="Search lean-tos, trailheads, trails, and public land by name."
-              onFlyTo={flyToHubItem}
-            />
-          </div>
-        </MapSheet>
-      ) : (
-        <MapSheet
-          snap={snap}
-          onSnapChange={setSnap}
-          onHeightChange={setPanelHeight}
-          header={<SearchBar state={filters} onChange={setFilters} onFocus={raiseSheetForSearch} />}
-        >
-          {details ?? listBody}
-        </MapSheet>
-      )}
     </div>
   );
 }

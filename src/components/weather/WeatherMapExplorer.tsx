@@ -3,7 +3,13 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MapLegend } from '@/components/map/MapLegend';
-import { MapLayersPanel } from '@/components/map/MapLayersPanel';
+import { MapLayersButton, MapLayersPanelCard } from '@/components/map/MapLayersPanel';
+import { MapOverlayLayout } from '@/components/map/MapOverlayLayout';
+import { MapSheet } from '@/components/map/MapSheet';
+import { MapThreeDButton, MapZoomControls } from '@/components/map/MapZoomControls';
+import { useMapOverlayPanels } from '@/components/map/useMapOverlayPanels';
+import type { SnapName } from '@/lib/sheet-snap';
+import type { Map as MlMap } from 'maplibre-gl';
 import { MapProfileHubSearch } from '@/components/map/MapProfileHubSearch';
 import { WeatherBasemapNote } from '@/components/map/WeatherBasemapNote';
 import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/map';
@@ -55,7 +61,16 @@ export function WeatherMapExplorer({
   const [basemap, setBasemap] = useState<MapBaseMode>(() =>
     typeof window === 'undefined' ? 'topo' : loadMapBaseMode(),
   );
-  const [layersOpen, setLayersOpen] = useState(false);
+  const [snap, setSnap] = useState<SnapName>('peek');
+  const [sheetHeight, setSheetHeight] = useState(0);
+  const lowerSheet = useCallback(() => setSnap('peek'), []);
+  const { layersOpen, legendOpen, setLayersOpen, setLegendOpen } = useMapOverlayPanels({
+    mapId: WEATHER_MAP_LEGEND_ID,
+    phone: !isDesktop,
+    sheetSnap: snap,
+    onRequestPeek: lowerSheet,
+  });
+  const [zoomMap, setZoomMap] = useState<MlMap | null>(null);
   const [threeD, setThreeD] = useState(false);
   const [enabled, setEnabled] = useState<Set<MapLegendGroupId>>(() => defaultWeatherLegendEnabled(staticObjects));
   const [legendHydrated, setLegendHydrated] = useState(false);
@@ -65,7 +80,6 @@ export function WeatherMapExplorer({
   const [layerErrors, setLayerErrors] = useState<Map<MapLegendGroupId, string>>(new Map());
   const [mapFailed, setMapFailed] = useState(false);
   const [focus, setFocus] = useState<{ key: string; seq: number } | null>(null);
-  const controlsRef = useRef<HTMLDivElement | null>(null);
   const loadedLazy = useRef<Set<MapLegendGroupId>>(new Set());
 
   const allObjects = useMemo(() => [...staticObjects, ...dynamicObjects], [staticObjects, dynamicObjects]);
@@ -176,85 +190,92 @@ export function WeatherMapExplorer({
       label="Search the weather map"
       emptyStateHint="Search mountain places, stations, and webcams on this map."
       onFlyTo={onFlyToHubItem}
+      onPicked={isDesktop ? undefined : lowerSheet}
+    />
+  );
+
+  const loadErrors = layerErrors.size > 0 ? (
+    <p className="px-2 pb-1 text-caption text-ink-2">
+      {[...layerErrors.entries()].map(([id, msg]) => `${id}: ${msg}`).join(' ')}
+    </p>
+  ) : null;
+
+  const mapNode = mapFailed ? (
+    <div className="flex h-full items-center justify-center p-6 text-center text-meta text-ink-2">
+      Map unavailable in this browser.
+    </div>
+  ) : (
+    <WeatherMapCanvas
+      key={basemap}
+      objects={allObjects}
+      enabled={enabled}
+      geoLayers={geoLayers}
+      basemap={basemap}
+      focus={focus}
+      threeD={threeD}
+      onMapError={() => setMapFailed(true)}
+      onMap={setZoomMap}
     />
   );
 
   return (
     <div className="hub relative flex h-full w-full overflow-hidden overscroll-none bg-surface-gray">
       {isDesktop ? (
-        <aside aria-label="Weather map search" className="flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3">
+        <aside aria-label="Weather map search" className="map-sidebar flex h-full shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3">
           {searchAside}
         </aside>
       ) : null}
 
-      <div className="relative min-h-0 min-w-0 flex-1">
-        <div ref={controlsRef} className="pointer-events-none absolute right-3 top-3 z-10 h-0 w-0" aria-hidden />
-        {mapFailed ? (
-          <div className="flex h-full items-center justify-center p-6 text-center text-meta text-ink-2">
-            Map unavailable in this browser.
-          </div>
-        ) : (
-          <WeatherMapCanvas
-            key={basemap}
-            objects={allObjects}
-            enabled={enabled}
-            geoLayers={geoLayers}
-            basemap={basemap}
-            focus={focus}
-            threeD={threeD}
-            onMapError={() => setMapFailed(true)}
-          />
-        )}
-
-        {!mapFailed && legendRows.length > 0 ? (
-          <MapLegend
-            rows={legendRows}
-            groups={WEATHER_MAP_LEGEND_GROUP_SPECS}
-            title="Legend"
-            ariaLabel="Weather map legend"
-            notes={<WeatherBasemapNote />}
-            extraControls={<WeatherMapRadarControls />}
-            onToggle={onLegendToggle}
-          />
-        ) : null}
-
-        {!mapFailed ? (
-          <MapLayersPanel
-            open={layersOpen}
-            onOpenChange={setLayersOpen}
-            anchorRef={controlsRef}
-            basemap={basemap}
-            onBasemapChange={setBasemapPersist}
-            basemapOptions={GROUP_MAP_BASEMAPS}
-            sections={[]}
-            onLegendToggle={onLegendToggle}
-            loadingIds={loadingLayers}
-            footer={
-              layerErrors.size > 0 ? (
-                <p className="px-2 pb-1 text-caption text-ink-2">
-                  {[...layerErrors.entries()].map(([id, msg]) => `${id}: ${msg}`).join(' ')}
-                </p>
-              ) : null
-            }
-            trailingControls={(
-              <button
-                type="button"
-                aria-pressed={threeD}
-                aria-label={threeD ? 'Switch to flat map' : 'Switch to 3D terrain'}
-                onClick={() => setThreeD((current) => !current)}
-                className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-sm font-bold ${threeD ? 'btn-green' : 'text-ink'}`}
-              >
-                3D
-              </button>
-            )}
-          />
-        ) : null}
-
-        {!isDesktop && !mapFailed ? (
-          <div className="absolute inset-x-0 bottom-0 z-20 max-h-[45%] rounded-t-panel border-t border-hairline bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-panel">
-            {searchAside}
-          </div>
-        ) : null}
+      <div className="min-h-0 min-w-0 flex-1">
+        <MapOverlayLayout
+          phone={!isDesktop}
+          map={mapNode}
+          controls={
+            mapFailed ? null : (
+              <>
+                <MapZoomControls map={zoomMap} />
+                <MapLayersButton open={layersOpen} onOpenChange={setLayersOpen} />
+                <MapThreeDButton on={threeD} onToggle={() => setThreeD((current) => !current)} />
+              </>
+            )
+          }
+          layersPanel={
+            !mapFailed && layersOpen ? (
+              <MapLayersPanelCard
+                onOpenChange={setLayersOpen}
+                basemap={basemap}
+                onBasemapChange={setBasemapPersist}
+                basemapOptions={GROUP_MAP_BASEMAPS}
+                sections={[]}
+                onLegendToggle={onLegendToggle}
+                loadingIds={loadingLayers}
+                footer={loadErrors}
+              />
+            ) : null
+          }
+          legend={
+            !mapFailed && legendRows.length > 0 ? (
+              <MapLegend
+                rows={legendRows}
+                groups={WEATHER_MAP_LEGEND_GROUP_SPECS}
+                title="Legend"
+                ariaLabel="Weather map legend"
+                notes={<WeatherBasemapNote />}
+                extraControls={<WeatherMapRadarControls />}
+                open={legendOpen}
+                onOpenChange={setLegendOpen}
+                onToggle={onLegendToggle}
+              />
+            ) : null
+          }
+          sheet={
+            <MapSheet snap={snap} onSnapChange={setSnap} onHeightChange={setSheetHeight} header={null}>
+              <div className="flex h-full min-h-0 flex-col px-2 pb-2 pt-1">{searchAside}</div>
+            </MapSheet>
+          }
+          sheetHeight={sheetHeight}
+          sheetSnap={snap}
+        />
       </div>
     </div>
   );

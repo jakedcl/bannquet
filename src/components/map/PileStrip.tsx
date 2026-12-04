@@ -8,15 +8,13 @@ import { formatTripDate } from '@/lib/utils';
 type Member = { kind: ItemKind; id: string };
 
 /** Swipeable cards for the photos, pins and routes stacked at one spot on the map ("2 of 6"). */
-export function PileStrip({ data, members, index, onIndexChange, onOpen, onClose, bottomOffset = 0 }: {
+export function PileStrip({ data, members, index, onIndexChange, onOpen, onClose }: {
   data: ExploreData;
   members: Member[];
   index: number;
   onIndexChange: (index: number) => void;
   onOpen: (member: Member) => void;
   onClose: () => void;
-  /** Room to leave under the strip for a sheet covering the bottom of the map (phones). */
-  bottomOffset?: number;
 }) {
   const scroller = useRef<HTMLDivElement | null>(null);
   const latest = useRef({ index, count: members.length, onClose });
@@ -54,10 +52,7 @@ export function PileStrip({ data, members, index, onIndexChange, onOpen, onClose
   };
 
   return (
-    <div
-      className="explore-strip pointer-events-none absolute inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] z-20 md:bottom-6 md:left-1/2 md:right-auto md:w-[640px] md:-translate-x-1/2"
-      style={bottomOffset > 0 ? { bottom: bottomOffset + 12 } : undefined}
-    >
+    <div className="explore-strip pointer-events-none w-full md:w-[640px]">
       <div className="mb-2 flex justify-center">
         <button
           type="button"
