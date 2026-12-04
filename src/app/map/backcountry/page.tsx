@@ -3,6 +3,7 @@ import { selectionFromParams } from '@/lib/map-explore';
 import { normalizeBasemap } from '@/lib/map';
 import { isMapBaseMode } from '@/lib/maps/map-base-mode';
 import { mapPageTitle } from '@/lib/maps/map-types';
+import { mapViewFromRecord } from '@/lib/map-view';
 
 export const metadata = { title: mapPageTitle('backcountry') };
 
@@ -17,10 +18,14 @@ export default async function BackcountryMapPage({
     pin?: string;
     photo?: string;
     basemap?: string;
+    lat?: string;
+    lng?: string;
+    zoom?: string;
   }>;
 }) {
   const params = await searchParams;
   const initialSelection = selectionFromParams(params);
+  const initialView = mapViewFromRecord(params);
   const basemapParam = normalizeBasemap(params.basemap);
   const initialBasemap = basemapParam && isMapBaseMode(basemapParam) ? basemapParam : null;
 
@@ -29,6 +34,7 @@ export default async function BackcountryMapPage({
       <MapPageClient
         initialSelection={initialSelection}
         initialBasemap={initialBasemap}
+        initialView={initialView}
         mapProfile="backcountry"
       />
     </div>

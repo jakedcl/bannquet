@@ -11,6 +11,7 @@ import {
   TERRAIN_ATTRIBUTION,
   type BasemapId,
 } from '@/lib/map';
+import { jumpToMapView } from '@/lib/map-view';
 import {
   WEATHER_MAP_AVALANCHE_FILL,
   WEATHER_MAP_AVALANCHE_LINE,
@@ -146,8 +147,10 @@ export function WeatherMapCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const popupRef = useRef<Popup | null>(null);
-  // Read once at mount so a later parent render cannot rebuild the map.
   const initialViewRef = useRef(initialView);
+  useEffect(() => {
+    initialViewRef.current = initialView;
+  }, [initialView]);
   // The parent passes an inline callback; keep it out of the effect deps so a parent
   // re-render never tears down and rebuilds the map.
   const onMapErrorRef = useRef(onMapError);
@@ -282,7 +285,7 @@ export function WeatherMapCanvas({
       });
       const view = initialViewRef.current;
       if (view) {
-        map.jumpTo({ center: [view.lng, view.lat], zoom: view.zoom });
+        jumpToMapView(map, view);
       } else {
         map.fitBounds(
           new LngLatBounds([NORTHEAST_VIEW_BOUNDS[0], NORTHEAST_VIEW_BOUNDS[1]], [NORTHEAST_VIEW_BOUNDS[2], NORTHEAST_VIEW_BOUNDS[3]]),
@@ -302,6 +305,12 @@ export function WeatherMapCanvas({
     // threeD is applied in a separate effect after the map exists.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- basemap remount only
   }, [basemap]);
+
+  useEffect(() => {
+    const map = readyMap;
+    if (!map || !initialView) return;
+    jumpToMapView(map, initialView);
+  }, [readyMap, initialView]);
 
   useEffect(() => {
     const map = readyMap;

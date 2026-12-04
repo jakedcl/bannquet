@@ -2,15 +2,55 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Map as MlMap } from 'maplibre-gl';
 import { NORTHEAST_VIEW_BOUNDS, OPENFREEMAP_ATTRIBUTION, mapCreditLine, pointInUsgsBounds } from './map';
-import { fitNortheastHomeView, mapViewFromSearchParams } from './map-view';
+import { PLACE_DEEP_LINK_ZOOM, fitNortheastHomeView, jumpToMapView, mapViewFromRecord, mapViewFromSearchParams } from './map-view';
 
-test('mapViewFromSearchParams ignores absent lng/lat/zoom query keys', () => {
+test('mapViewFromSearchParams ignores absent lng/lat query keys', () => {
   assert.equal(mapViewFromSearchParams(new URLSearchParams()), null);
-  assert.equal(mapViewFromSearchParams(new URLSearchParams('lng=-73.9&lat=44.1')), null);
+  assert.equal(mapViewFromSearchParams(new URLSearchParams('lng=-73.9')), null);
+  assert.equal(mapViewFromSearchParams(new URLSearchParams('lat=44.1')), null);
+  assert.deepEqual(
+    mapViewFromSearchParams(new URLSearchParams('lng=-73.9&lat=44.1')),
+    { lng: -73.9, lat: 44.1, zoom: PLACE_DEEP_LINK_ZOOM },
+  );
   assert.deepEqual(
     mapViewFromSearchParams(new URLSearchParams('lng=-73.9&lat=44.1&zoom=8')),
     { lng: -73.9, lat: 44.1, zoom: 8 },
   );
+});
+
+test('mapViewFromRecord reads Next.js searchParams and ignores swapped-looking values that are non-numeric', () => {
+  assert.deepEqual(
+    mapViewFromRecord({ lng: '-73.923784', lat: '44.112857', zoom: '11.5' }),
+    { lng: -73.923784, lat: 44.112857, zoom: 11.5 },
+  );
+  assert.deepEqual(
+    mapViewFromRecord({ lng: ['-74.1261469'], lat: ['40.5436508'] }),
+    { lng: -74.1261469, lat: 40.5436508, zoom: PLACE_DEEP_LINK_ZOOM },
+  );
+  assert.equal(mapViewFromRecord({}), null);
+});
+
+test('jumpToMapView uses lng, then lat, so the pair is not swapped', () => {
+  let center: [number, number] | null = null;
+  let zoom: number | null = null;
+  jumpToMapView(
+    {
+      jumpTo(opts: { center: [number, number]; zoom: number }) {
+        center = opts.center;
+        zoom = opts.zoom;
+      },
+    } as never,
+    { lng: -73.923784, lat: 44.112857, zoom: 11.5 },
+  );
+  assert.deepEqual(center, [-73.923784, 44.112857]);
+  assert.equal(zoom, 11.5);
+});
+
+test('place deep-link zoom is about 10 miles across a 390px phone at Northeast latitudes', () => {
+  const metersPerPx = (156543.03392 * Math.cos((44 * Math.PI) / 180)) / 2 ** PLACE_DEEP_LINK_ZOOM;
+  const milesAcross = (390 * metersPerPx) / 1609.344;
+  assert.ok(milesAcross > 8 && milesAcross < 12, `got ${milesAcross.toFixed(2)} miles across`);
+  assert.equal(PLACE_DEEP_LINK_ZOOM, 11.5);
 });
 
 test('mapViewFromSearchParams ignores non-numeric or non-finite values', () => {

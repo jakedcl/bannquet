@@ -33,15 +33,15 @@ test('isPreviewLatLng rejects missing or out-of-range values', () => {
 test('pagePreviewHref builds the locked deep links and skips bad coords', () => {
   assert.equal(
     pagePreviewHref({ mapId: 'community', lat: 44.112857, lng: -73.923784 }),
-    '/map/community?lng=-73.923784&lat=44.112857&zoom=12',
+    '/map/community?lng=-73.923784&lat=44.112857&zoom=11.5',
   );
   assert.equal(
     pagePreviewHref({ mapId: 'weather', lat: 44.26, lng: -73.98 }),
-    '/map/weather?lng=-73.98&lat=44.26&zoom=12',
+    '/map/weather?lng=-73.98&lat=44.26&zoom=11.5',
   );
   assert.equal(
     pagePreviewHref({ mapId: 'fishing', lat: 40.5436508, lng: -74.1261469 }),
-    '/map/fishing?lng=-74.1261469&lat=40.5436508&zoom=13',
+    '/map/fishing?lng=-74.1261469&lat=40.5436508&zoom=11.5',
   );
   assert.equal(
     pagePreviewHref({
@@ -50,7 +50,7 @@ test('pagePreviewHref builds the locked deep links and skips bad coords', () => 
       lng: -73.9,
       selection: { kind: 'photo', id: 'abc' },
     }),
-    '/map/community?lng=-73.9&lat=44.1&zoom=12&photo=abc',
+    '/map/community?lng=-73.9&lat=44.1&zoom=11.5&photo=abc',
   );
   assert.equal(
     pagePreviewHref({
@@ -59,7 +59,7 @@ test('pagePreviewHref builds the locked deep links and skips bad coords', () => 
       lng: -73.9,
       selection: { kind: 'pin', id: 'pin-1' },
     }),
-    '/map/community?lng=-73.9&lat=44.1&zoom=12&pin=pin-1',
+    '/map/community?lng=-73.9&lat=44.1&zoom=11.5&pin=pin-1',
   );
   assert.equal(
     pagePreviewHref({
@@ -68,11 +68,12 @@ test('pagePreviewHref builds the locked deep links and skips bad coords', () => 
       lng: -73.9,
       selection: { kind: 'track', id: 'route-1' },
     }),
-    '/map/community?lng=-73.9&lat=44.1&zoom=12&track=route-1',
+    '/map/community?lng=-73.9&lat=44.1&zoom=11.5&track=route-1',
   );
   assert.equal(pagePreviewHref({ mapId: 'weather', lat: Number.NaN, lng: -73.98 }), null);
-  assert.equal(defaultPreviewZoom('community'), 12);
-  assert.equal(defaultPreviewZoom('fishing'), 13);
+  assert.equal(defaultPreviewZoom('community'), 11.5);
+  assert.equal(defaultPreviewZoom('fishing'), 11.5);
+  assert.equal(defaultPreviewZoom('weather'), 11.5);
 });
 
 test('pagePreviewHref never points at the backcountry map', () => {

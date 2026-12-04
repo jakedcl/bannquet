@@ -1,4 +1,5 @@
 import { USA_TOPO_TILE_MAX_ZOOM, USA_TOPO_TILES } from '@/lib/map';
+import { PLACE_DEEP_LINK_ZOOM } from '@/lib/map-view';
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
 import { weatherMapObjectsFromConfig } from '@/lib/map-object/weather';
 import { pointFromGeometry } from '@/lib/map-object/location';
@@ -15,9 +16,9 @@ export type PagePreviewPin = { id: string; lat: number; lng: number };
 export type PagePreviewLine = { id: string; coordinates: [number, number][] };
 
 export const PAGE_PREVIEW_ZOOM: Record<PagePreviewMapId, number> = {
-  community: 12,
-  weather: 12,
-  fishing: 13,
+  community: PLACE_DEEP_LINK_ZOOM,
+  weather: PLACE_DEEP_LINK_ZOOM,
+  fishing: PLACE_DEEP_LINK_ZOOM,
 };
 
 export const PAGE_PREVIEW_WIDTH = 176;

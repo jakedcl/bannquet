@@ -6,6 +6,7 @@ import type { ParkingArea } from '@/lib/fishing/pfr';
 import type { Selection } from '@/lib/map-explore';
 import type { MapFeatureCollection } from '@/lib/posts';
 import type { BasemapId } from '@/lib/map';
+import type { MapView } from '@/lib/map-view';
 import type { MapExplorerProfile } from '@/lib/maps/map-types';
 import { MapExplorer } from './MapExplorer';
 
@@ -21,10 +22,12 @@ type Payload = {
 export function MapExplorerLoader({
   initialSelection,
   initialBasemap = null,
+  initialView = null,
   mapProfile = 'community',
 }: {
   initialSelection: Selection | null;
   initialBasemap?: BasemapId | null;
+  initialView?: MapView | null;
   mapProfile?: MapExplorerProfile;
 }) {
   const [payload, setPayload] = useState<Payload | null>(null);
@@ -67,6 +70,7 @@ export function MapExplorerLoader({
       lines={payload.lines}
       initialSelection={initialSelection}
       initialBasemap={initialBasemap}
+      initialView={initialView}
       mapProfile={mapProfile}
       fishingPlaces={payload.fishingPlaces}
       fishingParking={payload.fishingParking}

@@ -1,17 +1,52 @@
 import type { FitBoundsOptions, Map as MlMap } from 'maplibre-gl';
 import { NORTHEAST_VIEW_BOUNDS } from './map';
 
-/** Deep-link camera from `?lng=&lat=&zoom=`; missing params are ignored (not 0,0). */
-export function mapViewFromSearchParams(params: URLSearchParams): { lng: number; lat: number; zoom: number } | null {
+export type MapView = { lng: number; lat: number; zoom: number };
+
+/**
+ * Zoom that shows about 10 miles across a 390px phone at Northeast latitudes
+ * (about a 5-mile radius). At lat 44°, 156543 * cos(44°) / 2^11.5 ≈ 38.9 m/px,
+ * so 390px is about 9.4 miles across.
+ */
+export const PLACE_DEEP_LINK_ZOOM = 11.5;
+
+function firstSearchParam(value?: string | string[]): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
+/** Deep-link camera from `?lng=&lat=&zoom=`. Zoom defaults to PLACE_DEEP_LINK_ZOOM when only lng/lat are set. */
+export function mapViewFromSearchParams(params: URLSearchParams): MapView | null {
   const lngRaw = params.get('lng');
   const latRaw = params.get('lat');
-  const zoomRaw = params.get('zoom');
-  if (lngRaw == null || latRaw == null || zoomRaw == null) return null;
+  if (lngRaw == null || latRaw == null) return null;
   const lng = Number(lngRaw);
   const lat = Number(latRaw);
-  const zoom = Number(zoomRaw);
-  if (!Number.isFinite(lng) || !Number.isFinite(lat) || !Number.isFinite(zoom)) return null;
+  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return null;
+  const zoomRaw = params.get('zoom');
+  const zoom = zoomRaw == null || zoomRaw === '' ? PLACE_DEEP_LINK_ZOOM : Number(zoomRaw);
+  if (!Number.isFinite(zoom)) return null;
   return { lng, lat, zoom };
+}
+
+/** Same as mapViewFromSearchParams, for Next.js page searchParams records. */
+export function mapViewFromRecord(params: {
+  lat?: string | string[];
+  lng?: string | string[];
+  zoom?: string | string[];
+}): MapView | null {
+  const query = new URLSearchParams();
+  const lng = firstSearchParam(params.lng);
+  const lat = firstSearchParam(params.lat);
+  const zoom = firstSearchParam(params.zoom);
+  if (lng != null) query.set('lng', lng);
+  if (lat != null) query.set('lat', lat);
+  if (zoom != null) query.set('zoom', zoom);
+  return mapViewFromSearchParams(query);
+}
+
+export function jumpToMapView(map: Pick<MlMap, 'jumpTo'>, view: MapView): void {
+  map.jumpTo({ center: [view.lng, view.lat], zoom: view.zoom });
 }
 
 /** Open /map on the Northeast instead of world-fit around distant pins and routes. */
