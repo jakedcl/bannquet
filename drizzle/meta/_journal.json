@@ -127,6 +127,125 @@
       "when": 1792068000000,
       "tag": "0017_sign_in_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1792771828000,
+      "tag": "0018_photo_thumb_url",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1793199072000,
+      "tag": "0019_track_hide_ends",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1793208404000,
+      "tag": "0020_drop_trip_trailhead",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1793806227000,
+      "tag": "0021_drop_unused_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1793806228000,
+      "tag": "0022_simplify_peaks",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794333353000,
+      "tag": "0023_trip_join_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794681896000,
+      "tag": "0024_posts",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794681897000,
+      "tag": "0025_migrate_trips_to_posts",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794681898000,
+      "tag": "0026_drop_trips_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1794681899000,
+      "tag": "0027_drop_gear",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1794681900000,
+      "tag": "0028_post_attachments",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795821744000,
+      "tag": "0029_tomvanz_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795821947000,
+      "tag": "0030_photo_route_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795822203000,
+      "tag": "0031_webhook_deliveries",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795822204000,
+      "tag": "0032_placeholder_skipped_number",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796163351000,
+      "tag": "0033_pins_adk_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796323061000,
+      "tag": "0034_station_latest_readings",
+      "breakpoints": true
     }
   ]
 }
