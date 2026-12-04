@@ -26,7 +26,7 @@ type WeatherStat = {
 
 const isObserver = (stat: WeatherStat) => stat.label.includes('OBSERVER');
 
-/** Four cells: wind, high, low, and one snow report. The observer's report wins; the sensor reading rides along under it. */
+/** Four cells: wind, high, low, and one snow report. The observer's report wins over the sensor reading. */
 function pickCells(stats: WeatherStat[]): WeatherStat[] {
   const observer = stats.find(isObserver);
   return stats.filter((s) => (s.label === 'DEEPEST SNOW' ? !observer : true)).sort((a, b) => order(a) - order(b));
@@ -50,55 +50,28 @@ function splitValue(main: string): [string, string] {
 function StatCell({ stat, index, now }: { stat: WeatherStat; index: number; now: number | null }) {
   const statAge = liveAgeMinutes(stat.observedAt, stat.ageMinutes, now);
   const [num, unit] = splitValue(stat.valueMain ?? stat.value);
+  const rest = [unit, stat.valueNote].filter(Boolean).join(', ');
   const name = stat.stationName ?? stat.location;
-  const meta = [isObserver(stat) ? 'Observer' : null, stat.stationName ? stat.stationKind : null, stat.stationId].filter(Boolean).join(' · ');
-  const sensor = stat.sensorSnow;
-  const chill = stat.lowestWindChill;
-  const edge = index % 2 === 0 ? 'pr-3' : 'border-l border-on-dark/20 pl-3';
+  const edge = index % 2 === 0 ? 'pr-2.5' : 'border-l border-on-dark/20 pl-2.5';
   const row = index >= 2 ? 'border-t border-on-dark/20' : '';
   const body = (
     <>
       <span className="flex items-baseline justify-between gap-2">
-        <span className="caps min-w-0 text-tag text-on-dark/70">{cellLabel(stat)}</span>
+        <span className="caps min-w-0 truncate text-tag text-on-dark/70">{cellLabel(stat)}</span>
         {statAge != null ? (
           <span className="shrink-0 whitespace-nowrap text-tag text-on-dark/70">{agoText(statAge)}</span>
         ) : null}
       </span>
-      <span className="mt-2.5 flex flex-wrap items-baseline gap-1">
-        <span className="text-display font-bold leading-none tabular-nums tracking-tight text-yellow">{num}</span>
-        {unit ? <span className="text-meta font-bold text-on-dark">{unit}</span> : null}
-        {stat.valueNote ? (
-          <span className="ml-auto min-w-0 self-center whitespace-nowrap rounded-full bg-yellow px-1.5 py-0.5 text-tag font-bold text-brand-dark">
-            {stat.valueNote.replace(/^gusts/, 'Gusts')}
-          </span>
-        ) : null}
+      <span className="mt-1 flex flex-wrap items-baseline gap-1">
+        <span className="text-title-lg font-bold leading-none tabular-nums tracking-tight text-yellow">{num}</span>
+        {rest ? <span className="text-meta font-bold text-on-dark">{rest}</span> : null}
       </span>
-      <span className="mt-2.5 block text-meta font-bold leading-snug text-on-dark [overflow-wrap:anywhere]">{name}</span>
-      {meta ? <span className="mt-0.5 block text-caption text-on-dark/70 [overflow-wrap:anywhere]">{meta}</span> : null}
-      {stat.extras?.length || sensor || chill ? (
-        <span className="mt-2 block space-y-0.5 border-t border-dashed border-on-dark/20 pt-1.5 text-caption text-on-dark/85">
-          {stat.extras?.map((x) => <span key={x} className="block">{x}</span>)}
-          {chill ? (
-            <span className="block">
-              Lowest wind chill: <b className="text-yellow">{chill.value}</b> at {chill.stationName} ({chill.stationId})
-              {liveAgeMinutes(chill.observedAt, chill.ageMinutes, now) != null ? (
-                <span className="whitespace-nowrap"> · {agoText(liveAgeMinutes(chill.observedAt, chill.ageMinutes, now)!)}</span>
-              ) : null}
-            </span>
-          ) : null}
-          {sensor ? (
-            <span className="block">
-              Deepest sensor: <b className="text-yellow">{sensor.value}</b> at {sensor.stationName}
-              {liveAgeMinutes(sensor.observedAt, sensor.ageMinutes, now) != null ? (
-                <span className="whitespace-nowrap"> · {agoText(liveAgeMinutes(sensor.observedAt, sensor.ageMinutes, now)!)}</span>
-              ) : null}
-            </span>
-          ) : null}
-        </span>
-      ) : null}
+      <span className="mt-1 block truncate text-meta font-bold leading-snug text-on-dark" title={name}>
+        {name}
+      </span>
     </>
   );
-  const cellClass = `block h-full min-w-0 py-3.5 no-underline transition-colors hover:bg-on-dark/10 active:bg-on-dark/15 ${edge} ${row}`;
+  const cellClass = `block h-full min-w-0 py-2 no-underline transition-colors hover:bg-on-dark/10 active:bg-on-dark/15 ${edge} ${row}`;
   return stat.stationId ? (
     <Link href={stationPagePath(stat.stationId)} className={cellClass}>
       {body}
