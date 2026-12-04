@@ -9,7 +9,7 @@ Bannquet has two live environments. Each one talks to its own Neon database.
 | Auth data (`neon_auth` schema) | main branch | preview branch (separate member accounts) |
 | Vercel auth env | `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` on **production** (see `docs/auth-cutover.md`) | same auth keys on **preview** and **development**, plus `DATABASE_URL` for the preview branch |
 
-Neon project: `hidden-cherry-64820503`. All PR previews share the one `preview` branch.
+Neon project: `hidden-cherry-64820503`. Vercel PR previews share the one `preview` branch. With the per-PR workflow switched on, each PR also gets its own migrated Neon branch (`preview/pr-<n>`).
 
 ## Local development
 - Local dev (`npm run dev` on localhost) uses the **`preview` branch**, never `main`. `vercel env pull` gives you the development values, which point at `preview`.
@@ -28,12 +28,14 @@ Neon project: `hidden-cherry-64820503`. All PR previews share the one `preview` 
 - **Structure (tables, columns) is changed by migrations**, which live in `drizzle/` as SQL files and merge with the code. Each database has to have each migration run on it separately.
 
 ## Migrations (IMPORTANT)
-- Migrations from `0010` on were applied **by hand**. `drizzle.__drizzle_migrations` only records 10 rows, so `npm run db:migrate` / `drizzle-kit migrate` would try to replay 0010+ and fail. **Never run `db:migrate` against `main`.**
+Full flow, CI and the per-PR Neon branch: `docs/ci-and-migrations.md`.
+- Migrations are versioned in `drizzle/` (journal covers all files) and applied with `npm run db:migrate -- --yes`, which only runs files the database has not recorded. `npm run db:status` shows what is pending.
+- `preview` and `main` were migrated by hand from 0010 on, so each needs a **one-time baseline** (`--baseline 0034`, records the files as applied without running them) before the runner touches it. Never run a plain `db:migrate` against `main`.
 - Workflow for a PR that changes the schema:
-  1. `npm run db:generate` to create the SQL file. Edit it so every statement is safe to re-run (`ADD COLUMN IF NOT EXISTS`, `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`).
-  2. Apply that SQL by hand to the `preview` branch, then test on the PR preview.
-  3. At merge time, apply the same SQL by hand to `main` **before** merging, so production never runs code that expects a missing column.
-- Cloud agents: write the migration file, but don't apply it to any database. Say in the PR exactly which SQL needs applying. Jake's assistant applies it.
+  1. `npm run db:generate`, review the SQL, commit the SQL, snapshot and journal.
+  2. The PR's Neon branch (when switched on) gets the migration automatically; otherwise apply it to `preview` with `db:migrate`.
+  3. At merge time the same SQL must reach `main` **before** the code that needs it ships, through the production process Jake approves.
+- Cloud agents: write the migration file, but don't apply it to any shared database. Say in the PR exactly which SQL needs applying.
 
 ## Preview sign-in
 - Self-hosted Better Auth checks `BETTER_AUTH_URL` and optional `BETTER_AUTH_TRUSTED_ORIGINS`. Add each new PR preview host (`bannquet-git-<branch>-dcldev.vercel.app`) to `BETTER_AUTH_TRUSTED_ORIGINS` on preview if sign-in is refused.

@@ -55,8 +55,10 @@ New sign-ups can read the site; posting requires admin approval on `/admin` (inv
 | `npm run typecheck` | TypeScript |
 | `npm test` | Unit tests (tsx) |
 | `npm run db:generate` | SQL from `src/db/schema.ts` |
+| `npm run db:status` | Migrations the target database is missing |
+| `npm run db:migrate -- --yes` | Apply missing migrations (never on production `main`) |
 
-Do not run `npm run db:migrate` against production `main`; migrations from 0010 onward are applied manually per `docs/environments.md`.
+Do not run `npm run db:migrate` against production `main`. Migration flow, CI and per-PR Neon branches: `docs/ci-and-migrations.md`.
 
 ## License
 
