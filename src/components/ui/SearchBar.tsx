@@ -7,12 +7,14 @@ export function SearchBar({
   value,
   onChange,
   onSearch,
+  onFocus,
   placeholder,
   label = 'Search',
 }: {
   value: string;
   onChange: (value: string) => void;
   onSearch?: (value: string) => void;
+  onFocus?: () => void;
   placeholder?: string;
   label?: string;
 }) {
@@ -35,6 +37,7 @@ export function SearchBar({
         enterKeyHint="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onFocus={onFocus}
         placeholder={placeholder}
         className="min-w-0 flex-1"
       />

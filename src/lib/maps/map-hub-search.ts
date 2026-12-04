@@ -118,3 +118,40 @@ export function searchMapHubIndex(
     return [{ group, label: MAP_HUB_SEARCH_GROUP_LABELS[group], items: groupItems }];
   });
 }
+/** Per-map slices of the hub search index. The unscoped hub Find uses every group. */
+export const MAP_HUB_SEARCH_SLICES = {
+  community: COMMUNITY_MAP_SEARCH_GROUPS,
+  fishing: FISHING_MAP_SEARCH_GROUPS,
+  backcountry: BACKCOUNTRY_MAP_SEARCH_GROUPS,
+  weather: WEATHER_MAP_SEARCH_GROUPS,
+} as const;
+
+export type MapHubSearchSlice = keyof typeof MAP_HUB_SEARCH_SLICES;
+
+export const MAP_HUB_SEARCH_CACHE_CONTROL =
+  'public, max-age=600, s-maxage=600, stale-while-revalidate=3600';
+
+export function isMapHubSearchSlice(value: string): value is MapHubSearchSlice {
+  return value in MAP_HUB_SEARCH_SLICES;
+}
+
+/** `null` means the full (hub) index. `undefined` means an unknown `map` value. */
+export function parseMapHubSearchSlice(value: string | null | undefined): MapHubSearchSlice | null | undefined {
+  if (value == null || value === '') return null;
+  if (isMapHubSearchSlice(value)) return value;
+  return undefined;
+}
+
+export function sliceMapHubSearchItems(
+  items: MapHubSearchItem[],
+  slice: MapHubSearchSlice | null,
+): MapHubSearchItem[] {
+  if (!slice) return items;
+  const allowed = new Set<MapHubSearchGroup>(MAP_HUB_SEARCH_SLICES[slice]);
+  return items.filter((item) => allowed.has(item.group));
+}
+
+export function mapHubSearchIndexPath(slice?: MapHubSearchSlice | null): string {
+  if (!slice) return '/api/map/hub-search';
+  return `/api/map/hub-search?map=${slice}`;
+}
