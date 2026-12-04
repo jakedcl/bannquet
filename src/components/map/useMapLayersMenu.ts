@@ -1,11 +1,11 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect } from 'react';
 
-/** Close the layers menu on outside pointer and Escape. */
-export function useMapLayersMenu(open: boolean, onOpenChange: (open: boolean) => void, anchorRef: RefObject<HTMLElement | null>) {
+/** Close the layers menu on outside pointer and Escape. The button and the panel both carry `data-map-layers`. */
+export function useMapLayersMenu(open: boolean, onOpenChange: (open: boolean) => void) {
   useEffect(() => {
     if (!open) return;
     const close = (event: PointerEvent) => {
-      if (!anchorRef.current?.contains(event.target as Node)) onOpenChange(false);
+      if (!(event.target as Element | null)?.closest?.('[data-map-layers]')) onOpenChange(false);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onOpenChange(false);
@@ -16,5 +16,5 @@ export function useMapLayersMenu(open: boolean, onOpenChange: (open: boolean) =>
       document.removeEventListener('pointerdown', close);
       document.removeEventListener('keydown', onKey);
     };
-  }, [anchorRef, onOpenChange, open]);
+  }, [onOpenChange, open]);
 }

@@ -19,10 +19,9 @@ export type MapLegendProps = {
   title?: string;
   notes?: ReactNode;
   extraControls?: ReactNode;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  className?: string;
+  /** Controlled by `useMapOverlayPanels` so the Legend and Layers panels follow the overlay rules. */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   ariaLabel?: string;
 };
 
@@ -139,7 +138,7 @@ function LegendRowButton({
       aria-busy={row.loading || undefined}
       disabled={row.loading}
       onClick={() => onToggle(row.id)}
-      className={`flex min-h-11 w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left transition-colors squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+      className={`flex min-h-9 w-full items-center gap-2.5 rounded-control px-2 py-1 text-left transition-colors squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
         row.loading ? 'cursor-wait opacity-70' : 'cursor-pointer'
       }`}
     >
@@ -166,6 +165,10 @@ function LegendRowButton({
   );
 }
 
+/**
+ * The legend for the overlay layout's `legend` slot. Phones: a compact "Legend" chip that opens a card above
+ * itself, in the stack (never over the search sheet). Desktop: the card itself, or the chip when collapsed.
+ */
 export function MapLegend({
   rows,
   onToggle,
@@ -173,39 +176,22 @@ export function MapLegend({
   title = 'Legend',
   notes,
   extraControls,
-  open,
-  defaultOpen,
-  onOpenChange,
-  className = 'absolute bottom-[calc(2rem+env(safe-area-inset-bottom))] left-2.5 z-20 flex flex-col items-start gap-2 md:bottom-8',
+  open: isOpen,
+  onOpenChange: setOpen,
   ariaLabel = 'Map legend',
 }: MapLegendProps) {
   const isMobile = useMediaQuery('(max-width: 767px)', false);
-  const [desktopOpen, setDesktopOpen] = useState(defaultOpen ?? true);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
-
-  const isControlled = open !== undefined;
-  const isOpen = isControlled ? open : isMobile ? mobileOpen : desktopOpen;
-
-  const setOpen = (next: boolean) => {
-    if (!isControlled) {
-      if (isMobile) setMobileOpen(next);
-      else setDesktopOpen(next);
-    }
-    onOpenChange?.(next);
-  };
 
   const sections = groupMapLegendRows(rows, groups);
   const hasContent = sections.length > 0 || Boolean(extraControls) || Boolean(notes);
   if (!hasContent) return null;
 
-  const cardClass = isMobile
-    ? 'ui-panel ui-sheet-in absolute bottom-full left-0 mb-2 flex max-h-[min(58vh,26rem)] w-[min(20rem,calc(100vw-1.25rem))] flex-col overflow-hidden'
-    : 'ui-panel ui-sheet-in flex max-h-[min(65vh,30rem)] w-[min(19rem,calc(100vw-2rem))] flex-col overflow-hidden';
+  const cardClass = 'ui-panel map-panel ui-sheet-in flex max-h-[min(50vh,22rem)] w-[min(19rem,100%)] flex-col overflow-hidden md:max-h-[min(65vh,30rem)]';
 
   const card = isOpen ? (
     <section aria-label={ariaLabel} className={cardClass}>
-      <header className="flex shrink-0 items-center justify-between gap-1 border-b border-hairline bg-surface-cream px-2.5 py-1">
+      <header className="flex shrink-0 items-center justify-between gap-1 border-b border-hairline bg-surface-cream px-2 py-1">
         <p className="min-w-0 truncate text-caption font-bold uppercase tracking-caps text-ink">
           {title}
         </p>
@@ -216,7 +202,7 @@ export function MapLegend({
               aria-label="Legend source notes"
               aria-expanded={notesOpen}
               onClick={() => setNotesOpen((prev) => !prev)}
-              className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-ink ${notesOpen ? 'btn-yellow' : ''}`}
+              className={`btn ui-press map-ctrl flex items-center justify-center text-ink ${notesOpen ? 'btn-yellow' : ''}`}
             >
               <InfoIcon className="h-4 w-4" />
             </button>
@@ -225,7 +211,7 @@ export function MapLegend({
             type="button"
             aria-label="Collapse legend"
             onClick={() => setOpen(false)}
-            className="btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-ink"
+            className="btn ui-press map-ctrl flex items-center justify-center text-ink"
           >
             <CloseIcon className="h-4 w-4" />
           </button>
@@ -286,36 +272,23 @@ export function MapLegend({
     </section>
   ) : null;
 
+  const chip = (
+    <button
+      type="button"
+      aria-expanded={isOpen}
+      aria-label={isOpen ? 'Close legend' : 'Open legend'}
+      onClick={() => setOpen(!isOpen)}
+      className={`btn ui-press map-chip gap-1.5 text-ink ${isOpen ? 'btn-yellow' : ''}`}
+    >
+      <LegendIcon className="h-4 w-4" />
+      <span>{title}</span>
+    </button>
+  );
+
   return (
-    <div className={className}>
-      {isMobile ? (
-        <div className="relative">
-          {card}
-          <button
-            type="button"
-            aria-expanded={isOpen}
-            aria-label={isOpen ? 'Close legend' : 'Open legend'}
-            onClick={() => setOpen(!isOpen)}
-            className={`btn ui-press min-h-11 gap-1.5 !px-3 text-ink ${isOpen ? 'btn-yellow' : ''}`}
-          >
-            <LegendIcon className="h-4 w-4" />
-            <span>{title}</span>
-          </button>
-        </div>
-      ) : isOpen ? (
-        card
-      ) : (
-        <button
-          type="button"
-          aria-expanded={false}
-          aria-label="Open legend"
-          onClick={() => setOpen(true)}
-          className="btn ui-press min-h-11 gap-1.5 !px-3 text-ink"
-        >
-          <LegendIcon className="h-4 w-4" />
-          <span>{title}</span>
-        </button>
-      )}
+    <div className="flex min-h-0 max-w-full flex-col items-start gap-1.5">
+      {card}
+      {isMobile || !isOpen ? chip : null}
     </div>
   );
 }

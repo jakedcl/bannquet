@@ -18,6 +18,7 @@ export function MapProfileHubSearch({
   placeholder,
   label,
   onFlyTo,
+  onPicked,
   emptyStateHint,
 }: {
   slice: MapHubSearchSlice;
@@ -27,6 +28,8 @@ export function MapProfileHubSearch({
   label: string;
   emptyStateHint: string;
   onFlyTo?: (item: MapHubSearchItem) => void;
+  /** Called after a result is picked and the map flies to it (phones use it to lower the search sheet). */
+  onPicked?: () => void;
 }) {
   const [query, setQuery] = useState('');
   const { items, indexState, loadOnFocus } = useMapHubSearchIndex(slice);
@@ -66,7 +69,7 @@ export function MapProfileHubSearch({
                   <ul className="ui-list mt-1">
                     {group.items.map((item) => (
                       <li key={`${group.group}-${item.id}`}>
-                        <MapProfileHubSearchRow item={item} onFlyTo={onFlyTo} />
+                        <MapProfileHubSearchRow item={item} onFlyTo={onFlyTo} onPicked={onPicked} />
                       </li>
                     ))}
                   </ul>
@@ -82,42 +85,62 @@ export function MapProfileHubSearch({
   );
 }
 
+const rowClass =
+  'flex min-w-0 flex-1 flex-col px-3 py-2 text-left hover:bg-surface-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-light';
+
+/** One result. The whole row is the control: it flies the map to the item (no separate "Show on map"). */
 function MapProfileHubSearchRow({
   item,
   onFlyTo,
+  onPicked,
 }: {
   item: MapHubSearchItem;
   onFlyTo?: (item: MapHubSearchItem) => void;
+  onPicked?: () => void;
 }) {
-  const mapAction = item.mapHref ? (
-    onFlyTo ? (
-      <button
-        type="button"
-        onClick={() => onFlyTo(item)}
-        className="text-sm font-bold text-brown-dark underline whitespace-nowrap"
-      >
-        Show on map
-      </button>
-    ) : (
-      <Link href={item.mapHref} className="text-sm font-bold text-brown-dark underline whitespace-nowrap">
-        Open on map
-      </Link>
-    )
-  ) : null;
+  const text = (
+    <>
+      <span className="block truncate font-bold text-ink">{item.title}</span>
+      {item.subtitle ? <span className="block truncate text-caption text-ink-2">{item.subtitle}</span> : null}
+    </>
+  );
+  const flies = Boolean(item.mapHref && onFlyTo);
 
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-2 px-3 py-2">
-      <div className="min-w-0 flex-1">
-        {item.href ? (
-          <Link href={item.href} className="font-bold text-ink underline">
-            {item.title}
-          </Link>
-        ) : (
-          <span className="font-bold text-ink">{item.title}</span>
-        )}
-        {item.subtitle ? <span className="ml-2 text-caption text-ink-2">{item.subtitle}</span> : null}
-      </div>
-      {mapAction}
+    <div className="flex items-stretch">
+      {flies ? (
+        <button
+          type="button"
+          title={item.subtitle ? `${item.title}, ${item.subtitle}` : item.title}
+          onClick={() => {
+            onFlyTo?.(item);
+            (document.activeElement as HTMLElement | null)?.blur?.();
+            onPicked?.();
+          }}
+          className={rowClass}
+        >
+          {text}
+        </button>
+      ) : item.mapHref ? (
+        <Link href={item.mapHref} className={rowClass}>
+          {text}
+        </Link>
+      ) : item.href ? (
+        <Link href={item.href} className={rowClass}>
+          {text}
+        </Link>
+      ) : (
+        <div className="flex min-w-0 flex-1 flex-col px-3 py-2">{text}</div>
+      )}
+      {flies && item.href ? (
+        <Link
+          href={item.href}
+          aria-label={`Open ${item.title} page`}
+          className="flex shrink-0 items-center px-3 text-sm font-bold text-ink-2 hover:bg-surface-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-light"
+        >
+          <span aria-hidden>›</span>
+        </Link>
+      ) : null}
     </div>
   );
 }

@@ -27,7 +27,6 @@ import type { MapObject } from '@/lib/map-object/types';
 import {
   LngLatBounds,
   Map as MlMap,
-  NavigationControl,
   Popup,
   setWorkerUrl,
   type GeoJSONSource,
@@ -129,6 +128,7 @@ export function WeatherMapCanvas({
   initialView = null,
   threeD,
   onMapError,
+  onMap,
 }: {
   objects: MapObject[];
   enabled: ReadonlySet<MapLegendGroupId>;
@@ -140,6 +140,8 @@ export function WeatherMapCanvas({
   initialView?: { lng: number; lat: number; zoom: number } | null;
   threeD: boolean;
   onMapError: () => void;
+  /** The live map (or null while it is rebuilt), for the zoom buttons. */
+  onMap?: (map: MlMap | null) => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
@@ -149,8 +151,10 @@ export function WeatherMapCanvas({
   // The parent passes an inline callback; keep it out of the effect deps so a parent
   // re-render never tears down and rebuilds the map.
   const onMapErrorRef = useRef(onMapError);
+  const onMapRef = useRef(onMap);
   useEffect(() => {
     onMapErrorRef.current = onMapError;
+    onMapRef.current = onMap;
   });
   // Set once the style has loaded and the data sources/layers exist.
   const [readyMap, setReadyMap] = useState<MlMap | null>(null);
@@ -177,8 +181,8 @@ export function WeatherMapCanvas({
       onMapErrorRef.current();
       return;
     }
-    map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
     mapRef.current = map;
+    onMapRef.current?.(map);
     map.on('error', (event) => {
       const msg = event.error?.message ?? String(event.error ?? '');
       if (/webgl|gpu|context/i.test(msg)) onMapErrorRef.current();
@@ -292,6 +296,7 @@ export function WeatherMapCanvas({
       popupRef.current?.remove();
       map.remove();
       mapRef.current = null;
+      onMapRef.current?.(null);
       setReadyMap(null);
     };
     // threeD is applied in a separate effect after the map exists.

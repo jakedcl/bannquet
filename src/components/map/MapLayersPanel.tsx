@@ -1,18 +1,14 @@
 'use client';
 
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode } from 'react';
 import { LayersIcon } from '@/components/hub/Icons';
 import { chipClass } from '@/components/hub/Button';
 import { BASEMAP_LABELS, type BasemapId } from '@/lib/map';
 import type { MapLayersLegendSection } from '@/lib/maps/layers-panel';
 import type { MapLegendGroupId } from '@/lib/map-object/types';
-import { useMediaQuery } from '@/lib/use-media-query';
-import { useMapLayersMenu } from './useMapLayersMenu';
 
 export type MapLayersPanelProps = {
-  open: boolean;
   onOpenChange: (open: boolean) => void;
-  anchorRef: RefObject<HTMLDivElement | null>;
   basemap: BasemapId;
   onBasemapChange: (next: BasemapId) => void;
   basemapOptions: readonly BasemapId[];
@@ -21,9 +17,7 @@ export type MapLayersPanelProps = {
   legendTitle?: string;
   loadingIds?: ReadonlySet<MapLegendGroupId>;
   footer?: ReactNode;
-  trailingControls?: ReactNode;
   closeOnBasemapPick?: boolean;
-  className?: string;
 };
 
 function ToggleRow({
@@ -102,10 +96,26 @@ function LegendSections({
   );
 }
 
-export function MapLayersPanel({
-  open,
+/** The Layers button for the `controls` slot. The panel itself goes in the `layersPanel` slot. */
+export function MapLayersButton({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      data-map-layers
+      aria-label="Map layers"
+      aria-expanded={open}
+      aria-haspopup="menu"
+      onClick={() => onOpenChange(!open)}
+      className={`btn ui-press map-ctrl flex items-center justify-center text-ink ${open ? 'btn-yellow' : ''}`}
+    >
+      <LayersIcon className="h-[1.125rem] w-[1.125rem]" />
+    </button>
+  );
+}
+
+/** The open Layers panel (render only while open). Base map as one compact row; legend toggles below. */
+export function MapLayersPanelCard({
   onOpenChange,
-  anchorRef,
   basemap,
   onBasemapChange,
   basemapOptions,
@@ -114,75 +124,49 @@ export function MapLayersPanel({
   legendTitle,
   loadingIds,
   footer,
-  trailingControls,
   closeOnBasemapPick = true,
-  className = 'absolute right-2.5 top-[10.25rem] z-10 flex flex-col items-end gap-2',
 }: MapLayersPanelProps) {
-  const isMobile = useMediaQuery('(max-width: 767px)', false);
-  useMapLayersMenu(open, onOpenChange, anchorRef);
-
   const hasLegend = sections.some((section) => section.toggles.length > 0);
-  const panelClass = isMobile
-    ? 'ui-panel ui-sheet-in fixed inset-x-3 z-30 flex max-h-[min(72vh,32rem)] min-w-0 flex-col gap-1 overflow-hidden p-1 shadow-panel'
-    : 'ui-panel ui-sheet-in absolute right-full top-0 z-20 mr-2 flex max-h-[min(70vh,28rem)] min-w-40 max-w-[min(18rem,85vw)] flex-col gap-1 overflow-hidden p-1';
-
-  const panelStyle = isMobile
-    ? { bottom: 'calc(env(safe-area-inset-bottom) + 5.5rem)' }
-    : undefined;
-
   return (
-    <div ref={anchorRef} className={className}>
-      <div className="relative">
-        <button
-          type="button"
-          aria-label="Map layers"
-          aria-expanded={open}
-          aria-haspopup="menu"
-          onClick={() => onOpenChange(!open)}
-          className={`btn ui-press flex h-11 w-11 items-center justify-center !p-0 text-ink ${open ? 'btn-yellow' : ''}`}
-        >
-          <LayersIcon className="h-5 w-5" />
-        </button>
-        {open ? (
-          <div
-            role="menu"
-            aria-label="Map layers"
-            className={panelClass}
-            style={panelStyle}
-          >
-            <div className="shrink-0">
-              <p className="px-2 pb-1 text-caption font-bold uppercase text-ink-3">Base map</p>
-              {basemapOptions.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={basemap === id}
-                  onClick={() => {
-                    onBasemapChange(id);
-                    if (closeOnBasemapPick) onOpenChange(false);
-                  }}
-                  className={`btn flex min-h-11 shrink-0 items-center !px-3 !py-0 text-left text-sm font-bold uppercase ${basemap === id ? 'btn-yellow' : 'text-ink'}`}
-                >
-                  {BASEMAP_LABELS[id]}
-                </button>
-              ))}
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-              {hasLegend ? (
-                <>
-                  {legendTitle ? (
-                    <p className="px-2 pt-1 text-caption font-bold uppercase text-ink-3">{legendTitle}</p>
-                  ) : null}
-                  <LegendSections sections={sections} loadingIds={loadingIds} onLegendToggle={onLegendToggle} />
-                </>
-              ) : null}
-              {footer ? <div className="shrink-0 border-t border-hairline pt-1">{footer}</div> : null}
-            </div>
-          </div>
-        ) : null}
+    <div
+      data-map-layers
+      role="menu"
+      aria-label="Map layers"
+      className="ui-panel map-panel ui-sheet-in flex max-h-full w-full min-w-0 flex-col gap-1 overflow-hidden p-1.5 md:max-h-[min(70vh,28rem)] md:w-60"
+    >
+      <div className="shrink-0">
+        <p className="px-1 pb-1 text-caption font-bold uppercase text-ink-3">Base map</p>
+        <div className="flex gap-1 md:flex-col">
+          {basemapOptions.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={basemap === id}
+              onClick={() => {
+                onBasemapChange(id);
+                if (closeOnBasemapPick) onOpenChange(false);
+              }}
+              className={`btn flex min-h-9 min-w-0 flex-1 shrink-0 items-center !px-2 !py-0 text-caption font-bold uppercase md:flex-none md:!justify-start md:!px-3 ${basemap === id ? 'btn-yellow' : 'text-ink'}`}
+            >
+              {BASEMAP_LABELS[id]}
+            </button>
+          ))}
+        </div>
       </div>
-      {trailingControls}
+      {hasLegend || footer ? (
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {hasLegend ? (
+            <>
+              {legendTitle ? (
+                <p className="px-2 pt-1 text-caption font-bold uppercase text-ink-3">{legendTitle}</p>
+              ) : null}
+              <LegendSections sections={sections} loadingIds={loadingIds} onLegendToggle={onLegendToggle} />
+            </>
+          ) : null}
+          {footer ? <div className="shrink-0 border-t border-hairline pt-1">{footer}</div> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

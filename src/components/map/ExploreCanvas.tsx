@@ -6,7 +6,6 @@ import {
   LngLatBounds,
   Map as MlMap,
   Marker,
-  NavigationControl,
   Popup,
   setWorkerUrl,
   type GeoJSONSource,
@@ -581,7 +580,6 @@ export function ExploreCanvas(props: Props) {
       }
     };
     map.on('pitch', syncHybridPerf);
-    map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
     map.on('error', (event) => {
       const msg = event.error?.message ?? String(event.error ?? '');
       if (/webgl|gpu|context/i.test(msg)) latest.current.onMapError();
