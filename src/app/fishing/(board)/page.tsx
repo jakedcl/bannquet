@@ -49,11 +49,6 @@ export default async function FishingPage({
               subtitle="Tide stations, water temperature, wind, marine forecast, coastal places, and eat-safe advisories"
             />
             <ListRow
-              href="/fishing/guides"
-              title="Guides"
-              subtitle="Freshwater rivers, lakes, and stocking tables by state"
-            />
-            <ListRow
               href="/map/fishing"
               title="Fishing map"
               subtitle="Official access, trout waters, stocking pins, gauges, and coastal layers in one map"
