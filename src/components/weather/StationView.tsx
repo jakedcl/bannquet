@@ -187,7 +187,6 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
                       <dd className="text-right tabular-nums">
                         <span className={field.qc === 'failed' ? 'text-ink-3 line-through' : ''}>{formatValue(field)}</span>
                         {field.qc === 'failed' ? <span className="block text-xs">failed the source&apos;s quality check</span> : null}
-                        {field.primary && field.qc !== 'failed' ? <span className="block text-xs text-ink-2">used in the stations table</span> : null}
                       </dd>
                     </div>
                   ))}
