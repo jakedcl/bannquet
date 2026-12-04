@@ -14,9 +14,14 @@ export function observationAgeMinutes(timestamp: string | null, now = Date.now()
   return Math.max(0, Math.round((now - t) / 60_000));
 }
 
+/** A wind chill the station itself reported. Null when it sent none; never worked out here. */
+function reportedWindChillFromStation(station: NwsStationLatest): number | null {
+  return stationFieldTempF(station.fields, 'windChill');
+}
+
 /** The station's own feels-like: the wind chill or heat index it reports. Never worked out here. */
 function feelsLikeFromStation(station: NwsStationLatest): number | null {
-  const chill = stationFieldTempF(station.fields, 'windChill');
+  const chill = reportedWindChillFromStation(station);
   if (chill !== null) return chill;
   return stationFieldTempF(station.fields, 'heatIndex');
 }
@@ -48,6 +53,7 @@ export function stationMeasuredScalars(station: NwsStationLatest, now = Date.now
   const tempF = stationFieldTempF(station.fields, 'temperature');
   const windMph = stationFieldWindMph(station.fields, 'windSpeed');
   const gustMph = stationFieldWindMph(station.fields, 'windGust');
+  const reportedWindChillF = reportedWindChillFromStation(station);
   const windChillF = feelsLikeFromStation(station);
   const feelsKey = stationFieldTempF(station.fields, 'windChill') !== null ? 'windChill' : 'heatIndex';
 
@@ -84,6 +90,7 @@ export function stationMeasuredScalars(station: NwsStationLatest, now = Date.now
     windMph,
     gustMph,
     windChillF,
+    reportedWindChillF,
     observedAt,
     ageMinutes: observationAgeMinutes(observedAt, now),
     fieldObservedAt,

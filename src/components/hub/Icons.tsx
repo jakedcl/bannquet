@@ -77,3 +77,13 @@ export function LayersIcon({ className = 'h-5 w-5' }: IconProps) {
     </svg>
   );
 }
+
+export function CameraIcon({ className = 'h-6 w-6' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} {...base}>
+      <path d="M7 8l1.6-2.4h6.8L17 8h3v11H4V8h3z" />
+      <circle cx="12" cy="13.5" r="3.2" />
+    </svg>
+  );
+}
+

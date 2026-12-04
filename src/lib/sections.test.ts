@@ -178,7 +178,7 @@ test('community nav has no separate top-level Peaks row', () => {
   ]);
 });
 
-test('section chrome lists include each section home first', () => {
+test('section link lists include each section home first', () => {
   const community = matchSection('/chat', '', nobody);
   assert.deepEqual(community?.links[0], { href: '/community', label: 'Community' });
   assert.equal(linkOn('/community', '', '/community'), true);

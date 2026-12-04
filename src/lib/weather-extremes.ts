@@ -26,6 +26,8 @@ export type ExtremeStat = {
   extras?: string[];
   /** On the observer snow report: the deepest live snow-sensor reading, with its own station and age. */
   sensorSnow?: { value: string; stationName: string; stationId: string; ageMinutes?: number | null; observedAt?: string | null };
+  /** On the lowest-temp card: the lowest wind chill a station itself reported, with its own station and age. Never calculated. */
+  lowestWindChill?: { value: string; stationName: string; stationId: string; ageMinutes?: number | null; observedAt?: string | null };
 };
 
 /** One live reading from one weather station. */
@@ -42,6 +44,8 @@ export type ExtremeStation = {
   temperature: number | null;
   /** The station's own feels-like (wind chill or heat index) when it reports one. Never calculated here. */
   windChill: number | null;
+  /** A wind chill the station itself reported (not a heat index or generic feels-like). Never calculated here. */
+  reportedWindChill?: number | null;
   windSpeed: number | null;
   windGust: number | null;
   /** Snow depth on the ground in inches, from a snow sensor; null when the station has none. */
@@ -114,7 +118,7 @@ function humidityExtra(s: ExtremeStation): string[] | undefined {
  * window and the source's quality control did not fail it, so a gust filled in from an earlier report, or flagged bad,
  * never ranks. `windAge` and `tempAge` are the ages of the numbers actually used, which is what the stat shows.
  */
-type Eligible = ExtremeStation & { windAge: number | null; tempAge: number | null; windAt: string | null; tempAt: string | null };
+type Eligible = ExtremeStation & { windAge: number | null; tempAge: number | null; chillAge: number | null; windAt: string | null; tempAt: string | null; chillAt: string | null };
 
 function eligibleForHeadline(s: ExtremeStation): Eligible {
   const window = headlineWindowMinutes(s.source);
@@ -132,6 +136,7 @@ function eligibleForHeadline(s: ExtremeStation): Eligible {
   const gust = s.windGust != null ? usable('windGust') : null;
   const temp = s.temperature != null ? usable('temperature') : null;
   const chill = s.windChill != null ? usable('windChill') : null;
+  const reportedChill = s.reportedWindChill != null ? usable('windChill') : null;
   const windSpeed = speed?.ok ? s.windSpeed : null;
   const windGust = gust?.ok ? s.windGust : null;
   const ages = [speed?.ok ? speed.age : null, gust?.ok ? gust.age : null].filter((a): a is number => a !== null);
@@ -141,10 +146,13 @@ function eligibleForHeadline(s: ExtremeStation): Eligible {
     windGust,
     temperature: temp?.ok ? s.temperature : null,
     windChill: chill?.ok ? s.windChill : null,
+    reportedWindChill: reportedChill?.ok ? s.reportedWindChill : null,
     windAge: ages.length > 0 ? Math.max(...ages) : (s.ageMinutes ?? null),
     tempAge: temp?.age ?? s.ageMinutes ?? null,
+    chillAge: reportedChill?.age ?? s.ageMinutes ?? null,
     windAt: oldest([speed?.ok ? speed.at : null, gust?.ok ? gust.at : null]) ?? s.observedAt ?? null,
     tempAt: temp?.at ?? s.observedAt ?? null,
+    chillAt: reportedChill?.at ?? s.observedAt ?? null,
   };
 }
 
@@ -216,8 +224,20 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
       ...at(windiest, windiest.windAge, windiest.windAt),
     });
   }
+  const withChill = stations.filter((s): s is Eligible & { reportedWindChill: number } => s.reportedWindChill != null);
+  const chilliest = withChill.length > 0 ? withChill.reduce((min, curr) => (beats(curr.reportedWindChill, min.reportedWindChill, curr, min, false) ? curr : min), withChill[0]) : null;
+  const lowestWindChill: ExtremeStat['lowestWindChill'] = chilliest
+    ? {
+        value: `${chilliest.reportedWindChill}°F`,
+        stationName: chilliest.name,
+        stationId: chilliest.stationId,
+        ageMinutes: chilliest.chillAge,
+        ...(chilliest.chillAt ? { observedAt: chilliest.chillAt } : {}),
+      }
+    : undefined;
+
   if (warmest) out.push({ label: 'HIGHEST TEMP', value: `${warmest.temperature}°F`, valueMain: `${warmest.temperature}°F`, extras: humidityExtra(warmest), ...at(warmest, warmest.tempAge, warmest.tempAt) });
-  if (coldest) out.push({ label: 'LOWEST TEMP', value: `${coldest.temperature}°F`, valueMain: `${coldest.temperature}°F`, extras: humidityExtra(coldest), ...at(coldest, coldest.tempAge, coldest.tempAt) });
+  if (coldest) out.push({ label: 'LOWEST TEMP', value: `${coldest.temperature}°F`, valueMain: `${coldest.temperature}°F`, extras: humidityExtra(coldest), lowestWindChill, ...at(coldest, coldest.tempAge, coldest.tempAt) });
 
   // Snow depth, from stations that have a snow sensor (not observers' daily reports). Only shown when enough stations measure it to mean something.
   let sensorSnow: ExtremeStat['sensorSnow'];
@@ -284,6 +304,7 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
     elevationFt: s.elevationFt,
     temperature: s.temperature,
     windChill: s.windChill,
+    reportedWindChill: s.reportedWindChill,
     windSpeed: s.windSpeed,
     windGust: s.windGust,
     snowDepthIn: s.snowDepthIn,

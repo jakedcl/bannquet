@@ -5,6 +5,7 @@ import { createContext, useContext } from 'react';
 export type AccountNav = {
   handle: string | null;
   displayName: string | null;
+  avatarUrl?: string | null;
   role: 'member' | 'admin' | 'pending';
   pendingCount?: number;
   notificationCount?: number;

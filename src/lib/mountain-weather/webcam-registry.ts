@@ -14,6 +14,10 @@ export type WebcamDef = {
   presentation: WebcamPresentation;
   viewUrl: string;
   embedUrl: string | null;
+  /** Public latest-still URL when one is published (YouTube maxres or IPCamLive snapshot). */
+  stillUrl: string | null;
+  /** Relay that publishes the still (operator remains the source). */
+  stillCredit: string | null;
   sourceId: string | null;
   kind: WebcamKind;
   state: string;
@@ -28,13 +32,15 @@ export type WebcamDef = {
   stationIds: string[];
 };
 
-type RawEntry = Omit<WebcamDef, 'id' | 'termsNote' | 'embedUrl' | 'sourceId' | 'hostCredit' | 'excludePlaceIds' | 'dynamic' | 'lat' | 'lon'> & {
+type RawEntry = Omit<WebcamDef, 'id' | 'termsNote' | 'embedUrl' | 'sourceId' | 'hostCredit' | 'stillUrl' | 'stillCredit' | 'excludePlaceIds' | 'dynamic' | 'lat' | 'lon'> & {
   lat?: number;
   lon?: number;
   termsNote?: string;
   embedUrl?: string;
   sourceId?: string;
   hostCredit?: string;
+  stillUrl?: string;
+  stillCredit?: string;
   excludePlaceIds?: string[];
   dynamic?: boolean;
 };
@@ -48,6 +54,8 @@ const WEBCAMS: WebcamDef[] = Object.entries(raw.webcams as Record<string, RawEnt
   termsNote: entry.termsNote ?? null,
   embedUrl: entry.embedUrl ?? null,
   sourceId: entry.sourceId ?? null,
+  stillUrl: entry.stillUrl ?? null,
+  stillCredit: entry.stillCredit ?? null,
   excludePlaceIds: entry.excludePlaceIds ?? [],
   dynamic: entry.dynamic ?? true,
 }));

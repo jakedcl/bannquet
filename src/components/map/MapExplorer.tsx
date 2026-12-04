@@ -644,6 +644,7 @@ export function MapExplorer({
 
   const profileSearch = (profile: 'fishing' | 'backcountry') => (
     <MapProfileHubSearch
+      slice={profile}
       groups={profile === 'fishing' ? FISHING_MAP_SEARCH_GROUPS : BACKCOUNTRY_MAP_SEARCH_GROUPS}
       filterItem={profile === 'fishing' ? fishingSearchFilter : backcountrySearchFilter}
       placeholder={profile === 'fishing' ? 'Search lakes, rivers, coastal waters…' : 'Search shelters, trailheads, trails…'}

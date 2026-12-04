@@ -1,15 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { SearchBar } from '@/components/ui/SearchBar';
 import {
   MAP_HUB_SEARCH_GROUP_LABELS,
   searchMapHubIndex,
   type MapHubSearchGroup,
   type MapHubSearchItem,
+  type MapHubSearchSlice,
 } from '@/lib/maps/map-hub-search';
+import { useMapHubSearchIndex } from './useMapHubSearchIndex';
 export function MapProfileHubSearch({
+  slice,
   groups,
   filterItem,
   placeholder,
@@ -18,6 +21,7 @@ export function MapProfileHubSearch({
   onPicked,
   emptyStateHint,
 }: {
+  slice: MapHubSearchSlice;
   groups: readonly MapHubSearchGroup[];
   filterItem?: (item: MapHubSearchItem) => boolean;
   placeholder: string;
@@ -28,30 +32,7 @@ export function MapProfileHubSearch({
   onPicked?: () => void;
 }) {
   const [query, setQuery] = useState('');
-  const [items, setItems] = useState<MapHubSearchItem[]>([]);
-  const [indexState, setIndexState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setIndexState('loading');
-      try {
-        const response = await fetch('/api/map/hub-search');
-        if (!response.ok) throw new Error('index');
-        const body = (await response.json()) as { items: MapHubSearchItem[] };
-        if (!cancelled) {
-          setItems(body.items);
-          setIndexState('ready');
-        }
-      } catch {
-        if (!cancelled) setIndexState('error');
-      }
-    };
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { items, indexState, loadOnFocus } = useMapHubSearchIndex(slice);
 
   const filteredItems = useMemo(
     () => (filterItem ? items.filter(filterItem) : items),
@@ -67,7 +48,7 @@ export function MapProfileHubSearch({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
-      <SearchBar value={query} onChange={setQuery} placeholder={placeholder} label={label} />
+      <SearchBar value={query} onChange={setQuery} onFocus={loadOnFocus} placeholder={placeholder} label={label} />
       {indexState === 'loading' ? (
         <p className="px-4 text-caption text-ink-2">Loading search index…</p>
       ) : null}
@@ -75,7 +56,7 @@ export function MapProfileHubSearch({
         <p className="px-4 text-caption text-ink-2">Search index did not load. Try again in a minute.</p>
       ) : null}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3">
-        {showResults ? (
+        {showResults && indexState !== 'idle' && indexState !== 'loading' ? (
           grouped.length === 0 ? (
             <p className="px-2 text-caption text-ink-2">No matches.</p>
           ) : (

@@ -13,6 +13,17 @@ test('mapViewFromSearchParams ignores absent lng/lat/zoom query keys', () => {
   );
 });
 
+test('mapViewFromSearchParams ignores non-numeric or non-finite values', () => {
+  assert.equal(mapViewFromSearchParams(new URLSearchParams('lat=foo&lng=-71.30&zoom=11')), null);
+  assert.equal(mapViewFromSearchParams(new URLSearchParams('lat=44.27&lng=bar&zoom=11')), null);
+  assert.equal(mapViewFromSearchParams(new URLSearchParams('lat=44.27&lng=-71.30&zoom=nope')), null);
+  assert.equal(mapViewFromSearchParams(new URLSearchParams('lat=44.27&lng=-71.30&zoom=Infinity')), null);
+  assert.deepEqual(
+    mapViewFromSearchParams(new URLSearchParams('lat=44.27&lng=-71.30&zoom=11')),
+    { lng: -71.30, lat: 44.27, zoom: 11 },
+  );
+});
+
 test('Northeast home bounds frame NY and New England without Michigan', () => {
   const [west, south, east, north] = NORTHEAST_VIEW_BOUNDS;
   assert.ok(west > -78 && west < -75, 'West edge should be near Hudson/PA, not Michigan');

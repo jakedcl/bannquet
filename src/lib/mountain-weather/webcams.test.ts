@@ -7,6 +7,8 @@ import {
   webcamsForPlace,
   webcamsForStation,
   webcamPagePath,
+  webcamMayHaveStillImage,
+  webcamStillImageUrl,
 } from '@/lib/mountain-weather/webcams';
 
 test('every webcam has a unique id and a valid page path', () => {
@@ -66,4 +68,52 @@ test('Sugarbush stake cameras are manual link-only webcams, not stations', () =>
   assert.equal(summit?.kind, 'manual');
   assert.equal(mid?.presentation, 'link');
   assert.equal(webcamsForStation('SB-SUMMIT-STAKE').length, 0);
+});
+test('still thumbnails come from Mesonet readers or a verified config stillUrl', () => {
+  const stills = webcams().filter(webcamMayHaveStillImage).map((w) => w.id).sort();
+  assert.deepEqual(stills, [
+    'mwo-bretton-woods',
+    'mwo-north-view',
+    'mwo-observation-deck',
+    'mwo-observatory-tower',
+    'nysm-lkpl-cam',
+    'nysm-newc-cam',
+    'nysm-tupp-cam',
+    'nysm-wfmb-cam',
+  ]);
+});
+
+test('verified Mount Washington stills keep their source credit', async () => {
+  const deck = findWebcam('mwo-observation-deck');
+  const tower = findWebcam('mwo-observatory-tower');
+  const north = findWebcam('mwo-north-view');
+  const bretton = findWebcam('mwo-bretton-woods');
+  assert.equal(deck?.stillUrl, 'https://i.ytimg.com/vi/XLP41GH-amE/maxresdefault.jpg');
+  assert.equal(deck?.stillCredit, 'YouTube');
+  assert.equal(await webcamStillImageUrl(deck!), deck?.stillUrl);
+  assert.equal(tower?.stillUrl, 'https://s44.ipcamlive.com/streams/2ccwr6lfj7ph2ntml/snapshot.jpg');
+  assert.equal(tower?.stillCredit, 'IPCamLive');
+  assert.equal(north?.stillUrl, 'https://s155.ipcamlive.com/streams/9bpo90rjhmgena7ys/snapshot.jpg');
+  assert.equal(north?.stillCredit, 'IPCamLive');
+  assert.equal(bretton?.stillUrl, 'https://i.ytimg.com/vi/kI754xml6aM/maxresdefault.jpg');
+  assert.equal(bretton?.stillCredit, 'YouTube');
+});
+
+test('iframe, link, and timelapse cameras without a verified still have no still URL', async () => {
+  const samples = [
+    findWebcam('mwo-west-view'),
+    findWebcam('mwo-wildcat'),
+    findWebcam('mwo-cannon-mountain'),
+    findWebcam('mwo-cranmore-meister'),
+    findWebcam('mwo-cog-waumbek-down'),
+    findWebcam('mwo-cog-waumbek-up'),
+    findWebcam('whiteface-summit-timelapse'),
+    findWebcam('sugarbush-summit-stake'),
+  ];
+  for (const webcam of samples) {
+    assert.ok(webcam, 'sample webcam');
+    assert.equal(webcam.stillUrl, null);
+    assert.equal(webcamMayHaveStillImage(webcam), false);
+    assert.equal(await webcamStillImageUrl(webcam), null);
+  }
 });

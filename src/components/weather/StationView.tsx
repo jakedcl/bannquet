@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { CameraThumbPlaceholder, CameraThumbStill } from '@/components/weather/CameraThumbStill';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import { Tag } from '@/components/hub/Button';
@@ -10,8 +12,33 @@ import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions
 import { formatColumnValue, EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
 import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
-import { webcamsForStation, webcamPagePath } from '@/lib/mountain-weather/webcams';
+import { webcamsForStation, webcamPagePath, webcamStillImageUrls, type WebcamDef } from '@/lib/mountain-weather/webcams';
 
+function CameraThumb({ webcam, imageUrl }: { webcam: WebcamDef; imageUrl: string | null }) {
+  return (
+    <li className="w-24 shrink-0">
+      <a href={webcamPagePath(webcam.id)} className="block no-underline">
+        {imageUrl ? <CameraThumbStill src={imageUrl} alt={webcam.name} /> : <CameraThumbPlaceholder />}
+        <span className="mt-1 block truncate text-caption text-ink-2">{webcam.name}</span>
+      </a>
+    </li>
+  );
+}
+
+function CameraThumbRow({ webcams, stills }: { webcams: WebcamDef[]; stills?: ReadonlyMap<string, string> }) {
+  return (
+    <ul className="ui-scroll-x mb-3 flex flex-nowrap gap-2 overflow-x-auto overscroll-x-contain pb-1" aria-label="Camera previews">
+      {webcams.map((webcam) => (
+        <CameraThumb key={webcam.id} webcam={webcam} imageUrl={stills?.get(webcam.id) ?? null} />
+      ))}
+    </ul>
+  );
+}
+
+async function StationCameraThumbs({ webcams }: { webcams: WebcamDef[] }) {
+  const stills = await webcamStillImageUrls(webcams);
+  return <CameraThumbRow webcams={webcams} stills={stills} />;
+}
 
 function formatValue(field: StationField): string {
   const value = typeof field.value === 'number' ? field.value.toLocaleString('en-US') : field.value;
@@ -137,6 +164,9 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
 
       {stationWebcams.length > 0 ? (
         <Card title="Cameras at this station">
+          <Suspense fallback={<CameraThumbRow webcams={stationWebcams} />}>
+            <StationCameraThumbs webcams={stationWebcams} />
+          </Suspense>
           <ul className="divide-y divide-hairline text-sm">
             {stationWebcams.map((webcam) => (
               <li key={webcam.id} className="py-2 first:pt-0 last:pb-0">
@@ -187,7 +217,6 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
                       <dd className="text-right tabular-nums">
                         <span className={field.qc === 'failed' ? 'text-ink-3 line-through' : ''}>{formatValue(field)}</span>
                         {field.qc === 'failed' ? <span className="block text-xs">failed the source&apos;s quality check</span> : null}
-                        {field.primary && field.qc !== 'failed' ? <span className="block text-xs text-ink-2">used in the stations table</span> : null}
                       </dd>
                     </div>
                   ))}
@@ -210,14 +239,7 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
         </Card>
       ) : null}
 
-      {parsed && parsed.ignored.length > 0 ? (
-        <p className="text-xs text-ink-2">
-          Left out on purpose:{' '}
-          {parsed.ignored.map((item) => `${item.sourceKey.replace(/^nws\./, 'NWS ')} (${item.reason})`).join('; ')}.
-        </p>
-      ) : null}
-
-      {raw.length > 0 ? (
+      {raw.length > 0 || (parsed && parsed.ignored.length > 0) ? (
         <Card title="Everything the source sent">
           <p className="text-xs text-ink-2">The unedited responses, so nothing the source offers is hidden.</p>
           <div className="mt-3 space-y-3">
@@ -228,6 +250,15 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
                 <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap text-xs [overflow-wrap:anywhere]">{readable(item.text)}</pre>
               </details>
             ))}
+            {parsed && parsed.ignored.length > 0 ? (
+              <details className="group">
+                <summary className="btn btn-sm list-none [&::-webkit-details-marker]:hidden">Left out</summary>
+                <p className="mt-2 text-xs text-ink-2">
+                  Left out on purpose:{' '}
+                  {parsed.ignored.map((item) => `${item.sourceKey.replace(/^nws\./, 'NWS ')} (${item.reason})`).join('; ')}.
+                </p>
+              </details>
+            ) : null}
           </div>
         </Card>
       ) : null}

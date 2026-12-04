@@ -125,6 +125,7 @@ export function WeatherMapCanvas({
   geoLayers,
   basemap,
   focus,
+  initialView = null,
   threeD,
   onMapError,
   onMap,
@@ -135,6 +136,8 @@ export function WeatherMapCanvas({
   basemap: BasemapId;
   /** `seq` changes on every request so picking the same result again flies there again. */
   focus: { key: string; seq: number } | null;
+  /** Deep-link camera from `?lat=&lng=&zoom=`. */
+  initialView?: { lng: number; lat: number; zoom: number } | null;
   threeD: boolean;
   onMapError: () => void;
   /** The live map (or null while it is rebuilt), for the zoom buttons. */
@@ -143,6 +146,8 @@ export function WeatherMapCanvas({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const popupRef = useRef<Popup | null>(null);
+  // Read once at mount so a later parent render cannot rebuild the map.
+  const initialViewRef = useRef(initialView);
   // The parent passes an inline callback; keep it out of the effect deps so a parent
   // re-render never tears down and rebuilds the map.
   const onMapErrorRef = useRef(onMapError);
@@ -164,11 +169,12 @@ export function WeatherMapCanvas({
 
     let map: MlMap;
     try {
+      const start = initialViewRef.current;
       map = new MlMap({
         container,
         style: initialMapStyle(basemap),
-        center: [MAP_CENTER.lng, MAP_CENTER.lat],
-        zoom: 6,
+        center: start ? [start.lng, start.lat] : [MAP_CENTER.lng, MAP_CENTER.lat],
+        zoom: start ? start.zoom : 6,
         maxBounds: NORTHEAST_VIEW_BOUNDS,
       });
     } catch {
@@ -274,10 +280,15 @@ export function WeatherMapCanvas({
           map.easeTo({ center: coords, zoom });
         });
       });
-      map.fitBounds(
-        new LngLatBounds([NORTHEAST_VIEW_BOUNDS[0], NORTHEAST_VIEW_BOUNDS[1]], [NORTHEAST_VIEW_BOUNDS[2], NORTHEAST_VIEW_BOUNDS[3]]),
-        { padding: 24, animate: false },
-      );
+      const view = initialViewRef.current;
+      if (view) {
+        map.jumpTo({ center: [view.lng, view.lat], zoom: view.zoom });
+      } else {
+        map.fitBounds(
+          new LngLatBounds([NORTHEAST_VIEW_BOUNDS[0], NORTHEAST_VIEW_BOUNDS[1]], [NORTHEAST_VIEW_BOUNDS[2], NORTHEAST_VIEW_BOUNDS[3]]),
+          { padding: 24, animate: false },
+        );
+      }
       setReadyMap(map);
     });
 
