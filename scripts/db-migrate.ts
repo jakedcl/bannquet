@@ -44,6 +44,42 @@ export function loadJournal(dir = 'drizzle'): { entry: JournalEntry; sql: string
   });
 }
 
+/** Split SQL into statements on `;`, ignoring semicolons inside `$$ ... $$` blocks, strings and comments. */
+export function splitStatements(sql: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let i = 0;
+  let inDollar = false;
+  while (i < sql.length) {
+    const rest = sql.slice(i);
+    if (!inDollar && rest.startsWith('--')) {
+      const end = rest.indexOf('\n');
+      const len = end < 0 ? rest.length : end;
+      cur += rest.slice(0, len);
+      i += len;
+    } else if (!inDollar && sql[i] === "'") {
+      let j = i + 1;
+      while (j < sql.length && !(sql[j] === "'" && sql[j + 1] !== "'")) j += sql[j] === "'" ? 2 : 1;
+      cur += sql.slice(i, j + 1);
+      i = j + 1;
+    } else if (rest.startsWith('$$')) {
+      inDollar = !inDollar;
+      cur += '$$';
+      i += 2;
+    } else if (!inDollar && sql[i] === ';') {
+      if (cur.trim()) out.push(cur);
+      cur = '';
+      i += 1;
+    } else {
+      cur += sql[i];
+      i += 1;
+    }
+  }
+  if (cur.trim()) out.push(cur);
+  // Drop chunks that are only comments.
+  return out.filter((s) => s.split('\n').some((l) => l.trim() && !l.trim().startsWith('--')));
+}
+
 function args() {
   const a = process.argv.slice(2);
   const baselineAt = a.indexOf('--baseline');
@@ -110,8 +146,11 @@ async function main() {
       const transactional = !/ADD\s+VALUE/i.test(m.sql);
       if (transactional) await client.query('BEGIN');
       try {
-        for (const stmt of m.sql.split('--> statement-breakpoint')) {
-          if (stmt.trim()) await client.query(stmt);
+        const chunks = m.sql.split('--> statement-breakpoint');
+        for (const chunk of chunks) {
+          if (!chunk.trim()) continue;
+          // Transactional files go to Postgres as written; the others one statement at a time.
+          for (const stmt of transactional ? [chunk] : splitStatements(chunk)) await client.query(stmt);
         }
         await client.query('INSERT INTO drizzle.__drizzle_migrations (hash, created_at) VALUES ($1, $2)', [m.hash, m.entry.when]);
         if (transactional) await client.query('COMMIT');
