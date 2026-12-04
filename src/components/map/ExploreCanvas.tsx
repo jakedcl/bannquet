@@ -23,7 +23,7 @@ import {
 } from '@/lib/map';
 import { rasterBasemapForLayers, type MapBaseMode } from '@/lib/maps/map-base-mode';
 import { scheduleCompactAttributionCollapse } from '@/lib/maps/overlay-layout';
-import { fitNortheastHomeView } from '@/lib/map-view';
+import { fitNortheastHomeView, jumpToMapView } from '@/lib/map-view';
 import { ensureContourDem } from '@/lib/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
@@ -504,6 +504,8 @@ export function ExploreCanvas(props: Props) {
   const selectedRouteRef = useRef<string | null>(null);
   const activePinRef = useRef<string | null>(null);
   const latest = useRef(props);
+  // A deep-link already framed the camera; skip the first selection easeTo so it cannot zoom out or away.
+  const holdSelectionFocus = useRef(false);
   useEffect(() => {
     latest.current = props;
   });
@@ -552,8 +554,10 @@ export function ExploreCanvas(props: Props) {
           sources: {},
           layers: [{ id: 'background', type: 'background', paint: { 'background-color': MAP_LOADING_BACKGROUND } }],
         },
-        center: [-73.2, 42.85],
-        zoom: 6.5,
+        center: latest.current.initialView
+          ? [latest.current.initialView.lng, latest.current.initialView.lat]
+          : [-73.2, 42.85],
+        zoom: latest.current.initialView?.zoom ?? 6.5,
         maxZoom: ESRI_WORLD_IMAGERY_MAX_ZOOM,
         maxPitch: 80,
         attributionControl: { compact: true },
@@ -655,10 +659,11 @@ export function ExploreCanvas(props: Props) {
       if (!firstLoad) return;
       firstLoad = false;
       renderMarkers(map, markerCtx(), markersRef.current, true);
-      if (p.selection && findItem(p.data, p.selection)) {
+      if (p.initialView) {
+        jumpToMapView(map, p.initialView);
+        if (p.selection) holdSelectionFocus.current = true;
+      } else if (p.selection && findItem(p.data, p.selection)) {
         focusSelection(map, p.data, { ...p.selection, fly: true }, 0, p.bottomInset);
-      } else if (p.initialView) {
-        map.jumpTo({ center: [p.initialView.lng, p.initialView.lat], zoom: p.initialView.zoom });
       } else {
         openDefaultView(map, p.bottomInset);
       }
@@ -669,6 +674,8 @@ export function ExploreCanvas(props: Props) {
           .map((item) => [item.lng, item.lat] as [number, number]),
       );
       map.setMaxBounds(limit);
+      // setMaxBounds can nudge the camera; apply the deep link again so it always wins.
+      if (p.initialView) jumpToMapView(map, p.initialView);
       if (p.threeD) applyTerrain(map, true, true);
       cancelAttribCollapse();
       cancelAttribCollapse = scheduleCompactAttributionCollapse(container);
@@ -942,10 +949,24 @@ export function ExploreCanvas(props: Props) {
      
   }, [selection, highlight, items]);
 
+  // A new deep link (client navigation from a page preview) always wins over the current view.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !readyRef.current || !props.initialView) return;
+    jumpToMapView(map, props.initialView);
+    if (latest.current.selection) holdSelectionFocus.current = true;
+    latest.current.onMapZoom?.(props.initialView.zoom);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-apply only when the deep-link camera changes
+  }, [props.initialView?.lng, props.initialView?.lat, props.initialView?.zoom]);
+
   // Bring a selection into view.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current || !selection || replayActive) return;
+    if (holdSelectionFocus.current) {
+      holdSelectionFocus.current = false;
+      return;
+    }
     focusSelection(map, latest.current.data, selection, 500, bottomInset);
   }, [selection, bottomInset, replayActive]);
 

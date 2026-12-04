@@ -12,6 +12,8 @@ import {
 import { nearestTideLink } from '@/lib/fishing/saltwater-tide-link';
 import { placeFromCatalog } from '@/lib/fishing/saltwater-place';
 import { HubPage } from '@/components/hub/Page';
+import { PageMapPreview } from '@/components/map/PageMapPreview';
+import { fishingPreviewPins } from '@/lib/maps/page-preview';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,6 +47,13 @@ export default async function CoastalPlacePage({ params }: { params: Promise<{ i
             <ShoreMapFrame lat={row.lat} lon={row.lon} name={row.name} />
           </div>
         </Card>
+        <PageMapPreview
+          mapId="fishing"
+          lat={row.lat}
+          lng={row.lon}
+          label={row.name}
+          pins={fishingPreviewPins(row.lat, row.lon)}
+        />
         <Card title="Official sources">
           <p className="text-sm">
             <a href={row.sourceHref} target="_blank" rel="noopener noreferrer" className="font-bold underline">

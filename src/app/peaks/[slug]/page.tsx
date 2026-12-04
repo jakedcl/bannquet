@@ -15,6 +15,9 @@ import { HubPage } from '@/components/hub/Page';
 import { PeakFinderLink } from '@/components/peaks/PeakFinderLink';
 import { PeakCrossLinks } from '@/components/cross-links/DerivedNearbyCard';
 import { communityMapHref, derivedNearestWeatherPlace } from '@/lib/pin-derived-near';
+import { PageMapPreview } from '@/components/map/PageMapPreview';
+import { marksFromMapData } from '@/lib/maps/page-preview';
+import { loadMapDataNear } from '@/lib/posts';
 
 // Dynamic because it reads the viewer's cookie; the visitor list itself is cached (listPeakVisitors).
 export const dynamic = 'force-dynamic';
@@ -58,6 +61,14 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
 
   const weatherPlace = derivedNearestWeatherPlace(peak.lat, peak.lng);
   const mapHref = communityMapHref(peak.lng, peak.lat);
+  let nearMarks = { pins: [] as ReturnType<typeof marksFromMapData>['pins'], lines: [] as ReturnType<typeof marksFromMapData>['lines'] };
+  if (ready) {
+    try {
+      nearMarks = marksFromMapData(await loadMapDataNear(viewer?.id ?? null, { lng: peak.lng, lat: peak.lat }));
+    } catch {
+      // The preview still shows the peak itself.
+    }
+  }
 
   const canMark = Boolean(!error && viewerCanContribute(viewer));
   const mine = (viewer && people.find((person) => person.userId === viewer.id)?.count) || 0;
@@ -110,6 +121,14 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
             </ul>
           )}
         </Card>
+        <PageMapPreview
+          mapId="community"
+          lat={peak.lat}
+          lng={peak.lng}
+          label={peak.name}
+          pins={nearMarks.pins}
+          lines={nearMarks.lines}
+        />
       </HubPage>
     </PageWrapper>
   );

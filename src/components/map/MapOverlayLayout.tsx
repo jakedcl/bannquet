@@ -15,6 +15,7 @@ import type { SnapName } from '@/lib/sheet-snap';
  * - `legend`   the Legend chip/card, in the bottom stack.
  * - `dock`     transient bottom content (route replay, pile strip), bottom of the stack.
  * - `sheet`    the phone search sheet; `sheetHeight` (its resting height) lifts the stack so nothing sits under it.
+ * - `preview`  bottom-left reserved slot (`--map-z-preview`). Location pages use `.page-map-preview` instead.
  *
  * Content goes in a slot; it does not use absolute/fixed/z-index. Need a new kind of overlay? Add a slot here.
  */

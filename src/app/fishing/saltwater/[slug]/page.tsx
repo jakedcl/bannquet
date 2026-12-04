@@ -8,6 +8,8 @@ import { ADVISORIES_CHECKED, ADVISORIES_SOURCE, adviceFor, waterBody } from '@/l
 import { nearestTideStation, shoreSpot } from '@/lib/fishing/shore-spots';
 import { stationQueryParam } from '@/lib/fishing/tide-stations';
 import { HubPage } from '@/components/hub/Page';
+import { PageMapPreview } from '@/components/map/PageMapPreview';
+import { fishingPreviewPins } from '@/lib/maps/page-preview';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +39,13 @@ export default async function ShoreSpotPage({ params }: { params: Promise<{ slug
             <ShoreMapFrame lat={spot.lat} lon={spot.lon} name={spot.name} />
           </div>
         </Card>
+        <PageMapPreview
+          mapId="fishing"
+          lat={spot.lat}
+          lng={spot.lon}
+          label={spot.name}
+          pins={fishingPreviewPins(spot.lat, spot.lon)}
+        />
         <Card title="Eat safe">
           <p className="mb-3 text-sm">{water?.name}</p>
           <FishingRows

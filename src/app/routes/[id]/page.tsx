@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { RouteDetailMap } from '@/components/routes/RouteDetailMap';
+import { PageMapPreview } from '@/components/map/PageMapPreview';
+import { marksFromMapData } from '@/lib/maps/page-preview';
 import { ConfirmDelete } from '@/components/delete/ConfirmDelete';
 import { RoutePhotoGrid, RoutePhotoLinkManager } from '@/components/routes/RoutePhotoLinks';
 import { RouteTitleForm } from '@/components/routes/RouteTitleForm';
@@ -142,17 +144,29 @@ export default async function RoutePage({
           const routeColor = mapColorForActivity(
             isActivity(route.activity) ? route.activity : 'walk',
           );
+          const preview = marksFromMapData(map);
           return (
-            <div className="h-80 min-h-[420px]">
-              <RouteDetailMap
-                points={map.points}
-                lines={map.lines}
-                focus={{ lng: route.lng, lat: route.lat, zoom: 12 }}
-                replayCoords={coords}
-                activity={route.activity}
-                routeColor={routeColor}
+            <>
+              <div className="h-80 min-h-[420px]">
+                <RouteDetailMap
+                  points={map.points}
+                  lines={map.lines}
+                  focus={{ lng: route.lng, lat: route.lat, zoom: 12 }}
+                  replayCoords={coords}
+                  activity={route.activity}
+                  routeColor={routeColor}
+                />
+              </div>
+              <PageMapPreview
+                mapId="community"
+                lat={route.lat}
+                lng={route.lng}
+                label={route.name}
+                selection={{ kind: 'track', id: route.id }}
+                pins={preview.pins}
+                lines={preview.lines}
               />
-            </div>
+            </>
           );
         })() : null}
         {manage && pickerPhotos.length > 0 ? (

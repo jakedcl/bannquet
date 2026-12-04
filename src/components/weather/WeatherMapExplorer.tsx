@@ -32,7 +32,7 @@ import {
   saveMapLegendCheckedIds,
 } from '@/lib/maps/map-legend';
 import { WEATHER_MAP_SEARCH_GROUPS, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
-import { mapViewFromSearchParams } from '@/lib/map-view';
+import { mapViewFromSearchParams, type MapView } from '@/lib/map-view';
 import {
   defaultWeatherLegendEnabled,
   toggleWeatherLegendEnabled,
@@ -54,9 +54,11 @@ import type { WeatherMapInventoryRow } from '@/lib/map-object/weather-map-invent
 export function WeatherMapExplorer({
   staticObjects,
   unmappedRows: _unmappedRows,
+  initialView = null,
 }: {
   staticObjects: MapObject[];
   unmappedRows: WeatherMapInventoryRow[];
+  initialView?: MapView | null;
 }) {
   const isDesktop = useMediaQuery('(min-width: 768px)', true);
   const [basemap, setBasemap] = useState<MapBaseMode>(() =>
@@ -81,14 +83,17 @@ export function WeatherMapExplorer({
   const [layerErrors, setLayerErrors] = useState<Map<MapLegendGroupId, string>>(new Map());
   const [mapFailed, setMapFailed] = useState(false);
   const [focus, setFocus] = useState<{ key: string; seq: number } | null>(null);
+  // Prefer the view the server passed from the URL. A one-time window read is
+  // stale when this map was prefetched or already mounted without params.
   const mapViewQuery = useMemo(() => {
+    if (initialView) return initialView;
     if (typeof window === 'undefined') return null;
     try {
       return mapViewFromSearchParams(new URL(window.location.href).searchParams);
     } catch {
       return null;
     }
-  }, []);
+  }, [initialView]);
   const loadedLazy = useRef<Set<MapLegendGroupId>>(new Set());
 
   const allObjects = useMemo(() => [...staticObjects, ...dynamicObjects], [staticObjects, dynamicObjects]);

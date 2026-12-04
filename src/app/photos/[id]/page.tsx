@@ -2,6 +2,8 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { MapCanvas } from '@/components/map/MapCanvas';
+import { PageMapPreview } from '@/components/map/PageMapPreview';
+import { marksFromMapData } from '@/lib/maps/page-preview';
 import { ConfirmDelete } from '@/components/delete/ConfirmDelete';
 import { Card } from '@/components/hub/Card';
 import { PhotoTags } from '@/components/photos/PhotoTags';
@@ -115,6 +117,17 @@ export default async function PhotoPage({
           <div className="h-80 min-h-[420px] overflow-hidden bg-white panel">
             <MapCanvas points={map.points} lines={map.lines} focus={{ lng: photo.lng, lat: photo.lat, zoom: 12 }} />
           </div>
+        ) : null}
+        {photo.lat != null && photo.lng != null ? (
+          <PageMapPreview
+            mapId="community"
+            lat={photo.lat}
+            lng={photo.lng}
+            label={photo.caption || 'Photo'}
+            selection={{ kind: 'photo', id: photo.id }}
+            pins={map ? marksFromMapData(map).pins : []}
+            lines={map ? marksFromMapData(map).lines : []}
+          />
         ) : null}
         {manage && viewer ? (
           <Card title="Manage">

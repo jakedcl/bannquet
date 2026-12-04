@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import type { Selection } from '@/lib/map-explore';
 import type { BasemapId } from '@/lib/map';
+import type { MapView } from '@/lib/map-view';
 import type { MapExplorerProfile } from '@/lib/maps/map-types';
 
 const MapExplorerLoader = dynamic(
@@ -13,16 +14,19 @@ const MapExplorerLoader = dynamic(
 export function MapPageClient({
   initialSelection,
   initialBasemap = null,
+  initialView = null,
   mapProfile = 'community',
 }: {
   initialSelection: Selection | null;
   initialBasemap?: BasemapId | null;
+  initialView?: MapView | null;
   mapProfile?: MapExplorerProfile;
 }) {
   return (
     <MapExplorerLoader
       initialSelection={initialSelection}
       initialBasemap={initialBasemap}
+      initialView={initialView}
       mapProfile={mapProfile}
     />
   );

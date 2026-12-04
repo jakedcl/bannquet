@@ -8,6 +8,8 @@ import { plainWaterName, type GaugeView } from '@/lib/fishing/readings';
 import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
 import { loadMountainGauges } from '@/lib/fishing/usgs';
 import { HubPage } from '@/components/hub/Page';
+import { PageMapPreview } from '@/components/map/PageMapPreview';
+import { fishingPreviewPins } from '@/lib/maps/page-preview';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +50,18 @@ export default async function FishingSpotPage({ params }: { params: Promise<{ si
             <p className="text-sm font-bold">Data unavailable</p>
           </Card>
         ) : shown ? (
-          <GaugeSpot gauge={shown} now={now} forecast={<GaugeForecast gauge={shown} />} />
+          <>
+            <GaugeSpot gauge={shown} now={now} forecast={<GaugeForecast gauge={shown} />} />
+            {shown.lat != null && shown.lon != null ? (
+              <PageMapPreview
+                mapId="fishing"
+                lat={shown.lat}
+                lng={shown.lon}
+                label={plainWaterName(shown.name)}
+                pins={fishingPreviewPins(shown.lat, shown.lon)}
+              />
+            ) : null}
+          </>
         ) : (
           <Card>
             <p className="text-sm font-bold">That gauge is not in this list.</p>

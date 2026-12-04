@@ -2,6 +2,7 @@ import { MapPageClient } from '@/components/map/MapPageClient';
 import { selectionFromParams } from '@/lib/map-explore';
 import { normalizeBasemap } from '@/lib/map';
 import { mapPageTitle } from '@/lib/maps/map-types';
+import { mapViewFromRecord } from '@/lib/map-view';
 
 export const metadata = { title: mapPageTitle('community') };
 
@@ -16,10 +17,14 @@ export default async function CommunityMapPage({
     pin?: string;
     photo?: string;
     basemap?: string;
+    lat?: string;
+    lng?: string;
+    zoom?: string;
   }>;
 }) {
   const params = await searchParams;
   const initialSelection = selectionFromParams(params);
+  const initialView = mapViewFromRecord(params);
   const initialBasemap = normalizeBasemap(params.basemap);
 
   return (
@@ -27,6 +32,7 @@ export default async function CommunityMapPage({
       <MapPageClient
         initialSelection={initialSelection}
         initialBasemap={initialBasemap}
+        initialView={initialView}
         mapProfile="community"
       />
     </div>

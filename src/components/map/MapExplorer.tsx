@@ -11,6 +11,7 @@ import { ReplayController } from '@/lib/route-replay/replay-controller';
 import { routeReplayTrack } from '@/lib/route-replay/replay-track';
 import { GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/map';
 import { mapViewFromSearchParams } from '@/lib/map-view';
+import type { MapView } from '@/lib/map-view';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import {
@@ -133,6 +134,7 @@ export function MapExplorer({
   lines,
   initialSelection,
   initialBasemap = null,
+  initialView = null,
   mapProfile = 'community',
   fishingPlaces,
   fishingParking,
@@ -141,6 +143,8 @@ export function MapExplorer({
   lines: MapFeatureCollection;
   initialSelection: Selection | null;
   initialBasemap?: BasemapId | null;
+  /** Deep-link camera from the page. Wins over the Northeast start view. */
+  initialView?: MapView | null;
   mapProfile?: MapExplorerProfile;
   fishingPlaces: FishingMapPlace[];
   fishingParking: ParkingArea[];
@@ -242,14 +246,17 @@ export function MapExplorer({
     () => backcountryLegendToggles(backcountryLegendCounts, backcountryLegendEnabled),
     [backcountryLegendCounts, backcountryLegendEnabled],
   );
+  // Prefer the view the server passed from the URL. A one-time window read is
+  // stale when this map was prefetched or already mounted without params.
   const mapViewQuery = useMemo(() => {
+    if (initialView) return initialView;
     if (typeof window === 'undefined') return null;
     try {
       return mapViewFromSearchParams(new URL(window.location.href).searchParams);
     } catch {
       return null;
     }
-  }, []);
+  }, [initialView]);
   const requestPeek = useCallback(() => setSnap('peek'), []);
   const { layersOpen, legendOpen, setLayersOpen, setLegendOpen } = useMapOverlayPanels({
     mapId: mapProfile,
