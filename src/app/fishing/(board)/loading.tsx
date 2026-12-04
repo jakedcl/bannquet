@@ -6,9 +6,9 @@ import { HubPage } from '@/components/hub/Page';
 export default function FishingLoading() {
   return (
     <PageWrapper>
-      <HubPage title="Mountain fishing" width="6xl">
+      <HubPage title="Fishing" width="6xl">
         <Card>
-          <LoadingLines label="Loading mountain gauges." />
+          <LoadingLines label="Loading fishing." />
         </Card>
       </HubPage>
     </PageWrapper>
