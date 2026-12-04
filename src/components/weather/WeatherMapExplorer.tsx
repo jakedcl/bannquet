@@ -26,6 +26,7 @@ import {
   saveMapLegendCheckedIds,
 } from '@/lib/maps/map-legend';
 import { WEATHER_MAP_SEARCH_GROUPS, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
+import { mapViewFromSearchParams } from '@/lib/map-view';
 import {
   defaultWeatherLegendEnabled,
   toggleWeatherLegendEnabled,
@@ -65,6 +66,14 @@ export function WeatherMapExplorer({
   const [layerErrors, setLayerErrors] = useState<Map<MapLegendGroupId, string>>(new Map());
   const [mapFailed, setMapFailed] = useState(false);
   const [focus, setFocus] = useState<{ key: string; seq: number } | null>(null);
+  const mapViewQuery = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return mapViewFromSearchParams(new URL(window.location.href).searchParams);
+    } catch {
+      return null;
+    }
+  }, []);
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const loadedLazy = useRef<Set<MapLegendGroupId>>(new Set());
 
@@ -201,6 +210,7 @@ export function WeatherMapExplorer({
             geoLayers={geoLayers}
             basemap={basemap}
             focus={focus}
+            initialView={mapViewQuery}
             threeD={threeD}
             onMapError={() => setMapFailed(true)}
           />
