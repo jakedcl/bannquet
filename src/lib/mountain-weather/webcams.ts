@@ -1,6 +1,7 @@
 import { webcamsForPlaceWithPoint } from '@/lib/mountain-weather/place-webcams';
-import { findWebcam, webcams, type WebcamDef, type WebcamKind, type WebcamPresentation } from '@/lib/mountain-weather/webcam-registry';
+import { parseNysmCamSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { SourceTerms } from '@/lib/mountain-weather/source-types';
+import { findWebcam, webcams, type WebcamDef, type WebcamKind, type WebcamPresentation } from '@/lib/mountain-weather/webcam-registry';
 
 export type { WebcamDef, WebcamKind, WebcamPresentation };
 export { findWebcam, webcams };
@@ -45,4 +46,28 @@ export function webcamTermsLabel(terms: SourceTerms): string {
     default:
       return terms;
   }
+}
+
+/** True when this camera can supply a latest still (NYS Mesonet embed-image cams). */
+export function webcamMayHaveStillImage(webcam: WebcamDef): boolean {
+  return webcam.presentation === 'embed-image' && parseNysmCamSourceId(webcam.sourceId) != null;
+}
+
+/** Latest still URL when the camera has one; otherwise null (use a placeholder). */
+export async function webcamStillImageUrl(webcam: WebcamDef): Promise<string | null> {
+  const stid = parseNysmCamSourceId(webcam.sourceId);
+  if (!stid || webcam.presentation !== 'embed-image') return null;
+  const media = await readNysmCam(stid);
+  return media.status === 'ok' && media.data?.imageUrl ? media.data.imageUrl : null;
+}
+
+/** Still URLs keyed by webcam id; cameras without a still are omitted. */
+export async function webcamStillImageUrls(cams: WebcamDef[]): Promise<ReadonlyMap<string, string>> {
+  const rows = await Promise.all(
+    cams.map(async (webcam) => {
+      const url = await webcamStillImageUrl(webcam);
+      return url ? ([webcam.id, url] as const) : null;
+    }),
+  );
+  return new Map(rows.filter((row): row is readonly [string, string] => row != null));
 }

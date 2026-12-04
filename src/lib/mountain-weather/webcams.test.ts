@@ -7,6 +7,8 @@ import {
   webcamsForPlace,
   webcamsForStation,
   webcamPagePath,
+  webcamMayHaveStillImage,
+  webcamStillImageUrl,
 } from '@/lib/mountain-weather/webcams';
 
 test('every webcam has a unique id and a valid page path', () => {
@@ -66,4 +68,22 @@ test('Sugarbush stake cameras are manual link-only webcams, not stations', () =>
   assert.equal(summit?.kind, 'manual');
   assert.equal(mid?.presentation, 'link');
   assert.equal(webcamsForStation('SB-SUMMIT-STAKE').length, 0);
+});
+test('only NYS Mesonet still cameras can supply a thumbnail image', () => {
+  const stills = webcams().filter(webcamMayHaveStillImage).map((w) => w.id).sort();
+  assert.deepEqual(stills, ['nysm-lkpl-cam', 'nysm-newc-cam', 'nysm-tupp-cam', 'nysm-wfmb-cam']);
+});
+
+test('iframe, link, and timelapse cameras have no still URL', async () => {
+  const samples = [
+    findWebcam('mwo-observation-deck'),
+    findWebcam('mwo-west-view'),
+    findWebcam('whiteface-summit-timelapse'),
+    findWebcam('sugarbush-summit-stake'),
+  ];
+  for (const webcam of samples) {
+    assert.ok(webcam, 'sample webcam');
+    assert.equal(webcamMayHaveStillImage(webcam), false);
+    assert.equal(await webcamStillImageUrl(webcam), null);
+  }
 });

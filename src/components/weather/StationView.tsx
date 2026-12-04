@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import { Tag } from '@/components/hub/Button';
@@ -10,8 +11,45 @@ import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions
 import { formatColumnValue, EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
 import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
-import { webcamsForStation, webcamPagePath } from '@/lib/mountain-weather/webcams';
+import { webcamsForStation, webcamPagePath, webcamStillImageUrls, type WebcamDef } from '@/lib/mountain-weather/webcams';
 
+function CameraThumb({ webcam, imageUrl }: { webcam: WebcamDef; imageUrl: string | null }) {
+  return (
+    <li className="w-24 shrink-0">
+      <a href={webcamPagePath(webcam.id)} className="block no-underline">
+        {imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- operator-hosted still, not Blob/NWS
+          <img
+            src={imageUrl}
+            alt={webcam.name}
+            width={96}
+            height={64}
+            loading="lazy"
+            className="h-16 w-24 well object-cover"
+          />
+        ) : (
+          <span className="flex h-16 w-24 items-center justify-center well bg-surface-sunken" aria-hidden="true" />
+        )}
+        <span className="mt-1 block truncate text-caption text-ink-2">{webcam.name}</span>
+      </a>
+    </li>
+  );
+}
+
+function CameraThumbRow({ webcams, stills }: { webcams: WebcamDef[]; stills?: ReadonlyMap<string, string> }) {
+  return (
+    <ul className="ui-scroll-x mb-3 flex flex-nowrap gap-2 overflow-x-auto overscroll-x-contain pb-1" aria-label="Camera previews">
+      {webcams.map((webcam) => (
+        <CameraThumb key={webcam.id} webcam={webcam} imageUrl={stills?.get(webcam.id) ?? null} />
+      ))}
+    </ul>
+  );
+}
+
+async function StationCameraThumbs({ webcams }: { webcams: WebcamDef[] }) {
+  const stills = await webcamStillImageUrls(webcams);
+  return <CameraThumbRow webcams={webcams} stills={stills} />;
+}
 
 function formatValue(field: StationField): string {
   const value = typeof field.value === 'number' ? field.value.toLocaleString('en-US') : field.value;
@@ -137,6 +175,9 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
 
       {stationWebcams.length > 0 ? (
         <Card title="Cameras at this station">
+          <Suspense fallback={<CameraThumbRow webcams={stationWebcams} />}>
+            <StationCameraThumbs webcams={stationWebcams} />
+          </Suspense>
           <ul className="divide-y divide-hairline text-sm">
             {stationWebcams.map((webcam) => (
               <li key={webcam.id} className="py-2 first:pt-0 last:pb-0">
