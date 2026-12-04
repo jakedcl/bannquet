@@ -210,14 +210,7 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
         </Card>
       ) : null}
 
-      {parsed && parsed.ignored.length > 0 ? (
-        <p className="text-xs text-ink-2">
-          Left out on purpose:{' '}
-          {parsed.ignored.map((item) => `${item.sourceKey.replace(/^nws\./, 'NWS ')} (${item.reason})`).join('; ')}.
-        </p>
-      ) : null}
-
-      {raw.length > 0 ? (
+      {raw.length > 0 || (parsed && parsed.ignored.length > 0) ? (
         <Card title="Everything the source sent">
           <p className="text-xs text-ink-2">The unedited responses, so nothing the source offers is hidden.</p>
           <div className="mt-3 space-y-3">
@@ -228,6 +221,15 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
                 <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap text-xs [overflow-wrap:anywhere]">{readable(item.text)}</pre>
               </details>
             ))}
+            {parsed && parsed.ignored.length > 0 ? (
+              <details className="group">
+                <summary className="btn btn-sm list-none [&::-webkit-details-marker]:hidden">Left out</summary>
+                <p className="mt-2 text-xs text-ink-2">
+                  Left out on purpose:{' '}
+                  {parsed.ignored.map((item) => `${item.sourceKey.replace(/^nws\./, 'NWS ')} (${item.reason})`).join('; ')}.
+                </p>
+              </details>
+            ) : null}
           </div>
         </Card>
       ) : null}
