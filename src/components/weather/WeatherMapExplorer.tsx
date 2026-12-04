@@ -179,6 +179,7 @@ export function WeatherMapExplorer({
 
   const searchAside = (
     <MapProfileHubSearch
+      slice="weather"
       groups={WEATHER_MAP_SEARCH_GROUPS}
       filterItem={weatherSearchFilter}
       placeholder="Search places, stations, webcams…"

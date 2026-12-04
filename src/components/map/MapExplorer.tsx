@@ -639,6 +639,7 @@ export function MapExplorer({
         isFishingMap ? (
           <aside aria-label="Fishing map search" className="relative z-20 flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3">
             <MapProfileHubSearch
+              slice="fishing"
               groups={FISHING_MAP_SEARCH_GROUPS}
               filterItem={fishingSearchFilter}
               placeholder="Search lakes, rivers, coastal waters…"
@@ -650,6 +651,7 @@ export function MapExplorer({
         ) : isBackcountryMap ? (
           <aside aria-label="Backcountry map search" className="relative z-20 flex h-full w-[360px] shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3">
             <MapProfileHubSearch
+              slice="backcountry"
               groups={BACKCOUNTRY_MAP_SEARCH_GROUPS}
               filterItem={backcountrySearchFilter}
               placeholder="Search shelters, trailheads, trails…"
@@ -905,6 +907,7 @@ export function MapExplorer({
         >
           <div className="flex h-full min-h-0 flex-col px-2 pb-2 pt-1">
             <MapProfileHubSearch
+              slice="fishing"
               groups={FISHING_MAP_SEARCH_GROUPS}
               filterItem={fishingSearchFilter}
               placeholder="Search lakes, rivers, coastal waters…"
@@ -923,6 +926,7 @@ export function MapExplorer({
         >
           <div className="flex h-full min-h-0 flex-col px-2 pb-2 pt-1">
             <MapProfileHubSearch
+              slice="backcountry"
               groups={BACKCOUNTRY_MAP_SEARCH_GROUPS}
               filterItem={backcountrySearchFilter}
               placeholder="Search shelters, trailheads, trails…"
