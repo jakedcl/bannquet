@@ -25,7 +25,7 @@ describe('statenIslandAreaStations', () => {
     const greatKills = statenIslandAreaStations().find((place) => place.id === '8519436');
     assert.ok(greatKills);
     assert.equal(fishingHubHref(greatKills), '/fishing?station=great-kills');
-    assert.equal(statenIslandStationBoardHref(greatKills), '/fishing/saltwater?station=great-kills&state=ny');
+    assert.equal(statenIslandStationBoardHref(greatKills), '/fishing/saltwater/station/great-kills');
   });
 });
 

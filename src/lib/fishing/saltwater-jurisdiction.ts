@@ -28,6 +28,11 @@ export function jurisdictionForPlace(place: SaltwaterPlace): SaltwaterJurisdicti
   return STATE_TO_JURISDICTION[key] ?? 'other';
 }
 
+/** Jurisdiction for a two-letter state label such as a row's `stateLabel`. */
+export function jurisdictionForState(label: string | null | undefined): SaltwaterJurisdiction {
+  return STATE_TO_JURISDICTION[label?.trim().toUpperCase() ?? ''] ?? 'other';
+}
+
 export type OfficialRulesLink = {
   label: string;
   href: string;

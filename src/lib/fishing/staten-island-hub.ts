@@ -32,7 +32,7 @@ export function fishingHubHref(place: SaltwaterPlace): string {
 }
 
 export function statenIslandStationBoardHref(place: SaltwaterPlace): string {
-  return saltwaterConditionsHref(place, { state: 'ny' });
+  return saltwaterConditionsHref(place);
 }
 
 export function statenIslandShoreHref(slug: string): string {

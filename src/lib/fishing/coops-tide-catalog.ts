@@ -1,6 +1,9 @@
 import catalogJson from '@/lib/fishing/fixtures/coops-ne-tide-catalog.json';
 import { parseBackcountryBbox } from '@/lib/backcountry/parse-bbox';
 
+/** Live instruments NOAA lists for a station (CO-OPS metadata lists, see scripts/fishing/add-coops-live-products.mjs). */
+export type CoopsLiveProduct = 'water_level' | 'meteorological' | 'water_temperature';
+
 export type CoopsTideStation = {
   id: string;
   name: string;
@@ -8,6 +11,8 @@ export type CoopsTideStation = {
   lon: number;
   waterTemp: boolean;
   state: string;
+  /** Empty means prediction-only: NOAA publishes tide predictions here but lists no live instrument. */
+  live: readonly CoopsLiveProduct[];
 };
 
 export const COOPS_NE_TIDE_CATALOG: readonly CoopsTideStation[] = catalogJson.stations as CoopsTideStation[];

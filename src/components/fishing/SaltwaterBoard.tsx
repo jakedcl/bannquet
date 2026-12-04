@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { FilterPills } from '@/components/ui/FilterPills';
@@ -9,6 +10,7 @@ import { hydrateSaltwaterWireRows, saltwaterSearchHaystack } from '@/lib/fishing
 import type { SaltwaterRow, SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
 
 const DASH = '—';
+const STATEN_ISLAND = 'Staten Island';
 
 function line(value: string | null) {
   if (!value) return DASH;
@@ -43,15 +45,11 @@ function sourceCell(row: SaltwaterRow) {
   );
 }
 
-function tideCell(row: SaltwaterRow) {
-  if (!row.tide) return DASH;
-  return <Link href={row.tide.href} className="underline">{row.tide.label}</Link>;
-}
-
-function conditionsCell(row: SaltwaterRow) {
+function stationCell(link: { label: string; href: string; miles: number } | null) {
+  if (!link) return <span title="No station within 15 miles">{DASH}</span>;
   return (
-    <Link href={row.conditionsHref} className="text-sm font-bold underline">
-      Use here
+    <Link href={link.href} className="underline">
+      {link.label} · {link.miles} mi
     </Link>
   );
 }
@@ -59,6 +57,8 @@ function conditionsCell(row: SaltwaterRow) {
 export function SaltwaterBoard({ state }: { state: SaltwaterStateFilter }) {
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('all');
+  const [area, setArea] = useState('all');
+  const router = useRouter();
   const [rows, setRows] = useState<SaltwaterRow[]>([]);
   const [problems, setProblems] = useState<string[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -91,15 +91,18 @@ export function SaltwaterBoard({ state }: { state: SaltwaterStateFilter }) {
     [rows],
   );
 
+  const hasStatenIsland = useMemo(() => rows.some((row) => row.town === STATEN_ISLAND), [rows]);
+
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return rows.filter((row) => {
       if (kind !== 'all' && row.kind !== kind) return false;
+      if (area === STATEN_ISLAND && row.town !== STATEN_ISLAND) return false;
       if (!needle) return true;
       const haystack = row.search || saltwaterSearchHaystack(row);
       return haystack.includes(needle);
     });
-  }, [kind, query, rows]);
+  }, [area, kind, query, rows]);
 
   const columns: DataColumn<SaltwaterRow>[] = [
     {
@@ -111,8 +114,21 @@ export function SaltwaterBoard({ state }: { state: SaltwaterStateFilter }) {
     },
     { id: 'state', header: 'State', sortValue: (row) => row.stateLabel, cell: (row) => row.stateLabel },
     { id: 'kind', header: 'Type', sortValue: (row) => row.kind, cell: (row) => row.kind },
-    { id: 'conditions', header: 'Conditions', sortValue: (row) => row.name, cell: conditionsCell },
-    { id: 'tide', header: 'Nearest tide', sortValue: (row) => row.tide?.label ?? null, cell: tideCell },
+    {
+      id: 'tide',
+      header: 'Tide station',
+      hint: 'Nearest NOAA tide station. Tide times are predicted, not measured. A dash means none within 15 miles.',
+      sortValue: (row) => row.tide?.miles ?? null,
+      cell: (row) => stationCell(row.tide),
+    },
+    {
+      id: 'sensor',
+      header: 'Temp and wind sensor',
+      shortHeader: 'Sensor',
+      hint: 'Nearest NOAA station with a live water-temperature sensor. Readings are measured there. A dash means none within 15 miles.',
+      sortValue: (row) => row.sensor?.miles ?? null,
+      cell: (row) => stationCell(row.sensor),
+    },
     { id: 'detail', header: 'Detail', sortValue: (row) => row.status, cell: (row) => line(row.status) },
     { id: 'source', header: 'Source', sortValue: (row) => row.sourceName, cell: sourceCell },
   ];
@@ -131,7 +147,7 @@ export function SaltwaterBoard({ state }: { state: SaltwaterStateFilter }) {
       ))}
       {status === 'ready' ? (
         <>
-          <SearchBar value={query} onChange={setQuery} placeholder="Place, town, or detail" />
+          <SearchBar value={query} onChange={setQuery} placeholder="Spot, town, or detail" />
           {kinds.length > 1 ? (
             <FilterPills
               label="Type"
@@ -140,8 +156,19 @@ export function SaltwaterBoard({ state }: { state: SaltwaterStateFilter }) {
               onChange={setKind}
             />
           ) : null}
+          {hasStatenIsland ? (
+            <FilterPills
+              label="Area"
+              value={area}
+              options={[{ id: 'all', label: 'All areas' }, { id: STATEN_ISLAND, label: STATEN_ISLAND }]}
+              onChange={setArea}
+            />
+          ) : null}
           <DataTable
             rows={shown}
+            onRowClick={(row) => {
+              if (row.href && !row.external) router.push(row.href);
+            }}
             columns={columns}
             rowKey={(row) => row.id}
             empty={query.trim() || kind !== 'all' ? 'Nothing matches.' : 'Nothing listed for this filter.'}

@@ -1,12 +1,12 @@
+import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { Card } from '@/components/hub/Card';
 import { TideChart } from '@/components/fishing/TideChart';
 import { TideTable, type TideRow } from '@/components/fishing/TideTable';
 import { FishingMetric } from '@/components/fishing/FishingMetric';
 import { FishingProvenance, FishingProvenanceFootnote } from '@/components/fishing/FishingProvenance';
+import { SaltwaterHarborMeasured } from '@/components/fishing/SaltwaterHarborMeasured';
 import { ForecastStrip } from '@/components/ui/ForecastStrip';
-import { SaltwaterPlaceSelector } from '@/components/fishing/SaltwaterPlaceSelector';
-import Link from 'next/link';
-import { shoreSpotsNear } from '@/lib/fishing/saltwater-nearby-shore';
 import { formatEasternDay, formatEasternRange, formatEasternTime } from '@/lib/fishing/clock';
 import {
   coopsWaterProvenance,
@@ -15,15 +15,15 @@ import {
   solunarProvenance,
   tidePredictionProvenance,
 } from '@/lib/fishing/data-provenance';
+import type { HarborMetBundle, HarborWaterLevelBundle } from '@/lib/fishing/coops-ny-harbor-measured';
 import type { MarineForecast, WaterReading, WindReading } from '@/lib/fishing/marine';
+import { placeFromCatalog, saltwaterConditionsHref, SALTWATER_NEAR_MI } from '@/lib/fishing/saltwater-place';
 import type { SkyDay } from '@/lib/fishing/sky';
 import type { SaltwaterPlace } from '@/lib/fishing/tide-stations';
-import type { SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
 import { nextExtreme, type TideSet } from '@/lib/fishing/tides';
-import { SaltwaterHarborMeasured } from '@/components/fishing/SaltwaterHarborMeasured';
-import type { HarborMetBundle, HarborWaterLevelBundle } from '@/lib/fishing/coops-ny-harbor-measured';
 
-const UNAVAILABLE = 'Data unavailable';
+const NOAA_HOME = 'https://tidesandcurrents.noaa.gov/';
+const NO_SENSOR = `No live sensor within ${SALTWATER_NEAR_MI} mi, or NOAA did not answer`;
 
 function feet(value: number): string {
   return value.toFixed(1);
@@ -40,82 +40,121 @@ function tideRows(tides: TideSet): TideRow[] {
   }));
 }
 
-function sensorDetail(reading: WaterReading | WindReading | null): string | null {
-  if (!reading) return null;
+function sensorDetail(reading: WaterReading | WindReading | null): string {
+  if (!reading) return NO_SENSOR;
   if (reading.milesAway != null && reading.milesAway > 0) {
     return `From ${reading.stationName}, about ${reading.milesAway} mi away`;
   }
-  if (reading.stationName) return `At ${reading.stationName}`;
-  return null;
+  return `At ${reading.stationName}`;
 }
 
+function Kind({ children }: { children: string }) {
+  return <span className="font-bold uppercase text-ink">{children}</span>;
+}
+
+function stationLink(id: string, name: string): ReactNode {
+  const place = placeFromCatalog(id);
+  if (!place) return name;
+  return <Link href={saltwaterConditionsHref(place)} className="font-bold underline">{name}</Link>;
+}
+
+function miles(value: number | null): string {
+  return value != null && value > 0 ? ` (${value} mi)` : '';
+}
+
+/**
+ * One station's or spot's conditions. Every value says what kind of data it is:
+ * Predicted (NOAA tide predictions), Measured (a live instrument, with station and time),
+ * Forecast (NWS marine), Calculated (sun and moon math).
+ */
 export function SaltwaterConditions({
-  station,
+  subject,
+  tideStation,
+  tideMiles,
   tides,
   water,
   wind,
   marine,
   sky,
   now,
-  coastState,
   harborMet,
   harborWaterLevel,
 }: {
-  station: SaltwaterPlace;
+  subject: 'spot' | 'station';
+  tideStation: SaltwaterPlace | null;
+  tideMiles: number | null;
   tides: TideSet | null;
   water: WaterReading | null;
   wind: WindReading | null;
   marine: MarineForecast | null;
   sky: SkyDay;
   now: number;
-  coastState: SaltwaterStateFilter;
   harborMet: HarborMetBundle | null;
   harborWaterLevel: HarborWaterLevelBundle | null;
 }) {
   const next = tides ? nextExtreme(tides.extremes, now) : null;
-  const nearbyShore = shoreSpotsNear(station.lat, station.lon);
+  const harborShown = harborMet && harborWaterLevel
+    && ((harborMet.milesAway ?? 0) <= SALTWATER_NEAR_MI || (harborWaterLevel.milesAway ?? 0) <= SALTWATER_NEAR_MI);
+
   return (
-    <Card title={station.label}>
-      <p className="text-sm text-ink-2">{station.officialName}{station.state ? ` · ${station.state}` : ''}</p>
+    <Card title="Conditions">
       <div className="space-y-4">
-        <div id="conditions">
-          <SaltwaterPlaceSelector current={station} coastState={coastState} />
-        </div>
+        <ul className="space-y-1 text-sm" aria-label="Where each value comes from">
+          <li>
+            <Kind>Predicted</Kind> tides:{' '}
+            {tideStation ? (
+              subject === 'spot'
+                ? <>{stationLink(tideStation.id, tideStation.officialName)}{miles(tideMiles)}</>
+                : 'this station'
+            ) : (
+              <>— no NOAA tide station within {SALTWATER_NEAR_MI} mi. <a href={NOAA_HOME} target="_blank" rel="noopener noreferrer" className="underline">NOAA Tides &amp; Currents</a></>
+            )}
+          </li>
+          <li>
+            <Kind>Measured</Kind> water temp:{' '}
+            {water ? <>{stationLink(water.stationId, water.stationName)}{miles(water.milesAway)}</> : `— ${NO_SENSOR}`}
+          </li>
+          <li>
+            <Kind>Measured</Kind> wind:{' '}
+            {wind ? <>{stationLink(wind.stationId, wind.stationName)}{miles(wind.milesAway)}</> : `— ${NO_SENSOR}`}
+          </li>
+          <li>
+            <Kind>Forecast</Kind> marine: {marine ? `NWS ${marine.zoneName} zone` : '— NWS marine forecast unavailable'}
+          </li>
+        </ul>
 
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           <FishingMetric
-            label="Next tide (prediction)"
-            value={next ? `${next.kind === 'H' ? 'High' : 'Low'} ${feet(next.feet)} ft` : tides ? 'No upcoming tide' : UNAVAILABLE}
-            detail={next ? formatEasternTime(next.time) : station.officialName}
-            provenance={tides ? tidePredictionProvenance(station.id, station.officialName) : null}
+            label="Next tide (predicted)"
+            value={next ? `${next.kind === 'H' ? 'High' : 'Low'} ${feet(next.feet)} ft` : tides ? 'No upcoming tide' : '—'}
+            detail={next ? formatEasternTime(next.time) : tideStation ? tideStation.officialName : 'No tide station in range'}
+            provenance={tides && tideStation ? tidePredictionProvenance(tideStation.id, tideStation.officialName) : null}
           />
           <FishingMetric
-            label="Water temp"
-            value={water ? `${water.fahrenheit.toFixed(1)} °F` : UNAVAILABLE}
+            label="Water temp (measured)"
+            value={water ? `${water.fahrenheit.toFixed(1)} °F` : '—'}
             detail={sensorDetail(water)}
             provenance={water ? coopsWaterProvenance(water) : null}
           />
           <FishingMetric
-            label="Wind"
-            value={wind ? wind.text : UNAVAILABLE}
+            label="Wind (measured)"
+            value={wind ? wind.text : '—'}
             detail={sensorDetail(wind)}
             provenance={wind ? coopsWindProvenance(wind) : null}
           />
           <FishingMetric
             label="Sunrise / sunset"
-            value={sky.sunrise && sky.sunset ? `${formatEasternTime(sky.sunrise)} – ${formatEasternTime(sky.sunset)}` : UNAVAILABLE}
+            value={sky.sunrise && sky.sunset ? `${formatEasternTime(sky.sunrise)} – ${formatEasternTime(sky.sunset)}` : '—'}
             detail={sky.moonPhase}
             provenance={solunarProvenance()}
           />
         </div>
 
-        {harborMet && harborWaterLevel ? (
-          <SaltwaterHarborMeasured met={harborMet} waterLevel={harborWaterLevel} />
-        ) : null}
+        {harborShown ? <SaltwaterHarborMeasured met={harborMet} waterLevel={harborWaterLevel} /> : null}
 
         {marine && marine.alerts.length > 0 ? (
           <div className="well bg-white p-3">
-            <p className="mb-2 text-sm font-bold uppercase">Marine alerts</p>
+            <p className="mb-2 text-sm font-bold uppercase">Marine alerts (NWS)</p>
             <ul className="space-y-1">
               {marine.alerts.map((alert) => (
                 <li key={alert.headline} className="text-sm font-bold">{alert.event}</li>
@@ -124,25 +163,25 @@ export function SaltwaterConditions({
           </div>
         ) : null}
 
-        {tides && (tides.curve.length > 1 || tides.extremes.length > 1) ? (
+        {tideStation && tides && (tides.curve.length > 1 || tides.extremes.length > 1) ? (
           <div className="well bg-white">
             <TideChart
               curve={tides.curve}
               extremes={tides.extremes}
               now={now}
-              latitude={station.lat}
-              longitude={station.lon}
-              stationId={station.id}
+              latitude={tideStation.lat}
+              longitude={tideStation.lon}
+              stationId={tideStation.id}
             />
           </div>
         ) : (
-          <p className="text-sm font-bold">{UNAVAILABLE}</p>
+          <p className="text-sm font-bold">— Tide chart unavailable</p>
         )}
 
-        {tides ? (
+        {tideStation && tides ? (
           <>
             <FishingProvenance
-              provenance={tidePredictionProvenance(station.id, station.officialName)}
+              provenance={tidePredictionProvenance(tideStation.id, tideStation.officialName)}
               className="px-1"
             />
             <TideTable rows={tideRows(tides)} />
@@ -164,7 +203,7 @@ export function SaltwaterConditions({
             />
           </div>
         ) : (
-          <p className="text-sm font-bold">Marine forecast unavailable</p>
+          <p className="text-sm font-bold">— Marine forecast unavailable</p>
         )}
 
         <section className="space-y-2">
@@ -184,27 +223,10 @@ export function SaltwaterConditions({
           <p className="text-caption text-ink-2">Moon and sun math only — not a bite forecast.</p>
         </section>
 
-        {nearbyShore.length > 0 ? (
-          <section className="space-y-2">
-            <h2 className="text-sm font-bold uppercase">Nearby shore spots</h2>
-            <ul className="space-y-1 text-sm">
-              {nearbyShore.map((spot) => (
-                <li key={spot.slug}>
-                  <Link href={`/fishing/saltwater/${spot.slug}`} className="font-bold underline">
-                    {spot.name}
-                  </Link>
-                  <span className="text-ink-2"> · {spot.access}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : (
-          <p className="text-sm text-ink-2">No mapped shore spots within range — use the coastal places table below.</p>
-        )}
-
         <FishingProvenanceFootnote className="pt-2">
-          Tide chart heights are NOAA predictions unless labeled measured above. Harbor PORTS readings use the nearest
-          met or water-level station and may be miles from your tide place.
+          Predicted tides come from NOAA&apos;s moon-and-sun model for the station, not from the weather, so a storm
+          can push the real water level off them. Measured values are live instrument readings with the station and
+          time shown; a sensor can be miles from the spot.
         </FishingProvenanceFootnote>
       </div>
     </Card>

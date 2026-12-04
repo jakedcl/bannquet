@@ -23,7 +23,8 @@ export function FishingSourcesPanel() {
           <li><span className="font-bold">Calculated</span> — derived in Bannquet (flow trend, flow verdict vs median, solunar windows, tide curve interpolation).</li>
           <li><span className="font-bold">Estimated</span> — filled between sparse predictions (tide curve when only high/low times exist).</li>
           <li><span className="font-bold">Official schedule</span> — published stocking or regulation tables from state/open data.</li>
-          <li><span className="font-bold">Hand-checked</span> — rules copied from agency sites with a last-checked date.</li>
+          <li><span className="font-bold">Curated</span> — rules hand-checked against agency sites, with the date last checked.</li>
+          <li><span className="font-bold">Predicted</span> — NOAA tide predictions: astronomical, not weather.</li>
         </ul>
       </Card>
       <Card title="Not shown">

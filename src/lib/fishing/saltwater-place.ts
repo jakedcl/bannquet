@@ -1,4 +1,4 @@
-import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog';
+import { COOPS_NE_TIDE_CATALOG, type CoopsLiveProduct } from '@/lib/fishing/coops-tide-catalog';
 
 export type SaltwaterPlace = {
   id: string;
@@ -9,6 +9,8 @@ export type SaltwaterPlace = {
   lon: number;
   state: string;
   waterTemp: boolean;
+  /** Live instruments NOAA lists here. Empty means prediction-only. */
+  live: readonly CoopsLiveProduct[];
 };
 
 /** @deprecated Use SaltwaterPlace — kept for existing imports. */
@@ -82,6 +84,9 @@ export const POPULAR_STATION_IDS = [
 
 export const DEFAULT_PLACE_ID = '8519436';
 
+/** Past this many miles a spot shows a dash instead of a borrowed tide station or sensor. */
+export const SALTWATER_NEAR_MI = 15;
+
 /**
  * Subordinate stations: NOAA only publishes high/low (interval=hilo), not 30-minute curves.
  */
@@ -89,7 +94,7 @@ export const HILO_ONLY_STATIONS = new Set(['8519112', '8519726']);
 
 const CATALOG_BY_ID = new Map(COOPS_NE_TIDE_CATALOG.map((station) => [station.id, station]));
 
-function titleCaseName(raw: string): string {
+export function titleCaseName(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return raw;
   if (trimmed === trimmed.toUpperCase()) {
@@ -111,6 +116,7 @@ function fallbackPlace(): SaltwaterPlace {
     lon: legacy.lon,
     state: 'NY',
     waterTemp: false,
+    live: [],
   };
 }
 
@@ -128,6 +134,7 @@ export function placeFromCatalog(id: string): SaltwaterPlace | null {
     lon: catalog?.lon ?? legacy!.lon,
     state: catalog?.state ?? 'NY',
     waterTemp: catalog?.waterTemp ?? false,
+    live: catalog?.live ?? [],
   };
 }
 
@@ -149,12 +156,18 @@ export function stationQueryParam(place: SaltwaterPlace): string {
   return place.slug ?? place.id;
 }
 
-export function saltwaterConditionsHref(place: SaltwaterPlace, extras?: { state?: string; place?: string }): string {
-  const params = new URLSearchParams();
-  params.set('station', stationQueryParam(place));
-  if (extras?.state && extras.state !== 'all') params.set('state', extras.state);
-  if (extras?.place) params.set('place', extras.place);
-  return `/fishing/saltwater?${params.toString()}`;
+/** The station page for a tide place. (`?station=` links on /fishing/saltwater still redirect here.) */
+export function saltwaterConditionsHref(place: SaltwaterPlace): string {
+  return `/fishing/saltwater/station/${encodeURIComponent(stationQueryParam(place))}`;
+}
+
+/** A station from a URL part (CO-OPS id or legacy slug), or null. No silent fallback to a default. */
+export function stationFromParam(raw: string | undefined): SaltwaterPlace | null {
+  const key = raw?.trim();
+  if (!key) return null;
+  if (/^\d{6,8}$/.test(key)) return placeFromCatalog(key);
+  const legacy = LEGACY_BY_SLUG.get(key.toLowerCase());
+  return legacy ? placeFromCatalog(legacy.id) : null;
 }
 
 /** @deprecated */
@@ -221,6 +234,7 @@ export type StationIndexRow = {
   state: string;
   slug: string | null;
   waterTemp: boolean;
+  live: readonly CoopsLiveProduct[];
   popular: boolean;
 };
 
@@ -234,6 +248,7 @@ export function stationIndexRows(): StationIndexRow[] {
       state: station.state,
       slug: legacy?.slug ?? null,
       waterTemp: station.waterTemp,
+      live: station.live ?? [],
       popular: popular.has(station.id),
     };
   });

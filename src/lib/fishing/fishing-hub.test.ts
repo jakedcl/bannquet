@@ -82,9 +82,9 @@ describe('fishing hub saltwater station param', () => {
 
   it('builds saltwater board links that carry the chosen station', () => {
     const sandy = resolveSaltwaterPlace('sandy-hook')
-    assert.equal(saltwaterConditionsHref(sandy), '/fishing/saltwater?station=sandy-hook')
+    assert.equal(saltwaterConditionsHref(sandy), '/fishing/saltwater/station/sandy-hook')
     const portland = resolveSaltwaterPlace('8418150')
-    assert.equal(saltwaterConditionsHref(portland), '/fishing/saltwater?station=8418150')
+    assert.equal(saltwaterConditionsHref(portland), '/fishing/saltwater/station/8418150')
   })
 })
 

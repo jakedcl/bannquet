@@ -13,18 +13,18 @@ export type SaltwaterWireRow = Pick<
   | 'county'
   | 'town'
   | 'tide'
+  | 'sensor'
   | 'sourceName'
   | 'sourceHref'
   | 'href'
   | 'external'
   | 'linkOnly'
-  | 'conditionsHref'
 >;
 
 export function saltwaterSearchHaystack(
-  row: Pick<SaltwaterRow, 'name' | 'stateLabel' | 'kind' | 'town' | 'county' | 'status' | 'tide'>,
+  row: Pick<SaltwaterRow, 'name' | 'stateLabel' | 'kind' | 'town' | 'county' | 'status' | 'tide' | 'sensor'>,
 ): string {
-  return [row.name, row.stateLabel, row.kind, row.town, row.county, row.status, row.tide?.label]
+  return [row.name, row.stateLabel, row.kind, row.town, row.county, row.status, row.tide?.label, row.sensor?.label]
     .filter((part) => part && part.trim())
     .join(' ')
     .toLowerCase();
@@ -42,12 +42,12 @@ export function slimSaltwaterRow(row: SaltwaterRow): SaltwaterWireRow {
     county: row.county,
     town: row.town,
     tide: row.tide,
+    sensor: row.sensor,
     sourceName: row.sourceName,
     sourceHref: row.sourceHref,
     href: row.href,
     external: row.external,
     linkOnly: row.linkOnly,
-    conditionsHref: row.conditionsHref,
   };
 }
 
