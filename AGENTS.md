@@ -25,7 +25,7 @@ What is done, in progress, next and later, plus the decisions already made: see 
 
 ## UI
 - Design values live in `src/app/styles/tokens.css`; shared looks in `components.css`. Use `Button`, `Card`, `Notice`, `Tag`, `PageHero` and friends from `src/components/hub`, never raw hex, `retro-*` or arbitrary color classes (`npm run check:ui` enforces it). Where to change what: `docs/internal/ui-system.md`.
-- No bottom tab bar; one menu (`MENU_SECTIONS` in `src/lib/sections.ts`) reaches every page. **Community** groups Posts, Photos, Chat, Members, Pins, Routes, and Peaks; there is no separate top-level Peaks row. Back goes up one level (`pageTrail`).
+- No bottom tab bar; one menu (`MENU_SECTIONS` in `src/lib/sections.ts`) reaches every page. Header section dropdowns (`HeaderSectionNav`) list each section's pages. **Community** groups Posts, Photos, Chat, Members, Pins, Routes, and Peaks; there is no separate top-level Peaks row. There is no brown section sub-nav bar under the header. Back goes up one level (`pageTrail`).
 - No competition between members: no leaderboards, rankings or counts that compare people.
 
 ## Gotchas

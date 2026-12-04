@@ -117,7 +117,7 @@ td.cell-primary :is(img, .avatar-frame, svg) {
   min-height: 2rem;
 }
 
-/* Own bar under the brown section nav. Cream, with dark type.
+/* Cream bar under the header, with dark type.
    The trail uses flex-basis:auto so it cannot collapse to 0 the way flex:1 (basis 0%) does. */
 .back-bar {
   display: flex;
@@ -168,21 +168,8 @@ td.cell-primary :is(img, .avatar-frame, svg) {
   .crumb-narrow { display: none; }
 }
 
-/* Brown community section bar sticks under the fixed header. */
-.section-nav {
-  top: var(--bar-h);
-}
-
-.has-pending .section-nav {
-  top: calc(var(--bar-h) + 3.5rem);
-}
-
-/* Anchors and Next's scroll-into-view land below the fixed bars. */
+/* Anchors and Next's scroll-into-view land below the fixed header. */
 html { scroll-padding-top: var(--bar-h); }
-
-html:has(.section-nav) {
-  scroll-padding-top: calc(var(--bar-h) + var(--sub-h, 3.75rem));
-}
 
 
 /* The header is fixed, so a banner in normal flow sits underneath it. */
