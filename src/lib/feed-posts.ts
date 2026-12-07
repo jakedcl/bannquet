@@ -65,23 +65,6 @@ export async function listPosts(): Promise<PostSummary[]> {
   });
 }
 
-export async function listPostsPeek(limit: number): Promise<PostSummary[]> {
-  const capped = Math.max(1, Math.min(limit, 20));
-  const result = await getDb().execute(sql`
-    select p.id::text as id, p.title, p.created_at::text as created_at, p.created_by,
-      coalesce(nullif(u.display_name, ''), nullif(u.handle, ''), 'Friend') as author_name,
-      u.handle as author_handle
-    from posts p
-    left join users u on u.id = p.created_by
-    order by p.created_at desc
-    limit ${capped}
-  `);
-  return asRows(result).flatMap((row) => {
-    const item = mapSummary(row);
-    return item ? [item] : [];
-  });
-}
-
 export async function listPostsByOwner(userId: string): Promise<PostSummary[]> {
   const result = await getDb().execute(sql`
     select p.id::text as id, p.title, p.created_at::text as created_at, p.created_by,

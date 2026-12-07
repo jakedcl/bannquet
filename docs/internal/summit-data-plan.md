@@ -27,11 +27,11 @@ Merged: #105 (station-based Conditions, `/weather` rename, alerts and forecast p
 4. ~~**Multi-route station model**~~ **Done for road stations, in its smallest form.** The 11 road stations we used to read through NWS keep their ids and pages; Compass is the one feed for them and NWS supplies only gust, humidity and wind direction, and only from a report within 30 minutes of Compass's. A test (`station-fields/compass.test.ts`) fails if a measurement is shown twice. Mansfield's RR2 report is still separate; it follows the same pattern when someone does it.
 5. **Webcams.** `/weather/webcams` and `/weather/webcams/<id>`, own config file, links to places and stations, "Cameras at this station". Link by default, embed only where the source allows. Remove the two Sugarbush "Camera" stations from Stations. Inventory: NYS Mesonet camera viewer, Mount Washington Observatory, UAlbany, resort cams, NWS office cams, NPS, state 511 cameras.
 
-### Open: New York road stations
-NE Compass is New England only, and IEM's NY road network has 3 live stations that plot on Long Island with names that do not match their coordinates ("Albany Toll Plaza" at 40.80, -73.32). Candidates, none verified: the 511NY developer feed (needs a free key from the owner), the NYS Thruway road weather stations, NYSDOT's own system. Until one works, NY places use their NY Mesonet and NWS stations without pavement.
+### Not planned: New York road stations
+NE Compass is New England only, and IEM's NY road network has 3 live stations that plot on Long Island with names that do not match their coordinates ("Albany Toll Plaza" at 40.80, -73.32). The 511NY developer feed needs a free key, and Jake will not be getting one (final, 2026-12-07). NY places use their NY Mesonet and NWS stations without pavement.
 
 ### New England Compass road weather
-Built (2026-12-01): about 110 RWIS stations in VT, NH and ME via Compass (`road-stations.md`). NY remains open (511NY key).
+Built (2026-12-01): about 110 RWIS stations in VT, NH and ME via Compass (`road-stations.md`). NY is not planned (no 511NY key).
 
 ### Small fixes
 - ~~The forecast header calculates ("The summit is 1,670 ft higher, so expect about 6° colder").~~ **Done (2026-12-01):** elevation note names NWS grid vs place elevation only.
@@ -39,13 +39,13 @@ Built (2026-12-01): about 110 RWIS stations in VT, NH and ME via Compass (`road-
 - ~~A bad station id returns 200 (page is noindex): make it a real 404.~~ **Done (2026-12-03):** the 2026-12-01 fix called `notFound()` in the page, but `src/app/weather/loading.tsx` starts streaming first, so the status stayed 200. `src/proxy.ts` now checks the id before rendering and answers 404. `station-page-ids.test.ts` checks every station id in the config files resolves to a page.
 - ~~Rename `conditions-*` files, `StationSource` and the config to match Stations/Extremes.~~ **Done (2026-12-01):** `stations.json`, `src/lib/mountain-weather/stations.ts`, `StationSource`, `NwsStation`, `nwsStations()`.
 - ~~Forecast feels-like: switch to the NWS `apparentTemperature`; audit the "live banner" comment in `src/lib/feels-like.ts` so no forecast number reads as live.~~ **Done (2026-12-01).**
-- Save the permission emails (Observatory, NY Mesonet, UAlbany, Saddleback, Killington: fine for non-commercial use) in the docs; ~~add a credits page~~ **Done (2026-12-01):** station and webcam credits on `/weather/sources` (old `/weather/credits` redirects there); update `AGENTS.md`.
+- Credits page: **Done (2026-12-01):** station and webcam credits on `/weather/sources` (old `/weather/credits` redirects there); update `AGENTS.md`.
 
-### Waiting on the owner
-- **Resorts: Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo.** The sandbox cannot test some of these pages. Owner offered to help: open the conditions page in Chrome, DevTools, Network, Fetch/XHR, reload, find the request with temperature and wind JSON, Copy as cURL (or paste the URL and a few lines), and note any station name or time shown. Likeliest real instruments: Jay, Smugglers', Burke, Gore, Whiteface Ski. Vail resorts use OpenSnow and Sugarloaf/Sunday River use Tomorrow.io (modeled, out).
+### Dropped (Jake, 2026-12-07)
+- **Resort stations** (Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo): no usable feed was found, so they are not planned. Vail resorts use OpenSnow and Sugarloaf/Sunday River use Tomorrow.io (modeled, out).
 
 ### Parked on purpose
-Massachusetts (needs research and implementation); the map layer for stations and webcams (it needs the location list); history graphs (24 to 48 h); Whiteface summit (feed down, note on its page); Cadillac (no source; park number 207-288-3338); ticker, phone layout and cold-load reliability (a UI pass later); watching which observer stations come alive this winter.
+Massachusetts (needs research and implementation); resort stations (no usable feed); the map layer for stations and webcams (it needs the location list); history graphs (24 to 48 h); Whiteface summit (feed down, note on its page); Cadillac (no source; park number 207-288-3338); ticker, phone layout and cold-load reliability (a UI pass later); watching which observer stations come alive this winter.
 
 ## 1. Principles
 
@@ -54,7 +54,7 @@ Massachusetts (needs research and implementation); the map layer for stations an
    - **Measured:** a physical sensor reported it, with a timestamp.
    - **Manual:** a person typed it (snow report, snow stake). Say so, and show when.
    - **Modeled:** a forecast or an elevation-adjusted guess. Never mixed into "live conditions". Many resort pages and WeatherLink JSON blobs mix these.
-3. **Permission before publishing.** Readable is not the same as redistributable. Each source carries a license status, and nothing ships as "reuse-ok" without a written or documented basis. (`SourceDef.terms` already exists in `src/lib/mountain-weather/source-types.ts`; use it as the gate.)
+3. **Credit every source.** Each source carries a terms label (`SourceDef.terms` in `src/lib/mountain-weather/source-types.ts`) shown on `/sources`. Jake has permission for every source the site uses (2026-12-07); do not hold a source back over licensing.
 4. **Prove it is live.** Directories lie (see section 5). A station counts only after a reading under 2 hours old was seen.
 5. **No data is deleted** when a source is dropped; it is excluded (config), so it can come back.
 
@@ -69,15 +69,15 @@ Massachusetts (needs research and implementation); the map layer for stations an
 
 | Source | Status |
 |---|---|
-| Mount Washington Observatory mesonet (30 stations) | **Built.** Cleared for non-commercial use. |
-| NYS Mesonet: Whiteface base lodge (`WFMB`) plus 17 Adirondack and Catskill stations | **Built.** Cleared for non-commercial use. |
-| Saddleback summit and Top of Rangeley (public WeatherLink pages) | **Built.** Resort confirmed it is fine for non-commercial use. |
+| Mount Washington Observatory mesonet (30 stations) | **Built.** |
+| NYS Mesonet: Whiteface base lodge (`WFMB`) plus 17 Adirondack and Catskill stations | **Built.** |
+| Saddleback summit and Top of Rangeley (public WeatherLink pages) | **Built.** |
 | UVM `UVM04` / `UVM06` (Mansfield mid-mountain) | **Built** (through NWS). |
 | Acadia National Park RAWS (`ANPM1`) | **Built** (through NWS). Not on the summit. |
 | 16 road-weather, NEPP and RAWS stations (VT, NH, ME) found by the IEM sweep | **Built** (through NWS). |
 | Whiteface summit (UAlbany ASRC) | **Built, waiting for the feed.** Never seen with live data. Its station page says the feed has been down and will fill in if it returns. |
 | Cadillac summit | **Removed from Conditions.** NWS lists `A3672` but publishes nothing; no other source found. Maine DEP's summit monitor needs a token; the park (207-288-3338) could say if it publishes wind and temperature. |
-| Killington (peak 4,241 ft, Bear Mountain, K-1 Lodge) | **Built** (page scrape, temperature only). Shown without an age and never in the headline numbers. Resort confirmed it is fine for non-commercial use. |
+| Killington (peak 4,241 ft, Bear Mountain, K-1 Lodge) | **Built** (page scrape, temperature only). Shown without an age and never in the headline numbers. |
 | UVM FEMC live page | **Confirmed duplicate** of `UVM04`/`UVM06` (same coordinates and elevations). Nothing to add. |
 | Prospect Mountain Nordic (LI-COR dashboards) | **Removed:** never verified as a station. |
 | Mad River Glen "summit temp" (typed by staff) | **Not used:** manual, hours old. But the resort's weather page has **three real Ambient Weather stations (base, Birdcage, midstation): built.** |
@@ -91,7 +91,7 @@ Massachusetts (needs research and implementation); the map layer for stations an
 
 ## 3. Source ledger
 
-Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, PERMISSION** (readable but terms unclear or unofficial route), **LEAD** (not verified), **STALE/DEAD**, **RESTRICTED**.
+Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, UNOFFICIAL** (readable, but through an unofficial route), **LEAD** (not verified), **STALE/DEAD**.
 
 ### New Hampshire / White Mountains
 | Source | What | Status |
@@ -119,7 +119,7 @@ Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, PERMISSION** (readable b
 |---|---|---|
 | Whiteface `A4090` (NWS) | No observations at last check. **Replaced on Conditions by the ASRC summit reader; moved to the exclusion list.** | Stale |
 | ASRC summit numbers (`api.asrc.albany.edu:3000/wfmsapi/{temperatures,gust}`, `:3001/wfmfs/{s_latest,p_latest}`) | The dashboard and NWS Burlington both use it. Unreachable from this sandbox (non-standard ports). Bannquet found it down once before. | **Built (`readers/asrc-whiteface-summit.ts`); the feed was down on 2026-11-30**, so it shows under "Not reporting". Never seen with live data: first real reading must confirm the field names and the time-stamp format. Cleared for non-commercial use by ASRC. |
-| NYS Mesonet (incl. `WFMB` at the Whiteface base) | Excellent coverage, but policy: **no redistribution, sharing or selling** without an agreement | ~~RESTRICTED~~ **Cleared for non-commercial use** by the Mesonet program (email, 2026-11-30); credit the New York State Mesonet. **Built** (`readers/nys-mesonet.ts`): `WFMB` plus 17 mountain-county stations. 127 standard stations exist statewide; the rest are not in mountain areas. |
+| NYS Mesonet (incl. `WFMB` at the Whiteface base) | Excellent coverage | Credit the New York State Mesonet. **Built** (`readers/nys-mesonet.ts`): `WFMB` plus 17 mountain-county stations. 127 standard stations exist statewide; the rest are not in mountain areas. |
 | Catskill and Adirondack "summit" stations in IEM (Slide, Peekamoose, Hardenbergh, Red Hill, ...) | Last reported months to years ago, or never | DEAD |
 
 ### Maine
@@ -142,7 +142,7 @@ Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, PERMISSION** (readable b
 
 **Synoptic Data (formerly MesoWest).** A weather-station *aggregator*: it collects observations from hundreds of networks (agencies, universities, DOTs, private operators) and serves them through one API (`/v2/stations/metadata`, `/latest`, `/timeseries`, `/nearesttime`, `/networks`). Tested: `api.synopticdata.com` returns **401 without a token**. Its pricing page offers a free trial. Its terms page is a separate document I could not read.
 - **What it gives us:** *discovery*. One regional metadata query returns every station in VT/NH/ME/NY with coordinates and elevation, including ones neither the NWS catalog nor IEM lists. It also tells us each station's owner network.
-- **What it does not give us for free:** a right to redistribute its data. Assume paid or restricted until the terms are read.
+- **What it needs:** a token (the free trial's limits are not known).
 
 **WeatherLink (Davis Instruments).** The cloud for Davis weather stations, which ski areas buy. Documented v2 API rules: you can read a station only if you own it, the owner shared it with you, or you bought a Pro / Pro+ upgrade on a public station. So the v2 API is **not** a way to read other people's stations.
 - **What it gives us:** Saddleback (see ledger). The resort's own page links public "embeddable" share pages, and `embeddablePage/getData/<id>` returns JSON. It works but is not part of the documented API.
@@ -178,16 +178,16 @@ How it maps to code that exists:
 
 | # | Step | Status |
 |---|---|---|
-| 1 | Ask Mount Washington Observatory | **Done.** Fine while Bannquet makes no money. Keep that email. |
+| 1 | Mount Washington Observatory | **Done.** Credited on `/sources`. |
 | 2 | Mesonet reader (Observatory) | **Done.** 30 stations on Conditions. |
-| 3 | Saddleback | **Done**, through its WeatherLink pages. Email the resort to confirm. |
+| 3 | Saddleback | **Done**, through its WeatherLink pages. |
 | 4 | Whiteface ASRC | **Built, feed down.** Confirm with the first live reading. |
 | 5 | UVM04 / UVM06 | **Done.** |
 | 6 | Place pages: show a station only if it is on or near the mountain; otherwise say "No live station here. Nearest: <town>, <miles>, <feet lower>" | **Not started.** The place-page Measured tab still uses the old bindings. The new directory, Mesonet and road stations make it possible to bind much better. |
 | 7 | Discovery pipeline | **Partly done by hand** (IEM sweep, 2026-11-30). Synoptic part not started. Promote the throwaway scripts to `scripts/mountain-weather/` if it is repeated. |
 | 8 | Resort research: Killington (decision), Prospect (LI-COR), Jay, Stowe, Sugarbush, Sugarloaf, Sunday River, Gore, Hunter, Belleayre, Loon, Waterville | **Not started** except Killington. |
 | 9 | Fishing: show local weather near a river gauge from the nearest real station | **Not started.** |
-| 10 | NYS Mesonet | **Done** (cleared, 18 stations). Snow, profiler and flux networks not looked at. |
+| 10 | NYS Mesonet | **Done** (21 stations). Snow, profiler and flux networks not looked at. |
 | 11 | Station pages (`/weather/stations/<id>`) | **Done** (PR #107, #109). History graphs and "places near this station" not built. |
 | 12 | Add Massachusetts (Berkshires) | **Parked** (owner, 2026-11-30). Site covers NY, VT, NH, ME for now. |
 
@@ -217,17 +217,17 @@ Useful non-ski data the same resorts hold (all unverified): mid-mountain tempera
 
 ## 10. Open questions for you
 
-Answered: the Observatory email (done), "mid-mountain on Conditions" (yes, shown with type and elevation), NYS Mesonet (cleared).
+Answered: "mid-mountain on Conditions" (yes, shown with type and elevation).
 
 Still open:
-1. ~~Killington~~ **Decided:** shown without an age, never in the headline numbers; the resort confirmed non-commercial use.
-2. **Place pages (step 6):** replace far airport readings with "no live station here" now that there are many more real stations to bind to?
+1. ~~Killington~~ **Decided:** shown without an age, never in the headline numbers.
+2. ~~Place pages: far readings~~ **Decided (Jake, 2026-12-07): yes.** A place with no station within range says "No live station here" (see `docs/internal/live-tab.md`).
 3. **Massachusetts:** add the Berkshires stations (North Adams, Pittsfield, Hancock Rest Area) and the state?
 4. **Synoptic trial** for discovery (step 7)? Nothing is redistributed.
-5. ~~Resort emails~~ Saddleback and Killington confirmed. Stratton and Sugarbush: MtnPowder is modeled, so nothing to ask.
+5. ~~Resort stations~~ Stratton and Sugarbush: MtnPowder is modeled, so out.
 6. **Cadillac:** call Acadia (207-288-3338) about the summit monitor?
 7. **NYS Mesonet snow network** as a source for the Snow pages: look into it?
 
 ## 11. Not verified (from ChatGPT, still open)
 
-Mount Ascutney hang-gliding station; Wild Center summit weather; Maine DEP Cadillac; Sargent Mountain (planned); the NENMO consortium has no public portal that I could find; NYS Mesonet and Synoptic redistribution terms; Prospect's LI-COR station elevation and any API; every resort other than Killington, Saddleback, Mad River Glen, Sugarbush and Prospect; PA, NJ, CT, RI summit stations.
+Mount Ascutney hang-gliding station; Wild Center summit weather; Maine DEP Cadillac; Sargent Mountain (planned); the NENMO consortium has no public portal that I could find; Synoptic's free-trial limits; Prospect's LI-COR station elevation and any API; every resort other than Killington, Saddleback, Mad River Glen, Sugarbush and Prospect; PA, NJ, CT, RI summit stations.

@@ -102,7 +102,7 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
           <a href={NYS_MESONET_PAGE} className="font-bold underline" target="_blank" rel="noopener noreferrer">
             New York State Mesonet
           </a>
-          , free for non-commercial use.
+          .
         </p>
       ) : null}
 

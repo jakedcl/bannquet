@@ -44,3 +44,6 @@ next-env.d.ts
 
 # Sentry build plugin
 .env.sentry-build-plugin
+
+# Synoptic discovery output (scripts/mountain-weather/synoptic-discovery.ts)
+synoptic-candidates.csv

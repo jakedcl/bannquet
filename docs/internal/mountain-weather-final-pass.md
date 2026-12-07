@@ -4,7 +4,6 @@ Mountain weather M1–M16 and cosmetic pass are on `lurk/site-overhaul-01d6`. Th
 
 ## Open for Jake
 
-- **Station bindings (3 unbound NY places):** `snowy-mountain`, `blue-mountain`, `pillsbury-mountain` — no M10 observation binding yet.
 - **DB migrations:** Apply **0028** on **preview**; on **prod** apply **0024–0028** manually per `docs/environments.md` (not part of weather branch merge).
 - **Merge:** Review PR #54 and merge when satisfied.
 - **M17:** Next planned milestone (post-cosmetic).

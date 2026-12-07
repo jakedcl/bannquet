@@ -34,7 +34,8 @@
     "KFVE": "Frenchville",
     "KPQI": "Presque Isle",
     "KBHB": "Bar Harbor",
-    "OQOM1": "Oquossoc"
+    "OQOM1": "Oquossoc",
+    "K1P1": "Plymouth"
   },
   "exclude": {
     "PHCN6": "Lake Champlain at Port Henry: a lake gauge, not a weather station",
@@ -45,7 +46,6 @@
     "BLTN3": "Saco River at Bartlett: a river gauge (fishing covers it)",
     "WRSV1": "Waterbury Reservoir: a reservoir gauge",
     "OSLN3": "Ossipee Lake: a lake gauge, listed at an impossible 4,192 ft",
-    "K1P1": "Plymouth airport: sends wind only, no temperature in the last week",
     "A4090": "Whiteface summit: NWS publishes nothing for it. The ASRC summit station (below) replaces it.",
     "A3672": "Cadillac Mountain summit: NWS lists the station but publishes nothing for it, and no other source was found. Removed from Conditions."
   },
@@ -98,6 +98,36 @@
       "tag": "Weather station",
       "state": "ME",
       "elevationFt": 1085
+    },
+    "TT697": {
+      "name": "Monadnock (fire-weather station)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1408
+    },
+    "TT652": {
+      "name": "Warren (fire-weather station)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 743
+    },
+    "DBYV1": {
+      "name": "Mount Tabor (fire-weather station)",
+      "tag": "Weather station",
+      "state": "VT",
+      "elevationFt": 668
+    },
+    "B219": {
+      "name": "Carrabassett (unofficial automated station)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 885
+    },
+    "ATGM1": {
+      "name": "Bar Harbor (NOAA tide station)",
+      "tag": "Weather station",
+      "state": "ME",
+      "elevationFt": 20
     }
   },
   "mesonet": {
@@ -294,6 +324,18 @@
     },
     "ELLE": {
       "name": "Ellenburg",
+      "tag": "Weather station"
+    },
+    "HFAL": {
+      "name": "High Falls",
+      "tag": "Weather station"
+    },
+    "VOOR": {
+      "name": "Voorheesville",
+      "tag": "Weather station"
+    },
+    "GFAL": {
+      "name": "Glens Falls (Mesonet)",
       "tag": "Weather station"
     }
   },
@@ -715,6 +757,30 @@
       "tag": "Weather station",
       "state": "NY",
       "elevationFt": 194
+    },
+    "COOP-COLN3": {
+      "coopId": "COLN3",
+      "network": "NH_COOP",
+      "name": "Colebrook (observer)",
+      "tag": "Weather station",
+      "state": "NH",
+      "elevationFt": 1247
+    },
+    "COOP-CNKN6": {
+      "coopId": "CNKN6",
+      "network": "NY_COOP",
+      "name": "Conklingville Dam, Sacandaga Lake (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 869
+    },
+    "COOP-MHLN6": {
+      "coopId": "MHLN6",
+      "network": "NY_COOP",
+      "name": "Mohonk Lake (observer)",
+      "tag": "Weather station",
+      "state": "NY",
+      "elevationFt": 1371
     }
   }
 }

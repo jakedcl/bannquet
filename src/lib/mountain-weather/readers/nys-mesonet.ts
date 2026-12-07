@@ -7,9 +7,7 @@ import type { StationSource } from '@/lib/mountain-weather/stations';
 
 /**
  * New York State Mesonet, one station at a time, from the same public CSV the
- * UAlbany Whiteface dashboard uses. The Mesonet program said it is fine to use
- * as long as Bannquet does not use it for anything that makes a profit
- * (confirmed by email, 2026-11-30). Credit the New York State Mesonet wherever
+ * UAlbany Whiteface dashboard uses. Credit the New York State Mesonet wherever
  * the readings are shown.
  */
 export function nysMesonetSourceDef(siteId: string): SourceDef {

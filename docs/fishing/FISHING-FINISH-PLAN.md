@@ -1,3 +1,5 @@
+> **Status (2026-12-07): built.** Phases 1 to 8 shipped: the source registry and shared popup and legend, all nine state loaders (NY, VT, NH, MA, PA, CT, NJ, RI, ME), NOAA tide stations, extra USGS flow dots at zoom 10 and up, and the Phase 8 QA pass (`QA-REPORT.md`). Jake's decisions below were applied. What is left is looking at the map by eye on production (coastal tide dots, mobile legend, popups). Weather, Land and Slope stay out of scope. The rest of this file is the original plan and research, kept for reference.
+
 > **Update:** Phase 1 merged as `c73b812`. Branch from current `main`.
 
 # JAKE'S DECISIONS (Nov 30, 2026, 9:55 PM ET) — these override section 8 defaults
