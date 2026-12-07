@@ -58,7 +58,7 @@ Wildcat, Gunstock, Black Mountain, Caps Ridge, Dixville, Cog and Auto Road stati
 
 - `A4090` (4,662 ft): returned no observations from NWS when checked, as at the last build.
 - ASRC dashboard `whiteface.asrc.albany.edu` loads summit numbers from `api.asrc.albany.edu:3000/wfmsapi/{temperatures,gust}?nsamples=N` and `:3001/wfmfs/{s_latest,p_latest}`. **Not testable from this sandbox** (non-standard ports; the tunnel closes). NWS Burlington's dashboard uses this API, so it works from a normal network. Bannquet's `asrc-whiteface-timelapse.ts` previously found it unavailable. Re-test from a real machine or from Vercel.
-- `WFMB` (NYS Mesonet, at the base lodge): see the license note below.
+- `WFMB` (NYS Mesonet, at the base lodge): see the NYS Mesonet note below.
 
 ## Other findings
 
@@ -72,10 +72,10 @@ Wildcat, Gunstock, Black Mountain, Caps Ridge, Dixville, Cog and Auto Road stati
 - Nearly every summit-named station in IEM's DCP networks (`MGLM3` Greylock, `KILV1` Killington, `CHSV1` Camel's Hump, `OKOV1`, `WCTN3`, `CANN3`, `PEEN6`, `SLDN6`, `NKGN6`, ...) last reported months to years ago, or never. The only live ones: `MWN` (Mount Washington ASOS), `MSWV1` Mount Snow (temperature only, 2,211 ft), `GKBN3` Gray Knob (manual COOP, temperature).
 - CWOP citizen stations in the NWS catalog (`FW8716` Killington, `FW5837` West Dover) report impossible elevations (7,907 ft) and no usable data. Existing bindings already avoid them.
 
-## Restricted or needs a key
+## Needs a key, and credits
 
-- **NYS Mesonet** (NY): the data policy says *no redistribution, sharing or selling without a license or agreement* (media excepted). Credit the New York State Mesonet wherever its stations are shown (program contact is listed on `nysmesonet.org/about/data`).
-- **Synoptic Data** (`api.synopticdata.com`) and **WeatherLink v2** (`api.weatherlink.com`) both return 401 without a token. Their redistribution terms were not read in full (see `summit-data-plan.md`).
+- **NYS Mesonet** (NY): in use. Credit the New York State Mesonet wherever its stations are shown (program contact is listed on `nysmesonet.org/about/data`).
+- **Synoptic Data** (`api.synopticdata.com`) and **WeatherLink v2** (`api.weatherlink.com`) both return 401 without a token. See `summit-data-plan.md`.
 
 ## Not verified (ChatGPT claims I could not confirm)
 
@@ -86,17 +86,17 @@ Wildcat, Gunstock, Black Mountain, Caps Ridge, Dixville, Cog and Auto Road stati
 
 ## Suggested order
 
-1. Ask Mount Washington Observatory about use of the Mesonet API, then add a reader (one fetch to `/stations/latest` serves every NH mountain station). Biggest gain, fully open.
+1. Add a Mount Washington Observatory reader (one fetch to `/stations/latest` serves every NH mountain station). Biggest gain, fully open.
 2. Re-test the Whiteface ASRC endpoints from a normal network.
 3. Add UVM04 / UVM06 as labeled mid-mountain Mansfield stations.
-4. Research ski-resort feeds and Saddleback by contacting the resorts.
-5. Leave NYS Mesonet alone unless a license is arranged.
+4. Research ski-resort feeds and Saddleback.
+5. NYS Mesonet: in use; credit it.
 
 
 ## Whiteface and Cadillac: second pass (2026-11-30)
 
 **Whiteface summit (ASRC).** The ASRC dashboard (`whiteface.asrc.albany.edu`, script `assets/js/activity.js`) loads the summit's numbers from `https://api.asrc.albany.edu:3000/wfmsapi` (current: `Temp_degF`, `WindChill_F`, `WS_mph`, `WindDir`, `RelHum`, `BarPress`, `DateTime`), `/wfmsapi/temperatures?nsamples=N` (min and max) and `/wfmsapi/gust?nsamples=N` (max gust). Cameras are on port 3001, timelapse on 3002. It is the real summit instrument (4,867 ft) and the site's own page uses it, but **this sandbox cannot reach ports 3000 to 3002**, so the fields are read from their code, not tested. No terms are posted: **email ASRC before using it** (contact on the dashboard). To test from a normal network, open `https://api.asrc.albany.edu:3000/wfmsapi` in a browser.
-- NYS Mesonet `WFMB` is at the lodge (about 2,000 ft), not the summit, and NYS Mesonet bars redistribution.
+- NYS Mesonet `WFMB` is at the lodge (about 2,000 ft), not the summit.
 - `research.asrc.albany.edu/observatories/whiteface/summit_met_rtmp/WFSmet.jpeg` is a picture of the summit readings (reachable), not data.
 
 **Cadillac Mountain.**

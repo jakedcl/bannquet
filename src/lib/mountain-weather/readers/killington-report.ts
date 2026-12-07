@@ -14,7 +14,7 @@ export const KILLINGTON_DEF: SourceDef = {
   id: 'killington-report',
   org: 'Killington Resort',
   kind: 'measured',
-  terms: 'ask-first',
+  terms: 'non-commercial',
   url: 'https://www.killington.com/mountain-report',
   ttlSeconds: 300,
 };

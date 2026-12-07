@@ -54,7 +54,7 @@ Massachusetts (needs research and implementation); resort stations (no usable fe
    - **Measured:** a physical sensor reported it, with a timestamp.
    - **Manual:** a person typed it (snow report, snow stake). Say so, and show when.
    - **Modeled:** a forecast or an elevation-adjusted guess. Never mixed into "live conditions". Many resort pages and WeatherLink JSON blobs mix these.
-3. **Permission before publishing.** Readable is not the same as redistributable. Each source carries a license status, and nothing ships as "reuse-ok" without a written or documented basis. (`SourceDef.terms` already exists in `src/lib/mountain-weather/source-types.ts`; use it as the gate.)
+3. **Credit every source.** Each source carries a terms label (`SourceDef.terms` in `src/lib/mountain-weather/source-types.ts`) shown on `/sources`. Jake has permission for every source the site uses (2026-12-07); do not hold a source back over licensing.
 4. **Prove it is live.** Directories lie (see section 5). A station counts only after a reading under 2 hours old was seen.
 5. **No data is deleted** when a source is dropped; it is excluded (config), so it can come back.
 
@@ -91,7 +91,7 @@ Massachusetts (needs research and implementation); resort stations (no usable fe
 
 ## 3. Source ledger
 
-Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, PERMISSION** (readable but terms unclear or unofficial route), **LEAD** (not verified), **STALE/DEAD**, **RESTRICTED**.
+Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, UNOFFICIAL** (readable, but through an unofficial route), **LEAD** (not verified), **STALE/DEAD**.
 
 ### New Hampshire / White Mountains
 | Source | What | Status |
@@ -119,7 +119,7 @@ Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, PERMISSION** (readable b
 |---|---|---|
 | Whiteface `A4090` (NWS) | No observations at last check. **Replaced on Conditions by the ASRC summit reader; moved to the exclusion list.** | Stale |
 | ASRC summit numbers (`api.asrc.albany.edu:3000/wfmsapi/{temperatures,gust}`, `:3001/wfmfs/{s_latest,p_latest}`) | The dashboard and NWS Burlington both use it. Unreachable from this sandbox (non-standard ports). Bannquet found it down once before. | **Built (`readers/asrc-whiteface-summit.ts`); the feed was down on 2026-11-30**, so it shows under "Not reporting". Never seen with live data: first real reading must confirm the field names and the time-stamp format. Cleared for non-commercial use by ASRC. |
-| NYS Mesonet (incl. `WFMB` at the Whiteface base) | Excellent coverage, but policy: **no redistribution, sharing or selling** without an agreement | Credit the New York State Mesonet. **Built** (`readers/nys-mesonet.ts`): `WFMB` plus 17 mountain-county stations. 127 standard stations exist statewide; the rest are not in mountain areas. |
+| NYS Mesonet (incl. `WFMB` at the Whiteface base) | Excellent coverage | Credit the New York State Mesonet. **Built** (`readers/nys-mesonet.ts`): `WFMB` plus 17 mountain-county stations. 127 standard stations exist statewide; the rest are not in mountain areas. |
 | Catskill and Adirondack "summit" stations in IEM (Slide, Peekamoose, Hardenbergh, Red Hill, ...) | Last reported months to years ago, or never | DEAD |
 
 ### Maine
@@ -142,7 +142,7 @@ Status key: **LIVE+OPEN** (seen fresh, no key), **LIVE, PERMISSION** (readable b
 
 **Synoptic Data (formerly MesoWest).** A weather-station *aggregator*: it collects observations from hundreds of networks (agencies, universities, DOTs, private operators) and serves them through one API (`/v2/stations/metadata`, `/latest`, `/timeseries`, `/nearesttime`, `/networks`). Tested: `api.synopticdata.com` returns **401 without a token**. Its pricing page offers a free trial. Its terms page is a separate document I could not read.
 - **What it gives us:** *discovery*. One regional metadata query returns every station in VT/NH/ME/NY with coordinates and elevation, including ones neither the NWS catalog nor IEM lists. It also tells us each station's owner network.
-- **What it does not give us for free:** a right to redistribute its data. Assume paid or restricted until the terms are read.
+- **What it needs:** a token (the free trial's limits are not known).
 
 **WeatherLink (Davis Instruments).** The cloud for Davis weather stations, which ski areas buy. Documented v2 API rules: you can read a station only if you own it, the owner shared it with you, or you bought a Pro / Pro+ upgrade on a public station. So the v2 API is **not** a way to read other people's stations.
 - **What it gives us:** Saddleback (see ledger). The resort's own page links public "embeddable" share pages, and `embeddablePage/getData/<id>` returns JSON. It works but is not part of the documented API.
@@ -230,4 +230,4 @@ Still open:
 
 ## 11. Not verified (from ChatGPT, still open)
 
-Mount Ascutney hang-gliding station; Wild Center summit weather; Maine DEP Cadillac; Sargent Mountain (planned); the NENMO consortium has no public portal that I could find; NYS Mesonet and Synoptic redistribution terms; Prospect's LI-COR station elevation and any API; every resort other than Killington, Saddleback, Mad River Glen, Sugarbush and Prospect; PA, NJ, CT, RI summit stations.
+Mount Ascutney hang-gliding station; Wild Center summit weather; Maine DEP Cadillac; Sargent Mountain (planned); the NENMO consortium has no public portal that I could find; Synoptic's free-trial limits; Prospect's LI-COR station elevation and any API; every resort other than Killington, Saddleback, Mad River Glen, Sugarbush and Prospect; PA, NJ, CT, RI summit stations.
