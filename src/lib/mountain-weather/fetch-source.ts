@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache';
 import { nwsApiFetch } from '@/lib/nws-api-fetch';
+import { rememberTtl } from '@/lib/ttl-memo';
 import { logMountainWeatherSourceError } from '@/lib/mountain-weather/log-source-error';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
 
@@ -27,7 +28,10 @@ export async function fetchSourceBody(
         'User-Agent': USER_AGENT,
         Accept: options?.accept ?? 'application/json, application/geo+json, application/xml, text/plain, */*',
       },
-      next: { revalidate: 0 },
+      // Bypass the Next Data Cache. TTL lives on unstable_cache (and the
+      // in-process memo in cachedSourceRead). revalidate: 0 still recorded
+      // cache-get/cache-set Observability events.
+      cache: 'no-store',
     }, timeoutMs);
     const sourceUrl = response.url || url;
     if (!response.ok) {
@@ -123,7 +127,7 @@ export function cachedSourceRead<T>(options: {
   });
   return async (): Promise<SourceResult<T>> => {
     try {
-      return await cached();
+      return await rememberTtl(cacheKey.join('\0'), options.def.ttlSeconds * 1000, cached);
     } catch (err) {
       if (err instanceof SourceCacheSkip) return err.result;
       throw err;
