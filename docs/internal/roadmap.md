@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-03.
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-07.
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -15,6 +15,12 @@ The one place for what is done, in progress, next and later. Any session or agen
 - No leaderboards or comparisons between members.
 
 ## Done
+- **Webcams.** `/weather/webcams` and `/weather/webcams/<id>` from `config/mountain-weather/webcams.json`; place Live tab webcams (commit 6998d0e) and a "Cameras at this station" panel with live stills; Whiteface timelapse is a webcam reader; the two Sugarbush "Camera" stations are gone from the station list. Inventory and terms: `docs/internal/webcams.md`. Credits are on `/sources?tab=weather`.
+- **Platform P0 (#211, #212).** Versioned migrations with a Neon branch per PR; Sentry (off until env vars are set), structured upstream-failure logs, `GET /api/health`, and the uptime workflow. See `docs/monitoring.md`.
+- **Fishing split.** `/fishing` is a section menu (#196); `/fishing/freshwater`, `/fishing/saltwater` and `/fishing/guides` are their own pages with the old links redirecting; saltwater revamp (#213).
+- **Stations table** opens unfolded with the search box expanded (#198).
+- **Neon transfer cuts (#221):** item-page maps, community feed and pin/route lists are bounded and cached.
+- Dependabot #146 and #148 merged; #55 closed.
 - **Floating map preview on location pages (first wave, #210).** A static topo thumbnail (or a phone chip) is fixed at the bottom-left of peak, station, photo, pin, route, fishing-gauge, and saltwater pages. Tap opens the matching full map at that place. Shared `PageMapPreview` uses the overlay `preview` slot / `.page-map-preview`. Later: places, webcams, state/section pages, avalanche-via-place, and posts with a located attachment.
 
 - Home: Find button removed, recent photos strip (12, cached 10 min), crew panel removed (#179, #186).
@@ -34,17 +40,17 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Station data correctness: every NWS field keeps its own observation time, so a backfilled field is no longer passed off with the newest report's age (the "208 mph" gust at MMNV1 was 2.5 h old) and the backfill is capped at the NWS stale cutoff; fields NWS quality control marks X, Q or B are shown with a note and kept out of the headline (the 208 mph gust was flagged `C`, a pass, so QC alone would not have caught it). One per-source cutoff table (`src/lib/mountain-weather/freshness-cutoffs.ts`: stale, drop and headline window) read by the live list, the station page, the headline, the "Live" label, the snow readers and the stored-reading fallback; NWS rows are greyed with their age and dropped at 6 h instead of at 2 h. NRCS SCAN reader: the request now runs through tomorrow's date and times are read as the station's fixed -05:00 data time. Ages on the home panel and Stations table are worked out in the browser from `observedAt`, not from the cached load.
 
 ## In progress
-- **Platform upgrade P0 monitoring.** Sentry error tracking (off until env vars are set), structured JSON logs for upstream failures, `GET /api/health`, and a GitHub Actions cron that fails and opens an issue when the site or a key feed is down. See `docs/monitoring.md`.
+- Nothing open. Sentry only needs its env vars set in Vercel to start reporting (`docs/monitoring.md`).
 
 ## Next
-0. **Station data follow-ups.** Left over from the station data correctness PR:
+1. **Community section menu.** `/community` is still a live board (`CommunityBoard` loads posts, photos, chat, members, pins and peaks). Make it a list of rows with subtitles like `/weather` and `/fishing`; no live panels. Keep a cheap cached read if anything stays.
+2. **Home dashboard** per the decisions above: Live, Summits, Fishing, Maps picker, Photos. Today `/` has the ticker, Summit forecast, the tiles (Fishing and the weather stations card) and Recent photos; check which of these panels is still missing, mock it and get Jake's yes before code.
+3. **Station data follow-ups.** Left over from the station data correctness PR:
    - ASRC (Whiteface summit) cadence is unverified (feed down since 2026-11-30); its 1 h / 6 h cutoffs in `freshness-cutoffs.ts` are a placeholder until it returns.
    - The row's `stale` flag and the "Last report ... ago" line are still fixed at load; only the age numbers are live in the browser. Move the stale test to the client too if stale rows should grey out between refreshes.
    - NWS columns other than temperature, wind and gust (humidity, pressure and so on) can still come from a report up to 90 min older than the row's time; they carry no age of their own yet.
-1. **Home dashboard** per the decisions above: Live, Summits, Fishing, Maps picker, Photos. Mock it first and get Jake's yes before code.
-2. **Section menus** for Maps, Community and Fishing like `/weather`; move the fishing tables to their own pages with redirects.
-3. **Stations table**: it opens folded to 8 of ~350 rows, so people miss stations. Unfold, or move the search box up.
-4. Small cleanups: Dependabot PRs #146-#148 (and #55 / the Next.js 16.4.3 advisory, on hold until Jake decides). #161 (USGS medians cron) was dropped: closed unmerged, no table or cron was ever applied; medians stay on the cached request path.
+4. Dependabot #147 (`@types/node` 22 to 24; Node target should be checked first). The Next.js 16.4.3 advisory stays on hold until Jake decides.
+5. **Waiting on Jake:** resort station requests, saving the permission emails in the docs, and asking Compass (VTrans, NHDOT, MaineDOT).
 
 ## Later
 - **Station history and trend lines.** Needs Neon room: typed columns, hourly after a week, or daily min/max; check storage and compute first.
@@ -53,4 +59,4 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Peaks page cleanup: simplify list and detail, align with challenges, no duplication of Peak Finder.
 - Mountain weather "M17" history item (Jake tracks it separately).
 - Fishing "Local weather" by a gauge, from the nearest real station (see `stations-decisions.md`).
-- Check whether the fishing overhaul note that used to be here is fully shipped; remove anything left over.
+- Map layer for stations and webcams (needs the location list); webcams on the floating map preview.
