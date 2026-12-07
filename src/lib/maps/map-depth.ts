@@ -1,6 +1,6 @@
 import type { CircleLayerSpecification, RasterLayerSpecification, SymbolLayerSpecification } from 'maplibre-gl';
 import type { Map as MlMap } from 'maplibre-gl';
-import { exploreMemberOverlayBeforeId, restackFishingMarkersAboveBasemapDecor } from '@/lib/map-overlay-stack';
+import { exploreMemberOverlayBeforeId, restackFishingMarkersAboveBasemapDecor } from '@/lib/maps/map-overlay-stack';
 
 export const DEPTH_MIN_ZOOM = 8;
 

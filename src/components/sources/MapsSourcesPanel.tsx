@@ -5,8 +5,8 @@ import {
   BASEMAP_ATTRIBUTION,
   OPENFREEMAP_ATTRIBUTION,
   TERRAIN_ATTRIBUTION,
-} from '@/lib/map';
-import { DEPTH_ATTRIBUTION_LINE } from '@/lib/map-depth';
+} from '@/lib/maps/map';
+import { DEPTH_ATTRIBUTION_LINE } from '@/lib/maps/map-depth';
 import { FISHING_STATE_ATTRIBUTION } from '@/lib/fishing/fishing-gis-types';
 
 /** Credits for the map tiles and backcountry layers. These are the same lines shown on the maps. */

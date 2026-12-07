@@ -4,7 +4,7 @@ import { communityMapObjectsFromGeoJson } from './community';
 import { communityLegendGroupsFromFilters, communityLegendId } from './legend';
 import { toggleCommunityLegendFilter } from './legend-filters';
 import { hasMapLocation, NO_MAP_LOCATION_LABEL, sideListLocationNote } from './location';
-import { emptyFilters } from '@/lib/map-explore';
+import { emptyFilters } from '@/lib/maps/map-explore';
 import type { MapFeatureCollection } from '@/lib/posts';
 
 const POINTS: MapFeatureCollection = {

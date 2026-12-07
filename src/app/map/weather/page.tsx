@@ -1,8 +1,8 @@
 import { WeatherMapExplorer } from '@/components/weather/WeatherMapExplorer';
-import { mapViewFromRecord } from '@/lib/map-view';
+import { mapViewFromRecord } from '@/lib/maps/map-view';
 import { mapPageTitle } from '@/lib/maps/map-types';
-import { weatherMapInventoryUnmapped } from '@/lib/map-object/weather-map-inventory';
-import { weatherMapObjectsFromConfig } from '@/lib/map-object/weather';
+import { weatherMapInventoryUnmapped } from '@/lib/maps/objects/weather-map-inventory';
+import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
 
 export const metadata = { title: mapPageTitle('weather') };
 

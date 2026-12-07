@@ -5,7 +5,7 @@ import { isActivity, mapColorForActivity, type Activity } from '@/lib/activities
 import { lineWkt, type PackedTrack } from '@/lib/gpx';
 import { routeTitle } from '@/lib/route-title';
 import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
-import { NEUTRAL_PIN_COLOR } from '@/lib/map';
+import { NEUTRAL_PIN_COLOR } from '@/lib/maps/map';
 import { isLatLng, isPublicBlobUrl } from '@/lib/photos';
 import { oneAtATime } from '@/lib/dedupe';
 import { MAP_LINE_SIMPLIFY_DEG, markerPointSql, routeCutFromSimpleSql, routeSimpleSql, shownSimplifiedLineSql } from '@/lib/route-privacy-sql';

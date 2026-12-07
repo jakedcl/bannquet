@@ -1,5 +1,5 @@
 import type { Map as MlMap } from 'maplibre-gl';
-import type { MapLegendGroupId, MapLegendToggle } from '@/lib/map-object/types';
+import type { MapLegendGroupId, MapLegendToggle } from '@/lib/maps/objects/types';
 import type { BackcountryKind } from '@/lib/backcountry/types';
 import {
   BACKCOUNTRY_AT_TRAIL_LAYER,

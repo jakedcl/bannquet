@@ -1,5 +1,5 @@
 import type { RequestParameters, ResourceType } from 'maplibre-gl';
-import { USGS_TILE_BOUNDS } from './map';
+import { USGS_TILE_BOUNDS } from './maps/map';
 
 /** 1×1 transparent PNG — used instead of fetching USGS imagery outside coverage. */
 export const TRANSPARENT_TILE =

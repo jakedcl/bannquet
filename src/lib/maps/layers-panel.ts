@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { BasemapId } from '@/lib/map';
-import type { MapLegendGroupId, MapLegendToggle } from '@/lib/map-object/types';
-import { WEATHER_STATION_SUBGROUPS } from '@/lib/map-object/weather-legend';
+import type { BasemapId } from '@/lib/maps/map';
+import type { MapLegendGroupId, MapLegendToggle } from '@/lib/maps/objects/types';
+import { WEATHER_STATION_SUBGROUPS } from '@/lib/maps/objects/weather-legend';
 
 export type PanelLegendToggle = MapLegendToggle & {
   /** Indent under a group header (sub-toggle). */

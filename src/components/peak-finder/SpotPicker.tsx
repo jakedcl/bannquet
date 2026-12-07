@@ -16,7 +16,7 @@ import {
   USGS_IMAGERY_TILES,
   USGS_TILE_BOUNDS,
   USGS_TOPO_TILES,
-} from '@/lib/map';
+} from '@/lib/maps/map';
 
 setWorkerUrl('/maplibre-gl-worker.mjs');
 

@@ -2,7 +2,7 @@ import { mergeBackcountryLoads } from '@/lib/backcountry/backcountry-merge';
 import { emptyBackcountryLoad } from '@/lib/backcountry/load-result';
 import { backcountrySourcesForBbox } from '@/lib/backcountry/source-routing';
 import { isBackcountryApiSource, type BackcountryApiSourceId } from '@/lib/backcountry/sources';
-import { BACKCOUNTRY_POINT_KINDS } from '@/lib/map-layers/backcountry-meta';
+import { BACKCOUNTRY_POINT_KINDS } from '@/lib/maps/layers/backcountry-meta';
 import type { BackcountryFeatureProperties } from '@/lib/backcountry/types';
 import { loadAtBackcountry } from '@/lib/backcountry/at';
 import { loadMaBackcountry } from '@/lib/backcountry/ma';

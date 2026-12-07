@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-07 (cleanup plan, phase 1).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-07 (cleanup plan, phases 1 and 2).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -53,7 +53,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 5. Jake is walking through the site and will list what to change; those items go here as they come in.
 6. **Cleanup plan (Jake approved 2026-12-07; one draft PR per phase).**
    - Phase 1, done: deleted the unused `leaderboard.ts` (it ranked members); wrote down that fishing may show Calculated or Estimated values and weather never does (`HANDOFF.md`, `docs/fishing/DASHBOARDS.md`); this roadmap tidy.
-   - Phase 2: move all map code (`src/lib/map-layers/`, `src/lib/map-object/`, loose `src/lib/map-*.ts`) into `src/lib/maps/`. No visible change; screenshots of all four maps before and after.
+   - Phase 2, done: moved all map code (`src/lib/map-layers/`, `src/lib/map-object/`, loose `src/lib/map-*.ts`) into `src/lib/maps/` (`layers/`, `objects/`). No visible change.
    - Phase 3: one record per mountain. 3a: a mountain list in config that Places and Peaks point to, with a match report for Jake. 3b: peak pages get the summit forecast and Live link, place pages show their peak lists and your own climbs (no comparisons), Peak Finder labels link to peak pages.
    - Phase 4 (after the walkthrough): snow sensors and observers (NRCS SCAN, CoCoRaHS, NOHRSC) join the station list with a "measures snow" flag, so they get station pages and Stations table rows.
    - Waiting on the walkthrough: the three radar views and the Places list's own map; pages for shelters and fire towers; gauge-to-mountain links; webcams on peak pages. Kept: the Sanity sync (remove if Tom's old site is gone) and the `peaks` table.

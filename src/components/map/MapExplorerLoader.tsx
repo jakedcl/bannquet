@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
-import type { Selection } from '@/lib/map-explore';
+import type { Selection } from '@/lib/maps/map-explore';
 import type { MapFeatureCollection } from '@/lib/posts';
-import type { BasemapId } from '@/lib/map';
-import type { MapView } from '@/lib/map-view';
+import type { BasemapId } from '@/lib/maps/map';
+import type { MapView } from '@/lib/maps/map-view';
 import type { MapExplorerProfile } from '@/lib/maps/map-types';
 import { MapExplorer } from './MapExplorer';
 

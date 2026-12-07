@@ -1,4 +1,4 @@
-import { depthNoaaWmsUpstream, parseDepthBbox } from '@/lib/map-depth';
+import { depthNoaaWmsUpstream, parseDepthBbox } from '@/lib/maps/map-depth';
 import { outsideFetch } from '@/lib/outside-fetch';
 
 export const dynamic = 'force-dynamic';

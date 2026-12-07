@@ -1,4 +1,4 @@
-import { GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/map';
+import { GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/maps/map';
 
 export type MapBaseMode = (typeof GROUP_MAP_BASEMAPS)[number];
 

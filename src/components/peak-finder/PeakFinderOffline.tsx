@@ -13,7 +13,7 @@ import {
   listOfflineAreas,
   saveOfflineArea,
 } from '@/lib/peak-finder/offline-areas-idb';
-import { MAP_CENTER } from '@/lib/map';
+import { MAP_CENTER } from '@/lib/maps/map';
 import type { Spot } from '@/lib/peak-finder/location';
 import { OfflineAreaPicker } from './OfflineAreaPicker';
 import { PeakFinderBackButton } from './PeakFinderBackButton';

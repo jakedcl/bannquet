@@ -1,4 +1,4 @@
-import { depthNhExportUpstream, parseDepthBbox } from '@/lib/map-depth';
+import { depthNhExportUpstream, parseDepthBbox } from '@/lib/maps/map-depth';
 import { outsideFetch } from '@/lib/outside-fetch';
 
 export const dynamic = 'force-dynamic';

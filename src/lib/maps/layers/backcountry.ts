@@ -5,7 +5,7 @@ import {
   Popup as MlPopup,
 } from 'maplibre-gl';
 import type { SplitBackcountryCollections } from '@/lib/backcountry/backcountry-merge';
-import type { MapLegendGroupId } from '@/lib/map-object/types';
+import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import {
   applyBackcountryLegendVisibility,
   backcountryLegendCountsFromLoad,

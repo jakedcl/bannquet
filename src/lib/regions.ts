@@ -1,5 +1,5 @@
 import regionMap from '../../config/mountain-weather/region-map.json';
-import { OPENFREEMAP_STYLE_URL } from '@/lib/map';
+import { OPENFREEMAP_STYLE_URL } from '@/lib/maps/map';
 
 const BUTTON_TONES = ['default', 'yellow', 'orange', 'pink', 'blue', 'green', 'purple'] as const;
 

@@ -9,7 +9,7 @@ import {
   RI_DEM_FISHING_URL,
 } from '@/lib/fishing/fishing-source-meta';
 import { NY_DEC_FISHING_INFO_URL } from '@/lib/fishing/ny-dec-types';
-import { DEPTH_NOTE_LINKS } from '@/lib/map-depth';
+import { DEPTH_NOTE_LINKS } from '@/lib/maps/map-depth';
 
 const NH_FG_INFO = 'https://www.wildlife.nh.gov/fishing';
 

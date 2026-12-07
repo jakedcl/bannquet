@@ -1,6 +1,6 @@
 import { distanceM } from './geo';
 import { MARCY, MAX_DISTANCE_M } from './constants';
-import { TERRARIUM_TILES } from '@/lib/map';
+import { TERRARIUM_TILES } from '@/lib/maps/map';
 
 export type TileId = { z: number; x: number; y: number };
 

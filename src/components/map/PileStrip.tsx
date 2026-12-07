@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { CloseIcon } from '@/components/hub/Icons';
-import { findItem, itemKey, thumbSrc, type ExploreData, type ItemKind, type MapItem } from '@/lib/map-explore';
+import { findItem, itemKey, thumbSrc, type ExploreData, type ItemKind, type MapItem } from '@/lib/maps/map-explore';
 import { formatTripDate } from '@/lib/utils';
 
 type Member = { kind: ItemKind; id: string };

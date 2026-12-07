@@ -12,7 +12,7 @@ import type { SnapName } from '@/lib/sheet-snap';
 import type { Map as MlMap } from 'maplibre-gl';
 import { MapProfileHubSearch } from '@/components/map/MapProfileHubSearch';
 import { WeatherBasemapNote } from '@/components/map/WeatherBasemapNote';
-import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/map';
+import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
 import {
   isMapBaseMode,
   loadMapBaseMode,
@@ -32,14 +32,14 @@ import {
   saveMapLegendCheckedIds,
 } from '@/lib/maps/map-legend';
 import { WEATHER_MAP_SEARCH_GROUPS, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
-import { mapViewFromSearchParams, type MapView } from '@/lib/map-view';
+import { mapViewFromSearchParams, type MapView } from '@/lib/maps/map-view';
 import {
   defaultWeatherLegendEnabled,
   toggleWeatherLegendEnabled,
   weatherLegendLayerIsLazy,
-} from '@/lib/map-object/weather-legend';
-import type { MapLegendGroupId } from '@/lib/map-object/types';
-import type { MapObject } from '@/lib/map-object/types';
+} from '@/lib/maps/objects/weather-legend';
+import type { MapLegendGroupId } from '@/lib/maps/objects/types';
+import type { MapObject } from '@/lib/maps/objects/types';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { WeatherMapRadarControls } from './WeatherMapRadarControls';
@@ -49,7 +49,7 @@ const WeatherMapCanvas = dynamic(
   { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-surface-gray" aria-busy="true" /> },
 );
 
-import type { WeatherMapInventoryRow } from '@/lib/map-object/weather-map-inventory';
+import type { WeatherMapInventoryRow } from '@/lib/maps/objects/weather-map-inventory';
 
 export function WeatherMapExplorer({
   staticObjects,

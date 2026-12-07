@@ -1,9 +1,9 @@
 import {
   BACKCOUNTRY_LEGEND_GROUPS,
   defaultBackcountryLegendEnabled,
-} from '@/lib/map-layers/backcountry-legend-controls';
-import { BACKCOUNTRY_LEGEND_ENTRIES, type BackcountryLegendEntry } from '@/lib/map-layers/backcountry-meta';
-import type { MapLegendGroupId } from '@/lib/map-object/types';
+} from '@/lib/maps/layers/backcountry-legend-controls';
+import { BACKCOUNTRY_LEGEND_ENTRIES, type BackcountryLegendEntry } from '@/lib/maps/layers/backcountry-meta';
+import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapHubSearchGroup } from '@/lib/maps/map-hub-search';
 import type { MapLegendGroupSpec, MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
 

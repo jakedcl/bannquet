@@ -50,7 +50,7 @@ Declination: `public/peak-finder/declination.v1.json` (WMM2025, dated 2026-11-10
 
 ## Terrain
 
-AWS Terrarium PNGs (`TERRARIUM_TILES` in `src/lib/map.ts`). The worker fetches directly; decoded heights live in **`pf-terrain-v1`** (about 150 MB cap). Ring distances match `TERRAIN_RINGS` (zoom 12 → 8 km … zoom 8 → 200 km). `sampleHeight` tries preferred zoom, then finer, then coarser, with bilinear blend. Rays use 0.1° steps; missing samples become 0 m in the caster; summit snap treats missing as skip.
+AWS Terrarium PNGs (`TERRARIUM_TILES` in `src/lib/maps/map.ts`). The worker fetches directly; decoded heights live in **`pf-terrain-v1`** (about 150 MB cap). Ring distances match `TERRAIN_RINGS` (zoom 12 → 8 km … zoom 8 → 200 km). `sampleHeight` tries preferred zoom, then finer, then coarser, with bilinear blend. Rays use 0.1° steps; missing samples become 0 m in the caster; summit snap treats missing as skip.
 
 ## Visibility and ridges
 

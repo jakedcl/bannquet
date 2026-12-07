@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { MapGroup } from '@/lib/activities';
-import type { ItemKind } from '@/lib/map-explore';
-import type { MapObject } from '@/lib/map-object/types';
+import type { ItemKind } from '@/lib/maps/map-explore';
+import type { MapObject } from '@/lib/maps/objects/types';
 import {
   buildCommunityMapLegendRows,
   communityMapLegendRowChecked,

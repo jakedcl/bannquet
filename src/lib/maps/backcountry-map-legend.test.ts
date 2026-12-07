@@ -7,7 +7,7 @@ import {
   buildBackcountryMapLegendRows,
   defaultBackcountryMapLegendRows,
 } from './backcountry-map-legend';
-import { defaultBackcountryLegendEnabled } from '@/lib/map-layers/backcountry-legend-controls';
+import { defaultBackcountryLegendEnabled } from '@/lib/maps/layers/backcountry-legend-controls';
 
 test('backcountryMapLegendSwatch maps line and dot styles', () => {
   const trail = backcountryMapLegendSwatch({

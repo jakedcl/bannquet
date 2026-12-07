@@ -1,12 +1,12 @@
 import {
   defaultWeatherLegendEnabled,
   weatherLegendGroups,
-} from '@/lib/map-object/weather-legend';
-import type { WeatherLegendLayerId } from '@/lib/map-object/weather';
-import type { MapLegendGroupId, MapLegendToggle, MapObject } from '@/lib/map-object/types';
+} from '@/lib/maps/objects/weather-legend';
+import type { WeatherLegendLayerId } from '@/lib/maps/objects/weather';
+import type { MapLegendGroupId, MapLegendToggle, MapObject } from '@/lib/maps/objects/types';
 import type { MapHubSearchGroup } from '@/lib/maps/map-hub-search';
 import type { MapLegendGroupSpec, MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
-import { WEATHER_MAP_PIN_COLORS, WEATHER_MAP_OVERLAY_FILLS } from '@/lib/map-object/weather-map-paint';
+import { WEATHER_MAP_PIN_COLORS, WEATHER_MAP_OVERLAY_FILLS } from '@/lib/maps/objects/weather-map-paint';
 
 export const WEATHER_MAP_LEGEND_ID = 'weather';
 

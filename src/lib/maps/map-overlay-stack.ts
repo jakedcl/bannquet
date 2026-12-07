@@ -2,7 +2,7 @@ import type { Map as MlMap } from 'maplibre-gl';
 
 type DecorLayerRef = { id: string; type?: string; source?: string };
 import { DEPTH_LAYER_IDS } from './map-depth';
-import { FISHING_GIS_FILL_KINDS, FISHING_GIS_LINE_KINDS, FISHING_GIS_POINT_KINDS, gisLayerId } from './map-layers/fishing-meta';
+import { FISHING_GIS_FILL_KINDS, FISHING_GIS_LINE_KINDS, FISHING_GIS_POINT_KINDS, gisLayerId } from './layers/fishing-meta';
 
 /** Routes, pins, and photos stay above fishing; this is the anchor fishing markers sit under. */
 export function exploreMemberOverlayBeforeId(map: MlMap): string | undefined {

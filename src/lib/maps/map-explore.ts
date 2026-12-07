@@ -6,10 +6,10 @@
  * items sit on top of each other on screen (a "pile").
  */
 import { ACTIVITY_META, MAP_GROUPS, isActivity, mapGroupForActivity, type MapGroup } from '@/lib/activities';
-import { communityMapObjectsFromGeoJson } from '@/lib/map-object/community';
-import { hasMapLocation, sideListLocationNote } from '@/lib/map-object/location';
-import type { MapObject } from '@/lib/map-object/types';
-import { NEUTRAL_PIN_COLOR } from '@/lib/map';
+import { communityMapObjectsFromGeoJson } from '@/lib/maps/objects/community';
+import { hasMapLocation, sideListLocationNote } from '@/lib/maps/objects/location';
+import type { MapObject } from '@/lib/maps/objects/types';
+import { NEUTRAL_PIN_COLOR } from '@/lib/maps/map';
 import type { MapFeatureCollection } from '@/lib/posts';
 import { formatTripDate } from '@/lib/utils';
 

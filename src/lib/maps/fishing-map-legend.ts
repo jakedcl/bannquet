@@ -1,12 +1,12 @@
 import {
   defaultFishingLegendEnabled,
   FISHING_LEGEND_UI_ENTRIES,
-} from '@/lib/map-layers/fishing-legend-controls';
+} from '@/lib/maps/layers/fishing-legend-controls';
 import {
   FISHING_LEGEND_GROUPS,
   type FishingLegendEntry,
-} from '@/lib/map-layers/fishing-meta';
-import type { MapLegendGroupId } from '@/lib/map-object/types';
+} from '@/lib/maps/layers/fishing-meta';
+import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapHubSearchGroup } from '@/lib/maps/map-hub-search';
 import type { MapLegendGroupSpec, MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
 

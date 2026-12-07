@@ -23,7 +23,7 @@ import {
   type ExploreFilters,
   type FilterOptions,
   type MapItem,
-} from '@/lib/map-explore';
+} from '@/lib/maps/map-explore';
 import { formatFeet as formatProfileFeet, routeElevation, type ElevationProfile, type RouteScrubPoint } from '@/lib/route-elevation';
 
 /* ---- Search and pills ----------------------------------------------------- */

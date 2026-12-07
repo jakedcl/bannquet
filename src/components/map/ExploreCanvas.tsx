@@ -20,39 +20,39 @@ import {
   ESRI_WORLD_IMAGERY_TILES,
   mapCreditLine,
   type BasemapId,
-} from '@/lib/map';
+} from '@/lib/maps/map';
 import { rasterBasemapForLayers, type MapBaseMode } from '@/lib/maps/map-base-mode';
 import { scheduleCompactAttributionCollapse } from '@/lib/maps/overlay-layout';
-import { fitNortheastHomeView, jumpToMapView } from '@/lib/map-view';
-import { ensureContourDem } from '@/lib/map-contour';
+import { fitNortheastHomeView, jumpToMapView } from '@/lib/maps/map-view';
+import { ensureContourDem } from '@/lib/maps/map-contour';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
-import type { MapLegendGroupId } from '@/lib/map-object/types';
+import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { ParkingArea } from '@/lib/fishing/pfr';
-import { FISHING_INTERACTIVE_LAYER_IDS } from '@/lib/map-layers/fishing-meta';
-import { BACKCOUNTRY_INTERACTIVE_LAYER_IDS } from '@/lib/map-layers/backcountry-meta';
-import { syncBackcountryMapLayer } from '@/lib/map-layers/backcountry';
-import { syncFishingMapLayer } from '@/lib/map-layers/fishing';
-import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
+import { FISHING_INTERACTIVE_LAYER_IDS } from '@/lib/maps/layers/fishing-meta';
+import { BACKCOUNTRY_INTERACTIVE_LAYER_IDS } from '@/lib/maps/layers/backcountry-meta';
+import { syncBackcountryMapLayer } from '@/lib/maps/layers/backcountry';
+import { syncFishingMapLayer } from '@/lib/maps/layers/fishing';
+import { applyHybridTopoOverlays } from '@/lib/maps/map-hybrid-client';
 import {
   applyBasemapOnMap,
   hybridBasemapWithoutLabels,
   styleForBasemap,
   topoRasterOnlyStyle,
   usgsRasterOnlyStyle,
-} from '@/lib/map-style';
-import { canUseWebGl2 } from '@/lib/map-webgl';
+} from '@/lib/maps/map-style';
+import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 import {
   mapPinDotFill,
   mapPinDotHitRadius,
   mapPinDotRadiusActive,
   mapPinDotStrokeWidth,
-} from '@/lib/map-pin-dot';
+} from '@/lib/maps/map-pin-dot';
 import {
   exploreRouteCasingWidth,
   exploreRouteHitWidth,
   exploreRouteLineWidth,
-} from '@/lib/map-route-line-width';
+} from '@/lib/maps/map-route-line-width';
 import { nearestTrack, type TrackCandidate } from '@/lib/nearest-line';
 import {
   findItem,
@@ -66,8 +66,8 @@ import {
   type MapItem,
   type ScreenItem,
   type Selection,
-} from '@/lib/map-explore';
-import { communityPinClusterGeoJson } from '@/lib/map-object/community';
+} from '@/lib/maps/map-explore';
+import { communityPinClusterGeoJson } from '@/lib/maps/objects/community';
 import type { MapFeatureCollection } from '@/lib/posts';
 import { PhotoPopupCard } from './ExplorePanel';
 

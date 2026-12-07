@@ -69,4 +69,4 @@ export type MapsSectionProps = {
   place?: MountainPlace | null;
 };
 
-export type { MapObject, MapObjectLocationKind } from '@/lib/map-object';
+export type { MapObject, MapObjectLocationKind } from '@/lib/maps/objects';
