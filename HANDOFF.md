@@ -5,7 +5,8 @@ Read `AGENTS.md` first (workflow, checks, "never merge"), then this file, then `
 ## What Bannquet's weather section is
 A data hub for Northeast mountain weather. The owner (Jake) set these rules; do not break them:
 - Name every reading for the **physical station**. Never attach a distant valley or airport reading to a mountain; say "nearest weather station" plainly, with distance and how much higher or lower.
-- **Never infer, estimate or calculate.** Unit conversions only. A feels-like is shown only if a station reports it. (Open: the forecast header says "expect about 6° colder", which is calculated: audit it.)
+- **Never infer, estimate or calculate** in weather. Unit conversions only. A feels-like is shown only if a station reports it. (The old "expect about 6° colder" forecast line is gone, #127.)
+- **Fishing is the one exception:** it may show a value worked out from measured or official data (flow trend, flow vs the daily median, tide curve between NOAA predictions, sun, moon and solunar times), but only labelled **Calculated** or **Estimated** with the method named. See `docs/fishing-data-provenance.md`.
 - Label measured vs manual (observers) vs modeled. Modeled sources (MtnPowder, Tomorrow.io, OpenSnow) are **not used**.
 - Everything is its own object with relational links (stations, webcams, places). Nothing "made by us". No duplicate data: one feed per measurement per station (a test enforces it for road stations).
 - NWS and IEM are **relays**; the real operator (VTrans, NHDOT, the observer) is the source. Show the operator, with "via ..." as the route.
@@ -33,7 +34,7 @@ The roadmap (`docs/internal/roadmap.md`, "Next") is the source of truth. Weather
 ## Decided: not planned
 - **Resort stations** (Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo): no usable feed was found; dropped. Vail resorts (OpenSnow) and Sugarloaf/Sunday River (Tomorrow.io) are modeled: out.
 - **New York road stations:** not planned. Neither Compass nor IEM has usable ones and Jake will not get a 511NY key.
-- Parked by Jake: Massachusetts, a map layer for stations and webcams, history graphs, Whiteface summit (feed down; nothing to do), Cadillac (no source), ticker and phone layout, watching the observers this winter.
+- Parked by Jake: Massachusetts, history graphs, Whiteface summit (feed down; nothing to do), Cadillac (no source), ticker and phone layout, watching the observers this winter.
 
 ## Gotchas learned
 - Never use a token found in a resort's page scripts (MtnPowder): the project does not use embedded tokens.
