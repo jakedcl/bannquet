@@ -88,6 +88,9 @@ export function sentryInitOptions() {
     sendDefaultPii: false as const,
     // Error tracking only. Tracing would spend free-tier quota and is not needed yet.
     tracesSampleRate: 0,
+    // Don't POST client-report envelopes (dropped/sampled traces). Those were
+    // counting as Vercel Observability Plus events even when nothing was stored.
+    sendClientReports: false,
     environment:
       process.env.SENTRY_ENVIRONMENT || process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || process.env.VERCEL_ENV || process.env.NODE_ENV,
     release:

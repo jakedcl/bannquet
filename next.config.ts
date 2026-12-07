@@ -82,4 +82,9 @@ export default withSentryConfig(nextConfig, {
     excludeReplayShadowDom: true,
     excludeReplayWorker: true,
   },
+  webpack: {
+    // Middleware has no useful error volume and was emitting a Sentry
+    // envelope on a large share of requests (Observability Plus events).
+    autoInstrumentMiddleware: false,
+  },
 });

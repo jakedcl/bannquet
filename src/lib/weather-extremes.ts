@@ -1,4 +1,5 @@
 import { unstable_cache } from 'next/cache';
+import { rememberTtl } from '@/lib/ttl-memo';
 import { loadMountainConditionsReport, type MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import { describeStation, type StationSource, type StationTag } from '@/lib/mountain-weather/stations';
 import type { NotReportingEntry } from '@/lib/mountain-weather/not-reporting';
@@ -283,6 +284,12 @@ const loadCachedMountainConditionsReport = unstable_cache(
   { revalidate: STATIONS_REPORT_SECONDS, tags: ['weather-stations'] },
 );
 
+async function loadMountainConditionsReportMemo() {
+  return rememberTtl('mwx-stations-report-v2', STATIONS_REPORT_SECONDS * 1000, () =>
+    loadCachedMountainConditionsReport(),
+  );
+}
+
 /** Each number's own age, for the ones an earlier report filled in (older than the row's observedAt). */
 function fieldAges(s: MeasuredStation): ExtremeStation['fieldAgeMinutes'] {
   if (!s.fieldObservedAt || !s.observedAt) return undefined;
@@ -295,7 +302,7 @@ function fieldAges(s: MeasuredStation): ExtremeStation['fieldAgeMinutes'] {
 }
 
 export async function loadWeatherExtremes(): Promise<ExtremeReport> {
-  const report = await loadCachedMountainConditionsReport();
+  const report = await loadMountainConditionsReportMemo();
   const stations: ExtremeStation[] = report.stations.map((s) => ({
     source: s.source,
     sourceUrl: s.sourceUrl,

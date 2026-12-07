@@ -61,3 +61,9 @@ test('scrubSentryEvent redacts emails, auth headers, cookies, bodies and user PI
   assert.equal(cleaned.breadcrumbs?.[0]?.message, 'user [email] signed in');
   assert.equal((cleaned.breadcrumbs?.[0]?.data as Record<string, unknown>).authorization, '[redacted]');
 });
+
+test('Sentry init stays on error capture only', () => {
+  const options = sentryInitOptions();
+  assert.equal(options.tracesSampleRate, 0);
+  assert.equal(options.sendClientReports, false);
+});
