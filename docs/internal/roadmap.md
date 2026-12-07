@@ -44,7 +44,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 1. **Home dashboard** per the decisions above: Live, Summits, Fishing, Maps picker, Photos. Mock it first and get Jake's yes before code.
 2. **Section menus** for Maps, Community and Fishing like `/weather`; move the fishing tables to their own pages with redirects.
 3. **Stations table**: it opens folded to 8 of ~350 rows, so people miss stations. Unfold, or move the search box up.
-4. Small cleanups: Dependabot PRs #146-#148 (and #55 / the Next.js 16.4.3 advisory, on hold until Jake decides), #161 USGS medians cron.
+4. Small cleanups: Dependabot PRs #146-#148 (and #55 / the Next.js 16.4.3 advisory, on hold until Jake decides). #161 (USGS medians cron) was dropped: closed unmerged, no table or cron was ever applied; medians stay on the cached request path.
 
 ## Later
 - **Station history and trend lines.** Needs Neon room: typed columns, hourly after a week, or daily min/max; check storage and compute first.
