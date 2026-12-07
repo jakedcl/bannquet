@@ -1,6 +1,6 @@
 'use client'
 
-import {useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode} from 'react'
+import {useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode} from 'react'
 import {
   dragHeight,
   estimateVelocity,
@@ -55,12 +55,18 @@ export function MapSheet({
   })
 
   // How tall the screen is, and how much room the home bar needs.
-  useEffect(() => {
+  // Layout effect so the observer is disconnected before unmount clears the
+  // probe ref. Otherwise a late resize (for example leaving a map page) can
+  // call getComputedStyle(null) and throw in Safari.
+  useLayoutEffect(() => {
     const sheet = sheetRef.current
     const container = sheet?.parentElement
     if (!sheet || !container) return
+    let active = true
     const measure = () => {
-      const safe = Number.parseFloat(getComputedStyle(probeRef.current!).paddingBottom) || 0
+      const probe = probeRef.current
+      if (!active || !probe) return
+      const safe = Number.parseFloat(getComputedStyle(probe).paddingBottom) || 0
       setSize((current) => {
         const next = {container: container.clientHeight, safe}
         return current.container === next.container && current.safe === next.safe ? current : next
@@ -69,7 +75,10 @@ export function MapSheet({
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(container)
-    return () => observer.disconnect()
+    return () => {
+      active = false
+      observer.disconnect()
+    }
   }, [])
 
   useEffect(() => {
