@@ -1,4 +1,4 @@
-# Handoff: mountain weather "data hub" (2026-12-01)
+# Handoff: mountain weather "data hub" (updated 2026-12-07)
 
 Read `AGENTS.md` first (workflow, checks, "never merge"), then this file, then `docs/internal/summit-data-plan.md` section 0 (the plan board).
 
@@ -24,10 +24,11 @@ A data hub for Northeast mountain weather. The owner (Jake) set these rules; do 
 - Scripts that rebuild saved config **need internet**: `scripts/mountain-weather/build-station-locations.ts` and `build-road-stations.ts` (USGS elevation lookups are slow, about 10 s each, run eight at a time). `report-place-stations.ts` is offline. If your environment has no outbound network, the saved config files in the repo are enough; do not regenerate them.
 - Weather pages must work with no API keys and cost $0.
 
-## Next asks, in order
-1. **Webcams.** New `/weather/webcams` index and `/weather/webcams/<id>` pages. A webcam is its own object (a config file, like the station locations), linked to the station(s) and place(s) it belongs to, and shown on the place's Live tab and the station page ("Cameras at this station"). Link by default; embed only where the source allows it. Move the Whiteface summit timelapse (today a block on the Live tab for Whiteface, Marcy, Algonquin and Colden; reader `readers/asrc-whiteface-timelapse.ts`) into it. Remove the two Sugarbush "Camera" stations from the station list (`cameras` in `config/mountain-weather/stations.json`; their pins are in `station-locations-hand.json`). Start with an inventory of what exists (NYS Mesonet camera viewer, Mount Washington Observatory, UAlbany, resort cams, NWS office cams, NPS, state 511) and check each source's terms.
-2. **Small fixes:** a bad station id returns a real 404 (it returns 200 now; `src/app/weather/stations/[id]/page.tsx`); rename the `conditions-*` files and `StationSource` to match Stations/Extremes; forecast feels-like from the NWS `apparentTemperature` instead of calculating it (`src/lib/feels-like.ts`; audit its "live banner" comment so no forecast number reads as live); audit "expect about 6° colder"; a credits page for the sources.
-3. **Snow tab rebuild**, like the Live tab. Observers (once-a-day snow and precipitation) belong there; the Live tab shows an observer line only when relevant.
+## Shipped since the first version of this file
+Webcams (`/weather/webcams`, place Live tab, "Cameras at this station"; `docs/internal/webcams.md`), the real 404 for unknown stations, feels-like only when NWS reports it, the Snow tab rebuild, the sources and credits page, and per-field station times with one cutoff table. See `docs/internal/roadmap.md` for the full list.
+
+## Next asks
+The roadmap (`docs/internal/roadmap.md`, "Next") is the source of truth. Weather-specific leftovers: the station data follow-ups listed there, and webcam gaps (more sources from `docs/internal/webcams.md`, resort cams once Jake sends the requests below).
 
 ## Not in the repo / waiting on Jake
 - **Resort stations** (Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo): the sandbox could not test those pages. Jake offered to open each conditions page in Chrome, then DevTools, Network, Fetch/XHR, reload, and send "Copy as cURL" for the request with temperature and wind. Vail resorts (OpenSnow) and Sugarloaf/Sunday River (Tomorrow.io) are modeled: out.
