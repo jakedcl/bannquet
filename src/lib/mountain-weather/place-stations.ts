@@ -11,7 +11,7 @@ import { stationLocation } from '@/lib/mountain-weather/station-locations';
  *   atPlace             stations within 1 mi and 500 ft of the place. When there are any, they are the picks.
  *   closestInElevation  summits only: the station whose elevation is nearest the place's, looking within 10 mi;
  *                       if nothing within 10 mi is within 1,500 ft of the place, it looks out to 15 mi instead.
- *   nearest             the station closest on the map, at any elevation (shown once if it is also the elevation pick)
+ *   nearest             the station closest on the map, at any elevation, within 15 mi (shown once if it is also the elevation pick)
  *   observers           volunteer observers within 10 mi, nearest first: they report once a day, so never a pick
  *   others              every other station within 10 mi, nearest first (a collapsed list of links)
  *   fallback            when there are stations at the place: the two picks among the other stations, shown only if
@@ -29,6 +29,8 @@ export const RULES = {
   elevationGoodEnoughFt: 1500,
   /** How far the elevation pick may look when nothing close is good enough. */
   elevationFarMiles: 15,
+  /** The nearest pick is dropped when the nearest station is farther than this: the place says "No live station here". */
+  nearestMaxMiles: 15,
   /** Observers and the collapsed list. */
   listMiles: 10,
   /** At most this many observers are listed. */
@@ -116,7 +118,7 @@ function twoPicks(live: PlaceStationLink[], place: PlacePoint): { closestInEleva
       closestInElevation = closestInElevationWithin(live, RULES.elevationFarMiles) ?? closestInElevation;
     }
   }
-  let nearest: PlaceStationLink | null = live[0] ?? null;
+  let nearest: PlaceStationLink | null = live[0] && live[0].distanceMi <= RULES.nearestMaxMiles ? live[0] : null;
   if (nearest && closestInElevation && nearest.station.id === closestInElevation.station.id) nearest = null;
   return { closestInElevation, nearest };
 }

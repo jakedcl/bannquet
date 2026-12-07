@@ -18,7 +18,7 @@ Bannquet treats each webcam as its own object in `config/mountain-weather/webcam
 | Source | Why |
 |---|---|
 | **Sugarbush snow stakes** | Summit/mid stake JPEGs are not in the server-rendered webcams HTML; only a scenic `webcam.io` cam with redirecting `latest.jpg`. |
-| **NY 511NY road cameras** | Developer API needs a free key the project does not have; no alternate $0 feed verified. |
+| **NY 511NY road cameras** | Developer API needs a key the project will not get (Jake, 2026-12-07); no alternate $0 feed verified. |
 | **Most resort webcams** (Jay, Stowe, …) | Third-party players; no stable image URL tested. |
 | **NWS office webcams** | Not inventoried one-by-one; would need per-office image URL verification. |
 | **UAlbany ASRC live summit stills** (ports 3001+) | Separate from timelapse; feed availability not verified. |

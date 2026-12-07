@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-07.
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-07 (Community menu).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -15,6 +15,8 @@ The one place for what is done, in progress, next and later. Any session or agen
 - No leaderboards or comparisons between members.
 
 ## Done
+- **Community is a section menu** like Weather, Maps and Fishing: rows with subtitles, no live panels, no database reads (the page only checks who is signed in for the profile button). Removed the old board and its three loaders.
+- **"No live station here."** A place with no station on it and none within 15 mi says so on its Live tab and points to the Forecast tab (`nearestMaxMiles` in `place-stations.ts`; `live-tab.md`).
 - **Webcams.** `/weather/webcams` and `/weather/webcams/<id>` from `config/mountain-weather/webcams.json`; place Live tab webcams (commit 6998d0e) and a "Cameras at this station" panel with live stills; Whiteface timelapse is a webcam reader; the two Sugarbush "Camera" stations are gone from the station list. Inventory and terms: `docs/internal/webcams.md`. Credits are on `/sources?tab=weather`.
 - **Platform P0 (#211, #212).** Versioned migrations with a Neon branch per PR; Sentry (off until env vars are set), structured upstream-failure logs, `GET /api/health`, and the uptime workflow. See `docs/monitoring.md`.
 - **Fishing split.** `/fishing` is a section menu (#196); `/fishing/freshwater`, `/fishing/saltwater` and `/fishing/guides` are their own pages with the old links redirecting; saltwater revamp (#213).
@@ -43,14 +45,17 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Nothing open. Sentry only needs its env vars set in Vercel to start reporting (`docs/monitoring.md`).
 
 ## Next
-1. **Community section menu.** `/community` is still a live board (`CommunityBoard` loads posts, photos, chat, members, pins and peaks). Make it a list of rows with subtitles like `/weather` and `/fishing`; no live panels. Keep a cheap cached read if anything stays.
-2. **Home dashboard** per the decisions above: Live, Summits, Fishing, Maps picker, Photos. Today `/` has the ticker, Summit forecast, the tiles (Fishing and the weather stations card) and Recent photos; check which of these panels is still missing, mock it and get Jake's yes before code.
-3. **Station data follow-ups.** Left over from the station data correctness PR:
+1. **Station data follow-ups.** Left over from the station data correctness PR:
    - ASRC (Whiteface summit) cadence is unverified (feed down since 2026-11-30); its 1 h / 6 h cutoffs in `freshness-cutoffs.ts` are a placeholder until it returns.
    - The row's `stale` flag and the "Last report ... ago" line are still fixed at load; only the age numbers are live in the browser. Move the stale test to the client too if stale rows should grey out between refreshes.
    - NWS columns other than temperature, wind and gust (humidity, pressure and so on) can still come from a report up to 90 min older than the row's time; they carry no age of their own yet.
-4. Dependabot #147 (`@types/node` 22 to 24; Node target should be checked first). The Next.js 16.4.3 advisory stays on hold until Jake decides.
-5. **Waiting on Jake:** resort station requests, saving the permission emails in the docs, and asking Compass (VTrans, NHDOT, MaineDOT).
+2. Jake is walking through the site and will list what to change; those items go here as they come in.
+
+## On hold or ignored (Jake, 2026-12-07)
+- **Home dashboard** (Live, Summits, Fishing, Maps picker, Photos): on hold. Mock it first and get Jake's yes before code.
+- **Dependabot** (#147 `@types/node`, and the Next.js 16.4.3 advisory): ignored for now.
+- **Resort stations** (Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo): no usable feed found; dropped.
+- **New York road stations:** not planned (no 511NY key).
 
 ## Later
 - **Station history and trend lines.** Needs Neon room: typed columns, hourly after a week, or daily min/max; check storage and compute first.

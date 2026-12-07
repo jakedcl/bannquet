@@ -74,7 +74,7 @@ Wildcat, Gunstock, Black Mountain, Caps Ridge, Dixville, Cog and Auto Road stati
 
 ## Restricted or needs a key
 
-- **NYS Mesonet** (NY): the data policy says *no redistribution, sharing or selling without a license or agreement* (media excepted). Do not use `WFMB` or any `NYSM` station in Bannquet without a written agreement (program contact is listed on `nysmesonet.org/about/data`).
+- **NYS Mesonet** (NY): the data policy says *no redistribution, sharing or selling without a license or agreement* (media excepted). Credit the New York State Mesonet wherever its stations are shown (program contact is listed on `nysmesonet.org/about/data`).
 - **Synoptic Data** (`api.synopticdata.com`) and **WeatherLink v2** (`api.weatherlink.com`) both return 401 without a token. Their redistribution terms were not read in full (see `summit-data-plan.md`).
 
 ## Not verified (ChatGPT claims I could not confirm)
@@ -166,8 +166,7 @@ What is already flowing through stations we read:
 
 **Built:** a Snow depth column in the stations table and a `DEEPEST SNOW` headline (needs at least 5 sensor stations reporting; says "No snow" when all read zero). Sensors only, dated, fresh readings only.
 
-## Permissions and corrections (2026-11-30)
-- **Saddleback** and **Killington** both said it is fine to use their data as long as Bannquet does not make a profit (confirmed by you).
+## Corrections (2026-11-30)
 - **MtnPowder** (the report feed behind Stratton's and Sugarbush's conditions pages) is **modeled, not station data**, per the resorts. Not used. Nothing from Stratton or Sugarbush's report pages is shown.
 
 

@@ -1,113 +1,28 @@
 import Link from 'next/link';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { Avatar } from '@/components/hub/Avatar';
+import { Card } from '@/components/hub/Card';
+import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { PageHero } from '@/components/hub/PageHero';
-import { Notice } from '@/components/hub/Notice';
 import { getViewer } from '@/app/sign-in/actions';
-import { viewerCanContribute } from '@/lib/membership';
-import { CommunityBoard, emptyPeek, type CommunityPeek } from '@/components/community/CommunityBoard';
-import { isDatabaseConfigured } from '@/db';
-import { allPeaks } from '@/lib/challenges';
-import { listChatMessages } from '@/lib/chat';
-import { listGalleryPhotos } from '@/lib/gallery';
-import { listApprovedMembers } from '@/lib/members-directory';
-import { loadMapFeedPeek } from '@/lib/posts';
-import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
-import { recentCrewPeaks } from '@/lib/summits';
-import { listPostsPeek } from '@/lib/feed-posts';
 
 export const metadata = { title: 'Community' };
 
 export const dynamic = 'force-dynamic';
 
-const PHOTOS = 9;
-const POSTS = 3;
-const CHAT = 3;
-const FEED = 5;
-const PEAKS = 5;
-const MEMBERS = 12;
-
-function clip(value: string): string {
-  const clean = value.replace(/\s+/g, ' ').trim();
-  if (clean.length <= 90) return clean;
-  return `${clean.slice(0, 89)}…`;
-}
-
-function shortDate(value: string | null): string | null {
-  if (!value) return null;
-  const date = new Date(value.length === 10 ? `${value}T12:00:00` : value);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-async function loadPeek(viewerId: string | null): Promise<CommunityPeek> {
-  const peakNames = new Map(allPeaks().map((peak) => [peak.slug, peak.name]));
-  const [gallery, posts, messages, mapPeek, peakSlugs, members] = await Promise.all([
-    listGalleryPhotos({ handle: null, before: null }),
-    listPostsPeek(POSTS),
-    listChatMessages(null, CHAT),
-    loadMapFeedPeek(FEED * 2, viewerId),
-    recentCrewPeaks(PEAKS),
-    listApprovedMembers(),
-  ]);
-
-  const feed = mapPeek.slice(0, FEED).map((row) => {
-    const date = shortDate(row.date);
-    return {
-      id: row.id,
-      href: row.href,
-      title: row.title,
-      byline: [row.who, date].filter(Boolean).join(' · '),
-      tag: row.kind === 'route' ? 'Route' : row.pinLabel && isPinKind(row.pinLabel) ? PIN_KIND_LABELS[row.pinLabel] : 'Pin',
-    };
-  });
-
-  return {
-    photos: gallery.photos.slice(0, PHOTOS),
-    posts: posts.map((post) => ({
-      id: post.id,
-      title: post.title,
-      byline: [post.authorName, shortDate(post.createdAt)].filter(Boolean).join(' · '),
-    })),
-    chat: messages.slice(-CHAT).map((message) => ({
-      id: message.id,
-      name: message.name,
-      handle: message.handle,
-      body: clip(message.body || message.ref?.label || ''),
-    })),
-    feed,
-    peaks: peakSlugs.map((slug) => ({ slug, name: peakNames.get(slug) ?? slug, detail: null })),
-    members: members
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .slice(0, MEMBERS)
-      .map((member) => ({ id: member.id, name: member.name, handle: member.handle, avatarUrl: member.avatarUrl })),
-  };
-}
-
+/** The Community section menu. Like Weather, Maps and Fishing: rows with subtitles, no live panels and no database reads. */
 export default async function CommunityPage() {
   const viewer = await getViewer();
-  const canCreate = viewerCanContribute(viewer);
-  let peek = emptyPeek();
-  let note: string | null = null;
-  if (!isDatabaseConfigured()) {
-    note = 'Postgres is not connected, so the community cannot load.';
-  } else {
-    try {
-      peek = await loadPeek(viewer?.id ?? null);
-    } catch {
-      note = 'Community did not load. Try again in a minute.';
-    }
-  }
 
   // The avatar button opens the viewer's profile (settings, edit profile, log out).
   const profileHref = viewer ? (viewer.handle ? `/user/${viewer.handle}` : '/account') : null;
 
   return (
-    <PageWrapper>
+    <PageWrapper className="hub">
       <PageHero
-        eyebrow="Posts, photos, chat, pins, routes and peaks"
+        photo
         title="Community"
-        innerClassName="max-w-3xl"
+        subtitle="Posts, photos, chat, pins, routes and peaks from the crew."
         trailing={
           profileHref && viewer ? (
             <Link href={profileHref} className="flex flex-col items-center gap-0.5 no-underline" aria-label="Your profile">
@@ -118,8 +33,18 @@ export default async function CommunityPage() {
         }
       />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
-        {note ? <Notice tone="error">{note}</Notice> : null}
-        <CommunityBoard peek={peek} canCreate={canCreate} />
+        <Card padded={false}>
+          <ListGroup bare>
+            <ListRow href="/posts" title="Posts" subtitle="Trip posts and write-ups from the crew" />
+            <ListRow href="/photos" title="Photos" subtitle="The photo gallery, newest first" />
+            <ListRow href="/chat" title="Chat" subtitle="Talk with the crew" />
+            <ListRow href="/members" title="Members" subtitle="Everyone in the crew, with their profiles" />
+            <ListRow href="/pins" title="Pins" subtitle="Trailheads, camps, views and other spots" />
+            <ListRow href="/routes" title="Routes" subtitle="Tracks members have shared" />
+            <ListRow href="/peaks" title="Peaks" subtitle="Peak lists and your progress on them" />
+            <ListRow href="/map/community" title="Community map" subtitle="Pins, routes, photos and posts on one map" />
+          </ListGroup>
+        </Card>
       </div>
     </PageWrapper>
   );

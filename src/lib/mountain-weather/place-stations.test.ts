@@ -9,11 +9,11 @@ const place = (id: string) => {
   return found;
 };
 
-test('every place shows at least one station, and never the same station twice', () => {
+test('no place lists a station twice, and none shows a pick farther than 15 mi', () => {
   for (const p of allMountainPlaces()) {
     const s = stationsForPlace(p);
     const shown = [...s.atPlace, s.closestInElevation, s.nearest].filter(Boolean);
-    assert.ok(shown.length > 0, `${p.id} shows no station`);
+    for (const link of shown) if (!link!.atPlace) assert.ok(link!.distanceMi <= RULES.nearestMaxMiles, `${p.id}: pick ${link!.distanceMi} mi away`);
     const fallback = s.fallback ? [s.fallback.closestInElevation, s.fallback.nearest].filter(Boolean).map((l) => l!.station.id) : [];
     const ids = [...shown.map((l) => l!.station.id), ...fallback, ...s.observers.map((l) => l.station.id), ...s.others.map((l) => l.station.id)];
     assert.equal(new Set(ids).size, ids.length, `${p.id} lists a station twice`);
@@ -91,4 +91,13 @@ test('snow-depth-only stations do not steal weather picks', () => {
   assert.equal(s.nearest?.station.id, 'NHFN1');
   assert.ok(s.snowDepthNear.length <= RULES.snowDepthLimit);
   for (const link of s.snowDepthNear) assert.ok(link.station.snowDepthOnly);
+});
+
+test('a place with no station within 15 mi has no picks, so the Live tab says so', () => {
+  const s = stationsForPlace(place('katahdin'));
+  assert.equal(s.atPlace.length, 0);
+  assert.equal(s.closestInElevation, null);
+  assert.equal(s.nearest, null);
+  // Lafayette still has both.
+  assert.ok(stationsForPlace(place('mount-lafayette')).closestInElevation);
 });

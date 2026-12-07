@@ -101,7 +101,7 @@ Each step is its own commit; steps 1 to 4 are one PR if it stays small, otherwis
 - Do we want a `/weather/stations` index page (all stations, with a map)? The Conditions table already does most of it; probably not yet.
 - Do station pages show a "Not provided by this source" list so people know what is missing? Default: no, leave it off.
 - How much metadata do we show? Sensor heights and land use are interesting to hikers who care about wind; start with them.
-- Terms: Observatory and NY Mesonet are cleared for non-commercial use. ASRC and UVM were reported cleared. Saddleback: confirm with the resort.
+- Terms: every source is credited on `/sources`.
 
 
 ## The wide Stations table (2026-11-30)

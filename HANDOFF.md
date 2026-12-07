@@ -30,10 +30,9 @@ Webcams (`/weather/webcams`, place Live tab, "Cameras at this station"; `docs/in
 ## Next asks
 The roadmap (`docs/internal/roadmap.md`, "Next") is the source of truth. Weather-specific leftovers: the station data follow-ups listed there, and webcam gaps (more sources from `docs/internal/webcams.md`, resort cams once Jake sends the requests below).
 
-## Not in the repo / waiting on Jake
-- **Resort stations** (Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo): the sandbox could not test those pages. Jake offered to open each conditions page in Chrome, then DevTools, Network, Fetch/XHR, reload, and send "Copy as cURL" for the request with temperature and wind. Vail resorts (OpenSnow) and Sugarloaf/Sunday River (Tomorrow.io) are modeled: out.
-- **Permission emails** (Observatory, NY Mesonet, UAlbany, Saddleback and Killington said fine for non-commercial use): Jake has them; they are not saved in the repo yet. Compass (VTrans, NHDOT, MaineDOT) has **not been asked**.
-- **New York road stations:** neither Compass nor IEM has usable ones. Candidates: the 511NY developer feed (needs a free key from Jake), NYS Thruway, NYSDOT.
+## Decided: not planned
+- **Resort stations** (Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo): no usable feed was found; dropped. Vail resorts (OpenSnow) and Sugarloaf/Sunday River (Tomorrow.io) are modeled: out.
+- **New York road stations:** not planned. Neither Compass nor IEM has usable ones and Jake will not get a 511NY key.
 - Parked by Jake: Massachusetts, a map layer for stations and webcams, history graphs, Whiteface summit (feed down; nothing to do), Cadillac (no source), ticker and phone layout, watching the observers this winter.
 
 ## Gotchas learned

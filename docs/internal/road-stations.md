@@ -47,7 +47,7 @@ Compass lists "VirtualRwis" records ("District 1", "Addison County", "Crew 214")
 
 ## Open (technical only)
 
-- **New York** road stations: neither Compass nor IEM has usable RWIS in mountain areas; 511NY needs an API key.
+- **New York** road stations: neither Compass nor IEM has usable RWIS in mountain areas; 511NY needs an API key, which Jake will not be getting (final, 2026-12-07), so NY is not planned.
 - **Mobile units.** Compass's "Crew" records look like plow trucks; they are not included.
 
 About 110 Compass road weather stations in VT, NH and ME are already ordinary **Road** stations (`road-stations.json`), shown on the Stations table and eligible as Live-tab picks by distance and elevation like any other station.

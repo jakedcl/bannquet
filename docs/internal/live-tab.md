@@ -29,7 +29,8 @@ For every station with a location (cameras left out), it works out the distance 
 | **At the place** | Any station within **1 mi and 500 ft** is labeled "On the summit" (or "At this place" for a base or town). If there are any, they are the picks and nothing else is picked. Mount Washington shows two: the Observatory tower and the NWS station. |
 | **If the at-place station is silent** | When none of the at-place stations has a reading right now, the page also shows the two picks below, worked out among the other stations, under a note: "The station on this summit is not reporting right now, so the closest other stations are shown too. They are not on it." Today this is Whiteface (the UAlbany summit feed is down). |
 | **Closest in elevation** (summits only) | Among stations within **10 mi**, the one whose elevation is nearest the summit's. If none of them is within **1,500 ft** of the summit, it looks out to **15 mi** instead. |
-| **Nearest** | The station closest on the map, at any elevation. If it is the same station as the elevation pick, it is shown once as "Closest in elevation and nearest". |
+| **Nearest** | The station closest on the map, at any elevation, but only within **15 mi** (`nearestMaxMiles`). If it is the same station as the elevation pick, it is shown once as "Closest in elevation and nearest". |
+| **Nothing in range** | A place with no station on it and none within 15 mi shows "No live station here" and points to the Forecast tab (Jake, 2026-12-07). Today that is Hadley, Gunks Ridge, Katahdin, Katahdin Woods and Waters, White Cap, Bigelow and Deboullie. |
 | **Bases and towns** | Only the nearest station (every valley station is at about the same height, so an elevation pick would wander far for nothing). |
 | **Observers** | Never a pick. Up to 3 within 10 mi, listed on their own. |
 

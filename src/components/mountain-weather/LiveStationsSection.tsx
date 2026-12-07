@@ -4,7 +4,7 @@ import { Tag } from '@/components/hub/Button';
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
 import { ReadingGrid, ReadingTile } from '@/components/mountain-weather/kit';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
-import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
+import { RULES, type PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
 import { PlaceWebcamsSection } from '@/components/mountain-weather/PlaceWebcamsSection';
 import { formatColumnValue } from '@/lib/mountain-weather/station-columns';
@@ -143,6 +143,8 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
   const unusedFallback = fallback && !atPlaceSilent ? [fallback.closestInElevation, fallback.nearest].filter((l): l is PlaceStationLink => l !== null) : [];
   const allOthers = [...unusedFallback, ...listed].sort((a, b) => a.distanceMi - b.distanceMi);
 
+  const noStation = atPlace.length === 0 && picks.length === 0;
+
   return (
     <>
       <p className="text-meta text-ink-2">
@@ -150,7 +152,13 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
         {place.isBase ? 'place' : 'summit'}. A station is only called {place.isBase ? '"At this place"' : '"On the summit"'} when it is
         within 1 mile and 500 feet.
       </p>
-      {!place.isBase && atPlace.length === 0 ? (
+      {noStation ? (
+        <Notice>
+          No live station here. No weather station is within {RULES.nearestMaxMiles} miles of this {place.isBase ? 'place' : 'summit'}. For
+          this {place.isBase ? 'place' : 'summit'}, use the Forecast tab.
+        </Notice>
+      ) : null}
+      {!noStation && !place.isBase && atPlace.length === 0 ? (
         <Notice>
           No weather station on this summit. The stations below are not on it. For the summit itself, use the Forecast tab.
         </Notice>
