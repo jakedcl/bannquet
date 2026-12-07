@@ -36,15 +36,9 @@ Four jobs run in parallel on every PR and on pushes to `main`: typecheck, lint a
 **Required checks (Jake, repo settings):** Settings → Branches → rule for `main` → require status checks → select **CI passed** (a single check that covers all jobs).
 
 ## Neon branch per PR (`.github/workflows/neon-pr-branch.yml`)
-When switched on, every PR gets a Neon branch `preview/pr-<number>` created from the `preview` branch (test data only, no real member data), with the PR's migrations applied to it. It is deleted when the PR closes, and it expires after 14 days if cleanup is ever skipped. The workflow never touches `main` or the shared `preview` branch, and it is skipped for fork PRs and until configured.
+When switched on, every PR gets a Neon branch `preview/pr-<number>` created from the `preview` branch (test data only, no real member data), with the PR's migrations applied to it. It is deleted when the PR closes, and it expires after 14 days if cleanup is ever skipped. The workflow never touches `main` or the shared `preview` branch, and it is skipped for fork PRs.
 
-### Jake: switch it on
-1. Neon console → project `hidden-cherry-64820503` → Account settings → API keys → create a key.
-2. GitHub repo `jakedcl/bannquet` → Settings → Secrets and variables → Actions:
-   - Secret `NEON_API_KEY` = that key.
-   - Variable (not secret) `NEON_PROJECT_ID` = `hidden-cherry-64820503`.
-3. Baseline the `preview` branch once (section above), or the first PR branch will try to replay old migrations.
-4. Open or push to any PR. The "Neon branch per PR" run appears in the Actions tab.
+Configured and on: repo variable `NEON_PROJECT_ID` and secret `NEON_API_KEY` are set, and `preview` is baselined through 0034. The workflow must pass `database: bannquet` and `role: bannquet_owner` to `neondatabase/create-branch-action` (its defaults are `neondb` / `neondb_owner`, which this project does not have). Open or push to any PR and the "Neon branch per PR" run appears in the Actions tab.
 
 ### Pointing the Vercel preview at the PR branch (optional, separate step)
 The workflow creates and migrates the branch, which already validates every migration on a real Neon copy. Vercel preview deployments still use the shared `preview` branch until `DATABASE_URL` is wired per PR. The simplest way is Neon's Vercel integration (Neon console → Integrations → Vercel). If you turn it on: set its parent branch to `preview` (not `main`), restrict it to Preview, and expect it to manage `DATABASE_URL` on previews. That changes Vercel env vars, so do it deliberately and tell me first; I did not touch any.

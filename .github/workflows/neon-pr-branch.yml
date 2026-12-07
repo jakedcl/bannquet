@@ -4,8 +4,9 @@ name: Neon branch per PR
 # applies the PR's migrations to it, and deletes it when the PR closes.
 # Never touches `main` (production) or the shared `preview` branch itself.
 #
-# Switched off until Jake sets the repo variable NEON_PROJECT_ID and the secret
-# NEON_API_KEY. Steps: docs/ci-and-migrations.md.
+# Needs repo variable NEON_PROJECT_ID and secret NEON_API_KEY
+# (see docs/ci-and-migrations.md). The create-branch action defaults to
+# `neondb` / `neondb_owner`; this project uses `bannquet` / `bannquet_owner`.
 
 on:
   pull_request:
@@ -52,6 +53,8 @@ jobs:
           parent_branch: preview
           branch_name: ${{ env.NEON_BRANCH }}
           expires_at: ${{ env.EXPIRES_AT }}
+          database: bannquet
+          role: bannquet_owner
 
       - run: npm ci
 
