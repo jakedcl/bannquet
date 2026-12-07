@@ -49,6 +49,18 @@
       "elevationFt": 5302,
       "basis": "Mesonet station record"
     },
+    "ATGM1": {
+      "lat": 44.3917,
+      "lon": -68.205,
+      "elevationFt": 20,
+      "basis": "NWS station record"
+    },
+    "B219": {
+      "lat": 45.08533,
+      "lon": -70.21633,
+      "elevationFt": 885,
+      "basis": "NWS station record"
+    },
     "BLKB": {
       "lat": 44.16577,
       "lon": -71.16841,
@@ -145,6 +157,18 @@
       "elevationFt": 1163,
       "basis": "IEM station record"
     },
+    "COOP-CNKN6": {
+      "lat": 43.3203,
+      "lon": -73.9256,
+      "elevationFt": 869,
+      "basis": "IEM station record"
+    },
+    "COOP-COLN3": {
+      "lat": 44.9,
+      "lon": -71.4833,
+      "elevationFt": 1247,
+      "basis": "IEM station record"
+    },
     "COOP-DELN6": {
       "lat": 42.2558,
       "lon": -74.9127,
@@ -239,6 +263,12 @@
       "lat": 44.4933,
       "lon": -71.7046,
       "elevationFt": 1470,
+      "basis": "IEM station record"
+    },
+    "COOP-MHLN6": {
+      "lat": 41.7667,
+      "lon": -74.15,
+      "elevationFt": 1371,
       "basis": "IEM station record"
     },
     "COOP-MMNV1": {
@@ -385,6 +415,12 @@
       "elevationFt": 3806,
       "basis": "Mesonet station record"
     },
+    "DBYV1": {
+      "lat": 43.34844,
+      "lon": -72.98408,
+      "elevationFt": 668,
+      "basis": "NWS station record"
+    },
     "DIXV": {
       "lat": 44.87671,
       "lon": -71.29892,
@@ -462,6 +498,12 @@
       "lon": -74.23933,
       "elevationFt": 1621,
       "basis": "NY Mesonet site record"
+    },
+    "K1P1": {
+      "lat": 43.77714,
+      "lon": -71.75598,
+      "elevationFt": 502,
+      "basis": "NWS station record"
     },
     "K20N": {
       "lat": 41.98525,
@@ -1368,6 +1410,18 @@
       "lon": -71.16002,
       "elevationFt": 791,
       "basis": "Mesonet station record"
+    },
+    "TT652": {
+      "lat": 43.91253,
+      "lon": -71.8859,
+      "elevationFt": 743,
+      "basis": "NWS station record"
+    },
+    "TT697": {
+      "lat": 42.84282,
+      "lon": -72.08832,
+      "elevationFt": 1408,
+      "basis": "NWS station record"
     },
     "TUPP": {
       "lat": 44.22128,

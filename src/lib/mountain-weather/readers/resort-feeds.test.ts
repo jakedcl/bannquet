@@ -88,7 +88,7 @@ test('an observer response with no data list is an error', () => {
 
 test('the observer list: unique COOP- ids, a state-matching network, names that say observer', () => {
   const configs = observerStationConfigs();
-  assert.equal(configs.length, 44);
+  assert.equal(configs.length, 47);
   assert.equal(new Set(configs.map((c) => c.stationId)).size, configs.length);
   for (const c of configs) {
     assert.equal(c.stationId, `COOP-${c.coopId}`);
