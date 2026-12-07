@@ -15,6 +15,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - No leaderboards or comparisons between members.
 
 ## Done
+- **Fishing basemap finish plan (Phases 1 to 8).** All nine state loaders, NOAA tides, extra USGS flow dots, QA report. See `docs/fishing/FISHING-FINISH-PLAN.md` (status line at the top) and `QA-REPORT.md`.
 - **Community is a section menu** like Weather, Maps and Fishing: rows with subtitles, no live panels, no database reads (the page only checks who is signed in for the profile button). Removed the old board and its three loaders.
 - **"No live station here."** A place with no station on it and none within 15 mi says so on its Live tab and points to the Forecast tab (`nearestMaxMiles` in `place-stations.ts`; `live-tab.md`).
 - **Webcams.** `/weather/webcams` and `/weather/webcams/<id>` from `config/mountain-weather/webcams.json`; place Live tab webcams (commit 6998d0e) and a "Cameras at this station" panel with live stills; Whiteface timelapse is a webcam reader; the two Sugarbush "Camera" stations are gone from the station list. Inventory and terms: `docs/internal/webcams.md`. Credits are on `/sources?tab=weather`.
