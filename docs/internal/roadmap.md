@@ -45,11 +45,15 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Nothing open. Sentry only needs its env vars set in Vercel to start reporting (`docs/monitoring.md`).
 
 ## Next
-1. **Station data follow-ups.** Left over from the station data correctness PR:
-   - ASRC (Whiteface summit) cadence is unverified (feed down since 2026-11-30); its 1 h / 6 h cutoffs in `freshness-cutoffs.ts` are a placeholder until it returns.
-   - The row's `stale` flag and the "Last report ... ago" line are still fixed at load; only the age numbers are live in the browser. Move the stale test to the client too if stale rows should grey out between refreshes.
-   - NWS columns other than temperature, wind and gust (humidity, pressure and so on) can still come from a report up to 90 min older than the row's time; they carry no age of their own yet.
-2. Jake is walking through the site and will list what to change; those items go here as they come in.
+1. **NYS Mesonet: add 2 to 4 standard stations (waiting on Jake's yes).** Reviewed 2026-12-07 against the full list of 127 standard stations (NY GeoHub layer `Weather/NYS_Mesonet/FeatureServer/0`). We use 18; of the other 109 only four sit within 10 mi of any NY place, all valley sites: High Falls (HFAL, 7.3 mi from Gunks Ridge, which has no live station now), Voorheesville (VOOR, 1.7 mi from Thacher State Park, now an Albany station 12.5 mi away), Glens Falls (GFAL, 9.3 mi from Prospect) and Wallkill (WALL, 8.2 mi from Gunks Ridge). Recommended: HFAL and VOOR. The snow network (20 sites) adds nothing: the mountain snow sites are co-located with standard stations we already read, whose snow depth is already a column in the feed; snow water equivalent is not in the public feed (only `nysm`, `etec`, `thruway` and `nyc` datasets). Skip the profiler and flux networks (research instruments). Lead only: the `thruway` dataset (Mesonet stations along the Thruway, roadside) could cover the Gunks; station ids unknown.
+2. **Synoptic discovery.** Jake created an account and token (2026-12-07). The token is saved on the environment but cannot be used through the proxy: Synoptic reads the token only from the `?token=` query, not a header. Plan: `scripts/mountain-weather/synoptic-discovery.ts` reads `SYNOPTIC_TOKEN` from the env, lists stations in NY, VT, NH and ME that we do not have, and writes a CSV; Jake runs it locally and shares the result. Discovery only; nothing from Synoptic is shown on the site.
+3. **Per-column age** (when convenient): show the small grey "1 h 5 min ago" next to humidity, pressure and the other NWS columns when they come from an older report than the row's (the pattern already exists for temperature, wind and gust in `StationsTable.tsx`). Needs the NWS reader to record each field's time.
+4. **ASRC (Whiteface summit)** cadence is unverified (feed down since 2026-11-30); its 1 h / 6 h cutoffs in `freshness-cutoffs.ts` are a placeholder until it returns.
+5. Jake is walking through the site and will list what to change; those items go here as they come in.
+
+## Parked (cheap, rare)
+- **Stale flag in the browser.** The row's greyed-out stale state is fixed at load while the age ticks live, so a page left open for over an hour can show an old age on a row that is not greyed. Fix is small (give each row its cutoff and compare in the browser; no extra site load), but it only matters for long-open tabs.
+- **Cadillac Mountain:** no source publishes its summit station; the Live tab shows the Acadia station 2.5 mi away and the Forecast tab covers the summit. Nothing to do.
 
 ## On hold or ignored (Jake, 2026-12-07)
 - **Home dashboard** (Live, Summits, Fishing, Maps picker, Photos): on hold. Mock it first and get Jake's yes before code.

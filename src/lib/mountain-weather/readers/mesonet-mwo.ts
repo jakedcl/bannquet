@@ -8,9 +8,7 @@ import type { StationSource } from '@/lib/mountain-weather/stations';
 /**
  * Mount Washington Observatory's Regional Mesonet: about 30 weather stations on
  * and around the White Mountains, from the Observatory tower to ski areas.
- * Open JSON, no key. The Observatory said it is fine to use as long as the
- * site does not make money (confirmed 2026-11-30; not published in writing).
- * Always credit Mount Washington Observatory where the readings are shown.
+ * Open JSON, no key. Always credit Mount Washington Observatory where the readings are shown.
  */
 export const MWO_MESONET_DEF: SourceDef = {
   id: 'mwo-mesonet',
