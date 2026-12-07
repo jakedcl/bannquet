@@ -20,14 +20,15 @@ export function shownLineSql(viewerId: string | null): SQL {
 export const MAP_LINE_SIMPLIFY_DEG = 0.00005;
 
 /**
- * For the full / near map only. Join as `cross join lateral (${routeSimpleSql()}) simple`
+ * For the full / near map only. `tolerance` is in degrees. Plain ST_Simplify on purpose: ST_SimplifyPreserveTopology
+ * can't collapse out-and-back routes and returned ~6x more bytes on the same lines. Join as `cross join lateral (${routeSimpleSql()}) simple`
  * before `routeCutFromSimpleSql`, then use `shownSimplifiedLineSql`.
  * Cuts the already-simplified geometry and uses stored distance_m for the
  * hidden-end fraction, so Postgres never runs geodetic ST_Length / ST_LineSubstring
  * on the raw GPS line (that took ~22s for 287 tracks and blew the 7s query cap).
  */
-export function routeSimpleSql(): SQL {
-  return sql`select ST_Simplify(t.line::geometry, ${MAP_LINE_SIMPLIFY_DEG}) as line`;
+export function routeSimpleSql(tolerance: SQL | number = MAP_LINE_SIMPLIFY_DEG): SQL {
+  return sql`select ST_Simplify(t.line::geometry, ${tolerance}) as line`;
 }
 
 export function routeCutFromSimpleSql(): SQL {

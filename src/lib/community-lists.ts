@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm';
+import { unstable_cache } from 'next/cache';
 import { getDb } from '@/db';
 import { derivedNearPlaceName, pinSourceBucket, type PinSourceBucket } from '@/lib/pin-derived-near';
+import { MAP_TAG } from '@/lib/posts';
 import { routeTitle } from '@/lib/route-title';
 
 type QueryRows = { rows?: Record<string, unknown>[] };
@@ -44,7 +46,7 @@ export type CommunityRouteRow = {
   elevGainM: number | null;
 };
 
-export async function listCommunityPins(): Promise<CommunityPinRow[]> {
+async function selectCommunityPins(): Promise<CommunityPinRow[]> {
   const result = await getDb().execute(sql`
     select p.id::text as id, p.title, p.kind::text as kind, p.source,
       ST_Y(p.point::geometry) as lat, ST_X(p.point::geometry) as lng,
@@ -75,7 +77,7 @@ export async function listCommunityPins(): Promise<CommunityPinRow[]> {
   });
 }
 
-export async function listCommunityRoutes(): Promise<CommunityRouteRow[]> {
+async function selectCommunityRoutes(): Promise<CommunityRouteRow[]> {
   const result = await getDb().execute(sql`
     select t.id::text as id, t.title, t.activity::text as activity, t.distance_m, t.elev_gain_m,
       (coalesce(t.started_at, t.created_at) at time zone 'America/New_York')::date::text as route_date,
@@ -102,3 +104,17 @@ export async function listCommunityRoutes(): Promise<CommunityRouteRow[]> {
     }];
   });
 }
+
+// The same rows for every visitor (no coordinates, nothing viewer-specific). Pin, route and photo writes bump
+// MAP_TAG; the hour covers a member renaming themselves. Without this, every crawler hit re-read both tables.
+const LIST_CACHE_SECONDS = 3600;
+
+export const listCommunityPins = unstable_cache(selectCommunityPins, ['community-pins-v1'], {
+  tags: [MAP_TAG],
+  revalidate: LIST_CACHE_SECONDS,
+});
+
+export const listCommunityRoutes = unstable_cache(selectCommunityRoutes, ['community-routes-v1'], {
+  tags: [MAP_TAG],
+  revalidate: LIST_CACHE_SECONDS,
+});

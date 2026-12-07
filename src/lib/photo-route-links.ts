@@ -293,9 +293,16 @@ export async function countAutoLinkCandidates(): Promise<number> {
   return Number(asRows(result)[0]?.n ?? 0);
 }
 
+/** `photoIds` narrows the read to the photos a small map actually shows; leave it out for the full map. */
 export async function loadPhotoRouteLinksForMap(
   viewerId: string | null,
+  photoIds?: readonly string[],
 ): Promise<Map<string, { trackId: string; routeTitle: string }>> {
+  const out = new Map<string, { trackId: string; routeTitle: string }>();
+  if (photoIds && photoIds.length === 0) return out;
+  const onlyPhotos = photoIds
+    ? sql`and p.id in (${sql.join(photoIds.map((id) => sql`${id}::uuid`), sql`, `)})`
+    : sql``;
   const result = await getDb().execute(sql`
     select
       p.id::text as photo_id,
@@ -307,13 +314,13 @@ export async function loadPhotoRouteLinksForMap(
     cross join lateral (${routeCutSql()}) cut
     cross join lateral (select ${shownLineSql(viewerId)} as line) shown
     where p.point is not null
+      ${onlyPhotos}
       and (
         t.user_id is not distinct from ${viewerId ?? ''}::text
         or cut.line is null
         or ST_DWithin(shown.line::geography, p.point, ${ROUTE_PHOTO_NEAR_METERS})
       )
   `);
-  const out = new Map<string, { trackId: string; routeTitle: string }>();
   for (const row of asRows(result)) {
     const photoId = text(row.photo_id);
     const trackId = text(row.track_id);

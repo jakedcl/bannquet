@@ -24,7 +24,7 @@ export const PAGE_PREVIEW_ZOOM: Record<PagePreviewMapId, number> = {
 export const PAGE_PREVIEW_WIDTH = 176;
 export const PAGE_PREVIEW_HEIGHT = 128;
 export const PAGE_PREVIEW_NEAR_CAP = 40;
-/** Same radius as `loadMapDataNear` (25 km). */
+/** How far the weather and fishing previews look for their pins (the community preview uses `loadMapDataNear`). */
 export const PAGE_PREVIEW_RADIUS_M = 25_000;
 
 const TILE_SIZE = 256;
