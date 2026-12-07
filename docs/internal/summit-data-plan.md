@@ -187,7 +187,7 @@ How it maps to code that exists:
 | 7 | Discovery pipeline | **Partly done by hand** (IEM sweep, 2026-11-30). Synoptic part not started. Promote the throwaway scripts to `scripts/mountain-weather/` if it is repeated. |
 | 8 | Resort research: Killington (decision), Prospect (LI-COR), Jay, Stowe, Sugarbush, Sugarloaf, Sunday River, Gore, Hunter, Belleayre, Loon, Waterville | **Not started** except Killington. |
 | 9 | Fishing: show local weather near a river gauge from the nearest real station | **Not started.** |
-| 10 | NYS Mesonet | **Done** (18 stations). Snow, profiler and flux networks not looked at. |
+| 10 | NYS Mesonet | **Done** (21 stations). Snow, profiler and flux networks not looked at. |
 | 11 | Station pages (`/weather/stations/<id>`) | **Done** (PR #107, #109). History graphs and "places near this station" not built. |
 | 12 | Add Massachusetts (Berkshires) | **Parked** (owner, 2026-11-30). Site covers NY, VT, NH, ME for now. |
 

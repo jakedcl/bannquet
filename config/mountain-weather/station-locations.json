@@ -421,6 +421,12 @@
       "elevationFt": 1758,
       "basis": "NY Mesonet site record"
     },
+    "GFAL": {
+      "lat": 43.34087,
+      "lon": -73.60202,
+      "elevationFt": 324,
+      "basis": "NY Mesonet site record"
+    },
     "GHNN3": {
       "lat": 44.38361,
       "lon": -71.18361,
@@ -438,6 +444,12 @@
       "lon": -71.30008,
       "elevationFt": 5240,
       "basis": "Mesonet station record"
+    },
+    "HFAL": {
+      "lat": 41.7988,
+      "lon": -74.12312,
+      "elevationFt": 634,
+      "basis": "NY Mesonet site record"
     },
     "HICR": {
       "lat": 44.22035,
@@ -1374,6 +1386,12 @@
       "lon": -72.798,
       "elevationFt": 2877,
       "basis": "NWS station record"
+    },
+    "VOOR": {
+      "lat": 42.65242,
+      "lon": -73.97562,
+      "elevationFt": 378,
+      "basis": "NY Mesonet site record"
     },
     "VT014": {
       "lat": 42.87799,

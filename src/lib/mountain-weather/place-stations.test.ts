@@ -101,3 +101,9 @@ test('a place with no station within 15 mi has no picks, so the Live tab says so
   // Lafayette still has both.
   assert.ok(stationsForPlace(place('mount-lafayette')).closestInElevation);
 });
+
+test('NY Mesonet stations fill the gaps at Thacher, Gunks Ridge and Prospect', () => {
+  assert.equal(stationsForPlace(place('thacher-park')).nearest?.station.id, 'VOOR');
+  assert.equal(stationsForPlace(place('gunks-ridge')).nearest?.station.id, 'HFAL');
+  assert.ok(stationsForPlace(place('prospect-mountain')).others.some((link) => link.station.id === 'GFAL'));
+});

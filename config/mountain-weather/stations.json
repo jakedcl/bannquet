@@ -295,6 +295,18 @@
     "ELLE": {
       "name": "Ellenburg",
       "tag": "Weather station"
+    },
+    "HFAL": {
+      "name": "High Falls",
+      "tag": "Weather station"
+    },
+    "VOOR": {
+      "name": "Voorheesville",
+      "tag": "Weather station"
+    },
+    "GFAL": {
+      "name": "Glens Falls (Mesonet)",
+      "tag": "Weather station"
     }
   },
   "asrc": {
