@@ -8,7 +8,7 @@ import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
 import { NEUTRAL_PIN_COLOR } from '@/lib/map';
 import { isLatLng, isPublicBlobUrl } from '@/lib/photos';
 import { oneAtATime } from '@/lib/dedupe';
-import { markerPointSql, routeCutFromSimpleSql, routeSimpleSql, shownSimplifiedLineSql } from '@/lib/route-privacy-sql';
+import { MAP_LINE_SIMPLIFY_DEG, markerPointSql, routeCutFromSimpleSql, routeSimpleSql, shownSimplifiedLineSql } from '@/lib/route-privacy-sql';
 
 export type MapFeatureCollection = {
   type: 'FeatureCollection';
@@ -123,8 +123,20 @@ export function bumpMapCache(): void {
   }
 }
 
-/** How far around one item a small map reaches. */
-export const NEAR_MAP_METERS = 25_000;
+/**
+ * How far around one item a small map reaches. The maps on item pages open at zoom 12 (about 10 km across on a
+ * phone), and every page view that misses the cache pays for this read in database transfer, so it stays small.
+ */
+export const NEAR_MAP_METERS = 8_000;
+/** The nearest of each kind win when a small map is crowded (the ADK import puts ~35 pins inside 5 km). */
+const NEAR_MAP_MAX_ROUTES = 15;
+const NEAR_MAP_MAX_PINS = 60;
+const NEAR_MAP_MAX_PHOTOS = 30;
+/** Degrees (~22 m). Plenty for a map the size of a page; the route a page is about keeps the finer line below. */
+const NEAR_LINE_SIMPLIFY_DEG = 0.0002;
+const NEAR_ANCHOR_LINE_SIMPLIFY_DEG = MAP_LINE_SIMPLIFY_DEG;
+/** The full community map is zoomed out far more often than in, so its lines are coarser too (~22 m). */
+const COMMUNITY_LINE_SIMPLIFY_DEG = 0.0002;
 
 /** What a small map is centred on: a point (photo, pin) or a whole route. */
 export type MapAnchor = { lng: number; lat: number } | { routeId: string };
@@ -142,10 +154,13 @@ async function viewerOwnsHiddenEnds(viewerId: string): Promise<boolean> {
   return asRows(result).length > 0;
 }
 
+const MAP_CACHE_SECONDS = 3600;
+
+// Writes call bumpMapCache(); the hour is the backstop for edits that don't (a member renaming themselves).
 const loadCachedPublicMapData = unstable_cache(
   async () => selectMapData(null, null),
-  ['map-data-v6'],
-  { tags: [MAP_TAG] },
+  ['map-data-v7'],
+  { tags: [MAP_TAG], revalidate: MAP_CACHE_SECONDS },
 );
 
 /** `viewerId` decides who gets a hidden-ends route in full: only its owner. */
@@ -235,13 +250,32 @@ export async function loadMapFeedPeek(limit = 12, viewerId: string | null = null
   return selectMapFeedPeekUncached(limit);
 }
 
-/** Only what sits within `radiusM` of the anchor, for the small map on an item page. */
+/** Same data for every visitor who owns no hidden-ends route, so one cached copy serves them all. */
+const loadCachedPublicMapDataNear = unstable_cache(
+  async (anchor: MapAnchor, radiusM: number) => selectMapData(null, { anchor, radiusM }),
+  ['map-near-v1'],
+  { tags: [MAP_TAG], revalidate: MAP_CACHE_SECONDS },
+);
+
+/** Points are keyed to ~100 m so neighbouring pages share one cached read. */
+function roundedAnchor(anchor: MapAnchor): MapAnchor {
+  if ('routeId' in anchor) return anchor;
+  return { lng: Math.round(anchor.lng * 1000) / 1000, lat: Math.round(anchor.lat * 1000) / 1000 };
+}
+
+/**
+ * Only what sits within `radiusM` of the anchor (nearest first, capped), for the small map on an item page.
+ * Like `loadMapData`, only a viewer who owns a hidden-ends route gets a private read; everyone else shares the cache.
+ */
 export async function loadMapDataNear(
   viewerId: string | null,
   anchor: MapAnchor,
   radiusM = NEAR_MAP_METERS,
 ): Promise<MapData> {
-  return selectMapData(viewerId, { anchor, radiusM });
+  if (viewerId && await viewerOwnsHiddenEnds(viewerId)) {
+    return selectMapData(viewerId, { anchor: roundedAnchor(anchor), radiusM });
+  }
+  return loadCachedPublicMapDataNear(roundedAnchor(anchor), radiusM);
 }
 
 async function selectMapData(
@@ -249,12 +283,19 @@ async function selectMapData(
   near: { anchor: MapAnchor; radiusM: number } | null,
 ): Promise<MapData> {
   const db = getDb();
-  const { loadPhotoRouteLinksForMap } = await import('@/lib/photo-route-links');
-  const photoLinks = await loadPhotoRouteLinksForMap(viewerId);
   // Routes test both the stored line (uses the index) and the part this viewer may see.
   const within = (column: string) => near
     ? sql` and ST_DWithin(${sql.raw(column)}, ${anchorSql(near.anchor)}, ${near.radiusM})`
     : sql``;
+  const nearestFirst = (column: string, max: number) => near
+    ? sql` order by ST_Distance(${sql.raw(column)}, ${anchorSql(near.anchor)}) limit ${max}`
+    : sql``;
+  // A small map keeps full detail only for the route it is about; the full map is one coarse pass.
+  const lineTolerance = !near
+    ? sql`${COMMUNITY_LINE_SIMPLIFY_DEG}::float8`
+    : 'routeId' in near.anchor
+      ? sql`(case when t.id = ${near.anchor.routeId}::uuid then ${NEAR_ANCHOR_LINE_SIMPLIFY_DEG}::float8 else ${NEAR_LINE_SIMPLIFY_DEG}::float8 end)`
+      : sql`${NEAR_LINE_SIMPLIFY_DEG}::float8`;
   const [trackResult, photoResult, pinResult] = await Promise.all([
     db.execute(sql`
       select t.id::text as id, t.title, t.activity::text as activity,
@@ -266,10 +307,10 @@ async function selectMapData(
         t.distance_m, t.elev_gain_m
       from tracks t
       left join users u on u.id = t.user_id
-      cross join lateral (${routeSimpleSql()}) simple
+      cross join lateral (${routeSimpleSql(lineTolerance)}) simple
       cross join lateral (${routeCutFromSimpleSql()}) cut
       cross join lateral (select ${shownSimplifiedLineSql(viewerId)} as line) shown
-      where true${within('t.line')}${within('shown.line::geography')}
+      where true${within('t.line')}${within('shown.line::geography')}${nearestFirst('t.line', NEAR_MAP_MAX_ROUTES)}
     `),
     db.execute(sql`
       select p.id::text as id, coalesce(p.caption, p.alt, 'Photo') as title,
@@ -280,7 +321,7 @@ async function selectMapData(
         p.blob_url, p.thumb_url, p.width, p.height
       from photos p
       left join users u on u.id = p.user_id
-      where p.point is not null and p.pin_id is null${within('p.point')}
+      where p.point is not null and p.pin_id is null${within('p.point')}${nearestFirst('p.point', NEAR_MAP_MAX_PHOTOS)}
     `),
     db.execute(sql`
       select p.id::text as id, p.title, p.activity::text as activity, p.kind::text as kind,
@@ -296,9 +337,17 @@ async function selectMapData(
         order by ph.sort_order, ph.created_at
         limit 1
       ) cover on true
-      where true${within('p.point')}
+      where true${within('p.point')}${nearestFirst('p.point', NEAR_MAP_MAX_PINS)}
     `),
   ]);
+
+  // The full map needs every photo's link; a small map only the few photos it shows.
+  const photoRows = asRows(photoResult);
+  const { loadPhotoRouteLinksForMap } = await import('@/lib/photo-route-links');
+  const photoLinks = await loadPhotoRouteLinksForMap(
+    viewerId,
+    near ? photoRows.flatMap((row) => text(row.id) ?? []) : undefined,
+  );
 
   const tracks = asRows(trackResult);
   const points: MapFeatureCollection['features'] = [];
@@ -334,23 +383,27 @@ async function selectMapData(
       lines.push({
         type: 'Feature',
         geometry,
-        properties: {
-          trackId: id,
-          color: colorFor(activity),
-          title: routeTitle(text(row.title)),
-          who: text(row.who) ?? 'Friend',
-          date: text(row.trip_date),
-          activity,
-          category: '',
-          href: `/routes/${id}`,
-        },
+        // The explorer reads a line's id and colour and nothing else (its details come from the route's point), so the
+        // full map doesn't repeat them on every line. A small map's popup does read them.
+        properties: near
+          ? {
+              trackId: id,
+              color: colorFor(activity),
+              title: routeTitle(text(row.title)),
+              who: text(row.who) ?? 'Friend',
+              date: text(row.trip_date),
+              activity,
+              category: '',
+              href: `/routes/${id}`,
+            }
+          : { trackId: id, color: colorFor(activity) },
       });
     } catch {
       continue;
     }
   }
 
-  for (const row of asRows(photoResult)) {
+  for (const row of photoRows) {
     const id = text(row.id);
     const lat = num(row.lat);
     const lng = num(row.lng);
