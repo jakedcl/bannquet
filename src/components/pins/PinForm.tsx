@@ -9,7 +9,7 @@ import type { UploadedPhoto } from '@/components/posts/prepare-photo';
 import { TrashButton } from '@/components/delete/ConfirmDelete';
 import { PublicPostNotice } from '@/components/hub/PublicPostNotice';
 import { SubmitButton } from '@/components/ui/SubmitButton';
-import { NEUTRAL_PIN_COLOR } from '@/lib/map';
+import { NEUTRAL_PIN_COLOR } from '@/lib/maps/map';
 import { PIN_KINDS, PIN_KIND_LABELS, type PinKind } from '@/lib/pin-kinds';
 import type { MapFeatureCollection } from '@/lib/posts';
 import dynamic from 'next/dynamic';

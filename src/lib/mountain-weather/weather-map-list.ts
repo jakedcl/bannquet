@@ -1,8 +1,8 @@
-import { eligibleForSideList, hasMapLocation, sideListLocationNote } from '@/lib/map-object/location';
-import { objectMatchesWeatherLegend } from '@/lib/map-object/weather-legend';
-import { weatherLegendIdForObject } from '@/lib/map-object/weather';
-import type { WeatherMapInventoryRow } from '@/lib/map-object/weather-map-inventory';
-import type { MapLegendGroupId, MapObject } from '@/lib/map-object/types';
+import { eligibleForSideList, hasMapLocation, sideListLocationNote } from '@/lib/maps/objects/location';
+import { objectMatchesWeatherLegend } from '@/lib/maps/objects/weather-legend';
+import { weatherLegendIdForObject } from '@/lib/maps/objects/weather';
+import type { WeatherMapInventoryRow } from '@/lib/maps/objects/weather-map-inventory';
+import type { MapLegendGroupId, MapObject } from '@/lib/maps/objects/types';
 
 export type WeatherMapListItem = {
   key: string;

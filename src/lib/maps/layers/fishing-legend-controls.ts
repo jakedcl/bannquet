@@ -4,8 +4,8 @@ import {
   DEPTH_NH_LINES_LAYER,
   DEPTH_VT_LABELS,
   DEPTH_VT_POINTS,
-} from '@/lib/map-depth';
-import type { MapLegendGroupId, MapLegendToggle } from '@/lib/map-object/types';
+} from '@/lib/maps/map-depth';
+import type { MapLegendGroupId, MapLegendToggle } from '@/lib/maps/objects/types';
 import type { Map as MlMap } from 'maplibre-gl';
 import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types';
 import {

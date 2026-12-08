@@ -1,13 +1,13 @@
 import { MAP_GROUPS, type MapGroup } from '@/lib/activities';
-import { NEUTRAL_PIN_COLOR } from '@/lib/map';
-import { PIN_DOT_FILL } from '@/lib/map-pin-dot';
+import { NEUTRAL_PIN_COLOR } from '@/lib/maps/map';
+import { PIN_DOT_FILL } from '@/lib/maps/map-pin-dot';
 import {
   communityLegendId,
   communityLegendLabel,
   type CommunityLegendLayer,
-} from '@/lib/map-object/legend';
-import type { MapLegendGroupId, MapObject } from '@/lib/map-object/types';
-import type { ExploreFilters, ItemKind } from '@/lib/map-explore';
+} from '@/lib/maps/objects/legend';
+import type { MapLegendGroupId, MapObject } from '@/lib/maps/objects/types';
+import type { ExploreFilters, ItemKind } from '@/lib/maps/map-explore';
 import type { MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
 
 export const COMMUNITY_MAP_LEGEND_ID = 'community';

@@ -18,7 +18,7 @@ import {
   nearbyPhotosForRoute,
   visibleItems,
 } from './map-explore';
-import type { MapFeatureCollection } from './posts';
+import type { MapFeatureCollection } from '../posts';
 
 function point(lng: number, lat: number, properties: Record<string, string | number | null>) {
   return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [lng, lat] as [number, number] }, properties };

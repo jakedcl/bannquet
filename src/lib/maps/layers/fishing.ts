@@ -12,7 +12,7 @@ import {
   type FishingGisProperties,
   type FishingGisSourceId,
 } from '@/lib/fishing/fishing-gis-types';
-import type { MapLegendGroupId } from '@/lib/map-object/types';
+import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import {
   applyFishingLegendVisibility,
   fishingLegendCountsFromGis,
@@ -21,8 +21,8 @@ import { buildFishingGisPopup, GIS_KIND_LABELS } from './fishing-popup';
 import { mergeFishingParkingFeatures } from '@/lib/fishing/fishing-parking-dedupe';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
-import { syncDepthBasemapLayers } from '@/lib/map-depth';
-import { exploreMemberOverlayBeforeId, restackFishingMarkersAboveBasemapDecor } from '@/lib/map-overlay-stack';
+import { syncDepthBasemapLayers } from '@/lib/maps/map-depth';
+import { exploreMemberOverlayBeforeId, restackFishingMarkersAboveBasemapDecor } from '@/lib/maps/map-overlay-stack';
 import {
   FISHING_FILL_MIN_ZOOM,
   FISHING_GIS_FILL_KINDS,

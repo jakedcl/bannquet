@@ -16,7 +16,7 @@ import {
   USGS_IMAGERY_TILES,
   USGS_TILE_BOUNDS,
   USGS_TOPO_TILES,
-} from '@/lib/map';
+} from '@/lib/maps/map';
 import { OFFLINE_MAX_RADIUS_M, OFFLINE_MIN_RADIUS_M } from '@/lib/peak-finder/constants';
 import { formatOfflineSize, offlineManifestResolved } from '@/lib/peak-finder/offline';
 import { boxFitsViewport, offlineSaveBounds } from '@/lib/peak-finder/offline-area-picker-map';

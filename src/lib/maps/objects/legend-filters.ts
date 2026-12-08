@@ -1,5 +1,5 @@
-import type { ExploreFilters, ItemKind } from '@/lib/map-explore';
-import { toggleGroupFilter, toggleKindFilter, togglePinKindFilter } from '@/lib/map-explore';
+import type { ExploreFilters, ItemKind } from '@/lib/maps/map-explore';
+import { toggleGroupFilter, toggleKindFilter, togglePinKindFilter } from '@/lib/maps/map-explore';
 import { MAP_GROUPS, type MapGroup } from '@/lib/activities';
 import type { MapLegendGroupId } from './types';
 

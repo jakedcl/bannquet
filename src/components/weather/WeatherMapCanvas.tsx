@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { canUseWebGl2 } from '@/lib/map-webgl';
+import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 import {
   MAP_CENTER,
   NEUTRAL_PIN_COLOR,
@@ -10,8 +10,8 @@ import {
   ESRI_WORLD_IMAGERY_TILES,
   TERRAIN_ATTRIBUTION,
   type BasemapId,
-} from '@/lib/map';
-import { jumpToMapView } from '@/lib/map-view';
+} from '@/lib/maps/map';
+import { jumpToMapView } from '@/lib/maps/map-view';
 import {
   WEATHER_MAP_AVALANCHE_FILL,
   WEATHER_MAP_AVALANCHE_LINE,
@@ -19,13 +19,13 @@ import {
   WEATHER_MAP_PIN_COLORS,
   WEATHER_MAP_STROKE_CLUSTER,
   WEATHER_MAP_STROKE_LIGHT,
-} from '@/lib/map-object/weather-map-paint';
-import { hybridBasemapWithoutLabels, topoRasterOnlyStyle, usgsRasterOnlyStyle } from '@/lib/map-style';
+} from '@/lib/maps/objects/weather-map-paint';
+import { hybridBasemapWithoutLabels, topoRasterOnlyStyle, usgsRasterOnlyStyle } from '@/lib/maps/map-style';
 import { scheduleCompactAttributionCollapse } from '@/lib/maps/overlay-layout';
-import { hasMapLocation, pointFromGeometry } from '@/lib/map-object/location';
-import { objectMatchesWeatherLegend } from '@/lib/map-object/weather-legend';
-import type { MapLegendGroupId } from '@/lib/map-object/types';
-import type { MapObject } from '@/lib/map-object/types';
+import { hasMapLocation, pointFromGeometry } from '@/lib/maps/objects/location';
+import { objectMatchesWeatherLegend } from '@/lib/maps/objects/weather-legend';
+import type { MapLegendGroupId } from '@/lib/maps/objects/types';
+import type { MapObject } from '@/lib/maps/objects/types';
 import {
   LngLatBounds,
   Map as MlMap,

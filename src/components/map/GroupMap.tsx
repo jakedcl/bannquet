@@ -27,30 +27,30 @@ import {
   clusterHeading,
   mapCreditLine,
   type BasemapId,
-} from '@/lib/map';
-import { ensureContourDem } from '@/lib/map-contour';
-import { applyHybridTopoOverlays } from '@/lib/map-hybrid-client';
+} from '@/lib/maps/map';
+import { ensureContourDem } from '@/lib/maps/map-contour';
+import { applyHybridTopoOverlays } from '@/lib/maps/map-hybrid-client';
 import {
   ensureUsgsRasterOnMap,
   hybridBasemapWithoutLabels,
   styleForBasemap,
   topoRasterOnlyStyle,
   usgsRasterOnlyStyle,
-} from '@/lib/map-style';
-import { ESRI_WORLD_IMAGERY_MAX_ZOOM, ESRI_WORLD_IMAGERY_TILES } from '@/lib/map';
-import { fitNortheastHomeView } from '@/lib/map-view';
+} from '@/lib/maps/map-style';
+import { ESRI_WORLD_IMAGERY_MAX_ZOOM, ESRI_WORLD_IMAGERY_TILES } from '@/lib/maps/map';
+import { fitNortheastHomeView } from '@/lib/maps/map-view';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { LayersIcon } from '@/components/hub/Icons';
-import { leafFromProps, leafMeta, type MapLeaf } from '@/lib/map-leaf';
+import { leafFromProps, leafMeta, type MapLeaf } from '@/lib/maps/map-leaf';
 import type { MapFeatureCollection } from '@/lib/posts';
-import { canUseWebGl2 } from '@/lib/map-webgl';
+import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 import {
   mapPinDotFill,
   mapPinDotHitRadius,
   mapPinDotRadius,
   mapPinDotStrokeWidth,
-} from '@/lib/map-pin-dot';
-import { exploreRouteCasingWidth, groupMapRouteLineWidth } from '@/lib/map-route-line-width';
+} from '@/lib/maps/map-pin-dot';
+import { exploreRouteCasingWidth, groupMapRouteLineWidth } from '@/lib/maps/map-route-line-width';
 
 type Leaf = MapLeaf;
 

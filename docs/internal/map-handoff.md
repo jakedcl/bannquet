@@ -28,7 +28,7 @@ One draft PR per step below, in order, each on its own branch from latest main. 
 - `src/components/map/MapLayersPanel.tsx`: `MapLayersButton` (controls slot) and `MapLayersPanelCard` (base mode row plus legend toggle chips). The 3D button is `MapThreeDButton`, zoom is `MapZoomControls`.
 - `src/lib/maps/layers-panel.ts`: `flatLegendSection`, `groupedLegendSections`, `weatherLegendPanelSections`.
 - `MapExplorer.tsx` is the community explorer, and its `basemap` state also takes 'fishing' and 'backcountry' (this is the "map switcher" to remove). `WeatherMapExplorer.tsx` is separate.
-- Legend modules: `src/lib/map-layers/*` (`FishingLegend.tsx`, `BackcountryLegend.tsx`, `*-legend-controls.ts`). Shared base mode storage: `src/lib/maps/map-base-mode.ts` (`bannquet:map-base-mode`, migrates `bannquet:weather-map-basemap`).
+- Legend modules: `src/lib/maps/layers/*` (`FishingLegend.tsx`, `BackcountryLegend.tsx`, `*-legend-controls.ts`). Shared base mode storage: `src/lib/maps/map-base-mode.ts` (`bannquet:map-base-mode`, migrates `bannquet:weather-map-basemap`).
 
 ## Steps (one PR each)
 1. **Shared legend component** (`src/components/map/MapLegend.tsx` or similar): takes rows `{id, label, swatch, count?, checked, group?}`, handles collapsed phone chip, groups, "i" notes slot, per-map persistence. Unit tests for row/persistence logic. Not wired yet, or wired to community only if easy.

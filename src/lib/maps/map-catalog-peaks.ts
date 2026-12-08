@@ -1,4 +1,4 @@
-import placesJson from '../../config/mountain-weather/places.json';
+import placesJson from '../../../config/mountain-weather/places.json';
 import type { FeatureCollection, Point } from 'geojson';
 
 /** Catalog summits and trailheads for the Hybrid peak label layer. */

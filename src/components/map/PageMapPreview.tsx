@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ESRI_USA_TOPO_ATTRIBUTION } from '@/lib/map';
+import { ESRI_USA_TOPO_ATTRIBUTION } from '@/lib/maps/map';
 import {
   defaultPreviewZoom,
   isPreviewLatLng,

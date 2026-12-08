@@ -1,4 +1,4 @@
-import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/map';
+import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
 
 /** Section heading above legend toggles in the layers dropdown (community map pattern). */
 export const MAP_LEGEND_SECTION_LABEL = 'On the map';

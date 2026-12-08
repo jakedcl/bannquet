@@ -29,7 +29,7 @@ export const ESRI_WORLD_IMAGERY_ATTRIBUTION =
 /** @deprecated Use ESRI_WORLD_IMAGERY_TILES. */
 export const USGS_IMAGERY_TILES = ESRI_WORLD_IMAGERY_TILES;
 
-import { NY_DEC_ATTRIBUTION } from './backcountry/ny-dec';
+import { NY_DEC_ATTRIBUTION } from '../backcountry/ny-dec';
 import {
   AT_ATTRIBUTION,
   MA_MASSGIS_ATTRIBUTION,
@@ -38,10 +38,10 @@ import {
   PAD_US_ATTRIBUTION,
   USFS_ATTRIBUTION,
   VT_ANR_ATTRIBUTION,
-} from './backcountry/sources';
+} from '../backcountry/sources';
 import { DEPTH_ATTRIBUTION_LINE } from './map-depth';
-import { NY_DEC_FISHING_ATTRIBUTION } from './fishing/ny-dec-types';
-import { FISHING_STATE_ATTRIBUTION } from './fishing/fishing-gis-types';
+import { NY_DEC_FISHING_ATTRIBUTION } from '../fishing/ny-dec-types';
+import { FISHING_STATE_ATTRIBUTION } from '../fishing/fishing-gis-types';
 
 export const BACKCOUNTRY_DATA_ATTRIBUTION = [
   NY_DEC_ATTRIBUTION,

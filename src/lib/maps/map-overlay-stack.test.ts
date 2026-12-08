@@ -5,7 +5,7 @@ import {
   isBasemapDecorLayer,
   sortFishingLayerIds,
 } from './map-overlay-stack';
-import { gisLayerId } from './map-layers/fishing-meta';
+import { gisLayerId } from './layers/fishing-meta';
 function layer(id: string, type: string, source?: string) {
   return { id, type, source };
 }

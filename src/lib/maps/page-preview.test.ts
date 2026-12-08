@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
-import { USA_TOPO_TILES } from '@/lib/map';
+import { USA_TOPO_TILES } from '@/lib/maps/map';
 import type { MapData } from '@/lib/posts';
 import {
   defaultPreviewZoom,

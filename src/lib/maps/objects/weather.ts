@@ -1,7 +1,7 @@
-import geometryJson from '../../../config/mountain-weather/avalanche-map-layer-geometry.json';
+import geometryJson from '../../../../config/mountain-weather/avalanche-map-layer-geometry.json';
 import { allMountainPlaces, findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import avgPointsJson from '../../../config/mountain-weather/avalanche-avg-points.json';
+import avgPointsJson from '../../../../config/mountain-weather/avalanche-avg-points.json';
 import { stationDirectory, type StationEntry } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { webcamPosition } from '@/lib/mountain-weather/place-webcams';

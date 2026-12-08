@@ -2,10 +2,10 @@
 
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
-import { canUseWebGl2 } from '@/lib/map-webgl';
+import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 import { LngLatBounds, Map as MlMap, NavigationControl, Popup, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { MAP_CENTER, OPENFREEMAP_STYLE_URL } from '@/lib/map';
+import { MAP_CENTER, OPENFREEMAP_STYLE_URL } from '@/lib/maps/map';
 import type { NwsAlertsBundle, PlaceMapPin } from '@/lib/mountain-weather/map-types';
 
 setWorkerUrl('/maplibre-gl-worker.mjs');

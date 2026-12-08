@@ -8,8 +8,8 @@ import {
   weatherLegendEnabledFromCheckedRowIds,
   WEATHER_IMAGERY_LEGEND,
 } from './weather-map-legend';
-import { defaultWeatherLegendEnabled } from '@/lib/map-object/weather-legend';
-import { weatherMapObjectsFromConfig } from '@/lib/map-object/weather';
+import { defaultWeatherLegendEnabled } from '@/lib/maps/objects/weather-legend';
+import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
 
 test('weatherMapLegendSwatch uses gradients for overlays and imagery', () => {
   const alerts = weatherMapLegendSwatch('alerts');

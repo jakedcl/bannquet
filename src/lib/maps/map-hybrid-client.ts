@@ -1,5 +1,5 @@
 import type { Map as MlMap, StyleSpecification } from 'maplibre-gl';
-import { catalogPeaksGeoJson } from '@/lib/map-catalog-peaks';
+import { catalogPeaksGeoJson } from '@/lib/maps/map-catalog-peaks';
 import {
   CONTOUR_LABELS,
   CONTOUR_LINES,
@@ -8,15 +8,15 @@ import {
   contourLineLayer,
   contourVectorSource,
   ensureContourDem,
-} from '@/lib/map-contour';
+} from '@/lib/maps/map-contour';
 import {
   CATALOG_PEAKS_SOURCE,
   catalogPeakLayer,
   hybridTrailLayer,
   osmMountainPeakLayer,
   pickHybridOsmLayers,
-} from '@/lib/map-hybrid-layers';
-import { restackFishingMarkersAboveBasemapDecor } from '@/lib/map-overlay-stack';
+} from '@/lib/maps/map-hybrid-layers';
+import { restackFishingMarkersAboveBasemapDecor } from '@/lib/maps/map-overlay-stack';
 
 const HYBRID_OS_PREFIX = 'bannquet-hybrid-osm-';
 

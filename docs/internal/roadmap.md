@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-07 (Community menu).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-07 (cleanup plan, phases 1 and 2).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -12,7 +12,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Sources** live only at `/sources` (tabs for weather, fishing, maps, Peak Finder), reached from the menu and footer. No "Sources" buttons inside other pages. Each page's own "Sources for this page" list stays.
 - **Free tier only.** Neon is on the free plan and December compute is near the 100 CU-hour cap. Keep database reads off hot paths, cache public reads, no frequent writes. No new API keys. See `docs/environments.md`.
 - **Data honesty** (HANDOFF.md): name the physical station, never infer or calculate, label measured vs manual vs forecast, show each reading's age.
-- No leaderboards or comparisons between members.
+- No leaderboards or comparisons between members. Fishing may label values Calculated or Estimated; weather never calculates.
 
 ## Done
 - **Fishing basemap finish plan (Phases 1 to 8).** All nine state loaders, NOAA tides, extra USGS flow dots, QA report. See `docs/fishing/FISHING-FINISH-PLAN.md` (status line at the top) and `QA-REPORT.md`.
@@ -51,6 +51,12 @@ The one place for what is done, in progress, next and later. Any session or agen
 3. **Per-column age** (when convenient): show the small grey "1 h 5 min ago" next to humidity, pressure and the other NWS columns when they come from an older report than the row's (the pattern already exists for temperature, wind and gust in `StationsTable.tsx`). Needs the NWS reader to record each field's time.
 4. **ASRC (Whiteface summit)** cadence is unverified (feed down since 2026-11-30); its 1 h / 6 h cutoffs in `freshness-cutoffs.ts` are a placeholder until it returns.
 5. Jake is walking through the site and will list what to change; those items go here as they come in.
+6. **Cleanup plan (Jake approved 2026-12-07; one draft PR per phase).**
+   - Phase 1, done: deleted the unused `leaderboard.ts` (it ranked members); wrote down that fishing may show Calculated or Estimated values and weather never does (`HANDOFF.md`, `docs/fishing/DASHBOARDS.md`); this roadmap tidy.
+   - Phase 2, done: moved all map code (`src/lib/map-layers/`, `src/lib/map-object/`, loose `src/lib/map-*.ts`) into `src/lib/maps/` (`layers/`, `objects/`). No visible change.
+   - Phase 3: one record per mountain. 3a: a mountain list in config that Places and Peaks point to, with a match report for Jake. 3b: peak pages get the summit forecast and Live link, place pages show their peak lists and your own climbs (no comparisons), Peak Finder labels link to peak pages.
+   - Phase 4 (after the walkthrough): snow sensors and observers (NRCS SCAN, CoCoRaHS, NOHRSC) join the station list with a "measures snow" flag, so they get station pages and Stations table rows.
+   - Waiting on the walkthrough: the three radar views and the Places list's own map; pages for shelters and fire towers; gauge-to-mountain links; webcams on peak pages. Kept: the Sanity sync (remove if Tom's old site is gone) and the `peaks` table.
 
 ## Parked (cheap, rare)
 - **Stale flag in the browser.** The row's greyed-out stale state is fixed at load while the age ticks live, so a page left open for over an hour can show an old age on a row that is not greyed. Fix is small (give each row its cutoff and compare in the browser; no extra site load), but it only matters for long-open tabs.
@@ -69,4 +75,4 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Peaks page cleanup: simplify list and detail, align with challenges, no duplication of Peak Finder.
 - Mountain weather "M17" history item (Jake tracks it separately).
 - Fishing "Local weather" by a gauge, from the nearest real station (see `stations-decisions.md`).
-- Map layer for stations and webcams (needs the location list); webcams on the floating map preview.
+- Webcams on the floating map preview. (The weather map already has Stations, by type, and Webcams in its legend.)

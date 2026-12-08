@@ -1,6 +1,6 @@
 import { ACTIVITY_META, MAP_GROUPS, isActivity, mapGroupForActivity, type MapGroup } from '@/lib/activities';
 import { hasMapLocation } from './location';
-import type { ExploreFilters, ItemKind } from '@/lib/map-explore';
+import type { ExploreFilters, ItemKind } from '@/lib/maps/map-explore';
 import type { MapLegendGroupId, MapLegendToggle, MapObject } from './types';
 
 export type CommunityLegendLayer = 'photos' | 'routes' | `pin:${string}` | `route-group:${MapGroup}`;

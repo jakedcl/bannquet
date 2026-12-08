@@ -18,6 +18,7 @@ The merged **All states / All types** list can serialize to many megabytes. Rows
 - Every data row needs WGS84 `lat`/`lon` and a stable `id`.
 - Label the **Source** column with the official dataset name and link.
 - Where a state has no trustworthy table (stale GIS, HTML-only stocking), keep a **Link only** row — never invent acres, counts, or dates.
+- Fishing may show a value Bannquet works out (flow trend, flow vs median, tide curve, sun, moon and solunar times), always labelled **Calculated** or **Estimated** with its method; labels are in `docs/fishing-data-provenance.md`. Weather pages never do this (`HANDOFF.md`).
 
 ### Vermont (PR #1)
 

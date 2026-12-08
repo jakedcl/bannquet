@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { defaultWeatherLegendEnabled, weatherLegendGroups } from '@/lib/map-object/weather-legend';
-import { weatherMapObjectsFromConfig } from '@/lib/map-object/weather';
+import { defaultWeatherLegendEnabled, weatherLegendGroups } from '@/lib/maps/objects/weather-legend';
+import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
 
 test('weather legend defaults keep first paint light', () => {
   const objects = weatherMapObjectsFromConfig();

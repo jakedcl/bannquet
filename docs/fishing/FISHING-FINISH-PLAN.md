@@ -80,10 +80,10 @@ Plumbing already in place:
 
 | Path | Role |
 |---|---|
-| `src/lib/map-layers/fishing.ts` | MapLibre hook: layers, viewport fetch, popups, parking merge |
-| `src/lib/map-layers/fishing-meta.ts` | Legend entries, kind paint, min-zooms, layer/source id helpers |
-| `src/lib/map-layers/FishingLegend.tsx` | Collapsible legend (mobile `<details>`) |
-| `src/lib/map-layers/fishing.test.ts` | Layer-module tests |
+| `src/lib/maps/layers/fishing.ts` | MapLibre hook: layers, viewport fetch, popups, parking merge |
+| `src/lib/maps/layers/fishing-meta.ts` | Legend entries, kind paint, min-zooms, layer/source id helpers |
+| `src/lib/maps/layers/FishingLegend.tsx` | Collapsible legend (mobile `<details>`) |
+| `src/lib/maps/layers/fishing.test.ts` | Layer-module tests |
 | `src/components/map/FishingBasemapNote.tsx` | On-map source credit |
 | `src/app/api/fishing/[source]/route.ts` | Cached GIS API. `FISHING_GIS_SOURCES` + per-source loader map |
 | `src/lib/fishing/fishing-gis-types.ts` | `FISHING_GIS_SOURCES`, `FISHING_GIS_KINDS`, `FishingGisProperties`, attribution, test bboxes |
@@ -582,7 +582,7 @@ Special-regulation and restricted lines stay dashed (`line-dasharray: [2, 1]`), 
 
 ### 5.3 Shared popup builder
 
-Replace the GIS branch of the current ad-hoc builders with one function, e.g. `buildFishingGisPopup(properties)` in `src/lib/map-layers/fishing-popup.ts` (or next to `fishing.ts`).
+Replace the GIS branch of the current ad-hoc builders with one function, e.g. `buildFishingGisPopup(properties)` in `src/lib/maps/layers/fishing-popup.ts` (or next to `fishing.ts`).
 
 Required lines, in order, plain language, no field-name leftovers:
 

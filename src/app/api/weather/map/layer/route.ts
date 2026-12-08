@@ -1,6 +1,6 @@
 import { loadWeatherMapLazyLayer } from '@/lib/mountain-weather/weather-map-lazy';
-import type { WeatherLegendLayerId } from '@/lib/map-object/weather';
-import { weatherLegendLayerIsLazy } from '@/lib/map-object/weather-legend';
+import type { WeatherLegendLayerId } from '@/lib/maps/objects/weather';
+import { weatherLegendLayerIsLazy } from '@/lib/maps/objects/weather-legend';
 
 export const dynamic = 'force-dynamic';
 

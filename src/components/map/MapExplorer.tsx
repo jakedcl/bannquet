@@ -9,30 +9,30 @@ import { routeReplayActivity } from '@/lib/route-replay/activity';
 import { enableReplayThreeD } from '@/lib/route-replay/replay-three-d';
 import { ReplayController } from '@/lib/route-replay/replay-controller';
 import { routeReplayTrack } from '@/lib/route-replay/replay-track';
-import { GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/map';
-import { mapViewFromSearchParams } from '@/lib/map-view';
-import type { MapView } from '@/lib/map-view';
+import { GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/maps/map';
+import { mapViewFromSearchParams } from '@/lib/maps/map-view';
+import type { MapView } from '@/lib/maps/map-view';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import {
   defaultBackcountryLegendEnabled,
   backcountryLegendToggles,
   toggleBackcountryLegend,
-} from '@/lib/map-layers/backcountry-legend-controls';
+} from '@/lib/maps/layers/backcountry-legend-controls';
 import {
   BACKCOUNTRY_POINT_MIN_ZOOM,
   BACKCOUNTRY_ZOOM_HINT_TRAILS,
-} from '@/lib/map-layers/backcountry-meta';
+} from '@/lib/maps/layers/backcountry-meta';
 import {
   defaultFishingLegendEnabled,
   fishingLegendToggles,
   toggleFishingLegend,
-} from '@/lib/map-layers/fishing-legend-controls';
+} from '@/lib/maps/layers/fishing-legend-controls';
 import {
   FISHING_LINE_MIN_ZOOM,
   FISHING_POINT_MIN_ZOOM,
-} from '@/lib/map-layers/fishing';
-import type { MapLegendGroupId } from '@/lib/map-object/types';
+} from '@/lib/maps/layers/fishing';
+import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import { groupedLegendSections } from '@/lib/maps/layers-panel';
 import {
   buildCommunityMapLegendRows,
@@ -90,8 +90,8 @@ import {
   type ItemKind,
   type MapItem,
   type Selection,
-} from '@/lib/map-explore';
-import { toggleCommunityLegendFilter, exploreFiltersFromLegendEnabled } from '@/lib/map-object/legend-filters';
+} from '@/lib/maps/map-explore';
+import { toggleCommunityLegendFilter, exploreFiltersFromLegendEnabled } from '@/lib/maps/objects/legend-filters';
 import type { MapFeatureCollection } from '@/lib/posts';
 import type { RouteScrubPoint } from '@/lib/route-elevation';
 import type { SnapName } from '@/lib/sheet-snap';

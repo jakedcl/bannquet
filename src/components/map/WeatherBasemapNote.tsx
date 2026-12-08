@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { OPENFREEMAP_STYLE_URL } from '@/lib/map';
+import { OPENFREEMAP_STYLE_URL } from '@/lib/maps/map';
 
 const linkClass = 'font-bold underline underline-offset-2';
 

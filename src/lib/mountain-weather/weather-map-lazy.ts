@@ -20,8 +20,8 @@ import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-co
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { countyFipsForPlace } from '@/lib/mountain-weather/place-county-fips';
 import { readUsdmCountyDrought } from '@/lib/mountain-weather/readers/usdm-county-drought';
-import type { MapObject } from '@/lib/map-object/types';
-import type { WeatherLegendLayerId } from '@/lib/map-object/weather';
+import type { MapObject } from '@/lib/maps/objects/types';
+import type { WeatherLegendLayerId } from '@/lib/maps/objects/weather';
 import nwsPoints from '../../../config/mountain-weather/nws-points.json';
 
 const POOL = 4;

@@ -15,7 +15,7 @@ import { readSensorCapable, stackLayout } from '@/lib/peak-finder/device-capabil
 import { formatFeet } from '@/lib/peak-finder/format';
 import { wrap360 } from '@/lib/peak-finder/geo';
 import { acceptMove, noteSample, type LockState, type Spot } from '@/lib/peak-finder/location';
-import { MAP_CENTER } from '@/lib/map';
+import { MAP_CENTER } from '@/lib/maps/map';
 import {
   clampGyroViewPitch,
   compassUnsure,

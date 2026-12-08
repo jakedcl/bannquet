@@ -1,8 +1,8 @@
 import { MapPageClient } from '@/components/map/MapPageClient';
-import { selectionFromParams } from '@/lib/map-explore';
-import { normalizeBasemap } from '@/lib/map';
+import { selectionFromParams } from '@/lib/maps/map-explore';
+import { normalizeBasemap } from '@/lib/maps/map';
 import { mapPageTitle } from '@/lib/maps/map-types';
-import { mapViewFromRecord } from '@/lib/map-view';
+import { mapViewFromRecord } from '@/lib/maps/map-view';
 
 export const metadata = { title: mapPageTitle('community') };
 

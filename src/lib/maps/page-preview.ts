@@ -1,8 +1,8 @@
-import { USA_TOPO_TILE_MAX_ZOOM, USA_TOPO_TILES } from '@/lib/map';
-import { PLACE_DEEP_LINK_ZOOM } from '@/lib/map-view';
+import { USA_TOPO_TILE_MAX_ZOOM, USA_TOPO_TILES } from '@/lib/maps/map';
+import { PLACE_DEEP_LINK_ZOOM } from '@/lib/maps/map-view';
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
-import { weatherMapObjectsFromConfig } from '@/lib/map-object/weather';
-import { pointFromGeometry } from '@/lib/map-object/location';
+import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
+import { pointFromGeometry } from '@/lib/maps/objects/location';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import type { MapData } from '@/lib/posts';
 

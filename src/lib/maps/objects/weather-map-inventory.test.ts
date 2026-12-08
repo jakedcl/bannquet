@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { weatherMapInventory, weatherMapInventoryUnmapped } from '@/lib/map-object/weather-map-inventory';
+import { weatherMapInventory, weatherMapInventoryUnmapped } from '@/lib/maps/objects/weather-map-inventory';
 
 test('weather map inventory lists config layers and registry readers', () => {
   const rows = weatherMapInventory();

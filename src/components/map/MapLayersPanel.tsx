@@ -3,9 +3,9 @@
 import type { ReactNode } from 'react';
 import { LayersIcon } from '@/components/hub/Icons';
 import { chipClass } from '@/components/hub/Button';
-import { BASEMAP_LABELS, type BasemapId } from '@/lib/map';
+import { BASEMAP_LABELS, type BasemapId } from '@/lib/maps/map';
 import type { MapLayersLegendSection } from '@/lib/maps/layers-panel';
-import type { MapLegendGroupId } from '@/lib/map-object/types';
+import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 
 export type MapLayersPanelProps = {
   onOpenChange: (open: boolean) => void;

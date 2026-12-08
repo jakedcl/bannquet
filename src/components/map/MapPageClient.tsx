@@ -1,9 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import type { Selection } from '@/lib/map-explore';
-import type { BasemapId } from '@/lib/map';
-import type { MapView } from '@/lib/map-view';
+import type { Selection } from '@/lib/maps/map-explore';
+import type { BasemapId } from '@/lib/maps/map';
+import type { MapView } from '@/lib/maps/map-view';
 import type { MapExplorerProfile } from '@/lib/maps/map-types';
 
 const MapExplorerLoader = dynamic(

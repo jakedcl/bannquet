@@ -7,7 +7,7 @@ import {
   fishingMapLegendSwatch,
   fishingLegendEnabledFromCheckedRowIds,
 } from './fishing-map-legend';
-import { defaultFishingLegendEnabled } from '@/lib/map-layers/fishing-legend-controls';
+import { defaultFishingLegendEnabled } from '@/lib/maps/layers/fishing-legend-controls';
 
 test('fishingMapLegendSwatch maps variants', () => {
   const depth = fishingMapLegendSwatch({
