@@ -24,3 +24,5 @@ export const WEATHER_MAP_OVERLAY_FILLS = {
   zones: '#6a7a8a',
   spc: '#8a4a6a',
 } as const;
+
+export const WEATHER_MAP_SNOW_GRADIENT_STOPS = ['#d8eef7', '#5aa9d6', '#1a6b8a'] as const;

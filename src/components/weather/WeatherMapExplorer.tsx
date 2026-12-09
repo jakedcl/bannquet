@@ -3,8 +3,14 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MapLayersPanel } from '@/components/map/MapLayersPanel';
+import { MapLegend, type MapLegendRow } from '@/components/map/MapLegend';
 import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/map';
-import { weatherLegendPanelSections } from '@/lib/maps/layers-panel';
+import {
+  loadMapLegendCheckedIds,
+  saveMapLegendCheckedIds,
+  type MapLegendGroupSpec,
+  type MapLegendSwatch,
+} from '@/lib/maps/map-legend';
 import {
   isMapBaseMode,
   loadMapBaseMode,
@@ -17,8 +23,14 @@ import {
   weatherLegendGroups,
   weatherLegendLayerIsLazy,
 } from '@/lib/map-object/weather-legend';
-import type { MapLegendGroupId } from '@/lib/map-object/types';
-import type { MapObject } from '@/lib/map-object/types';
+import {
+  WEATHER_MAP_AVALANCHE_FILL,
+  WEATHER_MAP_AVALANCHE_LINE,
+  WEATHER_MAP_OVERLAY_FILLS,
+  WEATHER_MAP_PIN_COLORS,
+  WEATHER_MAP_SNOW_GRADIENT_STOPS,
+} from '@/lib/map-object/weather-map-paint';
+import type { MapLegendGroupId, MapLegendToggle, MapObject } from '@/lib/map-object/types';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
 import { weatherMapListItems, type WeatherMapListItem } from '@/lib/mountain-weather/weather-map-list';
 import { useMediaQuery } from '@/lib/use-media-query';
@@ -29,6 +41,67 @@ const WeatherMapCanvas = dynamic(
 );
 
 import type { WeatherMapInventoryRow } from '@/lib/map-object/weather-map-inventory';
+
+const WEATHER_LEGEND_GROUPS: readonly MapLegendGroupSpec[] = [
+  { id: 'stations', label: 'Stations', defaultOpen: false },
+  { id: 'overlays', label: 'Overlays', defaultOpen: false },
+];
+
+const WEATHER_SNOW_GRADIENT: MapLegendSwatch = {
+  kind: 'gradient',
+  stops: WEATHER_MAP_SNOW_GRADIENT_STOPS,
+};
+
+function weatherLegendSwatch(id: MapLegendGroupId): MapLegendSwatch {
+  if (id === 'snow') return WEATHER_SNOW_GRADIENT;
+  if (id === 'avalanche') {
+    return { kind: 'fill', color: WEATHER_MAP_AVALANCHE_FILL, borderColor: WEATHER_MAP_AVALANCHE_LINE };
+  }
+  if (id === 'alerts') return { kind: 'fill', color: WEATHER_MAP_OVERLAY_FILLS.alerts };
+  if (id === 'forecast-zones') return { kind: 'fill', color: WEATHER_MAP_OVERLAY_FILLS.zones };
+  if (id === 'spc-outlook') return { kind: 'fill', color: WEATHER_MAP_OVERLAY_FILLS.spc };
+  if (id === 'places') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-place'] };
+  if (id === 'forecast') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-forecast'] };
+  if (id === 'observations') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-observation'] };
+  if (id === 'webcams') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-webcam'] };
+  if (id === 'avg-guidance') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-avg'] };
+  if (id === 'lsr-snow') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-lsr'] };
+  if (id === 'air-quality') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-aqi'] };
+  if (id === 'drought') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-drought'] };
+  return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-station'] };
+}
+
+function weatherLegendGroup(id: MapLegendGroupId): string | undefined {
+  if (id === 'stations' || id.startsWith('station:')) return 'stations';
+  if (
+    id === 'avalanche' ||
+    id === 'avg-guidance' ||
+    id === 'alerts' ||
+    id === 'lsr-snow' ||
+    id === 'air-quality' ||
+    id === 'forecast-zones' ||
+    id === 'spc-outlook' ||
+    id === 'drought'
+  ) {
+    return 'overlays';
+  }
+  return undefined;
+}
+
+function toWeatherLegendRows(
+  toggles: MapLegendToggle[],
+  loadingIds: ReadonlySet<MapLegendGroupId>,
+): MapLegendRow[] {
+  return toggles.map((toggle) => ({
+    id: toggle.id,
+    label: toggle.label,
+    swatch: weatherLegendSwatch(toggle.id),
+    count: toggle.count,
+    checked: toggle.enabled,
+    group: weatherLegendGroup(toggle.id),
+    loading: loadingIds.has(toggle.id),
+  }));
+}
 
 export function WeatherMapExplorer({
   staticObjects,
@@ -43,7 +116,11 @@ export function WeatherMapExplorer({
   );
   const [layersOpen, setLayersOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [enabled, setEnabled] = useState<Set<MapLegendGroupId>>(() => defaultWeatherLegendEnabled(staticObjects));
+  const [enabled, setEnabled] = useState<Set<MapLegendGroupId>>(() => {
+    const defaults = defaultWeatherLegendEnabled(staticObjects);
+    if (typeof window === 'undefined') return defaults;
+    return loadMapLegendCheckedIds('weather', defaults) as Set<MapLegendGroupId>;
+  });
   const [dynamicObjects, setDynamicObjects] = useState<MapObject[]>([]);
   const [geoLayers, setGeoLayers] = useState<Partial<Record<MapLegendGroupId, GeoJSON.FeatureCollection>>>({});
   const [loadingLayers, setLoadingLayers] = useState<Set<MapLegendGroupId>>(new Set());
@@ -68,7 +145,7 @@ export function WeatherMapExplorer({
     persistMapBaseMode(next);
   };
 
-  const layersSections = useMemo(() => weatherLegendPanelSections(legend), [legend]);
+  const legendRows = useMemo(() => toWeatherLegendRows(legend, loadingLayers), [legend, loadingLayers]);
 
   const ensureLazy = useCallback((layerId: MapLegendGroupId) => {
     if (!weatherLegendLayerIsLazy(layerId)) return;
@@ -105,9 +182,14 @@ export function WeatherMapExplorer({
     for (const id of enabled) ensureLazy(id);
   }, [enabled, ensureLazy]);
 
-  const onLegendToggle = (id: MapLegendGroupId) => {
-    setEnabled((current) => toggleWeatherLegendEnabled(current, id));
-    if (!enabled.has(id)) ensureLazy(id);
+  const onLegendToggle = (id: string) => {
+    const groupId = id as MapLegendGroupId;
+    setEnabled((current) => {
+      const next = toggleWeatherLegendEnabled(current, groupId);
+      saveMapLegendCheckedIds('weather', next);
+      return next;
+    });
+    if (!enabled.has(groupId)) ensureLazy(groupId);
   };
 
   const pick = (item: WeatherMapListItem) => {
@@ -172,24 +254,30 @@ export function WeatherMapExplorer({
           />
         )}
         {!mapFailed ? (
-          <MapLayersPanel
-            open={layersOpen}
-            onOpenChange={setLayersOpen}
-            anchorRef={controlsRef}
-            basemap={basemap}
-            onBasemapChange={setBasemapPersist}
-            basemapOptions={GROUP_MAP_BASEMAPS}
-            sections={layersSections}
-            onLegendToggle={onLegendToggle}
-            loadingIds={loadingLayers}
-            footer={
-              layerErrors.size > 0 ? (
-                <p className="px-2 pb-1 text-caption text-ink-2">
-                  {[...layerErrors.entries()].map(([id, msg]) => `${id}: ${msg}`).join(' ')}
-                </p>
-              ) : null
-            }
-          />
+          <>
+            <MapLayersPanel
+              open={layersOpen}
+              onOpenChange={setLayersOpen}
+              anchorRef={controlsRef}
+              basemap={basemap}
+              onBasemapChange={setBasemapPersist}
+              basemapOptions={GROUP_MAP_BASEMAPS}
+              sections={[]}
+              onLegendToggle={onLegendToggle}
+            />
+            <MapLegend
+              rows={legendRows}
+              groups={WEATHER_LEGEND_GROUPS}
+              onToggle={onLegendToggle}
+              extraControls={
+                layerErrors.size > 0 ? (
+                  <p className="text-caption text-ink-2">
+                    {[...layerErrors.entries()].map(([id, msg]) => `${id}: ${msg}`).join(' ')}
+                  </p>
+                ) : null
+              }
+            />
+          </>
         ) : null}
       </div>
     </div>
