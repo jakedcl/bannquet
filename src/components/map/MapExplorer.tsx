@@ -9,7 +9,9 @@ import { routeReplayActivity } from '@/lib/route-replay/activity';
 import { enableReplayThreeD } from '@/lib/route-replay/replay-three-d';
 import { ReplayController } from '@/lib/route-replay/replay-controller';
 import { routeReplayTrack } from '@/lib/route-replay/replay-track';
-import { BASEMAPS, GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/map';
+import { MAP_GROUPS } from '@/lib/activities';
+import { GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/map';
+import { PIN_DOT_FILL } from '@/lib/map-pin-dot';
 import { mapViewFromSearchParams } from '@/lib/map-view';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
@@ -33,7 +35,6 @@ import {
 } from '@/lib/map-layers/fishing';
 import type { MapLegendGroupId } from '@/lib/map-object/types';
 import {
-  flatLegendSection,
   groupedLegendSections,
 } from '@/lib/maps/layers-panel';
 import {
@@ -43,6 +44,7 @@ import {
   type MapBaseMode,
 } from '@/lib/maps/map-base-mode';
 import { MapLayersPanel } from './MapLayersPanel';
+import { MapLegend, type MapLegendRow } from './MapLegend';
 import { BackcountryBasemapNote } from './BackcountryBasemapNote';
 import { FishingBasemapNote } from './FishingBasemapNote';
 import {
@@ -62,7 +64,13 @@ import {
   type Selection,
 } from '@/lib/map-explore';
 import { communityLegendGroupsFromFilters } from '@/lib/map-object/legend';
-import { toggleCommunityLegendFilter } from '@/lib/map-object/legend-filters';
+import {
+  exploreFiltersFromLegendEnabled,
+  legendEnabledFromExploreFilters,
+  toggleCommunityLegendFilter,
+} from '@/lib/map-object/legend-filters';
+import { loadMapLegendCheckedIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
+import type { MapLegendSwatch } from '@/lib/maps/map-legend';
 import type { MapFeatureCollection } from '@/lib/posts';
 import type { RouteScrubPoint } from '@/lib/route-elevation';
 import type { SnapName } from '@/lib/sheet-snap';
@@ -120,7 +128,15 @@ export function MapExplorer({
   );
   const [snap, setSnap] = useState<SnapName>(initialSelection ? 'half' : 'peek');
   // Pills and search text are kept apart so typing never redraws the map.
-  const [pills, setPills] = useState<ExploreFilters>(emptyFilters);
+  const [pills, setPills] = useState<ExploreFilters>(() => {
+    const defaults = emptyFilters;
+    if (typeof window === 'undefined' || initialBasemap === 'fishing' || initialBasemap === 'backcountry') {
+      return defaults;
+    }
+    const defaultIds = legendEnabledFromExploreFilters(defaults);
+    const savedIds = loadMapLegendCheckedIds('community', defaultIds);
+    return exploreFiltersFromLegendEnabled(savedIds);
+  });
   const [query, setQuery] = useState('');
   const filters = useMemo(() => ({ ...pills, query }), [pills, query]);
   const setFilters = useCallback((next: ExploreFilters) => {
@@ -226,8 +242,31 @@ export function MapExplorer({
     setBasemap(next);
   };
 
-  const panelBasemapOptions = basemap === 'fishing' || basemap === 'backcountry' ? GROUP_MAP_BASEMAPS : BASEMAPS;
-  const panelActiveBasemap = basemap === 'fishing' || basemap === 'backcountry' ? baseMode : basemap;
+  const panelBasemapOptions = GROUP_MAP_BASEMAPS;
+  const panelActiveBasemap = basemap === 'fishing' || basemap === 'backcountry' ? baseMode : isMapBaseMode(basemap) ? basemap : baseMode;
+
+  useEffect(() => {
+    if (basemap === 'fishing' || basemap === 'backcountry') return;
+    saveMapLegendCheckedIds('community', legendEnabledFromExploreFilters(pills));
+  }, [basemap, pills]);
+
+  const communityLegendRows = useMemo<MapLegendRow[]>(() => {
+    const swatchFor = (id: string): MapLegendSwatch => {
+      if (id === 'photos') return { kind: 'dot', color: 'var(--color-accent)', ring: true };
+      if (id === 'routes') return { kind: 'line', color: MAP_GROUPS.foot.color };
+      if (id === 'route-group:foot') return { kind: 'line', color: MAP_GROUPS.foot.color };
+      if (id === 'route-group:bike') return { kind: 'line', color: MAP_GROUPS.bike.color };
+      if (id === 'route-group:snow') return { kind: 'line', color: MAP_GROUPS.snow.color };
+      return { kind: 'dot', color: PIN_DOT_FILL };
+    };
+    return communityLegend.map((toggle) => ({
+      id: toggle.id,
+      label: toggle.label,
+      swatch: swatchFor(toggle.id),
+      count: toggle.count,
+      checked: toggle.enabled,
+    }));
+  }, [communityLegend]);
 
   const layersSections = useMemo(() => {
     if (basemap === 'fishing') {
@@ -236,11 +275,8 @@ export function MapExplorer({
     if (basemap === 'backcountry') {
       return groupedLegendSections(backcountryLegendGroups);
     }
-    if (communityLegend.length > 0) {
-      return [flatLegendSection('community', 'On the map', communityLegend)];
-    }
     return [];
-  }, [basemap, backcountryLegendGroups, communityLegend, fishingLegendGroups]);
+  }, [basemap, backcountryLegendGroups, fishingLegendGroups]);
 
   const layersFooter = basemap === 'fishing' ? (
     <div className="px-2 pb-1 pt-0.5 text-left">
@@ -571,6 +607,24 @@ export function MapExplorer({
                 <BackcountryBasemapNote />
               </div>
             ) : null}
+          </div>
+        ) : null}
+
+        {!mapFailed && basemap !== 'fishing' && basemap !== 'backcountry' && communityLegendRows.length > 0 ? (
+          <div
+            className="pointer-events-none absolute left-3 z-10"
+            style={{
+              bottom: isDesktop
+                ? '2.75rem'
+                : `calc(env(safe-area-inset-bottom) + ${Math.max(panelHeight, 0) + 52}px)`,
+            }}
+          >
+            <MapLegend
+              rows={communityLegendRows}
+              onToggle={(id) => setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id))}
+              title="On the map"
+              ariaLabel="Community map legend"
+            />
           </div>
         ) : null}
 
