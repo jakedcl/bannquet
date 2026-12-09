@@ -16,13 +16,15 @@ import { mapViewFromSearchParams } from '@/lib/map-view';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import {
+  BACKCOUNTRY_LEGEND_GROUPS,
   defaultBackcountryLegendEnabled,
-  backcountryLegendToggles,
   toggleBackcountryLegend,
 } from '@/lib/map-layers/backcountry-legend-controls';
 import {
+  BACKCOUNTRY_LEGEND_ENTRIES,
   BACKCOUNTRY_POINT_MIN_ZOOM,
   BACKCOUNTRY_ZOOM_HINT_TRAILS,
+  type BackcountryLegendEntry,
 } from '@/lib/map-layers/backcountry-meta';
 import {
   defaultFishingLegendEnabled,
@@ -186,13 +188,9 @@ export function MapExplorer({
   );
   const [fishingLegendCounts, setFishingLegendCounts] = useState<Record<string, number>>({});
   const [backcountryLegendEnabled, setBackcountryLegendEnabled] = useState<Set<MapLegendGroupId>>(
-    () => defaultBackcountryLegendEnabled(),
+    () => new Set(loadMapLegendCheckedIds('backcountry', [...defaultBackcountryLegendEnabled()])),
   );
   const [backcountryLegendCounts, setBackcountryLegendCounts] = useState<Record<string, number>>({});
-  const backcountryLegendGroups = useMemo(
-    () => backcountryLegendToggles(backcountryLegendCounts, backcountryLegendEnabled),
-    [backcountryLegendCounts, backcountryLegendEnabled],
-  );
   const mapViewQuery = useMemo(() => {
     if (typeof window === 'undefined') return null;
     try {
@@ -247,9 +245,12 @@ export function MapExplorer({
       saveMapLegendCheckedIds('fishing', [...fishingLegendEnabled]);
       return;
     }
-    if (basemap === 'backcountry') return;
+    if (basemap === 'backcountry') {
+      saveMapLegendCheckedIds('backcountry', [...backcountryLegendEnabled]);
+      return;
+    }
     saveMapLegendCheckedIds('community', legendEnabledFromExploreFilters(pills));
-  }, [basemap, fishingLegendEnabled, pills]);
+  }, [basemap, fishingLegendEnabled, backcountryLegendEnabled, pills]);
 
   const communityLegendRows = useMemo<MapLegendRow[]>(() => {
     const swatchFor = (id: string): MapLegendSwatch => {
@@ -301,18 +302,35 @@ export function MapExplorer({
     });
   }, [fishingLegendCounts, fishingLegendEnabled]);
 
-  const layersSections = useMemo(() => {
-    if (basemap === 'backcountry') {
-      return groupedLegendSections(backcountryLegendGroups);
-    }
-    return [];
-  }, [basemap, backcountryLegendGroups]);
+  const backcountryLegendRows = useMemo<MapLegendRow[]>(() => {
+    const swatchFor = (entry: BackcountryLegendEntry): MapLegendSwatch => {
+      if (entry.variant === 'fill') return { kind: 'fill', color: entry.color };
+      if (entry.variant === 'line') return { kind: 'line', color: entry.color, dashed: true };
+      return { kind: 'dot', color: entry.color };
+    };
+    return BACKCOUNTRY_LEGEND_ENTRIES.map((entry) => {
+      const group = BACKCOUNTRY_LEGEND_GROUPS.find((g) => g.entryIds.includes(entry.id));
+      const groupId = group ? (`group:${group.id}` as MapLegendGroupId) : undefined;
+      const count = backcountryLegendCounts[entry.id] ?? 0;
+      return {
+        id: entry.id,
+        label: entry.label,
+        group: group?.id,
+        swatch: swatchFor(entry),
+        count: count > 0 ? count : undefined,
+        checked: backcountryLegendEnabled.has(entry.id) && (groupId ? backcountryLegendEnabled.has(groupId) : true),
+      };
+    });
+  }, [backcountryLegendCounts, backcountryLegendEnabled]);
 
-  const layersFooter = basemap === 'backcountry' ? (
-    <div className="px-2 pb-1 pt-0.5 text-left">
-      <BackcountryBasemapNote />
-    </div>
-  ) : null;
+  const backcountryLegendGroupsSpec = useMemo(
+    () => BACKCOUNTRY_LEGEND_GROUPS.map((g) => ({ id: g.id, label: g.label })),
+    [],
+  );
+
+  const layersSections: ReturnType<typeof groupedLegendSections> = [];
+
+  const layersFooter = null;
 
   useEffect(() => () => {
     if (hintTimer.current) clearTimeout(hintTimer.current);
@@ -610,8 +628,7 @@ export function MapExplorer({
           />
         )}
 
-        {!mapFailed &&
-        (basemap === 'fishing' || basemap === 'backcountry' || total === 0 || (total > 0 && items.length === 0)) ? (
+        {!mapFailed && (total === 0 || (total > 0 && items.length === 0)) ? (
           <div className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[min(calc(100%-7rem),18.5rem)] flex-col gap-1.5 md:max-w-sm">
             {total === 0 ? (
               <p className="rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
@@ -622,11 +639,6 @@ export function MapExplorer({
               <p className="rounded-full bg-surface/90 px-3 py-1.5 text-caption text-ink-2 shadow-panel">
                 Nothing matches your filters.
               </p>
-            ) : null}
-            {basemap === 'backcountry' ? (
-              <div className="pointer-events-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel">
-                <BackcountryBasemapNote />
-              </div>
             ) : null}
           </div>
         ) : null}
@@ -697,11 +709,15 @@ export function MapExplorer({
                   ? 'Zoom in to see trail sites and open land.'
                   : `Zoom in to level ${BACKCOUNTRY_ZOOM_HINT_TRAILS}+ for hiking trails.`}
               </p>
-            ) : (
-              <p className="ui-panel rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel">
-                Layer toggles and counts are in the stack icon.
-              </p>
-            )}
+            ) : null}
+            <MapLegend
+              rows={backcountryLegendRows}
+              groups={backcountryLegendGroupsSpec}
+              onToggle={(id) => setBackcountryLegendEnabled((current) => toggleBackcountryLegend(current, id))}
+              title="Backcountry"
+              notes={<BackcountryBasemapNote />}
+              ariaLabel="Backcountry map legend"
+            />
           </div>
         ) : null}
 
