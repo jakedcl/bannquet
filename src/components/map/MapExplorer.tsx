@@ -26,9 +26,10 @@ import {
 } from '@/lib/map-layers/backcountry-meta';
 import {
   defaultFishingLegendEnabled,
-  fishingLegendToggles,
+  FISHING_LEGEND_UI_ENTRIES,
   toggleFishingLegend,
 } from '@/lib/map-layers/fishing-legend-controls';
+import { FISHING_LEGEND_GROUPS } from '@/lib/map-layers/fishing-meta';
 import {
   FISHING_LINE_MIN_ZOOM,
   FISHING_POINT_MIN_ZOOM,
@@ -181,17 +182,13 @@ export function MapExplorer({
     return typeof window === 'undefined' ? DEFAULT_BASEMAP : savedBasemap();
   });
   const [fishingLegendEnabled, setFishingLegendEnabled] = useState<Set<MapLegendGroupId>>(
-    () => defaultFishingLegendEnabled(),
+    () => new Set(loadMapLegendCheckedIds('fishing', [...defaultFishingLegendEnabled()])),
   );
   const [fishingLegendCounts, setFishingLegendCounts] = useState<Record<string, number>>({});
   const [backcountryLegendEnabled, setBackcountryLegendEnabled] = useState<Set<MapLegendGroupId>>(
     () => defaultBackcountryLegendEnabled(),
   );
   const [backcountryLegendCounts, setBackcountryLegendCounts] = useState<Record<string, number>>({});
-  const fishingLegendGroups = useMemo(
-    () => fishingLegendToggles(fishingLegendCounts, fishingLegendEnabled),
-    [fishingLegendCounts, fishingLegendEnabled],
-  );
   const backcountryLegendGroups = useMemo(
     () => backcountryLegendToggles(backcountryLegendCounts, backcountryLegendEnabled),
     [backcountryLegendCounts, backcountryLegendEnabled],
@@ -246,9 +243,13 @@ export function MapExplorer({
   const panelActiveBasemap = basemap === 'fishing' || basemap === 'backcountry' ? baseMode : isMapBaseMode(basemap) ? basemap : baseMode;
 
   useEffect(() => {
-    if (basemap === 'fishing' || basemap === 'backcountry') return;
+    if (basemap === 'fishing') {
+      saveMapLegendCheckedIds('fishing', [...fishingLegendEnabled]);
+      return;
+    }
+    if (basemap === 'backcountry') return;
     saveMapLegendCheckedIds('community', legendEnabledFromExploreFilters(pills));
-  }, [basemap, pills]);
+  }, [basemap, fishingLegendEnabled, pills]);
 
   const communityLegendRows = useMemo<MapLegendRow[]>(() => {
     const swatchFor = (id: string): MapLegendSwatch => {
@@ -268,21 +269,46 @@ export function MapExplorer({
     }));
   }, [communityLegend]);
 
+  const fishingLegendGroupsSpec = useMemo(
+    () =>
+      FISHING_LEGEND_GROUPS.map((group) => ({
+        id: group.id,
+        label: group.label,
+        defaultOpen: group.id === 'conditions' || group.id === 'access' || group.id === 'lakes',
+      })),
+    [],
+  );
+
+  const fishingLegendRows = useMemo<MapLegendRow[]>(() => {
+    const swatchFor = (entry: (typeof FISHING_LEGEND_UI_ENTRIES)[number]): MapLegendSwatch => {
+      if (entry.variant === 'fill') return { kind: 'fill', color: entry.color };
+      if (entry.variant === 'line') return { kind: 'line', color: entry.color, dashed: true };
+      if (entry.variant === 'ring') return { kind: 'dot', color: entry.color, ring: true };
+      if (entry.variant === 'depth') return { kind: 'gradient', stops: [entry.color, 'transparent'] };
+      return { kind: 'dot', color: entry.color };
+    };
+    return FISHING_LEGEND_UI_ENTRIES.map((entry) => {
+      const count = fishingLegendCounts[entry.id] ?? 0;
+      const groupId = `group:${entry.group}` as MapLegendGroupId;
+      return {
+        id: entry.id,
+        label: entry.label,
+        group: entry.group,
+        swatch: swatchFor(entry),
+        count: count > 0 ? count : undefined,
+        checked: fishingLegendEnabled.has(entry.id) && fishingLegendEnabled.has(groupId),
+      };
+    });
+  }, [fishingLegendCounts, fishingLegendEnabled]);
+
   const layersSections = useMemo(() => {
-    if (basemap === 'fishing') {
-      return groupedLegendSections(fishingLegendGroups);
-    }
     if (basemap === 'backcountry') {
       return groupedLegendSections(backcountryLegendGroups);
     }
     return [];
-  }, [basemap, backcountryLegendGroups, fishingLegendGroups]);
+  }, [basemap, backcountryLegendGroups]);
 
-  const layersFooter = basemap === 'fishing' ? (
-    <div className="px-2 pb-1 pt-0.5 text-left">
-      <FishingBasemapNote />
-    </div>
-  ) : basemap === 'backcountry' ? (
+  const layersFooter = basemap === 'backcountry' ? (
     <div className="px-2 pb-1 pt-0.5 text-left">
       <BackcountryBasemapNote />
     </div>
@@ -597,11 +623,6 @@ export function MapExplorer({
                 Nothing matches your filters.
               </p>
             ) : null}
-            {basemap === 'fishing' ? (
-              <div className="pointer-events-auto hidden max-h-[min(40vh,14rem)] overflow-y-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel md:block">
-                <FishingBasemapNote />
-              </div>
-            ) : null}
             {basemap === 'backcountry' ? (
               <div className="pointer-events-auto rounded-panel bg-surface/90 px-3 py-1.5 shadow-panel">
                 <BackcountryBasemapNote />
@@ -630,7 +651,7 @@ export function MapExplorer({
 
         {!mapFailed && basemap === 'fishing' ? (
           <div
-            className="pointer-events-none absolute left-3 z-10 flex max-w-[12.5rem] flex-col gap-1.5"
+            className="pointer-events-none absolute left-3 z-10 flex flex-col gap-1.5"
             style={{
               bottom: isDesktop
                 ? '2.75rem'
@@ -640,17 +661,21 @@ export function MapExplorer({
             {mapZoom < FISHING_LINE_MIN_ZOOM ? (
               <p
                 role="status"
-                className="ui-panel rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel"
+                className="ui-panel max-w-[14rem] rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel"
               >
                 {mapZoom < FISHING_POINT_MIN_ZOOM
                   ? 'Zoom in for NY / VT / NH access sites.'
                   : `Zoom in to level ${FISHING_LINE_MIN_ZOOM}+ for regulation lines and stocked waters.`}
               </p>
-            ) : (
-              <p className="ui-panel rounded-panel bg-surface/90 px-2 py-1.5 text-caption leading-snug text-ink-2 shadow-panel">
-                Layer toggles and counts are in the stack icon.
-              </p>
-            )}
+            ) : null}
+            <MapLegend
+              rows={fishingLegendRows}
+              groups={fishingLegendGroupsSpec}
+              onToggle={(id) => setFishingLegendEnabled((current) => toggleFishingLegend(current, id))}
+              title="Fishing"
+              notes={<FishingBasemapNote />}
+              ariaLabel="Fishing map legend"
+            />
           </div>
         ) : null}
 
