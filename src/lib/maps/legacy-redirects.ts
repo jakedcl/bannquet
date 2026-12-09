@@ -42,6 +42,12 @@ export function mapLegacyRedirects(): Redirect[] {
     },
     {
       source: '/map',
+      has: [{ type: 'query', key: 'basemap', value: 'fishing-style' }],
+      destination: '/map/fishing',
+      permanent: false,
+    },
+    {
+      source: '/map',
       has: [{ type: 'query', key: 'basemap', value: 'depth' }],
       destination: '/map/fishing',
       permanent: false,

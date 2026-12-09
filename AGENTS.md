@@ -12,7 +12,7 @@ Parked product work (fishing redesign, map, Dependabot #55, etc.): see [docs/int
 
 ## Layout
 - `src/app/` routes incl. `peaks/`, `trips/`, `map/` (hub plus `map/community`, `map/weather`, `map/fishing`, `map/backcountry`; registry in `src/lib/maps/map-types.ts`), `weather/`, `fishing/`, `community/`, `admin/`, `user/[username]`, `api/`.
-- **Map layers UI:** all four interactive maps use `src/components/map/MapLayersPanel.tsx` (base mode + collapsible legend groups). Per-map toggle lists live in `src/lib/maps/layers-panel.ts` and the existing `*-legend*` modules; shared base mode storage is `src/lib/maps/map-base-mode.ts` (`bannquet:map-base-mode`, migrates `bannquet:weather-map-basemap`).
+- **Map layers UI:** all four interactive maps use `src/components/map/MapLayersPanel.tsx` (base-mode switcher only) and `src/components/map/MapLegend.tsx` (collapsible legend + layer toggles). Per-map toggle lists live in `src/lib/maps/layers-panel.ts` and the existing `*-legend*` modules; shared base mode storage is `src/lib/maps/map-base-mode.ts` (`bannquet:map-base-mode`, migrates `bannquet:weather-map-basemap`).
 - Peak Finder (`/peak-finder`) is public and has no database. Peaks are static files in `public/peak-finder/`, logic is `src/lib/peak-finder/`, and `scripts/peak-finder/` rebuilds the chunks. Terrain is fetched in the browser from AWS Terrain Tiles.
 - `src/db/schema.ts` (Drizzle schema) and `drizzle/` (SQL migrations). `src/lib/` domain logic with `*.test.ts` beside it. `src/proxy.ts`.
 - `config/mountain-weather/places.json` (90-place catalog; adding a place is a data change), `config/mountain-weather/region-map.json` (NY/VT/NH/ME map bounds and picker tones), `config/challenges/` (peak lists), `config/packing-templates.json`.
