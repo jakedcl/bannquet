@@ -9,6 +9,7 @@ import { elapsedText as elapsed, stationPagePath, stationSourceLink } from '@/li
 import { LiveAge } from '@/components/weather/LiveAge';
 import type { ExtremeStation } from '@/lib/weather-extremes';
 import { stationSearchText } from './station-search';
+import { stationKind, stationWhere } from '@/lib/mountain-weather/station-kinds';
 
 /** An old reading is shown, greyed out, so it is never mistaken for a current one. */
 function dim(row: ExtremeStation, content: ReactNode): ReactNode {
@@ -85,9 +86,9 @@ const leadingColumns: DataColumn<ExtremeStation>[] = [
   stationColumn,
   {
     id: 'type',
-    header: 'Type',
+    header: 'Kind',
     sortValue: (row) => TYPE_ORDER[row.tag] ?? 9,
-    cell: (row) => <span className="whitespace-nowrap">{row.tag}</span>,
+    cell: (row) => <span className="whitespace-nowrap">{stationKind(row)}</span>,
   },
   {
     id: 'source',
@@ -236,7 +237,8 @@ export function StationsTable({ stations }: { stations: ExtremeStation[] }) {
       placeholder="Station, town, state or ID"
       searchText={stationSearchText}
       facets={[
-        { id: 'type', label: 'Type', value: (row) => row.tag },
+        { id: 'where', label: 'Where', value: stationWhere },
+        { id: 'type', label: 'Kind', value: stationKind },
         { id: 'state', label: 'State', value: (row) => row.state },
         { id: 'source', label: 'Source', value: (row) => (isResortRun(row) ? 'Resort' : sourceOf(row).label) },
       ]}

@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-10 (station camera headings).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-10 (site structure plan, phase 1).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -13,6 +13,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Free tier only.** Neon is on the free plan and December compute is near the 100 CU-hour cap. Keep database reads off hot paths, cache public reads, no frequent writes. No new API keys. See `docs/environments.md`.
 - **Data honesty** (HANDOFF.md): name the physical station, never infer or calculate, label measured vs manual vs forecast, show each reading's age.
 - No leaderboards or comparisons between members. Fishing may label values Calculated or Estimated; weather never calculates.
+- **Radar stays on one page (Jake, 2026-12-10).** All radar maps live together on `/weather/radar`, each labelled; any link elsewhere names the map it opens.
 - **Tom's Sanity sync stays.** His older site is still live, so the webhook pipeline (`/api/sync/sanity`, `src/lib/tomvanz-sync/`) keeps running. Do not remove it (Jake, 2026-12-08).
 
 ## Done
@@ -57,7 +58,8 @@ The one place for what is done, in progress, next and later. Any session or agen
    - Phase 2, done: moved all map code (`src/lib/map-layers/`, `src/lib/map-object/`, loose `src/lib/map-*.ts`) into `src/lib/maps/` (`layers/`, `objects/`). No visible change.
    - Phase 3 (one record per mountain): dropped. Jake closed #225 on 2026-12-10 because it was built before it was clear what the site should do with it. Rethink how the site is structured after the walkthrough (fewer, more question-first pages; possibly one stations list for everything that is measured). One finding worth keeping: about 25 list peaks (mostly Catskill 3500, plus NH Jackson and Willey) have coordinates 150 m to 1.5 km from their summit, so route uploads probably never suggest them.
    - Phase 4 (after the walkthrough): snow sensors and observers (NRCS SCAN, CoCoRaHS, NOHRSC) join the station list with a "measures snow" flag, so they get station pages and Stations table rows.
-   - Waiting on the walkthrough: the three radar views and the Places list's own map; pages for shelters and fire towers; gauge-to-mountain links; webcams on peak pages. Kept: the Sanity sync and the `peaks` table.
+   - **Site structure plan** (Claude doc "Bannquet site structure plan", started 2026-12-10): five master lists (Stations, Forecasts, Alerts, Places, Crew) each shown pre-filtered with an "All" link; Kind and Where (Land / Water / Both) filters on every list. Phase 1, done: the Stations table has a Where filter and its Type filter is now Kind (observers are their own kind). Next: river and tide gauges as station kinds; webcams and snow as filtered station views; one Alerts list; tide tables into Forecasts; all radar maps on one labelled page; a possible single Now tab; the Places merge last.
+   - Waiting on the walkthrough: the Places list's own map; pages for shelters and fire towers; gauge-to-mountain links; webcams on peak pages. Kept: the Sanity sync and the `peaks` table.
 
 ## Parked (cheap, rare)
 - **Stale flag in the browser.** The row's greyed-out stale state is fixed at load while the age ticks live, so a page left open for over an hour can show an old age on a row that is not greyed. Fix is small (give each row its cutoff and compare in the browser; no extra site load), but it only matters for long-open tabs.

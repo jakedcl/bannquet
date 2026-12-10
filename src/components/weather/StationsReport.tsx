@@ -35,7 +35,7 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
       <ExtremesReport report={report} compact />
 
       <p className="text-sm text-ink-2">
-        Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Type says
+        Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Kind says
         where a station is: on a summit, on a mountainside below the top, at an airport, beside a state road (Road: a VTrans, NHDOT or MaineDOT road weather station), or in a town or valley (called
         &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is older than that source’s usual update interval.
         {savedCount > 0
@@ -48,7 +48,7 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
       ) : (
         <Card title={`All stations (${report.stations.length})`}>
           <p className="text-xs text-ink-2">
-            Sorted by elevation. Click a station for everything its source reports; the Source column links to the source itself. Filter by type to see just the
+            Sorted by elevation. Click a station for everything its source reports; the Source column links to the source itself. Filter by kind, or by Where (land, water or both), to see just the
             summits, the mountainside stations, or the towns and valleys.
           </p>
           <StationsTable stations={report.stations} />
