@@ -33,7 +33,7 @@ export function WeatherBasemapNote() {
       </a>
       . Avalanche zones from MWAC and NYSAC. Radar and satellite imagery loops live on the{' '}
       <Link href="/weather/radar" className={linkClass}>
-        weather radar hub
+        Radar page (mosaic, site loops, satellite, lightning)
       </Link>
       . Station age and measured vs forecast rules match place and station pages.
     </p>

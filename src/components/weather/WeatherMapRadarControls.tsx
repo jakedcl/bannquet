@@ -6,10 +6,10 @@ export function WeatherMapRadarControls() {
     <div className="flex flex-col gap-1.5 border-t border-hairline pt-2">
       <p className="text-caption font-bold text-ink">Radar &amp; satellite</p>
       <p className="text-caption leading-snug text-ink-2">
-        Northeast mosaic and site loops animate on the radar hub. Imagery legend rows mark products that are not drawn as vectors on this map.
+        The Northeast radar mosaic, the nearest-site radar loops, the GOES satellite and lightning loops and the official outlook graphics are all on the Radar page. Imagery legend rows mark products that are not drawn as vectors on this map.
       </p>
       <Link href="/weather/radar" className="btn btn-green w-full !justify-center text-sm">
-        Open radar hub
+        Open all radar maps
       </Link>
     </div>
   );
