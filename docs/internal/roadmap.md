@@ -15,6 +15,8 @@ The one place for what is done, in progress, next and later. Any session or agen
 - No leaderboards or comparisons between members. Fishing may label values Calculated or Estimated; weather never calculates.
 - **Radar stays on one page (Jake, 2026-12-10).** All radar maps live together on `/weather/radar`, each labelled; any link elsewhere names the map it opens.
 - **One Now tab on place pages (Jake, 2026-12-10):** Live and Snow merge into one Now tab, as long as nothing they show is left out and it stays neat. Built after the station kinds (phase 7 of the site structure plan).
+- **Mountain is the core; peak lists and Peak Finder are children (Jake, 2026-12-10).** A Mountain is built from the weather places. Peak-list entries (NH 48, ADK 46 ...) and Peak Finder entries hang off it as optional, relational child entries; neither creates or owns a Mountain. Pins are crew content and get no mountain or peak handling. A pin must not be a "peak" type: the `summit` pin kind is removed (migration 0035; no pin had it on production or preview).
+- **No leftover workarounds (Jake, 2026-12-10).** Compatibility shims added along the way (old-tab aliases such as `?tab=live`, the `/weather/webcams` redirect, the saltwater page pointer to Forecasts, per-list peak slugs) are tracked in the list below and fixed systematically at the end, not left in place.
 - **Tom's Sanity sync stays.** His older site is still live, so the webhook pipeline (`/api/sync/sanity`, `src/lib/tomvanz-sync/`) keeps running. Do not remove it (Jake, 2026-12-08).
 
 ## Done
@@ -71,6 +73,14 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Dependabot** (#147 `@types/node`, and the Next.js 16.4.3 advisory): ignored for now.
 - **Resort stations** (Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo): no usable feed found; dropped.
 - **New York road stations:** not planned (no 511NY key).
+
+## Workarounds to remove at the end (Jake, 2026-12-10)
+Added so old links and habits keep working while the site structure changes. When the structure is settled, decide each one (keep as a real redirect, or delete) in one pass:
+- `?tab=live`, `?tab=snow`, `?tab=measured` and `?tab=maps` map to Now / Radar in `tabOf` on the place page.
+- `/weather/webcams` redirects to `/weather/stations?kind=cameras` (`next.config.ts`); `/weather/webcams/[id]` camera pages stay.
+- The saltwater page's "All tide stations" card is a pointer to Forecasts, Tides.
+- Peak slugs are per list (`nh48_bondcliff`); a mountain on two lists would be two records.
+- The legacy `/map?...` and `/weather/map` redirects, and the other redirects listed in `AGENTS.md`, stay until Jake says otherwise.
 
 ## Later
 - **Station history and trend lines.** Needs Neon room: typed columns, hourly after a week, or daily min/max; check storage and compute first.

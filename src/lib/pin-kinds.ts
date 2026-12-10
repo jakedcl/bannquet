@@ -1,5 +1,4 @@
 export const PIN_KINDS = [
-  'summit',
   'trailhead',
   'camp',
   'water',
@@ -14,7 +13,6 @@ export const PIN_KINDS = [
 export type PinKind = (typeof PIN_KINDS)[number];
 
 export const PIN_KIND_LABELS: Record<PinKind, string> = {
-  summit: 'Summit',
   trailhead: 'Trailhead',
   camp: 'Camp',
   water: 'Water',
