@@ -9,6 +9,8 @@ import { readAscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { findStation } from '@/lib/mountain-weather/station-directory';
 import type { WebcamDef } from '@/lib/mountain-weather/webcams';
+import { MapSpotLink } from '@/components/map/MapSpotLink';
+import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
 
 async function loadMedia(webcam: WebcamDef) {
@@ -23,6 +25,7 @@ async function loadMedia(webcam: WebcamDef) {
 export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
   const media = await loadMedia(webcam);
   const embedded = webcam.presentation !== 'link';
+  const position = webcamPosition(webcam);
 
   return (
     <div className="space-y-5">
@@ -31,6 +34,7 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
           <Tag kind="outline">{webcamKindLabel(webcam.kind)}</Tag>
           <span>{webcam.state}</span>
           {webcam.elevationFt !== null ? <span>· {webcam.elevationFt.toLocaleString('en-US')} ft</span> : null}
+          <MapSpotLink map="weather" lat={position?.lat} lng={position?.lon} label={webcam.name} />
         </p>
         <p className="mt-2 text-sm">
           Operator:{' '}

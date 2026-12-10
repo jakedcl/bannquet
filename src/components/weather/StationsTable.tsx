@@ -9,6 +9,8 @@ import { elapsedText as elapsed, stationPagePath, stationSourceLink } from '@/li
 import { LiveAge } from '@/components/weather/LiveAge';
 import type { ExtremeStation } from '@/lib/weather-extremes';
 import { stationSearchText } from './station-search';
+import { MapSpotLink } from '@/components/map/MapSpotLink';
+import { spotMapFor } from '@/lib/maps/map-spot';
 import { stationKind, stationWhere } from '@/lib/mountain-weather/station-kinds';
 
 /** An old reading is shown, greyed out, so it is never mistaken for a current one. */
@@ -43,8 +45,9 @@ const plain = (row: ExtremeStation, value: number | null | undefined, key?: 'tem
 const right = { align: 'right' as const };
 
 type SiteCameras = Record<string, { id: string; name: string }>;
+type Spots = Record<string, { lat: number; lng: number }>;
 
-const stationColumn = (siteCameras: SiteCameras): DataColumn<ExtremeStation> => ({
+const stationColumn = (siteCameras: SiteCameras, spots: Spots): DataColumn<ExtremeStation> => ({
   id: 'station',
   header: 'Station',
   sticky: true,
@@ -55,6 +58,7 @@ const stationColumn = (siteCameras: SiteCameras): DataColumn<ExtremeStation> => 
       <Link href={stationPagePath(row.stationId)} className={`font-bold underline ${row.stale ? 'text-ink-3' : ''}`}>
         {row.name}
       </Link>
+      <MapSpotLink map={spotMapFor(stationWhere(row))} lat={spots[row.stationId]?.lat} lng={spots[row.stationId]?.lng} label={row.name} className="ml-1.5" />
       <span className="block text-xs text-ink-2">
         {row.state} · {row.stationId}
       </span>
@@ -89,8 +93,8 @@ const stationColumn = (siteCameras: SiteCameras): DataColumn<ExtremeStation> => 
 });
 
 /** Who and where a station is, then its age; the measurements follow, most-reported first. */
-const leadingColumns = (siteCameras: SiteCameras): DataColumn<ExtremeStation>[] => [
-  stationColumn(siteCameras),
+const leadingColumns = (siteCameras: SiteCameras, spots: Spots): DataColumn<ExtremeStation>[] => [
+  stationColumn(siteCameras, spots),
   {
     id: 'type',
     header: 'Kind',
@@ -227,14 +231,14 @@ const MEASUREMENT_ORDER: Array<keyof typeof OWN | ColumnId> = [
   'pressureSeaLevel', 'precipHour',
 ];
 
-const columnsFor = (siteCameras: SiteCameras): DataColumn<ExtremeStation>[] => [
-  ...leadingColumns(siteCameras),
+const columnsFor = (siteCameras: SiteCameras, spots: Spots): DataColumn<ExtremeStation>[] => [
+  ...leadingColumns(siteCameras, spots),
   ...MEASUREMENT_ORDER.map((id) => OWN[id as string] ?? extra(id as ColumnId)),
 ];
 
 /** Every station in one list: search it, filter by type or state, sort any column. A column with nothing in it for the stations shown is hidden. */
-export function StationsTable({ stations, siteCameras = {}, initialKind }: { stations: ExtremeStation[]; siteCameras?: SiteCameras; initialKind?: string }) {
-  const columns = useMemo(() => columnsFor(siteCameras), [siteCameras]);
+export function StationsTable({ stations, siteCameras = {}, spots = {}, initialKind }: { stations: ExtremeStation[]; siteCameras?: SiteCameras; spots?: Spots; initialKind?: string }) {
+  const columns = useMemo(() => columnsFor(siteCameras, spots), [siteCameras, spots]);
   return (
     <BrowseTable
       rows={stations}

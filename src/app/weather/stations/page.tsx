@@ -8,8 +8,10 @@ import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
 import { Switcher } from '@/components/hub/Switcher';
 import { AllStationsTable, CameraStationsTable, RiverStationsTable, TideStationsTable } from '@/components/weather/WaterStationsTable';
+import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import { standaloneWebcams, webcamPagePath } from '@/lib/mountain-weather/webcams';
 import { loadMountainGauges } from '@/lib/fishing/usgs';
+import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { stationKind, stationWhere } from '@/lib/mountain-weather/station-kinds';
 import { stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import {
@@ -67,6 +69,12 @@ async function LiveStations({ view }: { view: StationsView }) {
   );
 }
 
+/** A camera with its pin: its own coordinates, or its first station's. */
+function withPosition<T extends Parameters<typeof webcamPosition>[0]>(cam: T): T & { lat: number | null; lon: number | null } {
+  const pos = webcamPosition(cam);
+  return { ...cam, lat: pos?.lat ?? null, lon: pos?.lon ?? null };
+}
+
 async function loadRivers() {
   try {
     return { rows: riverStationRows(await loadMountainGauges(), Date.now()), error: null };
@@ -113,12 +121,14 @@ async function AllStations() {
       href: stationPagePath(s.stationId),
       sourceLabel: stationSourceLink(s).label,
       sourceHref: stationSourceLink(s).href,
+      lat: stationLocation(s.stationId)?.lat ?? null,
+      lng: stationLocation(s.stationId)?.lon ?? null,
     }));
   } catch (err) {
     loadFailed('stations', err, 'The weather stations did not load.');
   }
   const { rows: rivers } = await loadRivers();
-  const cameras = cameraStationRows(standaloneWebcams(), webcamPagePath);
+  const cameras = cameraStationRows(standaloneWebcams().map(withPosition), webcamPagePath);
   const all = [...weather, ...rivers.map(riverToAll), ...tideStationRows().map(tideToAll), ...cameras.map(cameraToAll)];
   return (
     <Card title={`All stations (${all.length})`}>
@@ -131,7 +141,7 @@ async function AllStations() {
 }
 
 function Cameras() {
-  const rows = cameraStationRows(standaloneWebcams(), webcamPagePath);
+  const rows = cameraStationRows(standaloneWebcams().map(withPosition), webcamPagePath);
   return (
     <Card title={`Cameras (${rows.length})`}>
       <p className="text-xs text-ink-2">

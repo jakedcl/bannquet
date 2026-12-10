@@ -6,6 +6,9 @@ import { Tag } from '@/components/hub/Button';
 import { FIELD_GROUPS, type StationField } from '@/lib/mountain-weather/station-fields/types';
 import { staleAfterMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
 import { elapsedText, stationSourceLink } from '@/lib/mountain-weather/station-links';
+import { MapSpotLink } from '@/components/map/MapSpotLink';
+import { spotMapFor } from '@/lib/maps/map-spot';
+import { stationWhere } from '@/lib/mountain-weather/station-kinds';
 import { stationLocation, stationWithoutLocationReason } from '@/lib/mountain-weather/station-locations';
 import type { StationPageData } from '@/lib/mountain-weather/station-snapshot';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
@@ -124,6 +127,9 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
           <span>{entry.state}</span>
           {entry.elevationFt !== null ? <span>· {entry.elevationFt.toLocaleString('en-US')} ft</span> : null}
           <span>· {entry.id}</span>
+          {location ? (
+            <MapSpotLink map={spotMapFor(stationWhere(entry))} lat={location.lat} lng={location.lon} label={entry.name} className="ml-1" />
+          ) : null}
         </p>
         <p className="mt-2 text-sm">
           Source:{' '}

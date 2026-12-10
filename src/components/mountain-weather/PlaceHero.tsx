@@ -1,3 +1,4 @@
+import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { WindArrow } from '@/components/mountain-weather/kit';
 import { gridElevationNote } from '@/lib/mountain-weather/format-display';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
@@ -34,7 +35,10 @@ export function PlaceHero({
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 [background-image:var(--texture-scanlines)]" />
       <div className="relative mx-auto max-w-3xl px-4 pb-6 pt-4">
         <p className="eyebrow text-yellow">{eyebrow}</p>
-        <h1 className="page-hero-title mt-0.5">{place.name}</h1>
+        <h1 className="page-hero-title mt-0.5">
+          {place.name}
+          <MapSpotLink map="weather" lat={place.lat} lng={place.lng} label={place.name} zoom={11} className="ml-2 !text-yellow hover:!text-white" />
+        </h1>
         {now ? (
           <>
             <div className="mt-2 flex items-center gap-4">

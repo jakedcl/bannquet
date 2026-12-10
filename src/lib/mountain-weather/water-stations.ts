@@ -102,6 +102,8 @@ export type AllStationRow = {
   href: string;
   sourceLabel: string;
   sourceHref: string;
+  lat: number | null;
+  lng: number | null;
 };
 
 export function riverToAll(row: RiverStationRow): AllStationRow {
@@ -116,6 +118,8 @@ export function riverToAll(row: RiverStationRow): AllStationRow {
     href: row.href,
     sourceLabel: 'USGS',
     sourceHref: row.sourceHref,
+    lat: row.lat,
+    lng: row.lon,
   };
 }
 
@@ -131,6 +135,8 @@ export function tideToAll(row: TideStationRow): AllStationRow {
     href: row.href,
     sourceLabel: 'NOAA',
     sourceHref: row.sourceHref,
+    lat: row.lat,
+    lng: row.lon,
   };
 }
 
@@ -145,10 +151,12 @@ export type CameraStationRow = {
   manual: boolean;
   href: string;
   viewUrl: string;
+  lat: number | null;
+  lng: number | null;
 };
 
 export function cameraStationRows(
-  cams: Array<{ id: string; name: string; state: string; elevationFt: number | null; operator: string; hostCredit: string | null; kind: 'measured' | 'manual'; viewUrl: string }>,
+  cams: Array<{ id: string; name: string; lat: number | null; lon: number | null; state: string; elevationFt: number | null; operator: string; hostCredit: string | null; kind: 'measured' | 'manual'; viewUrl: string }>,
   pagePath: (id: string) => string,
 ): CameraStationRow[] {
   return cams
@@ -162,6 +170,8 @@ export function cameraStationRows(
       manual: cam.kind === 'manual',
       href: pagePath(cam.id),
       viewUrl: cam.viewUrl,
+      lat: cam.lat,
+      lng: cam.lon,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -178,5 +188,7 @@ export function cameraToAll(row: CameraStationRow): AllStationRow {
     href: row.href,
     sourceLabel: row.operator,
     sourceHref: row.viewUrl,
+    lat: row.lat,
+    lng: row.lng,
   };
 }

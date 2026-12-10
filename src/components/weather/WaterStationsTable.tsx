@@ -4,17 +4,24 @@ import Link from 'next/link';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { LiveAge } from '@/components/weather/LiveAge';
+import { MapSpotLink } from '@/components/map/MapSpotLink';
+import { spotMapFor } from '@/lib/maps/map-spot';
 import type { AllStationRow, CameraStationRow, RiverStationRow, TideStationRow } from '@/lib/mountain-weather/water-stations';
 
 const right = { align: 'right' as const };
 const dash = (value: string | null) => <span className="whitespace-nowrap">{value ?? '—'}</span>;
 
-function nameCell(row: { name: string; href: string }, sub: string) {
+function nameCell(
+  row: { name: string; href: string },
+  sub: string,
+  spot?: { map: 'weather' | 'fishing'; lat: number | null; lng: number | null },
+) {
   return (
     <span className="block min-w-40 whitespace-normal">
       <Link href={row.href} className="font-bold underline">
         {row.name}
       </Link>
+      {spot ? <MapSpotLink map={spot.map} lat={spot.lat} lng={spot.lng} label={row.name} className="ml-1.5" /> : null}
       <span className="block text-xs text-ink-2">{sub}</span>
     </span>
   );
@@ -32,7 +39,7 @@ const ageCell = (row: { ageMinutes: number | null; observedAt: string | null }) 
   row.ageMinutes == null ? <span>—</span> : <LiveAge observedAt={row.observedAt} ageMinutes={row.ageMinutes} kind="elapsed" />;
 
 const riverColumns: DataColumn<RiverStationRow>[] = [
-  { id: 'station', header: 'Station', sticky: true, sortValue: (r) => r.name, cell: (r) => nameCell(r, `${r.state ?? ''} · USGS ${r.stationId}`) },
+  { id: 'station', header: 'Station', sticky: true, sortValue: (r) => r.name, cell: (r) => nameCell(r, `${r.state ?? ''} · USGS ${r.stationId}`, { map: 'fishing', lat: r.lat, lng: r.lon }) },
   { id: 'region', header: 'Region', sortValue: (r) => r.region, cell: (r) => <span className="whitespace-nowrap">{r.region}</span> },
   {
     id: 'source', header: 'Source', sortValue: () => 'USGS',
@@ -45,13 +52,13 @@ const riverColumns: DataColumn<RiverStationRow>[] = [
 ];
 
 const tideColumns: DataColumn<TideStationRow>[] = [
-  { id: 'station', header: 'Station', sticky: true, sortValue: (r) => r.name, cell: (r) => nameCell(r, `${r.state} · NOAA ${r.stationId}`) },
+  { id: 'station', header: 'Station', sticky: true, sortValue: (r) => r.name, cell: (r) => nameCell(r, `${r.state} · NOAA ${r.stationId}`, { map: 'fishing', lat: r.lat, lng: r.lon }) },
   { id: 'source', header: 'Source', sortValue: () => 'NOAA', cell: (r) => sourceCell('NOAA', r.sourceHref, 'NOAA Tides and Currents (CO-OPS)') },
   { id: 'instruments', header: 'Measures', sortValue: (r) => r.instruments.length, cell: (r) => <span>{r.instruments.join(', ')}</span> },
 ];
 
 const allColumns: DataColumn<AllStationRow>[] = [
-  { id: 'station', header: 'Station', sticky: true, sortValue: (r) => r.name, cell: (r) => nameCell(r, r.where) },
+  { id: 'station', header: 'Station', sticky: true, sortValue: (r) => r.name, cell: (r) => nameCell(r, r.where, { map: spotMapFor(r.where), lat: r.lat, lng: r.lng }) },
   { id: 'kind', header: 'Kind', sortValue: (r) => r.kind, cell: (r) => <span className="whitespace-nowrap">{r.kind}</span> },
   { id: 'main', header: 'Main reading', sortValue: (r) => r.main, cell: (r) => <span className="whitespace-nowrap">{r.main}</span> },
   { id: 'age', header: 'Age', ...right, sortValue: (r) => r.ageMinutes, cell: ageCell },
@@ -112,7 +119,7 @@ export function AllStationsTable({ rows }: { rows: AllStationRow[] }) {
 const cameraColumns: DataColumn<CameraStationRow>[] = [
   {
     id: 'station', header: 'Camera', sticky: true, sortValue: (r) => r.name,
-    cell: (r) => nameCell(r, `${r.state}${r.elevationFt != null ? ` · ${r.elevationFt.toLocaleString('en-US')} ft` : ''}`),
+    cell: (r) => nameCell(r, `${r.state}${r.elevationFt != null ? ` · ${r.elevationFt.toLocaleString('en-US')} ft` : ''}`, { map: 'weather', lat: r.lat, lng: r.lng }),
   },
   { id: 'shows', header: 'Shows', sortValue: (r) => (r.manual ? 1 : 0), cell: (r) => <span className="whitespace-nowrap">{r.manual ? 'Snow stake photo' : 'Live view'}</span> },
   {
