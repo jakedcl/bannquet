@@ -65,8 +65,7 @@ export const dynamic = 'force-dynamic';
 
 const TABS = [
   { id: 'forecast', label: 'Forecast' },
-  { id: 'live', label: 'Live' },
-  { id: 'snow', label: 'Snow' },
+  { id: 'now', label: 'Now' },
   { id: 'radar', label: 'Radar' },
   { id: 'more', label: 'More' },
 ] as const;
@@ -75,8 +74,8 @@ type TabId = (typeof TABS)[number]['id'];
 
 function tabOf(value: string | string[] | undefined): TabId {
   const raw = Array.isArray(value) ? value[0] : value;
-  // The Live tab was called Measured until December 2026, and the Radar tab was called Maps; old links still open them.
-  const id = raw === 'measured' ? 'live' : raw === 'maps' ? 'radar' : raw;
+  // The Now tab holds what were the Live (once Measured) and Snow tabs, and the Radar tab was called Maps; old links still open them.
+  const id = raw === 'measured' || raw === 'live' || raw === 'snow' ? 'now' : raw === 'maps' ? 'radar' : raw;
   return TABS.find((tab) => tab.id === id)?.id ?? 'forecast';
 }
 
@@ -104,6 +103,7 @@ export default async function MountainPlacePage({
 
   const path = mountainWeatherPath(stateCode, sectionId, place.id);
   const tabHref = (id: TabId) => (id === 'forecast' ? path : `${path}?tab=${id}`);
+  const snowHref = `${tabHref('now')}#snow`;
   const bulletinOffice = bulletinOfficeForPlace(place.id)?.office ?? null;
   const skip = Promise.resolve(null);
 
@@ -117,11 +117,11 @@ export default async function MountainPlacePage({
   const allLocations = tab === 'forecast' ? readAllLocationsForPlace(place.id) : skip;
   const balloon = tab === 'forecast' ? readBalloonForPlace(place.id) : skip;
   const bulletins = tab === 'forecast' && bulletinOffice ? readOfficeBulletins(bulletinOffice) : skip;
-  const mansfieldPack = ['forecast', 'snow'].includes(tab) ? readMansfieldPack(place.id) : skip;
-  const live = tab === 'live' ? readPlaceLive(place) : skip;
+  const mansfieldPack = ['forecast', 'now'].includes(tab) ? readMansfieldPack(place.id) : skip;
+  const live = tab === 'now' ? readPlaceLive(place) : skip;
   const ground = tab === 'more' ? readPlaceGround(place, stateCode, sectionId) : skip;
-  const avg = tab === 'snow' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
-  const snow = tab === 'snow' ? readPlaceSnow(place) : skip;
+  const avg = tab === 'now' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
+  const snow = tab === 'now' ? readPlaceSnow(place) : skip;
   const maps = tab === 'radar' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
   const nearbyPeaks = tab === 'more' ? peaksNearPoint(place.lat, place.lng) : [];
 
@@ -155,7 +155,7 @@ export default async function MountainPlacePage({
           }
         </Stream>
         <Stream label="Avalanche status" data={avalanche}>
-          {(avalanche) => <AvalancheStatus data={avalanche} snowHref={tabHref('snow')} onlyIssued />}
+          {(avalanche) => <AvalancheStatus data={avalanche} snowHref={snowHref} onlyIssued />}
         </Stream>
         {tab === 'forecast' ? <ForecastTabIntro /> : null}
         <Stream label="Sunrise and sunset" data={sky}>
@@ -219,16 +219,23 @@ export default async function MountainPlacePage({
           </>
         ) : null}
 
-        {tab === 'live' ? (
+        {tab === 'now' ? (
           <>
-            <Stream label="Live readings" data={live}>
-              {(live) => (live ? <LiveStationsSection data={live} place={place} /> : null)}
-            </Stream>
-          </>
-        ) : null}
-
-        {tab === 'snow' ? (
-          <>
+            <p className="panel flex flex-wrap items-center gap-x-4 gap-y-1 px-3.5 py-2.5 text-meta">
+              <span className="font-bold">On this tab</span>
+              <a href="#live" className="font-bold underline">
+                Stations near here
+              </a>
+              <a href="#snow" className="font-bold underline">
+                Snow and avalanche
+              </a>
+            </p>
+            <div id="live" className="scroll-mt-20 space-y-4">
+              <Stream label="Live readings" data={live}>
+                {(live) => (live ? <LiveStationsSection data={live} place={place} /> : null)}
+              </Stream>
+            </div>
+            <div id="snow" className="scroll-mt-20 space-y-4">
             {/* Measured first, then forecasts, then links: see SnowSection. */}
             <Stream label="Snow" data={Promise.all([snow, mansfieldPack, avalanche])}>
               {([snow, mansfieldPack, avalancheData]) =>
@@ -257,6 +264,7 @@ export default async function MountainPlacePage({
             <Stream label="Snow links" data={snow}>
               {(snow) => (snow ? <SnowLinksSection data={snow} /> : null)}
             </Stream>
+            </div>
           </>
         ) : null}
 

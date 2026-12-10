@@ -67,7 +67,7 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
       )}
 
       {webcam.placeIds.length > 0 ? (
-        <Card title="On these place pages (Live tab)">
+        <Card title="On these place pages (Now tab)">
           <ul className="divide-y divide-hairline text-sm">
             {webcam.placeIds.map((placeId) => {
               const place = findMountainPlaceCatalogEntry(placeId);
@@ -75,7 +75,7 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
               return (
                 <li key={placeId} className="py-2 first:pt-0 last:pb-0">
                   <Link
-                    href={`${mountainWeatherPath(place.state, place.sectionId, place.id)}?tab=live`}
+                    href={`${mountainWeatherPath(place.state, place.sectionId, place.id)}?tab=now`}
                     className="font-bold underline"
                   >
                     {place.name}

@@ -44,9 +44,9 @@ export default async function MountainSnowHubPage() {
               subtitle="Every station that measures snow on the ground: NOHRSC, CoCoRaHS, NRCS and the Mansfield stake"
             />
             <ListRow
-              href="/weather/new-york/adirondack-high-peaks/mount-marcy?tab=snow"
+              href="/weather/new-york/adirondack-high-peaks/mount-marcy?tab=now#snow"
               title="Snow near a place"
-              subtitle="Measured snow and storm reports are on each place's Snow tab, for example Mount Marcy"
+              subtitle="Measured snow and storm reports are on each place's Now tab, for example Mount Marcy"
             />
           </ListGroup>
         </Card>
