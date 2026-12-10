@@ -74,9 +74,7 @@ type TabId = (typeof TABS)[number]['id'];
 
 function tabOf(value: string | string[] | undefined): TabId {
   const raw = Array.isArray(value) ? value[0] : value;
-  // The Now tab holds what were the Live (once Measured) and Snow tabs, and the Radar tab was called Maps; old links still open them.
-  const id = raw === 'measured' || raw === 'live' || raw === 'snow' ? 'now' : raw === 'maps' ? 'radar' : raw;
-  return TABS.find((tab) => tab.id === id)?.id ?? 'forecast';
+  return TABS.find((tab) => tab.id === raw)?.id ?? 'forecast';
 }
 
 /**

@@ -83,3 +83,8 @@ export function buildMountains(challenges: Challenge[] = loadChallenges()): Moun
   }
   return mountains;
 }
+
+/** The weather place that is the same mountain as a list peak, or null when it has none (neighbors do not count). */
+export function pairedPlaceId(peakSlug: string): string | null {
+  return (pairsFile as PairsFile).pairs.find((pair) => pair.peak === peakSlug)?.place ?? null;
+}

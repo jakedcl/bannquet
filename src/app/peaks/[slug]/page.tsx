@@ -7,6 +7,9 @@ import { Card } from '@/components/hub/Card';
 import { PeakCheck } from '@/components/peaks/PeakCheck';
 import { getViewer } from '@/app/sign-in/actions';
 import { allPeaks } from '@/lib/challenges';
+import { pairedPlaceId } from '@/lib/mountains';
+import { allMountainPlaces } from '@/lib/mountain-weather/places';
+import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { viewerCanContribute } from '@/lib/membership';
 import { listPeakVisitors, type PeakRow } from '@/lib/summits';
 import { isDatabaseConfigured } from '@/db';
@@ -59,7 +62,11 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
     }
   }
 
-  const weatherPlace = derivedNearestWeatherPlace(peak.lat, peak.lng);
+  const pairedId = pairedPlaceId(peak.slug);
+  const paired = pairedId ? allMountainPlaces().find((place) => place.id === pairedId) : null;
+  const weatherPlace = paired
+    ? { kind: 'place' as const, name: paired.name, href: mountainWeatherPath(paired.state, paired.sectionId, paired.id), distanceM: 0 }
+    : derivedNearestWeatherPlace(peak.lat, peak.lng);
   const mapHref = communityMapHref(peak.lng, peak.lat);
   let nearMarks = { pins: [] as ReturnType<typeof marksFromMapData>['pins'], lines: [] as ReturnType<typeof marksFromMapData>['lines'] };
   if (ready) {
@@ -94,7 +101,7 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
 
         <PeakFinderLink subtitle="See this peak and the others around you through your phone camera" />
 
-        <PeakCrossLinks weatherPlace={weatherPlace} mapHref={mapHref} />
+        <PeakCrossLinks weatherPlace={weatherPlace} sameMountain={paired != null} mapHref={mapHref} />
 
         <Card title="Who has been here">
           {visitors.length === 0 ? (

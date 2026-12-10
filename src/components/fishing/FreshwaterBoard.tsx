@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
+import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { FishingProvenanceFootnote } from '@/components/fishing/FishingProvenance';
 import { FLOW_VERDICT_NOTE } from '@/lib/fishing/data-provenance';
@@ -156,10 +157,14 @@ function waterName(row: FreshwaterRow, linked: boolean) {
       ? <a href={row.href} target="_blank" rel="noopener noreferrer" className="font-bold underline" title={row.name}>{row.name}</a>
       : <Link href={row.href} className="font-bold underline" title={row.name}>{row.name}</Link>
     : <span className="font-bold" title={row.name}>{row.name}</span>;
-  if (!linked || !row.usgsHref) return name;
+  const mapIcon = linked ? <MapSpotLink map="fishing" lat={row.lat} lng={row.lon} label={row.name} /> : null;
+  if (!linked || !row.usgsHref) {
+    return mapIcon ? <span className="inline-flex max-w-full items-center gap-2">{name}{mapIcon}</span> : name;
+  }
   return (
     <span className="inline-flex max-w-full items-baseline gap-2">
       {name}
+      {mapIcon}
       <a href={row.usgsHref} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap text-sm underline">USGS</a>
     </span>
   );

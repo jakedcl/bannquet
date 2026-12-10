@@ -74,12 +74,11 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Resort stations** (Jay, Smugglers', Burke, Gore, Whiteface Ski, Loon, Stowe, Okemo): no usable feed found; dropped.
 - **New York road stations:** not planned (no 511NY key).
 
-## Workarounds to remove at the end (Jake, 2026-12-10)
-Added so old links and habits keep working while the site structure changes. When the structure is settled, decide each one (keep as a real redirect, or delete) in one pass:
-- `?tab=live`, `?tab=snow`, `?tab=measured` and `?tab=maps` map to Now / Radar in `tabOf` on the place page.
-- `/weather/webcams` redirects to `/weather/stations?kind=cameras` (`next.config.ts`); `/weather/webcams/[id]` camera pages stay.
-- The saltwater page's "All tide stations" card is a pointer to Forecasts, Tides.
-- Peak slugs are per list (`nh48_bondcliff`); a mountain on two lists would be two records.
+## Workarounds (Jake, 2026-12-10) — settled in the mountains-merge PR
+- The old `?tab=live|snow|measured|maps` names are now real redirects in `src/lib/mountain-weather/redirects.ts` (to `?tab=now` and `?tab=radar`), not special cases in the page code.
+- `/weather/webcams` stays a redirect in `next.config.ts`; `/weather/webcams/[id]` camera pages stay.
+- The saltwater page's tide pointer card is removed; Forecasts, Tides and Stations, Tides are reached from the menu and the fishing home.
+- Peak slugs stay per list (`nh48_bondcliff`) on purpose: they are the child entries under a mountain. `config/mountains/list-pairs.json` says which list peak is the same mountain as a weather place, so a mountain on two lists is one row.
 - The legacy `/map?...` and `/weather/map` redirects, and the other redirects listed in `AGENTS.md`, stay until Jake says otherwise.
 
 ## Later
@@ -91,4 +90,5 @@ Added so old links and habits keep working while the site structure changes. Whe
 - Fishing "Local weather" by a gauge, from the nearest real station (see `stations-decisions.md`).
 - Webcams on the floating map preview. (The weather map already has Stations, by type, and Webcams in its legend.)
 
+- Places list is one list of 192 mountains (2026-12-10): weather places plus challenge-list peaks, built by `src/lib/mountains.ts` from `config/mountains/list-pairs.json` (28 paired, list elevation wins). List tags on rows; list-only mountains link to their peak page; paired peak pages link to their forecast. Still to add: alert and snow chips on rows.
 - Places list redesigned (2026-12-10): 8 main mountains first (`config/mountain-weather/main-places.json`), search across all 72, state chips, sort, map icon per row. Still to add: alert chips and challenge-list tags (the latter needs the mountains and peaks merge).

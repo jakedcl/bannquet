@@ -1,7 +1,7 @@
 import { MAP_TYPE_BY_ID } from './map-types';
 
-/** The two maps that show station-like points. Both open at a spot from `?lat=&lng=&zoom=`. */
-export type SpotMap = 'weather' | 'fishing';
+/** The maps that take a spot from the link. Both open at a spot from `?lat=&lng=&zoom=`. */
+export type SpotMap = 'weather' | 'fishing' | 'community';
 
 /** Which map a thing belongs on: Water things on the fishing map, Land and Both on the weather map. */
 export function spotMapFor(where: 'Land' | 'Water' | 'Both'): SpotMap {

@@ -2,6 +2,7 @@ import { PLACE_ID_ALIASES, STATE_CODES, STATE_SLUGS } from './slugs';
 
 type Redirect = {
   source: string;
+  has?: Array<{ type: 'query'; key: string; value?: string }>;
   destination: string;
   permanent: boolean;
 };
@@ -27,6 +28,16 @@ export function mountainWeatherRedirects(): Redirect[] {
         { source: `/mountain-weather/${code}/:section/${oldId}`, destination: `/weather/${slug}/:section/${newId}`, permanent: true },
       );
     }
+  }
+
+  // The old place-page tab names: Live, Measured and Snow became the Now tab, and Maps became Radar.
+  for (const [from, to] of [['live|measured|snow', 'now'], ['maps', 'radar']]) {
+    out.push({
+      source: '/weather/:state/:section/:place',
+      has: [{ type: 'query', key: 'tab', value: from }],
+      destination: `/weather/:state/:section/:place?tab=${to}`,
+      permanent: true,
+    });
   }
 
   // Everything else under the old prefix moves across unchanged.
