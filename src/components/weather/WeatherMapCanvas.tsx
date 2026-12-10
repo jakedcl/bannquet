@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { canUseWebGl2 } from '@/lib/maps/map-webgl';
+import { openMapPopup } from '@/components/map/mount-popup';
+import { weatherPopupModel } from '@/lib/maps/objects/weather-popup';
 import {
   MAP_CENTER,
   NEUTRAL_PIN_COLOR,
@@ -95,6 +97,7 @@ function featuresForObjects(objects: MapObject[], enabled: ReadonlySet<MapLegend
         name: object.name,
         href: object.link,
         detail: object.status ?? '',
+        source: object.source,
         color: WEATHER_MAP_PIN_COLORS[object.type] ?? NEUTRAL_PIN_COLOR,
       },
     }];
@@ -258,22 +261,29 @@ export function WeatherMapCanvas({
         });
       }
 
-      const showPopup = (feature: GeoJSON.Feature, lngLat: { lng: number; lat: number }) => {
+      const showPopup = (feature: GeoJSON.Feature) => {
         const props = feature.properties as Record<string, string>;
         popupRef.current?.remove();
-        const lines = [props.detail, props.name].filter(Boolean);
-        popupRef.current = new Popup()
-          .setLngLat(lngLat)
-          .setHTML(
-            `<div class="text-sm"><a class="font-bold underline" href="${props.href ?? '#'}">${props.name ?? 'Details'}</a>${lines.length ? `<p class="mt-1">${lines.join('<br/>')}</p>` : ''}</div>`,
-          )
-          .addTo(map);
+        const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
+        popupRef.current = openMapPopup(
+          map,
+          { lng, lat },
+          weatherPopupModel({
+            type: props.type ?? '',
+            name: props.name ?? 'Details',
+            href: props.href ?? null,
+            detail: props.detail || null,
+            source: props.source || null,
+            lat,
+            lng,
+          }),
+        );
       };
 
       map.on('click', 'wm-point', (event) => {
         const feature = event.features?.[0];
         if (!feature) return;
-        showPopup(feature as GeoJSON.Feature, event.lngLat);
+        showPopup(feature as GeoJSON.Feature);
       });
       map.on('click', 'wm-cluster', (event) => {
         const feature = event.features?.[0];
