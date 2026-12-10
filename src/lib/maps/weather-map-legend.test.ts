@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  buildWeatherMapLegendRowsFromObjects,
-  defaultWeatherMapLegendRows,
+  buildWeatherLegendSections,
   weatherHubSearchGroupAllowed,
   weatherMapLegendSwatch,
-  weatherLegendEnabledFromCheckedRowIds,
   WEATHER_IMAGERY_LEGEND,
 } from './weather-map-legend';
-import { defaultWeatherLegendEnabled } from '@/lib/maps/objects/weather-legend';
+import { defaultWeatherControls, setWeatherArea, toggleWeatherPoint } from '@/lib/maps/objects/weather-controls';
 import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
 
 test('weatherMapLegendSwatch uses gradients for overlays and imagery', () => {
@@ -22,29 +20,32 @@ test('weatherMapLegendSwatch uses gradients for overlays and imagery', () => {
   }
 });
 
-test('defaultWeatherMapLegendRows matches default enabled layers', () => {
-  const objects = weatherMapObjectsFromConfig();
-  const rows = defaultWeatherMapLegendRows(objects);
-  assert.ok(rows.some((row) => row.id === 'places' && row.checked));
-  assert.ok(rows.some((row) => row.id === 'avalanche' && row.checked));
-  const imagery = rows.filter((row) => row.group === 'imagery');
-  assert.equal(imagery.length, WEATHER_IMAGERY_LEGEND.length);
-  assert.ok(imagery.every((row) => !row.checked));
+test('the default controls show mountains and the avalanche zones, with nothing behind them', () => {
+  const sections = buildWeatherLegendSections(weatherMapObjectsFromConfig(), defaultWeatherControls(), new Set());
+  assert.deepEqual(sections.points.filter((row) => row.checked).map((row) => row.id), ['places']);
+  assert.deepEqual(sections.areas.filter((row) => row.checked).map((row) => row.id), ['avalanche']);
+  assert.equal(sections.backgrounds.filter((row) => row.checked).length, 0);
+  assert.equal(sections.backgrounds.length, WEATHER_IMAGERY_LEGEND.length);
 });
 
-test('weatherLegendEnabledFromCheckedRowIds restores toggles', () => {
-  const objects = weatherMapObjectsFromConfig();
-  const defaults = defaultWeatherMapLegendRows(objects);
-  const checked = new Set(['places', 'webcams', 'imagery:radar']);
-  const enabled = weatherLegendEnabledFromCheckedRowIds(defaults, checked);
-  assert.ok(enabled.has('places'));
-  assert.ok(enabled.has('webcams'));
-  assert.ok(enabled.has('imagery:radar'));
-  assert.equal(enabled.has('avalanche'), false);
+test('stations are one row with the six types listed apart, each with a count', () => {
+  const sections = buildWeatherLegendSections(weatherMapObjectsFromConfig(), defaultWeatherControls(), new Set());
+  assert.equal(sections.points.filter((row) => row.id === 'stations').length, 1);
+  assert.equal(sections.points.filter((row) => row.id.startsWith('station:')).length, 0);
+  assert.equal(sections.stationTypes.length, 6);
+  assert.ok(sections.stationTypes.some((row) => typeof row.count === 'number' && row.count > 0));
 });
 
-test('weatherHubSearchGroupAllowed respects legend layers', () => {
-  const enabled = defaultWeatherLegendEnabled(weatherMapObjectsFromConfig());
+test('picking another shaded area leaves exactly one area checked', () => {
+  const controls = setWeatherArea(toggleWeatherPoint(defaultWeatherControls(), 'webcams'), 'alerts');
+  const sections = buildWeatherLegendSections(weatherMapObjectsFromConfig(), controls, new Set(['alerts']));
+  assert.deepEqual(sections.areas.filter((row) => row.checked).map((row) => row.id), ['alerts']);
+  assert.equal(sections.areas.find((row) => row.id === 'alerts')?.loading, true);
+  assert.ok(sections.points.find((row) => row.id === 'webcams')?.checked);
+});
+
+test('weatherHubSearchGroupAllowed respects the points that are on', () => {
+  const enabled = new Set(['places', 'avalanche']);
   assert.ok(weatherHubSearchGroupAllowed(enabled, 'weather_place'));
   assert.equal(weatherHubSearchGroupAllowed(enabled, 'weather_station'), false);
 
@@ -52,13 +53,4 @@ test('weatherHubSearchGroupAllowed respects legend layers', () => {
   withStations.add('stations');
   assert.ok(weatherHubSearchGroupAllowed(withStations, 'weather_station'));
   assert.equal(weatherHubSearchGroupAllowed(withStations, 'weather_webcam'), false);
-});
-
-test('buildWeatherMapLegendRowsFromObjects includes station subgroup rows when present', () => {
-  const objects = weatherMapObjectsFromConfig();
-  const enabled = new Set(defaultWeatherLegendEnabled(objects));
-  enabled.add('stations');
-  const rows = buildWeatherMapLegendRowsFromObjects(objects, enabled, new Set());
-  const stationRows = rows.filter((row) => row.group === 'stations');
-  assert.ok(stationRows.some((row) => row.id === 'stations'));
 });

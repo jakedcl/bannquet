@@ -2,7 +2,6 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MapLegend } from '@/components/map/MapLegend';
 import { MapLayersButton, MapLayersPanelCard } from '@/components/map/MapLayersPanel';
 import { MapOverlayLayout } from '@/components/map/MapOverlayLayout';
 import { MapSheet } from '@/components/map/MapSheet';
@@ -20,29 +19,33 @@ import {
   type MapBaseMode,
 } from '@/lib/maps/map-base-mode';
 import {
-  buildWeatherMapLegendRowsFromObjects,
-  defaultWeatherMapLegendRows,
-  WEATHER_MAP_LEGEND_GROUP_SPECS,
+  buildWeatherLegendSections,
   WEATHER_MAP_LEGEND_ID,
   weatherHubSearchGroupAllowed,
-  weatherLegendEnabledFromCheckedRowIds,
 } from '@/lib/maps/weather-map-legend';
-import {
-  resolveMapLegendCheckedIds,
-  saveMapLegendCheckedIds,
-} from '@/lib/maps/map-legend';
+import { loadMapLegendCheckedIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
 import { WEATHER_MAP_SEARCH_GROUPS, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
 import { mapViewFromSearchParams, type MapView } from '@/lib/maps/map-view';
+import { weatherLegendLayerIsLazy } from '@/lib/maps/objects/weather-legend';
 import {
-  defaultWeatherLegendEnabled,
-  toggleWeatherLegendEnabled,
-  weatherLegendLayerIsLazy,
-} from '@/lib/maps/objects/weather-legend';
+  defaultWeatherControls,
+  setWeatherArea,
+  setWeatherBackground,
+  toggleWeatherPoint,
+  toggleWeatherStationType,
+  weatherCheckedIdsFromControls,
+  weatherControlsFromSavedIds,
+  weatherEnabledFromControls,
+  type WeatherAreaId,
+  type WeatherBackgroundId,
+  type WeatherPointId,
+  type WeatherStationTypeId,
+} from '@/lib/maps/objects/weather-controls';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapObject } from '@/lib/maps/objects/types';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
 import { useMediaQuery } from '@/lib/use-media-query';
-import { WeatherMapRadarControls } from './WeatherMapRadarControls';
+import { WeatherMapLegend } from './WeatherMapLegend';
 
 const WeatherMapCanvas = dynamic(
   () => import('./WeatherMapCanvas').then((mod) => mod.WeatherMapCanvas),
@@ -75,7 +78,7 @@ export function WeatherMapExplorer({
   });
   const [zoomMap, setZoomMap] = useState<MlMap | null>(null);
   const [threeD, setThreeD] = useState(false);
-  const [enabled, setEnabled] = useState<Set<MapLegendGroupId>>(() => defaultWeatherLegendEnabled(staticObjects));
+  const [controls, setControls] = useState(defaultWeatherControls);
   const [legendHydrated, setLegendHydrated] = useState(false);
   const [dynamicObjects, setDynamicObjects] = useState<MapObject[]>([]);
   const [geoLayers, setGeoLayers] = useState<Partial<Record<MapLegendGroupId, GeoJSON.FeatureCollection>>>({});
@@ -98,34 +101,31 @@ export function WeatherMapExplorer({
 
   const allObjects = useMemo(() => [...staticObjects, ...dynamicObjects], [staticObjects, dynamicObjects]);
 
-  const legendRows = useMemo(
-    () => buildWeatherMapLegendRowsFromObjects(allObjects, enabled, loadingLayers),
-    [allObjects, enabled, loadingLayers],
+  // The three controls (points, one shaded area, one background picture) become the per-layer ids the canvas,
+  // the lazy loader and the search filter already use.
+  const enabled = useMemo(() => weatherEnabledFromControls(controls), [controls]);
+
+  const legendSections = useMemo(
+    () => buildWeatherLegendSections(allObjects, controls, loadingLayers),
+    [allObjects, controls, loadingLayers],
   );
 
+  // Saved choices are the flat id list this map has always kept in `bannquet:map-legend:weather`, so lists saved
+  // before the three controls (several areas on, station types) are read as they are and moved to one area and
+  // one picture. Nothing saved means the defaults.
   useEffect(() => {
-    const defaults = defaultWeatherMapLegendRows(staticObjects);
-    const checked = resolveMapLegendCheckedIds(WEATHER_MAP_LEGEND_ID, defaults);
-    const defaultEnabled = defaultWeatherLegendEnabled(staticObjects);
-    const sameAsDefault =
-      checked.size === defaults.filter((row) => row.checked).length
-      && defaults.filter((row) => row.checked).every((row) => checked.has(row.id));
-    const nextEnabled = sameAsDefault
-      ? defaultEnabled
-      : weatherLegendEnabledFromCheckedRowIds(defaults, checked);
+    const defaults = weatherCheckedIdsFromControls(defaultWeatherControls());
+    const saved = loadMapLegendCheckedIds(WEATHER_MAP_LEGEND_ID, defaults);
     queueMicrotask(() => {
-      setEnabled(nextEnabled);
+      setControls(weatherControlsFromSavedIds(saved));
       setLegendHydrated(true);
     });
-  }, [staticObjects]);
+  }, []);
 
   useEffect(() => {
     if (!legendHydrated) return;
-    saveMapLegendCheckedIds(
-      WEATHER_MAP_LEGEND_ID,
-      legendRows.filter((row) => row.checked).map((row) => row.id),
-    );
-  }, [legendHydrated, legendRows]);
+    saveMapLegendCheckedIds(WEATHER_MAP_LEGEND_ID, weatherCheckedIdsFromControls(controls));
+  }, [legendHydrated, controls]);
 
   const setBasemapPersist = (next: BasemapId) => {
     if (!isMapBaseMode(next)) return;
@@ -171,11 +171,12 @@ export function WeatherMapExplorer({
     for (const id of enabled) ensureLazy(id);
   }, [enabled, ensureLazy]);
 
-  const onLegendToggle = (id: string) => {
-    const layerId = id as MapLegendGroupId;
-    setEnabled((current) => toggleWeatherLegendEnabled(current, layerId));
-    if (!enabled.has(layerId)) ensureLazy(layerId);
-  };
+  const onTogglePoint = (id: string) => setControls((current) => toggleWeatherPoint(current, id as WeatherPointId));
+  const onToggleStationType = (id: string) =>
+    setControls((current) => toggleWeatherStationType(current, id as WeatherStationTypeId));
+  const onPickArea = (id: string | null) => setControls((current) => setWeatherArea(current, id as WeatherAreaId | null));
+  const onPickBackground = (id: string | null) =>
+    setControls((current) => setWeatherBackground(current, id as WeatherBackgroundId | null));
 
   const weatherSearchFilter = useCallback(
     (item: MapHubSearchItem) => {
@@ -209,11 +210,8 @@ export function WeatherMapExplorer({
     />
   );
 
-  const loadErrors = layerErrors.size > 0 ? (
-    <p className="px-2 pb-1 text-caption text-ink-2">
-      {[...layerErrors.entries()].map(([id, msg]) => `${id}: ${msg}`).join(' ')}
-    </p>
-  ) : null;
+  // Only the layers that are on need a warning; an old failure for a layer that was switched off is not news.
+  const loadErrors = [...layerErrors.entries()].filter(([id]) => enabled.has(id)).map(([id, msg]) => `${id}: ${msg}`);
 
   const mapNode = mapFailed ? (
     <div className="flex h-full items-center justify-center p-6 text-center text-meta text-ink-2">
@@ -263,24 +261,23 @@ export function WeatherMapExplorer({
                 onBasemapChange={setBasemapPersist}
                 basemapOptions={GROUP_MAP_BASEMAPS}
                 sections={[]}
-                onLegendToggle={onLegendToggle}
+                onLegendToggle={() => {}}
                 loadingIds={loadingLayers}
-                footer={loadErrors}
               />
             ) : null
           }
           legend={
-            !mapFailed && legendRows.length > 0 ? (
-              <MapLegend
-                rows={legendRows}
-                groups={WEATHER_MAP_LEGEND_GROUP_SPECS}
-                title="Legend"
-                ariaLabel="Weather map legend"
+            !mapFailed ? (
+              <WeatherMapLegend
+                sections={legendSections}
+                onTogglePoint={onTogglePoint}
+                onToggleStationType={onToggleStationType}
+                onPickArea={onPickArea}
+                onPickBackground={onPickBackground}
                 notes={<WeatherBasemapNote />}
-                extraControls={<WeatherMapRadarControls />}
+                errors={loadErrors}
                 open={legendOpen}
                 onOpenChange={setLegendOpen}
-                onToggle={onLegendToggle}
               />
             ) : null
           }
