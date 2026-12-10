@@ -9,25 +9,26 @@ import { DEFAULT_TIDE_STATION, saltwaterConditionsHref } from '@/lib/fishing/tid
 import { loadTides, nextExtreme } from '@/lib/fishing/tides';
 import { loadMountainGauges } from '@/lib/fishing/usgs';
 
-/** The fishing panel (live river gauges and the next tide), then the map. */
-export function HomeTiles() {
+/**
+ * Rivers fishing right now: one mountain river per region with its USGS flow, and the next NOAA tide.
+ * Used by Home and the top of Fishing; `href` is where the panel header ("All ›") goes.
+ */
+export function RiversNowPanel({ href = '/fishing' }: { href?: string }) {
   return (
-    <>
-      <Suspense
-        fallback={
-          <DashPanel label="Fishing · rivers now" href="/fishing" ariaLabel="Fishing">
-            <p className="animate-pulse px-3.5 pb-3 pt-2 text-caption font-bold uppercase text-on-dark/80">Loading gauges…</p>
-          </DashPanel>
-        }
-      >
-        <FishingPanel />
-      </Suspense>
-      <MapTile />
-    </>
+    <Suspense
+      fallback={
+        <DashPanel label="Fishing · rivers now" href={href} ariaLabel="Fishing">
+          <p className="animate-pulse px-3.5 pb-3 pt-2 text-caption font-bold uppercase text-on-dark/80">Loading gauges…</p>
+        </DashPanel>
+      }
+    >
+      <FishingPanel href={href} />
+    </Suspense>
   );
 }
 
-function MapTile() {
+/** The map as a picture to tap: answers "where is it?" on Home. */
+export function HomeMapTile() {
   return (
     <Link href="/map" className="panel relative block aspect-[5/2] overflow-hidden no-underline sm:aspect-[4/1]" aria-label="Open the map">
       <Image
@@ -63,7 +64,7 @@ function GaugeCell({ gauge, index, now }: { gauge: HomeGauge; index: number; now
 }
 
 /** One mountain river per region with its current flow (USGS), and the next predicted tide (NOAA). */
-async function FishingPanel() {
+async function FishingPanel({ href }: { href: string }) {
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   const station = DEFAULT_TIDE_STATION;
@@ -77,7 +78,7 @@ async function FishingPanel() {
   const gauges = gaugeResult.status === 'fulfilled' ? pickHomeGauges(gaugeResult.value) : [];
 
   return (
-    <DashPanel label="Fishing · rivers now" href="/fishing" ariaLabel="Fishing">
+    <DashPanel label="Fishing · rivers now" href={href} ariaLabel="Fishing">
       {gauges.length === 0 ? (
         <p className="mx-3.5 border-t border-on-dark/20 py-3 text-caption font-bold text-on-dark/80">
           {gaugeResult.status === 'rejected' ? 'USGS river gauges did not answer.' : 'No current river readings.'}

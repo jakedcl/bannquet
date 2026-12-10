@@ -1,81 +1,72 @@
 import Link from 'next/link';
-import { unstable_cache } from 'next/cache';
 import PageWrapper from '@/components/ui/PageWrapper';
 import WeatherTicker from '@/components/ui/WeatherTicker';
 import { Card } from '@/components/hub/Card';
 import { PageHero } from '@/components/hub/PageHero';
+import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { SmallPhotoImage } from '@/components/ui/SmallPhotoImage';
-import { HomeTiles } from '@/components/home/HomeTiles';
-import { SummitForecastPanel } from '@/components/home/SummitForecastPanel';
-import { isDatabaseConfigured } from '@/db';
-import { listGalleryPhotos, type GalleryPhoto } from '@/lib/gallery';
-import { getMountainPlace } from '@/lib/mountain-weather/places';
-import { summitForecastFromBaseline, type SummitForecast } from '@/lib/mountain-weather/summit-forecast';
+import { HomeMapTile, RiversNowPanel } from '@/components/home/RiversNow';
+import { WeekendPanel } from '@/components/home/WeekendPanel';
+import { mainMountainHeadline, weekendDaysFromBaseline, type WeekendRow } from '@/lib/home-weekend';
+import { loadHomeRecent } from '@/lib/home-recent';
+import { allMountainPlaces } from '@/lib/mountain-weather/places';
+import { MAIN_PLACE_IDS } from '@/lib/mountain-weather/places-browser';
+import { alertChipAt } from '@/lib/mountain-weather/place-alerts';
+import { readNwsAlertsActiveNe } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
+import type { PostSummary } from '@/lib/feed-posts';
 
 export const dynamic = 'force-dynamic';
 
-const SUMMITS = [
-  ['ny', 'adirondack-high-peaks', 'mount-marcy'],
-  ['nh', 'presidential-range', 'mount-washington'],
-  ['vt', 'northern-greens', 'mount-mansfield'],
-  ['me', 'baxter-state-park', 'katahdin'],
-] as const;
-
-async function loadSummits(): Promise<SummitForecast[]> {
-  const rows = await Promise.all(
-    SUMMITS.map(async ([state, section, id]) => {
-      const place = getMountainPlace(state, section, id);
-      if (!place) return null;
-      const result = await readNwsGridBaseline(place);
-      return summitForecastFromBaseline(result, { title: place.name, href: mountainWeatherPath(state, section, id) });
-    }),
-  );
-  return rows.filter((row): row is SummitForecast => row !== null);
+function mainPlaces() {
+  const all = allMountainPlaces();
+  return MAIN_PLACE_IDS.flatMap((id) => all.filter((place) => place.id === id).slice(0, 1));
 }
 
-/**
- * The newest photos for the home strip, read from the database at most every
- * 10 minutes however many people (or crawlers) visit, so the home page does not
- * keep the database awake. A failed read is not cached. Empty without a database.
- */
-const readRecentPhotos = unstable_cache(
-  async (): Promise<GalleryPhoto[]> => {
-    const gallery = await listGalleryPhotos({ handle: null, before: null });
-    return gallery.photos.slice(0, 12);
-  },
-  ['home-recent-photos-v1'],
-  { revalidate: 600, tags: ['home-photos'] },
-);
-
-async function loadRecentPhotos(): Promise<GalleryPhoto[]> {
-  if (!isDatabaseConfigured()) return [];
-  try {
-    return await readRecentPhotos();
-  } catch {
-    return [];
-  }
+/** The eight main mountains: NWS weekend forecast plus the active alert chip. Same cached reads the Mountains list uses. */
+async function loadWeekend() {
+  const places = mainPlaces();
+  const [alertsRead, baselines] = await Promise.all([
+    readNwsAlertsActiveNe(),
+    Promise.all(places.map((place) => readNwsGridBaseline(place))),
+  ]);
+  const alertsOk = alertsRead.status === 'ok' && Boolean(alertsRead.data);
+  const features = alertsOk && alertsRead.data ? alertsRead.data.mapGeoJson.features : [];
+  const rows: WeekendRow[] = places.map((place, i) => ({
+    title: place.name,
+    href: mountainWeatherPath(place.state, place.sectionId, place.id),
+    days: weekendDaysFromBaseline(baselines[i]),
+    alert: alertChipAt(features, place.lat, place.lng),
+  }));
+  return { rows, headline: mainMountainHeadline(alertsOk, features, places) };
 }
 
-/** Home: a hero, then one dashboard: live conditions, summit forecasts, fishing, the map, and recent photos. */
+function postByline(post: PostSummary): string {
+  const date = new Date(post.createdAt);
+  const when = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const who = post.authorHandle ? `@${post.authorHandle}` : (post.authorName ?? '');
+  return [who, when].filter(Boolean).join(' · ');
+}
+
+/** Home: how the main mountains look this weekend, rivers fishing now, what the crew posted, and the map. */
 export default async function HomePage() {
-  const [summits, photos] = await Promise.all([loadSummits(), loadRecentPhotos()]);
+  const [weekend, recent] = await Promise.all([loadWeekend(), loadHomeRecent()]);
 
   return (
     <PageWrapper>
-      <PageHero photo title="Bannquet" subtitle="Northeast peaks, weather, maps and fishing." />
+      <PageHero photo title="Bannquet" subtitle="How the Northeast mountains look this weekend, and what the crew has been up to." />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
+        <WeekendPanel headline={weekend.headline} rows={weekend.rows} />
+
         <WeatherTicker />
 
-        <SummitForecastPanel rows={summits} />
+        <RiversNowPanel href="/fishing" />
 
-        <HomeTiles />
-
-        {photos.length > 0 ? (
+        {recent.photos.length > 0 ? (
           <Card title="Recent photos" action={<Link href="/photos" className="-my-2 inline-flex min-h-11 items-center no-underline">Gallery ›</Link>}>
             <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
-              {photos.map((photo) => (
+              {recent.photos.map((photo) => (
                 <Link key={photo.id} href={`/photos/${photo.id}`} className="panel block aspect-square">
                   <SmallPhotoImage url={photo.url} thumbUrl={photo.thumbUrl} alt={photo.caption ?? 'Photo'} width={160} height={160} className="h-full w-full object-cover" />
                 </Link>
@@ -83,6 +74,18 @@ export default async function HomePage() {
             </div>
           </Card>
         ) : null}
+
+        {recent.posts.length > 0 ? (
+          <Card title="Recent posts" padded={false} action={<Link href="/posts" className="-my-2 inline-flex min-h-11 items-center no-underline">All posts ›</Link>}>
+            <ListGroup bare>
+              {recent.posts.map((post) => (
+                <ListRow key={post.id} href={`/posts/${post.id}`} title={post.title} subtitle={postByline(post)} />
+              ))}
+            </ListGroup>
+          </Card>
+        ) : null}
+
+        <HomeMapTile />
       </div>
     </PageWrapper>
   );
