@@ -3,10 +3,11 @@ import { PageHero } from '@/components/hub/PageHero';
 import { Switcher } from '@/components/hub/Switcher';
 import { MountainWeatherPlacesMap } from '@/components/mountain-weather/MountainWeatherPlacesMapLazy';
 import { PlacesBrowser } from '@/components/weather/PlacesBrowser';
-import { allMountainPlaces, MOUNTAIN_STATES, placeCount } from '@/lib/mountain-weather/places';
+import { MOUNTAIN_STATES } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import type { PlaceBrowseRow } from '@/lib/mountain-weather/places-browser';
 import { placesMapPins } from '@/lib/mountain-weather/places-map-pins';
+import { buildMountains } from '@/lib/mountains';
 import { loadPlacesDirectory } from '@/lib/weather-hub';
 
 export const metadata = { title: 'Places' };
@@ -18,22 +19,25 @@ export default async function WeatherPlacesPage({ searchParams }: { searchParams
   const view = (Array.isArray(rawView) ? rawView[0] : rawView) === 'map' ? 'map' : 'list';
   const states = await loadPlacesDirectory();
   const now = new Map(states.flatMap((st) => st.sections.flatMap((sec) => sec.places.map((p) => [p.href, p] as const))));
-  const rows: PlaceBrowseRow[] = allMountainPlaces().map((place) => {
-    const href = mountainWeatherPath(place.state, place.sectionId, place.id);
-    const live = now.get(href);
+  const rows: PlaceBrowseRow[] = buildMountains().map((m) => {
+    const href = m.place ? mountainWeatherPath(m.place.state, m.place.sectionId, m.place.id) : `/peaks/${m.peaks[0].slug}`;
+    const live = m.place ? now.get(href) : undefined;
     return {
-      id: place.id,
-      name: place.name,
+      id: m.id,
+      name: m.name,
       href,
-      state: place.state,
-      stateName: MOUNTAIN_STATES.find((s) => s.code === place.state)?.name ?? place.state,
-      sectionTitle: place.sectionTitle,
-      elevationFt: place.elevationFt,
-      isBase: place.isBase,
-      lat: place.lat,
-      lng: place.lng,
+      state: m.state ?? 'other',
+      stateName: MOUNTAIN_STATES.find((s) => s.code === m.state)?.name ?? 'Other',
+      sectionTitle: m.sectionTitle ?? '',
+      elevationFt: m.elevationFt,
+      isBase: m.isBase,
+      lat: m.lat,
+      lng: m.lng,
       tempF: live?.tempF ?? null,
       wind: live?.wind ?? null,
+      lists: m.peaks.map((peak) => peak.listShort),
+      peakHref: m.peaks.length > 0 ? `/peaks/${m.peaks[0].slug}` : null,
+      hasForecast: m.place != null,
     };
   });
 
@@ -42,7 +46,7 @@ export default async function WeatherPlacesPage({ searchParams }: { searchParams
       <PageHero
         eyebrow="Weather"
         title="Places"
-        subtitle={`${placeCount()} peaks and bases. Pick a mountain for its forecast, what nearby stations are measuring, snow, and radar.`}
+        subtitle={`${rows.filter((r) => !r.isBase).length} mountains. Pick a mountain for its forecast, what nearby stations are measuring, snow, and radar.`}
       />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <Switcher

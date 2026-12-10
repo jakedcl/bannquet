@@ -5,12 +5,15 @@ import Link from 'next/link';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { PeakCheck } from '@/components/peaks/PeakCheck';
 
 export type PeakTableRow = {
   slug: string;
   name: string;
   elevationFt: number;
+  lat: number;
+  lng: number;
   state: string;
   /** Approved members who have logged this peak at least once. */
   hikedBy: number;
@@ -59,7 +62,12 @@ export function PeaksTable({
       header: 'Peak',
       sticky: true,
       sortValue: (row) => row.name,
-      cell: (row) => <Link href={`/peaks/${row.slug}`} className="font-bold underline">{row.name}</Link>,
+      cell: (row) => (
+        <span className="inline-flex items-center gap-2">
+          <Link href={`/peaks/${row.slug}`} className="font-bold underline">{row.name}</Link>
+          <MapSpotLink map="community" lat={row.lat} lng={row.lng} label={row.name} zoom={13} />
+        </span>
+      ),
     },
     {
       id: 'state',

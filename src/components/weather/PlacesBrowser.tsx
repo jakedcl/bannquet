@@ -85,15 +85,23 @@ export function PlacesBrowser({ rows, states }: { rows: PlaceBrowseRow[]; states
                   <div className="flex flex-wrap items-center gap-2">
                     <Link href={r.href} className="text-body font-bold text-ink no-underline">{r.name}</Link>
                     {r.isBase ? <Tag kind="gray">Base area</Tag> : null}
+                    {r.lists.map((list) => <Tag key={list} kind="green">{list}</Tag>)}
                   </div>
                   <p className="text-meta text-ink-2">
                     {r.sectionTitle} · {r.state.toUpperCase()}{r.elevationFt ? ` · ${r.elevationFt.toLocaleString('en-US')} ft` : ''}
                   </p>
+                  {r.hasForecast && r.peakHref ? (
+                    <p className="text-caption"><Link href={r.peakHref}>Peak page</Link></p>
+                  ) : null}
                 </div>
-                <div className="shrink-0 text-right tabular-nums">
-                  <p className="text-title font-bold leading-none">{formatPlaceTemp(r.tempF)}</p>
-                  <p className="mt-1 text-caption text-ink-2">{formatPlaceWind(r.wind)}</p>
-                </div>
+                {r.hasForecast ? (
+                  <div className="shrink-0 text-right tabular-nums">
+                    <p className="text-title font-bold leading-none">{formatPlaceTemp(r.tempF)}</p>
+                    <p className="mt-1 text-caption text-ink-2">{formatPlaceWind(r.wind)}</p>
+                  </div>
+                ) : (
+                  <p className="max-w-24 shrink-0 text-right text-caption text-ink-2">No forecast page yet</p>
+                )}
                 <MapSpotLink map="weather" lat={r.lat} lng={r.lng} label={r.name} className="-m-3 p-3" />
               </li>
             ))}

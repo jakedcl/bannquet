@@ -5,7 +5,7 @@ import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { LiveAge } from '@/components/weather/LiveAge';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
-import { spotMapFor } from '@/lib/maps/map-spot';
+import { spotMapFor, type SpotMap } from '@/lib/maps/map-spot';
 import type { AllStationRow, CameraStationRow, RiverStationRow, TideStationRow } from '@/lib/mountain-weather/water-stations';
 
 const right = { align: 'right' as const };
@@ -14,7 +14,7 @@ const dash = (value: string | null) => <span className="whitespace-nowrap">{valu
 function nameCell(
   row: { name: string; href: string },
   sub: string,
-  spot?: { map: 'weather' | 'fishing'; lat: number | null; lng: number | null },
+  spot?: { map: SpotMap; lat: number | null; lng: number | null },
 ) {
   return (
     <span className="block min-w-40 whitespace-normal">

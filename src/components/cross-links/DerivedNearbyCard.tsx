@@ -38,9 +38,12 @@ export function DerivedPeakLinksCard({ title, peaks }: { title: string; peaks: D
 
 export function PeakCrossLinks({
   weatherPlace,
+  sameMountain = false,
   mapHref,
 }: {
   weatherPlace: Extract<DerivedCatalogLink, { kind: 'place' }> | null;
+  /** True when the place is this very mountain, not just the nearest one. */
+  sameMountain?: boolean;
   mapHref: string;
 }) {
   if (!weatherPlace && !mapHref) return null;
@@ -51,7 +54,7 @@ export function PeakCrossLinks({
           <ListRow
             href={weatherPlace.href}
             title={`Weather · ${weatherPlace.name}`}
-            subtitle="Nearest weather place within about 3 km (derived)"
+            subtitle={sameMountain ? 'This mountain\'s forecast, stations, snow and radar' : 'Nearest weather place within about 3 km (derived)'}
           />
         ) : null}
         <ListRow href={mapHref} title="Open on map" subtitle="Community map at this summit" />

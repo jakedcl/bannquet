@@ -18,3 +18,7 @@ test('a missing or impossible point gives no link', () => {
   assert.equal(mapSpotHref('weather', 95, -73), null);
   assert.equal(mapSpotHref('weather', Number.NaN, -73), null);
 });
+
+test('community spots open the community map at the point', () => {
+  assert.equal(mapSpotHref('community', 44.1128, -73.9237, 13), '/map/community?lat=44.11280&lng=-73.92370&zoom=13');
+});

@@ -5,15 +5,12 @@ import { Card } from '@/components/hub/Card';
 import { chipClass } from '@/components/hub/Button';
 import { HubPage } from '@/components/hub/Page';
 import PageWrapper from '@/components/ui/PageWrapper';
-import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog';
 import { stationFromParam, stationQueryParam } from '@/lib/fishing/saltwater-place';
 import { readSaltwaterState, SALTWATER_STATE_FILTERS, saltwaterHref } from '@/lib/fishing/saltwater-rows';
 
 export const metadata = { title: 'Saltwater fishing' };
 
 export const dynamic = 'force-dynamic';
-
-const WITH_GAUGE = COOPS_NE_TIDE_CATALOG.filter((station) => station.live?.includes('water_level')).length;
 
 export default async function SaltwaterPage({
   searchParams,
@@ -48,20 +45,6 @@ export default async function SaltwaterPage({
             ))}
           </div>
           <SaltwaterBoard key={state} state={state} />
-        </Card>
-
-        <Card title="All tide stations">
-          <p className="text-sm text-ink-2">
-            Every NOAA tide station and its predicted tide table is in{' '}
-            <Link href="/weather/forecast?view=tides" className="font-bold underline">
-              Forecasts, Tides
-            </Link>
-            . The {WITH_GAUGE} with a live gauge are also in{' '}
-            <Link href="/weather/stations?kind=tides" className="font-bold underline">
-              Stations
-            </Link>
-            .
-          </p>
         </Card>
       </HubPage>
     </PageWrapper>

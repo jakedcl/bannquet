@@ -47,6 +47,8 @@ export default async function PeaksPage() {
     slug: peak.slug,
     name: peak.name,
     elevationFt: peak.elevationFt,
+    lat: peak.lat,
+    lng: peak.lng,
     state: STATES[peak.listId] ?? '—',
     hikedBy: hikedBy.get(peak.slug) ?? 0,
     mine: mine.get(peak.slug) ?? 0,
