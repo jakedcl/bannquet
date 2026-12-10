@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { EXTRA_COLUMNS, formatColumnValue, type ColumnId } from '@/lib/mountain-weather/station-columns';
@@ -42,7 +42,9 @@ const plain = (row: ExtremeStation, value: number | null | undefined, key?: 'tem
 
 const right = { align: 'right' as const };
 
-const stationColumn: DataColumn<ExtremeStation> = {
+type SiteCameras = Record<string, { id: string; name: string }>;
+
+const stationColumn = (siteCameras: SiteCameras): DataColumn<ExtremeStation> => ({
   id: 'station',
   header: 'Station',
   sticky: true,
@@ -70,6 +72,11 @@ const stationColumn: DataColumn<ExtremeStation> = {
           The source&rsquo;s quality control doubts the {row.unverified.map((k) => UNVERIFIED_NAMES[k]).join(' and ')}; it is not in the headline numbers.
         </span>
       ) : null}
+      {siteCameras[row.stationId.toUpperCase()] ? (
+        <Link href={`/weather/webcams/${encodeURIComponent(siteCameras[row.stationId.toUpperCase()].id)}`} className="block text-xs font-bold underline">
+          Camera at this station
+        </Link>
+      ) : null}
       {row.observer ? (
         <span className="block text-xs text-ink-2">
           {row.ageMinutes == null ? 'Observer: no report yet, fills in when it reports' : 'Observer: a person reports once a day'}
@@ -79,11 +86,11 @@ const stationColumn: DataColumn<ExtremeStation> = {
       ) : null}
     </span>
   ),
-};
+});
 
 /** Who and where a station is, then its age; the measurements follow, most-reported first. */
-const leadingColumns: DataColumn<ExtremeStation>[] = [
-  stationColumn,
+const leadingColumns = (siteCameras: SiteCameras): DataColumn<ExtremeStation>[] => [
+  stationColumn(siteCameras),
   {
     id: 'type',
     header: 'Kind',
@@ -220,13 +227,14 @@ const MEASUREMENT_ORDER: Array<keyof typeof OWN | ColumnId> = [
   'pressureSeaLevel', 'precipHour',
 ];
 
-const columns: DataColumn<ExtremeStation>[] = [
-  ...leadingColumns,
+const columnsFor = (siteCameras: SiteCameras): DataColumn<ExtremeStation>[] => [
+  ...leadingColumns(siteCameras),
   ...MEASUREMENT_ORDER.map((id) => OWN[id as string] ?? extra(id as ColumnId)),
 ];
 
 /** Every station in one list: search it, filter by type or state, sort any column. A column with nothing in it for the stations shown is hidden. */
-export function StationsTable({ stations }: { stations: ExtremeStation[] }) {
+export function StationsTable({ stations, siteCameras = {} }: { stations: ExtremeStation[]; siteCameras?: SiteCameras }) {
+  const columns = useMemo(() => columnsFor(siteCameras), [siteCameras]);
   return (
     <BrowseTable
       rows={stations}

@@ -38,6 +38,7 @@ const nextConfig: NextConfig = {
       { source: "/conditions", destination: "/weather/stations", permanent: false },
       { source: "/weather/conditions", destination: "/weather/stations", permanent: true },
       { source: "/weather/extremes", destination: "/weather/stations", permanent: true },
+      { source: "/weather/webcams", destination: "/weather/stations?kind=cameras", permanent: false },
       { source: "/weather/maps", destination: "/weather/radar", permanent: true },
       { source: "/fishing/data-sources", destination: "/sources?tab=fishing", permanent: true },
       { source: "/fishing/sources", destination: "/sources?tab=fishing", permanent: true },

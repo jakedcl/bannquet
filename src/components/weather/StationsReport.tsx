@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ExtremesReport } from '@/components/weather/ExtremesReport';
 import { StationsTable } from '@/components/weather/StationsTable';
 import { EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
+import { siteCamerasByStation } from '@/lib/mountain-weather/webcams';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
@@ -51,7 +52,7 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
             Sorted by elevation. Click a station for everything its source reports; the Source column links to the source itself. Filter by kind, or by Where (land, water or both), to see just the
             summits, the mountainside stations, or the towns and valleys.
           </p>
-          <StationsTable stations={report.stations} />
+          <StationsTable stations={report.stations} siteCameras={siteCamerasByStation()} />
         </Card>
       )}
 
@@ -122,10 +123,10 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
             <>
               Killington temperatures are read from the resort&apos;s mountain report page and carry no time stamp, so they never count in the numbers above.{' '}
               Snow stake cameras are on the{' '}
-              <Link href="/weather/webcams" className="font-bold underline">
-                Webcams
+              <Link href="/weather/stations?kind=cameras" className="font-bold underline">
+                Cameras
               </Link>{' '}
-              page, not Stations.
+              list, not Weather.
             </>
           ) : (
             ''

@@ -7,12 +7,13 @@ import { loadWeatherExtremes } from '@/lib/weather-extremes';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
 import { Switcher } from '@/components/hub/Switcher';
-import { AllStationsTable, RiverStationsTable, TideStationsTable } from '@/components/weather/WaterStationsTable';
+import { AllStationsTable, CameraStationsTable, RiverStationsTable, TideStationsTable } from '@/components/weather/WaterStationsTable';
+import { standaloneWebcams, webcamPagePath } from '@/lib/mountain-weather/webcams';
 import { loadMountainGauges } from '@/lib/fishing/usgs';
 import { stationKind, stationWhere } from '@/lib/mountain-weather/station-kinds';
 import { stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import {
-  parseStationsView, riverStationRows, riverToAll, tideStationRows, tideToAll, type AllStationRow, type StationsView,
+  cameraStationRows, cameraToAll, parseStationsView, riverStationRows, riverToAll, tideStationRows, tideToAll, type AllStationRow, type StationsView,
 } from '@/lib/mountain-weather/water-stations';
 
 export const metadata = { title: 'Stations' };
@@ -31,6 +32,7 @@ export default async function StationsPage({ searchParams }: { searchParams: Pro
             { id: 'weather', label: 'Weather', href: '/weather/stations' },
             { id: 'rivers', label: 'Rivers', href: '/weather/stations?kind=rivers' },
             { id: 'tides', label: 'Tides', href: '/weather/stations?kind=tides' },
+            { id: 'cameras', label: 'Cameras', href: '/weather/stations?kind=cameras' },
             { id: 'all', label: 'All', href: '/weather/stations?kind=all' },
           ]}
           className="mb-4"
@@ -45,6 +47,7 @@ export default async function StationsPage({ searchParams }: { searchParams: Pro
 
 async function LiveStations({ view }: { view: StationsView }) {
   if (view === 'rivers' || view === 'tides') return <WaterStations view={view} />;
+  if (view === 'cameras') return <Cameras />;
   if (view === 'all') return <AllStations />;
   let report: Awaited<ReturnType<typeof loadWeatherExtremes>> | null = null;
   let error: string | null = null;
@@ -114,13 +117,27 @@ async function AllStations() {
     loadFailed('stations', err, 'The weather stations did not load.');
   }
   const { rows: rivers } = await loadRivers();
-  const all = [...weather, ...rivers.map(riverToAll), ...tideStationRows().map(tideToAll)];
+  const cameras = cameraStationRows(standaloneWebcams(), webcamPagePath);
+  const all = [...weather, ...rivers.map(riverToAll), ...tideStationRows().map(tideToAll), ...cameras.map(cameraToAll)];
   return (
     <Card title={`All stations (${all.length})`}>
       <p className="text-xs text-ink-2">
         Every measuring station on one list, with only what they all have. Pick a kind above for its own columns.
       </p>
       <AllStationsTable rows={all} />
+    </Card>
+  );
+}
+
+function Cameras() {
+  const rows = cameraStationRows(standaloneWebcams(), webcamPagePath);
+  return (
+    <Card title={`Cameras (${rows.length})`}>
+      <p className="text-xs text-ink-2">
+        Cameras with no weather station of their own. Each is named for what it shows and who runs it. A camera mounted at a weather station
+        (the four New York Mesonet site cameras) is on that station&rsquo;s row in Weather.
+      </p>
+      <CameraStationsTable rows={rows} />
     </Card>
   );
 }

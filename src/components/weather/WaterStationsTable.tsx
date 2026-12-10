@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { LiveAge } from '@/components/weather/LiveAge';
-import type { AllStationRow, RiverStationRow, TideStationRow } from '@/lib/mountain-weather/water-stations';
+import type { AllStationRow, CameraStationRow, RiverStationRow, TideStationRow } from '@/lib/mountain-weather/water-stations';
 
 const right = { align: 'right' as const };
 const dash = (value: string | null) => <span className="whitespace-nowrap">{value ?? '—'}</span>;
@@ -105,6 +105,33 @@ export function AllStationsTable({ rows }: { rows: AllStationRow[] }) {
         { id: 'where', label: 'Where', value: (r) => r.where },
         { id: 'kind', label: 'Kind', value: (r) => r.kind },
       ]}
+    />
+  );
+}
+
+const cameraColumns: DataColumn<CameraStationRow>[] = [
+  {
+    id: 'station', header: 'Camera', sticky: true, sortValue: (r) => r.name,
+    cell: (r) => nameCell(r, `${r.state}${r.elevationFt != null ? ` · ${r.elevationFt.toLocaleString('en-US')} ft` : ''}`),
+  },
+  { id: 'shows', header: 'Shows', sortValue: (r) => (r.manual ? 1 : 0), cell: (r) => <span className="whitespace-nowrap">{r.manual ? 'Snow stake photo' : 'Live view'}</span> },
+  {
+    id: 'source', header: 'Operator', sortValue: (r) => r.operator,
+    cell: (r) => sourceCell(r.operator, r.viewUrl, `${r.operator}${r.hostCredit ? ` · ${r.hostCredit}` : ''}`),
+  },
+];
+
+export function CameraStationsTable({ rows }: { rows: CameraStationRow[] }) {
+  return (
+    <BrowseTable
+      rows={rows}
+      columns={cameraColumns}
+      rowKey={(r) => r.id}
+      empty="No cameras."
+      defaultSort={{ id: 'station', dir: 'asc' }}
+      placeholder="Camera, mountain or state"
+      searchText={(r) => `${r.name} ${r.state} ${r.operator}`}
+      facets={[{ id: 'state', label: 'State', value: (r) => r.state }]}
     />
   );
 }

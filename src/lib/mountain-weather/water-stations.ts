@@ -3,9 +3,9 @@ import { plainWaterName, type GaugeView } from '@/lib/fishing/readings';
 import type { StationWhere } from './station-kinds';
 
 /** Which list the Stations page shows. */
-export type StationsView = 'weather' | 'rivers' | 'tides' | 'all';
+export type StationsView = 'weather' | 'rivers' | 'tides' | 'cameras' | 'all';
 
-export const STATIONS_VIEWS: StationsView[] = ['weather', 'rivers', 'tides', 'all'];
+export const STATIONS_VIEWS: StationsView[] = ['weather', 'rivers', 'tides', 'cameras', 'all'];
 
 export function parseStationsView(value: string | string[] | undefined): StationsView {
   const first = Array.isArray(value) ? value[0] : value;
@@ -131,5 +131,52 @@ export function tideToAll(row: TideStationRow): AllStationRow {
     href: row.href,
     sourceLabel: 'NOAA',
     sourceHref: row.sourceHref,
+  };
+}
+
+/** A camera with no station of its own. A camera mounted at a station is shown on that station's row instead. */
+export type CameraStationRow = {
+  id: string;
+  name: string;
+  state: string;
+  elevationFt: number | null;
+  operator: string;
+  hostCredit: string | null;
+  manual: boolean;
+  href: string;
+  viewUrl: string;
+};
+
+export function cameraStationRows(
+  cams: Array<{ id: string; name: string; state: string; elevationFt: number | null; operator: string; hostCredit: string | null; kind: 'measured' | 'manual'; viewUrl: string }>,
+  pagePath: (id: string) => string,
+): CameraStationRow[] {
+  return cams
+    .map((cam) => ({
+      id: cam.id,
+      name: cam.name,
+      state: cam.state,
+      elevationFt: cam.elevationFt,
+      operator: cam.operator,
+      hostCredit: cam.hostCredit,
+      manual: cam.kind === 'manual',
+      href: pagePath(cam.id),
+      viewUrl: cam.viewUrl,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function cameraToAll(row: CameraStationRow): AllStationRow {
+  return {
+    key: `camera-${row.id}`,
+    name: row.name,
+    kind: 'Camera',
+    where: 'Land',
+    main: row.manual ? 'Snow stake photo' : 'Live view',
+    ageMinutes: null,
+    observedAt: null,
+    href: row.href,
+    sourceLabel: row.operator,
+    sourceHref: row.viewUrl,
   };
 }
