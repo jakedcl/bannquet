@@ -6,7 +6,7 @@ import { filterPlaces, MAIN_PLACE_IDS, sortPlaces, windMph, type PlaceBrowseRow 
 function row(id: string, over: Partial<PlaceBrowseRow> = {}): PlaceBrowseRow {
   return {
     id, name: id, href: `/${id}`, state: 'ny', stateName: 'New York', sectionTitle: 'Section',
-    elevationFt: 1000, isBase: false, lat: 44, lng: -74, tempF: 30, wind: null, ...over,
+    elevationFt: 1000, isBase: false, lat: 44, lng: -74, tempF: 30, wind: null, lists: [], peakHref: null, hasForecast: true, ...over,
   };
 }
 
@@ -31,4 +31,9 @@ test('browsing shows only main places; a search or state shows more', () => {
   assert.deepEqual(filterPlaces(rows, { query: '', state: 'all' }).map((r) => r.id), [MAIN_PLACE_IDS[0]]);
   assert.equal(filterPlaces(rows, { query: 'ba', state: 'all' }).length, 1);
   assert.equal(filterPlaces(rows, { query: '', state: 'ny' }).length, 2);
+});
+
+test('search finds a mountain by its list name', () => {
+  const rows = [row('a', { lists: ['NH 48'] }), row('b')];
+  assert.deepEqual(filterPlaces(rows, { query: 'nh 48', state: 'all' }).map((r) => r.id), ['a']);
 });

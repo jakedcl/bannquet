@@ -1,0 +1,117 @@
+{
+  "note": "Which list peak is the same mountain as a weather place. A mountain on both lists is one row; the list's elevation is the official one. Neighbors that are separate mountains (Gray, Iroquois, Wright, Porter, Rocky Peak Ridge, Lone, East Osceola, Lincoln, Madison) are NOT paired.",
+  "pairs": [
+    {
+      "peak": "adk46_algonquin_peak",
+      "place": "algonquin-peak"
+    },
+    {
+      "peak": "adk46_cascade",
+      "place": "cascade-mountain"
+    },
+    {
+      "peak": "adk46_dix",
+      "place": "dix-mountain"
+    },
+    {
+      "peak": "adk46_giant",
+      "place": "giant-mountain"
+    },
+    {
+      "peak": "adk46_colden",
+      "place": "mount-colden"
+    },
+    {
+      "peak": "adk46_colvin",
+      "place": "mount-colvin"
+    },
+    {
+      "peak": "adk46_marcy",
+      "place": "mount-marcy"
+    },
+    {
+      "peak": "adk46_santanoni_peak",
+      "place": "santanoni-peak"
+    },
+    {
+      "peak": "adk46_whiteface",
+      "place": "whiteface-mountain"
+    },
+    {
+      "peak": "cat3500_balsam_lake",
+      "place": "balsam-lake-mountain"
+    },
+    {
+      "peak": "cat3500_hunter",
+      "place": "hunter-mountain"
+    },
+    {
+      "peak": "cat3500_panther",
+      "place": "panther-mountain"
+    },
+    {
+      "peak": "cat3500_peekamoose",
+      "place": "peekamoose-mountain"
+    },
+    {
+      "peak": "cat3500_slide",
+      "place": "slide-mountain"
+    },
+    {
+      "peak": "cat3500_windham",
+      "place": "windham-high-peak"
+    },
+    {
+      "peak": "me4000_bigelow_west",
+      "place": "bigelow"
+    },
+    {
+      "peak": "me4000_katahdin_baxter",
+      "place": "katahdin"
+    },
+    {
+      "peak": "me4000_sugarloaf",
+      "place": "sugarloaf-mountain"
+    },
+    {
+      "peak": "nh48_cannon",
+      "place": "cannon-mountain"
+    },
+    {
+      "peak": "nh48_adams",
+      "place": "mount-adams"
+    },
+    {
+      "peak": "nh48_lafayette",
+      "place": "mount-lafayette"
+    },
+    {
+      "peak": "nh48_moosilauke",
+      "place": "mount-moosilauke"
+    },
+    {
+      "peak": "nh48_osceola",
+      "place": "mount-osceola"
+    },
+    {
+      "peak": "nh48_washington",
+      "place": "mount-washington"
+    },
+    {
+      "peak": "vt4000_camels_hump",
+      "place": "camels-hump"
+    },
+    {
+      "peak": "vt4000_ellen",
+      "place": "mount-ellen"
+    },
+    {
+      "peak": "vt4000_killington",
+      "place": "killington-peak"
+    },
+    {
+      "peak": "vt4000_mansfield",
+      "place": "mount-mansfield"
+    }
+  ]
+}

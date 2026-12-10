@@ -15,6 +15,12 @@ export type PlaceBrowseRow = {
   lng: number;
   tempF: number | null;
   wind: string | null;
+  /** Peak-list short names, e.g. "NH 48". */
+  lists: string[];
+  /** The mountain's peak-list page, shown as a child link. Null when it is on no list. */
+  peakHref: string | null;
+  /** False for a list-only mountain: it has no weather page yet, so its row links to the peak page. */
+  hasForecast: boolean;
 };
 
 export const MAIN_PLACE_IDS: readonly string[] = mainPlaces.ids;
@@ -53,7 +59,7 @@ export function filterPlaces(rows: PlaceBrowseRow[], opts: { query: string; stat
     if (browsing) return MAIN_PLACE_IDS.includes(r.id);
     if (opts.state !== 'all' && r.state !== opts.state) return false;
     if (!q) return true;
-    return `${r.name} ${r.sectionTitle} ${r.stateName}`.toLowerCase().includes(q);
+    return `${r.name} ${r.sectionTitle} ${r.stateName} ${r.lists.join(' ')}`.toLowerCase().includes(q);
   });
 }
 
