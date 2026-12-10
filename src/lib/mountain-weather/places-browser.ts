@@ -1,0 +1,62 @@
+import mainPlaces from '../../../config/mountain-weather/main-places.json';
+
+export type PlacesSort = 'elevation' | 'name' | 'warmest' | 'windiest';
+
+export type PlaceBrowseRow = {
+  id: string;
+  name: string;
+  href: string;
+  state: string;
+  stateName: string;
+  sectionTitle: string;
+  elevationFt: number | null;
+  isBase: boolean;
+  lat: number;
+  lng: number;
+  tempF: number | null;
+  wind: string | null;
+};
+
+export const MAIN_PLACE_IDS: readonly string[] = mainPlaces.ids;
+
+/** Highest mph in a wind label such as "NW 20 G 35 mph"; null when there is none. */
+export function windMph(wind: string | null): number | null {
+  if (!wind) return null;
+  const nums = wind.match(/\d+/g);
+  return nums ? Math.max(...nums.map(Number)) : null;
+}
+
+function desc(a: number | null, b: number | null): number {
+  // Missing values sort last.
+  if (a == null && b == null) return 0;
+  if (a == null) return 1;
+  if (b == null) return -1;
+  return b - a;
+}
+
+export function sortPlaces(rows: PlaceBrowseRow[], sort: PlacesSort): PlaceBrowseRow[] {
+  const copy = rows.slice();
+  const byName = (a: PlaceBrowseRow, b: PlaceBrowseRow) => a.name.localeCompare(b.name);
+  switch (sort) {
+    case 'name': return copy.sort(byName);
+    case 'warmest': return copy.sort((a, b) => desc(a.tempF, b.tempF) || byName(a, b));
+    case 'windiest': return copy.sort((a, b) => desc(windMph(a.wind), windMph(b.wind)) || byName(a, b));
+    default: return copy.sort((a, b) => desc(a.elevationFt, b.elevationFt) || byName(a, b));
+  }
+}
+
+/** With no search and no state picked, only the main mountains show; bases only appear in search or a state. */
+export function filterPlaces(rows: PlaceBrowseRow[], opts: { query: string; state: string }): PlaceBrowseRow[] {
+  const q = opts.query.trim().toLowerCase();
+  const browsing = !q && opts.state === 'all';
+  return rows.filter((r) => {
+    if (browsing) return MAIN_PLACE_IDS.includes(r.id);
+    if (opts.state !== 'all' && r.state !== opts.state) return false;
+    if (!q) return true;
+    return `${r.name} ${r.sectionTitle} ${r.stateName}`.toLowerCase().includes(q);
+  });
+}
+
+export function isBrowsing(opts: { query: string; state: string }): boolean {
+  return !opts.query.trim() && opts.state === 'all';
+}

@@ -1,0 +1,13 @@
+{
+  "note": "The mountains shown first on /weather/places. Everything else is found with search or a region. Ids are place ids from places.json.",
+  "ids": [
+    "mount-marcy",
+    "whiteface-mountain",
+    "slide-mountain",
+    "mount-mansfield",
+    "killington-peak",
+    "mount-washington",
+    "mount-lafayette",
+    "katahdin"
+  ]
+}

@@ -90,3 +90,5 @@ Added so old links and habits keep working while the site structure changes. Whe
 - Mountain weather "M17" history item (Jake tracks it separately).
 - Fishing "Local weather" by a gauge, from the nearest real station (see `stations-decisions.md`).
 - Webcams on the floating map preview. (The weather map already has Stations, by type, and Webcams in its legend.)
+
+- Places list redesigned (2026-12-10): 8 main mountains first (`config/mountain-weather/main-places.json`), search across all 72, state chips, sort, map icon per row. Still to add: alert chips and challenge-list tags (the latter needs the mountains and peaks merge).
