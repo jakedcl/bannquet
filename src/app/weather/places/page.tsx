@@ -7,6 +7,8 @@ import { MOUNTAIN_STATES } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import type { PlaceBrowseRow } from '@/lib/mountain-weather/places-browser';
 import { placesMapPins } from '@/lib/mountain-weather/places-map-pins';
+import { alertChipAt } from '@/lib/mountain-weather/place-alerts';
+import { readNwsAlertsActiveNe } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { buildMountains } from '@/lib/mountains';
 import { loadPlacesDirectory } from '@/lib/weather-hub';
 
@@ -17,7 +19,8 @@ export const dynamic = 'force-dynamic';
 export default async function WeatherPlacesPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const rawView = (await searchParams).view;
   const view = (Array.isArray(rawView) ? rawView[0] : rawView) === 'map' ? 'map' : 'list';
-  const states = await loadPlacesDirectory();
+  const [states, alertsRead] = await Promise.all([loadPlacesDirectory(), readNwsAlertsActiveNe()]);
+  const alertFeatures = alertsRead.status === 'ok' && alertsRead.data ? alertsRead.data.mapGeoJson.features : [];
   const now = new Map(states.flatMap((st) => st.sections.flatMap((sec) => sec.places.map((p) => [p.href, p] as const))));
   const rows: PlaceBrowseRow[] = buildMountains().map((m) => {
     const href = m.place ? mountainWeatherPath(m.place.state, m.place.sectionId, m.place.id) : `/peaks/${m.peaks[0].slug}`;
@@ -37,6 +40,7 @@ export default async function WeatherPlacesPage({ searchParams }: { searchParams
       wind: live?.wind ?? null,
       lists: m.peaks.map((peak) => peak.listShort),
       peakHref: m.peaks.length > 0 ? `/peaks/${m.peaks[0].slug}` : null,
+      alert: m.place ? alertChipAt(alertFeatures, m.lat, m.lng) : null,
       hasForecast: m.place != null,
     };
   });

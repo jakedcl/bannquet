@@ -19,6 +19,8 @@ export type PlaceBrowseRow = {
   lists: string[];
   /** The mountain's peak-list page, shown as a child link. Null when it is on no list. */
   peakHref: string | null;
+  /** The most serious active NWS alert over the mountain's point, if any. */
+  alert?: { event: string; more: number } | null;
   /** False for a list-only mountain: it has no weather page yet, so its row links to the peak page. */
   hasForecast: boolean;
 };
