@@ -76,7 +76,7 @@ export function WeatherSourcesPanel() {
         defaultOpen={false}
       >
         <p className="text-caption text-ink-2">
-          See also the <Link href="/weather/webcams" className="font-bold underline">webcam index</Link>.
+          See also the <Link href="/weather/stations?kind=cameras" className="font-bold underline">webcam index</Link>.
         </p>
         <ul className="ui-list mt-2">
           {webcams.map((row) => (

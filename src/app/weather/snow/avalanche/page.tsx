@@ -41,8 +41,8 @@ export default async function AvalancheHubPage() {
         </Card>
         <Card title="On a place page" padded={false}>
           <ListGroup bare>
-            <ListRow href="/weather/new-hampshire/presidential-range/mount-washington?tab=snow" title="Mount Washington" subtitle="Snow tab" />
-            <ListRow href="/weather/new-york/adirondack-high-peaks/mount-marcy?tab=snow" title="Mount Marcy" subtitle="Snow tab" />
+            <ListRow href="/weather/new-hampshire/presidential-range/mount-washington?tab=now#snow" title="Mount Washington" subtitle="Now tab, snow" />
+            <ListRow href="/weather/new-york/adirondack-high-peaks/mount-marcy?tab=now#snow" title="Mount Marcy" subtitle="Now tab, snow" />
           </ListGroup>
         </Card>
       </div>

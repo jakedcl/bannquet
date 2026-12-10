@@ -5,6 +5,7 @@ import {
   webcamOperatorUrls,
   webcams,
   webcamsForPlace,
+  stationCameraGroups,
   webcamsForStation,
   webcamPagePath,
   webcamMayHaveStillImage,
@@ -116,4 +117,18 @@ test('iframe, link, and timelapse cameras without a verified still have no still
     assert.equal(webcamMayHaveStillImage(webcam), false);
     assert.equal(await webcamStillImageUrl(webcam), null);
   }
+});
+
+test('station pages only call a camera a site camera when it is the station\'s own Mesonet camera', () => {
+  // Mesonet site cameras are mounted at their Mesonet station.
+  for (const stid of ['WFMB', 'NEWC', 'LKPL', 'TUPP']) {
+    const groups = stationCameraGroups(stid);
+    assert.deepEqual(groups.map((g) => g.title), ['Camera'], stid);
+    assert.equal(groups[0].webcams[0].sourceId, `nysm-cam:${stid}`);
+  }
+  // Everything else tied to a station is a view from nearby.
+  for (const stid of ['WFMS', 'SUMT', 'WILD', 'CANN', 'CRAN', 'BRWD', 'CWAU']) {
+    assert.deepEqual(stationCameraGroups(stid).map((g) => g.title), ['Nearby cameras'], stid);
+  }
+  assert.deepEqual(stationCameraGroups('NO-SUCH-STATION'), []);
 });

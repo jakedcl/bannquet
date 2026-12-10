@@ -15,6 +15,45 @@ export function webcamsForStation(stationId: string): WebcamDef[] {
   return webcams().filter((w) => w.stationIds.some((id) => id.toUpperCase() === key));
 }
 
+/**
+ * True when this is the station's own site camera: a NYS Mesonet camera is mounted at its Mesonet station, and its
+ * sourceId names that station. Every other camera tied to a station is a view from nearby (a summit, a ski area,
+ * a railway stop), so station pages call those "Nearby cameras", not cameras at the station.
+ */
+export function webcamIsStationSiteCamera(webcam: WebcamDef, stationId: string): boolean {
+  const camStation = parseNysmCamSourceId(webcam.sourceId);
+  return camStation != null && camStation.toUpperCase() === stationId.toUpperCase();
+}
+
+/**
+ * Station id (upper case) to the camera mounted at that station. Those cameras are shown inside their station's row,
+ * so the Cameras list leaves them out and each camera appears once.
+ */
+export function siteCamerasByStation(): Record<string, { id: string; name: string }> {
+  const out: Record<string, { id: string; name: string }> = {};
+  for (const webcam of webcams()) {
+    const station = parseNysmCamSourceId(webcam.sourceId);
+    if (station) out[station.toUpperCase()] = { id: webcam.id, name: webcam.name };
+  }
+  return out;
+}
+
+/** Cameras that are their own row in the Stations list: every camera except a station's own site camera. */
+export function standaloneWebcams(): WebcamDef[] {
+  return webcams().filter((webcam) => parseNysmCamSourceId(webcam.sourceId) == null);
+}
+
+/** Station-page camera cards: the station's own site cameras first, then the nearby ones, each with an honest heading. */
+export function stationCameraGroups(stationId: string): Array<{ title: string; webcams: WebcamDef[] }> {
+  const all = webcamsForStation(stationId);
+  const site = all.filter((webcam) => webcamIsStationSiteCamera(webcam, stationId));
+  const nearby = all.filter((webcam) => !webcamIsStationSiteCamera(webcam, stationId));
+  const groups: Array<{ title: string; webcams: WebcamDef[] }> = [];
+  if (site.length > 0) groups.push({ title: site.length === 1 ? 'Camera' : 'Cameras', webcams: site });
+  if (nearby.length > 0) groups.push({ title: 'Nearby cameras', webcams: nearby });
+  return groups;
+}
+
 export function webcamPagePath(id: string): string {
   return `/weather/webcams/${encodeURIComponent(id)}`;
 }

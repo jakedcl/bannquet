@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { ExtremesReport } from '@/components/weather/ExtremesReport';
 import { StationsTable } from '@/components/weather/StationsTable';
 import { EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
+import { stationLocation } from '@/lib/mountain-weather/station-locations';
+import { siteCamerasByStation } from '@/lib/mountain-weather/webcams';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
@@ -11,11 +13,21 @@ import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { MWO_MESONET_PAGE } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import { NYS_MESONET_PAGE } from '@/lib/mountain-weather/readers/nys-mesonet';
 
+/** Where each shown station is, from the station-locations files (each as its operator publishes it). */
+function stationSpots(stations: ExtremeReport['stations']): Record<string, { lat: number; lng: number }> {
+  const out: Record<string, { lat: number; lng: number }> = {};
+  for (const station of stations) {
+    const spot = stationLocation(station.stationId);
+    if (spot) out[station.stationId] = { lat: spot.lat, lng: spot.lon };
+  }
+  return out;
+}
+
 function upperFirst(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function StationsReport({ report }: { report: ExtremeReport }) {
+export function StationsReport({ report, initialKind }: { report: ExtremeReport; initialKind?: string }) {
   const unavailable = report.unavailable ?? [];
   const hasMesonet = report.stations.some((station) => station.source === 'MWO');
   const hasNysMesonet = report.stations.some((station) => station.source === 'NYSM');
@@ -35,7 +47,7 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
       <ExtremesReport report={report} compact />
 
       <p className="text-sm text-ink-2">
-        Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Type says
+        Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Kind says
         where a station is: on a summit, on a mountainside below the top, at an airport, beside a state road (Road: a VTrans, NHDOT or MaineDOT road weather station), or in a town or valley (called
         &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is older than that source’s usual update interval.
         {savedCount > 0
@@ -48,10 +60,10 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
       ) : (
         <Card title={`All stations (${report.stations.length})`}>
           <p className="text-xs text-ink-2">
-            Sorted by elevation. Click a station for everything its source reports; the Source column links to the source itself. Filter by type to see just the
+            Sorted by elevation. Click a station for everything its source reports; the Source column links to the source itself. Filter by kind, or by Where (land, water or both), to see just the
             summits, the mountainside stations, or the towns and valleys.
           </p>
-          <StationsTable stations={report.stations} />
+          <StationsTable stations={report.stations} siteCameras={siteCamerasByStation()} spots={stationSpots(report.stations)} initialKind={initialKind} />
         </Card>
       )}
 
@@ -122,10 +134,10 @@ export function StationsReport({ report }: { report: ExtremeReport }) {
             <>
               Killington temperatures are read from the resort&apos;s mountain report page and carry no time stamp, so they never count in the numbers above.{' '}
               Snow stake cameras are on the{' '}
-              <Link href="/weather/webcams" className="font-bold underline">
-                Webcams
+              <Link href="/weather/stations?kind=cameras" className="font-bold underline">
+                Cameras
               </Link>{' '}
-              page, not Stations.
+              list, not Weather.
             </>
           ) : (
             ''

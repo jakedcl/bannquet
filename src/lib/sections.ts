@@ -81,7 +81,7 @@ export const WEATHER_STATE_LINKS: NavLink[] = REGION_OPTIONS.map((option) => ({
 export const WEATHER_LINKS: NavLink[] = [
   { href: '/weather/places', label: 'Places' },
   { href: '/weather/stations', label: 'Stations' },
-  { href: '/weather/webcams', label: 'Webcams' },
+  { href: '/weather/stations?kind=cameras', label: 'Webcams' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...WEATHER_STATE_LINKS,
@@ -92,7 +92,7 @@ export const WEATHER_MENU_LINKS: NavLink[] = [
   { href: '/weather', label: 'Weather' },
   { href: '/weather/places', label: 'Places' },
   { href: '/weather/stations', label: 'Stations' },
-  { href: '/weather/webcams', label: 'Webcams' },
+  { href: '/weather/stations?kind=cameras', label: 'Webcams' },
   { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   ...WEATHER_STATE_LINKS,
@@ -172,7 +172,7 @@ export const MENU_SECTIONS: MenuSection[] = [
     links: [
       { href: '/weather/places', label: 'Places' },
       { href: '/weather/stations', label: 'Stations' },
-      { href: '/weather/webcams', label: 'Webcams' },
+      { href: '/weather/stations?kind=cameras', label: 'Webcams' },
           { href: '/weather/forecast', label: 'Forecasts' },
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/snow', label: 'Snow' },
@@ -397,21 +397,11 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
 
   if (/^\/weather\/webcams\/[^/]+$/.test(pathname)) {
     return {
-      parentHref: '/weather/webcams',
+      parentHref: '/weather/stations?kind=cameras',
       crumbs: [
         { href: '/weather', label: 'Weather' },
-        { href: '/weather/webcams', label: 'Webcams' },
+        { href: '/weather/stations?kind=cameras', label: 'Webcams' },
         { href: pathname, label: decodeURIComponent(pathname.split('/').pop() ?? 'Webcam') },
-      ],
-    };
-  }
-
-  if (pathname === '/weather/webcams') {
-    return {
-      parentHref: '/weather',
-      crumbs: [
-        { href: '/weather', label: 'Weather' },
-        { href: '/weather/webcams', label: 'Webcams' },
       ],
     };
   }

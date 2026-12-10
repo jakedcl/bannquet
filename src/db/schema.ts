@@ -37,7 +37,6 @@ const createdAt = timestamp('created_at', { withTimezone: true }).defaultNow().n
 export const userRoleEnum = pgEnum('user_role', ['member', 'admin', 'pending']);
 export const activityEnum = pgEnum('activity', ACTIVITIES);
 export const pinKindEnum = pgEnum('pin_kind', [
-  'summit',
   'trailhead',
   'camp',
   'water',

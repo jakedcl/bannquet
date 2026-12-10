@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { EXTRA_COLUMNS, formatColumnValue, type ColumnId } from '@/lib/mountain-weather/station-columns';
@@ -9,6 +9,9 @@ import { elapsedText as elapsed, stationPagePath, stationSourceLink } from '@/li
 import { LiveAge } from '@/components/weather/LiveAge';
 import type { ExtremeStation } from '@/lib/weather-extremes';
 import { stationSearchText } from './station-search';
+import { MapSpotLink } from '@/components/map/MapSpotLink';
+import { spotMapFor } from '@/lib/maps/map-spot';
+import { stationKind, stationWhere } from '@/lib/mountain-weather/station-kinds';
 
 /** An old reading is shown, greyed out, so it is never mistaken for a current one. */
 function dim(row: ExtremeStation, content: ReactNode): ReactNode {
@@ -41,7 +44,10 @@ const plain = (row: ExtremeStation, value: number | null | undefined, key?: 'tem
 
 const right = { align: 'right' as const };
 
-const stationColumn: DataColumn<ExtremeStation> = {
+type SiteCameras = Record<string, { id: string; name: string }>;
+type Spots = Record<string, { lat: number; lng: number }>;
+
+const stationColumn = (siteCameras: SiteCameras, spots: Spots): DataColumn<ExtremeStation> => ({
   id: 'station',
   header: 'Station',
   sticky: true,
@@ -52,6 +58,7 @@ const stationColumn: DataColumn<ExtremeStation> = {
       <Link href={stationPagePath(row.stationId)} className={`font-bold underline ${row.stale ? 'text-ink-3' : ''}`}>
         {row.name}
       </Link>
+      <MapSpotLink map={spotMapFor(stationWhere(row))} lat={spots[row.stationId]?.lat} lng={spots[row.stationId]?.lng} label={row.name} className="ml-1.5" />
       <span className="block text-xs text-ink-2">
         {row.state} · {row.stationId}
       </span>
@@ -69,6 +76,11 @@ const stationColumn: DataColumn<ExtremeStation> = {
           The source&rsquo;s quality control doubts the {row.unverified.map((k) => UNVERIFIED_NAMES[k]).join(' and ')}; it is not in the headline numbers.
         </span>
       ) : null}
+      {siteCameras[row.stationId.toUpperCase()] ? (
+        <Link href={`/weather/webcams/${encodeURIComponent(siteCameras[row.stationId.toUpperCase()].id)}`} className="block text-xs font-bold underline">
+          Camera at this station
+        </Link>
+      ) : null}
       {row.observer ? (
         <span className="block text-xs text-ink-2">
           {row.ageMinutes == null ? 'Observer: no report yet, fills in when it reports' : 'Observer: a person reports once a day'}
@@ -78,16 +90,16 @@ const stationColumn: DataColumn<ExtremeStation> = {
       ) : null}
     </span>
   ),
-};
+});
 
 /** Who and where a station is, then its age; the measurements follow, most-reported first. */
-const leadingColumns: DataColumn<ExtremeStation>[] = [
-  stationColumn,
+const leadingColumns = (siteCameras: SiteCameras, spots: Spots): DataColumn<ExtremeStation>[] => [
+  stationColumn(siteCameras, spots),
   {
     id: 'type',
-    header: 'Type',
+    header: 'Kind',
     sortValue: (row) => TYPE_ORDER[row.tag] ?? 9,
-    cell: (row) => <span className="whitespace-nowrap">{row.tag}</span>,
+    cell: (row) => <span className="whitespace-nowrap">{stationKind(row)}</span>,
   },
   {
     id: 'source',
@@ -219,13 +231,14 @@ const MEASUREMENT_ORDER: Array<keyof typeof OWN | ColumnId> = [
   'pressureSeaLevel', 'precipHour',
 ];
 
-const columns: DataColumn<ExtremeStation>[] = [
-  ...leadingColumns,
+const columnsFor = (siteCameras: SiteCameras, spots: Spots): DataColumn<ExtremeStation>[] => [
+  ...leadingColumns(siteCameras, spots),
   ...MEASUREMENT_ORDER.map((id) => OWN[id as string] ?? extra(id as ColumnId)),
 ];
 
 /** Every station in one list: search it, filter by type or state, sort any column. A column with nothing in it for the stations shown is hidden. */
-export function StationsTable({ stations }: { stations: ExtremeStation[] }) {
+export function StationsTable({ stations, siteCameras = {}, spots = {}, initialKind }: { stations: ExtremeStation[]; siteCameras?: SiteCameras; spots?: Spots; initialKind?: string }) {
+  const columns = useMemo(() => columnsFor(siteCameras, spots), [siteCameras, spots]);
   return (
     <BrowseTable
       rows={stations}
@@ -236,11 +249,13 @@ export function StationsTable({ stations }: { stations: ExtremeStation[] }) {
       placeholder="Station, town, state or ID"
       searchText={stationSearchText}
       facets={[
-        { id: 'type', label: 'Type', value: (row) => row.tag },
+        { id: 'where', label: 'Where', value: stationWhere },
+        { id: 'type', label: 'Kind', value: stationKind },
         { id: 'state', label: 'State', value: (row) => row.state },
         { id: 'source', label: 'Source', value: (row) => (isResortRun(row) ? 'Resort' : sourceOf(row).label) },
       ]}
       hideEmptyColumns
+      initialPicked={initialKind ? { type: initialKind } : undefined}
     />
   );
 }

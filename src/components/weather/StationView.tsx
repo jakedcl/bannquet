@@ -6,13 +6,16 @@ import { Tag } from '@/components/hub/Button';
 import { FIELD_GROUPS, type StationField } from '@/lib/mountain-weather/station-fields/types';
 import { staleAfterMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
 import { elapsedText, stationSourceLink } from '@/lib/mountain-weather/station-links';
+import { MapSpotLink } from '@/components/map/MapSpotLink';
+import { spotMapFor } from '@/lib/maps/map-spot';
+import { stationWhere } from '@/lib/mountain-weather/station-kinds';
 import { stationLocation, stationWithoutLocationReason } from '@/lib/mountain-weather/station-locations';
 import type { StationPageData } from '@/lib/mountain-weather/station-snapshot';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import { formatColumnValue, EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
 import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
-import { webcamsForStation, webcamPagePath, webcamStillImageUrls, type WebcamDef } from '@/lib/mountain-weather/webcams';
+import { stationCameraGroups, webcamPagePath, webcamStillImageUrls, type WebcamDef } from '@/lib/mountain-weather/webcams';
 
 function CameraThumb({ webcam, imageUrl }: { webcam: WebcamDef; imageUrl: string | null }) {
   return (
@@ -108,7 +111,7 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
     : entry.shareId
       ? `https://www.weatherlink.com/embeddablePage/show/${entry.shareId}/summary`
       : undefined;
-  const stationWebcams = webcamsForStation(entry.id);
+  const cameraGroups = stationCameraGroups(entry.id);
   const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl, state: entry.state });
   const location = stationLocation(entry.id);
   const noLocation = location ? null : stationWithoutLocationReason(entry.id);
@@ -124,6 +127,9 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
           <span>{entry.state}</span>
           {entry.elevationFt !== null ? <span>· {entry.elevationFt.toLocaleString('en-US')} ft</span> : null}
           <span>· {entry.id}</span>
+          {location ? (
+            <MapSpotLink map={spotMapFor(stationWhere(entry))} lat={location.lat} lng={location.lon} label={entry.name} className="ml-1" />
+          ) : null}
         </p>
         <p className="mt-2 text-sm">
           Source:{' '}
@@ -162,13 +168,13 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
 
       {entry.source === 'ASRC' && error ? <Notice>{ASRC_NOTE}</Notice> : null}
 
-      {stationWebcams.length > 0 ? (
-        <Card title="Cameras at this station">
-          <Suspense fallback={<CameraThumbRow webcams={stationWebcams} />}>
-            <StationCameraThumbs webcams={stationWebcams} />
+      {cameraGroups.map((group) => (
+        <Card key={group.title} title={group.title}>
+          <Suspense fallback={<CameraThumbRow webcams={group.webcams} />}>
+            <StationCameraThumbs webcams={group.webcams} />
           </Suspense>
           <ul className="divide-y divide-hairline text-sm">
-            {stationWebcams.map((webcam) => (
+            {group.webcams.map((webcam) => (
               <li key={webcam.id} className="py-2 first:pt-0 last:pb-0">
                 <p className="font-bold">
                   <a href={webcamPagePath(webcam.id)} className="underline">
@@ -184,7 +190,7 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
             ))}
           </ul>
         </Card>
-      ) : null}
+      ))}
 
       {parsed && age === null && !error && entry.source === 'RESORT' ? (
         <Notice>The resort does not say when this temperature was taken, so it is shown without an age and never counts in the live extremes.</Notice>

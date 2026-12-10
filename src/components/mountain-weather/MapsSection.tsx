@@ -39,6 +39,15 @@ export function MapsSection({ data, place }: MapsSectionProps) {
 
       <section className="space-y-3">
         <h3 className="text-sm font-bold uppercase tracking-wide">Sky now</h3>
+        {place ? (
+          <p className="text-sm text-ink-2">
+            These are the same maps as the{' '}
+            <Link href="/weather/radar" className="font-bold underline">
+              Radar page
+            </Link>
+            , with this place&apos;s nearest radar site.
+          </p>
+        ) : null}
         {place && data.radarSiteId ? (
           <p className="text-sm text-ink-2">
             Nearest radar: {radarSiteLabel(data.radarSiteId)} (WSR-88D) ·{' '}

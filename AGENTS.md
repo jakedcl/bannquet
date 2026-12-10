@@ -21,7 +21,7 @@ What is done, in progress, next and later, plus the decisions already made: see 
 - **Freshwater fishing dashboard** (`/fishing/freshwater`): shared row model in `src/lib/fishing/fishing-waters.ts`; each state PR adds a `*-waters.ts` loader that maps official GIS/board data into rows with `lat`/`lon` and stable ids. NY uses `ny-waters-dec.ts`; Vermont uses `vt-waters.ts` (same VT ANR layers as the map). No invented values; link-only where the source has no table. See `docs/fishing/DASHBOARDS.md`.
 
 ## Commands
-- `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm test` (tsx --test over every `src/**/*.test.ts` and `scripts/**/*.test.ts`, so new tests are picked up automatically; no network calls — tests that hit live servers are named `*.live.test.ts` and run by hand with `npm run test:live`), `npm run check:ui` (fails on raw colors in components), `npm run shots` (Playwright screenshots; see `docs/internal/ui-system.md`).
+- `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm test` (runs every `src/**/*.test.ts` and `scripts/**/*.test.ts` except `*.live.test.ts`, via `scripts/run-tests.mjs`, so new tests are picked up automatically; no network calls — tests that hit live servers are named `*.live.test.ts` and run by hand with `npm run test:live`), `npm run check:ui` (fails on raw colors in components), `npm run shots` (Playwright screenshots; see `docs/internal/ui-system.md`).
 - `npm run db:generate` (SQL from schema), `npm run db:status` (what is pending), `npm run db:migrate -- --yes` (apply pending; never on production `main`). Flow and CI: `docs/ci-and-migrations.md`.
 
 ## UI
