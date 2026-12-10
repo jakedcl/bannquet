@@ -12,6 +12,12 @@ import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { readOfficeBulletins } from '@/lib/mountain-weather/read-office-bulletins';
 import type { BulletinOffice } from '@/lib/mountain-weather/bulletin-types';
 import { loadAllPlaceForecasts } from '@/lib/weather-hub';
+import { SunMoonTable } from '@/components/weather/SunMoonTable';
+import { readUsnoRsttOneDay } from '@/lib/mountain-weather/readers/usno-rstt-oneday';
+import { USNO_API_TWILIGHT_NOTE, USNO_HORIZON_NOTE } from '@/lib/mountain-weather/read-place-sky';
+import { sunMoonFromDay, type SunMoonRow } from '@/lib/mountain-weather/sun-moon-rows';
+import { usnoEtDatesThrough } from '@/lib/mountain-weather/usno-dates';
+import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { loadFailed } from '@/lib/load-error';
 import { Switcher } from '@/components/hub/Switcher';
 import { SaltwaterStationsTable } from '@/components/fishing/SaltwaterStationsTable';
@@ -26,7 +32,7 @@ export const dynamic = 'force-dynamic';
 /** Forecast, not measurement: the NWS grid forecast for every place, and what each forecast office is saying. */
 export default async function ForecastPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const raw = (await searchParams).view;
-  const view = (Array.isArray(raw) ? raw[0] : raw) === 'tides' ? 'tides' : 'weather';
+  const view = (Array.isArray(raw) ? raw[0] : raw) === 'tides' ? 'tides' : (Array.isArray(raw) ? raw[0] : raw) === 'sun' ? 'sun' : 'weather';
   return (
     <PageWrapper>
       <HubPage title="Forecasts" width="4xl">
@@ -35,11 +41,16 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
           value={view}
           items={[
             { id: 'weather', label: 'Weather', href: '/weather/forecast' },
+            { id: 'sun', label: 'Sun and moon', href: '/weather/forecast?view=sun' },
             { id: 'tides', label: 'Tides', href: '/weather/forecast?view=tides' },
           ]}
           className="mb-4"
         />
-        {view === 'tides' ? (
+        {view === 'sun' ? (
+          <Suspense fallback={<WeatherLoading label="Sun and moon" />}>
+            <SunAndMoon />
+          </Suspense>
+        ) : view === 'tides' ? (
           <Card title="Tide tables">
             <p className="mb-3 text-sm text-ink-2">
               NOAA publishes predicted tides for every station below; each station&rsquo;s own page has its tide table and curve, labelled
@@ -47,7 +58,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
               <Link href="/weather/stations?kind=tides" className="font-bold underline">
                 Stations
               </Link>
-              . Sun and moon times for a place are on that place&rsquo;s Forecast tab.
+              .
             </p>
             <SaltwaterStationsTable total={COOPS_NE_TIDE_CATALOG.length} withGauge={WITH_GAUGE} />
           </Card>
@@ -73,6 +84,36 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
         )}
       </HubPage>
     </PageWrapper>
+  );
+}
+
+async function SunAndMoon() {
+  const places = allMountainPlaces().filter((place) => !place.isBase);
+  const today = usnoEtDatesThrough(new Date(), 1)[0];
+  const rows: SunMoonRow[] = [];
+  let next = 0;
+  async function worker() {
+    while (next < places.length) {
+      const place = places[next++];
+      const result = await readUsnoRsttOneDay(today, place.lat, place.lng);
+      if (result.status !== 'ok' || !result.data) continue;
+      rows.push(sunMoonFromDay({
+        id: place.id,
+        name: place.name,
+        href: mountainWeatherPath(place.state, place.sectionId, place.id),
+        state: place.state,
+        sectionTitle: place.sectionTitle,
+      }, result.data));
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return (
+    <Card title={`Sun and moon today (${rows.length} mountains)`} padded={false}>
+      <p className="border-b border-hairline bg-surface-cream px-3.5 py-2 text-caption text-ink-2">
+        {USNO_HORIZON_NOTE} {USNO_API_TWILIGHT_NOTE}
+      </p>
+      {rows.length === 0 ? <Notice>The Naval Observatory did not answer. Try again in a minute.</Notice> : <SunMoonTable rows={rows} />}
+    </Card>
   );
 }
 

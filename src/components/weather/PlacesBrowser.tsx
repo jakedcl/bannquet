@@ -85,6 +85,7 @@ export function PlacesBrowser({ rows, states }: { rows: PlaceBrowseRow[]; states
                   <div className="flex flex-wrap items-center gap-2">
                     <Link href={r.href} className="text-body font-bold text-ink no-underline">{r.name}</Link>
                     {r.isBase ? <Tag kind="gray">Base area</Tag> : null}
+                    {r.alert ? <Tag kind="warn">{r.alert.event}{r.alert.more > 0 ? ` +${r.alert.more}` : ''}</Tag> : null}
                     {r.lists.map((list) => <Tag key={list} kind="green">{list}</Tag>)}
                   </div>
                   <p className="text-meta text-ink-2">
