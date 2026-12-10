@@ -23,6 +23,7 @@ export function BrowseTable<T>({
   facets = [],
   collapsed = false,
   hideEmptyColumns = false,
+  initialPicked,
 }: {
   rows: T[];
   columns: DataColumn<T>[];
@@ -36,9 +37,11 @@ export function BrowseTable<T>({
   collapsed?: boolean;
   /** Hide a column (other than the sticky first one) when none of the rows shown has a value in it. */
   hideEmptyColumns?: boolean;
+  /** Filters already chosen when the table opens, by facet id (for a page that is a list pre-filtered, with a link to all of it). */
+  initialPicked?: Record<string, string>;
 }) {
   const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState<Record<string, string>>({});
+  const [picked, setPicked] = useState<Record<string, string>>(initialPicked ?? {});
 
   const groups = useMemo(() => facets.flatMap((facet) => {
     const ids = [...new Set(rows.map((row) => facet.value(row)).filter((id): id is string => Boolean(id)))].sort((a, b) => a.localeCompare(b));

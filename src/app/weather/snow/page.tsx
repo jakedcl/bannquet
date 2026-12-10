@@ -39,6 +39,11 @@ export default async function MountainSnowHubPage() {
           <ListGroup bare>
             <ListRow href="/weather/snow/avalanche" title="Avalanche" subtitle="Avalanche centers (MWAC, NYSAC) and NWS avalanche weather" />
             <ListRow
+              href="/weather/stations?kind=snow"
+              title="Snow stations"
+              subtitle="Every station that measures snow on the ground: NOHRSC, CoCoRaHS, NRCS and the Mansfield stake"
+            />
+            <ListRow
               href="/weather/new-york/adirondack-high-peaks/mount-marcy?tab=snow"
               title="Snow near a place"
               subtitle="Measured snow and storm reports are on each place's Snow tab, for example Mount Marcy"

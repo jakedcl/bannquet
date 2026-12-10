@@ -30,6 +30,7 @@ export default async function StationsPage({ searchParams }: { searchParams: Pro
           value={view}
           items={[
             { id: 'weather', label: 'Weather', href: '/weather/stations' },
+            { id: 'snow', label: 'Snow', href: '/weather/stations?kind=snow' },
             { id: 'rivers', label: 'Rivers', href: '/weather/stations?kind=rivers' },
             { id: 'tides', label: 'Tides', href: '/weather/stations?kind=tides' },
             { id: 'cameras', label: 'Cameras', href: '/weather/stations?kind=cameras' },
@@ -62,7 +63,7 @@ async function LiveStations({ view }: { view: StationsView }) {
       <p className="text-sm font-bold">{error ?? 'The stations did not load.'}</p>
     </Card>
   ) : (
-    <StationsReport report={report} />
+    <StationsReport report={report} initialKind={view === 'snow' ? 'Snow' : undefined} />
   );
 }
 

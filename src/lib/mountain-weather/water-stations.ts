@@ -3,9 +3,9 @@ import { plainWaterName, type GaugeView } from '@/lib/fishing/readings';
 import type { StationWhere } from './station-kinds';
 
 /** Which list the Stations page shows. */
-export type StationsView = 'weather' | 'rivers' | 'tides' | 'cameras' | 'all';
+export type StationsView = 'weather' | 'snow' | 'rivers' | 'tides' | 'cameras' | 'all';
 
-export const STATIONS_VIEWS: StationsView[] = ['weather', 'rivers', 'tides', 'cameras', 'all'];
+export const STATIONS_VIEWS: StationsView[] = ['weather', 'snow', 'rivers', 'tides', 'cameras', 'all'];
 
 export function parseStationsView(value: string | string[] | undefined): StationsView {
   const first = Array.isArray(value) ? value[0] : value;

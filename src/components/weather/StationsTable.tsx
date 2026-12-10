@@ -233,7 +233,7 @@ const columnsFor = (siteCameras: SiteCameras): DataColumn<ExtremeStation>[] => [
 ];
 
 /** Every station in one list: search it, filter by type or state, sort any column. A column with nothing in it for the stations shown is hidden. */
-export function StationsTable({ stations, siteCameras = {} }: { stations: ExtremeStation[]; siteCameras?: SiteCameras }) {
+export function StationsTable({ stations, siteCameras = {}, initialKind }: { stations: ExtremeStation[]; siteCameras?: SiteCameras; initialKind?: string }) {
   const columns = useMemo(() => columnsFor(siteCameras), [siteCameras]);
   return (
     <BrowseTable
@@ -251,6 +251,7 @@ export function StationsTable({ stations, siteCameras = {} }: { stations: Extrem
         { id: 'source', label: 'Source', value: (row) => (isResortRun(row) ? 'Resort' : sourceOf(row).label) },
       ]}
       hideEmptyColumns
+      initialPicked={initialKind ? { type: initialKind } : undefined}
     />
   );
 }
