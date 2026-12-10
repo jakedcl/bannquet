@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 import { openMapPopup } from '@/components/map/mount-popup';
-import { weatherPopupModel } from '@/lib/maps/objects/weather-popup';
+import { weatherAlertPopupModel, weatherPopupModel } from '@/lib/maps/objects/weather-popup';
+import type { MapPopupModel } from '@/lib/maps/popup-model';
 import {
   MAP_CENTER,
   NEUTRAL_PIN_COLOR,
@@ -110,7 +111,7 @@ function polygonCollection(objects: MapObject[], enabled: ReadonlySet<MapLegendG
     if (object.geometry.kind !== 'polygon') return [];
     return [{
       type: 'Feature' as const,
-      properties: { id: object.id, name: object.name, href: object.link },
+      properties: { id: object.id, name: object.name, href: object.link, source: object.source },
       geometry: { type: 'Polygon' as const, coordinates: object.geometry.coordinates },
     }];
   });
@@ -261,12 +262,17 @@ export function WeatherMapCanvas({
         });
       }
 
-      const showPopup = (feature: GeoJSON.Feature) => {
-        const props = feature.properties as Record<string, string>;
+      const showModel = (lngLat: { lng: number; lat: number }, model: MapPopupModel) => {
         popupRef.current?.remove();
+        popupRef.current = openMapPopup(map, lngLat, model);
+      };
+
+      map.on('click', 'wm-point', (event) => {
+        const feature = event.features?.[0];
+        if (!feature) return;
+        const props = feature.properties as Record<string, string>;
         const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
-        popupRef.current = openMapPopup(
-          map,
+        showModel(
           { lng, lat },
           weatherPopupModel({
             type: props.type ?? '',
@@ -278,13 +284,63 @@ export function WeatherMapCanvas({
             lng,
           }),
         );
-      };
-
-      map.on('click', 'wm-point', (event) => {
-        const feature = event.features?.[0];
-        if (!feature) return;
-        showPopup(feature as GeoJSON.Feature);
       });
+
+      // Shaded areas open the same popup card. A pin on top of an area wins, so one tap opens one popup.
+      const areaClick = (layer: string, build: (props: Record<string, string | null>, at: { lng: number; lat: number }) => MapPopupModel) => {
+        map.on('click', layer, (event) => {
+          const feature = event.features?.[0];
+          if (!feature) return;
+          if (map.queryRenderedFeatures(event.point, { layers: ['wm-point', 'wm-cluster'] }).length > 0) return;
+          const at = { lng: event.lngLat.lng, lat: event.lngLat.lat };
+          showModel(at, build((feature.properties ?? {}) as Record<string, string | null>, at));
+        });
+      };
+      areaClick('wm-avalanche-fill', (props, at) =>
+        weatherPopupModel({
+          type: 'weather-avalanche',
+          name: props.name ?? 'Avalanche zone',
+          href: props.href ?? null,
+          detail: null,
+          source: props.source ?? null,
+          ...at,
+        }),
+      );
+      areaClick('wm-alerts-fill', (props, at) =>
+        weatherAlertPopupModel({
+          event: props.event ?? 'Alert',
+          severity: props.severity ?? null,
+          headline: props.headline ?? null,
+          areaDesc: props.areaDesc ?? null,
+          effective: props.effective ?? props.onset ?? null,
+          expires: props.expires ?? props.ends ?? null,
+          ...at,
+        }),
+      );
+      areaClick('wm-zones-fill', (props, at) =>
+        weatherPopupModel({
+          type: 'weather-zone',
+          name: props.zoneId ? `Forecast zone ${props.zoneId}` : 'Forecast zone',
+          href: null,
+          detail: null,
+          source: 'NWS',
+          ...at,
+        }),
+      );
+      areaClick('wm-spc-fill', (props, at) =>
+        weatherPopupModel({
+          type: 'weather-spc',
+          name: props.LABEL2 ?? props.LABEL ?? 'Storm outlook',
+          href: null,
+          detail: null,
+          source: 'SPC',
+          ...at,
+        }),
+      );
+      for (const layer of ['wm-point', 'wm-cluster', 'wm-avalanche-fill', 'wm-alerts-fill', 'wm-zones-fill', 'wm-spc-fill']) {
+        map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
+        map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
+      }
       map.on('click', 'wm-cluster', (event) => {
         const feature = event.features?.[0];
         const clusterId = feature?.properties?.cluster_id;

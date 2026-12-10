@@ -1,11 +1,16 @@
+import { weatherLegendGroups, WEATHER_STATION_SUBGROUPS } from '@/lib/maps/objects/weather-legend';
 import {
-  defaultWeatherLegendEnabled,
-  weatherLegendGroups,
-} from '@/lib/maps/objects/weather-legend';
+  weatherEnabledFromControls,
+  WEATHER_AREA_IDS,
+  WEATHER_BACKGROUND_IDS,
+  WEATHER_POINT_IDS,
+  type WeatherControls,
+  type WeatherStationTypeId,
+} from '@/lib/maps/objects/weather-controls';
 import type { WeatherLegendLayerId } from '@/lib/maps/objects/weather';
-import type { MapLegendGroupId, MapLegendToggle, MapObject } from '@/lib/maps/objects/types';
+import type { MapLegendGroupId, MapObject } from '@/lib/maps/objects/types';
 import type { MapHubSearchGroup } from '@/lib/maps/map-hub-search';
-import type { MapLegendGroupSpec, MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
+import type { MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
 import { WEATHER_MAP_PIN_COLORS, WEATHER_MAP_OVERLAY_FILLS } from '@/lib/maps/objects/weather-map-paint';
 
 export const WEATHER_MAP_LEGEND_ID = 'weather';
@@ -17,13 +22,6 @@ export const WEATHER_IMAGERY_LEGEND: { id: MapLegendGroupId; label: string; grad
   { id: 'imagery:wpc-snow', label: 'WPC snowfall probability', gradient: ['#f8f4e8', '#9ab8d0', '#3a6a98', '#1a2858'] },
   { id: 'imagery:nohrsc', label: 'NOHRSC snow analysis', gradient: ['#e8f0f8', '#88b8d8', '#2a6a98', '#102848'] },
   { id: 'imagery:nerfc-snow', label: 'NERFC snow graphics', gradient: ['#f0e8f0', '#a898c8', '#5858a8', '#282868'] },
-];
-
-export const WEATHER_MAP_LEGEND_GROUP_SPECS: MapLegendGroupSpec[] = [
-  { id: 'points', label: 'Places & points', defaultOpen: true },
-  { id: 'stations', label: 'Stations', defaultOpen: true },
-  { id: 'overlays', label: 'Map overlays', defaultOpen: true },
-  { id: 'imagery', label: 'Radar & satellite imagery', defaultOpen: false },
 ];
 
 const RASTER_LAYER_IDS = new Set<string>([
@@ -43,24 +41,6 @@ const OVERLAY_FILL: Record<string, string> = {
   'forecast-zones': WEATHER_MAP_OVERLAY_FILLS.zones,
   'spc-outlook': WEATHER_MAP_OVERLAY_FILLS.spc,
 };
-
-function weatherLegendGroup(id: MapLegendGroupId): string {
-  if (id.startsWith('station:') || id === 'stations') return 'stations';
-  if (id.startsWith('imagery:')) return 'imagery';
-  if (
-    id === 'alerts'
-    || id === 'lsr-snow'
-    || id === 'air-quality'
-    || id === 'forecast-zones'
-    || id === 'spc-outlook'
-    || id === 'drought'
-    || id === 'observations'
-    || id === 'forecast'
-  ) {
-    return 'overlays';
-  }
-  return 'points';
-}
 
 export function weatherMapLegendSwatch(id: MapLegendGroupId): MapLegendSwatch {
   const imagery = WEATHER_IMAGERY_LEGEND.find((row) => row.id === id);
@@ -82,45 +62,47 @@ export function weatherMapLegendSwatch(id: MapLegendGroupId): MapLegendSwatch {
   return { kind: 'dot', color: '#444444' };
 }
 
-export function buildWeatherMapLegendRows(
-  toggles: readonly MapLegendToggle[],
-  loading: ReadonlySet<MapLegendGroupId>,
-  enabled: ReadonlySet<MapLegendGroupId>,
-): MapLegendRowBase[] {
-  const rows: MapLegendRowBase[] = toggles.map((toggle) => ({
-    id: toggle.id,
-    label: toggle.label,
-    swatch: weatherMapLegendSwatch(toggle.id),
-    count: toggle.count,
-    checked: toggle.enabled,
-    group: weatherLegendGroup(toggle.id),
-    loading: loading.has(toggle.id),
-  }));
+export type WeatherLegendRow = MapLegendRowBase<MapLegendSwatch>;
 
-  for (const imagery of WEATHER_IMAGERY_LEGEND) {
-    rows.push({
-      id: imagery.id,
-      label: imagery.label,
-      swatch: { kind: 'gradient', stops: imagery.gradient },
-      checked: enabled.has(imagery.id),
-      group: 'imagery',
-    });
-  }
+export type WeatherLegendSections = {
+  /** Points you tap, in the order shown. `stations` is one row. */
+  points: WeatherLegendRow[];
+  /** The six station types; the legend shows them under the stations row while it is on. */
+  stationTypes: WeatherLegendRow[];
+  /** The shaded areas to pick one from (the "none" choice is added by the screen). */
+  areas: WeatherLegendRow[];
+  /** The background pictures to pick one from. */
+  backgrounds: WeatherLegendRow[];
+};
 
-  return rows;
-}
+/** Background pictures have no object counts, so their names come from the imagery list. */
+const IMAGERY_LABEL = new Map(WEATHER_IMAGERY_LEGEND.map((row) => [row.id as string, row.label]));
 
-export function buildWeatherMapLegendRowsFromObjects(
+/** Rows for the three controls, with counts from the loaded objects and a loading flag per layer. */
+export function buildWeatherLegendSections(
   objects: MapObject[],
-  enabled: ReadonlySet<MapLegendGroupId>,
+  controls: WeatherControls,
   loading: ReadonlySet<MapLegendGroupId>,
-): MapLegendRowBase[] {
-  const toggles = weatherLegendGroups(objects, enabled);
-  return buildWeatherMapLegendRows(toggles, loading, enabled);
-}
-
-export function defaultWeatherMapLegendRows(objects: MapObject[]): MapLegendRowBase[] {
-  return buildWeatherMapLegendRowsFromObjects(objects, defaultWeatherLegendEnabled(objects), new Set());
+): WeatherLegendSections {
+  const enabled = weatherEnabledFromControls(controls);
+  const toggles = new Map(weatherLegendGroups(objects, enabled).map((toggle) => [toggle.id as string, toggle]));
+  const row = (id: string, checked: boolean): WeatherLegendRow => {
+    const toggle = toggles.get(id);
+    return {
+      id,
+      label: toggle?.label ?? IMAGERY_LABEL.get(id) ?? id,
+      swatch: weatherMapLegendSwatch(id),
+      count: toggle && toggle.count > 0 ? toggle.count : undefined,
+      checked,
+      loading: loading.has(id),
+    };
+  };
+  return {
+    points: WEATHER_POINT_IDS.map((id) => row(id, controls.points.has(id))),
+    stationTypes: WEATHER_STATION_SUBGROUPS.map((sub) => row(sub.id, controls.stationTypes.has(sub.id as WeatherStationTypeId))),
+    areas: WEATHER_AREA_IDS.map((id) => row(id, controls.area === id)),
+    backgrounds: WEATHER_BACKGROUND_IDS.map((id) => row(id, controls.background === id)),
+  };
 }
 
 export function weatherHubSearchGroupAllowed(
@@ -130,17 +112,6 @@ export function weatherHubSearchGroupAllowed(
   if (hubGroup === 'weather_place') return enabled.has('places') || enabled.has('forecast');
   if (hubGroup === 'weather_station') return enabled.has('stations') || enabled.has('observations');
   return enabled.has('webcams');
-}
-
-export function weatherLegendEnabledFromCheckedRowIds(
-  rows: readonly MapLegendRowBase[],
-  checked: ReadonlySet<string>,
-): Set<MapLegendGroupId> {
-  const enabled = new Set<MapLegendGroupId>();
-  for (const row of rows) {
-    if (checked.has(row.id)) enabled.add(row.id as MapLegendGroupId);
-  }
-  return enabled;
 }
 
 export type { WeatherLegendLayerId };
