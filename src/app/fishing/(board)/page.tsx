@@ -42,6 +42,16 @@ export default async function FishingPage({
               subtitle="Fishing spots with tides, water temperature, wind, marine forecast, and NY regs and eat-safe advice, plus every NOAA tide station"
             />
             <ListRow
+              href="/weather/stations?kind=rivers"
+              title="River and tide stations"
+              subtitle="Every USGS river gauge and NOAA tide station, in the Stations list (All shows every kind)"
+            />
+            <ListRow
+              href="/weather/alerts?where=water"
+              title="Water alerts"
+              subtitle="Marine, coastal and flood alerts, and fish consumption advisories"
+            />
+            <ListRow
               href="/map/fishing"
               title="Fishing map"
               subtitle="Official access, trout waters, stocking pins, gauges, and coastal layers in one map"
