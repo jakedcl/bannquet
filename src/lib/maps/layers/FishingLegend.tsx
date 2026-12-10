@@ -1,8 +1,7 @@
 'use client';
 
 import { useMediaQuery } from '@/lib/use-media-query';
-import { fishingLegendByGroup, type FishingLegendEntry } from './fishing-meta';
-import { FISHING_LEGEND_UI_ENTRIES } from './fishing-legend-controls';
+import { FISHING_LEGEND_ENTRIES, FISHING_LEGEND_ROWS, type FishingLegendEntry } from './fishing-meta';
 
 function Swatch({ entry }: { entry: FishingLegendEntry }) {
   if (entry.variant === 'fill') {
@@ -54,21 +53,17 @@ function Swatch({ entry }: { entry: FishingLegendEntry }) {
 
 function LegendList() {
   return (
-    <div aria-label="Fishing map legend" className="flex flex-col gap-2">
-      {fishingLegendByGroup(FISHING_LEGEND_UI_ENTRIES).map((group) => (
-        <section key={group.id} aria-label={group.label}>
-          <h3 className="mb-0.5 text-caption font-bold uppercase text-ink">{group.label}</h3>
-          <ul className="flex flex-col gap-1">
-            {group.entries.map((entry) => (
-              <li key={entry.id} className="flex items-center gap-2 text-caption leading-snug text-ink-2">
-                <Swatch entry={entry} />
-                <span>{entry.label}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <ul aria-label="Fishing map legend" className="flex flex-col gap-1">
+      {FISHING_LEGEND_ROWS.map((row) => {
+        const entry = FISHING_LEGEND_ENTRIES.find((candidate) => candidate.id === row.swatchEntryId);
+        return (
+          <li key={row.id} className="flex items-center gap-2 text-caption leading-snug text-ink-2">
+            {entry ? <Swatch entry={entry} /> : null}
+            <span>{row.label}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

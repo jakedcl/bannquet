@@ -1,6 +1,11 @@
-import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types';
+import type { FishingGisKind, FishingGisSourceId } from '@/lib/fishing/fishing-gis-types';
+import { FISHING_STATE_ATTRIBUTION } from '@/lib/fishing/fishing-gis-types';
 import { fishingGisBannquetLink } from '@/lib/fishing/fishing-gis-bannquet-link';
 import { fishingSourceMeta } from '@/lib/fishing/fishing-source-meta';
+import { zonedStamp } from '@/lib/fishing/clock';
+import { formatObservationAge } from '@/lib/mountain-weather/format-display';
+import type { MapPopupModel, PopupLink, PopupReading } from '@/lib/maps/popup-model';
+import { relatedLinks } from '@/lib/maps/related-links';
 
 export const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
   trout_stream: 'Trout stream',
@@ -39,85 +44,287 @@ export const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
 
 export const FISHING_PLANNING_DISCLAIMER = 'Planning use only. Do not trespass.';
 
-type Line = { text: string; className: string };
-
-export type FishingGisPopupModel = {
-  title: string;
-  lines: Line[];
-  link: { href: string; label: string } | null;
-  siteLink: { href: string; label: string } | null;
-  disclaimer: string;
+/**
+ * Who published a feature, short enough for the popup's kind line ("Wild trout water · PA Fish & Boat"). One legend
+ * row merges every state's layer, so each popup says which state or agency its feature came from.
+ */
+export const FISHING_SOURCE_SHORT: Record<FishingGisSourceId, string> = {
+  'ny-dec': 'NY DEC',
+  vt: 'VT ANR',
+  nh: 'NH Fish & Game',
+  ma: 'MassWildlife',
+  pa: 'PA Fish & Boat',
+  ct: 'CT DEEP',
+  nj: 'NJ Fish & Wildlife',
+  ri: 'RI DEM',
+  me: 'Maine IFW',
+  coops: 'NOAA CO-OPS',
+  'coops-harbor': 'NOAA CO-OPS',
+  'usgs-extra': 'USGS',
 };
+
+export type FishingPopupPoint = { lat: number; lng: number };
 
 function kindLabel(kind: string | undefined): string {
   if (!kind) return '';
   return GIS_KIND_LABELS[kind as FishingGisKind] ?? kind;
 }
 
-/** Plain-data popup content for a Fishing GIS feature, in the order the map shows it. */
+function sourceShort(source: string | undefined): string {
+  return FISHING_SOURCE_SHORT[(source ?? '') as FishingGisSourceId] ?? '';
+}
+
+function sourceAttribution(source: string | undefined): string {
+  return FISHING_STATE_ATTRIBUTION[(source ?? '') as FishingGisSourceId] ?? '';
+}
+
+/** When a NOAA "yyyy-mm-dd hh:mm" stamp or an ISO time was read, in milliseconds; null when it is neither. */
+export function fishingStampMs(raw: string | undefined | null): number | null {
+  const text = (raw ?? '').trim();
+  if (!text) return null;
+  try {
+    const ms = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}$/.test(text) ? zonedStamp(text) : Date.parse(text);
+    return Number.isFinite(ms) ? ms : null;
+  } catch {
+    return null;
+  }
+}
+
+function ageFrom(ms: number | null, now: number): string | null {
+  if (ms == null) return null;
+  return formatObservationAge(Math.max(0, Math.round((now - ms) / 60000)));
+}
+
+/**
+ * The loaders write a feature's readings into one `detail` string, lines joined with " · " (and some lines hold
+ * a " · " of their own). A piece starts a new line only when it begins like one of the known lines.
+ */
+const LINE_START =
+  /^(Next tide:|Tide table|No tide|No upcoming|Subordinate|Water temp|Tide predictions|Open NOAA|NOAA |Tide read|Wind \(|Air temp \(|Barometric|Observation time:|Observed |Predicted |Flow |USGS|No current|Harbor met|Water level read)/;
+
+export function splitFishingDetail(detail: string): string[] {
+  const lines: string[] = [];
+  for (const piece of detail.split(' · ')) {
+    if (lines.length === 0 || LINE_START.test(piece)) lines.push(piece);
+    else lines[lines.length - 1] += ` · ${piece}`;
+  }
+  return lines;
+}
+
+function takeLine(lines: string[], pattern: RegExp): { match: RegExpMatchArray | null; rest: string[] } {
+  const index = lines.findIndex((line) => pattern.test(line));
+  if (index < 0) return { match: null, rest: lines };
+  return { match: lines[index].match(pattern), rest: lines.filter((_, i) => i !== index) };
+}
+
+const NOT_A_VALUE = /^(—|-|Not reported)/;
+
+type Parsed = { reading?: PopupReading; lines: string[] };
+
+/** Pulls the one reading out of a live feature's detail text; every other line stays as a detail. */
+function parseLiveDetail(
+  kind: string | undefined,
+  detail: string,
+  properties: Record<string, string | undefined>,
+  now: number,
+): Parsed {
+  const lines = splitFishingDetail(detail);
+
+  if (kind === 'tide_station') {
+    const { match, rest } = takeLine(lines, /^Next tide: (.+)$/);
+    if (!match) return { lines };
+    return { reading: { value: match[1], label: 'Next tide', tag: 'Predicted', age: null }, lines: rest };
+  }
+
+  if (kind === 'harbor_water_level') {
+    const { match, rest } = takeLine(lines, /^Observed water level \(measured\): (.+)$/);
+    const at = lines.map((line) => line.match(/^Observation time: (.+)$/)?.[1]).find(Boolean);
+    const adjusted = rest.map((line) => {
+      const diff = line.match(/^Observed minus predicted: (.+)$/);
+      return diff ? `Calculated: observed minus predicted ${diff[1]}` : line;
+    });
+    if (!match || NOT_A_VALUE.test(match[1])) return { lines: adjusted };
+    return {
+      reading: { value: match[1], label: 'Water level', tag: 'Measured', age: ageFrom(fishingStampMs(at), now) },
+      lines: adjusted,
+    };
+  }
+
+  if (kind === 'harbor_met') {
+    const { match, rest } = takeLine(lines, /^Wind \(measured\): (.+)$/);
+    const at = lines.map((line) => line.match(/^Observation time: (.+)$/)?.[1]).find(Boolean);
+    if (!match || NOT_A_VALUE.test(match[1])) return { lines };
+    return {
+      reading: { value: match[1], label: 'Wind', tag: 'Measured', age: ageFrom(fishingStampMs(at), now) },
+      lines: rest,
+    };
+  }
+
+  if (kind === 'usgs_flow') {
+    const { match, rest } = takeLine(lines, /^Flow (.+)$/);
+    if (!match) return { lines };
+    const read = (properties.sourceNote ?? '').match(/read (\S+)$/)?.[1];
+    return {
+      reading: { value: match[1], label: 'River flow', tag: 'Measured', age: ageFrom(fishingStampMs(read), now) },
+      lines: rest,
+    };
+  }
+
+  return { lines };
+}
+
+const LIVE_KINDS = new Set(['tide_station', 'harbor_met', 'harbor_water_level', 'usgs_flow']);
+
+/** The Bannquet page for a feature: tide stations go straight to their station page. */
+function pageLink(
+  properties: Record<string, string | undefined>,
+  featureId: string | undefined,
+): { href: string; label: string } | null {
+  const objectId = (properties.objectId ?? '').trim();
+  if (properties.kind === 'tide_station' && objectId) {
+    return { href: `/fishing/saltwater/station/${encodeURIComponent(objectId)}`, label: 'Tide station page' };
+  }
+  return fishingGisBannquetLink(properties, featureId);
+}
+
+/** The shared popup card content for a Fishing GIS feature (any state, any legend row). */
 export function fishingGisPopupModel(
   properties: Record<string, string | undefined>,
-  featureId?: string,
-): FishingGisPopupModel {
+  featureId: string | undefined,
+  at: FishingPopupPoint,
+  now: number = Date.now(),
+): MapPopupModel {
   const name = (properties.name ?? '').trim();
   const water = (properties.water ?? '').trim();
   const label = kindLabel(properties.kind);
-  const title = name || water || label || 'Site';
+  const short = sourceShort(properties.source);
+  const detail = (properties.detail ?? '').trim();
 
-  const lines: Line[] = [];
-  if (label) lines.push({ text: label, className: 'text-ink-2' });
-  if (water && water !== name) lines.push({ text: water, className: 'text-caption text-ink-2' });
-  if (properties.detail) lines.push({ text: properties.detail, className: 'text-caption text-ink-2' });
-  if (properties.regulation) {
-    lines.push({ text: `Regs (check current): ${properties.regulation}`, className: 'text-caption text-ink-2' });
-  }
+  const parsed: Parsed = detail
+    ? LIVE_KINDS.has(properties.kind ?? '')
+      ? parseLiveDetail(properties.kind, detail, properties, now)
+      : { lines: [detail] }
+    : { lines: [] };
 
-  if (properties.sourceNote) lines.push({ text: `Source: ${properties.sourceNote}`, className: 'text-caption text-ink-2' });
+  const details = [...parsed.lines];
+  if (properties.regulation) details.push(`Regs (check current): ${properties.regulation}`);
+  details.push(FISHING_PLANNING_DISCLAIMER);
 
   const meta = fishingSourceMeta(properties.source ?? '');
   const officialHref = (properties.href || meta?.infoUrl || '').trim();
-  const siteLink = fishingGisBannquetLink(properties, featureId);
-  return {
-    title,
-    lines,
-    link: officialHref ? { href: officialHref, label: 'Official source' } : null,
-    siteLink,
-    disclaimer: FISHING_PLANNING_DISCLAIMER,
-  };
-}
-
-function appendLink(root: HTMLElement, href: string, label: string) {
-  const link = document.createElement('a');
-  link.href = href;
-  if (href.startsWith('http')) {
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+  const page = pageLink(properties, featureId);
+  const links: PopupLink[] = relatedLinks({
+    lat: at.lat,
+    lng: at.lng,
+    self: page ?? undefined,
+    exclude: officialHref ? [officialHref] : [],
+  });
+  if (officialHref) {
+    links.push({ kind: 'source', label: 'Official source', href: officialHref, external: true });
   }
-  link.className = 'block font-bold underline';
-  link.textContent = label;
-  root.append(link);
+
+  const sourceName = (properties.sourceNote ?? '').trim() || sourceAttribution(properties.source);
+
+  return {
+    title: name || water || label || 'Site',
+    kindLabel: [label || 'Fishing', short].filter(Boolean).join(' · '),
+    subtitle: water && water !== name ? water : undefined,
+    reading: parsed.reading,
+    details,
+    source: sourceName ? { name: sourceName } : undefined,
+    links,
+  };
 }
 
-/** One popup for every state's GIS features. */
-export function buildFishingGisPopup(
+/** River gauge, lake and stocking pins (the place sources). */
+export function fishingPlacePopupModel(
   properties: Record<string, string | undefined>,
-  featureId?: string,
-): HTMLElement {
-  const model = fishingGisPopupModel(properties, featureId);
-  const root = document.createElement('div');
-  root.className = 'space-y-1 text-sm';
+  at: FishingPopupPoint,
+): MapPopupModel {
+  const kind = properties.kind ?? '';
+  const href = (properties.href ?? '').trim();
+  const external = properties.external === 'true';
+  const status = (properties.status ?? '').trim();
+  const isGauge = kind === 'River' && Boolean(properties.site);
 
-  const add = (text: string, className: string) => {
-    const node = document.createElement('p');
-    node.className = className;
-    node.textContent = text;
-    root.append(node);
+  const details: string[] = [];
+  let reading: PopupReading | undefined;
+  if (kind === 'Stocking') {
+    if (status) reading = { value: status, label: 'Stocking', tag: 'Reported', age: null };
+  } else if (status && kind === 'River') {
+    details.push(`Flow vs typical for this date (calculated): ${status}`);
+  } else if (status) {
+    details.push(status);
+  }
+  if (isGauge) {
+    details.push('USGS flow when current; verdict compares to typical for this date.');
+  }
+
+  const links = relatedLinks({
+    lat: at.lat,
+    lng: at.lng,
+    self: href && !external ? { label: isGauge ? 'Gauge page' : 'Page', href } : undefined,
+  });
+  if (href && external) links.push({ kind: 'source', label: 'Site', href, external: true });
+
+  return {
+    title: (properties.name ?? '').trim() || 'Water',
+    kindLabel: kind === 'River' ? 'River gauge' : kind || 'Water',
+    reading,
+    details,
+    source: isGauge ? { name: 'USGS Water Data', href: 'https://waterdata.usgs.gov/' } : undefined,
+    links,
   };
+}
 
-  add(model.title, 'pr-6 font-bold');
-  for (const line of model.lines) add(line.text, line.className);
-  if (model.siteLink) appendLink(root, model.siteLink.href, model.siteLink.label);
-  if (model.link) appendLink(root, model.link.href, model.link.label);
-  add(model.disclaimer, 'text-caption text-ink-2');
-  return root;
+/** NY angler parking and the other states' parking features. */
+export function fishingParkingPopupModel(
+  properties: Record<string, string | undefined>,
+  at: FishingPopupPoint,
+): MapPopupModel {
+  const name = (properties.name ?? properties.water ?? '').trim();
+  const label = kindLabel(properties.kind) || 'Parking area';
+  const place = [properties.town, properties.county].filter(Boolean).join(', ');
+  const details: string[] = [];
+  if (place) details.push(place);
+  if (properties.road) details.push(properties.road);
+  if (properties.parkingNumber) details.push(`Parking ${properties.parkingNumber}`);
+  if (properties.stocked) details.push(`Stocked: ${properties.stocked}`);
+  if (properties.troutPresent) details.push(`Trout present: ${properties.troutPresent}`);
+
+  const links = relatedLinks({ lat: at.lat, lng: at.lng });
+  for (const [href, text] of [
+    [properties.mapHref, 'PDF map'],
+    [properties.rulesHref, 'Special regulations'],
+    [properties.href, properties.source === 'ny-dec' ? 'NYSDEC' : 'Open data listing'],
+  ] as const) {
+    if (href) links.push({ kind: 'source', label: text, href, external: true });
+  }
+  const attribution = sourceAttribution(properties.source);
+  return {
+    title: name || label,
+    kindLabel: ['Fishing parking', sourceShort(properties.source)].filter(Boolean).join(' · '),
+    details,
+    source: attribution ? { name: attribution } : undefined,
+    links,
+  };
+}
+
+/** What a tapped feature shows when its details could not be built, so the popup is never blank. */
+export function fishingPopupFailureModel(): MapPopupModel {
+  return {
+    title: 'This spot',
+    kindLabel: 'Fishing map',
+    note: 'Its details could not be shown. Zoom in and tap it again.',
+    links: [],
+  };
+}
+
+/** Builds a popup model, falling back to the failure card if anything about the feature is malformed. */
+export function safeFishingPopupModel(build: () => MapPopupModel): MapPopupModel {
+  try {
+    return build();
+  } catch {
+    return fishingPopupFailureModel();
+  }
 }
