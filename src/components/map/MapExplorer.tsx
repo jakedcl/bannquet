@@ -37,7 +37,9 @@ import { groupedLegendSections } from '@/lib/maps/layers-panel';
 import {
   buildCommunityMapLegendRows,
   COMMUNITY_MAP_LEGEND_ID,
-  defaultCommunityMapLegendRows,
+  communityCheckedIds,
+  communityPinChips,
+  resolveCommunityLegendFilters,
 } from '@/lib/maps/community-map-legend';
 import {
   buildBackcountryMapLegendRows,
@@ -46,6 +48,7 @@ import {
   BACKCOUNTRY_MAP_LEGEND_ID,
   backcountryHubSearchGroupAllowed,
   backcountryLegendEnabledFromCheckedRowIds,
+  resolveBackcountryLegendCheckedIds,
 } from '@/lib/maps/backcountry-map-legend';
 import {
   buildFishingMapLegendRows,
@@ -91,12 +94,12 @@ import {
   type MapItem,
   type Selection,
 } from '@/lib/maps/map-explore';
-import { toggleCommunityLegendFilter, exploreFiltersFromLegendEnabled } from '@/lib/maps/objects/legend-filters';
+import { toggleCommunityLegendFilter } from '@/lib/maps/objects/legend-filters';
 import type { MapFeatureCollection } from '@/lib/posts';
 import type { RouteScrubPoint } from '@/lib/route-elevation';
 import type { SnapName } from '@/lib/sheet-snap';
 import { useMediaQuery } from '@/lib/use-media-query';
-import { DetailsPanel, FilterPills, PanelHeading, ResultsList, SearchBar } from './ExplorePanel';
+import { DetailsPanel, FilterPills, PanelHeading, PinKindChips, ResultsList, SearchBar } from './ExplorePanel';
 import { MapSheet } from './MapSheet';
 import { MapProfileHubSearch } from './MapProfileHubSearch';
 import { PileStrip } from './PileStrip';
@@ -178,6 +181,10 @@ export function MapExplorer({
   const results = useMemo(() => resultList(data, filters), [data, filters]);
   const communityLegendRows = useMemo(
     () => (isCommunityMap ? buildCommunityMapLegendRows(data.objects, pills) : []),
+    [data.objects, isCommunityMap, pills],
+  );
+  const communityPinChipRows = useMemo(
+    () => (isCommunityMap ? communityPinChips(data.objects, pills) : []),
     [data.objects, isCommunityMap, pills],
   );
   const [legendStorageReady, setLegendStorageReady] = useState(false);
@@ -348,20 +355,11 @@ export function MapExplorer({
 
   useEffect(() => {
     if (!isCommunityMap) return;
-    const defaults = defaultCommunityMapLegendRows(data.objects);
-    let nextPills: ExploreFilters | null = null;
-    if (defaults.length > 0) {
-      const checked = resolveMapLegendCheckedIds(COMMUNITY_MAP_LEGEND_ID, defaults);
-      const defaultsAll = new Set(defaults.filter((row) => row.checked).map((row) => row.id));
-      const sameAsDefault =
-        checked.size === defaultsAll.size && [...checked].every((id) => defaultsAll.has(id));
-      if (!sameAsDefault) {
-        nextPills = exploreFiltersFromLegendEnabled(checked);
-      }
-    }
+    // Saved state holds the legend rows and the pin chips under the ids the old legend used (see community-map-legend).
+    const saved = resolveCommunityLegendFilters(data.objects);
     queueMicrotask(() => {
-      if (nextPills) {
-        setPills((current) => (samePills(current, emptyFilters) ? { ...nextPills, query: '' } : current));
+      if (saved) {
+        setPills((current) => (samePills(current, emptyFilters) ? { ...saved, query: '' } : current));
       }
       setLegendStorageReady(true);
     });
@@ -369,9 +367,7 @@ export function MapExplorer({
 
   useEffect(() => {
     if (!isCommunityMap || !legendStorageReady) return;
-    const rows = buildCommunityMapLegendRows(data.objects, pills);
-    const ids = rows.filter((row) => row.checked).map((row) => row.id);
-    saveMapLegendCheckedIds(COMMUNITY_MAP_LEGEND_ID, ids);
+    saveMapLegendCheckedIds(COMMUNITY_MAP_LEGEND_ID, communityCheckedIds(data.objects, pills));
   }, [data.objects, isCommunityMap, legendStorageReady, pills]);
 
   useEffect(() => {
@@ -400,7 +396,8 @@ export function MapExplorer({
   useEffect(() => {
     if (!isBackcountryMap) return;
     const rows = defaultBackcountryMapLegendRows();
-    const checked = resolveMapLegendCheckedIds(BACKCOUNTRY_MAP_LEGEND_ID, rows);
+    // Saved state from before the two trail rows became one is migrated here.
+    const checked = resolveBackcountryLegendCheckedIds(rows);
     const sameAsDefault =
       checked.size === rows.filter((row) => row.checked).length
       && rows.filter((row) => row.checked).every((row) => checked.has(row.id));
@@ -747,17 +744,31 @@ export function MapExplorer({
     />
   ) : null;
 
-  const legend = mapFailed ? null : isCommunityMap && communityLegendRows.length > 0 ? (
-    <MapLegend
-      rows={communityLegendRows}
-      title="Legend"
-      ariaLabel="Community map legend"
-      open={legendOpen}
-      onOpenChange={setLegendOpen}
-      onToggle={(id) => {
-        setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id));
-      }}
-    />
+  const legend = mapFailed ? null : isCommunityMap && (communityLegendRows.length > 0 || communityPinChipRows.length > 0) ? (
+    <>
+      {communityLegendRows.length > 0 ? (
+        <MapLegend
+          rows={communityLegendRows}
+          title="Legend"
+          ariaLabel="Community map legend"
+          open={legendOpen}
+          onOpenChange={setLegendOpen}
+          onToggle={(id) => {
+            setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id));
+          }}
+        />
+      ) : null}
+      {communityPinChipRows.length > 0 ? (
+        <PinKindChips
+          chips={communityPinChipRows}
+          filtered={!samePills(pills, emptyFilters)}
+          onToggle={(id) => {
+            setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id));
+          }}
+          onClear={() => setPills(emptyFilters)}
+        />
+      ) : null}
+    </>
   ) : isFishingMap && fishingLegendRows.length > 0 ? (
     <MapLegend
       rows={fishingLegendRows}

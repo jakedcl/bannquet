@@ -2,25 +2,17 @@ import {
   type GeoJSONSource,
   type Map as MlMap,
   type MapLayerMouseEvent,
-  Popup as MlPopup,
+  type Popup as MlPopup,
 } from 'maplibre-gl';
+import { openMapPopup } from '@/components/map/mount-popup';
 import type { SplitBackcountryCollections } from '@/lib/backcountry/backcountry-merge';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import {
   applyBackcountryLegendVisibility,
   backcountryLegendCountsFromLoad,
+  backcountrySiteKindsOn,
 } from './backcountry-legend-controls';
-import {
-  AT_INFO_URL,
-  MA_DCR_INFO_URL,
-  NH_GRANIT_INFO_URL,
-  PAD_US_INFO_URL,
-  USFS_INFO_URL,
-  VT_ANR_INFO_URL,
-} from '@/lib/backcountry/sources';
-import type { BackcountryApiSourceId } from '@/lib/backcountry/sources';
-import type { BackcountryLoadResult } from '@/lib/backcountry/load-result';
-import { NY_DEC_INFO_URL } from '@/lib/backcountry/ny-dec';
+import { backcountryPopupModel } from './backcountry-popup';
 import {
   BACKCOUNTRY_AT_TRAIL_LAYER,
   BACKCOUNTRY_AT_TRAIL_SOURCE,
@@ -60,7 +52,10 @@ const BACKCOUNTRY_POINTS_LAYER = 'bannquet-backcountry-points';
 type FetchState = {
   abort: AbortController | null;
   timer: ReturnType<typeof setTimeout> | null;
-  popup: MlPopup;
+  popup: MlPopup | null;
+  /** The legend rows that are on, and every site point of the last load, so a site kind can be filtered out. */
+  enabled?: ReadonlySet<MapLegendGroupId>;
+  sitePoints: GeoJSON.Feature[];
   click: (event: MapLayerMouseEvent) => void;
   cluster: (event: MapLayerMouseEvent) => void;
   pointerOn: () => void;
@@ -77,77 +72,6 @@ function overlayBeforeId(map: MlMap): string | undefined {
     map.getLayer('explore-pin-dot')?.id ??
     map.getStyle().layers?.find((layer) => layer.id.startsWith('explore-'))?.id
   );
-}
-
-function line(parent: HTMLElement, text: string, className: string) {
-  const node = document.createElement('p');
-  node.className = className;
-  node.textContent = text;
-  parent.append(node);
-}
-
-const KIND_LABELS: Record<string, string> = {
-  trail: 'Hiking trail',
-  at_trail: 'Appalachian Trail',
-  shelter: 'Lean-to / shelter',
-  hut: 'Hut / lodge',
-  campsite: 'Primitive campsite',
-  firetower: 'Fire tower / lookout',
-  trailhead: 'Trailhead',
-  parking: 'Parking',
-  vista: 'Scenic vista',
-  park_boundary: 'Park boundary',
-};
-
-const SOURCE_INFO_HREF: Record<string, string> = {
-  'ny-dec': NY_DEC_INFO_URL,
-  nh: NH_GRANIT_INFO_URL,
-  vt: VT_ANR_INFO_URL,
-  ma: MA_DCR_INFO_URL,
-  at: AT_INFO_URL,
-  usfs: USFS_INFO_URL,
-  'pad-us': PAD_US_INFO_URL,
-};
-
-const GENERIC_POINT_NAMES = new Set([
-  'site',
-  'trailhead',
-  'parking',
-  'trail',
-  'recreation site',
-  'feature',
-  'lean-to',
-  'shelter',
-]);
-
-function popupTitle(properties: Record<string, string>): string {
-  const raw = (properties.name ?? '').trim();
-  if (raw && !GENERIC_POINT_NAMES.has(raw.toLowerCase())) return raw;
-  const kind = properties.kind ? (KIND_LABELS[properties.kind] ?? properties.kind) : 'Feature';
-  return kind;
-}
-
-function popupContent(properties: Record<string, string>): HTMLElement {
-  const root = document.createElement('div');
-  root.className = 'space-y-1 text-sm';
-  line(root, popupTitle(properties), 'pr-6 font-bold');
-  const kind = properties.kind ? (KIND_LABELS[properties.kind] ?? properties.kind) : '';
-  if (kind) line(root, kind, 'text-ink-2');
-  const source = properties.source ?? '';
-  const state = properties.state ?? '';
-  const meta = [state, source].filter(Boolean).join(' · ');
-  if (meta) line(root, meta, 'text-caption text-ink-2');
-  const href = properties.href || (source ? SOURCE_INFO_HREF[source] : '');
-  if (href) {
-    const link = document.createElement('a');
-    link.href = href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.className = 'block font-bold underline';
-    link.textContent = 'Official source';
-    root.append(link);
-  }
-  return root;
 }
 
 function ensureLayers(map: MlMap): void {
@@ -217,7 +141,8 @@ function ensureLayers(map: MlMap): void {
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: {
         'line-color': BACKCOUNTRY_KIND_PAINT.at_trail.color,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 13, 2, 16, 3],
+        // Heavier than the dashed hiking trail line, so the A.T. reads as the main line.
+        'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1.8, 13, 3.2, 16, 5],
         'line-opacity': 0.95,
       },
     }, before);
@@ -298,7 +223,7 @@ function interactiveLayerIds(): string[] {
 function removeLayers(map: MlMap): void {
   const hooks = stateByMap.get(map);
   if (hooks) {
-    hooks.popup.remove();
+    hooks.popup?.remove();
     if (hooks.timer) clearTimeout(hooks.timer);
     if (hooks.abort) hooks.abort.abort();
     for (const id of interactiveLayerIds()) {
@@ -341,7 +266,8 @@ function attachInteractions(map: MlMap): void {
     hooks = {
       abort: null,
       timer: null,
-      popup: new MlPopup({ closeButton: true, maxWidth: '18rem', className: 'bnqt-popup', offset: 8 }),
+      popup: null,
+      sitePoints: [],
       click: () => {},
       cluster: () => {},
       pointerOn: () => { map.getCanvas().style.cursor = 'pointer'; },
@@ -351,13 +277,19 @@ function attachInteractions(map: MlMap): void {
   }
 
   const onClick = (event: MapLayerMouseEvent) => {
-    const properties = event.features?.[0]?.properties;
-    if (!properties?.kind) return;
-    hooks!.popup.remove();
-    hooks!.popup
-      .setLngLat(event.lngLat)
-      .setDOMContent(popupContent(properties as Record<string, string>))
-      .addTo(map);
+    const feature = event.features?.[0];
+    const properties = feature?.properties;
+    if (!feature || !properties?.kind) return;
+    hooks!.popup?.remove();
+    // A site opens at its own spot; a trail or park opens where it was tapped.
+    const at = feature.geometry.type === 'Point'
+      ? { lng: feature.geometry.coordinates[0]!, lat: feature.geometry.coordinates[1]! }
+      : { lng: event.lngLat.lng, lat: event.lngLat.lat };
+    hooks!.popup = openMapPopup(
+      map,
+      at,
+      backcountryPopupModel({ properties: properties as Record<string, string>, ...at }),
+    );
   };
   const onCluster = (event: MapLayerMouseEvent) => {
     const feature = event.features?.[0];
@@ -379,6 +311,28 @@ function attachInteractions(map: MlMap): void {
   }
 }
 
+/** Gives the clustered site layer only the site kinds whose legend rows are on (all of them until told otherwise). */
+function showSitePoints(map: MlMap): void {
+  const hooks = stateByMap.get(map);
+  if (!hooks) return;
+  const kinds = hooks.enabled ? backcountrySiteKindsOn(hooks.enabled) : null;
+  (map.getSource(BACKCOUNTRY_POINTS_SOURCE) as GeoJSONSource | undefined)?.setData({
+    type: 'FeatureCollection',
+    features: kinds
+      ? hooks.sitePoints.filter((feature) => kinds.has(String(feature.properties?.kind ?? '')))
+      : hooks.sitePoints,
+  });
+}
+
+/** Applies the legend: layer visibility for trails and land, and the site kinds that show. */
+function applyLegend(map: MlMap, enabled: ReadonlySet<MapLegendGroupId>): void {
+  applyBackcountryLegendVisibility(map, enabled);
+  const hooks = stateByMap.get(map);
+  if (!hooks) return;
+  hooks.enabled = enabled;
+  showSitePoints(map);
+}
+
 function applyData(map: MlMap, split: SplitBackcountryCollections): void {
   (map.getSource(BACKCOUNTRY_PUBLIC_LAND_SOURCE) as GeoJSONSource | undefined)?.setData({
     type: 'FeatureCollection',
@@ -396,12 +350,9 @@ function applyData(map: MlMap, split: SplitBackcountryCollections): void {
     type: 'FeatureCollection',
     features: split.boundaries,
   });
-  const sitePoints = BACKCOUNTRY_POINT_KINDS.flatMap((kind) => split.points[kind]);
-  (map.getSource(BACKCOUNTRY_POINTS_SOURCE) as GeoJSONSource | undefined)?.setData({
-    type: 'FeatureCollection',
-    features: sitePoints,
-  });
   const hooks = stateByMap.get(map);
+  if (hooks) hooks.sitePoints = BACKCOUNTRY_POINT_KINDS.flatMap((kind) => split.points[kind]);
+  showSitePoints(map);
   hooks?.onLegendCounts?.(backcountryLegendCountsFromLoad(countsFromSplit(split)));
 }
 
@@ -468,7 +419,7 @@ export function addBackcountryMapLayer(
     hooks.onLegendCounts = options?.onLegendCounts;
     hooks.onLegendCounts?.(backcountryLegendCountsFromLoad({}));
   }
-  if (options?.legendEnabled) applyBackcountryLegendVisibility(map, options.legendEnabled);
+  if (options?.legendEnabled) applyLegend(map, options.legendEnabled);
   void fetchViewport(map, origin);
 }
 
@@ -496,7 +447,7 @@ export function syncBackcountryMapLayer(
   } else {
     const hooks = stateByMap.get(map)!;
     hooks.onLegendCounts = options?.onLegendCounts;
-    if (options?.legendEnabled) applyBackcountryLegendVisibility(map, options.legendEnabled);
+    if (options?.legendEnabled) applyLegend(map, options.legendEnabled);
   }
   if (!m.__bcMove) {
     m.__bcOrigin = origin;

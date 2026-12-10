@@ -6,6 +6,9 @@ import Link from 'next/link';
 import { buttonClass, chipClass } from '@/components/hub/Button';
 import { CloseIcon } from '@/components/hub/Icons';
 import { formatTripDate } from '@/lib/utils';
+import type { CommunityPinChip } from '@/lib/maps/community-map-legend';
+import type { PopupLink } from '@/lib/maps/popup-model';
+import { relatedLinks } from '@/lib/maps/related-links';
 import {
   activeFilterCount,
   emptyFilters,
@@ -147,6 +150,50 @@ export function FilterPills({ state, options, onChange }: {
           className="shrink-0 text-caption font-bold text-ink-2 underline underline-offset-2"
         >
           Clear
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The pin kinds as one row of filter chips on the map (the community map's pin filter; it used to be rows in the
+ * legend). Chips share the ids and the filter the legend rows had, so the side panel's pills and the saved state
+ * stay in step. The row scrolls sideways when it is wider than the screen.
+ */
+export function PinKindChips({ chips, filtered, onToggle, onClear }: {
+  chips: readonly CommunityPinChip[];
+  /** Whether anything is narrowed, which shows the reset. */
+  filtered: boolean;
+  onToggle: (id: string) => void;
+  onClear: () => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Pin kinds"
+      className="ui-panel map-panel flex max-w-full items-center gap-1.5 overflow-x-auto overscroll-contain bg-surface/90 px-2 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      <span className="shrink-0 text-caption font-bold uppercase text-ink-2">Pins</span>
+      {chips.map((chip) => (
+        <button
+          key={chip.id}
+          type="button"
+          aria-pressed={chip.checked}
+          onClick={() => onToggle(chip.id)}
+          className={chipClass(chip.checked, 'shrink-0 !min-h-8 !px-2.5 normal-case')}
+        >
+          {chip.label}
+          <span className="ml-1 tabular-nums opacity-70">{chip.count}</span>
+        </button>
+      ))}
+      {filtered ? (
+        <button
+          type="button"
+          onClick={onClear}
+          className="shrink-0 px-1 text-caption font-bold text-ink-2 underline underline-offset-2"
+        >
+          Show all
         </button>
       ) : null}
     </div>
@@ -387,6 +434,34 @@ export function DetailsPanel({ item, coords, linked = [], nearby = [], onOpenIte
   );
 }
 
+/** The forecast and peak links near an item (from config, no database read). Pins and routes can sit link-only with no spot. */
+function useRelatedLinks(item: MapItem): PopupLink[] {
+  const { lat, lng, plottable, href } = item;
+  return useMemo(
+    () => (plottable && Number.isFinite(lat) && Number.isFinite(lng) ? relatedLinks({ lat, lng, exclude: [href] }) : []),
+    [lat, lng, plottable, href],
+  );
+}
+
+/** Links to the nearest mountain forecast and list peak, in the same rows the map popups use. */
+function RelatedLinksList({ links, className = '' }: { links: readonly PopupLink[]; className?: string }) {
+  if (links.length === 0) return null;
+  return (
+    <nav aria-label="Related links" className={className}>
+      {links.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          className="block min-h-11 border-t border-hairline px-3 py-2 text-meta text-ink no-underline"
+        >
+          <span className="block font-bold">{link.label}</span>
+          {link.note ? <span className="block text-caption text-ink-2">{link.note}</span> : null}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 function PhotoStrip({ title, items, onOpenItem }: { title: string; items: MapItem[]; onOpenItem: (item: MapItem) => void }) {
   if (items.length === 0) return null;
   return (
@@ -433,6 +508,7 @@ function DetailsBody({ item, coords, linked, nearby, onOpenItem, onClose, onScru
 }) {
   const [lightbox, setLightbox] = useState(false);
   const { copied, share } = useShare(item);
+  const related = useRelatedLinks(item);
   useEscape(onClose, !lightbox);
   const cover = item.image ?? null;
   const stats = [
@@ -504,6 +580,7 @@ function DetailsBody({ item, coords, linked, nearby, onOpenItem, onClose, onScru
           {copied ? 'Copied' : 'Share'}
         </button>
       </div>
+      <RelatedLinksList links={related} className="mt-3" />
       {lightbox && cover ? <Lightbox src={cover} alt={item.title} onClose={() => setLightbox(false)} /> : null}
     </article>
   );
@@ -513,6 +590,7 @@ function DetailsBody({ item, coords, linked, nearby, onOpenItem, onClose, onScru
 export function PhotoPopupCard({ item, onClose }: { item: MapItem; onClose: () => void }) {
   const [lightbox, setLightbox] = useState(false);
   const { copied, share } = useShare(item);
+  const related = useRelatedLinks(item);
   useEscape(onClose, !lightbox);
   const src = item.image ? thumbSrc(item, 640) ?? item.image : null;
   const meta = [item.who, item.date ? formatTripDate(item.date) : null].filter(Boolean).join(' · ');
@@ -558,6 +636,7 @@ export function PhotoPopupCard({ item, onClose }: { item: MapItem; onClose: () =
       <div className="p-3">
         <Link href={item.href} className={buttonClass('yellow', 'md', 'w-full')}>Open photo</Link>
       </div>
+      <RelatedLinksList links={related} />
       {lightbox && item.image ? <Lightbox src={item.image} alt={item.title} onClose={() => setLightbox(false)} /> : null}
     </article>
   );

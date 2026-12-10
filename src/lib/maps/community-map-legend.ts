@@ -6,9 +6,16 @@ import {
   communityLegendLabel,
   type CommunityLegendLayer,
 } from '@/lib/maps/objects/legend';
+import { exploreFiltersFromLegendEnabled } from '@/lib/maps/objects/legend-filters';
 import type { MapLegendGroupId, MapObject } from '@/lib/maps/objects/types';
-import type { ExploreFilters, ItemKind } from '@/lib/maps/map-explore';
-import type { MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
+import { emptyFilters, type ExploreFilters, type ItemKind } from '@/lib/maps/map-explore';
+import {
+  loadMapLegendCheckedIds,
+  type MapLegendRowBase,
+  type MapLegendSwatch,
+  type StorageLike,
+} from '@/lib/maps/map-legend';
+import { PIN_KIND_LABELS, PIN_KINDS } from '@/lib/pin-kinds';
 
 export const COMMUNITY_MAP_LEGEND_ID = 'community';
 
@@ -55,6 +62,10 @@ export function communityMapLegendRowChecked(id: MapLegendGroupId, filters: Expl
   return true;
 }
 
+/**
+ * The legend's rows: Photos and the route groups (one Routes row when only one group is on the map). Pin kinds are
+ * not rows any more; they are the chip row (`communityPinChips`).
+ */
 export function buildCommunityMapLegendRows(
   objects: MapObject[],
   filters: ExploreFilters,
@@ -111,39 +122,129 @@ export function buildCommunityMapLegendRows(
     }
   }
 
-  const pinSubs: Array<{ id: MapLegendGroupId; label: string; count: number }> = [];
-  for (const [id, count] of countById) {
-    if (id.startsWith('pin:')) {
-      pinSubs.push({ id, label: communityLegendLabel(id as CommunityLegendLayer), count });
-    }
-  }
-  const pinsTotal = pinSubs.reduce((sum, row) => sum + row.count, 0);
-  if (pinsTotal > 0) {
-    if (pinSubs.length <= 1) {
-      const only = pinSubs[0];
-      rows.push({
-        id: only?.id ?? 'pins',
-        label: only?.label ?? 'Pins',
-        swatch: communityMapLegendSwatch(only?.id ?? 'pins'),
-        count: pinsTotal,
-        checked: kindLegendOn(filters, 'pin'),
-      });
-    } else {
-      for (const sub of pinSubs.sort((a, b) => a.label.localeCompare(b.label))) {
-        rows.push({
-          id: sub.id,
-          label: sub.label,
-          swatch: communityMapLegendSwatch(sub.id),
-          count: sub.count,
-          checked: communityMapLegendRowChecked(sub.id, filters),
-        });
-      }
-    }
-  }
-
   return rows;
 }
 
 export function defaultCommunityMapLegendRows(objects: MapObject[]): MapLegendRowBase[] {
-  return buildCommunityMapLegendRows(objects, { kinds: [], groups: [], pinKinds: [], query: '' });
+  return buildCommunityMapLegendRows(objects, emptyFilters);
+}
+
+/* ---- Pin kind chips ------------------------------------------------------- */
+
+export type CommunityPinChip = {
+  /** `pin:<label>`, the same id the legend row had, so saved state and filters line up. */
+  id: string;
+  label: string;
+  count: number;
+  checked: boolean;
+};
+
+const PIN_LABEL_ORDER: string[] = PIN_KINDS.map((kind) => PIN_KIND_LABELS[kind]);
+
+/**
+ * One chip per pin kind that has a pin on the map (trailhead, camp, water, view, hazard, put-in, parking, crag,
+ * other), in the pin form's order. A label the form does not know sorts last.
+ */
+export function communityPinChips(objects: MapObject[], filters: ExploreFilters): CommunityPinChip[] {
+  const counts = new Map<string, number>();
+  for (const object of objects) {
+    const id = communityLegendId(object);
+    if (!id || !id.startsWith('pin:')) continue;
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const rank = (label: string) => {
+    const at = PIN_LABEL_ORDER.indexOf(label);
+    return at === -1 ? PIN_LABEL_ORDER.length : at;
+  };
+  return [...counts.entries()]
+    .map(([id, count]) => ({ id, label: id.slice('pin:'.length), count }))
+    .sort((a, b) => rank(a.label) - rank(b.label) || a.label.localeCompare(b.label))
+    .map((chip) => ({ ...chip, checked: communityMapLegendRowChecked(chip.id, filters) }));
+}
+
+/* ---- Saved state and old ids ---------------------------------------------- */
+
+/** The ids saved for the map: the checked legend rows plus the checked pin chips (the same ids the old legend saved). */
+export function communityCheckedIds(objects: MapObject[], filters: ExploreFilters): string[] {
+  return [
+    ...buildCommunityMapLegendRows(objects, filters).filter((row) => row.checked).map((row) => row.id),
+    ...communityPinChips(objects, filters).filter((chip) => chip.checked).map((chip) => chip.id),
+  ];
+}
+
+/** Every id the community legend has ever had: Photos, Routes, each route group, Pins and each pin kind. */
+export function communityLegacyLegendIds(): string[] {
+  return [
+    'photos',
+    'routes',
+    ...(Object.keys(MAP_GROUPS) as MapGroup[]).map((group) => `route-group:${group}`),
+    'pins',
+    ...PIN_LABEL_ORDER.map((label) => `pin:${label}`),
+  ];
+}
+
+export type CommunityControl = {
+  /** `legend-row` is a row in the Legend; `pin-chips` is the pin kind chip row. */
+  control: 'legend-row' | 'pin-chips';
+  /** The current row or chip ids that now carry the old id's job. */
+  ids: string[];
+};
+
+/**
+ * Which control covers an old legend id now. Photos and routes stay legend rows (a lone route group shows as one
+ * Routes row); Pins and every pin kind are chips. Null means nothing on the map has that id any more.
+ */
+export function communityControlForLegacyId(id: string, objects: MapObject[]): CommunityControl | null {
+  const rowIds = defaultCommunityMapLegendRows(objects).map((row) => row.id);
+  const chipIds = communityPinChips(objects, emptyFilters).map((chip) => chip.id);
+  const isRoute = (rowId: string) => rowId === 'routes' || rowId.startsWith('route-group:');
+
+  if (id === 'pins') return chipIds.length > 0 ? { control: 'pin-chips', ids: chipIds } : null;
+  if (id.startsWith('pin:')) return chipIds.includes(id) ? { control: 'pin-chips', ids: [id] } : null;
+  if (id === 'photos') return rowIds.includes(id) ? { control: 'legend-row', ids: [id] } : null;
+  if (id === 'routes') {
+    const routeIds = rowIds.filter(isRoute);
+    return routeIds.length > 0 ? { control: 'legend-row', ids: routeIds } : null;
+  }
+  if (id.startsWith('route-group:')) {
+    if (rowIds.includes(id)) return { control: 'legend-row', ids: [id] };
+    if (rowIds.includes('routes')) return { control: 'legend-row', ids: ['routes'] };
+  }
+  return null;
+}
+
+/**
+ * The filters saved for the community map, or null when nothing narrows the map (nothing saved, or everything on).
+ * Reads the same storage key the legend always used. Old saves hold the pin kinds as `pin:<label>` ids, which are
+ * the chip ids now, so they load unchanged; a `routes` or `pins` id from a map that had one group or one kind is
+ * widened to the rows and chips that exist today.
+ */
+export function resolveCommunityLegendFilters(
+  objects: MapObject[],
+  storage?: StorageLike,
+): ExploreFilters | null {
+  const rows = defaultCommunityMapLegendRows(objects);
+  const chips = communityPinChips(objects, emptyFilters);
+  const groupRowIds = rows.filter((row) => row.id.startsWith('route-group:')).map((row) => row.id);
+  const known = new Set([...rows.map((row) => row.id), ...chips.map((chip) => chip.id)]);
+  if (known.size === 0) return null;
+
+  const allIds = new Set([...known, ...communityLegacyLegendIds()]);
+  const saved = loadMapLegendCheckedIds(COMMUNITY_MAP_LEGEND_ID, known, allIds, storage);
+
+  const next = new Set<string>();
+  const anyRoute = saved.has('routes') || [...saved].some((id) => id.startsWith('route-group:'));
+  if (saved.has('photos')) next.add('photos');
+  if (anyRoute) {
+    if (groupRowIds.length === 0) next.add('routes');
+    else if (saved.has('routes')) groupRowIds.forEach((id) => next.add(id));
+    else groupRowIds.filter((id) => saved.has(id)).forEach((id) => next.add(id));
+  }
+  for (const chip of chips) {
+    if (saved.has('pins') || saved.has(chip.id)) next.add(chip.id);
+  }
+
+  const sameAsDefault = next.size === known.size && [...next].every((id) => known.has(id));
+  if (sameAsDefault) return null;
+  return exploreFiltersFromLegendEnabled(next as ReadonlySet<MapLegendGroupId>);
 }

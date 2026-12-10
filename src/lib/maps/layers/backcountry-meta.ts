@@ -12,16 +12,18 @@ const VISTA_COLOR = '#1a6b8a';
 const BOUNDARY_COLOR = '#5a3d2e';
 export const PUBLIC_LAND_FILL = '#b8c9a8';
 
+/** The legend's ids. One `trails` row covers both the hiking trail and the Appalachian Trail layers. */
+export type BackcountryLegendEntryId = Exclude<BackcountryKind, 'trail' | 'at_trail'> | 'trails' | 'public_land';
+
 export type BackcountryLegendEntry = {
-  id: BackcountryKind | 'public_land';
+  id: BackcountryLegendEntryId;
   label: string;
   color: string;
   variant?: 'line' | 'dot' | 'fill';
 };
 
 export const BACKCOUNTRY_LEGEND_ENTRIES: BackcountryLegendEntry[] = [
-  { id: 'trail', label: 'Hiking trail', color: TRAIL_COLOR, variant: 'line' },
-  { id: 'at_trail', label: 'Appalachian Trail', color: AT_TRAIL_COLOR, variant: 'line' },
+  { id: 'trails', label: 'Trails', color: TRAIL_COLOR, variant: 'line' },
   { id: 'public_land', label: 'Open public land', color: PUBLIC_LAND_FILL, variant: 'fill' },
   { id: 'shelter', label: 'Lean-to / shelter', color: SHELTER_COLOR, variant: 'dot' },
   { id: 'hut', label: 'Hut / lodge', color: HUT_COLOR, variant: 'dot' },

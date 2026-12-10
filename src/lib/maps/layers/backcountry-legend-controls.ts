@@ -1,14 +1,13 @@
 import type { Map as MlMap } from 'maplibre-gl';
 import type { MapLegendGroupId, MapLegendToggle } from '@/lib/maps/objects/types';
-import type { BackcountryKind } from '@/lib/backcountry/types';
 import {
   BACKCOUNTRY_AT_TRAIL_LAYER,
   BACKCOUNTRY_PUBLIC_LAND_LAYER,
   BACKCOUNTRY_TRAIL_LAYER,
   BACKCOUNTRY_LEGEND_ENTRIES,
   BACKCOUNTRY_POINT_KINDS,
-  pointLayerId,
   type BackcountryLegendEntry,
+  type BackcountryLegendEntryId,
 } from './backcountry-meta';
 
 export type BackcountryLegendGroupId = 'trails' | 'land' | 'sites';
@@ -23,7 +22,7 @@ export const BACKCOUNTRY_LEGEND_GROUPS: {
     id: 'trails',
     label: 'Trails',
     defaultOn: false,
-    entryIds: ['trail', 'at_trail'],
+    entryIds: ['trails'],
   },
   {
     id: 'land',
@@ -39,14 +38,22 @@ export const BACKCOUNTRY_LEGEND_GROUPS: {
   },
 ];
 
+/** The MapLibre layers a legend row shows and hides. The sites rows are not layers: see `backcountrySiteKindsOn`. */
 export function backcountryLegendLayerIds(entryId: string): string[] {
-  if (entryId === 'trail') return [BACKCOUNTRY_TRAIL_LAYER];
-  if (entryId === 'at_trail') return [BACKCOUNTRY_AT_TRAIL_LAYER];
+  if (entryId === 'trails') return [BACKCOUNTRY_TRAIL_LAYER, BACKCOUNTRY_AT_TRAIL_LAYER];
   if (entryId === 'public_land') return [BACKCOUNTRY_PUBLIC_LAND_LAYER];
-  if ((BACKCOUNTRY_POINT_KINDS as readonly string[]).includes(entryId)) {
-    return [pointLayerId(entryId as (typeof BACKCOUNTRY_POINT_KINDS)[number])];
-  }
   return [];
+}
+
+/** Whether a legend row is really on: the row and its group are both checked. */
+export function backcountryEntryOn(enabled: ReadonlySet<MapLegendGroupId>, entryId: BackcountryLegendEntryId): boolean {
+  const group = BACKCOUNTRY_LEGEND_GROUPS.find((row) => row.entryIds.includes(entryId));
+  return enabled.has(entryId) && (group ? enabled.has(`group:${group.id}`) : true);
+}
+
+/** The site kinds (lean-to, hut, campsite, fire tower, trailhead, parking, vista) whose rows are on. */
+export function backcountrySiteKindsOn(enabled: ReadonlySet<MapLegendGroupId>): Set<string> {
+  return new Set(BACKCOUNTRY_POINT_KINDS.filter((kind) => backcountryEntryOn(enabled, kind)));
 }
 
 export function defaultBackcountryLegendEnabled(): Set<MapLegendGroupId> {
@@ -108,7 +115,7 @@ export function toggleBackcountryLegend(
     }
     return next;
   }
-  const groupDef = BACKCOUNTRY_LEGEND_GROUPS.find((g) => g.entryIds.includes(id as BackcountryKind | 'public_land'));
+  const groupDef = BACKCOUNTRY_LEGEND_GROUPS.find((g) => g.entryIds.includes(id as BackcountryLegendEntryId));
   const entryOn = !next.has(id);
   if (entryOn) {
     next.add(id);
@@ -123,19 +130,20 @@ export function toggleBackcountryLegend(
   return next;
 }
 
+/**
+ * Shows or hides the trail and public land layers. The site points are one clustered layer, so which kinds show is
+ * decided by the data given to it (`backcountrySiteKindsOn`); with no kind on the layers are hidden.
+ */
 export function applyBackcountryLegendVisibility(map: MlMap, enabled: ReadonlySet<MapLegendGroupId>): void {
   for (const entry of BACKCOUNTRY_LEGEND_ENTRIES) {
-    const group = BACKCOUNTRY_LEGEND_GROUPS.find((row) => row.entryIds.includes(entry.id));
-    const visible = enabled.has(entry.id) && (group ? enabled.has(`group:${group.id}`) : true);
+    const visible = backcountryEntryOn(enabled, entry.id);
     for (const lid of backcountryLegendLayerIds(entry.id)) {
       if (map.getLayer(lid)) {
         map.setLayoutProperty(lid, 'visibility', visible ? 'visible' : 'none');
       }
     }
   }
-  const sitesOn = BACKCOUNTRY_LEGEND_GROUPS.find((group) => group.id === 'sites')!.entryIds.some(
-    (entryId) => enabled.has(entryId) && enabled.has('group:sites'),
-  );
+  const sitesOn = backcountrySiteKindsOn(enabled).size > 0;
   for (const lid of [
     'bannquet-backcountry-points',
     'bannquet-backcountry-points-clusters',
@@ -151,8 +159,7 @@ export function backcountryLegendCountsFromLoad(
   gisCounts: Readonly<Record<string, number>>,
 ): Record<string, number> {
   const out: Record<string, number> = {};
-  out.trail = gisCounts.trail ?? 0;
-  out.at_trail = gisCounts.at_trail ?? 0;
+  out.trails = (gisCounts.trail ?? 0) + (gisCounts.at_trail ?? 0);
   out.public_land = gisCounts.public_land ?? gisCounts.park_boundary ?? 0;
   for (const kind of BACKCOUNTRY_POINT_KINDS) {
     out[kind] = gisCounts[kind] ?? 0;
