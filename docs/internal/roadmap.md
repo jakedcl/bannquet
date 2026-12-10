@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-07 (cleanup plan, phases 1 and 2).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-10 (station camera headings).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -13,12 +13,13 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Free tier only.** Neon is on the free plan and December compute is near the 100 CU-hour cap. Keep database reads off hot paths, cache public reads, no frequent writes. No new API keys. See `docs/environments.md`.
 - **Data honesty** (HANDOFF.md): name the physical station, never infer or calculate, label measured vs manual vs forecast, show each reading's age.
 - No leaderboards or comparisons between members. Fishing may label values Calculated or Estimated; weather never calculates.
+- **Tom's Sanity sync stays.** His older site is still live, so the webhook pipeline (`/api/sync/sanity`, `src/lib/tomvanz-sync/`) keeps running. Do not remove it (Jake, 2026-12-08).
 
 ## Done
 - **Fishing basemap finish plan (Phases 1 to 8).** All nine state loaders, NOAA tides, extra USGS flow dots, QA report. See `docs/fishing/FISHING-FINISH-PLAN.md` (status line at the top) and `QA-REPORT.md`.
 - **Community is a section menu** like Weather, Maps and Fishing: rows with subtitles, no live panels, no database reads (the page only checks who is signed in for the profile button). Removed the old board and its three loaders.
 - **"No live station here."** A place with no station on it and none within 15 mi says so on its Live tab and points to the Forecast tab (`nearestMaxMiles` in `place-stations.ts`; `live-tab.md`).
-- **Webcams.** `/weather/webcams` and `/weather/webcams/<id>` from `config/mountain-weather/webcams.json`; place Live tab webcams (commit 6998d0e) and a "Cameras at this station" panel with live stills; Whiteface timelapse is a webcam reader; the two Sugarbush "Camera" stations are gone from the station list. Inventory and terms: `docs/internal/webcams.md`. Credits are on `/sources?tab=weather`.
+- **Webcams.** `/weather/webcams` and `/weather/webcams/<id>` from `config/mountain-weather/webcams.json`; place Live tab webcams (commit 6998d0e) and a station-page camera panel with live stills (titled "Camera" only for a Mesonet site camera at that station, otherwise "Nearby cameras"); Whiteface timelapse is a webcam reader; the two Sugarbush "Camera" stations are gone from the station list. Inventory and terms: `docs/internal/webcams.md`. Credits are on `/sources?tab=weather`.
 - **Platform P0 (#211, #212).** Versioned migrations with a Neon branch per PR; Sentry (off until env vars are set), structured upstream-failure logs, `GET /api/health`, and the uptime workflow. See `docs/monitoring.md`.
 - **Fishing split.** `/fishing` is a section menu (#196); `/fishing/freshwater`, `/fishing/saltwater` and `/fishing/guides` are their own pages with the old links redirecting; saltwater revamp (#213).
 - **Stations table** opens unfolded with the search box expanded (#198).
@@ -54,9 +55,9 @@ The one place for what is done, in progress, next and later. Any session or agen
 6. **Cleanup plan (Jake approved 2026-12-07; one draft PR per phase).**
    - Phase 1, done: deleted the unused `leaderboard.ts` (it ranked members); wrote down that fishing may show Calculated or Estimated values and weather never does (`HANDOFF.md`, `docs/fishing/DASHBOARDS.md`); this roadmap tidy.
    - Phase 2, done: moved all map code (`src/lib/map-layers/`, `src/lib/map-object/`, loose `src/lib/map-*.ts`) into `src/lib/maps/` (`layers/`, `objects/`). No visible change.
-   - Phase 3: one record per mountain. 3a: a mountain list in config that Places and Peaks point to, with a match report for Jake. 3b: peak pages get the summit forecast and Live link, place pages show their peak lists and your own climbs (no comparisons), Peak Finder labels link to peak pages.
+   - Phase 3 (one record per mountain): dropped. Jake closed #225 on 2026-12-10 because it was built before it was clear what the site should do with it. Rethink how the site is structured after the walkthrough (fewer, more question-first pages; possibly one stations list for everything that is measured). One finding worth keeping: about 25 list peaks (mostly Catskill 3500, plus NH Jackson and Willey) have coordinates 150 m to 1.5 km from their summit, so route uploads probably never suggest them.
    - Phase 4 (after the walkthrough): snow sensors and observers (NRCS SCAN, CoCoRaHS, NOHRSC) join the station list with a "measures snow" flag, so they get station pages and Stations table rows.
-   - Waiting on the walkthrough: the three radar views and the Places list's own map; pages for shelters and fire towers; gauge-to-mountain links; webcams on peak pages. Kept: the Sanity sync (remove if Tom's old site is gone) and the `peaks` table.
+   - Waiting on the walkthrough: the three radar views and the Places list's own map; pages for shelters and fire towers; gauge-to-mountain links; webcams on peak pages. Kept: the Sanity sync and the `peaks` table.
 
 ## Parked (cheap, rare)
 - **Stale flag in the browser.** The row's greyed-out stale state is fixed at load while the age ticks live, so a page left open for over an hour can show an old age on a row that is not greyed. Fix is small (give each row its cutoff and compare in the browser; no extra site load), but it only matters for long-open tabs.

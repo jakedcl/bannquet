@@ -26,6 +26,7 @@ Bannquet treats each webcam as its own object in `config/mountain-weather/webcam
 ## Rules we follow
 
 - A webcam is **not** a weather station (no readings on Stations).
+- **Station pages never say a camera is "at this station" unless it is.** A NYS Mesonet site camera (`sourceId` `nysm-cam:<STID>` matching the station) gets a card titled "Camera"; every other camera tied to the station is under "Nearby cameras" (`stationCameraGroups` in `webcams.ts`).
 - Label **measured** (automated camera) vs **manual** (snow stake watched by people).
 - Show the **operator** as source; relays are routes, not origins.
 - No API keys, no scraping tokens from page scripts, $0.
