@@ -1,23 +1,37 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  BACKCOUNTRY_LEGACY_LEGEND_IDS,
+  BACKCOUNTRY_MAP_LEGEND_ID,
   backcountryHubSearchGroupAllowed,
   backcountryLegendEnabledFromCheckedRowIds,
   backcountryMapLegendSwatch,
   buildBackcountryMapLegendRows,
   defaultBackcountryMapLegendRows,
+  migrateBackcountryLegendIds,
+  resolveBackcountryLegendCheckedIds,
 } from './backcountry-map-legend';
 import { defaultBackcountryLegendEnabled } from '@/lib/maps/layers/backcountry-legend-controls';
+import { mapLegendStorageKey } from './map-legend';
+
+function memoryStorage(initial: Record<string, string> = {}) {
+  const data = new Map(Object.entries(initial));
+  return {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+    removeItem: (key: string) => void data.delete(key),
+  };
+}
 
 test('backcountryMapLegendSwatch maps line and dot styles', () => {
-  const trail = backcountryMapLegendSwatch({
-    id: 'trail',
-    label: 'Hiking trail',
+  const trails = backcountryMapLegendSwatch({
+    id: 'trails',
+    label: 'Trails',
     color: '#2d5a27',
     variant: 'line',
   });
-  assert.equal(trail.kind, 'line');
-  if (trail.kind === 'line') assert.equal(trail.dashed, true);
+  assert.equal(trails.kind, 'line');
+  if (trails.kind === 'line') assert.equal(trails.dashed, true);
 
   const shelter = backcountryMapLegendSwatch({
     id: 'shelter',
@@ -31,6 +45,7 @@ test('backcountryMapLegendSwatch maps line and dot styles', () => {
 test('defaultBackcountryMapLegendRows honors default groups', () => {
   const rows = defaultBackcountryMapLegendRows();
   const trails = rows.filter((row) => row.group === 'trails');
+  assert.equal(trails.length, 1);
   assert.ok(trails.every((row) => !row.checked));
   const land = rows.find((row) => row.id === 'public_land');
   assert.ok(land?.checked);
@@ -57,4 +72,50 @@ test('buildBackcountryMapLegendRows reflects enabled set', () => {
   const rows = buildBackcountryMapLegendRows({ public_land: 4 }, enabled);
   const land = rows.find((row) => row.id === 'public_land');
   assert.equal(land?.checked, false);
+});
+
+test('every old legend row id is covered by a current row, and the two trail rows became one', () => {
+  const rows = defaultBackcountryMapLegendRows();
+  const rowIds = new Set(rows.map((row) => row.id));
+  assert.deepEqual(
+    Object.keys(BACKCOUNTRY_LEGACY_LEGEND_IDS).sort(),
+    ['at_trail', 'campsite', 'firetower', 'hut', 'parking', 'public_land', 'shelter', 'trail', 'trailhead', 'vista'],
+  );
+  for (const [oldId, newId] of Object.entries(BACKCOUNTRY_LEGACY_LEGEND_IDS)) {
+    assert.ok(rowIds.has(newId), `${oldId} -> ${newId} must be a row`);
+  }
+  assert.equal(BACKCOUNTRY_LEGACY_LEGEND_IDS.trail, 'trails');
+  assert.equal(BACKCOUNTRY_LEGACY_LEGEND_IDS.at_trail, 'trails');
+  // Every current row is reached by some old id (the only new id is the merged one).
+  const covered = new Set(Object.values(BACKCOUNTRY_LEGACY_LEGEND_IDS));
+  for (const id of rowIds) assert.ok(covered.has(id), `${id} is a row nobody maps to`);
+  assert.equal(rows.length, 9);
+});
+
+test('saved state with either old trail row on turns Trails on; both off leaves it off', () => {
+  assert.deepEqual([...migrateBackcountryLegendIds(['trail', 'shelter'])].sort(), ['shelter', 'trails']);
+  assert.deepEqual([...migrateBackcountryLegendIds(['at_trail'])], ['trails']);
+  assert.deepEqual([...migrateBackcountryLegendIds(['trail', 'at_trail', 'trailhead'])].sort(), ['trailhead', 'trails']);
+  assert.deepEqual([...migrateBackcountryLegendIds(['public_land'])], ['public_land']);
+  assert.deepEqual([...migrateBackcountryLegendIds(['nonsense'])], []);
+});
+
+test('resolveBackcountryLegendCheckedIds migrates old saved state and keeps new state', () => {
+  const rows = defaultBackcountryMapLegendRows();
+  const old = memoryStorage({
+    [mapLegendStorageKey(BACKCOUNTRY_MAP_LEGEND_ID)]: JSON.stringify(['trail', 'public_land', 'vista']),
+  });
+  assert.deepEqual([...resolveBackcountryLegendCheckedIds(rows, old)].sort(), ['public_land', 'trails', 'vista']);
+
+  const current = memoryStorage({
+    [mapLegendStorageKey(BACKCOUNTRY_MAP_LEGEND_ID)]: JSON.stringify(['trails', 'hut']),
+  });
+  assert.deepEqual([...resolveBackcountryLegendCheckedIds(rows, current)].sort(), ['hut', 'trails']);
+
+  const empty = memoryStorage({ [mapLegendStorageKey(BACKCOUNTRY_MAP_LEGEND_ID)]: '[]' });
+  assert.equal(resolveBackcountryLegendCheckedIds(rows, empty).size, 0);
+
+  const fresh = resolveBackcountryLegendCheckedIds(rows, memoryStorage());
+  assert.ok(fresh.has('public_land'));
+  assert.ok(!fresh.has('trails'));
 });

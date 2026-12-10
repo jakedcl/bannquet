@@ -3,42 +3,30 @@ import { toggleGroupFilter, toggleKindFilter, togglePinKindFilter } from '@/lib/
 import { MAP_GROUPS, type MapGroup } from '@/lib/activities';
 import type { MapLegendGroupId } from './types';
 
-/** Legend layer toggles → existing explore filter pills. */
+/**
+ * Checked legend ids → explore filter pills. A kind is on when its own id is checked (`photos`, `routes`, `pins`)
+ * or any of its sub ids is (`route-group:foot`, `pin:Camp`), because the saved ids hold only the sub ids when a
+ * kind has several. Sub ids narrow the kind to those; the kind's own id means all of it.
+ */
 export function exploreFiltersFromLegendEnabled(enabled: ReadonlySet<MapLegendGroupId>): ExploreFilters {
+  const pinSubs = [...enabled].filter((id) => id.startsWith('pin:'));
+  const routeSubs = [...enabled].filter((id) => id.startsWith('route-group:'));
+
   const kinds: ItemKind[] = [];
   if (enabled.has('photos')) kinds.push('photo');
-  if (enabled.has('routes')) kinds.push('route');
-  if (enabled.has('pins')) kinds.push('pin');
+  if (enabled.has('routes') || routeSubs.length > 0) kinds.push('route');
+  if (enabled.has('pins') || pinSubs.length > 0) kinds.push('pin');
 
   const groups: MapGroup[] = [];
-  let routeSub = false;
-  for (const id of enabled) {
-    if (id.startsWith('route-group:')) routeSub = true;
-  }
-  if (enabled.has('routes') && routeSub) {
+  if (!enabled.has('routes')) {
     for (const group of Object.keys(MAP_GROUPS) as MapGroup[]) {
       if (enabled.has(`route-group:${group}`)) groups.push(group);
     }
   }
 
-  const pinKinds: string[] = [];
-  let pinSub = false;
-  for (const id of enabled) {
-    if (id.startsWith('pin:') && id !== 'pins') pinSub = true;
-  }
-  if (enabled.has('pins') && pinSub) {
-    for (const id of enabled) {
-      if (id.startsWith('pin:') && id !== 'pins') pinKinds.push(id.slice('pin:'.length));
-    }
-  }
+  const pinKinds = enabled.has('pins') ? [] : pinSubs.map((id) => id.slice('pin:'.length));
 
-  const noKinds = kinds.length === 0;
-  return {
-    kinds: noKinds ? [] : kinds,
-    groups,
-    pinKinds,
-    query: '',
-  };
+  return { kinds, groups, pinKinds, query: '' };
 }
 
 export function toggleCommunityLegendFilter(filters: ExploreFilters, id: MapLegendGroupId): ExploreFilters {

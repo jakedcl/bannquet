@@ -5,7 +5,14 @@ import {
 import { BACKCOUNTRY_LEGEND_ENTRIES, type BackcountryLegendEntry } from '@/lib/maps/layers/backcountry-meta';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapHubSearchGroup } from '@/lib/maps/map-hub-search';
-import type { MapLegendGroupSpec, MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
+import {
+  defaultCheckedLegendIds,
+  loadMapLegendCheckedIds,
+  type MapLegendGroupSpec,
+  type MapLegendRowBase,
+  type MapLegendSwatch,
+  type StorageLike,
+} from '@/lib/maps/map-legend';
 
 export const BACKCOUNTRY_MAP_LEGEND_ID = 'backcountry';
 
@@ -23,7 +30,7 @@ function legendGroupForEntryId(entryId: string): BackcountryMapLegendGroupId | n
 
 export function backcountryMapLegendSwatch(entry: BackcountryLegendEntry): MapLegendSwatch {
   if (entry.variant === 'line') {
-    return { kind: 'line', color: entry.color, dashed: entry.id === 'trail' };
+    return { kind: 'line', color: entry.color, dashed: entry.id === 'trails' };
   }
   if (entry.variant === 'fill') {
     return { kind: 'fill', color: entry.color, borderColor: entry.color };
@@ -82,4 +89,42 @@ export function backcountryLegendEnabledFromCheckedRowIds(
     if (row.group) enabled.add(`group:${row.group}` as MapLegendGroupId);
   }
   return enabled;
+}
+
+/**
+ * Every row id the backcountry legend has ever saved, and the control that covers it now. The two trail rows became
+ * one `trails` row; the other eight rows kept their ids. A test walks this list so no old row is lost.
+ */
+export const BACKCOUNTRY_LEGACY_LEGEND_IDS: Readonly<Record<string, string>> = {
+  trail: 'trails',
+  at_trail: 'trails',
+  public_land: 'public_land',
+  shelter: 'shelter',
+  hut: 'hut',
+  campsite: 'campsite',
+  firetower: 'firetower',
+  trailhead: 'trailhead',
+  parking: 'parking',
+  vista: 'vista',
+};
+
+/** Saved checked ids from before the merge → current ids (either old trail row being on turns Trails on). */
+export function migrateBackcountryLegendIds(saved: Iterable<string>): Set<string> {
+  const next = new Set<string>();
+  for (const id of saved) {
+    // Ids saved since the merge pass through; old ids map to their row.
+    const mapped = id === 'trails' ? id : BACKCOUNTRY_LEGACY_LEGEND_IDS[id];
+    if (mapped) next.add(mapped);
+  }
+  return next;
+}
+
+/** The checked row ids to start with: saved state (migrated) or the defaults when nothing valid is saved. */
+export function resolveBackcountryLegendCheckedIds(
+  rows: readonly MapLegendRowBase[],
+  storage?: StorageLike,
+): Set<string> {
+  const defaults = defaultCheckedLegendIds(rows);
+  const saved = loadMapLegendCheckedIds(BACKCOUNTRY_MAP_LEGEND_ID, defaults, undefined, storage);
+  return migrateBackcountryLegendIds(saved);
 }
