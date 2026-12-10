@@ -6,24 +6,46 @@ import { StationsReport } from '@/components/weather/StationsReport';
 import { loadWeatherExtremes } from '@/lib/weather-extremes';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
+import { Switcher } from '@/components/hub/Switcher';
+import { AllStationsTable, RiverStationsTable, TideStationsTable } from '@/components/weather/WaterStationsTable';
+import { loadMountainGauges } from '@/lib/fishing/usgs';
+import { stationKind, stationWhere } from '@/lib/mountain-weather/station-kinds';
+import { stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
+import {
+  parseStationsView, riverStationRows, riverToAll, tideStationRows, tideToAll, type AllStationRow, type StationsView,
+} from '@/lib/mountain-weather/water-stations';
 
 export const metadata = { title: 'Stations' };
 
 export const dynamic = 'force-dynamic';
 
-export default async function StationsPage() {
+export default async function StationsPage({ searchParams }: { searchParams: Promise<{ kind?: string | string[] }> }) {
+  const view = parseStationsView((await searchParams).kind);
   return (
     <PageWrapper>
       <HubPage title="Stations" width="4xl">
+        <Switcher
+          label="Kinds of station"
+          value={view}
+          items={[
+            { id: 'weather', label: 'Weather', href: '/weather/stations' },
+            { id: 'rivers', label: 'Rivers', href: '/weather/stations?kind=rivers' },
+            { id: 'tides', label: 'Tides', href: '/weather/stations?kind=tides' },
+            { id: 'all', label: 'All', href: '/weather/stations?kind=all' },
+          ]}
+          className="mb-4"
+        />
         <Suspense fallback={<WeatherLoading label="Stations" />}>
-          <LiveStations />
+          <LiveStations view={view} />
         </Suspense>
       </HubPage>
     </PageWrapper>
   );
 }
 
-async function LiveStations() {
+async function LiveStations({ view }: { view: StationsView }) {
+  if (view === 'rivers' || view === 'tides') return <WaterStations view={view} />;
+  if (view === 'all') return <AllStations />;
   let report: Awaited<ReturnType<typeof loadWeatherExtremes>> | null = null;
   let error: string | null = null;
   try {
@@ -38,5 +60,67 @@ async function LiveStations() {
     </Card>
   ) : (
     <StationsReport report={report} />
+  );
+}
+
+async function loadRivers() {
+  try {
+    return { rows: riverStationRows(await loadMountainGauges(), Date.now()), error: null };
+  } catch (err) {
+    return { rows: [], error: loadFailed('river gauges', err, 'The river gauges did not load. Try again in a minute.') };
+  }
+}
+
+async function WaterStations({ view }: { view: 'rivers' | 'tides' }) {
+  if (view === 'tides') {
+    return (
+      <Card title="Tide stations">
+        <p className="text-xs text-ink-2">
+          NOAA tide stations that have an instrument of their own. Open one for its live water level, wind and water temperature. Stations
+          that only publish predicted tides are tide tables, not measurements.
+        </p>
+        <TideStationsTable rows={tideStationRows()} />
+      </Card>
+    );
+  }
+  const { rows, error } = await loadRivers();
+  return (
+    <Card title={`River gauges (${rows.length})`}>
+      <p className="text-xs text-ink-2">
+        US Geological Survey gauges on mountain and fishing streams. Each number is the gauge&rsquo;s own latest reading; open one for its history.
+      </p>
+      {error ? <p className="text-sm font-bold">{error}</p> : <RiverStationsTable rows={rows} />}
+    </Card>
+  );
+}
+
+async function AllStations() {
+  let weather: AllStationRow[] = [];
+  try {
+    const report = await loadWeatherExtremes();
+    weather = report.stations.map((s) => ({
+      key: `weather-${s.source ?? 'NWS'}-${s.stationId}`,
+      name: s.name,
+      kind: stationKind(s),
+      where: stationWhere(s),
+      main: s.temperature == null ? '—' : `${s.temperature} °F`,
+      ageMinutes: s.ageMinutes ?? null,
+      observedAt: s.observedAt ?? null,
+      href: stationPagePath(s.stationId),
+      sourceLabel: stationSourceLink(s).label,
+      sourceHref: stationSourceLink(s).href,
+    }));
+  } catch (err) {
+    loadFailed('stations', err, 'The weather stations did not load.');
+  }
+  const { rows: rivers } = await loadRivers();
+  const all = [...weather, ...rivers.map(riverToAll), ...tideStationRows().map(tideToAll)];
+  return (
+    <Card title={`All stations (${all.length})`}>
+      <p className="text-xs text-ink-2">
+        Every measuring station on one list, with only what they all have. Pick a kind above for its own columns.
+      </p>
+      <AllStationsTable rows={all} />
+    </Card>
   );
 }

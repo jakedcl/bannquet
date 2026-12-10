@@ -1,0 +1,110 @@
+'use client';
+
+import Link from 'next/link';
+import { BrowseTable } from '@/components/ui/BrowseTable';
+import type { DataColumn } from '@/components/ui/DataTable';
+import { LiveAge } from '@/components/weather/LiveAge';
+import type { AllStationRow, RiverStationRow, TideStationRow } from '@/lib/mountain-weather/water-stations';
+
+const right = { align: 'right' as const };
+const dash = (value: string | null) => <span className="whitespace-nowrap">{value ?? '—'}</span>;
+
+function nameCell(row: { name: string; href: string }, sub: string) {
+  return (
+    <span className="block min-w-40 whitespace-normal">
+      <Link href={row.href} className="font-bold underline">
+        {row.name}
+      </Link>
+      <span className="block text-xs text-ink-2">{sub}</span>
+    </span>
+  );
+}
+
+function sourceCell(label: string, href: string, full: string) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" title={full} className="whitespace-nowrap underline">
+      {label}
+    </a>
+  );
+}
+
+const ageCell = (row: { ageMinutes: number | null; observedAt: string | null }) =>
+  row.ageMinutes == null ? <span>—</span> : <LiveAge observedAt={row.observedAt} ageMinutes={row.ageMinutes} kind="elapsed" />;
+
+const riverColumns: DataColumn<RiverStationRow>[] = [
+  { id: 'station', header: 'Station', sticky: true, sortValue: (r) => r.name, cell: (r) => nameCell(r, `${r.state ?? ''} · USGS ${r.stationId}`) },
+  { id: 'region', header: 'Region', sortValue: (r) => r.region, cell: (r) => <span className="whitespace-nowrap">{r.region}</span> },
+  {
+    id: 'source', header: 'Source', sortValue: () => 'USGS',
+    cell: (r) => sourceCell('USGS', r.sourceHref, 'US Geological Survey, Water Data'),
+  },
+  { id: 'flow', header: 'Flow', ...right, hint: 'Discharge the gauge reports, in cubic feet per second.', sortValue: (r) => Number.parseFloat((r.flow ?? '').replace(/,/g, '')) || null, cell: (r) => dash(r.flow) },
+  { id: 'height', header: 'Height', ...right, hint: 'Gauge height the station reports.', sortValue: (r) => Number.parseFloat(r.height ?? '') || null, cell: (r) => dash(r.height) },
+  { id: 'temp', header: 'Water temp', shortHeader: 'Temp', ...right, hint: 'Only gauges with a temperature sensor have one.', sortValue: (r) => Number.parseFloat(r.temp ?? '') || null, cell: (r) => dash(r.temp) },
+  { id: 'age', header: 'Age', ...right, sortValue: (r) => r.ageMinutes, cell: ageCell },
+];
+
+const tideColumns: DataColumn<TideStationRow>[] = [
+  { id: 'station', header: 'Station', sticky: true, sortValue: (r) => r.name, cell: (r) => nameCell(r, `${r.state} · NOAA ${r.stationId}`) },
+  { id: 'source', header: 'Source', sortValue: () => 'NOAA', cell: (r) => sourceCell('NOAA', r.sourceHref, 'NOAA Tides and Currents (CO-OPS)') },
+  { id: 'instruments', header: 'Measures', sortValue: (r) => r.instruments.length, cell: (r) => <span>{r.instruments.join(', ')}</span> },
+];
+
+const allColumns: DataColumn<AllStationRow>[] = [
+  { id: 'station', header: 'Station', sticky: true, sortValue: (r) => r.name, cell: (r) => nameCell(r, r.where) },
+  { id: 'kind', header: 'Kind', sortValue: (r) => r.kind, cell: (r) => <span className="whitespace-nowrap">{r.kind}</span> },
+  { id: 'main', header: 'Main reading', sortValue: (r) => r.main, cell: (r) => <span className="whitespace-nowrap">{r.main}</span> },
+  { id: 'age', header: 'Age', ...right, sortValue: (r) => r.ageMinutes, cell: ageCell },
+  { id: 'source', header: 'Source', sortValue: (r) => r.sourceLabel, cell: (r) => sourceCell(r.sourceLabel, r.sourceHref, r.sourceLabel) },
+];
+
+export function RiverStationsTable({ rows }: { rows: RiverStationRow[] }) {
+  return (
+    <BrowseTable
+      rows={rows}
+      columns={riverColumns}
+      rowKey={(r) => r.stationId}
+      empty="No river gauges reported."
+      defaultSort={{ id: 'station', dir: 'asc' }}
+      placeholder="Gauge, river or site number"
+      searchText={(r) => `${r.name} ${r.stationId} ${r.region} ${r.state ?? ''}`}
+      facets={[
+        { id: 'region', label: 'Region', value: (r) => r.region },
+        { id: 'state', label: 'State', value: (r) => r.state },
+      ]}
+    />
+  );
+}
+
+export function TideStationsTable({ rows }: { rows: TideStationRow[] }) {
+  return (
+    <BrowseTable
+      rows={rows}
+      columns={tideColumns}
+      rowKey={(r) => r.stationId}
+      empty="No tide stations."
+      defaultSort={{ id: 'station', dir: 'asc' }}
+      placeholder="Tide station, town or ID"
+      searchText={(r) => `${r.name} ${r.stationId} ${r.state}`}
+      facets={[{ id: 'state', label: 'State', value: (r) => r.state }]}
+    />
+  );
+}
+
+export function AllStationsTable({ rows }: { rows: AllStationRow[] }) {
+  return (
+    <BrowseTable
+      rows={rows}
+      columns={allColumns}
+      rowKey={(r) => r.key}
+      empty="No stations."
+      defaultSort={{ id: 'station', dir: 'asc' }}
+      placeholder="Station, town or ID"
+      searchText={(r) => `${r.name} ${r.kind}`}
+      facets={[
+        { id: 'where', label: 'Where', value: (r) => r.where },
+        { id: 'kind', label: 'Kind', value: (r) => r.kind },
+      ]}
+    />
+  );
+}
