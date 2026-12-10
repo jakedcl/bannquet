@@ -16,7 +16,6 @@
     "check:webcam-urls": "node scripts/mountain-weather/check-webcam-urls.mjs",
     "report:place-webcams": "tsx scripts/mountain-weather/report-place-webcams.ts",
     "audit:webcam-places": "tsx scripts/mountain-weather/audit-webcam-places.ts",
-    "build:mountains": "tsx scripts/mountains/build-mountains.ts",
     "check:official-map-urls": "node scripts/mountain-weather/check-official-map-urls.mjs",
     "shots": "node scripts/ui-screenshots.mjs",
     "test": "tsx --test \"src/**/*.test.ts\" \"scripts/**/*.test.ts\""

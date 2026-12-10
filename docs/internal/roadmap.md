@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-08 (phase 3a: mountain list and match report).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-07 (cleanup plan, phases 1 and 2).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -13,7 +13,6 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Free tier only.** Neon is on the free plan and December compute is near the 100 CU-hour cap. Keep database reads off hot paths, cache public reads, no frequent writes. No new API keys. See `docs/environments.md`.
 - **Data honesty** (HANDOFF.md): name the physical station, never infer or calculate, label measured vs manual vs forecast, show each reading's age.
 - No leaderboards or comparisons between members. Fishing may label values Calculated or Estimated; weather never calculates.
-- **Tom's Sanity sync stays.** His older site is still live, so the webhook pipeline (`/api/sync/sanity`, `src/lib/tomvanz-sync/`) keeps running. Do not remove it (Jake, 2026-12-08).
 
 ## Done
 - **Fishing basemap finish plan (Phases 1 to 8).** All nine state loaders, NOAA tides, extra USGS flow dots, QA report. See `docs/fishing/FISHING-FINISH-PLAN.md` (status line at the top) and `QA-REPORT.md`.
@@ -55,9 +54,9 @@ The one place for what is done, in progress, next and later. Any session or agen
 6. **Cleanup plan (Jake approved 2026-12-07; one draft PR per phase).**
    - Phase 1, done: deleted the unused `leaderboard.ts` (it ranked members); wrote down that fishing may show Calculated or Estimated values and weather never does (`HANDOFF.md`, `docs/fishing/DASHBOARDS.md`); this roadmap tidy.
    - Phase 2, done: moved all map code (`src/lib/map-layers/`, `src/lib/map-object/`, loose `src/lib/map-*.ts`) into `src/lib/maps/` (`layers/`, `objects/`). No visible change.
-   - Phase 3: one record per mountain. 3a, waiting for Jake's review of `docs/internal/mountains-report.md`: `config/mountains.json` (192 mountains: every list peak plus every summit place; bases such as towns and notches are not mountains), built by `scripts/mountains/build-mountains.ts`, read through `src/lib/mountains.ts`; nothing on the site reads it yet. The report also found 25 list peaks whose coordinates sit 150 m to 1.5 km from the summit (mostly Catskills), which can stop route uploads from picking up those summits. Was 3a: a mountain list in config that Places and Peaks point to, with a match report for Jake. 3b: peak pages get the summit forecast and Live link, place pages show their peak lists and your own climbs (no comparisons), Peak Finder labels link to peak pages.
+   - Phase 3: one record per mountain. 3a: a mountain list in config that Places and Peaks point to, with a match report for Jake. 3b: peak pages get the summit forecast and Live link, place pages show their peak lists and your own climbs (no comparisons), Peak Finder labels link to peak pages.
    - Phase 4 (after the walkthrough): snow sensors and observers (NRCS SCAN, CoCoRaHS, NOHRSC) join the station list with a "measures snow" flag, so they get station pages and Stations table rows.
-   - Waiting on the walkthrough: the three radar views and the Places list's own map; pages for shelters and fire towers; gauge-to-mountain links; webcams on peak pages. Kept: the Sanity sync and the `peaks` table.
+   - Waiting on the walkthrough: the three radar views and the Places list's own map; pages for shelters and fire towers; gauge-to-mountain links; webcams on peak pages. Kept: the Sanity sync (remove if Tom's old site is gone) and the `peaks` table.
 
 ## Parked (cheap, rare)
 - **Stale flag in the browser.** The row's greyed-out stale state is fixed at load while the age ticks live, so a page left open for over an hour can show an old age on a row that is not greyed. Fix is small (give each row its cutoff and compare in the browser; no extra site load), but it only matters for long-open tabs.
