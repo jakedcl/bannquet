@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { relatedLinks } from './related-links';
+
+// Mount Marcy's summit.
+const MARCY = { lat: 44.1128, lng: -73.9237 };
+
+test('a point on a mountain links to that mountain and the peak on the list', () => {
+  const links = relatedLinks({ ...MARCY });
+  assert.ok(links.some((l) => l.kind === 'mountain' && l.label.includes('Mount Marcy')));
+  assert.ok(links.some((l) => l.kind === 'peak'));
+});
+
+test('its own page comes first and is never listed twice', () => {
+  const self = { label: 'Open station', href: '/weather/stations/x' };
+  const links = relatedLinks({ ...MARCY, self, exclude: [self.href] });
+  assert.equal(links.filter((l) => l.href === self.href).length, 0);
+  const withSelf = relatedLinks({ ...MARCY, self });
+  assert.equal(withSelf[0].href, self.href);
+});
+
+test('other maps are offered as spot links', () => {
+  const links = relatedLinks({ ...MARCY, alsoOn: ['fishing', 'community'] });
+  const maps = links.filter((l) => l.kind === 'map');
+  assert.equal(maps.length, 2);
+  assert.ok(maps[0].href.startsWith('/map/fishing?lat='));
+});
+
+test('far from anything gives only what was asked for', () => {
+  const links = relatedLinks({ lat: 40, lng: -100 });
+  assert.equal(links.length, 0);
+});
