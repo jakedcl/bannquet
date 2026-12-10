@@ -2,8 +2,9 @@ import {
   type GeoJSONSource,
   type Map as MlMap,
   type MapLayerMouseEvent,
-  Popup as MlPopup,
+  type Popup as MlPopup,
 } from 'maplibre-gl';
+import type { MapPopupModel } from '@/lib/maps/popup-model';
 import type { FishingMapPlace, FreshwaterKind } from '@/lib/fishing/map-places';
 import {
   FISHING_GIS_KINDS,
@@ -13,11 +14,18 @@ import {
   type FishingGisSourceId,
 } from '@/lib/fishing/fishing-gis-types';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
+import { openMapPopup } from '@/components/map/mount-popup';
 import {
   applyFishingLegendVisibility,
   fishingLegendCountsFromGis,
+  fishingVisiblePointKinds,
 } from './fishing-legend-controls';
-import { buildFishingGisPopup, GIS_KIND_LABELS } from './fishing-popup';
+import {
+  fishingGisPopupModel,
+  fishingParkingPopupModel,
+  fishingPlacePopupModel,
+  safeFishingPopupModel,
+} from './fishing-popup';
 import { mergeFishingParkingFeatures } from '@/lib/fishing/fishing-parking-dedupe';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
@@ -72,7 +80,7 @@ const FISHING_GIS_CLUSTERS = FISHING_GIS_CLUSTERS_LAYER;
 const FISHING_GIS_POINTS = FISHING_GIS_POINTS_LAYER;
 
 type HookState = {
-  popup: MlPopup;
+  closePopup: () => void;
   river: (event: MapLayerMouseEvent) => void;
   place: (event: MapLayerMouseEvent) => void;
   parking: (event: MapLayerMouseEvent) => void;
@@ -84,6 +92,10 @@ type HookState = {
   lastGood: Map<FishingGisSourceId, FishingGisLoadResult>;
   onLegendCounts?: (counts: Record<string, number>) => void;
   placeCounts: { river: number; lake: number; stocking: number; parking: number };
+  /** Legend rows currently on; undefined until the screen passes them (then every kind is drawn). */
+  legendEnabled?: ReadonlySet<MapLegendGroupId>;
+  /** Last viewport response, kept so a legend change can redraw the points without another request. */
+  lastBody: FishingGisLoadResult | null;
 };
 
 const hooks = new WeakMap<MlMap, HookState>();
@@ -113,68 +125,14 @@ function placePoints(places: FishingMapPlace[], kind: FreshwaterKind) {
   };
 }
 
-function line(parent: HTMLElement, text: string, className: string) {
-  const node = document.createElement('p');
-  node.className = className;
-  node.textContent = text;
-  parent.append(node);
-}
-
-function popupTitle(properties: Record<string, string>): string {
-  const raw = (properties.name ?? properties.water ?? '').trim();
-  if (raw) return raw;
-  const kind = properties.kind ? (GIS_KIND_LABELS[properties.kind as FishingGisKind] ?? properties.kind) : 'Site';
-  return kind;
-}
-
-function parkingPopup(properties: Record<string, string>): HTMLElement {
-  const root = document.createElement('div');
-  root.className = 'space-y-1 text-sm';
-  line(root, popupTitle(properties), 'pr-6 font-bold');
-  const place = [properties.town, properties.county].filter(Boolean).join(', ');
-  if (place) line(root, place, 'text-ink-2');
-  if (properties.road) line(root, properties.road, 'text-ink-2');
-  if (properties.parkingNumber) line(root, `Parking ${properties.parkingNumber}`, 'text-ink-2');
-  if (properties.stocked) line(root, `Stocked: ${properties.stocked}`, '');
-  if (properties.troutPresent) line(root, `Trout present: ${properties.troutPresent}`, '');
-  for (const [href, label] of [
-    [properties.mapHref, 'PDF map'],
-    [properties.rulesHref, 'Special regulations'],
-    [properties.href, properties.source === 'ny-dec' ? 'NYSDEC' : 'Open data listing'],
-  ] as const) {
-    if (!href) continue;
-    const link = document.createElement('a');
-    link.href = href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.className = 'block font-bold underline';
-    link.textContent = label;
-    root.append(link);
+/** Where a popup opens and which coordinates its related links use: the point itself, else where it was tapped. */
+function popupPoint(event: MapLayerMouseEvent): { lng: number; lat: number } {
+  const geometry = event.features?.[0]?.geometry;
+  if (geometry?.type === 'Point') {
+    const [lng, lat] = geometry.coordinates as [number, number];
+    return { lng, lat };
   }
-  return root;
-}
-
-function placePopup(properties: Record<string, string>): HTMLElement {
-  const root = document.createElement('div');
-  root.className = 'space-y-1 text-sm';
-  line(root, properties.name || 'Water', 'pr-6 font-bold');
-  if (properties.kind) line(root, properties.kind, 'text-ink-2');
-  if (properties.status) line(root, properties.status, '');
-  if (properties.kind === 'River' && properties.site) {
-    line(root, 'USGS flow when current; verdict compares to typical for this date.', 'text-caption text-ink-2');
-  }
-  if (properties.href) {
-    const link = document.createElement('a');
-    link.href = properties.href;
-    if (properties.external === 'true') {
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-    }
-    link.className = 'block font-bold underline';
-    link.textContent = properties.external === 'true' ? 'Site' : 'Page';
-    root.append(link);
-  }
-  return root;
+  return { lng: event.lngLat.lng, lat: event.lngLat.lat };
 }
 
 function overlayBeforeId(map: MlMap): string | undefined {
@@ -326,6 +284,29 @@ function ensureGisLayers(map: MlMap): void {
   restackFishingMarkersAboveBasemapDecor(map);
 }
 
+/** Draws the point kinds whose legend row is on (all of them until the screen has passed its rows). */
+function setGisPoints(map: MlMap, state: HookState): void {
+  if (!state.lastBody) return;
+  const buckets = byKind(state.lastBody.features);
+  const drawn = state.legendEnabled ? new Set<FishingGisKind>(fishingVisiblePointKinds(state.legendEnabled)) : null;
+  const features = FISHING_GIS_POINT_KINDS
+    .filter((kind) => !drawn || drawn.has(kind))
+    .flatMap((kind) => buckets[kind] as GeoJSON.Feature[]);
+  (map.getSource(FISHING_GIS_POINTS_SOURCE) as GeoJSONSource | undefined)?.setData({
+    type: 'FeatureCollection',
+    features,
+  });
+}
+
+/** Applies the legend rows: layer visibility, plus which point kinds the shared (clustered) point source holds. */
+function applyLegend(map: MlMap, state: HookState, enabled: ReadonlySet<MapLegendGroupId>): void {
+  const before = state.legendEnabled;
+  state.legendEnabled = enabled;
+  applyFishingLegendVisibility(map, enabled);
+  const sameRows = before != null && before.size === enabled.size && [...enabled].every((id) => before.has(id));
+  if (!sameRows) setGisPoints(map, state);
+}
+
 function applyGisData(map: MlMap, body: FishingGisLoadResult, state: HookState): void {
   const buckets = byKind(body.features);
   for (const kind of FISHING_GIS_KINDS) {
@@ -338,11 +319,8 @@ function applyGisData(map: MlMap, body: FishingGisLoadResult, state: HookState):
     });
   }
 
-  const gisPoints = FISHING_GIS_POINT_KINDS.flatMap((kind) => buckets[kind] as GeoJSON.Feature[]);
-  (map.getSource(FISHING_GIS_POINTS_SOURCE) as GeoJSONSource | undefined)?.setData({
-    type: 'FeatureCollection',
-    features: gisPoints,
-  });
+  state.lastBody = body;
+  setGisPoints(map, state);
 
   const parkingMerged = mergeFishingParkingFeatures(
     state.parkingAreas,
@@ -420,7 +398,7 @@ function detachHooks(map: MlMap): void {
   }
   if (state.timer) clearTimeout(state.timer);
   state.abort?.abort();
-  state.popup.remove();
+  state.closePopup();
   hooks.delete(map);
 }
 
@@ -515,7 +493,16 @@ export function addFishingMapLayer(
   restackFishingMarkersAboveBasemapDecor(map);
 
   detachHooks(map);
-  const popup = new MlPopup({ closeButton: true, maxWidth: '18rem', className: 'bnqt-popup', offset: 8 });
+  let current: MlPopup | null = null;
+  const closePopup = () => {
+    current?.remove();
+    current = null;
+  };
+  const showPopup = (event: MapLayerMouseEvent, build: (at: { lat: number; lng: number }) => MapPopupModel) => {
+    closePopup();
+    const point = popupPoint(event);
+    current = openMapPopup(map, point, safeFishingPopupModel(() => build(point)));
+  };
   const river = (event: MapLayerMouseEvent) => {
     const properties = event.features?.[0]?.properties;
     if (!properties) return;
@@ -524,30 +511,23 @@ export function addFishingMapLayer(
       options.onRiverSite(site);
       return;
     }
-    popup.remove();
-    popup.setLngLat(event.lngLat).setDOMContent(placePopup(properties as Record<string, string>)).addTo(map);
+    showPopup(event, (at) => fishingPlacePopupModel(properties as Record<string, string>, at));
   };
   const place = (event: MapLayerMouseEvent) => {
     const properties = event.features?.[0]?.properties;
     if (!properties) return;
-    popup.remove();
-    popup.setLngLat(event.lngLat).setDOMContent(placePopup(properties as Record<string, string>)).addTo(map);
+    showPopup(event, (at) => fishingPlacePopupModel(properties as Record<string, string>, at));
   };
   const onParking = (event: MapLayerMouseEvent) => {
     const properties = event.features?.[0]?.properties;
     if (!properties) return;
-    popup.remove();
-    popup.setLngLat(event.lngLat).setDOMContent(parkingPopup(properties as Record<string, string>)).addTo(map);
+    showPopup(event, (at) => fishingParkingPopupModel(properties as Record<string, string>, at));
   };
   const onGis = (event: MapLayerMouseEvent) => {
     const properties = event.features?.[0]?.properties;
     if (!properties?.kind) return;
-    popup.remove();
     const featureId = event.features?.[0]?.id != null ? String(event.features[0].id) : undefined;
-    popup
-      .setLngLat(event.lngLat)
-      .setDOMContent(buildFishingGisPopup(properties as Record<string, string>, featureId))
-      .addTo(map);
+    showPopup(event, (at) => fishingGisPopupModel(properties as Record<string, string>, featureId, at));
   };
   const onCluster = (event: MapLayerMouseEvent) => {
     const feature = event.features?.[0];
@@ -590,7 +570,7 @@ export function addFishingMapLayer(
     parking: options.parking?.length ?? 0,
   };
   hooks.set(map, {
-    popup,
+    closePopup,
     river,
     place,
     parking: onParking,
@@ -602,9 +582,11 @@ export function addFishingMapLayer(
     lastGood: new Map(),
     onLegendCounts: options.onLegendCounts,
     placeCounts,
+    legendEnabled: options.legendEnabled,
+    lastBody: null,
   });
   options.onLegendCounts?.(fishingLegendCountsFromGis({}, placeCounts));
-  if (options.legendEnabled) applyFishingLegendVisibility(map, options.legendEnabled);
+  if (options.legendEnabled) applyLegend(map, hooks.get(map)!, options.legendEnabled);
   void fetchGisViewport(map, options.origin);
 }
 
@@ -644,7 +626,7 @@ export function syncFishingMapLayer(
       parking: options.parking?.length ?? 0,
     };
     options.onLegendCounts?.(fishingLegendCountsFromGis({}, state.placeCounts));
-    if (options.legendEnabled) applyFishingLegendVisibility(map, options.legendEnabled);
+    if (options.legendEnabled) applyLegend(map, state, options.legendEnabled);
   }
 
   if (!m.__fishMove) {

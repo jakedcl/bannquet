@@ -7,24 +7,25 @@ import {
 } from '@/lib/maps/map-depth';
 import type { MapLegendGroupId, MapLegendToggle } from '@/lib/maps/objects/types';
 import type { Map as MlMap } from 'maplibre-gl';
-import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types';
+import { FISHING_GIS_KINDS, type FishingGisKind } from '@/lib/fishing/fishing-gis-types';
 import {
-  FISHING_LEGEND_ENTRIES,
+  FISHING_GIS_POINT_KINDS,
+  FISHING_LEGEND_ROWS,
   FISHING_PARKING_LAYER,
-  type FishingLegendEntry,
-  type FishingLegendGroup,
+  type FishingLegendRowId,
+  fishingLegendRowEntries,
+  fishingLegendRowForEntry,
   gisLayerId,
   layerId,
-  fishingLegendByGroup,
 } from './fishing-meta';
-
-/** Legend rows shown in the UI (trimmed from the full paint catalog). */
-export const FISHING_LEGEND_UI_ENTRIES: FishingLegendEntry[] = FISHING_LEGEND_ENTRIES.filter(
-  (entry) => entry.id !== 'stocking',
-);
 
 const DEPTH_LAYERS = [DEPTH_NOAA_LAYER, DEPTH_NH_LINES_LAYER, DEPTH_NH_FILLS_LAYER, DEPTH_VT_POINTS, DEPTH_VT_LABELS];
 
+/**
+ * Which GIS kinds a catalog entry draws. A `-fill` suffix names the polygon layer of a kind that is also drawn as
+ * points (fish consumption advisories). Entries that are not here draw from the place sources (`river`, `lake`,
+ * `parking`) or the depth basemap (`depth`).
+ */
 const GIS_KIND_BY_LEGEND: Record<string, string | string[]> = {
   trout_stream: 'trout_stream',
   wild_trout_stream: 'wild_trout_stream',
@@ -44,6 +45,7 @@ const GIS_KIND_BY_LEGEND: Record<string, string | string[]> = {
   lake_warm: 'lake_guide',
   lake_mixed: 'lake_guide',
   fishing_access: 'fishing_access',
+  boat_launch: 'boat_launch',
   fishing_pier: 'fishing_pier',
   family_fishing: 'family_fishing',
   fishing_facility: 'fishing_facility',
@@ -57,6 +59,15 @@ const GIS_KIND_BY_LEGEND: Record<string, string | string[]> = {
   usgs_flow: 'usgs_flow',
 };
 
+const ROW_IDS = new Set<string>(FISHING_LEGEND_ROWS.map((row) => row.id));
+
+function gisKindsOf(entryId: string): string[] {
+  const kinds = GIS_KIND_BY_LEGEND[entryId];
+  if (!kinds) return [];
+  return (Array.isArray(kinds) ? kinds : [kinds]).map((kind) => kind.replace('-fill', ''));
+}
+
+/** MapLibre layer ids behind one catalog entry (the paint catalog behind the legend rows). */
 export function fishingLegendLayerIds(entryId: string): string[] {
   if (entryId === 'river') return [layerId('River')];
   if (entryId === 'lake') return [layerId('Lake')];
@@ -71,51 +82,60 @@ export function fishingLegendLayerIds(entryId: string): string[] {
   });
 }
 
-export function fishingLegendGroupForEntry(entryId: string): FishingLegendGroup | null {
-  return FISHING_LEGEND_UI_ENTRIES.find((e) => e.id === entryId)?.group ?? null;
+/** MapLibre layer ids a legend row switches (the union of its entries'), without repeats. */
+export function fishingLegendRowLayerIds(rowId: FishingLegendRowId): string[] {
+  return [...new Set(fishingLegendRowEntries(rowId).flatMap((entry) => fishingLegendLayerIds(entry.id)))];
 }
 
-const DEFAULT_ON_GROUPS = new Set<FishingLegendGroup>(['conditions', 'access', 'lakes']);
+/** GIS kinds a legend row draws, without repeats. */
+export function fishingLegendRowGisKinds(rowId: FishingLegendRowId): FishingGisKind[] {
+  const kinds = fishingLegendRowEntries(rowId).flatMap((entry) => gisKindsOf(entry.id));
+  return [...new Set(kinds)] as FishingGisKind[];
+}
+
+/** The legend row that controls a GIS kind, or null for a kind no row draws. */
+export function fishingLegendRowForGisKind(kind: FishingGisKind): FishingLegendRowId | null {
+  // Parking features are merged into one parking layer, which the `parking` entry (Get on the water) switches.
+  if (kind === 'dec_parking') return fishingLegendRowForEntry('parking');
+  for (const row of FISHING_LEGEND_ROWS) {
+    if (fishingLegendRowGisKinds(row.id).includes(kind)) return row.id;
+  }
+  return null;
+}
+
+/** Every GIS kind a row draws as a clustered point. */
+export function fishingVisiblePointKinds(enabled: ReadonlySet<MapLegendGroupId>): FishingGisKind[] {
+  return FISHING_GIS_POINT_KINDS.filter((kind) => {
+    const row = fishingLegendRowForGisKind(kind);
+    return row != null && enabled.has(row);
+  });
+}
 
 export function defaultFishingLegendEnabled(): Set<MapLegendGroupId> {
-  const enabled = new Set<MapLegendGroupId>();
-  for (const entry of FISHING_LEGEND_UI_ENTRIES) {
-    if (DEFAULT_ON_GROUPS.has(entry.group)) {
-      enabled.add(entry.id);
-      enabled.add(`group:${entry.group}`);
-    }
-  }
-  return enabled;
+  return new Set(FISHING_LEGEND_ROWS.filter((row) => row.defaultOn).map((row) => row.id));
 }
 
+export function isFishingLegendRowId(id: string): id is FishingLegendRowId {
+  return ROW_IDS.has(id);
+}
+
+/** Rows for the layers menu that older map screens build; one section, one switch per row. */
 export function fishingLegendToggles(
   counts: Readonly<Record<string, number>>,
   enabled: ReadonlySet<MapLegendGroupId>,
-): Array<{ group: FishingLegendGroup; label: string; toggles: MapLegendToggle[] }> {
-  const groups = fishingLegendByGroup(FISHING_LEGEND_UI_ENTRIES);
-  return groups.map((group) => {
-    const groupId = `group:${group.id}` as MapLegendGroupId;
-    const childToggles: MapLegendToggle[] = group.entries.map((entry) => ({
-      id: entry.id,
-      label: entry.label,
-      count: counts[entry.id] ?? 0,
-      enabled: enabled.has(entry.id) && enabled.has(groupId),
-    }));
-    const groupCount = childToggles.reduce((sum, row) => sum + row.count, 0);
-    return {
-      group: group.id,
-      label: group.label,
-      toggles: [
-        {
-          id: groupId,
-          label: group.label,
-          count: groupCount,
-          enabled: enabled.has(groupId),
-        },
-        ...childToggles,
-      ],
-    };
-  });
+): Array<{ group: string; label: string; toggles: MapLegendToggle[] }> {
+  return [
+    {
+      group: 'fishing',
+      label: 'Fishing',
+      toggles: FISHING_LEGEND_ROWS.map((row) => ({
+        id: row.id,
+        label: row.label,
+        count: counts[row.id] ?? 0,
+        enabled: enabled.has(row.id),
+      })),
+    },
+  ];
 }
 
 export function toggleFishingLegend(
@@ -123,59 +143,26 @@ export function toggleFishingLegend(
   id: MapLegendGroupId,
 ): Set<MapLegendGroupId> {
   const next = new Set(enabled);
-  if (id.startsWith('group:')) {
-    const group = id.slice('group:'.length) as FishingLegendGroup;
-    const groupOn = !next.has(id);
-    if (groupOn) next.add(id);
-    else next.delete(id);
-    for (const entry of FISHING_LEGEND_UI_ENTRIES) {
-      if (entry.group !== group) continue;
-      if (groupOn) next.add(entry.id);
-      else next.delete(entry.id);
-    }
-    return next;
-  }
-  const group = fishingLegendGroupForEntry(id);
-  const entryOn = !next.has(id);
-  if (entryOn) {
-    next.add(id);
-    if (group) next.add(`group:${group}`);
-  } else {
-    next.delete(id);
-    if (group) {
-      const anyLeft = FISHING_LEGEND_UI_ENTRIES.some(
-        (entry) => entry.group === group && entry.id !== id && next.has(entry.id),
-      );
-      if (!anyLeft) next.delete(`group:${group}`);
-    }
-  }
+  if (!isFishingLegendRowId(id)) return next;
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
   return next;
 }
 
-/** GIS / gauge counts keyed by legend entry id for the layers menu. */
+/**
+ * Show or hide every MapLibre layer a row controls. The shared point layers (points, clusters, cluster count) show
+ * while any point kind is on; which kinds are drawn is decided by the data the layer gets (see `fishing.ts`).
+ */
 export function applyFishingLegendVisibility(map: MlMap, enabled: ReadonlySet<MapLegendGroupId>): void {
-  const lakeGuideOn =
-    (enabled.has('lake_cold') || enabled.has('lake_warm') || enabled.has('lake_mixed'))
-    && enabled.has('group:lakes');
-  const lakeLayer = gisLayerId('lake_guide');
-  if (map.getLayer(lakeLayer)) {
-    map.setLayoutProperty(lakeLayer, 'visibility', lakeGuideOn ? 'visible' : 'none');
-  }
-
-  for (const entry of FISHING_LEGEND_UI_ENTRIES) {
-    if (['lake_cold', 'lake_warm', 'lake_mixed'].includes(entry.id)) continue;
-    const visible = enabled.has(entry.id) && enabled.has(`group:${entry.group}`);
-    for (const lid of fishingLegendLayerIds(entry.id)) {
-      if (lid === lakeLayer) continue;
+  for (const row of FISHING_LEGEND_ROWS) {
+    const visible = enabled.has(row.id);
+    for (const lid of fishingLegendRowLayerIds(row.id)) {
       if (map.getLayer(lid)) {
         map.setLayoutProperty(lid, 'visibility', visible ? 'visible' : 'none');
       }
     }
   }
-  const pointOn = FISHING_LEGEND_UI_ENTRIES.some((entry) => {
-    if (!GIS_KIND_BY_LEGEND[entry.id]) return false;
-    return enabled.has(entry.id) && enabled.has(`group:${entry.group}`);
-  });
+  const pointOn = fishingVisiblePointKinds(enabled).length > 0;
   for (const lid of [
     'bannquet-fishing-gis-points',
     'bannquet-fishing-gis-clusters',
@@ -187,19 +174,26 @@ export function applyFishingLegendVisibility(map: MlMap, enabled: ReadonlySet<Ma
   }
 }
 
+/** Row counts for the legend: GIS features plus the place and parking pins each row draws. */
 export function fishingLegendCountsFromGis(
   gisCounts: Readonly<Record<string, number>>,
   placeCounts: { river: number; lake: number; stocking: number; parking: number },
 ): Record<string, number> {
   const out: Record<string, number> = {};
-  out.river = placeCounts.river;
-  out.lake = placeCounts.lake;
-  out.parking = placeCounts.parking;
-  out.stocking = placeCounts.stocking;
-  out.kids_pond = gisCounts.kids_pond ?? 0;
-  for (const [legendId, kinds] of Object.entries(GIS_KIND_BY_LEGEND)) {
-    const list = Array.isArray(kinds) ? kinds : [kinds];
-    out[legendId] = list.reduce((sum, kind) => sum + (gisCounts[kind.replace('-fill', '')] ?? 0), 0);
+  for (const row of FISHING_LEGEND_ROWS) {
+    let total = 0;
+    for (const kind of fishingLegendRowGisKinds(row.id)) total += gisCounts[kind] ?? 0;
+    for (const entry of fishingLegendRowEntries(row.id)) {
+      if (entry.id === 'river') total += placeCounts.river;
+      if (entry.id === 'lake') total += placeCounts.lake;
+      if (entry.id === 'parking') total += placeCounts.parking;
+    }
+    out[row.id] = total;
   }
   return out;
 }
+
+/** GIS kinds that no catalog entry names: they are drawn by something else (parking) or are always drawn. */
+export const FISHING_GIS_KINDS_WITHOUT_ROW: FishingGisKind[] = FISHING_GIS_KINDS.filter(
+  (kind) => fishingLegendRowForGisKind(kind) == null,
+);

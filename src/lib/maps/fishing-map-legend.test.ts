@@ -3,18 +3,37 @@ import test from 'node:test';
 import {
   buildFishingMapLegendRows,
   defaultFishingMapLegendRows,
+  FISHING_MAP_LEGEND_ID,
   fishingHubSearchGroupAllowed,
-  fishingMapLegendSwatch,
   fishingLegendEnabledFromCheckedRowIds,
+  fishingLegendRowIdsFromSavedIds,
+  fishingMapLegendSwatch,
+  migrateFishingLegendStorage,
 } from './fishing-map-legend';
 import { defaultFishingLegendEnabled } from '@/lib/maps/layers/fishing-legend-controls';
+import { FISHING_LEGEND_ENTRIES } from '@/lib/maps/layers/fishing-meta';
+import { loadMapLegendCheckedIds, mapLegendStorageKey, type StorageLike } from '@/lib/maps/map-legend';
+
+function memoryStorage(initial: Record<string, string> = {}): StorageLike & { data: Record<string, string> } {
+  const data = { ...initial };
+  return {
+    data,
+    getItem: (key) => data[key] ?? null,
+    setItem: (key, value) => {
+      data[key] = value;
+    },
+    removeItem: (key) => {
+      delete data[key];
+    },
+  };
+}
 
 test('fishingMapLegendSwatch maps variants', () => {
   const depth = fishingMapLegendSwatch({
     id: 'depth',
     label: 'Depth',
     color: '#1a6b8a',
-    group: 'conditions',
+    row: 'conditions',
     variant: 'depth',
   });
   assert.equal(depth.kind, 'gradient');
@@ -23,47 +42,99 @@ test('fishingMapLegendSwatch maps variants', () => {
     id: 'trout_stream',
     label: 'Trout stream',
     color: '#2d6a4f',
-    group: 'trout',
+    row: 'trout',
     variant: 'line',
   });
   assert.equal(line.kind, 'line');
   if (line.kind === 'line') assert.equal(line.dashed, true);
 });
 
-test('defaultFishingMapLegendRows uses default enabled groups', () => {
+test('the legend is eight plain rows with a swatch and no group headings', () => {
   const rows = defaultFishingMapLegendRows();
-  assert.ok(rows.length > 0);
-  const conditions = rows.filter((row) => row.group === 'conditions');
-  assert.ok(conditions.length > 0);
-  assert.ok(conditions.every((row) => row.checked));
-  const salt = rows.filter((row) => row.group === 'saltwater');
-  assert.ok(salt.length > 0);
-  assert.ok(salt.every((row) => !row.checked));
+  assert.deepEqual(
+    rows.map((row) => row.label),
+    ['Conditions now', 'Get on the water', 'Trout water', 'Stocked', 'Rules', 'Lakes', 'Ocean', 'State picks'],
+  );
+  assert.ok(rows.every((row) => row.group === undefined && row.swatch));
 });
 
-test('fishingLegendEnabledFromCheckedRowIds restores group toggles', () => {
+test('defaultFishingMapLegendRows keeps conditions, access and lakes on and the rest off', () => {
   const rows = defaultFishingMapLegendRows();
-  const checked = new Set(rows.filter((row) => row.group === 'access').map((row) => row.id));
-  const enabled = fishingLegendEnabledFromCheckedRowIds(rows, checked);
-  assert.ok(enabled.has('group:access'));
-  assert.ok(enabled.has('parking'));
+  assert.deepEqual(rows.filter((row) => row.checked).map((row) => row.id), ['conditions', 'access', 'lakes']);
 });
 
-test('fishingHubSearchGroupAllowed respects legend groups', () => {
+test('fishingLegendEnabledFromCheckedRowIds restores the checked rows', () => {
+  const rows = defaultFishingMapLegendRows();
+  const enabled = fishingLegendEnabledFromCheckedRowIds(rows, new Set(['trout', 'ocean', 'nonsense']));
+  assert.deepEqual([...enabled].sort(), ['ocean', 'trout']);
+});
+
+test('fishingHubSearchGroupAllowed follows the rows: saltwater search needs Ocean', () => {
   const enabled = defaultFishingLegendEnabled();
   assert.ok(fishingHubSearchGroupAllowed(enabled, 'freshwater'));
   assert.equal(fishingHubSearchGroupAllowed(enabled, 'saltwater'), false);
 
-  const withSalt = new Set(enabled);
-  withSalt.add('group:saltwater');
-  assert.ok(fishingHubSearchGroupAllowed(withSalt, 'saltwater'));
+  const withOcean = new Set(enabled);
+  withOcean.add('ocean');
+  assert.ok(fishingHubSearchGroupAllowed(withOcean, 'saltwater'));
+  assert.equal(fishingHubSearchGroupAllowed(new Set(['ocean']), 'freshwater'), false);
 });
 
-test('buildFishingMapLegendRows mirrors enabled state', () => {
+test('buildFishingMapLegendRows mirrors enabled state and counts', () => {
   const enabled = defaultFishingLegendEnabled();
-  enabled.delete('river');
-  const rows = buildFishingMapLegendRows({ river: 3 }, enabled);
-  const river = rows.find((row) => row.id === 'river');
-  assert.equal(river?.count, 3);
-  assert.equal(river?.checked, false);
+  enabled.delete('conditions');
+  const rows = buildFishingMapLegendRows({ conditions: 3 }, enabled);
+  const conditions = rows.find((row) => row.id === 'conditions');
+  assert.equal(conditions?.count, 3);
+  assert.equal(conditions?.checked, false);
+});
+
+test('every old legend id migrates to a row, so no saved choice is dropped', () => {
+  for (const entry of FISHING_LEGEND_ENTRIES) {
+    if (!entry.row) continue;
+    assert.deepEqual(fishingLegendRowIdsFromSavedIds([entry.id]), [entry.row], entry.id);
+  }
+});
+
+test('the old default list migrates to the new defaults', () => {
+  const oldDefaults = [
+    'river', 'lake', 'depth', 'usgs_flow', 'harbor_met', 'harbor_water_level',
+    'fishing_access', 'fishing_pier', 'parking', 'family_fishing', 'fishing_facility',
+    'lake_cold', 'lake_warm', 'lake_mixed',
+  ];
+  assert.deepEqual(fishingLegendRowIdsFromSavedIds(oldDefaults), ['conditions', 'access', 'lakes']);
+});
+
+test('a row is on when any of its old entries was on', () => {
+  assert.deepEqual(fishingLegendRowIdsFromSavedIds(['wild_trout', 'tide_station', 'unknown_id']), ['trout', 'ocean']);
+  assert.deepEqual(fishingLegendRowIdsFromSavedIds(['unknown_id']), []);
+  assert.deepEqual(fishingLegendRowIdsFromSavedIds([]), []);
+});
+
+test('a list that already holds row ids is kept as it is', () => {
+  assert.deepEqual(fishingLegendRowIdsFromSavedIds(['trout', 'river']), ['trout']);
+});
+
+test('migrateFishingLegendStorage rewrites old ids once and leaves new or empty lists alone', () => {
+  const key = mapLegendStorageKey(FISHING_MAP_LEGEND_ID);
+  const old = memoryStorage({ [key]: JSON.stringify(['river', 'trout_stream', 'tide_station']) });
+  assert.equal(migrateFishingLegendStorage(old), true);
+  assert.deepEqual(JSON.parse(old.data[key]), ['conditions', 'trout', 'ocean']);
+  assert.equal(migrateFishingLegendStorage(old), false);
+
+  const empty = memoryStorage({ [key]: '[]' });
+  assert.equal(migrateFishingLegendStorage(empty), false);
+  assert.equal(empty.data[key], '[]');
+
+  assert.equal(migrateFishingLegendStorage(memoryStorage()), false);
+  assert.equal(migrateFishingLegendStorage(memoryStorage({ [key]: 'not json' })), false);
+});
+
+test('a migrated list is what the screen reads back for the new rows', () => {
+  const key = mapLegendStorageKey(FISHING_MAP_LEGEND_ID);
+  const store = memoryStorage({ [key]: JSON.stringify(['kids_pond', 'special_regulation']) });
+  migrateFishingLegendStorage(store);
+  const valid = new Set(defaultFishingMapLegendRows().map((row) => row.id));
+  const checked = loadMapLegendCheckedIds(FISHING_MAP_LEGEND_ID, [], valid, store);
+  assert.deepEqual([...checked].sort(), ['rules', 'stocked']);
 });
