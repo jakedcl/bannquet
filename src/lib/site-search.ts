@@ -121,7 +121,6 @@ function score(row: Prepared, tokens: string[], whole: string): number | null {
     else return null;
   }
   if (row.title === whole) return total - 10;
-  if (row.title.startsWith(whole)) return total - 5;
   return total;
 }
 

@@ -16,6 +16,7 @@ import {
   type MenuSection,
   type NavAccount,
 } from '@/lib/sections';
+import { SiteSearch } from '@/components/search/SiteSearch';
 import { Avatar } from './Avatar';
 import { HeaderSectionNav } from './HeaderSectionNav';
 import { buttonClass } from './Button';
@@ -53,7 +54,8 @@ export function TopBar({ account }: { account: BarAccount }) {
           <Image src="/logo.png" alt="BANNQUET" width={398} height={114} priority unoptimized className="header-logo !h-[34px] max-[400px]:!h-[24px]" />
         </Link>
         <HeaderSectionNav account={account} />
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2 max-[400px]:gap-0">
+          <SiteSearch />
           {account ? (
             <Link
               href={settingsHref(account)}
