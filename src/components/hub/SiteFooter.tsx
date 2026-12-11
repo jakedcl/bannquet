@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { FOOTER_NAV_LINKS, settingsHref, type NavAccount } from '@/lib/sections';
 import { buttonClass } from './Button';
 
-/** One wrapping row: section links, then Sources, then the account or Sign in button. */
+/** One wrapping row: section links, with Sources last, then the account or Sign in button. */
 export function SiteFooter({ account }: { account: NavAccount }) {
   return (
     <footer className="site-footer border-t-[var(--border-control)] border-hairline bg-surface-gray px-4 py-6">
@@ -12,9 +12,6 @@ export function SiteFooter({ account }: { account: NavAccount }) {
             {item.label}
           </Link>
         ))}
-        <Link href="/sources" className="footer-link">
-          Sources
-        </Link>
         {account ? (
           <Link href={settingsHref(account)} className={buttonClass('gray', 'sm')}>
             {account.handle ? account.handle : 'Account'}
