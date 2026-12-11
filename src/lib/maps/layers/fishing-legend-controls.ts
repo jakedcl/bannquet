@@ -71,6 +71,7 @@ function gisKindsOf(entryId: string): string[] {
 export function fishingLegendLayerIds(entryId: string): string[] {
   if (entryId === 'river') return [layerId('River')];
   if (entryId === 'lake') return [layerId('Lake')];
+  if (entryId === 'stocking') return [layerId('Stocking')];
   if (entryId === 'depth') return DEPTH_LAYERS;
   if (entryId === 'parking') return [FISHING_PARKING_LAYER];
   const kinds = GIS_KIND_BY_LEGEND[entryId];
@@ -186,6 +187,7 @@ export function fishingLegendCountsFromGis(
     for (const entry of fishingLegendRowEntries(row.id)) {
       if (entry.id === 'river') total += placeCounts.river;
       if (entry.id === 'lake') total += placeCounts.lake;
+      if (entry.id === 'stocking') total += placeCounts.stocking;
       if (entry.id === 'parking') total += placeCounts.parking;
     }
     out[row.id] = total;
