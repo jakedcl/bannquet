@@ -111,7 +111,7 @@ function SearchCombo({ variant, onDone }: { variant: Variant; onDone: () => void
           autoCapitalize="off"
           spellCheck={false}
           enterKeyHint="search"
-          placeholder="Search mountains, waters, members…"
+          placeholder={variant === 'sheet' ? 'Mountains, waters, stations, people…' : 'Search Bannquet'}
           value={query}
           autoFocus={variant === 'sheet'}
           onChange={(event) => {

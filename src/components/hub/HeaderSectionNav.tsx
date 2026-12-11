@@ -148,7 +148,7 @@ function SectionDropdown({
 
   const labelClass = desktop
     ? 'header-nav-link !pr-1'
-    : 'header-nav-link min-w-0 flex-1 !px-1 !text-tag !tracking-normal';
+    : 'header-nav-link min-w-0 flex-1 !px-1 !text-tag !tracking-normal max-[400px]:!px-0.5';
 
   return (
     <div
@@ -172,7 +172,7 @@ function SectionDropdown({
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={`${item.label} pages`}
-        className="ui-press flex min-h-11 min-w-7 shrink-0 items-center justify-center rounded-control text-on-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
+        className="ui-press flex min-h-11 min-w-7 max-[400px]:min-w-6 shrink-0 items-center justify-center rounded-control text-on-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
       >
         <ChevronIcon
           className={`h-3 w-2 transition-transform duration-[var(--duration-menu)] ease-soft motion-reduce:transition-none ${open ? '-rotate-90' : 'rotate-90'}`}
@@ -210,7 +210,7 @@ function SectionDropdown({
 }
 
 /**
- * Header section dropdowns. Desktop (md and up) shows all four sections;
+ * Header section dropdowns. Desktop (md and up) shows all four sections (Mountains, Fishing, Map, Community);
  * below md only the section the page belongs to is shown.
  */
 export function HeaderSectionNav({ account }: { account: NavAccount }) {

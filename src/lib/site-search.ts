@@ -145,10 +145,20 @@ export function searchSiteIndex(items: readonly SiteSearchItem[], query: string,
   return scored.slice(0, limit).map((row) => row.item);
 }
 
-/** "Mountain · Mountains" style line under a result title; place text follows when there is some. */
+/** The line under a result title: kind, the menu section, then place text. Repeats are dropped ("Mountain · NY"). */
 export function siteSearchMeta(item: SiteSearchItem): string {
-  const kind = SITE_SEARCH_KIND_LABELS[item.k];
+  const kind = item.k === 'page' ? 'Page' : SITE_SEARCH_KIND_LABELS[item.k];
   const section = SITE_SEARCH_KIND_SECTIONS[item.k];
-  const head = item.k === 'page' ? 'Page' : `${kind} · ${section}`;
-  return item.p ? `${head} · ${item.p}` : head;
+  const parts: string[] = [kind];
+  const seen = new Set([normalizeSearchText(kind)]);
+  const add = (text: string) => {
+    const key = normalizeSearchText(text);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    parts.push(text);
+  };
+  // "Mountains" after "Mountain" says nothing new.
+  if (item.k !== 'page' && !normalizeSearchText(section).startsWith(normalizeSearchText(kind))) add(section);
+  for (const piece of item.p ? item.p.split(' · ') : []) add(piece);
+  return parts.join(' · ');
 }
