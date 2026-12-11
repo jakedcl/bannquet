@@ -7,7 +7,7 @@ import {
   type MountainStateCode,
 } from '@/lib/mountain-weather/places';
 import { mountainStateSlug, mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { MAP_HUB_HREF, MAP_MENU_LINKS, MAP_TYPES, WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
+import { MAP_HUB_HREF, MAP_MENU_LINKS, MAP_TYPES } from '@/lib/maps/map-types';
 import { REGION_OPTIONS } from '@/lib/regions';
 
 export type NavLink = {
@@ -165,7 +165,6 @@ export const MENU_SECTIONS: MenuSection[] = [
     href: '/weather',
     label: WEATHER_SECTION_LABEL,
     links: [
-      { href: '/weather/places', label: 'Places' },
       { href: '/weather/forecast', label: 'Forecasts' },
       { href: '/weather/alerts', label: 'Alerts' },
       { href: '/weather/stations', label: 'Stations' },
@@ -173,9 +172,7 @@ export const MENU_SECTIONS: MenuSection[] = [
       { href: '/weather/snow/avalanche', label: 'Avalanche' },
       { href: '/weather/radar', label: WEATHER_RADAR_LABEL },
       { href: '/weather/stations?kind=cameras', label: 'Webcams' },
-      { href: WEATHER_INTERACTIVE_MAP_HREF, label: WEATHER_EXPLORE_MAP_LABEL },
       { href: PEAK_FINDER_LINK.href, label: PEAK_FINDER_LINK.label },
-      ...WEATHER_STATE_LINKS,
     ],
   },
   {
@@ -184,7 +181,6 @@ export const MENU_SECTIONS: MenuSection[] = [
     links: [
       { href: '/fishing/freshwater', label: 'Freshwater' },
       { href: '/fishing/saltwater', label: 'Saltwater' },
-      { href: '/map/fishing', label: 'Fishing map' },
     ],
   },
   { href: '/map', label: 'Map', links: MAP_MENU_LINKS.filter((link) => link.href !== '/map') },
