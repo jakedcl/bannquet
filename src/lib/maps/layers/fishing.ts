@@ -119,6 +119,8 @@ function placePoints(places: FishingMapPlace[], kind: FreshwaterKind) {
               : (place.href ?? ''),
           external: place.external ? 'true' : 'false',
           site: place.site ?? '',
+          flow: place.flow ?? '',
+          flowAt: place.flowAt ?? '',
         },
       }];
     }),

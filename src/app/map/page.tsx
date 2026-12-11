@@ -27,7 +27,7 @@ export default function MapHubPage() {
             className="!min-h-[5.5rem] !flex-col !items-start !justify-center gap-1 !py-4 !text-left"
           >
             <span className="text-base font-bold uppercase tracking-wide">{type.label}</span>
-            <span className="text-caption font-normal normal-case text-ink-2">{type.blurb}</span>
+            <span className="text-caption font-normal normal-case text-surface-cream">{type.blurb}</span>
           </Button>
         ))}
       </nav>

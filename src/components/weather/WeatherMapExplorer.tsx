@@ -227,6 +227,7 @@ export function WeatherMapExplorer({
       focus={focus}
       initialView={mapViewQuery}
       threeD={threeD}
+      background={controls.background}
       onMapError={() => setMapFailed(true)}
       onMap={setZoomMap}
     />

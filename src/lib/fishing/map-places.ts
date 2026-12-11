@@ -10,6 +10,9 @@ import { loadMountainGauges } from '@/lib/fishing/usgs'
 export type FishingMapPlace = Pick<FreshwaterRow, 'id' | 'kind' | 'name' | 'status' | 'href' | 'external' | 'site'> & {
   lat: number
   lng: number
+  /** River gauges only: the USGS discharge reading as text ("1,240 cfs"), and when it was taken. Null when there is none. */
+  flow?: string | null
+  flowAt?: string | null
 }
 
 export type FishingMapLayerData = {
@@ -78,6 +81,7 @@ export async function loadFishingMapLayerData(): Promise<FishingMapLayerData> {
     stockingYear: nyStock?.year ?? null,
   })
 
+  const flowAtBySite = new Map(gauges.map((gauge) => [gauge.site, gauge.flowAt ?? gauge.updatedAt]))
   const places = rows.filter(hasPoint).map((row) => ({
     id: row.id,
     kind: row.kind,
@@ -88,6 +92,9 @@ export async function loadFishingMapLayerData(): Promise<FishingMapLayerData> {
     site: row.site,
     lat: row.lat,
     lng: row.lon,
+    ...(row.kind === 'River' && row.flowState === 'value' && row.flow
+      ? { flow: row.flow, flowAt: (row.site ? flowAtBySite.get(row.site) : null) ?? null }
+      : {}),
   }))
 
   return { places, parking }

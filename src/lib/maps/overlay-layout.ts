@@ -134,3 +134,13 @@ export function saveMapLegendOpen(mapId: string, open: boolean, storage?: Storag
     return false;
   }
 }
+
+/** Fired on `window` when a map popup opens under the bottom stack (legend or layers panel). */
+export const MAP_POPUP_COVERED_EVENT = 'bannquet:map-popup-covered';
+
+type Box = { left: number; right: number; top: number; bottom: number };
+
+/** True when two boxes share any area (touching edges do not count). */
+export function boxesOverlap(a: Box, b: Box): boolean {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}

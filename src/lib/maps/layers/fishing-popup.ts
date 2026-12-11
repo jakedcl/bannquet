@@ -251,6 +251,15 @@ export function fishingPlacePopupModel(
   let reading: PopupReading | undefined;
   if (kind === 'Stocking') {
     if (status) reading = { value: status, label: 'Stocking', tag: 'Reported', age: null };
+  } else if (kind === 'River' && (properties.flow ?? '').trim()) {
+    const ms = fishingStampMs(properties.flowAt);
+    reading = {
+      value: (properties.flow ?? '').trim(),
+      label: 'River flow',
+      tag: 'Measured',
+      age: ageFrom(ms, Date.now()),
+    };
+    if (status) details.push(`Flow vs typical for this date (calculated): ${status}`);
   } else if (status && kind === 'River') {
     details.push(`Flow vs typical for this date (calculated): ${status}`);
   } else if (status) {

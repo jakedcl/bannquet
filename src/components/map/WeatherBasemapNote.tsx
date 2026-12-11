@@ -31,7 +31,7 @@ export function WeatherBasemapNote() {
       <a href="https://www.airnow.gov/" target="_blank" rel="noopener noreferrer" className={linkClass}>
         AirNow
       </a>
-      . Avalanche zones from MWAC and NYSAC. Background pictures: Radar from NWS (RIDGE mosaic), Satellite and Lightning from NOAA GOES-19 (geocolor, GLM), Chance of snow from the NWS Weather Prediction Center (WPC), Snow on the ground from NOAA NOHRSC, River forecast snow maps from the NWS Northeast River Forecast Center (NERFC). Radar and satellite imagery loops live on the{' '}
+      . Avalanche zones from MWAC and NYSAC. Background pictures drawn on the map: Radar and Lightning from NOAA nowCOAST, Satellite from NOAA GOES-East via NASA GIBS. Also on the Radar page: Chance of snow from the NWS Weather Prediction Center (WPC), Snow on the ground from NOAA NOHRSC, River forecast snow maps from the NWS Northeast River Forecast Center (NERFC). Radar and satellite imagery loops live on the{' '}
       <Link href="/weather/radar" className={linkClass}>
         Radar page (mosaic, site loops, satellite, lightning)
       </Link>

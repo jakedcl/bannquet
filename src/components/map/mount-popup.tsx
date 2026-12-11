@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import { Popup, type Map as MlMap } from 'maplibre-gl';
 import { MapPopupCard } from '@/components/map/MapPopupCard';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
+import { MAP_POPUP_COVERED_EVENT, boxesOverlap } from '@/lib/maps/overlay-layout';
 
 /**
  * Opens the shared popup card on a MapLibre map. The caller keeps the returned popup (to close the last one before
@@ -27,6 +28,18 @@ export function openMapPopup(
     .setDOMContent(node)
     .addTo(map);
   root.render(<MapPopupCard model={model} onClose={() => popup.remove()} />);
+  // The legend and layers panel sit above the map. When the card lands under one, ask the screen to fold it away.
+  requestAnimationFrame(() => {
+    const card = popup.getElement()?.getBoundingClientRect();
+    if (!card) return;
+    const stack = map.getContainer().closest('.map-overlay')?.querySelectorAll('.map-overlay__stack > *');
+    for (const panel of Array.from(stack ?? [])) {
+      if (boxesOverlap(card, panel.getBoundingClientRect())) {
+        window.dispatchEvent(new CustomEvent(MAP_POPUP_COVERED_EVENT));
+        break;
+      }
+    }
+  });
   popup.on('close', () => {
     // Unmount after the current event so React is not torn down mid-render.
     setTimeout(() => root.unmount(), 0);

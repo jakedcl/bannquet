@@ -21,6 +21,8 @@ export type PlaceBrowseRow = {
   peakHref: string | null;
   /** The most serious active NWS alert over the mountain's point, if any. */
   alert?: { event: string; more: number } | null;
+  /** Measured snow depth from a close sensor at a similar height, when there is one. */
+  snow?: { inches: number; label: string; distanceMi: number; stationName: string } | null;
   /** False for a list-only mountain: it has no weather page yet, so its row links to the peak page. */
   hasForecast: boolean;
 };

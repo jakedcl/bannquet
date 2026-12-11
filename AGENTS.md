@@ -27,7 +27,6 @@ What is done, in progress, next and later, plus the decisions already made: see 
 ## UI
 - Design values live in `src/app/styles/tokens.css`; shared looks in `components.css`. Use `Button`, `Card`, `Notice`, `Tag`, `PageHero` and friends from `src/components/hub`, never raw hex, `retro-*` or arbitrary color classes (`npm run check:ui` enforces it). Where to change what: `docs/internal/ui-system.md`.
 - No bottom tab bar; one menu (`MENU_SECTIONS` in `src/lib/sections.ts`) reaches every page: **Mountains** (`/weather`, whose landing page is the Mountains list; also Forecasts, Alerts, Stations, Snow, Avalanche, Radar, Webcams, the weather map and Peak Finder), **Fishing**, **Map** and **Community**. Sources is a footer link. Header section dropdowns (`HeaderSectionNav`) list each section's pages, and the header search (`/api/search`, one cached index of mountains, stations, gauges, pins, routes, members and menu pages) finds anything. **Community** groups Posts, Photos, Chat, Members, Pins, Routes, and Peaks; there is no separate top-level Peaks row. There is no brown section sub-nav bar under the header. Back goes up one level (`pageTrail`).
-- No competition between members: no leaderboards, rankings or counts that compare people.
 
 ## Gotchas
 - `DATABASE_URL` is the pooled Neon URL (`-pooler`); `DATABASE_URL_UNPOOLED` is the direct one.

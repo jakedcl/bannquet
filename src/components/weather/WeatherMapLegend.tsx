@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { CloseIcon } from '@/components/hub/Icons';
 import type { MapLegendSwatch } from '@/lib/maps/map-legend';
 import type { WeatherLegendRow, WeatherLegendSections } from '@/lib/maps/weather-map-legend';
+import { weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
 import { useMediaQuery } from '@/lib/use-media-query';
 
 function CheckIcon() {
@@ -253,9 +254,14 @@ export function WeatherMapLegend({
           defaultOpen={false}
           onPick={onPickBackground}
           footer={
-            background ? (
+            background && weatherRasterTiles(background.id) ? (
               <p className="px-1.5 pb-1 pt-1 text-caption leading-snug text-ink-2">
-                This picture is not drawn on this map.{' '}
+                Live picture from NOAA, drawn under the pins. Loops are on the{' '}
+                <Link href="/weather/radar" className="font-bold underline underline-offset-2">Radar page</Link>.
+              </p>
+            ) : background ? (
+              <p className="px-1.5 pb-1 pt-1 text-caption leading-snug text-ink-2">
+                This picture is only published as a flat image, so it can&apos;t be drawn on the map.{' '}
                 <Link href="/weather/radar" className="font-bold underline underline-offset-2">See it on the Radar page</Link>.
               </p>
             ) : null
