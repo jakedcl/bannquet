@@ -619,6 +619,12 @@ export function syncFishingMapLayer(
     addFishingMapLayer(map, options);
   } else {
     const state = hooks.get(map)!;
+    // The map can open before the pins have loaded: put the pins in the sources as they arrive.
+    for (const layer of KINDS) {
+      const src = map.getSource(sourceId(layer.id)) as GeoJSONSource | undefined;
+      src?.setData(placePoints(options.places, layer.id));
+    }
+    const parkingChanged = state.parkingAreas.length !== (options.parking?.length ?? 0);
     state.parkingAreas = options.parking ?? [];
     state.onLegendCounts = options.onLegendCounts;
     state.placeCounts = {
@@ -629,6 +635,7 @@ export function syncFishingMapLayer(
     };
     options.onLegendCounts?.(fishingLegendCountsFromGis({}, state.placeCounts));
     if (options.legendEnabled) applyLegend(map, state, options.legendEnabled);
+    if (parkingChanged) scheduleGisFetch(map, options.origin);
   }
 
   if (!m.__fishMove) {
