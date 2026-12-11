@@ -168,3 +168,11 @@ test('scheduleCompactAttributionCollapse closes the box after the delay, unless 
   assert.equal(el.attrs.open, '');
   cancelEarly();
 });
+
+import { boxesOverlap } from './overlay-layout';
+test('boxesOverlap: shared area counts, touching edges do not', () => {
+  const a = { left: 0, top: 0, right: 10, bottom: 10 };
+  assert.equal(boxesOverlap(a, { left: 5, top: 5, right: 15, bottom: 15 }), true);
+  assert.equal(boxesOverlap(a, { left: 10, top: 0, right: 20, bottom: 10 }), false);
+  assert.equal(boxesOverlap(a, { left: 20, top: 20, right: 30, bottom: 30 }), false);
+});

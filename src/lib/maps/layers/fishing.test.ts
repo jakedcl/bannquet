@@ -227,6 +227,18 @@ describe('fishing popups use the shared card model', () => {
     assert.equal(model.reading, undefined);
   });
 
+  test('river gauge pin with a flow reading shows it as a Measured reading with its age', () => {
+    const flowAt = new Date(Date.now() - 20 * 60000).toISOString();
+    const model = fishingPlacePopupModel(
+      { kind: 'River', name: 'Ausable', status: 'Normal', href: '/fishing/04275500', site: '04275500', external: 'false', flow: '1,240 cfs', flowAt },
+      NEAR_MARCY,
+    );
+    assert.equal(model.reading?.value, '1,240 cfs');
+    assert.equal(model.reading?.tag, 'Measured');
+    assert.ok(model.reading?.age);
+    assert.ok(model.details?.includes('Flow vs typical for this date (calculated): Normal'));
+  });
+
   test('stocking pin: the status is a Reported reading and an outside site is an external link', () => {
     const model = fishingPlacePopupModel(
       { kind: 'Stocking', name: 'Mirror Lake', status: 'Stocked May 3', href: 'https://example.com/stocking', external: 'true' },

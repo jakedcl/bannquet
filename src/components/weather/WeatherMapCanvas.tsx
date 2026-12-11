@@ -5,6 +5,7 @@ import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 import { openMapPopup } from '@/components/map/mount-popup';
 import { weatherAlertPopupModel, weatherPopupModel } from '@/lib/maps/objects/weather-popup';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
+import { weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
 import {
   MAP_CENTER,
   NEUTRAL_PIN_COLOR,
@@ -133,6 +134,7 @@ export function WeatherMapCanvas({
   focus,
   initialView = null,
   threeD,
+  background = null,
   onMapError,
   onMap,
 }: {
@@ -145,6 +147,8 @@ export function WeatherMapCanvas({
   /** Deep-link camera from `?lat=&lng=&zoom=`. */
   initialView?: { lng: number; lat: number; zoom: number } | null;
   threeD: boolean;
+  /** The one background picture (radar, satellite, lightning), or null. Others are not drawn here. */
+  background?: string | null;
   onMapError: () => void;
   /** The live map (or null while it is rebuilt), for the zoom buttons. */
   onMap?: (map: MlMap | null) => void;
@@ -405,6 +409,29 @@ export function WeatherMapCanvas({
     bindGeo('wm-zones', 'forecast-zones');
     bindGeo('wm-spc', 'spc-outlook');
   }, [readyMap, objects, enabled, geoLayers]);
+
+  useEffect(() => {
+    const map = readyMap;
+    if (!map) return;
+    const SOURCE = 'wm-background';
+    const remove = () => {
+      if (map.getLayer(SOURCE)) map.removeLayer(SOURCE);
+      if (map.getSource(SOURCE)) map.removeSource(SOURCE);
+    };
+    remove();
+    const spec = weatherRasterTiles(background);
+    if (!spec) return;
+    map.addSource(SOURCE, {
+      type: 'raster',
+      tiles: spec.tiles,
+      tileSize: spec.tileSize,
+      maxzoom: spec.maxzoom,
+      attribution: spec.attribution,
+    });
+    // Under the points and shaded areas, above the base map.
+    map.addLayer({ id: SOURCE, type: 'raster', source: SOURCE, paint: { 'raster-opacity': spec.opacity } }, 'wm-cluster');
+    return remove;
+  }, [readyMap, background]);
 
   useEffect(() => {
     if (!focus) return;

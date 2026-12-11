@@ -29,6 +29,17 @@ export function MapsSourcesPanel() {
           <li><span className="font-bold">3D terrain and contours:</span> {TERRAIN_ATTRIBUTION}</li>
         </ul>
       </Card>
+      <Card title="Weather map background pictures">
+        <ul className="list-inside list-disc space-y-2 text-sm">
+          <li><span className="font-bold">Radar:</span> NOAA / National Weather Service base reflectivity mosaic, from NOAA nowCOAST.</li>
+          <li><span className="font-bold">Satellite:</span> NOAA GOES-East GeoColor, served by NASA GIBS (Global Imagery Browse Services).</li>
+          <li><span className="font-bold">Lightning:</span> lightning strike density from NOAA / NWS nowCOAST.</li>
+        </ul>
+        <p className="mt-2 text-sm">
+          Chance of snow, snow on the ground and river forecast snow maps are published only as flat images, so they stay on the{' '}
+          <Link href="/weather/radar" className="font-bold underline">Radar page</Link>.
+        </p>
+      </Card>
       <Card title="Backcountry layers">
         <p className="text-sm">{BACKCOUNTRY_DATA_ATTRIBUTION}.</p>
       </Card>

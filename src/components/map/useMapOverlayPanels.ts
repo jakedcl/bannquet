@@ -1,8 +1,9 @@
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import {
   defaultLegendOpen,
   enforceSheet,
   loadMapLegendOpen,
+  MAP_POPUP_COVERED_EVENT,
   panelsAllowed,
   saveMapLegendOpen,
   setPanelOpen,
@@ -58,6 +59,13 @@ export function useMapOverlayPanels({
 
   const setLayersOpen = useCallback((open: boolean) => setOpen('layers', open), [setOpen]);
   const setLegendOpen = useCallback((open: boolean) => setOpen('legend', open), [setOpen]);
+
+  // A popup that opens under a panel folds the panels away for this visit (the saved legend choice is untouched).
+  useEffect(() => {
+    const fold = () => setChoice({ layers: false, legend: false });
+    window.addEventListener(MAP_POPUP_COVERED_EVENT, fold);
+    return () => window.removeEventListener(MAP_POPUP_COVERED_EVENT, fold);
+  }, []);
 
   useMapLayersMenu(shown.layers, setLayersOpen);
 
