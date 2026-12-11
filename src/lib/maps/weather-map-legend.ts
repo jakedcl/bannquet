@@ -30,13 +30,14 @@ export const WEATHER_IMAGERY_LEGEND: { id: MapLegendGroupId; label: string; grad
   { id: 'imagery:ndfd-temp-24h', label: 'Forecast temperature, 24 hours ahead', gradient: ['#ffe6ff', '#3358ff', '#bfff00', '#800000'] },
   { id: 'imagery:smoke', label: 'Smoke, model forecast', gradient: ['#c8b1aa', '#754b3e', '#b03311', '#ee3901'] },
   { id: 'imagery:ozone', label: 'Ozone, model forecast', gradient: ['#105a96', '#ccd900', '#cf3234', '#99004c'] },
+  { id: 'imagery:pm25', label: 'Fine particles (PM2.5), model forecast', gradient: ['#2d9c3c', '#e6d52e', '#e8832a', '#b3202a'] },
 ];
 
 /** Headings the Background picture list is split under. Each group's ids sit together in `WEATHER_BACKGROUND_IDS`. */
 export const WEATHER_BACKGROUND_GROUPS: { title: string; ids: readonly string[] }[] = [
   { title: 'Radar and satellite', ids: ['imagery:radar', 'imagery:goes-color', 'imagery:goes-ir', 'imagery:goes-airmass', 'imagery:goes-lightning'] },
   { title: 'Rain and snow', ids: ['imagery:rain-24h', 'imagery:nohrsc', 'imagery:ims-snow', 'imagery:wpc-snow', 'imagery:nerfc-snow'] },
-  { title: 'Forecast and air', ids: ['imagery:ndfd-temp-3h', 'imagery:ndfd-temp-24h', 'imagery:smoke', 'imagery:ozone'] },
+  { title: 'Forecast and air', ids: ['imagery:ndfd-temp-3h', 'imagery:ndfd-temp-24h', 'imagery:smoke', 'imagery:ozone', 'imagery:pm25'] },
 ];
 
 const RASTER_LAYER_IDS = new Set<string>([

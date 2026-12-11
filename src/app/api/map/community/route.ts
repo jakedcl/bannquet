@@ -6,7 +6,11 @@ import { loadMapData } from '@/lib/posts';
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
 /** Community map GeoJSON for client-side load (keeps the map HTML shell small). */
-export async function GET() {
+export async function GET(request: Request) {
+  // Each map asks only for what it draws: fishing pins for the fishing map, posts and tracks for the community map.
+  const profile = new URL(request.url).searchParams.get('profile');
+  const wantsCommunity = profile !== 'fishing';
+  const wantsFishing = profile !== 'community';
   if (!isDatabaseConfigured()) {
     return Response.json({
       points: EMPTY,
@@ -17,8 +21,8 @@ export async function GET() {
   }
   const viewer = await getViewer();
   const [data, fishingLayer] = await Promise.all([
-    loadMapData(viewer?.id ?? null),
-    loadFishingMapLayerData(),
+    wantsCommunity ? loadMapData(viewer?.id ?? null) : Promise.resolve({ points: EMPTY, lines: EMPTY }),
+    wantsFishing ? loadFishingMapLayerData() : Promise.resolve({ places: [], parking: [] }),
   ]);
   return Response.json({
     points: data.points,

@@ -1,3 +1,4 @@
+import { OFFICE_DROPDOWN_LABELS, type ErhWfo } from '@/lib/mountain-weather/official-maps/wfo';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PageHero } from '@/components/hub/PageHero';
 import { Card } from '@/components/hub/Card';
@@ -54,7 +55,7 @@ export default async function MountainSnowHubPage() {
           <ul className="ui-list">
             {hub.winterLinks.map((row) => (
               <li key={row.office} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5 text-meta">
-                <span className="min-w-12 font-bold">{row.office}</span>
+                <span className="min-w-28 font-bold">{OFFICE_DROPDOWN_LABELS[row.office as ErhWfo] ?? row.office}</span>
                 <a href={row.wssiUrl} className="font-bold underline" target="_blank" rel="noopener noreferrer">
                   Winter storm impact map
                 </a>

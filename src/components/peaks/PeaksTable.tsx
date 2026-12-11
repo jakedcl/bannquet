@@ -63,9 +63,11 @@ export function PeaksTable({
       sticky: true,
       sortValue: (row) => row.name,
       cell: (row) => (
-        <span className="inline-flex items-center gap-2">
-          <Link href={`/peaks/${row.slug}`} className="font-bold underline">{row.name}</Link>
-          <MapSpotLink map="community" lat={row.lat} lng={row.lng} label={row.name} zoom={13} />
+        <span className="flex items-center gap-2 whitespace-normal">
+          <Link href={`/peaks/${row.slug}`} className="min-w-0 whitespace-normal font-bold leading-tight underline">{row.name}</Link>
+          <span className="shrink-0">
+            <MapSpotLink map="community" lat={row.lat} lng={row.lng} label={row.name} zoom={13} />
+          </span>
         </span>
       ),
     },

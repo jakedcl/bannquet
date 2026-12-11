@@ -30,3 +30,11 @@ test('far from anything gives only what was asked for', () => {
   const links = relatedLinks({ lat: 40, lng: -100 });
   assert.equal(links.length, 0);
 });
+
+test('a wider radius finds a forecast and peak that the pin default misses', () => {
+  // Long Lake, NY: no mountain forecast within 3 km, but one within 15 miles.
+  const near = relatedLinks({ lat: 43.97, lng: -74.42 });
+  const wide = relatedLinks({ lat: 43.97, lng: -74.42, radiusM: 24_140 });
+  assert.ok(wide.length > near.length);
+  assert.ok(wide.some((link) => link.kind === 'mountain'));
+});

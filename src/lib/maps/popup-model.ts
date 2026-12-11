@@ -53,4 +53,6 @@ export type RelatedLinkOptions = {
   alsoOn?: SpotMap[];
   /** Hrefs already shown, so a link is never listed twice. */
   exclude?: string[];
+  /** How far to look for the nearest mountain forecast and list peak, in meters. Defaults to a few km (pins). */
+  radiusM?: number;
 };

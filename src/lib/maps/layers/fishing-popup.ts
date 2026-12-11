@@ -42,6 +42,9 @@ export const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
   usgs_flow: 'River flow (extra gauge)',
 };
 
+/** Lakes, rivers and access sites are further from summits than pins are: look 15 miles for the nearest forecast. */
+export const FISHING_LINK_RADIUS_M = 24_140;
+
 export const FISHING_PLANNING_DISCLAIMER = 'Planning use only. Do not trespass.';
 
 /**
@@ -214,6 +217,7 @@ export function fishingGisPopupModel(
   const officialHref = (properties.href || meta?.infoUrl || '').trim();
   const page = pageLink(properties, featureId);
   const links: PopupLink[] = relatedLinks({
+    radiusM: FISHING_LINK_RADIUS_M,
     lat: at.lat,
     lng: at.lng,
     self: page ?? undefined,
@@ -270,6 +274,7 @@ export function fishingPlacePopupModel(
   }
 
   const links = relatedLinks({
+    radiusM: FISHING_LINK_RADIUS_M,
     lat: at.lat,
     lng: at.lng,
     self: href && !external ? { label: isGauge ? 'Gauge page' : 'Page', href } : undefined,
@@ -301,7 +306,7 @@ export function fishingParkingPopupModel(
   if (properties.stocked) details.push(`Stocked: ${properties.stocked}`);
   if (properties.troutPresent) details.push(`Trout present: ${properties.troutPresent}`);
 
-  const links = relatedLinks({ lat: at.lat, lng: at.lng });
+  const links = relatedLinks({ lat: at.lat, lng: at.lng, radiusM: FISHING_LINK_RADIUS_M });
   for (const [href, text] of [
     [properties.mapHref, 'PDF map'],
     [properties.rulesHref, 'Special regulations'],

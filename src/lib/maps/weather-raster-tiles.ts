@@ -146,6 +146,15 @@ export const WEATHER_RASTER_TILES: Partial<Record<WeatherBackgroundId, WeatherRa
     attribution: 'Smoke forecast model: NOAA / NWS air quality guidance',
     kind: 'model',
   },
+  'imagery:pm25': {
+    tiles: [NOAA_IMAGE_SERVER('air_quality/ndgd_apm25_hr01')],
+    tilesNow: (now) => [NOAA_IMAGE_SERVER('air_quality/ndgd_apm25_hr01', hourStartMs(now))],
+    tileSize: 256,
+    maxzoom: 12,
+    opacity: 0.6,
+    attribution: 'PM2.5 forecast model: NOAA / NWS air quality guidance',
+    kind: 'model',
+  },
   'imagery:ozone': {
     tiles: [NOAA_IMAGE_SERVER('air_quality/ndgd_ozone_1hr_avg_time')],
     tilesNow: (now) => [NOAA_IMAGE_SERVER('air_quality/ndgd_ozone_1hr_avg_time', hourStartMs(now))],

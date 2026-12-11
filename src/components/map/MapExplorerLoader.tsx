@@ -11,6 +11,8 @@ import type { MapExplorerProfile } from '@/lib/maps/map-types';
 import { MapExplorer } from './MapExplorer';
 
 const EMPTY: MapFeatureCollection = { type: 'FeatureCollection', features: [] };
+const NO_PLACES: FishingMapPlace[] = [];
+const NO_PARKING: ParkingArea[] = [];
 
 type Payload = {
   points: MapFeatureCollection;
@@ -33,9 +35,13 @@ export function MapExplorerLoader({
   const [payload, setPayload] = useState<Payload | null>(null);
   const [error, setError] = useState(false);
 
+  // The fishing map opens at once and its pins arrive when ready; the backcountry map needs no data from here.
+  const opensAtOnce = mapProfile === 'fishing' || mapProfile === 'backcountry';
+
   useEffect(() => {
+    if (mapProfile === 'backcountry') return;
     let cancelled = false;
-    void fetch('/api/map/community', { credentials: 'same-origin' })
+    void fetch(`/api/map/community?profile=${mapProfile}`, { credentials: 'same-origin' })
       .then((response) => {
         if (!response.ok) throw new Error(String(response.status));
         return response.json() as Promise<Payload>;
@@ -49,9 +55,9 @@ export function MapExplorerLoader({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [mapProfile]);
 
-  if (error) {
+  if (error && !opensAtOnce) {
     return (
       <div className="flex h-full flex-col items-center justify-center p-6 text-center">
         <p className="text-meta font-bold text-ink">Map data unavailable</p>
@@ -60,20 +66,20 @@ export function MapExplorerLoader({
     );
   }
 
-  if (!payload) {
+  if (!payload && !opensAtOnce) {
     return <div className="h-full w-full animate-pulse bg-surface-gray" aria-busy="true" aria-label="Loading map data" />;
   }
 
   return (
     <MapExplorer
-      points={payload.points}
-      lines={payload.lines}
+      points={payload?.points ?? EMPTY}
+      lines={payload?.lines ?? EMPTY}
       initialSelection={initialSelection}
       initialBasemap={initialBasemap}
       initialView={initialView}
       mapProfile={mapProfile}
-      fishingPlaces={payload.fishingPlaces}
-      fishingParking={payload.fishingParking}
+      fishingPlaces={payload?.fishingPlaces ?? NO_PLACES}
+      fishingParking={payload?.fishingParking ?? NO_PARKING}
     />
   );
 }
