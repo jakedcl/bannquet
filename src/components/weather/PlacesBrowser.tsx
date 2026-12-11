@@ -96,7 +96,7 @@ export function PlacesBrowser({ rows, states }: { rows: PlaceBrowseRow[]; states
                   ) : null}
                 </div>
                 {r.hasForecast ? (
-                  <div className="shrink-0 text-right tabular-nums">
+                  <div className="max-w-[7.5rem] shrink-0 text-right tabular-nums">
                     <p className="text-title font-bold leading-none">{formatPlaceTemp(r.tempF)}</p>
                     <p className="mt-1 text-caption text-ink-2">{formatPlaceWind(r.wind)}</p>
                   </div>
