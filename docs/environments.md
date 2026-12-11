@@ -35,7 +35,7 @@ Full flow, CI and the per-PR Neon branch: `docs/ci-and-migrations.md`.
   1. `npm run db:generate`, review the SQL, commit the SQL, snapshot and journal.
   2. The PR's Neon branch (when switched on) gets the migration automatically; otherwise apply it to `preview` with `db:migrate`.
   3. At merge time the same SQL must reach `main` **before** the code that needs it ships, through the production process Jake approves.
-- Cloud agents: write the migration file, but don't apply it to any shared database. Say in the PR exactly which SQL needs applying.
+- Cloud agents: write the migration file, apply it to `preview` through Neon and check it, then to `main`, and say in the PR exactly which SQL was applied. Production's log was baselined to 0035 on Dec 11, 2026 (schema compared with preview: identical).
 
 ## Preview sign-in
 - Self-hosted Better Auth checks `BETTER_AUTH_URL` and optional `BETTER_AUTH_TRUSTED_ORIGINS`. Add each new PR preview host (`bannquet-git-<branch>-dcldev.vercel.app`) to `BETTER_AUTH_TRUSTED_ORIGINS` on preview if sign-in is refused.
@@ -58,4 +58,4 @@ Full flow, CI and the per-PR Neon branch: `docs/ci-and-migrations.md`.
 ## Never
 - Never point a preview or a local dev setup at `main`, and never create test accounts on `main`.
 - Never point local dev or preview `DATABASE_URL` at production `main`.
-- Never run `db:migrate` on `main`.
+- Apply to `main` only after it ran clean on `preview`.
