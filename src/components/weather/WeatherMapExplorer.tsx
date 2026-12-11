@@ -79,6 +79,7 @@ export function WeatherMapExplorer({
   const [zoomMap, setZoomMap] = useState<MlMap | null>(null);
   const [threeD, setThreeD] = useState(false);
   const [controls, setControls] = useState(defaultWeatherControls);
+  const [radarLoop, setRadarLoop] = useState(true);
   const [legendHydrated, setLegendHydrated] = useState(false);
   const [dynamicObjects, setDynamicObjects] = useState<MapObject[]>([]);
   const [geoLayers, setGeoLayers] = useState<Partial<Record<MapLegendGroupId, GeoJSON.FeatureCollection>>>({});
@@ -228,6 +229,7 @@ export function WeatherMapExplorer({
       initialView={mapViewQuery}
       threeD={threeD}
       background={controls.background}
+      loop={radarLoop}
       onMapError={() => setMapFailed(true)}
       onMap={setZoomMap}
     />
@@ -275,6 +277,8 @@ export function WeatherMapExplorer({
                 onToggleStationType={onToggleStationType}
                 onPickArea={onPickArea}
                 onPickBackground={onPickBackground}
+                radarLoop={radarLoop}
+                onToggleRadarLoop={() => setRadarLoop((on) => !on)}
                 notes={<WeatherBasemapNote />}
                 errors={loadErrors}
                 open={legendOpen}

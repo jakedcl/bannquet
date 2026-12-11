@@ -33,10 +33,13 @@ export function MapsSourcesPanel() {
         <ul className="list-inside list-disc space-y-2 text-sm">
           <li><span className="font-bold">Radar:</span> NOAA / National Weather Service base reflectivity mosaic, from NOAA nowCOAST.</li>
           <li><span className="font-bold">Satellite:</span> NOAA GOES-East GeoColor, served by NASA GIBS (Global Imagery Browse Services).</li>
+          <li><span className="font-bold">Infrared satellite:</span> NOAA GOES-East Clean Infrared (band 13), served by NASA GIBS.</li>
+          <li><span className="font-bold">Rain, last 24 hours:</span> observed precipitation from the NWS River Forecast Centers (QPE), from NOAA mapservices.</li>
+          <li><span className="font-bold">Snow on the ground:</span> NOAA National Operational Hydrologic Remote Sensing Center (NOHRSC) snow depth analysis, from NOAA mapservices.</li>
           <li><span className="font-bold">Lightning:</span> lightning strike density from NOAA / NWS nowCOAST.</li>
         </ul>
         <p className="mt-2 text-sm">
-          Chance of snow, snow on the ground and river forecast snow maps are published only as flat images, so they stay on the{' '}
+          Chance of snow and river forecast snow maps are published only as flat images, so they stay on the{' '}
           <Link href="/weather/radar" className="font-bold underline">Radar page</Link>.
         </p>
       </Card>

@@ -45,9 +45,11 @@ export type WeatherAreaId = (typeof WEATHER_AREA_IDS)[number];
 export const WEATHER_BACKGROUND_IDS = [
   'imagery:radar',
   'imagery:goes-color',
+  'imagery:goes-ir',
   'imagery:goes-lightning',
-  'imagery:wpc-snow',
+  'imagery:rain-24h',
   'imagery:nohrsc',
+  'imagery:wpc-snow',
   'imagery:nerfc-snow',
 ] as const;
 export type WeatherBackgroundId = (typeof WEATHER_BACKGROUND_IDS)[number];
