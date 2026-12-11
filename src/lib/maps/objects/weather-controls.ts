@@ -60,6 +60,7 @@ export const WEATHER_BACKGROUND_IDS = [
   'imagery:ndfd-temp-24h',
   'imagery:smoke',
   'imagery:ozone',
+  'imagery:pm25',
 ] as const;
 export type WeatherBackgroundId = (typeof WEATHER_BACKGROUND_IDS)[number];
 

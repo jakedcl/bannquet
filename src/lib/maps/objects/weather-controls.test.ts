@@ -55,6 +55,7 @@ const EXPECTED_CONTROL = {
   'imagery:ndfd-temp-24h': 'background',
   'imagery:smoke': 'background',
   'imagery:ozone': 'background',
+  'imagery:pm25': 'background',
 } as const;
 const OLD_LAYER_IDS = Object.keys(EXPECTED_CONTROL) as (keyof typeof EXPECTED_CONTROL)[];
 

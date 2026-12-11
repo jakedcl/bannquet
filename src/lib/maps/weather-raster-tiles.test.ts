@@ -34,14 +34,14 @@ test('radar loop: six frames, ten minutes apart, oldest first, newest behind now
 
 test('forecast temperature and the air models say what they are; the rest are observed pictures', () => {
   for (const id of ['imagery:ndfd-temp-3h', 'imagery:ndfd-temp-24h']) assert.equal(weatherRasterTiles(id)!.kind, 'forecast', id);
-  for (const id of ['imagery:smoke', 'imagery:ozone']) assert.equal(weatherRasterTiles(id)!.kind, 'model', id);
+  for (const id of ['imagery:smoke', 'imagery:ozone', 'imagery:pm25']) assert.equal(weatherRasterTiles(id)!.kind, 'model', id);
   for (const id of ['imagery:radar', 'imagery:goes-airmass', 'imagery:ims-snow', 'imagery:nohrsc']) assert.equal(weatherRasterTiles(id)!.kind, undefined, id);
 });
 
 test('the time-enabled air models ask for the start of the current hour', () => {
   const now = Date.parse('2026-12-11T09:27:10Z');
   assert.equal(hourStartMs(now), Date.parse('2026-12-11T09:00:00Z'));
-  for (const id of ['imagery:smoke', 'imagery:ozone']) {
+  for (const id of ['imagery:smoke', 'imagery:ozone', 'imagery:pm25']) {
     const url = weatherRasterTiles(id)!.tilesNow!(now)[0];
     assert.match(url, /time=1796979600000$/);
     assert.match(url, /\{bbox-epsg-3857\}/);
