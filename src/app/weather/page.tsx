@@ -17,7 +17,7 @@ import {
   WEATHER_STATE_LINKS,
 } from '@/lib/sections';
 
-export const metadata = { title: 'Weather' };
+export const metadata = { title: 'Mountains' };
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +48,7 @@ export default async function MountainWeatherPage({
     <PageWrapper className="hub">
       <PageHero
         photo
-        title="Weather"
+        title="Mountains"
         subtitle="Forecasts for the Northeast mountains. Pick a mountain, or search them all."
       />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">

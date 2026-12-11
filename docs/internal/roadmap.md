@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-10 (site structure plan, phase 1).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-11 (usability and maps plan, all waves).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -20,6 +20,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Tom's Sanity sync stays.** His older site is still live, so the webhook pipeline (`/api/sync/sanity`, `src/lib/tomvanz-sync/`) keeps running. Do not remove it (Jake, 2026-12-08).
 
 ## Done
+- **Usability and maps plan (2026-12-11).** Shared map popup card with related links on all four maps; weather map has three kinds of control; fishing legend is eight rows; backcountry trails are one row; community pin kinds are filter chips; Home leads with a This weekend strip for the main mountains; `/weather` is the Mountains list; `/fishing` leads with rivers and coast; the menu is Mountains, Fishing, Map, Community; header search (`/api/search`); plain-language labels (style note in `docs/internal/ui-system.md`). Open: the weather map's background pictures (radar, satellite, lightning, snow) are chosen but not drawn on the map, so picking one links to the Radar page (drawing them needs free raster tile sources and `/sources` entries); drought and air quality are points, not filled areas; river gauge pins on the fishing map have no flow reading in the popup (needs `flow` and `updatedAt` on `FishingMapPlace`); the legend overlaps a popup on small windows.
 - **Fishing basemap finish plan (Phases 1 to 8).** All nine state loaders, NOAA tides, extra USGS flow dots, QA report. See `docs/fishing/FISHING-FINISH-PLAN.md` (status line at the top) and `QA-REPORT.md`.
 - **Community is a section menu** like Weather, Maps and Fishing: rows with subtitles, no live panels, no database reads (the page only checks who is signed in for the profile button). Removed the old board and its three loaders.
 - **"No live station here."** A place with no station on it and none within 15 mi says so on its Live tab and points to the Forecast tab (`nearestMaxMiles` in `place-stations.ts`; `live-tab.md`).
