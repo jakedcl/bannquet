@@ -23,12 +23,12 @@ export const dynamic = 'force-dynamic';
 
 /** One plain line per page; nothing here claims more than the page does. */
 const MORE_WEATHER = [
-  { href: '/weather/alerts', title: 'Alerts', subtitle: 'Active NWS warnings, watches and advisories' },
-  { href: '/weather/forecast', title: 'Forecasts', subtitle: 'NWS forecasts for every place and what the forecasters are saying' },
+  { href: '/weather/alerts', title: 'Alerts', subtitle: 'Warnings, watches and advisories in effect now' },
+  { href: '/weather/forecast', title: 'Forecasts', subtitle: 'Forecasts for every place and what the forecasters are saying' },
   { href: '/weather/stations', title: 'Stations', subtitle: 'Live readings from summits, mountainsides, towns and resorts' },
   { href: '/weather/snow', title: 'Snow', subtitle: 'Chance of snow and how much is on the ground' },
   { href: '/weather/snow/avalanche', title: 'Avalanche', subtitle: 'Official forecasts from the Mount Washington and Adirondack avalanche centers' },
-  { href: '/weather/radar', title: WEATHER_RADAR_LABEL, subtitle: 'Radar and satellite loops, lightning, and NWS maps' },
+  { href: '/weather/radar', title: WEATHER_RADAR_LABEL, subtitle: 'Radar, satellite, lightning and forecast maps' },
   { href: '/weather/stations?kind=cameras', title: 'Webcams', subtitle: 'Summit and road cameras' },
   { href: WEATHER_INTERACTIVE_MAP_HREF, title: WEATHER_EXPLORE_MAP_LABEL, subtitle: 'Radar, stations, snow and other live layers on a map' },
 ] as const;

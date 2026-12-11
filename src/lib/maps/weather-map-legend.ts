@@ -16,12 +16,12 @@ import { WEATHER_MAP_PIN_COLORS, WEATHER_MAP_OVERLAY_FILLS } from '@/lib/maps/ob
 export const WEATHER_MAP_LEGEND_ID = 'weather';
 
 export const WEATHER_IMAGERY_LEGEND: { id: MapLegendGroupId; label: string; gradient: readonly string[] }[] = [
-  { id: 'imagery:radar', label: 'Radar mosaic (RIDGE)', gradient: ['#0a1628', '#2a5a8a', '#8eb8e8', '#f4e04d'] },
-  { id: 'imagery:goes-color', label: 'GOES-19 geocolor', gradient: ['#0a1a28', '#1a4a6a', '#4a8aaa', '#c8d8f0'] },
-  { id: 'imagery:goes-lightning', label: 'GOES-19 lightning (GLM)', gradient: ['#1a1030', '#5a2a8a', '#d878f0', '#fff8ff'] },
-  { id: 'imagery:wpc-snow', label: 'WPC snowfall probability', gradient: ['#f8f4e8', '#9ab8d0', '#3a6a98', '#1a2858'] },
-  { id: 'imagery:nohrsc', label: 'NOHRSC snow analysis', gradient: ['#e8f0f8', '#88b8d8', '#2a6a98', '#102848'] },
-  { id: 'imagery:nerfc-snow', label: 'NERFC snow graphics', gradient: ['#f0e8f0', '#a898c8', '#5858a8', '#282868'] },
+  { id: 'imagery:radar', label: 'Radar', gradient: ['#0a1628', '#2a5a8a', '#8eb8e8', '#f4e04d'] },
+  { id: 'imagery:goes-color', label: 'Satellite, true colour', gradient: ['#0a1a28', '#1a4a6a', '#4a8aaa', '#c8d8f0'] },
+  { id: 'imagery:goes-lightning', label: 'Lightning', gradient: ['#1a1030', '#5a2a8a', '#d878f0', '#fff8ff'] },
+  { id: 'imagery:wpc-snow', label: 'Chance of snow', gradient: ['#f8f4e8', '#9ab8d0', '#3a6a98', '#1a2858'] },
+  { id: 'imagery:nohrsc', label: 'Snow on the ground', gradient: ['#e8f0f8', '#88b8d8', '#2a6a98', '#102848'] },
+  { id: 'imagery:nerfc-snow', label: 'River forecast snow maps', gradient: ['#f0e8f0', '#a898c8', '#5858a8', '#282868'] },
 ];
 
 const RASTER_LAYER_IDS = new Set<string>([

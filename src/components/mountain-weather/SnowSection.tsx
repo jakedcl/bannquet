@@ -291,8 +291,8 @@ function Forecasts({
       />
       {/* The office's storm-total graphic is one of these maps (Event total snow), so it is not shown twice. */}
       <CollapsibleSection
-        title="NWS snow maps"
-        subtitle="Forecast graphics by NWS office · extra maps inside say when they are modeled"
+        title="Snow forecast maps"
+        subtitle="From each NWS office · extra maps inside say when they are modeled"
         defaultOpen={false}
       >
         {/* relative: the panel's absolutely placed screen-reader labels otherwise escape the closed section and stretch the page. */}
@@ -318,11 +318,11 @@ export function SnowLinksSection({ data }: { data: PlaceSnowData }) {
       subtitle: `${stake.kind === 'camera' ? 'Camera' : 'Manual'} · ${stake.operator}`,
       href: stake.href,
     })),
-    { key: 'winter', title: `NWS winter page (${data.office})`, subtitle: 'Forecast · National Weather Service', href: data.winterPageUrl },
-    { key: 'wssi', title: 'Winter Storm Severity Index', subtitle: 'Forecast · NWS Weather Prediction Center', href: data.wssiUrl },
-    { key: 'nohrsc-table', title: 'NOHRSC station snow depth table', subtitle: 'Measured and manual · NOHRSC', href: data.nohrscTableUrl ?? NOHRSC_STATION_SNOWDEPTH_DEF.url },
+    { key: 'winter', title: `Winter weather page (${data.office})`, subtitle: 'Forecast · National Weather Service', href: data.winterPageUrl },
+    { key: 'wssi', title: 'Winter storm impact map', subtitle: 'Forecast · NWS Weather Prediction Center', href: data.wssiUrl },
+    { key: 'nohrsc-table', title: 'Snow depth table', subtitle: 'Measured and manual · NOHRSC', href: data.nohrscTableUrl ?? NOHRSC_STATION_SNOWDEPTH_DEF.url },
     { key: 'cocorahs', title: 'CoCoRaHS maps', subtitle: 'Manual · CoCoRaHS volunteers', href: COCORAHS_MAPS_URL },
-    { key: 'nohrsc-model', title: 'NOHRSC snow analysis maps', subtitle: 'Modeled, not a measurement · NOHRSC', href: NOHRSC_NE_INDEX_DEF.url },
+    { key: 'nohrsc-model', title: 'Snow on the ground maps', subtitle: 'Modeled, not a measurement · NOHRSC', href: NOHRSC_NE_INDEX_DEF.url },
     { key: 'nerfc', title: 'Northeast River Forecast Center snow', subtitle: 'Modeled, not a measurement · NWS NERFC', href: NERFC_SNOW_OPS_DEF.url },
   ];
   return (

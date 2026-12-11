@@ -142,7 +142,7 @@ export function ForecastNowPanel({
         <ReadingTile label="Dewpoint" value={fmtScalar(data.dewpoint, '°F')} />
         <ReadingTile label="Sky cover" value={fmtScalar(data.skyCover, '%')} />
         <ReadingTile label="Precip chance" value={fmtScalar(data.precipitation, '%')} sub="This hour" />
-        <ReadingTile label="Precip amount" value={qpfLabel(data.quantitativePrecipitation)} sub="This hour" />
+        <ReadingTile label="Rain and melted snow" value={qpfLabel(data.quantitativePrecipitation)} sub="This hour" />
         <ReadingTile label="Thunder chance" value={fmtScalar(data.probabilityOfThunderstorm, '%')} sub={data.probabilityOfThunderstorm == null ? 'Not in the forecast' : undefined} />
       </ReadingGrid>
       <GridReceipt result={result} product="Gridpoint forecast, this hour" office={office} />
@@ -244,7 +244,7 @@ export function GridDetailsPanel({
       <div className="space-y-3 text-caption">
         <SeriesRow title="Dewpoint (°F)" samples={g.dewpoint} />
         <SeriesRow title="Cloud cover (%)" samples={g.skyCover} />
-        <SeriesRow title="Precip amount, liquid (in) · QPF" samples={g.quantitativePrecipitation} format={(v) => (v !== null ? v.toFixed(2) : '—')} />
+        <SeriesRow title="Rain and melted snow (in)" samples={g.quantitativePrecipitation} format={(v) => (v !== null ? v.toFixed(2) : '—')} />
         <SeriesRow title="Thunder probability (%)" samples={g.probabilityOfThunderstorm} />
         <SeriesRow title="Snow level: rain turns to snow above (ft)" samples={g.snowLevel} />
         <SeriesRow title="Snowfall (in)" samples={g.snowfallAmount} />

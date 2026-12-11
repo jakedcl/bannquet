@@ -29,3 +29,14 @@ Built in the 2026 UI revamp (plan: `ui-revamp-plan.md`, weather sources: `weathe
 ## Checking a change
 
 `npm run build && npm run start`, then `npm run shots <label>` writes phone and desktop screenshots to `.ui-shots/<label>/` to compare. In cloud agents start the server with `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt` or weather sources show as errors.
+
+## Labels
+
+Labels say what a person sees, not where the data came from. Source names go in the credit line (popup source line, `/sources`, "Sources for this page", the on-map source note behind the (i) button).
+
+- Plain words, about a grade-8 reading level. "Snow on the ground", not "NOHRSC snow analysis". "Chance of snow", not "WPC snowfall probability". "Satellite, true colour", not "GOES-19 geocolor". "Radar", not "Radar mosaic (RIDGE)".
+- No agency acronyms in labels (NOHRSC, WPC, SPC, NDFD, QPF, WSSI, AVG, GLM) unless it is the word people use. NWS and USGS may sit in a credit or a subtitle after a dot, not in a heading or legend row.
+- The honesty words stay exact and capitalised where they tag a value: Measured, Forecast, Predicted, Calculated, Estimated. Do not swap them for friendlier words.
+- When a label drops a source name, check the same source is still named nearby (popup, footnote, `officialProductName` on a map product, or `/sources`). Never drop a credit.
+- Weather map legend section titles: "Points you tap", "Shaded area", "Background picture".
+- Wording only: ids, localStorage keys, URLs and CSS classes keep their names.

@@ -16,7 +16,7 @@ export default async function MountainMapsHubPage() {
       <PageHero eyebrow="Weather" title={WEATHER_RADAR_LABEL} />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <p className="text-meta text-ink-2">
-          Every radar map on the site is here: the Northeast radar mosaic, the nearest-site radar loop, GOES satellite and lightning, official forecast graphics, active alerts and thunderstorm outlooks. Each is labelled with its source and last-updated time in Eastern Time. A place&apos;s Radar tab shows these same maps with its nearest radar site first.
+          Every radar map on the site is here: the Northeast radar, the nearest-site radar loop, satellite and lightning, forecast maps, weather alerts and thunderstorm outlooks. Each is labelled with its source and last-updated time in Eastern Time. A place&apos;s Radar tab shows these same maps with its nearest radar site first.
         </p>
         <MapsSection data={hub} />
       </div>

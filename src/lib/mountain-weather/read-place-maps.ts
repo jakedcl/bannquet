@@ -33,7 +33,7 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
 export const MAP_OUTLOOK_LINKS: OutlookLink[] = [
   {
     id: 'spc-outlook',
-    label: 'Thunderstorm outlooks, days 1–8 (SPC)',
+    label: 'Thunderstorm outlooks, days 1–8',
     href: 'https://www.spc.noaa.gov/products/outlook/',
     org: 'SPC',
   },
