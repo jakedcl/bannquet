@@ -3,6 +3,8 @@ import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import type { PlaceBrowseRow } from '@/lib/mountain-weather/places-browser';
 import { alertChipAt } from '@/lib/mountain-weather/place-alerts';
 import { readNwsAlertsActiveNe } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
+import { readNohrscStationSnowdepth } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
+import { snowChipAt } from '@/lib/mountain-weather/place-snow';
 import { buildMountains } from '@/lib/mountains';
 import { loadPlacesDirectory } from '@/lib/weather-hub';
 
@@ -11,7 +13,8 @@ import { loadPlacesDirectory } from '@/lib/weather-hub';
  * "now" temperature and wind and the strongest active NWS alert over it. Both reads are cached upstream.
  */
 export async function loadPlaceBrowseData() {
-  const [states, alertsRead] = await Promise.all([loadPlacesDirectory(), readNwsAlertsActiveNe()]);
+  const [states, alertsRead, snowRead] = await Promise.all([loadPlacesDirectory(), readNwsAlertsActiveNe(), readNohrscStationSnowdepth()]);
+  const snowRows = snowRead.status === 'ok' && snowRead.data ? snowRead.data : [];
   const alertFeatures = alertsRead.status === 'ok' && alertsRead.data ? alertsRead.data.mapGeoJson.features : [];
   const now = new Map(states.flatMap((st) => st.sections.flatMap((sec) => sec.places.map((p) => [p.href, p] as const))));
   const rows: PlaceBrowseRow[] = buildMountains().map((m) => {
@@ -33,6 +36,7 @@ export async function loadPlaceBrowseData() {
       lists: m.peaks.map((peak) => peak.listShort),
       peakHref: m.peaks.length > 0 ? `/peaks/${m.peaks[0].slug}` : null,
       alert: m.place ? alertChipAt(alertFeatures, m.lat, m.lng) : null,
+      snow: snowChipAt(snowRows, { lat: m.lat, lng: m.lng, elevationFt: m.elevationFt }),
       hasForecast: m.place != null,
     };
   });

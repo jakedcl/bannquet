@@ -86,6 +86,7 @@ export function PlacesBrowser({ rows, states }: { rows: PlaceBrowseRow[]; states
                     <Link href={r.href} className="text-body font-bold text-ink no-underline">{r.name}</Link>
                     {r.isBase ? <Tag kind="gray">Base area</Tag> : null}
                     {r.alert ? <Tag kind="warn">{r.alert.event}{r.alert.more > 0 ? ` +${r.alert.more}` : ''}</Tag> : null}
+                    {r.snow ? <span title={`Measured at ${r.snow.stationName}, ${r.snow.distanceMi} mi away`}><Tag kind="outline">{r.snow.label}</Tag></span> : null}
                     {r.lists.map((list) => <Tag key={list} kind="green">{list}</Tag>)}
                   </div>
                   <p className="text-meta text-ink-2">
