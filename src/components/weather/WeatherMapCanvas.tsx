@@ -5,7 +5,7 @@ import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 import { openMapPopup } from '@/components/map/mount-popup';
 import { weatherAlertPopupModel, weatherPopupModel } from '@/lib/maps/objects/weather-popup';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
-import { weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
+import { RADAR_LOOP, radarFrameTimes, weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
 import {
   MAP_CENTER,
   NEUTRAL_PIN_COLOR,
@@ -43,6 +43,7 @@ import type { StyleSpecification } from 'maplibre-gl';
 setWorkerUrl('/maplibre-gl-worker.mjs');
 
 const WEATHER_DEM = 'weather-dem';
+const BACKGROUND_PREFIX = 'wm-background-';
 const TILT_PITCH = 58;
 const SKY = {
   'sky-color': '#8fb8e8',
@@ -135,6 +136,7 @@ export function WeatherMapCanvas({
   initialView = null,
   threeD,
   background = null,
+  loop = true,
   onMapError,
   onMap,
 }: {
@@ -147,8 +149,10 @@ export function WeatherMapCanvas({
   /** Deep-link camera from `?lat=&lng=&zoom=`. */
   initialView?: { lng: number; lat: number; zoom: number } | null;
   threeD: boolean;
-  /** The one background picture (radar, satellite, lightning), or null. Others are not drawn here. */
+  /** The one background picture (radar, satellite, lightning, rain, snow depth), or null. Others are not drawn here. */
   background?: string | null;
+  /** Radar only: play the last hour as a loop. */
+  loop?: boolean;
   onMapError: () => void;
   /** The live map (or null while it is rebuilt), for the zoom buttons. */
   onMap?: (map: MlMap | null) => void;
@@ -410,28 +414,67 @@ export function WeatherMapCanvas({
     bindGeo('wm-spc', 'spc-outlook');
   }, [readyMap, objects, enabled, geoLayers]);
 
+  // Background picture. Radar is a loop of frames (one layer each, only one visible); the rest are a single layer.
   useEffect(() => {
     const map = readyMap;
     if (!map) return;
-    const SOURCE = 'wm-background';
-    const remove = () => {
-      if (map.getLayer(SOURCE)) map.removeLayer(SOURCE);
-      if (map.getSource(SOURCE)) map.removeSource(SOURCE);
-    };
-    remove();
     const spec = weatherRasterTiles(background);
     if (!spec) return;
-    map.addSource(SOURCE, {
-      type: 'raster',
-      tiles: spec.tiles,
-      tileSize: spec.tileSize,
-      maxzoom: spec.maxzoom,
-      attribution: spec.attribution,
+    const times = spec.tilesAtTime ? radarFrameTimes() : [null];
+    const ids = times.map((_, i) => `${BACKGROUND_PREFIX}${i}`);
+    times.forEach((time, i) => {
+      map.addSource(ids[i], {
+        type: 'raster',
+        tiles: time && spec.tilesAtTime ? spec.tilesAtTime(time) : spec.tiles,
+        tileSize: spec.tileSize,
+        maxzoom: spec.maxzoom,
+        attribution: i === 0 ? spec.attribution : undefined,
+      });
+      // Under the points and shaded areas, above the base map. Only the newest frame shows until the loop plays.
+      map.addLayer(
+        {
+          id: ids[i],
+          type: 'raster',
+          source: ids[i],
+          paint: { 'raster-opacity': i === ids.length - 1 ? spec.opacity : 0, 'raster-fade-duration': 0 },
+        },
+        'wm-cluster',
+      );
     });
-    // Under the points and shaded areas, above the base map.
-    map.addLayer({ id: SOURCE, type: 'raster', source: SOURCE, paint: { 'raster-opacity': spec.opacity } }, 'wm-cluster');
-    return remove;
+    return () => {
+      for (const id of ids) {
+        if (map.getLayer(id)) map.removeLayer(id);
+        if (map.getSource(id)) map.removeSource(id);
+      }
+    };
   }, [readyMap, background]);
+
+  // Play the radar loop: show each frame in turn, then rest on the newest. Paused shows the newest only.
+  useEffect(() => {
+    const map = readyMap;
+    const spec = weatherRasterTiles(background);
+    if (!map || !spec?.tilesAtTime) return;
+    const count = RADAR_LOOP.frames;
+    const show = (frame: number) => {
+      for (let i = 0; i < count; i += 1) {
+        const id = `${BACKGROUND_PREFIX}${i}`;
+        if (map.getLayer(id)) map.setPaintProperty(id, 'raster-opacity', i === frame ? spec.opacity : 0);
+      }
+    };
+    if (!loop) {
+      show(count - 1);
+      return;
+    }
+    let frame = 0;
+    const timer = setInterval(() => {
+      show(frame);
+      frame = (frame + 1) % count;
+    }, 600);
+    return () => {
+      clearInterval(timer);
+      show(count - 1);
+    };
+  }, [readyMap, background, loop]);
 
   useEffect(() => {
     if (!focus) return;

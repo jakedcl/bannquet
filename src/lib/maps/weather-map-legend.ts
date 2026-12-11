@@ -18,9 +18,11 @@ export const WEATHER_MAP_LEGEND_ID = 'weather';
 export const WEATHER_IMAGERY_LEGEND: { id: MapLegendGroupId; label: string; gradient: readonly string[] }[] = [
   { id: 'imagery:radar', label: 'Radar', gradient: ['#0a1628', '#2a5a8a', '#8eb8e8', '#f4e04d'] },
   { id: 'imagery:goes-color', label: 'Satellite, true colour', gradient: ['#0a1a28', '#1a4a6a', '#4a8aaa', '#c8d8f0'] },
+  { id: 'imagery:goes-ir', label: 'Satellite, infrared (clouds day and night)', gradient: ['#101820', '#4a5a6a', '#b0bccb', '#ffffff'] },
   { id: 'imagery:goes-lightning', label: 'Lightning', gradient: ['#1a1030', '#5a2a8a', '#d878f0', '#fff8ff'] },
-  { id: 'imagery:wpc-snow', label: 'Chance of snow', gradient: ['#f8f4e8', '#9ab8d0', '#3a6a98', '#1a2858'] },
+  { id: 'imagery:rain-24h', label: 'Rain, last 24 hours', gradient: ['#d8eed8', '#6ac86a', '#2a8a9a', '#1a2a8a'] },
   { id: 'imagery:nohrsc', label: 'Snow on the ground', gradient: ['#e8f0f8', '#88b8d8', '#2a6a98', '#102848'] },
+  { id: 'imagery:wpc-snow', label: 'Chance of snow', gradient: ['#f8f4e8', '#9ab8d0', '#3a6a98', '#1a2858'] },
   { id: 'imagery:nerfc-snow', label: 'River forecast snow maps', gradient: ['#f0e8f0', '#a898c8', '#5858a8', '#282868'] },
 ];
 

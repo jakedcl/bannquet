@@ -158,6 +158,9 @@ export type WeatherMapLegendProps = {
   onToggleStationType: (id: string) => void;
   onPickArea: (id: string | null) => void;
   onPickBackground: (id: string | null) => void;
+  /** Whether the radar loop is playing, and the button that pauses or plays it. */
+  radarLoop: boolean;
+  onToggleRadarLoop: () => void;
   /** Source notes behind the (i) button. */
   notes?: ReactNode;
   /** Layers that did not load, one line each. */
@@ -177,6 +180,8 @@ export function WeatherMapLegend({
   onToggleStationType,
   onPickArea,
   onPickBackground,
+  radarLoop,
+  onToggleRadarLoop,
   notes,
   errors = [],
   open,
@@ -256,7 +261,16 @@ export function WeatherMapLegend({
           footer={
             background && weatherRasterTiles(background.id) ? (
               <p className="px-1.5 pb-1 pt-1 text-caption leading-snug text-ink-2">
-                Live picture from NOAA, drawn under the pins. Loops are on the{' '}
+                {background.id === 'imagery:radar' ? (
+                  <>
+                    Last hour, newest last.{' '}
+                    <button type="button" onClick={onToggleRadarLoop} className="font-bold underline underline-offset-2">
+                      {radarLoop ? 'Pause loop' : 'Play loop'}
+                    </button>
+                    {'. '}
+                  </>
+                ) : null}
+                Live picture from NOAA, drawn under the pins. Full loops are on the{' '}
                 <Link href="/weather/radar" className="font-bold underline underline-offset-2">Radar page</Link>.
               </p>
             ) : background ? (
