@@ -35,10 +35,8 @@ export function MapsSection({ data, place }: MapsSectionProps) {
 
   return (
     <CollapsibleSection title="Radar" subtitle="Radar, satellite, lightning, alerts and outlooks, from government sources">
-      <OfficialMapsPanel bundle={data.officialMaps} failedNote={!place} />
-
       <section className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Sky now</h3>
+        <h3 className="text-sm font-bold uppercase tracking-wide">Radar and satellite now</h3>
         {place ? (
           <p className="text-sm text-ink-2">
             These are the same maps as the{' '}
@@ -71,6 +69,8 @@ export function MapsSection({ data, place }: MapsSectionProps) {
           refreshNote="GOES-19 Northeast sector, refreshed about every 5 minutes"
         />
       </section>
+
+      <OfficialMapsPanel bundle={data.officialMaps} failedNote={!place} />
 
       <section className="panel panel-cream p-4 space-y-3">
         <h3 className="text-sm font-bold uppercase tracking-wide">Weather alerts</h3>
