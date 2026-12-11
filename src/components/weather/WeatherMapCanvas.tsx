@@ -425,7 +425,7 @@ export function WeatherMapCanvas({
     times.forEach((time, i) => {
       map.addSource(ids[i], {
         type: 'raster',
-        tiles: time && spec.tilesAtTime ? spec.tilesAtTime(time) : spec.tiles,
+        tiles: time && spec.tilesAtTime ? spec.tilesAtTime(time) : spec.tilesNow ? spec.tilesNow(Date.now()) : spec.tiles,
         tileSize: spec.tileSize,
         maxzoom: spec.maxzoom,
         attribution: i === 0 ? spec.attribution : undefined,

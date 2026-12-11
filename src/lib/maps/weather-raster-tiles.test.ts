@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WEATHER_BACKGROUND_IDS } from './objects/weather-controls';
-import { radarFrameTimes, weatherRasterTiles } from './weather-raster-tiles';
+import { hourStartMs, radarFrameTimes, weatherRasterTiles } from './weather-raster-tiles';
 
-test('radar, satellite, lightning, rain and snow depth are drawn; the image-only products are not', () => {
-  for (const id of ['imagery:radar', 'imagery:goes-color', 'imagery:goes-ir', 'imagery:goes-lightning', 'imagery:rain-24h', 'imagery:nohrsc']) {
+test('every background picture is drawn except the two image-only products', () => {
+  for (const id of WEATHER_BACKGROUND_IDS.filter((x) => x !== 'imagery:wpc-snow' && x !== 'imagery:nerfc-snow')) {
     assert.ok(weatherRasterTiles(id), id);
   }
   for (const id of ['imagery:wpc-snow', 'imagery:nerfc-snow']) {
@@ -30,4 +30,25 @@ test('radar loop: six frames, ten minutes apart, oldest first, newest behind now
   assert.equal(times[0], '2026-12-11T08:00:00Z');
   const url = weatherRasterTiles('imagery:radar')!.tilesAtTime!(times[0])[0];
   assert.match(url, /time=2026-12-11T08:00:00Z/);
+});
+
+test('forecast temperature and the air models say what they are; the rest are observed pictures', () => {
+  for (const id of ['imagery:ndfd-temp-3h', 'imagery:ndfd-temp-24h']) assert.equal(weatherRasterTiles(id)!.kind, 'forecast', id);
+  for (const id of ['imagery:smoke', 'imagery:ozone']) assert.equal(weatherRasterTiles(id)!.kind, 'model', id);
+  for (const id of ['imagery:radar', 'imagery:goes-airmass', 'imagery:ims-snow', 'imagery:nohrsc']) assert.equal(weatherRasterTiles(id)!.kind, undefined, id);
+});
+
+test('the time-enabled air models ask for the start of the current hour', () => {
+  const now = Date.parse('2026-12-11T09:27:10Z');
+  assert.equal(hourStartMs(now), Date.parse('2026-12-11T09:00:00Z'));
+  for (const id of ['imagery:smoke', 'imagery:ozone']) {
+    const url = weatherRasterTiles(id)!.tilesNow!(now)[0];
+    assert.match(url, /time=1796979600000$/);
+    assert.match(url, /\{bbox-epsg-3857\}/);
+  }
+});
+
+test('forecast temperature uses the 3-hour and 24-hour image layers of the NDFD service', () => {
+  assert.match(weatherRasterTiles('imagery:ndfd-temp-3h')!.tiles[0], /NDFD_temp\/MapServer\/export\?.*layers=show:12&/);
+  assert.match(weatherRasterTiles('imagery:ndfd-temp-24h')!.tiles[0], /layers=show:40&/);
 });

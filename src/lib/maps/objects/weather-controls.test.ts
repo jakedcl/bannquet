@@ -49,6 +49,12 @@ const EXPECTED_CONTROL = {
   'imagery:wpc-snow': 'background',
   'imagery:nohrsc': 'background',
   'imagery:nerfc-snow': 'background',
+  'imagery:goes-airmass': 'background',
+  'imagery:ims-snow': 'background',
+  'imagery:ndfd-temp-3h': 'background',
+  'imagery:ndfd-temp-24h': 'background',
+  'imagery:smoke': 'background',
+  'imagery:ozone': 'background',
 } as const;
 const OLD_LAYER_IDS = Object.keys(EXPECTED_CONTROL) as (keyof typeof EXPECTED_CONTROL)[];
 
