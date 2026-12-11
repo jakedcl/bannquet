@@ -36,6 +36,10 @@ export function MapsSourcesPanel() {
           <li><span className="font-bold">Infrared satellite:</span> NOAA GOES-East Clean Infrared (band 13), served by NASA GIBS.</li>
           <li><span className="font-bold">Rain, last 24 hours:</span> observed precipitation from the NWS River Forecast Centers (QPE), from NOAA mapservices.</li>
           <li><span className="font-bold">Snow on the ground:</span> NOAA National Operational Hydrologic Remote Sensing Center (NOHRSC) snow depth analysis, from NOAA mapservices.</li>
+          <li><span className="font-bold">Satellite, air masses:</span> NOAA GOES-East Air Mass RGB, served by NASA GIBS. Colours show dry, moist and tropical air.</li>
+          <li><span className="font-bold">Snow and ice cover:</span> Interactive Multisensor Snow and Ice Mapping System (IMS) 1 km analysis from the U.S. National Ice Center, from NOAA mapservices. Updated daily.</li>
+          <li><span className="font-bold">Forecast temperature, 3 and 24 hours ahead:</span> NWS National Digital Forecast Database (NDFD) temperature grids for the newest forecast run, from NOAA mapservices. This is a Forecast; Bannquet does not calculate it.</li>
+          <li><span className="font-bold">Smoke and ozone, model forecast:</span> NOAA / NWS National Air Quality Forecast Capability guidance (NDGD surface smoke and hourly average ozone), from NOAA mapservices. These are computer model forecasts for the current hour, not measurements.</li>
           <li><span className="font-bold">Lightning:</span> lightning strike density from NOAA / NWS nowCOAST.</li>
         </ul>
         <p className="mt-2 text-sm">

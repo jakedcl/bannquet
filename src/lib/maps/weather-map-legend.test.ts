@@ -4,9 +4,10 @@ import {
   buildWeatherLegendSections,
   weatherHubSearchGroupAllowed,
   weatherMapLegendSwatch,
+  WEATHER_BACKGROUND_GROUPS,
   WEATHER_IMAGERY_LEGEND,
 } from './weather-map-legend';
-import { defaultWeatherControls, setWeatherArea, toggleWeatherPoint } from '@/lib/maps/objects/weather-controls';
+import { WEATHER_BACKGROUND_IDS, defaultWeatherControls, setWeatherArea, toggleWeatherPoint } from '@/lib/maps/objects/weather-controls';
 import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
 
 test('weatherMapLegendSwatch uses gradients for overlays and imagery', () => {
@@ -53,4 +54,17 @@ test('weatherHubSearchGroupAllowed respects the points that are on', () => {
   withStations.add('stations');
   assert.ok(weatherHubSearchGroupAllowed(withStations, 'weather_station'));
   assert.equal(weatherHubSearchGroupAllowed(withStations, 'weather_webcam'), false);
+});
+
+test('every background picture sits under exactly one heading, in the same order as the id list', () => {
+  const grouped = WEATHER_BACKGROUND_GROUPS.flatMap((group) => [...group.ids]);
+  assert.deepEqual(grouped, [...WEATHER_BACKGROUND_IDS]);
+  assert.deepEqual(WEATHER_IMAGERY_LEGEND.map((row) => row.id), [...WEATHER_BACKGROUND_IDS]);
+});
+
+test('forecast and model pictures are named as such in the legend', () => {
+  const label = (id: string) => WEATHER_IMAGERY_LEGEND.find((row) => row.id === id)!.label;
+  assert.match(label('imagery:ndfd-temp-3h'), /^Forecast temperature/);
+  assert.match(label('imagery:smoke'), /model forecast/);
+  assert.match(label('imagery:ozone'), /model forecast/);
 });

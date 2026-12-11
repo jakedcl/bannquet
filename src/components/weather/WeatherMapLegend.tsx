@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { CloseIcon } from '@/components/hub/Icons';
 import type { MapLegendSwatch } from '@/lib/maps/map-legend';
-import type { WeatherLegendRow, WeatherLegendSections } from '@/lib/maps/weather-map-legend';
+import { WEATHER_BACKGROUND_GROUPS, type WeatherLegendRow, type WeatherLegendSections } from '@/lib/maps/weather-map-legend';
 import { weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
 import { useMediaQuery } from '@/lib/use-media-query';
 
@@ -125,6 +125,7 @@ function ChooseOne({
   defaultOpen,
   onPick,
   footer,
+  groups,
 }: {
   title: string;
   rows: WeatherLegendRow[];
@@ -132,6 +133,8 @@ function ChooseOne({
   defaultOpen: boolean;
   onPick: (id: string | null) => void;
   footer?: ReactNode;
+  /** Small headings to split the rows under. A row not in any group is listed last without a heading. */
+  groups?: { title: string; ids: readonly string[] }[];
 }) {
   const picked = rows.find((row) => row.checked) ?? null;
   return (
@@ -143,9 +146,20 @@ function ChooseOne({
       </summary>
       <div role="radiogroup" aria-label={title} className="flex flex-col pb-1">
         <ControlRow kind="radio" label={noneLabel} checked={picked === null} onSelect={() => onPick(null)} />
-        {rows.map((row) => (
-          <ControlRow key={row.id} kind="radio" row={row} checked={row.checked} onSelect={() => onPick(row.id)} />
-        ))}
+        {groups
+          ? groups.map((group) => (
+              <div key={group.title} role="group" aria-label={group.title} className="flex flex-col">
+                <p className="px-1.5 pb-0.5 pt-1.5 text-caption font-bold text-ink-3">{group.title}</p>
+                {rows
+                  .filter((row) => group.ids.includes(row.id))
+                  .map((row) => (
+                    <ControlRow key={row.id} kind="radio" row={row} checked={row.checked} onSelect={() => onPick(row.id)} />
+                  ))}
+              </div>
+            ))
+          : rows.map((row) => (
+              <ControlRow key={row.id} kind="radio" row={row} checked={row.checked} onSelect={() => onPick(row.id)} />
+            ))}
         {footer}
       </div>
     </details>
@@ -258,6 +272,7 @@ export function WeatherMapLegend({
           noneLabel="None"
           defaultOpen={false}
           onPick={onPickBackground}
+          groups={WEATHER_BACKGROUND_GROUPS}
           footer={
             background && weatherRasterTiles(background.id) ? (
               <p className="px-1.5 pb-1 pt-1 text-caption leading-snug text-ink-2">
@@ -270,7 +285,12 @@ export function WeatherMapLegend({
                     {'. '}
                   </>
                 ) : null}
-                Live picture from NOAA, drawn under the pins. Full loops are on the{' '}
+                {weatherRasterTiles(background.id)?.kind === 'forecast'
+                  ? 'Forecast from the National Weather Service for the newest run, drawn under the pins. '
+                  : weatherRasterTiles(background.id)?.kind === 'model'
+                    ? 'Computer model forecast for this hour, drawn under the pins. It only shows colour where the model has something to show. '
+                    : 'Live picture from NOAA, drawn under the pins. '}
+                Full loops are on the{' '}
                 <Link href="/weather/radar" className="font-bold underline underline-offset-2">Radar page</Link>.
               </p>
             ) : background ? (

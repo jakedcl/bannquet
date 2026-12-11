@@ -43,14 +43,23 @@ export type WeatherAreaId = (typeof WEATHER_AREA_IDS)[number];
 
 /** Order matters in the same way as `WEATHER_AREA_IDS`. */
 export const WEATHER_BACKGROUND_IDS = [
+  // Radar and satellite
   'imagery:radar',
   'imagery:goes-color',
   'imagery:goes-ir',
+  'imagery:goes-airmass',
   'imagery:goes-lightning',
+  // Rain and snow
   'imagery:rain-24h',
   'imagery:nohrsc',
+  'imagery:ims-snow',
   'imagery:wpc-snow',
   'imagery:nerfc-snow',
+  // Forecast and air
+  'imagery:ndfd-temp-3h',
+  'imagery:ndfd-temp-24h',
+  'imagery:smoke',
+  'imagery:ozone',
 ] as const;
 export type WeatherBackgroundId = (typeof WEATHER_BACKGROUND_IDS)[number];
 
