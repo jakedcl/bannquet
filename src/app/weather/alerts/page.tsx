@@ -130,7 +130,7 @@ async function AvalancheAlerts() {
       )}
       <Card padded={false}>
         <ListGroup bare>
-          <ListRow href="/weather/snow/avalanche" title="Avalanche page" subtitle="Both centers and the NWS avalanche weather guidance" />
+          <ListRow href="/weather/snow/avalanche" title="Avalanche page" subtitle="Both avalanche centers and the avalanche weather guidance" />
         </ListGroup>
       </Card>
     </section>

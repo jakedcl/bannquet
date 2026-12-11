@@ -255,8 +255,8 @@ export function WeatherMapLegend({
           footer={
             background ? (
               <p className="px-1.5 pb-1 pt-1 text-caption leading-snug text-ink-2">
-                This picture is an image product, so it is not drawn on the map itself.{' '}
-                <Link href="/weather/radar" className="font-bold underline underline-offset-2">Open it on the Radar page</Link>.
+                This picture is not drawn on this map.{' '}
+                <Link href="/weather/radar" className="font-bold underline underline-offset-2">See it on the Radar page</Link>.
               </p>
             ) : null
           }

@@ -115,7 +115,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
   }),
   main({
     id: 'erh-gis-snow',
-    title: 'GIS snowfall forecast',
+    title: 'Snowfall forecast map',
     questionSection: 'falling',
     coverage: 'place-wfo',
     mainOrder: 30,
@@ -130,7 +130,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
   }),
   main({
     id: 'erh-gis-ice',
-    title: 'GIS ice forecast',
+    title: 'Ice forecast map',
     questionSection: 'coming',
     coverage: 'place-wfo',
     mainOrder: 40,
@@ -145,7 +145,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
   }),
   main({
     id: 'ndfd-office-snowamt',
-    title: 'NDFD snow amount (by office)',
+    title: 'Forecast snow amount (by office)',
     questionSection: 'coming',
     coverage: 'place-wfo',
     mainOrder: 50,
@@ -160,7 +160,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
   }),
   main({
     id: 'erh-gis-qpf',
-    title: 'GIS liquid precipitation forecast',
+    title: 'Rain and melted snow forecast map',
     questionSection: 'coming',
     coverage: 'place-wfo',
     mainOrder: 60,
@@ -173,7 +173,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
   }),
   main({
     id: 'ndfd-ne-snowamt',
-    title: 'NDFD snow amount · Northeast',
+    title: 'Forecast snow amount · Northeast',
     questionSection: 'falling',
     coverage: 'ndfd-northeast',
     mainOrder: 70,
@@ -188,7 +188,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
   }),
   main({
     id: 'ndfd-ne-windgust',
-    title: 'NDFD wind gust · Northeast',
+    title: 'Forecast wind gust · Northeast',
     questionSection: 'coming',
     coverage: 'ndfd-northeast',
     mainOrder: 80,
@@ -201,7 +201,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
   }),
   main({
     id: 'ndfd-ne-windspd',
-    title: 'NDFD wind speed · Northeast',
+    title: 'Forecast wind speed · Northeast',
     questionSection: 'coming',
     coverage: 'ndfd-northeast',
     mainOrder: 90,
@@ -214,7 +214,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
   }),
   main({
     id: 'ndfd-ne-qpf',
-    title: 'NDFD liquid precipitation · Northeast',
+    title: 'Forecast rain and melted snow · Northeast',
     questionSection: 'coming',
     coverage: 'ndfd-northeast',
     mainOrder: 100,
@@ -227,7 +227,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
   }),
   main({
     id: 'ndfd-ne-mint',
-    title: 'NDFD minimum temperature · Northeast',
+    title: 'Forecast low temperature · Northeast',
     questionSection: 'coming',
     coverage: 'ndfd-northeast',
     mainOrder: 110,
@@ -240,7 +240,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
   }),
   main({
     id: 'ndfd-ne-maxt',
-    title: 'NDFD maximum temperature · Northeast',
+    title: 'Forecast high temperature · Northeast',
     questionSection: 'coming',
     coverage: 'ndfd-northeast',
     mainOrder: 120,
@@ -253,7 +253,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
   }),
   main({
     id: 'ndfd-ne-wx',
-    title: 'NDFD weather type · Northeast',
+    title: 'Forecast weather type · Northeast',
     questionSection: 'coming',
     coverage: 'ndfd-northeast',
     mainOrder: 130,
@@ -269,7 +269,7 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
 const MORE_PRODUCTS: MapProductDef[] = [
   more({
     id: 'wpc-wssi-ne',
-    title: 'Winter Storm Severity Index · Northeast',
+    title: 'Winter storm impact · Northeast',
     questionSection: 'coming',
     coverage: 'wpc-ne',
     operator: 'Weather Prediction Center',
@@ -362,7 +362,7 @@ const MORE_PRODUCTS: MapProductDef[] = [
   }),
   more({
     id: 'goes19-ne-goes-sandwich',
-    title: 'GOES-19 · Northeast · sandwich',
+    title: 'Satellite · Northeast · clouds and heights',
     questionSection: 'sky',
     coverage: 'goes-ne',
     operator: 'NOAA STAR (GOES-19)',
@@ -372,7 +372,7 @@ const MORE_PRODUCTS: MapProductDef[] = [
   }),
   more({
     id: 'goes19-ne-goes-ir13',
-    title: 'GOES-19 · Northeast · clean IR (band 13)',
+    title: 'Satellite · Northeast · infrared',
     questionSection: 'sky',
     coverage: 'goes-ne',
     operator: 'NOAA STAR (GOES-19)',
@@ -382,7 +382,7 @@ const MORE_PRODUCTS: MapProductDef[] = [
   }),
   more({
     id: 'goes19-ne-goes-airmass',
-    title: 'GOES-19 · Northeast · air mass',
+    title: 'Satellite · Northeast · air mass',
     questionSection: 'sky',
     coverage: 'goes-ne',
     operator: 'NOAA STAR (GOES-19)',
@@ -392,7 +392,7 @@ const MORE_PRODUCTS: MapProductDef[] = [
   }),
   more({
     id: 'goes19-ne-goes-fire',
-    title: 'GOES-19 · Northeast · fire temperature',
+    title: 'Satellite · Northeast · fire heat',
     questionSection: 'sky',
     coverage: 'goes-ne',
     operator: 'NOAA STAR (GOES-19)',
@@ -412,7 +412,7 @@ const MORE_PRODUCTS: MapProductDef[] = [
   }),
   more({
     id: 'nerfc-nohrsc-sd',
-    title: 'Snow depth (NOHRSC, high contrast)',
+    title: 'Snow depth (high contrast)',
     questionSection: 'ground',
     coverage: 'nerfc',
     operator: 'Northeast River Forecast Center',
@@ -424,7 +424,7 @@ const MORE_PRODUCTS: MapProductDef[] = [
   }),
   more({
     id: 'nerfc-nohrsc-swe',
-    title: 'Snow water equivalent (NOHRSC, high contrast)',
+    title: 'Water in the snow (high contrast)',
     questionSection: 'ground',
     coverage: 'nerfc',
     operator: 'Northeast River Forecast Center',
@@ -459,7 +459,7 @@ const MORE_PRODUCTS: MapProductDef[] = [
   }),
   more({
     id: 'wpc-wssi-conus',
-    title: 'Winter Storm Severity Index · CONUS',
+    title: 'Winter storm impact · lower 48',
     questionSection: 'long-range',
     coverage: 'conus',
     wholeUs: true,
@@ -497,7 +497,7 @@ const MORE_PRODUCTS: MapProductDef[] = [
   }),
   more({
     id: 'wpc-qpf-day1',
-    title: 'Quantitative precipitation · day 1',
+    title: 'Expected rain and melted snow · day 1',
     questionSection: 'long-range',
     coverage: 'conus',
     wholeUs: true,
@@ -508,7 +508,7 @@ const MORE_PRODUCTS: MapProductDef[] = [
   }),
   more({
     id: 'wpc-qpf-day2',
-    title: 'Quantitative precipitation · day 2',
+    title: 'Expected rain and melted snow · day 2',
     questionSection: 'long-range',
     coverage: 'conus',
     wholeUs: true,
@@ -519,7 +519,7 @@ const MORE_PRODUCTS: MapProductDef[] = [
   }),
   more({
     id: 'wpc-qpf-day3',
-    title: 'Quantitative precipitation · day 3',
+    title: 'Expected rain and melted snow · day 3',
     questionSection: 'long-range',
     coverage: 'conus',
     wholeUs: true,
@@ -574,7 +574,7 @@ const MORE_PRODUCTS: MapProductDef[] = [
   }),
   more({
     id: 'usdm-current',
-    title: 'U.S. Drought Monitor',
+    title: 'Drought',
     questionSection: 'long-range',
     coverage: 'conus',
     wholeUs: true,

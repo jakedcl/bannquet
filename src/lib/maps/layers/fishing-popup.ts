@@ -37,9 +37,9 @@ export const GIS_KIND_LABELS: Record<FishingGisKind, string> = {
   ocean_fishing_area: 'Ocean prime fishing area',
   artificial_reef: 'Artificial reef',
   tide_station: 'NOAA tide station',
-  harbor_met: 'NY Harbor PORTS meteorology (measured)',
-  harbor_water_level: 'Observed vs predicted water level (MLLW)',
-  usgs_flow: 'USGS river flow (extra gage)',
+  harbor_met: 'Harbor weather (Measured)',
+  harbor_water_level: 'Harbor water level (Measured, Predicted)',
+  usgs_flow: 'River flow (extra gauge)',
 };
 
 export const FISHING_PLANNING_DISCLAIMER = 'Planning use only. Do not trespass.';

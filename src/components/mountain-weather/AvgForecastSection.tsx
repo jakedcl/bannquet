@@ -106,7 +106,7 @@ function AvgBlock({ result, collapsed = false }: { result: SourceResult<AvgPlace
     return (
       <CollapsibleSection
         title="Avalanche weather, hour by hour"
-        subtitle="Avalanche Weather Guidance (AVG) (could not load)"
+        subtitle="Avalanche weather (could not load)"
       >
         <SourceErrorNote label="AVG recreation points" href={result.sourceUrl ?? def?.url ?? 'https://www.weather.gov/'} />
       </CollapsibleSection>
@@ -121,7 +121,7 @@ function AvgBlock({ result, collapsed = false }: { result: SourceResult<AvgPlace
   return (
     <CollapsibleSection
       title="Avalanche weather, hour by hour"
-      subtitle={`Avalanche Weather Guidance (AVG) · ${shortOrg(def?.org ?? '')} · ${tidyLabel(data.point.title)}${elev && !/\bft\b/i.test(data.point.title) ? ` · ${elev}` : ''}${data.nearbyLabel ? ` · ${data.nearbyLabel}` : ''}${seasonal ? ' · off season' : ''}`}
+      subtitle={`Avalanche weather guidance · ${shortOrg(def?.org ?? '')} · ${tidyLabel(data.point.title)}${elev && !/\bft\b/i.test(data.point.title) ? ` · ${elev}` : ''}${data.nearbyLabel ? ` · ${data.nearbyLabel}` : ''}${seasonal ? ' · off season' : ''}`}
       defaultOpen={!seasonal && !collapsed}
     >
       <div className="space-y-3 text-sm">

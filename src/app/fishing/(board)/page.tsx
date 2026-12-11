@@ -36,7 +36,7 @@ export default async function FishingPage({
             <ListRow
               href="/fishing/freshwater"
               title="Rivers and lakes"
-              subtitle="State dashboards for rivers, lakes, stocking, access, and USGS flows"
+              subtitle="State dashboards for rivers, lakes, stocking, access, and river flows"
             />
             <ListRow
               href="/fishing/saltwater"
@@ -55,7 +55,7 @@ export default async function FishingPage({
             <ListRow
               href="/weather/stations?kind=rivers"
               title="River and tide stations"
-              subtitle="Every USGS river gauge and NOAA tide station"
+              subtitle="Every river gauge and tide station"
             />
             <ListRow
               href="/weather/alerts?where=water"

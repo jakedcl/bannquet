@@ -26,7 +26,7 @@ const STATION_KIND_LABELS: Record<string, string> = {
   'station:road': 'Road station',
   'station:airport': 'Airport station',
   'station:weather': 'Valley / town station',
-  'station:observer': 'Co-op observer station',
+  'station:observer': 'Volunteer observer station',
 };
 
 /** The credit line for a source code the map keeps on its points. Unknown codes are shown as they are. */

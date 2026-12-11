@@ -75,7 +75,7 @@ export function MapsSection({ data, place }: MapsSectionProps) {
       <section className="panel panel-cream p-4 space-y-3">
         <h3 className="text-sm font-bold uppercase tracking-wide">Weather alerts</h3>
         <p className="text-xs text-ink-2">
-          Active alerts (NWS) · {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME {place ? `· ${alertBundle?.mapGeoJson.features.length ?? 0} shaded on the places map below` : ''}
+          From NWS · {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME {place ? `· ${alertBundle?.mapGeoJson.features.length ?? 0} shaded on the places map below` : ''}
         </p>
         {data.alerts.status === 'error' ? (
           <SourceErrorNote label="NWS active alerts" href={data.alerts.sourceUrl ?? ALERTS_DEF.url} />
@@ -149,7 +149,7 @@ export function MapsSection({ data, place }: MapsSectionProps) {
         </div>
         <SourceReceipt org={SPC_CONVECTIVE_OUTLOOK_DEF.org} product="Convective outlooks" href={SPC_CONVECTIVE_OUTLOOK_DEF.url} linkLabel="Source page" />
         {data.spcImages.length === 0 ? (
-          <p className="text-sm font-bold text-red-800">SPC outlook images could not be resolved (pages or PNG checks failed).</p>
+          <p className="text-sm font-bold text-red-800">Storm outlook images could not be loaded.</p>
         ) : null}
       </section>
     </CollapsibleSection>

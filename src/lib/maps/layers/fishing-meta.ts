@@ -103,12 +103,12 @@ export const FISHING_LEGEND_ENTRIES: FishingLegendEntry[] = [
   { id: 'stocked_lake', label: 'Stocked lake', color: STOCKED_LAKE_COLOR, row: 'stocked', variant: 'fill' },
   { id: 'kids_pond', label: 'Kids fishing pond', color: WATER_PIN_COLOR.Stocking, row: 'stocked' },
   // The "Stocking" flow-data pins were never in the legend menu and are drawn whatever the rows say.
-  { id: 'stocking', label: 'Stocking (flow data)', color: WATER_PIN_COLOR.Stocking, row: null },
-  { id: 'usgs_flow', label: 'Extra river flow (USGS)', color: USGS_EXTRA_FLOW_COLOR, row: 'conditions', variant: 'line' },
-  { id: 'harbor_met', label: 'NY Harbor met (measured)', color: HARBOR_MET_COLOR, row: 'conditions' },
+  { id: 'stocking', label: 'Stocking report', color: WATER_PIN_COLOR.Stocking, row: null },
+  { id: 'usgs_flow', label: 'More river gauges', color: USGS_EXTRA_FLOW_COLOR, row: 'conditions', variant: 'line' },
+  { id: 'harbor_met', label: 'Harbor weather (Measured)', color: HARBOR_MET_COLOR, row: 'conditions' },
   {
     id: 'harbor_water_level',
-    label: 'NY Harbor water level (measured vs predicted)',
+    label: 'Harbor water level (Measured, Predicted)',
     color: HARBOR_WATER_LEVEL_COLOR,
     row: 'conditions',
   },

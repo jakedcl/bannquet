@@ -8,7 +8,7 @@ export const WEATHER_STATION_SUBGROUPS: { id: WeatherLegendLayerId; label: strin
   { id: 'station:road', label: 'Road' },
   { id: 'station:airport', label: 'Airport' },
   { id: 'station:weather', label: 'Valley / town' },
-  { id: 'station:observer', label: 'Co-op observer' },
+  { id: 'station:observer', label: 'Volunteer observer' },
 ];
 
 const LAZY_LAYER_IDS = new Set<WeatherLegendLayerId>([
@@ -29,25 +29,25 @@ export function weatherLegendLayerIsLazy(id: MapLegendGroupId): boolean {
 
 const LABELS: Record<WeatherLegendLayerId, string> = {
   places: 'Places',
-  forecast: 'Forecast (grid)',
+  forecast: 'Forecast at any point',
   stations: 'Stations',
   'station:summit': 'Summit',
   'station:mountainside': 'Mountainside',
   'station:road': 'Road',
   'station:airport': 'Airport',
   'station:weather': 'Valley / town',
-  'station:observer': 'Co-op observer',
+  'station:observer': 'Volunteer observer',
   webcams: 'Webcams',
   snow: 'Snow depth',
   avalanche: 'Avalanche zones',
-  'avg-guidance': 'Avalanche weather (AVG)',
-  alerts: 'Active alerts',
-  'lsr-snow': 'Snowfall reports (14d)',
+  'avg-guidance': 'Avalanche weather',
+  alerts: 'Weather alerts',
+  'lsr-snow': 'Snowfall reports (14 days)',
   'air-quality': 'Air quality',
-  'forecast-zones': 'Forecast zones',
-  'spc-outlook': 'SPC outlook',
-  drought: 'County drought',
-  observations: 'Live observations',
+  'forecast-zones': 'Forecast areas',
+  'spc-outlook': 'Storm outlook',
+  drought: 'Drought by county',
+  observations: 'Latest readings',
 };
 
 /** First paint: catalog places, avalanche zones. Alerts load when toggled on. */
