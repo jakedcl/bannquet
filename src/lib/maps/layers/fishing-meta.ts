@@ -102,8 +102,8 @@ export const FISHING_LEGEND_ENTRIES: FishingLegendEntry[] = [
   { id: 'stocked_stream', label: 'Stocked stream', color: STOCKED_LINE_COLOR, row: 'stocked', variant: 'line' },
   { id: 'stocked_lake', label: 'Stocked lake', color: STOCKED_LAKE_COLOR, row: 'stocked', variant: 'fill' },
   { id: 'kids_pond', label: 'Kids fishing pond', color: WATER_PIN_COLOR.Stocking, row: 'stocked' },
-  // The "Stocking" flow-data pins were never in the legend menu and are drawn whatever the rows say.
-  { id: 'stocking', label: 'Stocking report', color: WATER_PIN_COLOR.Stocking, row: null },
+  // The stocking-report pins follow the Stocked row like every other stocking feature.
+  { id: 'stocking', label: 'Stocking report', color: WATER_PIN_COLOR.Stocking, row: 'stocked' },
   { id: 'usgs_flow', label: 'More river gauges', color: USGS_EXTRA_FLOW_COLOR, row: 'conditions', variant: 'line' },
   { id: 'harbor_met', label: 'Harbor weather (Measured)', color: HARBOR_MET_COLOR, row: 'conditions' },
   {

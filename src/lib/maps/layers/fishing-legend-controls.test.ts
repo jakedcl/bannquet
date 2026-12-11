@@ -51,7 +51,7 @@ const OLD_ENTRY_ROWS: Record<string, FishingLegendRowId | null> = {
   stocked_stream: 'stocked',
   stocked_lake: 'stocked',
   kids_pond: 'stocked',
-  stocking: null,
+  stocking: 'stocked',
   usgs_flow: 'conditions',
   harbor_met: 'conditions',
   harbor_water_level: 'conditions',
@@ -176,6 +176,10 @@ describe('fishing legend rows', () => {
     assert.deepEqual(fishingVisiblePointKinds(new Set()), []);
   });
 
+  test('the stocking-report pins are switched by the Stocked row', () => {
+    assert.deepEqual(fishingLegendRowLayerIds('stocked').includes('bannquet-fishing-stocking'), true);
+  });
+
   test('row counts add up the kinds each row draws and the place pins', () => {
     const counts = fishingLegendCountsFromGis(
       { fishing_access: 3, boat_launch: 2, usgs_flow: 5, lake_guide: 7, special_regulation: 1, special_regulation_lake: 2 },
@@ -185,7 +189,7 @@ describe('fishing legend rows', () => {
     assert.equal(counts.conditions, 5 + 10);
     assert.equal(counts.lakes, 7 + 4);
     assert.equal(counts.rules, 3);
-    assert.equal(counts.stocked, 0);
+    assert.equal(counts.stocked, 99);
   });
 });
 
