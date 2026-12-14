@@ -1,5 +1,6 @@
 'use client';
 
+import '@/lib/maps/maplibre-worker';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -7,7 +8,6 @@ import {
   LngLatBounds,
   Map as MlMap,
   NavigationControl,
-  setWorkerUrl,
   type StyleSpecification,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -21,8 +21,6 @@ import { OFFLINE_MAX_RADIUS_M, OFFLINE_MIN_RADIUS_M } from '@/lib/peak-finder/co
 import { formatOfflineSize, offlineManifestResolved } from '@/lib/peak-finder/offline';
 import { boxFitsViewport, offlineSaveBounds } from '@/lib/peak-finder/offline-area-picker-map';
 import { PeakFinderBackButton } from './PeakFinderBackButton';
-
-setWorkerUrl('/maplibre-gl-worker.mjs');
 
 type SpotBasemap = 'satellite' | 'map';
 

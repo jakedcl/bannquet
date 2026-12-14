@@ -1,7 +1,8 @@
 'use client';
 
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Map as MlMap, setWorkerUrl } from 'maplibre-gl';
+import '@/lib/maps/maplibre-worker';
+import { Map as MlMap } from 'maplibre-gl';
 import {
   createContext,
   useCallback,
@@ -27,8 +28,6 @@ import { scheduleCompactAttributionCollapse } from '@/lib/maps/overlay-layout';
 import { applyBasemapOnMap } from '@/lib/maps/map-style';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import type { StyleSpecification } from 'maplibre-gl';
-
-setWorkerUrl('/maplibre-gl-worker.mjs');
 
 const HOST_DEM = 'host-dem';
 const TILT_PITCH = 62;

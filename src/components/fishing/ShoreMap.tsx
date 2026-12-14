@@ -1,11 +1,10 @@
 'use client';
 
+import '@/lib/maps/maplibre-worker';
 import { useEffect, useRef } from 'react';
-import { Map as MlMap, NavigationControl, setWorkerUrl } from 'maplibre-gl';
+import { Map as MlMap, NavigationControl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { OPENFREEMAP_STYLE_URL } from '@/lib/maps/map';
-
-setWorkerUrl('/maplibre-gl-worker.mjs');
 
 export default function ShoreMap({ lat, lon, name }: { lat: number; lon: number; name: string }) {
   const containerRef = useRef<HTMLDivElement | null>(null);

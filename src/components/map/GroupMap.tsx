@@ -1,22 +1,18 @@
 'use client';
 
+import '@/lib/maps/maplibre-worker';
 import { useEffect, useRef, useState } from 'react';
 import {
   LngLatBounds,
   Map as MlMap,
   NavigationControl,
   Popup,
-  setWorkerUrl,
   type GeoJSONSource,
   type LngLatLike,
   type MapLayerMouseEvent,
   type StyleSpecification,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-
-// Turbopack rewrites import.meta.url, so MapLibre looks for its worker next to
-// the page chunk and gets HTML back. Serve the real worker as a static file.
-setWorkerUrl('/maplibre-gl-worker.mjs');
 import {
   GROUP_MAP_BASEMAPS,
   BASEMAP_LABELS,

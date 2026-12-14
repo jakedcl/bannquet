@@ -1,12 +1,12 @@
 'use client';
 
+import '@/lib/maps/maplibre-worker';
 import { useEffect, useRef, useState } from 'react';
 import {
   AttributionControl,
   Map as MlMap,
   Marker,
   NavigationControl,
-  setWorkerUrl,
   type StyleSpecification,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -17,8 +17,6 @@ import {
   USGS_TILE_BOUNDS,
   USGS_TOPO_TILES,
 } from '@/lib/maps/map';
-
-setWorkerUrl('/maplibre-gl-worker.mjs');
 
 type SpotBasemap = 'satellite' | 'map';
 
