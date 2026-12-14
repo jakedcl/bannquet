@@ -71,8 +71,8 @@ export function FishingScreen({
       .then((response) => (response.ok ? (response.json() as Promise<{ fishingPlaces: FishingMapPlace[]; fishingParking: ParkingArea[] }>) : null))
       .then((data) => {
         if (cancelled || !data) return;
-        setPlaces(data.fishingPlaces);
-        setParking(data.fishingParking);
+        setPlaces(data.fishingPlaces ?? []);
+        setParking(data.fishingParking ?? []);
       })
       .catch(() => {
         /* the map still works without the pins */
