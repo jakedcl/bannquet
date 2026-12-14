@@ -1,3 +1,4 @@
+import { pointRadiusByZoom } from '@/lib/maps/map-zoom';
 import {
   type GeoJSONSource,
   type Map as MlMap,
@@ -213,7 +214,7 @@ function ensureGisLayers(map: MlMap): void {
     map.addSource(FISHING_GIS_POINTS_SOURCE, {
       type: 'geojson',
       data: EMPTY,
-      cluster: true,
+      cluster: false,
       clusterRadius: CLUSTER_RADIUS,
       clusterMaxZoom: CLUSTER_MAX_ZOOM,
     });
@@ -262,7 +263,7 @@ function ensureGisLayers(map: MlMap): void {
       filter: ['!', ['has', 'point_count']],
       paint: {
         'circle-color': colorExpr as never,
-        'circle-radius': radiusExpr as never,
+        'circle-radius': pointRadiusByZoom(radiusExpr) as never,
         'circle-stroke-width': [
           'case',
           ['==', ['get', 'kind'], 'stocking_planned'],
@@ -484,7 +485,7 @@ export function addFishingMapLayer(
       source: FISHING_PARKING_SOURCE,
       minzoom: FISHING_POINT_MIN_ZOOM,
       paint: {
-        'circle-radius': 4,
+        'circle-radius': pointRadiusByZoom(4) as never,
         'circle-color': WATER_PIN_COLOR.parking,
         'circle-stroke-width': 1,
         'circle-stroke-color': '#1a1a1a',

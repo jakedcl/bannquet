@@ -7,8 +7,8 @@ export const PIN_DOT_FILL = mapColorForActivity('hike');
 type RadiusStop = readonly [zoom: number, radius: number];
 
 const PIN_DOT_STOPS: readonly RadiusStop[] = [
-  [5, 3],
-  [10, 4],
+  [5, 2],
+  [10, 3.5],
   [14, 5],
   [16, 6],
 ];
