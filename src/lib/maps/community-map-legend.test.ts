@@ -58,6 +58,7 @@ const EVERYTHING: MapObject[] = [
   obj({ id: 'r1', type: 'route', status: 'hike' }),
   obj({ id: 'r2', type: 'route', status: 'bike' }),
   obj({ id: 'r3', type: 'route', status: 'ski' }),
+  obj({ id: 'r4', type: 'route', status: 'run' }),
   ...PIN_KINDS.map((kind) => obj({ id: `pin-${kind}`, type: 'pin', status: PIN_KIND_LABELS[kind] })),
 ];
 
@@ -143,8 +144,8 @@ test('buildCommunityMapLegendRows and the chips reflect filter state on checked'
 test('every old legend id is covered by a current control', () => {
   const old = communityLegacyLegendIds();
   // The old list: Photos, Routes, a row per route group, Pins and a row per pin kind.
-  assert.deepEqual(old.slice(0, 5), ['photos', 'routes', 'route-group:foot', 'route-group:bike', 'route-group:snow']);
-  assert.equal(old.length, 5 + 1 + PIN_KINDS.length);
+  assert.deepEqual(old.slice(0, 6), ['photos', 'routes', 'route-group:foot', 'route-group:run', 'route-group:bike', 'route-group:snow']);
+  assert.equal(old.length, 6 + 1 + PIN_KINDS.length);
 
   for (const id of old) {
     const covered = communityControlForLegacyId(id, EVERYTHING);
@@ -154,7 +155,7 @@ test('every old legend id is covered by a current control', () => {
       assert.deepEqual(covered.ids, [id]);
     } else if (id === 'routes') {
       assert.equal(covered.control, 'legend-row', id);
-      assert.deepEqual(covered.ids, ['route-group:bike', 'route-group:foot', 'route-group:snow']);
+      assert.deepEqual(covered.ids, ['route-group:bike', 'route-group:foot', 'route-group:run', 'route-group:snow']);
     } else if (id === 'pins') {
       assert.equal(covered.control, 'pin-chips', id);
       assert.equal(covered.ids.length, PIN_KINDS.length);
@@ -228,4 +229,35 @@ test('old Routes and Pins ids widen to the rows and chips there are now', () => 
   assert.deepEqual([...(filters?.kinds ?? [])].sort(), ['pin', 'route']);
   assert.deepEqual(filters?.groups, ['foot', 'bike']);
   assert.deepEqual([...(filters?.pinKinds ?? [])].sort(), ['Camp', 'Parking']);
+});
+
+test('runs get their own purple Runs legend row, separate from On foot', () => {
+  const objects: MapObject[] = [
+    ...SAMPLE_OBJECTS,
+    obj({ id: 'r3', type: 'route', status: 'run' }),
+  ];
+  const rows = defaultCommunityMapLegendRows(objects);
+  const runs = rows.find((r) => r.id === 'route-group:run');
+  assert.ok(runs, 'Runs row is missing');
+  assert.equal(runs.label, 'Runs');
+  assert.equal(runs.count, 1);
+  assert.equal(runs.swatch.kind, 'line');
+  if (runs.swatch.kind === 'line') assert.equal(runs.swatch.color, '#8e44ad');
+  const foot = rows.find((r) => r.id === 'route-group:foot');
+  assert.equal(foot?.count, 1);
+
+  const runsOff = {
+    kinds: ['route' as ItemKind],
+    groups: ['foot' as MapGroup, 'bike' as MapGroup],
+    pinKinds: [] as string[],
+    query: '',
+  };
+  assert.equal(communityMapLegendRowChecked('route-group:run', runsOff), false);
+  assert.equal(communityMapLegendRowChecked('route-group:foot', runsOff), true);
+  const runItem: MapItem = {
+    id: 'r3', kind: 'route', title: 'North Elba', who: 'tom', date: null, activity: 'run',
+    category: '', color: '#8e44ad', trackId: 'r3', href: '/routes/r3', lng: 0, lat: 0,
+  } as unknown as MapItem;
+  assert.equal(passesPills(runItem, runsOff), false);
+  assert.equal(passesPills(runItem, { ...runsOff, groups: ['run' as MapGroup] }), true);
 });

@@ -30,7 +30,7 @@ export function communityMapLegendSwatch(id: MapLegendGroupId): MapLegendSwatch 
     return {
       kind: 'line',
       color: meta?.color ?? MAP_GROUPS.foot.color,
-      dashed: group === 'foot',
+      dashed: group === 'foot' || group === 'run',
     };
   }
   if (id === 'pins' || id.startsWith('pin:')) {

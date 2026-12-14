@@ -16,6 +16,7 @@ import {
   bearingDegrees,
   courseAt,
   defaultReplaySpeed,
+  isReplaySpeedAllowed,
   replaySpeedsFor,
   ROUTE_SPEED_MPS,
   routeReplayTrack,
@@ -23,6 +24,7 @@ import {
   timeAtDistance,
 } from './replay-track';
 import { LowPass } from './smooth';
+import { routeReplayActivity } from './activity';
 import { enableReplayThreeD } from './replay-three-d';
 
 test('route replay track: steady pace by activity', () => {
@@ -214,4 +216,39 @@ test('ReplayController scrubbing pauses and seeks', () => {
   assert.equal(c.getState().playing, false);
   assert.equal(c.getState().visible, true);
   assert.ok(Math.abs(c.getFrame()!.fraction - 0.5) < 0.05);
+});
+
+test('runs replay as runs, with the on-foot speeds', () => {
+  assert.equal(routeReplayActivity('run'), 'run');
+  assert.equal(routeReplayActivity('trail_run'), 'run');
+  assert.equal(routeReplayActivity('hike'), 'hike');
+  assert.equal(routeReplayActivity('walk'), 'walk');
+  const coords: [number, number][] = [[-74, 40], [-74, 40.01], [-74, 40.02]];
+  const run = routeReplayTrack(coords, routeReplayActivity('run'))!;
+  const hike = routeReplayTrack(coords, 'hike')!;
+  assert.equal(run.activity, 'run');
+  assert.ok(Math.abs(run.durationSeconds - hike.durationSeconds) < 0.001);
+  assert.deepEqual(replaySpeedsFor('run'), [1, 100, 500]);
+  assert.equal(defaultReplaySpeed(36000, 'run'), 100);
+  assert.equal(isReplaySpeedAllowed(500, 'run'), true);
+  assert.equal(isReplaySpeedAllowed(32, 'run'), false);
+});
+
+test('walks replay on foot, and ski and snowboard replay as snow', () => {
+  assert.equal(routeReplayActivity('ski'), 'snow');
+  assert.equal(routeReplayActivity('snowboard'), 'snow');
+  const coords: [number, number][] = [[-74, 40], [-74, 40.01], [-74, 40.02]];
+  const walk = routeReplayTrack(coords, routeReplayActivity('walk'))!;
+  const hike = routeReplayTrack(coords, 'hike')!;
+  assert.equal(walk.activity, 'walk');
+  assert.ok(walk.durationSeconds > hike.durationSeconds);
+  assert.deepEqual(replaySpeedsFor('walk'), [1, 100, 500]);
+  assert.equal(defaultReplaySpeed(36000, 'walk'), 100);
+
+  const snow = routeReplayTrack(coords, routeReplayActivity('ski'))!;
+  const bike = routeReplayTrack(coords, 'bike')!;
+  assert.equal(snow.activity, 'snow');
+  assert.ok(snow.durationSeconds < bike.durationSeconds);
+  assert.deepEqual(replaySpeedsFor('snow'), [1, 32, 64]);
+  assert.equal(isReplaySpeedAllowed(100, 'snow'), false);
 });
