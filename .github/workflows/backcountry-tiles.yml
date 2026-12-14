@@ -1,0 +1,59 @@
+# Weekly offline build of Northeast backcountry PMTiles + legend counts.
+# Upload to Cloudflare R2 is skipped unless repository secrets are configured.
+name: Backcountry tiles
+
+on:
+  schedule:
+  - cron: '0 14 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_BACKCOUNTRY_PREFIX: ${{ vars.R2_BACKCOUNTRY_PREFIX || 'backcountry/v1/' }}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: npm
+        cache-dependency-path: package-lock.json
+    - name: Install tippecanoe
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y tippecanoe
+    - name: Install AWS CLI for R2 upload
+      if: env.R2_ACCOUNT_ID != '' && env.R2_BUCKET != ''
+      run: |
+        if ! command -v aws >/dev/null; then
+          curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o awscliv2.zip
+          unzip -q awscliv2.zip
+          sudo ./aws/install
+        fi
+    - run: npm ci
+    - name: Build PMTiles
+      run: npm run tiles:backcountry
+    - uses: actions/upload-artifact@v4
+      with:
+        name: backcountry-tiles
+        path: |
+          dist/backcountry-tiles/backcountry.pmtiles
+          dist/backcountry-tiles/backcountry-counts.json
+        retention-days: 14
+    - name: Upload to R2 (optional)
+      if: env.R2_ACCOUNT_ID != '' && env.R2_BUCKET != '' && env.AWS_ACCESS_KEY_ID != ''
+      run: |
+        ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+        PREFIX="${R2_BACKCOUNTRY_PREFIX}"
+        for FILE in backcountry.pmtiles backcountry-counts.json; do
+          aws s3 cp "dist/backcountry-tiles/${FILE}" "s3://${R2_BUCKET}/${PREFIX}${FILE}" --endpoint-url "$ENDPOINT"
+        done

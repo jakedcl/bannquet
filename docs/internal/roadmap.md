@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-14 (crew pins on backcountry and fishing maps).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-14 (backcountry PMTiles proof).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -58,6 +58,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 
 ## In progress
 - **Shared map pin style (PR):** One GPU pin look for community, fishing, backcountry and weather (`src/lib/maps/map-pin-style.ts`): zoom-scaled radius, light halo, sort keys; no clustering; labels may collide but dots do not. Community map photo thumbnails stay DOM markers; only photos without a thumb use the shared GPU pin. Sentry env vars still optional (`docs/monitoring.md`).
+- **Backcountry PMTiles proof (PR, track B):** Weekly `npm run tiles:backcountry` → PMTiles + counts JSON, optional R2 upload; client flag `NEXT_PUBLIC_BACKCOUNTRY_PMTILES_URL` (`docs/internal/backcountry-tiles.md`). Live viewport fetch when the flag is off.
 
 ## Next
 1. **Synoptic discovery: done 2026-12-07.** One pass over all 1,842 active Synoptic stations in NY, VT, NH and ME found nothing summit-level we lack, and nothing at all within 10 mi of Katahdin, Katahdin Woods and Waters, White Cap or Deboullie (they stay "No live station here"). Added: Monadnock, Warren and Mount Tabor (fire-weather stations, via NWS), Carrabassett (unofficial automated station, via NWS), Bar Harbor NOAA tide station (via NWS), Plymouth airport K1P1 (its old "wind only" exclusion lifted: it reports temperature now), and observers Colebrook, Conklingville Dam (Sacandaga Lake) and Mohonk Lake (via IEM). Skipped: Pinkham Notch (already ours), I-89 Waterbury VTWTR (likely the Compass road station), river gauges, backyard APRS/CWOP stations, Sugarloaf airport and Danby (no report in 24 h), Cadillac RA020 (reports 0.0 °F and 0 mph: a dead sensor). Synoptic is never a source on the site; the script `scripts/mountain-weather/synoptic-discovery.ts` (reads `SYNOPTIC_TOKEN`; Synoptic only accepts the token in the URL) can rerun it.

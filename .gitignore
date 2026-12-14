@@ -50,3 +50,7 @@ synoptic-candidates.csv
 
 # MapLibre worker copy, synced from node_modules by scripts/sync-maplibre-worker.mjs
 /public/maplibre-gl-worker.mjs
+
+# Backcountry PMTiles build output (do not commit large binaries)
+/dist/backcountry-tiles/
+/public/backcountry-tiles-preview/

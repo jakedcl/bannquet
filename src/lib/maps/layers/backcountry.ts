@@ -20,6 +20,8 @@ import {
   backcountryLegendCountsFromLoad,
   backcountrySiteKindsOn,
 } from './backcountry-legend-controls';
+import { backcountryPmtilesEnabled } from '@/lib/maps/backcountry-tiles-config';
+import { syncBackcountryPmtilesLayer } from './backcountry-pmtiles';
 import { backcountryPopupModel } from './backcountry-popup';
 import {
   BACKCOUNTRY_AT_TRAIL_LAYER,
@@ -67,6 +69,8 @@ type FetchState = {
   communityPoints: GeoJSON.Feature[];
   communityCounts: Record<string, number>;
   viewportLegendCounts: Record<string, number>;
+  /** Legend row totals from static PMTiles counts.json (official GIS only). */
+  pmtilesLegendCounts?: Record<string, number>;
   click: (event: MapLayerMouseEvent) => void;
   pointerOn: () => void;
   pointerOff: () => void;
@@ -197,6 +201,16 @@ function ensureLayers(map: MlMap): void {
     }, before);
   }
 
+  ensureCommunityLayers(map);
+  for (const kind of BACKCOUNTRY_POINT_KINDS) {
+    const src = pointSourceId(kind);
+    if (!map.getSource(src)) map.addSource(src, { type: 'geojson', data: EMPTY });
+  }
+}
+
+/** Crew pins on the backcountry map (official GIS may come from PMTiles instead of viewport GeoJSON). */
+function ensureCommunityLayers(map: MlMap): void {
+  const before = overlayBeforeId(map);
   if (!map.getSource(BACKCOUNTRY_COMMUNITY_POINTS_SOURCE)) {
     map.addSource(BACKCOUNTRY_COMMUNITY_POINTS_SOURCE, { type: 'geojson', data: EMPTY });
   }
@@ -232,10 +246,10 @@ function ensureLayers(map: MlMap): void {
       },
     }, before);
   }
-  for (const kind of BACKCOUNTRY_POINT_KINDS) {
-    const src = pointSourceId(kind);
-    if (!map.getSource(src)) map.addSource(src, { type: 'geojson', data: EMPTY });
-  }
+}
+
+function communityInteractiveLayerIds(): string[] {
+  return [BACKCOUNTRY_COMMUNITY_POINTS_LAYER, BACKCOUNTRY_COMMUNITY_POINTS_HIT_LAYER];
 }
 
 function interactiveLayerIds(): string[] {
@@ -289,10 +303,10 @@ function removeLayers(map: MlMap): void {
   if (map.getSource(BACKCOUNTRY_BOUNDARY_SOURCE)) map.removeSource(BACKCOUNTRY_BOUNDARY_SOURCE);
 }
 
-function attachInteractions(map: MlMap): void {
+function attachInteractions(map: MlMap, layerIds: string[] = interactiveLayerIds()): void {
   let hooks = stateByMap.get(map);
   if (hooks) {
-    for (const id of interactiveLayerIds()) {
+    for (const id of layerIds) {
       map.off('click', id, hooks.click);
     }
   } else {
@@ -329,11 +343,50 @@ function attachInteractions(map: MlMap): void {
   };
   hooks.click = onClick;
 
-  for (const id of interactiveLayerIds()) {
+  for (const id of layerIds) {
     map.on('click', id, onClick);
     map.on('mouseenter', id, hooks.pointerOn);
     map.on('mouseleave', id, hooks.pointerOff);
   }
+}
+
+function removeCommunityLayers(map: MlMap): void {
+  const hooks = stateByMap.get(map);
+  if (hooks) {
+    hooks.communityAbort?.abort();
+    for (const id of communityInteractiveLayerIds()) {
+      map.off('click', id, hooks.click);
+      map.off('mouseenter', id, hooks.pointerOn);
+      map.off('mouseleave', id, hooks.pointerOff);
+    }
+    hooks.communityPoints = [];
+    hooks.communityCounts = {};
+  }
+  for (const id of communityInteractiveLayerIds()) {
+    if (map.getLayer(id)) map.removeLayer(id);
+  }
+  if (map.getSource(BACKCOUNTRY_COMMUNITY_POINTS_SOURCE)) map.removeSource(BACKCOUNTRY_COMMUNITY_POINTS_SOURCE);
+}
+
+function syncBackcountryCommunityWithPmtiles(
+  map: MlMap,
+  active: boolean,
+  origin: string,
+  options?: { legendEnabled?: ReadonlySet<MapLegendGroupId>; onLegendCounts?: (counts: Record<string, number>) => void },
+): void {
+  if (!active) {
+    removeCommunityLayers(map);
+    return;
+  }
+  ensureCommunityLayers(map);
+  attachInteractions(map, communityInteractiveLayerIds());
+  const hooks = stateByMap.get(map)!;
+  hooks.onLegendCounts = options?.onLegendCounts;
+  if (options?.legendEnabled) {
+    hooks.enabled = options.legendEnabled;
+    showCommunityPoints(map);
+  }
+  void fetchCommunityPins(map, origin);
 }
 
 function siteKindsFilter(
@@ -373,6 +426,14 @@ function showCommunityPoints(map: MlMap): void {
 function publishLegendCounts(map: MlMap, viewportCounts: Record<string, number>): void {
   const hooks = stateByMap.get(map);
   if (!hooks?.onLegendCounts) return;
+  if (hooks.pmtilesLegendCounts) {
+    const merged = { ...hooks.pmtilesLegendCounts };
+    for (const kind of BACKCOUNTRY_POINT_KINDS) {
+      merged[kind] = (merged[kind] ?? 0) + (hooks.communityCounts[kind] ?? 0);
+    }
+    hooks.onLegendCounts(merged);
+    return;
+  }
   hooks.onLegendCounts(backcountryLegendCountsFromLoad(viewportCounts, hooks.communityCounts));
 }
 
@@ -544,6 +605,19 @@ export function syncBackcountryMapLayer(
   origin: string,
   options?: { legendEnabled?: ReadonlySet<MapLegendGroupId>; onLegendCounts?: (counts: Record<string, number>) => void },
 ): void {
+  if (backcountryPmtilesEnabled()) {
+    syncBackcountryPmtilesLayer(map, active, {
+      ...options,
+      onLegendCounts: (legendFromTiles) => {
+        const hooks = stateByMap.get(map);
+        if (hooks) hooks.pmtilesLegendCounts = legendFromTiles;
+        publishLegendCounts(map, {});
+      },
+    });
+    syncBackcountryCommunityWithPmtiles(map, active, origin, options);
+    return;
+  }
+
   const m = map as MapWithBc;
   if (!active) {
     if (m.__bcMove) {
