@@ -11,8 +11,6 @@ import { loadNyDecBackcountry } from '@/lib/backcountry/ny-dec';
 import { loadPadUsBackcountry } from '@/lib/backcountry/pad-us';
 import { loadUsfsBackcountry } from '@/lib/backcountry/usfs';
 import { loadVtBackcountry } from '@/lib/backcountry/vt';
-import { loadCommunityBackcountry } from '@/lib/backcountry/community';
-
 type Loader = (opts: { bbox: string; zoom: number }) => Promise<BackcountryLoadResult>;
 
 const LOADERS: Record<Exclude<BackcountryApiSourceId, 'community'>, Loader> = {
@@ -49,14 +47,6 @@ export async function GET(request: Request) {
   const zoomBucket = backcountryZoomBucket(zoom);
   const loaded = await Promise.all(
     sources.map(async (source) => {
-      if (source === 'community') {
-        try {
-          const body = await loadCommunityBackcountry();
-          return { source, body };
-        } catch {
-          return { source, body: emptyBackcountryLoad() };
-        }
-      }
       if (!isBackcountryApiSource(source)) {
         return { source, body: emptyBackcountryLoad() };
       }

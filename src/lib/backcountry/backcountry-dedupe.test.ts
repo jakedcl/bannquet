@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
   backcountryDedupeKindsMatch,
+  communityPointsOnOwnLayer,
   dedupeBackcountryPointFeatures,
   distanceMeters,
   mergeBackcountryLoads,
@@ -87,6 +88,25 @@ describe('backcountry point dedupe', () => {
   test('distance helper is under 50m for tiny offsets', () => {
     const d = distanceMeters([-71.5, 44.2], [-71.5003, 44.2]);
     assert.ok(d < 50);
+  });
+
+  test('hides crew pins on the community layer when an official point shares the site', () => {
+    const base = { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [-72.6, 44.0] } };
+    const community = {
+      ...base,
+      properties: { kind: 'campsite', source: 'community', name: 'Crew camp', objectId: 'c1' },
+    };
+    const nh = {
+      ...base,
+      properties: { kind: 'campsite', source: 'nh', name: 'DEC camp', objectId: 'n1' },
+    };
+    const visible = communityPointsOnOwnLayer([community], [nh]);
+    assert.equal(visible.length, 0);
+    const far = communityPointsOnOwnLayer([community], [{
+      ...nh,
+      geometry: { type: 'Point', coordinates: [-73, 45] },
+    }]);
+    assert.equal(far.length, 1);
   });
 });
 

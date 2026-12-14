@@ -147,6 +147,8 @@ export function applyBackcountryLegendVisibility(map: MlMap, enabled: ReadonlySe
   for (const lid of [
     'bannquet-backcountry-points',
     'bannquet-backcountry-points-hit',
+    'bannquet-backcountry-community-points',
+    'bannquet-backcountry-community-points-hit',
   ]) {
     if (map.getLayer(lid)) {
       map.setLayoutProperty(lid, 'visibility', sitesOn ? 'visible' : 'none');
@@ -156,12 +158,13 @@ export function applyBackcountryLegendVisibility(map: MlMap, enabled: ReadonlySe
 
 export function backcountryLegendCountsFromLoad(
   gisCounts: Readonly<Record<string, number>>,
+  communityCounts?: Readonly<Record<string, number>>,
 ): Record<string, number> {
   const out: Record<string, number> = {};
   out.trails = (gisCounts.trail ?? 0) + (gisCounts.at_trail ?? 0);
   out.public_land = gisCounts.public_land ?? gisCounts.park_boundary ?? 0;
   for (const kind of BACKCOUNTRY_POINT_KINDS) {
-    out[kind] = gisCounts[kind] ?? 0;
+    out[kind] = (gisCounts[kind] ?? 0) + (communityCounts?.[kind] ?? 0);
   }
   return out;
 }

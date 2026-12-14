@@ -114,16 +114,9 @@ export async function loadBackcountryHubSearchItems(): Promise<MapHubSearchItem[
   const bbox = BACKCOUNTRY_HUB_SEARCH_BBOX;
   const zoom = 8;
   const sources = backcountrySourcesForBbox(bbox);
-  const loaded = await Promise.all(
-    sources.map(async (source) => {
-      if (source === 'community') {
-        try {
-          const body = await loadCommunityBackcountry();
-          return { source, body };
-        } catch {
-          return { source, body: emptyBackcountryLoad() };
-        }
-      }
+  const [communityBody, ...gisBodies] = await Promise.all([
+    loadCommunityBackcountry().catch(() => emptyBackcountryLoad()),
+    ...sources.map(async (source) => {
       if (!isBackcountryApiSource(source)) {
         return { source, body: emptyBackcountryLoad() };
       }
@@ -134,7 +127,8 @@ export async function loadBackcountryHubSearchItems(): Promise<MapHubSearchItem[
         return { source, body: emptyBackcountryLoad() };
       }
     }),
-  );
+  ]);
+  const loaded = [{ source: 'community' as const, body: communityBody }, ...gisBodies];
   const split = mergeBackcountryLoads(loaded);
   const features = [
     ...split.trails,

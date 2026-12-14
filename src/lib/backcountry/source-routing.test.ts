@@ -21,9 +21,9 @@ describe('backcountry source routing', () => {
     assert.ok(!backcountrySourcesForBbox(FRANCONIA_TEST_BBOX).includes('ma'));
   });
 
-  test('always includes the community crew-pins source', () => {
-    assert.ok(backcountrySourcesForBbox(FRANCONIA_TEST_BBOX).includes('community'));
-    assert.ok(backcountrySourcesForBbox('-74.25,44.05,-73.75,44.35').includes('community'));
+  test('does not bundle crew pins into the viewport fetch', () => {
+    assert.ok(backcountrySourcesForBbox(FRANCONIA_TEST_BBOX).includes('nh'));
+    assert.deepEqual(backcountrySourcesForBbox('-80,40,-60,45'), []);
   });
 
   test('includes VT and pad-us only in overlapping viewports', () => {

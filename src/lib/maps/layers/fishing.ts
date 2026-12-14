@@ -109,7 +109,6 @@ function ensureCommunityPutInLayer(map: MlMap, before: string | undefined, putIn
       id: FISHING_COMMUNITY_PUTIN_LAYER,
       type: 'circle',
       source: FISHING_COMMUNITY_PUTIN_SOURCE,
-      minzoom: FISHING_POINT_MIN_ZOOM,
       layout: mapPinCircleLayout('sortKey'),
       paint: mapPinCirclePaint({
         color: FISHING_KIND_PAINT.boat_launch.color,

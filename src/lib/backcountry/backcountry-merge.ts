@@ -148,6 +148,27 @@ export function dedupeBackcountryPointFeatures(
   return kept;
 }
 
+/** Crew pins that share a site with an official point (same dedupe rules) draw on the official layer instead. */
+export function communityPointsOnOwnLayer(
+  communityFeatures: GeoJSON.Feature[],
+  officialPointFeatures: GeoJSON.Feature[],
+  thresholdMeters = BACKCOUNTRY_POINT_DEDUPE_METERS,
+): GeoJSON.Feature[] {
+  return communityFeatures.filter((feature) => {
+    const kind = featureKind(feature);
+    const loc = feature.geometry ? pointLngLat(feature.geometry) : null;
+    if (!kind || !loc) return true;
+    for (const official of officialPointFeatures) {
+      const officialKind = featureKind(official);
+      const officialLoc = official.geometry ? pointLngLat(official.geometry) : null;
+      if (!officialKind || !officialLoc) continue;
+      if (!backcountryDedupeKindsMatch(kind, officialKind)) continue;
+      if (distanceMeters(loc, officialLoc) < thresholdMeters) return false;
+    }
+    return true;
+  });
+}
+
 function dropUsfsTrailsWhenStatePresent(trails: GeoJSON.Feature[]): GeoJSON.Feature[] {
   const nhTrails = trails.some((f) => f.properties?.source === 'nh');
   const vtTrails = trails.some((f) => f.properties?.source === 'vt');

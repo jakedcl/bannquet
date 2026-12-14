@@ -83,6 +83,9 @@ export const BACKCOUNTRY_POINT_LAYER_IDS = new Set(BACKCOUNTRY_POINT_KINDS.map(p
 
 export const BACKCOUNTRY_POINTS_LAYER = 'bannquet-backcountry-points';
 export const BACKCOUNTRY_POINTS_HIT_LAYER = 'bannquet-backcountry-points-hit';
+export const BACKCOUNTRY_COMMUNITY_POINTS_SOURCE = 'bannquet-backcountry-community-points-src';
+export const BACKCOUNTRY_COMMUNITY_POINTS_LAYER = 'bannquet-backcountry-community-points';
+export const BACKCOUNTRY_COMMUNITY_POINTS_HIT_LAYER = 'bannquet-backcountry-community-points-hit';
 
 export const BACKCOUNTRY_INTERACTIVE_LAYER_IDS = [
   BACKCOUNTRY_TRAIL_LAYER,
@@ -90,6 +93,8 @@ export const BACKCOUNTRY_INTERACTIVE_LAYER_IDS = [
   BACKCOUNTRY_BOUNDARY_LAYER,
   BACKCOUNTRY_POINTS_LAYER,
   BACKCOUNTRY_POINTS_HIT_LAYER,
+  BACKCOUNTRY_COMMUNITY_POINTS_LAYER,
+  BACKCOUNTRY_COMMUNITY_POINTS_HIT_LAYER,
 ];
 
 export const BACKCOUNTRY_LAYER_IDS = new Set([

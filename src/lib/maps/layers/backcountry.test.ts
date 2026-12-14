@@ -21,7 +21,7 @@ describe('backcountry map layer meta', () => {
     assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-at-trail'));
     assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-public-land'));
     assert.ok(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.includes('bannquet-backcountry-points'));
-    assert.equal(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.length, 5);
+    assert.equal(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.length, 7);
   });
 
   test('legend has one Trails row, public land and the eight site types', () => {
@@ -47,6 +47,16 @@ describe('backcountry map layer meta', () => {
     assert.equal(counts.public_land, 5);
     assert.equal(counts.shelter, 3);
     assert.equal(counts.at_trail, undefined);
+  });
+
+  test('crew pin totals from the community load add to GIS viewport counts', () => {
+    const counts = backcountryLegendCountsFromLoad(
+      { shelter: 3, campsite: 9, trailhead: 3 },
+      { campsite: 110, trailhead: 4 },
+    );
+    assert.equal(counts.campsite, 119);
+    assert.equal(counts.trailhead, 7);
+    assert.equal(counts.shelter, 3);
   });
 
   test('each site type turns on and off on its own', () => {
