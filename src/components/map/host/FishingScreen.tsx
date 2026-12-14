@@ -1,5 +1,6 @@
 'use client';
 
+import { zoomNoticeText } from '@/lib/maps/map-zoom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FISHING_MAP_LEGEND_GROUP_SPECS,
@@ -200,15 +201,14 @@ export function FishingScreen({
     />
   );
 
+  const zoomText = zoomNoticeText(zoom, {
+    pointsHint: 'Zoom in for NY / VT / NH access sites.',
+    linesHint: (level) => `Zoom in to level ${level}+ for regulation lines and stocked waters.`,
+  });
+
   const notices = failed ? null : (
     <>
-      {zoom < FISHING_LINE_MIN_ZOOM && ready ? (
-        <MapNotice autoHide>
-          {zoom < FISHING_POINT_MIN_ZOOM
-            ? 'Zoom in for NY / VT / NH access sites.'
-            : `Zoom in to level ${FISHING_LINE_MIN_ZOOM}+ for regulation lines and stocked waters.`}
-        </MapNotice>
-      ) : null}
+      {zoomText && ready ? <MapNotice autoHide>{zoomText}</MapNotice> : null}
       {hint ? (
         <MapNotice tone="dark" autoHide>
           {hint === 'touch'

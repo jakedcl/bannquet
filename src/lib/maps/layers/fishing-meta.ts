@@ -1,3 +1,4 @@
+import { MAP_ZOOM } from '@/lib/maps/map-zoom';
 import type { FreshwaterKind } from '@/lib/fishing/map-places';
 import { FISHING_GIS_KINDS, type FishingGisKind } from '@/lib/fishing/fishing-gis-types';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
@@ -214,9 +215,9 @@ export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color:
   usgs_flow: { color: USGS_EXTRA_FLOW_COLOR, radius: 3 },
 };
 
-export const FISHING_POINT_MIN_ZOOM = 8;
-export const FISHING_LINE_MIN_ZOOM = 10;
-export const FISHING_FILL_MIN_ZOOM = 9;
+export const FISHING_POINT_MIN_ZOOM = MAP_ZOOM.points;
+export const FISHING_LINE_MIN_ZOOM = MAP_ZOOM.lines;
+export const FISHING_FILL_MIN_ZOOM = MAP_ZOOM.fills;
 
 /** Heavy layers that only draw closer in. */
 export const FISHING_KIND_MIN_ZOOM: Partial<Record<FishingGisKind, number>> = {

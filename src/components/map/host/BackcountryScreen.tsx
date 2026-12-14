@@ -1,5 +1,6 @@
 'use client';
 
+import { zoomNoticeText } from '@/lib/maps/map-zoom';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BACKCOUNTRY_MAP_LEGEND_GROUP_SPECS,
@@ -179,15 +180,14 @@ export function BackcountryScreen({
     />
   );
 
+  const zoomText = zoomNoticeText(zoom, {
+    pointsHint: 'Zoom in to see trail sites and open land.',
+    linesHint: (level) => `Zoom in to level ${level}+ for hiking trails.`,
+  });
+
   const notices = failed ? null : (
     <>
-      {zoom < BACKCOUNTRY_ZOOM_HINT_TRAILS && ready ? (
-        <MapNotice autoHide>
-          {zoom < BACKCOUNTRY_POINT_MIN_ZOOM
-            ? 'Zoom in to see trail sites and open land.'
-            : `Zoom in to level ${BACKCOUNTRY_ZOOM_HINT_TRAILS}+ for hiking trails.`}
-        </MapNotice>
-      ) : null}
+      {zoomText && ready ? <MapNotice autoHide>{zoomText}</MapNotice> : null}
       {hint ? (
         <MapNotice tone="dark" autoHide>
           {hint === 'touch'

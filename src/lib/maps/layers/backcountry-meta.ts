@@ -1,3 +1,4 @@
+import { MAP_ZOOM } from '@/lib/maps/map-zoom';
 import type { BackcountryKind } from '@/lib/backcountry/types';
 
 const TRAIL_COLOR = '#2d5a27';
@@ -92,9 +93,9 @@ export const BACKCOUNTRY_LAYER_IDS = new Set([
   ...BACKCOUNTRY_INTERACTIVE_LAYER_IDS,
 ]);
 
-export const BACKCOUNTRY_POINT_MIN_ZOOM = 8;
-export const BACKCOUNTRY_TRAIL_MIN_ZOOM = 10;
-export const BACKCOUNTRY_PUBLIC_LAND_MIN_ZOOM = 7;
+export const BACKCOUNTRY_POINT_MIN_ZOOM = MAP_ZOOM.points;
+export const BACKCOUNTRY_TRAIL_MIN_ZOOM = MAP_ZOOM.lines;
+export const BACKCOUNTRY_PUBLIC_LAND_MIN_ZOOM = MAP_ZOOM.publicLand;
 
 /** Shown in the UI when the map is below trail detail zoom. */
 export const BACKCOUNTRY_ZOOM_HINT_TRAILS = BACKCOUNTRY_TRAIL_MIN_ZOOM;
