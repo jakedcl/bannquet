@@ -15,6 +15,7 @@ import { ACTIVITY_META, isActivity, mapColorForActivity } from '@/lib/activities
 import { LinkedText } from '@/components/ui/LinkedText';
 import { formatFeetGain, formatMiles } from '@/lib/gpx';
 import { loadRoute } from '@/lib/library';
+import { listMentionsFor, loadRouteFor, loadRoutePhotosFor } from '@/lib/public-reads';
 import { seesWholeRoute } from '@/lib/route-privacy';
 import { canEditOwned } from '@/lib/membership';
 import { loadMapDataNear } from '@/lib/posts';
@@ -24,7 +25,6 @@ import { formatTripDate } from '@/lib/utils';
 import { HubPage } from '@/components/hub/Page';
 import { Button } from '@/components/hub/Button';
 import { MentionedInPosts } from '@/components/cross-links/MentionedInPosts';
-import { listPostsMentioning } from '@/lib/post-attachments';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,7 +53,7 @@ export default async function RoutePage({
   let route: Awaited<ReturnType<typeof loadRoute>> = null;
   let error: string | null = null;
   try {
-    route = await loadRoute(id, viewer?.id ?? null);
+    route = await loadRouteFor(id, viewer?.id ?? null);
   } catch (err) {
     error = loadFailed('route page', err, 'That route did not load. Try again in a minute.');
   }
@@ -81,12 +81,12 @@ export default async function RoutePage({
     ownerId: route.userId,
   }));
   const editAdminPower = deleteAdminPower;
-  const { loadLinkedPhotosForRoute, loadOwnerPhotosForRouteLink } = await import('@/lib/photo-route-links');
+  const { loadOwnerPhotosForRouteLink } = await import('@/lib/photo-route-links');
   const [map, linkedPhotos, pickerPhotos, mentioned] = await Promise.all([
     route.lat != null && route.lng != null ? loadMapDataNear(viewer?.id ?? null, { routeId: route.id }).catch(() => null) : null,
-    loadLinkedPhotosForRoute(route.id, viewer?.id ?? null),
+    loadRoutePhotosFor(route.id, viewer?.id ?? null),
     manage && route.userId ? loadOwnerPhotosForRouteLink(route.id, route.userId) : Promise.resolve([]),
-    listPostsMentioning('route', route.id).catch(() => []),
+    listMentionsFor('route', route.id, viewer?.id ?? null).catch(() => []),
   ]);
 
   return (

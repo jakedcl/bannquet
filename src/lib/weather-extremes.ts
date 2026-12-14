@@ -269,25 +269,40 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
 const STATIONS_REPORT_SECONDS = 300;
 
 /**
- * The full load, cached for five minutes. On each refresh it also saves every fresh reading as that station's last good
- * reading (station-store.ts), and fills stations that did not report from theirs. Both steps are skipped quietly when
- * there is no database. The save runs here, inside the cached refresh, so it happens at most once per refresh window
- * and never on a cache hit.
+ * The full load, cached for five minutes. It fills stations that did not report from their last good reading
+ * (station-store.ts, itself read from the database at most every 6 hours) and is skipped quietly when there is no
+ * database.
  */
 const loadCachedMountainConditionsReport = unstable_cache(
-  async () => {
-    const report = await loadMountainConditionsReport({ storedFallback: true });
-    await saveStationReadings(report.stations);
-    return report;
-  },
+  async () => loadMountainConditionsReport({ storedFallback: true }),
   ['mwx-stations-report-v2'],
   { revalidate: STATIONS_REPORT_SECONDS, tags: ['weather-stations'] },
 );
 
+const SAVE_WINDOW_SECONDS = 6 * 60 * 60;
+
+/**
+ * Saves every fresh reading as that station's last good reading, once per 6-hour window for the whole site (a saved reading is only a fallback and stays good for at least 6 hours). The
+ * window is a shared cache entry, so it holds across serverless instances (the per-instance throttle in
+ * station-store-merge.ts does not: each new instance wrote again). Saving on every 5-minute refresh kept Neon awake
+ * around the clock; a 6-hour window is at most 4 database visits a day.
+ */
+const saveStationsOncePerWindow = unstable_cache(
+  async () => {
+    const report = await loadCachedMountainConditionsReport();
+    return saveStationReadings(report.stations);
+  },
+  ['mwx-stations-save-v1'],
+  { revalidate: SAVE_WINDOW_SECONDS },
+);
+
 async function loadMountainConditionsReportMemo() {
-  return rememberTtl('mwx-stations-report-v2', STATIONS_REPORT_SECONDS * 1000, () =>
-    loadCachedMountainConditionsReport(),
-  );
+  return rememberTtl('mwx-stations-report-v2', STATIONS_REPORT_SECONDS * 1000, async () => {
+    const report = await loadCachedMountainConditionsReport();
+    // Never let a failed save break the report; it is retried in the next window.
+    await saveStationsOncePerWindow().catch(() => 0);
+    return report;
+  });
 }
 
 /** Each number's own age, for the ones an earlier report filled in (older than the row's observedAt). */

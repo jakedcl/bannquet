@@ -1,4 +1,5 @@
 import { inArray, sql } from 'drizzle-orm';
+import { unstable_cache } from 'next/cache';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { stationLatestReadings } from '@/db/schema';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
@@ -41,27 +42,52 @@ async function withTimeout<T>(work: Promise<T>, fallback: T, label: string): Pro
   }
 }
 
+/**
+ * Saved readings are only a fallback for stations that did not report, and each is good for hours (the shortest drop
+ * cutoff is 6). A station that is not reporting is not being saved either, so its row does not change, and a station
+ * that newly stops reporting changes the id list and so the cache key. One read per id list is shared for 6 hours.
+ * The live report refreshes every 5 minutes; without this each refresh queried Neon, whose free plan suspends it only
+ * after 5 idle minutes, so it never got to sleep.
+ */
+const STORED_READ_SECONDS = 6 * 60 * 60;
+
+/** Throws on failure or timeout, so a failed read is never cached (unstable_cache does not store thrown errors). */
+const readStoredFromDbCached = unstable_cache(
+  async (stationIds: string[]): Promise<StoredReadingRow[]> => {
+    const rows = await withTimeout<StoredReadingRow[] | null>(readStoredFromDb(stationIds), null, 'read');
+    if (rows === null) throw new Error('station store read failed');
+    return rows;
+  },
+  ['station-store-read-v1'],
+  { revalidate: STORED_READ_SECONDS },
+);
+
 /** Saved rows for these station ids (any source). Empty when there is no database or it fails. */
 export async function readStoredStationReadings(stationIds: string[]): Promise<StoredReadingRow[]> {
   if (!isDatabaseConfigured() || stationIds.length === 0) return [];
-  const work = (async () => {
-    const rows = await getDb()
-      .select({
-        source: stationLatestReadings.source,
-        stationId: stationLatestReadings.stationId,
-        reading: stationLatestReadings.reading,
-        observedAt: stationLatestReadings.observedAt,
-      })
-      .from(stationLatestReadings)
-      .where(inArray(stationLatestReadings.stationId, [...new Set(stationIds)]));
-    return rows.map((row) => ({
-      source: row.source,
-      stationId: row.stationId,
-      reading: row.reading as unknown as StoredReading,
-      observedAt: row.observedAt.toISOString(),
-    }));
-  })();
-  return withTimeout(work, [], 'read');
+  try {
+    return await readStoredFromDbCached([...new Set(stationIds)].sort());
+  } catch {
+    return [];
+  }
+}
+
+async function readStoredFromDb(stationIds: string[]): Promise<StoredReadingRow[]> {
+  const rows = await getDb()
+    .select({
+      source: stationLatestReadings.source,
+      stationId: stationLatestReadings.stationId,
+      reading: stationLatestReadings.reading,
+      observedAt: stationLatestReadings.observedAt,
+    })
+    .from(stationLatestReadings)
+    .where(inArray(stationLatestReadings.stationId, [...new Set(stationIds)]));
+  return rows.map((row) => ({
+    source: row.source,
+    stationId: row.stationId,
+    reading: row.reading as unknown as StoredReading,
+    observedAt: row.observedAt.toISOString(),
+  }));
 }
 
 /** One station's last saved reading within the cap, for its station page when the source did not answer. */

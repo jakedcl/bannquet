@@ -6,6 +6,7 @@ import { requireContributor } from '@/lib/contributor';
 import { cleanPostFields } from '@/lib/post-fields';
 import { createPost, deletePost, updatePost } from '@/lib/feed-posts';
 import { readAttachments } from '@/lib/post-attachments';
+import { bumpMapCache } from '@/lib/posts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -35,6 +36,8 @@ export async function createPostAction(
   } catch {
     return { error: 'Could not save that post. Try again in a minute.' };
   }
+  // Home's recent posts and the "mentioned in" lists on item pages are cached for hours (see public-reads.ts).
+  bumpMapCache();
   redirect(`/posts/${id}`);
 }
 
@@ -56,6 +59,7 @@ export async function updatePostAction(
     actor: { id: viewer.id, admin: viewer.role === 'admin' },
   });
   if (!ok) return { error: 'You can only edit your own posts.' };
+  bumpMapCache();
   revalidatePath(`/posts/${id}`);
   revalidatePath('/posts');
   return { saved: true };
@@ -71,6 +75,7 @@ export async function deletePostAction(
   if (!UUID.test(id)) return { error: 'That post is missing.' };
   const ok = await deletePost(id, { id: viewer.id, admin: viewer.role === 'admin' });
   if (!ok) return { error: 'You can only delete a post you wrote.' };
+  bumpMapCache();
   revalidatePath('/posts');
   redirect('/posts');
 }
