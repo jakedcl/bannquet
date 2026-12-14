@@ -99,7 +99,7 @@ test('map screens use overlay slots, not ad hoc absolute/fixed/z-index', () => {
   const root = resolve(import.meta.dirname, '../../..');
   const files = [
     'src/components/map/MapExplorer.tsx',
-    'src/components/weather/WeatherMapExplorer.tsx',
+    'src/components/map/host/WeatherScreen.tsx',
     'src/components/map/MapLegend.tsx',
     'src/components/map/MapLegendShell.tsx',
     'src/components/map/host/BackcountryScreen.tsx',

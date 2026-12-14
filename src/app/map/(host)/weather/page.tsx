@@ -1,4 +1,4 @@
-import { WeatherMapExplorer } from '@/components/weather/WeatherMapExplorer';
+import { WeatherScreen } from '@/components/map/host/WeatherScreen';
 import { mapViewFromRecord } from '@/lib/maps/map-view';
 import { mapPageTitle } from '@/lib/maps/map-types';
 import { weatherMapInventoryUnmapped } from '@/lib/maps/objects/weather-map-inventory';
@@ -17,9 +17,5 @@ export default async function WeatherLayersMapPage({
   const initialView = mapViewFromRecord(params);
   const staticObjects = weatherMapObjectsFromConfig();
   const unmappedRows = weatherMapInventoryUnmapped();
-  return (
-    <div className="map-bleed hub fixed inset-x-0 top-[var(--bar-h)] bottom-0 z-0 overflow-hidden">
-      <WeatherMapExplorer staticObjects={staticObjects} unmappedRows={unmappedRows} initialView={initialView} />
-    </div>
-  );
+  return <WeatherScreen staticObjects={staticObjects} unmappedRows={unmappedRows} initialView={initialView} />;
 }

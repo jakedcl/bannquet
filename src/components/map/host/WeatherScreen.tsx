@@ -1,7 +1,8 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { HostedMap } from '@/components/map/host/HostedMap';
+import { useMapHost } from '@/components/map/host/MapHostProvider';
 import { MapLayersButton, MapLayersPanelCard } from '@/components/map/MapLayersPanel';
 import { MapOverlayLayout } from '@/components/map/MapOverlayLayout';
 import { MapSheet } from '@/components/map/MapSheet';
@@ -11,11 +12,13 @@ import { MapProfileHubSearch } from '@/components/map/MapProfileHubSearch';
 import { WeatherBasemapNote } from '@/components/map/WeatherBasemapNote';
 import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
 import {
-  isMapBaseMode,
-  loadMapBaseMode,
-  persistMapBaseMode,
-  type MapBaseMode,
-} from '@/lib/maps/map-base-mode';
+  mountWeatherBackground,
+  mountWeatherLayers,
+  playWeatherRadarLoop,
+  setWeatherData,
+} from '@/lib/maps/layers/weather-map-layers';
+import { weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
+import { isMapBaseMode } from '@/lib/maps/map-base-mode';
 import {
   buildWeatherLegendSections,
   WEATHER_MAP_LEGEND_ID,
@@ -41,17 +44,17 @@ import {
 } from '@/lib/maps/objects/weather-controls';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapObject } from '@/lib/maps/objects/types';
+import { pointFromGeometry } from '@/lib/maps/objects/location';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
-import { WeatherMapLegend } from './WeatherMapLegend';
-
-const WeatherMapCanvas = dynamic(
-  () => import('./WeatherMapCanvas').then((mod) => mod.WeatherMapCanvas),
-  { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-surface-gray" aria-busy="true" /> },
-);
+import { WeatherMapLegend } from '@/components/weather/WeatherMapLegend';
 
 import type { WeatherMapInventoryRow } from '@/lib/maps/objects/weather-map-inventory';
 
-export function WeatherMapExplorer({
+/**
+ * The weather map as a screen on the shared host. It adds its layers when it appears and removes them when it
+ * goes.
+ */
+export function WeatherScreen({
   staticObjects,
   unmappedRows: _unmappedRows,
   initialView = null,
@@ -60,13 +63,11 @@ export function WeatherMapExplorer({
   unmappedRows: WeatherMapInventoryRow[];
   initialView?: MapView | null;
 }) {
+  const host = useMapHost();
+  const { map, ready, failed: mapFailed, baseMode: basemap, lookEpoch, setBaseMode, threeD, setThreeD, setCredit, frameView } = host;
   const {
-    isDesktop, snap, setSnap, layersOpen, legendOpen, setLayersOpen, setLegendOpen,
-    zoomMap, setZoomMap, threeD, setThreeD, mapFailed, setMapFailed, mapViewQuery,
+    isDesktop, snap, setSnap, layersOpen, legendOpen, setLayersOpen, setLegendOpen, mapViewQuery,
   } = useMapChrome({ mapId: WEATHER_MAP_LEGEND_ID, initialView });
-  const [basemap, setBasemap] = useState<MapBaseMode>(() =>
-    typeof window === 'undefined' ? 'topo' : loadMapBaseMode(),
-  );
   const [sheetHeight, setSheetHeight] = useState(0);
   const [controls, setControls] = useState(defaultWeatherControls);
   const [radarLoop, setRadarLoop] = useState(true);
@@ -107,9 +108,7 @@ export function WeatherMapExplorer({
   }, [legendHydrated, controls]);
 
   const setBasemapPersist = (next: BasemapId) => {
-    if (!isMapBaseMode(next)) return;
-    setBasemap(next);
-    persistMapBaseMode(next);
+    if (isMapBaseMode(next)) setBaseMode(next);
   };
 
   const ensureLazy = useCallback((layerId: MapLegendGroupId) => {
@@ -192,25 +191,50 @@ export function WeatherMapExplorer({
   // Only the layers that are on need a warning; an old failure for a layer that was switched off is not news.
   const loadErrors = [...layerErrors.entries()].filter(([id]) => enabled.has(id)).map(([id, msg]) => `${id}: ${msg}`);
 
+  const backgroundCredit = weatherRasterTiles(controls.background)?.attribution ?? null;
+
+  // Frame the view as soon as the host's map exists (no pan limit: the map goes wherever you take it).
+  useEffect(() => {
+    if (!map) return;
+    frameView(mapViewQuery);
+  }, [map, mapViewQuery, frameView]);
+  useEffect(() => {
+    setCredit(basemap, backgroundCredit);
+  }, [map, basemap, backgroundCredit, setCredit]);
+
+  // The map's own layers: added when the basemap is ready (and again after a look change), removed on leaving.
+  // (Effects run in the order written, so the layers exist before the data effects below fill them.)
+  useEffect(() => {
+    if (!map || !ready) return;
+    return mountWeatherLayers(map);
+  }, [map, ready, lookEpoch]);
+  useEffect(() => {
+    if (map && ready) setWeatherData(map, allObjects, enabled, geoLayers);
+  }, [map, ready, lookEpoch, allObjects, enabled, geoLayers]);
+  useEffect(() => {
+    if (!map || !ready) return;
+    return mountWeatherBackground(map, controls.background);
+  }, [map, ready, lookEpoch, controls.background]);
+  useEffect(() => {
+    if (!map || !ready) return;
+    return playWeatherRadarLoop(map, controls.background, radarLoop);
+  }, [map, ready, lookEpoch, controls.background, radarLoop]);
+  useEffect(() => {
+    if (!focus || !map || !ready) return;
+    const object = allObjects.find((o) => `${o.type}:${o.id}` === focus.key);
+    const point = object ? pointFromGeometry(object.geometry) : null;
+    if (!point) return;
+    map.easeTo({ center: [point.lng, point.lat], zoom: Math.max(map.getZoom(), 10) });
+    // Fly on a new request or when the map becomes ready; not when the objects merely grow.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus, map, ready]);
+
   const mapNode = mapFailed ? (
     <div className="flex h-full items-center justify-center p-6 text-center text-meta text-ink-2">
       Map unavailable in this browser.
     </div>
   ) : (
-    <WeatherMapCanvas
-      key={basemap}
-      objects={allObjects}
-      enabled={enabled}
-      geoLayers={geoLayers}
-      basemap={basemap}
-      focus={focus}
-      initialView={mapViewQuery}
-      threeD={threeD}
-      background={controls.background}
-      loop={radarLoop}
-      onMapError={() => setMapFailed(true)}
-      onMap={setZoomMap}
-    />
+    <HostedMap />
   );
 
   return (
@@ -228,9 +252,9 @@ export function WeatherMapExplorer({
           controls={
             mapFailed ? null : (
               <>
-                <MapZoomControls map={zoomMap} />
+                <MapZoomControls map={map} />
                 <MapLayersButton open={layersOpen} onOpenChange={setLayersOpen} />
-                <MapThreeDButton on={threeD} onToggle={() => setThreeD((current) => !current)} />
+                <MapThreeDButton on={threeD} onToggle={() => setThreeD(!threeD)} />
               </>
             )
           }
