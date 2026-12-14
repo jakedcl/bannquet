@@ -4,12 +4,13 @@
  * Needs network, tippecanoe on PATH (apt install tippecanoe).
  */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, statSync, copyFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, statSync, copyFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { backcountryLegendCountsFromLoad } from '@/lib/maps/layers/backcountry-legend-controls';
 import { fetchBackcountryRegionForTiles } from '@/lib/backcountry/fetch-backcountry-region';
 import type { SplitBackcountryCollections } from '@/lib/backcountry/backcountry-merge';
 import { BACKCOUNTRY_POINT_KINDS } from '@/lib/maps/layers/backcountry-meta';
+import { assertPointsLayer, readTileStats } from './verify-points-layer';
 
 import { fileURLToPath } from 'node:url';
 
@@ -17,6 +18,8 @@ const ROOT = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '../..')
 const OUT_DIR = path.join(ROOT, 'dist', 'backcountry-tiles');
 const PREVIEW_DIR = path.join(ROOT, 'public', 'backcountry-tiles-preview');
 const PREVIEW_MAX_BYTES = 4 * 1024 * 1024;
+/** Highest zoom tiled, for every layer (a fixed value keeps the points and shapes files aligned). */
+const MAX_ZOOM = 13;
 
 function stripForTiles(feature: GeoJSON.Feature): GeoJSON.Feature {
   const p = feature.properties ?? {};
@@ -49,29 +52,46 @@ function splitCollections(split: SplitBackcountryCollections): {
   return { points, lines, polygons };
 }
 
-function runTippecanoe(pointsPath: string, linesPath: string, polyPath: string, outPmtiles: string): void {
-  const args = [
-    '-o',
-    outPmtiles,
-    '-zg',
-    '--force',
-    '--no-tile-size-limit',
-    '--extend-zooms-if-still-dropping',
-    '-L',
-    `bcpoints:${pointsPath}:r1`,
-    '-L',
-    `bclines:${linesPath}`,
-    '-L',
-    `bcpoly:${polyPath}`,
-  ];
-  const tip = spawnSync('tippecanoe', args, { encoding: 'utf8', stdio: 'pipe' });
-  if (tip.status !== 0) {
-    const hint =
-      tip.error?.message?.includes('ENOENT')
-        ? 'Install tippecanoe (e.g. apt install tippecanoe on Linux).'
-        : '';
-    throw new Error(`tippecanoe failed: ${tip.stderr || tip.error?.message}\n${hint}`);
+function run(cmd: string, args: string[]): void {
+  const res = spawnSync(cmd, args, { encoding: 'utf8', stdio: 'pipe', maxBuffer: 256 * 1024 * 1024 });
+  if (res.status !== 0) {
+    const hint = res.error?.message?.includes('ENOENT')
+      ? `Install ${cmd} (e.g. apt install tippecanoe on Linux).`
+      : '';
+    throw new Error(`${cmd} failed: ${res.stderr || res.error?.message}\n${hint}`);
   }
+}
+
+/**
+ * Points are tiled on their own with `-r1` (never drop a point), because tippecanoe's `-r` is a global
+ * flag: it cannot be attached to one layer through `-L name:file` (that reads the suffix as part of the
+ * file name and silently skips the layer). Lines and polygons may simplify. `tile-join` merges both.
+ */
+function runTippecanoe(pointsPath: string, linesPath: string, polyPath: string, outPmtiles: string): void {
+  const pointsTiles = path.join(OUT_DIR, 'points.pmtiles');
+  const shapesTiles = path.join(OUT_DIR, 'lines-polygons.pmtiles');
+  const common = ['-q', '--force', '--no-tile-size-limit'];
+
+  run('tippecanoe', [
+    ...common,
+    '-o', pointsTiles,
+    '-Z', '0',
+    '-z', String(MAX_ZOOM),
+    '-r1',
+    '-l', 'bcpoints',
+    pointsPath,
+  ]);
+  run('tippecanoe', [
+    ...common,
+    '-o', shapesTiles,
+    '-Z', '0',
+    '-z', String(MAX_ZOOM),
+    '-L', `bclines:${linesPath}`,
+    '-L', `bcpoly:${polyPath}`,
+  ]);
+  run('tile-join', [...common, '-o', outPmtiles, pointsTiles, shapesTiles]);
+  rmSync(pointsTiles, { force: true });
+  rmSync(shapesTiles, { force: true });
 }
 
 async function main(): Promise<void> {
@@ -109,6 +129,7 @@ async function main(): Promise<void> {
   const pmtilesPath = path.join(OUT_DIR, 'backcountry.pmtiles');
   runTippecanoe(pointsPath, linesPath, polyPath, pmtilesPath);
 
+  const pointsByZoom = assertPointsLayer(readTileStats(pmtilesPath), points.length);
   const bytes = statSync(pmtilesPath).size;
   const elapsed = ((Date.now() - started) / 1000).toFixed(1);
 
@@ -116,6 +137,7 @@ async function main(): Promise<void> {
   console.log(`  time: ${elapsed}s`);
   console.log(`  pmtiles: ${pmtilesPath} (${bytes} bytes)`);
   console.log(`  points: ${points.length}, lines: ${lines.length}, polygons: ${polygons.length}`);
+  console.log(`  points layer verified: ${points.length} at zoom 0, ${pointsByZoom.get(MAX_ZOOM) ?? 0} tile features at zoom ${MAX_ZOOM}`);
   console.log('  legendCounts:', JSON.stringify(legendCounts));
 
   if (bytes <= PREVIEW_MAX_BYTES && process.env.BACKCOUNTRY_TILE_PREVIEW_COPY === '1') {
