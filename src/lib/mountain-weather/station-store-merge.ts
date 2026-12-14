@@ -150,8 +150,8 @@ export function storedReadingLine(ageText: string, reason: StoredReason | undefi
   return ['Last saved reading', `${ageText} ago`, reason ?? 'not live'].join(' · ');
 }
 
-/** Each source is saved at most this often (Neon free-plan compute budget). The cached load refreshes every 5 min. */
-export const SAVE_EVERY_MINUTES_PER_SOURCE = 30;
+/** Each source is saved at most this often site-wide (Neon free-plan compute budget). The cached load refreshes every 5 min. */
+export const SAVE_EVERY_MINUTES_PER_SOURCE = 60;
 
 /** What this server instance last saved: when each source was written, and the station time written for each station. */
 export type SaveMemory = {
@@ -165,7 +165,7 @@ export function newSaveMemory(): SaveMemory {
 }
 
 /**
- * The rows worth writing now: only for sources not written in the last 30 minutes, and only stations whose reading is
+ * The rows worth writing now: only for sources not written in the last hour on this instance, and only stations whose reading is
  * newer than what was last written. Returns nothing when nothing changed, so a quiet refresh makes no database call.
  */
 export function rowsDueForSave(
@@ -181,7 +181,7 @@ export function rowsDueForSave(
   });
 }
 
-/** Records a successful write, so the same source waits 30 minutes and unchanged stations are not written again. */
+/** Records a successful write, so the same source waits an hour on this instance and unchanged stations are not written again. */
 export function rememberSaved(rows: StoredReadingRow[], memory: SaveMemory, nowMs = Date.now()): void {
   for (const row of rows) {
     memory.sourceSavedAtMs.set(row.source, nowMs);

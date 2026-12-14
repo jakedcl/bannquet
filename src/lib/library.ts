@@ -228,7 +228,9 @@ export async function updatePhotoCaption(id: string, caption: string | null, act
     where id = ${id}::uuid and (${isAdmin(actor)} or user_id = ${actor.id})
     returning id::text as id
   `);
-  return Boolean(text(asRows(result)[0]?.id));
+  const ok = Boolean(text(asRows(result)[0]?.id));
+  if (ok) bumpMapCache();
+  return ok;
 }
 
 export async function deleteRoute(id: string, actor: Actor): Promise<boolean> {

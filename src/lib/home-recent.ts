@@ -3,7 +3,7 @@ import { unstable_cache } from 'next/cache';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { listGalleryPhotos, type GalleryPhoto } from '@/lib/gallery';
 import type { PostSummary } from '@/lib/feed-posts';
-import { MAP_TAG } from '@/lib/posts';
+import { HOME_RECENT_TAG, MAP_TAG } from '@/lib/posts';
 
 export type HomeRecent = { photos: GalleryPhoto[]; posts: PostSummary[] };
 
@@ -36,13 +36,13 @@ async function selectRecentPosts(): Promise<PostSummary[]> {
 }
 
 /**
- * Home reads the newest photos and posts every 12 hours at most, however many people (or crawlers or uptime
+ * Home reads the newest photos and posts every six hours at most, however many people (or crawlers or uptime
  * monitors) visit. Neon's free plan only suspends the database after 5 idle minutes and caps compute at 100 CU-hours
- * a month, so a 10-minute refresh kept it awake around the clock. New posts, photos, pins and routes call
- * bumpMapCache() (MAP_TAG), and 'home-photos' is the manual handle, so fresh content still shows at once.
+ * a month, so a short refresh kept it awake around the clock. New posts, photos, pins and routes call
+ * bumpMapCache() (MAP_TAG and HOME_RECENT_TAG), so fresh content still shows at once.
  * A failed read is not cached.
  */
-export const HOME_RECENT_SECONDS = 12 * 60 * 60;
+export const HOME_RECENT_SECONDS = 6 * 60 * 60;
 
 const readRecent = unstable_cache(
   async (): Promise<HomeRecent> => {
@@ -50,7 +50,7 @@ const readRecent = unstable_cache(
     return { photos: gallery.photos.slice(0, 12), posts };
   },
   ['home-recent-v2'],
-  { revalidate: HOME_RECENT_SECONDS, tags: ['home-photos', MAP_TAG] },
+  { revalidate: HOME_RECENT_SECONDS, tags: [HOME_RECENT_TAG, MAP_TAG] },
 );
 
 /** Empty without a database or when the read fails. */

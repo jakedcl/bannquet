@@ -9,6 +9,7 @@ import {
   readingsToStore,
   rememberSaved,
   rowsDueForSave,
+  SAVE_EVERY_MINUTES_PER_SOURCE,
   type StoredReading,
   type StoredReadingRow,
 } from '@/lib/mountain-weather/station-store-merge';
@@ -96,42 +97,78 @@ export async function readStoredStation(stationId: string): Promise<MeasuredStat
   return fillFromStore([{ stationId, name: stationId, reason: 'station not reporting' }], rows, new Set())[0] ?? null;
 }
 
-/** This server instance's write throttle (see rowsDueForSave). A new instance writes once, then waits like the rest. */
+/** Per-instance dedupe of unchanged station times within one save batch (see rowsDueForSave). */
 const saveMemory = newSaveMemory();
 
+const SOURCE_SAVE_SECONDS = SAVE_EVERY_MINUTES_PER_SOURCE * 60;
+
 /**
- * Saves fresh, dated, live readings from a load, at most once per 30 minutes per source and only stations whose
- * reading changed, in one statement. A row is only overwritten when the new reading's own time is newer than the saved
- * one, so a source that resends an old reading never moves a station backwards.
+ * One shared-cache write per source per hour across serverless instances. The closure rows are whatever was due when
+ * the window opened; fresher readings wait for the next window (readings older than 12 h are hidden anyway).
+ */
+function saveSourceRowsCached(source: string, rows: StoredReadingRow[]): Promise<number> {
+  const snapshot = [...rows].sort((a, b) => a.stationId.localeCompare(b.stationId));
+  return unstable_cache(
+    async () => writeStationRowsToDb(snapshot),
+    ['station-store-save-source-v1', source],
+    { revalidate: SOURCE_SAVE_SECONDS },
+  )();
+}
+
+/**
+ * Writes rows in one statement. Updates only when the reading time is newer and the row was not saved in the last hour,
+ * so racing instances on a cold start do not each churn the database.
+ */
+async function writeStationRowsToDb(rows: StoredReadingRow[]): Promise<number> {
+  if (rows.length === 0) return 0;
+  const now = new Date();
+  await getDb()
+    .insert(stationLatestReadings)
+    .values(
+      rows.map((row) => ({
+        source: row.source,
+        stationId: row.stationId,
+        reading: row.reading as unknown as Record<string, unknown>,
+        observedAt: new Date(row.observedAt),
+        savedAt: now,
+      })),
+    )
+    .onConflictDoUpdate({
+      target: [stationLatestReadings.source, stationLatestReadings.stationId],
+      set: {
+        reading: sql`excluded.reading`,
+        observedAt: sql`excluded.observed_at`,
+        savedAt: sql`excluded.saved_at`,
+      },
+      setWhere: sql`${stationLatestReadings.observedAt} < excluded.observed_at AND ${stationLatestReadings.savedAt} < now() - make_interval(mins => ${SAVE_EVERY_MINUTES_PER_SOURCE})`,
+    });
+  rememberSaved(rows, saveMemory);
+  return rows.length;
+}
+
+/**
+ * Saves fresh, dated, live readings from a load, at most once per hour per source for the whole site (shared data
+ * cache), and only stations whose reading changed on this instance. A row is only overwritten when the new reading's
+ * own time is newer than the saved one.
  */
 export async function saveStationReadings(stations: MeasuredStation[]): Promise<number> {
   if (!isDatabaseConfigured()) return 0;
   const rows = rowsDueForSave(readingsToStore(stations), saveMemory);
   if (rows.length === 0) return 0;
-  const now = new Date();
+
+  const bySource = new Map<string, StoredReadingRow[]>();
+  for (const row of rows) {
+    const list = bySource.get(row.source) ?? [];
+    list.push(row);
+    bySource.set(row.source, list);
+  }
+
   const work = (async () => {
-    await getDb()
-      .insert(stationLatestReadings)
-      .values(
-        rows.map((row) => ({
-          source: row.source,
-          stationId: row.stationId,
-          reading: row.reading as unknown as Record<string, unknown>,
-          observedAt: new Date(row.observedAt),
-          savedAt: now,
-        })),
-      )
-      .onConflictDoUpdate({
-        target: [stationLatestReadings.source, stationLatestReadings.stationId],
-        set: {
-          reading: sql`excluded.reading`,
-          observedAt: sql`excluded.observed_at`,
-          savedAt: sql`excluded.saved_at`,
-        },
-        setWhere: sql`${stationLatestReadings.observedAt} < excluded.observed_at`,
-      });
-    rememberSaved(rows, saveMemory);
-    return rows.length;
+    let written = 0;
+    for (const [source, sourceRows] of bySource) {
+      written += await saveSourceRowsCached(source, sourceRows);
+    }
+    return written;
   })();
   return withTimeout(work, 0, 'save');
 }

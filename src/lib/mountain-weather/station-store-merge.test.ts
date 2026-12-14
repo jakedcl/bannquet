@@ -128,17 +128,17 @@ test('saved readings never reach the headline numbers', () => {
   assert.deepEqual(extremeStatsFromStations([back as ExtremeStation]), []);
 });
 
-test('each source is written at most once per 30 minutes, and only changed stations', () => {
+test('each source is written at most once per hour on an instance, and only changed stations', () => {
   const memory = newSaveMemory();
   const first = [row(10, { stationId: 'A' }), row(10, { stationId: 'B' }), row(10, { stationId: 'N', source: 'NWS' })];
   assert.equal(rowsDueForSave(first, memory, NOW).length, 3);
   rememberSaved(first, memory, NOW);
 
-  // Five minutes later (the next cached refresh) with newer readings: inside the 30-minute window, nothing is written.
+  // Five minutes later (the next cached refresh) with newer readings: inside the hour window, nothing is written.
   const later = [row(2, { stationId: 'A' }), row(2, { stationId: 'N', source: 'NWS' })];
   assert.deepEqual(rowsDueForSave(later, memory, NOW + 5 * 60_000), []);
 
-  // After 30 minutes: only stations whose reading changed are written (B is unchanged).
+  // After an hour: only stations whose reading changed are written (B is unchanged).
   const at30 = NOW + SAVE_EVERY_MINUTES_PER_SOURCE * 60_000;
   const due = rowsDueForSave([...later, first[1]], memory, at30);
   assert.deepEqual(due.map((r) => r.stationId).sort(), ['A', 'N']);

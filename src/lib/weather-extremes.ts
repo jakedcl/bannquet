@@ -282,10 +282,9 @@ const loadCachedMountainConditionsReport = unstable_cache(
 const SAVE_WINDOW_SECONDS = 6 * 60 * 60;
 
 /**
- * Saves every fresh reading as that station's last good reading, once per 6-hour window for the whole site (a saved reading is only a fallback and stays good for at least 6 hours). The
- * window is a shared cache entry, so it holds across serverless instances (the per-instance throttle in
- * station-store-merge.ts does not: each new instance wrote again). Saving on every 5-minute refresh kept Neon awake
- * around the clock; a 6-hour window is at most 4 database visits a day.
+ * Saves fresh readings through station-store.ts, once per 6-hour window for the whole site. That layer also limits
+ * each source to one shared-cache write per hour and skips row updates saved within the last hour. Saving on every
+ * 5-minute refresh kept Neon awake around the clock.
  */
 const saveStationsOncePerWindow = unstable_cache(
   async () => {

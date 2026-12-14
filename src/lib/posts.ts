@@ -108,15 +108,19 @@ export type MapData = { points: MapFeatureCollection; lines: MapFeatureCollectio
 
 /** Full-map reads are cached; track, pin, and photo writes call bumpMapCache(). */
 export const MAP_TAG = 'map';
+/** Home recent photos and posts (`loadHomeRecent` in home-recent.ts). */
+export const HOME_RECENT_TAG = 'home-photos';
 
 export function bumpMapCache(): void {
   try {
     updateTag(MAP_TAG);
+    updateTag(HOME_RECENT_TAG);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (!message.includes('Server Action')) throw error;
     try {
       revalidateTag(MAP_TAG, 'max');
+      revalidateTag(HOME_RECENT_TAG, 'max');
     } catch {
       // CLI scripts have no Next.js cache. After a scripted import, POST /api/admin/map-cache.
     }
