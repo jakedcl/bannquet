@@ -34,6 +34,7 @@ import {
 } from '@/lib/maps/map-style';
 import { ESRI_WORLD_IMAGERY_MAX_ZOOM } from '@/lib/maps/map';
 import { loadBasemapStyle } from '@/lib/maps/map-basemap-style';
+import { terrainTileUrl } from '@/lib/maps/map-terrain';
 import { fitNortheastHomeView } from '@/lib/maps/map-view';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { LayersIcon } from '@/components/hub/Icons';
@@ -270,7 +271,7 @@ export default function GroupMap({
 
     async function applyStyle() {
       if (!map) return;
-      const terrainTiles = `${window.location.origin}/api/terrain/{z}/{x}/{y}`;
+      const terrainTiles = terrainTileUrl();
       const loaded = await loadBasemapStyle(basemap, terrainTiles);
       if (cancelled) return;
       libertyStyleRef.current = loaded.openFreeMap;
@@ -293,12 +294,11 @@ export default function GroupMap({
       } catch {
         /* repaired on the next style load */
       }
-      const origin = window.location.origin;
       if (basemap === 'hybrid') {
         try {
           applyHybridTopoOverlays(
             map,
-            `${origin}/api/terrain/{z}/{x}/{y}`,
+            terrainTileUrl(),
             libertyStyleRef.current,
           );
         } catch {
@@ -319,7 +319,7 @@ export default function GroupMap({
       if (terrain) {
         map.addSource('terrain', {
           type: 'raster-dem',
-          tiles: [`${origin}/api/terrain/{z}/{x}/{y}`],
+          tiles: [terrainTileUrl()],
           encoding: 'terrarium',
           tileSize: 256,
           maxzoom: 15,

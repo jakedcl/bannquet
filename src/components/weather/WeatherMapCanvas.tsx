@@ -10,10 +10,10 @@ import {
   MAP_CENTER,
   NEUTRAL_PIN_COLOR,
   NORTHEAST_VIEW_BOUNDS,
-  TERRAIN_ATTRIBUTION,
   type BasemapId,
 } from '@/lib/maps/map';
 import { rasterFallbackStyle } from '@/lib/maps/map-basemap-style';
+import { applyMapTerrain } from '@/lib/maps/map-terrain';
 import { jumpToMapView } from '@/lib/maps/map-view';
 import {
   WEATHER_MAP_AVALANCHE_FILL,
@@ -42,38 +42,8 @@ setWorkerUrl('/maplibre-gl-worker.mjs');
 const WEATHER_DEM = 'weather-dem';
 const BACKGROUND_PREFIX = 'wm-background-';
 const TILT_PITCH = 58;
-const SKY = {
-  'sky-color': '#8fb8e8',
-  'horizon-color': '#dbe9f6',
-  'fog-color': '#e8eef4',
-  'sky-horizon-blend': 0.6,
-  'horizon-fog-blend': 0.7,
-  'fog-ground-blend': 0.2,
-} as const;
-
 function applyWeatherTerrain(map: MlMap, on: boolean, ease: boolean) {
-  if (on) {
-    if (!map.getSource(WEATHER_DEM)) {
-      map.addSource(WEATHER_DEM, {
-        type: 'raster-dem',
-        tiles: [`${window.location.origin}/api/terrain/{z}/{x}/{y}`],
-        encoding: 'terrarium',
-        tileSize: 256,
-        maxzoom: 13,
-        attribution: TERRAIN_ATTRIBUTION,
-      });
-    }
-    map.setTerrain({ source: WEATHER_DEM, exaggeration: 1.05 });
-    map.setSky(SKY);
-    if (ease) map.easeTo({ pitch: TILT_PITCH, duration: 900 });
-    return;
-  }
-  if (!ease) {
-    map.setTerrain(null);
-    return;
-  }
-  map.easeTo({ pitch: 0, bearing: 0, duration: 700 });
-  map.once('moveend', () => map.setTerrain(null));
+  applyMapTerrain(map, on, ease, { sourceId: WEATHER_DEM, tiltPitch: TILT_PITCH });
 }
 
 const CLUSTER_MAX_ZOOM = 12;
