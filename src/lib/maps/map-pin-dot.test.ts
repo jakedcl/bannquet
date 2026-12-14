@@ -2,11 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { validateStyleMin, type StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
 import {
-  mapPinDotFill,
-  mapPinDotHitRadius,
-  mapPinDotRadius,
+  mapPinDotCirclePaint,
+  mapPinDotHitPaint,
   mapPinDotRadiusActive,
-  mapPinDotStrokeWidth,
 } from './map-pin-dot';
 
 function pinLayersStyle(): StyleSpecification {
@@ -20,29 +18,19 @@ function pinLayersStyle(): StyleSpecification {
         id: 'explore-pin-hit',
         type: 'circle',
         source: 'pins',
-        paint: { 'circle-radius': mapPinDotHitRadius(), 'circle-opacity': 0, 'circle-color': '#000' },
+        paint: mapPinDotHitPaint(),
       },
       {
         id: 'explore-pin-dot',
         type: 'circle',
         source: 'pins',
-        paint: {
-          'circle-color': mapPinDotFill(),
-          'circle-radius': mapPinDotRadiusActive(),
-          'circle-stroke-width': mapPinDotStrokeWidth(),
-          'circle-stroke-color': '#ffffff',
-        },
+        paint: mapPinDotCirclePaint(true),
       },
       {
         id: 'group-pin-dot',
         type: 'circle',
         source: 'pins',
-        paint: {
-          'circle-color': mapPinDotFill(),
-          'circle-radius': mapPinDotRadius(),
-          'circle-stroke-width': mapPinDotStrokeWidth(),
-          'circle-stroke-color': '#ffffff',
-        },
+        paint: mapPinDotCirclePaint(false),
       },
     ],
   };
