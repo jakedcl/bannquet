@@ -10,7 +10,6 @@ import { enableReplayThreeD } from '@/lib/route-replay/replay-three-d';
 import { ReplayController } from '@/lib/route-replay/replay-controller';
 import { routeReplayTrack } from '@/lib/route-replay/replay-track';
 import { GROUP_MAP_BASEMAPS, normalizeBasemap, type BasemapId } from '@/lib/maps/map';
-import { mapViewFromSearchParams } from '@/lib/maps/map-view';
 import type { MapView } from '@/lib/maps/map-view';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { ParkingArea } from '@/lib/fishing/pfr';
@@ -74,7 +73,7 @@ import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overla
 import { MapLayersButton, MapLayersPanelCard } from './MapLayersPanel';
 import { MapNotice, MapOverlayLayout } from './MapOverlayLayout';
 import { MapThreeDButton, MapZoomControls } from './MapZoomControls';
-import { useMapOverlayPanels } from './useMapOverlayPanels';
+import { useMapChrome } from './useMapChrome';
 import { MapLegend } from './MapLegend';
 import { BackcountryBasemapNote } from './BackcountryBasemapNote';
 import { FishingBasemapNote } from './FishingBasemapNote';
@@ -98,7 +97,6 @@ import { toggleCommunityLegendFilter } from '@/lib/maps/objects/legend-filters';
 import type { MapFeatureCollection } from '@/lib/posts';
 import type { RouteScrubPoint } from '@/lib/route-elevation';
 import type { SnapName } from '@/lib/sheet-snap';
-import { useMediaQuery } from '@/lib/use-media-query';
 import { DetailsPanel, FilterPills, PanelHeading, PinKindChips, ResultsList, SearchBar } from './ExplorePanel';
 import { MapSheet } from './MapSheet';
 import { MapProfileHubSearch } from './MapProfileHubSearch';
@@ -157,11 +155,17 @@ export function MapExplorer({
   const isBackcountryMap = mapProfile === 'backcountry';
   const isProfileMap = isFishingMap || isBackcountryMap;
   const data = useMemo(() => exploreData(points, lines), [points, lines]);
-  const isDesktop = useMediaQuery('(min-width: 768px)', true);
+  const {
+    isDesktop, snap, setSnap, layersOpen, legendOpen, setLayersOpen, setLegendOpen,
+    zoomMap, setZoomMap, threeD, setThreeD, mapFailed, setMapFailed, mapViewQuery,
+  } = useMapChrome({
+    mapId: mapProfile,
+    initialView,
+    initialSnap: !isProfileMap && initialSelection ? 'half' : 'peek',
+  });
   const [selection, setSelection] = useState<Selection | null>(
     !isProfileMap && initialSelection && findItem(data, initialSelection) ? initialSelection : null,
   );
-  const [snap, setSnap] = useState<SnapName>(!isProfileMap && initialSelection ? 'half' : 'peek');
   // Pills and search text are kept apart so typing never redraws the map.
   const [pills, setPills] = useState<ExploreFilters>(emptyFilters);
   const [query, setQuery] = useState('');
@@ -191,8 +195,6 @@ export function MapExplorer({
 
   const [pile, setPile] = useState<Member[] | null>(null);
   const [pileIndex, setPileIndex] = useState(0);
-  const [mapFailed, setMapFailed] = useState(false);
-  const [threeD, setThreeD] = useState(false);
   const [hint, setHint] = useState<'touch' | 'mouse' | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [panelHeight, setPanelHeight] = useState(0);
@@ -205,12 +207,10 @@ export function MapExplorer({
   const [basemap, setBasemapState] = useState<BasemapId>(() => {
     if (isBackcountryMap) {
       if (typeof window === 'undefined') return 'backcountry';
-      if (initialBasemap && isMapBaseMode(initialBasemap)) return 'backcountry';
       return 'backcountry';
     }
     if (isFishingMap) {
       if (typeof window === 'undefined') return 'fishing';
-      if (initialBasemap && isMapBaseMode(initialBasemap)) return 'fishing';
       return 'fishing';
     }
     if (isCommunityMap) {
@@ -253,25 +253,6 @@ export function MapExplorer({
     () => backcountryLegendToggles(backcountryLegendCounts, backcountryLegendEnabled),
     [backcountryLegendCounts, backcountryLegendEnabled],
   );
-  // Prefer the view the server passed from the URL. A one-time window read is
-  // stale when this map was prefetched or already mounted without params.
-  const mapViewQuery = useMemo(() => {
-    if (initialView) return initialView;
-    if (typeof window === 'undefined') return null;
-    try {
-      return mapViewFromSearchParams(new URL(window.location.href).searchParams);
-    } catch {
-      return null;
-    }
-  }, [initialView]);
-  const requestPeek = useCallback(() => setSnap('peek'), []);
-  const { layersOpen, legendOpen, setLayersOpen, setLegendOpen } = useMapOverlayPanels({
-    mapId: mapProfile,
-    phone: !isDesktop,
-    sheetSnap: snap,
-    onRequestPeek: requestPeek,
-  });
-  const [zoomMap, setZoomMap] = useState<MlMap | null>(null);
   const [mapZoom, setMapZoom] = useState(6.5);
   const mapRef = useRef<MlMap | null>(null);
   const [mapReady, setMapReady] = useState(false);
