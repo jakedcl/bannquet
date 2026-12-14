@@ -9,7 +9,7 @@ export type ReplayPoint = {
   dist: number;
 };
 
-export type RouteActivity = 'bike' | 'hike' | 'other';
+export type RouteActivity = 'bike' | 'hike' | 'run' | 'other';
 
 export type ReplayTrack = {
   kind: 'route';
@@ -55,7 +55,12 @@ export function bearingDegrees(aLng: number, aLat: number, bLng: number, bLat: n
 }
 
 /** How fast a route is replayed at 1x. */
-export const ROUTE_SPEED_MPS: Record<string, number> = { bike: 7, hike: 1.5, other: 3.5 };
+export const ROUTE_SPEED_MPS: Record<string, number> = { bike: 7, hike: 1.5, run: 1.5, other: 3.5 };
+
+/** On-foot routes (hikes and runs) share the fast replay steps and the 100x start. */
+export function isFootRouteActivity(activity: RouteActivity | null | undefined): boolean {
+  return activity === 'hike' || activity === 'run';
+}
 
 /** The replay of a route: constant speed along its length. */
 export function routeReplayTrack(coords: [number, number][], activity = 'other'): ReplayTrack | null {
@@ -75,7 +80,7 @@ export function routeReplayTrack(coords: [number, number][], activity = 'other')
   const last = points[points.length - 1];
   if (points.length < 2 || !last || last.t <= 0) return null;
   const routeActivity: RouteActivity =
-    activity === 'bike' || activity === 'hike' || activity === 'other' ? activity : 'other';
+    activity === 'bike' || activity === 'hike' || activity === 'run' || activity === 'other' ? activity : 'other';
   return {
     kind: 'route',
     points,
@@ -156,14 +161,14 @@ export const REPLAY_SPEEDS: ReplaySpeed[] = [1, 32, 64];
 export const HIKE_REPLAY_SPEEDS: ReplaySpeed[] = [1, 100, 500];
 
 export function replaySpeedsFor(activity?: RouteActivity | null): ReplaySpeed[] {
-  if (activity === 'hike') return HIKE_REPLAY_SPEEDS;
+  if (isFootRouteActivity(activity)) return HIKE_REPLAY_SPEEDS;
   return REPLAY_SPEEDS;
 }
 
 const TARGET_WATCH_SECONDS = 90;
 
 export function defaultReplaySpeed(durationSeconds: number, activity?: RouteActivity | null): ReplaySpeed {
-  if (activity === 'hike') return 100;
+  if (isFootRouteActivity(activity)) return 100;
   for (const speed of REPLAY_SPEEDS) {
     if (durationSeconds / speed <= TARGET_WATCH_SECONDS) return speed;
   }

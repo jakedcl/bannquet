@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ACTIVITIES, MAP_GROUPS, mapColorForActivity, pickMostDoneActivity, sortLoggedActivities } from './activities';
+import { ACTIVITIES, MAP_GROUPS, mapColorForActivity, mapGroupForActivity, pickMostDoneActivity, sortLoggedActivities } from './activities';
 
 test('every activity belongs to one map group', () => {
   const seen = new Map<string, string>();
@@ -17,11 +17,13 @@ test('the on-foot group keeps its internal id and a readable label', () => {
   assert.equal(MAP_GROUPS.foot.label, 'On foot');
 });
 
-test('map colors are red for on foot, blue for biking, and orange for snow', () => {
+test('map colors are red for on foot, purple for runs, blue for biking, and orange for snow', () => {
   assert.equal(mapColorForActivity('hike'), '#c0392b');
   assert.equal(mapColorForActivity('walk'), mapColorForActivity('hike'));
-  assert.equal(mapColorForActivity('run'), mapColorForActivity('hike'));
-  assert.equal(mapColorForActivity('trail_run'), mapColorForActivity('hike'));
+  assert.equal(mapColorForActivity('run'), '#8e44ad');
+  assert.equal(mapColorForActivity('trail_run'), mapColorForActivity('run'));
+  assert.equal(mapGroupForActivity('run'), 'run');
+  assert.equal(MAP_GROUPS.run.label, 'Runs');
   assert.equal(mapColorForActivity('bike'), '#1f4e9c');
   assert.equal(mapColorForActivity('ski'), '#e67e22');
   assert.equal(mapColorForActivity('snowboard'), mapColorForActivity('ski'));

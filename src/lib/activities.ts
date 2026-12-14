@@ -14,7 +14,12 @@ export const MAP_GROUPS = {
   foot: {
     label: 'On foot',
     color: '#c0392b',
-    activities: ['hike', 'walk', 'run', 'trail_run'],
+    activities: ['hike', 'walk'],
+  },
+  run: {
+    label: 'Runs',
+    color: '#8e44ad',
+    activities: ['run', 'trail_run'],
   },
   bike: {
     label: 'Biking',
@@ -33,8 +38,8 @@ export type MapGroup = keyof typeof MAP_GROUPS;
 export const ACTIVITY_META: Record<Activity, { label: string; icon: string; group: MapGroup }> = {
   hike: { label: 'Hike', icon: 'boot', group: 'foot' },
   walk: { label: 'Walk', icon: 'shoe', group: 'foot' },
-  run: { label: 'Run', icon: 'sneaker', group: 'foot' },
-  trail_run: { label: 'Trail run', icon: 'sneaker', group: 'foot' },
+  run: { label: 'Run', icon: 'sneaker', group: 'run' },
+  trail_run: { label: 'Trail run', icon: 'sneaker', group: 'run' },
   bike: { label: 'Bike', icon: 'bike', group: 'bike' },
   ski: { label: 'Ski', icon: 'skis', group: 'snow' },
   snowboard: { label: 'Snowboard', icon: 'snowboard', group: 'snow' },
