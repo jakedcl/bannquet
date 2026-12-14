@@ -4,8 +4,8 @@
  * regulation lines and other linework draw. A map's own layers import these instead of writing numbers.
  */
 export const MAP_ZOOM = {
-  publicLand: 7,
-  points: 8,
+  publicLand: 6,
+  points: 5,
   fills: 9,
   lines: 10,
 } as const;
@@ -17,4 +17,9 @@ export function zoomNoticeText(
 ): string | null {
   if (zoom >= MAP_ZOOM.lines) return null;
   return zoom < MAP_ZOOM.points ? copy.pointsHint : copy.linesHint(MAP_ZOOM.lines);
+}
+
+/** Marker radius that starts small when zoomed out (so many pins fit) and reaches full size by zoom 9. */
+export function pointRadiusByZoom(full: unknown): unknown[] {
+  return ['interpolate', ['linear'], ['zoom'], MAP_ZOOM.points, ['*', 0.45, full], 9, full];
 }

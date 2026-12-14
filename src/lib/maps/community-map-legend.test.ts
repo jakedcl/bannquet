@@ -69,9 +69,17 @@ test('communityMapLegendSwatch uses line styles for route groups', () => {
   if (bike.kind === 'line') assert.equal(bike.dashed, false);
 });
 
-test('the legend lists Photos and route groups; pin kinds are chips, not rows', () => {
+test('the legend lists Photos, route groups, and Pins as a parent row with indented pin kinds', () => {
   const rows = defaultCommunityMapLegendRows(SAMPLE_OBJECTS);
-  assert.deepEqual(rows.map((r) => r.id), ['photos', 'route-group:bike', 'route-group:foot']);
+  assert.deepEqual(rows.map((r) => r.id), [
+    'photos',
+    'route-group:bike',
+    'route-group:foot',
+    'pins',
+    'pin:Camp',
+    'pin:Parking',
+  ]);
+  assert.deepEqual(rows.map((r) => Boolean(r.indent)), [false, false, false, false, true, true]);
   assert.equal(rows.every((r) => r.checked), true);
   const chips = communityPinChips(SAMPLE_OBJECTS, emptyFilters);
   assert.deepEqual(chips.map((c) => c.id), ['pin:Camp', 'pin:Parking']);
@@ -169,11 +177,12 @@ test('communityCheckedIds saves rows and chips under the ids the old legend used
     'photos',
     'route-group:bike',
     'route-group:foot',
+    'pins',
     'pin:Camp',
     'pin:Parking',
   ]);
   const onlyCamp = { kinds: ['pin' as ItemKind], groups: [], pinKinds: ['Camp'], query: '' };
-  assert.deepEqual(communityCheckedIds(SAMPLE_OBJECTS, onlyCamp), ['pin:Camp']);
+  assert.deepEqual(communityCheckedIds(SAMPLE_OBJECTS, onlyCamp), ['pins', 'pin:Camp']);
 });
 
 const KEY = mapLegendStorageKey(COMMUNITY_MAP_LEGEND_ID);

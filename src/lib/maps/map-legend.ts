@@ -12,6 +12,8 @@ export type MapLegendRowBase<TSwatch = MapLegendSwatch> = {
   checked: boolean;
   group?: string;
   loading?: boolean;
+  /** A sub-item of the row above it, drawn indented. */
+  indent?: boolean;
 };
 
 export type MapLegendGroupSpec = {

@@ -55,15 +55,16 @@ export function MapLegend({
       {flatRows.length > 0 ? (
         <div className="flex flex-col">
           {flatRows.map((row) => (
-            <LegendControl
-              key={row.id}
-              checked={row.checked}
-              loading={row.loading}
-              swatch={row.swatch}
-              label={row.label}
-              count={row.count}
-              onSelect={() => onToggle(row.id)}
-            />
+            <div key={row.id} className={row.indent ? 'pl-5' : undefined}>
+              <LegendControl
+                checked={row.checked}
+                loading={row.loading}
+                swatch={row.swatch}
+                label={row.label}
+                count={row.count}
+                onSelect={() => onToggle(row.id)}
+              />
+            </div>
           ))}
         </div>
       ) : null}

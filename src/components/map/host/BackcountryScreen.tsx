@@ -181,7 +181,7 @@ export function BackcountryScreen({
   );
 
   const zoomText = zoomNoticeText(zoom, {
-    pointsHint: 'Zoom in to see trail sites and open land.',
+    pointsHint: 'Zoom in a little to see trail sites and open land.',
     linesHint: (level) => `Zoom in to level ${level}+ for hiking trails.`,
   });
 

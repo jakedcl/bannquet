@@ -1,3 +1,4 @@
+import { pointRadiusByZoom } from '@/lib/maps/map-zoom';
 import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
 import {
   type GeoJSONSource,
@@ -149,7 +150,7 @@ function ensureLayers(map: MlMap): void {
     map.addSource(BACKCOUNTRY_POINTS_SOURCE, {
       type: 'geojson',
       data: EMPTY,
-      cluster: true,
+      cluster: false,
       clusterRadius: CLUSTER_RADIUS,
       clusterMaxZoom: CLUSTER_MAX_ZOOM,
     });
@@ -195,7 +196,7 @@ function ensureLayers(map: MlMap): void {
       filter: ['!', ['has', 'point_count']],
       paint: {
         'circle-color': colorExpr as never,
-        'circle-radius': radiusExpr as never,
+        'circle-radius': pointRadiusByZoom(radiusExpr) as never,
         'circle-stroke-width': 1,
         'circle-stroke-color': '#1a1a1a',
       },

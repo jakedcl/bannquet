@@ -13,7 +13,6 @@ import {
   buildCommunityMapLegendRows,
   COMMUNITY_MAP_LEGEND_ID,
   communityCheckedIds,
-  communityPinChips,
   resolveCommunityLegendFilters,
 } from '@/lib/maps/community-map-legend';
 import { saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
@@ -44,7 +43,7 @@ import { toggleCommunityLegendFilter } from '@/lib/maps/objects/legend-filters';
 import type { MapFeatureCollection } from '@/lib/posts';
 import type { RouteScrubPoint } from '@/lib/route-elevation';
 import type { SnapName } from '@/lib/sheet-snap';
-import { DetailsPanel, FilterPills, PanelHeading, PinKindChips, ResultsList, SearchBar } from '../ExplorePanel';
+import { DetailsPanel, FilterPills, PanelHeading, ResultsList, SearchBar } from '../ExplorePanel';
 import { MapSheet } from '../MapSheet';
 import { PileStrip } from '../PileStrip';
 import { CommunityLayers } from './CommunityLayers';
@@ -103,7 +102,6 @@ export function CommunityScreen({
   const options = useMemo(() => filterOptions(data), [data]);
   const results = useMemo(() => resultList(data, filters), [data, filters]);
   const communityLegendRows = useMemo(() => buildCommunityMapLegendRows(data.objects, pills), [data.objects, pills]);
-  const communityPinChipRows = useMemo(() => communityPinChips(data.objects, pills), [data.objects, pills]);
   const [legendStorageReady, setLegendStorageReady] = useState(false);
 
   const [pile, setPile] = useState<Member[] | null>(null);
@@ -360,7 +358,7 @@ export function CommunityScreen({
     />
   ) : null;
 
-  const legend = mapFailed || (communityLegendRows.length === 0 && communityPinChipRows.length === 0) ? null : (
+  const legend = mapFailed || communityLegendRows.length === 0 ? null : (
     <>
       {communityLegendRows.length > 0 ? (
         <MapLegend
@@ -372,16 +370,6 @@ export function CommunityScreen({
           onToggle={(id) => {
             setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id));
           }}
-        />
-      ) : null}
-      {communityPinChipRows.length > 0 ? (
-        <PinKindChips
-          chips={communityPinChipRows}
-          filtered={!samePills(pills, emptyFilters)}
-          onToggle={(id) => {
-            setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id));
-          }}
-          onClear={() => setPills(emptyFilters)}
         />
       ) : null}
     </>

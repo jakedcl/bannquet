@@ -27,7 +27,7 @@ function addPinLayers(map: MlMap) {
     type: 'geojson',
     data: { type: 'FeatureCollection', features: [] },
     promoteId: 'id',
-    cluster: true,
+    cluster: false,
     clusterRadius: CLUSTER_RADIUS,
     clusterMaxZoom: CLUSTER_MAX_ZOOM,
   });

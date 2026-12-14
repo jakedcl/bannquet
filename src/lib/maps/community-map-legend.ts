@@ -63,8 +63,8 @@ export function communityMapLegendRowChecked(id: MapLegendGroupId, filters: Expl
 }
 
 /**
- * The legend's rows: Photos and the route groups (one Routes row when only one group is on the map). Pin kinds are
- * not rows any more; they are the chip row (`communityPinChips`).
+ * The legend's rows: Photos, the route groups (one Routes row when only one group is on the map), and Pins as a
+ * parent row with one indented row per pin kind.
  */
 export function buildCommunityMapLegendRows(
   objects: MapObject[],
@@ -122,6 +122,27 @@ export function buildCommunityMapLegendRows(
     }
   }
 
+  const chips = communityPinChips(objects, filters);
+  if (chips.length > 0) {
+    rows.push({
+      id: 'pins',
+      label: 'Pins',
+      swatch: communityMapLegendSwatch('pins'),
+      count: chips.reduce((sum, chip) => sum + chip.count, 0),
+      checked: communityMapLegendRowChecked('pins', filters),
+    });
+    for (const chip of chips) {
+      rows.push({
+        id: chip.id,
+        label: chip.label,
+        swatch: communityMapLegendSwatch(chip.id),
+        count: chip.count,
+        checked: chip.checked,
+        indent: true,
+      });
+    }
+  }
+
   return rows;
 }
 
@@ -168,7 +189,6 @@ export function communityPinChips(objects: MapObject[], filters: ExploreFilters)
 export function communityCheckedIds(objects: MapObject[], filters: ExploreFilters): string[] {
   return [
     ...buildCommunityMapLegendRows(objects, filters).filter((row) => row.checked).map((row) => row.id),
-    ...communityPinChips(objects, filters).filter((chip) => chip.checked).map((chip) => chip.id),
   ];
 }
 
@@ -226,7 +246,8 @@ export function resolveCommunityLegendFilters(
   const rows = defaultCommunityMapLegendRows(objects);
   const chips = communityPinChips(objects, emptyFilters);
   const groupRowIds = rows.filter((row) => row.id.startsWith('route-group:')).map((row) => row.id);
-  const known = new Set([...rows.map((row) => row.id), ...chips.map((chip) => chip.id)]);
+  // The Pins parent row is derived from its pin kinds, so it is not an id of its own here.
+  const known = new Set([...rows.map((row) => row.id).filter((id) => id !== 'pins'), ...chips.map((chip) => chip.id)]);
   if (known.size === 0) return null;
 
   const allIds = new Set([...known, ...communityLegacyLegendIds()]);
