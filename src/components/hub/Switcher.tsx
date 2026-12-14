@@ -2,8 +2,15 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { Icon, type IconName } from '@/components/icons/Icon';
 
-export type SwitcherItem = { id: string; label: string; href?: string };
+export type SwitcherItem = { id: string; label: string; href?: string; icon?: IconName };
+
+/** Many choices leave no room for icons on a phone, so there they only show from `sm` up. */
+function ItemIcon({ name, crowded }: { name?: IconName; crowded: boolean }) {
+  if (!name) return null;
+  return <Icon name={name} className={`h-4 w-4 shrink-0 ${crowded ? 'max-sm:hidden' : ''}`} strokeWidth={2} />;
+}
 
 /**
  * Segmented control: one row of choices in a sunken track, the chosen one
@@ -45,8 +52,9 @@ export function Switcher({
             data-no-motion=""
             onClick={() => setPicked({ from: value, id: item.id })}
             aria-current={item.id === shown ? 'page' : undefined}
-            className="switcher-item"
+            className="switcher-item gap-1.5"
           >
+            <ItemIcon name={item.icon} crowded={items.length > 4} />
             {item.label}
           </Link>
         ) : (
@@ -55,8 +63,9 @@ export function Switcher({
             type="button"
             aria-pressed={item.id === value}
             onClick={() => onSelect?.(item.id)}
-            className="switcher-item"
+            className="switcher-item gap-1.5"
           >
+            <ItemIcon name={item.icon} crowded={items.length > 4} />
             {item.label}
           </button>
         ),

@@ -1,4 +1,5 @@
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { ConditionIcon } from '@/components/icons/ConditionIcon';
 import { ForecastCollapsibleSection, ForecastOpenPanel } from '@/components/mountain-weather/ForecastPanel';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { HourlyStrip, ReadingGrid, ReadingTile, SourceReceipt, WindArrow } from '@/components/mountain-weather/kit';
@@ -317,7 +318,12 @@ function HourlyTable({ periods }: { periods: NonNullable<BaselineForecast['hourl
                   {p.precipChance !== null && p.precipChance !== undefined ? `${p.precipChance}%` : '—'}
                 </td>
                 <td className="px-2 py-1">{p.gridWeather ?? '—'}</td>
-                <td className="px-2 py-1">{p.shortForecast ?? '—'}</td>
+                <td className="px-2 py-1">
+                  <span className="flex items-center gap-1.5">
+                    <ConditionIcon text={p.shortForecast} isDaytime={p.isDaytime} className="h-5 w-5 text-brand" />
+                    {p.shortForecast ?? '—'}
+                  </span>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -337,7 +343,12 @@ function PeriodNarratives({ periods }: { periods: ForecastSnippet[] }) {
                 {p.temperature}°{p.isDaytime === false ? <span className="text-caption font-normal text-ink-2"> low</span> : null}
               </span>
             </p>
-            {p.shortForecast ? <p className="text-meta">{p.shortForecast}</p> : null}
+            {p.shortForecast ? (
+              <p className="flex items-center gap-2 text-meta">
+                <ConditionIcon text={p.shortForecast} isDaytime={p.isDaytime} className="h-6 w-6 text-brand" />
+                {p.shortForecast}
+              </p>
+            ) : null}
             {p.detailedForecast ? <p className="mt-1 whitespace-pre-wrap text-caption text-ink-2">{p.detailedForecast}</p> : null}
           </li>
         ))}
@@ -353,6 +364,7 @@ function DailyList({ periods }: { periods: NonNullable<BaselineForecast['dailyFo
         {periods.map((p) => (
           <li key={p.startTime} className="tile flex min-w-20 shrink-0 flex-col items-center px-2.5 py-1.5 text-caption">
             <span className="font-bold">{p.name}</span>
+            <ConditionIcon text={p.shortForecast} isDaytime={p.isDaytime} className="my-0.5 h-7 w-7 text-brand" />
             <span className="tabular-nums">
               {p.isDaytime === false ? `${p.temperature}° low` : `${p.temperature}°${p.secondaryTemp !== undefined ? ` / ${p.secondaryTemp}°` : ''}`}
             </span>

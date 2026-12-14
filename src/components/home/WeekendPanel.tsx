@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { DashPanel } from '@/components/home/DashPanel';
+import { ConditionIcon } from '@/components/icons/ConditionIcon';
 import type { MainMountainHeadline, WeekendRow } from '@/lib/home-weekend';
 
 function WeekendRowItem({ row }: { row: WeekendRow }) {
@@ -21,9 +22,12 @@ function WeekendRowItem({ row }: { row: WeekendRow }) {
         </span>
       </span>
       {row.days.map((day) => (
-        <span key={day.day} className="w-14 shrink-0 text-right">
+        <span key={day.day} className="w-16 shrink-0 text-right">
           <span className="caps block text-tag text-on-dark/70">{day.day}</span>
-          <span className="block text-heading font-bold leading-none tabular-nums text-yellow">{day.tempF}°</span>
+          <span className="flex items-center justify-end gap-1">
+            <ConditionIcon text={day.phrase} className="h-5 w-5 text-on-dark" />
+            <span className="text-heading font-bold leading-none tabular-nums text-yellow">{day.tempF}°</span>
+          </span>
         </span>
       ))}
     </Link>
