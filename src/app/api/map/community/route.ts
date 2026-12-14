@@ -1,5 +1,6 @@
 import { getViewer } from '@/app/sign-in/actions';
 import { isDatabaseConfigured } from '@/db';
+import { loadCommunityPutIns } from '@/lib/fishing/community-put-ins';
 import { loadFishingMapLayerData } from '@/lib/fishing/map-places';
 import { loadMapData } from '@/lib/posts';
 
@@ -20,14 +21,22 @@ export async function GET(request: Request) {
     });
   }
   const viewer = await getViewer();
-  const [data, fishingLayer] = await Promise.all([
+  const [data, fishingLayer, putIns] = await Promise.all([
     wantsCommunity ? loadMapData(viewer?.id ?? null) : Promise.resolve({ points: EMPTY, lines: EMPTY }),
     wantsFishing ? loadFishingMapLayerData() : Promise.resolve({ places: [], parking: [] }),
+    wantsFishing ? loadCommunityPutIns() : Promise.resolve([]),
   ]);
+  const points = wantsCommunity
+    ? {
+        ...data.points,
+        features: data.points.features.filter((feature) => feature.properties?.kind !== 'pin'),
+      }
+    : data.points;
   return Response.json({
-    points: data.points,
+    points,
     lines: data.lines,
     fishingPlaces: fishingLayer.places,
     fishingParking: fishingLayer.parking,
+    fishingPutIns: putIns,
   });
 }

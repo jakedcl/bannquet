@@ -108,7 +108,7 @@ describe('fishing legend rows', () => {
     }
     // The catalog may only grow by ids this table knows about, apart from the boat launch it gained.
     const extra = FISHING_LEGEND_ENTRIES.map((entry) => entry.id).filter((id) => !(id in OLD_ENTRY_ROWS));
-    assert.deepEqual(extra, ['boat_launch']);
+    assert.deepEqual(extra.sort(), ['boat_launch', 'community_put_in'].sort());
     assert.equal(FISHING_LEGEND_ENTRIES.find((entry) => entry.id === 'boat_launch')?.row, 'access');
   });
 
@@ -183,7 +183,7 @@ describe('fishing legend rows', () => {
   test('row counts add up the kinds each row draws and the place pins', () => {
     const counts = fishingLegendCountsFromGis(
       { fishing_access: 3, boat_launch: 2, usgs_flow: 5, lake_guide: 7, special_regulation: 1, special_regulation_lake: 2 },
-      { river: 10, lake: 4, stocking: 99, parking: 6 },
+      { river: 10, lake: 4, stocking: 99, parking: 6, putIns: 0 },
     );
     assert.equal(counts.access, 3 + 2 + 6);
     assert.equal(counts.conditions, 5 + 10);

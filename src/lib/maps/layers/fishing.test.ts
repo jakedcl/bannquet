@@ -30,7 +30,7 @@ describe('fishing map layer', () => {
   });
 
   test('the paint catalog keeps every entry and has no state suffixes', () => {
-    assert.equal(FISHING_LEGEND_ENTRIES.length, 35);
+    assert.equal(FISHING_LEGEND_ENTRIES.length, 36);
     assert.equal(FISHING_LEGEND_ENTRIES.find((e) => e.id === 'trout_stream')?.label, 'Trout stream');
     assert.equal(FISHING_LEGEND_ENTRIES.find((e) => e.id === 'depth')?.label, 'Lake & coastal depth');
     for (const entry of FISHING_LEGEND_ENTRIES) assert.ok(!/\((NY|VT|NH)\)/.test(entry.label), entry.label);

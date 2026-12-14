@@ -5,7 +5,7 @@ import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { isPinKind, PIN_KIND_LABELS } from '@/lib/pin-kinds';
 import { IconLabel } from '@/components/icons/IconLabel';
-import { pinSourceFacetLabel, type PinSourceBucket } from '@/lib/pin-derived-near';
+import { pinMapHref, pinSourceFacetLabel, type PinSourceBucket } from '@/lib/pin-derived-near';
 import type { CommunityPinRow } from '@/lib/community-lists';
 
 export function PinsTable({ rows }: { rows: CommunityPinRow[] }) {
@@ -56,7 +56,7 @@ export function PinsTable({ rows }: { rows: CommunityPinRow[] }) {
       header: '',
       sortValue: () => null,
       cell: (row) => (
-        <Link href={`/map/community?pin=${row.id}`} className="text-sm font-bold underline whitespace-nowrap">
+        <Link href={pinMapHref(row)} className="text-sm font-bold underline whitespace-nowrap">
           Open on map
         </Link>
       ),

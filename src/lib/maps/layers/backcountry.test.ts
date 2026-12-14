@@ -24,14 +24,14 @@ describe('backcountry map layer meta', () => {
     assert.equal(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.length, 5);
   });
 
-  test('legend has one Trails row, public land and the seven site types', () => {
-    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.length, 9);
+  test('legend has one Trails row, public land and the eight site types', () => {
+    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.length, 10);
     assert.deepEqual(
       BACKCOUNTRY_LEGEND_ENTRIES.map((e) => e.id),
-      ['trails', 'public_land', 'shelter', 'hut', 'campsite', 'firetower', 'trailhead', 'parking', 'vista'],
+      ['trails', 'public_land', 'shelter', 'hut', 'campsite', 'firetower', 'trailhead', 'parking', 'vista', 'water_source'],
     );
     assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.find((e) => e.id === 'trails')?.label, 'Trails');
-    assert.equal(BACKCOUNTRY_POINT_KINDS.length, 7);
+    assert.equal(BACKCOUNTRY_POINT_KINDS.length, 8);
   });
 
   test('the Trails row shows and hides both the hiking trail and Appalachian Trail layers', () => {
@@ -56,7 +56,7 @@ describe('backcountry map layer meta', () => {
     const kinds = backcountrySiteKindsOn(enabled);
     assert.equal(kinds.has('parking'), false);
     assert.equal(kinds.has('trailhead'), true);
-    assert.equal(kinds.size, 6);
+    assert.equal(kinds.size, BACKCOUNTRY_POINT_KINDS.length - 1);
   });
 });
 

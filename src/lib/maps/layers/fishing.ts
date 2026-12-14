@@ -29,12 +29,14 @@ import {
 } from './fishing-legend-controls';
 import {
   fishingGisPopupModel,
+  fishingCommunityPutInPopupModel,
   fishingParkingPopupModel,
   fishingPlacePopupModel,
   safeFishingPopupModel,
 } from './fishing-popup';
 import { mergeFishingParkingFeatures } from '@/lib/fishing/fishing-parking-dedupe';
 import type { ParkingArea } from '@/lib/fishing/pfr';
+import type { CommunityPutIn } from '@/lib/fishing/community-put-ins';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
 import { syncDepthBasemapLayers } from '@/lib/maps/map-depth';
 import { exploreMemberOverlayBeforeId, restackFishingMarkersAboveBasemapDecor } from '@/lib/maps/map-overlay-stack';
@@ -48,6 +50,8 @@ import {
   FISHING_LINE_MIN_ZOOM,
   FISHING_PARKING_LAYER,
   FISHING_PARKING_SOURCE,
+  FISHING_COMMUNITY_PUTIN_LAYER,
+  FISHING_COMMUNITY_PUTIN_SOURCE,
   FISHING_POINT_MIN_ZOOM,
   KINDS,
   LAKE_COLD_COLOR,
@@ -76,6 +80,46 @@ export {
 
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
+function putInGeoJson(putIns: CommunityPutIn[]): GeoJSON.FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: putIns.map((row) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [row.lng, row.lat] },
+      properties: {
+        name: row.title,
+        who: row.who,
+        href: `/pins/${row.id}`,
+        thumb: row.thumbUrl ?? '',
+        pinId: row.id,
+      },
+    })),
+  };
+}
+
+function ensureCommunityPutInLayer(map: MlMap, before: string | undefined, putIns: CommunityPutIn[]): void {
+  const data = putInGeoJson(putIns);
+  if (!map.getSource(FISHING_COMMUNITY_PUTIN_SOURCE)) {
+    map.addSource(FISHING_COMMUNITY_PUTIN_SOURCE, { type: 'geojson', data });
+  } else {
+    (map.getSource(FISHING_COMMUNITY_PUTIN_SOURCE) as GeoJSONSource).setData(data);
+  }
+  if (!map.getLayer(FISHING_COMMUNITY_PUTIN_LAYER)) {
+    map.addLayer({
+      id: FISHING_COMMUNITY_PUTIN_LAYER,
+      type: 'circle',
+      source: FISHING_COMMUNITY_PUTIN_SOURCE,
+      minzoom: FISHING_POINT_MIN_ZOOM,
+      layout: mapPinCircleLayout('sortKey'),
+      paint: mapPinCirclePaint({
+        color: FISHING_KIND_PAINT.boat_launch.color,
+        sizeAtFullZoom: FISHING_KIND_PAINT.boat_launch.radius ?? 5,
+        strokeColor: MAP_PIN_HALO_COLOR,
+      }),
+    }, before);
+  }
+}
+
 const FISHING_GIS_POINTS_SOURCE = 'bannquet-fishing-gis-points-src';
 const FISHING_GIS_POINTS_HIT = 'bannquet-fishing-gis-points-hit';
 const FISHING_GIS_POINTS = FISHING_GIS_POINTS_LAYER;
@@ -85,13 +129,15 @@ type HookState = {
   river: (event: MapLayerMouseEvent) => void;
   place: (event: MapLayerMouseEvent) => void;
   parking: (event: MapLayerMouseEvent) => void;
+  communityPutIn: (event: MapLayerMouseEvent) => void;
   gis: (event: MapLayerMouseEvent) => void;
   abort: AbortController | null;
   timer: ReturnType<typeof setTimeout> | null;
   parkingAreas: ParkingArea[];
   lastGood: Map<FishingGisSourceId, FishingGisLoadResult>;
   onLegendCounts?: (counts: Record<string, number>) => void;
-  placeCounts: { river: number; lake: number; stocking: number; parking: number };
+  putIns: CommunityPutIn[];
+  placeCounts: { river: number; lake: number; stocking: number; parking: number; putIns: number };
   /** Legend rows currently on; undefined until the screen passes them (then every kind is drawn). */
   legendEnabled?: ReadonlySet<MapLegendGroupId>;
   /** Last viewport response, kept so a legend change can redraw the points without another request. */
@@ -313,6 +359,7 @@ function applyGisData(map: MlMap, body: FishingGisLoadResult, state: HookState):
     features: parkingMerged,
   });
   state.placeCounts.parking = parkingMerged.length;
+  state.placeCounts.putIns = state.putIns.length;
   state.onLegendCounts?.(fishingLegendCountsFromGis(body.counts ?? {}, state.placeCounts));
 }
 
@@ -374,6 +421,7 @@ function detachHooks(map: MlMap): void {
     map.off('click', layerId(kind), state.place);
   }
   map.off('click', FISHING_PARKING_LAYER, state.parking);
+  map.off('click', FISHING_COMMUNITY_PUTIN_LAYER, state.communityPutIn);
   for (const id of gisClickLayerIds()) {
     map.off('click', id, state.gis);
   }
@@ -407,6 +455,8 @@ function removePlaceLayers(map: MlMap): void {
   }
   if (map.getLayer(FISHING_PARKING_LAYER)) map.removeLayer(FISHING_PARKING_LAYER);
   if (map.getSource(FISHING_PARKING_SOURCE)) map.removeSource(FISHING_PARKING_SOURCE);
+  if (map.getLayer(FISHING_COMMUNITY_PUTIN_LAYER)) map.removeLayer(FISHING_COMMUNITY_PUTIN_LAYER);
+  if (map.getSource(FISHING_COMMUNITY_PUTIN_SOURCE)) map.removeSource(FISHING_COMMUNITY_PUTIN_SOURCE);
   removeGisLayers(map);
 }
 
@@ -423,6 +473,7 @@ export function addFishingMapLayer(
     origin: string
     places: FishingMapPlace[]
     parking?: ParkingArea[]
+    putIns?: CommunityPutIn[]
     onRiverSite?: (site: string) => void
     onLegendCounts?: (counts: Record<string, number>) => void
     legendEnabled?: ReadonlySet<MapLegendGroupId>
@@ -471,6 +522,8 @@ export function addFishingMapLayer(
     }, before);
   }
 
+  ensureCommunityPutInLayer(map, before, options.putIns ?? []);
+
   restackFishingMarkersAboveBasemapDecor(map);
 
   detachHooks(map);
@@ -504,6 +557,11 @@ export function addFishingMapLayer(
     if (!properties) return;
     showPopup(event, (at) => fishingParkingPopupModel(properties as Record<string, string>, at));
   };
+  const onCommunityPutIn = (event: MapLayerMouseEvent) => {
+    const properties = event.features?.[0]?.properties;
+    if (!properties) return;
+    showPopup(event, (at) => fishingCommunityPutInPopupModel(properties as Record<string, string>, at));
+  };
   const onGis = (event: MapLayerMouseEvent) => {
     const properties = event.features?.[0]?.properties;
     if (!properties?.kind) return;
@@ -524,27 +582,34 @@ export function addFishingMapLayer(
   map.on('click', FISHING_PARKING_LAYER, onParking);
   map.on('mouseenter', FISHING_PARKING_LAYER, pointerOn);
   map.on('mouseleave', FISHING_PARKING_LAYER, pointerOff);
+  map.on('click', FISHING_COMMUNITY_PUTIN_LAYER, onCommunityPutIn);
+  map.on('mouseenter', FISHING_COMMUNITY_PUTIN_LAYER, pointerOn);
+  map.on('mouseleave', FISHING_COMMUNITY_PUTIN_LAYER, pointerOff);
   for (const id of gisClickLayerIds()) {
     map.on('click', id, onGis);
     map.on('mouseenter', id, pointerOn);
     map.on('mouseleave', id, pointerOff);
   }
 
+  const putIns = options.putIns ?? [];
   const placeCounts = {
     river: options.places.filter((row) => row.kind === 'River').length,
     lake: options.places.filter((row) => row.kind === 'Lake').length,
     stocking: options.places.filter((row) => row.kind === 'Stocking').length,
     parking: options.parking?.length ?? 0,
+    putIns: putIns.length,
   };
   hooks.set(map, {
     closePopup,
     river,
     place,
     parking: onParking,
+    communityPutIn: onCommunityPutIn,
     gis: onGis,
     abort: null,
     timer: null,
     parkingAreas: options.parking ?? [],
+    putIns,
     lastGood: new Map(),
     onLegendCounts: options.onLegendCounts,
     placeCounts,
@@ -556,6 +621,26 @@ export function addFishingMapLayer(
   void fetchGisViewport(map, options.origin);
 }
 
+export function tryOpenFishingPutInPopup(map: MlMap, pinId: string): boolean {
+  const state = hooks.get(map);
+  if (!state) return false;
+  const row = state.putIns.find((putIn) => putIn.id === pinId);
+  if (!row) return false;
+  state.closePopup();
+  const props = {
+    name: row.title,
+    who: row.who,
+    href: `/pins/${row.id}`,
+    thumb: row.thumbUrl ?? '',
+  };
+  openMapPopup(
+    map,
+    { lng: row.lng, lat: row.lat },
+    safeFishingPopupModel(() => fishingCommunityPutInPopupModel(props, { lng: row.lng, lat: row.lat })),
+  );
+  return true;
+}
+
 export function syncFishingMapLayer(
   map: MlMap,
   active: boolean,
@@ -563,6 +648,7 @@ export function syncFishingMapLayer(
     origin: string
     places: FishingMapPlace[]
     parking?: ParkingArea[]
+    putIns?: CommunityPutIn[]
     onRiverSite?: (site: string) => void
     onLegendCounts?: (counts: Record<string, number>) => void
     legendEnabled?: ReadonlySet<MapLegendGroupId>
@@ -589,17 +675,24 @@ export function syncFishingMapLayer(
       src?.setData(placePoints(options.places, layer.id));
     }
     const parkingChanged = state.parkingAreas.length !== (options.parking?.length ?? 0);
+    const putInsChanged = state.putIns.length !== (options.putIns?.length ?? 0);
     state.parkingAreas = options.parking ?? [];
+    state.putIns = options.putIns ?? [];
+    ensureCommunityPutInLayer(map, overlayBeforeId(map), state.putIns);
     state.onLegendCounts = options.onLegendCounts;
     state.placeCounts = {
       river: options.places.filter((row) => row.kind === 'River').length,
       lake: options.places.filter((row) => row.kind === 'Lake').length,
       stocking: options.places.filter((row) => row.kind === 'Stocking').length,
       parking: options.parking?.length ?? 0,
+      putIns: state.putIns.length,
     };
     options.onLegendCounts?.(fishingLegendCountsFromGis({}, state.placeCounts));
     if (options.legendEnabled) applyLegend(map, state, options.legendEnabled);
     if (parkingChanged) scheduleGisFetch(map, options.origin);
+    else if (putInsChanged) {
+      state.onLegendCounts?.(fishingLegendCountsFromGis(state.lastBody?.counts ?? {}, state.placeCounts));
+    }
   }
 
   if (!m.__fishMove) {

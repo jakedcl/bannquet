@@ -13,6 +13,7 @@ const SOURCE_RANK: Record<string, number> = {
   at: 1,
   usfs: 2,
   'pad-us': 3,
+  community: 100,
 };
 
 function sourceRank(source: string | undefined): number {
@@ -58,6 +59,7 @@ export const BACKCOUNTRY_POINT_BUCKETS: PointBucket[] = [
   'trailhead',
   'parking',
   'vista',
+  'water_source',
 ];
 
 export type SplitBackcountryCollections = {
@@ -77,7 +79,22 @@ function emptyPointBuckets(): SplitBackcountryCollections['points'] {
     trailhead: [],
     parking: [],
     vista: [],
+    water_source: [],
   };
+}
+
+function copyCommunityAttribution(
+  target: GeoJSON.Feature,
+  from: GeoJSON.Feature,
+): void {
+  const fromProps = from.properties as BackcountryFeatureProperties | undefined;
+  const toProps = target.properties as BackcountryFeatureProperties | undefined;
+  if (!fromProps || !toProps) return;
+  if (fromProps.source !== 'community' && !fromProps.communityPinId) return;
+  if (fromProps.communityPinId) toProps.communityPinId = fromProps.communityPinId;
+  if (fromProps.communityWho) toProps.communityWho = fromProps.communityWho;
+  if (fromProps.communityHref) toProps.communityHref = fromProps.communityHref;
+  if (fromProps.communityThumb) toProps.communityThumb = fromProps.communityThumb;
 }
 
 function featureKind(feature: GeoJSON.Feature): BackcountryKind | null {
@@ -121,7 +138,10 @@ export function dedupeBackcountryPointFeatures(
     const incSource = (incumbent.properties as BackcountryFeatureProperties | undefined)?.source;
     const nextSource = (feature.properties as BackcountryFeatureProperties | undefined)?.source;
     if (sourceRank(nextSource) < sourceRank(incSource)) {
+      copyCommunityAttribution(feature, incumbent);
       kept[replaceAt] = feature;
+    } else {
+      copyCommunityAttribution(incumbent, feature);
     }
   }
 

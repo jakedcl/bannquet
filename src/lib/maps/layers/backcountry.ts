@@ -390,6 +390,31 @@ export function addBackcountryMapLayer(
 
 type MapWithBc = MlMap & { __bcMove?: () => void; __bcOrigin?: string };
 
+/** Opens the shared popup when a deep link names a crew pin id. */
+export function tryOpenBackcountryPinPopup(map: MlMap, pinId: string): boolean {
+  const hooks = stateByMap.get(map);
+  if (!hooks) return false;
+  const feature = hooks.sitePoints.find((row) => {
+    const props = row.properties as Record<string, string> | undefined;
+    if (!props) return false;
+    return props.communityPinId === pinId || (props.source === 'community' && props.objectId === pinId);
+  });
+  if (!feature?.geometry || feature.geometry.type !== 'Point') return false;
+  const [lng, lat] = feature.geometry.coordinates;
+  if (typeof lng !== 'number' || typeof lat !== 'number') return false;
+  hooks.popup?.remove();
+  hooks.popup = openMapPopup(
+    map,
+    { lng, lat },
+    backcountryPopupModel({
+      properties: feature.properties as Record<string, string>,
+      lng,
+      lat,
+    }),
+  );
+  return true;
+}
+
 export function syncBackcountryMapLayer(
   map: MlMap,
   active: boolean,

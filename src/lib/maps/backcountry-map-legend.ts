@@ -106,6 +106,7 @@ export const BACKCOUNTRY_LEGACY_LEGEND_IDS: Readonly<Record<string, string>> = {
   trailhead: 'trailhead',
   parking: 'parking',
   vista: 'vista',
+  water_source: 'water_source',
 };
 
 /** Saved checked ids from before the merge → current ids (either old trail row being on turns Trails on). */

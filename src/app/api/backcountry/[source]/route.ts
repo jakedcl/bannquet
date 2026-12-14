@@ -10,12 +10,13 @@ import { isBackcountryApiSource, type BackcountryApiSourceId } from '@/lib/backc
 import { loadMaBackcountry } from '@/lib/backcountry/ma';
 import { loadUsfsBackcountry } from '@/lib/backcountry/usfs';
 import { loadVtBackcountry } from '@/lib/backcountry/vt';
+import { loadCommunityBackcountry } from '@/lib/backcountry/community';
 
 export const dynamic = 'force-dynamic';
 
 type Loader = (opts: { bbox: string; zoom: number }) => ReturnType<typeof loadNyDecBackcountry>;
 
-const LOADERS: Record<BackcountryApiSourceId, Loader> = {
+const LOADERS: Record<Exclude<BackcountryApiSourceId, 'community'>, Loader> = {
   'ny-dec': loadNyDecBackcountry,
   at: loadAtBackcountry,
   usfs: loadUsfsBackcountry,
@@ -25,7 +26,7 @@ const LOADERS: Record<BackcountryApiSourceId, Loader> = {
   ma: loadMaBackcountry,
 };
 
-function cachedLoader(source: BackcountryApiSourceId) {
+function cachedLoader(source: Exclude<BackcountryApiSourceId, 'community'>) {
   return unstable_cache(
     async (bbox: string, zoomBucket: number) => LOADERS[source]({ bbox, zoom: zoomBucket }),
     [`backcountry-${source}`],
@@ -34,8 +35,8 @@ function cachedLoader(source: BackcountryApiSourceId) {
 }
 
 const cacheBySource = Object.fromEntries(
-  (Object.keys(LOADERS) as BackcountryApiSourceId[]).map((source) => [source, cachedLoader(source)]),
-) as Record<BackcountryApiSourceId, ReturnType<typeof cachedLoader>>;
+  (Object.keys(LOADERS) as Exclude<BackcountryApiSourceId, 'community'>[]).map((source) => [source, cachedLoader(source)]),
+) as Record<Exclude<BackcountryApiSourceId, 'community'>, ReturnType<typeof cachedLoader>>;
 
 export async function GET(
   request: Request,
@@ -53,13 +54,19 @@ export async function GET(
     return Response.json({ error: 'bbox and zoom are required' }, { status: 400 });
   }
 
-  if (!backcountrySourcesForBbox(bbox).includes(raw)) {
+  if (raw !== 'community' && !backcountrySourcesForBbox(bbox).includes(raw)) {
     return Response.json(emptyBackcountryLoad(), {
       headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
     });
   }
 
   try {
+  if (raw === 'community') {
+      const data = await loadCommunityBackcountry();
+      return Response.json(data, {
+        headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600' },
+      });
+    }
     const data = await cacheBySource[raw](bbox, backcountryZoomBucket(zoom));
     return Response.json(data, {
       headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },

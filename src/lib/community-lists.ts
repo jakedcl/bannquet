@@ -28,6 +28,8 @@ export type CommunityPinRow = {
   id: string;
   title: string;
   kind: string;
+  lat: number;
+  lng: number;
   near: string | null;
   who: string;
   handle: string | null;
@@ -68,6 +70,8 @@ async function selectCommunityPins(): Promise<CommunityPinRow[]> {
       id,
       title: text(row.title) ?? 'Pin',
       kind,
+      lat,
+      lng,
       near: derivedNearPlaceName(lat, lng),
       who: text(row.who) ?? 'Friend',
       handle: text(row.handle),

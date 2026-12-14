@@ -14,8 +14,14 @@ import {
   defaultFishingLegendEnabled,
   toggleFishingLegend,
 } from '@/lib/maps/layers/fishing-legend-controls';
-import { FISHING_LINE_MIN_ZOOM, FISHING_POINT_MIN_ZOOM, syncFishingMapLayer } from '@/lib/maps/layers/fishing';
+import {
+  FISHING_LINE_MIN_ZOOM,
+  FISHING_POINT_MIN_ZOOM,
+  syncFishingMapLayer,
+  tryOpenFishingPutInPopup,
+} from '@/lib/maps/layers/fishing';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
+import type { CommunityPutIn } from '@/lib/fishing/community-put-ins';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
 import { isMapBaseMode, type MapBaseMode } from '@/lib/maps/map-base-mode';
@@ -64,16 +70,22 @@ export function FishingScreen({
 
   const [places, setPlaces] = useState<FishingMapPlace[]>([]);
   const [parking, setParking] = useState<ParkingArea[]>([]);
+  const [putIns, setPutIns] = useState<CommunityPutIn[]>([]);
 
   // The map opens at once; the access-site pins arrive when ready and are put in the sources as they do.
   useEffect(() => {
     let cancelled = false;
     void fetch('/api/map/community?profile=fishing', { credentials: 'same-origin' })
-      .then((response) => (response.ok ? (response.json() as Promise<{ fishingPlaces: FishingMapPlace[]; fishingParking: ParkingArea[] }>) : null))
+      .then((response) => (response.ok ? (response.json() as Promise<{
+        fishingPlaces: FishingMapPlace[];
+        fishingParking: ParkingArea[];
+        fishingPutIns: CommunityPutIn[];
+      }>) : null))
       .then((data) => {
         if (cancelled || !data) return;
         setPlaces(data.fishingPlaces ?? []);
         setParking(data.fishingParking ?? []);
+        setPutIns(data.fishingPutIns ?? []);
       })
       .catch(() => {
         /* the map still works without the pins */
@@ -127,14 +139,29 @@ export function FishingScreen({
       origin: window.location.origin,
       places,
       parking,
+      putIns,
       legendEnabled: enabled,
       onLegendCounts: setCounts,
     });
-  }, [map, ready, enabled, lookEpoch, places, parking]);
+  }, [map, ready, enabled, lookEpoch, places, parking, putIns]);
   useEffect(() => {
     if (!map) return;
     return () => syncFishingMapLayer(map, false, { origin: window.location.origin, places: [] });
   }, [map]);
+
+  useEffect(() => {
+    if (!map || !ready) return;
+    const params = new URLSearchParams(window.location.search);
+    const pin = params.get('pin');
+    if (!pin) return;
+    const timer = window.setTimeout(() => {
+      if (!tryOpenFishingPutInPopup(map, pin)) return;
+      params.delete('pin');
+      const query = params.toString();
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [map, ready, putIns, counts]);
 
   // Zoom drives the "zoom in" notices.
   useEffect(() => {

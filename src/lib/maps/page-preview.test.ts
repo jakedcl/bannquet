@@ -54,12 +54,12 @@ test('pagePreviewHref builds the locked deep links and skips bad coords', () => 
   );
   assert.equal(
     pagePreviewHref({
-      mapId: 'community',
+      mapId: 'backcountry',
       lat: 44.1,
       lng: -73.9,
       selection: { kind: 'pin', id: 'pin-1' },
     }),
-    '/map/community?lng=-73.9&lat=44.1&zoom=11.5&pin=pin-1',
+    '/map/backcountry?lng=-73.9&lat=44.1&zoom=11.5&pin=pin-1',
   );
   assert.equal(
     pagePreviewHref({
@@ -76,13 +76,9 @@ test('pagePreviewHref builds the locked deep links and skips bad coords', () => 
   assert.equal(defaultPreviewZoom('weather'), 11.5);
 });
 
-test('pagePreviewHref never points at the backcountry map', () => {
-  const href = pagePreviewHref({ mapId: 'community', lat: 44, lng: -74 });
-  assert.ok(href && !href.startsWith('/map/backcountry'));
-  const fishing = pagePreviewHref({ mapId: 'fishing', lat: 44, lng: -74 });
-  assert.ok(fishing && !fishing.includes('backcountry'));
-  const weather = pagePreviewHref({ mapId: 'weather', lat: 44, lng: -74 });
-  assert.ok(weather && !weather.includes('backcountry'));
+test('pagePreviewHref uses the map id in the path', () => {
+  assert.equal(pagePreviewHref({ mapId: 'community', lat: 44, lng: -74 })?.startsWith('/map/community'), true);
+  assert.equal(pagePreviewHref({ mapId: 'backcountry', lat: 44, lng: -74 })?.startsWith('/map/backcountry'), true);
 });
 
 test('webMercatorPx puts 0,0 at the center of the zoom-0 tile', () => {

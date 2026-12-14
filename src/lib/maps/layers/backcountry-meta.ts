@@ -10,6 +10,7 @@ const FIRETOWER_COLOR = '#9a2d2d';
 const TRAILHEAD_COLOR = '#3d3d5c';
 const PARKING_COLOR = '#4a4a6a';
 const VISTA_COLOR = '#1a6b8a';
+const WATER_SOURCE_COLOR = '#2b6cb0';
 const BOUNDARY_COLOR = '#5a3d2e';
 export const PUBLIC_LAND_FILL = '#b8c9a8';
 
@@ -33,6 +34,7 @@ export const BACKCOUNTRY_LEGEND_ENTRIES: BackcountryLegendEntry[] = [
   { id: 'trailhead', label: 'Trailhead', color: TRAILHEAD_COLOR, variant: 'dot' },
   { id: 'parking', label: 'Parking', color: PARKING_COLOR, variant: 'dot' },
   { id: 'vista', label: 'Scenic vista', color: VISTA_COLOR, variant: 'dot' },
+  { id: 'water_source', label: 'Water source', color: WATER_SOURCE_COLOR, variant: 'dot' },
 ];
 
 export const BACKCOUNTRY_KIND_PAINT: Record<BackcountryKind | 'park_boundary', { color: string; radius?: number }> = {
@@ -45,6 +47,7 @@ export const BACKCOUNTRY_KIND_PAINT: Record<BackcountryKind | 'park_boundary', {
   trailhead: { color: TRAILHEAD_COLOR, radius: 4.5 },
   parking: { color: PARKING_COLOR, radius: 4 },
   vista: { color: VISTA_COLOR, radius: 4.5 },
+  water_source: { color: WATER_SOURCE_COLOR, radius: 4.5 },
   park_boundary: { color: BOUNDARY_COLOR },
 };
 
@@ -65,6 +68,7 @@ export const BACKCOUNTRY_POINT_KINDS = [
   'trailhead',
   'parking',
   'vista',
+  'water_source',
 ] as const satisfies BackcountryKind[];
 
 export function pointLayerId(kind: (typeof BACKCOUNTRY_POINT_KINDS)[number]): string {

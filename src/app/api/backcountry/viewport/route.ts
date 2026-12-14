@@ -11,10 +11,11 @@ import { loadNyDecBackcountry } from '@/lib/backcountry/ny-dec';
 import { loadPadUsBackcountry } from '@/lib/backcountry/pad-us';
 import { loadUsfsBackcountry } from '@/lib/backcountry/usfs';
 import { loadVtBackcountry } from '@/lib/backcountry/vt';
+import { loadCommunityBackcountry } from '@/lib/backcountry/community';
 
 type Loader = (opts: { bbox: string; zoom: number }) => Promise<BackcountryLoadResult>;
 
-const LOADERS: Record<BackcountryApiSourceId, Loader> = {
+const LOADERS: Record<Exclude<BackcountryApiSourceId, 'community'>, Loader> = {
   'ny-dec': loadNyDecBackcountry,
   at: loadAtBackcountry,
   usfs: loadUsfsBackcountry,
@@ -24,7 +25,7 @@ const LOADERS: Record<BackcountryApiSourceId, Loader> = {
   ma: loadMaBackcountry,
 };
 
-function cachedLoader(source: BackcountryApiSourceId) {
+function cachedLoader(source: Exclude<BackcountryApiSourceId, 'community'>) {
   return unstable_cache(
     async (bbox: string, zoomBucket: number) => LOADERS[source]({ bbox, zoom: zoomBucket }),
     [`backcountry-${source}`],
@@ -33,8 +34,8 @@ function cachedLoader(source: BackcountryApiSourceId) {
 }
 
 const cacheBySource = Object.fromEntries(
-  (Object.keys(LOADERS) as BackcountryApiSourceId[]).map((source) => [source, cachedLoader(source)]),
-) as Record<BackcountryApiSourceId, ReturnType<typeof cachedLoader>>;
+  (Object.keys(LOADERS) as Exclude<BackcountryApiSourceId, 'community'>[]).map((source) => [source, cachedLoader(source)]),
+) as Record<Exclude<BackcountryApiSourceId, 'community'>, ReturnType<typeof cachedLoader>>;
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -48,6 +49,14 @@ export async function GET(request: Request) {
   const zoomBucket = backcountryZoomBucket(zoom);
   const loaded = await Promise.all(
     sources.map(async (source) => {
+      if (source === 'community') {
+        try {
+          const body = await loadCommunityBackcountry();
+          return { source, body };
+        } catch {
+          return { source, body: emptyBackcountryLoad() };
+        }
+      }
       if (!isBackcountryApiSource(source)) {
         return { source, body: emptyBackcountryLoad() };
       }
@@ -63,7 +72,7 @@ export async function GET(request: Request) {
   const counts: Record<string, number> = {};
   for (const row of loaded) {
     for (const [kind, count] of Object.entries(row.body.counts ?? {})) {
-      counts[kind] = (counts[kind] ?? 0) + count;
+      counts[kind] = (counts[kind] ?? 0) + Number(count);
     }
   }
 

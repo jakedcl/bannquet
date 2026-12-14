@@ -34,7 +34,7 @@ export const BACKCOUNTRY_LEGEND_GROUPS: {
     id: 'sites',
     label: 'Sites',
     defaultOn: true,
-    entryIds: ['shelter', 'hut', 'campsite', 'firetower', 'trailhead', 'parking', 'vista'],
+    entryIds: ['shelter', 'hut', 'campsite', 'firetower', 'trailhead', 'parking', 'vista', 'water_source'],
   },
 ];
 

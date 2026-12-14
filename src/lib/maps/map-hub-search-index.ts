@@ -11,6 +11,7 @@ import { listApprovedMembers } from '@/lib/members-directory';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { loadBackcountryHubSearchItems } from '@/lib/maps/map-hub-backcountry-index';
+import { pinMapHref } from '@/lib/pin-derived-near';
 import { loadWeatherHubSearchItems } from '@/lib/maps/map-hub-weather-index';
 import { mapOpenHref, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
 
@@ -113,14 +114,15 @@ async function buildMapHubSearchIndex(): Promise<MapHubSearchItem[]> {
     try {
       const pins = await listCommunityPins();
       for (const row of pins) {
+        if (row.kind !== 'put_in') continue;
         items.push({
           id: row.id,
           group: 'pin',
           title: row.title,
           subtitle: row.near ?? row.who,
           href: `/pins/${row.id}`,
-          mapHref: `/map/community?pin=${encodeURIComponent(row.id)}`,
-          search: haystack(row.title, row.who, row.handle, row.near, row.kind, 'pin'),
+          mapHref: pinMapHref(row),
+          search: haystack(row.title, row.who, row.handle, row.near, row.kind, 'put-in'),
         });
       }
     } catch (error) {

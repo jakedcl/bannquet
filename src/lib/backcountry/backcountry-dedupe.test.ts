@@ -43,6 +43,32 @@ describe('backcountry point dedupe', () => {
     assert.equal(out[0]?.properties?.source, 'at');
   });
 
+  test('keeps official feature but copies member attribution from community pin', () => {
+    const base = { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [-73.5, 44.2] } };
+    const community = {
+      ...base,
+      properties: {
+        kind: 'trailhead',
+        source: 'community',
+        name: 'Crew trailhead',
+        state: 'NY',
+        href: '/pins/abc',
+        objectId: 'abc',
+        communityPinId: 'abc',
+        communityWho: 'Jake',
+      },
+    };
+    const nh = {
+      ...base,
+      properties: { kind: 'trailhead', source: 'nh', name: 'Official lot', state: 'NY', href: '', objectId: '2' },
+    };
+    const out = dedupeBackcountryPointFeatures([community, nh]);
+    assert.equal(out.length, 1);
+    assert.equal(out[0]?.properties?.source, 'nh');
+    assert.equal(out[0]?.properties?.communityWho, 'Jake');
+    assert.equal(out[0]?.properties?.communityPinId, 'abc');
+  });
+
   test('keeps NH over AT at same site', () => {
     const base = { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [-72.6, 44.0] } };
     const at = {

@@ -12,6 +12,7 @@ import {
   FISHING_GIS_POINT_KINDS,
   FISHING_LEGEND_ROWS,
   FISHING_PARKING_LAYER,
+  FISHING_COMMUNITY_PUTIN_LAYER,
   type FishingLegendRowId,
   fishingLegendRowEntries,
   fishingLegendRowForEntry,
@@ -74,6 +75,7 @@ export function fishingLegendLayerIds(entryId: string): string[] {
   if (entryId === 'stocking') return [layerId('Stocking')];
   if (entryId === 'depth') return DEPTH_LAYERS;
   if (entryId === 'parking') return [FISHING_PARKING_LAYER];
+  if (entryId === 'community_put_in') return [FISHING_COMMUNITY_PUTIN_LAYER];
   const kinds = GIS_KIND_BY_LEGEND[entryId];
   if (!kinds) return [];
   const list = Array.isArray(kinds) ? kinds : [kinds];
@@ -177,7 +179,7 @@ export function applyFishingLegendVisibility(map: MlMap, enabled: ReadonlySet<Ma
 /** Row counts for the legend: GIS features plus the place and parking pins each row draws. */
 export function fishingLegendCountsFromGis(
   gisCounts: Readonly<Record<string, number>>,
-  placeCounts: { river: number; lake: number; stocking: number; parking: number },
+  placeCounts: { river: number; lake: number; stocking: number; parking: number; putIns: number },
 ): Record<string, number> {
   const out: Record<string, number> = {};
   for (const row of FISHING_LEGEND_ROWS) {
@@ -188,6 +190,7 @@ export function fishingLegendCountsFromGis(
       if (entry.id === 'lake') total += placeCounts.lake;
       if (entry.id === 'stocking') total += placeCounts.stocking;
       if (entry.id === 'parking') total += placeCounts.parking;
+      if (entry.id === 'community_put_in') total += placeCounts.putIns;
     }
     out[row.id] = total;
   }

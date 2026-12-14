@@ -10,6 +10,7 @@ export function backcountrySourcesForBbox(bbox: string): BackcountryApiSourceId[
 
   const states = new Set(statesForBbox(parsed));
   return BACKCOUNTRY_API_SOURCES.filter((source) => {
+    if (source === 'community') return true;
     if (source === 'ny-dec') return states.has('NY');
     if (source === 'nh') return states.has('NH');
     if (source === 'vt') return states.has('VT');
