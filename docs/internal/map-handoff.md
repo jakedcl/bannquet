@@ -1,5 +1,7 @@
 # Handoff: one map system (the big map project)
 
+> **Historical.** This is the plan the one-map-system work followed. It is all shipped, and since Dec 14 all four maps also share one MapLibre map: see [map-host.md](map-host.md) for how the maps are built now. The "Where things are now" list below is from the time of writing and names files that no longer exist.
+
 **Status (2026-12-03):** Steps 1–6 shipped on branches #197–#203 plus step-6 hub PR. All six steps are in code; merge step 6 when reviewed. Update this status line and `docs/internal/roadmap.md` when step 6 lands on `main`.
 
 Repo jakedcl/bannquet. Start from latest `main` (header dropdowns #194 are merged). Read first: `AGENTS.md`, `docs/internal/roadmap.md` (item 3 "One map system" is the plan, approved by Jake), `docs/internal/ui-system.md`. Ignore `HANDOFF.md` (stale). Check for the newest handoff comment on the open PR for your branch.

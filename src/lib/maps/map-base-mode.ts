@@ -58,7 +58,7 @@ export function persistMapBaseMode(mode: MapBaseMode): void {
   }
 }
 
-/** Raster style id for ExploreCanvas when layer profile is fishing or backcountry. */
+/** Raster style id for the shared map host when the layer profile is fishing or backcountry. */
 export function rasterBasemapForLayers(layerBasemap: BasemapId, baseMode: MapBaseMode): MapBaseMode | BasemapId {
   if (layerBasemap === 'fishing' || layerBasemap === 'backcountry') return baseMode;
   return layerBasemap;
