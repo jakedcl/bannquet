@@ -5,7 +5,8 @@ import { PhotoGrid } from '@/components/profile/ProfileLists';
 import { PhotoMemberFilter } from '@/components/photos/PhotoMemberFilter';
 import { getViewer } from '@/app/sign-in/actions';
 import { isDatabaseConfigured } from '@/db';
-import { cleanHandle, listGalleryPhotos, listPhotoMembers, parseCursor, type GalleryPhoto } from '@/lib/gallery';
+import { cleanHandle, parseCursor, type GalleryPhoto } from '@/lib/gallery';
+import { listGalleryCached, listPhotoMembersCached } from '@/lib/public-reads';
 import { viewerCanContribute } from '@/lib/membership';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
@@ -31,7 +32,7 @@ export default async function PhotosPage({
     error = 'Postgres is not connected, so photos cannot load.';
   } else {
     try {
-      const [page, people] = await Promise.all([listGalleryPhotos({ handle: who, before }), listPhotoMembers()]);
+      const [page, people] = await Promise.all([listGalleryCached({ handle: who, before }), listPhotoMembersCached()]);
       photos = page.photos;
       next = page.next;
       members = people;

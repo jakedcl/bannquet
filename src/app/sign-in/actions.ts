@@ -20,6 +20,7 @@ import {
 } from '@/lib/auth/members';
 import { clientIp } from '@/lib/auth/client-ip';
 import { PEAKS_TAG } from '@/lib/summits';
+import { bumpMapCache } from '@/lib/posts';
 import {
   deliverPasswordResetEmail,
   sendPasswordResetEmailAtUrl,
@@ -458,6 +459,7 @@ export async function approveMember(
   if (!pending || pending.role !== 'pending') return { error: 'That person is not waiting anymore.' };
   const result = await approvePendingMember(userId, admin.member.role);
   if (!result.error) {
+    bumpMapCache(); // the member list is cached for hours (public-reads.ts)
     revalidatePath('/admin');
     revalidatePath('/', 'layout');
     refresh();

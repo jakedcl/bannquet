@@ -4,7 +4,8 @@ import { Button } from '@/components/hub/Button';
 import { Card } from '@/components/hub/Card';
 import { getViewer } from '@/app/sign-in/actions';
 import { viewerCanContribute } from '@/lib/membership';
-import { listPosts, type PostSummary } from '@/lib/feed-posts';
+import type { PostSummary } from '@/lib/feed-posts';
+import { listPostsCached } from '@/lib/public-reads';
 import { isDatabaseConfigured } from '@/db';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
@@ -37,7 +38,7 @@ export default async function PostsPage() {
     error = 'Postgres is not connected, so posts cannot load.';
   } else {
     try {
-      posts = await listPosts();
+      posts = await listPostsCached();
     } catch (err) {
       error = loadFailed('posts list', err, 'Posts did not load. Try again in a minute.');
     }

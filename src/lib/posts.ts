@@ -477,7 +477,7 @@ export async function addProfilePhotos(
     const id = text(asRows(inserted)[0]?.id);
     if (id) {
       saved.push({ id, url: photo.url, thumbUrl: photo.thumbUrl });
-      if (located) bumpMapCache();
+      bumpMapCache(); // the gallery lists unlocated photos too
       const { autoLinkPhoto } = await import('@/lib/photo-route-links');
       await autoLinkPhoto(id);
     }
