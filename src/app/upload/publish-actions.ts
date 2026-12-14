@@ -5,6 +5,8 @@ import { getViewer } from '@/app/sign-in/actions';
 import { isActivity } from '@/lib/activities';
 import { suggestSummits } from '@/lib/challenges';
 import { packTrack, unpackTrack, type PackedTrack } from '@/lib/gpx';
+import { listChatCatalog } from '@/lib/chat';
+import type { ChatCatalogItem } from '@/lib/chat-view';
 import { APPROVAL_WAIT, canContribute } from '@/lib/membership';
 import { redirectToSignIn } from '@/lib/sign-in-redirect';
 import { addProfilePhotos, addProfileTrack, parseUploadedPhotos } from '@/lib/posts';
@@ -88,4 +90,19 @@ export async function publishProfilePhotos(
   }));
   if (formData.get('inline') === '1') return { created };
   redirect(`/photos/${saved[0].id}`);
+}
+
+/**
+ * Pins, routes and photos a post can attach, read only when a post card is
+ * opened on the upload page (the list is not cached and covers every item).
+ */
+export async function loadAttachCatalog(): Promise<ChatCatalogItem[]> {
+  const viewer = await getViewer();
+  if (!viewer || !canContribute(viewer.role)) return [];
+  try {
+    return await listChatCatalog();
+  } catch (err) {
+    console.error('Attach catalog did not load', err);
+    return [];
+  }
 }
