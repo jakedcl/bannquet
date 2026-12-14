@@ -17,6 +17,8 @@ Built in the 2026 UI revamp (plan: `ui-revamp-plan.md`, weather sources: `weathe
 
 ## Components (src/components/hub)
 
+**Icons:** one set in `src/components/icons/` (24 px grid, 1.75 px round stroke, `currentColor`). `Icon` draws a glyph, `IconBadge` puts it on a beveled tile (green, brown with yellow, yellow, cream), `IconLabel` puts one before a short table label, and `Card` and `DashPanel` take an `icon`. Which page gets which icon: `src/lib/icons/page-icons.ts` (`ListRow`, the menu and the header dropdowns read it, and a test fails if a menu page has none). Draw new glyphs in `glyphs.tsx` in the same style; no icon fonts or icon packages.
+
 `Button`/`buttonClass(kind, size)` (kinds: yellow, green, brown, gray, danger, plain, admin; sizes: sm, md, lg, full, icon), `chipClass`, `Tag`, `Card` (green title bar, `tone="cream"`), `Notice` (empty, error, warn), `PageHero` (`photo` for Home and weather), `HubPage`, `ListRow`, `Switcher`, `Avatar`, `Sheet`.
 
 ## Rules

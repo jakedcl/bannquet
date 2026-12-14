@@ -67,6 +67,7 @@ export function RouteCardView({
   return (
     <CardShell
       card={card}
+      icon="route"
       title={card.title.trim() || track?.name || 'Route'}
       saveLabel="Save route"
       busy={busy}

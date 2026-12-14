@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Icon, type IconName } from '@/components/icons/Icon';
 
 /**
  * The home dashboard's panel family, matching the Live panel (`WeatherTicker`):
@@ -7,11 +8,13 @@ import Link from 'next/link';
  */
 export function DashPanel({
   label,
+  icon,
   href,
   ariaLabel,
   children,
 }: {
   label: string;
+  icon?: IconName;
   href: string;
   ariaLabel: string;
   children: React.ReactNode;
@@ -22,7 +25,10 @@ export function DashPanel({
         href={href}
         className="flex min-h-11 items-center justify-between gap-3 px-3.5 pt-2.5 no-underline transition-colors hover:bg-on-dark/10 active:bg-on-dark/15"
       >
-        <span className="eyebrow text-yellow">{label}</span>
+        <span className="eyebrow flex items-center gap-2 text-yellow">
+          {icon ? <Icon name={icon} className="h-5 w-5 shrink-0" strokeWidth={2} /> : null}
+          {label}
+        </span>
         <span className="caps text-meta text-on-dark" aria-hidden="true">All ›</span>
       </Link>
       {children}

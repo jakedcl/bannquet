@@ -36,7 +36,7 @@ function WeekendRowItem({ row }: { row: WeekendRow }) {
  */
 export function WeekendPanel({ headline, rows }: { headline: MainMountainHeadline; rows: WeekendRow[] }) {
   return (
-    <DashPanel label="This weekend · main mountains" href="/weather" ariaLabel="This weekend on the main mountains">
+    <DashPanel icon="mountain" label="This weekend · main mountains" href="/weather" ariaLabel="This weekend on the main mountains">
       <Link
         href="/weather/alerts"
         className="mx-3.5 flex min-h-11 items-center border-t border-on-dark/20 py-2 text-body font-bold leading-snug text-on-dark no-underline transition-colors hover:bg-on-dark/10 active:bg-on-dark/15"

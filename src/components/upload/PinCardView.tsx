@@ -65,6 +65,7 @@ export function PinCardView({
   return (
     <CardShell
       card={card}
+      icon="pin"
       title={card.title.trim() || 'Pin'}
       saveLabel="Drop pin"
       busy={busy}

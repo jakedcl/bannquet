@@ -62,7 +62,7 @@ export function PostCardView({
   const rest = others(cards, card.key);
 
   return (
-    <CardShell card={card} title={card.title.trim() || 'Post'} saveLabel="Publish post" busy={busy} onSave={onSave} onRemove={onRemove}>
+    <CardShell card={card} icon="post" title={card.title.trim() || 'Post'} saveLabel="Publish post" busy={busy} onSave={onSave} onRemove={onRemove}>
       <Field label="Title">
         <input maxLength={120} value={card.title} onChange={(event) => set({ title: event.target.value })} className="w-full" />
       </Field>

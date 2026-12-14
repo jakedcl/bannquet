@@ -64,7 +64,7 @@ export default async function HomePage() {
         <RiversNowPanel href="/fishing" />
 
         {recent.photos.length > 0 ? (
-          <Card title="Recent photos" action={<Link href="/photos" className="-my-2 inline-flex min-h-11 items-center no-underline">Gallery ›</Link>}>
+          <Card icon="photo" title="Recent photos" action={<Link href="/photos" className="-my-2 inline-flex min-h-11 items-center no-underline">Gallery ›</Link>}>
             <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
               {recent.photos.map((photo) => (
                 <Link key={photo.id} href={`/photos/${photo.id}`} className="panel block aspect-square">
@@ -76,7 +76,7 @@ export default async function HomePage() {
         ) : null}
 
         {recent.posts.length > 0 ? (
-          <Card title="Recent posts" padded={false} action={<Link href="/posts" className="-my-2 inline-flex min-h-11 items-center no-underline">All posts ›</Link>}>
+          <Card icon="post" title="Recent posts" padded={false} action={<Link href="/posts" className="-my-2 inline-flex min-h-11 items-center no-underline">All posts ›</Link>}>
             <ListGroup bare>
               {recent.posts.map((post) => (
                 <ListRow key={post.id} href={`/posts/${post.id}`} title={post.title} subtitle={postByline(post)} />

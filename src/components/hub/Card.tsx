@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ElementType, ReactNode } from 'react';
+import { Icon, type IconName } from '@/components/icons/Icon';
 
 /**
  * A panel: rounded white box with the outset bevel and an optional green
@@ -9,6 +10,7 @@ import type { ElementType, ReactNode } from 'react';
 export function Card({
   as: Tag = 'section',
   title,
+  icon,
   titleHref,
   action,
   className = '',
@@ -21,6 +23,8 @@ export function Card({
 }: {
   as?: ElementType;
   title?: ReactNode;
+  /** A glyph before the title in the green bar. */
+  icon?: IconName;
   titleHref?: string;
   action?: ReactNode;
   className?: string;
@@ -38,6 +42,7 @@ export function Card({
     <Tag className={`panel ${tone === 'cream' ? 'panel-cream' : ''} ${className}`} {...rest}>
       {title ? (
         <header className="panel-bar">
+          {icon ? <Icon name={icon} className="h-5 w-5 shrink-0" strokeWidth={2} /> : null}
           <span className="min-w-0 flex-1 truncate">
             {titleHref ? <Link href={titleHref} className="-my-2 flex min-h-11 items-center truncate">{title}</Link> : title}
           </span>

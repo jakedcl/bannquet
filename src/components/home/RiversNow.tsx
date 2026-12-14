@@ -17,7 +17,7 @@ export function RiversNowPanel({ href = '/fishing' }: { href?: string }) {
   return (
     <Suspense
       fallback={
-        <DashPanel label="Fishing · rivers now" href={href} ariaLabel="Fishing">
+        <DashPanel icon="fish" label="Fishing · rivers now" href={href} ariaLabel="Fishing">
           <p className="animate-pulse px-3.5 pb-3 pt-2 text-caption font-bold uppercase text-on-dark/80">Loading gauges…</p>
         </DashPanel>
       }
@@ -78,7 +78,7 @@ async function FishingPanel({ href }: { href: string }) {
   const gauges = gaugeResult.status === 'fulfilled' ? pickHomeGauges(gaugeResult.value) : [];
 
   return (
-    <DashPanel label="Fishing · rivers now" href={href} ariaLabel="Fishing">
+    <DashPanel icon="fish" label="Fishing · rivers now" href={href} ariaLabel="Fishing">
       {gauges.length === 0 ? (
         <p className="mx-3.5 border-t border-on-dark/20 py-3 text-caption font-bold text-on-dark/80">
           {gaugeResult.status === 'rejected' ? 'USGS river gauges did not answer.' : 'No current river readings.'}

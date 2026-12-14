@@ -5,6 +5,7 @@ import { createPinAction } from '@/app/pins/actions';
 import { createPostAction } from '@/app/posts/actions';
 import { publishProfilePhotos, publishProfileTrack } from '@/app/upload/publish-actions';
 import { Button } from '@/components/hub/Button';
+import { Icon, IconBadge } from '@/components/icons/Icon';
 import { PublicPostNotice } from '@/components/hub/PublicPostNotice';
 import { preparePhoto } from '@/components/posts/prepare-photo';
 import { packFitTrack } from '@/lib/fit';
@@ -359,6 +360,7 @@ export function UploadWorkspace({
           dragging ? 'border-brand bg-brand-soft' : 'border-bevel-dark bg-surface-cream hover:bg-surface'
         }`}
       >
+        <IconBadge name="upload" size="lg" tone={dragging ? 'yellow' : 'green'} />
         <span className="text-lg font-bold">{dragging ? 'Drop to add' : 'Drop photos, GPX or FIT files'}</span>
         <span className="text-sm text-ink-2">or tap to choose. You can also paste a photo.</span>
         <input
@@ -373,9 +375,9 @@ export function UploadWorkspace({
         />
       </label>
       <div className="flex flex-wrap gap-2">
-        <Button kind="gray" onClick={() => add(newCard('pin', crypto.randomUUID()))}>+ Pin</Button>
-        <Button kind="gray" onClick={() => add(newCard('post', crypto.randomUUID()))}>+ Post</Button>
-        <Button kind="gray" onClick={() => add(newCard('route', crypto.randomUUID()))}>+ Route</Button>
+        <Button kind="gray" className="gap-2" onClick={() => add(newCard('pin', crypto.randomUUID()))}><Icon name="pin" className="h-5 w-5" strokeWidth={2} />Add pin</Button>
+        <Button kind="gray" className="gap-2" onClick={() => add(newCard('post', crypto.randomUUID()))}><Icon name="post" className="h-5 w-5" strokeWidth={2} />Add post</Button>
+        <Button kind="gray" className="gap-2" onClick={() => add(newCard('route', crypto.randomUUID()))}><Icon name="route" className="h-5 w-5" strokeWidth={2} />Add route</Button>
       </div>
       {skipped.length > 0 ? (
         <p className="text-sm font-bold text-danger">
