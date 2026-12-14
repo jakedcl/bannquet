@@ -74,7 +74,7 @@ export type MapHost = {
   /** Called by a screen's canvas slot: puts the map into `parent` and returns a function that takes it out. */
   mountCanvas: (parent: HTMLElement) => () => void;
   /** Which layer family the credit line should describe (Backcountry, Fishing, or the plain look). */
-  setCredit: (basemap: BasemapId) => void;
+  setCredit: (basemap: BasemapId, extra?: string | null) => void;
   /**
    * Frames the map for a screen: a view from the link wins; otherwise the first screen shows the Northeast and
    * later screens keep wherever the map already is.
@@ -111,6 +111,7 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
   const styledRef = useRef(false);
   const framedRef = useRef(false);
   const creditRef = useRef<BasemapId>('topo');
+  const creditExtraRef = useRef<string | null>(null);
   const baseModeRef = useRef(baseMode);
   const threeDRef = useRef(threeD);
   const stopCollapseRef = useRef<() => void>(() => {});
@@ -119,7 +120,8 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
     const current = mapRef.current;
     const inner = current?.getContainer().querySelector('.maplibregl-ctrl-attrib-inner');
     if (!current || !inner) return;
-    inner.textContent = mapCreditLine(creditRef.current, current.getCenter(), { terrain3d: threeDRef.current });
+    const line = mapCreditLine(creditRef.current, current.getCenter(), { terrain3d: threeDRef.current });
+    inner.textContent = creditExtraRef.current ? `${line}. ${creditExtraRef.current}` : line;
   }, []);
 
   const runHybridOverlays = useCallback(() => {
@@ -278,8 +280,9 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
   }, [map, ready, threeD, syncAttribution]);
 
   const setCredit = useCallback(
-    (basemap: BasemapId) => {
+    (basemap: BasemapId, extra: string | null = null) => {
       creditRef.current = basemap;
+      creditExtraRef.current = extra;
       syncAttribution();
     },
     [syncAttribution],

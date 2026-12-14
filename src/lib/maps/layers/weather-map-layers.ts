@@ -1,0 +1,325 @@
+import { openMapPopup } from '@/components/map/mount-popup';
+import { weatherAlertPopupModel, weatherPopupModel } from '@/lib/maps/objects/weather-popup';
+import type { MapPopupModel } from '@/lib/maps/popup-model';
+import { RADAR_LOOP, radarFrameTimes, weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
+import { NEUTRAL_PIN_COLOR } from '@/lib/maps/map';
+import {
+  WEATHER_MAP_AVALANCHE_FILL,
+  WEATHER_MAP_AVALANCHE_LINE,
+  WEATHER_MAP_OVERLAY_FILLS,
+  WEATHER_MAP_PIN_COLORS,
+  WEATHER_MAP_STROKE_CLUSTER,
+  WEATHER_MAP_STROKE_LIGHT,
+} from '@/lib/maps/objects/weather-map-paint';
+import { hasMapLocation, pointFromGeometry } from '@/lib/maps/objects/location';
+import { objectMatchesWeatherLegend } from '@/lib/maps/objects/weather-legend';
+import type { MapLegendGroupId, MapObject } from '@/lib/maps/objects/types';
+import type { GeoJSONSource, Map as MlMap, MapLayerMouseEvent, Popup } from 'maplibre-gl';
+import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
+
+/**
+ * The weather map's own layers (points you tap, shaded areas, the background picture), drawn on the shared map
+ * host. `mountWeatherLayers` adds them and returns the function that takes every one of them away again.
+ */
+
+const BACKGROUND_PREFIX = 'wm-background-';
+const CLUSTER_MAX_ZOOM = 12;
+const CLUSTER_RADIUS = 40;
+const SOURCES = ['wm-points', 'wm-avalanche', 'wm-alerts', 'wm-zones', 'wm-spc'];
+const LAYERS = [
+  'wm-cluster', 'wm-point', 'wm-avalanche-fill', 'wm-avalanche-line',
+  'wm-alerts-fill', 'wm-alerts-line', 'wm-zones-fill', 'wm-zones-line', 'wm-spc-fill', 'wm-spc-line',
+];
+
+export type WeatherGeoLayers = Partial<Record<MapLegendGroupId, GeoJSON.FeatureCollection>>;
+
+function featuresForObjects(objects: MapObject[], enabled: ReadonlySet<MapLegendGroupId>): GeoJSON.Feature[] {
+  return objects.flatMap((object) => {
+    if (!objectMatchesWeatherLegend(object, enabled)) return [];
+    if (!hasMapLocation(object)) return [];
+    const pt = pointFromGeometry(object.geometry);
+    if (!pt) return [];
+    return [{
+      type: 'Feature' as const,
+      id: `${object.type}:${object.id}`,
+      geometry: { type: 'Point' as const, coordinates: [pt.lng, pt.lat] },
+      properties: {
+        id: object.id,
+        type: object.type,
+        name: object.name,
+        href: object.link,
+        detail: object.status ?? '',
+        source: object.source,
+        color: WEATHER_MAP_PIN_COLORS[object.type] ?? NEUTRAL_PIN_COLOR,
+      },
+    }];
+  });
+}
+
+function polygonCollection(objects: MapObject[], enabled: ReadonlySet<MapLegendGroupId>, type: string): GeoJSON.FeatureCollection {
+  const features = objects.flatMap((object) => {
+    if (object.type !== type || !objectMatchesWeatherLegend(object, enabled)) return [];
+    if (object.geometry.kind !== 'polygon') return [];
+    return [{
+      type: 'Feature' as const,
+      properties: { id: object.id, name: object.name, href: object.link, source: object.source },
+      geometry: { type: 'Polygon' as const, coordinates: object.geometry.coordinates },
+    }];
+  });
+  return { type: 'FeatureCollection', features };
+}
+
+export function mountWeatherLayers(map: MlMap): () => void {
+  const before = exploreMemberOverlayBeforeId(map);
+  const addLayer = (layer: Parameters<MlMap['addLayer']>[0]) => map.addLayer(layer, before);
+  let popup: Popup | null = null;
+  const handlers: Array<() => void> = [];
+  const on = (type: 'click' | 'mouseenter' | 'mouseleave', layer: string, listener: (event: MapLayerMouseEvent) => void) => {
+    map.on(type, layer, listener);
+    handlers.push(() => map.off(type, layer, listener));
+  };
+
+  map.addSource('wm-points', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] },
+    cluster: true,
+    clusterRadius: CLUSTER_RADIUS,
+    clusterMaxZoom: CLUSTER_MAX_ZOOM,
+  });
+  addLayer({
+    id: 'wm-cluster',
+    type: 'circle',
+    source: 'wm-points',
+    filter: ['has', 'point_count'],
+    paint: {
+      'circle-color': NEUTRAL_PIN_COLOR,
+      'circle-radius': ['step', ['get', 'point_count'], 14, 25, 18, 80, 22],
+      'circle-stroke-width': 1,
+      'circle-stroke-color': WEATHER_MAP_STROKE_CLUSTER,
+    },
+  });
+  addLayer({
+    id: 'wm-point',
+    type: 'circle',
+    source: 'wm-points',
+    filter: ['!', ['has', 'point_count']],
+    paint: {
+      'circle-color': ['get', 'color'],
+      'circle-radius': 6,
+      'circle-stroke-width': 1,
+      'circle-stroke-color': WEATHER_MAP_STROKE_LIGHT,
+    },
+  });
+  map.addSource('wm-avalanche', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  addLayer({
+    id: 'wm-avalanche-fill',
+    type: 'fill',
+    source: 'wm-avalanche',
+    paint: { 'fill-color': WEATHER_MAP_AVALANCHE_FILL, 'fill-opacity': 0.2 },
+  });
+  addLayer({
+    id: 'wm-avalanche-line',
+    type: 'line',
+    source: 'wm-avalanche',
+    paint: { 'line-color': WEATHER_MAP_AVALANCHE_LINE, 'line-width': 2 },
+  });
+  for (const [id, color] of [
+    ['wm-alerts', WEATHER_MAP_OVERLAY_FILLS.alerts],
+    ['wm-zones', WEATHER_MAP_OVERLAY_FILLS.zones],
+    ['wm-spc', WEATHER_MAP_OVERLAY_FILLS.spc],
+  ] as const) {
+    map.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    addLayer({
+      id: `${id}-fill`,
+      type: 'fill',
+      source: id,
+      paint: { 'fill-color': color, 'fill-opacity': 0.25 },
+    });
+    addLayer({
+      id: `${id}-line`,
+      type: 'line',
+      source: id,
+      paint: { 'line-color': color, 'line-width': 1.5 },
+    });
+  }
+
+  const showModel = (lngLat: { lng: number; lat: number }, model: MapPopupModel) => {
+    popup?.remove();
+    popup = openMapPopup(map, lngLat, model);
+  };
+
+  on('click', 'wm-point', (event) => {
+    const feature = event.features?.[0];
+    if (!feature) return;
+    const props = feature.properties as Record<string, string>;
+    const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
+    showModel(
+      { lng, lat },
+      weatherPopupModel({
+        type: props.type ?? '',
+        name: props.name ?? 'Details',
+        href: props.href ?? null,
+        detail: props.detail || null,
+        source: props.source || null,
+        lat,
+        lng,
+      }),
+    );
+  });
+
+  // Shaded areas open the same popup card. A pin on top of an area wins, so one tap opens one popup.
+  const areaClick = (layer: string, build: (props: Record<string, string | null>, at: { lng: number; lat: number }) => MapPopupModel) => {
+    on('click', layer, (event) => {
+      const feature = event.features?.[0];
+      if (!feature) return;
+      if (map.queryRenderedFeatures(event.point, { layers: ['wm-point', 'wm-cluster'] }).length > 0) return;
+      const at = { lng: event.lngLat.lng, lat: event.lngLat.lat };
+      showModel(at, build((feature.properties ?? {}) as Record<string, string | null>, at));
+    });
+  };
+  areaClick('wm-avalanche-fill', (props, at) =>
+    weatherPopupModel({
+      type: 'weather-avalanche',
+      name: props.name ?? 'Avalanche zone',
+      href: props.href ?? null,
+      detail: null,
+      source: props.source ?? null,
+      ...at,
+    }),
+  );
+  areaClick('wm-alerts-fill', (props, at) =>
+    weatherAlertPopupModel({
+      event: props.event ?? 'Alert',
+      severity: props.severity ?? null,
+      headline: props.headline ?? null,
+      areaDesc: props.areaDesc ?? null,
+      effective: props.effective ?? props.onset ?? null,
+      expires: props.expires ?? props.ends ?? null,
+      ...at,
+    }),
+  );
+  areaClick('wm-zones-fill', (props, at) =>
+    weatherPopupModel({
+      type: 'weather-zone',
+      name: props.zoneId ? `Forecast zone ${props.zoneId}` : 'Forecast zone',
+      href: null,
+      detail: null,
+      source: 'NWS',
+      ...at,
+    }),
+  );
+  areaClick('wm-spc-fill', (props, at) =>
+    weatherPopupModel({
+      type: 'weather-spc',
+      name: props.LABEL2 ?? props.LABEL ?? 'Storm outlook',
+      href: null,
+      detail: null,
+      source: 'SPC',
+      ...at,
+    }),
+  );
+  for (const layer of ['wm-point', 'wm-cluster', 'wm-avalanche-fill', 'wm-alerts-fill', 'wm-zones-fill', 'wm-spc-fill']) {
+    on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
+    on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
+  }
+  on('click', 'wm-cluster', (event) => {
+    const feature = event.features?.[0];
+    const clusterId = feature?.properties?.cluster_id;
+    const source = map.getSource('wm-points') as GeoJSONSource | undefined;
+    if (!source || clusterId == null) return;
+    void source.getClusterExpansionZoom(Number(clusterId)).then((zoom) => {
+      const coords = (feature!.geometry as GeoJSON.Point).coordinates as [number, number];
+      map.easeTo({ center: coords, zoom });
+    });
+  });
+
+  return () => {
+    for (const off of handlers) off();
+    popup?.remove();
+    for (const id of LAYERS) if (map.getLayer(id)) map.removeLayer(id);
+    for (const id of SOURCES) if (map.getSource(id)) map.removeSource(id);
+    map.getCanvas().style.cursor = '';
+  };
+}
+
+/** Puts the objects and the shaded areas the legend has on into the sources. */
+export function setWeatherData(
+  map: MlMap,
+  objects: MapObject[],
+  enabled: ReadonlySet<MapLegendGroupId>,
+  geoLayers: WeatherGeoLayers,
+): void {
+  const points = map.getSource('wm-points') as GeoJSONSource | undefined;
+  if (points) points.setData({ type: 'FeatureCollection', features: featuresForObjects(objects, enabled) });
+  const avy = map.getSource('wm-avalanche') as GeoJSONSource | undefined;
+  if (avy) avy.setData(polygonCollection(objects, enabled, 'weather-avalanche'));
+  const bindGeo = (sourceId: string, key: MapLegendGroupId) => {
+    const source = map.getSource(sourceId) as GeoJSONSource | undefined;
+    if (!source) return;
+    source.setData(enabled.has(key) && geoLayers[key] ? geoLayers[key]! : { type: 'FeatureCollection', features: [] });
+  };
+  bindGeo('wm-alerts', 'alerts');
+  bindGeo('wm-zones', 'forecast-zones');
+  bindGeo('wm-spc', 'spc-outlook');
+}
+
+/**
+ * The one background picture. Radar is a loop of frames (one layer each, only the newest shows until the loop
+ * plays); the rest are a single layer. Returns the function that removes it.
+ */
+export function mountWeatherBackground(map: MlMap, background: string | null): () => void {
+  const spec = weatherRasterTiles(background);
+  if (!spec) return () => {};
+  const times = spec.tilesAtTime ? radarFrameTimes() : [null];
+  const ids = times.map((_, i) => `${BACKGROUND_PREFIX}${i}`);
+  times.forEach((time, i) => {
+    map.addSource(ids[i], {
+      type: 'raster',
+      tiles: time && spec.tilesAtTime ? spec.tilesAtTime(time) : spec.tilesNow ? spec.tilesNow(Date.now()) : spec.tiles,
+      tileSize: spec.tileSize,
+      maxzoom: spec.maxzoom,
+    });
+    // Under the points and shaded areas, above the base map.
+    map.addLayer(
+      {
+        id: ids[i],
+        type: 'raster',
+        source: ids[i],
+        paint: { 'raster-opacity': i === ids.length - 1 ? spec.opacity : 0, 'raster-fade-duration': 0 },
+      },
+      map.getLayer('wm-cluster') ? 'wm-cluster' : exploreMemberOverlayBeforeId(map),
+    );
+  });
+  return () => {
+    for (const id of ids) {
+      if (map.getLayer(id)) map.removeLayer(id);
+      if (map.getSource(id)) map.removeSource(id);
+    }
+  };
+}
+
+/** Plays the radar loop (each frame in turn, then rest on the newest). Returns the function that stops it. */
+export function playWeatherRadarLoop(map: MlMap, background: string | null, loop: boolean): () => void {
+  const spec = weatherRasterTiles(background);
+  if (!spec?.tilesAtTime) return () => {};
+  const count = RADAR_LOOP.frames;
+  const show = (frame: number) => {
+    for (let i = 0; i < count; i += 1) {
+      const id = `${BACKGROUND_PREFIX}${i}`;
+      if (map.getLayer(id)) map.setPaintProperty(id, 'raster-opacity', i === frame ? spec.opacity : 0);
+    }
+  };
+  if (!loop) {
+    show(count - 1);
+    return () => {};
+  }
+  let frame = 0;
+  const timer = setInterval(() => {
+    show(frame);
+    frame = (frame + 1) % count;
+  }, 600);
+  return () => {
+    clearInterval(timer);
+    show(count - 1);
+  };
+}
