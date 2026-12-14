@@ -14,17 +14,15 @@ import {
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   MAP_LOADING_BACKGROUND,
-  OPENFREEMAP_STYLE_URL,
   TERRAIN_ATTRIBUTION,
   ESRI_WORLD_IMAGERY_MAX_ZOOM,
-  ESRI_WORLD_IMAGERY_TILES,
   mapCreditLine,
   type BasemapId,
 } from '@/lib/maps/map';
 import { rasterBasemapForLayers, type MapBaseMode } from '@/lib/maps/map-base-mode';
 import { scheduleCompactAttributionCollapse } from '@/lib/maps/overlay-layout';
 import { fitNortheastHomeView, jumpToMapView } from '@/lib/maps/map-view';
-import { ensureContourDem } from '@/lib/maps/map-contour';
+import { loadBasemapStyle } from '@/lib/maps/map-basemap-style';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
@@ -36,10 +34,6 @@ import { syncFishingMapLayer } from '@/lib/maps/layers/fishing';
 import { applyHybridTopoOverlays } from '@/lib/maps/map-hybrid-client';
 import {
   applyBasemapOnMap,
-  hybridBasemapWithoutLabels,
-  styleForBasemap,
-  topoRasterOnlyStyle,
-  usgsRasterOnlyStyle,
 } from '@/lib/maps/map-style';
 import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 import {
@@ -165,30 +159,11 @@ const libertyStyleCache = new Map<BasemapId, StyleSpecification>();
 
 const terrainTileUrl = () => `${window.location.origin}/api/terrain/{z}/{x}/{y}`;
 
-/** Fetches OpenFreeMap once, then composes Satellite / Topo / Hybrid. */
-function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> {
-  const terrainTiles = terrainTileUrl();
-  const next = fetch(OPENFREEMAP_STYLE_URL)
-    .then((response) => {
-      if (!response.ok) throw new Error(`OpenFreeMap ${response.status}`);
-      return response.json() as Promise<StyleSpecification>;
-    })
-    .then((raw) => {
-      libertyStyleCache.set(basemap, raw);
-      const sharedDem =
-        basemap === 'hybrid' ? ensureContourDem(terrainTiles).sharedDemProtocolUrl : undefined;
-      return styleForBasemap(raw as never, basemap, terrainTiles, sharedDem) as unknown as StyleSpecification;
-    })
-    .catch(() => {
-      if (basemap === 'hybrid') {
-        const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
-        return hybridBasemapWithoutLabels() as unknown as StyleSpecification;
-      }
-      if (basemap === 'topo' || basemap === 'fishing' || basemap === 'backcountry') return topoRasterOnlyStyle() as unknown as StyleSpecification;
-      if (basemap === 'satellite') return usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as unknown as StyleSpecification;
-      return OPENFREEMAP_STYLE_URL;
-    });
-  return next;
+/** Fetches OpenFreeMap once, then composes Satellite / Topo / Hybrid (shared with every other map). */
+async function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> {
+  const loaded = await loadBasemapStyle(basemap, terrainTileUrl());
+  if (loaded.openFreeMap) libertyStyleCache.set(basemap, loaded.openFreeMap);
+  return loaded.style;
 }
 
 /** How far (pixels) from a tap a line still counts as tapped: a finger is blunter than a mouse. */

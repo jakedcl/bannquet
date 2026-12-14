@@ -10,11 +10,10 @@ import {
   MAP_CENTER,
   NEUTRAL_PIN_COLOR,
   NORTHEAST_VIEW_BOUNDS,
-  OPENFREEMAP_STYLE_URL,
-  ESRI_WORLD_IMAGERY_TILES,
   TERRAIN_ATTRIBUTION,
   type BasemapId,
 } from '@/lib/maps/map';
+import { rasterFallbackStyle } from '@/lib/maps/map-basemap-style';
 import { jumpToMapView } from '@/lib/maps/map-view';
 import {
   WEATHER_MAP_AVALANCHE_FILL,
@@ -24,7 +23,6 @@ import {
   WEATHER_MAP_STROKE_CLUSTER,
   WEATHER_MAP_STROKE_LIGHT,
 } from '@/lib/maps/objects/weather-map-paint';
-import { hybridBasemapWithoutLabels, topoRasterOnlyStyle, usgsRasterOnlyStyle } from '@/lib/maps/map-style';
 import { scheduleCompactAttributionCollapse } from '@/lib/maps/overlay-layout';
 import { hasMapLocation, pointFromGeometry } from '@/lib/maps/objects/location';
 import { objectMatchesWeatherLegend } from '@/lib/maps/objects/weather-legend';
@@ -38,7 +36,6 @@ import {
   type GeoJSONSource,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { StyleSpecification } from 'maplibre-gl';
 
 setWorkerUrl('/maplibre-gl-worker.mjs');
 
@@ -120,13 +117,6 @@ function polygonCollection(objects: MapObject[], enabled: ReadonlySet<MapLegendG
   return { type: 'FeatureCollection', features };
 }
 
-function initialMapStyle(basemap: BasemapId): StyleSpecification | string {
-  if (basemap === 'hybrid') return hybridBasemapWithoutLabels() as unknown as StyleSpecification;
-  if (basemap === 'topo') return topoRasterOnlyStyle() as unknown as StyleSpecification;
-  if (basemap === 'satellite') return usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as unknown as StyleSpecification;
-  return OPENFREEMAP_STYLE_URL;
-}
-
 export function WeatherMapCanvas({
   objects,
   enabled,
@@ -188,7 +178,7 @@ export function WeatherMapCanvas({
       const start = initialViewRef.current;
       map = new MlMap({
         container,
-        style: initialMapStyle(basemap),
+        style: rasterFallbackStyle(basemap),
         center: start ? [start.lng, start.lat] : [MAP_CENTER.lng, MAP_CENTER.lat],
         zoom: start ? start.zoom : 6,
         maxBounds: NORTHEAST_VIEW_BOUNDS,
