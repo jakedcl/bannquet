@@ -68,6 +68,7 @@ const stateByMap = new WeakMap<MlMap, FetchState>();
 function overlayBeforeId(map: MlMap): string | undefined {
   // Draw above community routes so trails and sites stay clickable; pins stay on top.
   return (
+    map.getLayer('host-overlay-top')?.id ??
     map.getLayer('explore-pin-hit')?.id ??
     map.getLayer('explore-pin-dot')?.id ??
     map.getStyle().layers?.find((layer) => layer.id.startsWith('explore-'))?.id
