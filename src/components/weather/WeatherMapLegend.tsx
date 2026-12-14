@@ -124,7 +124,6 @@ export function WeatherMapLegend({
   open,
   onOpenChange,
 }: WeatherMapLegendProps) {
-  const stationsOn = sections.points.some((row) => row.id === 'stations' && row.checked);
   const backgroundId = sections.backgrounds.find((row) => row.checked)?.id ?? null;
   const backgroundTiles = weatherRasterTiles(backgroundId);
 
@@ -140,21 +139,37 @@ export function WeatherMapLegend({
         ) : null
       }
     >
-      <SectionTitle>Points you tap</SectionTitle>
-      <div className="flex flex-col">
-        {sections.points.map((row) => (
+      <section aria-label="Stations" className="flex flex-col">
+        <SectionTitle>Stations</SectionTitle>
+        {sections.stations.map((row) => (
           <div key={row.id}>
-            <ControlRow kind="checkbox" row={row} checked={row.checked} onSelect={() => onTogglePoint(row.id)} />
-            {row.id === 'stations' && stationsOn ? (
-              <div role="group" aria-label="Station types" className="flex flex-col">
-                {sections.stationTypes.map((type) => (
-                  <ControlRow key={type.id} kind="checkbox" row={type} checked={type.checked} indent onSelect={() => onToggleStationType(type.id)} />
-                ))}
-              </div>
+            <ControlRow kind="checkbox" row={row} checked={row.checked} indent={row.id === 'observations'} onSelect={() => onTogglePoint(row.id)} />
+            {row.id === 'stations' && row.checked ? (
+              <details className="group">
+                <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 pl-6 pr-1.5 text-caption text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light">
+                  <span>Weather station types</span>
+                  <span aria-hidden className="text-ink-3 transition-transform group-open:rotate-90">›</span>
+                </summary>
+                <div role="group" aria-label="Weather station types" className="flex flex-col">
+                  {sections.stationTypes.map((type) => (
+                    <ControlRow key={type.id} kind="checkbox" row={type} checked={type.checked} indent onSelect={() => onToggleStationType(type.id)} />
+                  ))}
+                </div>
+              </details>
             ) : null}
           </div>
         ))}
-      </div>
+        <Link href="/map/fishing" className="flex min-h-8 items-center px-1.5 text-caption font-bold text-ink-2 underline underline-offset-2">
+          Rivers and tides on the Fishing map
+        </Link>
+      </section>
+
+      <section aria-label="Places and reports" className="flex flex-col border-t border-hairline">
+        <SectionTitle>Places and reports</SectionTitle>
+        {sections.points.map((row) => (
+          <ControlRow key={row.id} kind="checkbox" row={row} checked={row.checked} onSelect={() => onTogglePoint(row.id)} />
+        ))}
+      </section>
 
       <ChooseOne
         title="Shaded area"

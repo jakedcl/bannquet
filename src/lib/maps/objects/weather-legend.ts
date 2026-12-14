@@ -32,15 +32,15 @@ export function weatherLegendLayerIsLazy(id: MapLegendGroupId): id is WeatherLaz
 const LABELS: Record<WeatherLegendLayerId, string> = {
   places: 'Places',
   forecast: 'Forecast at any point',
-  stations: 'Stations',
+  stations: 'Weather',
   'station:summit': 'Summit',
   'station:mountainside': 'Mountainside',
   'station:road': 'Road',
   'station:airport': 'Airport',
   'station:weather': 'Valley / town',
   'station:observer': 'Volunteer observer',
-  webcams: 'Webcams',
-  snow: 'Snow depth',
+  webcams: 'Cameras',
+  snow: 'Snow',
   avalanche: 'Avalanche zones',
   'avg-guidance': 'Avalanche weather',
   alerts: 'Weather alerts',
@@ -115,7 +115,7 @@ export function weatherLegendGroups(
   toggles.push({
     id: 'observations',
     label: LABELS.observations,
-    count: stationTotal,
+    count: counts.get('observations') ?? 0,
     enabled: enabled.has('observations'),
   });
 

@@ -6,6 +6,7 @@ import {
   WEATHER_POINT_IDS,
   type WeatherBackgroundId,
   type WeatherControls,
+  type WeatherPointId,
   type WeatherStationTypeId,
 } from '@/lib/maps/objects/weather-controls';
 import type { WeatherLegendLayerId } from '@/lib/maps/objects/weather';
@@ -47,7 +48,6 @@ const RASTER_LAYER_IDS = new Set<string>([
   'forecast-zones',
   'spc-outlook',
   'drought',
-  'observations',
   ...WEATHER_IMAGERY_LEGEND.map((row) => row.id),
 ]);
 
@@ -69,6 +69,7 @@ export function weatherMapLegendSwatch(id: MapLegendGroupId): MapLegendSwatch {
   if (id === 'places') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-place'] };
   if (id === 'webcams') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-webcam'] };
   if (id === 'snow') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-snow'] };
+  if (id === 'observations') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-observation'] };
   if (id === 'avalanche') return { kind: 'fill', color: '#9a4a2a', borderColor: '#5c3a1e' };
   if (id === 'avg-guidance') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-avg'] };
   if (id === 'stations' || id.startsWith('station:')) {
@@ -79,10 +80,14 @@ export function weatherMapLegendSwatch(id: MapLegendGroupId): MapLegendSwatch {
 
 export type WeatherLegendRow = MapLegendRowBase<MapLegendSwatch>;
 
+const STATION_POINT_IDS = ['stations', 'observations', 'snow', 'webcams'] as const satisfies readonly WeatherPointId[];
+
 export type WeatherLegendSections = {
-  /** Points you tap, in the order shown. `stations` is one row. */
+  /** Places, reports and forecast points, in the order shown. */
   points: WeatherLegendRow[];
-  /** The six station types; the legend shows them under the stations row while it is on. */
+  /** Weather stations, latest readings, snow stations and cameras. */
+  stations: WeatherLegendRow[];
+  /** Weather station types shown under the Weather row while it is on. */
   stationTypes: WeatherLegendRow[];
   /** The shaded areas to pick one from (the "none" choice is added by the screen). */
   areas: WeatherLegendRow[];
@@ -112,8 +117,10 @@ export function buildWeatherLegendSections(
       loading: loading.has(id),
     };
   };
+  const pointRow = (id: WeatherPointId) => row(id, controls.points.has(id));
   return {
-    points: WEATHER_POINT_IDS.map((id) => row(id, controls.points.has(id))),
+    points: WEATHER_POINT_IDS.filter((id) => !STATION_POINT_IDS.some((stationId) => stationId === id)).map(pointRow),
+    stations: STATION_POINT_IDS.map(pointRow),
     stationTypes: WEATHER_STATION_SUBGROUPS.map((sub) => row(sub.id, controls.stationTypes.has(sub.id as WeatherStationTypeId))),
     areas: WEATHER_AREA_IDS.map((id) => row(id, controls.area === id)),
     backgrounds: WEATHER_BACKGROUND_IDS.map((id) => row(id, controls.background === id)),
