@@ -21,6 +21,11 @@ describe('backcountry source routing', () => {
     assert.ok(!backcountrySourcesForBbox(FRANCONIA_TEST_BBOX).includes('ma'));
   });
 
+  test('does not bundle crew pins into the viewport fetch', () => {
+    assert.ok(backcountrySourcesForBbox(FRANCONIA_TEST_BBOX).includes('nh'));
+    assert.deepEqual(backcountrySourcesForBbox('-80,40,-60,45'), []);
+  });
+
   test('includes VT and pad-us only in overlapping viewports', () => {
     const greens = backcountrySourcesForBbox('-73.05,44.05,-72.75,44.45');
     assert.ok(greens.includes('vt'));

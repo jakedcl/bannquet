@@ -291,6 +291,28 @@ export function fishingPlacePopupModel(
   };
 }
 
+/** A crew put-in pin from the shared pins table. */
+export function fishingCommunityPutInPopupModel(
+  properties: Record<string, string | undefined>,
+  at: FishingPopupPoint,
+): MapPopupModel {
+  const title = (properties.name ?? '').trim() || 'Put-in';
+  const who = properties.who;
+  const href = properties.href;
+  return {
+    title,
+    kindLabel: 'Put-in',
+    photoUrl: properties.thumb ?? null,
+    source: who ? { name: `Added by ${who}`, href: href ?? undefined } : undefined,
+    links: relatedLinks({
+      lat: at.lat,
+      lng: at.lng,
+      radiusM: FISHING_LINK_RADIUS_M,
+      self: href ? { label: 'Pin page', href } : undefined,
+    }),
+  };
+}
+
 /** NY angler parking and the other states' parking features. */
 export function fishingParkingPopupModel(
   properties: Record<string, string | undefined>,

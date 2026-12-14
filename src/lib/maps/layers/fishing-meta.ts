@@ -84,6 +84,7 @@ export const FISHING_LEGEND_ENTRIES: FishingLegendEntry[] = [
   { id: 'boat_launch', label: 'Boat launch', color: BOAT_LAUNCH_COLOR, row: 'access' },
   { id: 'fishing_pier', label: 'Fishing pier', color: FISHING_PIER_COLOR, row: 'access' },
   { id: 'parking', label: 'Fishing parking', color: WATER_PIN_COLOR.parking, row: 'access' },
+  { id: 'community_put_in', label: 'Crew put-in', color: BOAT_LAUNCH_COLOR, row: 'access' },
   { id: 'family_fishing', label: 'Family-friendly fishing', color: FAMILY_FISHING_COLOR, row: 'access' },
   { id: 'fishing_facility', label: 'Fish & wildlife facility', color: FACILITY_COLOR, row: 'access' },
   { id: 'lake_cold', label: 'Coldwater lake', color: LAKE_COLD_COLOR, row: 'lakes', variant: 'fill' },
@@ -137,6 +138,8 @@ const KINDS: { id: FreshwaterKind; radius: number }[] = [
 
 export const FISHING_PARKING_LAYER = 'bannquet-fishing-parking';
 export const FISHING_PARKING_SOURCE = 'bannquet-fishing-parking-src';
+export const FISHING_COMMUNITY_PUTIN_LAYER = 'bannquet-fishing-community-put-in';
+export const FISHING_COMMUNITY_PUTIN_SOURCE = 'bannquet-fishing-community-put-in-src';
 
 export const FISHING_GIS_LINE_KINDS: FishingGisKind[] = [
   'trout_reproduction',
@@ -237,6 +240,7 @@ export const FISHING_GIS_LAYER_IDS = new Set(
 export const FISHING_PLACE_LAYER_IDS = new Set([
   ...KINDS.map((layer) => `bannquet-fishing-${layer.id.toLowerCase()}`),
   FISHING_PARKING_LAYER,
+  FISHING_COMMUNITY_PUTIN_LAYER,
   ...FISHING_GIS_LAYER_IDS,
 ]);
 
@@ -260,4 +264,5 @@ export const FISHING_INTERACTIVE_LAYER_IDS = [
   FISHING_GIS_POINTS_HIT_LAYER,
   ...KINDS.map((k) => layerId(k.id)),
   FISHING_PARKING_LAYER,
+  FISHING_COMMUNITY_PUTIN_LAYER,
 ];

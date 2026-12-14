@@ -10,12 +10,14 @@ import { isBackcountryApiSource, type BackcountryApiSourceId } from '@/lib/backc
 import { loadMaBackcountry } from '@/lib/backcountry/ma';
 import { loadUsfsBackcountry } from '@/lib/backcountry/usfs';
 import { loadVtBackcountry } from '@/lib/backcountry/vt';
+import { loadCommunityBackcountry } from '@/lib/backcountry/community';
+import { backcountrySourceQueryError } from '@/lib/backcountry/source-route-query';
 
 export const dynamic = 'force-dynamic';
 
 type Loader = (opts: { bbox: string; zoom: number }) => ReturnType<typeof loadNyDecBackcountry>;
 
-const LOADERS: Record<BackcountryApiSourceId, Loader> = {
+const LOADERS: Record<Exclude<BackcountryApiSourceId, 'community'>, Loader> = {
   'ny-dec': loadNyDecBackcountry,
   at: loadAtBackcountry,
   usfs: loadUsfsBackcountry,
@@ -25,7 +27,7 @@ const LOADERS: Record<BackcountryApiSourceId, Loader> = {
   ma: loadMaBackcountry,
 };
 
-function cachedLoader(source: BackcountryApiSourceId) {
+function cachedLoader(source: Exclude<BackcountryApiSourceId, 'community'>) {
   return unstable_cache(
     async (bbox: string, zoomBucket: number) => LOADERS[source]({ bbox, zoom: zoomBucket }),
     [`backcountry-${source}`],
@@ -34,8 +36,8 @@ function cachedLoader(source: BackcountryApiSourceId) {
 }
 
 const cacheBySource = Object.fromEntries(
-  (Object.keys(LOADERS) as BackcountryApiSourceId[]).map((source) => [source, cachedLoader(source)]),
-) as Record<BackcountryApiSourceId, ReturnType<typeof cachedLoader>>;
+  (Object.keys(LOADERS) as Exclude<BackcountryApiSourceId, 'community'>[]).map((source) => [source, cachedLoader(source)]),
+) as Record<Exclude<BackcountryApiSourceId, 'community'>, ReturnType<typeof cachedLoader>>;
 
 export async function GET(
   request: Request,
@@ -47,11 +49,25 @@ export async function GET(
   }
 
   const url = new URL(request.url);
-  const bbox = url.searchParams.get('bbox');
-  const zoom = Number(url.searchParams.get('zoom') ?? '0');
-  if (!bbox || !Number.isFinite(zoom)) {
-    return Response.json({ error: 'bbox and zoom are required' }, { status: 400 });
+
+  if (raw === 'community') {
+    try {
+      const data = await loadCommunityBackcountry();
+      return Response.json(data, {
+        headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600' },
+      });
+    } catch (error) {
+      console.error('backcountry community load failed', error);
+      return Response.json({ error: 'Backcountry data did not load' }, { status: 502 });
+    }
   }
+
+  const queryError = backcountrySourceQueryError(raw, url);
+  if (queryError) {
+    return Response.json({ error: queryError }, { status: 400 });
+  }
+  const bbox = url.searchParams.get('bbox')!;
+  const zoom = Number(url.searchParams.get('zoom') ?? '0');
 
   if (!backcountrySourcesForBbox(bbox).includes(raw)) {
     return Response.json(emptyBackcountryLoad(), {

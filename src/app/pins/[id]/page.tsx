@@ -23,7 +23,7 @@ import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
 import { MentionedInPosts } from '@/components/cross-links/MentionedInPosts';
 import { DerivedNearbyCard } from '@/components/cross-links/DerivedNearbyCard';
-import { derivedCatalogLink } from '@/lib/pin-derived-near';
+import { derivedCatalogLink, pinMapHref } from '@/lib/pin-derived-near';
 
 export const dynamic = 'force-dynamic';
 
@@ -123,7 +123,7 @@ export default async function PinPage({
             </div>
           ) : null}
           <div>
-            <Button href={`/map/community?pin=${pin.id}`} kind="brown">Open on the map</Button>
+            <Button href={pinMapHref({ id: pin.id, kind: pin.kind, lat: pin.lat, lng: pin.lng })} kind="brown">Open on the map</Button>
           </div>
         </Card>
         {nearby ? <DerivedNearbyCard link={nearby} /> : null}
@@ -136,11 +136,11 @@ export default async function PinPage({
           />
         </div>
         <PageMapPreview
-          mapId="community"
+          mapId={pin.kind === 'put_in' ? 'fishing' : 'backcountry'}
+          href={pinMapHref({ id: pin.id, kind: pin.kind, lat: pin.lat, lng: pin.lng })}
           lat={pin.lat}
           lng={pin.lng}
           label={pin.title}
-          selection={{ kind: 'pin', id: pin.id }}
           pins={marksFromMapData(data).pins}
           lines={marksFromMapData(data).lines}
         />

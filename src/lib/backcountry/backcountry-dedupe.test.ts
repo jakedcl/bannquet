@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
   backcountryDedupeKindsMatch,
+  communityPointsOnOwnLayer,
   dedupeBackcountryPointFeatures,
   distanceMeters,
   mergeBackcountryLoads,
@@ -43,6 +44,32 @@ describe('backcountry point dedupe', () => {
     assert.equal(out[0]?.properties?.source, 'at');
   });
 
+  test('keeps official feature but copies member attribution from community pin', () => {
+    const base = { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [-73.5, 44.2] } };
+    const community = {
+      ...base,
+      properties: {
+        kind: 'trailhead',
+        source: 'community',
+        name: 'Crew trailhead',
+        state: 'NY',
+        href: '/pins/abc',
+        objectId: 'abc',
+        communityPinId: 'abc',
+        communityWho: 'Jake',
+      },
+    };
+    const nh = {
+      ...base,
+      properties: { kind: 'trailhead', source: 'nh', name: 'Official lot', state: 'NY', href: '', objectId: '2' },
+    };
+    const out = dedupeBackcountryPointFeatures([community, nh]);
+    assert.equal(out.length, 1);
+    assert.equal(out[0]?.properties?.source, 'nh');
+    assert.equal(out[0]?.properties?.communityWho, 'Jake');
+    assert.equal(out[0]?.properties?.communityPinId, 'abc');
+  });
+
   test('keeps NH over AT at same site', () => {
     const base = { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [-72.6, 44.0] } };
     const at = {
@@ -61,6 +88,25 @@ describe('backcountry point dedupe', () => {
   test('distance helper is under 50m for tiny offsets', () => {
     const d = distanceMeters([-71.5, 44.2], [-71.5003, 44.2]);
     assert.ok(d < 50);
+  });
+
+  test('hides crew pins on the community layer when an official point shares the site', () => {
+    const base = { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [-72.6, 44.0] } };
+    const community = {
+      ...base,
+      properties: { kind: 'campsite', source: 'community', name: 'Crew camp', objectId: 'c1' },
+    };
+    const nh = {
+      ...base,
+      properties: { kind: 'campsite', source: 'nh', name: 'DEC camp', objectId: 'n1' },
+    };
+    const visible = communityPointsOnOwnLayer([community], [nh]);
+    assert.equal(visible.length, 0);
+    const far = communityPointsOnOwnLayer([community], [{
+      ...nh,
+      geometry: { type: 'Point', coordinates: [-73, 45] },
+    }]);
+    assert.equal(far.length, 1);
   });
 });
 

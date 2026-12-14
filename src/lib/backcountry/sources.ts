@@ -6,6 +6,7 @@ export const BACKCOUNTRY_API_SOURCES = [
   'ma',
   'at',
   'usfs',
+  'community',
 ] as const;
 export type BackcountryApiSourceId = (typeof BACKCOUNTRY_API_SOURCES)[number];
 

@@ -21,6 +21,7 @@ export const BACKCOUNTRY_KIND_LABELS: Record<string, string> = {
   trailhead: 'Trailhead',
   parking: 'Parking',
   vista: 'Scenic vista',
+  water_source: 'Water source',
   park_boundary: 'Park boundary',
   public_land: 'Public land',
 };
@@ -74,16 +75,46 @@ export function backcountryPopupTitle(properties: Record<string, string | undefi
  * The shared popup for a backcountry feature: its kind, state, the official source as the credit, and links to the
  * nearest mountain forecast and the nearest list peak. Nothing here reads the database.
  */
+function memberPinCredit(properties: Record<string, string | undefined>): {
+  photoUrl?: string | null;
+  source?: MapPopupModel['source'];
+  selfHref?: string;
+} {
+  const pinId = properties.communityPinId ?? (properties.source === 'community' ? properties.objectId : undefined);
+  const who = properties.communityWho;
+  if (!pinId && !who) return {};
+  const selfHref = properties.communityHref ?? (pinId ? `/pins/${pinId}` : undefined);
+  return {
+    photoUrl: properties.communityThumb ?? null,
+    source: who ? { name: `Added by ${who}`, href: selfHref } : undefined,
+    selfHref,
+  };
+}
+
 export function backcountryPopupModel({ properties, lng, lat }: BackcountryPopupInput): MapPopupModel {
   const source = properties.source ?? '';
   const state = (properties.state ?? '').trim();
   const href = properties.href || (source ? SOURCE_INFO_HREF[source] : '') || undefined;
   const sourceName = SOURCE_NAMES[source] ?? (source || undefined);
+  const member = memberPinCredit(properties);
+  const officialCredit =
+    source && source !== 'community' && (sourceName || href)
+      ? { name: sourceName ?? 'Official source', href }
+      : undefined;
+  const pinId = properties.communityPinId ?? (properties.source === 'community' ? properties.objectId : undefined);
+  const self = member.selfHref ?? (pinId ? `/pins/${pinId}` : undefined);
+  const details = [...(state ? [state] : [])];
+  if (officialCredit && member.source) details.push(member.source.name);
   return {
     title: backcountryPopupTitle(properties),
     kindLabel: properties.kind ? (BACKCOUNTRY_KIND_LABELS[properties.kind] ?? properties.kind) : 'Feature',
-    details: state ? [state] : [],
-    source: sourceName || href ? { name: sourceName ?? 'Official source', href } : undefined,
-    links: relatedLinks({ lat, lng }),
+    details,
+    photoUrl: member.photoUrl,
+    source: officialCredit ?? member.source,
+    links: relatedLinks({
+      lat,
+      lng,
+      self: self ? { label: 'Pin page', href: self } : undefined,
+    }),
   };
 }

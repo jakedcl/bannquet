@@ -1,6 +1,4 @@
 import type { Map as MlMap } from 'maplibre-gl';
-import { mapPinCircleLayout } from '@/lib/maps/map-pin-style';
-import { mapPinDotCirclePaint, mapPinDotHitPaint } from '@/lib/maps/map-pin-dot';
 import {
   exploreRouteCasingWidth,
   exploreRouteHitWidth,
@@ -9,36 +7,9 @@ import {
 import { addCommunityPhotoLayers } from '@/lib/maps/layers/community-photo-layers';
 import type { MapFeatureCollection } from '@/lib/posts';
 
-/** The community map's route lines and pins as MapLibre layers (ids are `explore-*`). */
+/** The community map's route lines and photo symbols as MapLibre layers (ids are `explore-*`). */
 
 export const ROUTES = 'explore-routes';
-export const PINS = 'explore-pins';
-export const PIN_HIT = 'explore-pin-hit';
-export const PIN_DOT = 'explore-pin-dot';
-
-function addPinLayers(map: MlMap) {
-  if (map.getSource(PINS)) return;
-  map.addSource(PINS, {
-    type: 'geojson',
-    data: { type: 'FeatureCollection', features: [] },
-    promoteId: 'id',
-  });
-  map.addLayer({
-    id: PIN_HIT,
-    type: 'circle',
-    source: PINS,
-    layout: mapPinCircleLayout('sortKey'),
-    paint: mapPinDotHitPaint(),
-  });
-  map.addLayer({
-    id: PIN_DOT,
-    type: 'circle',
-    source: PINS,
-    layout: mapPinCircleLayout('sortKey'),
-    paint: mapPinDotCirclePaint(true),
-  });
-  addCommunityPhotoLayers(map);
-}
 
 export function addCommunityLayers(map: MlMap, lines: MapFeatureCollection) {
   if (!map.getSource(ROUTES)) {
@@ -76,7 +47,7 @@ export function addCommunityLayers(map: MlMap, lines: MapFeatureCollection) {
       'line-width': exploreRouteLineWidth(),
     },
   });
-  addPinLayers(map);
+  addCommunityPhotoLayers(map);
 }
 
 export { COMMUNITY_PHOTO_LAYERS } from '@/lib/maps/layers/community-photo-layers';

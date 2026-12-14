@@ -42,7 +42,7 @@ export default async function CommunityPage() {
             <ListRow href="/pins" title="Pins" subtitle="Trailheads, camps, views and other spots" />
             <ListRow href="/routes" title="Routes" subtitle="Tracks members have shared" />
             <ListRow href="/peaks" title="Peaks" subtitle="Peak lists and your progress on them" />
-            <ListRow href="/map/community" title="Community map" subtitle="Pins, routes, photos and posts on one map" />
+            <ListRow href="/map/community" title="Community map" subtitle="Routes, photos and posts on one map" />
           </ListGroup>
         </Card>
       </div>

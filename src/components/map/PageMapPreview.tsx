@@ -17,6 +17,7 @@ const MAP_LABEL: Record<PagePreviewMapId, string> = {
   community: 'Community',
   weather: 'Weather',
   fishing: 'Fishing',
+  backcountry: 'Backcountry',
 };
 
 /**

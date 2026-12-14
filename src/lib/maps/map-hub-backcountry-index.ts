@@ -11,13 +11,14 @@ import { loadNyDecBackcountry } from '@/lib/backcountry/ny-dec';
 import { loadPadUsBackcountry } from '@/lib/backcountry/pad-us';
 import { loadUsfsBackcountry } from '@/lib/backcountry/usfs';
 import { loadVtBackcountry } from '@/lib/backcountry/vt';
+import { loadCommunityBackcountry } from '@/lib/backcountry/community';
 import { mapOpenHref, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
 
 /** Northeast overview used to seed hub search with named backcountry features. */
 export const BACKCOUNTRY_HUB_SEARCH_BBOX = '-74.8,42.0,-70.5,45.5';
 
 const LOADERS: Record<
-  BackcountryApiSourceId,
+  Exclude<BackcountryApiSourceId, 'community'>,
   (opts: { bbox: string; zoom: number }) => ReturnType<typeof loadNyDecBackcountry>
 > = {
   'ny-dec': loadNyDecBackcountry,
@@ -98,7 +99,10 @@ export function backcountryFeaturesToHubItems(
       title: name,
       subtitle: props.state ? `${props.kind.replace(/_/g, ' ')} · ${props.state}` : props.kind.replace(/_/g, ' '),
       href,
-      mapHref: mapOpenHref('backcountry', coords.lat, coords.lng),
+      mapHref:
+        props.source === 'community' && props.communityPinId
+          ? `/map/backcountry?pin=${encodeURIComponent(props.communityPinId)}&lat=${coords.lat}&lng=${coords.lng}&zoom=13`
+          : mapOpenHref('backcountry', coords.lat, coords.lng),
       search: haystack(name, props.kind, props.state, props.source, 'backcountry'),
     });
   }
@@ -110,8 +114,9 @@ export async function loadBackcountryHubSearchItems(): Promise<MapHubSearchItem[
   const bbox = BACKCOUNTRY_HUB_SEARCH_BBOX;
   const zoom = 8;
   const sources = backcountrySourcesForBbox(bbox);
-  const loaded = await Promise.all(
-    sources.map(async (source) => {
+  const [communityBody, ...gisBodies] = await Promise.all([
+    loadCommunityBackcountry().catch(() => emptyBackcountryLoad()),
+    ...sources.map(async (source) => {
       if (!isBackcountryApiSource(source)) {
         return { source, body: emptyBackcountryLoad() };
       }
@@ -122,7 +127,8 @@ export async function loadBackcountryHubSearchItems(): Promise<MapHubSearchItem[
         return { source, body: emptyBackcountryLoad() };
       }
     }),
-  );
+  ]);
+  const loaded = [{ source: 'community' as const, body: communityBody }, ...gisBodies];
   const split = mergeBackcountryLoads(loaded);
   const features = [
     ...split.trails,

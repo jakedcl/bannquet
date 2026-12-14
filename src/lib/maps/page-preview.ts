@@ -6,8 +6,8 @@ import { pointFromGeometry } from '@/lib/maps/objects/location';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import type { MapData } from '@/lib/posts';
 
-/** Maps a page preview may open. Never backcountry. */
-export type PagePreviewMapId = 'community' | 'weather' | 'fishing';
+/** Maps a page preview may open on the full map host. */
+export type PagePreviewMapId = 'community' | 'weather' | 'fishing' | 'backcountry';
 
 export type PagePreviewSelection = { kind: 'pin' | 'photo' | 'track' | 'post'; id: string };
 
@@ -19,6 +19,7 @@ export const PAGE_PREVIEW_ZOOM: Record<PagePreviewMapId, number> = {
   community: PLACE_DEEP_LINK_ZOOM,
   weather: PLACE_DEEP_LINK_ZOOM,
   fishing: PLACE_DEEP_LINK_ZOOM,
+  backcountry: PLACE_DEEP_LINK_ZOOM,
 };
 
 export const PAGE_PREVIEW_WIDTH = 176;

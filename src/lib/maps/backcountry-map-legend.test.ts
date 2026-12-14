@@ -79,7 +79,7 @@ test('every old legend row id is covered by a current row, and the two trail row
   const rowIds = new Set(rows.map((row) => row.id));
   assert.deepEqual(
     Object.keys(BACKCOUNTRY_LEGACY_LEGEND_IDS).sort(),
-    ['at_trail', 'campsite', 'firetower', 'hut', 'parking', 'public_land', 'shelter', 'trail', 'trailhead', 'vista'],
+    ['at_trail', 'campsite', 'firetower', 'hut', 'parking', 'public_land', 'shelter', 'trail', 'trailhead', 'vista', 'water_source'],
   );
   for (const [oldId, newId] of Object.entries(BACKCOUNTRY_LEGACY_LEGEND_IDS)) {
     assert.ok(rowIds.has(newId), `${oldId} -> ${newId} must be a row`);
@@ -89,7 +89,7 @@ test('every old legend row id is covered by a current row, and the two trail row
   // Every current row is reached by some old id (the only new id is the merged one).
   const covered = new Set(Object.values(BACKCOUNTRY_LEGACY_LEGEND_IDS));
   for (const id of rowIds) assert.ok(covered.has(id), `${id} is a row nobody maps to`);
-  assert.equal(rows.length, 9);
+  assert.equal(rows.length, 10);
 });
 
 test('saved state with either old trail row on turns Trails on; both off leaves it off', () => {

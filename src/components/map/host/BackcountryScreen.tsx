@@ -16,7 +16,7 @@ import {
   toggleBackcountryLegend,
 } from '@/lib/maps/layers/backcountry-legend-controls';
 import { BACKCOUNTRY_POINT_MIN_ZOOM, BACKCOUNTRY_ZOOM_HINT_TRAILS } from '@/lib/maps/layers/backcountry-meta';
-import { syncBackcountryMapLayer } from '@/lib/maps/layers/backcountry';
+import { syncBackcountryMapLayer, tryOpenBackcountryPinPopup } from '@/lib/maps/layers/backcountry';
 import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
 import { isMapBaseMode, type MapBaseMode } from '@/lib/maps/map-base-mode';
 import { BACKCOUNTRY_MAP_SEARCH_GROUPS, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
@@ -108,6 +108,20 @@ export function BackcountryScreen({
     if (!map) return;
     return () => syncBackcountryMapLayer(map, false, window.location.origin);
   }, [map]);
+
+  useEffect(() => {
+    if (!map || !ready) return;
+    const params = new URLSearchParams(window.location.search);
+    const pin = params.get('pin');
+    if (!pin) return;
+    const timer = window.setTimeout(() => {
+      if (!tryOpenBackcountryPinPopup(map, pin)) return;
+      params.delete('pin');
+      const query = params.toString();
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [map, ready, counts]);
 
   // Zoom drives the "zoom in" notices.
   useEffect(() => {

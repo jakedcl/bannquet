@@ -21,17 +21,17 @@ describe('backcountry map layer meta', () => {
     assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-at-trail'));
     assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-public-land'));
     assert.ok(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.includes('bannquet-backcountry-points'));
-    assert.equal(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.length, 5);
+    assert.equal(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.length, 7);
   });
 
-  test('legend has one Trails row, public land and the seven site types', () => {
-    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.length, 9);
+  test('legend has one Trails row, public land and the eight site types', () => {
+    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.length, 10);
     assert.deepEqual(
       BACKCOUNTRY_LEGEND_ENTRIES.map((e) => e.id),
-      ['trails', 'public_land', 'shelter', 'hut', 'campsite', 'firetower', 'trailhead', 'parking', 'vista'],
+      ['trails', 'public_land', 'shelter', 'hut', 'campsite', 'firetower', 'trailhead', 'parking', 'vista', 'water_source'],
     );
     assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.find((e) => e.id === 'trails')?.label, 'Trails');
-    assert.equal(BACKCOUNTRY_POINT_KINDS.length, 7);
+    assert.equal(BACKCOUNTRY_POINT_KINDS.length, 8);
   });
 
   test('the Trails row shows and hides both the hiking trail and Appalachian Trail layers', () => {
@@ -49,6 +49,16 @@ describe('backcountry map layer meta', () => {
     assert.equal(counts.at_trail, undefined);
   });
 
+  test('crew pin totals from the community load add to GIS viewport counts', () => {
+    const counts = backcountryLegendCountsFromLoad(
+      { shelter: 3, campsite: 9, trailhead: 3 },
+      { campsite: 110, trailhead: 4 },
+    );
+    assert.equal(counts.campsite, 119);
+    assert.equal(counts.trailhead, 7);
+    assert.equal(counts.shelter, 3);
+  });
+
   test('each site type turns on and off on its own', () => {
     let enabled = defaultBackcountryLegendEnabled();
     assert.deepEqual([...backcountrySiteKindsOn(enabled)].sort(), [...BACKCOUNTRY_POINT_KINDS].sort());
@@ -56,7 +66,7 @@ describe('backcountry map layer meta', () => {
     const kinds = backcountrySiteKindsOn(enabled);
     assert.equal(kinds.has('parking'), false);
     assert.equal(kinds.has('trailhead'), true);
-    assert.equal(kinds.size, 6);
+    assert.equal(kinds.size, BACKCOUNTRY_POINT_KINDS.length - 1);
   });
 });
 

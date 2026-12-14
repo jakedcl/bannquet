@@ -39,7 +39,7 @@ const sample: MapHubSearchItem[] = [
     title: 'Lean-to night',
     subtitle: 'Jake',
     href: '/pins/abc',
-    mapHref: '/map/community?pin=abc',
+    mapHref: '/map/backcountry?pin=abc&lat=44&lng=-74&zoom=13',
     search: 'lean-to night jake pin',
   },
   {
