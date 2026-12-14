@@ -2,6 +2,7 @@ import { MapHubFind } from '@/components/map/MapHubFind';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PageHero } from '@/components/hub/PageHero';
 import { Button } from '@/components/hub/Button';
+import { MapTypeSwitcher } from '@/components/map/MapTypeSwitcher';
 import { MAP_TYPES } from '@/lib/maps/map-types';
 
 export const metadata = { title: 'Map' };
@@ -14,6 +15,9 @@ export default function MapHubPage() {
         subtitle="Pick a map — community posts and tracks, live weather, fishing layers, or backcountry trails."
       />
       <MapHubFind />
+      <div className="mx-auto max-w-3xl px-4 pt-2">
+        <MapTypeSwitcher />
+      </div>
       <nav
         aria-label="Choose a map"
         className="mx-auto grid max-w-3xl gap-3 px-4 pb-12 pt-2 sm:grid-cols-2"

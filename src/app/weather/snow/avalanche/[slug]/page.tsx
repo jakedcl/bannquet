@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
+import { SnowSectionNav } from '@/components/weather/SnowSectionNav';
 import { PageHero } from '@/components/hub/PageHero';
 import { Card } from '@/components/hub/Card';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
@@ -27,6 +28,7 @@ export default async function AvalancheAvgPointPage({ params }: { params: Promis
     <PageWrapper>
       <PageHero eyebrow={`Avalanche weather guidance · NWS ${point.office}`} title={point.title} />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
+        <SnowSectionNav section="avalanche" />
         {point.elevationNote ? <p className="text-meta text-ink-2">{point.elevationNote}</p> : null}
         {point.nearbyLabel ? <p className="text-meta text-ink-2">{point.nearbyLabel}</p> : null}
         {binding && placeHref ? (

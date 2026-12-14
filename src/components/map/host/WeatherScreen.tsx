@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HostedMap } from '@/components/map/host/HostedMap';
 import { useMapHost } from '@/components/map/host/MapHostProvider';
 import { MapLayersButton, MapLayersPanelCard } from '@/components/map/MapLayersPanel';
+import { MapTypeSwitcher } from '@/components/map/MapTypeSwitcher';
 import { MapOverlayLayout } from '@/components/map/MapOverlayLayout';
 import { MapSheet } from '@/components/map/MapSheet';
 import { MapThreeDButton, MapZoomControls } from '@/components/map/MapZoomControls';
@@ -249,6 +250,7 @@ export function WeatherScreen({
         <MapOverlayLayout
           phone={!isDesktop}
           map={mapNode}
+          notices={mapFailed ? null : <MapTypeSwitcher />}
           controls={
             mapFailed ? null : (
               <>

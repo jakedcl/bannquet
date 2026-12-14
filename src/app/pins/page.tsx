@@ -2,6 +2,7 @@ import PageWrapper from '@/components/ui/PageWrapper';
 import { PinsTable } from '@/components/pins/PinsTable';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
+import { PinsSectionNav } from '@/components/community/PinsSectionNav';
 import { HubPage } from '@/components/hub/Page';
 import { isDatabaseConfigured } from '@/db';
 import { listCommunityPins } from '@/lib/community-lists';
@@ -27,6 +28,7 @@ export default async function PinsPage() {
   return (
     <PageWrapper>
       <HubPage title="Pins" width="5xl">
+        <PinsSectionNav section="pins" />
         {error ? <Notice tone="error">{error}</Notice> : null}
         <Card>
           {error ? null : rows.length === 0 ? (

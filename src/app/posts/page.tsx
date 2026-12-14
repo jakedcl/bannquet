@@ -8,6 +8,7 @@ import type { PostSummary } from '@/lib/feed-posts';
 import { listPostsCached } from '@/lib/public-reads';
 import { isDatabaseConfigured } from '@/db';
 import { loadFailed } from '@/lib/load-error';
+import { PostsSectionNav } from '@/components/community/PostsSectionNav';
 import { HubPage } from '@/components/hub/Page';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { APPROVAL_WAIT } from '@/lib/membership';
@@ -49,6 +50,7 @@ export default async function PostsPage() {
   return (
     <PageWrapper>
       <HubPage title="Posts" width="3xl" trailing={canAdd ? <Button href="/upload?kind=post" kind="yellow">+ New post</Button> : null}>
+        <PostsSectionNav section="posts" />
         {waiting ? <p className="t-body font-bold">{APPROVAL_WAIT}</p> : null}
         {!viewer ? <p className="t-body"><Link href="/sign-in" className="underline">Sign in</Link> to read member posts.</p> : null}
         {error ? <p className="t-body font-bold">{error}</p> : posts.length === 0 ? <p className="t-body">No posts yet.</p> : (

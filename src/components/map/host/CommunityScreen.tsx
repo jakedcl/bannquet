@@ -19,6 +19,7 @@ import { saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
 import { isMapBaseMode } from '@/lib/maps/map-base-mode';
 import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overlay-layout';
 import { MapLayersButton, MapLayersPanelCard } from '../MapLayersPanel';
+import { MapTypeSwitcher } from '@/components/map/MapTypeSwitcher';
 import { MapNotice, MapOverlayLayout } from '../MapOverlayLayout';
 import { MapThreeDButton, MapZoomControls } from '../MapZoomControls';
 import { useMapChrome } from '../useMapChrome';
@@ -325,6 +326,7 @@ export function CommunityScreen({
   const phone = !isDesktop;
   const notices = mapFailed ? null : (
     <>
+      <MapTypeSwitcher />
       {total === 0 ? <MapNotice>Nothing on the map yet.</MapNotice> : null}
       {total > 0 && items.length === 0 ? <MapNotice>Nothing matches your filters.</MapNotice> : null}
       {hint ? (

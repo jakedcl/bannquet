@@ -9,6 +9,7 @@ import { cleanHandle, parseCursor, type GalleryPhoto } from '@/lib/gallery';
 import { listGalleryCached, listPhotoMembersCached } from '@/lib/public-reads';
 import { viewerCanContribute } from '@/lib/membership';
 import { loadFailed } from '@/lib/load-error';
+import { PostsSectionNav } from '@/components/community/PostsSectionNav';
 import { HubPage } from '@/components/hub/Page';
 
 export const metadata = { title: 'Photos' };
@@ -49,6 +50,7 @@ export default async function PhotosPage({
   return (
     <PageWrapper>
       <HubPage title="Photos" width="5xl" trailing={canAdd ? <Button href="/upload?kind=photo" kind="yellow">+ Add photos</Button> : null}>
+        <PostsSectionNav section="photos" />
         <Card>
           {error ? <p className="text-sm font-bold">{error}</p> : (
             <div className="space-y-4">

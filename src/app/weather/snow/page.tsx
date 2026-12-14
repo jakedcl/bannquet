@@ -1,5 +1,6 @@
 import { OFFICE_DROPDOWN_LABELS, type ErhWfo } from '@/lib/mountain-weather/official-maps/wfo';
 import PageWrapper from '@/components/ui/PageWrapper';
+import { SnowSectionNav } from '@/components/weather/SnowSectionNav';
 import { PageHero } from '@/components/hub/PageHero';
 import { Card } from '@/components/hub/Card';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
@@ -36,6 +37,7 @@ export default async function MountainSnowHubPage() {
     <PageWrapper>
       <PageHero eyebrow="Weather" title="Snow" subtitle="Regional snow maps and guidance, and the avalanche centers." />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
+        <SnowSectionNav section="snow" />
         <Card padded={false}>
           <ListGroup bare>
             <ListRow href="/weather/snow/avalanche" title="Avalanche" subtitle="Avalanche center forecasts and avalanche weather" />

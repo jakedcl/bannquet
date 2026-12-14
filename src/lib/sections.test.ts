@@ -174,7 +174,7 @@ test('community nav has no separate top-level Peaks row', () => {
   assert.equal(MENU_SECTIONS.some((section) => section.href === '/peaks'), false);
   const community = MENU_SECTIONS.find((section) => section.href === '/community');
   assert.deepEqual(community?.links.map((link) => link.label), [
-    'Posts', 'Photos', 'Chat', 'Members', 'Pins', 'Routes', 'Peaks',
+    'Posts', 'Chat', 'Members', 'Pins', 'Peaks',
   ]);
 });
 
@@ -269,13 +269,16 @@ test('weather sub-pages back up one level', () => {
 test('the menu reaches every section and its sub-pages', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   for (const href of [
-    '/weather', '/weather/stations', '/weather/stations?kind=cameras', '/weather/forecast', '/weather/alerts',
-    '/weather/snow', '/weather/snow/avalanche', '/weather/radar', '/map/weather', '/peak-finder',
-    '/map', '/map/community', '/map/fishing', '/map/backcountry',
-    '/fishing', '/fishing/freshwater', '/fishing/saltwater',
-    '/community', '/photos', '/posts', '/chat', '/members', '/pins', '/routes', '/peaks',
+    '/weather', '/weather/stations', '/weather/forecast', '/weather/alerts',
+    '/weather/snow', '/weather/radar', '/peak-finder',
+    '/map',
+    '/fishing', '/fishing/freshwater', '/fishing/saltwater', '/fishing/guides',
+    '/community', '/posts', '/chat', '/members', '/pins', '/peaks',
   ]) {
     assert.ok(hrefs.includes(href), href);
+  }
+  for (const href of ['/weather/snow/avalanche', '/weather/webcams', '/photos', '/routes', '/map/weather']) {
+    assert.equal(hrefs.includes(href), false, `not in header menu: ${href}`);
   }
   assert.equal(MENU_SECTIONS.some((section) => section.href === '/peaks'), false);
   assert.deepEqual(MENU_SECTIONS.map((section) => section.label), ['Mountains', 'Fishing', 'Map', 'Community']);
@@ -301,17 +304,17 @@ test('headerSectionFor maps pathnames to header sections', () => {
   for (const p of ['/', '/sources', '/sign-in', '/weatherish']) assert.equal(href(p), null, p);
 });
 
-test('headerDropdownLinks come from the menu lists and the maps registry', () => {
+test('headerDropdownLinks come from the menu lists', () => {
   const labels = (h: string) => headerDropdownLinks(h).map((l) => l.label);
-  assert.deepEqual(labels('/map'), ['Community', 'Weather', 'Fishing', 'Backcountry']);
-  assert.deepEqual(
-    headerDropdownLinks('/map').map((l) => l.href),
-    ['/map/community', '/map/weather', '/map/fishing', '/map/backcountry'],
-  );
-  assert.deepEqual(labels('/fishing'), ['Freshwater', 'Saltwater']);
+  assert.deepEqual(headerDropdownLinks('/map'), []);
+  assert.deepEqual(labels('/fishing'), ['Freshwater', 'Saltwater', 'Guides']);
   assert.ok(labels('/weather').includes('Stations'));
+  assert.ok(labels('/weather').includes('Snow'));
+  assert.equal(labels('/weather').includes('Avalanche'), false);
+  assert.equal(labels('/weather').includes('Webcams'), false);
   assert.ok(labels('/community').includes('Posts'));
-  for (const href of ['/weather', '/map', '/fishing', '/community']) {
+  assert.equal(labels('/community').includes('Photos'), false);
+  for (const href of ['/weather', '/fishing', '/community']) {
     assert.ok(!headerDropdownLinks(href).some((l) => l.href === href), `${href} home not repeated`);
   }
   assert.deepEqual(headerDropdownLinks('/peak-finder'), []);
@@ -321,9 +324,12 @@ test('headerDropdownLinks come from the menu lists and the maps registry', () =>
 test('headerActiveHref marks the most specific subpage', () => {
   const weather = headerDropdownLinks('/weather');
   assert.equal(headerActiveHref('/weather/stations/KMWN', '', weather), '/weather/stations');
-  assert.equal(headerActiveHref('/weather/snow/avalanche', '', weather), '/weather/snow/avalanche');
+  assert.equal(headerActiveHref('/weather/snow/avalanche', '', weather), '/weather/snow');
+  assert.equal(headerActiveHref('/weather/stations', '?kind=cameras', weather), '/weather/stations');
+  assert.equal(headerActiveHref('/photos', '', headerDropdownLinks('/community')), '/posts');
+  assert.equal(headerActiveHref('/routes', '', headerDropdownLinks('/community')), '/pins');
   assert.equal(headerActiveHref('/weather', '', weather), null);
-  assert.equal(headerActiveHref('/map/weather', '', headerDropdownLinks('/map')), '/map/weather');
+  assert.equal(headerActiveHref('/map/weather', '', headerDropdownLinks('/map')), null);
   assert.equal(headerActiveHref('/map', '', headerDropdownLinks('/map')), null);
   assert.equal(headerActiveHref('/user/someone', '', headerDropdownLinks('/community')), '/members');
 });
@@ -331,8 +337,11 @@ test('headerActiveHref marks the most specific subpage', () => {
 test('Mountains holds the weather pages and Peak Finder; Peak Finder backs up to it', () => {
   assert.equal(WEATHER_SECTION_LABEL, 'Mountains');
   const mountains = MENU_SECTIONS.find((section) => section.href === '/weather');
-  for (const label of ['Forecasts', 'Alerts', 'Stations', 'Snow', 'Avalanche', 'Radar', 'Webcams', PEAK_FINDER_LINK.label]) {
+  for (const label of ['Forecasts', 'Alerts', 'Snow', 'Stations', 'Radar', PEAK_FINDER_LINK.label]) {
     assert.ok(mountains?.links.some((link) => link.label === label), label);
+  }
+  for (const label of ['Avalanche', 'Webcams']) {
+    assert.equal(mountains?.links.some((link) => link.label === label), false, label);
   }
   const trail = pageTrail('/peak-finder', '', nobody);
   assert.equal(trail.parentHref, '/weather');
@@ -344,7 +353,7 @@ test('Sources is in the footer, not the menu', () => {
   assert.ok(FOOTER_NAV_LINKS.some((link) => link.href === '/sources'));
 });
 
-test('Fishing lists both waters', () => {
+test('Fishing lists freshwater, saltwater and guides', () => {
   const fishing = MENU_SECTIONS.find((section) => section.href === '/fishing');
-  assert.deepEqual(fishing?.links.map((link) => link.href), ['/fishing/freshwater', '/fishing/saltwater']);
+  assert.deepEqual(fishing?.links.map((link) => link.href), ['/fishing/freshwater', '/fishing/saltwater', '/fishing/guides']);
 });

@@ -1,4 +1,5 @@
 import PageWrapper from '@/components/ui/PageWrapper';
+import { SnowSectionNav } from '@/components/weather/SnowSectionNav';
 import { PageHero } from '@/components/hub/PageHero';
 import { Card } from '@/components/hub/Card';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
@@ -27,6 +28,7 @@ export default async function AvalancheHubPage() {
     <PageWrapper>
       <PageHero eyebrow="Weather · Snow" title="Avalanche" subtitle="Official forecasts from the Mount Washington and Adirondack avalanche centers." />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
+        <SnowSectionNav section="avalanche" />
         <p className="text-meta text-ink-2">Check the issued and expiration times. No forecast during the off-season does not mean low danger. The NWS avalanche weather guidance below describes weather, not avalanche danger.</p>
         <AvalancheSection data={overview} showAvg={false} />
         <Card title="Avalanche weather guidance" padded={false}>

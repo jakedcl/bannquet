@@ -27,6 +27,7 @@ import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overla
 import { BackcountryBasemapNote } from '../BackcountryBasemapNote';
 import { MapLayersButton, MapLayersPanelCard } from '../MapLayersPanel';
 import { MapLegend } from '../MapLegend';
+import { MapTypeSwitcher } from '@/components/map/MapTypeSwitcher';
 import { MapNotice, MapOverlayLayout } from '../MapOverlayLayout';
 import { MapProfileHubSearch } from '../MapProfileHubSearch';
 import { MapSheet } from '../MapSheet';
@@ -184,6 +185,7 @@ export function BackcountryScreen({
 
   const notices = failed ? null : (
     <>
+      <MapTypeSwitcher />
       {zoomText && ready ? <MapNotice autoHide>{zoomText}</MapNotice> : null}
       {hint ? (
         <MapNotice tone="dark" autoHide>

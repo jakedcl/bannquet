@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { StationsSectionNav } from '@/components/weather/StationsSectionNav';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { Card } from '@/components/hub/Card';
@@ -27,19 +28,23 @@ export default async function StationsPage({ searchParams }: { searchParams: Pro
   return (
     <PageWrapper>
       <HubPage title="Stations" width="4xl">
-        <Switcher
-          label="Kinds of station"
-          value={view}
-          items={[
-            { id: 'weather', label: 'Weather', href: '/weather/stations' },
-            { id: 'snow', label: 'Snow', href: '/weather/stations?kind=snow' },
-            { id: 'rivers', label: 'Rivers', href: '/weather/stations?kind=rivers' },
-            { id: 'tides', label: 'Tides', href: '/weather/stations?kind=tides' },
-            { id: 'cameras', label: 'Cameras', href: '/weather/stations?kind=cameras' },
-            { id: 'all', label: 'All', href: '/weather/stations?kind=all' },
-          ]}
-          className="mb-4"
-        />
+        <Suspense fallback={null}>
+          <StationsSectionNav camerasView={view === 'cameras'} />
+        </Suspense>
+        {view === 'cameras' ? null : (
+          <Switcher
+            label="Kinds of station"
+            value={view}
+            items={[
+              { id: 'weather', label: 'Weather', href: '/weather/stations' },
+              { id: 'snow', label: 'Snow', href: '/weather/stations?kind=snow' },
+              { id: 'rivers', label: 'Rivers', href: '/weather/stations?kind=rivers' },
+              { id: 'tides', label: 'Tides', href: '/weather/stations?kind=tides' },
+              { id: 'all', label: 'All', href: '/weather/stations?kind=all' },
+            ]}
+            className="mb-4"
+          />
+        )}
         <Suspense fallback={<WeatherLoading label="Stations" />}>
           <LiveStations view={view} />
         </Suspense>
