@@ -215,20 +215,12 @@ export const FISHING_KIND_PAINT: Record<FishingGisKind | 'pfr_parking', { color:
   usgs_flow: { color: USGS_EXTRA_FLOW_COLOR, radius: 3 },
 };
 
-export const FISHING_POINT_MIN_ZOOM = MAP_ZOOM.points;
-export const FISHING_LINE_MIN_ZOOM = MAP_ZOOM.lines;
-export const FISHING_FILL_MIN_ZOOM = MAP_ZOOM.fills;
+export const FISHING_POINT_MIN_ZOOM = MAP_ZOOM.render;
+export const FISHING_LINE_MIN_ZOOM = MAP_ZOOM.render;
+export const FISHING_FILL_MIN_ZOOM = MAP_ZOOM.render;
 
-/** Heavy layers that only draw closer in. */
-export const FISHING_KIND_MIN_ZOOM: Partial<Record<FishingGisKind, number>> = {
-  trout_reproduction: 11,
-  ocean_fishing_area: 9,
-  artificial_reef: 9,
-  tide_station: 8,
-  harbor_met: 9,
-  harbor_water_level: 9,
-  usgs_flow: 10,
-};
+/** Per-kind draw zoom: none, every kind draws at every zoom. */
+export const FISHING_KIND_MIN_ZOOM: Partial<Record<FishingGisKind, number>> = {};
 
 export function gisLayerId(kind: FishingGisKind): string {
   return `bannquet-fishing-${kind.replaceAll('_', '-')}`;

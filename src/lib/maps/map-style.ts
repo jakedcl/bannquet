@@ -425,6 +425,7 @@ export function applyBasemapOnMap(map: MlMap, basemap: BasemapId): void {
     if (!isBasemapLayer(layer as LayerRef)) continue;
     setLayerVisibility(map, id, vis.openFreeMap ? 'visible' : 'none');
   }
+  limitVectorBasemapToWorldView(map, vis.imagery);
 
   if (vis.topo) {
     moveTopoStackBefore(map, before);
@@ -438,6 +439,28 @@ export function applyBasemapOnMap(map: MlMap, basemap: BasemapId): void {
     }
   } else if (basemap === 'satellite') {
     map.moveLayer(RASTER_ID, before);
+  }
+}
+
+/** Imagery covers the whole vector basemap from this zoom on, so the vector layers have nothing to draw there. */
+const IMAGERY_COVERS_VECTOR_FROM_ZOOM = 5;
+
+/**
+ * Under Satellite and Hybrid the imagery sits on top of every OpenFreeMap layer from zoom 5. Stopping those layers
+ * at zoom 5 keeps the map from downloading, parsing and placing labels for vector tiles nobody can see.
+ * (Bannquet's own `bannquet-*` layers are not touched.)
+ */
+function limitVectorBasemapToWorldView(map: MlMap, imagery: boolean): void {
+  for (const layer of map.getStyle().layers ?? []) {
+    if (layer.type === 'background' || !isBasemapLayer(layer as LayerRef)) continue;
+    if (TOPO_RASTER_LAYER_IDS.has(layer.id) || layer.id === RASTER_ID || layer.id === HYBRID_QUADS_LAYER) continue;
+    const min = (layer as { minzoom?: number }).minzoom ?? 0;
+    const max = (layer as { maxzoom?: number }).maxzoom ?? 24;
+    try {
+      map.setLayerZoomRange(layer.id, min, imagery ? Math.min(max, IMAGERY_COVERS_VECTOR_FROM_ZOOM) : max);
+    } catch {
+      /* layer removed while switching */
+    }
   }
 }
 
