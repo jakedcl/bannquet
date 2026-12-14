@@ -73,6 +73,8 @@ export function defaultBackcountryLegendEnabled(): Set<MapLegendGroupId> {
       for (const entryId of group.entryIds) enabled.add(entryId);
     }
   }
+  // Park boundaries were always visible before this row existed; default on (toggle still under More).
+  enabled.add('park_boundary');
   return enabled;
 }
 

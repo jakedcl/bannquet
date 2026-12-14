@@ -72,6 +72,12 @@ describe('backcountry map layer meta', () => {
     assert.equal(counts.shelter, 3);
   });
 
+  test('park boundaries default on; other member pins default off', () => {
+    const enabled = defaultBackcountryLegendEnabled();
+    assert.equal(enabled.has('park_boundary'), true);
+    assert.equal(enabled.has('other_member_pins'), false);
+  });
+
   test('each site type turns on and off on its own', () => {
     let enabled = defaultBackcountryLegendEnabled();
     assert.deepEqual([...backcountrySiteKindsOn(enabled)].sort(), [...BACKCOUNTRY_POINT_KINDS].sort());

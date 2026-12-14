@@ -58,7 +58,7 @@ export type FishingLegendRow = {
 
 export const FISHING_LEGEND_ROWS: readonly FishingLegendRow[] = [
   { id: 'conditions', label: 'Conditions now', swatchEntryId: 'river', defaultOn: true },
-  { id: 'access', label: 'Boat launches & access', swatchEntryId: 'fishing_access', defaultOn: true },
+  { id: 'access', label: 'Get on the water', swatchEntryId: 'fishing_access', defaultOn: true },
   { id: 'trout', label: 'Trout water', swatchEntryId: 'trout_stream', defaultOn: false },
   { id: 'stocked', label: 'Stocked', swatchEntryId: 'stocked_water', defaultOn: false },
   { id: 'rules', label: 'Rules', swatchEntryId: 'special_regulation', defaultOn: false },

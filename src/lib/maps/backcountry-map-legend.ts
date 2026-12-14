@@ -114,12 +114,17 @@ export const BACKCOUNTRY_LEGACY_LEGEND_IDS: Readonly<Record<string, string>> = {
   water_source: 'water_source',
 };
 
-/** Saved checked ids from before the merge → current ids (either old trail row being on turns Trails on). */
+const BACKCOUNTRY_LEGEND_ROW_IDS = new Set(BACKCOUNTRY_LEGEND_ENTRIES.map((entry) => entry.id));
+
+/** Saved checked ids → current row ids (legacy trail rows merge into `trails`; current ids pass through). */
 export function migrateBackcountryLegendIds(saved: Iterable<string>): Set<string> {
   const next = new Set<string>();
   for (const id of saved) {
-    // Ids saved since the merge pass through; old ids map to their row.
-    const mapped = id === 'trails' ? id : BACKCOUNTRY_LEGACY_LEGEND_IDS[id];
+    if (BACKCOUNTRY_LEGEND_ROW_IDS.has(id as BackcountryLegendEntry['id'])) {
+      next.add(id);
+      continue;
+    }
+    const mapped = BACKCOUNTRY_LEGACY_LEGEND_IDS[id];
     if (mapped) next.add(mapped);
   }
   return next;
@@ -132,5 +137,6 @@ export function resolveBackcountryLegendCheckedIds(
 ): Set<string> {
   const defaults = defaultCheckedLegendIds(rows);
   const saved = loadMapLegendCheckedIds(BACKCOUNTRY_MAP_LEGEND_ID, defaults, undefined, storage);
-  return migrateBackcountryLegendIds(saved);
+  const migrated = migrateBackcountryLegendIds(saved);
+  return new Set([...migrated].filter((id) => BACKCOUNTRY_LEGEND_ROW_IDS.has(id as BackcountryLegendEntry['id'])));
 }

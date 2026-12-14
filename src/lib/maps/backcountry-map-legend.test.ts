@@ -93,6 +93,13 @@ test('every old legend row id is covered by a current row, and the two trail row
   assert.equal(rows.length, 12);
 });
 
+test('migrate keeps current row ids including park boundaries and other member pins', () => {
+  assert.deepEqual(
+    [...migrateBackcountryLegendIds(['park_boundary', 'other_member_pins', 'shelter'])].sort(),
+    ['other_member_pins', 'park_boundary', 'shelter'],
+  );
+});
+
 test('saved state with either old trail row on turns Trails on; both off leaves it off', () => {
   assert.deepEqual([...migrateBackcountryLegendIds(['trail', 'shelter'])].sort(), ['shelter', 'trails']);
   assert.deepEqual([...migrateBackcountryLegendIds(['at_trail'])], ['trails']);
@@ -109,14 +116,24 @@ test('resolveBackcountryLegendCheckedIds migrates old saved state and keeps new 
   assert.deepEqual([...resolveBackcountryLegendCheckedIds(rows, old)].sort(), ['public_land', 'trails', 'vista']);
 
   const current = memoryStorage({
-    [mapLegendStorageKey(BACKCOUNTRY_MAP_LEGEND_ID)]: JSON.stringify(['trails', 'hut']),
+    [mapLegendStorageKey(BACKCOUNTRY_MAP_LEGEND_ID)]: JSON.stringify(['trails', 'hut', 'park_boundary']),
   });
-  assert.deepEqual([...resolveBackcountryLegendCheckedIds(rows, current)].sort(), ['hut', 'trails']);
+  assert.deepEqual([...resolveBackcountryLegendCheckedIds(rows, current)].sort(), ['hut', 'park_boundary', 'trails']);
+
+  const withOtherPins = memoryStorage({
+    [mapLegendStorageKey(BACKCOUNTRY_MAP_LEGEND_ID)]: JSON.stringify(['other_member_pins', 'public_land']),
+  });
+  assert.deepEqual(
+    [...resolveBackcountryLegendCheckedIds(rows, withOtherPins)].sort(),
+    ['other_member_pins', 'public_land'],
+  );
 
   const empty = memoryStorage({ [mapLegendStorageKey(BACKCOUNTRY_MAP_LEGEND_ID)]: '[]' });
   assert.equal(resolveBackcountryLegendCheckedIds(rows, empty).size, 0);
 
   const fresh = resolveBackcountryLegendCheckedIds(rows, memoryStorage());
   assert.ok(fresh.has('public_land'));
+  assert.ok(fresh.has('park_boundary'));
+  assert.ok(!fresh.has('other_member_pins'));
   assert.ok(!fresh.has('trails'));
 });

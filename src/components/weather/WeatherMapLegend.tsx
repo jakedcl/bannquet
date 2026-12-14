@@ -98,11 +98,6 @@ function ChooseOne({
       <div role="radiogroup" aria-label={title} className="flex flex-col pb-1">
         <ControlRow kind="radio" label={noneLabel} checked={picked === null} onSelect={() => onPick(null)} />
         {renderRows(rows)}
-        {moreRows.length > 0 ? (
-          <MapLegendMore mapId={`${WEATHER_MAP_LEGEND_ID}-${title}`} count={moreRows.length}>
-            {renderRows(moreRows)}
-          </MapLegendMore>
-        ) : null}
         {footer}
       </div>
     </details>
@@ -144,6 +139,14 @@ export function WeatherMapLegend({
   const areaSplit = splitLegendRowsByMore(sections.areas);
   const backgroundSplit = splitLegendRowsByMore(sections.backgrounds);
 
+  const moreCount =
+    stationSplit.more.length +
+    pointSplit.more.length +
+    areaSplit.more.length +
+    backgroundSplit.more.length;
+
+  const moreGroupHead = 'px-1.5 pb-0.5 pt-2 text-caption font-bold uppercase tracking-caps text-ink-2 first:pt-1';
+
   return (
     <MapLegendShell
       open={open}
@@ -176,13 +179,6 @@ export function WeatherMapLegend({
             ) : null}
           </div>
         ))}
-        {stationSplit.more.length > 0 ? (
-          <MapLegendMore mapId={WEATHER_MAP_LEGEND_ID} count={stationSplit.more.length}>
-            {stationSplit.more.map((row) => (
-              <ControlRow key={row.id} kind="checkbox" row={row} checked={row.checked} onSelect={() => onTogglePoint(row.id)} />
-            ))}
-          </MapLegendMore>
-        ) : null}
         <Link href="/map/fishing" className="flex min-h-8 items-center px-1.5 text-caption font-bold text-ink-2 underline underline-offset-2">
           Rivers and tides on the Fishing map
         </Link>
@@ -193,13 +189,6 @@ export function WeatherMapLegend({
         {pointSplit.main.map((row) => (
           <ControlRow key={row.id} kind="checkbox" row={row} checked={row.checked} onSelect={() => onTogglePoint(row.id)} />
         ))}
-        {pointSplit.more.length > 0 ? (
-          <MapLegendMore mapId={`${WEATHER_MAP_LEGEND_ID}-places`} count={pointSplit.more.length}>
-            {pointSplit.more.map((row) => (
-              <ControlRow key={row.id} kind="checkbox" row={row} checked={row.checked} onSelect={() => onTogglePoint(row.id)} />
-            ))}
-          </MapLegendMore>
-        ) : null}
       </section>
 
       <ChooseOne
@@ -241,6 +230,54 @@ export function WeatherMapLegend({
           ) : null
         }
       />
+
+      {moreCount > 0 ? (
+        <MapLegendMore mapId={WEATHER_MAP_LEGEND_ID} count={moreCount}>
+          {stationSplit.more.length > 0 ? (
+            <>
+              <p className={moreGroupHead}>Stations</p>
+              {stationSplit.more.map((row) => (
+                <ControlRow key={row.id} kind="checkbox" row={row} checked={row.checked} onSelect={() => onTogglePoint(row.id)} />
+              ))}
+            </>
+          ) : null}
+          {pointSplit.more.length > 0 ? (
+            <>
+              <p className={moreGroupHead}>Places and reports</p>
+              {pointSplit.more.map((row) => (
+                <ControlRow key={row.id} kind="checkbox" row={row} checked={row.checked} onSelect={() => onTogglePoint(row.id)} />
+              ))}
+            </>
+          ) : null}
+          {areaSplit.more.length > 0 ? (
+            <div role="radiogroup" aria-label="Shaded area">
+              <p className={moreGroupHead}>Shaded area</p>
+              {areaSplit.more.map((row) => (
+                <ControlRow key={row.id} kind="radio" row={row} checked={row.checked} onSelect={() => onPickArea(row.id)} />
+              ))}
+            </div>
+          ) : null}
+          {backgroundSplit.more.length > 0 ? (
+            <div role="radiogroup" aria-label="Background picture">
+              <p className={moreGroupHead}>Background picture</p>
+              {WEATHER_BACKGROUND_GROUPS.map((group) => {
+                const groupRows = backgroundSplit.more.filter((row) =>
+                  (group.ids as readonly string[]).includes(row.id),
+                );
+                if (groupRows.length === 0) return null;
+                return (
+                  <div key={group.title} role="group" aria-label={group.title} className="flex flex-col">
+                    <p className="px-1.5 pb-0.5 pt-1.5 text-caption font-bold text-ink-3">{group.title}</p>
+                    {groupRows.map((row) => (
+                      <ControlRow key={row.id} kind="radio" row={row} checked={row.checked} onSelect={() => onPickBackground(row.id)} />
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
+        </MapLegendMore>
+      ) : null}
     </MapLegendShell>
   );
 }
