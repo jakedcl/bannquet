@@ -1,4 +1,5 @@
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { bumpMapCache } from '@/lib/posts';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { handleRedirects, invites, users } from '@/db/schema';
 import { isActivity, type Activity } from '@/lib/activities';
@@ -345,7 +346,7 @@ export async function updateMemberProfile(
   if (nameProblem) return { error: nameProblem };
   const db = getDb();
 
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const [current] = await tx.select({ handle: users.handle }).from(users).where(eq(users.id, id)).limit(1);
     const change = usernameChangeProblem(current?.handle ?? null, input.handle);
     if (change) return { error: change };
@@ -395,4 +396,7 @@ export async function updateMemberProfile(
 
     return { member: toMember(updated) };
   });
+  // Item pages cache what a name shows for days; a rename drops those copies (see public-reads.ts).
+  if (result.member) bumpMapCache();
+  return result;
 }

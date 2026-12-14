@@ -60,6 +60,10 @@ The HTTP status is **503** only when the database check fails, and **200** when 
 
 Each feed is pinged with a 4 second timeout, in parallel, and the body is not downloaded. The result is cached in memory for 60 seconds, and the response is also `s-maxage=60`, so the check does not hammer NWS, USGS, DEC, or NOAA.
 
+## Uptime monitors (Sentry, UptimeRobot, Better Stack)
+
+Point them at `GET /api/ping`: it answers `ok` with no database read and no weather fetch. `/` runs the weather loads and the recent-posts read, and `/api/health` queries Neon; Neon's free plan sleeps only after 5 idle minutes and caps compute at 100 CU-hours a month, so a monitor on either one keeps it awake all day.
+
 ## Uptime check (GitHub Actions)
 
 `.github/workflows/uptime.yml` runs every 15 minutes on `main` (and can be run by hand). It has no new account and no paid service. It calls `https://www.bannquet.com/api/health` via `scripts/check-production-health.mjs`.

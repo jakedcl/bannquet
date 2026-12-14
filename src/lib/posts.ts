@@ -171,11 +171,18 @@ export async function loadMapData(viewerId: string | null): Promise<MapData> {
   return loadCachedPublicMapData();
 }
 
+/**
+ * Item-page maps change only when a pin, route or photo is written (each write calls bumpMapCache()) or a member
+ * renames themselves (updateMemberProfile does too), so a copy is kept for a week. A short TTL here meant crawlers
+ * walking ~1,000 item pages missed the cache nearly every time and kept Neon awake all day.
+ */
+export const NEAR_MAP_CACHE_SECONDS = 7 * 24 * 60 * 60;
+
 /** Same data for every visitor who owns no hidden-ends route, so one cached copy serves them all. */
 const loadCachedPublicMapDataNear = unstable_cache(
   async (anchor: MapAnchor, radiusM: number) => selectMapData(null, { anchor, radiusM }),
   ['map-near-v1'],
-  { tags: [MAP_TAG], revalidate: MAP_CACHE_SECONDS },
+  { tags: [MAP_TAG], revalidate: NEAR_MAP_CACHE_SECONDS },
 );
 
 /** Points are keyed to ~100 m so neighbouring pages share one cached read. */

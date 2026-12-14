@@ -15,6 +15,7 @@ import { isDatabaseConfigured } from '@/db';
 import { adminPowerActing } from '@/lib/admin-ui';
 import { canEditOwned } from '@/lib/membership';
 import { loadPin } from '@/lib/pins';
+import { listMentionsFor, loadPinFor } from '@/lib/public-reads';
 import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
 import { loadMapDataNear } from '@/lib/posts';
 import { formatTripDate } from '@/lib/utils';
@@ -23,7 +24,6 @@ import { HubPage } from '@/components/hub/Page';
 import { MentionedInPosts } from '@/components/cross-links/MentionedInPosts';
 import { DerivedNearbyCard } from '@/components/cross-links/DerivedNearbyCard';
 import { derivedCatalogLink } from '@/lib/pin-derived-near';
-import { listPostsMentioning } from '@/lib/post-attachments';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,10 +47,12 @@ export default async function PinPage({
       </PageWrapper>
     );
   }
+  // Signed out (every crawler) reads the week-long copy; a signed-in member reads live. See public-reads.ts.
+  const viewer = await getViewer();
   let pin: Awaited<ReturnType<typeof loadPin>> = null;
   let error: string | null = null;
   try {
-    pin = await loadPin(id);
+    pin = await loadPinFor(id, viewer?.id ?? null);
   } catch (err) {
     error = loadFailed('pin', err, 'That pin did not load. Try again in a minute.');
   }
@@ -67,7 +69,6 @@ export default async function PinPage({
   }
   if (!pin) notFound();
 
-  const viewer = await getViewer();
   const manage = Boolean(viewer && canEditOwned({
     actorRole: viewer.role,
     actorId: viewer.id,
@@ -80,7 +81,7 @@ export default async function PinPage({
   }));
   const [data, mentioned, nearby] = await Promise.all([
     loadMapDataNear(viewer?.id ?? null, { lng: pin.lng, lat: pin.lat }),
-    listPostsMentioning('pin', pin.id).catch(() => []),
+    listMentionsFor('pin', pin.id, viewer?.id ?? null).catch(() => []),
     Promise.resolve(derivedCatalogLink(pin.lat, pin.lng)),
   ]);
   const activity = pin.activity && isActivity(pin.activity) ? ACTIVITY_META[pin.activity].label : null;

@@ -12,6 +12,7 @@ import { EditDetails, EditForm } from '@/components/edit/EditForm';
 import { getViewer } from '@/app/sign-in/actions';
 import { isDatabaseConfigured } from '@/db';
 import { loadPhoto } from '@/lib/library';
+import { listMentionsFor, loadPhotoFor } from '@/lib/public-reads';
 import { canEditOwned } from '@/lib/membership';
 import { loadMapDataNear } from '@/lib/posts';
 import { adminPowerActing, adminPowerLabel } from '@/lib/admin-ui';
@@ -19,7 +20,6 @@ import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
 import { Button } from '@/components/hub/Button';
 import { MentionedInPosts } from '@/components/cross-links/MentionedInPosts';
-import { listPostsMentioning } from '@/lib/post-attachments';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,7 +48,7 @@ export default async function PhotoPage({
   let photo: Awaited<ReturnType<typeof loadPhoto>> = null;
   let error: string | null = null;
   try {
-    photo = await loadPhoto(id, viewer?.id ?? null);
+    photo = await loadPhotoFor(id, viewer?.id ?? null);
   } catch (err) {
     error = loadFailed('photo page', err, 'That photo did not load. Try again in a minute.');
   }
@@ -80,7 +80,7 @@ export default async function PhotoPage({
     photo.lat != null && photo.lng != null
       ? loadMapDataNear(viewer?.id ?? null, { lng: photo.lng, lat: photo.lat }).catch(() => null)
       : Promise.resolve(null),
-    listPostsMentioning('photo', photo.id).catch(() => []),
+    listMentionsFor('photo', photo.id, viewer?.id ?? null).catch(() => []),
   ]);
 
   return (

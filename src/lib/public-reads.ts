@@ -1,0 +1,40 @@
+import { unstable_cache } from 'next/cache';
+import { loadPhoto, loadRoute } from '@/lib/library';
+import { loadLinkedPhotosForRoute } from '@/lib/photo-route-links';
+import { loadPin } from '@/lib/pins';
+import { listPostsMentioning } from '@/lib/post-attachments';
+import { MAP_TAG } from '@/lib/posts';
+
+/**
+ * What a signed-out visitor sees on a pin, route or photo page, read once and kept for a week.
+ *
+ * Why: crawlers walk ~1,000 of these pages a day. Each uncached read woke the Neon database, and Neon's free plan
+ * suspends it only after 5 idle minutes and caps compute at 100 CU-hours a month. A short cache did not help, because
+ * each page is only visited about twice a day; the copy has to outlive that gap.
+ *
+ * Safe because every write that changes what these pages show drops the copies: pin, route and photo writes and
+ * photo-route links call bumpMapCache() (MAP_TAG), and so do post writes and profile renames. A signed-in viewer
+ * always reads live (the page passes their id), and none of these reads depend on who is looking when nobody is.
+ * Errors are never cached, so a failed read is retried on the next visit.
+ */
+export const PUBLIC_ITEM_CACHE_SECONDS = 7 * 24 * 60 * 60;
+
+const options = { tags: [MAP_TAG], revalidate: PUBLIC_ITEM_CACHE_SECONDS };
+
+const cachedPin = unstable_cache(loadPin, ['public-pin-v1'], options);
+const cachedRoute = unstable_cache((id: string) => loadRoute(id, null), ['public-route-v1'], options);
+const cachedPhoto = unstable_cache((id: string) => loadPhoto(id, null), ['public-photo-v1'], options);
+const cachedRoutePhotos = unstable_cache((id: string) => loadLinkedPhotosForRoute(id, null), ['public-route-photos-v1'], options);
+const cachedMentions = unstable_cache(
+  (kind: 'pin' | 'route' | 'photo', id: string) => listPostsMentioning(kind, id),
+  ['public-mentions-v1'],
+  options,
+);
+
+export const loadPinFor = (id: string, viewerId: string | null) => (viewerId ? loadPin(id) : cachedPin(id));
+export const loadRouteFor = (id: string, viewerId: string | null) => (viewerId ? loadRoute(id, viewerId) : cachedRoute(id));
+export const loadPhotoFor = (id: string, viewerId: string | null) => (viewerId ? loadPhoto(id, viewerId) : cachedPhoto(id));
+export const loadRoutePhotosFor = (id: string, viewerId: string | null) =>
+  viewerId ? loadLinkedPhotosForRoute(id, viewerId) : cachedRoutePhotos(id);
+export const listMentionsFor = (kind: 'pin' | 'route' | 'photo', id: string, viewerId: string | null) =>
+  viewerId ? listPostsMentioning(kind, id) : cachedMentions(kind, id);
