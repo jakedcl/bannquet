@@ -1,6 +1,5 @@
 'use client';
 
-import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { chipClass } from '@/components/hub/Button';
 import {
@@ -46,12 +45,21 @@ export function FreshwaterFilterBar({
       />
       <div className="flex flex-wrap items-center gap-2">
         {showKinds ? (
-          <FilterPills
-            label="Type"
-            value={kind}
-            options={[{ id: 'all', label: 'All types' }, ...kinds.map((item) => ({ id: item, label: item }))]}
-            onChange={onKindChange}
-          />
+          <label className="flex items-center gap-2 text-sm font-bold">
+            <span>Type</span>
+            <select
+              className="min-h-10 rounded-sm border border-hairline bg-white px-3 text-sm font-bold"
+              value={kind}
+              onChange={(event) => onKindChange(event.target.value)}
+            >
+              <option value="all">All types</option>
+              {kinds.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </label>
         ) : null}
         {(layout === 'summary' || layout === 'River') ? (
         <div className="flex gap-2" role="group" aria-label="Sort">
