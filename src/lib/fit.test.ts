@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseFit } from './fit';
+import { packFitTrack, parseFit } from './fit';
 
 const FIT_EPOCH_S = 631065600;
 const toSemicircles = (deg: number) => Math.round((deg * 2 ** 31) / 180);
@@ -61,4 +61,17 @@ test('FIT records become track points with times and elevation', () => {
 test('a file that is not FIT gives no points', () => {
   const track = parseFit(new TextEncoder().encode('<gpx></gpx> not a fit file'));
   assert.deepEqual(track, { points: [], startedAt: null, endedAt: null });
+});
+
+test('a FIT file packs like a GPX route', () => {
+  const packed = packFitTrack(sampleFit());
+  assert.ok(packed);
+  assert.equal(packed.name, null);
+  assert.ok(packed.points.length >= 2);
+  assert.ok(packed.distanceM > 0);
+  assert.equal(packed.startedAt, parseFit(sampleFit()).startedAt);
+});
+
+test('a file with no FIT route packs to null', () => {
+  assert.equal(packFitTrack(new TextEncoder().encode('nope')), null);
 });

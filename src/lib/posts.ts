@@ -28,6 +28,8 @@ export type PreparedPhoto = {
   lng: number | null;
   source: 'exif' | 'manual' | null;
   takenAt: string | null;
+  /** Optional caption typed on the upload page. */
+  caption?: string | null;
 };
 
 /** A photo's location is optional. Photos without one stay off the maps. */
@@ -55,6 +57,7 @@ export function parseUploadedPhotos(raw: string): { photos: PreparedPhoto[]; err
     const thumbUrl = thumbRaw && isPublicBlobUrl(thumbRaw) ? thumbRaw : null;
     const takenRaw = typeof record.takenAt === 'string' ? record.takenAt.trim() : '';
     const takenAt = takenRaw && Number.isFinite(Date.parse(takenRaw)) ? new Date(takenRaw).toISOString() : null;
+    const caption = typeof record.caption === 'string' ? record.caption.trim().slice(0, 200) || null : null;
     photos.push({
       url,
       thumbUrl,
@@ -64,6 +67,7 @@ export function parseUploadedPhotos(raw: string): { photos: PreparedPhoto[]; err
       lng: located ? lng : null,
       source: located ? source : null,
       takenAt,
+      caption,
     });
   }
   return { photos, error: null };
@@ -463,7 +467,7 @@ export async function addProfilePhotos(
       continue;
     }
     const inserted = await db.execute(sql`
-      insert into photos (user_id, blob_url, thumb_url, width, height, taken_at, point, point_source, sort_order, alt)
+      insert into photos (user_id, blob_url, thumb_url, width, height, taken_at, point, point_source, sort_order, alt, caption)
       values (
         ${input.userId},
         ${photo.url},
@@ -474,7 +478,8 @@ export async function addProfilePhotos(
         ${located ? sql`ST_SetSRID(ST_MakePoint(${photo.lng}, ${photo.lat}), 4326)::geography` : null},
         ${located ? photo.source : null},
         ${index},
-        'Photo'
+        'Photo',
+        ${photo.caption ?? null}
       )
       returning id::text as id
     `);

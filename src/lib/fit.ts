@@ -1,4 +1,4 @@
-import type { TrackPoint } from '@/lib/gpx';
+import { simplifyForStorage, trackStats, type PackedTrack, type TrackPoint } from '@/lib/gpx';
 
 /** FIT timestamps count seconds from 1989-12-31T00:00:00Z. */
 const FIT_EPOCH_S = 631065600;
@@ -129,4 +129,24 @@ export function parseFit(bytes: Uint8Array): FitTrack {
 
   const iso = (ts: number | null) => (ts == null ? null : new Date((ts + FIT_EPOCH_S) * 1000).toISOString());
   return { points, startedAt: iso(firstTs), endedAt: iso(lastPointTs) };
+}
+
+/** A FIT file as the same packed route a GPX upload makes. Null when it has no route. */
+export function packFitTrack(bytes: Uint8Array): PackedTrack | null {
+  let parsed: FitTrack;
+  try {
+    parsed = parseFit(bytes);
+  } catch {
+    return null;
+  }
+  if (parsed.points.length < 2) return null;
+  const stats = trackStats(parsed.points);
+  return {
+    name: null,
+    points: simplifyForStorage(parsed.points),
+    distanceM: stats.distanceM,
+    elevGainM: stats.elevGainM,
+    startedAt: parsed.startedAt,
+    endedAt: parsed.endedAt,
+  };
 }
