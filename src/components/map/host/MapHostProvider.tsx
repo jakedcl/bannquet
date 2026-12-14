@@ -177,6 +177,21 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
       stopCollapseRef.current = scheduleCompactAttributionCollapse(created.getContainer());
     });
     created.on('moveend', syncAttribution);
+    // Steeply tilted, the Hybrid decoration (contours, OSM trails, peaks) costs more than it shows: hide it.
+    created.on('pitch', () => {
+      const visibility = created.getPitch() > 22 ? 'none' : 'visible';
+      for (const layer of created.getStyle().layers ?? []) {
+        const { id } = layer;
+        if (
+          id.startsWith('bannquet-contour')
+          || id.startsWith('bannquet-hybrid-osm-')
+          || id === 'bannquet-hybrid-trails'
+          || id === 'bannquet-hybrid-catalog-peaks'
+        ) {
+          created.setLayoutProperty(id, 'visibility', visibility);
+        }
+      }
+    });
     // Tilting by hand (right-click or Ctrl drag, two-finger tilt) is asking for 3D.
     created.on('pitch', (event) => {
       if (!event.originalEvent || threeDRef.current || created.getPitch() < GESTURE_TILT_DEGREES) return;

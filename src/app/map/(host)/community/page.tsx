@@ -1,4 +1,4 @@
-import { MapPageClient } from '@/components/map/MapPageClient';
+import { CommunityMapLoader } from '@/components/map/host/CommunityMapLoader';
 import { selectionFromParams } from '@/lib/maps/map-explore';
 import { normalizeBasemap } from '@/lib/maps/map';
 import { mapPageTitle } from '@/lib/maps/map-types';
@@ -28,13 +28,6 @@ export default async function CommunityMapPage({
   const initialBasemap = normalizeBasemap(params.basemap);
 
   return (
-    <div className="map-bleed hub fixed inset-x-0 top-[var(--bar-h)] bottom-0 z-0 overflow-hidden">
-      <MapPageClient
-        initialSelection={initialSelection}
-        initialBasemap={initialBasemap}
-        initialView={initialView}
-        mapProfile="community"
-      />
-    </div>
+    <CommunityMapLoader initialSelection={initialSelection} initialBasemap={initialBasemap} initialView={initialView} />
   );
 }
