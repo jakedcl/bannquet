@@ -33,7 +33,7 @@ function formatWaterDetail(
 ): string {
   const lines: string[] = [];
   lines.push(`Observed water level (measured): ${observed ?? '—'} ft ${datum}`);
-  lines.push(`Predicted water level at same time (forecast): ${predicted ?? '—'} ft ${datum}`);
+  lines.push(`Predicted water level at same time: ${predicted ?? '—'} ft ${datum}`);
   if (observed && predicted) {
     const obs = Number(observed);
     const pred = Number(predicted);

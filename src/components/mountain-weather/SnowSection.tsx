@@ -354,7 +354,7 @@ function SnowHubMaps({ data }: { data: PlaceSnowData }) {
       </p>
       <OfficialMapsPanel bundle={data.officialForecastMaps} snowSubset />
       <SnowImageGrid
-        title="Chance of snow (forecast)"
+        title="Chance of snow"
         product="Probabilistic Snowfall (PWPF)"
         org={WPC_PWPF_SNOW_DEF.org}
         sourceUrl={WPC_SNOW_PAGE_URL}

@@ -67,7 +67,7 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
         <p className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
           <PredictionTag />
           <span>
-            Predictions from the National Weather Service, not readings. For what stations are measuring right now, see{' '}
+            From the National Weather Service — not live station readings. For what stations are measuring right now, see{' '}
             <Link href="/weather/stations" className="font-bold underline">
               Stations
             </Link>
@@ -141,9 +141,8 @@ async function ForecasterDiscussions() {
       <p className="border-b border-hairline bg-surface-cream px-3.5 py-1.5 text-caption text-ink-2">
         Area Forecast Discussion (AFD) · National Weather Service · Forecaster-written pattern discussion
       </p>
-      <p className="flex flex-wrap items-center gap-2 text-xs text-ink-2">
-        <PredictionTag />
-        <span>One discussion per National Weather Service office that covers these mountains.</span>
+      <p className="text-xs text-ink-2">
+        One discussion per National Weather Service office that covers these mountains.
       </p>
       <div className="mt-3 space-y-3">
         {bundles.map((bundle) => (

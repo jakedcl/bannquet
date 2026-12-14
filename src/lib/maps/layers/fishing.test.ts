@@ -175,7 +175,7 @@ describe('fishing popups use the shared card model', () => {
         source: 'coops-harbor',
         objectId: '8518750',
         detail:
-          'Observed water level (measured): 3.21 ft MLLW · Predicted water level at same time (forecast): 3.09 ft MLLW · Observed minus predicted: +0.12 ft · Observation time: 2026-12-10 09:42',
+          'Observed water level (measured): 3.21 ft MLLW · Predicted water level at same time: 3.09 ft MLLW · Observed minus predicted: +0.12 ft · Observation time: 2026-12-10 09:42',
       },
       'harbor_water_level-8518750',
       { lat: 40.7, lng: -74.01 },
@@ -184,7 +184,7 @@ describe('fishing popups use the shared card model', () => {
     assert.equal(model.reading?.value, '3.21 ft MLLW');
     assert.equal(model.reading?.tag, 'Measured');
     assert.equal(model.reading?.age, '18 min ago');
-    assert.ok(model.details?.includes('Predicted water level at same time (forecast): 3.09 ft MLLW'));
+    assert.ok(model.details?.includes('Predicted water level at same time: 3.09 ft MLLW'));
     assert.ok(model.details?.includes('Calculated: observed minus predicted +0.12 ft'));
     assert.ok(model.details?.includes('Observation time: 2026-12-10 09:42'));
   });

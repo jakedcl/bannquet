@@ -4,11 +4,11 @@ import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSec
 import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
 import { forecastPanelSubtitle } from '@/lib/mountain-weather/forecast-panel';
 
-/** Small label: these sections are predictions, not live readings. */
+/** Small label: these sections are forecasts, not live readings. */
 export function PredictionTag() {
   return (
     <Tag kind="green" className="shrink-0 normal-case tracking-normal">
-      Prediction
+      Forecast
     </Tag>
   );
 }
@@ -30,7 +30,7 @@ type SectionProps = {
   children: ReactNode;
 };
 
-/** Forecast panel with a consistent title bar, Prediction tag, and subtitle line. */
+/** Forecast panel with a consistent title bar, Forecast tag, and subtitle line. */
 export function ForecastCollapsibleSection({ title, meta, subtitleExtra, defaultOpen, children }: SectionProps) {
   const detail = [meta.detail, subtitleExtra].filter((part) => part?.trim()).join(' · ');
   const subtitle = forecastPanelSubtitle({ ...meta, detail: detail || meta.detail });
@@ -56,9 +56,8 @@ export function ForecastOpenPanel({ title, meta, children }: { title: string; me
 /** One line above forecast tab content on a place page. */
 export function ForecastTabIntro() {
   return (
-    <p className="panel flex flex-wrap items-center gap-2 px-3.5 py-2.5 text-meta text-ink-2">
-      <PredictionTag />
-      <span>Everything on this tab is a forecast or forecaster discussion — not a live station reading.</span>
+    <p className="panel px-3.5 py-2.5 text-meta text-ink-2">
+      Everything on this tab is a forecast or forecaster discussion — not a live station reading.
     </p>
   );
 }
