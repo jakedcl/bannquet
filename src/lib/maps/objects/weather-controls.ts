@@ -53,8 +53,6 @@ export const WEATHER_BACKGROUND_IDS = [
   'imagery:rain-24h',
   'imagery:nohrsc',
   'imagery:ims-snow',
-  'imagery:wpc-snow',
-  'imagery:nerfc-snow',
   // Forecast and air
   'imagery:ndfd-temp-3h',
   'imagery:ndfd-temp-24h',

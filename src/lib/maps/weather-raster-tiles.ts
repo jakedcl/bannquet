@@ -2,8 +2,7 @@ import type { WeatherBackgroundId } from './objects/weather-controls';
 
 /**
  * Background pictures the weather map can draw as a tile layer. All are free public services and are credited
- * on /sources. A picture not listed here (chance of snow, river forecast snow maps) is only
- * published as a plain image with no map position, so the map links to the Radar page for it instead.
+ * on /sources. Chance of snow and river forecast snow maps appear as standalone images on the Radar page.
  */
 export type WeatherRasterTiles = {
   /** MapLibre tile URL; the WMS ones use the `{bbox-epsg-3857}` token. */
@@ -55,7 +54,7 @@ export function hourStartMs(now: number = Date.now()): number {
   return Math.floor(now / 3_600_000) * 3_600_000;
 }
 
-export const WEATHER_RASTER_TILES: Partial<Record<WeatherBackgroundId, WeatherRasterTiles>> = {
+export const WEATHER_RASTER_TILES: Record<WeatherBackgroundId, WeatherRasterTiles> = {
   'imagery:radar': {
     tiles: [NOWCOAST_WMS('weather_radar', 'base_reflectivity_mosaic')],
     tileSize: 256,

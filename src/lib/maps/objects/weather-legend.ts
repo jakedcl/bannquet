@@ -11,20 +11,22 @@ export const WEATHER_STATION_SUBGROUPS: { id: WeatherLegendLayerId; label: strin
   { id: 'station:observer', label: 'Volunteer observer' },
 ];
 
-const LAZY_LAYER_IDS = new Set<WeatherLegendLayerId>([
+// Avalanche weather (AVG) points already come from weatherMapObjectsFromConfig.
+const LAZY_LAYER_IDS = [
   'alerts',
   'forecast',
-  'avg-guidance',
   'lsr-snow',
   'air-quality',
   'forecast-zones',
   'spc-outlook',
   'drought',
   'observations',
-]);
+] as const satisfies readonly WeatherLegendLayerId[];
 
-export function weatherLegendLayerIsLazy(id: MapLegendGroupId): boolean {
-  return LAZY_LAYER_IDS.has(id as WeatherLegendLayerId);
+export type WeatherLazyLayerId = (typeof LAZY_LAYER_IDS)[number];
+
+export function weatherLegendLayerIsLazy(id: MapLegendGroupId): id is WeatherLazyLayerId {
+  return LAZY_LAYER_IDS.some((layer) => layer === id);
 }
 
 const LABELS: Record<WeatherLegendLayerId, string> = {

@@ -125,7 +125,8 @@ export function WeatherMapLegend({
   onOpenChange,
 }: WeatherMapLegendProps) {
   const stationsOn = sections.points.some((row) => row.id === 'stations' && row.checked);
-  const background = sections.backgrounds.find((row) => row.checked) ?? null;
+  const backgroundId = sections.backgrounds.find((row) => row.checked)?.id ?? null;
+  const backgroundTiles = weatherRasterTiles(backgroundId);
 
   return (
     <MapLegendShell
@@ -170,32 +171,27 @@ export function WeatherMapLegend({
         onPick={onPickBackground}
         groups={WEATHER_BACKGROUND_GROUPS}
         footer={
-          background && weatherRasterTiles(background.id) ? (
-              <p className="px-1.5 pb-1 pt-1 text-caption leading-snug text-ink-2">
-                {background.id === 'imagery:radar' ? (
-                  <>
-                    Last hour, newest last.{' '}
-                    <button type="button" onClick={onToggleRadarLoop} className="font-bold underline underline-offset-2">
-                      {radarLoop ? 'Pause loop' : 'Play loop'}
-                    </button>
-                    {'. '}
-                  </>
-                ) : null}
-                {weatherRasterTiles(background.id)?.kind === 'forecast'
-                  ? 'Forecast from the National Weather Service for the newest run, drawn under the pins. '
-                  : weatherRasterTiles(background.id)?.kind === 'model'
-                    ? 'Computer model forecast for this hour, drawn under the pins. It only shows colour where the model has something to show. '
-                    : 'Live picture from NOAA, drawn under the pins. '}
-                Full loops are on the{' '}
-                <Link href="/weather/radar" className="font-bold underline underline-offset-2">Radar page</Link>.
-              </p>
-            ) : background ? (
-              <p className="px-1.5 pb-1 pt-1 text-caption leading-snug text-ink-2">
-                This picture is only published as a flat image, so it can&apos;t be drawn on the map.{' '}
-                <Link href="/weather/radar" className="font-bold underline underline-offset-2">See it on the Radar page</Link>.
-              </p>
-            ) : null
-          }
+          backgroundTiles ? (
+            <p className="px-1.5 pb-1 pt-1 text-caption leading-snug text-ink-2">
+              {backgroundId === 'imagery:radar' ? (
+                <>
+                  Last hour, newest last.{' '}
+                  <button type="button" onClick={onToggleRadarLoop} className="font-bold underline underline-offset-2">
+                    {radarLoop ? 'Pause loop' : 'Play loop'}
+                  </button>
+                  {'. '}
+                </>
+              ) : null}
+              {backgroundTiles.kind === 'forecast'
+                ? 'Forecast from the National Weather Service for the newest run, drawn under the pins. '
+                : backgroundTiles.kind === 'model'
+                  ? 'Computer model forecast for this hour, drawn under the pins. It only shows colour where the model has something to show. '
+                  : 'Live picture from NOAA, drawn under the pins. '}
+              Full loops are on the{' '}
+              <Link href="/weather/radar" className="font-bold underline underline-offset-2">Radar page</Link>.
+            </p>
+          ) : null
+        }
       />
     </MapLegendShell>
   );

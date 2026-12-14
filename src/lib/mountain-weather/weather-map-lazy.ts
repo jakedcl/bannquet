@@ -21,7 +21,7 @@ import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { countyFipsForPlace } from '@/lib/mountain-weather/place-county-fips';
 import { readUsdmCountyDrought } from '@/lib/mountain-weather/readers/usdm-county-drought';
 import type { MapObject } from '@/lib/maps/objects/types';
-import type { WeatherLegendLayerId } from '@/lib/maps/objects/weather';
+import type { WeatherLazyLayerId } from '@/lib/maps/objects/weather-legend';
 import nwsPoints from '../../../config/mountain-weather/nws-points.json';
 
 const POOL = 4;
@@ -44,8 +44,8 @@ async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise
 }
 
 export type WeatherMapLazyResult =
-  | { layer: WeatherLegendLayerId; objects: MapObject[]; geojson?: GeoJSON.FeatureCollection }
-  | { layer: WeatherLegendLayerId; error: string };
+  | { layer: WeatherLazyLayerId; objects: MapObject[]; geojson?: GeoJSON.FeatureCollection }
+  | { layer: WeatherLazyLayerId; error: string };
 
 function pointObject(
   layerType: string,
@@ -72,7 +72,7 @@ function pointObject(
   };
 }
 
-export async function loadWeatherMapLazyLayer(layer: WeatherLegendLayerId): Promise<WeatherMapLazyResult> {
+export async function loadWeatherMapLazyLayer(layer: WeatherLazyLayerId): Promise<WeatherMapLazyResult> {
   try {
     switch (layer) {
       case 'alerts': {
@@ -273,8 +273,6 @@ export async function loadWeatherMapLazyLayer(layer: WeatherLegendLayerId): Prom
         const parsed = JSON.parse(geo.text) as GeoJSON.FeatureCollection;
         return { layer, objects: [], geojson: parsed };
       }
-      default:
-        return { layer, error: `Unknown lazy layer ${layer}` };
     }
   } catch (err) {
     return { layer, error: err instanceof Error ? err.message : 'Layer load failed' };
