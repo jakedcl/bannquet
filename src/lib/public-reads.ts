@@ -37,15 +37,15 @@ const cachedMentions = unstable_cache(
 
 /**
  * The list pages. They read the same rows for everyone and every write that changes them calls bumpMapCache()
- * (photo, post, profile and approval writes), so a few hours is the backstop, not the freshness. Signed-out chat is
+ * (photo, post, profile and approval writes), so 12 hours is the backstop, not the freshness. Signed-out chat is
  * read-only and slower to refresh; a signed-in member always reads live.
  */
-const listOptions = { tags: [MAP_TAG], revalidate: 3 * 60 * 60 };
+const listOptions = { tags: [MAP_TAG], revalidate: 12 * 60 * 60 };
 export const listMembersCached = unstable_cache(listApprovedMembers, ['public-members-v1'], listOptions);
 export const listGalleryCached = unstable_cache(listGalleryPhotos, ['public-gallery-v1'], listOptions);
 export const listPhotoMembersCached = unstable_cache(listPhotoMembers, ['public-photo-members-v1'], listOptions);
 export const listPostsCached = unstable_cache(listPosts, ['public-posts-v1'], listOptions);
-const cachedChat = unstable_cache(() => listChatMessages(), ['public-chat-v1'], { revalidate: 2 * 60 * 60 });
+const cachedChat = unstable_cache(() => listChatMessages(), ['public-chat-v1'], { revalidate: 6 * 60 * 60 });
 export const listChatMessagesFor = (viewerId: string | null) => (viewerId ? listChatMessages() : cachedChat());
 
 export const loadPinFor = (id: string, viewerId: string | null) => (viewerId ? loadPin(id) : cachedPin(id));

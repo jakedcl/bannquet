@@ -36,13 +36,13 @@ async function selectRecentPosts(): Promise<PostSummary[]> {
 }
 
 /**
- * Home reads the newest photos and posts every 6 hours at most, however many people (or crawlers or uptime
+ * Home reads the newest photos and posts every 12 hours at most, however many people (or crawlers or uptime
  * monitors) visit. Neon's free plan only suspends the database after 5 idle minutes and caps compute at 100 CU-hours
  * a month, so a 10-minute refresh kept it awake around the clock. New posts, photos, pins and routes call
  * bumpMapCache() (MAP_TAG), and 'home-photos' is the manual handle, so fresh content still shows at once.
  * A failed read is not cached.
  */
-export const HOME_RECENT_SECONDS = 6 * 60 * 60;
+export const HOME_RECENT_SECONDS = 12 * 60 * 60;
 
 const readRecent = unstable_cache(
   async (): Promise<HomeRecent> => {

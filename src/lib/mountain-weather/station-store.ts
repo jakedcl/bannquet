@@ -43,11 +43,13 @@ async function withTimeout<T>(work: Promise<T>, fallback: T, label: string): Pro
 }
 
 /**
- * Saved readings are only a fallback for stations that did not report, and each is good for hours, so one read of
- * them is shared for 30 minutes. The live report refreshes every 5 minutes; without this each refresh queried Neon,
- * whose free plan suspends it only after 5 idle minutes, so it never got to sleep.
+ * Saved readings are only a fallback for stations that did not report, and each is good for hours (the shortest drop
+ * cutoff is 6). A station that is not reporting is not being saved either, so its row does not change, and a station
+ * that newly stops reporting changes the id list and so the cache key. One read per id list is shared for 6 hours.
+ * The live report refreshes every 5 minutes; without this each refresh queried Neon, whose free plan suspends it only
+ * after 5 idle minutes, so it never got to sleep.
  */
-const STORED_READ_SECONDS = 30 * 60;
+const STORED_READ_SECONDS = 6 * 60 * 60;
 
 /** Throws on failure or timeout, so a failed read is never cached (unstable_cache does not store thrown errors). */
 const readStoredFromDbCached = unstable_cache(

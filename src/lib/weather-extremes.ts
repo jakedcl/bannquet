@@ -270,7 +270,7 @@ const STATIONS_REPORT_SECONDS = 300;
 
 /**
  * The full load, cached for five minutes. It fills stations that did not report from their last good reading
- * (station-store.ts, itself read from the database at most every 30 minutes) and is skipped quietly when there is no
+ * (station-store.ts, itself read from the database at most every 6 hours) and is skipped quietly when there is no
  * database.
  */
 const loadCachedMountainConditionsReport = unstable_cache(
@@ -279,13 +279,13 @@ const loadCachedMountainConditionsReport = unstable_cache(
   { revalidate: STATIONS_REPORT_SECONDS, tags: ['weather-stations'] },
 );
 
-const SAVE_WINDOW_SECONDS = 30 * 60;
+const SAVE_WINDOW_SECONDS = 6 * 60 * 60;
 
 /**
- * Saves every fresh reading as that station's last good reading, once per 30-minute window for the whole site. The
+ * Saves every fresh reading as that station's last good reading, once per 6-hour window for the whole site (a saved reading is only a fallback and stays good for at least 6 hours). The
  * window is a shared cache entry, so it holds across serverless instances (the per-instance throttle in
  * station-store-merge.ts does not: each new instance wrote again). Saving on every 5-minute refresh kept Neon awake
- * around the clock; a saved reading is only a fallback that stays good for hours.
+ * around the clock; a 6-hour window is at most 4 database visits a day.
  */
 const saveStationsOncePerWindow = unstable_cache(
   async () => {
