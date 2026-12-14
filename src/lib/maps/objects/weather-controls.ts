@@ -36,7 +36,6 @@ export const WEATHER_AREA_IDS = [
   'avalanche',
   'forecast-zones',
   'spc-outlook',
-  'drought',
   'air-quality',
 ] as const;
 export type WeatherAreaId = (typeof WEATHER_AREA_IDS)[number];
@@ -47,18 +46,14 @@ export const WEATHER_BACKGROUND_IDS = [
   'imagery:radar',
   'imagery:goes-color',
   'imagery:goes-ir',
-  'imagery:goes-airmass',
   'imagery:goes-lightning',
   // Rain and snow
   'imagery:rain-24h',
   'imagery:nohrsc',
-  'imagery:ims-snow',
   // Forecast and air
   'imagery:ndfd-temp-3h',
   'imagery:ndfd-temp-24h',
   'imagery:smoke',
-  'imagery:ozone',
-  'imagery:pm25',
 ] as const;
 export type WeatherBackgroundId = (typeof WEATHER_BACKGROUND_IDS)[number];
 

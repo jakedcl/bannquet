@@ -79,5 +79,13 @@ test('forecast and model pictures are named as such in the legend', () => {
   const label = (id: string) => WEATHER_IMAGERY_LEGEND.find((row) => row.id === id)!.label;
   assert.match(label('imagery:ndfd-temp-3h'), /^Forecast temperature/);
   assert.match(label('imagery:smoke'), /model forecast/);
-  assert.match(label('imagery:ozone'), /model forecast/);
+});
+
+test('niche layers are marked for the More section', () => {
+  const sections = buildWeatherLegendSections(weatherMapObjectsFromConfig(), defaultWeatherControls(), new Set());
+  assert.equal(sections.stations.find((row) => row.id === 'webcams')?.more, true);
+  assert.equal(sections.points.find((row) => row.id === 'lsr-snow')?.more, true);
+  assert.equal(sections.areas.find((row) => row.id === 'air-quality')?.more, true);
+  assert.equal(sections.backgrounds.find((row) => row.id === 'imagery:radar')?.more, false);
+  assert.equal(sections.backgrounds.find((row) => row.id === 'imagery:goes-color')?.more, true);
 });

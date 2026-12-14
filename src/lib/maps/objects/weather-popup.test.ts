@@ -54,19 +54,13 @@ test('a forecast point puts its high in the reading, tagged Forecast', () => {
   assert.deepEqual(model.details, ['Snow likely', 'Wind 10 mph']);
 });
 
-test('a snow report, an air monitor and a drought county each keep their one reading and honest tag', () => {
+test('a snow report and an air monitor each keep their one reading and honest tag', () => {
   const lsr = weatherPopupModel({ ...base, type: 'weather-lsr', name: 'Lake Placid, NY', detail: '8 in', source: 'IEM LSR' });
   assert.deepEqual(lsr.reading, { value: '8 in', label: 'Snowfall report', tag: 'Reported' });
 
   const aqi = weatherPopupModel({ ...base, type: 'weather-aqi', name: 'Monitor', detail: 'PM2.5 AQI 45 (Good)', source: 'AirNow' });
   assert.equal(aqi.reading?.value, '45');
   assert.equal(aqi.reading?.tag, 'Measured');
-
-  const drought = weatherPopupModel({ ...base, type: 'weather-drought', name: 'Drought', detail: 'Drought D1', source: 'U.S. Drought Monitor' });
-  assert.deepEqual(drought.reading, { value: 'D1', label: 'Drought level', tag: 'Official' });
-
-  const dry = weatherPopupModel({ ...base, type: 'weather-drought', name: 'Drought', detail: 'County drought' });
-  assert.equal(dry.reading, undefined);
 });
 
 test('webcam, snow sensor and place popups say what they are and credit their source', () => {

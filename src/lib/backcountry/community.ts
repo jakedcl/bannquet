@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { getDb, isDatabaseConfigured } from '@/db';
-import { isPinKind, type PinKind } from '@/lib/pin-kinds';
+import { isPinKind, PIN_KIND_LABELS, type PinKind } from '@/lib/pin-kinds';
 import { MAP_TAG } from '@/lib/posts';
 import { statesForBbox } from '@/lib/backcountry/state-bbox';
 import { emptyBackcountryLoad, pushFeature, type BackcountryLoadResult } from './load-result';
@@ -18,6 +18,8 @@ const PIN_TO_BACKCOUNTRY: Record<PinKind, BackcountryKind | null> = {
   crag: null,
   other: null,
 };
+
+const OTHER_MEMBER_PIN_KINDS = new Set<PinKind>(['hazard', 'crag', 'other']);
 
 function text(value: unknown): string | null {
   if (value == null) return null;
@@ -63,12 +65,13 @@ async function selectCommunityBackcountryFeatures(): Promise<BackcountryLoadResu
     const lng = num(row.lng);
     if (!id || !kindRaw || lat == null || lng == null || !isPinKind(kindRaw)) continue;
     const mapped = PIN_TO_BACKCOUNTRY[kindRaw];
-    if (!mapped) continue;
+    const otherPin = OTHER_MEMBER_PIN_KINDS.has(kindRaw);
+    if (!mapped && !otherPin) continue;
     const title = text(row.title) ?? 'Pin';
     const who = text(row.who) ?? 'Friend';
     const thumb = text(row.thumb_url);
     const props: BackcountryFeatureProperties = {
-      kind: mapped,
+      kind: otherPin ? 'member_other' : mapped!,
       name: title,
       source: 'community',
       state: stateForPoint(lng, lat),
@@ -77,6 +80,7 @@ async function selectCommunityBackcountryFeatures(): Promise<BackcountryLoadResu
       communityPinId: id,
       communityWho: who,
       communityHref: `/pins/${id}`,
+      ...(otherPin ? { communityPinKind: kindRaw, pinKindLabel: PIN_KIND_LABELS[kindRaw] } : {}),
       ...(thumb ? { communityThumb: thumb } : {}),
     };
     pushFeature(result, {

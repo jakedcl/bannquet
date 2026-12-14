@@ -16,6 +16,7 @@ import {
   resolveCommunityLegendFilters,
 } from '@/lib/maps/community-map-legend';
 import { saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
+import { trackMapLayerToggle } from '@/lib/maps/track-map-layer-toggle';
 import { isMapBaseMode } from '@/lib/maps/map-base-mode';
 import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overlay-layout';
 import { MapLayersButton, MapLayersPanelCard } from '../MapLayersPanel';
@@ -362,13 +363,19 @@ export function CommunityScreen({
     <>
       {communityLegendRows.length > 0 ? (
         <MapLegend
+          mapId={COMMUNITY_MAP_LEGEND_ID}
           rows={communityLegendRows}
           title="Legend"
           ariaLabel="Community map legend"
           open={legendOpen}
           onOpenChange={setLegendOpen}
           onToggle={(id) => {
-            setPills((current) => toggleCommunityLegendFilter({ ...current, query: '' }, id));
+            setPills((current) => {
+              const next = toggleCommunityLegendFilter({ ...current, query: '' }, id);
+              const on = buildCommunityMapLegendRows(data.objects, next).find((row) => row.id === id)?.checked;
+              if (on !== undefined) trackMapLayerToggle(COMMUNITY_MAP_LEGEND_ID, id, on);
+              return next;
+            });
           }}
         />
       ) : null}

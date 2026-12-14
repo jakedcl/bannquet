@@ -27,6 +27,7 @@ import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
 import { isMapBaseMode, type MapBaseMode } from '@/lib/maps/map-base-mode';
 import { FISHING_MAP_SEARCH_GROUPS, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
 import { resolveMapLegendCheckedIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
+import { trackMapLayerToggle } from '@/lib/maps/track-map-layer-toggle';
 import type { MapView } from '@/lib/maps/map-view';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overlay-layout';
@@ -266,6 +267,7 @@ export function FishingScreen({
 
   const legend = failed || rows.length === 0 ? null : (
     <MapLegend
+      mapId={FISHING_MAP_LEGEND_ID}
       rows={rows}
       groups={FISHING_MAP_LEGEND_GROUP_SPECS}
       title="Legend"
@@ -273,7 +275,13 @@ export function FishingScreen({
       notes={<FishingBasemapNote />}
       open={legendOpen}
       onOpenChange={setLegendOpen}
-      onToggle={(id) => setEnabled((current) => toggleFishingLegend(current, id as MapLegendGroupId))}
+      onToggle={(id) => {
+        setEnabled((current) => {
+          const next = toggleFishingLegend(current, id as MapLegendGroupId);
+          trackMapLayerToggle(FISHING_MAP_LEGEND_ID, id, next.has(id));
+          return next;
+        });
+      }}
     />
   );
 

@@ -2,7 +2,11 @@ import {
   BACKCOUNTRY_LEGEND_GROUPS,
   defaultBackcountryLegendEnabled,
 } from '@/lib/maps/layers/backcountry-legend-controls';
-import { BACKCOUNTRY_LEGEND_ENTRIES, type BackcountryLegendEntry } from '@/lib/maps/layers/backcountry-meta';
+import {
+  BACKCOUNTRY_LEGEND_ENTRIES,
+  BACKCOUNTRY_MORE_LEGEND_ENTRY_IDS,
+  type BackcountryLegendEntry,
+} from '@/lib/maps/layers/backcountry-meta';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapHubSearchGroup } from '@/lib/maps/map-hub-search';
 import {
@@ -60,6 +64,7 @@ export function buildBackcountryMapLegendRows(
       count: counts[entry.id] ?? 0,
       checked: backcountryMapLegendRowChecked(entry.id, enabled),
       group: group ?? undefined,
+      more: BACKCOUNTRY_MORE_LEGEND_ENTRY_IDS.has(entry.id),
     };
   });
 }

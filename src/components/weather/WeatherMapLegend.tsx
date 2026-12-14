@@ -2,8 +2,15 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { MapLegendMore } from '@/components/map/MapLegendMore';
 import { LegendControl, MapLegendShell } from '@/components/map/MapLegendShell';
-import { WEATHER_BACKGROUND_GROUPS, type WeatherLegendRow, type WeatherLegendSections } from '@/lib/maps/weather-map-legend';
+import { splitLegendRowsByMore } from '@/lib/maps/map-legend-more';
+import {
+  WEATHER_BACKGROUND_GROUPS,
+  WEATHER_MAP_LEGEND_ID,
+  type WeatherLegendRow,
+  type WeatherLegendSections,
+} from '@/lib/maps/weather-map-legend';
 import { weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
 
 /** A weather row (or a bare "None" choice) as a shared legend control. */
@@ -49,6 +56,7 @@ function ChooseOne({
   onPick,
   footer,
   groups,
+  moreRows = [],
 }: {
   title: string;
   rows: WeatherLegendRow[];
@@ -56,33 +64,45 @@ function ChooseOne({
   defaultOpen: boolean;
   onPick: (id: string | null) => void;
   footer?: ReactNode;
-  /** Small headings to split the rows under. A row not in any group is listed last without a heading. */
   groups?: { title: string; ids: readonly string[] }[];
+  moreRows?: WeatherLegendRow[];
 }) {
-  const picked = rows.find((row) => row.checked) ?? null;
+  const allRows = [...rows, ...moreRows];
+  const picked = allRows.find((row) => row.checked) ?? null;
+  const pickedInMore = picked != null && moreRows.some((row) => row.id === picked.id);
+  const summaryLabel = picked ? (pickedInMore ? `More: ${picked.label}` : picked.label) : noneLabel;
+
+  const renderRows = (list: WeatherLegendRow[]) =>
+    groups
+      ? groups.map((group) => (
+          <div key={group.title} role="group" aria-label={group.title} className="flex flex-col">
+            <p className="px-1.5 pb-0.5 pt-1.5 text-caption font-bold text-ink-3">{group.title}</p>
+            {list
+              .filter((row) => group.ids.includes(row.id))
+              .map((row) => (
+                <ControlRow key={row.id} kind="radio" row={row} checked={row.checked} onSelect={() => onPick(row.id)} />
+              ))}
+          </div>
+        ))
+      : list.map((row) => (
+          <ControlRow key={row.id} kind="radio" row={row} checked={row.checked} onSelect={() => onPick(row.id)} />
+        ));
+
   return (
     <details open={defaultOpen || undefined} className="group border-t border-hairline">
       <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 px-1.5 text-caption text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light">
         <span className="font-bold uppercase tracking-caps text-ink-2">{title}</span>
-        <span className="min-w-0 flex-1 truncate text-right font-bold">{picked ? picked.label : noneLabel}</span>
+        <span className="min-w-0 flex-1 truncate text-right font-bold">{summaryLabel}</span>
         <span aria-hidden className="text-ink-3 transition-transform group-open:rotate-90">›</span>
       </summary>
       <div role="radiogroup" aria-label={title} className="flex flex-col pb-1">
         <ControlRow kind="radio" label={noneLabel} checked={picked === null} onSelect={() => onPick(null)} />
-        {groups
-          ? groups.map((group) => (
-              <div key={group.title} role="group" aria-label={group.title} className="flex flex-col">
-                <p className="px-1.5 pb-0.5 pt-1.5 text-caption font-bold text-ink-3">{group.title}</p>
-                {rows
-                  .filter((row) => group.ids.includes(row.id))
-                  .map((row) => (
-                    <ControlRow key={row.id} kind="radio" row={row} checked={row.checked} onSelect={() => onPick(row.id)} />
-                  ))}
-              </div>
-            ))
-          : rows.map((row) => (
-              <ControlRow key={row.id} kind="radio" row={row} checked={row.checked} onSelect={() => onPick(row.id)} />
-            ))}
+        {renderRows(rows)}
+        {moreRows.length > 0 ? (
+          <MapLegendMore mapId={`${WEATHER_MAP_LEGEND_ID}-${title}`} count={moreRows.length}>
+            {renderRows(moreRows)}
+          </MapLegendMore>
+        ) : null}
         {footer}
       </div>
     </details>
@@ -95,22 +115,14 @@ export type WeatherMapLegendProps = {
   onToggleStationType: (id: string) => void;
   onPickArea: (id: string | null) => void;
   onPickBackground: (id: string | null) => void;
-  /** Whether the radar loop is playing, and the button that pauses or plays it. */
   radarLoop: boolean;
   onToggleRadarLoop: () => void;
-  /** Source notes behind the (i) button. */
   notes?: ReactNode;
-  /** Layers that did not load, one line each. */
   errors?: string[];
-  /** Controlled by `useMapOverlayPanels` so the Legend and Layers panels follow the overlay rules. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
-/**
- * The weather map's legend, for the overlay layout's `legend` slot. Three kinds of control: points you tap (any
- * number), one shaded area, and one background picture. Same chip and card as the other maps' legends.
- */
 export function WeatherMapLegend({
   sections,
   onTogglePoint,
@@ -127,6 +139,11 @@ export function WeatherMapLegend({
   const backgroundId = sections.backgrounds.find((row) => row.checked)?.id ?? null;
   const backgroundTiles = weatherRasterTiles(backgroundId);
 
+  const stationSplit = splitLegendRowsByMore(sections.stations);
+  const pointSplit = splitLegendRowsByMore(sections.points);
+  const areaSplit = splitLegendRowsByMore(sections.areas);
+  const backgroundSplit = splitLegendRowsByMore(sections.backgrounds);
+
   return (
     <MapLegendShell
       open={open}
@@ -141,7 +158,7 @@ export function WeatherMapLegend({
     >
       <section aria-label="Stations" className="flex flex-col">
         <SectionTitle>Stations</SectionTitle>
-        {sections.stations.map((row) => (
+        {stationSplit.main.map((row) => (
           <div key={row.id}>
             <ControlRow kind="checkbox" row={row} checked={row.checked} indent={row.id === 'observations'} onSelect={() => onTogglePoint(row.id)} />
             {row.id === 'stations' && row.checked ? (
@@ -159,6 +176,13 @@ export function WeatherMapLegend({
             ) : null}
           </div>
         ))}
+        {stationSplit.more.length > 0 ? (
+          <MapLegendMore mapId={WEATHER_MAP_LEGEND_ID} count={stationSplit.more.length}>
+            {stationSplit.more.map((row) => (
+              <ControlRow key={row.id} kind="checkbox" row={row} checked={row.checked} onSelect={() => onTogglePoint(row.id)} />
+            ))}
+          </MapLegendMore>
+        ) : null}
         <Link href="/map/fishing" className="flex min-h-8 items-center px-1.5 text-caption font-bold text-ink-2 underline underline-offset-2">
           Rivers and tides on the Fishing map
         </Link>
@@ -166,21 +190,30 @@ export function WeatherMapLegend({
 
       <section aria-label="Places and reports" className="flex flex-col border-t border-hairline">
         <SectionTitle>Places and reports</SectionTitle>
-        {sections.points.map((row) => (
+        {pointSplit.main.map((row) => (
           <ControlRow key={row.id} kind="checkbox" row={row} checked={row.checked} onSelect={() => onTogglePoint(row.id)} />
         ))}
+        {pointSplit.more.length > 0 ? (
+          <MapLegendMore mapId={`${WEATHER_MAP_LEGEND_ID}-places`} count={pointSplit.more.length}>
+            {pointSplit.more.map((row) => (
+              <ControlRow key={row.id} kind="checkbox" row={row} checked={row.checked} onSelect={() => onTogglePoint(row.id)} />
+            ))}
+          </MapLegendMore>
+        ) : null}
       </section>
 
       <ChooseOne
         title="Shaded area"
-        rows={sections.areas}
+        rows={areaSplit.main}
+        moreRows={areaSplit.more}
         noneLabel="None"
         defaultOpen={false}
         onPick={onPickArea}
       />
       <ChooseOne
         title="Background picture"
-        rows={sections.backgrounds}
+        rows={backgroundSplit.main}
+        moreRows={backgroundSplit.more}
         noneLabel="None"
         defaultOpen={false}
         onPick={onPickBackground}
