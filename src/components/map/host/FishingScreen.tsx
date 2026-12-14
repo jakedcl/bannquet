@@ -201,10 +201,7 @@ export function FishingScreen({
     />
   );
 
-  const zoomText = zoomNoticeText(zoom, {
-    pointsHint: 'Zoom in for NY / VT / NH access sites.',
-    linesHint: (level) => `Zoom in to level ${level}+ for regulation lines and stocked waters.`,
-  });
+  const zoomText = zoomNoticeText(zoom, (level) => `Zoom in to level ${level}+ to load regulation lines and stocked waters.`);
 
   const notices = failed ? null : (
     <>
