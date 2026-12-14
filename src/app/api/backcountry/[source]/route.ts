@@ -11,6 +11,7 @@ import { loadMaBackcountry } from '@/lib/backcountry/ma';
 import { loadUsfsBackcountry } from '@/lib/backcountry/usfs';
 import { loadVtBackcountry } from '@/lib/backcountry/vt';
 import { loadCommunityBackcountry } from '@/lib/backcountry/community';
+import { backcountrySourceQueryError } from '@/lib/backcountry/source-route-query';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,25 +49,33 @@ export async function GET(
   }
 
   const url = new URL(request.url);
-  const bbox = url.searchParams.get('bbox');
-  const zoom = Number(url.searchParams.get('zoom') ?? '0');
-  if (!bbox || !Number.isFinite(zoom)) {
-    return Response.json({ error: 'bbox and zoom are required' }, { status: 400 });
+
+  if (raw === 'community') {
+    try {
+      const data = await loadCommunityBackcountry();
+      return Response.json(data, {
+        headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600' },
+      });
+    } catch (error) {
+      console.error('backcountry community load failed', error);
+      return Response.json({ error: 'Backcountry data did not load' }, { status: 502 });
+    }
   }
 
-  if (raw !== 'community' && !backcountrySourcesForBbox(bbox).includes(raw)) {
+  const queryError = backcountrySourceQueryError(raw, url);
+  if (queryError) {
+    return Response.json({ error: queryError }, { status: 400 });
+  }
+  const bbox = url.searchParams.get('bbox')!;
+  const zoom = Number(url.searchParams.get('zoom') ?? '0');
+
+  if (!backcountrySourcesForBbox(bbox).includes(raw)) {
     return Response.json(emptyBackcountryLoad(), {
       headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
     });
   }
 
   try {
-  if (raw === 'community') {
-      const data = await loadCommunityBackcountry();
-      return Response.json(data, {
-        headers: { 'Cache-Control': 'public, max-age=60, s-maxage=3600' },
-      });
-    }
     const data = await cacheBySource[raw](bbox, backcountryZoomBucket(zoom));
     return Response.json(data, {
       headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
