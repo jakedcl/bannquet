@@ -103,6 +103,7 @@ test('map screens use overlay slots, not ad hoc absolute/fixed/z-index', () => {
     'src/components/map/MapLegend.tsx',
     'src/components/map/MapLegendShell.tsx',
     'src/components/map/host/BackcountryScreen.tsx',
+  'src/components/map/host/FishingScreen.tsx',
     'src/components/map/MapLayersPanel.tsx',
     'src/components/map/MapProfileHubSearch.tsx',
   ];
