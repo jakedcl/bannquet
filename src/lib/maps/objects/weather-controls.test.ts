@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { weatherLegendGroups, weatherLegendLayerIsLazy } from './weather-legend';
+import { objectMatchesWeatherLegend, weatherLegendGroups, weatherLegendLayerIsLazy } from './weather-legend';
 import { weatherLegendIdForObject, weatherMapObjectsFromConfig } from './weather';
 import { WEATHER_IMAGERY_LEGEND } from '../weather-map-legend';
 import {
@@ -46,9 +46,7 @@ const EXPECTED_CONTROL = {
   'imagery:goes-ir': 'background',
   'imagery:goes-lightning': 'background',
   'imagery:rain-24h': 'background',
-  'imagery:wpc-snow': 'background',
   'imagery:nohrsc': 'background',
-  'imagery:nerfc-snow': 'background',
   'imagery:goes-airmass': 'background',
   'imagery:ims-snow': 'background',
   'imagery:ndfd-temp-3h': 'background',
@@ -104,6 +102,21 @@ test('every lazy layer is still selectable, and the radio controls hold exactly 
   assert.equal(setWeatherArea(controls, null).area, null);
 });
 
+test('avalanche weather shows configured points without fetching a layer', () => {
+  const layer = 'avg-guidance';
+  const objects = weatherMapObjectsFromConfig().filter((object) =>
+    weatherLegendIdForObject(object) === layer && object.locationKind === 'point',
+  );
+  assert.ok(objects.length > 0);
+  assert.equal(weatherLegendLayerIsLazy(layer), false);
+
+  const defaults = defaultWeatherControls();
+  const off = weatherEnabledFromControls(defaults);
+  const on = weatherEnabledFromControls(toggleWeatherPoint(defaults, layer));
+  assert.ok(objects.every((point) => !objectMatchesWeatherLegend(point, off)));
+  assert.ok(objects.every((point) => objectMatchesWeatherLegend(point, on)));
+});
+
 test('defaults match the old first paint: mountains and avalanche zones', () => {
   const enabled = weatherEnabledFromControls(defaultWeatherControls());
   assert.deepEqual([...enabled].sort(), ['avalanche', 'places']);
@@ -152,13 +165,23 @@ test('an empty saved list means everything off, and unknown ids are ignored', ()
   assert.equal(weatherControlsFromSavedIds(['gone', 'places']).points.size, 1);
 });
 
+test('saved image-only snow choices are dropped while drawable choices are restored', () => {
+  for (const removed of ['imagery:wpc-snow', 'imagery:nerfc-snow']) {
+    const controls = weatherControlsFromSavedIds(['places', removed]);
+    assert.ok(controls.points.has('places'));
+    assert.equal(controls.background, null);
+    assert.ok(!weatherCheckedIdsFromControls(controls).includes(removed));
+    assert.equal(weatherControlsFromSavedIds([removed, 'imagery:nohrsc']).background, 'imagery:nohrsc');
+  }
+});
+
 test('saving and reading back gives the same controls', () => {
   let controls = toggleWeatherPoint(toggleWeatherPoint(defaultWeatherControls(), 'stations'), 'webcams');
   controls = toggleWeatherStationType(controls, 'station:airport');
-  controls = setWeatherBackground(setWeatherArea(controls, 'spc-outlook'), 'imagery:wpc-snow');
+  controls = setWeatherBackground(setWeatherArea(controls, 'spc-outlook'), 'imagery:nohrsc');
   const back = weatherControlsFromSavedIds(weatherCheckedIdsFromControls(controls));
   assert.deepEqual([...back.points].sort(), [...controls.points].sort());
   assert.deepEqual([...back.stationTypes].sort(), [...controls.stationTypes].sort());
   assert.equal(back.area, 'spc-outlook');
-  assert.equal(back.background, 'imagery:wpc-snow');
+  assert.equal(back.background, 'imagery:nohrsc');
 });

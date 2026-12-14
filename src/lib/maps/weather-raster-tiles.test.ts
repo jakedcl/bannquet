@@ -3,20 +3,14 @@ import assert from 'node:assert/strict';
 import { WEATHER_BACKGROUND_IDS } from './objects/weather-controls';
 import { hourStartMs, radarFrameTimes, weatherRasterTiles } from './weather-raster-tiles';
 
-test('every background picture is drawn except the two image-only products', () => {
-  for (const id of WEATHER_BACKGROUND_IDS.filter((x) => x !== 'imagery:wpc-snow' && x !== 'imagery:nerfc-snow')) {
-    assert.ok(weatherRasterTiles(id), id);
-  }
+test('every selectable background picture has a tile source', () => {
   for (const id of ['imagery:wpc-snow', 'imagery:nerfc-snow']) {
     assert.equal(weatherRasterTiles(id), null, id);
   }
   assert.equal(weatherRasterTiles(null), null);
-});
-
-test('every drawn picture is a real background id with a credit and https tiles', () => {
   for (const id of WEATHER_BACKGROUND_IDS) {
     const spec = weatherRasterTiles(id);
-    if (!spec) continue;
+    assert.ok(spec, id);
     assert.ok(spec.attribution.length > 0);
     for (const url of spec.tiles) assert.match(url, /^https:\/\//);
   }
