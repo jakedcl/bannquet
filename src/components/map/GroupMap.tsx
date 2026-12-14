@@ -28,16 +28,12 @@ import {
   mapCreditLine,
   type BasemapId,
 } from '@/lib/maps/map';
-import { ensureContourDem } from '@/lib/maps/map-contour';
 import { applyHybridTopoOverlays } from '@/lib/maps/map-hybrid-client';
 import {
   ensureUsgsRasterOnMap,
-  hybridBasemapWithoutLabels,
-  styleForBasemap,
-  topoRasterOnlyStyle,
-  usgsRasterOnlyStyle,
 } from '@/lib/maps/map-style';
-import { ESRI_WORLD_IMAGERY_MAX_ZOOM, ESRI_WORLD_IMAGERY_TILES } from '@/lib/maps/map';
+import { ESRI_WORLD_IMAGERY_MAX_ZOOM } from '@/lib/maps/map';
+import { loadBasemapStyle } from '@/lib/maps/map-basemap-style';
 import { fitNortheastHomeView } from '@/lib/maps/map-view';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { LayersIcon } from '@/components/hub/Icons';
@@ -275,35 +271,10 @@ export default function GroupMap({
     async function applyStyle() {
       if (!map) return;
       const terrainTiles = `${window.location.origin}/api/terrain/{z}/{x}/{y}`;
-      try {
-        const response = await fetch(OPENFREEMAP_STYLE_URL);
-        if (!response.ok) throw new Error(`OpenFreeMap ${response.status}`);
-        const raw = (await response.json()) as StyleSpecification;
-        if (cancelled) return;
-        libertyStyleRef.current = raw;
-        const sharedDem =
-          basemap === 'hybrid' ? ensureContourDem(terrainTiles).sharedDemProtocolUrl : undefined;
-        map.setStyle(styleForBasemap(raw, basemap, terrainTiles, sharedDem) as StyleSpecification, {
-          diff: false,
-        });
-      } catch {
-        if (cancelled) return;
-        if (basemap === 'hybrid') {
-          const sharedDem = ensureContourDem(terrainTiles).sharedDemProtocolUrl;
-          libertyStyleRef.current = null;
-          map.setStyle(hybridBasemapWithoutLabels() as StyleSpecification);
-          return;
-        }
-        if (basemap === 'topo') {
-          map.setStyle(topoRasterOnlyStyle() as StyleSpecification);
-          return;
-        }
-        if (basemap === 'satellite') {
-          map.setStyle(usgsRasterOnlyStyle(ESRI_WORLD_IMAGERY_TILES) as StyleSpecification);
-          return;
-        }
-        map.setStyle(OPENFREEMAP_STYLE_URL);
-      }
+      const loaded = await loadBasemapStyle(basemap, terrainTiles);
+      if (cancelled) return;
+      libertyStyleRef.current = loaded.openFreeMap;
+      map.setStyle(loaded.style as StyleSpecification, { diff: loaded.openFreeMap ? false : undefined });
     }
 
     void applyStyle();
