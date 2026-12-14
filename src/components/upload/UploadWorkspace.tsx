@@ -342,6 +342,18 @@ export function UploadWorkspace({
 
   return (
     <div className="space-y-4">
+      <PublicPostNotice />
+      {cards.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-ink-2">
+            {savedCount > 0 ? `${savedCount} saved. ` : ''}
+            {ready.length === 0 && savedCount < cards.length ? 'Fill in the cards below to publish.' : ''}
+          </p>
+          <Button kind="yellow" size="lg" disabled={pending || ready.length === 0} onClick={saveAll}>
+            {pending ? 'Publishing…' : publishLabel(cards)}
+          </Button>
+        </div>
+      ) : null}
       <label
         className={`flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed p-6 text-center transition-colors ${
           dragging ? 'border-brand bg-brand-soft' : 'border-bevel-dark bg-surface-cream hover:bg-surface'
@@ -410,21 +422,6 @@ export function UploadWorkspace({
           />
         );
       })}
-
-      {cards.length > 0 ? (
-        <div className="sticky bottom-0 space-y-2 border-t border-hairline bg-page py-3">
-          <PublicPostNotice />
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-ink-2">
-              {savedCount > 0 ? `${savedCount} saved. ` : ''}
-              {ready.length === 0 && savedCount < cards.length ? 'Fill in the cards above to publish.' : ''}
-            </p>
-            <Button kind="yellow" size="lg" disabled={pending || ready.length === 0} onClick={saveAll}>
-              {pending ? 'Publishing…' : publishLabel(cards)}
-            </Button>
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }
