@@ -8,14 +8,18 @@ import {
   WEATHER_MAP_AVALANCHE_LINE,
   WEATHER_MAP_OVERLAY_FILLS,
   WEATHER_MAP_PIN_COLORS,
-  WEATHER_MAP_STROKE_CLUSTER,
-  WEATHER_MAP_STROKE_LIGHT,
 } from '@/lib/maps/objects/weather-map-paint';
 import { hasMapLocation, pointFromGeometry } from '@/lib/maps/objects/location';
 import { objectMatchesWeatherLegend } from '@/lib/maps/objects/weather-legend';
 import type { MapLegendGroupId, MapObject } from '@/lib/maps/objects/types';
 import type { GeoJSONSource, Map as MlMap, MapLayerMouseEvent, Popup } from 'maplibre-gl';
 import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
+import {
+  MAP_PIN_HALO_COLOR,
+  mapPinCircleLayout,
+  mapPinCirclePaint,
+  mapPinHitCirclePaint,
+} from '@/lib/maps/map-pin-style';
 
 /**
  * The weather map's own layers (points you tap, shaded areas, the background picture), drawn on the shared map
@@ -23,13 +27,22 @@ import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
  */
 
 const BACKGROUND_PREFIX = 'wm-background-';
-const CLUSTER_MAX_ZOOM = 12;
-const CLUSTER_RADIUS = 40;
 const SOURCES = ['wm-points', 'wm-avalanche', 'wm-alerts', 'wm-zones', 'wm-spc'];
 const LAYERS = [
-  'wm-cluster', 'wm-point', 'wm-avalanche-fill', 'wm-avalanche-line',
+  'wm-point-hit', 'wm-point', 'wm-avalanche-fill', 'wm-avalanche-line',
   'wm-alerts-fill', 'wm-alerts-line', 'wm-zones-fill', 'wm-zones-line', 'wm-spc-fill', 'wm-spc-line',
 ];
+
+const WEATHER_PIN_SORT: Record<string, number> = {
+  'weather-place': 100,
+  'weather-station': 90,
+  'weather-webcam': 85,
+  'weather-snow': 80,
+  'weather-avg': 75,
+  'weather-forecast': 70,
+  'weather-lsr': 65,
+  'weather-observation': 60,
+};
 
 export type WeatherGeoLayers = Partial<Record<MapLegendGroupId, GeoJSON.FeatureCollection>>;
 
@@ -51,6 +64,7 @@ function featuresForObjects(objects: MapObject[], enabled: ReadonlySet<MapLegend
         detail: object.status ?? '',
         source: object.source,
         color: WEATHER_MAP_PIN_COLORS[object.type] ?? NEUTRAL_PIN_COLOR,
+        sortKey: WEATHER_PIN_SORT[object.type] ?? 50,
       },
     }];
   });
@@ -82,33 +96,25 @@ export function mountWeatherLayers(map: MlMap): () => void {
   map.addSource('wm-points', {
     type: 'geojson',
     data: { type: 'FeatureCollection', features: [] },
-    cluster: true,
-    clusterRadius: CLUSTER_RADIUS,
-    clusterMaxZoom: CLUSTER_MAX_ZOOM,
+    promoteId: 'id',
   });
   addLayer({
-    id: 'wm-cluster',
+    id: 'wm-point-hit',
     type: 'circle',
     source: 'wm-points',
-    filter: ['has', 'point_count'],
-    paint: {
-      'circle-color': NEUTRAL_PIN_COLOR,
-      'circle-radius': ['step', ['get', 'point_count'], 14, 25, 18, 80, 22],
-      'circle-stroke-width': 1,
-      'circle-stroke-color': WEATHER_MAP_STROKE_CLUSTER,
-    },
+    layout: mapPinCircleLayout('sortKey'),
+    paint: mapPinHitCirclePaint(6),
   });
   addLayer({
     id: 'wm-point',
     type: 'circle',
     source: 'wm-points',
-    filter: ['!', ['has', 'point_count']],
-    paint: {
-      'circle-color': ['get', 'color'],
-      'circle-radius': 6,
-      'circle-stroke-width': 1,
-      'circle-stroke-color': WEATHER_MAP_STROKE_LIGHT,
-    },
+    layout: mapPinCircleLayout('sortKey'),
+    paint: mapPinCirclePaint({
+      color: ['get', 'color'],
+      sizeAtFullZoom: 6,
+      strokeColor: MAP_PIN_HALO_COLOR,
+    }),
   });
   map.addSource('wm-avalanche', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   addLayer({
@@ -148,7 +154,8 @@ export function mountWeatherLayers(map: MlMap): () => void {
     popup = openMapPopup(map, lngLat, model);
   };
 
-  on('click', 'wm-point', (event) => {
+  const pointLayers = ['wm-point-hit', 'wm-point'];
+  on('click', 'wm-point-hit', (event) => {
     const feature = event.features?.[0];
     if (!feature) return;
     const props = feature.properties as Record<string, string>;
@@ -172,7 +179,7 @@ export function mountWeatherLayers(map: MlMap): () => void {
     on('click', layer, (event) => {
       const feature = event.features?.[0];
       if (!feature) return;
-      if (map.queryRenderedFeatures(event.point, { layers: ['wm-point', 'wm-cluster'] }).length > 0) return;
+      if (map.queryRenderedFeatures(event.point, { layers: pointLayers }).length > 0) return;
       const at = { lng: event.lngLat.lng, lat: event.lngLat.lat };
       showModel(at, build((feature.properties ?? {}) as Record<string, string | null>, at));
     });
@@ -218,20 +225,10 @@ export function mountWeatherLayers(map: MlMap): () => void {
       ...at,
     }),
   );
-  for (const layer of ['wm-point', 'wm-cluster', 'wm-avalanche-fill', 'wm-alerts-fill', 'wm-zones-fill', 'wm-spc-fill']) {
+  for (const layer of [...pointLayers, 'wm-avalanche-fill', 'wm-alerts-fill', 'wm-zones-fill', 'wm-spc-fill']) {
     on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
     on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
   }
-  on('click', 'wm-cluster', (event) => {
-    const feature = event.features?.[0];
-    const clusterId = feature?.properties?.cluster_id;
-    const source = map.getSource('wm-points') as GeoJSONSource | undefined;
-    if (!source || clusterId == null) return;
-    void source.getClusterExpansionZoom(Number(clusterId)).then((zoom) => {
-      const coords = (feature!.geometry as GeoJSON.Point).coordinates as [number, number];
-      map.easeTo({ center: coords, zoom });
-    });
-  });
 
   return () => {
     for (const off of handlers) off();
@@ -287,7 +284,7 @@ export function mountWeatherBackground(map: MlMap, background: string | null): (
         source: ids[i],
         paint: { 'raster-opacity': i === ids.length - 1 ? spec.opacity : 0, 'raster-fade-duration': 0 },
       },
-      map.getLayer('wm-cluster') ? 'wm-cluster' : exploreMemberOverlayBeforeId(map),
+      map.getLayer('wm-point-hit') ? 'wm-point-hit' : exploreMemberOverlayBeforeId(map),
     );
   });
   return () => {

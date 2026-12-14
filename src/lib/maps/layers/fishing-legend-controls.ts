@@ -166,8 +166,7 @@ export function applyFishingLegendVisibility(map: MlMap, enabled: ReadonlySet<Ma
   const pointOn = fishingVisiblePointKinds(enabled).length > 0;
   for (const lid of [
     'bannquet-fishing-gis-points',
-    'bannquet-fishing-gis-clusters',
-    'bannquet-fishing-gis-cluster-count',
+    'bannquet-fishing-gis-points-hit',
   ]) {
     if (map.getLayer(lid)) {
       map.setLayoutProperty(lid, 'visibility', pointOn ? 'visible' : 'none');

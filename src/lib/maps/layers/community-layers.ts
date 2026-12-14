@@ -1,25 +1,20 @@
 import type { Map as MlMap } from 'maplibre-gl';
-import {
-  mapPinDotFill,
-  mapPinDotHitRadius,
-  mapPinDotRadiusActive,
-  mapPinDotStrokeWidth,
-} from '@/lib/maps/map-pin-dot';
+import { mapPinCircleLayout } from '@/lib/maps/map-pin-style';
+import { mapPinDotCirclePaint, mapPinDotHitPaint } from '@/lib/maps/map-pin-dot';
 import {
   exploreRouteCasingWidth,
   exploreRouteHitWidth,
   exploreRouteLineWidth,
 } from '@/lib/maps/map-route-line-width';
+import { addCommunityPhotoLayers } from '@/lib/maps/layers/community-photo-layers';
 import type { MapFeatureCollection } from '@/lib/posts';
 
-/** The community map's route lines and clustered pins as MapLibre layers (ids are `explore-*`). */
+/** The community map's route lines and pins as MapLibre layers (ids are `explore-*`). */
 
 export const ROUTES = 'explore-routes';
 export const PINS = 'explore-pins';
-export const PIN_CLUSTERS = 'explore-pin-clusters';
-export const PIN_CLUSTER_COUNT = 'explore-pin-cluster-count';
-const CLUSTER_MAX_ZOOM = 14;
-const CLUSTER_RADIUS = 48;
+export const PIN_HIT = 'explore-pin-hit';
+export const PIN_DOT = 'explore-pin-dot';
 
 function addPinLayers(map: MlMap) {
   if (map.getSource(PINS)) return;
@@ -27,54 +22,22 @@ function addPinLayers(map: MlMap) {
     type: 'geojson',
     data: { type: 'FeatureCollection', features: [] },
     promoteId: 'id',
-    cluster: false,
-    clusterRadius: CLUSTER_RADIUS,
-    clusterMaxZoom: CLUSTER_MAX_ZOOM,
   });
   map.addLayer({
-    id: PIN_CLUSTERS,
+    id: PIN_HIT,
     type: 'circle',
     source: PINS,
-    filter: ['has', 'point_count'],
-    paint: {
-      'circle-color': '#1a1a1a',
-      'circle-radius': ['step', ['get', 'point_count'], 16, 8, 20, 20, 26],
-      'circle-stroke-width': 2,
-      'circle-stroke-color': '#f4f1ea',
-    },
+    layout: mapPinCircleLayout('sortKey'),
+    paint: mapPinDotHitPaint(),
   });
   map.addLayer({
-    id: PIN_CLUSTER_COUNT,
-    type: 'symbol',
-    source: PINS,
-    filter: ['has', 'point_count'],
-    layout: {
-      'text-field': ['get', 'point_count_abbreviated'],
-      'text-font': ['Noto Sans Bold'],
-      'text-size': 13,
-    },
-    paint: { 'text-color': '#ffffff' },
-  });
-  const unclustered = ['!', ['has', 'point_count']] as const;
-  map.addLayer({
-    id: 'explore-pin-hit',
+    id: PIN_DOT,
     type: 'circle',
     source: PINS,
-    filter: unclustered as never,
-    paint: { 'circle-radius': mapPinDotHitRadius(), 'circle-opacity': 0, 'circle-color': '#000000' },
+    layout: mapPinCircleLayout('sortKey'),
+    paint: mapPinDotCirclePaint(true),
   });
-  map.addLayer({
-    id: 'explore-pin-dot',
-    type: 'circle',
-    source: PINS,
-    filter: unclustered as never,
-    paint: {
-      'circle-color': mapPinDotFill(),
-      'circle-radius': mapPinDotRadiusActive(),
-      'circle-stroke-width': mapPinDotStrokeWidth(),
-      'circle-stroke-color': '#ffffff',
-    },
-  });
+  addCommunityPhotoLayers(map);
 }
 
 export function addCommunityLayers(map: MlMap, lines: MapFeatureCollection) {
@@ -82,7 +45,6 @@ export function addCommunityLayers(map: MlMap, lines: MapFeatureCollection) {
     map.addSource(ROUTES, { type: 'geojson', data: lines, promoteId: 'trackId' });
   }
   const isLine = ['==', ['geometry-type'], 'LineString'] as const;
-  // Dashed for routes on foot, solid for wheels and snow.
   map.addLayer({
     id: 'explore-route-casing',
     type: 'line',
@@ -117,3 +79,4 @@ export function addCommunityLayers(map: MlMap, lines: MapFeatureCollection) {
   addPinLayers(map);
 }
 
+export { COMMUNITY_PHOTO_LAYERS } from '@/lib/maps/layers/community-photo-layers';
