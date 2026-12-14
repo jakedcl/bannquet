@@ -9,7 +9,7 @@ export type ReplayPoint = {
   dist: number;
 };
 
-export type RouteActivity = 'bike' | 'hike' | 'run' | 'other';
+export type RouteActivity = 'bike' | 'hike' | 'run' | 'walk' | 'snow' | 'other';
 
 export type ReplayTrack = {
   kind: 'route';
@@ -55,11 +55,11 @@ export function bearingDegrees(aLng: number, aLat: number, bLng: number, bLat: n
 }
 
 /** How fast a route is replayed at 1x. */
-export const ROUTE_SPEED_MPS: Record<string, number> = { bike: 7, hike: 1.5, run: 1.5, other: 3.5 };
+export const ROUTE_SPEED_MPS: Record<string, number> = { bike: 7, hike: 1.5, run: 1.5, walk: 1.4, snow: 8, other: 3.5 };
 
-/** On-foot routes (hikes and runs) share the fast replay steps and the 100x start. */
+/** On-foot routes (hikes, runs and walks) share the fast replay steps and the 100x start. */
 export function isFootRouteActivity(activity: RouteActivity | null | undefined): boolean {
-  return activity === 'hike' || activity === 'run';
+  return activity === 'hike' || activity === 'run' || activity === 'walk';
 }
 
 /** The replay of a route: constant speed along its length. */
@@ -80,7 +80,9 @@ export function routeReplayTrack(coords: [number, number][], activity = 'other')
   const last = points[points.length - 1];
   if (points.length < 2 || !last || last.t <= 0) return null;
   const routeActivity: RouteActivity =
-    activity === 'bike' || activity === 'hike' || activity === 'run' || activity === 'other' ? activity : 'other';
+    activity === 'bike' || activity === 'hike' || activity === 'run' || activity === 'walk' || activity === 'snow' || activity === 'other'
+      ? activity
+      : 'other';
   return {
     kind: 'route',
     points,
