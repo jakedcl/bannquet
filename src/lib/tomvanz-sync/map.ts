@@ -56,6 +56,7 @@ export function photoAlt(title: string | null | undefined): string {
 export function mapSanityActivity(value: string | null | undefined): Activity | 'skip' {
   if (value === 'bike') return 'bike';
   if (value === 'hike') return 'hike';
+  if (value === 'run') return 'run';
   if (value === 'other' || !value) return 'skip';
   return 'skip';
 }

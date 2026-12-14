@@ -31,8 +31,9 @@ test('photo caption and alt follow Tomvanz rules', () => {
   assert.equal(photoAlt(' Ridge '), 'Ridge');
 });
 
-test('track activities map hike and bike only', () => {
+test('track activities map hike, run, and bike', () => {
   assert.equal(mapSanityActivity('hike'), 'hike');
+  assert.equal(mapSanityActivity('run'), 'run');
   assert.equal(mapSanityActivity('bike'), 'bike');
   assert.equal(mapSanityActivity('other'), 'skip');
   assert.equal(mapSanityActivity(null), 'skip');
