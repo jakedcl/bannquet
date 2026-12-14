@@ -6,9 +6,7 @@ import { MapLayersButton, MapLayersPanelCard } from '@/components/map/MapLayersP
 import { MapOverlayLayout } from '@/components/map/MapOverlayLayout';
 import { MapSheet } from '@/components/map/MapSheet';
 import { MapThreeDButton, MapZoomControls } from '@/components/map/MapZoomControls';
-import { useMapOverlayPanels } from '@/components/map/useMapOverlayPanels';
-import type { SnapName } from '@/lib/sheet-snap';
-import type { Map as MlMap } from 'maplibre-gl';
+import { useMapChrome } from '@/components/map/useMapChrome';
 import { MapProfileHubSearch } from '@/components/map/MapProfileHubSearch';
 import { WeatherBasemapNote } from '@/components/map/WeatherBasemapNote';
 import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
@@ -25,7 +23,7 @@ import {
 } from '@/lib/maps/weather-map-legend';
 import { loadMapLegendCheckedIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
 import { WEATHER_MAP_SEARCH_GROUPS, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
-import { mapViewFromSearchParams, type MapView } from '@/lib/maps/map-view';
+import type { MapView } from '@/lib/maps/map-view';
 import { weatherLegendLayerIsLazy } from '@/lib/maps/objects/weather-legend';
 import {
   defaultWeatherControls,
@@ -44,7 +42,6 @@ import {
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapObject } from '@/lib/maps/objects/types';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
-import { useMediaQuery } from '@/lib/use-media-query';
 import { WeatherMapLegend } from './WeatherMapLegend';
 
 const WeatherMapCanvas = dynamic(
@@ -63,21 +60,14 @@ export function WeatherMapExplorer({
   unmappedRows: WeatherMapInventoryRow[];
   initialView?: MapView | null;
 }) {
-  const isDesktop = useMediaQuery('(min-width: 768px)', true);
+  const {
+    isDesktop, snap, setSnap, layersOpen, legendOpen, setLayersOpen, setLegendOpen,
+    zoomMap, setZoomMap, threeD, setThreeD, mapFailed, setMapFailed, mapViewQuery,
+  } = useMapChrome({ mapId: WEATHER_MAP_LEGEND_ID, initialView });
   const [basemap, setBasemap] = useState<MapBaseMode>(() =>
     typeof window === 'undefined' ? 'topo' : loadMapBaseMode(),
   );
-  const [snap, setSnap] = useState<SnapName>('peek');
   const [sheetHeight, setSheetHeight] = useState(0);
-  const lowerSheet = useCallback(() => setSnap('peek'), []);
-  const { layersOpen, legendOpen, setLayersOpen, setLegendOpen } = useMapOverlayPanels({
-    mapId: WEATHER_MAP_LEGEND_ID,
-    phone: !isDesktop,
-    sheetSnap: snap,
-    onRequestPeek: lowerSheet,
-  });
-  const [zoomMap, setZoomMap] = useState<MlMap | null>(null);
-  const [threeD, setThreeD] = useState(false);
   const [controls, setControls] = useState(defaultWeatherControls);
   const [radarLoop, setRadarLoop] = useState(true);
   const [legendHydrated, setLegendHydrated] = useState(false);
@@ -85,19 +75,7 @@ export function WeatherMapExplorer({
   const [geoLayers, setGeoLayers] = useState<Partial<Record<MapLegendGroupId, GeoJSON.FeatureCollection>>>({});
   const [loadingLayers, setLoadingLayers] = useState<Set<MapLegendGroupId>>(new Set());
   const [layerErrors, setLayerErrors] = useState<Map<MapLegendGroupId, string>>(new Map());
-  const [mapFailed, setMapFailed] = useState(false);
   const [focus, setFocus] = useState<{ key: string; seq: number } | null>(null);
-  // Prefer the view the server passed from the URL. A one-time window read is
-  // stale when this map was prefetched or already mounted without params.
-  const mapViewQuery = useMemo(() => {
-    if (initialView) return initialView;
-    if (typeof window === 'undefined') return null;
-    try {
-      return mapViewFromSearchParams(new URL(window.location.href).searchParams);
-    } catch {
-      return null;
-    }
-  }, [initialView]);
   const loadedLazy = useRef<Set<MapLegendGroupId>>(new Set());
 
   const allObjects = useMemo(() => [...staticObjects, ...dynamicObjects], [staticObjects, dynamicObjects]);
@@ -207,7 +185,7 @@ export function WeatherMapExplorer({
       label="Search the weather map"
       emptyStateHint="Search mountain places, stations, and webcams on this map."
       onFlyTo={onFlyToHubItem}
-      onPicked={isDesktop ? undefined : lowerSheet}
+      onPicked={isDesktop ? undefined : () => setSnap('peek')}
     />
   );
 
