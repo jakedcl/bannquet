@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ConditionIcon } from '@/components/icons/ConditionIcon';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { formatEt } from '@/lib/mountain-weather/format-display';
@@ -60,7 +61,17 @@ const columns: DataColumn<PlaceForecastRow>[] = [
       </span>
     ),
   },
-  { id: 'sky', header: 'Forecast', sortValue: (row) => row.glance.phrase, cell: (row) => row.glance.phrase },
+  {
+    id: 'sky',
+    header: 'Forecast',
+    sortValue: (row) => row.glance.phrase,
+    cell: (row) => (
+      <span className="flex items-center gap-1.5">
+        <ConditionIcon text={row.glance.phrase} className="h-5 w-5 text-brand" />
+        {row.glance.phrase}
+      </span>
+    ),
+  },
 ];
 
 /** Every place's NWS forecast in one sortable list. These are forecasts, not readings. */

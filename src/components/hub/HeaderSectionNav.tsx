@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Icon } from '@/components/icons/Icon';
+import { iconForHref } from '@/lib/icons/page-icons';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -197,8 +199,9 @@ function SectionDropdown({
               <Link
                 href={link.href}
                 aria-current={current ? 'page' : undefined}
-                className={`ui-row-press flex min-h-11 items-center px-3 text-body no-underline ${current ? 'bg-yellow-soft font-bold' : ''}`}
+                className={`ui-row-press flex min-h-11 items-center gap-2.5 px-3 text-body no-underline ${current ? 'bg-yellow-soft font-bold' : ''}`}
               >
+                <LinkIcon href={link.href} />
                 {link.label}
               </Link>
             </li>
@@ -237,4 +240,9 @@ export function HeaderSectionNav({ account }: { account: NavAccount }) {
       ) : null}
     </>
   );
+}
+
+function LinkIcon({ href }: { href: string }) {
+  const name = iconForHref(href);
+  return name ? <Icon name={name} className="h-5 w-5 shrink-0 text-brand" /> : <span className="w-5 shrink-0" aria-hidden="true" />;
 }

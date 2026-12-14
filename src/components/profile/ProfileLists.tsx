@@ -11,6 +11,7 @@ import { deletePinAction } from '@/app/pins/actions';
 import { deletePostAction } from '@/app/posts/actions';
 import { ACTIVITY_META, isActivity } from '@/lib/activities';
 import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
+import { IconLabel } from '@/components/icons/IconLabel';
 import { formatFeetGain, formatMiles } from '@/lib/gpx';
 import { PROFILE_PREVIEW } from '@/lib/list-page';
 import { formatTripDate } from '@/lib/utils';
@@ -92,7 +93,11 @@ export function RouteRows({
       id: 'activity',
       header: 'Activity',
       sortValue: (row) => activityLabel(row.activity),
-      cell: (row) => activityLabel(row.activity) ?? row.activity,
+      cell: (row) => (
+        <IconLabel icon={row.activity && isActivity(row.activity) ? row.activity : null}>
+          {activityLabel(row.activity) ?? row.activity}
+        </IconLabel>
+      ),
     },
     {
       id: 'distance',
@@ -174,7 +179,7 @@ export function PinRows({
       id: 'kind',
       header: 'Kind',
       sortValue: (row) => (isPinKind(row.kind) ? PIN_KIND_LABELS[row.kind] : row.kind),
-      cell: (row) => (isPinKind(row.kind) ? PIN_KIND_LABELS[row.kind] : row.kind),
+      cell: (row) => (isPinKind(row.kind) ? <IconLabel icon={row.kind}>{PIN_KIND_LABELS[row.kind]}</IconLabel> : row.kind),
     },
   ];
   if (manage) {

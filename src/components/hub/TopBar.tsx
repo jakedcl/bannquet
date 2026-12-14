@@ -17,6 +17,8 @@ import {
   type NavAccount,
 } from '@/lib/sections';
 import { SiteSearch } from '@/components/search/SiteSearch';
+import { Icon, IconBadge } from '@/components/icons/Icon';
+import { iconForHref } from '@/lib/icons/page-icons';
 import { Avatar } from './Avatar';
 import { HeaderSectionNav } from './HeaderSectionNav';
 import { buttonClass } from './Button';
@@ -134,6 +136,7 @@ function MenuSectionAccordion({
         aria-controls={panelId}
         onClick={onToggle}
       >
+        <RowBadge href={section.href} />
         <span className="t-headline min-w-0 flex-1 text-ink">{section.label}</span>
         <MenuChevron open={expanded} />
       </button>
@@ -146,8 +149,9 @@ function MenuSectionAccordion({
                 href={link.href}
                 onClick={onNavigate}
                 aria-current={pathOn(pathname, link.href) ? 'page' : undefined}
-                className="chip !min-h-8 !text-tag"
+                className="chip !min-h-8 gap-1.5 !text-tag"
               >
+                <ChipIcon href={link.href} />
                 {link.label}
               </Link>
             ))}
@@ -274,6 +278,18 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
   );
 }
 
+/** The page's icon tile at the start of a menu row. */
+function RowBadge({ href }: { href: string }) {
+  const name = iconForHref(href);
+  return name ? <IconBadge name={name} size="sm" /> : null;
+}
+
+/** A small icon inside a menu chip. */
+function ChipIcon({ href }: { href: string }) {
+  const name = iconForHref(href);
+  return name ? <Icon name={name} className="h-4 w-4 shrink-0 text-brand" strokeWidth={2} /> : null;
+}
+
 function MenuRow({
   href,
   title,
@@ -297,6 +313,7 @@ function MenuRow({
       aria-current={current ? 'page' : undefined}
       className={`ui-row-press flex min-h-14 items-center gap-2.5 px-3 py-2 no-underline ${activeClass}`}
     >
+      <RowBadge href={href} />
       <span className="min-w-0 flex-1">
         <span className="t-headline block text-ink">{title}</span>
         {subtitle ? <span className="block text-caption text-ink-2">{subtitle}</span> : null}

@@ -64,10 +64,10 @@ import { peaksNearPoint } from '@/lib/pin-derived-near';
 export const dynamic = 'force-dynamic';
 
 const TABS = [
-  { id: 'forecast', label: 'Forecast' },
-  { id: 'now', label: 'Now' },
-  { id: 'radar', label: 'Radar' },
-  { id: 'more', label: 'More' },
+  { id: 'forecast', label: 'Forecast', icon: 'forecast' },
+  { id: 'now', label: 'Now', icon: 'thermometer' },
+  { id: 'radar', label: 'Radar', icon: 'radar' },
+  { id: 'more', label: 'More', icon: 'more' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -141,6 +141,7 @@ export default async function MountainPlacePage({
           items={TABS.map((t) => ({
             id: t.id,
             label: t.label,
+            icon: t.icon,
             href: tabHref(t.id),
           }))}
         />

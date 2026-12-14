@@ -14,8 +14,8 @@ export async function PlacesPageBody({ basePath, view }: { basePath: string; vie
         label="Mountains view"
         value={view}
         items={[
-          { id: 'list', label: 'List', href: basePath },
-          { id: 'map', label: 'Map', href: `${basePath}?view=map` },
+          { id: 'list', label: 'List', href: basePath, icon: 'list' },
+          { id: 'map', label: 'Map', href: `${basePath}?view=map`, icon: 'map' },
         ]}
       />
       {view === 'map' ? (

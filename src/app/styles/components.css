@@ -707,4 +707,57 @@
     border-radius: var(--radius-tag);
     background-image: var(--texture-skeleton);
   }
+
+  /* Icon tiles (`IconBadge`): a small beveled square like the buttons, with
+     one glyph from src/components/icons. Size with --badge (default 2.5rem). */
+  .icon-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--badge, 2.5rem);
+    height: var(--badge, 2.5rem);
+    border: var(--border-control) outset var(--color-brand-dark);
+    border-radius: calc(var(--badge, 2.5rem) * 0.28);
+    corner-shape: squircle;
+    background-color: var(--color-brand);
+    background-image: var(--gradient-green);
+    box-shadow: var(--shadow-button-tinted);
+    color: var(--color-on-dark);
+  }
+
+  .icon-badge > svg {
+    width: 62%;
+    height: 62%;
+    filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.25));
+  }
+
+  .icon-badge-brown {
+    border-color: var(--color-brown-dark);
+    background-color: var(--color-brown);
+    background-image: var(--gradient-brown);
+    color: var(--color-yellow);
+  }
+
+  .icon-badge-yellow {
+    border-color: var(--color-yellow-edge);
+    background-color: var(--color-yellow-deep);
+    background-image: var(--gradient-yellow);
+    color: var(--color-brand-dark);
+  }
+
+  .icon-badge-yellow > svg {
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.5));
+  }
+
+  .icon-badge-cream {
+    border-color: var(--color-bevel);
+    background-color: var(--color-surface-cream);
+    background-image: none;
+    color: var(--color-brand);
+  }
+
+  .icon-badge-cream > svg {
+    filter: none;
+  }
 }

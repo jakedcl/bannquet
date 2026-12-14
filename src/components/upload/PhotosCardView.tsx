@@ -91,7 +91,7 @@ export function PhotosCardView({
   const saveLabel = count === 1 ? 'Save photo' : `Save ${count} photos`;
 
   return (
-    <CardShell card={card} title={title} saveLabel={saveLabel} busy={busy} onSave={onSave} onRemove={onRemove}>
+    <CardShell card={card} icon="photo" title={title} saveLabel={saveLabel} busy={busy} onSave={onSave} onRemove={onRemove}>
       {saved ? (
         <ul className="flex flex-wrap gap-2">
           {card.created.map((item) => (

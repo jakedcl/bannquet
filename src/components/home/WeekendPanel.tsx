@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { DashPanel } from '@/components/home/DashPanel';
+import { ConditionIcon } from '@/components/icons/ConditionIcon';
 import type { MainMountainHeadline, WeekendRow } from '@/lib/home-weekend';
 
 function WeekendRowItem({ row }: { row: WeekendRow }) {
@@ -21,9 +22,12 @@ function WeekendRowItem({ row }: { row: WeekendRow }) {
         </span>
       </span>
       {row.days.map((day) => (
-        <span key={day.day} className="w-14 shrink-0 text-right">
+        <span key={day.day} className="w-16 shrink-0 text-right">
           <span className="caps block text-tag text-on-dark/70">{day.day}</span>
-          <span className="block text-heading font-bold leading-none tabular-nums text-yellow">{day.tempF}°</span>
+          <span className="flex items-center justify-end gap-1">
+            <ConditionIcon text={day.phrase} className="h-5 w-5 text-on-dark" />
+            <span className="text-heading font-bold leading-none tabular-nums text-yellow">{day.tempF}°</span>
+          </span>
         </span>
       ))}
     </Link>
@@ -36,7 +40,7 @@ function WeekendRowItem({ row }: { row: WeekendRow }) {
  */
 export function WeekendPanel({ headline, rows }: { headline: MainMountainHeadline; rows: WeekendRow[] }) {
   return (
-    <DashPanel label="This weekend · main mountains" href="/weather" ariaLabel="This weekend on the main mountains">
+    <DashPanel icon="mountain" label="This weekend · main mountains" href="/weather" ariaLabel="This weekend on the main mountains">
       <Link
         href="/weather/alerts"
         className="mx-3.5 flex min-h-11 items-center border-t border-on-dark/20 py-2 text-body font-bold leading-snug text-on-dark no-underline transition-colors hover:bg-on-dark/10 active:bg-on-dark/15"

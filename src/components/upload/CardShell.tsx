@@ -4,11 +4,13 @@ import type { ReactNode } from 'react';
 import { Card } from '@/components/hub/Card';
 import { Button, Tag } from '@/components/hub/Button';
 import { CloseIcon } from '@/components/hub/Icons';
+import type { IconName } from '@/components/icons/Icon';
 import { cardProblems, type UploadCard } from '@/lib/upload/upload-items';
 
 /** The frame every upload card shares: title bar, status, missing fields and its own Save. */
 export function CardShell({
   card,
+  icon,
   title,
   saveLabel,
   busy,
@@ -17,6 +19,7 @@ export function CardShell({
   children,
 }: {
   card: UploadCard;
+  icon: IconName;
   title: ReactNode;
   saveLabel: string;
   busy: boolean;
@@ -28,6 +31,7 @@ export function CardShell({
   const saving = card.status === 'saving';
   return (
     <Card
+      icon={icon}
       title={title}
       action={
         <span className="flex items-center gap-2">

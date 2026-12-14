@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { isPinKind, PIN_KIND_LABELS } from '@/lib/pin-kinds';
+import { IconLabel } from '@/components/icons/IconLabel';
 import { pinSourceFacetLabel, type PinSourceBucket } from '@/lib/pin-derived-near';
 import type { CommunityPinRow } from '@/lib/community-lists';
 
@@ -20,7 +21,7 @@ export function PinsTable({ rows }: { rows: CommunityPinRow[] }) {
       id: 'kind',
       header: 'Type',
       sortValue: (row) => (isPinKind(row.kind) ? PIN_KIND_LABELS[row.kind] : row.kind),
-      cell: (row) => (isPinKind(row.kind) ? PIN_KIND_LABELS[row.kind] : row.kind),
+      cell: (row) => (isPinKind(row.kind) ? <IconLabel icon={row.kind}>{PIN_KIND_LABELS[row.kind]}</IconLabel> : row.kind),
     },
     {
       id: 'near',

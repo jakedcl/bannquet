@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Icon, type IconName } from '@/components/icons/Icon';
+import { iconForHref } from '@/lib/icons/page-icons';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { buttonClass } from '@/components/hub/Button';
 import { CloseIcon } from '@/components/hub/Icons';
-import { searchSiteIndex, siteSearchMeta, type SiteSearchItem } from '@/lib/site-search';
+import { searchSiteIndex, siteSearchMeta, type SiteSearchItem, type SiteSearchKind } from '@/lib/site-search';
 import { useSiteSearchIndex } from './useSiteSearchIndex';
 
 function SearchIcon({ className = 'h-5 w-5' }: { className?: string }) {
@@ -149,10 +151,13 @@ function SearchCombo({ variant, onDone }: { variant: Variant; onDone: () => void
                         setFocused(false);
                         onDone();
                       }}
-                      className="ui-row-press flex min-h-11 flex-col justify-center px-3 py-2 no-underline"
+                      className="ui-row-press flex min-h-11 items-center gap-2.5 px-3 py-2 no-underline"
                     >
-                      <span className="font-bold text-ink [overflow-wrap:anywhere]">{item.t}</span>
-                      <span className="text-caption text-ink-2 [overflow-wrap:anywhere]">{siteSearchMeta(item)}</span>
+                      <Icon name={searchIcon(item)} className="h-5 w-5 shrink-0 text-brand" />
+                      <span className="flex min-w-0 flex-col justify-center">
+                        <span className="font-bold text-ink [overflow-wrap:anywhere]">{item.t}</span>
+                        <span className="text-caption text-ink-2 [overflow-wrap:anywhere]">{siteSearchMeta(item)}</span>
+                      </span>
                     </Link>
                   </li>
                 );
@@ -236,4 +241,22 @@ export function SiteSearch() {
       </div>
     </>
   );
+}
+
+const SEARCH_KIND_ICONS: Record<SiteSearchKind, IconName> = {
+  mountain: 'mountain',
+  station: 'station',
+  webcam: 'webcam',
+  river: 'water',
+  saltwater: 'tide',
+  pin: 'pin',
+  route: 'route',
+  member: 'profile',
+  page: 'sources',
+};
+
+/** A page result uses its own page's icon; every other kind has one. */
+function searchIcon(item: SiteSearchItem): IconName {
+  if (item.k === 'page') return iconForHref(item.h) ?? 'sources';
+  return SEARCH_KIND_ICONS[item.k];
 }

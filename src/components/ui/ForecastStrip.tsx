@@ -1,3 +1,4 @@
+import { ConditionIcon } from '@/components/icons/ConditionIcon';
 import type { ForecastSnippet } from '@/types/weather';
 
 function periodLabel(period: ForecastSnippet): string {
@@ -26,8 +27,9 @@ export function ForecastStrip({
             key={`${period.startTime}-${label}`}
             className={`${variant === 'text' ? 'w-44' : 'w-28'} shrink-0 bg-white px-2 py-1 text-xs`}
           >
-            <span className="block font-bold">
+            <span className="flex items-center justify-between gap-1 font-bold">
               {variant === 'hourly' ? periodLabel(period) : period.name}
+              <ConditionIcon text={period.shortForecast} isDaytime={period.isDaytime} className="h-5 w-5 text-brand" />
             </span>
             {variant === 'daily' && period.secondaryTemp !== undefined ? (
               <>

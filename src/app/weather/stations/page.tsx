@@ -31,12 +31,12 @@ export default async function StationsPage({ searchParams }: { searchParams: Pro
           label="Kinds of station"
           value={view}
           items={[
-            { id: 'weather', label: 'Weather', href: '/weather/stations' },
-            { id: 'snow', label: 'Snow', href: '/weather/stations?kind=snow' },
-            { id: 'rivers', label: 'Rivers', href: '/weather/stations?kind=rivers' },
-            { id: 'tides', label: 'Tides', href: '/weather/stations?kind=tides' },
-            { id: 'cameras', label: 'Cameras', href: '/weather/stations?kind=cameras' },
-            { id: 'all', label: 'All', href: '/weather/stations?kind=all' },
+            { id: 'weather', label: 'Weather', href: '/weather/stations', icon: 'station' },
+            { id: 'snow', label: 'Snow', href: '/weather/stations?kind=snow', icon: 'snow' },
+            { id: 'rivers', label: 'Rivers', href: '/weather/stations?kind=rivers', icon: 'water' },
+            { id: 'tides', label: 'Tides', href: '/weather/stations?kind=tides', icon: 'tide' },
+            { id: 'cameras', label: 'Cameras', href: '/weather/stations?kind=cameras', icon: 'webcam' },
+            { id: 'all', label: 'All', href: '/weather/stations?kind=all', icon: 'grid' },
           ]}
           className="mb-4"
         />

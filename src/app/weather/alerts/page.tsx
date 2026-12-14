@@ -49,9 +49,9 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
           label="Which alerts"
           value={view}
           items={[
-            { id: 'all', label: 'All', href: '/weather/alerts' },
-            { id: 'land', label: 'Land', href: '/weather/alerts?where=land' },
-            { id: 'water', label: 'Water', href: '/weather/alerts?where=water' },
+            { id: 'all', label: 'All', href: '/weather/alerts', icon: 'alert' },
+            { id: 'land', label: 'Land', href: '/weather/alerts?where=land', icon: 'mountain' },
+            { id: 'water', label: 'Water', href: '/weather/alerts?where=water', icon: 'water' },
           ]}
           className="mb-4"
         />

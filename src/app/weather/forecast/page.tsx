@@ -40,9 +40,9 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
           label="Kinds of forecast"
           value={view}
           items={[
-            { id: 'weather', label: 'Weather', href: '/weather/forecast' },
-            { id: 'sun', label: 'Sun and moon', href: '/weather/forecast?view=sun' },
-            { id: 'tides', label: 'Tides', href: '/weather/forecast?view=tides' },
+            { id: 'weather', label: 'Weather', href: '/weather/forecast', icon: 'forecast' },
+            { id: 'sun', label: 'Sun and moon', href: '/weather/forecast?view=sun', icon: 'sun' },
+            { id: 'tides', label: 'Tides', href: '/weather/forecast?view=tides', icon: 'tide' },
           ]}
           className="mb-4"
         />
