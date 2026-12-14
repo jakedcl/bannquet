@@ -14,7 +14,6 @@ import {
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   MAP_LOADING_BACKGROUND,
-  TERRAIN_ATTRIBUTION,
   ESRI_WORLD_IMAGERY_MAX_ZOOM,
   mapCreditLine,
   type BasemapId,
@@ -23,6 +22,7 @@ import { rasterBasemapForLayers, type MapBaseMode } from '@/lib/maps/map-base-mo
 import { scheduleCompactAttributionCollapse } from '@/lib/maps/overlay-layout';
 import { fitNortheastHomeView, jumpToMapView } from '@/lib/maps/map-view';
 import { loadBasemapStyle } from '@/lib/maps/map-basemap-style';
+import { applyMapTerrain, terrainTileUrl } from '@/lib/maps/map-terrain';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
@@ -146,18 +146,7 @@ const DEM = 'explore-dem';
 const TILT_PITCH = 62;
 const GESTURE_TILT_DEGREES = 6;
 
-const SKY = {
-  'sky-color': '#8fb8e8',
-  'horizon-color': '#dbe9f6',
-  'fog-color': '#e8eef4',
-  'sky-horizon-blend': 0.6,
-  'horizon-fog-blend': 0.7,
-  'fog-ground-blend': 0.2,
-} as const;
-
 const libertyStyleCache = new Map<BasemapId, StyleSpecification>();
-
-const terrainTileUrl = () => `${window.location.origin}/api/terrain/{z}/{x}/{y}`;
 
 /** Fetches OpenFreeMap once, then composes Satellite / Topo / Hybrid (shared with every other map). */
 async function basemapStyle(basemap: BasemapId): Promise<StyleSpecification | string> {
@@ -269,28 +258,7 @@ function addOverlay(map: MlMap, lines: MapFeatureCollection, threeD: boolean) {
 }
 
 function applyTerrain(map: MlMap, on: boolean, ease: boolean) {
-  if (on) {
-    if (!map.getSource(DEM)) {
-      map.addSource(DEM, {
-        type: 'raster-dem',
-        tiles: [`${window.location.origin}/api/terrain/{z}/{x}/{y}`],
-        encoding: 'terrarium',
-        tileSize: 256,
-        maxzoom: 13,
-        attribution: TERRAIN_ATTRIBUTION,
-      });
-    }
-    map.setTerrain({ source: DEM, exaggeration: 1.05 });
-    map.setSky(SKY);
-    if (ease) map.easeTo({ pitch: TILT_PITCH, duration: 900 });
-    return;
-  }
-  if (!ease) {
-    map.setTerrain(null);
-    return;
-  }
-  map.easeTo({ pitch: 0, bearing: 0, duration: 700 });
-  map.once('moveend', () => map.setTerrain(null));
+  applyMapTerrain(map, on, ease, { sourceId: DEM, tiltPitch: TILT_PITCH });
 }
 
 /** Every route line near a tap, as screen-pixel lines (topmost first). */
