@@ -83,7 +83,7 @@ export function RouteCardView({
         </p>
       ) : null}
       {track ? (
-        <div className="h-48 overflow-hidden panel">
+        <div className="h-48 isolate overflow-hidden panel">
           <GroupMap key={card.key} points={EMPTY} lines={lineOf(card)} focus={focusOf(card)} />
         </div>
       ) : null}

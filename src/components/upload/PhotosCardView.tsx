@@ -41,6 +41,13 @@ function placedPoints(photos: PhotoDraft[]): MapFeatureCollection {
   };
 }
 
+/** Open the map on the photo being moved, else on any placed photo in the card. */
+function focusFor(photos: PhotoDraft[], target: Exclude<Target, null>): { lng: number; lat: number; zoom: number } | null {
+  const own = target === 'missing' ? null : photos.find((photo) => photo.key === target.photoKey);
+  const hit = own?.lat != null && own.lng != null ? own : photos.find((photo) => photo.lat != null && photo.lng != null);
+  return hit?.lat != null && hit.lng != null ? { lng: hit.lng, lat: hit.lat, zoom: 13 } : null;
+}
+
 export function PhotosCardView({
   card,
   busy,
@@ -177,8 +184,15 @@ export function PhotosCardView({
                 {target === 'missing' ? 'Tap the map to place those photos.' : 'Tap the map to place this photo.'}{' '}
                 <button type="button" className="underline" onClick={() => setTarget(null)}>Cancel</button>
               </p>
-              <div className="h-64 overflow-hidden panel">
-                <GroupMap points={placedPoints(card.photos)} lines={EMPTY} picking onPick={place} />
+              <div className="h-64 isolate overflow-hidden panel">
+                <GroupMap
+                  key={target === 'missing' ? 'missing' : target.photoKey}
+                  points={placedPoints(card.photos)}
+                  lines={EMPTY}
+                  picking
+                  focus={focusFor(card.photos, target)}
+                  onPick={place}
+                />
               </div>
             </div>
           ) : null}

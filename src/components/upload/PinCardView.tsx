@@ -129,7 +129,7 @@ export function PinCardView({
               {card.point ? `Pin at ${card.point.lat.toFixed(5)}, ${card.point.lng.toFixed(5)}` : 'Tap the map to place it.'}
             </p>
             {locateError ? <p className="text-sm font-bold text-danger">{locateError}</p> : null}
-            <div className="h-64 overflow-hidden panel">
+            <div className="h-64 isolate overflow-hidden panel">
               <GroupMap points={pointOf(card)} lines={EMPTY} picking focus={focus} onPick={(lng, lat) => set({ point: { lat, lng } })} />
             </div>
           </div>
