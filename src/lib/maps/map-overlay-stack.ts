@@ -7,6 +7,7 @@ import { FISHING_GIS_FILL_KINDS, FISHING_GIS_LINE_KINDS, FISHING_GIS_POINT_KINDS
 /** Routes, pins, and photos stay above fishing; this is the anchor fishing markers sit under. */
 export function exploreMemberOverlayBeforeId(map: MlMap): string | undefined {
   return (
+    map.getLayer('host-overlay-top')?.id ??
     map.getLayer('explore-pin-hit')?.id ??
     map.getLayer('explore-pin-dot')?.id ??
     map.getStyle().layers?.find((layer) => layer.id.startsWith('explore-'))?.id
