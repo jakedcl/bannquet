@@ -115,6 +115,8 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
   const baseModeRef = useRef(baseMode);
   const threeDRef = useRef(threeD);
   const stopCollapseRef = useRef<() => void>(() => {});
+  const decorShownRef = useRef<boolean | null>(null);
+  const updateDecorRef = useRef<() => void>(() => {});
 
   const syncAttribution = useCallback(() => {
     const current = mapRef.current;
@@ -126,13 +128,41 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
 
   const runHybridOverlays = useCallback(() => {
     const current = mapRef.current;
-    if (!current || baseModeRef.current !== 'hybrid') return;
-    try {
-      applyHybridTopoOverlays(current, terrainTileUrl(), libertyRef.current);
-    } catch {
-      /* imagery + hillshade still show */
+    if (!current) return;
+    if (baseModeRef.current === 'hybrid') {
+      try {
+        applyHybridTopoOverlays(current, terrainTileUrl(), libertyRef.current);
+      } catch {
+        /* imagery + hillshade still show */
+      }
     }
+    decorShownRef.current = null;
+    updateDecorRef.current();
   }, []);
+
+  const updateDecor = useCallback(() => {
+    const current = mapRef.current;
+    if (!current || !styledRef.current) return;
+    const show = baseModeRef.current === 'hybrid' && current.getPitch() <= 22;
+    if (decorShownRef.current === show) return;
+    let touched = false;
+    for (const layer of current.getStyle().layers ?? []) {
+      const { id } = layer;
+      if (
+        id.startsWith('bannquet-contour')
+        || id.startsWith('bannquet-hybrid-osm-')
+        || id === 'bannquet-hybrid-trails'
+        || id === 'bannquet-hybrid-catalog-peaks'
+      ) {
+        current.setLayoutProperty(id, 'visibility', show ? 'visible' : 'none');
+        touched = true;
+      }
+    }
+    if (touched) decorShownRef.current = show;
+  }, []);
+  useEffect(() => {
+    updateDecorRef.current = updateDecor;
+  }, [updateDecor]);
 
   const createMap = useCallback((element: HTMLDivElement): MlMap | null => {
     let created: MlMap;
@@ -177,28 +207,21 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
       stopCollapseRef.current = scheduleCompactAttributionCollapse(created.getContainer());
     });
     created.on('moveend', syncAttribution);
-    // Steeply tilted, the Hybrid decoration (contours, OSM trails, peaks) costs more than it shows: hide it.
-    created.on('pitch', () => {
-      const visibility = created.getPitch() > 22 ? 'none' : 'visible';
-      for (const layer of created.getStyle().layers ?? []) {
-        const { id } = layer;
-        if (
-          id.startsWith('bannquet-contour')
-          || id.startsWith('bannquet-hybrid-osm-')
-          || id === 'bannquet-hybrid-trails'
-          || id === 'bannquet-hybrid-catalog-peaks'
-        ) {
-          created.setLayoutProperty(id, 'visibility', visibility);
-        }
-      }
-    });
+    // The Hybrid decoration (contours, OSM trails, peaks) shows only in the Hybrid look, and not when steeply
+    // tilted, where it costs more than it shows. Only touches the map when the answer changes.
+    created.on('pitch', () => updateDecorRef.current());
     // Tilting by hand (right-click or Ctrl drag, two-finger tilt) is asking for 3D.
     created.on('pitch', (event) => {
       if (!event.originalEvent || threeDRef.current || created.getPitch() < GESTURE_TILT_DEGREES) return;
       threeDRef.current = true;
       setThreeDState(true);
     });
-    const resize = new ResizeObserver(() => created.resize());
+    // A detached or hidden canvas reports 0 x 0; resizing the map to that breaks label placement, so skip it.
+    const resize = new ResizeObserver((entries) => {
+      const box = entries[0]?.contentRect;
+      if (box && (box.width < 1 || box.height < 1)) return;
+      created.resize();
+    });
     resize.observe(element);
     created.once('remove', () => resize.disconnect());
     void loadBasemapStyle(baseModeRef.current, terrainTileUrl()).then((loaded) => {

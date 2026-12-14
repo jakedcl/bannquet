@@ -42,6 +42,9 @@ export function applyHybridTopoOverlays(
   terrainTileUrl: string,
   libertyStyle: StyleSpecification | null,
 ): void {
+  // Already on the map: leave it. Taking the layers off and putting them back while the map is drawing labels
+  // breaks MapLibre's symbol buffers ("Length of new data is 0...").
+  if (map.getLayer(CONTOUR_LINES) && map.getLayer('bannquet-hybrid-catalog-peaks')) return;
   removeHybridOverlays(map);
 
   const dem = ensureContourDem(terrainTileUrl);
