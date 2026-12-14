@@ -92,7 +92,7 @@ export function communityMapObjectsFromGeoJson(
   return objects;
 }
 
-/** Pin dots for MapLibre clustering (photos stay as DOM markers). */
+/** Pin dots for MapLibre (photos use GPU symbol layers in community-photo-layers). */
 export function communityPinClusterGeoJson(
   items: Array<{ id: string; lng: number; lat: number; color: string; plottable: boolean; kind: string }>,
 ): GeoJSON.FeatureCollection {
@@ -104,7 +104,7 @@ export function communityPinClusterGeoJson(
         type: 'Feature',
         id: item.id,
         geometry: { type: 'Point', coordinates: [item.lng, item.lat] },
-        properties: { id: item.id, color: item.color },
+        properties: { id: item.id, color: item.color, sortKey: 50 },
       })),
   };
 }

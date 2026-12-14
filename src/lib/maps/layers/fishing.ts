@@ -1,4 +1,10 @@
-import { pointRadiusByZoom } from '@/lib/maps/map-zoom';
+import {
+  MAP_PIN_HALO_COLOR,
+  mapPinCircleLayout,
+  mapPinCirclePaint,
+  mapPinHitCirclePaint,
+  mapPinRadiusFromKindMatch,
+} from '@/lib/maps/map-pin-style';
 import {
   type GeoJSONSource,
   type Map as MlMap,
@@ -43,7 +49,6 @@ import {
   FISHING_PARKING_LAYER,
   FISHING_PARKING_SOURCE,
   FISHING_POINT_MIN_ZOOM,
-  FISHING_LEGEND_ENTRIES,
   KINDS,
   LAKE_COLD_COLOR,
   LAKE_MIXED_COLOR,
@@ -52,9 +57,7 @@ import {
   gisSourceId,
   layerId,
   sourceId,
-  FISHING_GIS_CLUSTERS_LAYER,
   FISHING_GIS_POINTS_LAYER,
-  type FishingLegendEntry,
 } from './fishing-meta';
 
 export { FishingLegend } from './FishingLegend';
@@ -73,11 +76,8 @@ export {
 
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-const CLUSTER_RADIUS = 42;
-const CLUSTER_MAX_ZOOM = 12;
 const FISHING_GIS_POINTS_SOURCE = 'bannquet-fishing-gis-points-src';
-const FISHING_GIS_CLUSTER_COUNT = 'bannquet-fishing-gis-cluster-count';
-const FISHING_GIS_CLUSTERS = FISHING_GIS_CLUSTERS_LAYER;
+const FISHING_GIS_POINTS_HIT = 'bannquet-fishing-gis-points-hit';
 const FISHING_GIS_POINTS = FISHING_GIS_POINTS_LAYER;
 
 type HookState = {
@@ -86,7 +86,6 @@ type HookState = {
   place: (event: MapLayerMouseEvent) => void;
   parking: (event: MapLayerMouseEvent) => void;
   gis: (event: MapLayerMouseEvent) => void;
-  cluster: (event: MapLayerMouseEvent) => void;
   abort: AbortController | null;
   timer: ReturnType<typeof setTimeout> | null;
   parkingAreas: ParkingArea[];
@@ -214,35 +213,15 @@ function ensureGisLayers(map: MlMap): void {
     map.addSource(FISHING_GIS_POINTS_SOURCE, {
       type: 'geojson',
       data: EMPTY,
-      cluster: false,
-      clusterRadius: CLUSTER_RADIUS,
-      clusterMaxZoom: CLUSTER_MAX_ZOOM,
     });
   }
-  if (!map.getLayer(FISHING_GIS_CLUSTERS)) {
+  if (!map.getLayer(FISHING_GIS_POINTS_HIT)) {
     map.addLayer({
-      id: FISHING_GIS_CLUSTERS,
+      id: FISHING_GIS_POINTS_HIT,
       type: 'circle',
       source: FISHING_GIS_POINTS_SOURCE,
-      filter: ['has', 'point_count'],
-      paint: {
-        'circle-color': '#1a1a1a',
-        'circle-opacity': 0.85,
-        'circle-radius': ['step', ['get', 'point_count'], 14, 25, 18, 75, 22],
-        'circle-stroke-width': 2,
-        'circle-stroke-color': '#f4ede2',
-      },
-    }, before);
-    map.addLayer({
-      id: FISHING_GIS_CLUSTER_COUNT,
-      type: 'symbol',
-      source: FISHING_GIS_POINTS_SOURCE,
-      filter: ['has', 'point_count'],
-      layout: {
-        'text-field': ['get', 'point_count_abbreviated'],
-        'text-size': 11,
-      },
-      paint: { 'text-color': '#f4ede2' },
+      layout: mapPinCircleLayout('sortKey'),
+      paint: mapPinHitCirclePaint(4.5),
     }, before);
   }
   if (!map.getLayer(FISHING_GIS_POINTS)) {
@@ -260,10 +239,10 @@ function ensureGisLayers(map: MlMap): void {
       type: 'circle',
       source: FISHING_GIS_POINTS_SOURCE,
       minzoom: FISHING_POINT_MIN_ZOOM,
-      filter: ['!', ['has', 'point_count']],
+      layout: mapPinCircleLayout('sortKey'),
       paint: {
         'circle-color': colorExpr as never,
-        'circle-radius': pointRadiusByZoom(radiusExpr) as never,
+        'circle-radius': mapPinRadiusFromKindMatch(radiusExpr as never),
         'circle-stroke-width': [
           'case',
           ['==', ['get', 'kind'], 'stocking_planned'],
@@ -275,8 +254,8 @@ function ensureGisLayers(map: MlMap): void {
           ['get', 'kind'],
           'stocking_planned', FISHING_KIND_PAINT.stocking_planned.color,
           'fish_consumption_advisory', FISHING_KIND_PAINT.fish_consumption_advisory.color,
-          '#1a1a1a',
-        ],
+          MAP_PIN_HALO_COLOR,
+        ] as never,
       },
     }, before);
   }
@@ -348,8 +327,8 @@ function gisClickLayerIds(): string[] {
   return [
     ...FISHING_GIS_LINE_KINDS.map(gisLayerId),
     ...FISHING_GIS_FILL_KINDS.map((kind) => gisLayerIdForStyle(kind, 'fill')),
+    FISHING_GIS_POINTS_HIT,
     FISHING_GIS_POINTS,
-    FISHING_GIS_CLUSTERS,
   ];
 }
 
@@ -395,7 +374,6 @@ function detachHooks(map: MlMap): void {
     map.off('click', layerId(kind), state.place);
   }
   map.off('click', FISHING_PARKING_LAYER, state.parking);
-  map.off('click', FISHING_GIS_CLUSTERS, state.cluster);
   for (const id of gisClickLayerIds()) {
     map.off('click', id, state.gis);
   }
@@ -406,7 +384,7 @@ function detachHooks(map: MlMap): void {
 }
 
 function removeGisLayers(map: MlMap): void {
-  for (const lid of [FISHING_GIS_CLUSTER_COUNT, FISHING_GIS_CLUSTERS, FISHING_GIS_POINTS]) {
+  for (const lid of [FISHING_GIS_POINTS_HIT, FISHING_GIS_POINTS]) {
     if (map.getLayer(lid)) map.removeLayer(lid);
   }
   if (map.getSource(FISHING_GIS_POINTS_SOURCE)) map.removeSource(FISHING_GIS_POINTS_SOURCE);
@@ -465,12 +443,12 @@ export function addFishingMapLayer(
         id,
         type: 'circle',
         source: src,
-        paint: {
-          'circle-radius': layer.radius,
-          'circle-color': WATER_PIN_COLOR[layer.id],
-          'circle-stroke-width': 1,
-          'circle-stroke-color': '#1a1a1a',
-        },
+        layout: mapPinCircleLayout('sortKey'),
+        paint: mapPinCirclePaint({
+          color: WATER_PIN_COLOR[layer.id],
+          sizeAtFullZoom: layer.radius,
+          strokeColor: MAP_PIN_HALO_COLOR,
+        }),
       }, before);
     } else {
       map.moveLayer(id, before);
@@ -484,12 +462,12 @@ export function addFishingMapLayer(
       type: 'circle',
       source: FISHING_PARKING_SOURCE,
       minzoom: FISHING_POINT_MIN_ZOOM,
-      paint: {
-        'circle-radius': pointRadiusByZoom(4) as never,
-        'circle-color': WATER_PIN_COLOR.parking,
-        'circle-stroke-width': 1,
-        'circle-stroke-color': '#1a1a1a',
-      },
+      layout: mapPinCircleLayout('sortKey'),
+      paint: mapPinCirclePaint({
+        color: WATER_PIN_COLOR.parking,
+        sizeAtFullZoom: 4,
+        strokeColor: MAP_PIN_HALO_COLOR,
+      }),
     }, before);
   }
 
@@ -532,17 +510,6 @@ export function addFishingMapLayer(
     const featureId = event.features?.[0]?.id != null ? String(event.features[0].id) : undefined;
     showPopup(event, (at) => fishingGisPopupModel(properties as Record<string, string>, featureId, at));
   };
-  const onCluster = (event: MapLayerMouseEvent) => {
-    const feature = event.features?.[0];
-    const clusterId = feature?.properties?.cluster_id;
-    const source = map.getSource(FISHING_GIS_POINTS_SOURCE) as GeoJSONSource | undefined;
-    if (!source || clusterId == null || !feature?.geometry || feature.geometry.type !== 'Point') return;
-    const coordinates = (feature.geometry as GeoJSON.Point).coordinates as [number, number];
-    void source.getClusterExpansionZoom(Number(clusterId)).then((zoom) => {
-      map.easeTo({ center: coordinates, zoom });
-    });
-  };
-
   const pointerOn = () => { map.getCanvas().style.cursor = 'pointer'; };
   const pointerOff = () => { map.getCanvas().style.cursor = ''; };
 
@@ -557,9 +524,6 @@ export function addFishingMapLayer(
   map.on('click', FISHING_PARKING_LAYER, onParking);
   map.on('mouseenter', FISHING_PARKING_LAYER, pointerOn);
   map.on('mouseleave', FISHING_PARKING_LAYER, pointerOff);
-  map.on('click', FISHING_GIS_CLUSTERS, onCluster);
-  map.on('mouseenter', FISHING_GIS_CLUSTERS, pointerOn);
-  map.on('mouseleave', FISHING_GIS_CLUSTERS, pointerOff);
   for (const id of gisClickLayerIds()) {
     map.on('click', id, onGis);
     map.on('mouseenter', id, pointerOn);
@@ -578,7 +542,6 @@ export function addFishingMapLayer(
     place,
     parking: onParking,
     gis: onGis,
-    cluster: onCluster,
     abort: null,
     timer: null,
     parkingAreas: options.parking ?? [],

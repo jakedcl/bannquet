@@ -208,7 +208,7 @@ function fakeMap(layerIds: string[]) {
 
 describe('applyFishingLegendVisibility', () => {
   test('a row switches every layer it carries and the shared point layers follow the point kinds', () => {
-    const points = ['bannquet-fishing-gis-points', 'bannquet-fishing-gis-clusters', 'bannquet-fishing-gis-cluster-count'];
+    const points = ['bannquet-fishing-gis-points', 'bannquet-fishing-gis-points-hit'];
     const all = [...new Set(FISHING_LEGEND_ROWS.flatMap((row) => fishingLegendRowLayerIds(row.id))), ...points];
     const map = fakeMap(all);
     applyFishingLegendVisibility(map as never, new Set(['trout']));

@@ -146,8 +146,7 @@ export function applyBackcountryLegendVisibility(map: MlMap, enabled: ReadonlySe
   const sitesOn = backcountrySiteKindsOn(enabled).size > 0;
   for (const lid of [
     'bannquet-backcountry-points',
-    'bannquet-backcountry-points-clusters',
-    'bannquet-backcountry-points-count',
+    'bannquet-backcountry-points-hit',
   ]) {
     if (map.getLayer(lid)) {
       map.setLayoutProperty(lid, 'visibility', sitesOn ? 'visible' : 'none');

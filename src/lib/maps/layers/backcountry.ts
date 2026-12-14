@@ -1,4 +1,9 @@
-import { pointRadiusByZoom } from '@/lib/maps/map-zoom';
+import {
+  MAP_PIN_HALO_COLOR,
+  mapPinCircleLayout,
+  mapPinHitCirclePaint,
+  mapPinRadiusFromKindMatch,
+} from '@/lib/maps/map-pin-style';
 import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
 import {
   type GeoJSONSource,
@@ -30,7 +35,6 @@ import {
   BACKCOUNTRY_TRAIL_MIN_ZOOM,
   BACKCOUNTRY_TRAIL_SOURCE,
   PUBLIC_LAND_FILL,
-  pointLayerId,
   pointSourceId,
 } from './backcountry-meta';
 
@@ -44,11 +48,8 @@ export {
 } from './backcountry-meta';
 
 const EMPTY: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
-const CLUSTER_RADIUS = 44;
-const CLUSTER_MAX_ZOOM = 12;
 const BACKCOUNTRY_POINTS_SOURCE = 'bannquet-backcountry-points-src';
-const BACKCOUNTRY_POINTS_CLUSTERS = 'bannquet-backcountry-points-clusters';
-const BACKCOUNTRY_POINTS_CLUSTER_COUNT = 'bannquet-backcountry-points-count';
+const BACKCOUNTRY_POINTS_HIT = 'bannquet-backcountry-points-hit';
 const BACKCOUNTRY_POINTS_LAYER = 'bannquet-backcountry-points';
 
 type FetchState = {
@@ -59,7 +60,6 @@ type FetchState = {
   enabled?: ReadonlySet<MapLegendGroupId>;
   sitePoints: GeoJSON.Feature[];
   click: (event: MapLayerMouseEvent) => void;
-  cluster: (event: MapLayerMouseEvent) => void;
   pointerOn: () => void;
   pointerOff: () => void;
   onLegendCounts?: (counts: Record<string, number>) => void;
@@ -150,32 +150,15 @@ function ensureLayers(map: MlMap): void {
     map.addSource(BACKCOUNTRY_POINTS_SOURCE, {
       type: 'geojson',
       data: EMPTY,
-      cluster: false,
-      clusterRadius: CLUSTER_RADIUS,
-      clusterMaxZoom: CLUSTER_MAX_ZOOM,
     });
   }
-  if (!map.getLayer(BACKCOUNTRY_POINTS_CLUSTERS)) {
+  if (!map.getLayer(BACKCOUNTRY_POINTS_HIT)) {
     map.addLayer({
-      id: BACKCOUNTRY_POINTS_CLUSTERS,
+      id: BACKCOUNTRY_POINTS_HIT,
       type: 'circle',
       source: BACKCOUNTRY_POINTS_SOURCE,
-      filter: ['has', 'point_count'],
-      paint: {
-        'circle-color': '#1a1a1a',
-        'circle-opacity': 0.85,
-        'circle-radius': ['step', ['get', 'point_count'], 14, 20, 18, 60, 22],
-        'circle-stroke-width': 2,
-        'circle-stroke-color': '#f4ede2',
-      },
-    }, before);
-    map.addLayer({
-      id: BACKCOUNTRY_POINTS_CLUSTER_COUNT,
-      type: 'symbol',
-      source: BACKCOUNTRY_POINTS_SOURCE,
-      filter: ['has', 'point_count'],
-      layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-size': 11 },
-      paint: { 'text-color': '#f4ede2' },
+      layout: mapPinCircleLayout('sortKey'),
+      paint: mapPinHitCirclePaint(4),
     }, before);
   }
   if (!map.getLayer(BACKCOUNTRY_POINTS_LAYER)) {
@@ -193,12 +176,12 @@ function ensureLayers(map: MlMap): void {
       type: 'circle',
       source: BACKCOUNTRY_POINTS_SOURCE,
       minzoom: BACKCOUNTRY_POINT_MIN_ZOOM,
-      filter: ['!', ['has', 'point_count']],
+      layout: mapPinCircleLayout('sortKey'),
       paint: {
         'circle-color': colorExpr as never,
-        'circle-radius': pointRadiusByZoom(radiusExpr) as never,
+        'circle-radius': mapPinRadiusFromKindMatch(radiusExpr as never),
         'circle-stroke-width': 1,
-        'circle-stroke-color': '#1a1a1a',
+        'circle-stroke-color': MAP_PIN_HALO_COLOR,
       },
     }, before);
   }
@@ -214,7 +197,7 @@ function interactiveLayerIds(): string[] {
     BACKCOUNTRY_AT_TRAIL_LAYER,
     BACKCOUNTRY_BOUNDARY_LAYER,
     BACKCOUNTRY_POINTS_LAYER,
-    BACKCOUNTRY_POINTS_CLUSTERS,
+    BACKCOUNTRY_POINTS_HIT,
   ];
 }
 
@@ -232,11 +215,7 @@ function removeLayers(map: MlMap): void {
     stateByMap.delete(map);
   }
 
-  for (const id of [
-    BACKCOUNTRY_POINTS_CLUSTER_COUNT,
-    BACKCOUNTRY_POINTS_CLUSTERS,
-    BACKCOUNTRY_POINTS_LAYER,
-  ]) {
+  for (const id of [BACKCOUNTRY_POINTS_HIT, BACKCOUNTRY_POINTS_LAYER]) {
     if (map.getLayer(id)) map.removeLayer(id);
   }
   if (map.getSource(BACKCOUNTRY_POINTS_SOURCE)) map.removeSource(BACKCOUNTRY_POINTS_SOURCE);
@@ -258,7 +237,7 @@ function attachInteractions(map: MlMap): void {
   let hooks = stateByMap.get(map);
   if (hooks) {
     for (const id of interactiveLayerIds()) {
-      map.off('click', id, id === BACKCOUNTRY_POINTS_CLUSTERS ? hooks.cluster : hooks.click);
+      map.off('click', id, hooks.click);
     }
   } else {
     hooks = {
@@ -267,7 +246,6 @@ function attachInteractions(map: MlMap): void {
       popup: null,
       sitePoints: [],
       click: () => {},
-      cluster: () => {},
       pointerOn: () => { map.getCanvas().style.cursor = 'pointer'; },
       pointerOff: () => { map.getCanvas().style.cursor = ''; },
     };
@@ -289,21 +267,10 @@ function attachInteractions(map: MlMap): void {
       backcountryPopupModel({ properties: properties as Record<string, string>, ...at }),
     );
   };
-  const onCluster = (event: MapLayerMouseEvent) => {
-    const feature = event.features?.[0];
-    const clusterId = feature?.properties?.cluster_id;
-    const source = map.getSource(BACKCOUNTRY_POINTS_SOURCE) as GeoJSONSource | undefined;
-    if (!source || clusterId == null || !feature?.geometry || feature.geometry.type !== 'Point') return;
-    const coordinates = (feature.geometry as GeoJSON.Point).coordinates as [number, number];
-    void source.getClusterExpansionZoom(Number(clusterId)).then((zoom) => {
-      map.easeTo({ center: coordinates, zoom });
-    });
-  };
   hooks.click = onClick;
-  hooks.cluster = onCluster;
 
   for (const id of interactiveLayerIds()) {
-    map.on('click', id, id === BACKCOUNTRY_POINTS_CLUSTERS ? onCluster : onClick);
+    map.on('click', id, onClick);
     map.on('mouseenter', id, hooks.pointerOn);
     map.on('mouseleave', id, hooks.pointerOff);
   }
