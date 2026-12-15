@@ -51,16 +51,20 @@ export async function fetchFishingRegionForTiles(options?: {
     const loads = await Promise.all(
       sources.map(async (sourceId) => {
         const def = getFishingSource(sourceId);
-        if (!def) return null;
+        if (!def) {
+          throw new Error(`fishing tile fetch: unknown source ${sourceId}`);
+        }
         try {
           return await def.loader({ bbox, zoom: TILE_FETCH_ZOOM });
         } catch (error) {
-          console.warn(`fishing tile fetch failed for ${sourceId}:`, error);
-          return null;
+          const detail = error instanceof Error ? error.message : String(error);
+          throw new Error(`fishing tile fetch failed for ${sourceId} (bbox ${bbox}): ${detail}`, {
+            cause: error,
+          });
         }
       }),
     );
-    const merged = mergeFishingGisLoads(loads.filter((body): body is FishingGisLoadResult => body != null));
+    const merged = mergeFishingGisLoads(loads);
     for (const feature of merged.features) {
       const key = featureKey(feature);
       if (!byKey.has(key)) byKey.set(key, feature);

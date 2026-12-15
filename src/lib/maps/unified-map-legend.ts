@@ -107,7 +107,8 @@ function mergeUnifiedRows(sources: UnifiedRowSource[], checked: ReadonlySet<stri
   }
   const merged = [...byId.values()].map((row) => ({
     ...row,
-    group: registryGroup(row.id, row.group),
+    // Keep groups assigned by source builders (e.g. fishing rows use swatchEntryId → Water).
+    group: row.group ?? registryGroup(row.id),
     checked: checked.has(row.id),
   }));
   merged.sort((a, b) => {

@@ -10,6 +10,8 @@ npm run tiles:fishing
 
 Needs network, `tippecanoe` on PATH (`apt install tippecanoe`). Output: `dist/fishing-tiles/fishing.pmtiles` and `fishing-counts.json`.
 
+Tile scripts load NY PFR parking through `loadParkingAreasForTiles()` (direct `fetchParking`, no Next.js Data Cache). Any required official source that fails during the build aborts the run — partial uploads are not published.
+
 ## Preview copy (optional)
 
 - `FISHING_TILE_PREVIEW_COPY=1` — copy outputs to `public/fishing-tiles-preview/` when the PMTiles file is ≤ 4 MB (gitignored)
