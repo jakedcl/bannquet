@@ -2,14 +2,10 @@ import { hasMapLocation } from './location';
 import type { MapLegendGroupId, MapLegendToggle, MapObject } from './types';
 import { weatherLegendIdForObject, type WeatherLegendLayerId } from './weather';
 
-export const WEATHER_STATION_SUBGROUPS: { id: WeatherLegendLayerId; label: string }[] = [
-  { id: 'station:summit', label: 'Summit' },
-  { id: 'station:mountainside', label: 'Mountainside' },
-  { id: 'station:road', label: 'Road' },
-  { id: 'station:airport', label: 'Airport' },
-  { id: 'station:weather', label: 'Valley / town' },
-  { id: 'station:observer', label: 'Volunteer observer' },
-];
+import { WEATHER_STATION_SUBGROUPS as REGISTRY_STATION_SUBGROUPS } from '@/lib/maps/registry/derive-weather';
+
+export const WEATHER_STATION_SUBGROUPS: { id: WeatherLegendLayerId; label: string }[] =
+  REGISTRY_STATION_SUBGROUPS as { id: WeatherLegendLayerId; label: string }[];
 
 // Avalanche weather (AVG) points already come from weatherMapObjectsFromConfig.
 const LAZY_LAYER_IDS = [

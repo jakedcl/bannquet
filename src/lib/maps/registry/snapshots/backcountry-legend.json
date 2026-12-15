@@ -1,0 +1,96 @@
+[
+  {
+    "id": "trails",
+    "label": "Trails",
+    "checked": false,
+    "more": false,
+    "count": 1000,
+    "group": "trails"
+  },
+  {
+    "id": "public_land",
+    "label": "Open public land",
+    "checked": true,
+    "more": false,
+    "count": 1000,
+    "group": "land"
+  },
+  {
+    "id": "shelter",
+    "label": "Lean-to / shelter",
+    "checked": true,
+    "more": false,
+    "count": 1000,
+    "group": "sites"
+  },
+  {
+    "id": "hut",
+    "label": "Hut / lodge",
+    "checked": true,
+    "more": true,
+    "count": 1000,
+    "group": "sites"
+  },
+  {
+    "id": "campsite",
+    "label": "Primitive campsite",
+    "checked": true,
+    "more": false,
+    "count": 1000,
+    "group": "sites"
+  },
+  {
+    "id": "firetower",
+    "label": "Fire tower / lookout",
+    "checked": true,
+    "more": true,
+    "count": 1000,
+    "group": "sites"
+  },
+  {
+    "id": "trailhead",
+    "label": "Trailhead",
+    "checked": true,
+    "more": false,
+    "count": 1000,
+    "group": "sites"
+  },
+  {
+    "id": "parking",
+    "label": "Parking",
+    "checked": true,
+    "more": false,
+    "count": 1000,
+    "group": "sites"
+  },
+  {
+    "id": "vista",
+    "label": "Scenic vista",
+    "checked": true,
+    "more": false,
+    "count": 1000,
+    "group": "sites"
+  },
+  {
+    "id": "water_source",
+    "label": "Water source",
+    "checked": true,
+    "more": true,
+    "count": 1000,
+    "group": "sites"
+  },
+  {
+    "id": "park_boundary",
+    "label": "Park boundaries",
+    "checked": true,
+    "more": true,
+    "count": 1000
+  },
+  {
+    "id": "other_member_pins",
+    "label": "Other member pins",
+    "checked": false,
+    "more": true,
+    "count": 1000
+  }
+]
