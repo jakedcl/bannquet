@@ -8,7 +8,6 @@ import {
   defaultUnifiedCheckedIds,
   unifiedLegendRowSelectionKind,
 } from '@/lib/maps/unified-map-legend';
-import { communityLegendTotalCounts } from '@/lib/maps/unified-map-legend-totals';
 import {
   migrateUnifiedLegendCheckedIds,
   unifiedRouteActivityId,

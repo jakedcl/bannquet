@@ -1,5 +1,4 @@
-import { ACTIVITIES, isActivity, mapColorForActivity } from '@/lib/activities';
-import { backcountryMapLegendSwatch } from '@/lib/maps/backcountry-map-legend';
+import { ACTIVITIES, mapColorForActivity } from '@/lib/activities';
 import { buildBackcountryMapLegendRows } from '@/lib/maps/backcountry-map-legend';
 import { communityMapLegendSwatch } from '@/lib/maps/community-map-legend';
 import { communityPinChips } from '@/lib/maps/community-map-legend';

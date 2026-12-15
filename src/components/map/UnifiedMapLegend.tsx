@@ -71,7 +71,6 @@ export function UnifiedMapLegend({
   ariaLabel?: string;
 }) {
   const hasRows = topics.some((topic) => topic.types.some((type) => type.rows.length > 0));
-  if (!hasRows && !extraControls && !notes) return null;
 
   const renderRow = useCallback(
     (row: UnifiedMapLegendRow & { selectionKind?: 'checkbox' | 'radio' }) => {
@@ -117,6 +116,8 @@ export function UnifiedMapLegend({
       )),
     [topics, renderRow],
   );
+
+  if (!hasRows && !extraControls && !notes) return null;
 
   return (
     <MapLegendShell
