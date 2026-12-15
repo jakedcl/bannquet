@@ -24,6 +24,27 @@ export const UNIFIED_TIDES_HARBORS_ROW_ID = 'tides_harbors';
 export const UNIFIED_ROUTES_ROW_ID = 'routes';
 export const UNIFIED_SATELLITE_BG_ID = 'imagery:satellite';
 export const UNIFIED_FORECAST_TEMP_BG_ID = 'imagery:forecast-temperature';
+export const UNIFIED_AVALANCHE_ROW_ID = 'avalanche-unified';
+
+/** Collapsed row ids tucked under the single More block on `/map`. */
+export const UNIFIED_LEGEND_MORE_ROW_IDS = new Set([
+  'vista',
+  'firetower',
+  'water_source',
+  'rules',
+  UNIFIED_RIVER_GAUGES_ROW_ID,
+  UNIFIED_TIDES_HARBORS_ROW_ID,
+  'ocean',
+  'depth',
+  'forecast-zones',
+  'spc-outlook',
+  'air-quality',
+  UNIFIED_SATELLITE_BG_ID,
+  'imagery:goes-lightning',
+  'imagery:rain-24h',
+  UNIFIED_FORECAST_TEMP_BG_ID,
+  'imagery:smoke',
+]);
 
 const SATELLITE_MEMBER_BG: readonly WeatherBackgroundId[] = ['imagery:goes-color', 'imagery:goes-ir'];
 const FORECAST_TEMP_MEMBER_BG: readonly WeatherBackgroundId[] = ['imagery:ndfd-temp-3h', 'imagery:ndfd-temp-24h'];
@@ -94,6 +115,26 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     swatch: backcountryEntrySwatch('parking'),
   },
   {
+    id: 'trails',
+    topic: 'Backcountry',
+    label: 'Trails',
+    memberIds: ['trails'],
+    selectionKind: 'checkbox',
+    iconRowId: 'trails',
+    swatch: backcountryEntrySwatch('trails'),
+  },
+  {
+    id: UNIFIED_PUBLIC_LAND_ROW_ID,
+    topic: 'Backcountry',
+    label: 'Public land',
+    detail: 'Open public land shading and park boundaries',
+    memberIds: ['public_land', 'park_boundary'],
+    selectionKind: 'checkbox',
+    iconRowId: 'public_land',
+    swatch: backcountryEntrySwatch('public_land'),
+    countIds: ['public_land', 'park_boundary'],
+  },
+  {
     id: 'vista',
     topic: 'Backcountry',
     label: 'Scenic vista',
@@ -119,26 +160,6 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     selectionKind: 'checkbox',
     iconRowId: 'water_source',
     swatch: backcountryEntrySwatch('water_source'),
-  },
-  {
-    id: 'trails',
-    topic: 'Backcountry',
-    label: 'Trails',
-    memberIds: ['trails'],
-    selectionKind: 'checkbox',
-    iconRowId: 'trails',
-    swatch: backcountryEntrySwatch('trails'),
-  },
-  {
-    id: UNIFIED_PUBLIC_LAND_ROW_ID,
-    topic: 'Backcountry',
-    label: 'Public land',
-    detail: 'Open public land shading and park boundaries',
-    memberIds: ['public_land', 'park_boundary'],
-    selectionKind: 'checkbox',
-    iconRowId: 'public_land',
-    swatch: backcountryEntrySwatch('public_land'),
-    countIds: ['public_land', 'park_boundary'],
   },
   {
     id: 'access',
@@ -304,13 +325,13 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     countIds: ['snow', 'lsr-snow'],
   },
   {
-    id: 'avg-guidance',
+    id: 'imagery:nohrsc',
     topic: 'Weather',
-    label: 'Avalanche weather',
-    memberIds: ['avg-guidance'],
-    selectionKind: 'checkbox',
-    iconRowId: 'avg-guidance',
-    swatch: weatherMapLegendSwatch('avg-guidance'),
+    label: 'Snow on the ground',
+    memberIds: ['imagery:nohrsc'],
+    selectionKind: 'radio',
+    iconRowId: 'imagery:nohrsc',
+    swatch: weatherMapLegendSwatch('imagery:nohrsc'),
   },
   {
     id: 'alerts',
@@ -320,6 +341,26 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     selectionKind: 'radio',
     iconRowId: 'alerts',
     swatch: weatherMapLegendSwatch('alerts'),
+  },
+  {
+    id: UNIFIED_AVALANCHE_ROW_ID,
+    topic: 'Weather',
+    label: 'Avalanche',
+    detail: 'Avalanche weather guidance and avalanche forecast zones',
+    memberIds: ['avg-guidance', 'avalanche'],
+    selectionKind: 'checkbox',
+    iconRowId: 'avg-guidance',
+    swatch: weatherMapLegendSwatch('avg-guidance'),
+    countIds: ['avg-guidance', 'avalanche'],
+  },
+  {
+    id: 'imagery:radar',
+    topic: 'Weather',
+    label: 'Radar',
+    memberIds: ['imagery:radar'],
+    selectionKind: 'radio',
+    iconRowId: 'imagery:radar',
+    swatch: weatherMapLegendSwatch('imagery:radar'),
   },
   {
     id: 'forecast-zones',
@@ -350,24 +391,6 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     swatch: weatherMapLegendSwatch('air-quality'),
   },
   {
-    id: 'avalanche',
-    topic: 'Weather',
-    label: 'Avalanche zones',
-    memberIds: ['avalanche'],
-    selectionKind: 'radio',
-    iconRowId: 'avalanche',
-    swatch: weatherMapLegendSwatch('avalanche'),
-  },
-  {
-    id: 'imagery:radar',
-    topic: 'Weather',
-    label: 'Radar',
-    memberIds: ['imagery:radar'],
-    selectionKind: 'radio',
-    iconRowId: 'imagery:radar',
-    swatch: weatherMapLegendSwatch('imagery:radar'),
-  },
-  {
     id: UNIFIED_SATELLITE_BG_ID,
     topic: 'Weather',
     label: 'Satellite',
@@ -394,15 +417,6 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     selectionKind: 'radio',
     iconRowId: 'imagery:rain-24h',
     swatch: weatherMapLegendSwatch('imagery:rain-24h'),
-  },
-  {
-    id: 'imagery:nohrsc',
-    topic: 'Weather',
-    label: 'Snow on the ground',
-    memberIds: ['imagery:nohrsc'],
-    selectionKind: 'radio',
-    iconRowId: 'imagery:nohrsc',
-    swatch: weatherMapLegendSwatch('imagery:nohrsc'),
   },
   {
     id: UNIFIED_FORECAST_TEMP_BG_ID,
@@ -504,6 +518,9 @@ export function unifiedCollapsedRowChecked(
   checked: ReadonlySet<string>,
   weatherControls: WeatherControls,
 ): boolean {
+  if (spec.id === UNIFIED_AVALANCHE_ROW_ID) {
+    return weatherControls.points.has('avg-guidance') || weatherControls.area === 'avalanche';
+  }
   if (spec.id === UNIFIED_SATELLITE_BG_ID) {
     return SATELLITE_MEMBER_BG.some((id) => weatherControls.background === id);
   }

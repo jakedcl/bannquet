@@ -13,6 +13,7 @@ import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import { unifiedLegendRowSelectionKind } from '@/lib/maps/unified-map-legend';
 import {
   UNIFIED_COLLAPSED_ROW_SPECS,
+  UNIFIED_LEGEND_MORE_ROW_IDS,
   unifiedCollapsedRowChecked,
   unifiedCollapsedRowCount,
   UNIFIED_FORECAST_TEMP_BG_ID,
@@ -47,10 +48,13 @@ const WEATHER_BACKGROUND_ROW_IDS = new Set([
 ]);
 
 function topicSections(rows: UnifiedLegendRow[]): UnifiedLegendTopicSection[] {
-  const byId = new Map(rows.map((row) => [row.id, row]));
+  const primaryRows = rows.filter((row) => !UNIFIED_LEGEND_MORE_ROW_IDS.has(row.id));
+  const byId = new Map(primaryRows.map((row) => [row.id, row]));
   const topics: UnifiedLegendTopicSection[] = [];
   for (const group of MAP_LAYER_GROUPS) {
-    const inTopic = UNIFIED_COLLAPSED_ROW_SPECS.filter((spec) => spec.topic === group)
+    const inTopic = UNIFIED_COLLAPSED_ROW_SPECS.filter(
+      (spec) => spec.topic === group && !UNIFIED_LEGEND_MORE_ROW_IDS.has(spec.id),
+    )
       .map((spec) => byId.get(spec.id))
       .filter((row): row is UnifiedLegendRow => row != null);
     if (inTopic.length === 0) continue;
@@ -61,6 +65,13 @@ function topicSections(rows: UnifiedLegendRow[]): UnifiedLegendTopicSection[] {
     topics.push(section);
   }
   return topics;
+}
+
+function moreLegendRows(rows: UnifiedLegendRow[]): UnifiedLegendRow[] {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return UNIFIED_COLLAPSED_ROW_SPECS.filter((spec) => UNIFIED_LEGEND_MORE_ROW_IDS.has(spec.id))
+    .map((spec) => byId.get(spec.id))
+    .filter((row): row is UnifiedLegendRow => row != null);
 }
 
 function buildRow(
@@ -133,7 +144,7 @@ export function buildUnifiedMapLegendLayout(input: {
   weatherTotalCounts?: Readonly<Record<string, number>>;
   communityTotalCounts?: Readonly<Record<string, number>>;
   layerHints?: Readonly<Record<string, string>>;
-}): { rows: UnifiedLegendRow[]; topics: UnifiedLegendTopicSection[] } {
+}): { rows: UnifiedLegendRow[]; topics: UnifiedLegendTopicSection[]; moreRows: UnifiedLegendRow[] } {
   const fishingRowTotals = fishingLegendCountsFromGis(input.fishingCounts, {
     river: input.fishingCounts.river ?? 0,
     lake: input.fishingCounts.lake ?? 0,
@@ -163,7 +174,7 @@ export function buildUnifiedMapLegendLayout(input: {
     if (row) rows.push(row);
   }
 
-  return { rows, topics: topicSections(rows) };
+  return { rows, topics: topicSections(rows), moreRows: moreLegendRows(rows) };
 }
 
 export function defaultUnifiedFishingCatalogChecked(): Set<string> {

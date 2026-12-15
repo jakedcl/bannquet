@@ -4,7 +4,9 @@ import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { UnifiedLegendTopicSection } from '@/lib/maps/unified-map-legend-layout';
 import type { MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
 import { mapLegendGlyphForRow } from '@/lib/maps/map-legend-icon';
+import { UNIFIED_MAP_LEGEND_ID } from '@/lib/maps/unified-map-legend';
 import { LegendControl, MapLegendShell } from './MapLegendShell';
+import { MapLegendMore } from './MapLegendMore';
 
 export type UnifiedMapLegendRow = MapLegendRowBase<ReactNode | MapLegendSwatch> & {
   selectionKind?: 'checkbox' | 'radio';
@@ -68,6 +70,7 @@ function LegendDisclosure({
 
 export function UnifiedMapLegend({
   topics,
+  moreRows = [],
   title = 'Legend',
   notes,
   extraControls,
@@ -77,6 +80,7 @@ export function UnifiedMapLegend({
   ariaLabel = 'Map legend',
 }: {
   topics: readonly UnifiedLegendTopicSection[];
+  moreRows?: readonly UnifiedMapLegendRow[];
   title?: string;
   notes?: ReactNode;
   extraControls?: ReactNode;
@@ -85,7 +89,7 @@ export function UnifiedMapLegend({
   onToggle: (id: string) => void;
   ariaLabel?: string;
 }) {
-  const hasRows = topics.some((topic) => topic.rows.length > 0);
+  const hasRows = topics.some((topic) => topic.rows.length > 0) || moreRows.length > 0;
 
   const renderRow = useCallback(
     (row: UnifiedMapLegendRow) => {
@@ -154,7 +158,14 @@ export function UnifiedMapLegend({
         ) : null
       }
     >
-      <div className="flex flex-col gap-0.5">{topicSections}</div>
+      <div className="flex flex-col gap-0.5">
+        {topicSections}
+        {moreRows.length > 0 ? (
+          <MapLegendMore mapId={UNIFIED_MAP_LEGEND_ID} count={moreRows.length}>
+            <div className="flex flex-col gap-0.5">{moreRows.map((row) => renderRow(row))}</div>
+          </MapLegendMore>
+        ) : null}
+      </div>
     </MapLegendShell>
   );
 }

@@ -1,6 +1,8 @@
 import { ACTIVITIES } from '@/lib/activities';
-import { backcountryMapLegendSwatch } from '@/lib/maps/backcountry-map-legend';
-import { backcountryLegendEnabledFromCheckedRowIds } from '@/lib/maps/backcountry-map-legend';
+import {
+  backcountryLegendEnabledFromCheckedRowIds,
+  buildBackcountryMapLegendRows,
+} from '@/lib/maps/backcountry-map-legend';
 import { defaultBackcountryLegendEnabled } from '@/lib/maps/layers/backcountry-legend-controls';
 import {
   isFishingCatalogEntryId,
@@ -43,6 +45,7 @@ import {
 } from '@/lib/maps/unified-map-legend-migrate';
 import {
   UNIFIED_COLLAPSED_ROW_SPECS,
+  UNIFIED_AVALANCHE_ROW_ID,
   UNIFIED_FORECAST_TEMP_BG_ID,
   UNIFIED_SATELLITE_BG_ID,
   unifiedCollapsedRowChecked,
@@ -86,6 +89,12 @@ export function buildUnifiedMapLegendTopics(
   input: Parameters<typeof buildUnifiedMapLegendLayout>[0],
 ): UnifiedLegendTopicSection[] {
   return buildUnifiedMapLegendLayout(input).topics;
+}
+
+export function buildUnifiedMapLegendMoreRows(
+  input: Parameters<typeof buildUnifiedMapLegendLayout>[0],
+) {
+  return buildUnifiedMapLegendLayout(input).moreRows;
 }
 
 function unifiedCommunityExploreFilters(
@@ -133,17 +142,12 @@ export function deriveMapStatesFromUnifiedChecked(
   weatherControls: ReturnType<typeof weatherControlsFromSavedIds>;
   communityFilters: ExploreFilters;
 } {
-  const bcRows = BACKCOUNTRY_LEGEND_ENTRIES.map((entry) => ({
-    id: entry.id,
-    label: entry.label,
-    swatch: backcountryMapLegendSwatch(entry),
-    checked: false,
-  }));
-  const bcChecked = new Set([...checked].filter((id) => bcRows.some((r) => r.id === id)));
+  const bcChecked = new Set([...checked].filter((id) => BACKCOUNTRY_LEGEND_ENTRIES.some((entry) => entry.id === id)));
+  const backcountryRowTemplate = buildBackcountryMapLegendRows({}, defaultBackcountryLegendEnabled());
   const backcountryEnabled =
     bcChecked.size > 0
       ? backcountryLegendEnabledFromCheckedRowIds(
-          bcRows.map((row) => ({ ...row, checked: bcChecked.has(row.id) })),
+          backcountryRowTemplate.map((row) => ({ ...row, checked: bcChecked.has(row.id) })),
           bcChecked,
         )
       : defaultBackcountryLegendEnabled();
@@ -175,6 +179,19 @@ function replaceWeatherChecked(checked: ReadonlySet<string>, controls: WeatherCo
 
 function toggleCollapsedWeatherRow(checked: ReadonlySet<string>, spec: NonNullable<ReturnType<typeof unifiedCollapsedRowSpec>>): Set<string> {
   let controls = weatherControlsFromSavedIds(checked);
+
+  if (spec.id === UNIFIED_AVALANCHE_ROW_ID) {
+    const on = unifiedCollapsedRowChecked(spec, checked, controls);
+    const points = new Set(controls.points);
+    if (on) {
+      points.delete('avg-guidance');
+      controls = { ...controls, points, area: null };
+    } else {
+      points.add('avg-guidance');
+      controls = { ...controls, points, area: 'avalanche' };
+    }
+    return replaceWeatherChecked(checked, controls);
+  }
 
   if (spec.id === UNIFIED_SATELLITE_BG_ID) {
     const active = controls.background === 'imagery:goes-color' || controls.background === 'imagery:goes-ir';
