@@ -3,14 +3,13 @@ import type { MapLegendGlyphName } from '@/lib/maps/map-legend-icon';
 import { MAP_PIN_GLYPHS, mapPinIconSvgUrl, mapPinImageId } from '@/lib/maps/map-pin-glyphs';
 
 const SDF_SIZE = 64;
-const SDF_RADIUS = 10;
-/** Widen thin SVG strokes before building the SDF so `icon-color` fills a solid shape. */
-const ALPHA_DILATE_RADIUS = 2;
+const SDF_RADIUS = 8;
 
-function thickenMapPinSvg(svgText: string): string {
+/** Legend glyphs use 1.75px strokes; keep line art (no filled badge shapes). */
+function legendStrokeSvg(svgText: string): string {
   return svgText
-    .replace(/stroke-width="1\.75"/g, 'stroke-width="2.75"')
-    .replace(/strokeWidth=\{1\.75\}/g, 'strokeWidth={2.75}');
+    .replace(/style="color:#1a1a1a"/g, 'style="color:#ffffff"')
+    .replace(/stroke-width="1\.75"/g, 'stroke-width="2"');
 }
 
 const loadedMaps = new WeakSet<MlMap>();
@@ -52,32 +51,10 @@ function alphaToSdf(alpha: Uint8Array, width: number, height: number, radius: nu
   return out;
 }
 
-function dilateAlpha(alpha: Uint8Array, width: number, height: number, radius: number): Uint8Array {
-  if (radius <= 0) return alpha;
-  const out = new Uint8Array(alpha.length);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      let max = 0;
-      for (let dy = -radius; dy <= radius; dy++) {
-        for (let dx = -radius; dx <= radius; dx++) {
-          if (dx * dx + dy * dy > radius * radius) continue;
-          const nx = x + dx;
-          const ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
-          const v = alpha[ny * width + nx]!;
-          if (v > max) max = v;
-        }
-      }
-      out[y * width + x] = max;
-    }
-  }
-  return out;
-}
-
 async function svgToSdfImage(svgUrl: string): Promise<SdfImage> {
   const res = await fetch(svgUrl);
   if (!res.ok) throw new Error(`map pin icon fetch failed: ${svgUrl}`);
-  const svgText = thickenMapPinSvg(await res.text());
+  const svgText = legendStrokeSvg(await res.text());
   const blob = new Blob([svgText], { type: 'image/svg+xml' });
   const url = URL.createObjectURL(blob);
   try {
@@ -93,12 +70,13 @@ async function svgToSdfImage(svgUrl: string): Promise<SdfImage> {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('canvas 2d unavailable');
     ctx.clearRect(0, 0, SDF_SIZE, SDF_SIZE);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, SDF_SIZE, SDF_SIZE);
     const pixels = ctx.getImageData(0, 0, SDF_SIZE, SDF_SIZE);
     const alpha = new Uint8Array(SDF_SIZE * SDF_SIZE);
     for (let i = 0; i < alpha.length; i++) alpha[i] = pixels.data[i * 4 + 3]!;
-    const thick = dilateAlpha(alpha, SDF_SIZE, SDF_SIZE, ALPHA_DILATE_RADIUS);
-    const sdf = alphaToSdf(thick, SDF_SIZE, SDF_SIZE, SDF_RADIUS);
+    const sdf = alphaToSdf(alpha, SDF_SIZE, SDF_SIZE, SDF_RADIUS);
     const data = new Uint8Array(SDF_SIZE * SDF_SIZE * 4);
     for (let i = 0; i < sdf.length; i++) {
       data[i * 4] = 255;

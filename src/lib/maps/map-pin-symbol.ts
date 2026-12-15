@@ -1,11 +1,11 @@
 import type { ExpressionSpecification, SymbolLayerSpecification } from 'maplibre-gl';
-import { MAP_PIN_OUTLINE_COLOR, mapPinSortKey } from '@/lib/maps/map-pin-style';
+import { MAP_PIN_HALO_COLOR, mapPinSortKey } from '@/lib/maps/map-pin-style';
 
 /**
  * One screen size for every map pin icon at every zoom (ems relative to the 64px SDF).
  * Tuned to stay readable when zoomed out — not shrunk like the old circle radii.
  */
-export const MAP_PIN_ICON_SIZE = 0.48;
+export const MAP_PIN_ICON_SIZE = 0.5;
 
 const PIN_ACTIVE_SCALE = 1.45;
 
@@ -43,13 +43,13 @@ export type MapPinSymbolPaintOptions = {
   opacity?: number;
 };
 
-const DEFAULT_HALO_WIDTH = 2.25;
+const DEFAULT_HALO_WIDTH = 1.35;
 
-/** Colored SDF pin icons: layer color on the glyph, dark outline for Topo contrast. */
+/** Colored line icons (legend strokes): layer color on the glyph, thin light halo on terrain and imagery. */
 export function mapPinSymbolPaint(options: MapPinSymbolPaintOptions): SymbolLayerSpecification['paint'] {
   return {
     'icon-color': options.color,
-    'icon-halo-color': options.haloColor ?? MAP_PIN_OUTLINE_COLOR,
+    'icon-halo-color': options.haloColor ?? MAP_PIN_HALO_COLOR,
     'icon-halo-width': options.haloWidth ?? DEFAULT_HALO_WIDTH,
     'icon-opacity': options.opacity ?? 1,
   };
@@ -62,6 +62,6 @@ export function mapPinSymbolRingPaint(
   return mapPinSymbolPaint({
     color: '#ffffff',
     haloColor: ringColor,
-    haloWidth: 2.5,
+    haloWidth: 2,
   });
 }
