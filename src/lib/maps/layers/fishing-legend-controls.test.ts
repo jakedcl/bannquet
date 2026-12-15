@@ -29,7 +29,7 @@ const OLD_ENTRY_ROWS: Record<string, FishingLegendRowId | null> = {
   river: 'conditions',
   lake: 'lakes',
   depth: 'conditions',
-  fishing_access: 'access',
+  boat_launch: 'access',
   fishing_pier: 'access',
   parking: 'access',
   family_fishing: 'access',
@@ -106,10 +106,8 @@ describe('fishing legend rows', () => {
       assert.ok(entry, `old legend id "${id}" is still in the catalog`);
       assert.equal(entry.row, row, `old legend id "${id}"`);
     }
-    // The catalog may only grow by ids this table knows about, apart from the boat launch it gained.
-    const extra = FISHING_LEGEND_ENTRIES.map((entry) => entry.id).filter((id) => !(id in OLD_ENTRY_ROWS));
-    assert.deepEqual(extra.sort(), ['boat_launch', 'community_put_in'].sort());
-    assert.equal(FISHING_LEGEND_ENTRIES.find((entry) => entry.id === 'boat_launch')?.row, 'access');
+  const extra = FISHING_LEGEND_ENTRIES.map((entry) => entry.id).filter((id) => !(id in OLD_ENTRY_ROWS));
+    assert.deepEqual(extra, ['community_put_in']);
   });
 
   test('every old entry keeps its layers, now switched by its row', () => {

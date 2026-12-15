@@ -8,6 +8,7 @@ import { mkdirSync, writeFileSync, statSync, copyFileSync, rmSync } from 'node:f
 import path from 'node:path';
 import { backcountryLegendCountsFromLoad } from '@/lib/maps/layers/backcountry-legend-controls';
 import { fetchBackcountryRegionForTiles } from '@/lib/backcountry/fetch-backcountry-region';
+import { loadFishingParkingForBackcountryTiles } from '@/lib/backcountry/merge-fishing-parking-tiles';
 import type { SplitBackcountryCollections } from '@/lib/backcountry/backcountry-merge';
 import { BACKCOUNTRY_POINT_KINDS } from '@/lib/maps/layers/backcountry-meta';
 import { assertPointsLayer, readTileStats } from './verify-points-layer';
@@ -103,6 +104,24 @@ async function main(): Promise<void> {
     concurrency: Number(process.env.BACKCOUNTRY_TILE_FETCH_CONCURRENCY ?? '4'),
   });
 
+  const splitGeo = splitCollections(split);
+  const points = [...splitGeo.points];
+  const lines = splitGeo.lines;
+  const polygons = splitGeo.polygons;
+  const fishingParking = await loadFishingParkingForBackcountryTiles({
+    gridStepDegrees: Number(process.env.BACKCOUNTRY_TILE_GRID_STEP ?? '1'),
+  });
+  const parkingIds = new Set(
+    points.filter((f) => f.properties?.kind === 'parking').map((f) => String(f.properties?.objectId ?? f.id)),
+  );
+  for (const feature of fishingParking.map(stripForTiles)) {
+    const id = String(feature.properties?.objectId ?? '');
+    if (id && parkingIds.has(id)) continue;
+    if (id) parkingIds.add(id);
+    points.push(feature);
+    featureCountByKind.parking = (featureCountByKind.parking ?? 0) + 1;
+  }
+
   const legendCounts = backcountryLegendCountsFromLoad(featureCountByKind);
   const countsPath = path.join(OUT_DIR, 'backcountry-counts.json');
   writeFileSync(
@@ -118,7 +137,6 @@ async function main(): Promise<void> {
     ),
   );
 
-  const { points, lines, polygons } = splitCollections(split);
   const pointsPath = path.join(OUT_DIR, 'points.geojson');
   const linesPath = path.join(OUT_DIR, 'lines.geojson');
   const polyPath = path.join(OUT_DIR, 'polygons.geojson');

@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-14 (map legend merge phase 1; backcountry PMTiles proof).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-15 (map merge phase 4: cross-map dedupe and official tiles).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -57,7 +57,8 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Station data correctness: every NWS field keeps its own observation time, so a backfilled field is no longer passed off with the newest report's age (the "208 mph" gust at MMNV1 was 2.5 h old) and the backfill is capped at the NWS stale cutoff; fields NWS quality control marks X, Q or B are shown with a note and kept out of the headline (the 208 mph gust was flagged `C`, a pass, so QC alone would not have caught it). One per-source cutoff table (`src/lib/mountain-weather/freshness-cutoffs.ts`: stale, drop and headline window) read by the live list, the station page, the headline, the "Live" label, the snow readers and the stored-reading fallback; NWS rows are greyed with their age and dropped at 6 h instead of at 2 h. NRCS SCAN reader: the request now runs through tomorrow's date and times are read as the station's fixed -05:00 data time. Ages on the home panel and Stations table are worked out in the browser from `observedAt`, not from the cached load.
 
 ## In progress
-- **One map merge, phase 3 (PR):** Shared `RegistryMapLegend`, `?layers=` deep links, overlapping-tap popup router. Phase 2 registry (`src/lib/maps/registry/`) is done; phase 4 is cross-map row dedupe and official tiles.
+- **One map merge, phase 3 (merged):** Shared `RegistryMapLegend`, `?layers=` deep links, overlapping-tap popup router.
+- **One map merge, phase 4 (PR):** Cross-map registry rows for parking, boat launch, and peaks; committed `config/maps/peaks.geojson` + `water-stations.geojson`; fishing PMTiles pipeline (`npm run tiles:fishing`, `NEXT_PUBLIC_FISHING_PMTILES_URL`, `docs/internal/fishing-tiles.md`); backcountry tile build merges NY angler parking into `parking`. Phase 5 is single `/map` page and presets.
 - **Backcountry PMTiles proof (merged track B):** Weekly `npm run tiles:backcountry` → PMTiles + counts JSON, optional R2 upload; client flag `NEXT_PUBLIC_BACKCOUNTRY_PMTILES_URL` (`docs/internal/backcountry-tiles.md`). Live viewport fetch when the flag is off.
 - **Shared map pin style (PR):** One GPU pin look for community, fishing, backcountry and weather (`src/lib/maps/map-pin-style.ts`): zoom-scaled radius, light halo, sort keys; no clustering; labels may collide but dots do not. Community map photo thumbnails stay DOM markers; only photos without a thumb use the shared GPU pin. Sentry env vars still optional (`docs/monitoring.md`).
 

@@ -1,5 +1,5 @@
 import { BACKCOUNTRY_REGISTRY_ENTRIES } from '@/lib/maps/registry/entries-backcountry';
-import { FISHING_REGISTRY_ENTRIES } from '@/lib/maps/registry/entries-fishing';
+import { SHARED_MAP_REGISTRY_ENTRIES } from '@/lib/maps/registry/entries-shared';
 import type { BackcountryKind } from '@/lib/backcountry/types';
 
 export type BackcountryLegendEntryId =
@@ -18,7 +18,7 @@ export type BackcountryLegendEntry = {
 export type BackcountryLegendGroupId = 'trails' | 'land' | 'sites';
 
 function backcountryRegistryRows() {
-  const shared = FISHING_REGISTRY_ENTRIES.filter(
+  const shared = SHARED_MAP_REGISTRY_ENTRIES.filter(
     (entry) => entry.maps.backcountry != null && entry.backcountry != null,
   );
   const ids = new Set(BACKCOUNTRY_REGISTRY_ENTRIES.map((entry) => entry.id));

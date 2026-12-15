@@ -43,6 +43,8 @@ import { mergeFishingParkingFeatures } from '@/lib/fishing/fishing-parking-dedup
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import type { CommunityPutIn } from '@/lib/fishing/community-put-ins';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
+import { fishingPmtilesEnabled } from '@/lib/maps/fishing-tiles-config';
+import { syncFishingPmtilesLayer } from './fishing-pmtiles';
 import { syncDepthBasemapLayers } from '@/lib/maps/map-depth';
 import { exploreMemberOverlayBeforeId, restackFishingMarkersAboveBasemapDecor } from '@/lib/maps/map-overlay-stack';
 import {
@@ -395,6 +397,7 @@ function allFishingClickLayerIds(): string[] {
 }
 
 async function fetchGisViewport(map: MlMap, origin: string): Promise<void> {
+  if (fishingPmtilesEnabled()) return;
   const state = hooks.get(map);
   if (!state) return;
   const bounds = map.getBounds();
@@ -476,6 +479,7 @@ function removePlaceLayers(map: MlMap): void {
 }
 
 export function removeFishingMapLayer(map: MlMap): void {
+  syncFishingPmtilesLayer(map, false);
   syncDepthBasemapLayers(map, false, '');
   removePlaceLayers(map);
 }
@@ -496,7 +500,33 @@ export function addFishingMapLayer(
 ): void {
   const before = overlayBeforeId(map);
   syncDepthBasemapLayers(map, true, options.origin);
-  ensureGisLayers(map);
+  const useGisTiles = fishingPmtilesEnabled();
+  if (!useGisTiles) {
+    ensureGisLayers(map);
+  } else {
+    syncFishingPmtilesLayer(map, true, {
+      legendEnabled: options.legendEnabled,
+      onLegendCounts: (tileRowCounts) => {
+        const placeCounts = {
+          river: options.places.filter((row) => row.kind === 'River').length,
+          lake: options.places.filter((row) => row.kind === 'Lake').length,
+          stocking: options.places.filter((row) => row.kind === 'Stocking').length,
+          parking: options.parking?.length ?? 0,
+          putIns: options.putIns?.length ?? 0,
+        };
+        const merged = { ...tileRowCounts };
+        for (const row of ['conditions', 'access', 'trout', 'stocked', 'rules', 'lakes', 'ocean', 'picks'] as const) {
+          if (merged[row] == null) merged[row] = 0;
+        }
+        if (placeCounts.river) merged.conditions = (merged.conditions ?? 0) + placeCounts.river;
+        if (placeCounts.lake) merged.lakes = (merged.lakes ?? 0) + placeCounts.lake;
+        if (placeCounts.stocking) merged.stocked = (merged.stocked ?? 0) + placeCounts.stocking;
+        if (placeCounts.parking) merged.access = (merged.access ?? 0) + placeCounts.parking;
+        if (placeCounts.putIns) merged.access = (merged.access ?? 0) + placeCounts.putIns;
+        options.onLegendCounts?.(merged);
+      },
+    });
+  }
 
   for (const layer of KINDS) {
     const src = sourceId(layer.id);
@@ -609,10 +639,12 @@ export function addFishingMapLayer(
   map.on('click', FISHING_COMMUNITY_PUTIN_LAYER, onCommunityPutIn);
   map.on('mouseenter', FISHING_COMMUNITY_PUTIN_LAYER, pointerOn);
   map.on('mouseleave', FISHING_COMMUNITY_PUTIN_LAYER, pointerOff);
-  for (const id of gisClickLayerIds()) {
-    map.on('click', id, onGis);
-    map.on('mouseenter', id, pointerOn);
-    map.on('mouseleave', id, pointerOff);
+  if (!useGisTiles) {
+    for (const id of gisClickLayerIds()) {
+      map.on('click', id, onGis);
+      map.on('mouseenter', id, pointerOn);
+      map.on('mouseleave', id, pointerOff);
+    }
   }
 
   const putIns = options.putIns ?? [];
@@ -641,8 +673,16 @@ export function addFishingMapLayer(
     lastBody: null,
   });
   options.onLegendCounts?.(fishingLegendCountsFromGis({}, placeCounts));
-  if (options.legendEnabled) applyLegend(map, hooks.get(map)!, options.legendEnabled);
-  void fetchGisViewport(map, options.origin);
+  if (options.legendEnabled) {
+    applyLegend(map, hooks.get(map)!, options.legendEnabled);
+    if (useGisTiles) {
+      syncFishingPmtilesLayer(map, true, {
+        legendEnabled: options.legendEnabled,
+        onLegendCounts: options.onLegendCounts,
+      });
+    }
+  }
+  if (!useGisTiles) void fetchGisViewport(map, options.origin);
 }
 
 export function tryOpenFishingPutInPopup(map: MlMap, pinId: string): boolean {
@@ -712,8 +752,16 @@ export function syncFishingMapLayer(
       putIns: state.putIns.length,
     };
     options.onLegendCounts?.(fishingLegendCountsFromGis({}, state.placeCounts));
-    if (options.legendEnabled) applyLegend(map, state, options.legendEnabled);
-    if (parkingChanged) scheduleGisFetch(map, options.origin);
+    if (options.legendEnabled) {
+      applyLegend(map, state, options.legendEnabled);
+      if (fishingPmtilesEnabled()) {
+        syncFishingPmtilesLayer(map, true, {
+          legendEnabled: options.legendEnabled,
+          onLegendCounts: options.onLegendCounts,
+        });
+      }
+    }
+    if (parkingChanged && !fishingPmtilesEnabled()) scheduleGisFetch(map, options.origin);
     else if (putInsChanged) {
       state.onLegendCounts?.(fishingLegendCountsFromGis(state.lastBody?.counts ?? {}, state.placeCounts));
     }
@@ -722,9 +770,9 @@ export function syncFishingMapLayer(
   if (!m.__fishMove) {
     m.__fishOrigin = options.origin;
     m.__fishMove = () => {
-      if (m.__fishOrigin) scheduleGisFetch(map, m.__fishOrigin);
+      if (m.__fishOrigin && !fishingPmtilesEnabled()) scheduleGisFetch(map, m.__fishOrigin);
     };
-    map.on('moveend', m.__fishMove);
+    if (!fishingPmtilesEnabled()) map.on('moveend', m.__fishMove);
   } else {
     m.__fishOrigin = options.origin;
   }

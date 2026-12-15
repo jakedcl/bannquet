@@ -23,7 +23,10 @@
     "shots": "node scripts/ui-screenshots.mjs",
     "test": "node scripts/run-tests.mjs",
     "test:live": "node scripts/run-tests.mjs --live",
-    "tiles:backcountry": "tsx scripts/tiles/build-backcountry-pmtiles.ts"
+    "tiles:backcountry": "tsx scripts/tiles/build-backcountry-pmtiles.ts",
+    "tiles:fishing": "tsx scripts/tiles/build-fishing-pmtiles.ts",
+    "maps:peaks": "tsx scripts/maps/build-peaks-geojson.ts",
+    "maps:water-stations": "tsx scripts/maps/build-water-stations-geojson.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.29",

@@ -16,6 +16,8 @@ export type MapLayerMapPresence = {
 export type DataSourceRef =
   | { kind: 'backcountry-official' }
   | { kind: 'backcountry-community' }
+  | { kind: 'official-pmtiles'; dataset: 'backcountry' | 'fishing'; pointKind?: string }
+  | { kind: 'static-geojson'; file: 'peaks' | 'water-stations' }
   | { kind: 'fishing-gis'; entryId: string }
   | { kind: 'fishing-place'; placeKind: 'River' | 'Lake' | 'Stocking' }
   | { kind: 'fishing-depth' }
@@ -94,7 +96,7 @@ export type MapLayerRegistryEntry = {
   /** Pins must not vanish by zoom; omit when not a point layer. */
   minZoom?: number;
   maxZoom?: number;
-  /** Kept as a separate registry row until phase 4 merges duplicate data. */
+  /** Cross-map merge note during registry rollout (remove when merge ships). */
   p4DedupeNote?: string;
   backcountry?: BackcountryRegistryMeta;
   fishing?: FishingRegistryMeta;

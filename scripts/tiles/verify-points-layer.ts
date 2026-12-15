@@ -12,10 +12,10 @@ export type TileStat = {
 };
 
 /** Sums `bcpoints` features per zoom from `tippecanoe-decode --stats` output. */
-export function pointsPerZoom(stats: TileStat[]): Map<number, number> {
+export function pointsPerZoom(stats: TileStat[], layerName = POINTS_LAYER): Map<number, number> {
   const byZoom = new Map<number, number>();
   for (const tile of stats) {
-    const layer = tile.layers[POINTS_LAYER];
+    const layer = tile.layers[layerName];
     byZoom.set(tile.zoom, (byZoom.get(tile.zoom) ?? 0) + (layer?.points ?? 0));
   }
   return byZoom;
@@ -26,9 +26,9 @@ export function pointsPerZoom(stats: TileStat[]): Map<number, number> {
  * Tiles can repeat a point near their edge (buffer), so counts may exceed `expected`, never fall below it.
  * At zoom 0 the world is one tile, so that count must match exactly.
  */
-export function assertPointsLayer(stats: TileStat[], expected: number): Map<number, number> {
+export function assertPointsLayer(stats: TileStat[], expected: number, layerName = POINTS_LAYER): Map<number, number> {
   if (expected <= 0) throw new Error('No points were fetched; refusing to publish tiles without pins.');
-  const byZoom = pointsPerZoom(stats);
+  const byZoom = pointsPerZoom(stats, layerName);
   if (byZoom.size === 0) throw new Error('PMTiles output has no tiles.');
   const problems: string[] = [];
   for (const [zoom, count] of [...byZoom].sort((a, b) => a[0] - b[0])) {
@@ -36,7 +36,7 @@ export function assertPointsLayer(stats: TileStat[], expected: number): Map<numb
   }
   const z0 = byZoom.get(0) ?? 0;
   if (z0 !== expected) problems.push(`zoom 0 has ${z0} points, expected exactly ${expected}`);
-  if (problems.length) throw new Error(`PMTiles ${POINTS_LAYER} layer is incomplete: ${problems.join('; ')}`);
+  if (problems.length) throw new Error(`PMTiles ${layerName} layer is incomplete: ${problems.join('; ')}`);
   return byZoom;
 }
 

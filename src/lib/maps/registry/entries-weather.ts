@@ -82,6 +82,7 @@ function weatherMore(id: string, control: WDef['control']): boolean {
 }
 
 function weatherDataSource(def: WDef): MapLayerRegistryEntry['dataSource'] {
+  if (def.id === 'places') return { kind: 'static-geojson', file: 'peaks' };
   if (def.control === 'background') return { kind: 'weather-raster' };
   if (LAZY.has(def.id)) return { kind: 'weather-lazy' };
   return { kind: 'weather-objects' };
