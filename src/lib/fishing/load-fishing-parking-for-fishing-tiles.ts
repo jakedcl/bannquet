@@ -2,7 +2,7 @@ import { tileBuildGridBboxes } from '@/lib/backcountry/tile-build-region';
 import { mergeFishingParkingFeatures } from '@/lib/fishing/fishing-parking-dedupe';
 import type { FishingGisProperties } from '@/lib/fishing/fishing-gis-types';
 import { loadNyDecFishing } from '@/lib/fishing/ny-dec-fishing';
-import { loadParkingAreas } from '@/lib/fishing/pfr';
+import { loadParkingAreasForTiles } from '@/lib/fishing/pfr';
 
 const TILE_FETCH_ZOOM = 14;
 
@@ -29,12 +29,7 @@ export async function loadFishingParkingForFishingTiles(options?: {
     }
   }
 
-  let socrata: Awaited<ReturnType<typeof loadParkingAreas>>['areas'] = [];
-  try {
-    socrata = (await loadParkingAreas()).areas;
-  } catch (error) {
-    console.warn('PFR parking did not load for fishing tiles:', error);
-  }
+  const { areas: socrata } = await loadParkingAreasForTiles();
 
   return mergeFishingParkingFeatures(socrata, decParking) as GeoJSON.Feature<
     GeoJSON.Point,

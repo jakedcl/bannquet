@@ -92,4 +92,9 @@ export async function fetchParking(): Promise<ParkingLoad> {
   return { areas, truncated: body.length >= LIMIT }
 }
 
+/** Offline tile scripts run outside Next.js — use direct fetch, not `unstable_cache`. */
+export async function loadParkingAreasForTiles(): Promise<ParkingLoad> {
+  return fetchParking()
+}
+
 export const loadParkingAreas = unstable_cache(fetchParking, ['fishing-ny-pfr-v1'], { revalidate: 3600 })
