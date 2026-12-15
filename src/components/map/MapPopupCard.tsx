@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { useState } from 'react';
 import { Tag } from '@/components/hub/Button';
 import type { MapPopupModel, PopupLink } from '@/lib/maps/popup-model';
 
@@ -21,7 +24,7 @@ function linkNode(link: PopupLink) {
  * The one popup every map uses: what it is, the number that matters (with Measured, Forecast or Predicted and its
  * age), a few facts, the source credit, and links to related things on the site.
  */
-export function MapPopupCard({ model, onClose }: { model: MapPopupModel; onClose?: () => void }) {
+function PopupBody({ model, onClose }: { model: MapPopupModel; onClose?: () => void }) {
   const { reading } = model;
   return (
     <article className="hub w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,420px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface text-ink shadow-panel ring-1 ring-ink/10">
@@ -76,4 +79,56 @@ export function MapPopupCard({ model, onClose }: { model: MapPopupModel; onClose
       ) : null}
     </article>
   );
+}
+
+/**
+ * The one popup every map uses. Pass `choices` when several features share a tap; the card lists them, then opens
+ * the full card for the pick (single-feature behavior is unchanged).
+ */
+export function MapPopupCard({
+  model,
+  choices,
+  onClose,
+}: {
+  model: MapPopupModel;
+  choices?: readonly MapPopupModel[];
+  onClose?: () => void;
+}) {
+  const [picked, setPicked] = useState<MapPopupModel | null>(null);
+  const stack = choices && choices.length > 1 ? choices : null;
+
+  if (stack && !picked) {
+    return (
+      <article className="hub w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,420px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface text-ink shadow-panel ring-1 ring-ink/10">
+        <header className="flex items-start gap-2 px-3 pb-2 pt-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-caption font-bold uppercase tracking-label text-ink-2">Map</p>
+            <h2 className="text-body font-bold leading-tight">{stack.length} features here</h2>
+            <p className="mt-0.5 text-meta text-ink-2">Choose one to see details.</p>
+          </div>
+          {onClose ? (
+            <button type="button" onClick={onClose} aria-label="Close" className="-m-1 flex h-11 w-11 shrink-0 items-center justify-center text-ink-2">
+              <span aria-hidden="true" className="text-title leading-none">×</span>
+            </button>
+          ) : null}
+        </header>
+        <ul>
+          {stack.map((choice) => (
+            <li key={`${choice.kindLabel}:${choice.title}`}>
+              <button
+                type="button"
+                className="block w-full min-h-11 border-t border-hairline px-3 py-2 text-left text-meta text-ink"
+                onClick={() => setPicked(choice)}
+              >
+                <span className="block text-caption font-bold uppercase tracking-label text-ink-2">{choice.kindLabel}</span>
+                <span className="block font-bold">{choice.title}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </article>
+    );
+  }
+
+  return <PopupBody model={picked ?? model} onClose={onClose} />;
 }

@@ -13,8 +13,10 @@ import {
   buildCommunityMapLegendRows,
   COMMUNITY_MAP_LEGEND_ID,
   communityCheckedIds,
+  communityExploreFiltersFromCheckedIds,
   resolveCommunityLegendFilters,
 } from '@/lib/maps/community-map-legend';
+import { legendValidIdsForMap, readMapLayersOverride } from '@/lib/maps/map-layers-url';
 import { saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
 import { trackMapLayerToggle } from '@/lib/maps/track-map-layer-toggle';
 import { isMapBaseMode } from '@/lib/maps/map-base-mode';
@@ -23,7 +25,8 @@ import { MapLayersButton, MapLayersPanelCard } from '../MapLayersPanel';
 import { MapNotice, MapOverlayLayout } from '../MapOverlayLayout';
 import { MapThreeDButton, MapZoomControls } from '../MapZoomControls';
 import { useMapChrome } from '../useMapChrome';
-import { MapLegend } from '../MapLegend';
+import { RegistryMapLegend } from '../RegistryMapLegend';
+import { useSyncMapLayersUrl } from '../useMapLegendLayersUrl';
 import {
   emptyFilters,
   exploreData,
@@ -105,6 +108,23 @@ export function CommunityScreen({
   const communityLegendRows = useMemo(() => buildCommunityMapLegendRows(data.objects, pills), [data.objects, pills]);
   const [legendStorageReady, setLegendStorageReady] = useState(false);
 
+  const communityRowIds = useMemo(
+    () => communityLegendRows.map((row) => row.id),
+    [communityLegendRows],
+  );
+
+  const urlEnabledIds = useMemo(
+    () => new Set(communityCheckedIds(data.objects, pills)),
+    [data.objects, pills],
+  );
+
+  useSyncMapLayersUrl({
+    mapId: COMMUNITY_MAP_LEGEND_ID,
+    dynamicValidIds: communityRowIds,
+    enabledIds: urlEnabledIds,
+    ready: legendStorageReady,
+  });
+
   const [pile, setPile] = useState<Member[] | null>(null);
   const [pileIndex, setPileIndex] = useState(0);
   const [hint, setHint] = useState<'touch' | 'mouse' | null>(null);
@@ -129,10 +149,17 @@ export function CommunityScreen({
   }, [map, baseMode, setCredit]);
 
   useEffect(() => {
-    // Saved state holds the legend rows and the pin chips under the ids the old legend used (see community-map-legend).
-    const saved = resolveCommunityLegendFilters(data.objects);
+    const rowIds = buildCommunityMapLegendRows(data.objects, emptyFilters).map((row) => row.id);
+    const validIds = legendValidIdsForMap(COMMUNITY_MAP_LEGEND_ID, rowIds);
+    const urlOverride =
+      typeof window !== 'undefined'
+        ? readMapLayersOverride(new URLSearchParams(window.location.search), validIds)
+        : null;
+    const saved = urlOverride
+      ? communityExploreFiltersFromCheckedIds(data.objects, urlOverride)
+      : resolveCommunityLegendFilters(data.objects);
     queueMicrotask(() => {
-      if (saved) {
+      if (saved && !samePills(saved, emptyFilters)) {
         setPills((current) => (samePills(current, emptyFilters) ? { ...saved, query: '' } : current));
       }
       setLegendStorageReady(true);
@@ -362,7 +389,8 @@ export function CommunityScreen({
   const legend = mapFailed || communityLegendRows.length === 0 ? null : (
     <>
       {communityLegendRows.length > 0 ? (
-        <MapLegend
+        <RegistryMapLegend
+          variant="checkbox"
           mapId={COMMUNITY_MAP_LEGEND_ID}
           rows={communityLegendRows}
           title="Legend"

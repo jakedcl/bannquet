@@ -11,7 +11,12 @@ import {
   type MapLayerMouseEvent,
   type Popup as MlPopup,
 } from 'maplibre-gl';
-import { openMapPopup } from '@/components/map/mount-popup';
+import {
+  openMapPopupFromHits,
+  popupLngLatFromFeature,
+  queryMapPopupHits,
+  type BuildMapPopupModel,
+} from '@/lib/maps/map-popup-router';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import {
   backcountryCountsUrl,
@@ -231,21 +236,29 @@ function attachInteractions(map: MlMap): void {
     stateByMap.set(map, hooks);
   }
 
+  const buildPopup: BuildMapPopupModel = (hit, lngLat) => {
+    const properties = hit.feature.properties;
+    if (!properties?.kind) return null;
+    const at = popupLngLatFromFeature(hit.feature, lngLat);
+    return backcountryPopupModel({ properties: properties as Record<string, string>, ...at });
+  };
+
   const onClick = (event: MapLayerMouseEvent) => {
-    const feature = event.features?.[0];
-    const properties = feature?.properties;
-    if (!feature || !properties?.kind) return;
-    hooks!.popup?.remove();
-    const geom = feature.geometry;
-    const at =
-      geom.type === 'Point'
-        ? { lng: geom.coordinates[0]!, lat: geom.coordinates[1]! }
-        : { lng: event.lngLat.lng, lat: event.lngLat.lat };
-    hooks!.popup = openMapPopup(
-      map,
-      at,
-      backcountryPopupModel({ properties: properties as Record<string, string>, ...at }),
+    const hits = queryMapPopupHits(map, event.point, interactiveLayerIds()).filter(
+      (hit) => hit.feature.properties?.kind,
     );
+    if (hits.length === 0) return;
+    const at = popupLngLatFromFeature(hits[0]!.feature, event.lngLat);
+    const popup = openMapPopupFromHits(map, at, hits, buildPopup, {
+      close: () => {
+        hooks!.popup?.remove();
+        hooks!.popup = null;
+      },
+      onOpen: (opened) => {
+        hooks!.popup = opened;
+      },
+    });
+    if (popup) hooks!.popup = popup;
   };
   hooks.click = onClick;
 

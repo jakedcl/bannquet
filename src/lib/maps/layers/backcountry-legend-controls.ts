@@ -5,8 +5,6 @@ import {
   BACKCOUNTRY_BOUNDARY_LAYER,
   BACKCOUNTRY_PUBLIC_LAND_LAYER,
   BACKCOUNTRY_TRAIL_LAYER,
-  BACKCOUNTRY_COMMUNITY_OTHER_POINTS_HIT_LAYER,
-  BACKCOUNTRY_COMMUNITY_OTHER_POINTS_LAYER,
   BACKCOUNTRY_LEGEND_ENTRIES,
   BACKCOUNTRY_POINT_KINDS,
   type BackcountryLegendEntryId,
@@ -28,7 +26,7 @@ export function backcountryLegendLayerIds(entryId: string): string[] {
 }
 
 function standaloneLegendEntry(entryId: string): boolean {
-  return entryId === 'park_boundary' || entryId === 'other_member_pins';
+  return entryId === 'park_boundary';
 }
 
 /** Whether a legend row is really on: the row and its group are both checked. */
@@ -148,12 +146,6 @@ export function applyBackcountryLegendVisibility(map: MlMap, enabled: ReadonlySe
       map.setLayoutProperty(lid, 'visibility', sitesOn ? 'visible' : 'none');
     }
   }
-  const otherOn = enabled.has('other_member_pins');
-  for (const lid of [BACKCOUNTRY_COMMUNITY_OTHER_POINTS_LAYER, BACKCOUNTRY_COMMUNITY_OTHER_POINTS_HIT_LAYER]) {
-    if (map.getLayer(lid)) {
-      map.setLayoutProperty(lid, 'visibility', otherOn ? 'visible' : 'none');
-    }
-  }
 }
 
 export function backcountryLegendCountsFromLoad(
@@ -164,7 +156,6 @@ export function backcountryLegendCountsFromLoad(
   out.trails = (gisCounts.trail ?? 0) + (gisCounts.at_trail ?? 0);
   out.public_land = gisCounts.public_land ?? 0;
   out.park_boundary = gisCounts.park_boundary ?? 0;
-  out.other_member_pins = communityCounts?.member_other ?? 0;
   for (const kind of BACKCOUNTRY_POINT_KINDS) {
     out[kind] = (gisCounts[kind] ?? 0) + (communityCounts?.[kind] ?? 0);
   }

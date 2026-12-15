@@ -11,9 +11,12 @@ import { MAP_POPUP_COVERED_EVENT, boxesOverlap } from '@/lib/maps/overlay-layout
 export function openMapPopup(
   map: MlMap,
   lngLat: { lng: number; lat: number },
-  model: MapPopupModel,
+  model: MapPopupModel | readonly MapPopupModel[],
   options: { onClose?: () => void } = {},
 ): Popup {
+  const models = Array.isArray(model) ? model : [model];
+  const primary = models[0]!;
+  const choices = models.length > 1 ? models : undefined;
   const node = document.createElement('div');
   const root = createRoot(node);
   const popup = new Popup({
@@ -27,7 +30,7 @@ export function openMapPopup(
     .setLngLat([lngLat.lng, lngLat.lat])
     .setDOMContent(node)
     .addTo(map);
-  root.render(<MapPopupCard model={model} onClose={() => popup.remove()} />);
+  root.render(<MapPopupCard model={primary} choices={choices} onClose={() => popup.remove()} />);
   // The legend and layers panel sit above the map. When the card lands under one, ask the screen to fold it away.
   requestAnimationFrame(() => {
     const card = popup.getElement()?.getBoundingClientRect();

@@ -6,8 +6,7 @@ export type BackcountryLegendEntryId =
   | Exclude<BackcountryKind, 'trail' | 'at_trail'>
   | 'trails'
   | 'public_land'
-  | 'park_boundary'
-  | 'other_member_pins';
+  | 'park_boundary';
 
 export type BackcountryLegendEntry = {
   id: BackcountryLegendEntryId;

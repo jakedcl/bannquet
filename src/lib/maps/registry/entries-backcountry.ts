@@ -1,4 +1,3 @@
-import { NEUTRAL_PIN_COLOR } from '@/lib/maps/map';
 import { MAP_ZOOM } from '@/lib/maps/map-zoom';
 import type { MapLayerRegistryEntry } from '@/lib/maps/registry/types';
 
@@ -39,7 +38,7 @@ function bc(
     maps: {
       backcountry: { defaultOn: opts.defaultOn, more: opts.more, legendOrder: order },
     },
-    dataSource: id === 'other_member_pins' ? { kind: 'backcountry-community' } : { kind: 'backcountry-official' },
+    dataSource: { kind: 'backcountry-official' },
     pinStyle:
       opts.variant === 'dot'
         ? { kind: 'shared-map-pin' }
@@ -151,14 +150,5 @@ export const BACKCOUNTRY_REGISTRY_ENTRIES: MapLayerRegistryEntry[] = [
     dashed: false,
     countField: 'park_boundary',
     paintKey: 'park_boundary',
-  }),
-  bc('other_member_pins', 'Other member pins', 11, {
-    defaultOn: false,
-    more: true,
-    standalone: true,
-    variant: 'dot',
-    color: NEUTRAL_PIN_COLOR,
-    countField: 'other_member_pins',
-    paintKey: 'other_member_pins',
   }),
 ];

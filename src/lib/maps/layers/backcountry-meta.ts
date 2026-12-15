@@ -70,10 +70,6 @@ export const BACKCOUNTRY_POINTS_HIT_LAYER = 'bannquet-backcountry-points-hit';
 export const BACKCOUNTRY_COMMUNITY_POINTS_SOURCE = 'bannquet-backcountry-community-points-src';
 export const BACKCOUNTRY_COMMUNITY_POINTS_LAYER = 'bannquet-backcountry-community-points';
 export const BACKCOUNTRY_COMMUNITY_POINTS_HIT_LAYER = 'bannquet-backcountry-community-points-hit';
-export const BACKCOUNTRY_COMMUNITY_OTHER_POINTS_SOURCE = 'bannquet-backcountry-community-other-src';
-export const BACKCOUNTRY_COMMUNITY_OTHER_POINTS_LAYER = 'bannquet-backcountry-community-other';
-export const BACKCOUNTRY_COMMUNITY_OTHER_POINTS_HIT_LAYER = 'bannquet-backcountry-community-other-hit';
-
 export const BACKCOUNTRY_INTERACTIVE_LAYER_IDS = [
   BACKCOUNTRY_TRAIL_LAYER,
   BACKCOUNTRY_AT_TRAIL_LAYER,
@@ -82,8 +78,6 @@ export const BACKCOUNTRY_INTERACTIVE_LAYER_IDS = [
   BACKCOUNTRY_POINTS_HIT_LAYER,
   BACKCOUNTRY_COMMUNITY_POINTS_LAYER,
   BACKCOUNTRY_COMMUNITY_POINTS_HIT_LAYER,
-  BACKCOUNTRY_COMMUNITY_OTHER_POINTS_LAYER,
-  BACKCOUNTRY_COMMUNITY_OTHER_POINTS_HIT_LAYER,
 ];
 
 export const BACKCOUNTRY_LAYER_IDS = new Set([

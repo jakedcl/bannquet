@@ -47,7 +47,9 @@ import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapObject } from '@/lib/maps/objects/types';
 import { pointFromGeometry } from '@/lib/maps/objects/location';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
-import { WeatherMapLegend } from '@/components/weather/WeatherMapLegend';
+import { RegistryMapLegend } from '@/components/map/RegistryMapLegend';
+import { useSyncMapLayersUrl } from '@/components/map/useMapLegendLayersUrl';
+import { legendValidIdsForMap, readMapLayersOverride } from '@/lib/maps/map-layers-url';
 
 import type { WeatherMapInventoryRow } from '@/lib/maps/objects/weather-map-inventory';
 
@@ -91,12 +93,28 @@ export function WeatherScreen({
     [allObjects, controls, loadingLayers],
   );
 
+  const urlEnabledIds = useMemo(
+    () => new Set(weatherCheckedIdsFromControls(controls)),
+    [controls],
+  );
+
+  useSyncMapLayersUrl({
+    mapId: WEATHER_MAP_LEGEND_ID,
+    enabledIds: urlEnabledIds,
+    ready: legendHydrated,
+  });
+
   // Saved choices are the flat id list this map has always kept in `bannquet:map-legend:weather`, so lists saved
   // before the three controls (several areas on, station types) are read as they are and moved to one area and
   // one picture. Nothing saved means the defaults.
   useEffect(() => {
     const defaults = weatherCheckedIdsFromControls(defaultWeatherControls());
-    const saved = loadMapLegendCheckedIds(WEATHER_MAP_LEGEND_ID, defaults);
+    const validIds = legendValidIdsForMap(WEATHER_MAP_LEGEND_ID);
+    const urlOverride =
+      typeof window !== 'undefined'
+        ? readMapLayersOverride(new URLSearchParams(window.location.search), validIds)
+        : null;
+    const saved = urlOverride ?? loadMapLegendCheckedIds(WEATHER_MAP_LEGEND_ID, defaults);
     queueMicrotask(() => {
       setControls(weatherControlsFromSavedIds(saved));
       setLegendHydrated(true);
@@ -292,7 +310,9 @@ export function WeatherScreen({
           }
           legend={
             !mapFailed ? (
-              <WeatherMapLegend
+              <RegistryMapLegend
+                variant="weather"
+                mapId="weather"
                 sections={legendSections}
                 onTogglePoint={onTogglePoint}
                 onToggleStationType={onToggleStationType}

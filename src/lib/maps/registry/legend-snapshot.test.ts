@@ -19,6 +19,7 @@ import { defaultWeatherControls } from '@/lib/maps/objects/weather-controls';
 import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
 import { buildCommunityMapLegendRows } from '@/lib/maps/community-map-legend';
 import { emptyFilters } from '@/lib/maps/map-explore';
+import { mapLayerRegistryLegendRowIds } from '@/lib/maps/registry/index';
 
 const SNAP_DIR = path.join(import.meta.dirname, 'snapshots');
 
@@ -114,4 +115,15 @@ test('weather legend snapshot', () => {
 
 test('community legend snapshot with no objects', () => {
   assert.deepEqual(snapCommunityEmpty(), readSnap('community-legend-empty'));
+});
+
+test('legend snapshot ids are registered legend rows for each map', () => {
+  const snapIds = (rows: LegendSnapRow[]) => rows.map((row) => row.id);
+  const assertSubset = (mapId: 'backcountry' | 'fishing' | 'weather', ids: string[]) => {
+    const registry = new Set(mapLayerRegistryLegendRowIds(mapId));
+    for (const id of ids) assert.ok(registry.has(id), `${mapId} snapshot id not in registry: ${id}`);
+  };
+  assertSubset('backcountry', snapIds(snapBackcountry()));
+  assertSubset('fishing', snapIds(snapFishing()));
+  assertSubset('weather', snapIds(snapWeather()));
 });

@@ -16,7 +16,7 @@ export type BackcountryKind = (typeof BACKCOUNTRY_KINDS)[number];
 /** Also delivered on the map; not in BACKCOUNTRY_KINDS pill legend. */
 export type BackcountryBoundaryKind = 'park_boundary';
 export type BackcountryFillKind = 'public_land';
-/** Crew pins that only show under Other member pins on the backcountry map. */
+/** Legacy kind for hazard/crag/other crew pins (no longer drawn on the backcountry map). */
 export type BackcountryMemberOtherKind = 'member_other';
 
 export type BackcountryFeatureProperties = {

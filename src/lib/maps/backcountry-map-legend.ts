@@ -100,6 +100,9 @@ export function backcountryLegendEnabledFromCheckedRowIds(
  * Every row id the backcountry legend has ever saved, and the control that covers it now. The two trail rows became
  * one `trails` row; the other eight rows kept their ids. A test walks this list so no old row is lost.
  */
+/** Row ids removed from the legend; saved toggles and `?layers=` entries are ignored. */
+export const BACKCOUNTRY_DROPPED_LEGEND_IDS = new Set(['other_member_pins']);
+
 export const BACKCOUNTRY_LEGACY_LEGEND_IDS: Readonly<Record<string, string>> = {
   trail: 'trails',
   at_trail: 'trails',
@@ -186,6 +189,7 @@ export function saveBackcountryLegendCheckedIds(
 export function migrateBackcountryLegendIds(saved: Iterable<string>): Set<string> {
   const next = new Set<string>();
   for (const id of saved) {
+    if (BACKCOUNTRY_DROPPED_LEGEND_IDS.has(id)) continue;
     if (BACKCOUNTRY_LEGEND_ROW_IDS.has(id as BackcountryLegendEntry['id'])) {
       next.add(id);
       continue;
