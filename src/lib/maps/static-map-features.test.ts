@@ -6,6 +6,7 @@ import {
 } from '@/lib/maps/static-map-features';
 
 test('committed map GeoJSON files have features', () => {
-  assert.ok(peaksMapFeatureCount() >= 190);
+  assert.ok(peaksMapFeatureCount() >= 80);
+  assert.ok(peaksMapFeatureCount() <= 100);
   assert.ok(waterStationsMapFeatureCount() >= 40);
 });

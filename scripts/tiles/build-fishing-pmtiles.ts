@@ -12,7 +12,13 @@ import {
   FISHING_GIS_LINE_KINDS,
   FISHING_GIS_POINT_KINDS,
 } from '@/lib/maps/layers/fishing-meta';
+import { loadFishingParkingForFishingTiles } from '@/lib/fishing/load-fishing-parking-for-fishing-tiles';
 import { fishingLegendCountsFromGis } from '@/lib/maps/layers/fishing-legend-controls';
+import {
+  FISHING_STATIC_STATION_GIS_KINDS,
+  fishingStaticWaterStationKindCounts,
+  mergeFishingGisKindCounts,
+} from '@/lib/maps/fishing-static-water-stations';
 import { assertPointsLayer, readTileStats } from './verify-points-layer';
 
 const ROOT = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '../..');
@@ -24,6 +30,7 @@ const MAX_ZOOM = 13;
 const LINE_KINDS = new Set(FISHING_GIS_LINE_KINDS);
 const FILL_KINDS = new Set(FISHING_GIS_FILL_KINDS);
 const POINT_KINDS = new Set(FISHING_GIS_POINT_KINDS);
+const STATIC_STATION_KINDS = new Set(FISHING_STATIC_STATION_GIS_KINDS);
 
 function stripForTiles(feature: GeoJSON.Feature): GeoJSON.Feature {
   const p = feature.properties ?? {};
@@ -56,11 +63,13 @@ function splitFeatures(features: GeoJSON.Feature[]): {
   const polygons: GeoJSON.Feature[] = [];
   for (const feature of features) {
     const kind = feature.properties?.kind;
-    if (kind === 'dec_parking') continue;
+    if (kind && STATIC_STATION_KINDS.has(kind as (typeof FISHING_STATIC_STATION_GIS_KINDS)[number])) continue;
     const stripped = stripForTiles(feature);
     const geom = feature.geometry;
     if (!geom) continue;
-    if (geom.type === 'Point' && kind && POINT_KINDS.has(kind)) {
+    if (geom.type === 'Point' && kind === 'dec_parking') {
+      points.push(stripped);
+    } else if (geom.type === 'Point' && kind && POINT_KINDS.has(kind)) {
       points.push(stripped);
     } else if ((geom.type === 'LineString' || geom.type === 'MultiLineString') && kind && LINE_KINDS.has(kind)) {
       lines.push(stripped);
@@ -117,7 +126,19 @@ async function main(): Promise<void> {
     concurrency: Number(process.env.FISHING_TILE_FETCH_CONCURRENCY ?? '4'),
   });
 
-  const legendCounts = fishingLegendCountsFromGis(featureCountByKind, {
+  const parkingFeatures = await loadFishingParkingForFishingTiles({
+    gridStepDegrees: Number(process.env.FISHING_TILE_GRID_STEP ?? '1'),
+  });
+  for (const feature of parkingFeatures) {
+    merged.features.push(feature as (typeof merged.features)[number]);
+    const kind = feature.properties?.kind;
+    if (kind) featureCountByKind[kind] = (featureCountByKind[kind] ?? 0) + 1;
+  }
+
+  const staticCounts = fishingStaticWaterStationKindCounts();
+  const mergedKindCounts = mergeFishingGisKindCounts(staticCounts, featureCountByKind);
+
+  const legendCounts = fishingLegendCountsFromGis(mergedKindCounts, {
     river: 0,
     lake: 0,
     stocking: 0,

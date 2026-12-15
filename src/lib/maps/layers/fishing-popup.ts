@@ -176,7 +176,13 @@ function parseLiveDetail(
   return { lines };
 }
 
-const LIVE_KINDS = new Set(['tide_station', 'harbor_met', 'harbor_water_level', 'usgs_flow']);
+export const FISHING_LIVE_STATION_KINDS = new Set([
+  'tide_station',
+  'harbor_met',
+  'harbor_water_level',
+  'usgs_flow',
+]);
+const LIVE_KINDS = FISHING_LIVE_STATION_KINDS;
 
 /** The Bannquet page for a feature: tide stations go straight to their station page. */
 function pageLink(

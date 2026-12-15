@@ -2,7 +2,7 @@ import { tileBuildGridBboxes } from '@/lib/backcountry/tile-build-region';
 import { mergeFishingGisLoads } from '@/lib/fishing/fishing-gis-client';
 import type { FishingGisLoadResult, FishingGisSourceId } from '@/lib/fishing/fishing-gis-types';
 import { getFishingSource } from '@/lib/fishing/fishing-source-registry';
-import { fishingSourcesForBbox } from '@/lib/fishing/fishing-source-routing';
+import { fishingMapViewportSourcesForBbox } from '@/lib/fishing/fishing-map-viewport-sources';
 
 const TILE_FETCH_ZOOM = 14;
 
@@ -47,7 +47,7 @@ export async function fetchFishingRegionForTiles(options?: {
   const byKey = new Map<string, GeoJSON.Feature>();
 
   await mapPool(bboxes, concurrency, async (bbox) => {
-    const sources: FishingGisSourceId[] = fishingSourcesForBbox(bbox);
+    const sources: FishingGisSourceId[] = fishingMapViewportSourcesForBbox(bbox);
     const loads = await Promise.all(
       sources.map(async (sourceId) => {
         const def = getFishingSource(sourceId);

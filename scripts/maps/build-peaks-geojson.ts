@@ -1,11 +1,11 @@
 /**
- * Offline: all mountains (weather places + list-only peaks) for map pins.
+ * Offline: weather catalog places (same set as `/weather` mountains list) for map pins.
  * Run: npm run maps:peaks
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildMountains } from '@/lib/mountains';
+import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '../..');
@@ -14,20 +14,18 @@ const OUT_TS = path.join(ROOT, 'src', 'lib', 'maps', 'generated', 'peaks-geojson
 
 function main(): void {
   const features: GeoJSON.Feature[] = [];
-  for (const mountain of buildMountains()) {
-    const href = mountain.place
-      ? mountainWeatherPath(mountain.place.state, mountain.place.sectionId, mountain.place.id)
-      : `/peaks/${encodeURIComponent(mountain.id)}`;
+  for (const place of allMountainPlaces()) {
+    const href = mountainWeatherPath(place.state, place.sectionId, place.id);
     features.push({
       type: 'Feature',
-      geometry: { type: 'Point', coordinates: [mountain.lng, mountain.lat] },
+      geometry: { type: 'Point', coordinates: [place.lng, place.lat] },
       properties: {
-        id: mountain.id,
-        name: mountain.name,
-        elevationFt: mountain.elevationFt,
-        state: mountain.state,
+        id: place.id,
+        name: place.name,
+        elevationFt: place.elevationFt,
+        state: place.state,
         href,
-        hasForecast: mountain.place != null,
+        hasForecast: true,
       },
     });
   }

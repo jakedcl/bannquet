@@ -16,6 +16,7 @@ export const SHARED_MAP_REGISTRY_ENTRIES: MapLayerRegistryEntry[] = [
       backcountry: { defaultOn: true, more: false, legendOrder: 7 },
       fishing: { defaultOn: false, more: false, legendOrder: -1 },
     },
+    // Backcountry map: backcountry PMTiles `parking`. Fishing map: fishing PMTiles `dec_parking` when tiles are on.
     dataSource: { kind: 'official-pmtiles', dataset: 'backcountry', pointKind: 'parking' },
     pinStyle: { kind: 'shared-map-pin' },
     popup: 'backcountryPopupModel',

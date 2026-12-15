@@ -13,7 +13,7 @@ export type PeaksGeoJson = GeoJSON.FeatureCollection<GeoJSON.Point, {
 export type WaterStationsGeoJson = GeoJSON.FeatureCollection<GeoJSON.Point, {
   id: string;
   name: string;
-  kind: 'river' | 'tide';
+  kind: 'river' | 'tide' | 'harbor_met' | 'harbor_water_level';
   href: string;
 }>;
 

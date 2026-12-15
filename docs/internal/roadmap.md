@@ -58,7 +58,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 
 ## In progress
 - **One map merge, phase 3 (merged):** Shared `RegistryMapLegend`, `?layers=` deep links, overlapping-tap popup router.
-- **One map merge, phase 4 (PR):** Cross-map registry rows for parking, boat launch, and peaks; committed `config/maps/peaks.geojson` + `water-stations.geojson`; fishing PMTiles pipeline (`npm run tiles:fishing`, `NEXT_PUBLIC_FISHING_PMTILES_URL`, `docs/internal/fishing-tiles.md`); backcountry tile build merges NY angler parking into `parking`. Phase 5 is single `/map` page and presets.
+- **One map merge, phase 4 (PR):** Cross-map registry rows for parking, boat launch, and peaks; `peaks.geojson` = weather catalog places only; `water-stations.geojson` feeds tide/harbor pins on the fishing map (`/api/fishing/station-popup` for live readings); fishing PMTiles include `dec_parking` and skip duplicate station kinds; preview tiles blocked until R2 upload + `NEXT_PUBLIC_FISHING_PMTILES_URL`. Phase 5 is single `/map` page and presets.
 - **Backcountry PMTiles proof (merged track B):** Weekly `npm run tiles:backcountry` → PMTiles + counts JSON, optional R2 upload; client flag `NEXT_PUBLIC_BACKCOUNTRY_PMTILES_URL` (`docs/internal/backcountry-tiles.md`). Live viewport fetch when the flag is off.
 - **Shared map pin style (PR):** One GPU pin look for community, fishing, backcountry and weather (`src/lib/maps/map-pin-style.ts`): zoom-scaled radius, light halo, sort keys; no clustering; labels may collide but dots do not. Community map photo thumbnails stay DOM markers; only photos without a thumb use the shared GPU pin. Sentry env vars still optional (`docs/monitoring.md`).
 

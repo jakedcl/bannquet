@@ -18,9 +18,16 @@ Needs network, `tippecanoe` on PATH (`apt install tippecanoe`). Output: `dist/fi
 
 Set `NEXT_PUBLIC_FISHING_PMTILES_URL` (or `NEXT_PUBLIC_FISHING_TILES_BASE_URL`) to the public directory that serves `fishing.pmtiles` and `fishing-counts.json`, e.g. `https://tiles.bannquet.com/fishing/v1`.
 
-When unset, the fishing map keeps using `/api/fishing/viewport`. River, lake, stocking places, crew put-ins, and parking still load as before.
+When unset, the fishing map keeps using `/api/fishing/viewport` for official GIS (except tide/harbor stations; those always use `config/maps/water-stations.geojson`). River, lake, stocking places, crew put-ins, and parking still load as before.
 
-Unified **parking** on both backcountry and fishing maps uses **backcountry** PMTiles (`NEXT_PUBLIC_BACKCOUNTRY_PMTILES_URL`), which includes merged NY angler parking in the weekly backcountry build.
+When set, official GIS polygons/lines/points and merged NY **parking** (`dec_parking`) come from `fishing.pmtiles` — not `NEXT_PUBLIC_BACKCOUNTRY_PMTILES_URL`. Backcountry parking PMTiles still feed `/map/backcountry` only.
+
+## First-time publish (blocked until ops)
+
+Preview still loads live GIS when the env var is missing and [https://tiles.bannquet.com/fishing/v1/fishing.pmtiles](https://tiles.bannquet.com/fishing/v1/fishing.pmtiles) returns 404. To enable tiles:
+
+1. Run `npm run tiles:fishing` (or wait for `.github/workflows/fishing-tiles.yml`) with R2 secrets: same as backcountry upload plus optional `R2_FISHING_PREFIX` (default `fishing/v1/`).
+2. Set **`NEXT_PUBLIC_FISHING_PMTILES_URL`** on Vercel to the public directory URL (e.g. `https://tiles.bannquet.com/fishing/v1`) so both `fishing.pmtiles` and `fishing-counts.json` resolve.
 
 ## CI
 

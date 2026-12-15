@@ -1,9 +1,18 @@
 import {
   MAP_PIN_HALO_COLOR,
   mapPinCircleLayout,
+  mapPinCirclePaint,
   mapPinHitCirclePaint,
   mapPinRadiusFromKindMatch,
 } from '@/lib/maps/map-pin-style';
+import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
+import { FISHING_STATIC_STATION_GIS_KINDS } from '@/lib/maps/fishing-static-water-stations';
+import {
+  ensureFishingStaticWaterStationLayers,
+  fishingStaticStationClickLayerIds,
+  removeFishingStaticWaterStationLayers,
+  setFishingStaticWaterStationPoints,
+} from '@/lib/maps/fishing-static-water-stations-layer';
 import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
 import {
   type FilterSpecification,
@@ -24,7 +33,12 @@ import {
   fishingPmtilesUrl,
 } from '@/lib/maps/fishing-tiles-config';
 import { applyFishingLegendVisibility, fishingVisiblePointKinds } from './fishing-legend-controls';
-import { fishingGisPopupModel, safeFishingPopupModel } from './fishing-popup';
+import {
+  FISHING_LIVE_STATION_KINDS,
+  fishingGisPopupModel,
+  fishingParkingPopupModel,
+  safeFishingPopupModel,
+} from './fishing-popup';
 import {
   FISHING_FILL_MIN_ZOOM,
   FISHING_GIS_FILL_KINDS,
@@ -34,6 +48,7 @@ import {
   FISHING_GIS_POINTS_LAYER,
   FISHING_KIND_PAINT,
   FISHING_LINE_MIN_ZOOM,
+  FISHING_PARKING_LAYER,
   FISHING_POINT_MIN_ZOOM,
   FISHING_KIND_MIN_ZOOM,
   gisLayerId,
@@ -45,11 +60,16 @@ import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types';
 
 const PMTILES_SOURCE = 'bannquet-fishing-pmtiles-src';
 
+const PMTILES_GIS_POINT_KINDS = FISHING_GIS_POINT_KINDS.filter(
+  (kind) => !FISHING_STATIC_STATION_GIS_KINDS.includes(kind),
+);
+
 type PmtilesHooks = {
   popup: MlPopup | null;
   legendEnabled?: ReadonlySet<MapLegendGroupId>;
   onLegendCounts?: (counts: Record<string, number>) => void;
   countsLoaded: boolean;
+  origin: string;
   click: (event: MapLayerMouseEvent) => void;
   pointerOn: () => void;
   pointerOff: () => void;
@@ -155,7 +175,7 @@ function ensureFishingPmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
         type: 'circle',
         source: PMTILES_SOURCE,
         'source-layer': 'fgpoints',
-        filter: pointKindFilter(FISHING_GIS_POINT_KINDS),
+        filter: pointKindFilter(PMTILES_GIS_POINT_KINDS),
         layout: mapPinCircleLayout('sortKey'),
         paint: mapPinHitCirclePaint(4.5),
       },
@@ -166,7 +186,7 @@ function ensureFishingPmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
   if (!map.getLayer(FISHING_GIS_POINTS_LAYER)) {
     const colorExpr: unknown[] = ['match', ['get', 'kind']];
     const radiusExpr: unknown[] = ['match', ['get', 'kind']];
-    for (const kind of FISHING_GIS_POINT_KINDS) {
+    for (const kind of PMTILES_GIS_POINT_KINDS) {
       const paint = FISHING_KIND_PAINT[kind];
       colorExpr.push(kind, paint.ring ? '#ffffff' : paint.color);
       radiusExpr.push(kind, paint.radius ?? 4.5);
@@ -179,7 +199,7 @@ function ensureFishingPmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
         type: 'circle',
         source: PMTILES_SOURCE,
         'source-layer': 'fgpoints',
-        filter: pointKindFilter(FISHING_GIS_POINT_KINDS),
+        filter: pointKindFilter(PMTILES_GIS_POINT_KINDS),
         minzoom: FISHING_POINT_MIN_ZOOM,
         layout: mapPinCircleLayout('sortKey'),
         paint: {
@@ -203,6 +223,26 @@ function ensureFishingPmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
       before,
     );
   }
+
+  if (!map.getLayer(FISHING_PARKING_LAYER)) {
+    map.addLayer(
+      {
+        id: FISHING_PARKING_LAYER,
+        type: 'circle',
+        source: PMTILES_SOURCE,
+        'source-layer': 'fgpoints',
+        filter: ['==', ['get', 'kind'], 'dec_parking'],
+        minzoom: FISHING_POINT_MIN_ZOOM,
+        layout: mapPinCircleLayout('sortKey'),
+        paint: mapPinCirclePaint({
+          color: WATER_PIN_COLOR.parking,
+          sizeAtFullZoom: 4,
+          strokeColor: MAP_PIN_HALO_COLOR,
+        }),
+      },
+      before,
+    );
+  }
 }
 
 function interactiveLayerIds(): string[] {
@@ -213,15 +253,19 @@ function interactiveLayerIds(): string[] {
     ),
     FISHING_GIS_POINTS_LAYER,
     FISHING_GIS_POINTS_HIT_LAYER,
+    FISHING_PARKING_LAYER,
+    ...fishingStaticStationClickLayerIds(),
   ];
 }
 
 function applyPointKindFilter(map: MlMap, enabled: ReadonlySet<MapLegendGroupId> | undefined): void {
-  const kinds = enabled ? fishingVisiblePointKinds(enabled) : [...FISHING_GIS_POINT_KINDS];
+  const kinds = (enabled ? fishingVisiblePointKinds(enabled) : [...FISHING_GIS_POINT_KINDS]).filter((kind) =>
+    PMTILES_GIS_POINT_KINDS.includes(kind),
+  );
   const filter = (
-    kinds.length === FISHING_GIS_POINT_KINDS.length
-      ? pointKindFilter(FISHING_GIS_POINT_KINDS)
-      : ['all', pointKindFilter(FISHING_GIS_POINT_KINDS), ['in', ['get', 'kind'], ['literal', kinds]]]
+    kinds.length === PMTILES_GIS_POINT_KINDS.length
+      ? pointKindFilter(PMTILES_GIS_POINT_KINDS)
+      : ['all', pointKindFilter(PMTILES_GIS_POINT_KINDS), ['in', ['get', 'kind'], ['literal', kinds]]]
   ) as FilterSpecification;
   for (const id of [FISHING_GIS_POINTS_LAYER, FISHING_GIS_POINTS_HIT_LAYER]) {
     if (map.getLayer(id)) map.setFilter(id, filter);
@@ -242,6 +286,7 @@ function attachInteractions(map: MlMap): void {
     hooks = {
       popup: null,
       countsLoaded: false,
+      origin: '',
       click: () => {},
       pointerOn: () => { map.getCanvas().style.cursor = 'pointer'; },
       pointerOff: () => { map.getCanvas().style.cursor = ''; },
@@ -251,20 +296,59 @@ function attachInteractions(map: MlMap): void {
 
   const buildPopup: BuildMapPopupModel = (hit, lngLat) => {
     const properties = hit.feature.properties;
-    if (!properties?.kind) return null;
+    if (!properties) return null;
     const at = popupLngLatFromFeature(hit.feature, lngLat);
+    if (hit.layerId === FISHING_PARKING_LAYER) {
+      return safeFishingPopupModel(() =>
+        fishingParkingPopupModel(properties as Record<string, string>, at),
+      );
+    }
+    if (!properties.kind) return null;
     const featureId = hit.feature.id != null ? String(hit.feature.id) : undefined;
     return safeFishingPopupModel(() =>
       fishingGisPopupModel(properties as Record<string, string>, featureId, at),
     );
   };
 
+  async function enrichLiveStationProperties(
+    properties: Record<string, string>,
+    lng: number,
+    lat: number,
+  ): Promise<Record<string, string>> {
+    const kind = properties.kind;
+    if (!kind || !FISHING_LIVE_STATION_KINDS.has(kind) || (properties.detail ?? '').trim()) return properties;
+    const objectId = (properties.objectId ?? '').trim();
+    if (!objectId || !hooks?.origin) return properties;
+    try {
+      const url = new URL(`${hooks.origin}/api/fishing/station-popup`);
+      url.searchParams.set('kind', kind);
+      url.searchParams.set('objectId', objectId);
+      url.searchParams.set('lon', String(lng));
+      url.searchParams.set('lat', String(lat));
+      if (properties.name) url.searchParams.set('name', properties.name);
+      const response = await fetch(url);
+      if (!response.ok) return properties;
+      const body = (await response.json()) as { detail?: string; sourceNote?: string };
+      return {
+        ...properties,
+        ...(body.detail != null ? { detail: body.detail } : {}),
+        ...(body.sourceNote != null ? { sourceNote: body.sourceNote } : {}),
+      };
+    } catch {
+      return properties;
+    }
+  }
+
   const onClick = (event: MapLayerMouseEvent) => {
-    const hits = queryMapPopupHits(map, event.point, interactiveLayerIds()).filter(
-      (hit) => hit.feature.properties?.kind,
+    void (async () => {
+    let hits = queryMapPopupHits(map, event.point, interactiveLayerIds()).filter(
+      (hit) => hit.feature.properties?.kind || hit.layerId === FISHING_PARKING_LAYER,
     );
     if (hits.length === 0) return;
     const at = popupLngLatFromFeature(hits[0]!.feature, event.lngLat);
+    const props = (hits[0]!.feature.properties ?? {}) as Record<string, string>;
+    const enriched = await enrichLiveStationProperties(props, at.lng, at.lat);
+    if (enriched !== props) Object.assign(props, enriched);
     const popup = openMapPopupFromHits(map, at, hits, buildPopup, {
       close: () => {
         hooks!.popup?.remove();
@@ -275,6 +359,7 @@ function attachInteractions(map: MlMap): void {
       },
     });
     if (popup) hooks!.popup = popup;
+    })();
   };
   hooks.click = onClick;
 
@@ -301,6 +386,7 @@ function removeFishingPmtilesLayers(map: MlMap): void {
     if (map.getLayer(id)) map.removeLayer(id);
   }
   if (map.getSource(PMTILES_SOURCE)) map.removeSource(PMTILES_SOURCE);
+  removeFishingStaticWaterStationLayers(map);
 }
 
 async function loadLegendCounts(
@@ -321,6 +407,7 @@ export function syncFishingPmtilesLayer(
   map: MlMap,
   active: boolean,
   options?: {
+    origin?: string;
     legendEnabled?: ReadonlySet<MapLegendGroupId>;
     onLegendCounts?: (counts: Record<string, number>) => void;
   },
@@ -335,14 +422,18 @@ export function syncFishingPmtilesLayer(
 
   void (async () => {
     await ensurePmtilesProtocol();
+    const before = overlayBeforeId(map);
+    ensureFishingStaticWaterStationLayers(map, before);
     ensureFishingPmtilesLayers(map, fishingPmtilesUrl(base));
     attachInteractions(map);
     const hooks = stateByMap.get(map)!;
+    hooks.origin = options?.origin ?? '';
     hooks.legendEnabled = options?.legendEnabled;
     hooks.onLegendCounts = options?.onLegendCounts;
     if (options?.legendEnabled) {
       applyFishingLegendVisibility(map, options.legendEnabled);
       applyPointKindFilter(map, options.legendEnabled);
+      setFishingStaticWaterStationPoints(map, options.legendEnabled);
     }
     if (!hooks.countsLoaded) {
       hooks.countsLoaded = true;

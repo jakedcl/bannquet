@@ -7,8 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { distanceMeters } from '@/lib/backcountry/backcountry-merge';
 import { fetchGaugeSource } from '@/lib/fishing/usgs';
-import { riverStationRows } from '@/lib/mountain-weather/water-stations';
-import { tideStationRows } from '@/lib/mountain-weather/water-stations';
+import { harborStationHref, NY_HARBOR_MET_STATIONS, NY_HARBOR_WATER_LEVEL_STATIONS } from '@/lib/fishing/coops-ny-harbor';
+import { riverStationRows, tideStationRows } from '@/lib/mountain-weather/water-stations';
 
 const ROOT = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'config', 'maps', 'water-stations.geojson');
@@ -16,7 +16,14 @@ const OUT_TS = path.join(ROOT, 'src', 'lib', 'maps', 'generated', 'water-station
 
 const DEDUPE_M = 30;
 
-type StationPin = { id: string; name: string; lon: number; lat: number; kind: 'river' | 'tide'; href: string };
+type StationPin = {
+  id: string;
+  name: string;
+  lon: number;
+  lat: number;
+  kind: 'river' | 'tide' | 'harbor_met' | 'harbor_water_level';
+  href: string;
+};
 
 async function main(): Promise<void> {
   const pins: StationPin[] = [];
@@ -29,6 +36,28 @@ async function main(): Promise<void> {
       lat: row.lat,
       kind: 'tide',
       href: row.href,
+    });
+  }
+
+  for (const row of NY_HARBOR_MET_STATIONS) {
+    pins.push({
+      id: row.id,
+      name: row.name,
+      lon: row.lon,
+      lat: row.lat,
+      kind: 'harbor_met',
+      href: harborStationHref(row.id),
+    });
+  }
+
+  for (const row of NY_HARBOR_WATER_LEVEL_STATIONS) {
+    pins.push({
+      id: row.id,
+      name: row.name,
+      lon: row.lon,
+      lat: row.lat,
+      kind: 'harbor_water_level',
+      href: harborStationHref(row.id),
     });
   }
 
