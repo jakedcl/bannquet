@@ -27,6 +27,12 @@ import {
   PHOTO_HIT,
   communityPhotoPinGeoJson,
 } from '@/lib/maps/layers/community-photo-layers';
+import {
+  COMMUNITY_PINS,
+  PIN_DOT,
+  PIN_HIT,
+  syncCommunityPinGeoJson,
+} from '@/lib/maps/layers/community-pin-layers';
 
 export type PileMember = { kind: ItemKind; id: string };
 
@@ -196,6 +202,7 @@ function renderPhotoMarkers(map: MlMap, ctx: MarkerCtx, markers: Map<string, Mar
 
 function syncCommunityPhotoPins(map: MlMap, items: MapItem[]) {
   (map.getSource(COMMUNITY_PHOTOS) as GeoJSONSource | undefined)?.setData(communityPhotoPinGeoJson(items));
+  syncCommunityPinGeoJson(map, items);
 }
 
 /**
@@ -204,13 +211,14 @@ function syncCommunityPhotoPins(map: MlMap, items: MapItem[]) {
  * is taken off again when the screen goes.
  */
 export function CommunityLayers(props: Props) {
-  const { map, ready, frameView } = useMapHost();
+  const { map, ready, lookEpoch, frameView } = useMapHost();
   const { items, lines, selection, highlight, pile, bottomInset, scrub, replayActive } = props;
   const mountedRef = useRef(false);
   const markersRef = useRef(new Map<string, Marker>());
   const scrubMarkerRef = useRef<Marker | null>(null);
   const selectedRouteRef = useRef<string | null>(null);
   const activePhotoRef = useRef<string | null>(null);
+  const activePinRef = useRef<string | null>(null);
   const latest = useRef(props);
   // A deep-link already framed the camera; skip the first selection easeTo so it cannot zoom out or away.
   const holdSelectionFocus = useRef(false);
@@ -260,8 +268,10 @@ export function CommunityLayers(props: Props) {
     syncCommunityPhotoPins(map, p.items);
     selectedRouteRef.current = null;
     activePhotoRef.current = null;
+    activePinRef.current = null;
     syncSelectedRoute(map, p.selection);
     syncActivePhoto(map, p.selection, p.highlight);
+    syncActivePin(map, p.selection, p.highlight);
     renderPhotoMarkers(map, markerCtx(), markersRef.current, true);
     mountedRef.current = true;
 
@@ -295,10 +305,19 @@ export function CommunityLayers(props: Props) {
       if (!findItem(latest.current.data, { kind: 'photo', id })) return;
       pickFromPoint(map, event.point, 'photo', id);
     });
+    on('click', PIN_HIT, (event: { point: { x: number; y: number }; features?: GeoJSON.Feature[] }) => {
+      const feature = event.features?.[0];
+      const id = feature?.id ?? feature?.properties?.id;
+      if (typeof id !== 'string') return;
+      if (!findItem(latest.current.data, { kind: 'pin', id })) return;
+      pickFromPoint(map, event.point, 'pin', id);
+    });
     on('mouseenter', PHOTO_HIT, setCursor('pointer'));
     on('mouseleave', PHOTO_HIT, setCursor(''));
+    on('mouseenter', PIN_HIT, setCursor('pointer'));
+    on('mouseleave', PIN_HIT, setCursor(''));
     on('click', (event: { point: { x: number; y: number } }) => {
-      const hitLayers = [PHOTO_HIT].filter((id) => Boolean(map.getLayer(id)));
+      const hitLayers = [PHOTO_HIT, PIN_HIT].filter((id) => Boolean(map.getLayer(id)));
       if (map.queryRenderedFeatures([event.point.x, event.point.y], { layers: hitLayers }).length > 0) return;
       const now = latest.current;
       const reach = clickReach();
@@ -316,7 +335,7 @@ export function CommunityLayers(props: Props) {
       now.onSelect({ kind: 'route', id: hit.id });
     });
     on('mousemove', (event: { point: { x: number; y: number } }) => {
-      const layers = ['explore-route-hit', PHOTO_HIT].filter((id) => Boolean(map.getLayer(id)));
+      const layers = ['explore-route-hit', PHOTO_HIT, PIN_HIT].filter((id) => Boolean(map.getLayer(id)));
       if (layers.length === 0) return;
       const hovering = map.queryRenderedFeatures([event.point.x, event.point.y], { layers }).length > 0;
       map.getCanvas().style.cursor = hovering ? 'pointer' : '';
@@ -334,16 +353,16 @@ export function CommunityLayers(props: Props) {
       markers.clear();
       scrubMarkerRef.current?.remove();
       scrubMarkerRef.current = null;
-      for (const id of [PHOTO_HIT, PHOTO_DOT, 'explore-route-line', 'explore-route-hit', 'explore-route-casing']) {
+      for (const id of [PHOTO_HIT, PHOTO_DOT, PIN_HIT, PIN_DOT, 'explore-route-line', 'explore-route-hit', 'explore-route-casing']) {
         if (map.getLayer(id)) map.removeLayer(id);
       }
-      for (const id of [COMMUNITY_PHOTOS, ROUTES]) if (map.getSource(id)) map.removeSource(id);
+      for (const id of [COMMUNITY_PHOTOS, COMMUNITY_PINS, ROUTES]) if (map.getSource(id)) map.removeSource(id);
       map.getCanvas().style.cursor = '';
       selectedRouteRef.current = null;
       activePhotoRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- layers are put on once per map; later changes have their own effects
-  }, [map, ready]);
+  }, [map, ready, lookEpoch]);
 
   // Lines and markers follow the pills.
   useEffect(() => {
@@ -352,6 +371,7 @@ export function CommunityLayers(props: Props) {
     selectedRouteRef.current = null;
     syncSelectedRoute(map, latest.current.selection);
     syncActivePhoto(map, latest.current.selection, latest.current.highlight);
+    syncActivePin(map, latest.current.selection, latest.current.highlight);
     syncCommunityPhotoPins(map, items);
     renderPhotoMarkers(map, markerCtx(), markersRef.current, true);
   }, [map, lines, items]);
@@ -377,10 +397,22 @@ export function CommunityLayers(props: Props) {
     activePhotoRef.current = activeId;
   }
 
+  function syncActivePin(target: MlMap, sel: Selection | null, light: PileMember | null) {
+    if (!target.getSource(COMMUNITY_PINS)) return;
+    const activeId = sel?.kind === 'pin' ? sel.id : light?.kind === 'pin' ? light.id : null;
+    if (activePinRef.current === activeId) return;
+    if (activePinRef.current) {
+      target.setFeatureState({ source: COMMUNITY_PINS, id: activePinRef.current }, { active: false });
+    }
+    if (activeId) target.setFeatureState({ source: COMMUNITY_PINS, id: activeId }, { active: true });
+    activePinRef.current = activeId;
+  }
+
   useEffect(() => {
     if (map && mountedRef.current) {
       syncSelectedRoute(map, selection);
       syncActivePhoto(map, selection, highlight);
+      syncActivePin(map, selection, highlight);
     }
     const ctx = markerCtx();
     markersRef.current.forEach((marker, key) => {

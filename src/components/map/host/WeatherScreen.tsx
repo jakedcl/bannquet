@@ -290,8 +290,8 @@ export function WeatherScreen({
             mapFailed ? null : (
               <>
                 <MapZoomControls map={map} />
-                <MapLayersButton open={layersOpen} onOpenChange={setLayersOpen} />
                 <MapThreeDButton on={threeD} onToggle={() => setThreeD(!threeD)} />
+                <MapLayersButton open={layersOpen} onOpenChange={setLayersOpen} />
               </>
             )
           }

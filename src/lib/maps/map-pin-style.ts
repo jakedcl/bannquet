@@ -1,5 +1,8 @@
 import type { CircleLayerSpecification, ExpressionSpecification } from 'maplibre-gl';
 
+/** Pin dot radius at zoom 9+; every map canvas pin uses this size (zoom curve scales all dots together). */
+export const MAP_PIN_DOT_SIZE_AT_FULL_ZOOM = 4.5;
+
 /** Light halo so pins stay visible on Satellite and Hybrid. */
 export const MAP_PIN_HALO_COLOR = '#fffefb';
 
@@ -84,14 +87,14 @@ function zoomRadiusStops(stops: readonly RadiusStop[], active?: { key: string; s
 
 /** Radius at z9+ defaults to 4.5 unless `sizeAtFullZoom` is set (number or expression). */
 export function mapPinCircleRadius(
-  sizeAtFullZoom: number | ExpressionSpecification = 4.5,
+  sizeAtFullZoom: number | ExpressionSpecification = MAP_PIN_DOT_SIZE_AT_FULL_ZOOM,
   active?: { key: string; scale: number },
 ): ExpressionSpecification {
   return radiusCurve(sizeAtFullZoom, active);
 }
 
-export function mapPinHitRadius(sizeAtFullZoom = 4.5): ExpressionSpecification {
-  const scale = sizeAtFullZoom / 4.5;
+export function mapPinHitRadius(sizeAtFullZoom = MAP_PIN_DOT_SIZE_AT_FULL_ZOOM): ExpressionSpecification {
+  const scale = sizeAtFullZoom / MAP_PIN_DOT_SIZE_AT_FULL_ZOOM;
   if (scale === 1) return zoomRadiusStops(HIT_STOPS);
   const expr: unknown[] = ['interpolate', ['exponential', 1.5], ['zoom']];
   for (const [zoom, radius] of HIT_STOPS) expr.push(zoom, radius * scale);
@@ -126,7 +129,7 @@ export type MapPinCirclePaintOptions = {
 export function mapPinCirclePaint(options: MapPinCirclePaintOptions): CircleLayerSpecification['paint'] {
   const {
     color,
-    sizeAtFullZoom = 4.5,
+    sizeAtFullZoom = MAP_PIN_DOT_SIZE_AT_FULL_ZOOM,
     strokeColor = MAP_PIN_HALO_COLOR,
     strokeWidth = mapPinStrokeWidth(),
     opacity = 1,
@@ -141,7 +144,7 @@ export function mapPinCirclePaint(options: MapPinCirclePaintOptions): CircleLaye
   };
 }
 
-export function mapPinHitCirclePaint(sizeAtFullZoom = 4.5): CircleLayerSpecification['paint'] {
+export function mapPinHitCirclePaint(sizeAtFullZoom = MAP_PIN_DOT_SIZE_AT_FULL_ZOOM): CircleLayerSpecification['paint'] {
   return {
     'circle-radius': mapPinHitRadius(sizeAtFullZoom),
     'circle-opacity': 0,
@@ -149,7 +152,7 @@ export function mapPinHitCirclePaint(sizeAtFullZoom = 4.5): CircleLayerSpecifica
   };
 }
 
-/** Re-export for layers that already scale per-kind radius (fishing GIS, backcountry). */
+/** Applies the shared zoom curve to a radius expression (legacy; prefer a single `MAP_PIN_DOT_SIZE_AT_FULL_ZOOM`). */
 export function mapPinRadiusFromKindMatch(
   radiusMatchExpression: ExpressionSpecification,
   active?: { key: string; scale: number },

@@ -1,7 +1,7 @@
 import {
   mapPinCircleLayout,
+  mapPinCirclePaint,
   mapPinHitCirclePaint,
-  mapPinRadiusFromKindMatch,
   MAP_PIN_HALO_COLOR,
 } from '@/lib/maps/map-pin-style';
 import type { FilterSpecification, GeoJSONSource, Map as MlMap } from 'maplibre-gl';
@@ -76,13 +76,12 @@ function addStaticKindLayers(map: MlMap, kind: StaticStationKind, before: string
         source: FISHING_STATIC_STATIONS_SOURCE,
         filter: kindFilter(kind),
         layout: mapPinCircleLayout('sortKey'),
-        paint: mapPinHitCirclePaint(paint.radius ?? 5),
+        paint: mapPinHitCirclePaint(),
       },
       before,
     );
   }
   if (!map.getLayer(ids.layer)) {
-    const radius = paint.radius ?? 4.5;
     map.addLayer(
       {
         id: ids.layer,
@@ -91,12 +90,10 @@ function addStaticKindLayers(map: MlMap, kind: StaticStationKind, before: string
         filter: kindFilter(kind),
         minzoom: FISHING_POINT_MIN_ZOOM,
         layout: mapPinCircleLayout('sortKey'),
-        paint: {
-          'circle-color': paint.ring ? '#ffffff' : paint.color,
-          'circle-radius': mapPinRadiusFromKindMatch(['match', ['get', 'kind'], kind, radius, radius]),
-          'circle-stroke-width': 1,
-          'circle-stroke-color': MAP_PIN_HALO_COLOR,
-        },
+        paint: mapPinCirclePaint({
+          color: paint.ring ? '#ffffff' : paint.color,
+          strokeColor: MAP_PIN_HALO_COLOR,
+        }),
       },
       before,
     );

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { CloseIcon } from '@/components/hub/Icons';
 import type { MapLegendSwatch } from '@/lib/maps/map-legend';
 import { useMediaQuery } from '@/lib/use-media-query';
+import { MapLegendLayerIcon } from './MapLegendLayerIcon';
 
 export type LegendSwatchValue = ReactNode | MapLegendSwatch;
 
@@ -115,6 +116,7 @@ export function LegendControl({
   count,
   indent = false,
   ariaLabel,
+  rowId,
   onSelect,
 }: {
   kind?: 'checkbox' | 'radio';
@@ -125,6 +127,8 @@ export function LegendControl({
   count?: number | string;
   indent?: boolean;
   ariaLabel?: string;
+  /** Registry legend row id — shows the approved layer icon when mapped. */
+  rowId?: string;
   onSelect: () => void;
 }) {
   const mark = kind === 'radio' ? 'rounded-full' : 'rounded-tag squircle';
@@ -150,6 +154,7 @@ export function LegendControl({
         {checked ? kind === 'radio' ? <span className="h-1.5 w-1.5 rounded-full bg-surface" /> : <LegendCheckIcon /> : null}
       </span>
       {swatch !== undefined ? <SwatchPreview swatch={swatch} /> : null}
+      {rowId ? <MapLegendLayerIcon rowId={rowId} /> : null}
       <span className="min-w-0 flex-1 text-caption leading-snug text-ink [overflow-wrap:anywhere]">{label}</span>
       {loading ? (
         <span className="ml-auto shrink-0 text-caption tabular-nums text-ink-3">…</span>

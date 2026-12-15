@@ -5,6 +5,7 @@ import {
   exploreRouteLineWidth,
 } from '@/lib/maps/map-route-line-width';
 import { addCommunityPhotoLayers } from '@/lib/maps/layers/community-photo-layers';
+import { addCommunityPinLayers } from '@/lib/maps/layers/community-pin-layers';
 import type { MapFeatureCollection } from '@/lib/posts';
 
 /** The community map's route lines and photo symbols as MapLibre layers (ids are `explore-*`). */
@@ -48,6 +49,7 @@ export function addCommunityLayers(map: MlMap, lines: MapFeatureCollection) {
     },
   });
   addCommunityPhotoLayers(map);
+  addCommunityPinLayers(map);
 }
 
 export { COMMUNITY_PHOTO_LAYERS } from '@/lib/maps/layers/community-photo-layers';

@@ -2,7 +2,7 @@ import {
   MAP_PIN_HALO_COLOR,
   mapPinCircleLayout,
   mapPinHitCirclePaint,
-  mapPinRadiusFromKindMatch,
+  mapPinCircleRadius,
 } from '@/lib/maps/map-pin-style';
 import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
 import {
@@ -178,19 +178,16 @@ function ensureLayers(map: MlMap): void {
       minzoom: BACKCOUNTRY_POINT_MIN_ZOOM,
       filter: ['!=', ['get', 'source'], 'community'],
       layout: mapPinCircleLayout('sortKey'),
-      paint: mapPinHitCirclePaint(4),
+      paint: mapPinHitCirclePaint(),
     }, before);
   }
   if (!map.getLayer(BACKCOUNTRY_POINTS_LAYER)) {
     const colorExpr: unknown[] = ['match', ['get', 'kind']];
-    const radiusExpr: unknown[] = ['match', ['get', 'kind']];
     for (const kind of BACKCOUNTRY_POINT_KINDS) {
       const paint = BACKCOUNTRY_KIND_PAINT[kind];
       colorExpr.push(kind, paint.color);
-      radiusExpr.push(kind, paint.radius ?? 4);
     }
     colorExpr.push(BACKCOUNTRY_KIND_PAINT.shelter.color);
-    radiusExpr.push(4);
     map.addLayer({
       id: BACKCOUNTRY_POINTS_LAYER,
       type: 'circle',
@@ -200,7 +197,7 @@ function ensureLayers(map: MlMap): void {
       layout: mapPinCircleLayout('sortKey'),
       paint: {
         'circle-color': colorExpr as never,
-        'circle-radius': mapPinRadiusFromKindMatch(radiusExpr as never),
+        'circle-radius': mapPinCircleRadius(),
         'circle-stroke-width': 1,
         'circle-stroke-color': MAP_PIN_HALO_COLOR,
       },
@@ -226,19 +223,16 @@ function ensureCommunityLayers(map: MlMap): void {
       type: 'circle',
       source: BACKCOUNTRY_COMMUNITY_POINTS_SOURCE,
       layout: mapPinCircleLayout('sortKey'),
-      paint: mapPinHitCirclePaint(4),
+      paint: mapPinHitCirclePaint(),
     }, before);
   }
   if (!map.getLayer(BACKCOUNTRY_COMMUNITY_POINTS_LAYER)) {
     const colorExpr: unknown[] = ['match', ['get', 'kind']];
-    const radiusExpr: unknown[] = ['match', ['get', 'kind']];
     for (const kind of BACKCOUNTRY_POINT_KINDS) {
       const paint = BACKCOUNTRY_KIND_PAINT[kind];
       colorExpr.push(kind, paint.color);
-      radiusExpr.push(kind, paint.radius ?? 4);
     }
     colorExpr.push(BACKCOUNTRY_KIND_PAINT.shelter.color);
-    radiusExpr.push(4);
     map.addLayer({
       id: BACKCOUNTRY_COMMUNITY_POINTS_LAYER,
       type: 'circle',
@@ -246,7 +240,7 @@ function ensureCommunityLayers(map: MlMap): void {
       layout: mapPinCircleLayout('sortKey'),
       paint: {
         'circle-color': colorExpr as never,
-        'circle-radius': mapPinRadiusFromKindMatch(radiusExpr as never),
+        'circle-radius': mapPinCircleRadius(),
         'circle-stroke-width': 1,
         'circle-stroke-color': MAP_PIN_HALO_COLOR,
       },
