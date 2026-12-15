@@ -7,6 +7,9 @@ const MAP_PRESET_HREF = {
   community: '/map?preset=community',
 } as const;
 
+/** Unified map preset query param (`map-presets.ts` uses the same name). */
+export const MAP_LEGACY_PRESET_QUERY_KEY = 'preset';
+
 /** Query keys on legacy `/map?…` that imply the community explorer (other params pass through). */
 export const MAP_LEGACY_COMMUNITY_QUERY_KEYS = [
   'pin',
@@ -36,6 +39,9 @@ const MAP_TYPE_REDIRECTS: { source: string; destination: string }[] = [
   { source: '/map/community', destination: MAP_PRESET_HREF.community },
 ];
 
+/** Only add a preset when the URL does not already have one (avoids redirect loops). */
+const PRESET_NOT_SET = [{ type: 'query' as const, key: MAP_LEGACY_PRESET_QUERY_KEY }] as const;
+
 /**
  * Legacy `/map` URLs, the four per-map routes, and weather-map → the one map at `/map`.
  */
@@ -43,6 +49,7 @@ export function mapLegacyRedirects(): Redirect[] {
   const toCommunity: Redirect[] = MAP_LEGACY_COMMUNITY_QUERY_KEYS.map((key) => ({
     source: '/map',
     has: [{ type: 'query' as const, key }],
+    missing: [...PRESET_NOT_SET],
     destination: MAP_PRESET_HREF.community,
     permanent: false,
   }));
@@ -50,6 +57,7 @@ export function mapLegacyRedirects(): Redirect[] {
   const basemapRules: Redirect[] = Object.entries(MAP_LEGACY_BASEMAP_DESTINATIONS).map(([value, destination]) => ({
     source: '/map',
     has: [{ type: 'query' as const, key: 'basemap', value }],
+    missing: [...PRESET_NOT_SET],
     destination,
     permanent: false,
   }));
