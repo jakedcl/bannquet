@@ -341,7 +341,7 @@ function attachInteractions(map: MlMap): void {
 
   const onClick = (event: MapLayerMouseEvent) => {
     void (async () => {
-    let hits = queryMapPopupHits(map, event.point, interactiveLayerIds()).filter(
+    const hits = queryMapPopupHits(map, event.point, interactiveLayerIds()).filter(
       (hit) => hit.feature.properties?.kind || hit.layerId === FISHING_PARKING_LAYER,
     );
     if (hits.length === 0) return;

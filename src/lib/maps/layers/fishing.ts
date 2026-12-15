@@ -651,7 +651,7 @@ export function addFishingMapLayer(
 
   const onMapFeatureClick = (event: MapLayerMouseEvent) => {
     void (async () => {
-      let hits = queryMapPopupHits(map, event.point, allFishingClickLayerIds());
+      const hits = queryMapPopupHits(map, event.point, allFishingClickLayerIds());
       if (hits.length === 0) return;
       const top = hits[0]!;
       if (top.layerId === layerId('River')) {
