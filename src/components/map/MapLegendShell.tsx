@@ -203,7 +203,7 @@ export function MapLegendShell({
   const card = isOpen ? (
     <section
       aria-label={ariaLabel}
-      className="pointer-events-auto ui-panel map-panel ui-sheet-in flex max-h-[min(50vh,22rem)] w-[min(19rem,100%)] flex-col overflow-hidden md:max-h-[min(65vh,30rem)]"
+      className="map-legend-shell__interactive ui-panel map-panel ui-sheet-in flex max-h-[min(50vh,22rem)] w-[19rem] max-w-full flex-col overflow-hidden md:max-h-[min(65vh,30rem)]"
     >
       <header className="flex shrink-0 items-center justify-between gap-1 border-b border-hairline bg-surface-cream px-2 py-1">
         <p className="min-w-0 truncate text-caption font-bold uppercase tracking-caps text-ink">{title}</p>
@@ -248,7 +248,7 @@ export function MapLegendShell({
       aria-expanded={isOpen}
       aria-label={isOpen ? 'Close legend' : 'Open legend'}
       onClick={() => setOpen(!isOpen)}
-      className={`pointer-events-auto btn ui-press map-chip gap-1.5 text-ink ${isOpen ? 'btn-yellow' : ''}`}
+      className={`map-legend-shell__interactive btn ui-press map-chip gap-1.5 text-ink ${isOpen ? 'btn-yellow' : ''}`}
     >
       <LegendIcon className="h-4 w-4" />
       <span>{title}</span>
@@ -256,7 +256,7 @@ export function MapLegendShell({
   );
 
   return (
-    <div className="pointer-events-none flex w-fit min-h-0 max-w-full flex-col items-start gap-1.5">
+    <div className="map-legend-shell flex min-h-0 max-w-full flex-col items-start gap-1.5">
       {card}
       {isMobile || !isOpen ? chip : null}
     </div>

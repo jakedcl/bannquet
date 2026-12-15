@@ -123,6 +123,17 @@
   max-width: 100%;
 }
 
+/* Legend shell: do not block the map in the empty flex area beside the card (stack > * sets pointer-events: auto). */
+.map-overlay__stack > .map-legend-shell {
+  pointer-events: none;
+  width: max-content;
+  max-width: min(19rem, 100%);
+}
+
+.map-overlay__stack > .map-legend-shell .map-legend-shell__interactive {
+  pointer-events: auto;
+}
+
 .map-overlay__stack > [data-slot-fixed] {
   flex-shrink: 0;
 }

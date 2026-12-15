@@ -40,6 +40,26 @@ test('dedupeMapPopupHits merges visible and hit layers for the same feature', ()
   assert.equal(out[0]!.layerId, 'wm-point-hit');
 });
 
+test('dedupeMapPopupHits keeps two different features without ids when names differ', () => {
+  const out = dedupeMapPopupHits([
+    {
+      layerId: 'a-hit',
+      feature: {
+        properties: { kind: 'parking', name: 'Lot A' },
+        layer: { id: 'a-hit' },
+      },
+    },
+    {
+      layerId: 'b-hit',
+      feature: {
+        properties: { kind: 'trailhead', name: 'Lot B' },
+        layer: { id: 'b-hit' },
+      },
+    },
+  ]);
+  assert.equal(out.length, 2);
+});
+
 test('overlapping click stack yields one popup model list', () => {
   const models = dedupeMapPopupHits([hit('a', 'pin'), hit('b', 'pin')]).map((row) => ({
     title: String(row.feature.properties?.name ?? 'x'),

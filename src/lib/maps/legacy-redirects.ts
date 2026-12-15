@@ -1,5 +1,7 @@
 import type { Redirect } from 'next/dist/lib/load-custom-routes';
-import { MAP_LAYERS_QUERY_PARAM } from '@/lib/maps/map-layers-url';
+
+/** Same string as `MAP_LAYERS_QUERY_PARAM` in map-layers-url.ts (literal here: next.config loads this file without `@/` aliases). */
+const MAP_LAYERS_QUERY_PARAM = 'layers';
 
 const MAP_PRESET_HREF = {
   hike: '/map?preset=hike',
