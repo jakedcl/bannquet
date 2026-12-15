@@ -1,14 +1,22 @@
-import { weatherLegendGroups, WEATHER_STATION_SUBGROUPS } from '@/lib/maps/objects/weather-legend';
+import { weatherLegendGroups } from '@/lib/maps/objects/weather-legend';
 import {
   weatherEnabledFromControls,
-  WEATHER_AREA_IDS,
-  WEATHER_BACKGROUND_IDS,
-  WEATHER_POINT_IDS,
-  type WeatherBackgroundId,
   type WeatherControls,
   type WeatherPointId,
   type WeatherStationTypeId,
 } from '@/lib/maps/objects/weather-controls';
+import {
+  WEATHER_AREA_IDS,
+  WEATHER_BACKGROUND_GROUPS,
+  WEATHER_BACKGROUND_IDS,
+  WEATHER_IMAGERY_LEGEND,
+  WEATHER_MORE_AREA_IDS,
+  WEATHER_MORE_BACKGROUND_IDS,
+  WEATHER_MORE_POINT_IDS,
+  WEATHER_POINT_IDS,
+  WEATHER_STATION_SUBGROUPS,
+  type WeatherBackgroundId,
+} from '@/lib/maps/registry/derive-weather';
 import type { WeatherLegendLayerId } from '@/lib/maps/objects/weather';
 import type { MapLegendGroupId, MapObject } from '@/lib/maps/objects/types';
 import type { MapHubSearchGroup } from '@/lib/maps/map-hub-search';
@@ -17,40 +25,13 @@ import { WEATHER_MAP_PIN_COLORS, WEATHER_MAP_OVERLAY_FILLS } from '@/lib/maps/ob
 
 export const WEATHER_MAP_LEGEND_ID = 'weather';
 
-/** Background pictures still offered on the weather map (removed layers are not listed here). */
-export const WEATHER_IMAGERY_LEGEND: { id: WeatherBackgroundId; label: string; gradient: readonly string[] }[] = [
-  { id: 'imagery:radar', label: 'Radar', gradient: ['#0a1628', '#2a5a8a', '#8eb8e8', '#f4e04d'] },
-  { id: 'imagery:goes-color', label: 'Satellite, true colour', gradient: ['#0a1a28', '#1a4a6a', '#4a8aaa', '#c8d8f0'] },
-  { id: 'imagery:goes-ir', label: 'Satellite, infrared (clouds day and night)', gradient: ['#101820', '#4a5a6a', '#b0bccb', '#ffffff'] },
-  { id: 'imagery:goes-lightning', label: 'Lightning', gradient: ['#1a1030', '#5a2a8a', '#d878f0', '#fff8ff'] },
-  { id: 'imagery:rain-24h', label: 'Rain, last 24 hours', gradient: ['#d8eed8', '#6ac86a', '#2a8a9a', '#1a2a8a'] },
-  { id: 'imagery:nohrsc', label: 'Snow on the ground', gradient: ['#e8f0f8', '#88b8d8', '#2a6a98', '#102848'] },
-  { id: 'imagery:ndfd-temp-3h', label: 'Forecast temperature, 3 hours ahead', gradient: ['#ffe6ff', '#3358ff', '#bfff00', '#800000'] },
-  { id: 'imagery:ndfd-temp-24h', label: 'Forecast temperature, 24 hours ahead', gradient: ['#ffe6ff', '#3358ff', '#bfff00', '#800000'] },
-  { id: 'imagery:smoke', label: 'Smoke, model forecast', gradient: ['#c8b1aa', '#754b3e', '#b03311', '#ee3901'] },
-];
-
-/** Niche background pictures, listed under More in the legend. */
-export const WEATHER_MORE_BACKGROUND_IDS = new Set<string>([
-  'imagery:goes-color',
-  'imagery:goes-ir',
-  'imagery:goes-lightning',
-  'imagery:rain-24h',
-  'imagery:ndfd-temp-3h',
-  'imagery:ndfd-temp-24h',
-  'imagery:smoke',
-]);
-
-/** Headings the Background picture list is split under (primary vs More groups). */
-export const WEATHER_BACKGROUND_GROUPS: { title: string; ids: readonly WeatherBackgroundId[] }[] = [
-  { title: 'Radar', ids: ['imagery:radar'] },
-  { title: 'Satellite and lightning', ids: ['imagery:goes-color', 'imagery:goes-ir', 'imagery:goes-lightning'] },
-  { title: 'Rain and snow', ids: ['imagery:rain-24h', 'imagery:nohrsc'] },
-  { title: 'Forecast air', ids: ['imagery:ndfd-temp-3h', 'imagery:ndfd-temp-24h', 'imagery:smoke'] },
-];
-
-export const WEATHER_MORE_POINT_IDS = new Set<string>(['webcams', 'lsr-snow']);
-export const WEATHER_MORE_AREA_IDS = new Set<string>(['air-quality', 'forecast-zones', 'spc-outlook']);
+export {
+  WEATHER_BACKGROUND_GROUPS,
+  WEATHER_IMAGERY_LEGEND,
+  WEATHER_MORE_AREA_IDS,
+  WEATHER_MORE_BACKGROUND_IDS,
+  WEATHER_MORE_POINT_IDS,
+};
 
 const RASTER_LAYER_IDS = new Set<string>([
   'forecast',
@@ -110,9 +91,9 @@ export type WeatherLegendSections = {
 const IMAGERY_LABEL = new Map(WEATHER_IMAGERY_LEGEND.map((row) => [row.id as string, row.label]));
 
 function isMoreWeatherRow(id: string, kind: 'point' | 'area' | 'background'): boolean {
-  if (kind === 'point') return WEATHER_MORE_POINT_IDS.has(id);
-  if (kind === 'area') return WEATHER_MORE_AREA_IDS.has(id);
-  return WEATHER_MORE_BACKGROUND_IDS.has(id);
+  if (kind === 'point') return (WEATHER_MORE_POINT_IDS as Set<string>).has(id);
+  if (kind === 'area') return (WEATHER_MORE_AREA_IDS as Set<string>).has(id);
+  return (WEATHER_MORE_BACKGROUND_IDS as Set<string>).has(id);
 }
 
 /** Rows for the three controls, with counts from the loaded objects and a loading flag per layer. */

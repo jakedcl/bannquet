@@ -3,7 +3,14 @@ import type { FreshwaterKind } from '@/lib/fishing/map-places';
 import { FISHING_GIS_KINDS, type FishingGisKind } from '@/lib/fishing/fishing-gis-types';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
 
-const DEPTH_LEGEND_COLOR = '#1a6b8a';
+import {
+  FISHING_LEGEND_ENTRIES,
+  FISHING_LEGEND_ROWS,
+  type FishingLegendEntry,
+  type FishingLegendRow,
+  type FishingLegendRowId,
+} from '@/lib/maps/registry/derive-fishing';
+
 const TROUT_STREAM_COLOR = '#2d6a4f';
 const SPECIAL_REG_COLOR = '#9a2d2d';
 const RESTRICTED_COLOR = '#8a4a2a';
@@ -32,94 +39,8 @@ export const LAKE_COLD_COLOR = '#3d6b4a';
 export const LAKE_WARM_COLOR = '#6a7a4a';
 export const LAKE_MIXED_COLOR = '#4a7a5a';
 
-/**
- * The legend is eight rows by meaning. Each row switches one or more of the paint catalog entries below (and so
- * their MapLibre layers); nothing in the catalog is dropped. Saved choices made against the older 33-row legend
- * migrate through `fishingLegendRowIdsFromSavedIds` (in `fishing-map-legend.ts`).
- */
-export type FishingLegendRowId =
-  | 'conditions'
-  | 'access'
-  | 'trout'
-  | 'stocked'
-  | 'rules'
-  | 'lakes'
-  | 'ocean'
-  | 'picks';
-
-export type FishingLegendRow = {
-  id: FishingLegendRowId;
-  label: string;
-  /** Catalog entry whose swatch stands for the row. */
-  swatchEntryId: string;
-  /** Rows start switched on only when they were on in the old legend (conditions, access, lakes). */
-  defaultOn: boolean;
-};
-
-export const FISHING_LEGEND_ROWS: readonly FishingLegendRow[] = [
-  { id: 'conditions', label: 'Conditions now', swatchEntryId: 'river', defaultOn: true },
-  { id: 'access', label: 'Get on the water', swatchEntryId: 'fishing_access', defaultOn: true },
-  { id: 'trout', label: 'Trout water', swatchEntryId: 'trout_stream', defaultOn: false },
-  { id: 'stocked', label: 'Stocked', swatchEntryId: 'stocked_water', defaultOn: false },
-  { id: 'rules', label: 'Rules', swatchEntryId: 'special_regulation', defaultOn: false },
-  { id: 'lakes', label: 'Lakes', swatchEntryId: 'lake_mixed', defaultOn: true },
-  { id: 'ocean', label: 'Ocean', swatchEntryId: 'ocean_fishing_area', defaultOn: false },
-  { id: 'picks', label: 'State picks', swatchEntryId: 'best_fishing', defaultOn: false },
-];
-
-export type FishingLegendEntry = {
-  id: string;
-  label: string;
-  color: string;
-  /** The legend row that switches this entry on and off; null for an entry that has no switch. */
-  row: FishingLegendRowId | null;
-  variant?: 'depth' | 'line' | 'fill' | 'ring';
-};
-
-export const FISHING_LEGEND_ENTRIES: FishingLegendEntry[] = [
-  { id: 'river', label: 'River gauge', color: WATER_PIN_COLOR.River, row: 'conditions', variant: 'line' },
-  { id: 'lake', label: 'Lake', color: WATER_PIN_COLOR.Lake, row: 'lakes' },
-  { id: 'depth', label: 'Lake & coastal depth', color: DEPTH_LEGEND_COLOR, row: 'conditions', variant: 'depth' },
-  { id: 'fishing_access', label: 'Fishing / boat access', color: FISHING_ACCESS_COLOR, row: 'access' },
-  { id: 'boat_launch', label: 'Boat launch', color: BOAT_LAUNCH_COLOR, row: 'access' },
-  { id: 'fishing_pier', label: 'Fishing pier', color: FISHING_PIER_COLOR, row: 'access' },
-  { id: 'parking', label: 'Fishing parking', color: WATER_PIN_COLOR.parking, row: 'access' },
-  { id: 'community_put_in', label: 'Crew put-in', color: BOAT_LAUNCH_COLOR, row: 'access' },
-  { id: 'family_fishing', label: 'Family-friendly fishing', color: FAMILY_FISHING_COLOR, row: 'access' },
-  { id: 'fishing_facility', label: 'Fish & wildlife facility', color: FACILITY_COLOR, row: 'access' },
-  { id: 'lake_cold', label: 'Coldwater lake', color: LAKE_COLD_COLOR, row: 'lakes', variant: 'fill' },
-  { id: 'lake_warm', label: 'Warmwater lake', color: LAKE_WARM_COLOR, row: 'lakes', variant: 'fill' },
-  { id: 'lake_mixed', label: 'Cold and warm lake', color: LAKE_MIXED_COLOR, row: 'lakes', variant: 'fill' },
-  { id: 'trout_stream', label: 'Trout stream', color: TROUT_STREAM_COLOR, row: 'trout', variant: 'line' },
-  { id: 'wild_trout_stream', label: 'Wild trout stream', color: WILD_TROUT_COLOR, row: 'trout', variant: 'line' },
-  { id: 'trout_reproduction', label: 'Wild trout reproduce', color: REPRODUCTION_COLOR, row: 'trout', variant: 'line' },
-  { id: 'best_fishing', label: 'Best Fishing Waters', color: BEST_FISHING_COLOR, row: 'picks' },
-  { id: 'wild_trout', label: 'Wild trout water', color: WILD_TROUT_COLOR, row: 'trout', variant: 'fill' },
-  { id: 'special_regulation', label: 'Special regulations', color: SPECIAL_REG_COLOR, row: 'rules', variant: 'line' },
-  { id: 'restricted_stream', label: 'Restricted waters', color: RESTRICTED_COLOR, row: 'rules', variant: 'line' },
-  { id: 'pfr_access', label: 'Public fishing rights', color: PFR_ACCESS_COLOR, row: 'rules', variant: 'fill' },
-  { id: 'streambank_fishing', label: 'Streambank fishing', color: STREAMBANK_COLOR, row: 'rules', variant: 'fill' },
-  { id: 'stocked_water', label: 'Stocked (date in popup)', color: STOCKED_LAKE_COLOR, row: 'stocked' },
-  { id: 'stocking_planned', label: 'Planned, not yet stocked', color: PLANNED_STOCKING_COLOR, row: 'stocked', variant: 'ring' },
-  { id: 'stocked_stream', label: 'Stocked stream', color: STOCKED_LINE_COLOR, row: 'stocked', variant: 'line' },
-  { id: 'stocked_lake', label: 'Stocked lake', color: STOCKED_LAKE_COLOR, row: 'stocked', variant: 'fill' },
-  { id: 'kids_pond', label: 'Kids fishing pond', color: WATER_PIN_COLOR.Stocking, row: 'stocked' },
-  // The stocking-report pins follow the Stocked row like every other stocking feature.
-  { id: 'stocking', label: 'Stocking report', color: WATER_PIN_COLOR.Stocking, row: 'stocked' },
-  { id: 'usgs_flow', label: 'More river gauges', color: USGS_EXTRA_FLOW_COLOR, row: 'conditions', variant: 'line' },
-  { id: 'harbor_met', label: 'Harbor weather (Measured)', color: HARBOR_MET_COLOR, row: 'conditions' },
-  {
-    id: 'harbor_water_level',
-    label: 'Harbor water level (Measured, Predicted)',
-    color: HARBOR_WATER_LEVEL_COLOR,
-    row: 'conditions',
-  },
-  { id: 'coastal_access', label: 'Coastal / shore access', color: COASTAL_ACCESS_COLOR, row: 'access' },
-  { id: 'fish_consumption_advisory', label: 'Fish consumption advisory', color: ADVISORY_COLOR, row: 'rules' },
-  { id: 'ocean_fishing_area', label: 'Ocean fishing area', color: OCEAN_AREA_COLOR, row: 'ocean', variant: 'fill' },
-  { id: 'artificial_reef', label: 'Artificial reef', color: REEF_COLOR, row: 'ocean', variant: 'fill' },
-  { id: 'tide_station', label: 'Tide station', color: TIDE_STATION_COLOR, row: 'ocean' },
-];
+export type { FishingLegendEntry, FishingLegendRow, FishingLegendRowId };
+export { FISHING_LEGEND_ENTRIES, FISHING_LEGEND_ROWS };
 
 export function fishingLegendRowForEntry(entryId: string): FishingLegendRowId | null {
   return FISHING_LEGEND_ENTRIES.find((entry) => entry.id === entryId)?.row ?? null;

@@ -1,6 +1,9 @@
 import { MAP_ZOOM } from '@/lib/maps/map-zoom';
-import { NEUTRAL_PIN_COLOR } from '@/lib/maps/map';
 import type { BackcountryKind } from '@/lib/backcountry/types';
+import {
+  BACKCOUNTRY_LEGEND_ENTRIES,
+  BACKCOUNTRY_MORE_LEGEND_ENTRY_IDS,
+} from '@/lib/maps/registry/derive-backcountry';
 
 const TRAIL_COLOR = '#2d5a27';
 const AT_TRAIL_COLOR = '#1f6b4a';
@@ -15,43 +18,8 @@ const WATER_SOURCE_COLOR = '#2b6cb0';
 const BOUNDARY_COLOR = '#5a3d2e';
 export const PUBLIC_LAND_FILL = '#b8c9a8';
 
-/** The legend's ids. One `trails` row covers both the hiking trail and the Appalachian Trail layers. */
-export type BackcountryLegendEntryId =
-  | Exclude<BackcountryKind, 'trail' | 'at_trail'>
-  | 'trails'
-  | 'public_land'
-  | 'park_boundary'
-  | 'other_member_pins';
-
-export const BACKCOUNTRY_MORE_LEGEND_ENTRY_IDS = new Set<BackcountryLegendEntryId>([
-  'hut',
-  'firetower',
-  'water_source',
-  'park_boundary',
-  'other_member_pins',
-]);
-
-export type BackcountryLegendEntry = {
-  id: BackcountryLegendEntryId;
-  label: string;
-  color: string;
-  variant?: 'line' | 'dot' | 'fill';
-};
-
-export const BACKCOUNTRY_LEGEND_ENTRIES: BackcountryLegendEntry[] = [
-  { id: 'trails', label: 'Trails', color: TRAIL_COLOR, variant: 'line' },
-  { id: 'public_land', label: 'Open public land', color: PUBLIC_LAND_FILL, variant: 'fill' },
-  { id: 'shelter', label: 'Lean-to / shelter', color: SHELTER_COLOR, variant: 'dot' },
-  { id: 'hut', label: 'Hut / lodge', color: HUT_COLOR, variant: 'dot' },
-  { id: 'campsite', label: 'Primitive campsite', color: CAMPSITE_COLOR, variant: 'dot' },
-  { id: 'firetower', label: 'Fire tower / lookout', color: FIRETOWER_COLOR, variant: 'dot' },
-  { id: 'trailhead', label: 'Trailhead', color: TRAILHEAD_COLOR, variant: 'dot' },
-  { id: 'parking', label: 'Parking', color: PARKING_COLOR, variant: 'dot' },
-  { id: 'vista', label: 'Scenic vista', color: VISTA_COLOR, variant: 'dot' },
-  { id: 'water_source', label: 'Water source', color: WATER_SOURCE_COLOR, variant: 'dot' },
-  { id: 'park_boundary', label: 'Park boundaries', color: BOUNDARY_COLOR, variant: 'line' },
-  { id: 'other_member_pins', label: 'Other member pins', color: NEUTRAL_PIN_COLOR, variant: 'dot' },
-];
+export type { BackcountryLegendEntry, BackcountryLegendEntryId } from '@/lib/maps/registry/derive-backcountry';
+export { BACKCOUNTRY_LEGEND_ENTRIES, BACKCOUNTRY_MORE_LEGEND_ENTRY_IDS };
 
 export const BACKCOUNTRY_KIND_PAINT: Record<BackcountryKind | 'park_boundary', { color: string; radius?: number }> = {
   trail: { color: TRAIL_COLOR },

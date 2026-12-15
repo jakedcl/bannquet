@@ -15,6 +15,7 @@ import {
   type MapLegendSwatch,
   type StorageLike,
 } from '@/lib/maps/map-legend';
+import { FISHING_MORE_ROW_IDS } from '@/lib/maps/registry/derive-fishing';
 
 export const FISHING_MAP_LEGEND_ID = 'fishing';
 
@@ -43,8 +44,6 @@ export function fishingMapLegendSwatch(entry: FishingLegendEntry): MapLegendSwat
   }
   return { kind: 'dot', color: entry.color };
 }
-
-const FISHING_MORE_ROW_IDS = new Set<string>(['trout', 'stocked', 'rules', 'ocean', 'picks']);
 
 export function buildFishingMapLegendRows(
   counts: Readonly<Record<string, number>>,

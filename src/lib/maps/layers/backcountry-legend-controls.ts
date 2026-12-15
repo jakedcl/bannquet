@@ -9,37 +9,15 @@ import {
   BACKCOUNTRY_COMMUNITY_OTHER_POINTS_LAYER,
   BACKCOUNTRY_LEGEND_ENTRIES,
   BACKCOUNTRY_POINT_KINDS,
-  type BackcountryLegendEntry,
   type BackcountryLegendEntryId,
 } from './backcountry-meta';
+import {
+  BACKCOUNTRY_LEGEND_GROUPS,
+  type BackcountryLegendGroupId,
+} from '@/lib/maps/registry/derive-backcountry';
 
-export type BackcountryLegendGroupId = 'trails' | 'land' | 'sites';
-
-export const BACKCOUNTRY_LEGEND_GROUPS: {
-  id: BackcountryLegendGroupId;
-  label: string;
-  defaultOn: boolean;
-  entryIds: Array<BackcountryLegendEntry['id']>;
-}[] = [
-  {
-    id: 'trails',
-    label: 'Trails',
-    defaultOn: false,
-    entryIds: ['trails'],
-  },
-  {
-    id: 'land',
-    label: 'Public land',
-    defaultOn: true,
-    entryIds: ['public_land'],
-  },
-  {
-    id: 'sites',
-    label: 'Sites',
-    defaultOn: true,
-    entryIds: ['shelter', 'hut', 'campsite', 'firetower', 'trailhead', 'parking', 'vista', 'water_source'],
-  },
-];
+export type { BackcountryLegendGroupId } from '@/lib/maps/registry/derive-backcountry';
+export { BACKCOUNTRY_LEGEND_GROUPS };
 
 /** The MapLibre layers a legend row shows and hides. The sites rows are not layers: see `backcountrySiteKindsOn`. */
 export function backcountryLegendLayerIds(entryId: string): string[] {

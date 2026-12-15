@@ -1,0 +1,58 @@
+[
+  {
+    "id": "conditions",
+    "label": "Conditions now",
+    "checked": true,
+    "more": false,
+    "count": 500
+  },
+  {
+    "id": "access",
+    "label": "Get on the water",
+    "checked": true,
+    "more": false,
+    "count": 500
+  },
+  {
+    "id": "trout",
+    "label": "Trout water",
+    "checked": false,
+    "more": true,
+    "count": 500
+  },
+  {
+    "id": "stocked",
+    "label": "Stocked",
+    "checked": false,
+    "more": true,
+    "count": 500
+  },
+  {
+    "id": "rules",
+    "label": "Rules",
+    "checked": false,
+    "more": true,
+    "count": 500
+  },
+  {
+    "id": "lakes",
+    "label": "Lakes",
+    "checked": true,
+    "more": false,
+    "count": 500
+  },
+  {
+    "id": "ocean",
+    "label": "Ocean",
+    "checked": false,
+    "more": true,
+    "count": 500
+  },
+  {
+    "id": "picks",
+    "label": "State picks",
+    "checked": false,
+    "more": true,
+    "count": 500
+  }
+]

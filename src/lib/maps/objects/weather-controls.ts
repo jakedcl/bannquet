@@ -1,4 +1,25 @@
 import type { MapLegendGroupId } from './types';
+import {
+  WEATHER_AREA_IDS,
+  WEATHER_BACKGROUND_IDS,
+  WEATHER_POINT_IDS,
+  WEATHER_STATION_TYPE_IDS,
+  type WeatherAreaId,
+  type WeatherBackgroundId,
+  type WeatherPointId,
+  type WeatherStationTypeId,
+} from '@/lib/maps/registry/derive-weather';
+
+export {
+  WEATHER_AREA_IDS,
+  WEATHER_BACKGROUND_IDS,
+  WEATHER_POINT_IDS,
+  WEATHER_STATION_TYPE_IDS,
+  type WeatherAreaId,
+  type WeatherBackgroundId,
+  type WeatherPointId,
+  type WeatherStationTypeId,
+};
 
 /**
  * The three kinds of control on the weather map. The map still draws from the old per-layer ids (`places`,
@@ -8,54 +29,6 @@ import type { MapLegendGroupId } from './types';
  *  - Shaded area: ONE at a time (two shaded areas on top of each other are unreadable).
  *  - Background picture: ONE at a time (radar, satellite and the snow graphics).
  */
-export const WEATHER_POINT_IDS = [
-  'places',
-  'stations',
-  'webcams',
-  'snow',
-  'avg-guidance',
-  'lsr-snow',
-  'observations',
-  'forecast',
-] as const;
-export type WeatherPointId = (typeof WEATHER_POINT_IDS)[number];
-
-export const WEATHER_STATION_TYPE_IDS = [
-  'station:summit',
-  'station:mountainside',
-  'station:road',
-  'station:airport',
-  'station:weather',
-  'station:observer',
-] as const;
-export type WeatherStationTypeId = (typeof WEATHER_STATION_TYPE_IDS)[number];
-
-/** Order matters: when old saved choices had several areas on, the first one in this list wins. */
-export const WEATHER_AREA_IDS = [
-  'alerts',
-  'avalanche',
-  'forecast-zones',
-  'spc-outlook',
-  'air-quality',
-] as const;
-export type WeatherAreaId = (typeof WEATHER_AREA_IDS)[number];
-
-/** Order matters in the same way as `WEATHER_AREA_IDS`. */
-export const WEATHER_BACKGROUND_IDS = [
-  // Radar and satellite
-  'imagery:radar',
-  'imagery:goes-color',
-  'imagery:goes-ir',
-  'imagery:goes-lightning',
-  // Rain and snow
-  'imagery:rain-24h',
-  'imagery:nohrsc',
-  // Forecast and air
-  'imagery:ndfd-temp-3h',
-  'imagery:ndfd-temp-24h',
-  'imagery:smoke',
-] as const;
-export type WeatherBackgroundId = (typeof WEATHER_BACKGROUND_IDS)[number];
 
 export type WeatherControls = {
   /** Point layers that are on. Includes `stations` when the stations toggle is on. */
