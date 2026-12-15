@@ -22,8 +22,8 @@
     "check:official-map-urls": "node scripts/mountain-weather/check-official-map-urls.mjs",
     "shots": "node scripts/ui-screenshots.mjs",
     "test": "node scripts/run-tests.mjs",
-    "test:live": "node scripts/run-tests.mjs --live"
-
+    "test:live": "node scripts/run-tests.mjs --live",
+    "tiles:backcountry": "tsx scripts/tiles/build-backcountry-pmtiles.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.29",
@@ -39,6 +39,7 @@
     "maplibre-gl": "^6.20.0",
     "next": "16.4.6",
     "pg": "^8.16.3",
+    "pmtiles": "^4.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "unpdf": "^2.2.3"

@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-14 (map legend merge phase 1 track A).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-14 (map legend merge phase 1; backcountry PMTiles proof).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -58,6 +58,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 
 ## In progress
 - **One map merge, phase 1 track A (PR):** Removed heavy weather map layers (ozone, PM2.5, air-mass satellite, IMS snow/ice, county drought); legends use a collapsed **More** section; backcountry **Park boundaries** (default on) and **Other member pins**; layer toggles log via `POST /api/analytics/map-layer` ($0 runtime logs).
+- **Backcountry PMTiles proof (PR, track B):** Weekly `npm run tiles:backcountry` → PMTiles + counts JSON, optional R2 upload; client flag `NEXT_PUBLIC_BACKCOUNTRY_PMTILES_URL` (`docs/internal/backcountry-tiles.md`). Live viewport fetch when the flag is off.
 - **Shared map pin style (PR):** One GPU pin look for community, fishing, backcountry and weather (`src/lib/maps/map-pin-style.ts`): zoom-scaled radius, light halo, sort keys; no clustering; labels may collide but dots do not. Community map photo thumbnails stay DOM markers; only photos without a thumb use the shared GPU pin. Sentry env vars still optional (`docs/monitoring.md`).
 
 ## Next
