@@ -42,6 +42,7 @@ import {
   playWeatherRadarLoop,
   setWeatherData,
 } from '@/lib/maps/layers/weather-map-layers';
+import { mountMapPointForecastClick } from '@/lib/maps/map-point-forecast-click';
 import { BACKCOUNTRY_POINT_MIN_ZOOM, BACKCOUNTRY_ZOOM_HINT_TRAILS } from '@/lib/maps/layers/backcountry-meta';
 import { weatherEnabledFromControls } from '@/lib/maps/objects/weather-controls';
 import { weatherLegendLayerIsLazy } from '@/lib/maps/objects/weather-legend';
@@ -328,6 +329,10 @@ export function UnifiedMapScreen({
   useEffect(() => {
     if (!map || !ready) return;
     return mountWeatherLayers(map);
+  }, [map, ready, lookEpoch]);
+  useEffect(() => {
+    if (!map || !ready) return;
+    return mountMapPointForecastClick(map);
   }, [map, ready, lookEpoch]);
   useEffect(() => {
     if (map && ready) setWeatherData(map, weatherObjects, weatherEnabled, geoLayers);
