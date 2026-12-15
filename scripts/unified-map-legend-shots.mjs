@@ -20,12 +20,32 @@ async function openLegend(page) {
   await page.waitForTimeout(400);
 }
 
+async function collapseTopic(page, topicLabel) {
+  const btn = page.getByRole('button', { name: new RegExp(`^${topicLabel}$`, 'i') }).first();
+  if (await btn.isVisible()) await btn.click();
+}
+
+async function collapseType(page, labelPart) {
+  const btn = page.getByRole('button', { name: new RegExp(labelPart, 'i') }).first();
+  if (await btn.isVisible()) await btn.click();
+}
+
 async function main() {
   const browser = await chromium.launch();
   const desktop = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await desktop.goto(`${BASE}/map`, { waitUntil: 'networkidle', timeout: 120_000 });
   await openLegend(desktop);
-  await desktop.screenshot({ path: path.join(outDir, 'legend-desktop.png') });
+  await desktop.screenshot({ path: path.join(outDir, 'legend-desktop-open.png') });
+
+  await collapseTopic(desktop, 'Fish');
+  await desktop.screenshot({ path: path.join(outDir, 'legend-topic-fish-collapsed.png') });
+  await collapseTopic(desktop, 'Fish');
+
+  await collapseType(desktop, 'Overlays');
+  await desktop.screenshot({ path: path.join(outDir, 'legend-type-overlays-collapsed.png') });
+
+  await desktop.evaluate(() => window.scrollTo(0, 0));
+  await desktop.screenshot({ path: path.join(outDir, 'legend-weather-radios.png') });
 
   const phone = await browser.newPage({
     viewport: { width: 390, height: 844 },

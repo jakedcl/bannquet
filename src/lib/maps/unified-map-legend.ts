@@ -23,6 +23,7 @@ import {
   toggleWeatherPoint,
   toggleWeatherStationType,
   weatherCheckedIdsFromControls,
+  weatherControlForLayerId,
   weatherControlsFromSavedIds,
   type WeatherAreaId,
   type WeatherBackgroundId,
@@ -43,6 +44,13 @@ import {
 } from '@/lib/maps/unified-map-legend-migrate';
 
 export const UNIFIED_MAP_LEGEND_ID = 'map';
+
+/** Choose-one weather groups use a round radio; everything else is a checkbox. */
+export function unifiedLegendRowSelectionKind(rowId: string): 'checkbox' | 'radio' {
+  const weatherControl = weatherControlForLayerId(rowId);
+  if (weatherControl === 'area' || weatherControl === 'background') return 'radio';
+  return 'checkbox';
+}
 
 export const UNIFIED_MAP_LEGEND_GROUP_SPECS: MapLegendGroupSpec[] = MAP_LAYER_GROUPS.map((group) => ({
   id: group,

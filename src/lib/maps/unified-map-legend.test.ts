@@ -6,7 +6,9 @@ import { weatherControlsFromSavedIds } from '@/lib/maps/objects/weather-controls
 import {
   buildUnifiedMapLegendTopics,
   defaultUnifiedCheckedIds,
+  unifiedLegendRowSelectionKind,
 } from '@/lib/maps/unified-map-legend';
+import { communityLegendTotalCounts } from '@/lib/maps/unified-map-legend-totals';
 import {
   migrateUnifiedLegendCheckedIds,
   unifiedRouteActivityId,
@@ -63,6 +65,12 @@ describe('unified map legend', () => {
     const migrated = migrateUnifiedLegendCheckedIds(['route-group:foot']);
     assert.ok(migrated.has(unifiedRouteActivityId('hike')));
     assert.ok(migrated.has(unifiedRouteActivityId('walk')));
+  });
+
+  test('weather area and background rows use radio selection', () => {
+    assert.equal(unifiedLegendRowSelectionKind('places'), 'checkbox');
+    assert.equal(unifiedLegendRowSelectionKind('alerts'), 'radio');
+    assert.equal(unifiedLegendRowSelectionKind('imagery:radar'), 'radio');
   });
 
   test('types include pins, lines, overlays, background pictures labels', () => {

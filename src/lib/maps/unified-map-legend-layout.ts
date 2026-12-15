@@ -22,6 +22,7 @@ import {
   routeActivityLabel,
   unifiedRouteActivityId,
 } from '@/lib/maps/unified-map-legend-migrate';
+import { unifiedLegendRowSelectionKind } from '@/lib/maps/unified-map-legend';
 
 export const UNIFIED_LEGEND_TYPES = ['pin', 'line', 'overlay', 'background'] as const;
 export type UnifiedLegendType = (typeof UNIFIED_LEGEND_TYPES)[number];
@@ -42,7 +43,16 @@ export type UnifiedLegendTopicSection = {
 export type UnifiedLegendRow = MapLegendRowBase & {
   topic: (typeof MAP_LAYER_GROUPS)[number];
   legendType: UnifiedLegendType;
+  selectionKind: 'checkbox' | 'radio';
 };
+
+function totalCount(
+  totals: Readonly<Record<string, number>> | undefined,
+  id: string,
+): number | undefined {
+  if (!totals || !(id in totals)) return undefined;
+  return totals[id];
+}
 
 function fishingEntryType(entry: FishingLegendEntry): UnifiedLegendType {
   if (entry.variant === 'depth') return 'background';
@@ -101,6 +111,8 @@ export function buildUnifiedMapLegendLayout(input: {
   weatherLoading: ReadonlySet<string>;
   communityObjects: MapObject[];
   communityFilters: ExploreFilters;
+  weatherTotalCounts?: Readonly<Record<string, number>>;
+  communityTotalCounts?: Readonly<Record<string, number>>;
 }): { rows: UnifiedLegendRow[]; topics: UnifiedLegendTopicSection[] } {
   const rows: UnifiedLegendRow[] = [];
 
@@ -112,6 +124,8 @@ export function buildUnifiedMapLegendLayout(input: {
       more: false,
       topic,
       legendType: registryLegendType(row.id),
+      selectionKind: unifiedLegendRowSelectionKind(row.id),
+      count: totalCount(input.backcountryCounts, row.id) ?? row.count,
     });
   }
 
@@ -121,11 +135,12 @@ export function buildUnifiedMapLegendLayout(input: {
       id: entry.id,
       label: entry.label,
       swatch: fishingMapLegendSwatch(entry),
-      count: input.fishingCounts[entry.id] ?? 0,
+      count: totalCount(input.fishingCounts, entry.id) ?? 0,
       checked: input.checked.has(entry.id),
       more: false,
       topic,
       legendType: fishingEntryType(entry),
+      selectionKind: unifiedLegendRowSelectionKind(entry.id),
     });
   }
 
@@ -143,24 +158,21 @@ export function buildUnifiedMapLegendLayout(input: {
   ];
   for (const row of weatherFlat) {
     const topic = (mapLayerRegistryEntry(row.id)?.group ?? 'Weather') as UnifiedLegendRow['topic'];
+    const weatherCount = totalCount(input.weatherTotalCounts, row.id);
     rows.push({
       ...row,
+      count: weatherCount ?? row.count,
       checked: input.checked.has(row.id),
       more: false,
       topic,
       legendType: registryLegendType(row.id),
+      selectionKind: unifiedLegendRowSelectionKind(row.id),
     });
   }
 
-  const routeCounts = new Map<string, number>();
-  for (const object of input.communityObjects) {
-    if (object.type !== 'route') continue;
-    const activity = object.status;
-    if (!activity || !isActivity(activity)) continue;
-    const id = unifiedRouteActivityId(activity);
-    routeCounts.set(id, (routeCounts.get(id) ?? 0) + 1);
-  }
-  const photos = input.communityObjects.filter((o) => communityLegendId(o) === 'photos').length;
+  const photos =
+    totalCount(input.communityTotalCounts, 'photos')
+    ?? input.communityObjects.filter((o) => communityLegendId(o) === 'photos').length;
   if (photos > 0) {
     rows.push({
       id: 'photos',
@@ -171,11 +183,12 @@ export function buildUnifiedMapLegendLayout(input: {
       more: false,
       topic: 'Community',
       legendType: 'pin',
+      selectionKind: unifiedLegendRowSelectionKind('photos'),
     });
   }
   for (const activity of ACTIVITIES) {
     const id = unifiedRouteActivityId(activity);
-    const count = routeCounts.get(id) ?? 0;
+    const count = totalCount(input.communityTotalCounts, id) ?? 0;
     if (count === 0) continue;
     rows.push({
       id,
@@ -190,6 +203,7 @@ export function buildUnifiedMapLegendLayout(input: {
       more: false,
       topic: 'Community',
       legendType: 'line',
+      selectionKind: unifiedLegendRowSelectionKind(id),
     });
   }
   for (const chip of communityPinChips(input.communityObjects, emptyFilters)) {
@@ -197,11 +211,12 @@ export function buildUnifiedMapLegendLayout(input: {
       id: chip.id,
       label: chip.label,
       swatch: communityMapLegendSwatch(chip.id as MapLegendGroupId),
-      count: chip.count,
+      count: totalCount(input.communityTotalCounts, chip.id) ?? chip.count,
       checked: input.checked.has(chip.id),
       more: false,
       topic: 'Community',
       legendType: 'pin',
+      selectionKind: unifiedLegendRowSelectionKind(chip.id),
     });
   }
 

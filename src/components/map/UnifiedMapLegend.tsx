@@ -1,12 +1,55 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import type { UnifiedLegendTopicSection } from '@/lib/maps/unified-map-legend-layout';
 import type { MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
 import { mapLegendGlyphForRow } from '@/lib/maps/map-legend-icon';
 import { LegendControl, MapLegendShell } from './MapLegendShell';
 
 export type UnifiedMapLegendRow = MapLegendRowBase<ReactNode | MapLegendSwatch>;
+
+function LegendDisclosure({
+  id,
+  label,
+  headingClassName,
+  children,
+}: {
+  id: string;
+  label: ReactNode;
+  headingClassName: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(true);
+  const headingId = `legend-heading-${id}`;
+  const panelId = `legend-panel-${id}`;
+  const toggle = useCallback(() => setOpen((value) => !value), []);
+
+  return (
+    <div className="min-w-0">
+      <button
+        type="button"
+        className={`flex min-h-8 w-full items-center gap-1.5 rounded-control px-1.5 py-0.5 text-left squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${headingClassName}`}
+        aria-expanded={open}
+        aria-controls={panelId}
+        id={headingId}
+        onClick={toggle}
+      >
+        <span
+          aria-hidden
+          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center text-caption text-ink-2 transition-transform duration-150 ${open ? 'rotate-0' : '-rotate-90'}`}
+        >
+          ▼
+        </span>
+        <span className="min-w-0 flex-1">{label}</span>
+      </button>
+      {open ? (
+        <div id={panelId} role="region" aria-labelledby={headingId}>
+          {children}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 export function UnifiedMapLegend({
   topics,
@@ -30,6 +73,51 @@ export function UnifiedMapLegend({
   const hasRows = topics.some((topic) => topic.types.some((type) => type.rows.length > 0));
   if (!hasRows && !extraControls && !notes) return null;
 
+  const renderRow = useCallback(
+    (row: UnifiedMapLegendRow & { selectionKind?: 'checkbox' | 'radio' }) => {
+      const hasIcon = mapLegendGlyphForRow(row.id) != null;
+      return (
+        <LegendControl
+          key={row.id}
+          kind={row.selectionKind ?? 'checkbox'}
+          checked={row.checked}
+          loading={row.loading}
+          swatch={hasIcon ? undefined : row.swatch}
+          rowId={hasIcon ? row.id : undefined}
+          label={row.label}
+          count={row.count}
+          ariaLabel={`${row.checked ? 'Hide' : 'Show'} ${row.label}`}
+          onSelect={() => onToggle(row.id)}
+        />
+      );
+    },
+    [onToggle],
+  );
+
+  const topicSections = useMemo(
+    () =>
+      topics.map((topic, topicIndex) => (
+        <LegendDisclosure
+          key={topic.id}
+          id={`topic-${topic.id}`}
+          headingClassName={`text-caption font-bold uppercase text-ink-3${topicIndex > 0 ? ' pt-1' : ''}`}
+          label={topic.label}
+        >
+          {topic.types.map((type) => (
+            <LegendDisclosure
+              key={`${topic.id}-${type.id}`}
+              id={`type-${topic.id}-${type.id}`}
+              headingClassName="text-caption font-bold text-ink-2"
+              label={type.label}
+            >
+              {type.rows.map((row) => renderRow(row))}
+            </LegendDisclosure>
+          ))}
+        </LegendDisclosure>
+      )),
+    [topics, renderRow],
+  );
+
   return (
     <MapLegendShell
       open={open}
@@ -43,38 +131,7 @@ export function UnifiedMapLegend({
         ) : null
       }
     >
-      <div className="flex flex-col">
-        {topics.map((topic, topicIndex) => (
-          <div key={topic.id}>
-            <p
-              className={`px-2 pb-1 text-caption font-bold uppercase text-ink-3${topicIndex > 0 ? ' pt-2' : ''}`}
-            >
-              {topic.label}
-            </p>
-            {topic.types.map((type) => (
-              <div key={`${topic.id}-${type.id}`}>
-                <p className="px-2 pb-0.5 pt-1 text-caption font-bold text-ink-2">{type.label}</p>
-                {type.rows.map((row) => {
-                  const hasIcon = mapLegendGlyphForRow(row.id) != null;
-                  return (
-                    <LegendControl
-                      key={row.id}
-                      checked={row.checked}
-                      loading={row.loading}
-                      swatch={hasIcon ? undefined : row.swatch}
-                      rowId={hasIcon ? row.id : undefined}
-                      label={row.label}
-                      count={row.count}
-                      ariaLabel={`${row.checked ? 'Hide' : 'Show'} ${row.label}`}
-                      onSelect={() => onToggle(row.id)}
-                    />
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
+      <div className="flex flex-col gap-0.5">{topicSections}</div>
     </MapLegendShell>
   );
 }

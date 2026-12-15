@@ -72,6 +72,10 @@ import {
   unifiedDynamicCommunityLegendIds,
   UNIFIED_MAP_LEGEND_ID,
 } from '@/lib/maps/unified-map-legend';
+import {
+  loadUnifiedLegendTotalCounts,
+  type UnifiedLegendTotalCounts,
+} from '@/lib/maps/unified-map-legend-totals';
 import { loadMapLegendCheckedIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
 import { readMapLayersOverride } from '@/lib/maps/map-layers-url';
 import { trackMapLayerToggle } from '@/lib/maps/track-map-layer-toggle';
@@ -109,8 +113,12 @@ export function UnifiedMapScreen({
 
   const [checkedIds, setCheckedIds] = useState<Set<string>>(() => defaultUnifiedCheckedIds());
   const [storageReady, setStorageReady] = useState(false);
-  const [bcCounts, setBcCounts] = useState<Record<string, number>>({});
-  const [fishCounts, setFishCounts] = useState<Record<string, number>>({});
+  const [legendTotals, setLegendTotals] = useState<UnifiedLegendTotalCounts>({
+    backcountry: {},
+    fishing: {},
+    weather: {},
+    community: {},
+  });
   const [zoom, setZoom] = useState(6.5);
   const [hint, setHint] = useState<'touch' | 'mouse' | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -164,25 +172,52 @@ export function UnifiedMapScreen({
     () =>
       buildUnifiedMapLegendTopics({
         checked: checkedIds,
-        backcountryCounts: bcCounts,
+        backcountryCounts: legendTotals.backcountry,
         backcountryEnabled: derived.backcountryEnabled,
-        fishingCounts: fishCounts,
+        fishingCounts: legendTotals.fishing,
         weatherObjects,
         weatherControls: derived.weatherControls,
         weatherLoading: loadingLayers,
         communityObjects,
         communityFilters: derived.communityFilters,
+        weatherTotalCounts: legendTotals.weather,
+        communityTotalCounts: legendTotals.community,
       }),
     [
       checkedIds,
-      bcCounts,
+      legendTotals,
       derived,
-      fishCounts,
       weatherObjects,
       loadingLayers,
       communityObjects,
     ],
   );
+
+  const fishingPlaceCounts = useMemo(
+    () => ({
+      river: places.filter((row) => row.kind === 'River').length,
+      lake: places.filter((row) => row.kind === 'Lake').length,
+      stocking: places.filter((row) => row.kind === 'Stocking').length,
+      parking: parking.length,
+      putIns: putIns.length,
+    }),
+    [places, parking, putIns],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadUnifiedLegendTotalCounts({
+      origin: window.location.origin,
+      weatherObjects,
+      communityObjects,
+      placeCounts: fishingPlaceCounts,
+    }).then((totals) => {
+      if (!cancelled) setLegendTotals(totals);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [weatherObjects, communityObjects, fishingPlaceCounts]);
 
   const searchParams = useSearchParams();
   const hydratedRef = useRef(false);
@@ -250,7 +285,6 @@ export function UnifiedMapScreen({
     if (!map || !ready) return;
     syncBackcountryMapLayer(map, true, window.location.origin, {
       legendEnabled: derived.backcountryEnabled,
-      onLegendCounts: setBcCounts,
     });
   }, [map, ready, derived.backcountryEnabled, lookEpoch]);
 
@@ -262,7 +296,6 @@ export function UnifiedMapScreen({
       parking,
       putIns,
       legendEnabled: derived.fishingEnabled,
-      onLegendCounts: setFishCounts,
     });
   }, [map, ready, derived.fishingEnabled, lookEpoch, places, parking, putIns]);
 
@@ -355,7 +388,7 @@ export function UnifiedMapScreen({
       }
     }, 400);
     return () => window.clearTimeout(timer);
-  }, [map, ready, bcCounts, fishCounts, putIns]);
+  }, [map, ready, putIns]);
 
   useEffect(() => () => {
     if (hintTimer.current) clearTimeout(hintTimer.current);
