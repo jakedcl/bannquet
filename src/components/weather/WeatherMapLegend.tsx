@@ -35,6 +35,7 @@ function ControlRow({
       checked={checked}
       loading={row?.loading}
       swatch={row?.swatch}
+      rowId={row?.id}
       label={label ?? row?.label}
       count={row?.count}
       indent={indent}

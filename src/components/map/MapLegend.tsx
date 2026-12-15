@@ -43,6 +43,7 @@ function LegendRows({
             checked={row.checked}
             loading={row.loading}
             swatch={row.swatch}
+            rowId={row.id}
             label={row.label}
             count={row.count}
             onSelect={() => onToggle(row.id)}

@@ -368,8 +368,8 @@ export function CommunityScreen({
   const controls = mapFailed ? null : (
     <>
       <MapZoomControls map={map} />
-      <MapLayersButton open={layersOpen} onOpenChange={setLayersOpen} />
       <MapThreeDButton on={threeD} onToggle={() => changeThreeD(!threeD)} />
+      <MapLayersButton open={layersOpen} onOpenChange={setLayersOpen} />
     </>
   );
 
