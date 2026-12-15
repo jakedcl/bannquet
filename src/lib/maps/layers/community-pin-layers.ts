@@ -1,12 +1,9 @@
 import type { Map as MlMap, GeoJSONSource } from 'maplibre-gl';
 import { communityPinClusterGeoJson } from '@/lib/maps/objects/community';
-import { mapPinCircleLayout, mapPinHitCirclePaint } from '@/lib/maps/map-pin-style';
-import { COMMUNITY_PIN_KIND_ICON } from '@/lib/maps/map-pin-glyphs';
-import { mapPinSymbolLayout, mapPinSymbolPaint } from '@/lib/maps/map-pin-symbol';
+import { mapPinCircleLayout, mapPinCirclePaint, mapPinHitCirclePaint } from '@/lib/maps/map-pin-style';
 import type { MapItem } from '@/lib/maps/map-explore';
 
 export const COMMUNITY_PINS = 'explore-pins';
-/** Kept for overlay stack ordering (`explore-pin-dot` was the GPU pin layer id). */
 export const PIN_HIT = 'explore-pin-hit';
 export const PIN_DOT = 'explore-pin-dot';
 
@@ -31,14 +28,18 @@ export function addCommunityPinLayers(map: MlMap): void {
     type: 'circle',
     source: COMMUNITY_PINS,
     layout,
-    paint: mapPinHitCirclePaint(),
+    paint: mapPinHitCirclePaint(5),
   });
   map.addLayer({
     id: PIN_DOT,
-    type: 'symbol',
+    type: 'circle',
     source: COMMUNITY_PINS,
-    layout: mapPinSymbolLayout(COMMUNITY_PIN_KIND_ICON, 'sortKey', PIN_ACTIVE),
-    paint: mapPinSymbolPaint({ color: ['coalesce', ['get', 'color'], '#1a1a1a'] }),
+    layout,
+    paint: mapPinCirclePaint({
+      color: ['coalesce', ['get', 'color'], '#1a1a1a'],
+      sizeAtFullZoom: 5,
+      active: PIN_ACTIVE,
+    }),
   });
 }
 

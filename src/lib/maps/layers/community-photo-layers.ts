@@ -1,7 +1,9 @@
 import type { Map as MlMap } from 'maplibre-gl';
-import { mapPinCircleLayout, mapPinHitCirclePaint } from '@/lib/maps/map-pin-style';
-import { mapPinImageId } from '@/lib/maps/map-pin-glyphs';
-import { mapPinSymbolLayout, mapPinSymbolPaint } from '@/lib/maps/map-pin-symbol';
+import {
+  mapPinCircleLayout,
+  mapPinCirclePaint,
+  mapPinHitCirclePaint,
+} from '@/lib/maps/map-pin-style';
 import { thumbSrc, type MapItem } from '@/lib/maps/map-explore';
 
 export const COMMUNITY_PHOTOS = 'explore-photos';
@@ -44,9 +46,13 @@ export function addCommunityPhotoLayers(map: MlMap): void {
   });
   map.addLayer({
     id: PHOTO_DOT,
-    type: 'symbol',
+    type: 'circle',
     source: COMMUNITY_PHOTOS,
-    layout: mapPinSymbolLayout(mapPinImageId('photo'), 'sortKey', PHOTO_ACTIVE),
-    paint: mapPinSymbolPaint({ color: ['coalesce', ['get', 'color'], '#3d4f5f'] }),
+    layout,
+    paint: mapPinCirclePaint({
+      color: ['coalesce', ['get', 'color'], '#3d4f5f'],
+      sizeAtFullZoom: 4.5,
+      active: PHOTO_ACTIVE,
+    }),
   });
 }

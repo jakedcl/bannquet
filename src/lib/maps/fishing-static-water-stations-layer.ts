@@ -1,6 +1,9 @@
-import { mapPinCircleLayout, mapPinHitCirclePaint } from '@/lib/maps/map-pin-style';
-import { fishingGisKindGlyph, mapPinImageId } from '@/lib/maps/map-pin-glyphs';
-import { mapPinSymbolLayout, mapPinSymbolPaint } from '@/lib/maps/map-pin-symbol';
+import {
+  mapPinCircleLayout,
+  mapPinHitCirclePaint,
+  mapPinRadiusFromKindMatch,
+  MAP_PIN_HALO_COLOR,
+} from '@/lib/maps/map-pin-style';
 import type { FilterSpecification, GeoJSONSource, Map as MlMap } from 'maplibre-gl';
 import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
@@ -79,24 +82,21 @@ function addStaticKindLayers(map: MlMap, kind: StaticStationKind, before: string
     );
   }
   if (!map.getLayer(ids.layer)) {
-    const glyph = fishingGisKindGlyph(kind);
-    const ring = paint.ring === true;
+    const radius = paint.radius ?? 4.5;
     map.addLayer(
       {
         id: ids.layer,
-        type: 'symbol',
+        type: 'circle',
         source: FISHING_STATIC_STATIONS_SOURCE,
         filter: kindFilter(kind),
         minzoom: FISHING_POINT_MIN_ZOOM,
-        layout: mapPinSymbolLayout(mapPinImageId(glyph), 'sortKey'),
-        paint: ring
-          ? {
-              'icon-color': '#ffffff',
-              'icon-halo-color': paint.color,
-              'icon-halo-width': 2.5,
-              'icon-opacity': 1,
-            }
-          : mapPinSymbolPaint({ color: paint.color }),
+        layout: mapPinCircleLayout('sortKey'),
+        paint: {
+          'circle-color': paint.ring ? '#ffffff' : paint.color,
+          'circle-radius': mapPinRadiusFromKindMatch(['match', ['get', 'kind'], kind, radius, radius]),
+          'circle-stroke-width': 1,
+          'circle-stroke-color': MAP_PIN_HALO_COLOR,
+        },
       },
       before,
     );

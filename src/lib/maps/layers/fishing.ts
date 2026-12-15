@@ -1,13 +1,10 @@
-import { mapPinCircleLayout, mapPinHitCirclePaint } from '@/lib/maps/map-pin-style';
 import {
-  FISHING_GIS_POINT_ICON,
-  fishingGisPointIconColor,
-  fishingGisPointIconHaloColor,
-  fishingGisPointIconHaloWidth,
-  freshwaterPlaceGlyph,
-  mapPinImageId,
-} from '@/lib/maps/map-pin-glyphs';
-import { mapPinSymbolLayout, mapPinSymbolPaint } from '@/lib/maps/map-pin-symbol';
+  MAP_PIN_HALO_COLOR,
+  mapPinCircleLayout,
+  mapPinCirclePaint,
+  mapPinHitCirclePaint,
+  mapPinRadiusFromKindMatch,
+} from '@/lib/maps/map-pin-style';
 import {
   type GeoJSONSource,
   type Map as MlMap,
@@ -129,10 +126,14 @@ function ensureCommunityPutInLayer(map: MlMap, before: string | undefined, putIn
   if (!map.getLayer(FISHING_COMMUNITY_PUTIN_LAYER)) {
     map.addLayer({
       id: FISHING_COMMUNITY_PUTIN_LAYER,
-      type: 'symbol',
+      type: 'circle',
       source: FISHING_COMMUNITY_PUTIN_SOURCE,
-      layout: mapPinSymbolLayout(mapPinImageId('put_in'), 'sortKey'),
-      paint: mapPinSymbolPaint({ color: FISHING_KIND_PAINT.boat_launch.color }),
+      layout: mapPinCircleLayout('sortKey'),
+      paint: mapPinCirclePaint({
+        color: FISHING_KIND_PAINT.boat_launch.color,
+        sizeAtFullZoom: FISHING_KIND_PAINT.boat_launch.radius ?? 5,
+        strokeColor: MAP_PIN_HALO_COLOR,
+      }),
     }, before);
   }
 }
@@ -289,17 +290,37 @@ function ensureGisLayers(map: MlMap): void {
     }, before);
   }
   if (!map.getLayer(FISHING_GIS_POINTS)) {
+    const colorExpr: unknown[] = ['match', ['get', 'kind']];
+    const radiusExpr: unknown[] = ['match', ['get', 'kind']];
+    for (const kind of FISHING_GIS_POINT_KINDS) {
+      const paint = FISHING_KIND_PAINT[kind];
+      colorExpr.push(kind, paint.ring ? '#ffffff' : paint.color);
+      radiusExpr.push(kind, paint.radius ?? 4.5);
+    }
+    colorExpr.push(FISHING_KIND_PAINT.boat_launch.color);
+    radiusExpr.push(4.5);
     map.addLayer({
       id: FISHING_GIS_POINTS,
-      type: 'symbol',
+      type: 'circle',
       source: FISHING_GIS_POINTS_SOURCE,
       minzoom: FISHING_POINT_MIN_ZOOM,
-      layout: mapPinSymbolLayout(FISHING_GIS_POINT_ICON, 'sortKey'),
+      layout: mapPinCircleLayout('sortKey'),
       paint: {
-        'icon-color': fishingGisPointIconColor(),
-        'icon-halo-color': fishingGisPointIconHaloColor(),
-        'icon-halo-width': fishingGisPointIconHaloWidth(),
-        'icon-opacity': 1,
+        'circle-color': colorExpr as never,
+        'circle-radius': mapPinRadiusFromKindMatch(radiusExpr as never),
+        'circle-stroke-width': [
+          'case',
+          ['==', ['get', 'kind'], 'stocking_planned'],
+          2.5,
+          1,
+        ],
+        'circle-stroke-color': [
+          'match',
+          ['get', 'kind'],
+          'stocking_planned', FISHING_KIND_PAINT.stocking_planned.color,
+          'fish_consumption_advisory', FISHING_KIND_PAINT.fish_consumption_advisory.color,
+          MAP_PIN_HALO_COLOR,
+        ] as never,
       },
     }, before);
   }
@@ -567,10 +588,14 @@ export function addFishingMapLayer(
     if (!map.getLayer(id)) {
       map.addLayer({
         id,
-        type: 'symbol',
+        type: 'circle',
         source: src,
-        layout: mapPinSymbolLayout(mapPinImageId(freshwaterPlaceGlyph(layer.id)), 'sortKey'),
-        paint: mapPinSymbolPaint({ color: WATER_PIN_COLOR[layer.id] }),
+        layout: mapPinCircleLayout('sortKey'),
+        paint: mapPinCirclePaint({
+          color: WATER_PIN_COLOR[layer.id],
+          sizeAtFullZoom: layer.radius,
+          strokeColor: MAP_PIN_HALO_COLOR,
+        }),
       }, before);
     } else {
       map.moveLayer(id, before);
@@ -582,11 +607,15 @@ export function addFishingMapLayer(
     if (!map.getLayer(FISHING_PARKING_LAYER)) {
       map.addLayer({
         id: FISHING_PARKING_LAYER,
-        type: 'symbol',
+        type: 'circle',
         source: FISHING_PARKING_SOURCE,
         minzoom: FISHING_POINT_MIN_ZOOM,
-        layout: mapPinSymbolLayout(mapPinImageId('parking'), 'sortKey'),
-        paint: mapPinSymbolPaint({ color: WATER_PIN_COLOR.parking }),
+        layout: mapPinCircleLayout('sortKey'),
+        paint: mapPinCirclePaint({
+          color: WATER_PIN_COLOR.parking,
+          sizeAtFullZoom: 4,
+          strokeColor: MAP_PIN_HALO_COLOR,
+        }),
       }, before);
     }
   }

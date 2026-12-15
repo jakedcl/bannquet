@@ -94,15 +94,7 @@ export function communityMapObjectsFromGeoJson(
 
 /** Pin dots for MapLibre (photos without thumbs use community-photo-layers; thumbnails are DOM markers). */
 export function communityPinClusterGeoJson(
-  items: Array<{
-    id: string;
-    lng: number;
-    lat: number;
-    color: string;
-    plottable: boolean;
-    kind: string;
-    category?: string;
-  }>,
+  items: Array<{ id: string; lng: number; lat: number; color: string; plottable: boolean; kind: string }>,
 ): GeoJSON.FeatureCollection {
   return {
     type: 'FeatureCollection',
@@ -112,12 +104,7 @@ export function communityPinClusterGeoJson(
         type: 'Feature',
         id: item.id,
         geometry: { type: 'Point', coordinates: [item.lng, item.lat] },
-        properties: {
-          id: item.id,
-          color: item.color,
-          pinKind: item.category ?? 'other',
-          sortKey: 50,
-        },
+        properties: { id: item.id, color: item.color, sortKey: 50 },
       })),
   };
 }
