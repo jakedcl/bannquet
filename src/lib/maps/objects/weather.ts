@@ -1,5 +1,6 @@
 import geometryJson from '../../../../config/mountain-weather/avalanche-map-layer-geometry.json';
-import { allMountainPlaces, findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
+import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
+import { loadPeaksGeoJson } from '@/lib/maps/static-map-features';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import avgPointsJson from '../../../../config/mountain-weather/avalanche-avg-points.json';
 import { stationDirectory, type StationEntry } from '@/lib/mountain-weather/station-directory';
@@ -68,19 +69,24 @@ function lonLatRings(geometry: { type: string; coordinates: unknown }): [number,
 }
 
 function placeObjects(): MapObject[] {
-  return allMountainPlaces().map((place) => ({
-    id: place.id,
-    type: 'weather-place',
-    name: place.name,
-    locationKind: 'point',
-    geometry: pointGeometry(place.lng, place.lat),
-    parentPlaceId: place.id,
-    source: 'places',
-    link: mountainWeatherPath(place.state, place.sectionId, place.id),
-    status: place.isBase ? 'Base' : 'Summit',
-    linkOnly: false,
-    updatedAt: null,
-  }));
+  return loadPeaksGeoJson().features.map((feature) => {
+    const props = feature.properties;
+    const [lng, lat] = feature.geometry.coordinates;
+    const catalog = findMountainPlaceCatalogEntry(props.id);
+    return {
+      id: props.id,
+      type: 'weather-place',
+      name: props.name,
+      locationKind: 'point',
+      geometry: pointGeometry(lng, lat),
+      parentPlaceId: props.hasForecast ? props.id : null,
+      source: 'places',
+      link: props.href,
+      status: catalog?.isBase ? 'Base' : props.hasForecast ? 'Summit' : 'Peak',
+      linkOnly: false,
+      updatedAt: null,
+    };
+  });
 }
 
 function stationObjects(): MapObject[] {

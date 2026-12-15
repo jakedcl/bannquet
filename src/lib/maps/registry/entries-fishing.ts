@@ -52,7 +52,7 @@ const FISHING_ROWS: {
   order: number;
 }[] = [
   { id: 'conditions', label: 'Conditions now', swatchEntryId: 'river', defaultOn: true, order: 0 },
-  { id: 'access', label: 'Get on the water', swatchEntryId: 'fishing_access', defaultOn: true, order: 1 },
+  { id: 'access', label: 'Get on the water', swatchEntryId: 'boat_launch', defaultOn: true, order: 1 },
   { id: 'trout', label: 'Trout water', swatchEntryId: 'trout_stream', defaultOn: false, order: 2 },
   { id: 'stocked', label: 'Stocked', swatchEntryId: 'stocked_water', defaultOn: false, order: 3 },
   { id: 'rules', label: 'Rules', swatchEntryId: 'special_regulation', defaultOn: false, order: 4 },
@@ -78,17 +78,7 @@ const FISHING_CATALOG: {
   { id: 'river', label: 'River gauge', color: WATER_PIN_COLOR.River, row: 'conditions', variant: 'line', data: { kind: 'fishing-place', placeKind: 'River' } },
   { id: 'lake', label: 'Lake', color: WATER_PIN_COLOR.Lake, row: 'lakes', data: { kind: 'fishing-place', placeKind: 'Lake' } },
   { id: 'depth', label: 'Lake & coastal depth', color: DEPTH_LEGEND_COLOR, row: 'conditions', variant: 'depth', data: { kind: 'fishing-depth' } },
-  { id: 'fishing_access', label: 'Fishing / boat access', color: FISHING_ACCESS_COLOR, row: 'access', data: { kind: 'fishing-gis', entryId: 'fishing_access' } },
-  { id: 'boat_launch', label: 'Boat launch', color: BOAT_LAUNCH_COLOR, row: 'access', data: { kind: 'fishing-gis', entryId: 'boat_launch' } },
   { id: 'fishing_pier', label: 'Fishing pier', color: FISHING_PIER_COLOR, row: 'access', data: { kind: 'fishing-gis', entryId: 'fishing_pier' } },
-  {
-    id: 'parking',
-    label: 'Fishing parking',
-    color: WATER_PIN_COLOR.parking,
-    row: 'access',
-    data: { kind: 'fishing-parking' },
-    p4: 'Same saved id on both maps; DEC/board fishing parking vs backcountry trailhead parking until phase 4.',
-  },
   { id: 'community_put_in', label: 'Crew put-in', color: BOAT_LAUNCH_COLOR, row: 'access', data: { kind: 'fishing-community-put-in' } },
   { id: 'family_fishing', label: 'Family-friendly fishing', color: FAMILY_FISHING_COLOR, row: 'access', data: { kind: 'fishing-gis', entryId: 'family_fishing' } },
   { id: 'fishing_facility', label: 'Fish & wildlife facility', color: FACILITY_COLOR, row: 'access', data: { kind: 'fishing-gis', entryId: 'fishing_facility' } },
@@ -145,8 +135,6 @@ export const FISHING_REGISTRY_ROWS: MapLayerRegistryEntry[] = FISHING_ROWS.map((
   fishing: { role: 'row', swatchEntryId: row.swatchEntryId },
 }));
 
-const PARKING_SITE_COLOR = '#4a4a6a';
-
 export const FISHING_REGISTRY_CATALOG: MapLayerRegistryEntry[] = FISHING_CATALOG.map((entry) => {
   const base: MapLayerRegistryEntry = {
     id: entry.id,
@@ -164,34 +152,14 @@ export const FISHING_REGISTRY_CATALOG: MapLayerRegistryEntry[] = FISHING_CATALOG
     popup: 'fishingGisPopupModel',
     countSource: { kind: 'none' },
     minZoom: Z,
-    p4DedupeNote: entry.p4,
     fishing: {
       role: 'catalog',
       rowId: entry.row,
-      catalogLabel: entry.id === 'parking' ? entry.label : undefined,
       variant: entry.variant,
       color: entry.color,
     },
   };
-  if (entry.id !== 'parking') return base;
-  return {
-    ...base,
-    group: 'Land',
-    label: 'Parking',
-    maps: {
-      fishing: base.maps.fishing!,
-      backcountry: { defaultOn: true, more: false, legendOrder: 7 },
-    },
-    dataSource: { kind: 'backcountry-official' },
-    pinStyle: { kind: 'shared-map-pin' },
-    popup: 'backcountryPopupModel',
-    countSource: { kind: 'backcountry-legend-count', field: 'parking' },
-    backcountry: {
-      uiGroup: 'sites',
-      variant: 'dot',
-      color: PARKING_SITE_COLOR,
-    },
-  };
+  return base;
 });
 
 export const FISHING_REGISTRY_ENTRIES: MapLayerRegistryEntry[] = [

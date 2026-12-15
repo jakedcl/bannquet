@@ -10,6 +10,8 @@ import type { Map as MlMap } from 'maplibre-gl';
 import { FISHING_GIS_KINDS, type FishingGisKind } from '@/lib/fishing/fishing-gis-types';
 import {
   FISHING_GIS_POINT_KINDS,
+  FISHING_GIS_POINTS_HIT_LAYER,
+  FISHING_GIS_POINTS_LAYER,
   FISHING_LEGEND_ROWS,
   FISHING_PARKING_LAYER,
   FISHING_COMMUNITY_PUTIN_LAYER,
@@ -19,6 +21,7 @@ import {
   gisLayerId,
   layerId,
 } from './fishing-meta';
+import { fishingStaticStationLayerIdsForKind } from '@/lib/maps/fishing-static-water-stations-layer';
 
 const DEPTH_LAYERS = [DEPTH_NOAA_LAYER, DEPTH_NH_LINES_LAYER, DEPTH_NH_FILLS_LAYER, DEPTH_VT_POINTS, DEPTH_VT_LABELS];
 
@@ -45,8 +48,7 @@ const GIS_KIND_BY_LEGEND: Record<string, string | string[]> = {
   lake_cold: 'lake_guide',
   lake_warm: 'lake_guide',
   lake_mixed: 'lake_guide',
-  fishing_access: 'fishing_access',
-  boat_launch: 'boat_launch',
+  boat_launch: ['boat_launch', 'fishing_access'],
   fishing_pier: 'fishing_pier',
   family_fishing: 'family_fishing',
   fishing_facility: 'fishing_facility',
@@ -76,6 +78,9 @@ export function fishingLegendLayerIds(entryId: string): string[] {
   if (entryId === 'depth') return DEPTH_LAYERS;
   if (entryId === 'parking') return [FISHING_PARKING_LAYER];
   if (entryId === 'community_put_in') return [FISHING_COMMUNITY_PUTIN_LAYER];
+  if (entryId === 'tide_station') return fishingStaticStationLayerIdsForKind('tide_station');
+  if (entryId === 'harbor_met') return fishingStaticStationLayerIdsForKind('harbor_met');
+  if (entryId === 'harbor_water_level') return fishingStaticStationLayerIdsForKind('harbor_water_level');
   const kinds = GIS_KIND_BY_LEGEND[entryId];
   if (!kinds) return [];
   const list = Array.isArray(kinds) ? kinds : [kinds];
@@ -166,10 +171,7 @@ export function applyFishingLegendVisibility(map: MlMap, enabled: ReadonlySet<Ma
     }
   }
   const pointOn = fishingVisiblePointKinds(enabled).length > 0;
-  for (const lid of [
-    'bannquet-fishing-gis-points',
-    'bannquet-fishing-gis-points-hit',
-  ]) {
+  for (const lid of [FISHING_GIS_POINTS_LAYER, FISHING_GIS_POINTS_HIT_LAYER]) {
     if (map.getLayer(lid)) {
       map.setLayoutProperty(lid, 'visibility', pointOn ? 'visible' : 'none');
     }

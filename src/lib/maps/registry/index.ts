@@ -2,17 +2,25 @@ import type { MapTypeId } from '@/lib/maps/map-types';
 import { BACKCOUNTRY_REGISTRY_ENTRIES } from '@/lib/maps/registry/entries-backcountry';
 import { COMMUNITY_REGISTRY_ENTRIES } from '@/lib/maps/registry/entries-community';
 import { FISHING_REGISTRY_ENTRIES } from '@/lib/maps/registry/entries-fishing';
+import { SHARED_MAP_REGISTRY_ENTRIES } from '@/lib/maps/registry/entries-shared';
 import { WEATHER_REGISTRY_ENTRIES } from '@/lib/maps/registry/entries-weather';
 import { MAP_LAYER_GROUPS, type MapLayerRegistryEntry } from '@/lib/maps/registry/types';
 
 export type { MapLayerGroup, MapLayerRegistryEntry } from '@/lib/maps/registry/types';
 export { MAP_LAYER_GROUPS };
 
+const SHARED_IDS = new Set(SHARED_MAP_REGISTRY_ENTRIES.map((entry) => entry.id));
+
+function withoutSharedIds(entries: readonly MapLayerRegistryEntry[]): MapLayerRegistryEntry[] {
+  return entries.filter((entry) => !SHARED_IDS.has(entry.id));
+}
+
 export const MAP_LAYER_REGISTRY: readonly MapLayerRegistryEntry[] = [
   ...BACKCOUNTRY_REGISTRY_ENTRIES,
-  ...FISHING_REGISTRY_ENTRIES,
+  ...withoutSharedIds(FISHING_REGISTRY_ENTRIES),
   ...WEATHER_REGISTRY_ENTRIES,
   ...COMMUNITY_REGISTRY_ENTRIES,
+  ...SHARED_MAP_REGISTRY_ENTRIES,
 ];
 
 const BY_ID = new Map(MAP_LAYER_REGISTRY.map((entry) => [entry.id, entry]));

@@ -1,9 +1,13 @@
 import { FISHING_REGISTRY_ENTRIES } from '@/lib/maps/registry/entries-fishing';
+import { SHARED_MAP_REGISTRY_ENTRIES } from '@/lib/maps/registry/entries-shared';
 
 function fishingRegistryRows() {
-  return FISHING_REGISTRY_ENTRIES.filter((entry) => entry.maps.fishing != null).sort(
-    (a, b) => a.maps.fishing!.legendOrder - b.maps.fishing!.legendOrder,
+  const local = FISHING_REGISTRY_ENTRIES.filter((entry) => entry.maps.fishing != null);
+  const ids = new Set(local.map((entry) => entry.id));
+  const shared = SHARED_MAP_REGISTRY_ENTRIES.filter(
+    (entry) => entry.maps.fishing != null && !ids.has(entry.id),
   );
+  return [...local, ...shared].sort((a, b) => a.maps.fishing!.legendOrder - b.maps.fishing!.legendOrder);
 }
 
 export type FishingLegendRowId =

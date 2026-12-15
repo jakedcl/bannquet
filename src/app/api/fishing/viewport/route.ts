@@ -8,7 +8,7 @@ import {
   degradedFishingLoad,
   getFishingSource,
 } from '@/lib/fishing/fishing-source-registry';
-import { fishingSourcesForBbox } from '@/lib/fishing/fishing-source-routing';
+import { fishingMapViewportSourcesForBbox } from '@/lib/fishing/fishing-map-viewport-sources';
 import type { FishingGisLoadResult, FishingGisSourceId } from '@/lib/fishing/fishing-gis-types';
 import { enrichFishingGisLoad } from '@/lib/fishing/fishing-gis-enrich';
 
@@ -54,7 +54,7 @@ export async function GET(request: Request) {
     return Response.json({ error: 'invalid zoom' }, { status: 400 });
   }
 
-  const sources = fishingSourcesForBbox(bbox);
+  const sources = fishingMapViewportSourcesForBbox(bbox);
   const loaded = await Promise.all(sources.map((id) => loadFishingSource(id, bbox, zoom)));
   const merged = await enrichFishingGisLoad(mergeFishingGisLoads(loaded));
 
