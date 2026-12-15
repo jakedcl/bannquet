@@ -24,6 +24,22 @@ test('dedupeMapPopupHits keeps order and drops duplicates', () => {
   assert.equal(out[1]!.feature.id, '2');
 });
 
+test('dedupeMapPopupHits merges visible and hit layers for the same feature', () => {
+  const props = { kind: 'forecast', name: 'Stowe', href: '/forecast' };
+  const out = dedupeMapPopupHits([
+    {
+      layerId: 'wm-point-hit',
+      feature: { id: 'forecast:stowe', properties: props, layer: { id: 'wm-point-hit' } },
+    },
+    {
+      layerId: 'wm-point',
+      feature: { id: 'forecast:stowe', properties: props, layer: { id: 'wm-point' } },
+    },
+  ]);
+  assert.equal(out.length, 1);
+  assert.equal(out[0]!.layerId, 'wm-point-hit');
+});
+
 test('overlapping click stack yields one popup model list', () => {
   const models = dedupeMapPopupHits([hit('a', 'pin'), hit('b', 'pin')]).map((row) => ({
     title: String(row.feature.properties?.name ?? 'x'),
