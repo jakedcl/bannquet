@@ -4,6 +4,7 @@ import { buildCommunityMapLegendRows } from '@/lib/maps/community-map-legend';
 import { buildFishingMapLegendRows } from '@/lib/maps/fishing-map-legend';
 import { BACKCOUNTRY_LEGEND_ENTRIES } from '@/lib/maps/layers/backcountry-meta';
 import { defaultFishingMapLegendRows } from '@/lib/maps/fishing-map-legend';
+import { FISHING_LEGEND_ROWS } from '@/lib/maps/layers/fishing-meta';
 import type { MapLegendRowBase, MapLegendGroupSpec } from '@/lib/maps/map-legend';
 import { MAP_LAYER_GROUPS } from '@/lib/maps/registry';
 import { mapLayerRegistryEntry } from '@/lib/maps/registry';
@@ -44,6 +45,12 @@ type UnifiedRowSource = {
 
 function registryGroup(id: string, fallback?: string): string | undefined {
   return mapLayerRegistryEntry(id)?.group ?? fallback;
+}
+
+function fishingLegendRowGroup(rowId: string): string {
+  const row = FISHING_LEGEND_ROWS.find((candidate) => candidate.id === rowId);
+  const registryId = row?.swatchEntryId ?? rowId;
+  return registryGroup(registryId, registryGroup(rowId, 'Fish')) ?? 'Fish';
 }
 
 function weatherFlatRows(
@@ -145,7 +152,7 @@ export function buildUnifiedMapLegendRows(input: {
   );
   const fishingRows = buildFishingMapLegendRows(input.fishingCounts, input.fishingEnabled).map((row) => ({
     ...row,
-    group: registryGroup(row.id, 'Fish'),
+    group: fishingLegendRowGroup(row.id),
   }));
   const weatherRows = weatherFlatRows(input.weatherObjects, input.weatherControls, input.weatherLoading);
   const communityRows = buildCommunityMapLegendRows(input.communityObjects, input.communityFilters).map((row) => ({

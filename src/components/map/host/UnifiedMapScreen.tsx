@@ -452,13 +452,13 @@ export function UnifiedMapScreen({
   const loadErrors = [...layerErrors.entries()].filter(([id]) => weatherEnabled.has(id)).map(([id, msg]) => `${id}: ${msg}`);
 
   const sidebar = (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain">
-      <MapPresetBar />
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto overscroll-contain">
+      <MapPresetBar compact />
       <MapProfileHubSearch
         slice={null}
         groups={MAP_HUB_SEARCH_GROUPS}
         filterItem={searchFilter}
-        placeholder="Search places, waters, trails, pins…"
+        placeholder="Search the map…"
         label="Search the map"
         emptyStateHint="Search mountains, stations, fishing waters, trails, and crew content."
         onFlyTo={flyToHubItem}
@@ -507,7 +507,7 @@ export function UnifiedMapScreen({
       {isDesktop ? (
         <aside
           aria-label="Map search and presets"
-          className="map-sidebar flex h-full shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3"
+          className="map-sidebar flex h-full shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-1.5 py-3"
         >
           {sidebar}
         </aside>

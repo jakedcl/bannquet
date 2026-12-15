@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import {
-  flattenMapLegendRows,
+  groupMapLegendRows,
   type MapLegendGroupSpec,
   type MapLegendRowBase,
   type MapLegendSwatch,
@@ -67,8 +67,10 @@ export function MapLegend({
   ariaLabel = 'Map legend',
 }: MapLegendProps) {
   const { main, more } = splitLegendRowsByMore(rows);
-  const flatMain = groups?.length ? flattenMapLegendRows(main, groups) : main;
-  if (flatMain.length === 0 && more.length === 0 && !extraControls && !notes) return null;
+  const mainSections = groups?.length ? groupMapLegendRows(main, groups) : null;
+  const flatMain = mainSections ? null : main;
+  const hasMain = mainSections ? mainSections.some((section) => section.rows.length > 0) : (flatMain?.length ?? 0) > 0;
+  if (!hasMain && more.length === 0 && !extraControls && !notes) return null;
 
   return (
     <MapLegendShell
@@ -83,7 +85,24 @@ export function MapLegend({
         ) : null
       }
     >
-      {flatMain.length > 0 ? (
+      {mainSections ? (
+        <div className="flex flex-col">
+          {mainSections.map((section, sectionIndex) =>
+            section.rows.length === 0 ? null : (
+              <div key={section.id}>
+                {section.label ? (
+                  <p
+                    className={`px-2 pb-1 text-caption font-bold uppercase text-ink-3${sectionIndex > 0 ? ' pt-2' : ''}`}
+                  >
+                    {section.label}
+                  </p>
+                ) : null}
+                <LegendRows rows={section.rows} onToggle={onToggle} />
+              </div>
+            ),
+          )}
+        </div>
+      ) : flatMain && flatMain.length > 0 ? (
         <div className="flex flex-col">
           <LegendRows rows={flatMain} onToggle={onToggle} />
         </div>

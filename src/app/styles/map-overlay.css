@@ -215,7 +215,9 @@
 .map-sidebar {
   position: relative;
   z-index: var(--map-z-sheet);
-  width: clamp(17.5rem, 22vw, 20rem);
+  width: clamp(18.75rem, 22vw, 20rem);
+  min-width: 0;
+  max-width: 100%;
 }
 
 
