@@ -9,8 +9,6 @@ export const PIN_DOT = 'explore-pin-dot';
 
 export const COMMUNITY_PIN_LAYERS = [PIN_HIT, PIN_DOT] as const;
 
-const PIN_ACTIVE = { key: 'active', scale: 1.45 } as const;
-
 export function communityPinGeoJson(items: MapItem[]): GeoJSON.FeatureCollection {
   return communityPinClusterGeoJson(items);
 }
@@ -28,7 +26,7 @@ export function addCommunityPinLayers(map: MlMap): void {
     type: 'circle',
     source: COMMUNITY_PINS,
     layout,
-    paint: mapPinHitCirclePaint(5),
+    paint: mapPinHitCirclePaint(),
   });
   map.addLayer({
     id: PIN_DOT,
@@ -37,8 +35,6 @@ export function addCommunityPinLayers(map: MlMap): void {
     layout,
     paint: mapPinCirclePaint({
       color: ['coalesce', ['get', 'color'], '#1a1a1a'],
-      sizeAtFullZoom: 5,
-      active: PIN_ACTIVE,
     }),
   });
 }

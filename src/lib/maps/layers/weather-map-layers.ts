@@ -104,7 +104,7 @@ export function mountWeatherLayers(map: MlMap): () => void {
     type: 'circle',
     source: 'wm-points',
     layout: mapPinCircleLayout('sortKey'),
-    paint: mapPinHitCirclePaint(6),
+    paint: mapPinHitCirclePaint(),
   });
   addLayer({
     id: 'wm-point',
@@ -113,7 +113,6 @@ export function mountWeatherLayers(map: MlMap): () => void {
     layout: mapPinCircleLayout('sortKey'),
     paint: mapPinCirclePaint({
       color: ['get', 'color'],
-      sizeAtFullZoom: 6,
       strokeColor: MAP_PIN_HALO_COLOR,
     }),
   });

@@ -3,7 +3,7 @@ import {
   mapPinCircleLayout,
   mapPinCirclePaint,
   mapPinHitCirclePaint,
-  mapPinRadiusFromKindMatch,
+  mapPinCircleRadius,
 } from '@/lib/maps/map-pin-style';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
 import { FISHING_STATIC_STATION_GIS_KINDS } from '@/lib/maps/fishing-static-water-stations';
@@ -177,7 +177,7 @@ function ensureFishingPmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
         'source-layer': 'fgpoints',
         filter: pointKindFilter(PMTILES_GIS_POINT_KINDS),
         layout: mapPinCircleLayout('sortKey'),
-        paint: mapPinHitCirclePaint(4.5),
+        paint: mapPinHitCirclePaint(),
       },
       before,
     );
@@ -185,14 +185,11 @@ function ensureFishingPmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
 
   if (!map.getLayer(FISHING_GIS_POINTS_LAYER)) {
     const colorExpr: unknown[] = ['match', ['get', 'kind']];
-    const radiusExpr: unknown[] = ['match', ['get', 'kind']];
     for (const kind of PMTILES_GIS_POINT_KINDS) {
       const paint = FISHING_KIND_PAINT[kind];
       colorExpr.push(kind, paint.ring ? '#ffffff' : paint.color);
-      radiusExpr.push(kind, paint.radius ?? 4.5);
     }
     colorExpr.push(FISHING_KIND_PAINT.boat_launch.color);
-    radiusExpr.push(4.5);
     map.addLayer(
       {
         id: FISHING_GIS_POINTS_LAYER,
@@ -204,7 +201,7 @@ function ensureFishingPmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
         layout: mapPinCircleLayout('sortKey'),
         paint: {
           'circle-color': colorExpr as never,
-          'circle-radius': mapPinRadiusFromKindMatch(radiusExpr as never),
+          'circle-radius': mapPinCircleRadius(),
           'circle-stroke-width': [
             'case',
             ['==', ['get', 'kind'], 'stocking_planned'],
@@ -236,7 +233,6 @@ function ensureFishingPmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
         layout: mapPinCircleLayout('sortKey'),
         paint: mapPinCirclePaint({
           color: WATER_PIN_COLOR.parking,
-          sizeAtFullZoom: 4,
           strokeColor: MAP_PIN_HALO_COLOR,
         }),
       },

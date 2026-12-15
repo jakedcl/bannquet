@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { validateStyleMin, type StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
+import { MAP_PIN_DOT_SIZE_AT_FULL_ZOOM } from './map-pin-style';
 import {
   mapPinDotCirclePaint,
   mapPinDotHitPaint,
-  mapPinDotRadiusActive,
+  mapPinDotRadius,
 } from './map-pin-dot';
 
 function pinLayersStyle(): StyleSpecification {
@@ -24,13 +25,13 @@ function pinLayersStyle(): StyleSpecification {
         id: 'explore-pin-dot',
         type: 'circle',
         source: 'pins',
-        paint: mapPinDotCirclePaint(true),
+        paint: mapPinDotCirclePaint(),
       },
       {
         id: 'group-pin-dot',
         type: 'circle',
         source: 'pins',
-        paint: mapPinDotCirclePaint(false),
+        paint: mapPinDotCirclePaint(),
       },
     ],
   };
@@ -41,8 +42,9 @@ test('pin dot paint expressions pass MapLibre style validation', () => {
   assert.deepEqual(errors, [], errors.map((e) => e.message).join('; '));
 });
 
-test('active pin radius uses top-level zoom interpolate', () => {
-  const radius = mapPinDotRadiusActive();
+test('pin dot radius uses shared full-zoom size constant', () => {
+  const radius = mapPinDotRadius();
   assert.equal(radius[0], 'interpolate');
-  assert.equal((radius[4] as unknown[])[0], 'case');
+  const atZoom9 = radius[6] as number;
+  assert.equal(atZoom9, MAP_PIN_DOT_SIZE_AT_FULL_ZOOM);
 });
