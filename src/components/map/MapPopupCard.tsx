@@ -27,27 +27,22 @@ function linkNode(link: PopupLink) {
  * The one popup every map uses: what it is, the number that matters (with Measured, Forecast or Predicted and its
  * age), a few facts, the source credit, and links to related things on the site.
  */
-function PopupShell({
-  children,
-  forecastAt,
-}: {
-  children: ReactNode;
-  forecastAt: PopupAt | null;
-}) {
+function PopupShell({ children }: { children: ReactNode }) {
   return (
-    <article
-      className={`hub relative w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,420px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface text-ink shadow-panel ring-1 ring-ink/10${forecastAt ? ' pb-14' : ''}`}
-    >
-      {forecastAt ? <MapPopupCornerForecast lat={forecastAt.lat} lng={forecastAt.lng} /> : null}
+    <article className="hub w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,420px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface text-ink shadow-panel ring-1 ring-ink/10">
       {children}
     </article>
   );
 }
 
+function PopupGridForecastRow({ at }: { at: PopupAt }) {
+  return <MapPopupCornerForecast lat={at.lat} lng={at.lng} />;
+}
+
 function PopupBody({ model, onClose, forecastAt }: { model: MapPopupModel; onClose?: () => void; forecastAt: PopupAt | null }) {
   const { reading } = model;
   return (
-    <PopupShell forecastAt={forecastAt}>
+    <PopupShell>
       <header className="flex items-start gap-2 px-3 pb-2 pt-3">
         <div className="min-w-0 flex-1">
           <p className="text-caption font-bold uppercase tracking-label text-ink-2">{model.kindLabel}</p>
@@ -88,6 +83,8 @@ function PopupBody({ model, onClose, forecastAt }: { model: MapPopupModel; onClo
       {model.note ? <p className="px-3 pb-2 text-caption text-ink-2">{model.note}</p> : null}
 
       {model.links.map(linkNode)}
+
+      {forecastAt ? <PopupGridForecastRow at={forecastAt} /> : null}
 
       {model.source ? (
         <p className="border-t border-hairline px-3 py-2 text-caption text-ink-2">
@@ -131,7 +128,7 @@ export function MapPopupCard({
 
   if (stack && !picked) {
     return (
-      <PopupShell forecastAt={forecastAt}>
+      <PopupShell>
         <header className="flex items-start gap-2 px-3 pb-2 pt-3">
           <div className="min-w-0 flex-1">
             <p className="text-caption font-bold uppercase tracking-label text-ink-2">Map</p>
@@ -158,6 +155,7 @@ export function MapPopupCard({
             </li>
           ))}
         </ul>
+        {forecastAt ? <PopupGridForecastRow at={forecastAt} /> : null}
       </PopupShell>
     );
   }

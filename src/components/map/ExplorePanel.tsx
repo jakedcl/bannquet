@@ -596,8 +596,7 @@ export function PhotoPopupCard({ item, onClose }: { item: MapItem; onClose: () =
   const src = item.image ? thumbSrc(item, 640) ?? item.image : null;
   const meta = [item.who, item.date ? formatTripDate(item.date) : null].filter(Boolean).join(' · ');
   return (
-    <article className="explore-card hub relative w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,520px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface shadow-panel ring-1 ring-ink/10">
-      <MapPopupCornerForecast lat={item.lat} lng={item.lng} />
+    <article className="explore-card hub w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,520px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface shadow-panel ring-1 ring-ink/10">
       <div className="relative aspect-[4/3] overflow-hidden bg-surface-sunken">
         {src ? (
           <button type="button" onClick={() => setLightbox(true)} aria-label="View photo full size" className="block h-full w-full cursor-zoom-in">
@@ -638,6 +637,7 @@ export function PhotoPopupCard({ item, onClose }: { item: MapItem; onClose: () =
       <div className="p-3">
         <Link href={item.href} className={buttonClass('yellow', 'md', 'w-full')}>Open photo</Link>
       </div>
+      <MapPopupCornerForecast lat={item.lat} lng={item.lng} />
       <RelatedLinksList links={related} />
       {lightbox && item.image ? <Lightbox src={item.image} alt={item.title} onClose={() => setLightbox(false)} /> : null}
     </article>

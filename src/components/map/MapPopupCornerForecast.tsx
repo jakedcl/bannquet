@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import { briefCornerForecastLine, type CornerForecastState } from '@/lib/maps/corner-forecast-line';
 
+/**
+ * Brief NWS grid forecast in the popup card's own row (in document flow, never overlays links or source).
+ */
 export function MapPopupCornerForecast({ lat, lng }: { lat: number; lng: number }) {
   const [state, setState] = useState<CornerForecastState>(() => ({ kind: 'loading' }));
 
@@ -41,12 +44,11 @@ export function MapPopupCornerForecast({ lat, lng }: { lat: number; lng: number 
     state.kind === 'loading' ? 'Loading grid forecast…' : state.line;
 
   return (
-    <div
-      className="pointer-events-none absolute bottom-2 right-2 z-10 max-w-[9.5rem] rounded bg-surface/95 px-2 py-1 text-right text-caption leading-snug text-ink-2 shadow-sm ring-1 ring-hairline backdrop-blur-sm"
-      aria-live="polite"
-    >
-      <p className="text-caption font-bold uppercase tracking-label text-ink-2">NWS grid</p>
-      <p className="[overflow-wrap:anywhere]">{line}</p>
+    <div className="border-t border-hairline px-3 py-2" aria-live="polite">
+      <div className="ml-auto w-fit max-w-full rounded bg-surface-gray px-2 py-1 text-right text-caption leading-snug text-ink-2 ring-1 ring-hairline">
+        <p className="font-bold uppercase tracking-label text-ink-2">NWS grid</p>
+        <p className="[overflow-wrap:anywhere]">{line}</p>
+      </div>
     </div>
   );
 }
