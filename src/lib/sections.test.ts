@@ -270,8 +270,8 @@ test('the menu reaches every section and its sub-pages', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   for (const href of [
     '/weather', '/weather/stations', '/weather/stations?kind=cameras', '/weather/forecast', '/weather/alerts',
-    '/weather/snow', '/weather/snow/avalanche', '/weather/radar', '/map/weather', '/peak-finder',
-    '/map', '/map/community', '/map/fishing', '/map/backcountry',
+    '/weather/snow', '/weather/snow/avalanche', '/weather/radar', '/map?preset=weather', '/peak-finder',
+    '/map', '/map?preset=community', '/map?preset=fish', '/map?preset=hike',
     '/fishing', '/fishing/freshwater', '/fishing/saltwater',
     '/community', '/photos', '/posts', '/chat', '/members', '/pins', '/routes', '/peaks',
   ]) {
@@ -303,10 +303,10 @@ test('headerSectionFor maps pathnames to header sections', () => {
 
 test('headerDropdownLinks come from the menu lists and the maps registry', () => {
   const labels = (h: string) => headerDropdownLinks(h).map((l) => l.label);
-  assert.deepEqual(labels('/map'), ['Community', 'Weather', 'Fishing', 'Backcountry']);
+  assert.deepEqual(labels('/map'), ['Hike', 'Fish', 'Weather', 'Community']);
   assert.deepEqual(
     headerDropdownLinks('/map').map((l) => l.href),
-    ['/map/community', '/map/weather', '/map/fishing', '/map/backcountry'],
+    ['/map?preset=hike', '/map?preset=fish', '/map?preset=weather', '/map?preset=community'],
   );
   assert.deepEqual(labels('/fishing'), ['Freshwater', 'Saltwater']);
   assert.ok(labels('/weather').includes('Stations'));
@@ -323,7 +323,7 @@ test('headerActiveHref marks the most specific subpage', () => {
   assert.equal(headerActiveHref('/weather/stations/KMWN', '', weather), '/weather/stations');
   assert.equal(headerActiveHref('/weather/snow/avalanche', '', weather), '/weather/snow/avalanche');
   assert.equal(headerActiveHref('/weather', '', weather), null);
-  assert.equal(headerActiveHref('/map/weather', '', headerDropdownLinks('/map')), '/map/weather');
+  assert.equal(headerActiveHref('/map', '?preset=weather', headerDropdownLinks('/map')), '/map?preset=weather');
   assert.equal(headerActiveHref('/map', '', headerDropdownLinks('/map')), null);
   assert.equal(headerActiveHref('/user/someone', '', headerDropdownLinks('/community')), '/members');
 });

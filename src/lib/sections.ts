@@ -7,7 +7,7 @@ import {
   type MountainStateCode,
 } from '@/lib/mountain-weather/places';
 import { mountainStateSlug, mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { MAP_HUB_HREF, MAP_MENU_LINKS, MAP_TYPES } from '@/lib/maps/map-types';
+import { MAP_HUB_HREF, MAP_MENU_LINKS, MAP_PRESET_LINKS, MAP_TYPES } from '@/lib/maps/map-types';
 import { REGION_OPTIONS } from '@/lib/regions';
 
 export type NavLink = {
@@ -679,7 +679,9 @@ export function matchSection(pathname: string, search: string, account: NavAccou
  * means the section is a plain link.
  */
 export function headerDropdownLinks(sectionHref: string): NavLink[] {
-  if (sectionHref === MAP_HUB_HREF) return MAP_TYPES.map((type) => ({ href: type.href, label: type.label }));
+  if (sectionHref === MAP_HUB_HREF) {
+    return MAP_PRESET_LINKS.map((preset) => ({ href: preset.href, label: preset.label }));
+  }
   const section = MENU_SECTIONS.find((row) => row.href === sectionHref);
   if (!section) return [];
   return menuAccordionLinks(section).filter((link) => link.href !== sectionHref);

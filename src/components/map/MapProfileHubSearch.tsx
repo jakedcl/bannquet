@@ -21,7 +21,7 @@ export function MapProfileHubSearch({
   onPicked,
   emptyStateHint,
 }: {
-  slice: MapHubSearchSlice;
+  slice: MapHubSearchSlice | null;
   groups: readonly MapHubSearchGroup[];
   filterItem?: (item: MapHubSearchItem) => boolean;
   placeholder: string;

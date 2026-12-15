@@ -1,5 +1,12 @@
 import type { Redirect } from 'next/dist/lib/load-custom-routes';
 
+const MAP_PRESET_HREF = {
+  hike: '/map?preset=hike',
+  fish: '/map?preset=fish',
+  weather: '/map?preset=weather',
+  community: '/map?preset=community',
+} as const;
+
 /** Query keys on legacy `/map?…` that imply the community explorer (other params pass through). */
 export const MAP_LEGACY_COMMUNITY_QUERY_KEYS = [
   'pin',
@@ -11,26 +18,32 @@ export const MAP_LEGACY_COMMUNITY_QUERY_KEYS = [
   'zoom',
 ] as const;
 
-/** `?basemap=` values that resolve to a `/map/<type>` route (documented for hub PRs and tests). */
+/** `?basemap=` values that resolve to `/map` with a preset (documented for tests). */
 export const MAP_LEGACY_BASEMAP_DESTINATIONS: Readonly<Record<string, string>> = {
-  fishing: '/map/fishing',
-  backcountry: '/map/backcountry',
-  depth: '/map/fishing',
-  satellite: '/map/community',
-  topo: '/map/community',
-  hybrid: '/map/community',
-  standard: '/map/community',
+  fishing: MAP_PRESET_HREF.fish,
+  backcountry: MAP_PRESET_HREF.hike,
+  depth: MAP_PRESET_HREF.fish,
+  satellite: MAP_PRESET_HREF.community,
+  topo: MAP_PRESET_HREF.community,
+  hybrid: MAP_PRESET_HREF.community,
+  standard: MAP_PRESET_HREF.community,
 };
 
+const MAP_TYPE_REDIRECTS: { source: string; destination: string }[] = [
+  { source: '/map/backcountry', destination: MAP_PRESET_HREF.hike },
+  { source: '/map/fishing', destination: MAP_PRESET_HREF.fish },
+  { source: '/map/weather', destination: MAP_PRESET_HREF.weather },
+  { source: '/map/community', destination: MAP_PRESET_HREF.community },
+];
+
 /**
- * Legacy `/map` and weather-map URLs → the maps hub layout.
- * `/map` with no matching query stays on the hub (no rule here).
+ * Legacy `/map` URLs, the four per-map routes, and weather-map → the one map at `/map`.
  */
 export function mapLegacyRedirects(): Redirect[] {
   const toCommunity: Redirect[] = MAP_LEGACY_COMMUNITY_QUERY_KEYS.map((key) => ({
     source: '/map',
     has: [{ type: 'query' as const, key }],
-    destination: '/map/community',
+    destination: MAP_PRESET_HREF.community,
     permanent: false,
   }));
 
@@ -41,9 +54,15 @@ export function mapLegacyRedirects(): Redirect[] {
     permanent: false,
   }));
 
+  const mapTypeRules: Redirect[] = MAP_TYPE_REDIRECTS.map((rule) => ({
+    ...rule,
+    permanent: false,
+  }));
+
   return [
+    ...mapTypeRules,
     ...basemapRules,
     ...toCommunity,
-    { source: '/weather/map', destination: '/map/weather', permanent: false },
+    { source: '/weather/map', destination: MAP_PRESET_HREF.weather, permanent: false },
   ];
 }

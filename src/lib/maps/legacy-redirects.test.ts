@@ -31,18 +31,26 @@ describe('map legacy redirects', () => {
     }
   });
 
-  test('maps each community deep-link query key to /map/community', () => {
+  test('maps each community deep-link query key to /map with the community preset', () => {
     const rules = mapLegacyRedirects();
     for (const key of MAP_LEGACY_COMMUNITY_QUERY_KEYS) {
       const rule = ruleForMapQuery(rules, key);
       assert.ok(rule, `missing ?${key}=`);
-      assert.equal(rule!.destination, '/map/community');
+      assert.equal(rule!.destination, '/map?preset=community');
     }
+  });
+
+  test('redirects legacy map type paths to /map presets', () => {
+    const rules = mapLegacyRedirects();
+    assert.ok(rules.some((r) => r.source === '/map/backcountry' && r.destination === '/map?preset=hike'));
+    assert.ok(rules.some((r) => r.source === '/map/fishing' && r.destination === '/map?preset=fish'));
+    assert.ok(rules.some((r) => r.source === '/map/weather' && r.destination === '/map?preset=weather'));
+    assert.ok(rules.some((r) => r.source === '/map/community' && r.destination === '/map?preset=community'));
   });
 
   test('redirects the old weather map URL', () => {
     const rules = mapLegacyRedirects();
-    assert.ok(rules.some((r) => r.source === '/weather/map' && r.destination === '/map/weather'));
+    assert.ok(rules.some((r) => r.source === '/weather/map' && r.destination === '/map?preset=weather'));
     assert.ok(!rules.some((r) => r.source === '/pins'));
     assert.ok(!rules.some((r) => r.source === '/routes'));
   });

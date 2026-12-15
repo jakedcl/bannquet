@@ -33,15 +33,15 @@ test('isPreviewLatLng rejects missing or out-of-range values', () => {
 test('pagePreviewHref builds the locked deep links and skips bad coords', () => {
   assert.equal(
     pagePreviewHref({ mapId: 'community', lat: 44.112857, lng: -73.923784 }),
-    '/map/community?lng=-73.923784&lat=44.112857&zoom=11.5',
+    '/map?lng=-73.923784&lat=44.112857&zoom=11.5&preset=community',
   );
   assert.equal(
     pagePreviewHref({ mapId: 'weather', lat: 44.26, lng: -73.98 }),
-    '/map/weather?lng=-73.98&lat=44.26&zoom=11.5',
+    '/map?lng=-73.98&lat=44.26&zoom=11.5&preset=weather',
   );
   assert.equal(
     pagePreviewHref({ mapId: 'fishing', lat: 40.5436508, lng: -74.1261469 }),
-    '/map/fishing?lng=-74.1261469&lat=40.5436508&zoom=11.5',
+    '/map?lng=-74.1261469&lat=40.5436508&zoom=11.5&preset=fish',
   );
   assert.equal(
     pagePreviewHref({
@@ -50,7 +50,7 @@ test('pagePreviewHref builds the locked deep links and skips bad coords', () => 
       lng: -73.9,
       selection: { kind: 'photo', id: 'abc' },
     }),
-    '/map/community?lng=-73.9&lat=44.1&zoom=11.5&photo=abc',
+    '/map?lng=-73.9&lat=44.1&zoom=11.5&preset=community&photo=abc',
   );
   assert.equal(
     pagePreviewHref({
@@ -59,7 +59,7 @@ test('pagePreviewHref builds the locked deep links and skips bad coords', () => 
       lng: -73.9,
       selection: { kind: 'pin', id: 'pin-1' },
     }),
-    '/map/backcountry?lng=-73.9&lat=44.1&zoom=11.5&pin=pin-1',
+    '/map?lng=-73.9&lat=44.1&zoom=11.5&preset=hike&pin=pin-1',
   );
   assert.equal(
     pagePreviewHref({
@@ -68,7 +68,7 @@ test('pagePreviewHref builds the locked deep links and skips bad coords', () => 
       lng: -73.9,
       selection: { kind: 'track', id: 'route-1' },
     }),
-    '/map/community?lng=-73.9&lat=44.1&zoom=11.5&track=route-1',
+    '/map?lng=-73.9&lat=44.1&zoom=11.5&preset=community&track=route-1',
   );
   assert.equal(pagePreviewHref({ mapId: 'weather', lat: Number.NaN, lng: -73.98 }), null);
   assert.equal(defaultPreviewZoom('community'), 11.5);
@@ -76,9 +76,9 @@ test('pagePreviewHref builds the locked deep links and skips bad coords', () => 
   assert.equal(defaultPreviewZoom('weather'), 11.5);
 });
 
-test('pagePreviewHref uses the map id in the path', () => {
-  assert.equal(pagePreviewHref({ mapId: 'community', lat: 44, lng: -74 })?.startsWith('/map/community'), true);
-  assert.equal(pagePreviewHref({ mapId: 'backcountry', lat: 44, lng: -74 })?.startsWith('/map/backcountry'), true);
+test('pagePreviewHref uses the unified map path with a preset', () => {
+  assert.equal(pagePreviewHref({ mapId: 'community', lat: 44, lng: -74 })?.startsWith('/map?'), true);
+  assert.ok(pagePreviewHref({ mapId: 'backcountry', lat: 44, lng: -74 })?.includes('preset=hike'));
 });
 
 test('webMercatorPx puts 0,0 at the center of the zoom-0 tile', () => {

@@ -27,5 +27,6 @@ test('backcountryFeaturesToHubItems builds searchable rows', () => {
   assert.equal(items.length, 1);
   assert.equal(items[0]?.group, 'backcountry_sites');
   assert.equal(items[0]?.title, 'Lake Colden');
-  assert.ok(items[0]?.mapHref?.includes('/map/backcountry'));
+  assert.ok(items[0]?.mapHref?.startsWith('/map?'));
+  assert.ok(items[0]?.mapHref?.includes('preset=hike'));
 });

@@ -51,13 +51,15 @@ export function pagePreviewHref(opts: {
   if (!isPreviewLatLng(lat, lng)) return null;
   const zoom = opts.zoom ?? defaultPreviewZoom(mapId);
   if (!Number.isFinite(zoom)) return null;
+  const preset = mapId === 'backcountry' ? 'hike' : mapId === 'fishing' ? 'fish' : mapId;
   const params = new URLSearchParams({
     lng: String(lng),
     lat: String(lat),
     zoom: String(zoom),
+    preset,
   });
   if (selection?.id) params.set(selection.kind, selection.id);
-  return `/map/${mapId}?${params.toString()}`;
+  return `/map?${params.toString()}`;
 }
 
 export function pointsNear<T extends { id: string; lat: number; lng: number }>(
