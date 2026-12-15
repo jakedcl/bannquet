@@ -1,11 +1,11 @@
 import type { ExpressionSpecification, SymbolLayerSpecification } from 'maplibre-gl';
-import { MAP_PIN_HALO_COLOR, mapPinSortKey } from '@/lib/maps/map-pin-style';
+import { MAP_PIN_OUTLINE_COLOR, mapPinSortKey } from '@/lib/maps/map-pin-style';
 
 /**
  * One screen size for every map pin icon at every zoom (ems relative to the 64px SDF).
  * Tuned to stay readable when zoomed out — not shrunk like the old circle radii.
  */
-export const MAP_PIN_ICON_SIZE = 0.44;
+export const MAP_PIN_ICON_SIZE = 0.48;
 
 const PIN_ACTIVE_SCALE = 1.45;
 
@@ -28,8 +28,9 @@ export function mapPinSymbolLayout(
   return {
     'icon-image': iconImage,
     'icon-size': mapPinIconSize(active),
-    'icon-allow-overlap': true,
-    'icon-ignore-placement': true,
+    // Zoomed out: collide symbols apart so icons stay legible; zoomed in: allow overlap when spread.
+    'icon-allow-overlap': ['step', ['zoom'], false, 8.5, true],
+    'icon-ignore-placement': ['step', ['zoom'], false, 8.5, true],
     'icon-anchor': 'center',
     'symbol-sort-key': mapPinSortKey(sortKeyProperty),
   };
@@ -42,12 +43,14 @@ export type MapPinSymbolPaintOptions = {
   opacity?: number;
 };
 
-/** Colored SDF pin icons (layer color on `icon-color`, light halo for Satellite / Hybrid). */
+const DEFAULT_HALO_WIDTH = 2.25;
+
+/** Colored SDF pin icons: layer color on the glyph, dark outline for Topo contrast. */
 export function mapPinSymbolPaint(options: MapPinSymbolPaintOptions): SymbolLayerSpecification['paint'] {
   return {
     'icon-color': options.color,
-    'icon-halo-color': options.haloColor ?? MAP_PIN_HALO_COLOR,
-    'icon-halo-width': options.haloWidth ?? 1.75,
+    'icon-halo-color': options.haloColor ?? MAP_PIN_OUTLINE_COLOR,
+    'icon-halo-width': options.haloWidth ?? DEFAULT_HALO_WIDTH,
     'icon-opacity': options.opacity ?? 1,
   };
 }

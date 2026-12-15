@@ -143,7 +143,7 @@ export function communityPinKindGlyph(category: string): MapLegendGlyphName {
 }
 
 const WEATHER_TYPE_GLYPH: Record<string, MapLegendGlyphName> = {
-  'weather-place': 'pin',
+  'weather-place': 'peak',
   'weather-station': 'station',
   'weather-webcam': 'webcam',
   'weather-snow': 'snow',
@@ -232,12 +232,12 @@ export function fishingGisPointIconHaloColor(): ExpressionSpecification {
     FISHING_KIND_PAINT.fish_consumption_advisory.color,
     'harbor_water_level',
     FISHING_KIND_PAINT.harbor_water_level.color,
-    '#fffefb',
+    '#1a1714',
   ];
 }
 
 export function fishingGisPointIconHaloWidth(): ExpressionSpecification {
-  return ['case', ['in', ['get', 'kind'], FISHING_RING_KINDS_LITERAL], 2.5, 1.75];
+  return ['case', ['in', ['get', 'kind'], FISHING_RING_KINDS_LITERAL], 3, 2.25];
 }
 
 /** Weather `wm-points` layer icons from feature `type` and station `detail`. */
@@ -263,7 +263,7 @@ export function weatherPointIconImage(): ExpressionSpecification {
     'match',
     ['get', 'type'],
     'weather-place',
-    mapPinImageId('pin'),
+    mapPinImageId('peak'),
     'weather-station',
     stationIcon,
     'weather-webcam',
