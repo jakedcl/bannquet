@@ -11,7 +11,6 @@ import {
   type MapLayerMouseEvent,
   type Popup as MlPopup,
 } from 'maplibre-gl';
-import type { MapPopupModel } from '@/lib/maps/popup-model';
 import type { FishingMapPlace, FreshwaterKind } from '@/lib/fishing/map-places';
 import {
   FISHING_GIS_KINDS,
@@ -22,6 +21,12 @@ import {
 } from '@/lib/fishing/fishing-gis-types';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import { openMapPopup } from '@/components/map/mount-popup';
+import {
+  openMapPopupFromHits,
+  popupLngLatFromFeature,
+  queryMapPopupHits,
+  type BuildMapPopupModel,
+} from '@/lib/maps/map-popup-router';
 import {
   applyFishingLegendVisibility,
   fishingLegendCountsFromGis,
@@ -378,6 +383,17 @@ function gisClickLayerIds(): string[] {
   ];
 }
 
+function allFishingClickLayerIds(): string[] {
+  return [
+    layerId('River'),
+    layerId('Lake'),
+    layerId('Stocking'),
+    FISHING_PARKING_LAYER,
+    FISHING_COMMUNITY_PUTIN_LAYER,
+    ...gisClickLayerIds(),
+  ];
+}
+
 async function fetchGisViewport(map: MlMap, origin: string): Promise<void> {
   const state = hooks.get(map);
   if (!state) return;
@@ -531,44 +547,53 @@ export function addFishingMapLayer(
     current?.remove();
     current = null;
   };
-  const showPopup = (event: MapLayerMouseEvent, build: (at: { lat: number; lng: number }) => MapPopupModel) => {
-    closePopup();
-    const point = popupPoint(event);
-    current = openMapPopup(map, point, safeFishingPopupModel(() => build(point)));
-  };
-  const river = (event: MapLayerMouseEvent) => {
-    const properties = event.features?.[0]?.properties;
-    if (!properties) return;
-    const site = properties.site;
-    if (typeof site === 'string' && site && options.onRiverSite) {
-      options.onRiverSite(site);
-      return;
+
+  const buildFishingPopup: BuildMapPopupModel = (hit, lngLat) => {
+    const properties = (hit.feature.properties ?? {}) as Record<string, string>;
+    const at = popupLngLatFromFeature(hit.feature, lngLat);
+    const layer = hit.layerId;
+    if (layer === layerId('River') || layer === layerId('Lake') || layer === layerId('Stocking')) {
+      return safeFishingPopupModel(() => fishingPlacePopupModel(properties, at));
     }
-    showPopup(event, (at) => fishingPlacePopupModel(properties as Record<string, string>, at));
+    if (layer === FISHING_PARKING_LAYER) {
+      return safeFishingPopupModel(() => fishingParkingPopupModel(properties, at));
+    }
+    if (layer === FISHING_COMMUNITY_PUTIN_LAYER) {
+      return safeFishingPopupModel(() => fishingCommunityPutInPopupModel(properties, at));
+    }
+    if (!properties.kind) return null;
+    const featureId = hit.feature.id != null ? String(hit.feature.id) : undefined;
+    return safeFishingPopupModel(() => fishingGisPopupModel(properties, featureId, at));
   };
-  const place = (event: MapLayerMouseEvent) => {
-    const properties = event.features?.[0]?.properties;
-    if (!properties) return;
-    showPopup(event, (at) => fishingPlacePopupModel(properties as Record<string, string>, at));
-  };
-  const onParking = (event: MapLayerMouseEvent) => {
-    const properties = event.features?.[0]?.properties;
-    if (!properties) return;
-    showPopup(event, (at) => fishingParkingPopupModel(properties as Record<string, string>, at));
-  };
-  const onCommunityPutIn = (event: MapLayerMouseEvent) => {
-    const properties = event.features?.[0]?.properties;
-    if (!properties) return;
-    showPopup(event, (at) => fishingCommunityPutInPopupModel(properties as Record<string, string>, at));
-  };
-  const onGis = (event: MapLayerMouseEvent) => {
-    const properties = event.features?.[0]?.properties;
-    if (!properties?.kind) return;
-    const featureId = event.features?.[0]?.id != null ? String(event.features[0].id) : undefined;
-    showPopup(event, (at) => fishingGisPopupModel(properties as Record<string, string>, featureId, at));
+
+  const onMapFeatureClick = (event: MapLayerMouseEvent) => {
+    const hits = queryMapPopupHits(map, event.point, allFishingClickLayerIds());
+    if (hits.length === 0) return;
+    const top = hits[0]!;
+    if (top.layerId === layerId('River')) {
+      const site = top.feature.properties?.site;
+      if (typeof site === 'string' && site && options.onRiverSite) {
+        options.onRiverSite(site);
+        return;
+      }
+    }
+    const point = popupPoint(event);
+    const popup = openMapPopupFromHits(map, point, hits, buildFishingPopup, {
+      close: closePopup,
+      onOpen: (opened) => {
+        current = opened;
+      },
+    });
+    if (popup) current = popup;
   };
   const pointerOn = () => { map.getCanvas().style.cursor = 'pointer'; };
   const pointerOff = () => { map.getCanvas().style.cursor = ''; };
+
+  const river = onMapFeatureClick;
+  const place = onMapFeatureClick;
+  const onParking = onMapFeatureClick;
+  const onCommunityPutIn = onMapFeatureClick;
+  const onGis = onMapFeatureClick;
 
   map.on('click', layerId('River'), river);
   for (const kind of ['Lake', 'Stocking'] as const) {

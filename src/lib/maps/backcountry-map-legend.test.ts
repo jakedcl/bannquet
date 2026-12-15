@@ -91,14 +91,13 @@ test('every old legend row id is covered by a current row, and the two trail row
   const legacyTargets = new Set(Object.values(BACKCOUNTRY_LEGACY_LEGEND_IDS));
   for (const id of legacyTargets) assert.ok(rowIds.has(id), `${id} must be a legend row`);
   assert.ok(rowIds.has('park_boundary'));
-  assert.ok(rowIds.has('other_member_pins'));
-  assert.equal(rows.length, 12);
+  assert.equal(rows.length, 11);
 });
 
-test('migrate keeps current row ids including park boundaries and other member pins', () => {
+test('migrate drops removed row ids such as other_member_pins', () => {
   assert.deepEqual(
     [...migrateBackcountryLegendIds(['park_boundary', 'other_member_pins', 'shelter'])].sort(),
-    ['other_member_pins', 'park_boundary', 'shelter'],
+    ['park_boundary', 'shelter'],
   );
 });
 
@@ -163,7 +162,7 @@ test('resolveBackcountryLegendCheckedIds migrates old saved state and keeps new 
   });
   assert.deepEqual(
     [...resolveBackcountryLegendCheckedIds(rows, withOtherPins)].sort(),
-    ['other_member_pins', 'public_land'],
+    ['public_land'],
   );
 
   const empty = memoryStorage({ [mapLegendStorageKey(BACKCOUNTRY_MAP_LEGEND_ID)]: '[]' });

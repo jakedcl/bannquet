@@ -85,12 +85,5 @@
     "checked": true,
     "more": true,
     "count": 1000
-  },
-  {
-    "id": "other_member_pins",
-    "label": "Other member pins",
-    "checked": false,
-    "more": true,
-    "count": 1000
   }
 ]

@@ -269,3 +269,26 @@ export function resolveCommunityLegendFilters(
   if (sameAsDefault) return null;
   return exploreFiltersFromLegendEnabled(next as ReadonlySet<MapLegendGroupId>);
 }
+
+/** Checked legend row ids (e.g. from `?layers=`) → explore filters for the community map. */
+export function communityExploreFiltersFromCheckedIds(
+  objects: MapObject[],
+  checked: ReadonlySet<string>,
+): ExploreFilters {
+  const rows = defaultCommunityMapLegendRows(objects);
+  const chips = communityPinChips(objects, emptyFilters);
+  const groupRowIds = rows.filter((row) => row.id.startsWith('route-group:')).map((row) => row.id);
+
+  const next = new Set<string>();
+  const anyRoute = checked.has('routes') || [...checked].some((id) => id.startsWith('route-group:'));
+  if (checked.has('photos')) next.add('photos');
+  if (anyRoute) {
+    if (groupRowIds.length === 0) next.add('routes');
+    else if (checked.has('routes')) groupRowIds.forEach((id) => next.add(id));
+    else groupRowIds.filter((id) => checked.has(id)).forEach((id) => next.add(id));
+  }
+  for (const chip of chips) {
+    if (checked.has('pins') || checked.has(chip.id)) next.add(chip.id);
+  }
+  return exploreFiltersFromLegendEnabled(next as ReadonlySet<MapLegendGroupId>);
+}

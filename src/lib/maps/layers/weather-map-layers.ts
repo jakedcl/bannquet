@@ -1,4 +1,5 @@
 import { openMapPopup } from '@/components/map/mount-popup';
+import { openMapPopupFromHits, type BuildMapPopupModel } from '@/lib/maps/map-popup-router';
 import { weatherAlertPopupModel, weatherPopupModel } from '@/lib/maps/objects/weather-popup';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
 import { RADAR_LOOP, radarFrameTimes, weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
@@ -155,22 +156,38 @@ export function mountWeatherLayers(map: MlMap): () => void {
   };
 
   const pointLayers = ['wm-point-hit', 'wm-point'];
+  const buildWeatherPointPopup: BuildMapPopupModel = (hit, lngLat) => {
+    const props = (hit.feature.properties ?? {}) as Record<string, string>;
+    const [lng, lat] =
+      hit.feature.geometry?.type === 'Point'
+        ? [(hit.feature.geometry as GeoJSON.Point).coordinates[0]!, (hit.feature.geometry as GeoJSON.Point).coordinates[1]!]
+        : [lngLat.lng, lngLat.lat];
+    return weatherPopupModel({
+      type: props.type ?? '',
+      name: props.name ?? 'Details',
+      href: props.href ?? null,
+      detail: props.detail || null,
+      source: props.source || null,
+      lat,
+      lng,
+    });
+  };
   on('click', 'wm-point-hit', (event) => {
-    const feature = event.features?.[0];
-    if (!feature) return;
-    const props = feature.properties as Record<string, string>;
-    const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
-    showModel(
+    const hits = map
+      .queryRenderedFeatures(event.point, { layers: pointLayers.filter((id) => Boolean(map.getLayer(id))) })
+      .map((feature) => ({ layerId: feature.layer?.id ?? 'wm-point-hit', feature }));
+    if (hits.length === 0) return;
+    const [lng, lat] =
+      hits[0]!.feature.geometry?.type === 'Point'
+        ? [(hits[0]!.feature.geometry as GeoJSON.Point).coordinates[0]!, (hits[0]!.feature.geometry as GeoJSON.Point).coordinates[1]!]
+        : [event.lngLat.lng, event.lngLat.lat];
+    popup?.remove();
+    popup = openMapPopupFromHits(
+      map,
       { lng, lat },
-      weatherPopupModel({
-        type: props.type ?? '',
-        name: props.name ?? 'Details',
-        href: props.href ?? null,
-        detail: props.detail || null,
-        source: props.source || null,
-        lat,
-        lng,
-      }),
+      hits,
+      buildWeatherPointPopup,
+      { close: () => { popup?.remove(); popup = null; } },
     );
   });
 

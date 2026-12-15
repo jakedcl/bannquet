@@ -33,7 +33,9 @@ import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overlay-layout';
 import { FishingBasemapNote } from '../FishingBasemapNote';
 import { MapLayersButton, MapLayersPanelCard } from '../MapLayersPanel';
-import { MapLegend } from '../MapLegend';
+import { RegistryMapLegend } from '../RegistryMapLegend';
+import { useSyncMapLayersUrl } from '../useMapLegendLayersUrl';
+import { legendValidIdsForMap, readMapLayersOverride } from '@/lib/maps/map-layers-url';
 import { MapNotice, MapOverlayLayout } from '../MapOverlayLayout';
 import { MapProfileHubSearch } from '../MapProfileHubSearch';
 import { MapSheet } from '../MapSheet';
@@ -98,10 +100,26 @@ export function FishingScreen({
 
   const rows = useMemo(() => buildFishingMapLegendRows(counts, enabled), [counts, enabled]);
 
+  const urlEnabledIds = useMemo(
+    () => new Set(rows.filter((row) => row.checked).map((row) => row.id)),
+    [rows],
+  );
+
+  useSyncMapLayersUrl({
+    mapId: FISHING_MAP_LEGEND_ID,
+    enabledIds: urlEnabledIds,
+    ready: storageReady,
+  });
+
   // What this map saved for its legend.
   useEffect(() => {
     const defaults = defaultFishingMapLegendRows();
-    const checked = resolveMapLegendCheckedIds(FISHING_MAP_LEGEND_ID, defaults);
+    const validIds = legendValidIdsForMap(FISHING_MAP_LEGEND_ID);
+    const urlOverride =
+      typeof window !== 'undefined'
+        ? readMapLayersOverride(new URLSearchParams(window.location.search), validIds)
+        : null;
+    const checked = urlOverride ?? resolveMapLegendCheckedIds(FISHING_MAP_LEGEND_ID, defaults);
     const sameAsDefault =
       checked.size === defaults.filter((row) => row.checked).length
       && defaults.filter((row) => row.checked).every((row) => checked.has(row.id));
@@ -266,7 +284,8 @@ export function FishingScreen({
   ) : null;
 
   const legend = failed || rows.length === 0 ? null : (
-    <MapLegend
+    <RegistryMapLegend
+      variant="checkbox"
       mapId={FISHING_MAP_LEGEND_ID}
       rows={rows}
       groups={FISHING_MAP_LEGEND_GROUP_SPECS}
