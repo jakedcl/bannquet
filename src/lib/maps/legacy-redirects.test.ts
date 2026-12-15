@@ -132,6 +132,14 @@ describe('map legacy redirects', () => {
     assert.ok(!rules.some((r) => r.source === '/map' && !r.has?.length));
   });
 
+  test('lat/lng deep links with layers= are not rewritten to preset=community', () => {
+    const rules = mapLegacyRedirects();
+    assert.equal(
+      firstMatchingMapRedirect(rules, '/map', '?lat=44.1&lng=-73.9&zoom=11.5&layers=photos,route-activity:hike'),
+      undefined,
+    );
+  });
+
   test('no redirect loop for legacy /map community query keys', () => {
     assertNoSecondHop('/map', '?lat=44.1&lng=-73.9&zoom=10');
     assertNoSecondHop('/map', '?pin=abc');
