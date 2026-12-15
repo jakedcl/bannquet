@@ -44,7 +44,7 @@ describe('map depth overlay', () => {
   });
 
   test('depth layer ids are stable for stacking', () => {
-    assert.equal(DEPTH_LAYER_IDS.size, 5);
+    assert.equal(DEPTH_LAYER_IDS.size, 5, 'includes legacy vt points id for cleanup');
     for (const id of DEPTH_LAYER_IDS) assert.match(id, /^bannquet-depth-/);
   });
 });

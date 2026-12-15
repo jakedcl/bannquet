@@ -3,7 +3,6 @@ import {
   DEPTH_NH_FILLS_LAYER,
   DEPTH_NH_LINES_LAYER,
   DEPTH_VT_LABELS,
-  DEPTH_VT_POINTS,
 } from '@/lib/maps/map-depth';
 import type { MapLegendGroupId, MapLegendToggle } from '@/lib/maps/objects/types';
 import type { Map as MlMap } from 'maplibre-gl';
@@ -24,7 +23,7 @@ import {
 } from './fishing-meta';
 import { fishingStaticStationLayerIdsForKind } from '@/lib/maps/fishing-static-water-stations-layer';
 
-const DEPTH_LAYERS = [DEPTH_NOAA_LAYER, DEPTH_NH_LINES_LAYER, DEPTH_NH_FILLS_LAYER, DEPTH_VT_POINTS, DEPTH_VT_LABELS];
+const DEPTH_LAYERS = [DEPTH_NOAA_LAYER, DEPTH_NH_LINES_LAYER, DEPTH_NH_FILLS_LAYER, DEPTH_VT_LABELS];
 
 /**
  * Which GIS kinds a catalog entry draws. A `-fill` suffix names the polygon layer of a kind that is also drawn as

@@ -1,4 +1,4 @@
-import type { CircleLayerSpecification, RasterLayerSpecification, SymbolLayerSpecification } from 'maplibre-gl';
+import type { RasterLayerSpecification, SymbolLayerSpecification } from 'maplibre-gl';
 import type { Map as MlMap } from 'maplibre-gl';
 import { exploreMemberOverlayBeforeId, restackFishingMarkersAboveBasemapDecor } from '@/lib/maps/map-overlay-stack';
 
@@ -49,7 +49,6 @@ export const DEPTH_LAYER_IDS = new Set([
   DEPTH_VT_LABELS,
 ]);
 
-const DEPTH_POINT = '#1a6b8a';
 const DEPTH_LABEL = '#1a1714';
 
 export function depthNoaaWmsUpstream(): string {
@@ -127,23 +126,6 @@ function rasterLayer(id: string, source: string, opacity: number): RasterLayerSp
     paint: {
       'raster-opacity': opacity,
       'raster-fade-duration': 150,
-    },
-  };
-}
-
-function vtPointLayer(): CircleLayerSpecification {
-  return {
-    id: DEPTH_VT_POINTS,
-    type: 'circle',
-    source: DEPTH_VT_SOURCE,
-    'source-layer': 'WaterHydro_Bathymetry_WGS84_LblDensity',
-    minzoom: DEPTH_MIN_ZOOM,
-    paint: {
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 1.2, 12, 3, 15, 4],
-      'circle-color': DEPTH_POINT,
-      'circle-opacity': 0.85,
-      'circle-stroke-width': 1,
-      'circle-stroke-color': '#f4efe6',
     },
   };
 }
@@ -228,7 +210,7 @@ export function syncDepthBasemapLayers(map: MlMap, active: boolean, origin: stri
     });
   }
 
-  const add = (layer: RasterLayerSpecification | CircleLayerSpecification | SymbolLayerSpecification) => {
+  const add = (layer: RasterLayerSpecification | SymbolLayerSpecification) => {
     if (map.getLayer(layer.id)) return;
     map.addLayer(layer, before);
   };
@@ -236,8 +218,8 @@ export function syncDepthBasemapLayers(map: MlMap, active: boolean, origin: stri
   add(rasterLayer(DEPTH_NOAA_LAYER, DEPTH_NOAA_SOURCE, 0.95));
   add(rasterLayer(DEPTH_NH_LINES_LAYER, DEPTH_NH_LINES_SOURCE, 0.95));
   add(rasterLayer(DEPTH_NH_FILLS_LAYER, DEPTH_NH_FILLS_SOURCE, 0.35));
-  add(vtPointLayer());
   add(vtLabelLayer());
+  if (map.getLayer(DEPTH_VT_POINTS)) map.removeLayer(DEPTH_VT_POINTS);
 
   for (const id of DEPTH_LAYER_IDS) {
     if (!map.getLayer(id)) continue;
