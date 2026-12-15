@@ -28,9 +28,9 @@ export function mapPinSymbolLayout(
   return {
     'icon-image': iconImage,
     'icon-size': mapPinIconSize(active),
-    // Zoomed out: collide symbols apart so icons stay legible; zoomed in: allow overlap when spread.
-    'icon-allow-overlap': ['step', ['zoom'], false, 8.5, true],
-    'icon-ignore-placement': ['step', ['zoom'], false, 8.5, true],
+    // Always draw every point (same as legacy circle pins — no collision culling or clusters).
+    'icon-allow-overlap': true,
+    'icon-ignore-placement': true,
     'icon-anchor': 'center',
     'symbol-sort-key': mapPinSortKey(sortKeyProperty),
   };
