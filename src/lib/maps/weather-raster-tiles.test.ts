@@ -26,20 +26,21 @@ test('radar loop: six frames, ten minutes apart, oldest first, newest behind now
   assert.match(url, /time=2026-12-11T08:00:00Z/);
 });
 
-test('forecast temperature and the air models say what they are; the rest are observed pictures', () => {
+test('forecast temperature and the smoke model say what they are; the rest are observed pictures', () => {
   for (const id of ['imagery:ndfd-temp-3h', 'imagery:ndfd-temp-24h']) assert.equal(weatherRasterTiles(id)!.kind, 'forecast', id);
-  for (const id of ['imagery:smoke', 'imagery:ozone', 'imagery:pm25']) assert.equal(weatherRasterTiles(id)!.kind, 'model', id);
-  for (const id of ['imagery:radar', 'imagery:goes-airmass', 'imagery:ims-snow', 'imagery:nohrsc']) assert.equal(weatherRasterTiles(id)!.kind, undefined, id);
+  assert.equal(weatherRasterTiles('imagery:smoke')!.kind, 'model');
+  for (const id of ['imagery:radar', 'imagery:nohrsc', 'imagery:goes-color']) assert.equal(weatherRasterTiles(id)!.kind, undefined, id);
+  for (const id of ['imagery:goes-airmass', 'imagery:ims-snow', 'imagery:ozone', 'imagery:pm25']) {
+    assert.equal(weatherRasterTiles(id), null, id);
+  }
 });
 
-test('the time-enabled air models ask for the start of the current hour', () => {
+test('the time-enabled smoke model asks for the start of the current hour', () => {
   const now = Date.parse('2026-12-11T09:27:10Z');
   assert.equal(hourStartMs(now), Date.parse('2026-12-11T09:00:00Z'));
-  for (const id of ['imagery:smoke', 'imagery:ozone', 'imagery:pm25']) {
-    const url = weatherRasterTiles(id)!.tilesNow!(now)[0];
-    assert.match(url, /time=1796979600000$/);
-    assert.match(url, /\{bbox-epsg-3857\}/);
-  }
+  const url = weatherRasterTiles('imagery:smoke')!.tilesNow!(now)[0];
+  assert.match(url, /time=1796979600000$/);
+  assert.match(url, /\{bbox-epsg-3857\}/);
 });
 
 test('forecast temperature uses the 3-hour and 24-hour image layers of the NDFD service', () => {

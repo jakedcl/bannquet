@@ -102,22 +102,6 @@ export const WEATHER_RASTER_TILES: Record<WeatherBackgroundId, WeatherRasterTile
     opacity: 0.85,
     attribution: 'Lightning: NOAA / NWS nowCOAST',
   },
-  'imagery:goes-airmass': {
-    tiles: [
-      'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Air_Mass/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',
-    ],
-    tileSize: 256,
-    maxzoom: 6,
-    opacity: 0.8,
-    attribution: 'Air mass satellite: NOAA GOES-East via NASA GIBS',
-  },
-  'imagery:ims-snow': {
-    tiles: [NOAA_IMAGE_SERVER('obs/usnic_ims_snow_ice_1km')],
-    tileSize: 256,
-    maxzoom: 12,
-    opacity: 0.75,
-    attribution: 'Snow and ice cover: U.S. National Ice Center IMS via NOAA',
-  },
   // NDFD forecast temperature. Layer 12 is the 3-hour forecast and 40 the 24-hour one of the newest NWS run;
   // the 0-hour layer is empty on the server, so "now" is not offered.
   'imagery:ndfd-temp-3h': {
@@ -143,24 +127,6 @@ export const WEATHER_RASTER_TILES: Record<WeatherBackgroundId, WeatherRasterTile
     maxzoom: 12,
     opacity: 0.75,
     attribution: 'Smoke forecast model: NOAA / NWS air quality guidance',
-    kind: 'model',
-  },
-  'imagery:pm25': {
-    tiles: [NOAA_IMAGE_SERVER('air_quality/ndgd_apm25_hr01')],
-    tilesNow: (now) => [NOAA_IMAGE_SERVER('air_quality/ndgd_apm25_hr01', hourStartMs(now))],
-    tileSize: 256,
-    maxzoom: 12,
-    opacity: 0.6,
-    attribution: 'PM2.5 forecast model: NOAA / NWS air quality guidance',
-    kind: 'model',
-  },
-  'imagery:ozone': {
-    tiles: [NOAA_IMAGE_SERVER('air_quality/ndgd_ozone_1hr_avg_time')],
-    tilesNow: (now) => [NOAA_IMAGE_SERVER('air_quality/ndgd_ozone_1hr_avg_time', hourStartMs(now))],
-    tileSize: 256,
-    maxzoom: 12,
-    opacity: 0.6,
-    attribution: 'Ozone forecast model: NOAA / NWS air quality guidance',
     kind: 'model',
   },
 };

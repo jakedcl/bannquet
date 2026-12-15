@@ -39,7 +39,6 @@ const EXPECTED_CONTROL = {
   'air-quality': 'area',
   'forecast-zones': 'area',
   'spc-outlook': 'area',
-  drought: 'area',
   observations: 'point',
   'imagery:radar': 'background',
   'imagery:goes-color': 'background',
@@ -47,13 +46,9 @@ const EXPECTED_CONTROL = {
   'imagery:goes-lightning': 'background',
   'imagery:rain-24h': 'background',
   'imagery:nohrsc': 'background',
-  'imagery:goes-airmass': 'background',
-  'imagery:ims-snow': 'background',
   'imagery:ndfd-temp-3h': 'background',
   'imagery:ndfd-temp-24h': 'background',
   'imagery:smoke': 'background',
-  'imagery:ozone': 'background',
-  'imagery:pm25': 'background',
 } as const;
 const OLD_LAYER_IDS = Object.keys(EXPECTED_CONTROL) as (keyof typeof EXPECTED_CONTROL)[];
 
@@ -61,7 +56,6 @@ test('every old layer id is covered by exactly one of the new controls', () => {
   for (const id of OLD_LAYER_IDS) {
     assert.equal(weatherControlForLayerId(id), EXPECTED_CONTROL[id], `${id} should be a ${EXPECTED_CONTROL[id]} control`);
   }
-  // The new controls hold the old ids and nothing else, each once.
   const fromControls = [...WEATHER_POINT_IDS, ...WEATHER_STATION_TYPE_IDS, ...WEATHER_AREA_IDS, ...WEATHER_BACKGROUND_IDS];
   assert.equal(new Set(fromControls).size, fromControls.length);
   assert.deepEqual([...fromControls].sort(), [...OLD_LAYER_IDS].sort());
@@ -151,10 +145,17 @@ test('an old saved list becomes controls without losing what was on', () => {
 });
 
 test('an old list with two shaded areas keeps one of them, and station types default to all', () => {
-  const controls = weatherControlsFromSavedIds(['places', 'stations', 'avalanche', 'drought', 'imagery:nohrsc', 'imagery:radar']);
+  const controls = weatherControlsFromSavedIds(['places', 'stations', 'avalanche', 'spc-outlook', 'imagery:nohrsc', 'imagery:radar']);
   assert.equal(controls.area, 'avalanche');
   assert.equal(controls.background, 'imagery:radar');
   assert.equal(controls.stationTypes.size, WEATHER_STATION_TYPE_IDS.length);
+});
+
+test('removed map layers in a saved list are ignored', () => {
+  const controls = weatherControlsFromSavedIds(['places', 'drought', 'imagery:ozone', 'imagery:pm25', 'imagery:goes-airmass', 'imagery:ims-snow']);
+  assert.equal(controls.area, null);
+  assert.equal(controls.background, null);
+  assert.ok(controls.points.has('places'));
 });
 
 test('an empty saved list means everything off, and unknown ids are ignored', () => {

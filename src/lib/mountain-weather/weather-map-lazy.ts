@@ -18,8 +18,6 @@ import {
 import { AIRNOW_AQI_DEF, readAirNowCurrent } from '@/lib/mountain-weather/readers/airnow-aqi';
 import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
-import { countyFipsForPlace } from '@/lib/mountain-weather/place-county-fips';
-import { readUsdmCountyDrought } from '@/lib/mountain-weather/readers/usdm-county-drought';
 import type { MapObject } from '@/lib/maps/objects/types';
 import type { WeatherLazyLayerId } from '@/lib/maps/objects/weather-legend';
 import nwsPoints from '../../../config/mountain-weather/nws-points.json';
@@ -199,32 +197,6 @@ export async function loadWeatherMapLazyLayer(layer: WeatherLazyLayerId): Promis
             `${row.parameter} AQI ${row.aqi} (${row.category})`,
           ),
         );
-        return { layer, objects };
-      }
-      case 'drought': {
-        const places = allMountainPlaces();
-        const fipsSeen = new Set<string>();
-        const objects: MapObject[] = [];
-        for (const place of places) {
-          const fips = countyFipsForPlace(place.id);
-          if (!fips || fipsSeen.has(fips)) continue;
-          fipsSeen.add(fips);
-          const drought = await readUsdmCountyDrought(fips);
-          const label =
-            drought.status === 'ok' && drought.data?.dominant ? `Drought ${drought.data.dominant}` : 'County drought';
-          objects.push(
-            pointObject(
-              'weather-drought',
-              `drought:${fips}`,
-              `Drought: ${place.state} county ${fips}`,
-              place.lng,
-              place.lat,
-              'https://droughtmonitor.unl.edu/',
-              'U.S. Drought Monitor',
-              label,
-            ),
-          );
-        }
         return { layer, objects };
       }
       case 'forecast-zones': {

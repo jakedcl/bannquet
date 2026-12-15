@@ -29,7 +29,6 @@ export type WeatherLegendLayerId =
   | 'air-quality'
   | 'forecast-zones'
   | 'spc-outlook'
-  | 'drought'
   | 'observations';
 
 function pointGeometry(lng: number, lat: number): MapObjectGeometry {
@@ -276,8 +275,6 @@ export function weatherLegendIdForObject(object: MapObject): WeatherLegendLayerI
       return 'lsr-snow';
     case 'weather-aqi':
       return 'air-quality';
-    case 'weather-drought':
-      return 'drought';
     case 'weather-zone':
       return 'forecast-zones';
     case 'weather-spc':

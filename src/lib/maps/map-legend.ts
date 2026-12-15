@@ -14,6 +14,8 @@ export type MapLegendRowBase<TSwatch = MapLegendSwatch> = {
   loading?: boolean;
   /** A sub-item of the row above it, drawn indented. */
   indent?: boolean;
+  /** When true, the row sits in the legend's collapsed More section. */
+  more?: boolean;
 };
 
 export type MapLegendGroupSpec = {

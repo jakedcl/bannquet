@@ -11,7 +11,6 @@ const KIND_LABELS: Record<string, string> = {
   'weather-observation': 'Live observation',
   'weather-lsr': 'Snow report',
   'weather-aqi': 'Air quality',
-  'weather-drought': 'Drought',
   'weather-avg': 'Avalanche weather',
   'weather-avalanche': 'Avalanche center zone',
   'weather-alert': 'Weather alert',
@@ -107,12 +106,6 @@ function parseDetail(type: string, detail: string | null): Parsed {
     const m = /^(.+) AQI (\d+) \((.+)\)$/.exec(detail);
     if (m) return { reading: { value: m[2]!, label: `${m[1]} AQI, ${m[3]}`, tag: 'Measured' }, details: [] };
     return { details: [detail] };
-  }
-
-  if (type === 'weather-drought') {
-    const m = /^Drought (D\d)$/.exec(detail);
-    if (m) return { reading: { value: m[1]!, label: 'Drought level', tag: 'Official' }, details: [] };
-    return { details: [] };
   }
 
   if (type === 'weather-webcam') return { details: [] };

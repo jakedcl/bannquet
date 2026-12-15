@@ -10,6 +10,7 @@ import {
   buildBackcountryMapLegendRows,
   defaultBackcountryMapLegendRows,
   resolveBackcountryLegendCheckedIds,
+  saveBackcountryLegendCheckedIds,
 } from '@/lib/maps/backcountry-map-legend';
 import {
   defaultBackcountryLegendEnabled,
@@ -20,7 +21,7 @@ import { syncBackcountryMapLayer, tryOpenBackcountryPinPopup } from '@/lib/maps/
 import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
 import { isMapBaseMode, type MapBaseMode } from '@/lib/maps/map-base-mode';
 import { BACKCOUNTRY_MAP_SEARCH_GROUPS, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
-import { saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
+import { trackMapLayerToggle } from '@/lib/maps/track-map-layer-toggle';
 import type { MapView } from '@/lib/maps/map-view';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overlay-layout';
@@ -82,10 +83,7 @@ export function BackcountryScreen({
 
   useEffect(() => {
     if (!storageReady) return;
-    saveMapLegendCheckedIds(
-      BACKCOUNTRY_MAP_LEGEND_ID,
-      rows.filter((row) => row.checked).map((row) => row.id),
-    );
+    saveBackcountryLegendCheckedIds(rows.filter((row) => row.checked).map((row) => row.id));
   }, [rows, storageReady]);
 
   useEffect(() => {
@@ -232,6 +230,7 @@ export function BackcountryScreen({
 
   const legend = failed || rows.length === 0 ? null : (
     <MapLegend
+      mapId={BACKCOUNTRY_MAP_LEGEND_ID}
       rows={rows}
       groups={BACKCOUNTRY_MAP_LEGEND_GROUP_SPECS}
       title="Legend"
@@ -239,7 +238,13 @@ export function BackcountryScreen({
       notes={<BackcountryBasemapNote />}
       open={legendOpen}
       onOpenChange={setLegendOpen}
-      onToggle={(id) => setEnabled((current) => toggleBackcountryLegend(current, id as MapLegendGroupId))}
+      onToggle={(id) => {
+        setEnabled((current) => {
+          const next = toggleBackcountryLegend(current, id as MapLegendGroupId);
+          trackMapLayerToggle(BACKCOUNTRY_MAP_LEGEND_ID, id, next.has(id));
+          return next;
+        });
+      }}
     />
   );
 

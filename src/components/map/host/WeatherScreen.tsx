@@ -25,6 +25,7 @@ import {
   weatherHubSearchGroupAllowed,
 } from '@/lib/maps/weather-map-legend';
 import { loadMapLegendCheckedIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
+import { trackMapLayerToggle } from '@/lib/maps/track-map-layer-toggle';
 import { WEATHER_MAP_SEARCH_GROUPS, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
 import type { MapView } from '@/lib/maps/map-view';
 import { weatherLegendLayerIsLazy } from '@/lib/maps/objects/weather-legend';
@@ -149,12 +150,30 @@ export function WeatherScreen({
     for (const id of enabled) ensureLazy(id);
   }, [enabled, ensureLazy]);
 
-  const onTogglePoint = (id: string) => setControls((current) => toggleWeatherPoint(current, id as WeatherPointId));
+  const onTogglePoint = (id: string) =>
+    setControls((current) => {
+      const next = toggleWeatherPoint(current, id as WeatherPointId);
+      trackMapLayerToggle(WEATHER_MAP_LEGEND_ID, id, next.points.has(id as WeatherPointId));
+      return next;
+    });
   const onToggleStationType = (id: string) =>
-    setControls((current) => toggleWeatherStationType(current, id as WeatherStationTypeId));
-  const onPickArea = (id: string | null) => setControls((current) => setWeatherArea(current, id as WeatherAreaId | null));
+    setControls((current) => {
+      const next = toggleWeatherStationType(current, id as WeatherStationTypeId);
+      trackMapLayerToggle(WEATHER_MAP_LEGEND_ID, id, next.stationTypes.has(id as WeatherStationTypeId));
+      return next;
+    });
+  const onPickArea = (id: string | null) =>
+    setControls((current) => {
+      const next = setWeatherArea(current, id as WeatherAreaId | null);
+      if (id) trackMapLayerToggle(WEATHER_MAP_LEGEND_ID, id, next.area === id);
+      return next;
+    });
   const onPickBackground = (id: string | null) =>
-    setControls((current) => setWeatherBackground(current, id as WeatherBackgroundId | null));
+    setControls((current) => {
+      const next = setWeatherBackground(current, id as WeatherBackgroundId | null);
+      if (id) trackMapLayerToggle(WEATHER_MAP_LEGEND_ID, id, next.background === id);
+      return next;
+    });
 
   const weatherSearchFilter = useCallback(
     (item: MapHubSearchItem) => {

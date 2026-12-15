@@ -21,14 +21,27 @@ describe('backcountry map layer meta', () => {
     assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-at-trail'));
     assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-public-land'));
     assert.ok(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.includes('bannquet-backcountry-points'));
-    assert.equal(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.length, 7);
+    assert.equal(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.length, 9);
   });
 
-  test('legend has one Trails row, public land and the eight site types', () => {
-    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.length, 10);
+  test('legend has one Trails row, public land, the eight site types, park boundaries and other member pins', () => {
+    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.length, 12);
     assert.deepEqual(
       BACKCOUNTRY_LEGEND_ENTRIES.map((e) => e.id),
-      ['trails', 'public_land', 'shelter', 'hut', 'campsite', 'firetower', 'trailhead', 'parking', 'vista', 'water_source'],
+      [
+        'trails',
+        'public_land',
+        'shelter',
+        'hut',
+        'campsite',
+        'firetower',
+        'trailhead',
+        'parking',
+        'vista',
+        'water_source',
+        'park_boundary',
+        'other_member_pins',
+      ],
     );
     assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.find((e) => e.id === 'trails')?.label, 'Trails');
     assert.equal(BACKCOUNTRY_POINT_KINDS.length, 8);
@@ -57,6 +70,12 @@ describe('backcountry map layer meta', () => {
     assert.equal(counts.campsite, 119);
     assert.equal(counts.trailhead, 7);
     assert.equal(counts.shelter, 3);
+  });
+
+  test('park boundaries default on; other member pins default off', () => {
+    const enabled = defaultBackcountryLegendEnabled();
+    assert.equal(enabled.has('park_boundary'), true);
+    assert.equal(enabled.has('other_member_pins'), false);
   });
 
   test('each site type turns on and off on its own', () => {

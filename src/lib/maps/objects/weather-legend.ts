@@ -19,7 +19,6 @@ const LAZY_LAYER_IDS = [
   'air-quality',
   'forecast-zones',
   'spc-outlook',
-  'drought',
   'observations',
 ] as const satisfies readonly WeatherLegendLayerId[];
 
@@ -48,7 +47,6 @@ const LABELS: Record<WeatherLegendLayerId, string> = {
   'air-quality': 'Air quality',
   'forecast-zones': 'Forecast areas',
   'spc-outlook': 'Storm outlook',
-  drought: 'Drought by county',
   observations: 'Latest readings',
 };
 
@@ -129,7 +127,7 @@ export function weatherLegendGroups(
     toggles.push({ id, label: LABELS[id], count, enabled: enabled.has(id) });
   }
 
-  for (const id of ['alerts', 'lsr-snow', 'air-quality', 'forecast-zones', 'spc-outlook', 'drought'] as const) {
+  for (const id of ['alerts', 'lsr-snow', 'air-quality', 'forecast-zones', 'spc-outlook'] as const) {
     toggles.push({
       id,
       label: LABELS[id],

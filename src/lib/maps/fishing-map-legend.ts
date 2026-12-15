@@ -44,6 +44,8 @@ export function fishingMapLegendSwatch(entry: FishingLegendEntry): MapLegendSwat
   return { kind: 'dot', color: entry.color };
 }
 
+const FISHING_MORE_ROW_IDS = new Set<string>(['trout', 'stocked', 'rules', 'ocean', 'picks']);
+
 export function buildFishingMapLegendRows(
   counts: Readonly<Record<string, number>>,
   enabled: ReadonlySet<MapLegendGroupId>,
@@ -56,6 +58,7 @@ export function buildFishingMapLegendRows(
       swatch: swatchEntry ? fishingMapLegendSwatch(swatchEntry) : { kind: 'dot', color: 'transparent' },
       count: counts[row.id] ?? 0,
       checked: enabled.has(row.id),
+      more: FISHING_MORE_ROW_IDS.has(row.id),
     };
   });
 }
