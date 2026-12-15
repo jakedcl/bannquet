@@ -114,6 +114,7 @@ export function LegendControl({
   label,
   count,
   indent = false,
+  ariaLabel,
   onSelect,
 }: {
   kind?: 'checkbox' | 'radio';
@@ -123,6 +124,7 @@ export function LegendControl({
   label: ReactNode;
   count?: number | string;
   indent?: boolean;
+  ariaLabel?: string;
   onSelect: () => void;
 }) {
   const mark = kind === 'radio' ? 'rounded-full' : 'rounded-tag squircle';
@@ -132,6 +134,7 @@ export function LegendControl({
       role={kind}
       aria-checked={checked}
       aria-busy={loading || undefined}
+      aria-label={ariaLabel}
       disabled={loading}
       onClick={onSelect}
       className={`flex min-h-8 w-full items-center gap-2 rounded-control px-1.5 py-0 text-left transition-colors squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${

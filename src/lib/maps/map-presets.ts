@@ -1,9 +1,5 @@
 import type { MapTypeId } from '@/lib/maps/map-types';
-import {
-  isLegendRowForMap,
-  mapLayerRegistryForMap,
-  mapLayerRegistryLegendRowIds,
-} from '@/lib/maps/registry';
+import { mapLayerRegistryLegendRowIds } from '@/lib/maps/registry';
 import { defaultBackcountryMapLegendRows } from '@/lib/maps/backcountry-map-legend';
 import { defaultFishingMapLegendRows } from '@/lib/maps/fishing-map-legend';
 import { defaultCommunityMapLegendRows } from '@/lib/maps/community-map-legend';
@@ -76,28 +72,7 @@ export function presetDefaultCheckedIds(preset: MapPresetId, communityObjects: M
   );
 }
 
-/** Default checked rows when nothing is saved and no URL override: every registry row defaultOn on any map. */
-export function defaultUnifiedCheckedIds(dynamicCommunityIds: Iterable<string> = []): Set<string> {
-  const ids = new Set<string>();
-  for (const mapId of ['backcountry', 'fishing', 'weather', 'community'] as const) {
-    for (const entry of mapLayerRegistryForMap(mapId)) {
-      if (!isLegendRowForMap(entry, mapId)) continue;
-      if (entry.maps[mapId]?.defaultOn) ids.add(entry.id);
-    }
-  }
-  for (const id of dynamicCommunityIds) ids.add(id);
-  return ids;
-}
-
-/** Every id the unified legend may expose (registry rows plus dynamic community rows). */
-export function unifiedLegendValidIds(dynamicCommunityIds: Iterable<string> = []): Set<string> {
-  const valid = new Set<string>();
-  for (const mapId of ['backcountry', 'fishing', 'weather', 'community'] as const) {
-    for (const id of mapLayerRegistryLegendRowIds(mapId)) valid.add(id);
-  }
-  for (const id of dynamicCommunityIds) valid.add(id);
-  return valid;
-}
+export { defaultUnifiedCheckedIds, unifiedLegendValidIds } from '@/lib/maps/unified-map-legend';
 
 /** Build `/map` href for a preset (other query keys may be merged by callers). */
 export function mapPresetHref(preset: MapPresetId, params?: URLSearchParams): string {

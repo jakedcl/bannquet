@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { MapHubFind } from '@/components/map/MapHubFind';
-import { MapPresetBar } from '@/components/map/MapPresetBar';
 import { MapLayersButton, MapLayersPanelCard } from '@/components/map/MapLayersPanel';
-import { MapLegend } from '@/components/map/MapLegend';
+import { UnifiedMapLegend } from '@/components/map/UnifiedMapLegend';
 import { MapNotice, MapOverlayLayout } from '@/components/map/MapOverlayLayout';
 import { MapProfileHubSearch } from '@/components/map/MapProfileHubSearch';
 import { MapSheet } from '@/components/map/MapSheet';
@@ -57,26 +56,20 @@ import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapFeatureCollection } from '@/lib/posts';
 import {
   exploreData,
-  emptyFilters,
   findItem,
   visibleItems,
   type Selection,
 } from '@/lib/maps/map-explore';
-import { buildCommunityMapLegendRows } from '@/lib/maps/community-map-legend';
 import { zoomNoticeText } from '@/lib/maps/map-zoom';
 import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overlay-layout';
+import { unifiedLegendValidIds } from '@/lib/maps/map-presets';
 import {
+  buildUnifiedMapLegendTopics,
   defaultUnifiedCheckedIds,
-  isMapPresetId,
-  MAP_PRESET_QUERY_PARAM,
-  presetDefaultCheckedIds,
-  unifiedLegendValidIds,
-} from '@/lib/maps/map-presets';
-import {
-  buildUnifiedMapLegendRows,
   deriveMapStatesFromUnifiedChecked,
+  loadUnifiedLegendCheckedIds,
   toggleUnifiedLegendRow,
-  UNIFIED_MAP_LEGEND_GROUP_SPECS,
+  unifiedDynamicCommunityLegendIds,
   UNIFIED_MAP_LEGEND_ID,
 } from '@/lib/maps/unified-map-legend';
 import { loadMapLegendCheckedIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
@@ -167,14 +160,13 @@ export function UnifiedMapScreen({
     [communityLines, routeIds],
   );
 
-  const legendRows = useMemo(
+  const legendTopics = useMemo(
     () =>
-      buildUnifiedMapLegendRows({
+      buildUnifiedMapLegendTopics({
         checked: checkedIds,
         backcountryCounts: bcCounts,
         backcountryEnabled: derived.backcountryEnabled,
         fishingCounts: fishCounts,
-        fishingEnabled: derived.fishingEnabled,
         weatherObjects,
         weatherControls: derived.weatherControls,
         weatherLoading: loadingLayers,
@@ -194,10 +186,9 @@ export function UnifiedMapScreen({
 
   const searchParams = useSearchParams();
   const hydratedRef = useRef(false);
-  const lastPresetRef = useRef<string | null>(null);
 
   const dynamicLegendIds = useMemo(
-    () => buildCommunityMapLegendRows(communityObjects, emptyFilters).map((row) => row.id),
+    () => unifiedDynamicCommunityLegendIds(communityObjects),
     [communityObjects],
   );
 
@@ -230,15 +221,10 @@ export function UnifiedMapScreen({
     const params = new URLSearchParams(searchParams.toString());
     const valid = unifiedLegendValidIds(dynamicLegendIds);
     const urlOverride = readMapLayersOverride(params, valid);
-    const presetRaw = params.get(MAP_PRESET_QUERY_PARAM);
-    lastPresetRef.current = presetRaw;
-    const presetIds =
-      presetRaw && isMapPresetId(presetRaw)
-        ? presetDefaultCheckedIds(presetRaw, communityObjects)
-        : null;
     const defaults = defaultUnifiedCheckedIds(dynamicLegendIds);
     const saved = loadMapLegendCheckedIds(UNIFIED_MAP_LEGEND_ID, defaults);
-    const initial = urlOverride ?? presetIds ?? saved;
+    const migrated = loadUnifiedLegendCheckedIds([...saved], dynamicLegendIds, communityObjects);
+    const initial = urlOverride ?? migrated;
     queueMicrotask(() => {
       setCheckedIds(initial);
       setStorageReady(true);
@@ -249,19 +235,6 @@ export function UnifiedMapScreen({
     if (!storageReady) return;
     saveMapLegendCheckedIds(UNIFIED_MAP_LEGEND_ID, checkedIds);
   }, [checkedIds, storageReady]);
-
-  useEffect(() => {
-    if (!storageReady) return;
-    const params = new URLSearchParams(searchParams.toString());
-    const presetRaw = params.get(MAP_PRESET_QUERY_PARAM);
-    if (presetRaw === lastPresetRef.current) return;
-    lastPresetRef.current = presetRaw;
-    if (!presetRaw || !isMapPresetId(presetRaw)) return;
-    const valid = unifiedLegendValidIds(dynamicLegendIds);
-    if (readMapLayersOverride(params, valid) !== null) return;
-    const nextChecked = presetDefaultCheckedIds(presetRaw, communityObjects);
-    queueMicrotask(() => setCheckedIds(nextChecked));
-  }, [searchParams, storageReady, communityObjects, dynamicLegendIds]);
 
   useEffect(() => {
     if (initialBasemap) setBaseMode(initialBasemap);
@@ -453,7 +426,6 @@ export function UnifiedMapScreen({
 
   const sidebar = (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto overscroll-contain">
-      <MapPresetBar compact />
       <MapProfileHubSearch
         slice={null}
         groups={MAP_HUB_SEARCH_GROUPS}
@@ -468,15 +440,18 @@ export function UnifiedMapScreen({
     </div>
   );
 
-  const legend = failed || legendRows.length === 0 ? null : (
-    <MapLegend
-      mapId={UNIFIED_MAP_LEGEND_ID}
-      rows={legendRows}
-      groups={UNIFIED_MAP_LEGEND_GROUP_SPECS}
+  const legend =
+    failed || legendTopics.every((topic) => topic.types.every((type) => type.rows.length === 0)) ? null : (
+    <UnifiedMapLegend
+      topics={legendTopics}
       title="Legend"
       ariaLabel="Map legend"
       notes={
         <div className="space-y-2 text-caption text-ink-2">
+          <p>
+            Layers are grouped by topic, then by what they look like on the map: pins (points), lines, shaded overlays,
+            and background pictures such as radar.
+          </p>
           <BackcountryBasemapNote />
           <FishingBasemapNote />
           <WeatherBasemapNote />
@@ -506,7 +481,7 @@ export function UnifiedMapScreen({
     <div className="hub relative flex h-full w-full overflow-hidden overscroll-none bg-surface-gray" data-strip="false">
       {isDesktop ? (
         <aside
-          aria-label="Map search and presets"
+          aria-label="Map search"
           className="map-sidebar flex h-full shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-1.5 py-3"
         >
           {sidebar}

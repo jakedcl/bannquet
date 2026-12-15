@@ -145,11 +145,13 @@ export function findItem(data: ExploreData, selection: { kind: ItemKind; id: str
 export type ExploreFilters = {
   kinds: ItemKind[];
   groups: MapGroup[];
+  /** When set, routes must match one of these activities (unified map legend). */
+  activities: import('@/lib/activities').Activity[];
   pinKinds: string[];
   query: string;
 };
 
-export const emptyFilters: ExploreFilters = { kinds: [], groups: [], pinKinds: [], query: '' };
+export const emptyFilters: ExploreFilters = { kinds: [], groups: [], activities: [], pinKinds: [], query: '' };
 
 function toggle<T>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
@@ -163,8 +165,13 @@ export function toggleKindFilter(state: ExploreFilters, kind: ItemKind): Explore
     ...state,
     kinds,
     groups: off && kind === 'route' ? [] : state.groups,
+    activities: off && kind === 'route' ? [] : state.activities,
     pinKinds: off && kind === 'pin' ? [] : state.pinKinds,
   };
+}
+
+export function toggleActivityFilter(state: ExploreFilters, activity: import('@/lib/activities').Activity): ExploreFilters {
+  return { ...state, activities: toggle(state.activities, activity) };
 }
 
 export function toggleGroupFilter(state: ExploreFilters, group: MapGroup): ExploreFilters {
@@ -176,13 +183,18 @@ export function togglePinKindFilter(state: ExploreFilters, pinKind: string): Exp
 }
 
 export function activeFilterCount(state: ExploreFilters): number {
-  return state.kinds.length + state.groups.length + state.pinKinds.length;
+  return state.kinds.length + state.groups.length + state.activities.length + state.pinKinds.length;
 }
 
 /** Same pills (ignoring the search text). */
 export function samePills(a: ExploreFilters, b: ExploreFilters): boolean {
   const same = (x: readonly string[], y: readonly string[]) => x.length === y.length && x.every((v) => y.includes(v));
-  return same(a.kinds, b.kinds) && same(a.groups, b.groups) && same(a.pinKinds, b.pinKinds);
+  return (
+    same(a.kinds, b.kinds)
+    && same(a.groups, b.groups)
+    && same(a.activities, b.activities)
+    && same(a.pinKinds, b.pinKinds)
+  );
 }
 
 function activityGroup(activity: string | null): MapGroup | null {
@@ -192,7 +204,9 @@ function activityGroup(activity: string | null): MapGroup | null {
 /** Whether the pills let this item onto the map. */
 export function passesPills(item: MapItem, state: ExploreFilters): boolean {
   if (state.kinds.length > 0 && !state.kinds.includes(item.kind)) return false;
-  if (item.kind === 'route' && state.groups.length > 0) {
+  if (item.kind === 'route' && (state.activities?.length ?? 0) > 0) {
+    if (!item.activity || !isActivity(item.activity) || !state.activities.includes(item.activity)) return false;
+  } else if (item.kind === 'route' && state.groups.length > 0) {
     const group = activityGroup(item.activity);
     if (!group || !state.groups.includes(group)) return false;
   }

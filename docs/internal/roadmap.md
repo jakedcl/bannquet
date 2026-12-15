@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-15 (map merge phase 5: one `/map` page and presets).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-15 (map merge phase 5: one `/map` page, grouped legend reorg).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
@@ -59,7 +59,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 ## In progress
 - **One map merge, phase 3 (merged):** Shared `RegistryMapLegend`, `?layers=` deep links, overlapping-tap popup router.
 - **One map merge, phase 4 (merged):** Cross-map registry rows for parking, boat launch, and peaks; `peaks.geojson` = weather catalog places only; `water-stations.geojson` feeds tide/harbor pins on the fishing map (`/api/fishing/station-popup` for live readings); fishing PMTiles include `dec_parking` and skip duplicate station kinds; tile builds use uncached PFR parking and fail on any required official source error (no partial publish); preview tiles blocked until R2 upload + `NEXT_PUBLIC_FISHING_PMTILES_URL`.
-- **One map merge, phase 5 (this PR):** Single interactive map at `/map` with every registry layer, grouped legend (Mountains / Land / Water / Fish / Weather / Community), Hike / Fish / Weather / Community presets, and the hub Find box. `/map/backcountry`, `/map/fishing`, `/map/weather`, and `/map/community` redirect here with the matching preset; `?layers=`, `?lat=` / `?lng=` / `?zoom=`, community `?photo=` / `?track=`, and legacy `?basemap=` still work.
+- **One map merge, phase 5 (this PR):** Single interactive map at `/map` with every registry layer and a grouped legend (Backcountry / Fish / Weather / Community, with Pins / Lines / Overlays / Background pictures under each topic). Each fishing pin, line, and overlay and each community route activity has its own toggle; saved legend ids migrate from bundled rows. Preset buttons are gone from the hub (legacy `?preset=` URLs still open `/map` via redirects). Hub Find box unchanged. `/map/backcountry`, `/map/fishing`, `/map/weather`, and `/map/community` redirect here; `?layers=`, `?lat=` / `?lng=` / `?zoom=`, community `?photo=` / `?track=`, and legacy `?basemap=` still work.
 - **Backcountry PMTiles proof (merged track B):** Weekly `npm run tiles:backcountry` → PMTiles + counts JSON, optional R2 upload; client flag `NEXT_PUBLIC_BACKCOUNTRY_PMTILES_URL` (`docs/internal/backcountry-tiles.md`). Live viewport fetch when the flag is off.
 - **Shared map pin style (PR):** One GPU pin look for community, fishing, backcountry and weather (`src/lib/maps/map-pin-style.ts`): zoom-scaled radius, light halo, sort keys; no clustering; labels may collide but dots do not. Community map photo thumbnails stay DOM markers; only photos without a thumb use the shared GPU pin. Sentry env vars still optional (`docs/monitoring.md`).
 

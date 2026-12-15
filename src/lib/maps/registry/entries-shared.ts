@@ -11,7 +11,7 @@ export const SHARED_MAP_REGISTRY_ENTRIES: MapLayerRegistryEntry[] = [
   {
     id: 'parking',
     label: 'Parking',
-    group: 'Land',
+    group: 'Backcountry',
     maps: {
       backcountry: { defaultOn: true, more: false, legendOrder: 7 },
       fishing: { defaultOn: false, more: false, legendOrder: -1 },
@@ -36,8 +36,8 @@ export const SHARED_MAP_REGISTRY_ENTRIES: MapLayerRegistryEntry[] = [
   },
   {
     id: 'boat_launch',
-    label: 'Boat launch & access',
-    group: 'Water',
+    label: 'Water access',
+    group: 'Fish',
     maps: {
       fishing: { defaultOn: false, more: false, legendOrder: -1 },
     },

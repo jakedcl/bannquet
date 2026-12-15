@@ -32,23 +32,23 @@ type WDef = {
   order: number;
   defaultOn: boolean;
   gradient?: readonly string[];
-  group?: 'Weather' | 'Mountains';
+  group?: 'Weather';
 };
 
 const WEATHER_POINT: WDef[] = [
-  { id: 'places', label: 'Places', control: 'point', order: 0, defaultOn: true, group: 'Mountains' },
+  { id: 'places', label: 'Places', control: 'point', order: 0, defaultOn: true, group: 'Weather' },
   { id: 'stations', label: 'Weather', control: 'point', order: 1, defaultOn: false, group: 'Weather' },
   { id: 'webcams', label: 'Cameras', control: 'point', order: 2, defaultOn: false, group: 'Weather' },
   { id: 'snow', label: 'Snow', control: 'point', order: 3, defaultOn: false, group: 'Weather' },
-  { id: 'avg-guidance', label: 'Avalanche weather', control: 'point', order: 4, defaultOn: false, group: 'Mountains' },
+  { id: 'avg-guidance', label: 'Avalanche weather', control: 'point', order: 4, defaultOn: false, group: 'Weather' },
   { id: 'lsr-snow', label: 'Snowfall reports (14 days)', control: 'point', order: 5, defaultOn: false, group: 'Weather' },
   { id: 'observations', label: 'Latest readings', control: 'point', order: 6, defaultOn: false, group: 'Weather' },
-  { id: 'forecast', label: 'Forecast at any point', control: 'point', order: 7, defaultOn: false, group: 'Mountains' },
+  { id: 'forecast', label: 'Forecast at any point', control: 'point', order: 7, defaultOn: false, group: 'Weather' },
 ];
 
 const WEATHER_STATION_TYPES: WDef[] = [
-  { id: 'station:summit', label: 'Summit', control: 'stationType', order: 10, defaultOn: true, group: 'Mountains' },
-  { id: 'station:mountainside', label: 'Mountainside', control: 'stationType', order: 11, defaultOn: true, group: 'Mountains' },
+  { id: 'station:summit', label: 'Summit', control: 'stationType', order: 10, defaultOn: true, group: 'Weather' },
+  { id: 'station:mountainside', label: 'Mountainside', control: 'stationType', order: 11, defaultOn: true, group: 'Weather' },
   { id: 'station:road', label: 'Road', control: 'stationType', order: 12, defaultOn: true, group: 'Weather' },
   { id: 'station:airport', label: 'Airport', control: 'stationType', order: 13, defaultOn: true, group: 'Weather' },
   { id: 'station:weather', label: 'Valley / town', control: 'stationType', order: 14, defaultOn: true, group: 'Weather' },
@@ -57,7 +57,7 @@ const WEATHER_STATION_TYPES: WDef[] = [
 
 const WEATHER_AREAS: WDef[] = [
   { id: 'alerts', label: 'Weather alerts', control: 'area', order: 20, defaultOn: false, group: 'Weather' },
-  { id: 'avalanche', label: 'Avalanche zones', control: 'area', order: 21, defaultOn: true, group: 'Mountains' },
+  { id: 'avalanche', label: 'Avalanche zones', control: 'area', order: 21, defaultOn: true, group: 'Weather' },
   { id: 'forecast-zones', label: 'Forecast areas', control: 'area', order: 22, defaultOn: false, group: 'Weather' },
   { id: 'spc-outlook', label: 'Storm outlook', control: 'area', order: 23, defaultOn: false, group: 'Weather' },
   { id: 'air-quality', label: 'Air quality', control: 'area', order: 24, defaultOn: false, group: 'Weather' },

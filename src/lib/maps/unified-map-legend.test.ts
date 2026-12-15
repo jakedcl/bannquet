@@ -1,40 +1,74 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { emptyFilters, type ExploreFilters } from '@/lib/maps/map-explore';
-import { groupMapLegendRows } from '@/lib/maps/map-legend';
+import { emptyFilters } from '@/lib/maps/map-explore';
 import { defaultBackcountryLegendEnabled } from '@/lib/maps/layers/backcountry-legend-controls';
-import { defaultFishingLegendEnabled } from '@/lib/maps/layers/fishing-legend-controls';
 import { weatherControlsFromSavedIds } from '@/lib/maps/objects/weather-controls';
 import {
-  buildUnifiedMapLegendRows,
-  UNIFIED_MAP_LEGEND_GROUP_SPECS,
+  buildUnifiedMapLegendTopics,
+  defaultUnifiedCheckedIds,
 } from '@/lib/maps/unified-map-legend';
-import { splitLegendRowsByMore } from '@/lib/maps/map-legend-more';
+import {
+  migrateUnifiedLegendCheckedIds,
+  unifiedRouteActivityId,
+} from '@/lib/maps/unified-map-legend-migrate';
+import { UNIFIED_LEGEND_TYPE_LABELS } from '@/lib/maps/unified-map-legend-layout';
 
 describe('unified map legend', () => {
-  test('Get on the water stays in the Water group (not Fish registry row id)', () => {
-    const rows = buildUnifiedMapLegendRows({
-      checked: new Set(['access']),
+  test('Water access is under Fish pins, not a Water group', () => {
+    const topics = buildUnifiedMapLegendTopics({
+      checked: new Set(['boat_launch']),
       backcountryCounts: {},
       backcountryEnabled: defaultBackcountryLegendEnabled(),
-      fishingCounts: { access: 3 },
-      fishingEnabled: defaultFishingLegendEnabled(),
+      fishingCounts: { boat_launch: 2 },
       weatherObjects: [],
       weatherControls: weatherControlsFromSavedIds([]),
       weatherLoading: new Set(),
       communityObjects: [],
-      communityFilters: emptyFilters satisfies ExploreFilters,
+      communityFilters: emptyFilters,
     });
 
-    const access = rows.find((row) => row.id === 'access');
-    assert.equal(access?.label, 'Get on the water');
-    assert.equal(access?.group, 'Water');
+    const fish = topics.find((topic) => topic.id === 'Fish');
+    assert.ok(fish, 'expected Fish topic');
+    const pins = fish.types.find((type) => type.id === 'pin');
+    const row = pins?.rows.find((r) => r.id === 'boat_launch');
+    assert.equal(row?.label, 'Water access');
+  });
 
-    const { main } = splitLegendRowsByMore(rows);
-    const sections = groupMapLegendRows(main, UNIFIED_MAP_LEGEND_GROUP_SPECS);
-    assert.ok(
-      sections.some((section) => section.id === 'Water' && section.rows.some((row) => row.id === 'access')),
-      'expected a Water section containing the access row',
+  test('topic order is Backcountry, Fish, Weather, Community', () => {
+    const topics = buildUnifiedMapLegendTopics({
+      checked: defaultUnifiedCheckedIds(),
+      backcountryCounts: { trails: 1 },
+      backcountryEnabled: defaultBackcountryLegendEnabled(),
+      fishingCounts: { river: 1 },
+      weatherObjects: [],
+      weatherControls: weatherControlsFromSavedIds(['alerts']),
+      weatherLoading: new Set(),
+      communityObjects: [],
+      communityFilters: emptyFilters,
+    });
+    assert.deepEqual(
+      topics.map((topic) => topic.id),
+      topics.map((topic) => topic.id).filter((id) => ['Backcountry', 'Fish', 'Weather', 'Community'].includes(id)),
     );
+  });
+
+  test('migrates bundled fishing rows to catalog entry ids', () => {
+    const migrated = migrateUnifiedLegendCheckedIds(['access', 'trout']);
+    assert.ok(migrated.has('boat_launch'));
+    assert.ok(migrated.has('trout_stream'));
+    assert.equal(migrated.has('access'), false);
+  });
+
+  test('migrates route-group to per-activity ids', () => {
+    const migrated = migrateUnifiedLegendCheckedIds(['route-group:foot']);
+    assert.ok(migrated.has(unifiedRouteActivityId('hike')));
+    assert.ok(migrated.has(unifiedRouteActivityId('walk')));
+  });
+
+  test('types include pins, lines, overlays, background pictures labels', () => {
+    assert.match(UNIFIED_LEGEND_TYPE_LABELS.pin, /Pins/);
+    assert.match(UNIFIED_LEGEND_TYPE_LABELS.line, /Lines/);
+    assert.match(UNIFIED_LEGEND_TYPE_LABELS.overlay, /Overlays/);
+    assert.match(UNIFIED_LEGEND_TYPE_LABELS.background, /Background pictures/);
   });
 });

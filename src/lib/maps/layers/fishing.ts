@@ -29,6 +29,8 @@ import {
 } from '@/lib/maps/map-popup-router';
 import {
   applyFishingLegendVisibility,
+  defaultFishingLegendEnabled,
+  fishingLegendCountsForEnabled,
   fishingLegendCountsFromGis,
   fishingVisiblePointKinds,
 } from './fishing-legend-controls';
@@ -385,7 +387,9 @@ function applyGisData(map: MlMap, body: FishingGisLoadResult, state: HookState):
   state.placeCounts.putIns = state.putIns.length;
   const staticCounts = fishingStaticWaterStationKindCounts();
   const mergedKindCounts = mergeFishingGisKindCounts(staticCounts, body.counts ?? {});
-  state.onLegendCounts?.(fishingLegendCountsFromGis(mergedKindCounts, state.placeCounts));
+  state.onLegendCounts?.(
+    fishingLegendCountsForEnabled(state.legendEnabled ?? defaultFishingLegendEnabled(), mergedKindCounts, state.placeCounts),
+  );
 }
 
 function gisLayerIdForStyle(kind: FishingGisKind, geometry: 'fill' | 'point' | 'line'): string {
@@ -747,7 +751,11 @@ export function addFishingMapLayer(
     origin: options.origin,
   });
   options.onLegendCounts?.(
-    fishingLegendCountsFromGis(fishingStaticWaterStationKindCounts(), placeCounts),
+    fishingLegendCountsForEnabled(
+      options.legendEnabled ?? defaultFishingLegendEnabled(),
+      fishingStaticWaterStationKindCounts(),
+      placeCounts,
+    ),
   );
   if (options.legendEnabled) {
     applyLegend(map, hooks.get(map)!, options.legendEnabled);
@@ -829,7 +837,11 @@ export function syncFishingMapLayer(
       putIns: state.putIns.length,
     };
     options.onLegendCounts?.(
-      fishingLegendCountsFromGis(fishingStaticWaterStationKindCounts(), state.placeCounts),
+      fishingLegendCountsForEnabled(
+        options.legendEnabled ?? state.legendEnabled ?? defaultFishingLegendEnabled(),
+        fishingStaticWaterStationKindCounts(),
+        state.placeCounts,
+      ),
     );
     if (options.legendEnabled) {
       applyLegend(map, state, options.legendEnabled);
@@ -845,7 +857,9 @@ export function syncFishingMapLayer(
     else if (putInsChanged) {
       const staticCounts = fishingStaticWaterStationKindCounts();
       const mergedKindCounts = mergeFishingGisKindCounts(staticCounts, state.lastBody?.counts ?? {});
-      state.onLegendCounts?.(fishingLegendCountsFromGis(mergedKindCounts, state.placeCounts));
+      state.onLegendCounts?.(
+        fishingLegendCountsForEnabled(state.legendEnabled ?? defaultFishingLegendEnabled(), mergedKindCounts, state.placeCounts),
+      );
     }
   }
 
