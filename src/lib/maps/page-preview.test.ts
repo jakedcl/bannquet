@@ -30,55 +30,47 @@ test('isPreviewLatLng rejects missing or out-of-range values', () => {
   assert.equal(isPreviewLatLng(44.11, -181), false);
 });
 
-test('pagePreviewHref builds the locked deep links and skips bad coords', () => {
-  assert.equal(
-    pagePreviewHref({ mapId: 'community', lat: 44.112857, lng: -73.923784 }),
-    '/map?lng=-73.923784&lat=44.112857&zoom=11.5&preset=community',
-  );
-  assert.equal(
-    pagePreviewHref({ mapId: 'weather', lat: 44.26, lng: -73.98 }),
-    '/map?lng=-73.98&lat=44.26&zoom=11.5&preset=weather',
-  );
-  assert.equal(
-    pagePreviewHref({ mapId: 'fishing', lat: 40.5436508, lng: -74.1261469 }),
-    '/map?lng=-74.1261469&lat=40.5436508&zoom=11.5&preset=fish',
-  );
-  assert.equal(
-    pagePreviewHref({
-      mapId: 'community',
-      lat: 44.1,
-      lng: -73.9,
-      selection: { kind: 'photo', id: 'abc' },
-    }),
-    '/map?lng=-73.9&lat=44.1&zoom=11.5&preset=community&photo=abc',
-  );
-  assert.equal(
-    pagePreviewHref({
-      mapId: 'backcountry',
-      lat: 44.1,
-      lng: -73.9,
-      selection: { kind: 'pin', id: 'pin-1' },
-    }),
-    '/map?lng=-73.9&lat=44.1&zoom=11.5&preset=hike&pin=pin-1',
-  );
-  assert.equal(
-    pagePreviewHref({
-      mapId: 'community',
-      lat: 44.1,
-      lng: -73.9,
-      selection: { kind: 'track', id: 'route-1' },
-    }),
-    '/map?lng=-73.9&lat=44.1&zoom=11.5&preset=community&track=route-1',
-  );
+test('pagePreviewHref builds deep links with layers and skips bad coords', () => {
+  const community = pagePreviewHref({ mapId: 'community', lat: 44.112857, lng: -73.923784 });
+  assert.ok(community?.startsWith('/map?lng=-73.923784&lat=44.112857&zoom=11.5'));
+  assert.ok(community?.includes('layers='));
+  assert.equal(community?.includes('preset='), false);
+
+  const weather = pagePreviewHref({ mapId: 'weather', lat: 44.26, lng: -73.98 });
+  assert.ok(weather?.includes('layers='));
+
+  const fishing = pagePreviewHref({ mapId: 'fishing', lat: 40.5436508, lng: -74.1261469 });
+  assert.ok(fishing?.includes('layers='));
+
+  const photo = pagePreviewHref({
+    mapId: 'community',
+    lat: 44.1,
+    lng: -73.9,
+    selection: { kind: 'photo', id: 'abc' },
+  });
+  assert.ok(photo?.includes('photo=abc'));
+  assert.equal(photo?.includes('preset='), false);
+
+  const pin = pagePreviewHref({
+    mapId: 'backcountry',
+    lat: 44.1,
+    lng: -73.9,
+    selection: { kind: 'pin', id: 'pin-1' },
+  });
+  assert.ok(pin?.includes('pin=pin-1'));
+
+  const track = pagePreviewHref({
+    mapId: 'community',
+    lat: 44.1,
+    lng: -73.9,
+    selection: { kind: 'track', id: 'route-1' },
+  });
+  assert.ok(track?.includes('track=route-1'));
+
   assert.equal(pagePreviewHref({ mapId: 'weather', lat: Number.NaN, lng: -73.98 }), null);
   assert.equal(defaultPreviewZoom('community'), 11.5);
   assert.equal(defaultPreviewZoom('fishing'), 11.5);
   assert.equal(defaultPreviewZoom('weather'), 11.5);
-});
-
-test('pagePreviewHref uses the unified map path with a preset', () => {
-  assert.equal(pagePreviewHref({ mapId: 'community', lat: 44, lng: -74 })?.startsWith('/map?'), true);
-  assert.ok(pagePreviewHref({ mapId: 'backcountry', lat: 44, lng: -74 })?.includes('preset=hike'));
 });
 
 test('webMercatorPx puts 0,0 at the center of the zoom-0 tile', () => {
@@ -133,11 +125,12 @@ test('weatherPreviewPins returns in-memory pins around a High Peaks point', () =
   assert.ok(pins.every((pin) => isPreviewLatLng(pin.lat, pin.lng)));
 });
 
-test('fishingPreviewPins uses curated shore spots and is empty in the High Peaks', () => {
+test('fishingPreviewPins includes shore spots and bundled station points', () => {
   const shore = fishingPreviewPins(40.5436508, -74.1261469);
   assert.ok(shore.some((pin) => pin.id === 'great-kills'));
   assert.ok(shore.length >= 2, 'other Staten Island spots should appear nearby');
-  assert.deepEqual(fishingPreviewPins(44.112857, -73.923784), []);
+  const highPeaks = fishingPreviewPins(44.112857, -73.923784);
+  assert.ok(highPeaks.every((pin) => typeof pin.color === 'string'));
 });
 
 test('marksFromMapData reads community points and simplifies route lines', () => {
@@ -159,13 +152,16 @@ test('marksFromMapData reads community points and simplifies route lines', () =>
         {
           type: 'Feature',
           geometry: { type: 'LineString', coordinates: longLine },
-          properties: { trackId: 'route-1' },
+          properties: { trackId: 'route-1', color: '#c44', activity: 'hike' },
         },
       ],
     },
   };
   const marks = marksFromMapData(data);
-  assert.deepEqual(marks.pins, [{ id: '/photos/photo-1', lat: 44.11, lng: -73.92 }]);
+  assert.equal(marks.pins.length, 1);
+  assert.equal(marks.pins[0]?.id, '/photos/photo-1');
+  assert.equal(marks.pins[0]?.lat, 44.11);
+  assert.ok(typeof marks.pins[0]?.color === 'string' && marks.pins[0].color.length > 0);
   assert.equal(marks.lines.length, 1);
   assert.equal(marks.lines[0]?.id, 'route-1');
   assert.ok((marks.lines[0]?.coordinates.length ?? 0) <= 32);

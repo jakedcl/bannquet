@@ -60,6 +60,8 @@ import { formatClock12 } from '@/lib/mountain-weather/format-display';
 import { ForecastTabIntro } from '@/components/mountain-weather/ForecastPanel';
 import { DerivedPeakLinksCard } from '@/components/cross-links/DerivedNearbyCard';
 import { peaksNearPoint } from '@/lib/pin-derived-near';
+import { PageMapPreview } from '@/components/map/PageMapPreview';
+import { weatherPreviewPins } from '@/lib/maps/page-preview';
 
 export const dynamic = 'force-dynamic';
 
@@ -306,6 +308,13 @@ export default async function MountainPlacePage({
           </>
         ) : null}
       </div>
+      <PageMapPreview
+        mapId="weather"
+        lat={place.lat}
+        lng={place.lng}
+        label={place.name}
+        pins={weatherPreviewPins(place.lat, place.lng)}
+      />
     </PageWrapper>
   );
 }

@@ -143,27 +143,7 @@ export function peaksNearPoint(
   return out;
 }
 
-export function communityMapHref(lng: number, lat: number, zoom = 12): string {
-  const params = new URLSearchParams({
-    lng: String(lng),
-    lat: String(lat),
-    zoom: String(zoom),
-    preset: 'community',
-  });
-  return `/map?${params.toString()}`;
-}
-
-/** Deep link for a pin on the unified map (put-ins use the Fish preset). */
-export function pinMapHref(input: { id: string; kind: string; lat: number; lng: number }, zoom = 13): string {
-  const params = new URLSearchParams({
-    pin: input.id,
-    lat: String(input.lat),
-    lng: String(input.lng),
-    zoom: String(zoom),
-    preset: input.kind === 'put_in' ? 'fish' : 'hike',
-  });
-  return `/map?${params.toString()}`;
-}
+export { communityMapDeepLink as communityMapHref, pinMapDeepLink as pinMapHref } from '@/lib/maps/map-scene/deep-link';
 
 export type PinSourceBucket = 'imported' | 'member';
 
