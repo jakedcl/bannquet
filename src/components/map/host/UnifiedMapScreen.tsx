@@ -73,6 +73,11 @@ import {
   UNIFIED_MAP_LEGEND_ID,
 } from '@/lib/maps/unified-map-legend';
 import {
+  unifiedCollapsedRowChecked,
+  unifiedCollapsedRowSpec,
+} from '@/lib/maps/unified-map-legend-rows';
+import { weatherControlsFromSavedIds } from '@/lib/maps/objects/weather-controls';
+import {
   loadUnifiedLegendTotalCounts,
   type UnifiedLegendTotalCounts,
 } from '@/lib/maps/unified-map-legend-totals';
@@ -168,6 +173,14 @@ export function UnifiedMapScreen({
     [communityLines, routeIds],
   );
 
+  const legendLayerHints = useMemo(() => {
+    const hints: Record<string, string> = {};
+    if (layerErrors.has('spc-outlook')) {
+      hints['spc-outlook'] = 'Data is failing right now';
+    }
+    return hints;
+  }, [layerErrors]);
+
   const legendTopics = useMemo(
     () =>
       buildUnifiedMapLegendTopics({
@@ -182,6 +195,7 @@ export function UnifiedMapScreen({
         communityFilters: derived.communityFilters,
         weatherTotalCounts: legendTotals.weather,
         communityTotalCounts: legendTotals.community,
+        layerHints: legendLayerHints,
       }),
     [
       checkedIds,
@@ -190,6 +204,7 @@ export function UnifiedMapScreen({
       weatherObjects,
       loadingLayers,
       communityObjects,
+      legendLayerHints,
     ],
   );
 
@@ -474,7 +489,7 @@ export function UnifiedMapScreen({
   );
 
   const legend =
-    failed || legendTopics.every((topic) => topic.types.every((type) => type.rows.length === 0)) ? null : (
+    failed || legendTopics.every((topic) => topic.rows.length === 0) ? null : (
     <UnifiedMapLegend
       topics={legendTopics}
       title="Legend"
@@ -482,8 +497,8 @@ export function UnifiedMapScreen({
       notes={
         <div className="space-y-2 text-caption text-ink-2">
           <p>
-            Layers are grouped by topic, then by what they look like on the map: pins (points), lines, shaded overlays,
-            and background pictures such as radar.
+            Each topic is a short list of layers you can turn on together. Counts are whole-map totals. A blank count
+            means overlapping parts are not summed twice.
           </p>
           <BackcountryBasemapNote />
           <FishingBasemapNote />
@@ -503,7 +518,11 @@ export function UnifiedMapScreen({
       onToggle={(id) => {
         setCheckedIds((current) => {
           const next = toggleUnifiedLegendRow(current, id);
-          trackMapLayerToggle(UNIFIED_MAP_LEGEND_ID, id, next.has(id));
+          const spec = unifiedCollapsedRowSpec(id);
+          const nowOn = spec
+            ? unifiedCollapsedRowChecked(spec, next, weatherControlsFromSavedIds(next))
+            : next.has(id);
+          trackMapLayerToggle(UNIFIED_MAP_LEGEND_ID, id, nowOn);
           return next;
         });
       }}

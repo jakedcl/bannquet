@@ -10,6 +10,7 @@ const ROW_TO_GLYPH: Record<string, MapLegendGlyphName> = {
   public_land: 'public_land',
   shelter: 'shelter',
   hut: 'hut',
+  camping: 'camp',
   campsite: 'camp',
   firetower: 'firetower',
   trailhead: 'trailhead',
@@ -20,6 +21,9 @@ const ROW_TO_GLYPH: Record<string, MapLegendGlyphName> = {
 
   // Fishing
   conditions: 'river_gauge',
+  river_gauges: 'river_gauge',
+  tides_harbors: 'saltwater',
+  depth: 'lake',
   access: 'put_in',
   trout: 'trout',
   stocked: 'stocked',
@@ -55,11 +59,13 @@ const ROW_TO_GLYPH: Record<string, MapLegendGlyphName> = {
 
   // Weather — background imagery
   'imagery:radar': 'radar',
+  'imagery:satellite': 'satellite',
   'imagery:goes-color': 'satellite',
   'imagery:goes-ir': 'satellite_ir',
   'imagery:goes-lightning': 'lightning',
   'imagery:rain-24h': 'rain',
   'imagery:nohrsc': 'snow_ground',
+  'imagery:forecast-temperature': 'temp_ahead',
   'imagery:ndfd-temp-3h': 'temp_ahead',
   'imagery:ndfd-temp-24h': 'temp_ahead',
   'imagery:smoke': 'smoke',

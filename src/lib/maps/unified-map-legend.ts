@@ -21,7 +21,6 @@ import {
   setWeatherArea,
   setWeatherBackground,
   toggleWeatherPoint,
-  toggleWeatherStationType,
   weatherCheckedIdsFromControls,
   weatherControlForLayerId,
   weatherControlsFromSavedIds,
@@ -42,11 +41,21 @@ import {
   migrateUnifiedLegendCheckedIds,
   unifiedRouteActivityId,
 } from '@/lib/maps/unified-map-legend-migrate';
+import {
+  UNIFIED_COLLAPSED_ROW_SPECS,
+  UNIFIED_FORECAST_TEMP_BG_ID,
+  UNIFIED_SATELLITE_BG_ID,
+  unifiedCollapsedRowChecked,
+  unifiedCollapsedRowSpec,
+} from '@/lib/maps/unified-map-legend-rows';
+import { WEATHER_STATION_TYPE_IDS } from '@/lib/maps/registry/derive-weather';
 
 export const UNIFIED_MAP_LEGEND_ID = 'map';
 
 /** Choose-one weather groups use a round radio; everything else is a checkbox. */
 export function unifiedLegendRowSelectionKind(rowId: string): 'checkbox' | 'radio' {
+  const collapsed = unifiedCollapsedRowSpec(rowId);
+  if (collapsed) return collapsed.selectionKind;
   const weatherControl = weatherControlForLayerId(rowId);
   if (weatherControl === 'area' || weatherControl === 'background') return 'radio';
   return 'checkbox';
@@ -160,21 +169,115 @@ function withoutRegistryMapIds(checked: ReadonlySet<string>, mapId: 'backcountry
   return [...checked].filter((rowId) => !mapLayerRegistryEntry(rowId)?.maps[mapId]);
 }
 
+function replaceWeatherChecked(checked: ReadonlySet<string>, controls: WeatherControls): Set<string> {
+  return new Set([...withoutRegistryMapIds(checked, 'weather'), ...weatherCheckedIdsFromControls(controls)]);
+}
+
+function toggleCollapsedWeatherRow(checked: ReadonlySet<string>, spec: NonNullable<ReturnType<typeof unifiedCollapsedRowSpec>>): Set<string> {
+  let controls = weatherControlsFromSavedIds(checked);
+
+  if (spec.id === UNIFIED_SATELLITE_BG_ID) {
+    const active = controls.background === 'imagery:goes-color' || controls.background === 'imagery:goes-ir';
+    controls = setWeatherBackground(controls, active ? null : 'imagery:goes-color');
+    return replaceWeatherChecked(checked, controls);
+  }
+  if (spec.id === UNIFIED_FORECAST_TEMP_BG_ID) {
+    const active = controls.background === 'imagery:ndfd-temp-3h' || controls.background === 'imagery:ndfd-temp-24h';
+    controls = setWeatherBackground(controls, active ? null : 'imagery:ndfd-temp-3h');
+    return replaceWeatherChecked(checked, controls);
+  }
+
+  if (spec.id === 'places') {
+    const on = controls.points.has('places');
+    const points = new Set(controls.points);
+    if (on) {
+      points.delete('places');
+      points.delete('forecast');
+    } else {
+      points.add('places');
+      points.add('forecast');
+    }
+    return replaceWeatherChecked(checked, { ...controls, points });
+  }
+
+  if (spec.id === 'stations') {
+    const points = new Set(controls.points);
+    if (points.has('stations')) {
+      points.delete('stations');
+      points.delete('observations');
+    } else {
+      points.add('stations');
+      points.add('observations');
+    }
+    return replaceWeatherChecked(checked, {
+      ...controls,
+      points,
+      stationTypes: new Set(WEATHER_STATION_TYPE_IDS),
+    });
+  }
+
+  if (spec.id === 'snow') {
+    const on = controls.points.has('snow') || controls.points.has('lsr-snow');
+    const points = new Set(controls.points);
+    if (on) {
+      points.delete('snow');
+      points.delete('lsr-snow');
+    } else {
+      points.add('snow');
+      points.add('lsr-snow');
+    }
+    return replaceWeatherChecked(checked, { ...controls, points });
+  }
+
+  if (spec.selectionKind === 'radio') {
+    const layerId = spec.memberIds[0];
+    const entry = mapLayerRegistryEntry(layerId);
+    if (entry?.weather?.control === 'area') {
+      const on = controls.area === layerId;
+      controls = setWeatherArea(controls, on ? null : (layerId as WeatherAreaId));
+      return replaceWeatherChecked(checked, controls);
+    }
+    if (entry?.weather?.control === 'background') {
+      const on = controls.background === layerId;
+      controls = setWeatherBackground(controls, on ? null : (layerId as WeatherBackgroundId));
+      return replaceWeatherChecked(checked, controls);
+    }
+  }
+
+  const pointId = spec.memberIds[0];
+  if (mapLayerRegistryEntry(pointId)?.weather?.control === 'point') {
+    controls = toggleWeatherPoint(controls, pointId as WeatherPointId);
+    return replaceWeatherChecked(checked, controls);
+  }
+
+  return new Set(checked);
+}
+
 export function toggleUnifiedLegendRow(checked: ReadonlySet<string>, id: string): Set<string> {
+  const spec = unifiedCollapsedRowSpec(id);
+  if (spec?.topic === 'Weather') {
+    return toggleCollapsedWeatherRow(checked, spec);
+  }
+  if (spec) {
+    const next = new Set(checked);
+    const on = unifiedCollapsedRowChecked(spec, checked, weatherControlsFromSavedIds(checked));
+    for (const member of spec.memberIds) {
+      if (on) next.delete(member);
+      else next.add(member);
+    }
+    return next;
+  }
+
   const entry = mapLayerRegistryEntry(id);
   if (entry?.weather) {
-    let controls = weatherControlsFromSavedIds(checked);
-    const control = entry.weather.control;
-    if (control === 'point') {
-      controls = toggleWeatherPoint(controls, id as WeatherPointId);
-    } else if (control === 'stationType') {
-      controls = toggleWeatherStationType(controls, id as WeatherStationTypeId);
-    } else if (control === 'area') {
-      controls = setWeatherArea(controls, checked.has(id) ? null : (id as WeatherAreaId));
-    } else if (control === 'background') {
-      controls = setWeatherBackground(controls, checked.has(id) ? null : (id as WeatherBackgroundId));
-    }
-    return new Set([...withoutRegistryMapIds(checked, 'weather'), ...weatherCheckedIdsFromControls(controls)]);
+    return toggleCollapsedWeatherRow(checked, {
+      id,
+      topic: 'Weather',
+      label: entry.label,
+      memberIds: [id],
+      selectionKind: unifiedLegendRowSelectionKind(id),
+      iconRowId: id,
+    });
   }
   const next = new Set(checked);
   if (next.has(id)) next.delete(id);
@@ -204,6 +307,7 @@ export function unifiedLegendValidIds(dynamicCommunityIds: Iterable<string> = []
   for (const id of dynamicCommunityIds) valid.add(id);
   for (const activity of ACTIVITIES) valid.add(unifiedRouteActivityId(activity));
   valid.add('photos');
+  for (const spec of UNIFIED_COLLAPSED_ROW_SPECS) valid.add(spec.id);
   return valid;
 }
 
@@ -217,6 +321,7 @@ export function defaultUnifiedCheckedIds(dynamicCommunityIds: Iterable<string> =
   }
   for (const id of defaultUnifiedFishingCatalogChecked()) ids.add(id);
   for (const id of dynamicCommunityIds) ids.add(id);
+  if (ids.has('places')) ids.add('forecast');
   return ids;
 }
 
@@ -230,5 +335,7 @@ export function loadUnifiedLegendCheckedIds(
   const migrated = migrateUnifiedLegendCheckedIds(saved, communityObjects);
   const valid = unifiedLegendValidIds(dynamicCommunityIds);
   const filtered = [...migrated].filter((id) => valid.has(id));
-  return filtered.length > 0 ? new Set(filtered) : defaults;
+  const chosen = filtered.length > 0 ? new Set(filtered) : defaults;
+  if (chosen.has('places')) chosen.add('forecast');
+  return chosen;
 }

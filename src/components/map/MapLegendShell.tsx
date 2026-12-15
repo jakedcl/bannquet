@@ -113,6 +113,8 @@ export function LegendControl({
   loading = false,
   swatch,
   label,
+  detail,
+  hint,
   count,
   indent = false,
   ariaLabel,
@@ -124,6 +126,8 @@ export function LegendControl({
   loading?: boolean;
   swatch?: LegendSwatchValue;
   label: ReactNode;
+  detail?: ReactNode;
+  hint?: ReactNode;
   count?: number | string;
   indent?: boolean;
   ariaLabel?: string;
@@ -155,7 +159,11 @@ export function LegendControl({
       </span>
       {swatch !== undefined ? <SwatchPreview swatch={swatch} /> : null}
       {rowId ? <MapLegendLayerIcon rowId={rowId} /> : null}
-      <span className="min-w-0 flex-1 text-caption leading-snug text-ink [overflow-wrap:anywhere]">{label}</span>
+      <span className="min-w-0 flex-1 text-caption leading-snug text-ink [overflow-wrap:anywhere]">
+        <span className="block">{label}</span>
+        {detail ? <span className="block text-caption font-normal text-ink-3">{detail}</span> : null}
+        {hint ? <span className="block text-caption font-normal text-brown">{hint}</span> : null}
+      </span>
       {loading ? (
         <span className="ml-auto shrink-0 text-caption tabular-nums text-ink-3">…</span>
       ) : count !== undefined ? (
