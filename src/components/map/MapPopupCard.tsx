@@ -35,7 +35,9 @@ function PopupShell({
   forecastAt: PopupAt | null;
 }) {
   return (
-    <article className="hub relative w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,420px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface text-ink shadow-panel ring-1 ring-ink/10">
+    <article
+      className={`hub relative w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,420px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface text-ink shadow-panel ring-1 ring-ink/10${forecastAt ? ' pb-14' : ''}`}
+    >
       {forecastAt ? <MapPopupCornerForecast lat={forecastAt.lat} lng={forecastAt.lng} /> : null}
       {children}
     </article>

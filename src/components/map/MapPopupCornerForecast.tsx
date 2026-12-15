@@ -42,10 +42,10 @@ export function MapPopupCornerForecast({ lat, lng }: { lat: number; lng: number 
 
   return (
     <div
-      className="pointer-events-none absolute right-2 top-12 z-10 max-w-[10.5rem] rounded bg-surface/95 px-2 py-1 text-right text-[0.65rem] leading-snug text-ink-2 shadow-sm ring-1 ring-hairline backdrop-blur-sm"
+      className="pointer-events-none absolute bottom-2 right-2 z-10 max-w-[9.5rem] rounded bg-surface/95 px-2 py-1 text-right text-caption leading-snug text-ink-2 shadow-sm ring-1 ring-hairline backdrop-blur-sm"
       aria-live="polite"
     >
-      <p className="font-bold uppercase tracking-label text-[0.6rem] text-ink-2">NWS grid</p>
+      <p className="text-caption font-bold uppercase tracking-label text-ink-2">NWS grid</p>
       <p className="[overflow-wrap:anywhere]">{line}</p>
     </div>
   );
