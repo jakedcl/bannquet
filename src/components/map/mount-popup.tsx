@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { Popup, type Map as MlMap } from 'maplibre-gl';
 import { MapPopupCard } from '@/components/map/MapPopupCard';
+import { stackPopupForecastAt } from '@/lib/maps/popup-grid-forecast-chip';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
 import { MAP_POPUP_COVERED_EVENT, boxesOverlap } from '@/lib/maps/overlay-layout';
 
@@ -30,7 +31,14 @@ export function openMapPopup(
     .setLngLat([lngLat.lng, lngLat.lat])
     .setDOMContent(node)
     .addTo(map);
-  root.render(<MapPopupCard model={primary} choices={choices} onClose={() => popup.remove()} />);
+  root.render(
+    <MapPopupCard
+      model={primary}
+      choices={choices}
+      stackForecastAt={choices ? stackPopupForecastAt(models) : undefined}
+      onClose={() => popup.remove()}
+    />,
+  );
   // The legend and layers panel sit above the map. When the card lands under one, ask the screen to fold it away.
   requestAnimationFrame(() => {
     const card = popup.getElement()?.getBoundingClientRect();

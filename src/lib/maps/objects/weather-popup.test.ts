@@ -52,6 +52,7 @@ test('a forecast point puts its high in the reading, tagged Forecast', () => {
   });
   assert.deepEqual(model.reading, { value: '24°', label: 'High', tag: 'Forecast' });
   assert.deepEqual(model.details, ['Snow likely', 'Wind 10 mph']);
+  assert.equal(model.hideGridForecastChip, true);
 });
 
 test('a snow report and an air monitor each keep their one reading and honest tag', () => {

@@ -136,6 +136,8 @@ export function weatherPopupModel(input: WeatherPopupInput): MapPopupModel {
     details: parsed.details,
     source: input.source ? { name: SOURCE_NAMES[input.source] ?? input.source } : undefined,
     links,
+    at: { lat: input.lat, lng: input.lng },
+    hideGridForecastChip: input.type === 'weather-forecast',
   };
 }
 
@@ -188,5 +190,6 @@ export function weatherAlertPopupModel(input: WeatherAlertPopupInput): MapPopupM
       lng: input.lng,
       self: { label: 'All active alerts', href: '/weather/alerts' },
     }),
+    at: { lat: input.lat, lng: input.lng },
   };
 }

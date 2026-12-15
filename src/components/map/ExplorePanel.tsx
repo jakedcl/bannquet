@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
+import { MapPopupCornerForecast } from '@/components/map/MapPopupCornerForecast';
 import { buttonClass, chipClass } from '@/components/hub/Button';
 import { CloseIcon } from '@/components/hub/Icons';
 import { formatTripDate } from '@/lib/utils';
@@ -595,7 +596,8 @@ export function PhotoPopupCard({ item, onClose }: { item: MapItem; onClose: () =
   const src = item.image ? thumbSrc(item, 640) ?? item.image : null;
   const meta = [item.who, item.date ? formatTripDate(item.date) : null].filter(Boolean).join(' · ');
   return (
-    <article className="explore-card hub w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,520px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface shadow-panel ring-1 ring-ink/10">
+    <article className="explore-card hub relative w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,520px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface shadow-panel ring-1 ring-ink/10">
+      <MapPopupCornerForecast lat={item.lat} lng={item.lng} />
       <div className="relative aspect-[4/3] overflow-hidden bg-surface-sunken">
         {src ? (
           <button type="button" onClick={() => setLightbox(true)} aria-label="View photo full size" className="block h-full w-full cursor-zoom-in">

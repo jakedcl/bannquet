@@ -1,8 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Tag } from '@/components/hub/Button';
+import { MapPopupCornerForecast } from '@/components/map/MapPopupCornerForecast';
+import type { PopupAt } from '@/lib/maps/popup-grid-forecast-chip';
+import { shouldShowGridForecastChip } from '@/lib/maps/popup-grid-forecast-chip';
 import type { MapPopupModel, PopupLink } from '@/lib/maps/popup-model';
 
 function linkNode(link: PopupLink) {
@@ -24,10 +27,27 @@ function linkNode(link: PopupLink) {
  * The one popup every map uses: what it is, the number that matters (with Measured, Forecast or Predicted and its
  * age), a few facts, the source credit, and links to related things on the site.
  */
-function PopupBody({ model, onClose }: { model: MapPopupModel; onClose?: () => void }) {
+function PopupShell({
+  children,
+  forecastAt,
+}: {
+  children: ReactNode;
+  forecastAt: PopupAt | null;
+}) {
+  return (
+    <article
+      className={`hub relative w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,420px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface text-ink shadow-panel ring-1 ring-ink/10${forecastAt ? ' pb-14' : ''}`}
+    >
+      {forecastAt ? <MapPopupCornerForecast lat={forecastAt.lat} lng={forecastAt.lng} /> : null}
+      {children}
+    </article>
+  );
+}
+
+function PopupBody({ model, onClose, forecastAt }: { model: MapPopupModel; onClose?: () => void; forecastAt: PopupAt | null }) {
   const { reading } = model;
   return (
-    <article className="hub w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,420px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface text-ink shadow-panel ring-1 ring-ink/10">
+    <PopupShell forecastAt={forecastAt}>
       <header className="flex items-start gap-2 px-3 pb-2 pt-3">
         <div className="min-w-0 flex-1">
           <p className="text-caption font-bold uppercase tracking-label text-ink-2">{model.kindLabel}</p>
@@ -77,7 +97,7 @@ function PopupBody({ model, onClose }: { model: MapPopupModel; onClose?: () => v
           ) : model.source.name}
         </p>
       ) : null}
-    </article>
+    </PopupShell>
   );
 }
 
@@ -85,21 +105,33 @@ function PopupBody({ model, onClose }: { model: MapPopupModel; onClose?: () => v
  * The one popup every map uses. Pass `choices` when several features share a tap; the card lists them, then opens
  * the full card for the pick (single-feature behavior is unchanged).
  */
+function chipAtForModel(model: MapPopupModel): PopupAt | null {
+  return shouldShowGridForecastChip(model) && model.at ? model.at : null;
+}
+
 export function MapPopupCard({
   model,
   choices,
+  stackForecastAt,
   onClose,
 }: {
   model: MapPopupModel;
   choices?: readonly MapPopupModel[];
+  /** One corner chip while the user picks among stacked features. */
+  stackForecastAt?: PopupAt;
   onClose?: () => void;
 }) {
   const [picked, setPicked] = useState<MapPopupModel | null>(null);
   const stack = choices && choices.length > 1 ? choices : null;
+  const bodyModel = picked ?? model;
+  const forecastAt =
+    stack && !picked
+      ? (stackForecastAt ?? null)
+      : chipAtForModel(bodyModel);
 
   if (stack && !picked) {
     return (
-      <article className="hub w-[min(320px,calc(100vw-24px))] max-h-[var(--card-max,420px)] overflow-y-auto overflow-x-hidden rounded-panel bg-surface text-ink shadow-panel ring-1 ring-ink/10">
+      <PopupShell forecastAt={forecastAt}>
         <header className="flex items-start gap-2 px-3 pb-2 pt-3">
           <div className="min-w-0 flex-1">
             <p className="text-caption font-bold uppercase tracking-label text-ink-2">Map</p>
@@ -126,9 +158,9 @@ export function MapPopupCard({
             </li>
           ))}
         </ul>
-      </article>
+      </PopupShell>
     );
   }
 
-  return <PopupBody model={picked ?? model} onClose={onClose} />;
+  return <PopupBody model={bodyModel} forecastAt={forecastAt} onClose={onClose} />;
 }

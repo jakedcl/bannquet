@@ -42,6 +42,10 @@ export type MapPopupModel = {
   links: PopupLink[];
   /** Set when the popup could not load everything, so it says so instead of looking empty. */
   note?: string;
+  /** Pin location for the small NWS grid forecast chip on map popups. */
+  at?: { lat: number; lng: number };
+  /** The card body already shows the same NWS grid glance (skip the chip). */
+  hideGridForecastChip?: boolean;
 };
 
 export type RelatedLinkOptions = {
