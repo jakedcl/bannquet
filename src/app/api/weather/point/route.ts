@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { loadBriefPointForecast } from '@/lib/weather-point-brief';
+import { loadBriefPointForecast, MarineGridForecastUnsupported } from '@/lib/weather-point-brief';
 
 function parseCoord(raw: string | null): number | null {
   if (raw == null || raw === '') return null;
@@ -21,6 +21,13 @@ export async function GET(request: Request) {
     response.headers.set('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800');
     return response;
   } catch (err) {
+    if (err instanceof MarineGridForecastUnsupported) {
+      return NextResponse.json({
+        ok: false,
+        reason: 'marine_unsupported',
+        error: 'NWS does not publish a land grid forecast for this marine grid point.',
+      });
+    }
     const message = err instanceof Error ? err.message : 'Forecast unavailable';
     return NextResponse.json({ ok: false, error: message }, { status: 502 });
   }

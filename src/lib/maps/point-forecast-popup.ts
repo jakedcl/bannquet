@@ -8,7 +8,7 @@ export function formatMapCoord(lat: number, lng: number): string {
   return `${latLabel}, ${lngLabel}`;
 }
 
-function windDetail(windSpeed: string | null, windDirection: string | null): string | null {
+export function windDetail(windSpeed: string | null, windDirection: string | null): string | null {
   const speed = windSpeed?.trim();
   if (!speed) return null;
   const dir = windDirection?.trim();

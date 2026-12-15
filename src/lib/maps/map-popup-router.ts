@@ -1,6 +1,7 @@
 import type { Map as MlMap, PointLike, Popup } from 'maplibre-gl';
 import { openMapPopup } from '@/components/map/mount-popup';
 import { dedupeMapPopupHits } from '@/lib/maps/map-popup-hit-dedupe';
+import { withPopupAt } from '@/lib/maps/popup-grid-forecast-chip';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
 
 type RenderedFeature = ReturnType<MlMap['queryRenderedFeatures']>[number];
@@ -37,7 +38,9 @@ export function openMapPopupFromHits(
   const models: MapPopupModel[] = [];
   for (const hit of dedupeMapPopupHits(hits)) {
     const model = build(hit, lngLat);
-    if (model) models.push(model);
+    if (!model) continue;
+    const at = popupLngLatFromFeature(hit.feature, lngLat);
+    models.push(withPopupAt(model, { lat: at.lat, lng: at.lng }));
   }
   if (models.length === 0) return null;
   options.close?.();

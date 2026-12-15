@@ -10,9 +10,12 @@ import {
 } from '@/lib/maps/point-forecast-popup';
 import type { BriefPointForecast } from '@/lib/weather-point-brief';
 
-type PointResponse =
-  | { ok: true; forecast: BriefPointForecast }
-  | { ok: false; error?: string };
+type PointResponse = {
+  ok?: boolean;
+  forecast?: BriefPointForecast;
+  error?: string;
+  reason?: string;
+};
 
 export function PointForecastPopup({
   lat,
@@ -34,6 +37,13 @@ export function PointForecastPopup({
         if (!alive) return;
         if (res.ok && body.ok && body.forecast) {
           setModel(pointForecastPopupModel(lat, lng, body.forecast));
+          return;
+        }
+        if (body.reason === 'marine_unsupported') {
+          setModel({
+            ...pointForecastErrorModel(lat, lng),
+            note: 'NWS does not publish a land grid forecast for this marine grid point.',
+          });
           return;
         }
         setModel(pointForecastErrorModel(lat, lng));
