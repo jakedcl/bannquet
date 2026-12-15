@@ -22,6 +22,7 @@ export const BACKCOUNTRY_KIND_LABELS: Record<string, string> = {
   parking: 'Parking',
   vista: 'Scenic vista',
   water_source: 'Water source',
+  member_other: 'Member pin',
   park_boundary: 'Park boundary',
   public_land: 'Public land',
 };
@@ -105,9 +106,16 @@ export function backcountryPopupModel({ properties, lng, lat }: BackcountryPopup
   const self = member.selfHref ?? (pinId ? `/pins/${pinId}` : undefined);
   const details = [...(state ? [state] : [])];
   if (officialCredit && member.source) details.push(member.source.name);
+  const pinKindLabel = properties.pinKindLabel?.trim();
+  const kindLabel =
+  properties.kind === 'member_other' && pinKindLabel
+    ? pinKindLabel
+    : properties.kind
+      ? (BACKCOUNTRY_KIND_LABELS[properties.kind] ?? properties.kind)
+      : 'Feature';
   return {
     title: backcountryPopupTitle(properties),
-    kindLabel: properties.kind ? (BACKCOUNTRY_KIND_LABELS[properties.kind] ?? properties.kind) : 'Feature',
+    kindLabel,
     details,
     photoUrl: member.photoUrl,
     source: officialCredit ?? member.source,

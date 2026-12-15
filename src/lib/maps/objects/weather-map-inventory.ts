@@ -29,7 +29,6 @@ const LAYER_BY_SOURCE_ID: Record<string, string> = {
   'airnow-aqi': 'air-quality',
   'nws-zone-geojson': 'forecast-zones',
   'spc-convective-outlook': 'spc-outlook',
-  'usdm-county-drought': 'drought',
   'nws-ridge-ne-mosaic': 'imagery',
   'goes19-ne-geocolor': 'imagery',
   'goes19-ne-glm': 'imagery',

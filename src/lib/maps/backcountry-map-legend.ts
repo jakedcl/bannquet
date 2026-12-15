@@ -2,12 +2,16 @@ import {
   BACKCOUNTRY_LEGEND_GROUPS,
   defaultBackcountryLegendEnabled,
 } from '@/lib/maps/layers/backcountry-legend-controls';
-import { BACKCOUNTRY_LEGEND_ENTRIES, type BackcountryLegendEntry } from '@/lib/maps/layers/backcountry-meta';
+import {
+  BACKCOUNTRY_LEGEND_ENTRIES,
+  BACKCOUNTRY_MORE_LEGEND_ENTRY_IDS,
+  type BackcountryLegendEntry,
+} from '@/lib/maps/layers/backcountry-meta';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapHubSearchGroup } from '@/lib/maps/map-hub-search';
 import {
   defaultCheckedLegendIds,
-  loadMapLegendCheckedIds,
+  mapLegendStorageKey,
   type MapLegendGroupSpec,
   type MapLegendRowBase,
   type MapLegendSwatch,
@@ -60,6 +64,7 @@ export function buildBackcountryMapLegendRows(
       count: counts[entry.id] ?? 0,
       checked: backcountryMapLegendRowChecked(entry.id, enabled),
       group: group ?? undefined,
+      more: BACKCOUNTRY_MORE_LEGEND_ENTRY_IDS.has(entry.id),
     };
   });
 }
@@ -109,12 +114,83 @@ export const BACKCOUNTRY_LEGACY_LEGEND_IDS: Readonly<Record<string, string>> = {
   water_source: 'water_source',
 };
 
-/** Saved checked ids from before the merge → current ids (either old trail row being on turns Trails on). */
+const BACKCOUNTRY_LEGEND_ROW_IDS = new Set(BACKCOUNTRY_LEGEND_ENTRIES.map((entry) => entry.id));
+
+/** Legend rows existed before `park_boundary`; upgrading old saves turns that row on once. */
+export const BACKCOUNTRY_LEGEND_STORAGE_VERSION = 2;
+
+export type BackcountryLegendStored = {
+  v: typeof BACKCOUNTRY_LEGEND_STORAGE_VERSION;
+  ids: string[];
+};
+
+function resolveStorage(storage?: StorageLike): StorageLike | null {
+  if (storage) return storage;
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+function filterToCurrentLegendIds(ids: Iterable<string>): Set<string> {
+  const migrated = migrateBackcountryLegendIds(ids);
+  return new Set([...migrated].filter((id) => BACKCOUNTRY_LEGEND_ROW_IDS.has(id as BackcountryLegendEntry['id'])));
+}
+
+type BackcountryLegendBlob =
+  | { kind: 'missing' }
+  | { kind: 'legacy'; ids: readonly string[] }
+  | { kind: 'versioned'; version: number; ids: readonly string[] };
+
+function readBackcountryLegendBlob(storage?: StorageLike): BackcountryLegendBlob {
+  try {
+    const store = resolveStorage(storage);
+    if (!store) return { kind: 'missing' };
+    const raw = store.getItem(mapLegendStorageKey(BACKCOUNTRY_MAP_LEGEND_ID));
+    if (raw === null) return { kind: 'missing' };
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed)) return { kind: 'legacy', ids: parsed };
+    if (parsed && typeof parsed === 'object' && 'ids' in parsed && Array.isArray((parsed as BackcountryLegendStored).ids)) {
+      const record = parsed as BackcountryLegendStored & { v?: number };
+      return { kind: 'versioned', version: record.v ?? 1, ids: record.ids };
+    }
+    return { kind: 'missing' };
+  } catch {
+    return { kind: 'missing' };
+  }
+}
+
+function needsParkBoundaryUpgrade(blob: BackcountryLegendBlob): boolean {
+  return blob.kind === 'legacy' || (blob.kind === 'versioned' && blob.version < BACKCOUNTRY_LEGEND_STORAGE_VERSION);
+}
+
+/** Persist versioned backcountry legend checked row ids. */
+export function saveBackcountryLegendCheckedIds(
+  checkedIds: ReadonlySet<string> | readonly string[],
+  storage?: StorageLike,
+): boolean {
+  try {
+    const store = resolveStorage(storage);
+    if (!store) return false;
+    const ids = [...checkedIds].filter((id) => BACKCOUNTRY_LEGEND_ROW_IDS.has(id as BackcountryLegendEntry['id']));
+    const payload: BackcountryLegendStored = { v: BACKCOUNTRY_LEGEND_STORAGE_VERSION, ids };
+    store.setItem(mapLegendStorageKey(BACKCOUNTRY_MAP_LEGEND_ID), JSON.stringify(payload));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Saved checked ids → current row ids (legacy trail rows merge into `trails`; current ids pass through). */
 export function migrateBackcountryLegendIds(saved: Iterable<string>): Set<string> {
   const next = new Set<string>();
   for (const id of saved) {
-    // Ids saved since the merge pass through; old ids map to their row.
-    const mapped = id === 'trails' ? id : BACKCOUNTRY_LEGACY_LEGEND_IDS[id];
+    if (BACKCOUNTRY_LEGEND_ROW_IDS.has(id as BackcountryLegendEntry['id'])) {
+      next.add(id);
+      continue;
+    }
+    const mapped = BACKCOUNTRY_LEGACY_LEGEND_IDS[id];
     if (mapped) next.add(mapped);
   }
   return next;
@@ -126,6 +202,17 @@ export function resolveBackcountryLegendCheckedIds(
   storage?: StorageLike,
 ): Set<string> {
   const defaults = defaultCheckedLegendIds(rows);
-  const saved = loadMapLegendCheckedIds(BACKCOUNTRY_MAP_LEGEND_ID, defaults, undefined, storage);
-  return migrateBackcountryLegendIds(saved);
+  const blob = readBackcountryLegendBlob(storage);
+  if (blob.kind === 'missing') return new Set(defaults);
+
+  let checked = filterToCurrentLegendIds(blob.ids);
+  let shouldPersist = false;
+
+  if (needsParkBoundaryUpgrade(blob)) {
+    if (!checked.has('park_boundary')) checked = new Set(checked).add('park_boundary');
+    shouldPersist = true;
+  }
+
+  if (shouldPersist) saveBackcountryLegendCheckedIds(checked, storage);
+  return checked;
 }

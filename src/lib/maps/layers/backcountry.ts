@@ -1,8 +1,10 @@
+import { NEUTRAL_PIN_COLOR } from '@/lib/maps/map';
 import {
   MAP_PIN_HALO_COLOR,
   mapPinCircleLayout,
   mapPinHitCirclePaint,
   mapPinRadiusFromKindMatch,
+  mapPinCircleRadius,
 } from '@/lib/maps/map-pin-style';
 import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
 import {
@@ -26,6 +28,9 @@ import {
   BACKCOUNTRY_AT_TRAIL_SOURCE,
   BACKCOUNTRY_BOUNDARY_LAYER,
   BACKCOUNTRY_BOUNDARY_SOURCE,
+  BACKCOUNTRY_COMMUNITY_OTHER_POINTS_HIT_LAYER,
+  BACKCOUNTRY_COMMUNITY_OTHER_POINTS_LAYER,
+  BACKCOUNTRY_COMMUNITY_OTHER_POINTS_SOURCE,
   BACKCOUNTRY_COMMUNITY_POINTS_HIT_LAYER,
   BACKCOUNTRY_COMMUNITY_POINTS_LAYER,
   BACKCOUNTRY_COMMUNITY_POINTS_SOURCE,
@@ -65,6 +70,7 @@ type FetchState = {
   enabled?: ReadonlySet<MapLegendGroupId>;
   sitePoints: GeoJSON.Feature[];
   communityPoints: GeoJSON.Feature[];
+  communityOtherPoints: GeoJSON.Feature[];
   communityCounts: Record<string, number>;
   viewportLegendCounts: Record<string, number>;
   click: (event: MapLayerMouseEvent) => void;
@@ -232,6 +238,34 @@ function ensureLayers(map: MlMap): void {
       },
     }, before);
   }
+
+  if (!map.getSource(BACKCOUNTRY_COMMUNITY_OTHER_POINTS_SOURCE)) {
+    map.addSource(BACKCOUNTRY_COMMUNITY_OTHER_POINTS_SOURCE, { type: 'geojson', data: EMPTY });
+  }
+  if (!map.getLayer(BACKCOUNTRY_COMMUNITY_OTHER_POINTS_HIT_LAYER)) {
+    map.addLayer({
+      id: BACKCOUNTRY_COMMUNITY_OTHER_POINTS_HIT_LAYER,
+      type: 'circle',
+      source: BACKCOUNTRY_COMMUNITY_OTHER_POINTS_SOURCE,
+      layout: mapPinCircleLayout('sortKey'),
+      paint: mapPinHitCirclePaint(4),
+    }, before);
+  }
+  if (!map.getLayer(BACKCOUNTRY_COMMUNITY_OTHER_POINTS_LAYER)) {
+    map.addLayer({
+      id: BACKCOUNTRY_COMMUNITY_OTHER_POINTS_LAYER,
+      type: 'circle',
+      source: BACKCOUNTRY_COMMUNITY_OTHER_POINTS_SOURCE,
+      layout: mapPinCircleLayout('sortKey'),
+      paint: {
+        'circle-color': NEUTRAL_PIN_COLOR,
+        'circle-radius': mapPinCircleRadius(4),
+        'circle-stroke-width': 1,
+        'circle-stroke-color': MAP_PIN_HALO_COLOR,
+      },
+    }, before);
+  }
+
   for (const kind of BACKCOUNTRY_POINT_KINDS) {
     const src = pointSourceId(kind);
     if (!map.getSource(src)) map.addSource(src, { type: 'geojson', data: EMPTY });
@@ -247,6 +281,8 @@ function interactiveLayerIds(): string[] {
     BACKCOUNTRY_POINTS_HIT_LAYER,
     BACKCOUNTRY_COMMUNITY_POINTS_LAYER,
     BACKCOUNTRY_COMMUNITY_POINTS_HIT_LAYER,
+    BACKCOUNTRY_COMMUNITY_OTHER_POINTS_LAYER,
+    BACKCOUNTRY_COMMUNITY_OTHER_POINTS_HIT_LAYER,
   ];
 }
 
@@ -270,11 +306,14 @@ function removeLayers(map: MlMap): void {
     BACKCOUNTRY_POINTS_LAYER,
     BACKCOUNTRY_COMMUNITY_POINTS_HIT_LAYER,
     BACKCOUNTRY_COMMUNITY_POINTS_LAYER,
+    BACKCOUNTRY_COMMUNITY_OTHER_POINTS_HIT_LAYER,
+    BACKCOUNTRY_COMMUNITY_OTHER_POINTS_LAYER,
   ]) {
     if (map.getLayer(id)) map.removeLayer(id);
   }
   if (map.getSource(BACKCOUNTRY_POINTS_SOURCE)) map.removeSource(BACKCOUNTRY_POINTS_SOURCE);
   if (map.getSource(BACKCOUNTRY_COMMUNITY_POINTS_SOURCE)) map.removeSource(BACKCOUNTRY_COMMUNITY_POINTS_SOURCE);
+  if (map.getSource(BACKCOUNTRY_COMMUNITY_OTHER_POINTS_SOURCE)) map.removeSource(BACKCOUNTRY_COMMUNITY_OTHER_POINTS_SOURCE);
   for (const kind of BACKCOUNTRY_POINT_KINDS) {
     const src = pointSourceId(kind);
     if (map.getSource(src)) map.removeSource(src);
@@ -303,6 +342,7 @@ function attachInteractions(map: MlMap): void {
       popup: null,
       sitePoints: [],
       communityPoints: [],
+      communityOtherPoints: [],
       communityCounts: {},
       viewportLegendCounts: {},
       click: () => {},
@@ -355,6 +395,7 @@ function showSitePoints(map: MlMap): void {
     features: siteKindsFilter(hooks.sitePoints, kinds),
   });
   showCommunityPoints(map);
+  showCommunityOtherPoints(map);
 }
 
 /** Every crew pin at all zooms; hide ones that already show on the official layer after dedupe. */
@@ -367,6 +408,17 @@ function showCommunityPoints(map: MlMap): void {
   (map.getSource(BACKCOUNTRY_COMMUNITY_POINTS_SOURCE) as GeoJSONSource | undefined)?.setData({
     type: 'FeatureCollection',
     features: onOwnLayer,
+  });
+}
+
+/** Hazard, crag and other crew pins (not mapped to a backcountry site kind). */
+function showCommunityOtherPoints(map: MlMap): void {
+  const hooks = stateByMap.get(map);
+  if (!hooks) return;
+  const on = hooks.enabled?.has('other_member_pins') ?? false;
+  (map.getSource(BACKCOUNTRY_COMMUNITY_OTHER_POINTS_SOURCE) as GeoJSONSource | undefined)?.setData({
+    type: 'FeatureCollection',
+    features: on ? hooks.communityOtherPoints : [],
   });
 }
 
@@ -414,11 +466,18 @@ function applyData(map: MlMap, split: SplitBackcountryCollections): void {
   publishLegendCounts(map, viewportCounts);
 }
 
-function communityFeaturesFromLoad(body: BackcountryLoadResult): GeoJSON.Feature[] {
-  return body.features.filter((feature) => {
+function communityFeaturesFromLoad(body: BackcountryLoadResult): {
+  mapped: GeoJSON.Feature[];
+  other: GeoJSON.Feature[];
+} {
+  const mapped: GeoJSON.Feature[] = [];
+  const other: GeoJSON.Feature[] = [];
+  for (const feature of body.features) {
     const kind = feature.properties?.kind;
-    return kind && (BACKCOUNTRY_POINT_KINDS as readonly string[]).includes(kind);
-  });
+    if (kind === 'member_other') other.push(feature);
+    else if (kind && (BACKCOUNTRY_POINT_KINDS as readonly string[]).includes(kind)) mapped.push(feature);
+  }
+  return { mapped, other };
 }
 
 function countsFromSplit(split: SplitBackcountryCollections): Record<string, number> {
@@ -446,9 +505,12 @@ async function fetchCommunityPins(map: MlMap, origin: string): Promise<void> {
     if (!response.ok) throw new Error(`backcountry community: ${response.status}`);
     const body = (await response.json()) as BackcountryLoadResult;
     if (abort.signal.aborted) return;
-    hooks.communityPoints = communityFeaturesFromLoad(body);
+    const split = communityFeaturesFromLoad(body);
+    hooks.communityPoints = split.mapped;
+    hooks.communityOtherPoints = split.other;
     hooks.communityCounts = { ...body.counts };
     showCommunityPoints(map);
+    showCommunityOtherPoints(map);
     publishLegendCounts(map, hooks.viewportLegendCounts);
   } catch {
     /* aborted or offline */
@@ -516,7 +578,7 @@ type MapWithBc = MlMap & { __bcMove?: () => void; __bcOrigin?: string };
 export function tryOpenBackcountryPinPopup(map: MlMap, pinId: string): boolean {
   const hooks = stateByMap.get(map);
   if (!hooks) return false;
-  const pools = [...hooks.communityPoints, ...hooks.sitePoints];
+  const pools = [...hooks.communityPoints, ...hooks.communityOtherPoints, ...hooks.sitePoints];
   const feature = pools.find((row) => {
     const props = row.properties as Record<string, string> | undefined;
     if (!props) return false;
