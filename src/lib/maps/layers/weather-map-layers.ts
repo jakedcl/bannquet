@@ -15,12 +15,9 @@ import { objectMatchesWeatherLegend } from '@/lib/maps/objects/weather-legend';
 import type { MapLegendGroupId, MapObject } from '@/lib/maps/objects/types';
 import type { GeoJSONSource, Map as MlMap, MapLayerMouseEvent, Popup } from 'maplibre-gl';
 import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
-import {
-  MAP_PIN_HALO_COLOR,
-  mapPinCircleLayout,
-  mapPinCirclePaint,
-  mapPinHitCirclePaint,
-} from '@/lib/maps/map-pin-style';
+import { mapPinCircleLayout, mapPinHitCirclePaint } from '@/lib/maps/map-pin-style';
+import { weatherPointIconImage } from '@/lib/maps/map-pin-glyphs';
+import { mapPinSymbolLayout, mapPinSymbolPaint } from '@/lib/maps/map-pin-symbol';
 
 /**
  * The weather map's own layers (points you tap, shaded areas, the background picture), drawn on the shared map
@@ -108,14 +105,10 @@ export function mountWeatherLayers(map: MlMap): () => void {
   });
   addLayer({
     id: 'wm-point',
-    type: 'circle',
+    type: 'symbol',
     source: 'wm-points',
-    layout: mapPinCircleLayout('sortKey'),
-    paint: mapPinCirclePaint({
-      color: ['get', 'color'],
-      sizeAtFullZoom: 6,
-      strokeColor: MAP_PIN_HALO_COLOR,
-    }),
+    layout: mapPinSymbolLayout(weatherPointIconImage(), 'sortKey'),
+    paint: mapPinSymbolPaint({ color: ['get', 'color'] }),
   });
   map.addSource('wm-avalanche', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   addLayer({

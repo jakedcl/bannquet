@@ -1,10 +1,12 @@
+import { mapPinCircleLayout, mapPinHitCirclePaint } from '@/lib/maps/map-pin-style';
 import {
-  MAP_PIN_HALO_COLOR,
-  mapPinCircleLayout,
-  mapPinCirclePaint,
-  mapPinHitCirclePaint,
-  mapPinRadiusFromKindMatch,
-} from '@/lib/maps/map-pin-style';
+  FISHING_GIS_POINT_ICON,
+  fishingGisPointIconColor,
+  fishingGisPointIconHaloColor,
+  fishingGisPointIconHaloWidth,
+  mapPinImageId,
+} from '@/lib/maps/map-pin-glyphs';
+import { mapPinSymbolLayout, mapPinSymbolPaint } from '@/lib/maps/map-pin-symbol';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
 import { FISHING_STATIC_STATION_GIS_KINDS } from '@/lib/maps/fishing-static-water-stations';
 import {
@@ -184,40 +186,20 @@ function ensureFishingPmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
   }
 
   if (!map.getLayer(FISHING_GIS_POINTS_LAYER)) {
-    const colorExpr: unknown[] = ['match', ['get', 'kind']];
-    const radiusExpr: unknown[] = ['match', ['get', 'kind']];
-    for (const kind of PMTILES_GIS_POINT_KINDS) {
-      const paint = FISHING_KIND_PAINT[kind];
-      colorExpr.push(kind, paint.ring ? '#ffffff' : paint.color);
-      radiusExpr.push(kind, paint.radius ?? 4.5);
-    }
-    colorExpr.push(FISHING_KIND_PAINT.boat_launch.color);
-    radiusExpr.push(4.5);
     map.addLayer(
       {
         id: FISHING_GIS_POINTS_LAYER,
-        type: 'circle',
+        type: 'symbol',
         source: PMTILES_SOURCE,
         'source-layer': 'fgpoints',
         filter: pointKindFilter(PMTILES_GIS_POINT_KINDS),
         minzoom: FISHING_POINT_MIN_ZOOM,
-        layout: mapPinCircleLayout('sortKey'),
+        layout: mapPinSymbolLayout(FISHING_GIS_POINT_ICON, 'sortKey'),
         paint: {
-          'circle-color': colorExpr as never,
-          'circle-radius': mapPinRadiusFromKindMatch(radiusExpr as never),
-          'circle-stroke-width': [
-            'case',
-            ['==', ['get', 'kind'], 'stocking_planned'],
-            2.5,
-            1,
-          ],
-          'circle-stroke-color': [
-            'match',
-            ['get', 'kind'],
-            'stocking_planned', FISHING_KIND_PAINT.stocking_planned.color,
-            'fish_consumption_advisory', FISHING_KIND_PAINT.fish_consumption_advisory.color,
-            MAP_PIN_HALO_COLOR,
-          ] as never,
+          'icon-color': fishingGisPointIconColor(),
+          'icon-halo-color': fishingGisPointIconHaloColor(),
+          'icon-halo-width': fishingGisPointIconHaloWidth(),
+          'icon-opacity': 1,
         },
       },
       before,
@@ -228,17 +210,13 @@ function ensureFishingPmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
     map.addLayer(
       {
         id: FISHING_PARKING_LAYER,
-        type: 'circle',
+        type: 'symbol',
         source: PMTILES_SOURCE,
         'source-layer': 'fgpoints',
         filter: ['==', ['get', 'kind'], 'dec_parking'],
         minzoom: FISHING_POINT_MIN_ZOOM,
-        layout: mapPinCircleLayout('sortKey'),
-        paint: mapPinCirclePaint({
-          color: WATER_PIN_COLOR.parking,
-          sizeAtFullZoom: 4,
-          strokeColor: MAP_PIN_HALO_COLOR,
-        }),
+        layout: mapPinSymbolLayout(mapPinImageId('parking'), 'sortKey'),
+        paint: mapPinSymbolPaint({ color: WATER_PIN_COLOR.parking }),
       },
       before,
     );

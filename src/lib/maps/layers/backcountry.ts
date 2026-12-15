@@ -1,9 +1,6 @@
-import {
-  MAP_PIN_HALO_COLOR,
-  mapPinCircleLayout,
-  mapPinHitCirclePaint,
-  mapPinRadiusFromKindMatch,
-} from '@/lib/maps/map-pin-style';
+import { mapPinCircleLayout, mapPinHitCirclePaint } from '@/lib/maps/map-pin-style';
+import { BACKCOUNTRY_POINT_ICON, backcountryPointColorExpression } from '@/lib/maps/map-pin-glyphs';
+import { mapPinSymbolLayout, mapPinSymbolPaint } from '@/lib/maps/map-pin-symbol';
 import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
 import {
   type GeoJSONSource,
@@ -182,28 +179,14 @@ function ensureLayers(map: MlMap): void {
     }, before);
   }
   if (!map.getLayer(BACKCOUNTRY_POINTS_LAYER)) {
-    const colorExpr: unknown[] = ['match', ['get', 'kind']];
-    const radiusExpr: unknown[] = ['match', ['get', 'kind']];
-    for (const kind of BACKCOUNTRY_POINT_KINDS) {
-      const paint = BACKCOUNTRY_KIND_PAINT[kind];
-      colorExpr.push(kind, paint.color);
-      radiusExpr.push(kind, paint.radius ?? 4);
-    }
-    colorExpr.push(BACKCOUNTRY_KIND_PAINT.shelter.color);
-    radiusExpr.push(4);
     map.addLayer({
       id: BACKCOUNTRY_POINTS_LAYER,
-      type: 'circle',
+      type: 'symbol',
       source: BACKCOUNTRY_POINTS_SOURCE,
       minzoom: BACKCOUNTRY_POINT_MIN_ZOOM,
       filter: ['!=', ['get', 'source'], 'community'],
-      layout: mapPinCircleLayout('sortKey'),
-      paint: {
-        'circle-color': colorExpr as never,
-        'circle-radius': mapPinRadiusFromKindMatch(radiusExpr as never),
-        'circle-stroke-width': 1,
-        'circle-stroke-color': MAP_PIN_HALO_COLOR,
-      },
+      layout: mapPinSymbolLayout(BACKCOUNTRY_POINT_ICON, 'sortKey'),
+      paint: mapPinSymbolPaint({ color: backcountryPointColorExpression() }),
     }, before);
   }
 
@@ -230,26 +213,12 @@ function ensureCommunityLayers(map: MlMap): void {
     }, before);
   }
   if (!map.getLayer(BACKCOUNTRY_COMMUNITY_POINTS_LAYER)) {
-    const colorExpr: unknown[] = ['match', ['get', 'kind']];
-    const radiusExpr: unknown[] = ['match', ['get', 'kind']];
-    for (const kind of BACKCOUNTRY_POINT_KINDS) {
-      const paint = BACKCOUNTRY_KIND_PAINT[kind];
-      colorExpr.push(kind, paint.color);
-      radiusExpr.push(kind, paint.radius ?? 4);
-    }
-    colorExpr.push(BACKCOUNTRY_KIND_PAINT.shelter.color);
-    radiusExpr.push(4);
     map.addLayer({
       id: BACKCOUNTRY_COMMUNITY_POINTS_LAYER,
-      type: 'circle',
+      type: 'symbol',
       source: BACKCOUNTRY_COMMUNITY_POINTS_SOURCE,
-      layout: mapPinCircleLayout('sortKey'),
-      paint: {
-        'circle-color': colorExpr as never,
-        'circle-radius': mapPinRadiusFromKindMatch(radiusExpr as never),
-        'circle-stroke-width': 1,
-        'circle-stroke-color': MAP_PIN_HALO_COLOR,
-      },
+      layout: mapPinSymbolLayout(BACKCOUNTRY_POINT_ICON, 'sortKey'),
+      paint: mapPinSymbolPaint({ color: backcountryPointColorExpression() }),
     }, before);
   }
 

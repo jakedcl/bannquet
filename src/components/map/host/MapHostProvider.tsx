@@ -27,6 +27,7 @@ import { fitNortheastHomeView, jumpToMapView, type MapView } from '@/lib/maps/ma
 import { scheduleCompactAttributionCollapse } from '@/lib/maps/overlay-layout';
 import { applyBasemapOnMap } from '@/lib/maps/map-style';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
+import { ensureMapPinIconSprites, resetMapPinIconSprites } from '@/lib/maps/map-pin-icon-sprite';
 import type { StyleSpecification } from 'maplibre-gl';
 
 const HOST_DEM = 'host-dem';
@@ -191,6 +192,7 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
     });
     created.on('style.load', () => {
       if (isBootPlaceholderStyle(created)) return;
+      resetMapPinIconSprites(created);
       addOverlayMarkers(created);
       try {
         applyBasemapOnMap(created, baseModeRef.current);
@@ -201,6 +203,9 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
       created.once('idle', runHybridOverlays);
       if (threeDRef.current) applyMapTerrain(created, true, true, { sourceId: HOST_DEM, tiltPitch: TILT_PITCH });
       syncAttribution();
+      void ensureMapPinIconSprites(created).then(() => {
+        setLookEpoch((n) => n + 1);
+      });
       setReady(true);
       stopCollapseRef.current();
       stopCollapseRef.current = scheduleCompactAttributionCollapse(created.getContainer());
@@ -293,7 +298,10 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
           /* optional */
         }
         runHybridOverlays();
-        setLookEpoch((n) => n + 1);
+        resetMapPinIconSprites(current);
+        void ensureMapPinIconSprites(current).then(() => {
+          setLookEpoch((n) => n + 1);
+        });
       });
     },
     [runHybridOverlays],
