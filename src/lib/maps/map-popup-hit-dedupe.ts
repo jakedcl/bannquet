@@ -13,9 +13,11 @@ function featureKey(feature: PopupHitFeature): string {
   const props = feature.properties ?? {};
   const kind = String(props.kind ?? props.type ?? '');
   const id = feature.id != null ? String(feature.id) : '';
+  const objectId = String(props.objectId ?? props.object_id ?? '');
   const name = String(props.name ?? props.title ?? '');
   const href = String(props.href ?? '');
-  return [feature.layer?.id ?? '', kind, id, name, href].join('|');
+  // Same GeoJSON feature is often queried from a visible layer and a larger hit layer; layer id must not split the key.
+  return [kind, id, objectId, name, href].join('|');
 }
 
 /** Top-most first; drop duplicate features at the same spot. */

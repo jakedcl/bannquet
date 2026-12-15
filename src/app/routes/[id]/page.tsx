@@ -25,6 +25,7 @@ import { formatTripDate } from '@/lib/utils';
 import { HubPage } from '@/components/hub/Page';
 import { Button } from '@/components/hub/Button';
 import { MentionedInPosts } from '@/components/cross-links/MentionedInPosts';
+import { unifiedMapDeepLink } from '@/lib/maps/map-scene/deep-link';
 
 export const dynamic = 'force-dynamic';
 
@@ -124,7 +125,21 @@ export default async function RoutePage({
             />
           ) : null}
           <div className={route.notes || manage ? 'mt-4' : undefined}>
-            <Button href={`/map/community?track=${route.id}`} kind="brown">Open on the map</Button>
+            <Button
+              href={
+                route.lat != null && route.lng != null
+                  ? unifiedMapDeepLink({
+                      mapId: 'community',
+                      lat: route.lat,
+                      lng: route.lng,
+                      selection: { kind: 'track', id: route.id },
+                    }) ?? '/map'
+                  : `/map?track=${route.id}`
+              }
+              kind="brown"
+            >
+              Open on the map
+            </Button>
           </div>
         </Card>
         <MentionedInPosts posts={mentioned} />

@@ -1,6 +1,14 @@
 import Link from 'next/link';
 import { ESRI_USA_TOPO_ATTRIBUTION } from '@/lib/maps/map';
 import {
+  PREVIEW_LINE_WIDTH,
+  PREVIEW_PIN_HALO,
+  PREVIEW_PIN_RADIUS,
+  PREVIEW_PIN_RADIUS_FOCUS,
+  PREVIEW_PIN_STROKE,
+  PREVIEW_ROUTE_CASING,
+} from '@/lib/maps/map-scene/preview-style';
+import {
   defaultPreviewZoom,
   isPreviewLatLng,
   isSamePreviewPoint,
@@ -14,7 +22,7 @@ import {
 } from '@/lib/maps/page-preview';
 
 const MAP_LABEL: Record<PagePreviewMapId, string> = {
-  community: 'Community',
+  community: 'Map',
   weather: 'Weather',
   fishing: 'Fishing',
   backcountry: 'Backcountry',
@@ -22,7 +30,7 @@ const MAP_LABEL: Record<PagePreviewMapId, string> = {
 
 /**
  * Static floating map on location pages. Phones see a chip; desktop sees a stitched topo card.
- * Positioning lives in `src/app/styles/map-overlay.css` (`.page-map-preview`). Tap opens the full map.
+ * Positioning lives in `src/app/styles/map-overlay.css` (`.page-map-preview`). Tap opens `/map`.
  */
 export function PageMapPreview({
   mapId,
@@ -34,6 +42,7 @@ export function PageMapPreview({
   selection,
   pins = [],
   lines = [],
+  focusColor,
 }: {
   mapId: PagePreviewMapId;
   lat: number;
@@ -44,6 +53,8 @@ export function PageMapPreview({
   selection?: PagePreviewSelection;
   pins?: readonly PagePreviewPin[];
   lines?: readonly PagePreviewLine[];
+  /** Override focus dot color (defaults to the focus item's pin color when found). */
+  focusColor?: string;
 }) {
   if (!isPreviewLatLng(lat, lng)) return null;
   const resolvedZoom = zoom ?? defaultPreviewZoom(mapId);
@@ -53,6 +64,8 @@ export function PageMapPreview({
   const view = tilesForPreview(lng, lat, resolvedZoom);
   const focus = projectToPreview(lng, lat, view);
   const nearby = pins.filter((pin) => !isSamePreviewPoint(pin, { lat, lng }));
+  const matchedFocus = pins.find((pin) => isSamePreviewPoint(pin, { lat, lng }));
+  const resolvedFocusColor = focusColor ?? matchedFocus?.color;
   const mapName = MAP_LABEL[mapId];
   const aria = `Open ${label} on the ${mapName} map`;
 
@@ -97,15 +110,63 @@ export function PageMapPreview({
                     return `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
                   })
                   .join(' ');
-                return <path key={line.id} d={d} className="page-map-preview__line" />;
+                return (
+                  <path
+                    key={`casing-${line.id}`}
+                    d={d}
+                    fill="none"
+                    stroke={PREVIEW_ROUTE_CASING}
+                    strokeWidth={PREVIEW_LINE_WIDTH + 1.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    opacity={0.85}
+                  />
+                );
+              })}
+              {lines.map((line) => {
+                const d = line.coordinates
+                  .map(([lineLng, lineLat], index) => {
+                    const point = projectToPreview(lineLng, lineLat, view);
+                    return `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+                  })
+                  .join(' ');
+                return (
+                  <path
+                    key={line.id}
+                    d={d}
+                    fill="none"
+                    stroke={line.color}
+                    strokeWidth={PREVIEW_LINE_WIDTH}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                );
               })}
               {nearby.map((pin) => {
                 const point = projectToPreview(pin.lng, pin.lat, view);
                 if (!point.visible) return null;
-                return <circle key={pin.id} cx={point.x} cy={point.y} r={3.5} className="page-map-preview__dot" />;
+                return (
+                  <circle
+                    key={pin.id}
+                    cx={point.x}
+                    cy={point.y}
+                    r={PREVIEW_PIN_RADIUS}
+                    fill={pin.color}
+                    stroke={PREVIEW_PIN_HALO}
+                    strokeWidth={PREVIEW_PIN_STROKE}
+                  />
+                );
               })}
               {focus.visible ? (
-                <circle cx={focus.x} cy={focus.y} r={5.5} className="page-map-preview__dot page-map-preview__dot--focus" />
+                <circle
+                  cx={focus.x}
+                  cy={focus.y}
+                  r={PREVIEW_PIN_RADIUS_FOCUS}
+                  className={resolvedFocusColor ? undefined : 'page-map-preview__dot page-map-preview__dot--focus'}
+                  fill={resolvedFocusColor ?? undefined}
+                  stroke={PREVIEW_PIN_HALO}
+                  strokeWidth={PREVIEW_PIN_STROKE + 0.25}
+                />
               ) : null}
             </svg>
           </span>

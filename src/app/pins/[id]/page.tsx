@@ -2,9 +2,8 @@ import { SmallPhotoImage } from '@/components/ui/SmallPhotoImage';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
-import { MapCanvas } from '@/components/map/MapCanvas';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
-import { marksFromMapData } from '@/lib/maps/page-preview';
+import { backcountryPreviewPins, marksFromMapData } from '@/lib/maps/page-preview';
 import { DeletePinButton, PinForm } from '@/components/pins/PinForm';
 import { Tag } from '@/components/hub/Button';
 import { Button } from '@/components/hub/Button';
@@ -128,20 +127,16 @@ export default async function PinPage({
         </Card>
         {nearby ? <DerivedNearbyCard link={nearby} /> : null}
         <MentionedInPosts posts={mentioned} />
-        <div className="panel h-80 min-h-[420px] overflow-hidden bg-white">
-          <MapCanvas
-            points={data.points}
-            lines={data.lines}
-            focus={{ lng: pin.lng, lat: pin.lat, zoom: 12 }}
-          />
-        </div>
         <PageMapPreview
           mapId={pin.kind === 'put_in' ? 'fishing' : 'backcountry'}
           href={pinMapHref({ id: pin.id, kind: pin.kind, lat: pin.lat, lng: pin.lng })}
           lat={pin.lat}
           lng={pin.lng}
           label={pin.title}
-          pins={marksFromMapData(data).pins}
+          pins={[
+            ...marksFromMapData(data).pins,
+            ...(pin.kind === 'put_in' ? [] : backcountryPreviewPins(pin.lat, pin.lng)),
+          ]}
           lines={marksFromMapData(data).lines}
         />
         {manage && viewer ? (

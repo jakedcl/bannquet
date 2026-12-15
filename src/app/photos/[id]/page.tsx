@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
-import { MapCanvas } from '@/components/map/MapCanvas';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
 import { marksFromMapData } from '@/lib/maps/page-preview';
+import { unifiedMapDeepLink } from '@/lib/maps/map-scene/deep-link';
 import { ConfirmDelete } from '@/components/delete/ConfirmDelete';
 import { Card } from '@/components/hub/Card';
 import { PhotoTags } from '@/components/photos/PhotoTags';
@@ -109,15 +109,24 @@ export default async function PhotoPage({
             </EditDetails>
           ) : null}
           <div className="mt-4">
-            <Button href={`/map/community?photo=${photo.id}`} kind="brown">Open on the map</Button>
+            <Button
+              href={
+                photo.lat != null && photo.lng != null
+                  ? unifiedMapDeepLink({
+                      mapId: 'community',
+                      lat: photo.lat,
+                      lng: photo.lng,
+                      selection: { kind: 'photo', id: photo.id },
+                    }) ?? '/map'
+                  : '/map'
+              }
+              kind="brown"
+            >
+              Open on the map
+            </Button>
           </div>
         </Card>
         <MentionedInPosts posts={mentioned} />
-        {map && photo.lat != null && photo.lng != null ? (
-          <div className="h-80 min-h-[420px] overflow-hidden bg-white panel">
-            <MapCanvas points={map.points} lines={map.lines} focus={{ lng: photo.lng, lat: photo.lat, zoom: 12 }} />
-          </div>
-        ) : null}
         {photo.lat != null && photo.lng != null ? (
           <PageMapPreview
             mapId="community"

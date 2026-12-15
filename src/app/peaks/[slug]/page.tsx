@@ -19,7 +19,7 @@ import { PeakFinderLink } from '@/components/peaks/PeakFinderLink';
 import { PeakCrossLinks } from '@/components/cross-links/DerivedNearbyCard';
 import { communityMapHref, derivedNearestWeatherPlace } from '@/lib/pin-derived-near';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
-import { marksFromMapData } from '@/lib/maps/page-preview';
+import { backcountryPreviewPins, marksFromMapData } from '@/lib/maps/page-preview';
 import { loadMapDataNear } from '@/lib/posts';
 
 // Dynamic because it reads the viewer's cookie; the visitor list itself is cached (listPeakVisitors).
@@ -129,11 +129,11 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
           )}
         </Card>
         <PageMapPreview
-          mapId="community"
+          mapId="backcountry"
           lat={peak.lat}
           lng={peak.lng}
           label={peak.name}
-          pins={nearMarks.pins}
+          pins={[...nearMarks.pins, ...backcountryPreviewPins(peak.lat, peak.lng)]}
           lines={nearMarks.lines}
         />
       </HubPage>

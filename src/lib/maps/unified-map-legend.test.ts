@@ -1,38 +1,87 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { emptyFilters } from '@/lib/maps/map-explore';
+import type { MapObject } from '@/lib/maps/objects/types';
 import { defaultBackcountryLegendEnabled } from '@/lib/maps/layers/backcountry-legend-controls';
 import { weatherControlsFromSavedIds } from '@/lib/maps/objects/weather-controls';
 import {
+  buildUnifiedMapLegendMoreRows,
   buildUnifiedMapLegendTopics,
   defaultUnifiedCheckedIds,
+  deriveMapStatesFromUnifiedChecked,
+  toggleUnifiedLegendRow,
   unifiedLegendRowSelectionKind,
 } from '@/lib/maps/unified-map-legend';
 import {
   migrateUnifiedLegendCheckedIds,
   unifiedRouteActivityId,
 } from '@/lib/maps/unified-map-legend-migrate';
-import { UNIFIED_LEGEND_TYPE_LABELS } from '@/lib/maps/unified-map-legend-layout';
+import { UNIFIED_CAMPING_ROW_ID, UNIFIED_RIVER_GAUGES_ROW_ID } from '@/lib/maps/unified-map-legend-rows';
+
+const legendLayoutFixture = {
+  backcountryCounts: {} as Readonly<Record<string, number>>,
+  backcountryEnabled: defaultBackcountryLegendEnabled(),
+  fishingCounts: {} as Readonly<Record<string, number>>,
+  weatherObjects: [] as MapObject[],
+  weatherControls: weatherControlsFromSavedIds([]),
+  weatherLoading: new Set<string>(),
+  communityObjects: [] as MapObject[],
+  communityFilters: emptyFilters,
+};
 
 describe('unified map legend', () => {
-  test('Water access is under Fish pins, not a Water group', () => {
-    const topics = buildUnifiedMapLegendTopics({
+  test('primary Fish rows stay visible; extras live under More', () => {
+    const input = {
+      ...legendLayoutFixture,
       checked: new Set(['boat_launch']),
-      backcountryCounts: {},
-      backcountryEnabled: defaultBackcountryLegendEnabled(),
-      fishingCounts: { boat_launch: 2 },
-      weatherObjects: [],
-      weatherControls: weatherControlsFromSavedIds([]),
-      weatherLoading: new Set(),
-      communityObjects: [],
-      communityFilters: emptyFilters,
-    });
+      fishingCounts: { boat_launch: 2, access: 2 },
+    };
+    const topics = buildUnifiedMapLegendTopics(input);
+    const more = buildUnifiedMapLegendMoreRows(input);
 
     const fish = topics.find((topic) => topic.id === 'Fish');
     assert.ok(fish, 'expected Fish topic');
-    const pins = fish.types.find((type) => type.id === 'pin');
-    const row = pins?.rows.find((r) => r.id === 'boat_launch');
-    assert.equal(row?.label, 'Water access');
+    assert.deepEqual(fish.rows.map((r) => r.label), ['Water access', 'Stocked', 'Lakes', 'Trout water']);
+    assert.equal(fish.rows[0]?.id, 'access');
+    assert.equal(fish.rows[0]?.checked, true);
+    assert.deepEqual(more.map((r) => r.label), [
+      'Scenic vista',
+      'Fire tower / lookout',
+      'Water source',
+      'Rules',
+      'River gauges',
+      'Tides & harbors',
+      'Ocean',
+      'Lake & coastal depth',
+      'Forecast areas',
+      'Storm outlook',
+      'Air quality',
+      'Satellite',
+      'Lightning',
+      'Rain, last 24 hours',
+      'Forecast temperature',
+      'Smoke, model forecast',
+    ]);
+  });
+
+  test('primary Weather rows include merged Avalanche and keep Radar visible', () => {
+    const input = {
+      ...legendLayoutFixture,
+      checked: defaultUnifiedCheckedIds(),
+    };
+    const topics = buildUnifiedMapLegendTopics(input);
+    const weather = topics.find((topic) => topic.id === 'Weather');
+    assert.ok(weather);
+    assert.deepEqual(weather.rows.map((r) => r.label), [
+      'Places',
+      'Weather stations',
+      'Cameras',
+      'Snow',
+      'Snow on the ground',
+      'Weather alerts',
+      'Avalanche',
+      'Radar',
+    ]);
   });
 
   test('topic order is Backcountry, Fish, Weather, Community', () => {
@@ -40,7 +89,7 @@ describe('unified map legend', () => {
       checked: defaultUnifiedCheckedIds(),
       backcountryCounts: { trails: 1 },
       backcountryEnabled: defaultBackcountryLegendEnabled(),
-      fishingCounts: { river: 1 },
+      fishingCounts: { river: 1, access: 1 },
       weatherObjects: [],
       weatherControls: weatherControlsFromSavedIds(['alerts']),
       weatherLoading: new Set(),
@@ -49,7 +98,7 @@ describe('unified map legend', () => {
     });
     assert.deepEqual(
       topics.map((topic) => topic.id),
-      topics.map((topic) => topic.id).filter((id) => ['Backcountry', 'Fish', 'Weather', 'Community'].includes(id)),
+      ['Backcountry', 'Fish', 'Weather', 'Community'].filter((id) => topics.some((t) => t.id === id)),
     );
   });
 
@@ -70,12 +119,37 @@ describe('unified map legend', () => {
     assert.equal(unifiedLegendRowSelectionKind('places'), 'checkbox');
     assert.equal(unifiedLegendRowSelectionKind('alerts'), 'radio');
     assert.equal(unifiedLegendRowSelectionKind('imagery:radar'), 'radio');
+    assert.equal(unifiedLegendRowSelectionKind('imagery:satellite'), 'radio');
   });
 
-  test('types include pins, lines, overlays, background pictures labels', () => {
-    assert.match(UNIFIED_LEGEND_TYPE_LABELS.pin, /Pins/);
-    assert.match(UNIFIED_LEGEND_TYPE_LABELS.line, /Lines/);
-    assert.match(UNIFIED_LEGEND_TYPE_LABELS.overlay, /Overlays/);
-    assert.match(UNIFIED_LEGEND_TYPE_LABELS.background, /Background pictures/);
+  test('camping row toggles all camp kinds together', () => {
+    const on = toggleUnifiedLegendRow(new Set(), UNIFIED_CAMPING_ROW_ID);
+    assert.ok(on.has('shelter'));
+    assert.ok(on.has('hut'));
+    assert.ok(on.has('campsite'));
+    const off = toggleUnifiedLegendRow(on, UNIFIED_CAMPING_ROW_ID);
+    assert.equal(off.has('shelter'), false);
+  });
+
+  test('river gauges row toggles river and usgs_flow', () => {
+    const on = toggleUnifiedLegendRow(new Set(), UNIFIED_RIVER_GAUGES_ROW_ID);
+    assert.ok(on.has('river'));
+    assert.ok(on.has('usgs_flow'));
+  });
+
+  test('unified checked backcountry rows enable legend groups for MapLibre', () => {
+    const { backcountryEnabled } = deriveMapStatesFromUnifiedChecked(new Set(['trails']), []);
+    assert.ok(backcountryEnabled.has('trails'));
+    assert.ok(backcountryEnabled.has('group:trails'));
+  });
+
+  test('turning camping off removes site kinds from enabled set', () => {
+    const campingOn = new Set(['shelter', 'hut', 'campsite', 'trailhead', 'trails']);
+    const campingOff = toggleUnifiedLegendRow(campingOn, UNIFIED_CAMPING_ROW_ID);
+    const { backcountryEnabled } = deriveMapStatesFromUnifiedChecked(campingOff, []);
+    assert.equal(backcountryEnabled.has('shelter'), false);
+    assert.equal(backcountryEnabled.has('hut'), false);
+    assert.equal(backcountryEnabled.has('campsite'), false);
+    assert.ok(backcountryEnabled.has('trailhead'));
   });
 });

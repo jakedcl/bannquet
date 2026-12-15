@@ -1,103 +1,134 @@
-import { ACTIVITIES, mapColorForActivity } from '@/lib/activities';
-import { buildBackcountryMapLegendRows } from '@/lib/maps/backcountry-map-legend';
 import { communityMapLegendSwatch } from '@/lib/maps/community-map-legend';
-import { communityPinChips } from '@/lib/maps/community-map-legend';
-import { fishingMapLegendSwatch } from '@/lib/maps/fishing-map-legend';
+import type { MapLegendRowBase } from '@/lib/maps/map-legend';
+import { MAP_LAYER_GROUPS } from '@/lib/maps/registry';
+import { fishingLegendCountsFromGis } from '@/lib/maps/layers/fishing-legend-controls';
 import {
-  FISHING_LEGEND_ENTRIES,
   FISHING_LEGEND_ROWS,
   fishingLegendRowEntries,
-  type FishingLegendEntry,
 } from '@/lib/maps/layers/fishing-meta';
-import type { MapLegendRowBase } from '@/lib/maps/map-legend';
-import { MAP_LAYER_GROUPS, mapLayerRegistryEntry } from '@/lib/maps/registry';
-import { buildWeatherLegendSections } from '@/lib/maps/weather-map-legend';
 import type { WeatherControls } from '@/lib/maps/objects/weather-controls';
-import { emptyFilters, type ExploreFilters } from '@/lib/maps/map-explore';
+import type { ExploreFilters } from '@/lib/maps/map-explore';
 import type { MapObject } from '@/lib/maps/objects/types';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
-import { communityLegendId } from '@/lib/maps/objects/legend';
-import {
-  routeActivityLabel,
-  unifiedRouteActivityId,
-} from '@/lib/maps/unified-map-legend-migrate';
 import { unifiedLegendRowSelectionKind } from '@/lib/maps/unified-map-legend';
-
-export const UNIFIED_LEGEND_TYPES = ['pin', 'line', 'overlay', 'background'] as const;
-export type UnifiedLegendType = (typeof UNIFIED_LEGEND_TYPES)[number];
-
-export const UNIFIED_LEGEND_TYPE_LABELS: Record<UnifiedLegendType, string> = {
-  pin: 'Pins — points on the map',
-  line: 'Lines — trails, rivers, and routes',
-  overlay: 'Overlays — shaded areas',
-  background: 'Background pictures — radar and imagery',
-};
+import {
+  UNIFIED_COLLAPSED_ROW_SPECS,
+  UNIFIED_LEGEND_MORE_ROW_IDS,
+  unifiedCollapsedRowChecked,
+  unifiedCollapsedRowCount,
+  UNIFIED_FORECAST_TEMP_BG_ID,
+  UNIFIED_ROUTES_ROW_ID,
+  UNIFIED_SATELLITE_BG_ID,
+  type UnifiedCollapsedRowSpec,
+} from '@/lib/maps/unified-map-legend-rows';
 
 export type UnifiedLegendTopicSection = {
   id: string;
   label: string;
-  types: Array<{ id: UnifiedLegendType; label: string; rows: MapLegendRowBase[] }>;
+  rows: UnifiedLegendRow[];
+  /** Static label before background picture radios on the weather topic. */
+  backgroundPicturesLabel?: string;
 };
 
 export type UnifiedLegendRow = MapLegendRowBase & {
-  topic: (typeof MAP_LAYER_GROUPS)[number];
-  legendType: UnifiedLegendType;
   selectionKind: 'checkbox' | 'radio';
+  detail?: string;
+  hint?: string;
+  iconRowId: string;
 };
 
-function totalCount(
-  totals: Readonly<Record<string, number>> | undefined,
-  id: string,
-): number | undefined {
-  if (!totals || !(id in totals)) return undefined;
-  return totals[id];
-}
-
-function fishingEntryType(entry: FishingLegendEntry): UnifiedLegendType {
-  if (entry.variant === 'depth') return 'background';
-  if (entry.variant === 'line') return 'line';
-  if (entry.variant === 'fill') return 'overlay';
-  return 'pin';
-}
-
-function registryLegendType(id: string): UnifiedLegendType {
-  const entry = mapLayerRegistryEntry(id);
-  if (entry?.weather?.control === 'background') return 'background';
-  if (entry?.weather?.control === 'area') return 'overlay';
-  if (entry?.backcountry?.variant === 'line') return 'line';
-  if (entry?.backcountry?.variant === 'fill') return 'overlay';
-  if (entry?.weather) return 'pin';
-  if (entry?.backcountry?.variant === 'dot') return 'pin';
-  return 'pin';
-}
-
-function sortRows(rows: UnifiedLegendRow[]): UnifiedLegendRow[] {
-  const typeOrder = (t: UnifiedLegendType) => UNIFIED_LEGEND_TYPES.indexOf(t);
-  return rows.slice().sort((a, b) => {
-    const ta = MAP_LAYER_GROUPS.indexOf(a.topic);
-    const tb = MAP_LAYER_GROUPS.indexOf(b.topic);
-    if (ta !== tb) return ta - tb;
-    const la = typeOrder(a.legendType);
-    const lb = typeOrder(b.legendType);
-    if (la !== lb) return la - lb;
-    return a.label.localeCompare(b.label);
-  });
-}
+const WEATHER_BACKGROUND_ROW_IDS = new Set([
+  'imagery:radar',
+  UNIFIED_SATELLITE_BG_ID,
+  'imagery:goes-lightning',
+  'imagery:rain-24h',
+  'imagery:nohrsc',
+  UNIFIED_FORECAST_TEMP_BG_ID,
+  'imagery:smoke',
+]);
 
 function topicSections(rows: UnifiedLegendRow[]): UnifiedLegendTopicSection[] {
+  const primaryRows = rows.filter((row) => !UNIFIED_LEGEND_MORE_ROW_IDS.has(row.id));
+  const byId = new Map(primaryRows.map((row) => [row.id, row]));
   const topics: UnifiedLegendTopicSection[] = [];
   for (const group of MAP_LAYER_GROUPS) {
-    const inTopic = rows.filter((row) => row.topic === group);
+    const inTopic = UNIFIED_COLLAPSED_ROW_SPECS.filter(
+      (spec) => spec.topic === group && !UNIFIED_LEGEND_MORE_ROW_IDS.has(spec.id),
+    )
+      .map((spec) => byId.get(spec.id))
+      .filter((row): row is UnifiedLegendRow => row != null);
     if (inTopic.length === 0) continue;
-    const types: UnifiedLegendTopicSection['types'] = [];
-    for (const type of UNIFIED_LEGEND_TYPES) {
-      const typeRows = inTopic.filter((row) => row.legendType === type);
-      if (typeRows.length === 0) continue;
-      types.push({ id: type, label: UNIFIED_LEGEND_TYPE_LABELS[type], rows: typeRows });
+    const section: UnifiedLegendTopicSection = { id: group, label: group, rows: inTopic };
+    if (group === 'Weather' && inTopic.some((row) => WEATHER_BACKGROUND_ROW_IDS.has(row.id))) {
+      section.backgroundPicturesLabel = 'Background pictures';
     }
-    topics.push({ id: group, label: group, types });
+    topics.push(section);
   }
   return topics;
+}
+
+function moreLegendRows(rows: UnifiedLegendRow[]): UnifiedLegendRow[] {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return UNIFIED_COLLAPSED_ROW_SPECS.filter((spec) => UNIFIED_LEGEND_MORE_ROW_IDS.has(spec.id))
+    .map((spec) => byId.get(spec.id))
+    .filter((row): row is UnifiedLegendRow => row != null);
+}
+
+function buildRow(
+  spec: UnifiedCollapsedRowSpec,
+  input: {
+    checked: ReadonlySet<string>;
+    weatherControls: WeatherControls;
+    weatherLoading: ReadonlySet<string>;
+    backcountryCounts: Readonly<Record<string, number>>;
+    fishingCounts: Readonly<Record<string, number>>;
+    weatherTotalCounts?: Readonly<Record<string, number>>;
+    communityTotalCounts?: Readonly<Record<string, number>>;
+    fishingRowTotals: Readonly<Record<string, number>>;
+    layerHints: Readonly<Record<string, string>>;
+  },
+): UnifiedLegendRow | null {
+  const totals =
+    spec.topic === 'Backcountry'
+      ? input.backcountryCounts
+      : spec.topic === 'Fish'
+        ? input.fishingCounts
+        : spec.topic === 'Weather'
+          ? (input.weatherTotalCounts ?? {})
+          : (input.communityTotalCounts ?? {});
+
+  if (spec.id === 'photos') {
+    const photos = unifiedCollapsedRowCount(spec, totals);
+    if ((photos ?? 0) === 0) return null;
+  }
+
+  if (spec.id === UNIFIED_ROUTES_ROW_ID) {
+    const routes = unifiedCollapsedRowCount(spec, totals);
+    if ((routes ?? 0) === 0) return null;
+  }
+
+  const swatch =
+    spec.id === 'photos'
+      ? communityMapLegendSwatch('photos')
+      : spec.swatch ?? { kind: 'dot', color: '#444' };
+
+  const count = unifiedCollapsedRowCount(spec, totals, input.fishingRowTotals);
+  const loading = spec.memberIds.some((id) => input.weatherLoading.has(id as MapLegendGroupId));
+
+  const hint = input.layerHints[spec.id] ?? spec.hint;
+
+  return {
+    id: spec.id,
+    label: spec.label,
+    swatch,
+    count,
+    checked: unifiedCollapsedRowChecked(spec, input.checked, input.weatherControls),
+    loading,
+    detail: spec.detail,
+    hint,
+    iconRowId: spec.iconRowId,
+    selectionKind: unifiedLegendRowSelectionKind(spec.id),
+  };
 }
 
 export function buildUnifiedMapLegendLayout(input: {
@@ -112,115 +143,38 @@ export function buildUnifiedMapLegendLayout(input: {
   communityFilters: ExploreFilters;
   weatherTotalCounts?: Readonly<Record<string, number>>;
   communityTotalCounts?: Readonly<Record<string, number>>;
-}): { rows: UnifiedLegendRow[]; topics: UnifiedLegendTopicSection[] } {
+  layerHints?: Readonly<Record<string, string>>;
+}): { rows: UnifiedLegendRow[]; topics: UnifiedLegendTopicSection[]; moreRows: UnifiedLegendRow[] } {
+  const fishingRowTotals = fishingLegendCountsFromGis(input.fishingCounts, {
+    river: input.fishingCounts.river ?? 0,
+    lake: input.fishingCounts.lake ?? 0,
+    stocking: input.fishingCounts.stocking ?? 0,
+    parking: input.fishingCounts.parking ?? 0,
+    putIns: input.fishingCounts.community_put_in ?? 0,
+  });
+
+  const layerHints = { ...input.layerHints };
+  if (input.weatherLoading.has('spc-outlook') || layerHints['spc-outlook']) {
+    // preserve static hint unless we have a live error
+  }
+
   const rows: UnifiedLegendRow[] = [];
-
-  for (const row of buildBackcountryMapLegendRows(input.backcountryCounts, input.backcountryEnabled)) {
-    const topic = (mapLayerRegistryEntry(row.id)?.group ?? 'Backcountry') as UnifiedLegendRow['topic'];
-    rows.push({
-      ...row,
-      checked: input.checked.has(row.id),
-      more: false,
-      topic,
-      legendType: registryLegendType(row.id),
-      selectionKind: unifiedLegendRowSelectionKind(row.id),
-      count: totalCount(input.backcountryCounts, row.id) ?? row.count,
+  for (const spec of UNIFIED_COLLAPSED_ROW_SPECS) {
+    const row = buildRow(spec, {
+      checked: input.checked,
+      weatherControls: input.weatherControls,
+      weatherLoading: input.weatherLoading,
+      backcountryCounts: input.backcountryCounts,
+      fishingCounts: input.fishingCounts,
+      weatherTotalCounts: input.weatherTotalCounts,
+      communityTotalCounts: input.communityTotalCounts,
+      fishingRowTotals,
+      layerHints,
     });
+    if (row) rows.push(row);
   }
 
-  for (const entry of FISHING_LEGEND_ENTRIES) {
-    const topic = 'Fish' as const;
-    rows.push({
-      id: entry.id,
-      label: entry.label,
-      swatch: fishingMapLegendSwatch(entry),
-      count: totalCount(input.fishingCounts, entry.id) ?? 0,
-      checked: input.checked.has(entry.id),
-      more: false,
-      topic,
-      legendType: fishingEntryType(entry),
-      selectionKind: unifiedLegendRowSelectionKind(entry.id),
-    });
-  }
-
-  const weatherSections = buildWeatherLegendSections(
-    input.weatherObjects,
-    input.weatherControls,
-    input.weatherLoading,
-  );
-  const weatherFlat = [
-    ...weatherSections.points,
-    ...weatherSections.stations,
-    ...weatherSections.stationTypes,
-    ...weatherSections.areas,
-    ...weatherSections.backgrounds,
-  ];
-  for (const row of weatherFlat) {
-    const topic = (mapLayerRegistryEntry(row.id)?.group ?? 'Weather') as UnifiedLegendRow['topic'];
-    const weatherCount = totalCount(input.weatherTotalCounts, row.id);
-    rows.push({
-      ...row,
-      count: weatherCount ?? row.count,
-      checked: input.checked.has(row.id),
-      more: false,
-      topic,
-      legendType: registryLegendType(row.id),
-      selectionKind: unifiedLegendRowSelectionKind(row.id),
-    });
-  }
-
-  const photos =
-    totalCount(input.communityTotalCounts, 'photos')
-    ?? input.communityObjects.filter((o) => communityLegendId(o) === 'photos').length;
-  if (photos > 0) {
-    rows.push({
-      id: 'photos',
-      label: 'Photos',
-      swatch: communityMapLegendSwatch('photos'),
-      count: photos,
-      checked: input.checked.has('photos'),
-      more: false,
-      topic: 'Community',
-      legendType: 'pin',
-      selectionKind: unifiedLegendRowSelectionKind('photos'),
-    });
-  }
-  for (const activity of ACTIVITIES) {
-    const id = unifiedRouteActivityId(activity);
-    const count = totalCount(input.communityTotalCounts, id) ?? 0;
-    if (count === 0) continue;
-    rows.push({
-      id,
-      label: routeActivityLabel(activity),
-      swatch: {
-        kind: 'line',
-        color: mapColorForActivity(activity),
-        dashed: activity === 'walk' || activity === 'hike' || activity === 'run' || activity === 'trail_run',
-      },
-      count,
-      checked: input.checked.has(id),
-      more: false,
-      topic: 'Community',
-      legendType: 'line',
-      selectionKind: unifiedLegendRowSelectionKind(id),
-    });
-  }
-  for (const chip of communityPinChips(input.communityObjects, emptyFilters)) {
-    rows.push({
-      id: chip.id,
-      label: chip.label,
-      swatch: communityMapLegendSwatch(chip.id as MapLegendGroupId),
-      count: totalCount(input.communityTotalCounts, chip.id) ?? chip.count,
-      checked: input.checked.has(chip.id),
-      more: false,
-      topic: 'Community',
-      legendType: 'pin',
-      selectionKind: unifiedLegendRowSelectionKind(chip.id),
-    });
-  }
-
-  const sorted = sortRows(rows);
-  return { rows: sorted, topics: topicSections(sorted) };
+  return { rows, topics: topicSections(rows), moreRows: moreLegendRows(rows) };
 }
 
 export function defaultUnifiedFishingCatalogChecked(): Set<string> {

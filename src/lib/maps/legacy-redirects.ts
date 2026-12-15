@@ -1,5 +1,8 @@
 import type { Redirect } from 'next/dist/lib/load-custom-routes';
 
+/** Same string as `MAP_LAYERS_QUERY_PARAM` in map-layers-url.ts (literal here: next.config loads this file without `@/` aliases). */
+const MAP_LAYERS_QUERY_PARAM = 'layers';
+
 const MAP_PRESET_HREF = {
   hike: '/map?preset=hike',
   fish: '/map?preset=fish',
@@ -42,6 +45,9 @@ const MAP_TYPE_REDIRECTS: { source: string; destination: string }[] = [
 /** Only add a preset when the URL does not already have one (avoids redirect loops). */
 const PRESET_NOT_SET = [{ type: 'query' as const, key: MAP_LEGACY_PRESET_QUERY_KEY }] as const;
 
+/** Deep links that already choose layers must not be rewritten to preset-only URLs. */
+const LAYERS_NOT_SET = [{ type: 'query' as const, key: MAP_LAYERS_QUERY_PARAM }] as const;
+
 /**
  * Legacy `/map` URLs, the four per-map routes, and weather-map → the one map at `/map`.
  */
@@ -49,7 +55,7 @@ export function mapLegacyRedirects(): Redirect[] {
   const toCommunity: Redirect[] = MAP_LEGACY_COMMUNITY_QUERY_KEYS.map((key) => ({
     source: '/map',
     has: [{ type: 'query' as const, key }],
-    missing: [...PRESET_NOT_SET],
+    missing: [...PRESET_NOT_SET, ...LAYERS_NOT_SET],
     destination: MAP_PRESET_HREF.community,
     permanent: false,
   }));

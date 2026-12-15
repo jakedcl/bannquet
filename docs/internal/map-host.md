@@ -2,7 +2,9 @@
 
 All four maps (`/map/community`, `/map/weather`, `/map/fishing`, `/map/backcountry`) are drawn on **one MapLibre map** that stays alive while you move between them. Switching maps swaps layers and side panels, not the map, so the camera, the Topo / Satellite / Hybrid look and 3D carry over and there is no reload.
 
-The small single-place maps (`GroupMap`, `RouteDetailMap`, `ShoreMap`, `MountainWeatherPlacesMap`, `SpotPicker`, `OfflineAreaPicker`) are separate on purpose. They share only the basemap and terrain helpers (`map-basemap-style.ts`, `map-terrain.ts`). `PageMapPreview` is a static picture, never a live map.
+**Shared map scene:** `src/lib/maps/map-scene/` holds reusable mark colors, deep links (`layers=` on `/map`), static preview marks, and embedded basemap helpers. `PageMapPreview` is a still stitched topo picture (never draggable) that draws the same colored pin dots and route lines as the live map, as far as static data allows. `EmbeddedMapShell` is the small live host for pickers (`ShoreMap`, etc.) using `loadEmbeddedBasemap` and `mountScenePointLayer`.
+
+`GroupMap`, `RouteDetailMap`, and Peak Finder pickers (`SpotPicker`, `OfflineAreaPicker`) still own interaction-specific behavior; route replay stays on `RouteDetailMap`.
 
 ## Pieces
 

@@ -1,54 +1,18 @@
 'use client';
 
-import '@/lib/maps/maplibre-worker';
-import { useEffect, useRef } from 'react';
-import { Map as MlMap, NavigationControl } from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import { OPENFREEMAP_STYLE_URL } from '@/lib/maps/map';
+import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
+import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
+import { mountScenePointLayer } from '@/lib/maps/map-scene/embed';
 
 export default function ShoreMap({ lat, lon, name }: { lat: number; lon: number; name: string }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<MlMap | null>(null);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container || mapRef.current) return;
-    const map = new MlMap({
-      container,
-      style: OPENFREEMAP_STYLE_URL,
-      center: [lon, lat],
-      zoom: 13,
-    });
-    map.addControl(new NavigationControl({ visualizePitch: false }), 'top-right');
-    mapRef.current = map;
-    map.on('load', () => {
-      map.addSource('spot', {
-        type: 'geojson',
-        data: {
-          type: 'Feature',
-          geometry: { type: 'Point', coordinates: [lon, lat] },
-          properties: { name },
-        },
-      });
-      map.addLayer({
-        id: 'spot',
-        type: 'circle',
-        source: 'spot',
-        paint: {
-          'circle-radius': 7,
-          'circle-color': '#1f4e9c',
-          'circle-stroke-width': 2,
-          'circle-stroke-color': '#1a1a1a',
-        },
-      });
-    });
-    const frame = requestAnimationFrame(() => map.resize());
-    return () => {
-      cancelAnimationFrame(frame);
-      map.remove();
-      mapRef.current = null;
-    };
-  }, [lat, lon, name]);
-
-  return <div ref={containerRef} className="h-64 w-full md:h-80" />;
+  return (
+    <EmbeddedMapShell
+      className="h-64 w-full md:h-80"
+      center={{ lng: lon, lat }}
+      zoom={13}
+      onMapLoad={(map) => {
+        mountScenePointLayer(map, 'shore-spot', 'shore-spot-dot', lon, lat, WATER_PIN_COLOR.Lake, name);
+      }}
+    />
+  );
 }

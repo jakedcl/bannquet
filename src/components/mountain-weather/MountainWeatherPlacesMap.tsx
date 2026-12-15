@@ -6,7 +6,10 @@ import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavail
 import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 import { LngLatBounds, Map as MlMap, NavigationControl, Popup } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { MAP_CENTER, OPENFREEMAP_STYLE_URL } from '@/lib/maps/map';
+import { MAP_CENTER } from '@/lib/maps/map';
+import { loadEmbeddedBasemap } from '@/lib/maps/map-scene/embed';
+import { MAP_PIN_DOT_SIZE_AT_FULL_ZOOM, MAP_PIN_HALO_COLOR } from '@/lib/maps/map-pin-style';
+import { WEATHER_MAP_PIN_COLORS } from '@/lib/maps/objects/weather-map-paint';
 import type { NwsAlertsBundle, PlaceMapPin } from '@/lib/mountain-weather/map-types';
 
 const MapShell = forwardRef<HTMLDivElement>(function MapShell(_, ref) {
@@ -35,7 +38,7 @@ export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: P
     try {
       map = new MlMap({
       container: containerRef.current,
-      style: OPENFREEMAP_STYLE_URL,
+      style: { version: 8, sources: {}, layers: [] },
       center: [MAP_CENTER.lng, MAP_CENTER.lat],
       zoom: 6,
       attributionControl: false,
@@ -51,7 +54,8 @@ export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: P
       if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
     });
 
-    map.on('load', () => {
+    void loadEmbeddedBasemap(map, 'topo').then(() => {
+      if (!mapRef.current) return;
       if (alertMap?.mapGeoJson.features.length) {
         map.addSource('nws-alerts', { type: 'geojson', data: alertMap.mapGeoJson });
         map.addLayer({
@@ -114,10 +118,10 @@ export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: P
         type: 'circle',
         source: 'mw-places',
         paint: {
-          'circle-color': '#8b4513',
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 3.5, 9, 5.5],
-          'circle-stroke-width': 1,
-          'circle-stroke-color': '#fff',
+          'circle-color': WEATHER_MAP_PIN_COLORS['weather-place'],
+          'circle-radius': MAP_PIN_DOT_SIZE_AT_FULL_ZOOM,
+          'circle-stroke-width': 1.25,
+          'circle-stroke-color': MAP_PIN_HALO_COLOR,
         },
       });
 

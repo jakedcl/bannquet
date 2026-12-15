@@ -1,12 +1,29 @@
 'use client';
 
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react';
 import type { UnifiedLegendTopicSection } from '@/lib/maps/unified-map-legend-layout';
 import type { MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
 import { mapLegendGlyphForRow } from '@/lib/maps/map-legend-icon';
+import { UNIFIED_MAP_LEGEND_ID } from '@/lib/maps/unified-map-legend';
 import { LegendControl, MapLegendShell } from './MapLegendShell';
+import { MapLegendMore } from './MapLegendMore';
 
-export type UnifiedMapLegendRow = MapLegendRowBase<ReactNode | MapLegendSwatch>;
+export type UnifiedMapLegendRow = MapLegendRowBase<ReactNode | MapLegendSwatch> & {
+  selectionKind?: 'checkbox' | 'radio';
+  detail?: string;
+  hint?: string;
+  iconRowId?: string;
+};
+
+const WEATHER_BG_ROW_IDS = new Set([
+  'imagery:radar',
+  'imagery:satellite',
+  'imagery:goes-lightning',
+  'imagery:rain-24h',
+  'imagery:nohrsc',
+  'imagery:forecast-temperature',
+  'imagery:smoke',
+]);
 
 function LegendDisclosure({
   id,
@@ -53,6 +70,7 @@ function LegendDisclosure({
 
 export function UnifiedMapLegend({
   topics,
+  moreRows = [],
   title = 'Legend',
   notes,
   extraControls,
@@ -62,6 +80,7 @@ export function UnifiedMapLegend({
   ariaLabel = 'Map legend',
 }: {
   topics: readonly UnifiedLegendTopicSection[];
+  moreRows?: readonly UnifiedMapLegendRow[];
   title?: string;
   notes?: ReactNode;
   extraControls?: ReactNode;
@@ -70,11 +89,12 @@ export function UnifiedMapLegend({
   onToggle: (id: string) => void;
   ariaLabel?: string;
 }) {
-  const hasRows = topics.some((topic) => topic.types.some((type) => type.rows.length > 0));
+  const hasRows = topics.some((topic) => topic.rows.length > 0) || moreRows.length > 0;
 
   const renderRow = useCallback(
-    (row: UnifiedMapLegendRow & { selectionKind?: 'checkbox' | 'radio' }) => {
-      const hasIcon = mapLegendGlyphForRow(row.id) != null;
+    (row: UnifiedMapLegendRow) => {
+      const iconRowId = row.iconRowId ?? row.id;
+      const hasIcon = mapLegendGlyphForRow(iconRowId) != null;
       return (
         <LegendControl
           key={row.id}
@@ -82,8 +102,10 @@ export function UnifiedMapLegend({
           checked={row.checked}
           loading={row.loading}
           swatch={hasIcon ? undefined : row.swatch}
-          rowId={hasIcon ? row.id : undefined}
+          rowId={hasIcon ? iconRowId : undefined}
           label={row.label}
+          detail={row.detail}
+          hint={row.hint}
           count={row.count}
           ariaLabel={`${row.checked ? 'Hide' : 'Show'} ${row.label}`}
           onSelect={() => onToggle(row.id)}
@@ -102,16 +124,20 @@ export function UnifiedMapLegend({
           headingClassName={`text-caption font-bold uppercase text-ink-3${topicIndex > 0 ? ' pt-1' : ''}`}
           label={topic.label}
         >
-          {topic.types.map((type) => (
-            <LegendDisclosure
-              key={`${topic.id}-${type.id}`}
-              id={`type-${topic.id}-${type.id}`}
-              headingClassName="text-caption font-bold text-ink-2"
-              label={type.label}
-            >
-              {type.rows.map((row) => renderRow(row))}
-            </LegendDisclosure>
-          ))}
+          <div className="flex flex-col gap-0.5">
+            {topic.rows.map((row) => {
+              const showBgHeading =
+                topic.backgroundPicturesLabel && WEATHER_BG_ROW_IDS.has(row.id) && row.id === 'imagery:radar';
+              return (
+                <Fragment key={row.id}>
+                  {showBgHeading ? (
+                    <p className="px-1.5 pt-2 text-caption font-bold text-ink-2">{topic.backgroundPicturesLabel}</p>
+                  ) : null}
+                  {renderRow(row)}
+                </Fragment>
+              );
+            })}
+          </div>
         </LegendDisclosure>
       )),
     [topics, renderRow],
@@ -132,7 +158,14 @@ export function UnifiedMapLegend({
         ) : null
       }
     >
-      <div className="flex flex-col gap-0.5">{topicSections}</div>
+      <div className="flex flex-col gap-0.5">
+        {topicSections}
+        {moreRows.length > 0 ? (
+          <MapLegendMore mapId={UNIFIED_MAP_LEGEND_ID} count={moreRows.length}>
+            <div className="flex flex-col gap-0.5">{moreRows.map((row) => renderRow(row))}</div>
+          </MapLegendMore>
+        ) : null}
+      </div>
     </MapLegendShell>
   );
 }

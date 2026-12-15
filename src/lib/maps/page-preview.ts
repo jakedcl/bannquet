@@ -1,19 +1,23 @@
 import { USA_TOPO_TILE_MAX_ZOOM, USA_TOPO_TILES } from '@/lib/maps/map';
 import { PLACE_DEEP_LINK_ZOOM } from '@/lib/maps/map-view';
-import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
-import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
-import { pointFromGeometry } from '@/lib/maps/objects/location';
+import { communityMarksFromMapData } from '@/lib/maps/map-scene/community-marks';
+import { unifiedMapDeepLink } from '@/lib/maps/map-scene/deep-link';
+import {
+  backcountryScenePins,
+  fishingScenePins,
+  weatherScenePins,
+} from '@/lib/maps/map-scene/static-marks';
+import type { SceneLine, ScenePin } from '@/lib/maps/map-scene/types';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import type { MapData } from '@/lib/posts';
+
+export type { ScenePin as PagePreviewPin, SceneLine as PagePreviewLine } from '@/lib/maps/map-scene/types';
 
 /** Maps a page preview may open on the full map host. */
 export type PagePreviewMapId = 'community' | 'weather' | 'fishing' | 'backcountry';
 
 export type PagePreviewSelection = { kind: 'pin' | 'photo' | 'track' | 'post'; id: string };
 
-export type PagePreviewPin = { id: string; lat: number; lng: number };
-
-export type PagePreviewLine = { id: string; coordinates: [number, number][] };
 
 export const PAGE_PREVIEW_ZOOM: Record<PagePreviewMapId, number> = {
   community: PLACE_DEEP_LINK_ZOOM,
@@ -39,7 +43,7 @@ export function defaultPreviewZoom(mapId: PagePreviewMapId): number {
   return PAGE_PREVIEW_ZOOM[mapId];
 }
 
-/** Deep link to the matching full map, or `null` when the point is missing or invalid. */
+/** Deep link to the unified map with matching layers, or `null` when the point is invalid. */
 export function pagePreviewHref(opts: {
   mapId: PagePreviewMapId;
   lat: number;
@@ -47,19 +51,7 @@ export function pagePreviewHref(opts: {
   zoom?: number;
   selection?: PagePreviewSelection;
 }): string | null {
-  const { mapId, lat, lng, selection } = opts;
-  if (!isPreviewLatLng(lat, lng)) return null;
-  const zoom = opts.zoom ?? defaultPreviewZoom(mapId);
-  if (!Number.isFinite(zoom)) return null;
-  const preset = mapId === 'backcountry' ? 'hike' : mapId === 'fishing' ? 'fish' : mapId;
-  const params = new URLSearchParams({
-    lng: String(lng),
-    lat: String(lat),
-    zoom: String(zoom),
-    preset,
-  });
-  if (selection?.id) params.set(selection.kind, selection.id);
-  return `/map?${params.toString()}`;
+  return unifiedMapDeepLink(opts);
 }
 
 export function pointsNear<T extends { id: string; lat: number; lng: number }>(
@@ -80,59 +72,24 @@ export function pointsNear<T extends { id: string; lat: number; lng: number }>(
 }
 
 /** Nearby weather-map pins from the static config (no network). */
-export function weatherPreviewPins(lat: number, lng: number): PagePreviewPin[] {
-  const pins: PagePreviewPin[] = [];
-  for (const object of weatherMapObjectsFromConfig()) {
-    const point = pointFromGeometry(object.geometry);
-    if (!point) continue;
-    pins.push({ id: object.id, lat: point.lat, lng: point.lng });
-  }
-  return pointsNear({ lat, lng }, pins);
+export function weatherPreviewPins(lat: number, lng: number): ScenePin[] {
+  return weatherScenePins(lat, lng);
 }
 
-/**
- * Nearby fishing pins from the curated shore-spot list only (no USGS, no viewport GIS).
- * Mountain gauges usually have none nearby; saltwater pages get the other Staten Island spots.
- */
-export function fishingPreviewPins(lat: number, lng: number): PagePreviewPin[] {
-  const pins = SHORE_SPOTS.map((spot) => ({ id: spot.slug, lat: spot.lat, lng: spot.lon }));
-  return pointsNear({ lat, lng }, pins);
+/** Nearby fishing station points and shore spots (no vector tiles in the preview). */
+export function fishingPreviewPins(lat: number, lng: number): ScenePin[] {
+  return fishingScenePins(lat, lng);
 }
 
-function simplifyLine(coords: [number, number][], max = 32): [number, number][] {
-  if (coords.length <= max) return coords;
-  const stride = Math.ceil((coords.length - 1) / (max - 1));
-  const out: [number, number][] = [];
-  for (let i = 0; i < coords.length - 1; i += stride) out.push(coords[i]!);
-  const last = coords[coords.length - 1]!;
-  if (out.length === 0 || out[out.length - 1] !== last) out.push(last);
-  return out;
+/** Catalog peaks near a mountain or trail preview. */
+export function backcountryPreviewPins(lat: number, lng: number): ScenePin[] {
+  return backcountryScenePins(lat, lng);
 }
 
 /** Community map marks already loaded with `loadMapDataNear` (viewer-aware, route ends cut). */
-export function marksFromMapData(data: MapData): { pins: PagePreviewPin[]; lines: PagePreviewLine[] } {
-  const pins: PagePreviewPin[] = [];
-  for (const feature of data.points.features) {
-    if (feature.geometry.type !== 'Point') continue;
-    const [lng, lat] = feature.geometry.coordinates;
-    if (typeof lng !== 'number' || typeof lat !== 'number' || !isPreviewLatLng(lat, lng)) continue;
-    const props = feature.properties ?? {};
-    const id = String(props.trackId || props.href || `${lng},${lat}`);
-    pins.push({ id, lat, lng });
-  }
-  const lines: PagePreviewLine[] = [];
-  for (const feature of data.lines.features) {
-    if (feature.geometry.type !== 'LineString') continue;
-    const coords = feature.geometry.coordinates as [number, number][];
-    if (coords.length < 2) continue;
-    const props = feature.properties ?? {};
-    const id = String(props.trackId || props.href || `line-${lines.length}`);
-    lines.push({ id, coordinates: simplifyLine(coords) });
-  }
-  return {
-    pins: pins.slice(0, PAGE_PREVIEW_NEAR_CAP),
-    lines: lines.slice(0, PAGE_PREVIEW_NEAR_CAP),
-  };
+export function marksFromMapData(data: MapData): { pins: ScenePin[]; lines: SceneLine[] } {
+  const marks = communityMarksFromMapData(data);
+  return { pins: [...marks.pins], lines: [...marks.lines] };
 }
 
 export function webMercatorPx(lng: number, lat: number, zoom: number): { x: number; y: number } {
