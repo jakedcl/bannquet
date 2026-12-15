@@ -23,7 +23,7 @@ export function SearchBar({
   return (
     <form
       role="search"
-      className="flex items-stretch gap-2"
+      className="flex min-w-0 w-full items-stretch gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         onSearch?.(inputRef.current?.value ?? value);

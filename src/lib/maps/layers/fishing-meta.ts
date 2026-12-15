@@ -51,11 +51,7 @@ export function fishingLegendRowEntries(rowId: FishingLegendRowId): FishingLegen
   return FISHING_LEGEND_ENTRIES.filter((entry) => entry.row === rowId);
 }
 
-const KINDS: { id: FreshwaterKind; radius: number }[] = [
-  { id: 'Lake', radius: 7 },
-  { id: 'River', radius: 5 },
-  { id: 'Stocking', radius: 4 },
-];
+const KINDS: FreshwaterKind[] = ['Lake', 'River', 'Stocking'];
 
 export const FISHING_PARKING_LAYER = 'bannquet-fishing-parking';
 export const FISHING_PARKING_SOURCE = 'bannquet-fishing-parking-src';
@@ -159,7 +155,7 @@ export const FISHING_GIS_LAYER_IDS = new Set(
 );
 
 export const FISHING_PLACE_LAYER_IDS = new Set([
-  ...KINDS.map((layer) => `bannquet-fishing-${layer.id.toLowerCase()}`),
+  ...KINDS.map((kind) => `bannquet-fishing-${kind.toLowerCase()}`),
   FISHING_PARKING_LAYER,
   FISHING_COMMUNITY_PUTIN_LAYER,
   ...FISHING_GIS_LAYER_IDS,
@@ -183,7 +179,7 @@ export const FISHING_INTERACTIVE_LAYER_IDS = [
   ...FISHING_GIS_FILL_KINDS.map(gisLayerId),
   FISHING_GIS_POINTS_LAYER,
   FISHING_GIS_POINTS_HIT_LAYER,
-  ...KINDS.map((k) => layerId(k.id)),
+  ...KINDS.map((k) => layerId(k)),
   FISHING_PARKING_LAYER,
   FISHING_COMMUNITY_PUTIN_LAYER,
 ];

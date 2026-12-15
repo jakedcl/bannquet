@@ -12,6 +12,7 @@ import {
   FISHING_GIS_POINT_KINDS,
   FISHING_GIS_POINTS_HIT_LAYER,
   FISHING_GIS_POINTS_LAYER,
+  FISHING_LEGEND_ENTRIES,
   FISHING_LEGEND_ROWS,
   FISHING_PARKING_LAYER,
   FISHING_COMMUNITY_PUTIN_LAYER,
@@ -63,6 +64,18 @@ const GIS_KIND_BY_LEGEND: Record<string, string | string[]> = {
 };
 
 const ROW_IDS = new Set<string>(FISHING_LEGEND_ROWS.map((row) => row.id));
+const CATALOG_ENTRY_IDS = new Set<string>(FISHING_LEGEND_ENTRIES.map((entry) => entry.id));
+
+export function isFishingCatalogEntryId(id: string): boolean {
+  return CATALOG_ENTRY_IDS.has(id);
+}
+
+/** Row id or catalog entry id can switch layers on the unified map. */
+export function isFishingEntryEnabled(enabled: ReadonlySet<MapLegendGroupId>, entryId: string): boolean {
+  if (enabled.has(entryId)) return true;
+  const row = fishingLegendRowForEntry(entryId);
+  return row != null && enabled.has(row);
+}
 
 function gisKindsOf(entryId: string): string[] {
   const kinds = GIS_KIND_BY_LEGEND[entryId];
@@ -113,9 +126,14 @@ export function fishingLegendRowForGisKind(kind: FishingGisKind): FishingLegendR
 
 /** Every GIS kind a row draws as a clustered point. */
 export function fishingVisiblePointKinds(enabled: ReadonlySet<MapLegendGroupId>): FishingGisKind[] {
+  const catalogMode = [...enabled].some((id) => CATALOG_ENTRY_IDS.has(id));
   return FISHING_GIS_POINT_KINDS.filter((kind) => {
     const row = fishingLegendRowForGisKind(kind);
-    return row != null && enabled.has(row);
+    if (row == null) return false;
+    if (!catalogMode) return enabled.has(row);
+    const entries = fishingLegendRowEntries(row).filter((entry) => gisKindsOf(entry.id).includes(kind));
+    if (entries.length === 0) return enabled.has(row);
+    return entries.some((entry) => isFishingEntryEnabled(enabled, entry.id));
   });
 }
 
@@ -162,11 +180,25 @@ export function toggleFishingLegend(
  * while any point kind is on; which kinds are drawn is decided by the data the layer gets (see `fishing.ts`).
  */
 export function applyFishingLegendVisibility(map: MlMap, enabled: ReadonlySet<MapLegendGroupId>): void {
-  for (const row of FISHING_LEGEND_ROWS) {
-    const visible = enabled.has(row.id);
-    for (const lid of fishingLegendRowLayerIds(row.id)) {
-      if (map.getLayer(lid)) {
-        map.setLayoutProperty(lid, 'visibility', visible ? 'visible' : 'none');
+  const catalogMode = [...enabled].some((id) => CATALOG_ENTRY_IDS.has(id));
+  if (!catalogMode) {
+    for (const row of FISHING_LEGEND_ROWS) {
+      const visible = enabled.has(row.id);
+      for (const lid of fishingLegendRowLayerIds(row.id)) {
+        if (map.getLayer(lid)) map.setLayoutProperty(lid, 'visibility', visible ? 'visible' : 'none');
+      }
+    }
+  } else {
+    const layerIds = new Set<string>(
+      FISHING_LEGEND_ENTRIES.flatMap((entry) => fishingLegendLayerIds(entry.id)),
+    );
+    for (const lid of layerIds) {
+      if (map.getLayer(lid)) map.setLayoutProperty(lid, 'visibility', 'none');
+    }
+    for (const entry of FISHING_LEGEND_ENTRIES) {
+      if (!isFishingEntryEnabled(enabled, entry.id)) continue;
+      for (const lid of fishingLegendLayerIds(entry.id)) {
+        if (map.getLayer(lid)) map.setLayoutProperty(lid, 'visibility', 'visible');
       }
     }
   }
@@ -195,6 +227,36 @@ export function fishingLegendCountsFromGis(
       if (entry.id === 'community_put_in') total += placeCounts.putIns;
     }
     out[row.id] = total;
+  }
+  return out;
+}
+
+export function fishingLegendCountsForEnabled(
+  enabled: ReadonlySet<MapLegendGroupId>,
+  gisCounts: Readonly<Record<string, number>>,
+  placeCounts: { river: number; lake: number; stocking: number; parking: number; putIns: number },
+): Record<string, number> {
+  const catalogMode = [...enabled].some((id) => CATALOG_ENTRY_IDS.has(id));
+  return catalogMode
+    ? fishingLegendEntryCountsFromGis(gisCounts, placeCounts)
+    : fishingLegendCountsFromGis(gisCounts, placeCounts);
+}
+
+/** Per-catalog-entry counts for the unified map legend. */
+export function fishingLegendEntryCountsFromGis(
+  gisCounts: Readonly<Record<string, number>>,
+  placeCounts: { river: number; lake: number; stocking: number; parking: number; putIns: number },
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const entry of FISHING_LEGEND_ENTRIES) {
+    let total = 0;
+    for (const kind of gisKindsOf(entry.id)) total += gisCounts[kind] ?? 0;
+    if (entry.id === 'river') total += placeCounts.river;
+    if (entry.id === 'lake') total += placeCounts.lake;
+    if (entry.id === 'stocking') total += placeCounts.stocking;
+    if (entry.id === 'parking') total += placeCounts.parking;
+    if (entry.id === 'community_put_in') total += placeCounts.putIns;
+    out[entry.id] = total;
   }
   return out;
 }

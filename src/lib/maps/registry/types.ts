@@ -1,7 +1,7 @@
 import type { MapTypeId } from '@/lib/maps/map-types';
 
 /** Cross-map legend family used by the future unified legend (phase 3). */
-export const MAP_LAYER_GROUPS = ['Mountains', 'Land', 'Water', 'Fish', 'Weather', 'Community'] as const;
+export const MAP_LAYER_GROUPS = ['Backcountry', 'Fish', 'Weather', 'Community'] as const;
 export type MapLayerGroup = (typeof MAP_LAYER_GROUPS)[number];
 
 export type MapLayerMapPresence = {

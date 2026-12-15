@@ -3,7 +3,7 @@ import {
   mapPinCircleLayout,
   mapPinCirclePaint,
   mapPinHitCirclePaint,
-  mapPinRadiusFromKindMatch,
+  mapPinCircleRadius,
 } from '@/lib/maps/map-pin-style';
 import {
   type GeoJSONSource,
@@ -29,6 +29,8 @@ import {
 } from '@/lib/maps/map-popup-router';
 import {
   applyFishingLegendVisibility,
+  defaultFishingLegendEnabled,
+  fishingLegendCountsForEnabled,
   fishingLegendCountsFromGis,
   fishingVisiblePointKinds,
 } from './fishing-legend-controls';
@@ -131,7 +133,6 @@ function ensureCommunityPutInLayer(map: MlMap, before: string | undefined, putIn
       layout: mapPinCircleLayout('sortKey'),
       paint: mapPinCirclePaint({
         color: FISHING_KIND_PAINT.boat_launch.color,
-        sizeAtFullZoom: FISHING_KIND_PAINT.boat_launch.radius ?? 5,
         strokeColor: MAP_PIN_HALO_COLOR,
       }),
     }, before);
@@ -286,19 +287,16 @@ function ensureGisLayers(map: MlMap): void {
       type: 'circle',
       source: FISHING_GIS_POINTS_SOURCE,
       layout: mapPinCircleLayout('sortKey'),
-      paint: mapPinHitCirclePaint(4.5),
+      paint: mapPinHitCirclePaint(),
     }, before);
   }
   if (!map.getLayer(FISHING_GIS_POINTS)) {
     const colorExpr: unknown[] = ['match', ['get', 'kind']];
-    const radiusExpr: unknown[] = ['match', ['get', 'kind']];
     for (const kind of FISHING_GIS_POINT_KINDS) {
       const paint = FISHING_KIND_PAINT[kind];
       colorExpr.push(kind, paint.ring ? '#ffffff' : paint.color);
-      radiusExpr.push(kind, paint.radius ?? 4.5);
     }
     colorExpr.push(FISHING_KIND_PAINT.boat_launch.color);
-    radiusExpr.push(4.5);
     map.addLayer({
       id: FISHING_GIS_POINTS,
       type: 'circle',
@@ -307,7 +305,7 @@ function ensureGisLayers(map: MlMap): void {
       layout: mapPinCircleLayout('sortKey'),
       paint: {
         'circle-color': colorExpr as never,
-        'circle-radius': mapPinRadiusFromKindMatch(radiusExpr as never),
+        'circle-radius': mapPinCircleRadius(),
         'circle-stroke-width': [
           'case',
           ['==', ['get', 'kind'], 'stocking_planned'],
@@ -385,7 +383,9 @@ function applyGisData(map: MlMap, body: FishingGisLoadResult, state: HookState):
   state.placeCounts.putIns = state.putIns.length;
   const staticCounts = fishingStaticWaterStationKindCounts();
   const mergedKindCounts = mergeFishingGisKindCounts(staticCounts, body.counts ?? {});
-  state.onLegendCounts?.(fishingLegendCountsFromGis(mergedKindCounts, state.placeCounts));
+  state.onLegendCounts?.(
+    fishingLegendCountsForEnabled(state.legendEnabled ?? defaultFishingLegendEnabled(), mergedKindCounts, state.placeCounts),
+  );
 }
 
 function gisLayerIdForStyle(kind: FishingGisKind, geometry: 'fill' | 'point' | 'line'): string {
@@ -516,9 +516,9 @@ function removeGisLayers(map: MlMap): void {
 function removePlaceLayers(map: MlMap): void {
   detachHooks(map);
   for (const kind of KINDS) {
-    const id = layerId(kind.id);
+    const id = layerId(kind);
     if (map.getLayer(id)) map.removeLayer(id);
-    const src = sourceId(kind.id);
+    const src = sourceId(kind);
     if (map.getSource(src)) map.removeSource(src);
   }
   if (map.getLayer(FISHING_PARKING_LAYER)) map.removeLayer(FISHING_PARKING_LAYER);
@@ -579,10 +579,10 @@ export function addFishingMapLayer(
     });
   }
 
-  for (const layer of KINDS) {
-    const src = sourceId(layer.id);
-    const id = layerId(layer.id);
-    const data = placePoints(options.places, layer.id);
+  for (const kind of KINDS) {
+    const src = sourceId(kind);
+    const id = layerId(kind);
+    const data = placePoints(options.places, kind);
     if (!map.getSource(src)) map.addSource(src, { type: 'geojson', data });
     else (map.getSource(src) as GeoJSONSource).setData(data);
     if (!map.getLayer(id)) {
@@ -592,8 +592,7 @@ export function addFishingMapLayer(
         source: src,
         layout: mapPinCircleLayout('sortKey'),
         paint: mapPinCirclePaint({
-          color: WATER_PIN_COLOR[layer.id],
-          sizeAtFullZoom: layer.radius,
+          color: WATER_PIN_COLOR[kind],
           strokeColor: MAP_PIN_HALO_COLOR,
         }),
       }, before);
@@ -613,7 +612,6 @@ export function addFishingMapLayer(
         layout: mapPinCircleLayout('sortKey'),
         paint: mapPinCirclePaint({
           color: WATER_PIN_COLOR.parking,
-          sizeAtFullZoom: 4,
           strokeColor: MAP_PIN_HALO_COLOR,
         }),
       }, before);
@@ -747,7 +745,11 @@ export function addFishingMapLayer(
     origin: options.origin,
   });
   options.onLegendCounts?.(
-    fishingLegendCountsFromGis(fishingStaticWaterStationKindCounts(), placeCounts),
+    fishingLegendCountsForEnabled(
+      options.legendEnabled ?? defaultFishingLegendEnabled(),
+      fishingStaticWaterStationKindCounts(),
+      placeCounts,
+    ),
   );
   if (options.legendEnabled) {
     applyLegend(map, hooks.get(map)!, options.legendEnabled);
@@ -811,9 +813,9 @@ export function syncFishingMapLayer(
   } else {
     const state = hooks.get(map)!;
     // The map can open before the pins have loaded: put the pins in the sources as they arrive.
-    for (const layer of KINDS) {
-      const src = map.getSource(sourceId(layer.id)) as GeoJSONSource | undefined;
-      src?.setData(placePoints(options.places, layer.id));
+    for (const kind of KINDS) {
+      const src = map.getSource(sourceId(kind)) as GeoJSONSource | undefined;
+      src?.setData(placePoints(options.places, kind));
     }
     const parkingChanged = state.parkingAreas.length !== (options.parking?.length ?? 0);
     const putInsChanged = state.putIns.length !== (options.putIns?.length ?? 0);
@@ -829,7 +831,11 @@ export function syncFishingMapLayer(
       putIns: state.putIns.length,
     };
     options.onLegendCounts?.(
-      fishingLegendCountsFromGis(fishingStaticWaterStationKindCounts(), state.placeCounts),
+      fishingLegendCountsForEnabled(
+        options.legendEnabled ?? state.legendEnabled ?? defaultFishingLegendEnabled(),
+        fishingStaticWaterStationKindCounts(),
+        state.placeCounts,
+      ),
     );
     if (options.legendEnabled) {
       applyLegend(map, state, options.legendEnabled);
@@ -845,7 +851,9 @@ export function syncFishingMapLayer(
     else if (putInsChanged) {
       const staticCounts = fishingStaticWaterStationKindCounts();
       const mergedKindCounts = mergeFishingGisKindCounts(staticCounts, state.lastBody?.counts ?? {});
-      state.onLegendCounts?.(fishingLegendCountsFromGis(mergedKindCounts, state.placeCounts));
+      state.onLegendCounts?.(
+        fishingLegendCountsForEnabled(state.legendEnabled ?? defaultFishingLegendEnabled(), mergedKindCounts, state.placeCounts),
+      );
     }
   }
 

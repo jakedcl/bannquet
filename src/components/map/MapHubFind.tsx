@@ -6,7 +6,14 @@ import { SearchBar } from '@/components/ui/SearchBar';
 import { searchMapHubIndex, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
 import { useMapHubSearchIndex } from './useMapHubSearchIndex';
 
-export function MapHubFind({ anchorId = 'map-find' }: { anchorId?: string }) {
+export function MapHubFind({
+  anchorId = 'map-find',
+  layout = 'sidebar',
+}: {
+  anchorId?: string;
+  /** Sidebar layout fits the desktop map column; page layout is for wide hub pages. */
+  layout?: 'sidebar' | 'page';
+}) {
   const [query, setQuery] = useState('');
   const { items, indexState, loadOnFocus } = useMapHubSearchIndex();
   const inputWrapRef = useRef<HTMLDivElement>(null);
@@ -19,14 +26,22 @@ export function MapHubFind({ anchorId = 'map-find' }: { anchorId?: string }) {
   const groups = useMemo(() => searchMapHubIndex(items, query), [items, query]);
   const showResults = query.trim().length > 0;
 
+  const sectionClass =
+    layout === 'sidebar'
+      ? 'flex min-w-0 w-full flex-col pb-2'
+      : 'mx-auto max-w-3xl scroll-mt-[calc(var(--bar-h)+1rem)] px-4 pb-6';
+
+  const findPlaceholder =
+    layout === 'sidebar' ? 'Find peaks & waters…' : 'Find pins, routes, peaks, weather places, members, fishing waters…';
+
   return (
-    <section id={anchorId} className="mx-auto max-w-3xl scroll-mt-[calc(var(--bar-h)+1rem)] px-4 pb-6">
-      <div ref={inputWrapRef}>
+    <section id={anchorId} className={sectionClass}>
+      <div ref={inputWrapRef} className="min-w-0 w-full">
         <SearchBar
           value={query}
           onChange={setQuery}
           onFocus={loadOnFocus}
-          placeholder="Find pins, routes, peaks, weather places, members, fishing waters…"
+          placeholder={findPlaceholder}
           label="Find on Bannquet"
         />
       </div>

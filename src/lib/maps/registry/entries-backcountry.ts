@@ -34,7 +34,7 @@ function bc(
   return {
     id,
     label,
-    group: 'Land',
+    group: 'Backcountry',
     maps: {
       backcountry: { defaultOn: opts.defaultOn, more: opts.more, legendOrder: order },
     },

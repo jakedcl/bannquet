@@ -21,7 +21,7 @@ export function MapProfileHubSearch({
   onPicked,
   emptyStateHint,
 }: {
-  slice: MapHubSearchSlice;
+  slice: MapHubSearchSlice | null;
   groups: readonly MapHubSearchGroup[];
   filterItem?: (item: MapHubSearchItem) => boolean;
   placeholder: string;
@@ -47,7 +47,7 @@ export function MapProfileHubSearch({
   const showResults = query.trim().length > 0;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden">
       <SearchBar value={query} onChange={setQuery} onFocus={loadOnFocus} placeholder={placeholder} label={label} />
       {indexState === 'loading' ? (
         <p className="px-4 text-caption text-ink-2">Loading search index…</p>

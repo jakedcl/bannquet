@@ -71,12 +71,14 @@ export function mapOpenHref(
   lat: number,
   lng: number,
 ): string {
+  const preset = mapType === 'backcountry' ? 'hike' : mapType === 'fishing' ? 'fish' : mapType;
   const params = new URLSearchParams({
     lat: String(lat),
     lng: String(lng),
     zoom: '12',
+    preset,
   });
-  return `/map/${mapType}?${params.toString()}`;
+  return `/map?${params.toString()}`;
 }
 
 export function matchesMapHubQuery(item: MapHubSearchItem, query: string): boolean {

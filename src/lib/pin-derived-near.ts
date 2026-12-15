@@ -148,20 +148,21 @@ export function communityMapHref(lng: number, lat: number, zoom = 12): string {
     lng: String(lng),
     lat: String(lat),
     zoom: String(zoom),
+    preset: 'community',
   });
-  return `/map/community?${params.toString()}`;
+  return `/map?${params.toString()}`;
 }
 
-/** Deep link for a pin on the backcountry or fishing map (put-ins use fishing). */
+/** Deep link for a pin on the unified map (put-ins use the Fish preset). */
 export function pinMapHref(input: { id: string; kind: string; lat: number; lng: number }, zoom = 13): string {
   const params = new URLSearchParams({
     pin: input.id,
     lat: String(input.lat),
     lng: String(input.lng),
     zoom: String(zoom),
+    preset: input.kind === 'put_in' ? 'fish' : 'hike',
   });
-  const base = input.kind === 'put_in' ? '/map/fishing' : '/map/backcountry';
-  return `${base}?${params.toString()}`;
+  return `/map?${params.toString()}`;
 }
 
 export type PinSourceBucket = 'imported' | 'member';

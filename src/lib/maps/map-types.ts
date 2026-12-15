@@ -1,4 +1,5 @@
 import type { NavLink } from '@/lib/sections';
+import type { MapPresetId } from '@/lib/maps/map-presets';
 
 export type MapTypeId = 'community' | 'weather' | 'fishing' | 'backcountry';
 
@@ -56,11 +57,18 @@ export const MAP_TYPE_BY_ID: Record<MapTypeId, MapType> = Object.fromEntries(
 export const MAP_HUB_HREF = '/map';
 
 /** Interactive Northeast weather map (single href for nav and hubs). */
-export const WEATHER_INTERACTIVE_MAP_HREF = MAP_TYPE_BY_ID.weather.href;
+export const WEATHER_INTERACTIVE_MAP_HREF = '/map?preset=weather';
+
+export const MAP_PRESET_LINKS: { id: MapPresetId; label: string; href: string }[] = [
+  { id: 'hike', label: 'Hike', href: '/map?preset=hike' },
+  { id: 'fish', label: 'Fish', href: '/map?preset=fish' },
+  { id: 'weather', label: 'Weather', href: '/map?preset=weather' },
+  { id: 'community', label: 'Community', href: '/map?preset=community' },
+];
 
 export const MAP_MENU_LINKS: NavLink[] = [
-  { href: MAP_HUB_HREF, label: 'Maps hub' },
-  ...MAP_TYPES.map((type) => ({ href: type.href, label: type.label })),
+  { href: MAP_HUB_HREF, label: 'Map' },
+  ...MAP_PRESET_LINKS.map((preset) => ({ href: preset.href, label: preset.label })),
 ];
 
 export function mapTypeForPath(pathname: string): MapType | null {

@@ -10,19 +10,19 @@ test('MAP_TYPES lists four map kinds with stable hrefs', () => {
   );
 });
 
-test('menu links include the hub and every map type', () => {
+test('menu links include the hub and every map preset', () => {
   assert.ok(MAP_MENU_LINKS.some((l) => l.href === '/map'));
-  for (const type of MAP_TYPES) {
-    assert.ok(MAP_MENU_LINKS.some((l) => l.href === type.href));
-  }
+  assert.ok(MAP_MENU_LINKS.some((l) => l.href === '/map?preset=hike'));
+  assert.ok(MAP_MENU_LINKS.some((l) => l.href === '/map?preset=fish'));
+  assert.ok(MAP_MENU_LINKS.some((l) => l.href === '/map?preset=weather'));
+  assert.ok(MAP_MENU_LINKS.some((l) => l.href === '/map?preset=community'));
 });
 
-test('mapTypeForPath resolves child routes', () => {
+test('mapTypeForPath resolves legacy child routes', () => {
   assert.equal(mapTypeForPath('/map/fishing')?.id, 'fishing');
   assert.equal(mapTypeForPath('/map'), null);
 });
 
-test('WEATHER_INTERACTIVE_MAP_HREF matches the weather map type', () => {
-  assert.equal(WEATHER_INTERACTIVE_MAP_HREF, '/map/weather');
-  assert.equal(mapTypeForPath(WEATHER_INTERACTIVE_MAP_HREF)?.id, 'weather');
+test('WEATHER_INTERACTIVE_MAP_HREF opens the weather preset on the unified map', () => {
+  assert.equal(WEATHER_INTERACTIVE_MAP_HREF, '/map?preset=weather');
 });

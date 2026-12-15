@@ -13,8 +13,6 @@ export const PHOTO_DOT = 'explore-photo-dot';
 /** GPU fallback only (photos without a thumbnail use the shared pin; thumbs are DOM markers). */
 export const COMMUNITY_PHOTO_LAYERS = [PHOTO_HIT, PHOTO_DOT] as const;
 
-const PHOTO_ACTIVE = { key: 'active', scale: 1.9 } as const;
-
 export function communityPhotoPinGeoJson(items: MapItem[]): GeoJSON.FeatureCollection {
   return {
     type: 'FeatureCollection',
@@ -42,7 +40,7 @@ export function addCommunityPhotoLayers(map: MlMap): void {
     type: 'circle',
     source: COMMUNITY_PHOTOS,
     layout,
-    paint: mapPinHitCirclePaint(4.5),
+    paint: mapPinHitCirclePaint(),
   });
   map.addLayer({
     id: PHOTO_DOT,
@@ -51,8 +49,6 @@ export function addCommunityPhotoLayers(map: MlMap): void {
     layout,
     paint: mapPinCirclePaint({
       color: ['coalesce', ['get', 'color'], '#3d4f5f'],
-      sizeAtFullZoom: 4.5,
-      active: PHOTO_ACTIVE,
     }),
   });
 }

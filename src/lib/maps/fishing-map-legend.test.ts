@@ -53,7 +53,7 @@ test('the legend is eight plain rows with a swatch and no group headings', () =>
   const rows = defaultFishingMapLegendRows();
   assert.deepEqual(
     rows.map((row) => row.label),
-    ['Conditions now', 'Get on the water', 'Trout water', 'Stocked', 'Rules', 'Lakes', 'Ocean', 'State picks'],
+    ['Conditions now', 'Water access', 'Trout water', 'Stocked', 'Rules', 'Lakes', 'Ocean', 'State picks'],
   );
   assert.ok(rows.every((row) => row.group === undefined && row.swatch));
 });

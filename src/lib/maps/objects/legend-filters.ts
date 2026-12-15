@@ -26,7 +26,7 @@ export function exploreFiltersFromLegendEnabled(enabled: ReadonlySet<MapLegendGr
 
   const pinKinds = enabled.has('pins') ? [] : pinSubs.map((id) => id.slice('pin:'.length));
 
-  return { kinds, groups, pinKinds, query: '' };
+  return { kinds, groups, activities: [], pinKinds, query: '' };
 }
 
 export function toggleCommunityLegendFilter(filters: ExploreFilters, id: MapLegendGroupId): ExploreFilters {

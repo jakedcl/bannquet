@@ -108,16 +108,17 @@ test('single route group collapses to one Routes row', () => {
 });
 
 test('communityMapLegendRowChecked mirrors explore filters', () => {
-  const allOn = { kinds: [] as ItemKind[], groups: [] as MapGroup[], pinKinds: [] as string[], query: '' };
+  const allOn = { kinds: [] as ItemKind[], groups: [] as MapGroup[], activities: [], pinKinds: [] as string[], query: '' };
   assert.equal(communityMapLegendRowChecked('photos', allOn), true);
 
-  const photosOnly = { kinds: ['photo' as ItemKind], groups: [] as MapGroup[], pinKinds: [] as string[], query: '' };
+  const photosOnly = { kinds: ['photo' as ItemKind], groups: [] as MapGroup[], activities: [], pinKinds: [] as string[], query: '' };
   assert.equal(communityMapLegendRowChecked('photos', photosOnly), true);
   assert.equal(communityMapLegendRowChecked('route-group:bike', photosOnly), false);
 
   const routesFootOnly = {
     kinds: ['route' as ItemKind],
     groups: ['foot' as MapGroup],
+    activities: [],
     pinKinds: [] as string[],
     query: '',
   };
@@ -129,6 +130,7 @@ test('buildCommunityMapLegendRows and the chips reflect filter state on checked'
   const filters = {
     kinds: ['route' as ItemKind, 'pin' as ItemKind],
     groups: ['bike' as MapGroup],
+    activities: [],
     pinKinds: ['Camp'],
     query: '',
   };
@@ -182,7 +184,7 @@ test('communityCheckedIds saves rows and chips under the ids the old legend used
     'pin:Camp',
     'pin:Parking',
   ]);
-  const onlyCamp = { kinds: ['pin' as ItemKind], groups: [], pinKinds: ['Camp'], query: '' };
+  const onlyCamp = { kinds: ['pin' as ItemKind], groups: [], activities: [], pinKinds: ['Camp'], query: '' };
   assert.deepEqual(communityCheckedIds(SAMPLE_OBJECTS, onlyCamp), ['pins', 'pin:Camp']);
 });
 
@@ -249,6 +251,7 @@ test('runs get their own purple Runs legend row, separate from On foot', () => {
   const runsOff = {
     kinds: ['route' as ItemKind],
     groups: ['foot' as MapGroup, 'bike' as MapGroup],
+    activities: [],
     pinKinds: [] as string[],
     query: '',
   };

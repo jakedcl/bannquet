@@ -2,7 +2,7 @@ import {
   MAP_PIN_HALO_COLOR,
   mapPinCircleLayout,
   mapPinHitCirclePaint,
-  mapPinRadiusFromKindMatch,
+  mapPinCircleRadius,
 } from '@/lib/maps/map-pin-style';
 import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
 import {
@@ -172,7 +172,7 @@ function ensurePmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
         'source-layer': 'bcpoints',
         filter: pointKindFilter(),
         layout: mapPinCircleLayout('sortKey'),
-        paint: mapPinHitCirclePaint(4),
+        paint: mapPinHitCirclePaint(),
       },
       before,
     );
@@ -180,14 +180,11 @@ function ensurePmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
 
   if (!map.getLayer(BACKCOUNTRY_POINTS_LAYER)) {
     const colorExpr: unknown[] = ['match', ['get', 'kind']];
-    const radiusExpr: unknown[] = ['match', ['get', 'kind']];
     for (const kind of BACKCOUNTRY_POINT_KINDS) {
       const paint = BACKCOUNTRY_KIND_PAINT[kind];
       colorExpr.push(kind, paint.color);
-      radiusExpr.push(kind, paint.radius ?? 4);
     }
     colorExpr.push(BACKCOUNTRY_KIND_PAINT.shelter.color);
-    radiusExpr.push(4);
 
     map.addLayer(
       {
@@ -199,7 +196,7 @@ function ensurePmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
         layout: mapPinCircleLayout('sortKey'),
         paint: {
           'circle-color': colorExpr as never,
-          'circle-radius': mapPinRadiusFromKindMatch(radiusExpr as never),
+          'circle-radius': mapPinCircleRadius(),
           'circle-stroke-width': 1,
           'circle-stroke-color': MAP_PIN_HALO_COLOR,
         },

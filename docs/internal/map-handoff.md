@@ -27,7 +27,7 @@ One draft PR per step below, in order, each on its own branch from latest main. 
 - `src/lib/maps/map-types.ts`: `MAP_TYPES`, `MAP_MENU_LINKS`, `mapTypeForPath`.
 - `src/app/map/page.tsx`: the hub (four map buttons + global `MapHubFind`).
 - `src/components/map/MapOverlayLayout.tsx` + `src/app/styles/map-overlay.css`: the shared overlay slots every map draws into (notices, controls, Layers panel, legend, dock, sheet). All positioning and z-index live there; see AGENTS.md (Map overlay slots).
-- `src/components/map/MapLayersPanel.tsx`: `MapLayersButton` (controls slot) and `MapLayersPanelCard` (base mode row plus legend toggle chips). The 3D button is `MapThreeDButton`, zoom is `MapZoomControls`.
+- `src/components/map/MapLayersPanel.tsx`: `MapLayersButton` (controls slot) and `MapLayersPanelCard` (base mode row plus legend toggle chips). Controls column order: `MapZoomControls`, `MapThreeDButton`, `MapLayersButton` (no reset-north button).
 - `src/lib/maps/layers-panel.ts`: `flatLegendSection`, `groupedLegendSections`, `weatherLegendPanelSections`.
 - `MapExplorer.tsx` is the community explorer, and its `basemap` state also takes 'fishing' and 'backcountry' (this is the "map switcher" to remove). `WeatherMapExplorer.tsx` is separate.
 - Legend modules: `src/lib/maps/layers/*` (`FishingLegend.tsx`, `BackcountryLegend.tsx`, `*-legend-controls.ts`). Shared base mode storage: `src/lib/maps/map-base-mode.ts` (`bannquet:map-base-mode`, migrates `bannquet:weather-map-basemap`).
