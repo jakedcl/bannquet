@@ -34,6 +34,8 @@ export type UnifiedLegendRow = MapLegendRowBase & {
   detail?: string;
   hint?: string;
   iconRowId: string;
+  /** Member layer ids for multi-color collapsed rows (camping, routes, access, …). */
+  iconMemberIds?: readonly string[];
 };
 
 const WEATHER_BACKGROUND_ROW_IDS = new Set([
@@ -124,6 +126,7 @@ function buildRow(
     detail: spec.detail,
     hint,
     iconRowId: spec.iconRowId,
+    iconMemberIds: spec.memberIds,
     selectionKind: unifiedLegendRowSelectionKind(spec.id),
   };
 }

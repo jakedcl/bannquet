@@ -13,6 +13,7 @@ export type UnifiedMapLegendRow = MapLegendRowBase<ReactNode | MapLegendSwatch> 
   detail?: string;
   hint?: string;
   iconRowId?: string;
+  iconMemberIds?: readonly string[];
 };
 
 const WEATHER_BG_ROW_IDS = new Set([
@@ -93,14 +94,17 @@ export function UnifiedMapLegend({
     (row: UnifiedMapLegendRow) => {
       const iconRowId = row.iconRowId ?? row.id;
       const hasIcon = mapLegendGlyphForRow(iconRowId) != null;
+      const structuredSwatch =
+        typeof row.swatch === 'object' && row.swatch !== null && 'kind' in row.swatch ? row.swatch : undefined;
       return (
         <LegendControl
           key={row.id}
           kind={row.selectionKind ?? 'checkbox'}
           checked={row.checked}
           loading={row.loading}
-          swatch={hasIcon ? undefined : row.swatch}
+          swatch={hasIcon ? structuredSwatch : row.swatch}
           rowId={hasIcon ? iconRowId : undefined}
+          iconMemberIds={row.iconMemberIds}
           label={row.label}
           detail={row.detail}
           hint={row.hint}
