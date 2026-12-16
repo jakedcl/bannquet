@@ -19,7 +19,9 @@ import {
 } from '@/lib/maps/map-explore';
 import type { MapFeatureCollection } from '@/lib/posts';
 import { MapPopupCard } from '../MapPopupCard';
+import { bindMapPopupWheelToMap } from '../mount-popup';
 import { PhotoPopupCard } from '../ExplorePanel';
+import { openUnifiedMapPopupForItem } from '@/lib/maps/map-unified-popup-click';
 import { communityPinPopupModel } from '@/lib/maps/objects/community-popup';
 import { useMapHost } from './MapHostProvider';
 import { addCommunityLayers, ROUTES } from '@/lib/maps/layers/community-layers';
@@ -60,6 +62,8 @@ type Props = {
   scrub: { lng: number; lat: number; color: string } | null;
   /** While route replay is running, skip refitting the camera to the selection. */
   replayActive?: boolean;
+  /** Unified /map: one host click handler opens popups; this layer only draws and highlights. */
+  delegatedPopupClicks?: boolean;
 };
 
 /** How far (pixels) from a tap a line still counts as tapped: a finger is blunter than a mouse. */
@@ -246,6 +250,10 @@ export function CommunityLayers(props: Props) {
         const current = mapRef.current;
         const now = latest.current;
         if (!current) return;
+        if (now.delegatedPopupClicks) {
+          openUnifiedMapPopupForItem(current, item);
+          return;
+        }
         pickFromPoint(current, current.project([item.lng, item.lat]), item.kind, item.id);
       },
     };
@@ -300,48 +308,50 @@ export function CommunityLayers(props: Props) {
     };
     const setCursor = (value: string) => () => { map.getCanvas().style.cursor = value; };
 
-    on('click', PHOTO_HIT, (event: { point: { x: number; y: number }; features?: GeoJSON.Feature[] }) => {
-      const feature = event.features?.[0];
-      const id = feature?.id ?? feature?.properties?.id;
-      if (typeof id !== 'string') return;
-      if (!findItem(latest.current.data, { kind: 'photo', id })) return;
-      pickFromPoint(map, event.point, 'photo', id);
-    });
-    on('click', PIN_HIT, (event: { point: { x: number; y: number }; features?: GeoJSON.Feature[] }) => {
-      const feature = event.features?.[0];
-      const id = feature?.id ?? feature?.properties?.id;
-      if (typeof id !== 'string') return;
-      if (!findItem(latest.current.data, { kind: 'pin', id })) return;
-      pickFromPoint(map, event.point, 'pin', id);
-    });
-    on('mouseenter', PHOTO_HIT, setCursor('pointer'));
-    on('mouseleave', PHOTO_HIT, setCursor(''));
-    on('mouseenter', PIN_HIT, setCursor('pointer'));
-    on('mouseleave', PIN_HIT, setCursor(''));
-    on('click', (event: { point: { x: number; y: number } }) => {
-      const hitLayers = [PHOTO_HIT, PIN_HIT].filter((id) => Boolean(map.getLayer(id)));
-      if (map.queryRenderedFeatures([event.point.x, event.point.y], { layers: hitLayers }).length > 0) return;
-      const now = latest.current;
-      const reach = clickReach();
-      const hit = nearestTrack(event.point as never, routeCandidates(map, now.data, event.point, reach), reach);
-      if (!hit) {
-        now.onSelect(null);
-        return;
-      }
-      const members = pileAt(event.point, { kind: 'route', id: hit.id }, screenItems(map, now.items), pileTolerancePx(map.getZoom()));
-      if (members.length > 1) {
-        now.onPile(members);
-        fitPile(map, now.data, members, now.bottomInset);
-        return;
-      }
-      now.onSelect({ kind: 'route', id: hit.id });
-    });
-    on('mousemove', (event: { point: { x: number; y: number } }) => {
-      const layers = ['explore-route-hit', PHOTO_HIT, PIN_HIT].filter((id) => Boolean(map.getLayer(id)));
-      if (layers.length === 0) return;
-      const hovering = map.queryRenderedFeatures([event.point.x, event.point.y], { layers }).length > 0;
-      map.getCanvas().style.cursor = hovering ? 'pointer' : '';
-    });
+    if (!p.delegatedPopupClicks) {
+      on('click', PHOTO_HIT, (event: { point: { x: number; y: number }; features?: GeoJSON.Feature[] }) => {
+        const feature = event.features?.[0];
+        const id = feature?.id ?? feature?.properties?.id;
+        if (typeof id !== 'string') return;
+        if (!findItem(latest.current.data, { kind: 'photo', id })) return;
+        pickFromPoint(map, event.point, 'photo', id);
+      });
+      on('click', PIN_HIT, (event: { point: { x: number; y: number }; features?: GeoJSON.Feature[] }) => {
+        const feature = event.features?.[0];
+        const id = feature?.id ?? feature?.properties?.id;
+        if (typeof id !== 'string') return;
+        if (!findItem(latest.current.data, { kind: 'pin', id })) return;
+        pickFromPoint(map, event.point, 'pin', id);
+      });
+      on('mouseenter', PHOTO_HIT, setCursor('pointer'));
+      on('mouseleave', PHOTO_HIT, setCursor(''));
+      on('mouseenter', PIN_HIT, setCursor('pointer'));
+      on('mouseleave', PIN_HIT, setCursor(''));
+      on('click', (event: { point: { x: number; y: number } }) => {
+        const hitLayers = [PHOTO_HIT, PIN_HIT].filter((id) => Boolean(map.getLayer(id)));
+        if (map.queryRenderedFeatures([event.point.x, event.point.y], { layers: hitLayers }).length > 0) return;
+        const now = latest.current;
+        const reach = clickReach();
+        const hit = nearestTrack(event.point as never, routeCandidates(map, now.data, event.point, reach), reach);
+        if (!hit) {
+          now.onSelect(null);
+          return;
+        }
+        const members = pileAt(event.point, { kind: 'route', id: hit.id }, screenItems(map, now.items), pileTolerancePx(map.getZoom()));
+        if (members.length > 1) {
+          now.onPile(members);
+          fitPile(map, now.data, members, now.bottomInset);
+          return;
+        }
+        now.onSelect({ kind: 'route', id: hit.id });
+      });
+      on('mousemove', (event: { point: { x: number; y: number } }) => {
+        const layers = ['explore-route-hit', PHOTO_HIT, PIN_HIT].filter((id) => Boolean(map.getLayer(id)));
+        if (layers.length === 0) return;
+        const hovering = map.queryRenderedFeatures([event.point.x, event.point.y], { layers }).length > 0;
+        map.getCanvas().style.cursor = hovering ? 'pointer' : '';
+      });
+    }
     on('moveend', () => renderPhotoMarkers(map, markerCtx(), markersRef.current, false));
     on('dragstart', (event: { originalEvent?: unknown }) => {
       if (event.originalEvent) latest.current.onUserPan();
@@ -470,7 +480,7 @@ export function CommunityLayers(props: Props) {
 
   // A selected photo opens as a card pinned to its spot.
   useEffect(() => {
-    if (!map || selection?.kind !== 'photo') return;
+    if (!map || latest.current.delegatedPopupClicks || selection?.kind !== 'photo') return;
     const item = findItem(latest.current.data, selection);
     if (!item) return;
     const node = document.createElement('div');
@@ -503,35 +513,23 @@ export function CommunityLayers(props: Props) {
       else if (card.right > view.right - 12) dx = view.right - 12 - card.right;
       content.style.translate = `${Math.round(dx)}px 0px`;
     };
-    // Scrolling over the card zooms the map, unless the card itself has more to scroll.
-    const popupEl = popup.getElement();
-    const passWheelToMap = (event: WheelEvent) => {
-      const cardEl = popupEl.querySelector('article');
-      if (cardEl && cardEl.scrollHeight > cardEl.clientHeight + 1) {
-        const atTop = cardEl.scrollTop <= 0;
-        const atBottom = cardEl.scrollTop + cardEl.clientHeight >= cardEl.scrollHeight - 1;
-        if (event.deltaY < 0 ? !atTop : !atBottom) return;
-      }
-      event.preventDefault();
-      map.getCanvasContainer().dispatchEvent(new WheelEvent('wheel', event));
-    };
-    popupEl.addEventListener('wheel', passWheelToMap, { passive: false });
+    const unbindWheel = bindMapPopupWheelToMap(map, popup);
     map.on('move', keepOnScreen);
     const watcher = new ResizeObserver(keepOnScreen);
     watcher.observe(node);
     requestAnimationFrame(keepOnScreen);
     return () => {
       map.off('move', keepOnScreen);
-      popupEl.removeEventListener('wheel', passWheelToMap);
+      unbindWheel();
       watcher.disconnect();
       popup.remove();
       queueMicrotask(() => root.unmount());
     };
   }, [map, selection]);
 
-  // Selected crew pin opens the shared map popup card (unified map and community screen).
+  // Selected crew pin opens the shared map popup card (community screen only; unified /map uses one click handler).
   useEffect(() => {
-    if (!map || selection?.kind !== 'pin') return;
+    if (!map || latest.current.delegatedPopupClicks || selection?.kind !== 'pin') return;
     const item = findItem(latest.current.data, selection);
     if (!item) return;
     const node = document.createElement('div');

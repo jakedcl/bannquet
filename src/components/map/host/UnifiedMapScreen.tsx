@@ -84,6 +84,7 @@ import {
 } from '@/lib/maps/unified-map-legend-totals';
 import { loadMapLegendCheckedIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
 import { readMapLayersOverride } from '@/lib/maps/map-layers-url';
+import { mountUnifiedMapPopupClick } from '@/lib/maps/map-unified-popup-click';
 import { trackMapLayerToggle } from '@/lib/maps/track-map-layer-toggle';
 import type { WeatherMapInventoryRow } from '@/lib/maps/objects/weather-map-inventory';
 
@@ -297,6 +298,7 @@ export function UnifiedMapScreen({
     if (!map || !ready) return;
     syncBackcountryMapLayer(map, true, window.location.origin, {
       legendEnabled: derived.backcountryEnabled,
+      delegatePopupClicks: true,
     });
   }, [map, ready, derived.backcountryEnabled, lookEpoch]);
 
@@ -308,6 +310,7 @@ export function UnifiedMapScreen({
       parking,
       putIns,
       legendEnabled: derived.fishingEnabled,
+      delegatePopupClicks: true,
     });
   }, [map, ready, derived.fishingEnabled, lookEpoch, places, parking, putIns]);
 
@@ -321,7 +324,7 @@ export function UnifiedMapScreen({
 
   useEffect(() => {
     if (!map || !ready) return;
-    return mountWeatherLayers(map);
+    return mountWeatherLayers(map, { delegatePopupClicks: true });
   }, [map, ready, lookEpoch]);
   useEffect(() => {
     if (map && ready) setWeatherData(map, weatherObjects, weatherEnabled, geoLayers);
@@ -376,6 +379,24 @@ export function UnifiedMapScreen({
   useEffect(() => {
     for (const id of weatherEnabled) ensureLazy(id);
   }, [weatherEnabled, ensureLazy]);
+
+  const unifiedPopupCtx = useMemo(
+    () => ({
+      data: communityData,
+      items: communityItems,
+      origin: typeof window === 'undefined' ? '' : window.location.origin,
+    }),
+    [communityData, communityItems],
+  );
+
+  useEffect(() => {
+    if (!map || !ready) return;
+    return mountUnifiedMapPopupClick(map, unifiedPopupCtx, {
+      onCommunitySelect: (member) => {
+        setSelection(member ? { ...member, fly: false } : null);
+      },
+    });
+  }, [map, ready, unifiedPopupCtx]);
 
   useEffect(() => {
     if (!map) return;
@@ -558,6 +579,7 @@ export function UnifiedMapScreen({
                     onSelect={setSelection}
                     onPile={() => {}}
                     pile={null}
+                    delegatedPopupClicks
                     initialView={mapViewQuery}
                     onUserPan={() => {}}
                     bottomInset={phone ? panelHeight : 0}
