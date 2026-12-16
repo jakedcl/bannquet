@@ -17,7 +17,7 @@ import {
   WEATHER_STATE_LINKS,
 } from '@/lib/sections';
 
-export const metadata = { title: 'Mountains' };
+export const metadata = { title: 'Conditions' };
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +33,7 @@ const MORE_WEATHER = [
   { href: WEATHER_INTERACTIVE_MAP_HREF, title: WEATHER_EXPLORE_MAP_LABEL, subtitle: 'Radar, stations, snow and other live layers on a map' },
 ] as const;
 
-/** Weather opens on the Mountains list; the rest of the section is one short "More weather" card below it. */
+/** Conditions opens on the mountain list; freshwater, saltwater, and more weather links sit below it. */
 export default async function MountainWeatherPage({
   searchParams,
 }: {
@@ -48,10 +48,24 @@ export default async function MountainWeatherPage({
     <PageWrapper className="hub">
       <PageHero
         photo
-        title="Mountains"
-        subtitle="Forecasts for the Northeast mountains. Pick a mountain, or search them all."
+        title="Conditions"
+        subtitle="Mountain weather and fishing conditions for the Northeast. Pick a summit, check the water, or search it all."
       />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
+        <Card title="Water" padded={false}>
+          <ListGroup bare>
+            <ListRow
+              href="/fishing/freshwater"
+              title="Freshwater"
+              subtitle="River and lake dashboards, flows, stocking, and access for NY, VT, NH, and ME"
+            />
+            <ListRow
+              href="/fishing/saltwater"
+              title="Saltwater"
+              subtitle="Coastal spots with tides, marine forecast, regulations, and NOAA tide stations"
+            />
+          </ListGroup>
+        </Card>
         <PlacesPageBody basePath="/weather" view={placesViewParam(view)} />
         <WeatherTicker />
         <Card title="More weather" padded={false}>

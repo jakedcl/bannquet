@@ -1,4 +1,4 @@
-import { MENU_SECTIONS, SOURCES_LINK } from '@/lib/sections';
+import { MENU_SECTIONS, SOURCES_LINK, WEATHER_SECTION_LABEL } from '@/lib/sections';
 
 /**
  * Site-wide search: one small index (title, kind, href, place text) that the header search box filters in the
@@ -45,11 +45,11 @@ export const SITE_SEARCH_KIND_LABELS: Record<SiteSearchKind, string> = {
 
 /** The menu section each kind lives in (shown beside the kind). */
 export const SITE_SEARCH_KIND_SECTIONS: Record<SiteSearchKind, string> = {
-  mountain: 'Mountains',
-  station: 'Mountains',
-  webcam: 'Mountains',
-  river: 'Fishing',
-  saltwater: 'Fishing',
+  mountain: WEATHER_SECTION_LABEL,
+  station: WEATHER_SECTION_LABEL,
+  webcam: WEATHER_SECTION_LABEL,
+  river: WEATHER_SECTION_LABEL,
+  saltwater: WEATHER_SECTION_LABEL,
   pin: 'Community',
   route: 'Community',
   member: 'Community',
