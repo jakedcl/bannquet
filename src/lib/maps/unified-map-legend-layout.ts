@@ -1,6 +1,5 @@
 import { communityMapLegendSwatch } from '@/lib/maps/community-map-legend';
 import type { MapLegendRowBase } from '@/lib/maps/map-legend';
-import { MAP_LAYER_GROUPS } from '@/lib/maps/registry';
 import { fishingLegendCountsFromGis } from '@/lib/maps/layers/fishing-legend-controls';
 import {
   FISHING_LEGEND_ROWS,
@@ -13,20 +12,29 @@ import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import { unifiedLegendRowSelectionKind } from '@/lib/maps/unified-map-legend';
 import {
   UNIFIED_COLLAPSED_ROW_SPECS,
-  UNIFIED_LEGEND_MORE_ROW_IDS,
+  UNIFIED_COMMUNITY_ROW_ORDER,
+  UNIFIED_FISH_ROW_ORDER,
+  UNIFIED_HIKE_ROW_ORDER,
+  UNIFIED_LEGEND_TOPIC_LABELS,
+  UNIFIED_ROUTES_ROW_ID,
+  UNIFIED_WEATHER_CONDITION_ROW_ORDER,
+  UNIFIED_WEATHER_OVERLAY_ROW_ORDER,
   unifiedCollapsedRowChecked,
   unifiedCollapsedRowCount,
-  UNIFIED_ROUTES_ROW_ID,
-  UNIFIED_SATELLITE_BG_ID,
   type UnifiedCollapsedRowSpec,
 } from '@/lib/maps/unified-map-legend-rows';
+
+export type UnifiedLegendSubsection = {
+  id: string;
+  label: string;
+  rows: UnifiedLegendRow[];
+};
 
 export type UnifiedLegendTopicSection = {
   id: string;
   label: string;
   rows: UnifiedLegendRow[];
-  /** Static label before background picture radios on the weather topic. */
-  backgroundPicturesLabel?: string;
+  subsections?: UnifiedLegendSubsection[];
 };
 
 export type UnifiedLegendRow = MapLegendRowBase & {
@@ -38,39 +46,60 @@ export type UnifiedLegendRow = MapLegendRowBase & {
   iconMemberIds?: readonly string[];
 };
 
-const WEATHER_BACKGROUND_ROW_IDS = new Set([
-  'imagery:radar',
-  UNIFIED_SATELLITE_BG_ID,
-  'imagery:rain-24h',
-  'imagery:nohrsc',
-  'imagery:smoke',
-]);
-
-function topicSections(rows: UnifiedLegendRow[]): UnifiedLegendTopicSection[] {
-  const primaryRows = rows.filter((row) => !UNIFIED_LEGEND_MORE_ROW_IDS.has(row.id));
-  const byId = new Map(primaryRows.map((row) => [row.id, row]));
-  const topics: UnifiedLegendTopicSection[] = [];
-  for (const group of MAP_LAYER_GROUPS) {
-    const inTopic = UNIFIED_COLLAPSED_ROW_SPECS.filter(
-      (spec) => spec.topic === group && !UNIFIED_LEGEND_MORE_ROW_IDS.has(spec.id),
-    )
-      .map((spec) => byId.get(spec.id))
-      .filter((row): row is UnifiedLegendRow => row != null);
-    if (inTopic.length === 0) continue;
-    const section: UnifiedLegendTopicSection = { id: group, label: group, rows: inTopic };
-    if (group === 'Weather' && inTopic.some((row) => WEATHER_BACKGROUND_ROW_IDS.has(row.id))) {
-      section.backgroundPicturesLabel = 'Background pictures';
-    }
-    topics.push(section);
-  }
-  return topics;
+function orderedRows(order: readonly string[], byId: Map<string, UnifiedLegendRow>): UnifiedLegendRow[] {
+  return order.map((id) => byId.get(id)).filter((row): row is UnifiedLegendRow => row != null);
 }
 
-function moreLegendRows(rows: UnifiedLegendRow[]): UnifiedLegendRow[] {
+function topicSections(rows: UnifiedLegendRow[]): UnifiedLegendTopicSection[] {
   const byId = new Map(rows.map((row) => [row.id, row]));
-  return UNIFIED_COLLAPSED_ROW_SPECS.filter((spec) => UNIFIED_LEGEND_MORE_ROW_IDS.has(spec.id))
-    .map((spec) => byId.get(spec.id))
-    .filter((row): row is UnifiedLegendRow => row != null);
+  const topics: UnifiedLegendTopicSection[] = [];
+
+  const hike = orderedRows(UNIFIED_HIKE_ROW_ORDER, byId);
+  if (hike.length > 0) {
+    topics.push({
+      id: 'Backcountry',
+      label: UNIFIED_LEGEND_TOPIC_LABELS.Backcountry,
+      rows: hike,
+    });
+  }
+
+  const fish = orderedRows(UNIFIED_FISH_ROW_ORDER, byId);
+  if (fish.length > 0) {
+    topics.push({
+      id: 'Fish',
+      label: UNIFIED_LEGEND_TOPIC_LABELS.Fish,
+      rows: fish,
+    });
+  }
+
+  const conditions = orderedRows(UNIFIED_WEATHER_CONDITION_ROW_ORDER, byId);
+  const overlays = orderedRows(UNIFIED_WEATHER_OVERLAY_ROW_ORDER, byId);
+  if (conditions.length > 0 || overlays.length > 0) {
+    const subsections: UnifiedLegendSubsection[] = [];
+    if (conditions.length > 0) {
+      subsections.push({ id: 'weather-conditions', label: 'Conditions / pins', rows: conditions });
+    }
+    if (overlays.length > 0) {
+      subsections.push({ id: 'weather-overlays', label: 'Map Overlays', rows: overlays });
+    }
+    topics.push({
+      id: 'Weather',
+      label: UNIFIED_LEGEND_TOPIC_LABELS.Weather,
+      rows: [],
+      subsections,
+    });
+  }
+
+  const community = orderedRows(UNIFIED_COMMUNITY_ROW_ORDER, byId);
+  if (community.length > 0) {
+    topics.push({
+      id: 'Community',
+      label: UNIFIED_LEGEND_TOPIC_LABELS.Community,
+      rows: community,
+    });
+  }
+
+  return topics;
 }
 
 function buildRow(
@@ -144,7 +173,7 @@ export function buildUnifiedMapLegendLayout(input: {
   weatherTotalCounts?: Readonly<Record<string, number>>;
   communityTotalCounts?: Readonly<Record<string, number>>;
   layerHints?: Readonly<Record<string, string>>;
-}): { rows: UnifiedLegendRow[]; topics: UnifiedLegendTopicSection[]; moreRows: UnifiedLegendRow[] } {
+}): { rows: UnifiedLegendRow[]; topics: UnifiedLegendTopicSection[] } {
   const fishingRowTotals = fishingLegendCountsFromGis(input.fishingCounts, {
     river: input.fishingCounts.river ?? 0,
     lake: input.fishingCounts.lake ?? 0,
@@ -171,7 +200,7 @@ export function buildUnifiedMapLegendLayout(input: {
     if (row) rows.push(row);
   }
 
-  return { rows, topics: topicSections(rows), moreRows: moreLegendRows(rows) };
+  return { rows, topics: topicSections(rows) };
 }
 
 export function defaultUnifiedFishingCatalogChecked(): Set<string> {
@@ -181,4 +210,9 @@ export function defaultUnifiedFishingCatalogChecked(): Set<string> {
     for (const entry of fishingLegendRowEntries(row.id)) on.add(entry.id);
   }
   return on;
+}
+
+export function unifiedLegendTopicHasVisibleRows(topic: UnifiedLegendTopicSection): boolean {
+  if (topic.rows.length > 0) return true;
+  return (topic.subsections?.some((section) => section.rows.length > 0) ?? false);
 }

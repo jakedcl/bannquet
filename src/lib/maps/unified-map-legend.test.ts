@@ -15,6 +15,7 @@ import {
   unifiedLegendRowSelectionKind,
   unifiedLegendValidIds,
 } from '@/lib/maps/unified-map-legend';
+import { unifiedLegendTopicHasVisibleRows } from '@/lib/maps/unified-map-legend-layout';
 import { decodeMapLayersParam } from '@/lib/maps/map-layers-url';
 import { visibleItems, exploreData } from '@/lib/maps/map-explore';
 import type { MapFeatureCollection } from '@/lib/posts';
@@ -27,6 +28,7 @@ import {
   UNIFIED_CAMPING_ROW_ID,
   UNIFIED_RIVER_GAUGES_ROW_ID,
   UNIFIED_TIDES_HARBORS_ROW_ID,
+  unifiedCollapsedRowSpec,
 } from '@/lib/maps/unified-map-legend-rows';
 
 const legendLayoutFixture = {
@@ -41,36 +43,47 @@ const legendLayoutFixture = {
 };
 
 describe('unified map legend', () => {
-  test('primary Fish rows stay visible; extras live under More', () => {
+  test('Hike and Fish rows list the full primary layer set (no More drawer)', () => {
     const input = {
       ...legendLayoutFixture,
       checked: new Set(['boat_launch']),
-      fishingCounts: { boat_launch: 2, access: 2 },
+      fishingCounts: { boat_launch: 2, access: 2, trails: 10, trailhead: 3 },
+      backcountryCounts: { trails: 10, trailhead: 3 },
     };
     const topics = buildUnifiedMapLegendTopics(input);
     const more = buildUnifiedMapLegendMoreRows(input);
+    assert.equal(more.length, 0);
+
+    const hike = topics.find((topic) => topic.id === 'Backcountry');
+    assert.ok(hike);
+    assert.equal(hike.label, 'Hike');
+    assert.deepEqual(hike.rows.map((r) => r.label), [
+      'Trails',
+      'Trailheads',
+      'Camping',
+      'Parking',
+      'Public land',
+      'Scenic vistas',
+      'Fire towers',
+      'Water sources',
+    ]);
 
     const fish = topics.find((topic) => topic.id === 'Fish');
-    assert.ok(fish, 'expected Fish topic');
-    assert.deepEqual(fish.rows.map((r) => r.label), ['Water access', 'Stocked', 'Lakes', 'Trout water']);
-    assert.equal(fish.rows[0]?.id, 'access');
-    assert.equal(fish.rows[0]?.checked, true);
-    assert.deepEqual(more.map((r) => r.label), [
-      'Scenic vista',
-      'Fire tower / lookout',
-      'Water source',
-      'Rules',
-      'River gauges',
+    assert.ok(fish);
+    assert.deepEqual(fish.rows.map((r) => r.label), [
+      'Water access',
+      'Trout waters',
+      'Stocked waters',
+      'Lakes',
       'Tides & harbors',
-      'Lake & coastal depth',
-      'Air quality',
-      'Satellite',
-      'Rain, last 24 hours',
-      'Smoke, model forecast',
+      'River gauges',
+      'Depth charts',
+      'Rules',
     ]);
+    assert.equal(fish.rows[0]?.checked, true);
   });
 
-  test('primary Weather rows fold Avalanche into Snow and keep Radar visible', () => {
+  test('Weather splits conditions checkboxes and overlay radios', () => {
     const input = {
       ...legendLayoutFixture,
       checked: defaultUnifiedCheckedIds(),
@@ -78,20 +91,32 @@ describe('unified map legend', () => {
     const topics = buildUnifiedMapLegendTopics(input);
     const weather = topics.find((topic) => topic.id === 'Weather');
     assert.ok(weather);
-    assert.deepEqual(weather.rows.map((r) => r.label), [
+    assert.ok(weather.subsections);
+    const conditions = weather.subsections!.find((s) => s.id === 'weather-conditions');
+    const overlays = weather.subsections!.find((s) => s.id === 'weather-overlays');
+    assert.ok(conditions);
+    assert.ok(overlays);
+    assert.deepEqual(conditions.rows.map((r) => r.label), [
       'Places',
       'Weather stations',
       'Cameras',
-      'Snow',
-      'Snow on the ground',
-      'Weather alerts',
-      'Radar',
+      'Snow & avalanche',
     ]);
-    const snow = weather.rows.find((row) => row.id === 'snow');
+    assert.deepEqual(overlays.rows.map((r) => r.label), [
+      'Radar',
+      'Weather alerts',
+      'Snow on the ground',
+      'Satellite',
+      'Rain (24h)',
+      'Air quality',
+      'Smoke',
+    ]);
+    const snow = conditions.rows.find((row) => row.id === 'snow');
     assert.ok(snow?.detail?.includes('Avalanche'));
+    assert.equal(overlays.rows.every((r) => r.selectionKind === 'radio'), true);
   });
 
-  test('topic order is Backcountry, Fish, Weather, Community', () => {
+  test('topic order is Hike, Fish, Weather, Community', () => {
     const topics = buildUnifiedMapLegendTopics({
       checked: defaultUnifiedCheckedIds(),
       backcountryCounts: { trails: 1 },
@@ -104,9 +129,20 @@ describe('unified map legend', () => {
       communityFilters: emptyFilters,
     });
     assert.deepEqual(
-      topics.map((topic) => topic.id),
-      ['Backcountry', 'Fish', 'Weather', 'Community'].filter((id) => topics.some((t) => t.id === id)),
+      topics.map((topic) => topic.label),
+      ['Hike', 'Fish', 'Weather', 'Community'].filter((label) =>
+        topics.some((t) => t.label === label),
+      ),
     );
+    assert.ok(topics.every(unifiedLegendTopicHasVisibleRows));
+  });
+
+  test('first-visit defaults keep Snow & avalanche off', () => {
+    const defaults = defaultUnifiedCheckedIds();
+    const snow = unifiedCollapsedRowSpec('snow');
+    assert.ok(snow);
+    for (const id of snow.memberIds) assert.equal(defaults.has(id), false);
+    assert.equal(defaults.has('avalanche'), false);
   });
 
   test('migrates bundled fishing rows to catalog entry ids', () => {

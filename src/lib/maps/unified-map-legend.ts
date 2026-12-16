@@ -65,7 +65,7 @@ export function unifiedLegendRowSelectionKind(rowId: string): 'checkbox' | 'radi
 
 export const UNIFIED_MAP_LEGEND_GROUP_SPECS: MapLegendGroupSpec[] = MAP_LAYER_GROUPS.map((group) => ({
   id: group,
-  label: group,
+  label: group === 'Backcountry' ? 'Hike' : group,
 }));
 
 export { migrateUnifiedLegendCheckedIds };
@@ -90,10 +90,9 @@ export function buildUnifiedMapLegendTopics(
   return buildUnifiedMapLegendLayout(input).topics;
 }
 
-export function buildUnifiedMapLegendMoreRows(
-  input: Parameters<typeof buildUnifiedMapLegendLayout>[0],
-) {
-  return buildUnifiedMapLegendLayout(input).moreRows;
+/** @deprecated More drawer removed; always empty. */
+export function buildUnifiedMapLegendMoreRows(_input: Parameters<typeof buildUnifiedMapLegendLayout>[0]) {
+  return [] as const;
 }
 
 function unifiedCommunityExploreFilters(
@@ -331,6 +330,11 @@ export function defaultUnifiedCheckedIds(dynamicCommunityIds: Iterable<string> =
   for (const id of defaultUnifiedFishingCatalogChecked()) ids.add(id);
   for (const id of dynamicCommunityIds) ids.add(id);
   if (ids.has('places')) ids.add('forecast');
+  const snowRow = unifiedCollapsedRowSpec('snow');
+  if (snowRow) {
+    for (const id of snowRow.memberIds) ids.delete(id);
+  }
+  ids.delete('avalanche');
   return ids;
 }
 

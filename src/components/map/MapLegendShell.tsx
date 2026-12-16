@@ -212,6 +212,7 @@ export function MapLegendShell({
   notes,
   footer,
   children,
+  panelSize = 'default',
 }: {
   /** Controlled by `useMapOverlayPanels` so the Legend and Layers panels follow the overlay rules. */
   open: boolean;
@@ -222,14 +223,21 @@ export function MapLegendShell({
   notes?: ReactNode;
   footer?: ReactNode;
   children?: ReactNode;
+  /** `tall` gives the unified map legend more room on desktop. */
+  panelSize?: 'default' | 'tall';
 }) {
   const isMobile = useMediaQuery('(max-width: 767px)', false);
   const [notesOpen, setNotesOpen] = useState(false);
 
+  const panelHeightClass =
+    panelSize === 'tall'
+      ? 'max-h-[min(70vh,26rem)] md:max-h-[min(82vh,42rem)]'
+      : 'max-h-[min(50vh,22rem)] md:max-h-[min(65vh,30rem)]';
+
   const card = isOpen ? (
     <section
       aria-label={ariaLabel}
-      className="map-legend-shell__interactive ui-panel map-panel ui-sheet-in flex max-h-[min(50vh,22rem)] w-[19rem] max-w-full flex-col overflow-hidden md:max-h-[min(65vh,30rem)]"
+      className={`map-legend-shell__interactive ui-panel map-panel ui-sheet-in flex w-[19rem] max-w-full flex-col overflow-hidden ${panelHeightClass}`}
     >
       <header className="flex shrink-0 items-center justify-between gap-1 border-b border-hairline bg-surface-cream px-2 py-1">
         <p className="min-w-0 truncate text-caption font-bold uppercase tracking-caps text-ink">{title}</p>

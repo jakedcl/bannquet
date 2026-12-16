@@ -65,7 +65,6 @@ import { zoomNoticeText } from '@/lib/maps/map-zoom';
 import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overlay-layout';
 import { unifiedLegendValidIds } from '@/lib/maps/map-presets';
 import {
-  buildUnifiedMapLegendMoreRows,
   buildUnifiedMapLegendTopics,
   defaultUnifiedCheckedIds,
   deriveMapStatesFromUnifiedChecked,
@@ -74,6 +73,7 @@ import {
   unifiedDynamicCommunityLegendIds,
   UNIFIED_MAP_LEGEND_ID,
 } from '@/lib/maps/unified-map-legend';
+import { unifiedLegendTopicHasVisibleRows } from '@/lib/maps/unified-map-legend-layout';
 import {
   unifiedCollapsedRowChecked,
   unifiedCollapsedRowSpec,
@@ -209,7 +209,6 @@ export function UnifiedMapScreen({
   );
 
   const legendTopics = useMemo(() => buildUnifiedMapLegendTopics(legendLayoutInput), [legendLayoutInput]);
-  const legendMoreRows = useMemo(() => buildUnifiedMapLegendMoreRows(legendLayoutInput), [legendLayoutInput]);
 
   const fishingPlaceCounts = useMemo(
     () => ({
@@ -512,10 +511,9 @@ export function UnifiedMapScreen({
   );
 
   const legend =
-    failed || (legendTopics.every((topic) => topic.rows.length === 0) && legendMoreRows.length === 0) ? null : (
+    failed || legendTopics.every((topic) => !unifiedLegendTopicHasVisibleRows(topic)) ? null : (
     <UnifiedMapLegend
       topics={legendTopics}
-      moreRows={legendMoreRows}
       title="Legend"
       ariaLabel="Map legend"
       notes={
