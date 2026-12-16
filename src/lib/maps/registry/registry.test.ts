@@ -74,11 +74,13 @@ test('fishing MapLibre layers tie to a registry catalog entry', () => {
   }
 });
 
-test('registry merges parking on one shared cross-map id', () => {
+test('parking and fishing_parking are separate registry entries', () => {
   const parking = mapLayerRegistryEntry('parking');
-  assert.ok(parking?.maps.backcountry && parking.maps.fishing);
-  assert.equal(parking.dataSource.kind, 'official-pmtiles');
+  const fishingParking = mapLayerRegistryEntry('fishing_parking');
+  assert.ok(parking?.maps.backcountry && !parking.maps.fishing);
+  assert.ok(fishingParking?.maps.fishing && !fishingParking.maps.backcountry);
   assert.equal(MAP_LAYER_REGISTRY.filter((e) => e.id === 'parking').length, 1);
+  assert.equal(MAP_LAYER_REGISTRY.filter((e) => e.id === 'fishing_parking').length, 1);
 });
 
 test('boat_launch registry entry covers fishing access GIS kinds', () => {

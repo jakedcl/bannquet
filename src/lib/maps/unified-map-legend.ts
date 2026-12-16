@@ -46,7 +46,6 @@ import {
 } from '@/lib/maps/unified-map-legend-migrate';
 import {
   UNIFIED_COLLAPSED_ROW_SPECS,
-  UNIFIED_AVALANCHE_ROW_ID,
   UNIFIED_SATELLITE_BG_ID,
   unifiedCollapsedRowChecked,
   unifiedCollapsedRowSpec,
@@ -186,19 +185,6 @@ function replaceWeatherChecked(checked: ReadonlySet<string>, controls: WeatherCo
 function toggleCollapsedWeatherRow(checked: ReadonlySet<string>, spec: NonNullable<ReturnType<typeof unifiedCollapsedRowSpec>>): Set<string> {
   let controls = weatherControlsFromSavedIds(checked);
 
-  if (spec.id === UNIFIED_AVALANCHE_ROW_ID) {
-    const on = unifiedCollapsedRowChecked(spec, checked, controls);
-    const points = new Set(controls.points);
-    if (on) {
-      points.delete('avg-guidance');
-      controls = { ...controls, points, area: null };
-    } else {
-      points.add('avg-guidance');
-      controls = { ...controls, points, area: 'avalanche' };
-    }
-    return replaceWeatherChecked(checked, controls);
-  }
-
   if (spec.id === UNIFIED_SATELLITE_BG_ID) {
     const active = controls.background === 'imagery:goes-color' || controls.background === 'imagery:goes-ir';
     controls = setWeatherBackground(controls, active ? null : 'imagery:goes-color');
@@ -221,10 +207,8 @@ function toggleCollapsedWeatherRow(checked: ReadonlySet<string>, spec: NonNullab
     const points = new Set(controls.points);
     if (points.has('stations')) {
       points.delete('stations');
-      points.delete('observations');
     } else {
       points.add('stations');
-      points.add('observations');
     }
     return replaceWeatherChecked(checked, {
       ...controls,
@@ -234,16 +218,20 @@ function toggleCollapsedWeatherRow(checked: ReadonlySet<string>, spec: NonNullab
   }
 
   if (spec.id === 'snow') {
-    const on = controls.points.has('snow') || controls.points.has('lsr-snow');
+    const on = unifiedCollapsedRowChecked(spec, checked, controls);
     const points = new Set(controls.points);
     if (on) {
       points.delete('snow');
       points.delete('lsr-snow');
+      points.delete('avg-guidance');
+      controls = { ...controls, points, area: null };
     } else {
       points.add('snow');
       points.add('lsr-snow');
+      points.add('avg-guidance');
+      controls = { ...controls, points, area: 'avalanche' };
     }
-    return replaceWeatherChecked(checked, { ...controls, points });
+    return replaceWeatherChecked(checked, controls);
   }
 
   if (spec.selectionKind === 'radio') {

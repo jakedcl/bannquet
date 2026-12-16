@@ -5,8 +5,18 @@ import { communityPinChips } from '@/lib/maps/community-map-legend';
 import { emptyFilters } from '@/lib/maps/map-explore';
 import type { MapObject } from '@/lib/maps/objects/types';
 import { mapLayerRegistryEntry } from '@/lib/maps/registry';
-
 export const UNIFIED_ROUTE_ACTIVITY_PREFIX = 'route-activity:';
+
+const LEGACY_AVALANCHE_ROW_ID = 'avalanche-unified';
+const LEGACY_OCEAN_ROW_ID = 'ocean';
+const LEGACY_AVALANCHE_MEMBER_IDS = ['snow', 'lsr-snow', 'avg-guidance', 'avalanche'] as const;
+const LEGACY_OCEAN_MEMBER_IDS = [
+  'tide_station',
+  'harbor_met',
+  'harbor_water_level',
+  'ocean_fishing_area',
+  'artificial_reef',
+] as const;
 
 export function unifiedRouteActivityId(activity: Activity): string {
   return `${UNIFIED_ROUTE_ACTIVITY_PREFIX}${activity}`;
@@ -70,7 +80,19 @@ export function migrateUnifiedLegendCheckedIds(
     ids = ids.filter((id) => id !== 'pins');
     for (const chip of communityPinChips(communityObjects, emptyFilters)) ids.push(chip.id);
   }
-  return new Set(ids);
+  const out = new Set(ids);
+
+  if (out.has(LEGACY_AVALANCHE_ROW_ID)) {
+    out.delete(LEGACY_AVALANCHE_ROW_ID);
+    for (const member of LEGACY_AVALANCHE_MEMBER_IDS) out.add(member);
+  }
+
+  if (out.has(LEGACY_OCEAN_ROW_ID)) {
+    out.delete(LEGACY_OCEAN_ROW_ID);
+    for (const member of LEGACY_OCEAN_MEMBER_IDS) out.add(member);
+  }
+
+  return out;
 }
 
 export function routeActivityLabel(activity: Activity): string {

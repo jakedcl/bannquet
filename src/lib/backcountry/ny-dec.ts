@@ -37,7 +37,7 @@ const TRAIL_LAYER: LayerSpec = {
   service: 'dil_trails',
   layerId: 2,
   kind: 'trail',
-  where: "FOOT='Y'",
+  where: "FOOT IN ('Y','M')",
   nameFields: ['NAME', 'FACILITY', 'DESCRIP'],
   outFields: LINE_OUT,
 };
@@ -64,7 +64,7 @@ function normalize(
       : null;
     return [{
       type: 'Feature' as const,
-      id: `ny-dec-${layer.kind}-${objectId || layer.layerId}`,
+      id: `ny-dec-${layer.kind}-${layer.layerId}-${objectId || layer.layerId}`,
       geometry: feature.geometry,
       properties: {
         kind: layer.kind,

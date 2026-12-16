@@ -37,6 +37,7 @@ const MORE_ROWS = new Set(['trout', 'stocked', 'rules', 'ocean', 'picks']);
 type FishingRowId =
   | 'conditions'
   | 'access'
+  | 'angler_parking'
   | 'trout'
   | 'stocked'
   | 'rules'
@@ -53,12 +54,13 @@ const FISHING_ROWS: {
 }[] = [
   { id: 'conditions', label: 'Conditions now', swatchEntryId: 'river', defaultOn: true, order: 0 },
   { id: 'access', label: 'Water access', swatchEntryId: 'boat_launch', defaultOn: true, order: 1 },
-  { id: 'trout', label: 'Trout water', swatchEntryId: 'trout_stream', defaultOn: false, order: 2 },
-  { id: 'stocked', label: 'Stocked', swatchEntryId: 'stocked_water', defaultOn: false, order: 3 },
-  { id: 'rules', label: 'Rules', swatchEntryId: 'special_regulation', defaultOn: false, order: 4 },
-  { id: 'lakes', label: 'Lakes', swatchEntryId: 'lake_mixed', defaultOn: true, order: 5 },
-  { id: 'ocean', label: 'Ocean', swatchEntryId: 'ocean_fishing_area', defaultOn: false, order: 6 },
-  { id: 'picks', label: 'State picks', swatchEntryId: 'best_fishing', defaultOn: false, order: 7 },
+  { id: 'angler_parking', label: 'Parking', swatchEntryId: 'fishing_parking', defaultOn: false, order: 2 },
+  { id: 'trout', label: 'Trout water', swatchEntryId: 'trout_stream', defaultOn: false, order: 3 },
+  { id: 'stocked', label: 'Stocked', swatchEntryId: 'stocked_water', defaultOn: false, order: 4 },
+  { id: 'rules', label: 'Rules', swatchEntryId: 'special_regulation', defaultOn: false, order: 5 },
+  { id: 'lakes', label: 'Lakes', swatchEntryId: 'lake_mixed', defaultOn: true, order: 6 },
+  { id: 'ocean', label: 'Ocean', swatchEntryId: 'ocean_fishing_area', defaultOn: false, order: 7 },
+  { id: 'picks', label: 'State picks', swatchEntryId: 'best_fishing', defaultOn: false, order: 8 },
 ];
 
 const FISHING_CATALOG: {
@@ -78,6 +80,7 @@ const FISHING_CATALOG: {
   { id: 'river', label: 'River gauge', color: WATER_PIN_COLOR.River, row: 'conditions', variant: 'line', data: { kind: 'fishing-place', placeKind: 'River' } },
   { id: 'lake', label: 'Lake', color: WATER_PIN_COLOR.Lake, row: 'lakes', data: { kind: 'fishing-place', placeKind: 'Lake' } },
   { id: 'depth', label: 'Lake & coastal depth', color: DEPTH_LEGEND_COLOR, row: 'conditions', variant: 'depth', data: { kind: 'fishing-depth' } },
+  { id: 'fishing_parking', label: 'Fishing parking', color: WATER_PIN_COLOR.parking, row: 'angler_parking', data: { kind: 'fishing-parking' } },
   { id: 'fishing_pier', label: 'Fishing pier', color: FISHING_PIER_COLOR, row: 'access', data: { kind: 'fishing-gis', entryId: 'fishing_pier' } },
   { id: 'community_put_in', label: 'Community put-in', color: BOAT_LAUNCH_COLOR, row: 'access', data: { kind: 'fishing-community-put-in' } },
   { id: 'family_fishing', label: 'Family-friendly fishing', color: FAMILY_FISHING_COLOR, row: 'access', data: { kind: 'fishing-gis', entryId: 'family_fishing' } },

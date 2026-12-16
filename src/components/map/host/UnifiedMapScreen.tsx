@@ -47,6 +47,7 @@ import { weatherEnabledFromControls } from '@/lib/maps/objects/weather-controls'
 import { weatherLegendLayerIsLazy } from '@/lib/maps/objects/weather-legend';
 import { weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
+import { prepareWeatherMapDisplayObjects } from '@/lib/maps/objects/weather-display-objects';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { CommunityPutIn } from '@/lib/fishing/community-put-ins';
 import type { ParkingArea } from '@/lib/fishing/pfr';
@@ -150,13 +151,17 @@ export function UnifiedMapScreen({
     [checkedIds, communityObjects],
   );
 
-  const weatherObjects = useMemo(
+  const weatherObjectsRaw = useMemo(
     () => [...staticWeatherObjects, ...weatherDynamic],
     [staticWeatherObjects, weatherDynamic],
   );
   const weatherEnabled = useMemo(
     () => weatherEnabledFromControls(derived.weatherControls),
     [derived.weatherControls],
+  );
+  const weatherObjects = useMemo(
+    () => prepareWeatherMapDisplayObjects(weatherObjectsRaw, weatherEnabled),
+    [weatherObjectsRaw, weatherEnabled],
   );
 
   const communityItems = useMemo(
@@ -377,6 +382,7 @@ export function UnifiedMapScreen({
 
   useEffect(() => {
     for (const id of weatherEnabled) ensureLazy(id);
+    if (weatherEnabled.has('stations')) ensureLazy('observations');
   }, [weatherEnabled, ensureLazy]);
 
   const unifiedPopupCtx = useMemo(

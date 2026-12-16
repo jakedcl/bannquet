@@ -23,6 +23,8 @@ export type MapObject = {
   source: string;
   link: string;
   status: string | null;
+  /** Live reading text for a station pin (from lazy observations); not used for legend matching. */
+  liveDetail?: string | null;
   linkOnly: boolean;
   updatedAt: string | null;
   owner?: MapObjectOwner;

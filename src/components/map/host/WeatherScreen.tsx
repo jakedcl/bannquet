@@ -47,6 +47,7 @@ import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapObject } from '@/lib/maps/objects/types';
 import { pointFromGeometry } from '@/lib/maps/objects/location';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
+import { prepareWeatherMapDisplayObjects } from '@/lib/maps/objects/weather-display-objects';
 import { RegistryMapLegend } from '@/components/map/RegistryMapLegend';
 import { useSyncMapLayersUrl } from '@/components/map/useMapLegendLayersUrl';
 import { legendValidIdsForMap, readMapLayersOverride } from '@/lib/maps/map-layers-url';
@@ -82,11 +83,15 @@ export function WeatherScreen({
   const [focus, setFocus] = useState<{ key: string; seq: number } | null>(null);
   const loadedLazy = useRef<Set<MapLegendGroupId>>(new Set());
 
-  const allObjects = useMemo(() => [...staticObjects, ...dynamicObjects], [staticObjects, dynamicObjects]);
+  const allObjectsRaw = useMemo(() => [...staticObjects, ...dynamicObjects], [staticObjects, dynamicObjects]);
 
   // The three controls (points, one shaded area, one background picture) become the per-layer ids the canvas,
   // the lazy loader and the search filter already use.
   const enabled = useMemo(() => weatherEnabledFromControls(controls), [controls]);
+  const allObjects = useMemo(
+    () => prepareWeatherMapDisplayObjects(allObjectsRaw, enabled),
+    [allObjectsRaw, enabled],
+  );
 
   const legendSections = useMemo(
     () => buildWeatherLegendSections(allObjects, controls, loadingLayers),
@@ -166,6 +171,7 @@ export function WeatherScreen({
 
   useEffect(() => {
     for (const id of enabled) ensureLazy(id);
+    if (enabled.has('stations')) ensureLazy('observations');
   }, [enabled, ensureLazy]);
 
   const onTogglePoint = (id: string) =>

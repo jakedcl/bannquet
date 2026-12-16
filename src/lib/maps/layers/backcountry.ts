@@ -104,7 +104,7 @@ function ensureLayers(map: MlMap): void {
       minzoom: BACKCOUNTRY_PUBLIC_LAND_MIN_ZOOM,
       paint: {
         'fill-color': PUBLIC_LAND_FILL,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.12, 11, 0.2, 14, 0.26],
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.22, 11, 0.3, 14, 0.34],
         'fill-outline-color': 'rgba(90, 61, 46, 0.15)',
       },
     }, before);

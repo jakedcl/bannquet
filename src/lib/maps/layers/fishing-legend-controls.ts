@@ -88,7 +88,7 @@ export function fishingLegendLayerIds(entryId: string): string[] {
   if (entryId === 'lake') return [layerId('Lake')];
   if (entryId === 'stocking') return [layerId('Stocking')];
   if (entryId === 'depth') return DEPTH_LAYERS;
-  if (entryId === 'parking') return [FISHING_PARKING_LAYER];
+  if (entryId === 'fishing_parking') return [FISHING_PARKING_LAYER];
   if (entryId === 'community_put_in') return [FISHING_COMMUNITY_PUTIN_LAYER];
   if (entryId === 'tide_station') return fishingStaticStationLayerIdsForKind('tide_station');
   if (entryId === 'harbor_met') return fishingStaticStationLayerIdsForKind('harbor_met');
@@ -115,8 +115,7 @@ export function fishingLegendRowGisKinds(rowId: FishingLegendRowId): FishingGisK
 
 /** The legend row that controls a GIS kind, or null for a kind no row draws. */
 export function fishingLegendRowForGisKind(kind: FishingGisKind): FishingLegendRowId | null {
-  // Parking features are merged into one parking layer, which the `parking` entry (Get on the water) switches.
-  if (kind === 'dec_parking') return fishingLegendRowForEntry('parking');
+  if (kind === 'dec_parking') return fishingLegendRowForEntry('fishing_parking');
   for (const row of FISHING_LEGEND_ROWS) {
     if (fishingLegendRowGisKinds(row.id).includes(kind)) return row.id;
   }
@@ -222,7 +221,7 @@ export function fishingLegendCountsFromGis(
       if (entry.id === 'river') total += placeCounts.river;
       if (entry.id === 'lake') total += placeCounts.lake;
       if (entry.id === 'stocking') total += placeCounts.stocking;
-      if (entry.id === 'parking') total += placeCounts.parking;
+      if (entry.id === 'fishing_parking') total += placeCounts.parking;
       if (entry.id === 'community_put_in') total += placeCounts.putIns;
     }
     out[row.id] = total;
@@ -253,7 +252,7 @@ export function fishingLegendEntryCountsFromGis(
     if (entry.id === 'river') total += placeCounts.river;
     if (entry.id === 'lake') total += placeCounts.lake;
     if (entry.id === 'stocking') total += placeCounts.stocking;
-    if (entry.id === 'parking') total += placeCounts.parking;
+    if (entry.id === 'fishing_parking') total += placeCounts.parking;
     if (entry.id === 'community_put_in') total += placeCounts.putIns;
     out[entry.id] = total;
   }

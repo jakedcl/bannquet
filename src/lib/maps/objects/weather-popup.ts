@@ -57,6 +57,8 @@ export type WeatherPopupInput = {
   name: string;
   href: string | null;
   detail: string | null;
+  stationKind?: string | null;
+  liveDetail?: string | null;
   source: string | null;
   lat: number;
   lng: number;
@@ -124,10 +126,15 @@ export function weatherPopupModel(input: WeatherPopupInput): MapPopupModel {
     self: own ? { label: `Open ${input.name}`, href: own } : undefined,
     alsoOn: input.type === 'weather-station' || input.type === 'weather-webcam' ? ['community'] : [],
   });
-  const parsed = parseDetail(input.type, input.detail);
+  const stationKind = input.stationKind ?? (input.type === 'weather-station' ? input.detail : null);
+  const readingType =
+    input.type === 'weather-station' && input.liveDetail ? 'weather-observation' : input.type;
+  const readingDetail =
+    input.type === 'weather-station' && input.liveDetail ? input.liveDetail : input.detail;
+  const parsed = parseDetail(readingType, readingDetail);
   const kindLabel =
-    input.type === 'weather-station' && input.detail && STATION_KIND_LABELS[input.detail]
-      ? STATION_KIND_LABELS[input.detail]!
+    input.type === 'weather-station' && stationKind && STATION_KIND_LABELS[stationKind]
+      ? STATION_KIND_LABELS[stationKind]!
       : KIND_LABELS[input.type] ?? 'Weather';
   return {
     title: input.name,

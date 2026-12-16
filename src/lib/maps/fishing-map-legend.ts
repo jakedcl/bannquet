@@ -95,6 +95,7 @@ const ROW_BY_OLD_ID = new Map<string, FishingLegendRowId>(
   ),
 );
 ROW_BY_OLD_ID.set('fishing_access', 'access');
+ROW_BY_OLD_ID.set('parking', 'angler_parking');
 
 /**
  * Saved choices from the old 33-row legend (`bannquet:map-legend:fishing` held the checked entry ids) become

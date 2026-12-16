@@ -36,10 +36,10 @@ describe('fishing map layer', () => {
     for (const entry of FISHING_LEGEND_ENTRIES) assert.ok(!/\((NY|VT|NH)\)/.test(entry.label), entry.label);
   });
 
-  test('the legend is eight rows by meaning and every row carries at least one entry', () => {
+  test('the legend is nine rows by meaning and every row carries at least one entry', () => {
     assert.deepEqual(
       FISHING_LEGEND_ROWS.map((row) => row.id),
-      ['conditions', 'access', 'trout', 'stocked', 'rules', 'lakes', 'ocean', 'picks'],
+      ['conditions', 'access', 'angler_parking', 'trout', 'stocked', 'rules', 'lakes', 'ocean', 'picks'],
     );
     for (const row of FISHING_LEGEND_ROWS) {
       assert.ok(fishingLegendRowEntries(row.id).length > 0, row.id);
