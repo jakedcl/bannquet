@@ -28,6 +28,7 @@ import {
   UNIFIED_CAMPING_ROW_ID,
   UNIFIED_RIVER_GAUGES_ROW_ID,
   UNIFIED_TIDES_HARBORS_ROW_ID,
+  UNIFIED_VISTAS_ROW_ID,
   unifiedCollapsedRowSpec,
 } from '@/lib/maps/unified-map-legend-rows';
 
@@ -63,9 +64,7 @@ describe('unified map legend', () => {
       'Camping',
       'Parking',
       'Public land',
-      'Scenic vistas',
-      'Fire towers',
-      'Water sources',
+      'Vistas & fire towers',
     ]);
 
     const fish = topics.find((topic) => topic.id === 'Fish');
@@ -135,6 +134,28 @@ describe('unified map legend', () => {
       ),
     );
     assert.ok(topics.every(unifiedLegendTopicHasVisibleRows));
+  });
+
+  test('first-visit defaults enable fishing parking with trail parking', () => {
+    const defaults = defaultUnifiedCheckedIds();
+    assert.ok(defaults.has('parking'));
+    assert.ok(defaults.has('fishing_parking'));
+  });
+
+  test('vistas row toggles vista, firetower, and water_source together', () => {
+    const on = toggleUnifiedLegendRow(new Set(), UNIFIED_VISTAS_ROW_ID);
+    assert.ok(on.has('vista'));
+    assert.ok(on.has('firetower'));
+    assert.ok(on.has('water_source'));
+    const partial = new Set(['firetower']);
+    const rowOn = buildUnifiedMapLegendTopics({
+      ...legendLayoutFixture,
+      checked: partial,
+      backcountryCounts: { firetower: 1 },
+    })
+      .find((t) => t.id === 'Backcountry')
+      ?.rows.find((r) => r.id === UNIFIED_VISTAS_ROW_ID);
+    assert.equal(rowOn?.checked, true);
   });
 
   test('first-visit defaults keep Snow & avalanche off', () => {

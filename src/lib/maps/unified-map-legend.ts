@@ -335,6 +335,7 @@ export function defaultUnifiedCheckedIds(dynamicCommunityIds: Iterable<string> =
     for (const id of snowRow.memberIds) ids.delete(id);
   }
   ids.delete('avalanche');
+  if (ids.has('parking')) ids.add('fishing_parking');
   return ids;
 }
 
@@ -356,5 +357,6 @@ export function loadUnifiedLegendCheckedIds(
   const filtered = [...migrated].filter((id) => valid.has(id));
   const chosen = filtered.length > 0 ? new Set(filtered) : new Set<string>();
   if (chosen.has('places')) chosen.add('forecast');
+  if (chosen.has('parking')) chosen.add('fishing_parking');
   return chosen;
 }

@@ -138,7 +138,7 @@ function ensureLayers(map: MlMap): void {
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: {
         'line-color': BACKCOUNTRY_KIND_PAINT.trail.color,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 13, 1.4, 16, 2.4],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 0, 1, 10, 1.2, 13, 1.4, 16, 2.4],
         'line-dasharray': [2, 1.5],
         'line-opacity': 0.92,
       },

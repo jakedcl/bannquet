@@ -23,6 +23,9 @@ export const UNIFIED_RIVER_GAUGES_ROW_ID = 'river_gauges';
 export const UNIFIED_TIDES_HARBORS_ROW_ID = 'tides_harbors';
 export const UNIFIED_ROUTES_ROW_ID = 'routes';
 export const UNIFIED_SATELLITE_BG_ID = 'imagery:satellite';
+export const UNIFIED_VISTAS_ROW_ID = 'vistas';
+
+const VISTAS_MEMBER_IDS = ['vista', 'firetower', 'water_source'] as const;
 
 export const UNIFIED_LEGEND_TOPIC_LABELS: Record<(typeof MAP_LAYER_GROUPS)[number], string> = {
   Backcountry: 'Hike',
@@ -38,9 +41,7 @@ export const UNIFIED_HIKE_ROW_ORDER = [
   UNIFIED_CAMPING_ROW_ID,
   'parking',
   UNIFIED_PUBLIC_LAND_ROW_ID,
-  'vista',
-  'firetower',
-  'water_source',
+  UNIFIED_VISTAS_ROW_ID,
 ] as const;
 
 export const UNIFIED_FISH_ROW_ORDER = [
@@ -156,31 +157,15 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     countIds: ['public_land', 'park_boundary'],
   },
   {
-    id: 'vista',
+    id: UNIFIED_VISTAS_ROW_ID,
     topic: 'Backcountry',
-    label: 'Scenic vistas',
-    memberIds: ['vista'],
+    label: 'Vistas & fire towers',
+    detail: 'Scenic vistas · Fire towers · Water sources',
+    memberIds: VISTAS_MEMBER_IDS,
     selectionKind: 'checkbox',
     iconRowId: 'vista',
     swatch: backcountryEntrySwatch('vista'),
-  },
-  {
-    id: 'firetower',
-    topic: 'Backcountry',
-    label: 'Fire towers',
-    memberIds: ['firetower'],
-    selectionKind: 'checkbox',
-    iconRowId: 'firetower',
-    swatch: backcountryEntrySwatch('firetower'),
-  },
-  {
-    id: 'water_source',
-    topic: 'Backcountry',
-    label: 'Water sources',
-    memberIds: ['water_source'],
-    selectionKind: 'checkbox',
-    iconRowId: 'water_source',
-    swatch: backcountryEntrySwatch('water_source'),
+    countIds: [...VISTAS_MEMBER_IDS],
   },
   {
     id: 'access',
@@ -365,7 +350,7 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     id: UNIFIED_SATELLITE_BG_ID,
     topic: 'Weather',
     label: 'Satellite',
-    detail: 'True colour and infrared',
+    detail: 'True color',
     memberIds: SATELLITE_MEMBER_BG,
     selectionKind: 'radio',
     iconRowId: 'imagery:goes-color',
