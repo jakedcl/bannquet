@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { CloseIcon } from '@/components/hub/Icons';
 import type { MapLegendSwatch } from '@/lib/maps/map-legend';
+import { mapLegendGlyphForRow } from '@/lib/maps/map-legend-icon';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { MapLegendLayerIcon } from './MapLegendLayerIcon';
 
@@ -119,6 +120,7 @@ export function LegendControl({
   indent = false,
   ariaLabel,
   rowId,
+  iconMemberIds,
   onSelect,
 }: {
   kind?: 'checkbox' | 'radio';
@@ -133,11 +135,17 @@ export function LegendControl({
   ariaLabel?: string;
   /** Registry legend row id — shows the approved layer icon when mapped. */
   rowId?: string;
+  /** When a collapsed row covers several pin colors, each member's map swatch is reflected on the icon. */
+  iconMemberIds?: readonly string[];
   onSelect: () => void;
 }) {
   const mark = kind === 'radio' ? 'rounded-full' : 'rounded-tag squircle';
   const footnote = detail ?? hint;
   const stackedNote = Boolean(footnote);
+  const hasLayerIcon = rowId != null && mapLegendGlyphForRow(rowId) != null;
+  const structuredSwatch = swatch !== undefined && isMapLegendSwatch(swatch) ? swatch : undefined;
+  const showSwatch = swatch !== undefined && (!hasLayerIcon || !structuredSwatch);
+  const iconSwatch = hasLayerIcon ? structuredSwatch : undefined;
 
   const check = (
     <span
@@ -171,8 +179,10 @@ export function LegendControl({
     >
       <span className={`flex w-full min-h-8 items-center gap-2 ${stackedNote ? '' : ''}`}>
         {check}
-        {swatch !== undefined ? <SwatchPreview swatch={swatch} /> : null}
-        {rowId ? <MapLegendLayerIcon rowId={rowId} /> : null}
+        {showSwatch ? <SwatchPreview swatch={swatch!} /> : null}
+        {hasLayerIcon ? (
+          <MapLegendLayerIcon rowId={rowId!} swatch={iconSwatch} memberIds={iconMemberIds} />
+        ) : null}
         <span className="min-w-0 flex-1 text-caption font-semibold leading-snug text-ink [overflow-wrap:anywhere]">{label}</span>
         {countNode ? <span className={stackedNote ? '' : 'ml-auto'}>{countNode}</span> : null}
       </span>
