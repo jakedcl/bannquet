@@ -160,7 +160,7 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     id: UNIFIED_VISTAS_ROW_ID,
     topic: 'Backcountry',
     label: 'Vistas & fire towers',
-    detail: 'Scenic vistas · Fire towers · Water sources',
+    detail: 'Scenic vistas · Fire towers · Waterfalls',
     memberIds: VISTAS_MEMBER_IDS,
     selectionKind: 'checkbox',
     iconRowId: 'vista',
