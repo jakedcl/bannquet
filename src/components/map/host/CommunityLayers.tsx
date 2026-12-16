@@ -19,6 +19,7 @@ import {
 } from '@/lib/maps/map-explore';
 import type { MapFeatureCollection } from '@/lib/posts';
 import { MapPopupCard } from '../MapPopupCard';
+import { bindMapPopupWheelToMap } from '../mount-popup';
 import { PhotoPopupCard } from '../ExplorePanel';
 import { openUnifiedMapPopupForItem } from '@/lib/maps/map-unified-popup-click';
 import { communityPinPopupModel } from '@/lib/maps/objects/community-popup';
@@ -512,26 +513,14 @@ export function CommunityLayers(props: Props) {
       else if (card.right > view.right - 12) dx = view.right - 12 - card.right;
       content.style.translate = `${Math.round(dx)}px 0px`;
     };
-    // Scrolling over the card zooms the map, unless the card itself has more to scroll.
-    const popupEl = popup.getElement();
-    const passWheelToMap = (event: WheelEvent) => {
-      const cardEl = popupEl.querySelector('article');
-      if (cardEl && cardEl.scrollHeight > cardEl.clientHeight + 1) {
-        const atTop = cardEl.scrollTop <= 0;
-        const atBottom = cardEl.scrollTop + cardEl.clientHeight >= cardEl.scrollHeight - 1;
-        if (event.deltaY < 0 ? !atTop : !atBottom) return;
-      }
-      event.preventDefault();
-      map.getCanvasContainer().dispatchEvent(new WheelEvent('wheel', event));
-    };
-    popupEl.addEventListener('wheel', passWheelToMap, { passive: false });
+    const unbindWheel = bindMapPopupWheelToMap(map, popup);
     map.on('move', keepOnScreen);
     const watcher = new ResizeObserver(keepOnScreen);
     watcher.observe(node);
     requestAnimationFrame(keepOnScreen);
     return () => {
       map.off('move', keepOnScreen);
-      popupEl.removeEventListener('wheel', passWheelToMap);
+      unbindWheel();
       watcher.disconnect();
       popup.remove();
       queueMicrotask(() => root.unmount());
