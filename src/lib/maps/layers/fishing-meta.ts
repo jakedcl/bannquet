@@ -1,5 +1,6 @@
 import { MAP_ZOOM } from '@/lib/maps/map-zoom';
 import type { FreshwaterKind } from '@/lib/fishing/map-places';
+import type { DataDrivenPropertyValueSpecification } from 'maplibre-gl';
 import { FISHING_GIS_KINDS, type FishingGisKind } from '@/lib/fishing/fishing-gis-types';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
 
@@ -57,6 +58,23 @@ export const FISHING_PARKING_LAYER = 'bannquet-fishing-parking';
 export const FISHING_PARKING_SOURCE = 'bannquet-fishing-parking-src';
 export const FISHING_COMMUNITY_PUTIN_LAYER = 'bannquet-fishing-community-put-in';
 export const FISHING_COMMUNITY_PUTIN_SOURCE = 'bannquet-fishing-community-put-in-src';
+
+const TROUT_LINE_KINDS = new Set<FishingGisKind>([
+  'trout_stream',
+  'wild_trout_stream',
+  'trout_reproduction',
+]);
+
+/** Line width for GIS trout layers; thicker at low zoom so streams read when zoomed out. */
+export function fishingGisLineWidth(kind: FishingGisKind): DataDrivenPropertyValueSpecification<number> {
+  if (kind === 'trout_reproduction') {
+    return ['interpolate', ['linear'], ['zoom'], 0, 1, 10, 1.6, 11, 0.6, 14, 1.6];
+  }
+  if (TROUT_LINE_KINDS.has(kind)) {
+    return ['interpolate', ['linear'], ['zoom'], 0, 1.2, 10, 2.2, 14, 2.5];
+  }
+  return ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 2.5];
+}
 
 export const FISHING_GIS_LINE_KINDS: FishingGisKind[] = [
   'trout_reproduction',
@@ -182,4 +200,10 @@ export const FISHING_INTERACTIVE_LAYER_IDS = [
   ...KINDS.map((k) => layerId(k)),
   FISHING_PARKING_LAYER,
   FISHING_COMMUNITY_PUTIN_LAYER,
+  'bannquet-fishing-static-tide',
+  'bannquet-fishing-static-tide-hit',
+  'bannquet-fishing-static-harbor-met',
+  'bannquet-fishing-static-harbor-met-hit',
+  'bannquet-fishing-static-harbor-wl',
+  'bannquet-fishing-static-harbor-wl-hit',
 ];

@@ -15,6 +15,7 @@ import {
   unifiedLegendRowSelectionKind,
   unifiedLegendValidIds,
 } from '@/lib/maps/unified-map-legend';
+import { unifiedLegendTopicHasVisibleRows } from '@/lib/maps/unified-map-legend-layout';
 import { decodeMapLayersParam } from '@/lib/maps/map-layers-url';
 import { visibleItems, exploreData } from '@/lib/maps/map-explore';
 import type { MapFeatureCollection } from '@/lib/posts';
@@ -27,6 +28,8 @@ import {
   UNIFIED_CAMPING_ROW_ID,
   UNIFIED_RIVER_GAUGES_ROW_ID,
   UNIFIED_TIDES_HARBORS_ROW_ID,
+  UNIFIED_VISTAS_ROW_ID,
+  unifiedCollapsedRowSpec,
 } from '@/lib/maps/unified-map-legend-rows';
 
 const legendLayoutFixture = {
@@ -41,37 +44,46 @@ const legendLayoutFixture = {
 };
 
 describe('unified map legend', () => {
-  test('primary Fish rows stay visible; extras live under More', () => {
+  test('Hike and Fish rows list the full primary layer set (no More drawer)', () => {
     const input = {
       ...legendLayoutFixture,
       checked: new Set(['boat_launch']),
-      fishingCounts: { boat_launch: 2, access: 2 },
+      fishingCounts: { boat_launch: 2, access: 2, trails: 10, trailhead: 3 },
+      backcountryCounts: { trails: 10, trailhead: 3 },
     };
     const topics = buildUnifiedMapLegendTopics(input);
     const more = buildUnifiedMapLegendMoreRows(input);
+    assert.equal(more.length, 0);
+
+    const hike = topics.find((topic) => topic.id === 'Backcountry');
+    assert.ok(hike);
+    assert.equal(hike.label, 'Hike');
+    assert.deepEqual(hike.rows.map((r) => r.label), [
+      'Trails',
+      'Peaks',
+      'Trailheads',
+      'Camping',
+      'Parking',
+      'Public land',
+      'Vistas & fire towers',
+    ]);
 
     const fish = topics.find((topic) => topic.id === 'Fish');
-    assert.ok(fish, 'expected Fish topic');
-    assert.deepEqual(fish.rows.map((r) => r.label), ['Water access', 'Stocked', 'Lakes', 'Trout water']);
-    assert.equal(fish.rows[0]?.id, 'access');
-    assert.equal(fish.rows[0]?.checked, true);
-    assert.deepEqual(more.map((r) => r.label), [
-      'Scenic vista',
-      'Fire tower / lookout',
-      'Water source',
-      'Rules',
-      'River gauges',
+    assert.ok(fish);
+    assert.deepEqual(fish.rows.map((r) => r.label), [
+      'Water access',
+      'Trout waters',
+      'Stocked waters',
+      'Lakes',
       'Tides & harbors',
-      'Ocean',
-      'Lake & coastal depth',
-      'Air quality',
-      'Satellite',
-      'Rain, last 24 hours',
-      'Smoke, model forecast',
+      'River gauges',
+      'Depth charts',
+      'Rules',
     ]);
+    assert.equal(fish.rows[0]?.checked, true);
   });
 
-  test('primary Weather rows include merged Avalanche and keep Radar visible', () => {
+  test('Weather splits conditions checkboxes and overlay radios', () => {
     const input = {
       ...legendLayoutFixture,
       checked: defaultUnifiedCheckedIds(),
@@ -79,19 +91,34 @@ describe('unified map legend', () => {
     const topics = buildUnifiedMapLegendTopics(input);
     const weather = topics.find((topic) => topic.id === 'Weather');
     assert.ok(weather);
-    assert.deepEqual(weather.rows.map((r) => r.label), [
-      'Places',
+    assert.ok(weather.subsections);
+    const conditions = weather.subsections!.find((s) => s.id === 'weather-conditions');
+    const overlays = weather.subsections!.find((s) => s.id === 'weather-overlays');
+    assert.ok(conditions);
+    assert.ok(overlays);
+    assert.deepEqual(conditions.rows.map((r) => r.label), [
+      'Mountain forecasts',
       'Weather stations',
       'Cameras',
-      'Snow',
-      'Snow on the ground',
-      'Weather alerts',
-      'Avalanche',
-      'Radar',
+      'Snow & avalanche',
     ]);
+    const forecasts = conditions.rows.find((row) => row.id === 'places');
+    assert.equal(forecasts?.detail, '72 summits · 18 base towns');
+    assert.deepEqual(overlays.rows.map((r) => r.label), [
+      'Radar',
+      'Weather alerts',
+      'Snow on the ground',
+      'Satellite',
+      'Rain (24h)',
+      'Air quality',
+      'Smoke',
+    ]);
+    const snow = conditions.rows.find((row) => row.id === 'snow');
+    assert.ok(snow?.detail?.includes('Avalanche'));
+    assert.equal(overlays.rows.every((r) => r.selectionKind === 'radio'), true);
   });
 
-  test('topic order is Backcountry, Fish, Weather, Community', () => {
+  test('topic order is Hike, Fish, Weather, Community', () => {
     const topics = buildUnifiedMapLegendTopics({
       checked: defaultUnifiedCheckedIds(),
       backcountryCounts: { trails: 1 },
@@ -104,9 +131,42 @@ describe('unified map legend', () => {
       communityFilters: emptyFilters,
     });
     assert.deepEqual(
-      topics.map((topic) => topic.id),
-      ['Backcountry', 'Fish', 'Weather', 'Community'].filter((id) => topics.some((t) => t.id === id)),
+      topics.map((topic) => topic.label),
+      ['Hike', 'Fish', 'Weather', 'Community'].filter((label) =>
+        topics.some((t) => t.label === label),
+      ),
     );
+    assert.ok(topics.every(unifiedLegendTopicHasVisibleRows));
+  });
+
+  test('first-visit defaults enable fishing parking with trail parking', () => {
+    const defaults = defaultUnifiedCheckedIds();
+    assert.ok(defaults.has('parking'));
+    assert.ok(defaults.has('fishing_parking'));
+  });
+
+  test('vistas row toggles vista, firetower, and water_source together', () => {
+    const on = toggleUnifiedLegendRow(new Set(), UNIFIED_VISTAS_ROW_ID);
+    assert.ok(on.has('vista'));
+    assert.ok(on.has('firetower'));
+    assert.ok(on.has('water_source'));
+    const partial = new Set(['firetower']);
+    const rowOn = buildUnifiedMapLegendTopics({
+      ...legendLayoutFixture,
+      checked: partial,
+      backcountryCounts: { firetower: 1 },
+    })
+      .find((t) => t.id === 'Backcountry')
+      ?.rows.find((r) => r.id === UNIFIED_VISTAS_ROW_ID);
+    assert.equal(rowOn?.checked, true);
+  });
+
+  test('first-visit defaults keep Snow & avalanche off', () => {
+    const defaults = defaultUnifiedCheckedIds();
+    const snow = unifiedCollapsedRowSpec('snow');
+    assert.ok(snow);
+    for (const id of snow.memberIds) assert.equal(defaults.has(id), false);
+    assert.equal(defaults.has('avalanche'), false);
   });
 
   test('migrates bundled fishing rows to catalog entry ids', () => {
@@ -150,19 +210,29 @@ describe('unified map legend', () => {
     assert.ok(backcountryEnabled.has('group:trails'));
   });
 
+  test('default unified legend includes Pins with Photos and Routes', () => {
+    const defaults = defaultUnifiedCheckedIds();
+    assert.ok(defaults.has('pins'));
+    assert.ok(defaults.has('photos'));
+    assert.ok(defaults.has('challenge_peaks'));
+    assert.ok(ACTIVITIES.every((activity) => defaults.has(unifiedRouteActivityId(activity))));
+  });
+
   test('community Photos and Routes toggles do not cross-affect each other', () => {
     const dynamic = unifiedDynamicCommunityLegendIds([]);
     let checked = new Set(dynamic);
     checked = toggleUnifiedLegendRow(checked, 'photos');
     assert.equal(checked.has('photos'), false);
+    assert.ok(checked.has('pins'));
     assert.ok(ACTIVITIES.every((activity) => checked.has(unifiedRouteActivityId(activity))));
 
     checked = toggleUnifiedLegendRow(checked, 'routes');
     assert.equal(checked.has('photos'), false);
     assert.ok(ACTIVITIES.every((activity) => !checked.has(unifiedRouteActivityId(activity))));
 
-    const { communityFilters: bothOff } = deriveMapStatesFromUnifiedChecked(checked, []);
-    assert.equal(bothOff.excludeAll, true);
+    const { communityFilters: routesPhotosOff } = deriveMapStatesFromUnifiedChecked(checked, []);
+    assert.notEqual(routesPhotosOff.excludeAll, true);
+    assert.deepEqual(routesPhotosOff.kinds, ['pin']);
 
     const points: MapFeatureCollection = {
       type: 'FeatureCollection',
@@ -187,7 +257,11 @@ describe('unified map legend', () => {
       ],
     };
     const data = exploreData(points, { type: 'FeatureCollection', features: [] });
-    assert.equal(visibleItems(data, bothOff).length, 0);
+    assert.equal(visibleItems(data, routesPhotosOff).length, 0);
+
+    checked = toggleUnifiedLegendRow(checked, 'pins');
+    const { communityFilters: allOff } = deriveMapStatesFromUnifiedChecked(checked, []);
+    assert.equal(allOff.excludeAll, true);
 
     checked = toggleUnifiedLegendRow(checked, 'routes');
     const { communityFilters: routesOn } = deriveMapStatesFromUnifiedChecked(checked, []);
@@ -258,25 +332,24 @@ describe('unified map legend', () => {
     assert.ok(parsed.has('tide_station'));
   });
 
-  test('Ocean and Tides & harbors toggle independent member ids', () => {
-    const oceanOn = toggleUnifiedLegendRow(new Set(), 'ocean');
-    assert.ok(oceanOn.has('ocean_fishing_area'));
-    assert.ok(oceanOn.has('artificial_reef'));
-    assert.equal(oceanOn.has('tide_station'), false);
-    assert.equal(oceanOn.has('harbor_met'), false);
+  test('Water access and Parking toggle independent member ids', () => {
+    const accessOn = toggleUnifiedLegendRow(new Set(), 'access');
+    assert.ok(accessOn.has('boat_launch'));
+    assert.equal(accessOn.has('parking'), false);
+    assert.equal(accessOn.has('fishing_parking'), false);
 
+    const parkingOn = toggleUnifiedLegendRow(new Set(), 'parking');
+    assert.ok(parkingOn.has('parking'));
+    assert.ok(parkingOn.has('fishing_parking'));
+    assert.equal(parkingOn.has('boat_launch'), false);
+  });
+
+  test('Tides & harbors row includes ocean layers', () => {
     const tidesOn = toggleUnifiedLegendRow(new Set(), UNIFIED_TIDES_HARBORS_ROW_ID);
     assert.ok(tidesOn.has('tide_station'));
     assert.ok(tidesOn.has('harbor_met'));
     assert.ok(tidesOn.has('harbor_water_level'));
-    assert.equal(tidesOn.has('ocean_fishing_area'), false);
-    assert.equal(tidesOn.has('artificial_reef'), false);
-
-    const both = toggleUnifiedLegendRow(oceanOn, UNIFIED_TIDES_HARBORS_ROW_ID);
-    assert.ok(both.has('tide_station'));
-    assert.ok(both.has('ocean_fishing_area'));
-    const oceanOff = toggleUnifiedLegendRow(both, 'ocean');
-    assert.equal(oceanOff.has('ocean_fishing_area'), false);
-    assert.ok(oceanOff.has('tide_station'));
+    assert.ok(tidesOn.has('ocean_fishing_area'));
+    assert.ok(tidesOn.has('artificial_reef'));
   });
 });

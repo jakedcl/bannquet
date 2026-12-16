@@ -30,6 +30,12 @@ import {
 } from './backcountry-legend-controls';
 import { backcountryPopupModel } from './backcountry-popup';
 import {
+  challengePeaksInteractiveLayerIds,
+  ensureChallengePeaksLayers,
+  removeChallengePeaksLayers,
+  syncChallengePeaksVisibility,
+} from './challenge-peaks-layer';
+import {
   BACKCOUNTRY_AT_TRAIL_LAYER,
   BACKCOUNTRY_BOUNDARY_LAYER,
   BACKCOUNTRY_KIND_PAINT,
@@ -98,7 +104,7 @@ function ensurePmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
         filter: kindFilter('public_land'),
         paint: {
           'fill-color': PUBLIC_LAND_FILL,
-          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.12, 11, 0.2, 14, 0.26],
+          'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.22, 11, 0.3, 14, 0.34],
           'fill-outline-color': 'rgba(90, 61, 46, 0.15)',
         },
       },
@@ -135,7 +141,7 @@ function ensurePmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': BACKCOUNTRY_KIND_PAINT.trail.color,
-          'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 13, 1.4, 16, 2.4],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 0, 1, 10, 1.2, 13, 1.4, 16, 2.4],
           'line-dasharray': [2, 1.5],
           'line-opacity': 0.92,
         },
@@ -204,6 +210,8 @@ function ensurePmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
       before,
     );
   }
+
+  ensureChallengePeaksLayers(map);
 }
 
 function interactiveLayerIds(): string[] {
@@ -213,6 +221,7 @@ function interactiveLayerIds(): string[] {
     BACKCOUNTRY_BOUNDARY_LAYER,
     BACKCOUNTRY_POINTS_LAYER,
     BACKCOUNTRY_POINTS_HIT_LAYER,
+    ...challengePeaksInteractiveLayerIds(),
   ];
 }
 
@@ -303,6 +312,7 @@ function removePmtilesLayers(map: MlMap): void {
     if (map.getLayer(id)) map.removeLayer(id);
   }
   if (map.getSource(PMTILES_SOURCE)) map.removeSource(PMTILES_SOURCE);
+  removeChallengePeaksLayers(map);
 }
 
 async function loadLegendCounts(
@@ -351,6 +361,7 @@ export function syncBackcountryPmtilesLayer(
     if (options?.legendEnabled) {
       hooks.enabled = options.legendEnabled;
       applyBackcountryLegendVisibility(map, options.legendEnabled);
+      syncChallengePeaksVisibility(map, options.legendEnabled);
       applySiteKindFilter(map, options.legendEnabled);
     }
     if (!hooks.countsLoaded) {

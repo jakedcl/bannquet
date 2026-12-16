@@ -31,7 +31,7 @@ const OLD_ENTRY_ROWS: Record<string, FishingLegendRowId | null> = {
   depth: 'conditions',
   boat_launch: 'access',
   fishing_pier: 'access',
-  parking: 'access',
+  fishing_parking: 'angler_parking',
   family_fishing: 'access',
   fishing_facility: 'access',
   lake_cold: 'lakes',
@@ -75,7 +75,7 @@ const GIS_KIND_ROWS: Record<string, FishingLegendRowId> = {
   boat_launch: 'access',
   fishing_pier: 'access',
   fishing_access: 'access',
-  dec_parking: 'access',
+  dec_parking: 'angler_parking',
   stocked_stream: 'stocked',
   stocked_lake: 'stocked',
   kids_pond: 'stocked',
@@ -99,8 +99,8 @@ const GIS_KIND_ROWS: Record<string, FishingLegendRowId> = {
 };
 
 describe('fishing legend rows', () => {
-  test('there are eight rows and every old legend id is controlled by the row named here', () => {
-    assert.equal(FISHING_LEGEND_ROWS.length, 8);
+  test('there are nine rows and every old legend id is controlled by the row named here', () => {
+    assert.equal(FISHING_LEGEND_ROWS.length, 9);
     for (const [id, row] of Object.entries(OLD_ENTRY_ROWS)) {
       const entry = FISHING_LEGEND_ENTRIES.find((candidate) => candidate.id === id);
       assert.ok(entry, `old legend id "${id}" is still in the catalog`);
@@ -124,11 +124,11 @@ describe('fishing legend rows', () => {
     // Entries drawn from the place and basemap sources have layers of their own.
     assert.deepEqual(fishingLegendLayerIds('river'), [layerId('River')]);
     assert.deepEqual(fishingLegendLayerIds('lake'), [layerId('Lake')]);
-    assert.deepEqual(fishingLegendLayerIds('parking'), [FISHING_PARKING_LAYER]);
+    assert.deepEqual(fishingLegendLayerIds('fishing_parking'), [FISHING_PARKING_LAYER]);
     assert.ok(fishingLegendLayerIds('depth').length >= 3);
     assert.ok(fishingLegendRowLayerIds('conditions').includes(layerId('River')));
     assert.ok(fishingLegendRowLayerIds('lakes').includes(layerId('Lake')));
-    assert.ok(fishingLegendRowLayerIds('access').includes(FISHING_PARKING_LAYER));
+    assert.ok(fishingLegendRowLayerIds('angler_parking').includes(FISHING_PARKING_LAYER));
     assert.ok(fishingLegendRowLayerIds('rules').includes(`${gisLayerId('fish_consumption_advisory')}-fill`));
   });
 
@@ -162,7 +162,7 @@ describe('fishing legend rows', () => {
     assert.ok(!toggleFishingLegend(on, 'trout').has('trout'));
     assert.deepEqual([...toggleFishingLegend(on, 'trout_stream')].sort(), [...on].sort());
     const toggles = fishingLegendToggles({ trout: 4 }, on)[0].toggles;
-    assert.equal(toggles.length, 8);
+    assert.equal(toggles.length, 9);
     assert.deepEqual(toggles.find((row) => row.id === 'trout'), { id: 'trout', label: 'Trout water', count: 4, enabled: true });
   });
 
@@ -183,7 +183,8 @@ describe('fishing legend rows', () => {
       { fishing_access: 3, boat_launch: 2, usgs_flow: 5, lake_guide: 7, special_regulation: 1, special_regulation_lake: 2 },
       { river: 10, lake: 4, stocking: 99, parking: 6, putIns: 0 },
     );
-    assert.equal(counts.access, 3 + 2 + 6);
+    assert.equal(counts.access, 3 + 2);
+    assert.equal(counts.angler_parking, 6);
     assert.equal(counts.conditions, 5 + 10);
     assert.equal(counts.lakes, 7 + 4);
     assert.equal(counts.rules, 3);

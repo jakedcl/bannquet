@@ -49,11 +49,11 @@ test('fishingMapLegendSwatch maps variants', () => {
   if (line.kind === 'line') assert.equal(line.dashed, true);
 });
 
-test('the legend is eight plain rows with a swatch and no group headings', () => {
+test('the legend is nine plain rows with a swatch and no group headings', () => {
   const rows = defaultFishingMapLegendRows();
   assert.deepEqual(
     rows.map((row) => row.label),
-    ['Conditions now', 'Water access', 'Trout water', 'Stocked', 'Rules', 'Lakes', 'Ocean', 'State picks'],
+    ['Conditions now', 'Water access', 'Parking', 'Trout water', 'Stocked', 'Rules', 'Lakes', 'Ocean', 'State picks'],
   );
   assert.ok(rows.every((row) => row.group === undefined && row.swatch));
 });
@@ -99,10 +99,10 @@ test('every old legend id migrates to a row, so no saved choice is dropped', () 
 test('the old default list migrates to the new defaults', () => {
   const oldDefaults = [
     'river', 'lake', 'depth', 'usgs_flow', 'harbor_met', 'harbor_water_level',
-    'fishing_access', 'fishing_pier', 'parking', 'family_fishing', 'fishing_facility',
+    'fishing_access', 'fishing_pier', 'fishing_parking', 'family_fishing', 'fishing_facility',
     'lake_cold', 'lake_warm', 'lake_mixed',
   ];
-  assert.deepEqual(fishingLegendRowIdsFromSavedIds(oldDefaults), ['conditions', 'access', 'lakes']);
+  assert.deepEqual(fishingLegendRowIdsFromSavedIds(oldDefaults), ['conditions', 'access', 'angler_parking', 'lakes']);
 });
 
 test('a row is on when any of its old entries was on', () => {

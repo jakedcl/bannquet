@@ -30,6 +30,12 @@ import { backcountryPmtilesEnabled } from '@/lib/maps/backcountry-tiles-config';
 import { syncBackcountryPmtilesLayer } from './backcountry-pmtiles';
 import { backcountryPopupModel } from './backcountry-popup';
 import {
+  challengePeaksInteractiveLayerIds,
+  ensureChallengePeaksLayers,
+  removeChallengePeaksLayers,
+  syncChallengePeaksVisibility,
+} from './challenge-peaks-layer';
+import {
   BACKCOUNTRY_AT_TRAIL_LAYER,
   BACKCOUNTRY_AT_TRAIL_SOURCE,
   BACKCOUNTRY_BOUNDARY_LAYER,
@@ -104,7 +110,7 @@ function ensureLayers(map: MlMap): void {
       minzoom: BACKCOUNTRY_PUBLIC_LAND_MIN_ZOOM,
       paint: {
         'fill-color': PUBLIC_LAND_FILL,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.12, 11, 0.2, 14, 0.26],
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, 0.22, 11, 0.3, 14, 0.34],
         'fill-outline-color': 'rgba(90, 61, 46, 0.15)',
       },
     }, before);
@@ -138,7 +144,7 @@ function ensureLayers(map: MlMap): void {
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: {
         'line-color': BACKCOUNTRY_KIND_PAINT.trail.color,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 13, 1.4, 16, 2.4],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 0, 1, 10, 1.2, 13, 1.4, 16, 2.4],
         'line-dasharray': [2, 1.5],
         'line-opacity': 0.92,
       },
@@ -205,6 +211,7 @@ function ensureLayers(map: MlMap): void {
   }
 
   ensureCommunityLayers(map);
+  ensureChallengePeaksLayers(map);
   for (const kind of BACKCOUNTRY_POINT_KINDS) {
     const src = pointSourceId(kind);
     if (!map.getSource(src)) map.addSource(src, { type: 'geojson', data: EMPTY });
@@ -263,6 +270,7 @@ function interactiveLayerIds(): string[] {
     BACKCOUNTRY_BOUNDARY_LAYER,
     BACKCOUNTRY_POINTS_LAYER,
     BACKCOUNTRY_POINTS_HIT_LAYER,
+    ...challengePeaksInteractiveLayerIds(),
     BACKCOUNTRY_COMMUNITY_POINTS_LAYER,
     BACKCOUNTRY_COMMUNITY_POINTS_HIT_LAYER,
   ];
@@ -305,6 +313,7 @@ function removeLayers(map: MlMap): void {
   if (map.getSource(BACKCOUNTRY_PUBLIC_LAND_SOURCE)) map.removeSource(BACKCOUNTRY_PUBLIC_LAND_SOURCE);
   if (map.getLayer(BACKCOUNTRY_BOUNDARY_LAYER)) map.removeLayer(BACKCOUNTRY_BOUNDARY_LAYER);
   if (map.getSource(BACKCOUNTRY_BOUNDARY_SOURCE)) map.removeSource(BACKCOUNTRY_BOUNDARY_SOURCE);
+  removeChallengePeaksLayers(map);
 }
 
 function attachInteractions(
@@ -463,6 +472,7 @@ function publishLegendCounts(map: MlMap, viewportCounts: Record<string, number>)
 /** Applies the legend: layer visibility for trails and land, and the site kinds that show. */
 function applyLegend(map: MlMap, enabled: ReadonlySet<MapLegendGroupId>): void {
   applyBackcountryLegendVisibility(map, enabled);
+  syncChallengePeaksVisibility(map, enabled);
   const hooks = stateByMap.get(map);
   if (!hooks) return;
   hooks.enabled = enabled;

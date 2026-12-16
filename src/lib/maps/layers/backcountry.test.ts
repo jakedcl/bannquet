@@ -21,15 +21,16 @@ describe('backcountry map layer meta', () => {
     assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-at-trail'));
     assert.ok(BACKCOUNTRY_LAYER_IDS.has('bannquet-backcountry-public-land'));
     assert.ok(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.includes('bannquet-backcountry-points'));
-    assert.equal(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.length, 7);
+    assert.equal(BACKCOUNTRY_INTERACTIVE_LAYER_IDS.length, 9);
   });
 
   test('legend has one Trails row, public land, the eight site types and park boundaries', () => {
-    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.length, 11);
+    assert.equal(BACKCOUNTRY_LEGEND_ENTRIES.length, 12);
     assert.deepEqual(
       BACKCOUNTRY_LEGEND_ENTRIES.map((e) => e.id),
       [
         'trails',
+        'challenge_peaks',
         'public_land',
         'shelter',
         'hut',

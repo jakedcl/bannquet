@@ -5,6 +5,7 @@ import { isActivity, mapColorForActivity, type Activity } from '@/lib/activities
 import { lineWkt, type PackedTrack } from '@/lib/gpx';
 import { routeTitle } from '@/lib/route-title';
 import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
+import { COMMUNITY_MEMBER_PIN_COLOR } from '@/lib/maps/community-map-legend';
 import { NEUTRAL_PIN_COLOR } from '@/lib/maps/map';
 import { isLatLng, isPublicBlobUrl } from '@/lib/photos';
 import { oneAtATime } from '@/lib/dedupe';
@@ -167,7 +168,7 @@ const MAP_CACHE_SECONDS = 3600;
 // Writes call bumpMapCache(); the hour is the backstop for edits that don't (a member renaming themselves).
 const loadCachedPublicMapData = unstable_cache(
   async () => selectMapData(null, null),
-  ['map-data-v7'],
+  ['map-data-v8'],
   { tags: [MAP_TAG], revalidate: MAP_CACHE_SECONDS },
 );
 
@@ -261,8 +262,9 @@ async function selectMapData(
     `),
     db.execute(sql`
       select p.id::text as id, p.title, p.activity::text as activity, p.kind::text as kind,
-        p.visited_on::text as trip_date,
+        p.note, p.visited_on::text as trip_date,
         coalesce(nullif(u.display_name, ''), nullif(u.handle, ''), 'Friend') as who,
+        u.handle,
         ST_Y(p.point::geometry) as lat, ST_X(p.point::geometry) as lng,
         cover.blob_url, cover.thumb_url
       from pins p
@@ -273,7 +275,7 @@ async function selectMapData(
         order by ph.sort_order, ph.created_at
         limit 1
       ) cover on true
-      where true${within('p.point')}${nearestFirst('p.point', NEAR_MAP_MAX_PINS)}
+      where p.point is not null and p.source is null${within('p.point')}${nearestFirst('p.point', NEAR_MAP_MAX_PINS)}
     `),
   ]);
 
@@ -385,11 +387,13 @@ async function selectMapData(
         date: text(row.trip_date),
         activity,
         category: kind && isPinKind(kind) ? PIN_KIND_LABELS[kind] : '',
-        color: activity && isActivity(activity) ? mapColorForActivity(activity) : mapColorForActivity('hike'),
+        color: COMMUNITY_MEMBER_PIN_COLOR,
         trackId: '',
         href: `/pins/${id}`,
         image: text(row.blob_url),
         thumb: text(row.thumb_url),
+        handle: text(row.handle),
+        note: text(row.note),
       },
     });
   }

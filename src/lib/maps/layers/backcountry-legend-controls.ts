@@ -9,6 +9,7 @@ import {
   BACKCOUNTRY_POINT_KINDS,
   type BackcountryLegendEntryId,
 } from './backcountry-meta';
+import { CHALLENGE_PEAKS_HIT_LAYER, CHALLENGE_PEAKS_LAYER } from './backcountry-meta';
 import {
   BACKCOUNTRY_LEGEND_GROUPS,
   type BackcountryLegendGroupId,
@@ -20,6 +21,7 @@ export { BACKCOUNTRY_LEGEND_GROUPS };
 /** The MapLibre layers a legend row shows and hides. The sites rows are not layers: see `backcountrySiteKindsOn`. */
 export function backcountryLegendLayerIds(entryId: string): string[] {
   if (entryId === 'trails') return [BACKCOUNTRY_TRAIL_LAYER, BACKCOUNTRY_AT_TRAIL_LAYER];
+  if (entryId === 'challenge_peaks') return [CHALLENGE_PEAKS_LAYER, CHALLENGE_PEAKS_HIT_LAYER];
   if (entryId === 'public_land') return [BACKCOUNTRY_PUBLIC_LAND_LAYER];
   if (entryId === 'park_boundary') return [BACKCOUNTRY_BOUNDARY_LAYER];
   return [];

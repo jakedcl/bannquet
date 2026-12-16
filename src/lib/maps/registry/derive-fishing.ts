@@ -13,6 +13,7 @@ function fishingRegistryRows() {
 export type FishingLegendRowId =
   | 'conditions'
   | 'access'
+  | 'angler_parking'
   | 'trout'
   | 'stocked'
   | 'rules'

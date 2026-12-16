@@ -80,6 +80,7 @@ import {
   LAKE_COLD_COLOR,
   LAKE_MIXED_COLOR,
   LAKE_WARM_COLOR,
+  fishingGisLineWidth,
   gisLayerId,
   gisSourceId,
   layerId,
@@ -240,9 +241,7 @@ function ensureGisLayers(map: MlMap): void {
         paint: {
           'line-color': paint.color,
           // "Wild trout reproduce" is a thin background line under the named trout waters.
-          'line-width': kind === 'trout_reproduction'
-            ? ['interpolate', ['linear'], ['zoom'], 11, 0.6, 14, 1.6]
-            : ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 2.5],
+          'line-width': fishingGisLineWidth(kind),
           'line-opacity': kind === 'trout_reproduction' ? 0.7 : 0.9,
           ...(dash ? { 'line-dasharray': dash } : {}),
         },

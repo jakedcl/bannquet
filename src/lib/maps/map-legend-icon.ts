@@ -7,6 +7,7 @@ export type MapLegendGlyphName = MapLegendNewGlyphName | GlyphName;
 const ROW_TO_GLYPH: Record<string, MapLegendGlyphName> = {
   // Backcountry
   trails: 'trail',
+  challenge_peaks: 'mountainside',
   public_land: 'public_land',
   shelter: 'shelter',
   hut: 'hut',
@@ -25,6 +26,7 @@ const ROW_TO_GLYPH: Record<string, MapLegendGlyphName> = {
   tides_harbors: 'saltwater',
   depth: 'lake',
   access: 'put_in',
+  angler_parking: 'parking',
   trout: 'trout',
   stocked: 'stocked',
   rules: 'rules',

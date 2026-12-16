@@ -1,12 +1,11 @@
 'use client';
 
-import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, type ReactNode } from 'react';
 import type { UnifiedLegendTopicSection } from '@/lib/maps/unified-map-legend-layout';
+import { unifiedLegendTopicHasVisibleRows } from '@/lib/maps/unified-map-legend-layout';
 import type { MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
 import { mapLegendGlyphForRow } from '@/lib/maps/map-legend-icon';
-import { UNIFIED_MAP_LEGEND_ID } from '@/lib/maps/unified-map-legend';
 import { LegendControl, MapLegendShell } from './MapLegendShell';
-import { MapLegendMore } from './MapLegendMore';
 
 export type UnifiedMapLegendRow = MapLegendRowBase<ReactNode | MapLegendSwatch> & {
   selectionKind?: 'checkbox' | 'radio';
@@ -16,60 +15,63 @@ export type UnifiedMapLegendRow = MapLegendRowBase<ReactNode | MapLegendSwatch> 
   iconMemberIds?: readonly string[];
 };
 
-const WEATHER_BG_ROW_IDS = new Set([
-  'imagery:radar',
-  'imagery:satellite',
-  'imagery:rain-24h',
-  'imagery:nohrsc',
-  'imagery:smoke',
-]);
-
-function LegendDisclosure({
-  id,
-  label,
-  headingClassName,
-  children,
+function LegendTopicSection({
+  topic,
+  topicIndex,
+  renderRow,
 }: {
-  id: string;
-  label: ReactNode;
-  headingClassName: string;
-  children: ReactNode;
+  topic: UnifiedLegendTopicSection;
+  topicIndex: number;
+  renderRow: (row: UnifiedMapLegendRow) => ReactNode;
 }) {
-  const [open, setOpen] = useState(true);
-  const headingId = `legend-heading-${id}`;
-  const panelId = `legend-panel-${id}`;
-  const toggle = useCallback(() => setOpen((value) => !value), []);
+  const headingId = `legend-topic-${topic.id}`;
+  const hasSubsections = (topic.subsections?.length ?? 0) > 0;
 
   return (
-    <div className="min-w-0">
-      <button
-        type="button"
-        className={`flex min-h-8 w-full items-center gap-1.5 rounded-control px-1.5 py-0.5 text-left squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${headingClassName}`}
-        aria-expanded={open}
-        aria-controls={panelId}
+    <section
+      aria-labelledby={headingId}
+      className={`min-w-0 ${topicIndex > 0 ? 'border-t border-hairline pt-2' : ''}`}
+    >
+      <h3
         id={headingId}
-        onClick={toggle}
+        className="px-1.5 pb-1 text-caption font-bold uppercase tracking-caps text-ink-2"
       >
-        <span
-          aria-hidden
-          className={`inline-flex h-4 w-4 shrink-0 items-center justify-center text-caption text-ink-2 transition-transform duration-150 ${open ? 'rotate-0' : '-rotate-90'}`}
-        >
-          ▼
-        </span>
-        <span className="min-w-0 flex-1">{label}</span>
-      </button>
-      {open ? (
-        <div id={panelId} role="region" aria-labelledby={headingId}>
-          {children}
+        {topic.label}
+      </h3>
+
+      {hasSubsections ? (
+        <div className="flex flex-col gap-2">
+          {topic.subsections!.map((subsection, subsectionIndex) => (
+            <div key={subsection.id} className="min-w-0">
+              {subsectionIndex > 0 ? <LegendSubsectionDivider /> : null}
+              <p
+                className={`px-1.5 text-caption font-semibold text-ink ${subsection.id === 'weather-overlays' ? 'pb-0.5' : 'pb-0.5 pt-0.5'}`}
+              >
+                {subsection.label}
+              </p>
+              {subsection.id === 'weather-overlays' ? (
+                <div className="flex flex-col gap-0.5 rounded-control bg-surface/60 px-0.5 py-1" role="radiogroup" aria-label="Map overlays">
+                  {subsection.rows.map((row) => renderRow(row))}
+                </div>
+              ) : (
+                <div className="flex flex-col gap-0.5">{subsection.rows.map((row) => renderRow(row))}</div>
+              )}
+            </div>
+          ))}
         </div>
-      ) : null}
-    </div>
+      ) : (
+        <div className="flex flex-col gap-0.5">{topic.rows.map((row) => renderRow(row))}</div>
+      )}
+    </section>
   );
+}
+
+function LegendSubsectionDivider() {
+  return <div className="mx-1.5 my-0.5 border-t border-hairline" aria-hidden />;
 }
 
 export function UnifiedMapLegend({
   topics,
-  moreRows = [],
   title = 'Legend',
   notes,
   extraControls,
@@ -79,7 +81,6 @@ export function UnifiedMapLegend({
   ariaLabel = 'Map legend',
 }: {
   topics: readonly UnifiedLegendTopicSection[];
-  moreRows?: readonly UnifiedMapLegendRow[];
   title?: string;
   notes?: ReactNode;
   extraControls?: ReactNode;
@@ -88,7 +89,7 @@ export function UnifiedMapLegend({
   onToggle: (id: string) => void;
   ariaLabel?: string;
 }) {
-  const hasRows = topics.some((topic) => topic.rows.length > 0) || moreRows.length > 0;
+  const hasRows = topics.some(unifiedLegendTopicHasVisibleRows);
 
   const renderRow = useCallback(
     (row: UnifiedMapLegendRow) => {
@@ -119,29 +120,11 @@ export function UnifiedMapLegend({
 
   const topicSections = useMemo(
     () =>
-      topics.map((topic, topicIndex) => (
-        <LegendDisclosure
-          key={topic.id}
-          id={`topic-${topic.id}`}
-          headingClassName={`text-caption font-bold uppercase text-ink-3${topicIndex > 0 ? ' pt-1' : ''}`}
-          label={topic.label}
-        >
-          <div className="flex flex-col gap-0.5">
-            {topic.rows.map((row) => {
-              const showBgHeading =
-                topic.backgroundPicturesLabel && WEATHER_BG_ROW_IDS.has(row.id) && row.id === 'imagery:radar';
-              return (
-                <Fragment key={row.id}>
-                  {showBgHeading ? (
-                    <p className="px-1.5 pt-2 text-caption font-bold text-ink-2">{topic.backgroundPicturesLabel}</p>
-                  ) : null}
-                  {renderRow(row)}
-                </Fragment>
-              );
-            })}
-          </div>
-        </LegendDisclosure>
-      )),
+      topics
+        .filter(unifiedLegendTopicHasVisibleRows)
+        .map((topic, topicIndex) => (
+          <LegendTopicSection key={topic.id} topic={topic} topicIndex={topicIndex} renderRow={renderRow} />
+        )),
     [topics, renderRow],
   );
 
@@ -154,20 +137,14 @@ export function UnifiedMapLegend({
       title={title}
       ariaLabel={ariaLabel}
       notes={notes}
+      panelSize="tall"
       footer={
         extraControls ? (
           <div className="shrink-0 border-t border-hairline bg-surface-cream px-2.5 py-2">{extraControls}</div>
         ) : null
       }
     >
-      <div className="flex flex-col gap-0.5">
-        {topicSections}
-        {moreRows.length > 0 ? (
-          <MapLegendMore mapId={UNIFIED_MAP_LEGEND_ID} count={moreRows.length}>
-            <div className="flex flex-col gap-0.5">{moreRows.map((row) => renderRow(row))}</div>
-          </MapLegendMore>
-        ) : null}
-      </div>
+      <div className="flex flex-col gap-1 pb-1">{topicSections}</div>
     </MapLegendShell>
   );
 }

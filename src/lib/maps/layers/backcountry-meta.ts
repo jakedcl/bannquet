@@ -70,12 +70,18 @@ export const BACKCOUNTRY_POINTS_HIT_LAYER = 'bannquet-backcountry-points-hit';
 export const BACKCOUNTRY_COMMUNITY_POINTS_SOURCE = 'bannquet-backcountry-community-points-src';
 export const BACKCOUNTRY_COMMUNITY_POINTS_LAYER = 'bannquet-backcountry-community-points';
 export const BACKCOUNTRY_COMMUNITY_POINTS_HIT_LAYER = 'bannquet-backcountry-community-points-hit';
+export const CHALLENGE_PEAKS_SOURCE = 'bannquet-challenge-peaks-src';
+export const CHALLENGE_PEAKS_LAYER = 'bannquet-challenge-peaks';
+export const CHALLENGE_PEAKS_HIT_LAYER = 'bannquet-challenge-peaks-hit';
+
 export const BACKCOUNTRY_INTERACTIVE_LAYER_IDS = [
   BACKCOUNTRY_TRAIL_LAYER,
   BACKCOUNTRY_AT_TRAIL_LAYER,
   BACKCOUNTRY_BOUNDARY_LAYER,
   BACKCOUNTRY_POINTS_LAYER,
   BACKCOUNTRY_POINTS_HIT_LAYER,
+  CHALLENGE_PEAKS_LAYER,
+  CHALLENGE_PEAKS_HIT_LAYER,
   BACKCOUNTRY_COMMUNITY_POINTS_LAYER,
   BACKCOUNTRY_COMMUNITY_POINTS_HIT_LAYER,
 ];

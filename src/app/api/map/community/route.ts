@@ -26,12 +26,7 @@ export async function GET(request: Request) {
     wantsFishing ? loadFishingMapLayerData() : Promise.resolve({ places: [], parking: [] }),
     wantsFishing ? loadCommunityPutIns() : Promise.resolve([]),
   ]);
-  const points = wantsCommunity
-    ? {
-        ...data.points,
-        features: data.points.features.filter((feature) => feature.properties?.kind !== 'pin'),
-      }
-    : data.points;
+  const points = data.points;
   return Response.json({
     points,
     lines: data.lines,

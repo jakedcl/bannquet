@@ -39,6 +39,10 @@ export type MapItem = {
   elevGainM: number | null;
   linkedTrackId: string | null;
   linkedRouteTitle: string | null;
+  /** Pin author handle when present. */
+  handle: string | null;
+  /** Pin note / description. */
+  note: string | null;
   /** False for link-only rows and anything without coordinates. */
   plottable: boolean;
   /** e.g. "No map location" for list rows that are not on the map. */
@@ -112,6 +116,8 @@ export function exploreData(points: MapFeatureCollection, lines: MapFeatureColle
       elevGainM: num(props.elevGainM),
       linkedTrackId: str(props.linkedTrackId),
       linkedRouteTitle: str(props.linkedRouteTitle),
+      handle: str(props.handle),
+      note: str(props.note),
       plottable,
       listLocationNote: object ? sideListLocationNote(object) : null,
     });

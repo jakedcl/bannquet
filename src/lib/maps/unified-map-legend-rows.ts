@@ -23,23 +23,52 @@ export const UNIFIED_RIVER_GAUGES_ROW_ID = 'river_gauges';
 export const UNIFIED_TIDES_HARBORS_ROW_ID = 'tides_harbors';
 export const UNIFIED_ROUTES_ROW_ID = 'routes';
 export const UNIFIED_SATELLITE_BG_ID = 'imagery:satellite';
-export const UNIFIED_AVALANCHE_ROW_ID = 'avalanche-unified';
+export const UNIFIED_VISTAS_ROW_ID = 'vistas';
 
-/** Collapsed row ids tucked under the single More block on `/map`. */
-export const UNIFIED_LEGEND_MORE_ROW_IDS = new Set([
-  'vista',
-  'firetower',
-  'water_source',
-  'rules',
-  UNIFIED_RIVER_GAUGES_ROW_ID,
+const VISTAS_MEMBER_IDS = ['vista', 'firetower', 'water_source'] as const;
+
+export const UNIFIED_LEGEND_TOPIC_LABELS: Record<(typeof MAP_LAYER_GROUPS)[number], string> = {
+  Backcountry: 'Hike',
+  Fish: 'Fish',
+  Weather: 'Weather',
+  Community: 'Community',
+};
+
+/** Display order within each `/map` legend topic (ids match collapsed row specs). */
+export const UNIFIED_HIKE_ROW_ORDER = [
+  'trails',
+  'challenge_peaks',
+  'trailhead',
+  UNIFIED_CAMPING_ROW_ID,
+  'parking',
+  UNIFIED_PUBLIC_LAND_ROW_ID,
+  UNIFIED_VISTAS_ROW_ID,
+] as const;
+
+export const UNIFIED_FISH_ROW_ORDER = [
+  'access',
+  'trout',
+  'stocked',
+  'lakes',
   UNIFIED_TIDES_HARBORS_ROW_ID,
-  'ocean',
+  UNIFIED_RIVER_GAUGES_ROW_ID,
   'depth',
-  'air-quality',
+  'rules',
+] as const;
+
+export const UNIFIED_WEATHER_CONDITION_ROW_ORDER = ['places', 'stations', 'webcams', 'snow'] as const;
+
+export const UNIFIED_WEATHER_OVERLAY_ROW_ORDER = [
+  'imagery:radar',
+  'alerts',
+  'imagery:nohrsc',
   UNIFIED_SATELLITE_BG_ID,
   'imagery:rain-24h',
+  'air-quality',
   'imagery:smoke',
-]);
+] as const;
+
+export const UNIFIED_COMMUNITY_ROW_ORDER = ['photos', 'pins', UNIFIED_ROUTES_ROW_ID] as const;
 
 const SATELLITE_MEMBER_BG: readonly WeatherBackgroundId[] = ['imagery:goes-color', 'imagery:goes-ir'];
 
@@ -80,6 +109,35 @@ function fishingRowSwatch(rowId: (typeof FISHING_LEGEND_ROWS)[number]['id']): Ma
 /** Approved collapsed legend rows on `/map`, in display order. */
 export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
   {
+    id: 'trails',
+    topic: 'Backcountry',
+    label: 'Trails',
+    memberIds: ['trails'],
+    selectionKind: 'checkbox',
+    iconRowId: 'trails',
+    swatch: backcountryEntrySwatch('trails'),
+  },
+  {
+    id: 'challenge_peaks',
+    topic: 'Backcountry',
+    label: 'Peaks',
+    detail: '148 challenge peaks · ADK 46 · Catskills · NH 48',
+    memberIds: ['challenge_peaks'],
+    selectionKind: 'checkbox',
+    iconRowId: 'challenge_peaks',
+    swatch: backcountryEntrySwatch('challenge_peaks'),
+    countIds: ['challenge_peaks'],
+  },
+  {
+    id: 'trailhead',
+    topic: 'Backcountry',
+    label: 'Trailheads',
+    memberIds: ['trailhead'],
+    selectionKind: 'checkbox',
+    iconRowId: 'trailhead',
+    swatch: backcountryEntrySwatch('trailhead'),
+  },
+  {
     id: UNIFIED_CAMPING_ROW_ID,
     topic: 'Backcountry',
     label: 'Camping',
@@ -90,32 +148,14 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     swatch: backcountryEntrySwatch('campsite'),
   },
   {
-    id: 'trailhead',
-    topic: 'Backcountry',
-    label: 'Trailhead',
-    memberIds: ['trailhead'],
-    selectionKind: 'checkbox',
-    iconRowId: 'trailhead',
-    swatch: backcountryEntrySwatch('trailhead'),
-  },
-  {
     id: 'parking',
     topic: 'Backcountry',
     label: 'Parking',
-    detail: 'Trail parking and fishing parking, one row',
-    memberIds: ['parking'],
+    detail: 'Trail parking and fishing parking',
+    memberIds: ['parking', 'fishing_parking'],
     selectionKind: 'checkbox',
     iconRowId: 'parking',
     swatch: backcountryEntrySwatch('parking'),
-  },
-  {
-    id: 'trails',
-    topic: 'Backcountry',
-    label: 'Trails',
-    memberIds: ['trails'],
-    selectionKind: 'checkbox',
-    iconRowId: 'trails',
-    swatch: backcountryEntrySwatch('trails'),
   },
   {
     id: UNIFIED_PUBLIC_LAND_ROW_ID,
@@ -129,31 +169,15 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     countIds: ['public_land', 'park_boundary'],
   },
   {
-    id: 'vista',
+    id: UNIFIED_VISTAS_ROW_ID,
     topic: 'Backcountry',
-    label: 'Scenic vista',
-    memberIds: ['vista'],
+    label: 'Vistas & fire towers',
+    detail: 'Scenic vistas · Fire towers · Waterfalls',
+    memberIds: VISTAS_MEMBER_IDS,
     selectionKind: 'checkbox',
     iconRowId: 'vista',
     swatch: backcountryEntrySwatch('vista'),
-  },
-  {
-    id: 'firetower',
-    topic: 'Backcountry',
-    label: 'Fire tower / lookout',
-    memberIds: ['firetower'],
-    selectionKind: 'checkbox',
-    iconRowId: 'firetower',
-    swatch: backcountryEntrySwatch('firetower'),
-  },
-  {
-    id: 'water_source',
-    topic: 'Backcountry',
-    label: 'Water source',
-    memberIds: ['water_source'],
-    selectionKind: 'checkbox',
-    iconRowId: 'water_source',
-    swatch: backcountryEntrySwatch('water_source'),
+    countIds: [...VISTAS_MEMBER_IDS],
   },
   {
     id: 'access',
@@ -168,9 +192,21 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     countIds: ['access'],
   },
   {
+    id: 'trout',
+    topic: 'Fish',
+    label: 'Trout waters',
+    detail:
+      'Trout streams, wild trout streams, wild trout reproduction, wild trout water, and best fishing waters',
+    memberIds: [...fishingRowMembers('trout'), 'best_fishing'],
+    selectionKind: 'checkbox',
+    iconRowId: 'trout',
+    swatch: fishingRowSwatch('trout'),
+    countIds: ['trout'],
+  },
+  {
     id: 'stocked',
     topic: 'Fish',
-    label: 'Stocked',
+    label: 'Stocked waters',
     detail:
       'Stocking reports, recently stocked water, planned stocking, stocked streams, stocked lakes, kids fishing ponds',
     memberIds: fishingRowMembers('stocked'),
@@ -192,28 +228,20 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     dedupeLakeGuide: true,
   },
   {
-    id: 'trout',
+    id: UNIFIED_TIDES_HARBORS_ROW_ID,
     topic: 'Fish',
-    label: 'Trout water',
-    detail:
-      'Trout streams, wild trout streams, wild trout reproduction, wild trout water, and best fishing waters',
-    memberIds: [...fishingRowMembers('trout'), 'best_fishing'],
+    label: 'Tides & harbors',
+    detail: 'Tide stations · Harbor weather · Harbor water level · Ocean fishing areas · Artificial reefs',
+    memberIds: ['tide_station', 'harbor_met', 'harbor_water_level', 'ocean_fishing_area', 'artificial_reef'],
     selectionKind: 'checkbox',
-    iconRowId: 'trout',
-    swatch: fishingRowSwatch('trout'),
-    countIds: ['trout'],
-  },
-  {
-    id: 'rules',
-    topic: 'Fish',
-    label: 'Rules',
-    detail:
-      'Special regulations, restricted waters, public fishing rights, streambank fishing, fish consumption advisory',
-    memberIds: fishingRowMembers('rules'),
-    selectionKind: 'checkbox',
-    iconRowId: 'rules',
-    swatch: fishingRowSwatch('rules'),
-    countIds: ['rules'],
+    iconRowId: 'ocean',
+    swatch: fishingMapLegendSwatch({
+      id: 'tide_station',
+      label: 'Tide station',
+      color: '#3a6a7a',
+      row: 'ocean',
+    }),
+    countIds: ['tide_station', 'harbor_met', 'harbor_water_level', 'ocean_fishing_area'],
   },
   {
     id: UNIFIED_RIVER_GAUGES_ROW_ID,
@@ -233,37 +261,10 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     countIds: ['river', 'usgs_flow'],
   },
   {
-    id: UNIFIED_TIDES_HARBORS_ROW_ID,
-    topic: 'Fish',
-    label: 'Tides & harbors',
-    detail: 'Tide stations · Harbor weather · Harbor water level',
-    memberIds: ['tide_station', 'harbor_met', 'harbor_water_level'],
-    selectionKind: 'checkbox',
-    iconRowId: 'ocean',
-    swatch: fishingMapLegendSwatch({
-      id: 'tide_station',
-      label: 'Tide station',
-      color: '#3a6a7a',
-      row: 'ocean',
-    }),
-    countIds: ['tide_station', 'harbor_met', 'harbor_water_level'],
-  },
-  {
-    id: 'ocean',
-    topic: 'Fish',
-    label: 'Ocean',
-    detail: 'Ocean fishing areas · Artificial reef',
-    hint: 'Artificial reef has no published count',
-    memberIds: ['ocean_fishing_area', 'artificial_reef'],
-    selectionKind: 'checkbox',
-    iconRowId: 'ocean',
-    swatch: fishingRowSwatch('ocean'),
-    countIds: ['ocean_fishing_area'],
-  },
-  {
     id: 'depth',
     topic: 'Fish',
-    label: 'Lake & coastal depth',
+    label: 'Depth charts',
+    detail: 'Lake & coastal depth',
     memberIds: ['depth'],
     selectionKind: 'checkbox',
     iconRowId: 'depth',
@@ -276,10 +277,22 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     }),
   },
   {
+    id: 'rules',
+    topic: 'Fish',
+    label: 'Rules',
+    detail:
+      'Special regulations, restricted waters, public fishing rights, streambank fishing, fish consumption advisory',
+    memberIds: fishingRowMembers('rules'),
+    selectionKind: 'checkbox',
+    iconRowId: 'rules',
+    swatch: fishingRowSwatch('rules'),
+    countIds: ['rules'],
+  },
+  {
     id: 'places',
     topic: 'Weather',
-    label: 'Places',
-    detail: 'Forecast at any point uses these same 90 spots',
+    label: 'Mountain forecasts',
+    detail: '72 summits · 18 base towns',
     memberIds: ['places', 'forecast'],
     selectionKind: 'checkbox',
     iconRowId: 'places',
@@ -292,7 +305,7 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     label: 'Weather stations',
     detail:
       'Summit, mountainside, road, airport, valley / town, volunteer observer, and latest readings',
-    memberIds: ['stations', 'observations', ...WEATHER_STATION_TYPE_IDS],
+    memberIds: ['stations', ...WEATHER_STATION_TYPE_IDS],
     selectionKind: 'checkbox',
     iconRowId: 'stations',
     swatch: weatherMapLegendSwatch('stations'),
@@ -310,42 +323,13 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
   {
     id: 'snow',
     topic: 'Weather',
-    label: 'Snow',
-    detail: 'Snow stations and snowfall reports from the last 14 days',
-    memberIds: ['snow', 'lsr-snow'],
+    label: 'Snow & avalanche',
+    detail: 'Snow stations · Snowfall reports (14 days) · Avalanche weather guidance · Avalanche forecast zones',
+    memberIds: ['snow', 'lsr-snow', 'avg-guidance', 'avalanche'],
     selectionKind: 'checkbox',
     iconRowId: 'snow',
     swatch: weatherMapLegendSwatch('snow'),
-    countIds: ['snow', 'lsr-snow'],
-  },
-  {
-    id: 'imagery:nohrsc',
-    topic: 'Weather',
-    label: 'Snow on the ground',
-    memberIds: ['imagery:nohrsc'],
-    selectionKind: 'radio',
-    iconRowId: 'imagery:nohrsc',
-    swatch: weatherMapLegendSwatch('imagery:nohrsc'),
-  },
-  {
-    id: 'alerts',
-    topic: 'Weather',
-    label: 'Weather alerts',
-    memberIds: ['alerts'],
-    selectionKind: 'radio',
-    iconRowId: 'alerts',
-    swatch: weatherMapLegendSwatch('alerts'),
-  },
-  {
-    id: UNIFIED_AVALANCHE_ROW_ID,
-    topic: 'Weather',
-    label: 'Avalanche',
-    detail: 'Avalanche weather guidance and avalanche forecast zones',
-    memberIds: ['avg-guidance', 'avalanche'],
-    selectionKind: 'checkbox',
-    iconRowId: 'avg-guidance',
-    swatch: weatherMapLegendSwatch('avg-guidance'),
-    countIds: ['avg-guidance', 'avalanche'],
+    countIds: ['snow', 'lsr-snow', 'avg-guidance', 'avalanche'],
   },
   {
     id: 'imagery:radar',
@@ -357,6 +341,43 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     swatch: weatherMapLegendSwatch('imagery:radar'),
   },
   {
+    id: 'alerts',
+    topic: 'Weather',
+    label: 'Weather alerts',
+    memberIds: ['alerts'],
+    selectionKind: 'radio',
+    iconRowId: 'alerts',
+    swatch: weatherMapLegendSwatch('alerts'),
+  },
+  {
+    id: 'imagery:nohrsc',
+    topic: 'Weather',
+    label: 'Snow on the ground',
+    memberIds: ['imagery:nohrsc'],
+    selectionKind: 'radio',
+    iconRowId: 'imagery:nohrsc',
+    swatch: weatherMapLegendSwatch('imagery:nohrsc'),
+  },
+  {
+    id: UNIFIED_SATELLITE_BG_ID,
+    topic: 'Weather',
+    label: 'Satellite',
+    detail: 'True color',
+    memberIds: SATELLITE_MEMBER_BG,
+    selectionKind: 'radio',
+    iconRowId: 'imagery:goes-color',
+    swatch: weatherMapLegendSwatch('imagery:goes-color'),
+  },
+  {
+    id: 'imagery:rain-24h',
+    topic: 'Weather',
+    label: 'Rain (24h)',
+    memberIds: ['imagery:rain-24h'],
+    selectionKind: 'radio',
+    iconRowId: 'imagery:rain-24h',
+    swatch: weatherMapLegendSwatch('imagery:rain-24h'),
+  },
+  {
     id: 'air-quality',
     topic: 'Weather',
     label: 'Air quality',
@@ -366,28 +387,10 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     swatch: weatherMapLegendSwatch('air-quality'),
   },
   {
-    id: UNIFIED_SATELLITE_BG_ID,
-    topic: 'Weather',
-    label: 'Satellite',
-    detail: 'True colour and infrared',
-    memberIds: SATELLITE_MEMBER_BG,
-    selectionKind: 'radio',
-    iconRowId: 'imagery:goes-color',
-    swatch: weatherMapLegendSwatch('imagery:goes-color'),
-  },
-  {
-    id: 'imagery:rain-24h',
-    topic: 'Weather',
-    label: 'Rain, last 24 hours',
-    memberIds: ['imagery:rain-24h'],
-    selectionKind: 'radio',
-    iconRowId: 'imagery:rain-24h',
-    swatch: weatherMapLegendSwatch('imagery:rain-24h'),
-  },
-  {
     id: 'imagery:smoke',
     topic: 'Weather',
-    label: 'Smoke, model forecast',
+    label: 'Smoke',
+    detail: 'Model forecast',
     memberIds: ['imagery:smoke'],
     selectionKind: 'radio',
     iconRowId: 'imagery:smoke',
@@ -400,6 +403,15 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     memberIds: ['photos'],
     selectionKind: 'checkbox',
     iconRowId: 'photos',
+  },
+  {
+    id: 'pins',
+    topic: 'Community',
+    label: 'Pins',
+    detail: 'Member-added spots',
+    memberIds: ['pins'],
+    selectionKind: 'checkbox',
+    iconRowId: 'pins',
   },
   {
     id: UNIFIED_ROUTES_ROW_ID,
@@ -474,8 +486,13 @@ export function unifiedCollapsedRowChecked(
   checked: ReadonlySet<string>,
   weatherControls: WeatherControls,
 ): boolean {
-  if (spec.id === UNIFIED_AVALANCHE_ROW_ID) {
-    return weatherControls.points.has('avg-guidance') || weatherControls.area === 'avalanche';
+  if (spec.id === 'snow') {
+    return (
+      weatherControls.points.has('snow')
+      || weatherControls.points.has('lsr-snow')
+      || weatherControls.points.has('avg-guidance')
+      || weatherControls.area === 'avalanche'
+    );
   }
   if (spec.id === UNIFIED_SATELLITE_BG_ID) {
     return SATELLITE_MEMBER_BG.some((id) => weatherControls.background === id);

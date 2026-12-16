@@ -51,6 +51,7 @@ import {
   FISHING_PARKING_LAYER,
   FISHING_POINT_MIN_ZOOM,
   FISHING_KIND_MIN_ZOOM,
+  fishingGisLineWidth,
   gisLayerId,
   LAKE_COLD_COLOR,
   LAKE_MIXED_COLOR,
@@ -127,9 +128,7 @@ function ensureFishingPmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
           layout: { 'line-join': 'round', 'line-cap': 'round' },
           paint: {
             'line-color': paint.color,
-            'line-width': kind === 'trout_reproduction'
-              ? ['interpolate', ['linear'], ['zoom'], 11, 0.6, 14, 1.6]
-              : ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 2.5],
+            'line-width': fishingGisLineWidth(kind),
             'line-opacity': kind === 'trout_reproduction' ? 0.7 : 0.9,
             ...(dash ? { 'line-dasharray': dash } : {}),
           },

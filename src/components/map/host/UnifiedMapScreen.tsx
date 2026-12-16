@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { MapHubFind } from '@/components/map/MapHubFind';
 import { MapLayersButton, MapLayersPanelCard } from '@/components/map/MapLayersPanel';
 import { UnifiedMapLegend } from '@/components/map/UnifiedMapLegend';
 import { MapNotice, MapOverlayLayout } from '@/components/map/MapOverlayLayout';
@@ -47,6 +46,7 @@ import { weatherEnabledFromControls } from '@/lib/maps/objects/weather-controls'
 import { weatherLegendLayerIsLazy } from '@/lib/maps/objects/weather-legend';
 import { weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
+import { prepareWeatherMapDisplayObjects } from '@/lib/maps/objects/weather-display-objects';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { CommunityPutIn } from '@/lib/fishing/community-put-ins';
 import type { ParkingArea } from '@/lib/fishing/pfr';
@@ -64,7 +64,6 @@ import { zoomNoticeText } from '@/lib/maps/map-zoom';
 import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overlay-layout';
 import { unifiedLegendValidIds } from '@/lib/maps/map-presets';
 import {
-  buildUnifiedMapLegendMoreRows,
   buildUnifiedMapLegendTopics,
   defaultUnifiedCheckedIds,
   deriveMapStatesFromUnifiedChecked,
@@ -73,6 +72,7 @@ import {
   unifiedDynamicCommunityLegendIds,
   UNIFIED_MAP_LEGEND_ID,
 } from '@/lib/maps/unified-map-legend';
+import { unifiedLegendTopicHasVisibleRows } from '@/lib/maps/unified-map-legend-layout';
 import {
   unifiedCollapsedRowChecked,
   unifiedCollapsedRowSpec,
@@ -150,13 +150,17 @@ export function UnifiedMapScreen({
     [checkedIds, communityObjects],
   );
 
-  const weatherObjects = useMemo(
+  const weatherObjectsRaw = useMemo(
     () => [...staticWeatherObjects, ...weatherDynamic],
     [staticWeatherObjects, weatherDynamic],
   );
   const weatherEnabled = useMemo(
     () => weatherEnabledFromControls(derived.weatherControls),
     [derived.weatherControls],
+  );
+  const weatherObjects = useMemo(
+    () => prepareWeatherMapDisplayObjects(weatherObjectsRaw, weatherEnabled),
+    [weatherObjectsRaw, weatherEnabled],
   );
 
   const communityItems = useMemo(
@@ -204,7 +208,6 @@ export function UnifiedMapScreen({
   );
 
   const legendTopics = useMemo(() => buildUnifiedMapLegendTopics(legendLayoutInput), [legendLayoutInput]);
-  const legendMoreRows = useMemo(() => buildUnifiedMapLegendMoreRows(legendLayoutInput), [legendLayoutInput]);
 
   const fishingPlaceCounts = useMemo(
     () => ({
@@ -377,6 +380,7 @@ export function UnifiedMapScreen({
 
   useEffect(() => {
     for (const id of weatherEnabled) ensureLazy(id);
+    if (weatherEnabled.has('stations')) ensureLazy('observations');
   }, [weatherEnabled, ensureLazy]);
 
   const unifiedPopupCtx = useMemo(
@@ -501,15 +505,13 @@ export function UnifiedMapScreen({
         onFlyTo={flyToHubItem}
         onPicked={phone ? lowerSheet : undefined}
       />
-      <MapHubFind />
     </div>
   );
 
   const legend =
-    failed || (legendTopics.every((topic) => topic.rows.length === 0) && legendMoreRows.length === 0) ? null : (
+    failed || legendTopics.every((topic) => !unifiedLegendTopicHasVisibleRows(topic)) ? null : (
     <UnifiedMapLegend
       topics={legendTopics}
-      moreRows={legendMoreRows}
       title="Legend"
       ariaLabel="Map legend"
       notes={

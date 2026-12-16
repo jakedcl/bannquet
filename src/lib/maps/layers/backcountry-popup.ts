@@ -9,6 +9,7 @@ import {
 import { NY_DEC_INFO_URL } from '@/lib/backcountry/ny-dec';
 import { relatedLinks } from '@/lib/maps/related-links';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
+import { challengePeakPopupModel } from '@/lib/maps/layers/challenge-peak-popup';
 
 /** What a tapped backcountry feature is called in the popup's kind line. */
 export const BACKCOUNTRY_KIND_LABELS: Record<string, string> = {
@@ -93,6 +94,9 @@ function memberPinCredit(properties: Record<string, string | undefined>): {
 }
 
 export function backcountryPopupModel({ properties, lng, lat }: BackcountryPopupInput): MapPopupModel {
+  if (properties.kind === 'challenge_peak') {
+    return challengePeakPopupModel({ properties, lng, lat });
+  }
   const source = properties.source ?? '';
   const state = (properties.state ?? '').trim();
   const href = properties.href || (source ? SOURCE_INFO_HREF[source] : '') || undefined;

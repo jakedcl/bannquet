@@ -11,11 +11,15 @@ import { formatTripDate } from '@/lib/utils';
 
 /** Shared popup for a crew pin on the map (photo popups stay in ExplorePanel). */
 export function communityPinPopupModel(item: MapItem): MapPopupModel {
+  const handle = item.handle?.trim();
+  const subtitle = handle ? `@${handle.replace(/^@/, '')}` : item.who?.trim() || undefined;
+  const note = item.note?.trim();
   return {
     title: item.title,
     kindLabel: item.category?.trim() || 'Pin',
-    subtitle: item.who?.trim() || undefined,
-    photoUrl: item.image ? item.image : null,
+    subtitle,
+    details: note ? [note] : undefined,
+    photoUrl: item.image ? item.image : (item.thumb ? item.thumb : null),
     links: relatedLinks({
       lat: item.lat,
       lng: item.lng,
