@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PageHero } from '@/components/hub/PageHero';
@@ -11,21 +10,21 @@ import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 import { PEAK_FINDER_LINK, WEATHER_RADAR_LABEL } from '@/lib/sections';
 
-export const metadata = { title: 'Mountains' };
+export const metadata = { title: 'Conditions' };
 
 export const dynamic = 'force-dynamic';
 
-const MOUNTAINS_MENU = [
+const WEATHER_MENU = [
   { href: '/places', title: 'Places', subtitle: 'Every Northeast mountain forecast in one searchable table' },
   { href: '/weather/alerts', title: 'Alerts', subtitle: 'Active warnings, regional bulletins, and avalanche forecasts' },
   { href: '/weather/stations', title: 'Stations', subtitle: 'Live readings from summits, mountainsides, towns, rivers, and tides' },
-  { href: '/weather/snow', title: 'Snow', subtitle: 'Regional snow maps, snow stations, and avalanche center forecasts' },
+  { href: '/weather/snow', title: 'Snow & avalanche', subtitle: 'Regional snow maps, snow stations, and avalanche center forecasts' },
   { href: '/weather/radar', title: WEATHER_RADAR_LABEL, subtitle: 'Radar, satellite, lightning, and forecast map graphics' },
   { href: PEAK_FINDER_LINK.href, title: PEAK_FINDER_LINK.label, subtitle: 'Pick a summit on terrain and see nearby peaks' },
   { href: WEATHER_INTERACTIVE_MAP_HREF, title: 'Weather map', subtitle: 'Stations, forecasts, snow, and radar layers on the map' },
 ] as const;
 
-/** Mountains section menu (browse lists live at `/places` and sibling pages). */
+/** Conditions hub: water rows first, then mountain browse links (full list at `/places`). */
 export default async function MountainWeatherPage({
   searchParams,
 }: {
@@ -46,25 +45,32 @@ export default async function MountainWeatherPage({
     <PageWrapper className="hub">
       <PageHero
         photo
-        title="Mountains"
-        subtitle="Forecasts and live conditions for the Northeast mountains."
+        title="Conditions"
+        subtitle="Mountain weather and fishing conditions for the Northeast. Pick a summit, check the water, or search it all."
       />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
+        <Card title="Water" padded={false}>
+          <ListGroup bare>
+            <ListRow
+              href="/fishing/freshwater"
+              title="Freshwater"
+              subtitle="River and lake dashboards, flows, stocking, and access for NY, VT, NH, and ME"
+            />
+            <ListRow
+              href="/fishing/saltwater"
+              title="Saltwater"
+              subtitle="Coastal spots with tides, marine forecast, regulations, and NOAA tide stations"
+            />
+          </ListGroup>
+        </Card>
         <Card title="Mountains" padded={false}>
           <ListGroup bare>
-            {MOUNTAINS_MENU.map((row) => (
+            {WEATHER_MENU.map((row) => (
               <ListRow key={row.href} href={row.href} title={row.title} subtitle={row.subtitle} />
             ))}
           </ListGroup>
         </Card>
         <WeatherTicker />
-        <p className="text-meta text-ink-2">
-          Fishing coast and rivers live under{' '}
-          <Link href="/fishing" className="font-bold underline">
-            Fishing
-          </Link>
-          .
-        </p>
       </div>
     </PageWrapper>
   );

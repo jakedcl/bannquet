@@ -6,7 +6,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
-import { Tag } from '@/components/hub/Button';
+import { TableToolbar } from '@/components/ui/TableToolbar';
+import { chipClass, Tag } from '@/components/hub/Button';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { formatPlaceTemp, formatPlaceWind } from '@/lib/mountain-weather/hub-glance';
 import { filterPlaces, sortPlaces, type PlacesSort } from '@/lib/mountain-weather/places-browser';
@@ -27,6 +28,13 @@ function pushFilters(
   const q = params.toString();
   startTransition(() => router.push(q ? `${pathname}?${q}` : pathname));
 }
+
+const SORTS: { id: PlacesSort; label: string }[] = [
+  { id: 'elevation', label: 'Elevation' },
+  { id: 'name', label: 'Name' },
+  { id: 'warmest', label: 'Warmest' },
+  { id: 'windiest', label: 'Windiest' },
+];
 
 export function PlacesTable({
   rows,
@@ -58,6 +66,8 @@ export function PlacesTable({
     () => sortPlaces(filterPlaces(rows, { query, state, region }), sort),
     [rows, query, state, region, sort],
   );
+
+  const filtered = Boolean(query.trim() || state !== 'all' || region !== 'all');
 
   const setState = (id: string) => {
     pushFilters(router, pathname, startTransition, {
@@ -149,54 +159,52 @@ export function PlacesTable({
   ];
 
   return (
-    <div className="space-y-3">
-      <SearchBar value={query} onChange={setQuery} placeholder="Mountain or region name" />
-      <FilterPills
-        label="State"
-        value={state}
-        onChange={setState}
-        options={[
-          { id: 'all', label: 'All' },
-          ...MOUNTAIN_STATES.map((s) => ({ id: s.code, label: s.name })),
-        ]}
-      />
-      {regions.length > 1 ? (
+    <div className="table-stack">
+      <TableToolbar
+        shown={shown.length}
+        total={rows.length}
+        countLabel={(shownCount, total) =>
+          `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'place' : 'places'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
+        }
+        search={<SearchBar value={query} onChange={setQuery} placeholder="Mountain or region name" />}
+      >
         <FilterPills
-          label="Region"
-          value={region}
-          onChange={setRegion}
-          options={[{ id: 'all', label: 'All' }, ...regions.map(([id, label]) => ({ id, label }))]}
+          label="State"
+          value={state}
+          onChange={setState}
+          options={[
+            { id: 'all', label: 'All' },
+            ...MOUNTAIN_STATES.map((s) => ({ id: s.code, label: s.name })),
+          ]}
         />
-      ) : null}
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort">
-        <span className="text-meta font-semibold text-ink-2">Sort</span>
-        {(
-          [
-            { id: 'elevation', label: 'Elevation' },
-            { id: 'name', label: 'Name' },
-            { id: 'warmest', label: 'Warmest' },
-            { id: 'windiest', label: 'Windiest' },
-          ] as const
-        ).map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            className={`min-h-11 border-2 border-ink px-3 text-caption font-bold ${sort === s.id ? 'bg-ink text-surface' : 'bg-surface text-ink'}`}
-            aria-pressed={sort === s.id}
-            onClick={() => setSort(s.id)}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
-      <p className="text-meta text-ink-2" aria-live="polite">
-        {shown.length} {shown.length === 1 ? 'place' : 'places'}
-      </p>
+        {regions.length > 1 ? (
+          <FilterPills
+            label="Region"
+            value={region}
+            onChange={setRegion}
+            options={[{ id: 'all', label: 'All' }, ...regions.map(([id, label]) => ({ id, label }))]}
+          />
+        ) : null}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort">
+          <span className="text-meta font-semibold text-ink-2">Sort</span>
+          {SORTS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={chipClass(sort === s.id, 'min-h-11')}
+              aria-pressed={sort === s.id}
+              onClick={() => setSort(s.id)}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </TableToolbar>
       <DataTable
         rows={shown}
         columns={columns}
         rowKey={(row) => row.id}
-        empty="No places match."
+        empty={rows.length === 0 ? 'No places yet.' : filtered ? 'Nothing matches.' : 'No places match.'}
         defaultSort={{ id: 'elevation', dir: 'desc' }}
       />
       <p className="text-meta text-ink-2">

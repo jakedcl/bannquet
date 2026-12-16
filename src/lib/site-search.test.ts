@@ -44,7 +44,7 @@ test('menu pages are searchable and labelled with their section', () => {
   const pages = sitePageItems();
   const found = searchSiteIndex(pages, 'radar');
   assert.equal(found[0]?.h, '/weather/radar');
-  assert.equal(siteSearchMeta(found[0]), 'Page · Mountains');
+  assert.equal(siteSearchMeta(found[0]), 'Page · Conditions');
   assert.ok(searchSiteIndex(pages, 'sources').some((item) => item.h === '/sources'));
   assert.ok(searchSiteIndex(pages, 'peak finder').some((item) => item.h === '/peak-finder'));
 });
