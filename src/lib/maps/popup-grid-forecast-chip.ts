@@ -7,6 +7,14 @@ export function withPopupAt(model: MapPopupModel, at: PopupAt): MapPopupModel {
   return { ...model, at };
 }
 
+/** Where the popup arrow should point after the user picks one stacked feature. */
+export function popupAnchorLngLat(
+  model: MapPopupModel,
+  fallback: PopupAt,
+): PopupAt {
+  return model.at ?? fallback;
+}
+
 /** One chip on a stacked tap: the first feature's pin coordinates. */
 export function stackPopupForecastAt(models: readonly MapPopupModel[]): PopupAt | undefined {
   for (const model of models) {

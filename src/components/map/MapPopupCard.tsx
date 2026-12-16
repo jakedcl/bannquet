@@ -110,12 +110,15 @@ export function MapPopupCard({
   model,
   choices,
   stackForecastAt,
+  onPickChoice,
   onClose,
 }: {
   model: MapPopupModel;
   choices?: readonly MapPopupModel[];
   /** One corner chip while the user picks among stacked features. */
   stackForecastAt?: PopupAt;
+  /** Move the map popup anchor to the picked feature (stack picker only). */
+  onPickChoice?: (model: MapPopupModel) => void;
   onClose?: () => void;
 }) {
   const [picked, setPicked] = useState<MapPopupModel | null>(null);
@@ -147,7 +150,10 @@ export function MapPopupCard({
               <button
                 type="button"
                 className="block w-full min-h-11 border-t border-hairline px-3 py-2 text-left text-meta text-ink"
-                onClick={() => setPicked(choice)}
+                onClick={() => {
+                  setPicked(choice);
+                  onPickChoice?.(choice);
+                }}
               >
                 <span className="block text-caption font-bold uppercase tracking-label text-ink-2">{choice.kindLabel}</span>
                 <span className="block font-bold">{choice.title}</span>
