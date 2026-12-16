@@ -9,6 +9,7 @@ import {
   isFishingLegendRowId,
 } from '@/lib/maps/layers/fishing-legend-controls';
 import { BACKCOUNTRY_LEGEND_ENTRIES } from '@/lib/maps/layers/backcountry-meta';
+import { FISHING_LEGEND_ENTRIES } from '@/lib/maps/layers/fishing-meta';
 import { emptyFilters, type ExploreFilters } from '@/lib/maps/map-explore';
 import type { MapLegendGroupSpec, MapLegendRowBase } from '@/lib/maps/map-legend';
 import {
@@ -158,16 +159,13 @@ export function deriveMapStatesFromUnifiedChecked(
           backcountryRowTemplate.map((row) => ({ ...row, checked: bcChecked.has(row.id) })),
           bcChecked,
         )
-      : defaultBackcountryLegendEnabled();
+      : new Set<MapLegendGroupId>();
 
   const fishingEnabled = new Set<MapLegendGroupId>();
   for (const id of checked) {
     if (isFishingCatalogEntryId(id) || isFishingLegendRowId(id)) fishingEnabled.add(id as MapLegendGroupId);
   }
-  const fishing =
-    fishingEnabled.size > 0
-      ? fishingEnabled
-      : (defaultUnifiedFishingCatalogChecked() as Set<MapLegendGroupId>);
+  const fishing = fishingEnabled;
 
   const weatherIds = [...checked].filter((id) => mapLayerRegistryEntry(id)?.maps.weather);
   const weatherControls = weatherControlsFromSavedIds(weatherIds);
@@ -322,11 +320,15 @@ export function unifiedLegendValidIds(dynamicCommunityIds: Iterable<string> = []
   for (const mapId of ['backcountry', 'fishing', 'weather', 'community'] as const) {
     for (const id of mapLayerRegistryLegendRowIds(mapId)) valid.add(id);
   }
-  for (const id of defaultUnifiedFishingCatalogChecked()) valid.add(id);
+  for (const entry of BACKCOUNTRY_LEGEND_ENTRIES) valid.add(entry.id);
+  for (const entry of FISHING_LEGEND_ENTRIES) valid.add(entry.id);
   for (const id of dynamicCommunityIds) valid.add(id);
   for (const activity of ACTIVITIES) valid.add(unifiedRouteActivityId(activity));
   valid.add('photos');
-  for (const spec of UNIFIED_COLLAPSED_ROW_SPECS) valid.add(spec.id);
+  for (const spec of UNIFIED_COLLAPSED_ROW_SPECS) {
+    valid.add(spec.id);
+    for (const member of spec.memberIds) valid.add(member);
+  }
   return valid;
 }
 
@@ -344,17 +346,23 @@ export function defaultUnifiedCheckedIds(dynamicCommunityIds: Iterable<string> =
   return ids;
 }
 
+/**
+ * Restore unified legend toggles from storage or URL ids.
+ * `saved === null` means nothing was stored yet — use first-visit defaults.
+ * An empty array means the user turned every row off.
+ */
 export function loadUnifiedLegendCheckedIds(
   saved: readonly string[] | null,
   dynamicCommunityIds: Iterable<string>,
   communityObjects: MapObject[] = [],
 ): Set<string> {
   const defaults = defaultUnifiedCheckedIds(dynamicCommunityIds);
-  if (!saved || saved.length === 0) return defaults;
+  if (saved === null) return defaults;
+  if (saved.length === 0) return new Set();
   const migrated = migrateUnifiedLegendCheckedIds(saved, communityObjects);
   const valid = unifiedLegendValidIds(dynamicCommunityIds);
   const filtered = [...migrated].filter((id) => valid.has(id));
-  const chosen = filtered.length > 0 ? new Set(filtered) : defaults;
+  const chosen = filtered.length > 0 ? new Set(filtered) : new Set<string>();
   if (chosen.has('places')) chosen.add('forecast');
   return chosen;
 }

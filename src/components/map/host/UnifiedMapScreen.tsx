@@ -82,7 +82,7 @@ import {
   loadUnifiedLegendTotalCounts,
   type UnifiedLegendTotalCounts,
 } from '@/lib/maps/unified-map-legend-totals';
-import { loadMapLegendCheckedIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
+import { readMapLegendStoredIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
 import { readMapLayersOverride } from '@/lib/maps/map-layers-url';
 import { mountUnifiedMapPopupClick } from '@/lib/maps/map-unified-popup-click';
 import { trackMapLayerToggle } from '@/lib/maps/track-map-layer-toggle';
@@ -269,9 +269,8 @@ export function UnifiedMapScreen({
     const params = new URLSearchParams(searchParams.toString());
     const valid = unifiedLegendValidIds(dynamicLegendIds);
     const urlOverride = readMapLayersOverride(params, valid);
-    const defaults = defaultUnifiedCheckedIds(dynamicLegendIds);
-    const saved = loadMapLegendCheckedIds(UNIFIED_MAP_LEGEND_ID, defaults);
-    const migrated = loadUnifiedLegendCheckedIds([...saved], dynamicLegendIds, communityObjects);
+    const stored = readMapLegendStoredIds(UNIFIED_MAP_LEGEND_ID);
+    const migrated = loadUnifiedLegendCheckedIds(stored, dynamicLegendIds, communityObjects);
     const initial = urlOverride ?? migrated;
     queueMicrotask(() => {
       setCheckedIds(initial);

@@ -9,10 +9,13 @@ import {
   buildUnifiedMapLegendTopics,
   defaultUnifiedCheckedIds,
   deriveMapStatesFromUnifiedChecked,
+  loadUnifiedLegendCheckedIds,
   toggleUnifiedLegendRow,
   unifiedDynamicCommunityLegendIds,
   unifiedLegendRowSelectionKind,
+  unifiedLegendValidIds,
 } from '@/lib/maps/unified-map-legend';
+import { decodeMapLayersParam } from '@/lib/maps/map-layers-url';
 import { visibleItems, exploreData } from '@/lib/maps/map-explore';
 import type { MapFeatureCollection } from '@/lib/posts';
 import { ACTIVITIES } from '@/lib/activities';
@@ -20,7 +23,11 @@ import {
   migrateUnifiedLegendCheckedIds,
   unifiedRouteActivityId,
 } from '@/lib/maps/unified-map-legend-migrate';
-import { UNIFIED_CAMPING_ROW_ID, UNIFIED_RIVER_GAUGES_ROW_ID } from '@/lib/maps/unified-map-legend-rows';
+import {
+  UNIFIED_CAMPING_ROW_ID,
+  UNIFIED_RIVER_GAUGES_ROW_ID,
+  UNIFIED_TIDES_HARBORS_ROW_ID,
+} from '@/lib/maps/unified-map-legend-rows';
 
 const legendLayoutFixture = {
   backcountryCounts: {} as Readonly<Record<string, number>>,
@@ -197,5 +204,79 @@ describe('unified map legend', () => {
     assert.equal(backcountryEnabled.has('hut'), false);
     assert.equal(backcountryEnabled.has('campsite'), false);
     assert.ok(backcountryEnabled.has('trailhead'));
+  });
+
+  test('only Tides & harbors and Ocean checked do not fall back to default layers', () => {
+    const checked = new Set([
+      'tide_station',
+      'harbor_met',
+      'harbor_water_level',
+      'ocean_fishing_area',
+      'artificial_reef',
+    ]);
+    const { backcountryEnabled, fishingEnabled, weatherControls, communityFilters } =
+      deriveMapStatesFromUnifiedChecked(checked, []);
+    assert.equal(backcountryEnabled.size, 0);
+    assert.ok(fishingEnabled.has('tide_station'));
+    assert.ok(fishingEnabled.has('ocean_fishing_area'));
+    assert.equal(fishingEnabled.has('boat_launch'), false);
+    assert.equal(fishingEnabled.has('trails'), false);
+    assert.equal(weatherControls.points.size, 0);
+    assert.equal(weatherControls.area, null);
+    assert.equal(communityFilters.excludeAll, true);
+  });
+
+  test('every unified legend row off yields no map layer groups', () => {
+    const derived = deriveMapStatesFromUnifiedChecked(new Set(), []);
+    assert.equal(derived.backcountryEnabled.size, 0);
+    assert.equal(derived.fishingEnabled.size, 0);
+    assert.equal(derived.weatherControls.points.size, 0);
+    assert.equal(derived.communityFilters.excludeAll, true);
+  });
+
+  test('loadUnifiedLegendCheckedIds: null uses defaults, empty array stays empty', () => {
+    const dynamic: string[] = [];
+    const defaults = defaultUnifiedCheckedIds(dynamic);
+    assert.notEqual(defaults.size, 0);
+    const fromNull = loadUnifiedLegendCheckedIds(null, dynamic);
+    assert.ok(fromNull.size > 0);
+    const fromEmpty = loadUnifiedLegendCheckedIds([], dynamic);
+    assert.equal(fromEmpty.size, 0);
+    const derivedEmpty = deriveMapStatesFromUnifiedChecked(fromEmpty, []);
+    assert.equal(derivedEmpty.backcountryEnabled.size, 0);
+    assert.equal(derivedEmpty.fishingEnabled.size, 0);
+  });
+
+  test('?layers= accepts collapsed-row member catalog ids', () => {
+    const valid = unifiedLegendValidIds();
+    const raw =
+      'tide_station,harbor_met,harbor_water_level,ocean_fishing_area,artificial_reef';
+    const parsed = decodeMapLayersParam(raw, valid);
+    assert.ok(parsed);
+    assert.equal(parsed.size, 5);
+    assert.ok(parsed.has('ocean_fishing_area'));
+    assert.ok(parsed.has('tide_station'));
+  });
+
+  test('Ocean and Tides & harbors toggle independent member ids', () => {
+    const oceanOn = toggleUnifiedLegendRow(new Set(), 'ocean');
+    assert.ok(oceanOn.has('ocean_fishing_area'));
+    assert.ok(oceanOn.has('artificial_reef'));
+    assert.equal(oceanOn.has('tide_station'), false);
+    assert.equal(oceanOn.has('harbor_met'), false);
+
+    const tidesOn = toggleUnifiedLegendRow(new Set(), UNIFIED_TIDES_HARBORS_ROW_ID);
+    assert.ok(tidesOn.has('tide_station'));
+    assert.ok(tidesOn.has('harbor_met'));
+    assert.ok(tidesOn.has('harbor_water_level'));
+    assert.equal(tidesOn.has('ocean_fishing_area'), false);
+    assert.equal(tidesOn.has('artificial_reef'), false);
+
+    const both = toggleUnifiedLegendRow(oceanOn, UNIFIED_TIDES_HARBORS_ROW_ID);
+    assert.ok(both.has('tide_station'));
+    assert.ok(both.has('ocean_fishing_area'));
+    const oceanOff = toggleUnifiedLegendRow(both, 'ocean');
+    assert.equal(oceanOff.has('ocean_fishing_area'), false);
+    assert.ok(oceanOff.has('tide_station'));
   });
 });
