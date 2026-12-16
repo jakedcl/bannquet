@@ -733,7 +733,7 @@ export function addFishingMapLayer(
       placeCounts,
     ),
   );
-  if (options.legendEnabled) {
+  if (options.legendEnabled !== undefined) {
     applyLegend(map, hooks.get(map)!, options.legendEnabled);
     if (useGisTiles) {
       syncFishingPmtilesLayer(map, true, {
@@ -820,7 +820,7 @@ export function syncFishingMapLayer(
         state.placeCounts,
       ),
     );
-    if (options.legendEnabled) {
+    if (options.legendEnabled !== undefined) {
       applyLegend(map, state, options.legendEnabled);
       if (fishingPmtilesEnabled()) {
         syncFishingPmtilesLayer(map, true, {
