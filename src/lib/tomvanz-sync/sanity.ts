@@ -8,11 +8,20 @@ export type SanityPhoto = {
   title?: string | null;
   note?: string | null;
   takenAt?: string | null;
+  cameraModel?: string | null;
+  drone?: boolean | null;
   image?: {
     asset?: { _ref?: string | null } | null;
   } | null;
   location?: { lat?: number; lng?: number } | null;
   dimensions?: { width?: number; height?: number } | null;
+  flight?: {
+    aircraftSerial?: string | null;
+    aircraft?: string | null;
+  } | null;
+  exif?: {
+    BodySerialNumber?: string | null;
+  } | null;
 };
 
 export type SanityTrack = {
@@ -43,10 +52,17 @@ const LIST_IDS_GROQ =
 
 const PHOTO_BY_ID = `*[_type=="photo" && _id==$id][0]{
   _id,_type,_updatedAt,title,note,takenAt,
+  cameraModel,
+  drone,
   image,
   location,
+  "flight": flight->{ aircraftSerial, aircraft },
+  "exif": image.asset->metadata.exif,
   "dimensions": image.asset->metadata.dimensions
 }`;
+
+const SITE_SETTINGS_DRONES =
+  '*[_id=="siteSettings"][0]{ "drones": drones[]{ model, pilot, serial } }';
 
 const TRACK_BY_ID = `*[_id==$id && _type=="track"][0]{
   _id,_type,_updatedAt,title,activity,startedAt,endedAt,distanceMeters,
@@ -77,4 +93,24 @@ export async function fetchSanityDoc(id: string): Promise<SanityPhoto | SanityTr
   const track = await fetchSanityTrack(id);
   if (track?._id) return track;
   return null;
+}
+
+type SiteSettingsDrones = { drones?: Array<{ model?: string; pilot?: string; serial?: string }> | null };
+
+let cachedSiteDrones: SiteSettingsDrones['drones'] | undefined;
+let siteDronesLoaded = false;
+
+/** Cached for the process lifetime (webhook batch and CLI sync). */
+export async function fetchSiteSettingsDrones(): Promise<SiteSettingsDrones['drones']> {
+  if (siteDronesLoaded) return cachedSiteDrones ?? [];
+  const row = await sanityQuery<SiteSettingsDrones | null>(SITE_SETTINGS_DRONES);
+  cachedSiteDrones = row?.drones ?? [];
+  siteDronesLoaded = true;
+  return cachedSiteDrones;
+}
+
+/** Test hook to reset site settings cache. */
+export function clearSiteSettingsDronesCacheForTests(): void {
+  cachedSiteDrones = undefined;
+  siteDronesLoaded = false;
 }
