@@ -39,13 +39,28 @@ export function canonicalPlaceId(id: string): string {
   return PLACE_ID_ALIASES[id] ?? id;
 }
 
+/** Canonical href for a catalog place detail page. */
+export function placeHref(placeId: string): string {
+  return `/places/${canonicalPlaceId(placeId)}`;
+}
+
 export function mountainWeatherPath(
   stateCode: MountainStateCode,
   sectionId?: string,
   placeId?: string,
 ): string {
+  if (placeId) return placeHref(placeId);
+  const state = `state=${stateCode}`;
+  if (sectionId) return `/places?${state}&region=${encodeURIComponent(sectionId)}`;
+  return `/places?${state}`;
+}
+
+/** Legacy nested path (redirect sources only). */
+export function legacyMountainPlacePath(
+  stateCode: MountainStateCode,
+  sectionId: string,
+  placeId: string,
+): string {
   const base = `/weather/${mountainStateSlug(stateCode)}`;
-  if (!sectionId) return base;
-  if (!placeId) return `${base}/${sectionId}`;
   return `${base}/${sectionId}/${canonicalPlaceId(placeId)}`;
 }

@@ -11,10 +11,10 @@ import { hubItemsToSearchItems, mountainSearchItems } from './site-search-index'
 import type { MapHubSearchItem } from './maps/map-hub-search';
 
 const index: SiteSearchItem[] = [
-  { t: 'Mount Marcy', k: 'mountain', h: '/weather/new-york/high-peaks/mount-marcy', p: 'High Peaks · NY · 5,344 ft' },
+  { t: 'Mount Marcy', k: 'mountain', h: '/places/mount-marcy', p: 'High Peaks · NY · 5,344 ft' },
   { t: 'Marcy Dam', k: 'pin', h: '/pins/1', p: 'Keene Valley' },
   { t: 'Dix Mountain', k: 'mountain', h: '/peaks/dix', p: 'High Peaks · NY' },
-  { t: 'Bear Mountain', k: 'mountain', h: '/weather/new-york/hudson/bear-mountain', p: 'NY' },
+  { t: 'Bear Mountain', k: 'mountain', h: '/places/bear-mountain', p: 'NY' },
   { t: 'Bear Brook', k: 'river', h: '/fishing/01350000', p: 'River' },
   { t: 'Ann Bearden', k: 'member', h: '/user/ann', p: 'Catskills' },
 ];

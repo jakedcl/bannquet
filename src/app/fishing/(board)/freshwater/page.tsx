@@ -11,6 +11,7 @@ import {
 } from '@/lib/fishing/freshwater-states';
 import { chipClass } from '@/components/hub/Button';
 import { HubPage } from '@/components/hub/Page';
+import { ViewOnMapLink } from '@/components/map/ViewOnMapLink';
 
 export const metadata = { title: 'Freshwater fishing' };
 
@@ -38,7 +39,7 @@ export default async function FreshwaterPage({
 
   return (
     <PageWrapper>
-      <HubPage title="Freshwater" eyebrow="Fishing" width="6xl">
+      <HubPage title="Freshwater" eyebrow="Fishing" width="6xl" trailing={<ViewOnMapLink mapId="fishing" />}>
         <section className="space-y-3" aria-label="State and water type">
           <p className="sr-only">State and water type filters</p>
           <div className="flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap" role="group" aria-label="State">

@@ -9,6 +9,7 @@ import { listMemberPeakRows, peakHikerCounts } from '@/lib/summits';
 import { isDatabaseConfigured } from '@/db';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
+import { ViewOnMapLink } from '@/components/map/ViewOnMapLink';
 import { PeakFinderLink } from '@/components/peaks/PeakFinderLink';
 
 export const metadata = { title: 'Peaks' };
@@ -56,7 +57,7 @@ export default async function PeaksPage() {
 
   return (
     <PageWrapper>
-      <HubPage title="Peaks" width="5xl">
+      <HubPage title="Peaks" width="5xl" trailing={<ViewOnMapLink mapId="community" />}>
         {error ? <Notice tone="error">{error}</Notice> : null}
         <PeakFinderLink />
         <Card>
