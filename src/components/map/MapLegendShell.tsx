@@ -136,6 +136,26 @@ export function LegendControl({
   onSelect: () => void;
 }) {
   const mark = kind === 'radio' ? 'rounded-full' : 'rounded-tag squircle';
+  const footnote = detail ?? hint;
+  const stackedNote = Boolean(footnote);
+
+  const check = (
+    <span
+      aria-hidden
+      className={`flex h-4 w-4 shrink-0 items-center justify-center border-2 ${mark} ${
+        checked ? 'border-brand bg-brand text-on-dark' : 'border-bevel-dark bg-surface text-transparent'
+      }`}
+    >
+      {checked ? kind === 'radio' ? <span className="h-1.5 w-1.5 rounded-full bg-surface" /> : <LegendCheckIcon /> : null}
+    </span>
+  );
+
+  const countNode = loading ? (
+    <span className="shrink-0 text-caption tabular-nums text-ink-3">…</span>
+  ) : count !== undefined ? (
+    <span className="shrink-0 text-caption font-bold tabular-nums text-ink-3">{count}</span>
+  ) : null;
+
   return (
     <button
       type="button"
@@ -145,29 +165,25 @@ export function LegendControl({
       aria-label={ariaLabel}
       disabled={loading}
       onClick={onSelect}
-      className={`flex min-h-8 w-full items-start gap-2 rounded-control px-1.5 py-0.5 text-left transition-colors squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
-        indent ? 'pl-6' : ''
-      } ${loading ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}
+      className={`flex w-full rounded-control px-1.5 py-0.5 text-left transition-colors squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+        stackedNote ? 'flex-col gap-0.5' : 'min-h-8 items-center gap-2'
+      } ${indent ? 'pl-6' : ''} ${loading ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}
     >
-      <span
-        aria-hidden
-        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border-2 ${mark} ${
-          checked ? 'border-brand bg-brand text-on-dark' : 'border-bevel-dark bg-surface text-transparent'
-        }`}
-      >
-        {checked ? kind === 'radio' ? <span className="h-1.5 w-1.5 rounded-full bg-surface" /> : <LegendCheckIcon /> : null}
+      <span className={`flex w-full min-h-8 items-center gap-2 ${stackedNote ? '' : ''}`}>
+        {check}
+        {swatch !== undefined ? <SwatchPreview swatch={swatch} /> : null}
+        {rowId ? <MapLegendLayerIcon rowId={rowId} /> : null}
+        <span className="min-w-0 flex-1 text-caption leading-snug text-ink [overflow-wrap:anywhere]">{label}</span>
+        {countNode ? <span className={stackedNote ? '' : 'ml-auto'}>{countNode}</span> : null}
       </span>
-      {swatch !== undefined ? <SwatchPreview swatch={swatch} /> : null}
-      {rowId ? <MapLegendLayerIcon rowId={rowId} /> : null}
-      <span className="min-w-0 flex-1 text-caption leading-snug text-ink [overflow-wrap:anywhere]">
-        <span className="block">{label}</span>
-        {detail ? <span className="block text-caption font-normal text-ink-3">{detail}</span> : null}
-        {hint ? <span className="block text-caption font-normal text-brown">{hint}</span> : null}
-      </span>
-      {loading ? (
-        <span className="ml-auto shrink-0 text-caption tabular-nums text-ink-3">…</span>
-      ) : count !== undefined ? (
-        <span className="ml-auto shrink-0 text-caption font-bold tabular-nums text-ink-3">{count}</span>
+      {stackedNote ? (
+        <span
+          className={`block w-full pr-1 text-caption font-normal leading-snug [overflow-wrap:anywhere] ${
+            detail ? 'text-ink-3' : 'text-brown'
+          } ${indent ? 'pl-12' : 'pl-10'}`}
+        >
+          {footnote}
+        </span>
       ) : null}
     </button>
   );
