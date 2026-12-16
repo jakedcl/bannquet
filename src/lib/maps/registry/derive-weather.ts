@@ -27,17 +27,14 @@ const WEATHER_STATION_TYPE_ORDER = [
   'station:observer',
 ] as const;
 
-const WEATHER_AREA_ORDER = ['alerts', 'avalanche', 'forecast-zones', 'spc-outlook', 'air-quality'] as const;
+const WEATHER_AREA_ORDER = ['alerts', 'avalanche', 'air-quality'] as const;
 
 const WEATHER_BACKGROUND_ORDER = [
   'imagery:radar',
   'imagery:goes-color',
   'imagery:goes-ir',
-  'imagery:goes-lightning',
   'imagery:rain-24h',
   'imagery:nohrsc',
-  'imagery:ndfd-temp-3h',
-  'imagery:ndfd-temp-24h',
   'imagery:smoke',
 ] as const;
 
@@ -82,13 +79,13 @@ export const WEATHER_STATION_SUBGROUPS: { id: WeatherStationTypeId; label: strin
 export const WEATHER_BACKGROUND_GROUPS: { title: string; ids: readonly WeatherBackgroundId[] }[] = [
   { title: 'Radar', ids: ['imagery:radar'] },
   {
-    title: 'Satellite and lightning',
-    ids: ['imagery:goes-color', 'imagery:goes-ir', 'imagery:goes-lightning'],
+    title: 'Satellite',
+    ids: ['imagery:goes-color', 'imagery:goes-ir'],
   },
   { title: 'Rain and snow', ids: ['imagery:rain-24h', 'imagery:nohrsc'] },
   {
     title: 'Forecast air',
-    ids: ['imagery:ndfd-temp-3h', 'imagery:ndfd-temp-24h', 'imagery:smoke'],
+    ids: ['imagery:smoke'],
   },
 ];
 

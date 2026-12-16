@@ -26,11 +26,10 @@ test('radar loop: six frames, ten minutes apart, oldest first, newest behind now
   assert.match(url, /time=2026-12-11T08:00:00Z/);
 });
 
-test('forecast temperature and the smoke model say what they are; the rest are observed pictures', () => {
-  for (const id of ['imagery:ndfd-temp-3h', 'imagery:ndfd-temp-24h']) assert.equal(weatherRasterTiles(id)!.kind, 'forecast', id);
+test('the smoke model says what it is; the rest are observed pictures', () => {
   assert.equal(weatherRasterTiles('imagery:smoke')!.kind, 'model');
   for (const id of ['imagery:radar', 'imagery:nohrsc', 'imagery:goes-color']) assert.equal(weatherRasterTiles(id)!.kind, undefined, id);
-  for (const id of ['imagery:goes-airmass', 'imagery:ims-snow', 'imagery:ozone', 'imagery:pm25']) {
+  for (const id of ['imagery:goes-airmass', 'imagery:ims-snow', 'imagery:ozone', 'imagery:pm25', 'imagery:ndfd-temp-3h', 'imagery:goes-lightning']) {
     assert.equal(weatherRasterTiles(id), null, id);
   }
 });
@@ -43,7 +42,3 @@ test('the time-enabled smoke model asks for the start of the current hour', () =
   assert.match(url, /\{bbox-epsg-3857\}/);
 });
 
-test('forecast temperature uses the 3-hour and 24-hour image layers of the NDFD service', () => {
-  assert.match(weatherRasterTiles('imagery:ndfd-temp-3h')!.tiles[0], /NDFD_temp\/MapServer\/export\?.*layers=show:12&/);
-  assert.match(weatherRasterTiles('imagery:ndfd-temp-24h')!.tiles[0], /layers=show:40&/);
-});

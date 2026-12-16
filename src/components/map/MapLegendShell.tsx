@@ -173,7 +173,7 @@ export function LegendControl({
         {check}
         {swatch !== undefined ? <SwatchPreview swatch={swatch} /> : null}
         {rowId ? <MapLegendLayerIcon rowId={rowId} /> : null}
-        <span className="min-w-0 flex-1 text-caption leading-snug text-ink [overflow-wrap:anywhere]">{label}</span>
+        <span className="min-w-0 flex-1 text-caption font-semibold leading-snug text-ink [overflow-wrap:anywhere]">{label}</span>
         {countNode ? <span className={stackedNote ? '' : 'ml-auto'}>{countNode}</span> : null}
       </span>
       {stackedNote ? (

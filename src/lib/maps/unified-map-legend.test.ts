@@ -57,13 +57,9 @@ describe('unified map legend', () => {
       'Tides & harbors',
       'Ocean',
       'Lake & coastal depth',
-      'Forecast areas',
-      'Storm outlook',
       'Air quality',
       'Satellite',
-      'Lightning',
       'Rain, last 24 hours',
-      'Forecast temperature',
       'Smoke, model forecast',
     ]);
   });

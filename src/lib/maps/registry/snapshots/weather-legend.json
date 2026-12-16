@@ -112,20 +112,6 @@
     "count": 2
   },
   {
-    "id": "forecast-zones",
-    "label": "Forecast areas",
-    "checked": false,
-    "more": true,
-    "count": "none"
-  },
-  {
-    "id": "spc-outlook",
-    "label": "Storm outlook",
-    "checked": false,
-    "more": true,
-    "count": "none"
-  },
-  {
     "id": "air-quality",
     "label": "Air quality",
     "checked": false,
@@ -154,13 +140,6 @@
     "count": "none"
   },
   {
-    "id": "imagery:goes-lightning",
-    "label": "Lightning",
-    "checked": false,
-    "more": true,
-    "count": "none"
-  },
-  {
     "id": "imagery:rain-24h",
     "label": "Rain, last 24 hours",
     "checked": false,
@@ -172,20 +151,6 @@
     "label": "Snow on the ground",
     "checked": false,
     "more": false,
-    "count": "none"
-  },
-  {
-    "id": "imagery:ndfd-temp-3h",
-    "label": "Forecast temperature, 3 hours ahead",
-    "checked": false,
-    "more": true,
-    "count": "none"
-  },
-  {
-    "id": "imagery:ndfd-temp-24h",
-    "label": "Forecast temperature, 24 hours ahead",
-    "checked": false,
-    "more": true,
     "count": "none"
   },
   {

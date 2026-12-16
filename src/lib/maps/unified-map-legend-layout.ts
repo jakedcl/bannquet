@@ -16,7 +16,6 @@ import {
   UNIFIED_LEGEND_MORE_ROW_IDS,
   unifiedCollapsedRowChecked,
   unifiedCollapsedRowCount,
-  UNIFIED_FORECAST_TEMP_BG_ID,
   UNIFIED_ROUTES_ROW_ID,
   UNIFIED_SATELLITE_BG_ID,
   type UnifiedCollapsedRowSpec,
@@ -40,10 +39,8 @@ export type UnifiedLegendRow = MapLegendRowBase & {
 const WEATHER_BACKGROUND_ROW_IDS = new Set([
   'imagery:radar',
   UNIFIED_SATELLITE_BG_ID,
-  'imagery:goes-lightning',
   'imagery:rain-24h',
   'imagery:nohrsc',
-  UNIFIED_FORECAST_TEMP_BG_ID,
   'imagery:smoke',
 ]);
 
@@ -154,9 +151,6 @@ export function buildUnifiedMapLegendLayout(input: {
   });
 
   const layerHints = { ...input.layerHints };
-  if (input.weatherLoading.has('spc-outlook') || layerHints['spc-outlook']) {
-    // preserve static hint unless we have a live error
-  }
 
   const rows: UnifiedLegendRow[] = [];
   for (const spec of UNIFIED_COLLAPSED_ROW_SPECS) {

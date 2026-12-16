@@ -38,15 +38,11 @@ const RASTER_LAYER_IDS = new Set<string>([
   'alerts',
   'lsr-snow',
   'air-quality',
-  'forecast-zones',
-  'spc-outlook',
   ...WEATHER_IMAGERY_LEGEND.map((row) => row.id),
 ]);
 
 const OVERLAY_FILL: Record<string, string> = {
   alerts: WEATHER_MAP_OVERLAY_FILLS.alerts,
-  'forecast-zones': WEATHER_MAP_OVERLAY_FILLS.zones,
-  'spc-outlook': WEATHER_MAP_OVERLAY_FILLS.spc,
 };
 
 export function weatherMapLegendSwatch(id: MapLegendGroupId): MapLegendSwatch {

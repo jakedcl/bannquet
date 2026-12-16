@@ -3,6 +3,7 @@ import { FISHING_STATE_ATTRIBUTION } from '@/lib/fishing/fishing-gis-types';
 import { fishingGisBannquetLink } from '@/lib/fishing/fishing-gis-bannquet-link';
 import { fishingSourceMeta } from '@/lib/fishing/fishing-source-meta';
 import { zonedStamp } from '@/lib/fishing/clock';
+import { mountainGaugePageHref } from '@/lib/fishing/gauges';
 import { formatObservationAge } from '@/lib/mountain-weather/format-display';
 import type { MapPopupModel, PopupLink, PopupReading } from '@/lib/maps/popup-model';
 import { relatedLinks } from '@/lib/maps/related-links';
@@ -279,11 +280,17 @@ export function fishingPlacePopupModel(
     details.push('USGS flow when current; verdict compares to typical for this date.');
   }
 
+  const gaugePage =
+    isGauge && !external ? mountainGaugePageHref(properties.site) ?? null : null;
+  const selfPage =
+    href && !external && (!isGauge || gaugePage)
+      ? { label: isGauge ? 'Gauge page' : 'Page', href: isGauge ? gaugePage! : href }
+      : undefined;
   const links = relatedLinks({
     radiusM: FISHING_LINK_RADIUS_M,
     lat: at.lat,
     lng: at.lng,
-    self: href && !external ? { label: isGauge ? 'Gauge page' : 'Page', href } : undefined,
+    self: selfPage,
   });
   if (href && external) links.push({ kind: 'source', label: 'Site', href, external: true });
 

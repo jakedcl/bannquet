@@ -75,9 +75,8 @@ test('every background picture sits under exactly one heading, in the same order
   assert.deepEqual(WEATHER_IMAGERY_LEGEND.map((row) => row.id), [...WEATHER_BACKGROUND_IDS]);
 });
 
-test('forecast and model pictures are named as such in the legend', () => {
+test('model forecast pictures are named as such in the legend', () => {
   const label = (id: string) => WEATHER_IMAGERY_LEGEND.find((row) => row.id === id)!.label;
-  assert.match(label('imagery:ndfd-temp-3h'), /^Forecast temperature/);
   assert.match(label('imagery:smoke'), /model forecast/);
 });
 

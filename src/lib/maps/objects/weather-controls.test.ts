@@ -37,17 +37,12 @@ const EXPECTED_CONTROL = {
   alerts: 'area',
   'lsr-snow': 'point',
   'air-quality': 'area',
-  'forecast-zones': 'area',
-  'spc-outlook': 'area',
   observations: 'point',
   'imagery:radar': 'background',
   'imagery:goes-color': 'background',
   'imagery:goes-ir': 'background',
-  'imagery:goes-lightning': 'background',
   'imagery:rain-24h': 'background',
   'imagery:nohrsc': 'background',
-  'imagery:ndfd-temp-3h': 'background',
-  'imagery:ndfd-temp-24h': 'background',
   'imagery:smoke': 'background',
 } as const;
 const OLD_LAYER_IDS = Object.keys(EXPECTED_CONTROL) as (keyof typeof EXPECTED_CONTROL)[];
@@ -145,14 +140,26 @@ test('an old saved list becomes controls without losing what was on', () => {
 });
 
 test('an old list with two shaded areas keeps one of them, and station types default to all', () => {
-  const controls = weatherControlsFromSavedIds(['places', 'stations', 'avalanche', 'spc-outlook', 'imagery:nohrsc', 'imagery:radar']);
+  const controls = weatherControlsFromSavedIds(['places', 'stations', 'avalanche', 'air-quality', 'imagery:nohrsc', 'imagery:radar']);
   assert.equal(controls.area, 'avalanche');
   assert.equal(controls.background, 'imagery:radar');
   assert.equal(controls.stationTypes.size, WEATHER_STATION_TYPE_IDS.length);
 });
 
 test('removed map layers in a saved list are ignored', () => {
-  const controls = weatherControlsFromSavedIds(['places', 'drought', 'imagery:ozone', 'imagery:pm25', 'imagery:goes-airmass', 'imagery:ims-snow']);
+  const controls = weatherControlsFromSavedIds([
+    'places',
+    'drought',
+    'imagery:ozone',
+    'imagery:pm25',
+    'imagery:goes-airmass',
+    'imagery:ims-snow',
+    'forecast-zones',
+    'spc-outlook',
+    'imagery:goes-lightning',
+    'imagery:ndfd-temp-3h',
+    'imagery:ndfd-temp-24h',
+  ]);
   assert.equal(controls.area, null);
   assert.equal(controls.background, null);
   assert.ok(controls.points.has('places'));
@@ -179,10 +186,10 @@ test('saved image-only snow choices are dropped while drawable choices are resto
 test('saving and reading back gives the same controls', () => {
   let controls = toggleWeatherPoint(toggleWeatherPoint(defaultWeatherControls(), 'stations'), 'webcams');
   controls = toggleWeatherStationType(controls, 'station:airport');
-  controls = setWeatherBackground(setWeatherArea(controls, 'spc-outlook'), 'imagery:nohrsc');
+  controls = setWeatherBackground(setWeatherArea(controls, 'air-quality'), 'imagery:nohrsc');
   const back = weatherControlsFromSavedIds(weatherCheckedIdsFromControls(controls));
   assert.deepEqual([...back.points].sort(), [...controls.points].sort());
   assert.deepEqual([...back.stationTypes].sort(), [...controls.stationTypes].sort());
-  assert.equal(back.area, 'spc-outlook');
+  assert.equal(back.area, 'air-quality');
   assert.equal(back.background, 'imagery:nohrsc');
 });

@@ -4,14 +4,11 @@ import type { MapLayerRegistryEntry } from '@/lib/maps/registry/types';
 const Z = MAP_ZOOM.render;
 
 const WEATHER_MORE_POINTS = new Set(['webcams', 'lsr-snow']);
-const WEATHER_MORE_AREAS = new Set(['air-quality', 'forecast-zones', 'spc-outlook']);
+const WEATHER_MORE_AREAS = new Set(['air-quality']);
 const WEATHER_MORE_BACKGROUNDS = new Set([
   'imagery:goes-color',
   'imagery:goes-ir',
-  'imagery:goes-lightning',
   'imagery:rain-24h',
-  'imagery:ndfd-temp-3h',
-  'imagery:ndfd-temp-24h',
   'imagery:smoke',
 ]);
 
@@ -20,8 +17,6 @@ const LAZY = new Set([
   'forecast',
   'lsr-snow',
   'air-quality',
-  'forecast-zones',
-  'spc-outlook',
   'observations',
 ]);
 
@@ -58,8 +53,6 @@ const WEATHER_STATION_TYPES: WDef[] = [
 const WEATHER_AREAS: WDef[] = [
   { id: 'alerts', label: 'Weather alerts', control: 'area', order: 20, defaultOn: false, group: 'Weather' },
   { id: 'avalanche', label: 'Avalanche zones', control: 'area', order: 21, defaultOn: true, group: 'Weather' },
-  { id: 'forecast-zones', label: 'Forecast areas', control: 'area', order: 22, defaultOn: false, group: 'Weather' },
-  { id: 'spc-outlook', label: 'Storm outlook', control: 'area', order: 23, defaultOn: false, group: 'Weather' },
   { id: 'air-quality', label: 'Air quality', control: 'area', order: 24, defaultOn: false, group: 'Weather' },
 ];
 
@@ -67,11 +60,8 @@ const WEATHER_BACKGROUNDS: WDef[] = [
   { id: 'imagery:radar', label: 'Radar', control: 'background', order: 30, defaultOn: false, gradient: ['#0a1628', '#2a5a8a', '#8eb8e8', '#f4e04d'], group: 'Weather' },
   { id: 'imagery:goes-color', label: 'Satellite, true colour', control: 'background', order: 31, defaultOn: false, gradient: ['#0a1a28', '#1a4a6a', '#4a8aaa', '#c8d8f0'], group: 'Weather' },
   { id: 'imagery:goes-ir', label: 'Satellite, infrared (clouds day and night)', control: 'background', order: 32, defaultOn: false, gradient: ['#101820', '#4a5a6a', '#b0bccb', '#ffffff'], group: 'Weather' },
-  { id: 'imagery:goes-lightning', label: 'Lightning', control: 'background', order: 33, defaultOn: false, gradient: ['#1a1030', '#5a2a8a', '#d878f0', '#fff8ff'], group: 'Weather' },
   { id: 'imagery:rain-24h', label: 'Rain, last 24 hours', control: 'background', order: 34, defaultOn: false, gradient: ['#d8eed8', '#6ac86a', '#2a8a9a', '#1a2a8a'], group: 'Weather' },
   { id: 'imagery:nohrsc', label: 'Snow on the ground', control: 'background', order: 35, defaultOn: false, gradient: ['#e8f0f8', '#88b8d8', '#2a6a98', '#102848'], group: 'Weather' },
-  { id: 'imagery:ndfd-temp-3h', label: 'Forecast temperature, 3 hours ahead', control: 'background', order: 36, defaultOn: false, gradient: ['#ffe6ff', '#3358ff', '#bfff00', '#800000'], group: 'Weather' },
-  { id: 'imagery:ndfd-temp-24h', label: 'Forecast temperature, 24 hours ahead', control: 'background', order: 37, defaultOn: false, gradient: ['#ffe6ff', '#3358ff', '#bfff00', '#800000'], group: 'Weather' },
   { id: 'imagery:smoke', label: 'Smoke, model forecast', control: 'background', order: 38, defaultOn: false, gradient: ['#c8b1aa', '#754b3e', '#b03311', '#ee3901'], group: 'Weather' },
 ];
 

@@ -46,7 +46,6 @@ import {
 import {
   UNIFIED_COLLAPSED_ROW_SPECS,
   UNIFIED_AVALANCHE_ROW_ID,
-  UNIFIED_FORECAST_TEMP_BG_ID,
   UNIFIED_SATELLITE_BG_ID,
   unifiedCollapsedRowChecked,
   unifiedCollapsedRowSpec,
@@ -207,12 +206,6 @@ function toggleCollapsedWeatherRow(checked: ReadonlySet<string>, spec: NonNullab
     controls = setWeatherBackground(controls, active ? null : 'imagery:goes-color');
     return replaceWeatherChecked(checked, controls);
   }
-  if (spec.id === UNIFIED_FORECAST_TEMP_BG_ID) {
-    const active = controls.background === 'imagery:ndfd-temp-3h' || controls.background === 'imagery:ndfd-temp-24h';
-    controls = setWeatherBackground(controls, active ? null : 'imagery:ndfd-temp-3h');
-    return replaceWeatherChecked(checked, controls);
-  }
-
   if (spec.id === 'places') {
     const on = controls.points.has('places');
     const points = new Set(controls.points);

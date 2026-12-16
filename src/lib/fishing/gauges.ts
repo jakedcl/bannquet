@@ -99,6 +99,15 @@ export const MOUNTAIN_GAUGES: CuratedGauge[] = [
   { site: '01175500', region: 'Massachusetts' },
 ]
 
+const MOUNTAIN_GAUGE_SITES = new Set(MOUNTAIN_GAUGES.map((gauge) => gauge.site));
+
+/** Internal `/fishing/<site>` page exists only for curated mountain gauges. */
+export function mountainGaugePageHref(site: string | undefined | null): string | null {
+  const id = (site ?? '').trim();
+  if (!/^\d+$/.test(id) || !MOUNTAIN_GAUGE_SITES.has(id)) return null;
+  return `/fishing/${id}`;
+}
+
 export const MOUNTAIN_NY_COUNTIES = [
   'Delaware',
   'Greene',

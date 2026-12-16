@@ -213,13 +213,28 @@ describe('fishing popups use the shared card model', () => {
     ]);
   });
 
+  test('extra USGS gauge pin does not link to a Bannquet gauge page', () => {
+    const model = fishingPlacePopupModel(
+      {
+        kind: 'River',
+        name: 'Unknown creek',
+        status: 'Normal',
+        href: 'https://waterdata.usgs.gov/monitoring-location/USGS-99999999/',
+        site: '99999999',
+        external: 'true',
+      },
+      NEAR_MARCY,
+    );
+    assert.equal(model.links.some((link) => link.label === 'Gauge page'), false);
+  });
+
   test('river gauge pin: links to its gauge page and calls the verdict calculated', () => {
     const model = fishingPlacePopupModel(
-      { kind: 'River', name: 'Ausable at Au Sable Forks', status: 'Normal, near the median, steady', href: '/fishing/04275500', site: '04275500', external: 'false' },
+      { kind: 'River', name: 'Esopus Creek', status: 'Normal, near the median, steady', href: '/fishing/01362500', site: '01362500', external: 'false' },
       NEAR_MARCY,
     );
     assert.equal(model.kindLabel, 'River gauge');
-    assert.equal(model.links[0].href, '/fishing/04275500');
+    assert.equal(model.links[0].href, '/fishing/01362500');
     assert.equal(model.links[0].label, 'Gauge page');
     assert.ok(model.details?.includes('Flow vs typical for this date (calculated): Normal, near the median, steady'));
     assert.ok(model.details?.includes('USGS flow when current; verdict compares to typical for this date.'));
@@ -230,7 +245,7 @@ describe('fishing popups use the shared card model', () => {
   test('river gauge pin with a flow reading shows it as a Measured reading with its age', () => {
     const flowAt = new Date(Date.now() - 20 * 60000).toISOString();
     const model = fishingPlacePopupModel(
-      { kind: 'River', name: 'Ausable', status: 'Normal', href: '/fishing/04275500', site: '04275500', external: 'false', flow: '1,240 cfs', flowAt },
+      { kind: 'River', name: 'Esopus Creek', status: 'Normal', href: '/fishing/01362500', site: '01362500', external: 'false', flow: '1,240 cfs', flowAt },
       NEAR_MARCY,
     );
     assert.equal(model.reading?.value, '1,240 cfs');

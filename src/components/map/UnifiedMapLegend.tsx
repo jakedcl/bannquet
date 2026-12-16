@@ -18,10 +18,8 @@ export type UnifiedMapLegendRow = MapLegendRowBase<ReactNode | MapLegendSwatch> 
 const WEATHER_BG_ROW_IDS = new Set([
   'imagery:radar',
   'imagery:satellite',
-  'imagery:goes-lightning',
   'imagery:rain-24h',
   'imagery:nohrsc',
-  'imagery:forecast-temperature',
   'imagery:smoke',
 ]);
 

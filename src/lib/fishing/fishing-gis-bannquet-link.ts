@@ -1,4 +1,5 @@
 import { gisKindToWaterType } from '@/lib/fishing/fishing-waters';
+import { mountainGaugePageHref } from '@/lib/fishing/gauges';
 import type { FishingGisKind } from '@/lib/fishing/fishing-gis-types';
 
 export type BannquetPageLink = { href: string; label: string };
@@ -31,12 +32,15 @@ export function fishingGisBannquetLink(
 ): BannquetPageLink | null {
   const explicit = (properties.bannquetHref ?? '').trim();
   if (explicit.startsWith('/')) {
+    const gaugeHref = /^\/fishing\/(\d+)$/.exec(explicit);
+    if (gaugeHref) {
+      const href = mountainGaugePageHref(gaugeHref[1]);
+      return href ? { href, label: 'Gauge page' } : null;
+    }
     const label =
       explicit.startsWith('/fishing/saltwater') ? 'Saltwater place'
         : explicit.startsWith('/fishing/freshwater') ? 'Freshwater board'
-          : explicit.startsWith('/fishing/') && !explicit.includes('/freshwater') && !explicit.includes('/saltwater')
-            ? 'Gauge page'
-            : 'Page';
+          : 'Page';
     return { href: explicit, label };
   }
 
@@ -45,7 +49,8 @@ export function fishingGisBannquetLink(
   const id = (featureId ?? '').trim();
 
   if (kind === 'usgs_flow' && objectId) {
-    return { href: `/fishing/${encodeURIComponent(objectId)}`, label: 'Gauge page' };
+    const href = mountainGaugePageHref(objectId);
+    return href ? { href, label: 'Gauge page' } : null;
   }
 
   const salt = saltwaterPlaceHref(kind, id, objectId);

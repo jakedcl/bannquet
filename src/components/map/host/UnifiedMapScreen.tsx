@@ -174,13 +174,7 @@ export function UnifiedMapScreen({
     [communityLines, routeIds],
   );
 
-  const legendLayerHints = useMemo(() => {
-    const hints: Record<string, string> = {};
-    if (layerErrors.has('spc-outlook')) {
-      hints['spc-outlook'] = 'Data is failing right now';
-    }
-    return hints;
-  }, [layerErrors]);
+  const legendLayerHints = useMemo(() => ({} as Record<string, string>), []);
 
   const legendLayoutInput = useMemo(
     () => ({

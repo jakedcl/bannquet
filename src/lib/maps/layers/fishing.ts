@@ -11,6 +11,7 @@ import {
   type MapLayerMouseEvent,
   type Popup as MlPopup,
 } from 'maplibre-gl';
+import { mountainGaugePageHref } from '@/lib/fishing/gauges';
 import type { FishingMapPlace, FreshwaterKind } from '@/lib/fishing/map-places';
 import {
   FISHING_GIS_KINDS,
@@ -181,7 +182,7 @@ function placePoints(places: FishingMapPlace[], kind: FreshwaterKind) {
           status: place.status ?? '',
           href:
             place.kind === 'River' && place.site
-              ? `/fishing/${place.site}`
+              ? (mountainGaugePageHref(place.site) ?? (place.href ?? ''))
               : (place.href ?? ''),
           external: place.external ? 'true' : 'false',
           site: place.site ?? '',

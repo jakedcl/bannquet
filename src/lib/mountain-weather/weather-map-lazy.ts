@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { hubGlanceFromBaseline } from '@/lib/mountain-weather/hub-glance';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
@@ -8,7 +6,6 @@ import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-bas
 import { readIemLsrSnow } from '@/lib/mountain-weather/readers/iem-lsr-snow';
 import type { MountainWfo } from '@/lib/mountain-weather/nws-office';
 import { fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
-import { parseSpcCycleToken } from '@/lib/mountain-weather/readers/spc-convective-outlook';
 import {
   AIRNOW_NORTHEAST_BBOX,
   airNowQueryHourRange,
@@ -20,8 +17,6 @@ import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-co
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import type { MapObject } from '@/lib/maps/objects/types';
 import type { WeatherLazyLayerId } from '@/lib/maps/objects/weather-legend';
-import nwsPoints from '../../../config/mountain-weather/nws-points.json';
-
 const POOL = 4;
 const OFFICES: MountainWfo[] = ['BTV', 'ALY', 'GYX', 'CAR'];
 
@@ -198,52 +193,6 @@ export async function loadWeatherMapLazyLayer(layer: WeatherLazyLayerId): Promis
           ),
         );
         return { layer, objects };
-      }
-      case 'forecast-zones': {
-        const cachePath = path.join(process.cwd(), 'config/mountain-weather/nws-zone-geometry-cache.json');
-        let cache: Record<string, GeoJSON.Polygon | GeoJSON.MultiPolygon | null> = {};
-        try {
-          cache = JSON.parse(fs.readFileSync(cachePath, 'utf8')) as typeof cache;
-        } catch {
-          return { layer, error: 'Zone geometry cache not available in this environment.' };
-        }
-        const zoneIds = new Set<string>();
-        const points = (nwsPoints as { points: Record<string, { forecastZone?: string }> }).points;
-        for (const entry of Object.values(points)) {
-          const zone = entry.forecastZone?.split('/').pop();
-          if (zone) zoneIds.add(zone);
-        }
-        const features: GeoJSON.Feature[] = [];
-        for (const zoneId of zoneIds) {
-          const geometry = cache[zoneId];
-          if (!geometry) continue;
-          features.push({
-            type: 'Feature',
-            properties: { zoneId },
-            geometry,
-          });
-        }
-        return {
-          layer,
-          objects: [],
-          geojson: { type: 'FeatureCollection', features },
-        };
-      }
-      case 'spc-outlook': {
-        const page = await fetchSourceBody('https://www.spc.noaa.gov/products/outlook/day1otlk.html');
-        if (!page.ok) return { layer, error: 'SPC outlook page did not load.' };
-        const cycle = parseSpcCycleToken(page.text, 'day1');
-        if (!cycle) return { layer, error: 'SPC day-1 cycle token not found.' };
-        const geoUrl = `https://www.spc.noaa.gov/products/outlook/day1otlk_${cycle}.geojson`;
-        const geo = await fetchSourceBody(geoUrl);
-        if (!geo.ok) {
-          return {
-            layer,
-            error: 'SPC GeoJSON not available for this cycle; PNG outlook remains on Weather maps hub.',
-          };
-        }
-        const parsed = JSON.parse(geo.text) as GeoJSON.FeatureCollection;
-        return { layer, objects: [], geojson: parsed };
       }
     }
   } catch (err) {

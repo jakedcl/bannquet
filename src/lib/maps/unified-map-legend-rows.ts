@@ -23,7 +23,6 @@ export const UNIFIED_RIVER_GAUGES_ROW_ID = 'river_gauges';
 export const UNIFIED_TIDES_HARBORS_ROW_ID = 'tides_harbors';
 export const UNIFIED_ROUTES_ROW_ID = 'routes';
 export const UNIFIED_SATELLITE_BG_ID = 'imagery:satellite';
-export const UNIFIED_FORECAST_TEMP_BG_ID = 'imagery:forecast-temperature';
 export const UNIFIED_AVALANCHE_ROW_ID = 'avalanche-unified';
 
 /** Collapsed row ids tucked under the single More block on `/map`. */
@@ -36,18 +35,13 @@ export const UNIFIED_LEGEND_MORE_ROW_IDS = new Set([
   UNIFIED_TIDES_HARBORS_ROW_ID,
   'ocean',
   'depth',
-  'forecast-zones',
-  'spc-outlook',
   'air-quality',
   UNIFIED_SATELLITE_BG_ID,
-  'imagery:goes-lightning',
   'imagery:rain-24h',
-  UNIFIED_FORECAST_TEMP_BG_ID,
   'imagery:smoke',
 ]);
 
 const SATELLITE_MEMBER_BG: readonly WeatherBackgroundId[] = ['imagery:goes-color', 'imagery:goes-ir'];
-const FORECAST_TEMP_MEMBER_BG: readonly WeatherBackgroundId[] = ['imagery:ndfd-temp-3h', 'imagery:ndfd-temp-24h'];
 
 export type UnifiedCollapsedRowSpec = {
   id: string;
@@ -363,25 +357,6 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     swatch: weatherMapLegendSwatch('imagery:radar'),
   },
   {
-    id: 'forecast-zones',
-    topic: 'Weather',
-    label: 'Forecast areas',
-    hint: 'Currently returning 1 shape',
-    memberIds: ['forecast-zones'],
-    selectionKind: 'radio',
-    iconRowId: 'forecast-zones',
-    swatch: weatherMapLegendSwatch('forecast-zones'),
-  },
-  {
-    id: 'spc-outlook',
-    topic: 'Weather',
-    label: 'Storm outlook',
-    memberIds: ['spc-outlook'],
-    selectionKind: 'radio',
-    iconRowId: 'spc-outlook',
-    swatch: weatherMapLegendSwatch('spc-outlook'),
-  },
-  {
     id: 'air-quality',
     topic: 'Weather',
     label: 'Air quality',
@@ -401,15 +376,6 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     swatch: weatherMapLegendSwatch('imagery:goes-color'),
   },
   {
-    id: 'imagery:goes-lightning',
-    topic: 'Weather',
-    label: 'Lightning',
-    memberIds: ['imagery:goes-lightning'],
-    selectionKind: 'radio',
-    iconRowId: 'imagery:goes-lightning',
-    swatch: weatherMapLegendSwatch('imagery:goes-lightning'),
-  },
-  {
     id: 'imagery:rain-24h',
     topic: 'Weather',
     label: 'Rain, last 24 hours',
@@ -417,16 +383,6 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     selectionKind: 'radio',
     iconRowId: 'imagery:rain-24h',
     swatch: weatherMapLegendSwatch('imagery:rain-24h'),
-  },
-  {
-    id: UNIFIED_FORECAST_TEMP_BG_ID,
-    topic: 'Weather',
-    label: 'Forecast temperature',
-    detail: '3 hours ahead and 24 hours ahead',
-    memberIds: FORECAST_TEMP_MEMBER_BG,
-    selectionKind: 'radio',
-    iconRowId: 'imagery:ndfd-temp-3h',
-    swatch: weatherMapLegendSwatch('imagery:ndfd-temp-3h'),
   },
   {
     id: 'imagery:smoke',
@@ -523,9 +479,6 @@ export function unifiedCollapsedRowChecked(
   }
   if (spec.id === UNIFIED_SATELLITE_BG_ID) {
     return SATELLITE_MEMBER_BG.some((id) => weatherControls.background === id);
-  }
-  if (spec.id === UNIFIED_FORECAST_TEMP_BG_ID) {
-    return FORECAST_TEMP_MEMBER_BG.some((id) => weatherControls.background === id);
   }
   if (spec.id === 'stations') {
     return weatherControls.points.has('stations');

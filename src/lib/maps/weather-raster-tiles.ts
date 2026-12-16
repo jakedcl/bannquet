@@ -95,31 +95,6 @@ export const WEATHER_RASTER_TILES: Record<WeatherBackgroundId, WeatherRasterTile
     opacity: 0.85,
     attribution: 'Satellite: NOAA GOES-East via NASA GIBS',
   },
-  'imagery:goes-lightning': {
-    tiles: [NOWCOAST_WMS('lightning_detection', 'ldn_lightning_strike_density')],
-    tileSize: 256,
-    maxzoom: 12,
-    opacity: 0.85,
-    attribution: 'Lightning: NOAA / NWS nowCOAST',
-  },
-  // NDFD forecast temperature. Layer 12 is the 3-hour forecast and 40 the 24-hour one of the newest NWS run;
-  // the 0-hour layer is empty on the server, so "now" is not offered.
-  'imagery:ndfd-temp-3h': {
-    tiles: [NOAA_ARCGIS('NDFD/NDFD_temp', 12)],
-    tileSize: 256,
-    maxzoom: 12,
-    opacity: 0.7,
-    attribution: 'Forecast temperature: NWS National Digital Forecast Database',
-    kind: 'forecast',
-  },
-  'imagery:ndfd-temp-24h': {
-    tiles: [NOAA_ARCGIS('NDFD/NDFD_temp', 40)],
-    tileSize: 256,
-    maxzoom: 12,
-    opacity: 0.7,
-    attribution: 'Forecast temperature: NWS National Digital Forecast Database',
-    kind: 'forecast',
-  },
   'imagery:smoke': {
     tiles: [NOAA_IMAGE_SERVER('air_quality/ndgd_smoke_sfc_1hr_avg_time')],
     tilesNow: (now) => [NOAA_IMAGE_SERVER('air_quality/ndgd_smoke_sfc_1hr_avg_time', hourStartMs(now))],
