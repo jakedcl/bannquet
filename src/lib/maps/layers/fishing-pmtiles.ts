@@ -255,9 +255,9 @@ function interactiveLayerIds(): string[] {
 }
 
 function applyPointKindFilter(map: MlMap, enabled: ReadonlySet<MapLegendGroupId> | undefined): void {
-  const kinds = (enabled ? fishingVisiblePointKinds(enabled) : [...FISHING_GIS_POINT_KINDS]).filter((kind) =>
-    PMTILES_GIS_POINT_KINDS.includes(kind),
-  );
+  const kinds = (
+    enabled == null ? [] : fishingVisiblePointKinds(enabled)
+  ).filter((kind) => PMTILES_GIS_POINT_KINDS.includes(kind));
   const filter = (
     kinds.length === PMTILES_GIS_POINT_KINDS.length
       ? pointKindFilter(PMTILES_GIS_POINT_KINDS)
@@ -429,7 +429,7 @@ export function syncFishingPmtilesLayer(
     hooks.origin = options?.origin ?? '';
     hooks.legendEnabled = options?.legendEnabled;
     hooks.onLegendCounts = options?.onLegendCounts;
-    if (options?.legendEnabled) {
+    if (options?.legendEnabled !== undefined) {
       applyFishingLegendVisibility(map, options.legendEnabled);
       applyPointKindFilter(map, options.legendEnabled);
       setFishingStaticWaterStationPoints(map, options.legendEnabled);

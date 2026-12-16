@@ -12,6 +12,7 @@ import {
   FISHING_POINT_MIN_ZOOM,
 } from '@/lib/maps/layers/fishing-meta';
 import type { FishingLegendRowId } from '@/lib/maps/layers/fishing-meta';
+import { isFishingEntryEnabled } from '@/lib/maps/layers/fishing-legend-controls';
 import {
   fishingStaticWaterStationFeatures,
   FISHING_STATIC_STATION_GIS_KINDS,
@@ -38,6 +39,20 @@ const ROW_BY_KIND: Record<StaticStationKind, FishingLegendRowId> = {
   harbor_met: 'conditions',
   harbor_water_level: 'conditions',
 };
+
+const CATALOG_ENTRY_BY_KIND: Record<StaticStationKind, string> = {
+  tide_station: 'tide_station',
+  harbor_met: 'harbor_met',
+  harbor_water_level: 'harbor_water_level',
+};
+
+export function fishingStaticStationKindVisible(
+  enabled: ReadonlySet<MapLegendGroupId> | undefined,
+  kind: StaticStationKind,
+): boolean {
+  if (enabled == null) return false;
+  return isFishingEntryEnabled(enabled, CATALOG_ENTRY_BY_KIND[kind]);
+}
 
 const STATIC_LAYER_BY_KIND: Record<StaticStationKind, { layer: string; hit: string }> = {
   tide_station: { layer: FISHING_STATIC_TIDE_LAYER, hit: FISHING_STATIC_TIDE_HIT_LAYER },
@@ -112,8 +127,7 @@ export function setFishingStaticWaterStationPoints(
 
   for (const kind of FISHING_STATIC_STATION_GIS_KINDS as StaticStationKind[]) {
     const ids = STATIC_LAYER_BY_KIND[kind];
-    const row = ROW_BY_KIND[kind];
-    const visible = enabled == null || enabled.has(row);
+    const visible = fishingStaticStationKindVisible(enabled, kind);
     for (const lid of [ids.layer, ids.hit]) {
       if (map.getLayer(lid)) {
         map.setLayoutProperty(lid, 'visibility', visible ? 'visible' : 'none');
@@ -129,7 +143,7 @@ export function ensureFishingStaticWaterStationLayers(map: MlMap, before: string
   for (const kind of FISHING_STATIC_STATION_GIS_KINDS as StaticStationKind[]) {
     addStaticKindLayers(map, kind, before);
   }
-  setFishingStaticWaterStationPoints(map, undefined);
+  setFishingStaticWaterStationPoints(map, new Set());
 }
 
 export function removeFishingStaticWaterStationLayers(map: MlMap): void {

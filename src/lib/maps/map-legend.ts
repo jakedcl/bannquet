@@ -194,6 +194,28 @@ function resolveStorage(storage?: StorageLike): StorageLike | null {
  * when storage is unavailable, throws, is empty (`null`), or contains invalid JSON.
  * An explicitly saved empty array (`[]`) is preserved as an empty set.
  */
+/**
+ * Read persisted legend ids without substituting defaults.
+ * `null` when the key is missing or the value is not a string array.
+ */
+export function readMapLegendStoredIds(mapId: string, storage?: StorageLike): string[] | null {
+  try {
+    const store = resolveStorage(storage);
+    if (!store) return null;
+    const raw = store.getItem(mapLegendStorageKey(mapId));
+    if (raw === null) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const ids: string[] = [];
+    for (const item of parsed) {
+      if (typeof item === 'string') ids.push(item);
+    }
+    return ids;
+  } catch {
+    return null;
+  }
+}
+
 export function loadMapLegendCheckedIds(
   mapId: string,
   defaultChecked: ReadonlySet<string> | readonly string[],

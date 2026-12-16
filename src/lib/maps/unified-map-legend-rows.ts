@@ -254,7 +254,7 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     label: 'Ocean',
     detail: 'Ocean fishing areas · Artificial reef',
     hint: 'Artificial reef has no published count',
-    memberIds: fishingRowMembers('ocean'),
+    memberIds: ['ocean_fishing_area', 'artificial_reef'],
     selectionKind: 'checkbox',
     iconRowId: 'ocean',
     swatch: fishingRowSwatch('ocean'),

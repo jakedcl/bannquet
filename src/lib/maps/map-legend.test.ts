@@ -7,6 +7,7 @@ import {
   flattenMapLegendRows,
   groupMapLegendRows,
   loadMapLegendCheckedIds,
+  readMapLegendStoredIds,
   mapLegendStorageKey,
   resolveMapLegendCheckedIds,
   saveMapLegendCheckedIds,
@@ -185,6 +186,13 @@ test('localStorage persistence saves, loads, isolates per map, and clears', () =
     [...loadMapLegendCheckedIds('fishing', ['river'], undefined, storage)],
     ['river'],
   );
+});
+
+test('readMapLegendStoredIds returns null when missing and [] when explicitly empty', () => {
+  const storage = makeMemoryStorage();
+  assert.equal(readMapLegendStoredIds('map', storage), null);
+  saveMapLegendCheckedIds('map', [], storage);
+  assert.deepEqual(readMapLegendStoredIds('map', storage), []);
 });
 
 test('loadMapLegendCheckedIds preserves explicitly empty array and filters stale IDs', () => {
