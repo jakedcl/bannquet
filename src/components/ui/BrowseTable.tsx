@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 
 export type BrowseFacet<T> = {
   id: string;
@@ -24,6 +25,7 @@ export function BrowseTable<T>({
   collapsed = false,
   hideEmptyColumns = false,
   initialPicked,
+  onRowClick,
 }: {
   rows: T[];
   columns: DataColumn<T>[];
@@ -39,6 +41,7 @@ export function BrowseTable<T>({
   hideEmptyColumns?: boolean;
   /** Filters already chosen when the table opens, by facet id (for a page that is a list pre-filtered, with a link to all of it). */
   initialPicked?: Record<string, string>;
+  onRowClick?: (row: T) => void;
 }) {
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<Record<string, string>>(initialPicked ?? {});
@@ -72,25 +75,36 @@ export function BrowseTable<T>({
     [columns, shown, hideEmptyColumns],
   );
 
+  const filtered = query.trim() || Object.values(picked).some((value) => value !== 'all');
+  const emptyMessage = filtered ? 'Nothing matches.' : empty;
+
   return (
-    <div className="space-y-3">
-      <SearchBar value={query} onChange={setQuery} placeholder={placeholder} />
-      {groups.map((group) => (
-        <FilterPills
-          key={group.facet.id}
-          label={group.facet.label}
-          value={picked[group.facet.id] ?? 'all'}
-          options={[{ id: 'all', label: 'All' }, ...group.options]}
-          onChange={(id) => setPicked((current) => ({ ...current, [group.facet.id]: id }))}
-        />
-      ))}
+    <div className="table-stack">
+      <TableToolbar
+        shown={shown.length}
+        total={rows.length}
+        search={
+          <SearchBar value={query} onChange={setQuery} placeholder={placeholder} />
+        }
+      >
+        {groups.map((group) => (
+          <FilterPills
+            key={group.facet.id}
+            label={group.facet.label}
+            value={picked[group.facet.id] ?? 'all'}
+            options={[{ id: 'all', label: 'All' }, ...group.options]}
+            onChange={(id) => setPicked((current) => ({ ...current, [group.facet.id]: id }))}
+          />
+        ))}
+      </TableToolbar>
       <DataTable
         rows={shown}
         columns={shownColumns}
         rowKey={rowKey}
-        empty={query.trim() || Object.values(picked).some((value) => value !== 'all') ? 'Nothing matches.' : empty}
+        empty={emptyMessage}
         defaultSort={defaultSort}
         collapsed={collapsed}
+        onRowClick={onRowClick}
       />
     </div>
   );

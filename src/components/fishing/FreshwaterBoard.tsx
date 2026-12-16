@@ -63,7 +63,7 @@ export function FreshwaterBoard({
     : layout === 'River'
       ? [
         nameColumn('River', true),
-        { id: 'flow', header: 'Flow (cfs)', align: 'right', sortValue: (row) => row.flowSort, cell: (row) => reading(row.flowState, row.flow) },
+        { id: 'flow', header: 'Flow (cfs)', align: 'right', numeric: true, sortValue: (row) => row.flowSort, cell: (row) => reading(row.flowState, row.flow) },
         { id: 'temp', header: 'Water', sortValue: (row) => row.temp, cell: (row) => reading(row.tempState, row.temp) },
         { id: 'verdict', header: 'Flow vs typical', sortValue: (row) => row.verdict, cell: (row) => line(row.verdict) },
       ]
@@ -71,7 +71,7 @@ export function FreshwaterBoard({
         ? [
           nameColumn('Water', true),
           { id: 'county', header: 'County', sortValue: (row) => row.county, cell: (row) => line(row.county) },
-          { id: 'acres', header: 'Acres', align: 'right', sortValue: (row) => row.acres, cell: (row) => line(row.acres) },
+          { id: 'acres', header: 'Acres', align: 'right', numeric: true, sortValue: (row) => row.acres, cell: (row) => line(row.acres) },
           { id: 'species', header: 'Species', sortValue: (row) => row.species, cell: (row) => line(row.species) },
           { id: 'launch', header: 'Launch', sortValue: (row) => row.launch, cell: (row) => line(row.launch) },
           { id: 'note', header: 'Comments', sortValue: (row) => row.note, cell: (row) => line(row.note) },
@@ -82,7 +82,7 @@ export function FreshwaterBoard({
           { id: 'town', header: 'Town', sortValue: (row) => row.town, cell: (row) => line(row.town) },
           { id: 'when', header: 'When', sortValue: (row) => row.when, cell: (row) => line(row.when) },
           { id: 'species', header: 'Species', sortValue: (row) => row.species, cell: (row) => line(row.species) },
-          { id: 'number', header: 'Number', align: 'right', sortValue: (row) => row.numberSort, cell: (row) => row.number || DASH },
+          { id: 'number', header: 'Number', align: 'right', numeric: true, sortValue: (row) => row.numberSort, cell: (row) => row.number || DASH },
         ];
 
   const more = serverFiltered && total != null && total > shown.length;
@@ -95,12 +95,6 @@ export function FreshwaterBoard({
           Open fishing map
         </Link>
       </p>
-
-      {serverFiltered && total != null ? (
-        <p className="text-sm">
-          {total.toLocaleString()} {total === 1 ? 'water matches' : 'waters match'} this filter.
-        </p>
-      ) : null}
 
       {layout === 'River' ? (
         <p className="text-caption text-ink-2">

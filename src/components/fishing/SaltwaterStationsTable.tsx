@@ -6,6 +6,7 @@ import { chipClass } from '@/components/hub/Button';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import {
   instrumentKind,
   instrumentTag,
@@ -106,25 +107,32 @@ export function SaltwaterStationsTable({ total, withGauge }: { total: number; wi
           {failed ? <p className="text-sm font-bold">Tide stations did not load. Refresh to try again.</p> : null}
           {!stations && !failed ? <p className="text-sm">Loading tide stations…</p> : null}
           {stations ? (
-            <>
-              <SearchBar value={query} onChange={setQuery} placeholder="Station name, state, or NOAA ID" />
-              <FilterPills
-                label="State"
-                value={state}
-                options={[{ id: 'all', label: 'All' }, ...states.map((item) => ({ id: item, label: item }))]}
-                onChange={setState}
-              />
-              <FilterPills
-                label="Instruments"
-                value={kind}
-                options={[
-                  { id: 'all', label: 'All types' },
-                  { id: 'prediction_only', label: 'Prediction only' },
-                  { id: 'live_gauge', label: 'Live gauge' },
-                  { id: 'live_sensors', label: 'Live sensors' },
-                ]}
-                onChange={setKind}
-              />
+            <div className="table-stack">
+              <TableToolbar
+                shown={shown.length}
+                total={rows.length}
+                search={
+                  <SearchBar value={query} onChange={setQuery} placeholder="Station name, state, or NOAA ID" />
+                }
+              >
+                <FilterPills
+                  label="State"
+                  value={state}
+                  options={[{ id: 'all', label: 'All' }, ...states.map((item) => ({ id: item, label: item }))]}
+                  onChange={setState}
+                />
+                <FilterPills
+                  label="Instruments"
+                  value={kind}
+                  options={[
+                    { id: 'all', label: 'All types' },
+                    { id: 'prediction_only', label: 'Prediction only' },
+                    { id: 'live_gauge', label: 'Live gauge' },
+                    { id: 'live_sensors', label: 'Live sensors' },
+                  ]}
+                  onChange={setKind}
+                />
+              </TableToolbar>
               <DataTable
                 rows={shown}
                 columns={columns}
@@ -133,7 +141,7 @@ export function SaltwaterStationsTable({ total, withGauge }: { total: number; wi
                 defaultSort={{ id: 'name', dir: 'asc' }}
                 collapsed
               />
-            </>
+            </div>
           ) : null}
         </div>
       ) : null}

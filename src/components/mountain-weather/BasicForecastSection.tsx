@@ -292,33 +292,34 @@ function SeriesRow({
 
 function HourlyTable({ periods }: { periods: NonNullable<BaselineForecast['hourlyForecast']> }) {
   return (
-      <div className="well overflow-x-auto">
-        <table className="min-w-full text-caption">
-          <thead className="bg-surface-gray">
-            <tr className="text-left text-tag uppercase tracking-label">
-              <th className="px-2 py-1">Time</th>
-              <th className="px-2 py-1">Temp</th>
-              <th className="px-2 py-1">Wind</th>
-              <th className="px-2 py-1">Gust</th>
-              <th className="px-2 py-1">Precip</th>
-              <th className="px-2 py-1">Weather</th>
-              <th className="px-2 py-1">Forecast</th>
+      <div className="data-table-card">
+        <div className="data-table-scroll">
+        <table className="data-table text-caption">
+          <thead>
+            <tr>
+              <th scope="col"><span className="data-table-sort pointer-events-none">Time</span></th>
+              <th scope="col"><span className="data-table-sort pointer-events-none">Temp</span></th>
+              <th scope="col"><span className="data-table-sort pointer-events-none">Wind</span></th>
+              <th scope="col"><span className="data-table-sort pointer-events-none">Gust</span></th>
+              <th scope="col"><span className="data-table-sort pointer-events-none">Precip</span></th>
+              <th scope="col"><span className="data-table-sort pointer-events-none">Weather</span></th>
+              <th scope="col"><span className="data-table-sort pointer-events-none">Forecast</span></th>
             </tr>
           </thead>
           <tbody>
             {periods.map((p) => (
-              <tr key={p.startTime} className="border-t border-hairline">
-                <td className="whitespace-nowrap px-2 py-1 font-bold">{formatEt(p.startTime)}</td>
-                <td className="px-2 py-1 tabular-nums">{p.temperature}°</td>
-                <td className="px-2 py-1">
+              <tr key={p.startTime}>
+                <td className="whitespace-nowrap font-bold">{formatEt(p.startTime)}</td>
+                <td className="data-table-num">{p.temperature}°</td>
+                <td>
                   {[p.windDirection, p.windSpeed].filter(Boolean).join(' ') || '—'}
                 </td>
-                <td className="px-2 py-1">{p.windGust ?? '—'}</td>
-                <td className="px-2 py-1 tabular-nums">
+                <td>{p.windGust ?? '—'}</td>
+                <td className="data-table-num">
                   {p.precipChance !== null && p.precipChance !== undefined ? `${p.precipChance}%` : '—'}
                 </td>
-                <td className="px-2 py-1">{p.gridWeather ?? '—'}</td>
-                <td className="px-2 py-1">
+                <td>{p.gridWeather ?? '—'}</td>
+                <td>
                   <span className="flex items-center gap-1.5">
                     <ConditionIcon text={p.shortForecast} isDaytime={p.isDaytime} className="h-5 w-5 text-brand" />
                     {p.shortForecast ?? '—'}
@@ -328,6 +329,7 @@ function HourlyTable({ periods }: { periods: NonNullable<BaselineForecast['hourl
             ))}
           </tbody>
         </table>
+        </div>
       </div>
   );
 }

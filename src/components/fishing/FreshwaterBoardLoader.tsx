@@ -158,6 +158,7 @@ export function FreshwaterBoardLoader({
       {meta.parkingError ? <p className="mb-3 text-sm font-bold">{meta.parkingError}</p> : null}
       {meta.parkingTruncated ? <p className="mb-3 text-sm font-bold">The parking list hit the request limit, so it may be incomplete.</p> : null}
       {error && rows.length > 0 ? <p className="mb-3 text-sm font-bold">{error}</p> : null}
+      <div className="table-stack">
       <FreshwaterFilterBar
         tab={tab}
         layout={meta.layout}
@@ -168,6 +169,8 @@ export function FreshwaterBoardLoader({
         onQueryChange={setQuery}
         onKindChange={setKind}
         onSortChange={setSortToggle}
+        resultShown={rows.length}
+        resultTotal={total}
       />
       <FreshwaterBoard
         rows={rows}
@@ -180,6 +183,7 @@ export function FreshwaterBoardLoader({
         onLoadMore={rows.length < total ? loadMore : undefined}
         loadingMore={loadingMore}
       />
+      </div>
       {meta.stockingTruncated ? <p className="mt-3 text-sm font-bold">The stocking list hit the request limit.</p> : null}
       <Outbound links={outbound} />
     </Card>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { PeakCheck } from '@/components/peaks/PeakCheck';
 
@@ -82,6 +83,7 @@ export function PeaksTable({
       header: 'Elevation',
       shortHeader: 'Elev',
       align: 'right',
+      numeric: true,
       sortValue: (row) => row.elevationFt,
       cell: (row) => (
         <>
@@ -95,6 +97,7 @@ export function PeaksTable({
       header: 'Hiked by',
       shortHeader: 'Crew',
       align: 'right',
+      numeric: true,
       hint: 'Approved members who have logged this peak at least once.',
       sortValue: (row) => row.hikedBy,
       cell: (row) => formatHikedBy(row.hikedBy),
@@ -113,32 +116,41 @@ export function PeaksTable({
       : []),
   ];
 
+  const filtered = query.trim() || state !== 'all' || been !== 'all';
+
   return (
-    <div className="space-y-3">
-      <SearchBar value={query} onChange={setQuery} placeholder="Peak name" />
-      <FilterPills
-        label="State"
-        value={state}
-        onChange={setState}
-        options={[{ id: 'all', label: 'All' }, ...states.map((code) => ({ id: code, label: code }))]}
-      />
-      {signedIn ? (
+    <div className="table-stack">
+      <TableToolbar
+        shown={shown.length}
+        total={rows.length}
+        search={
+          <SearchBar value={query} onChange={setQuery} placeholder="Peak name" />
+        }
+      >
         <FilterPills
-          label="Mine"
-          value={been}
-          onChange={setBeen}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'yes', label: 'Been' },
-            { id: 'no', label: 'Not yet' },
-          ]}
+          label="State"
+          value={state}
+          onChange={setState}
+          options={[{ id: 'all', label: 'All' }, ...states.map((code) => ({ id: code, label: code }))]}
         />
-      ) : null}
+        {signedIn ? (
+          <FilterPills
+            label="Mine"
+            value={been}
+            onChange={setBeen}
+            options={[
+              { id: 'all', label: 'All' },
+              { id: 'yes', label: 'Been' },
+              { id: 'no', label: 'Not yet' },
+            ]}
+          />
+        ) : null}
+      </TableToolbar>
       <DataTable
         rows={shown}
         columns={columns}
         rowKey={(row) => row.slug}
-        empty={rows.length === 0 ? 'No peaks yet.' : 'No peaks match.'}
+        empty={rows.length === 0 ? 'No peaks yet.' : filtered ? 'Nothing matches.' : 'No peaks match.'}
         defaultSort={{ id: 'name', dir: 'asc' }}
       />
     </div>
