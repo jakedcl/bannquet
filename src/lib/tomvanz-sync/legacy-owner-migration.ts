@@ -58,7 +58,7 @@ export const JAKE_TRACK_DEDUP_EXTERNAL_IDS = [
 ] as const;
 
 export type MigrationPlanLine =
-  | { kind: 'photo_reassign'; externalId: string; targetUser: '@jkiddf' | '@jakedcl'; photoId: string | null }
+  | { kind: 'photo_reassign'; externalId: string; targetUser: '@giaconajo' | '@jakedcl'; photoId: string | null }
   | {
       kind: 'track_dedup';
       externalId: string;
@@ -164,7 +164,7 @@ export async function buildLegacyOwnerMigrationPlan(): Promise<MigrationPlanLine
     lines.push({
       kind: 'photo_reassign',
       externalId,
-      targetUser: '@jkiddf',
+      targetUser: '@giaconajo',
       photoId: photo?.id ?? null,
     });
   }
@@ -306,7 +306,7 @@ export async function runLegacyOwnerMigration(apply: boolean): Promise<Migration
   for (const line of plan) {
     if (line.kind === 'photo_reassign') {
       if (!line.photoId) continue;
-      const target = line.targetUser === '@jkiddf' ? johnId : jakeId;
+      const target = line.targetUser === '@giaconajo' ? johnId : jakeId;
       await reassignPhoto(line.photoId, target);
     } else if (line.kind === 'track_dedup') {
       if (!line.tomTrackId) continue;
