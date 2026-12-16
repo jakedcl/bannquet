@@ -213,7 +213,7 @@ function SectionDropdown({
 }
 
 /**
- * Header section dropdowns. Desktop (md and up) shows all four sections (Mountains, Fishing, Map, Community);
+ * Header section dropdowns. Desktop (md and up) shows all three sections (Conditions, Map, Community);
  * below md only the section the page belongs to is shown.
  */
 export function HeaderSectionNav({ account }: { account: NavAccount }) {
