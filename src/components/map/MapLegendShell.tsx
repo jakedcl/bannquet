@@ -145,13 +145,13 @@ export function LegendControl({
       aria-label={ariaLabel}
       disabled={loading}
       onClick={onSelect}
-      className={`flex min-h-8 w-full items-center gap-2 rounded-control px-1.5 py-0 text-left transition-colors squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+      className={`flex min-h-8 w-full items-start gap-2 rounded-control px-1.5 py-0.5 text-left transition-colors squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
         indent ? 'pl-6' : ''
       } ${loading ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}
     >
       <span
         aria-hidden
-        className={`flex h-4 w-4 shrink-0 items-center justify-center border-2 ${mark} ${
+        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border-2 ${mark} ${
           checked ? 'border-brand bg-brand text-on-dark' : 'border-bevel-dark bg-surface text-transparent'
         }`}
       >

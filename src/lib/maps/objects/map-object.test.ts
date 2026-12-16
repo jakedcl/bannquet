@@ -50,5 +50,5 @@ test('legend groups carry counts and respect filters', () => {
   assert.equal(pins?.count, 1);
   assert.equal(communityLegendId(objects[0]!), 'photos');
   const offPhotos = toggleCommunityLegendFilter(emptyFilters, 'photos');
-  assert.deepEqual(offPhotos.kinds, ['photo']);
+  assert.deepEqual(offPhotos.kinds, ['route', 'pin']);
 });

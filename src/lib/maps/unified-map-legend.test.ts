@@ -10,8 +10,12 @@ import {
   defaultUnifiedCheckedIds,
   deriveMapStatesFromUnifiedChecked,
   toggleUnifiedLegendRow,
+  unifiedDynamicCommunityLegendIds,
   unifiedLegendRowSelectionKind,
 } from '@/lib/maps/unified-map-legend';
+import { visibleItems, exploreData } from '@/lib/maps/map-explore';
+import type { MapFeatureCollection } from '@/lib/posts';
+import { ACTIVITIES } from '@/lib/activities';
 import {
   migrateUnifiedLegendCheckedIds,
   unifiedRouteActivityId,
@@ -141,6 +145,52 @@ describe('unified map legend', () => {
     const { backcountryEnabled } = deriveMapStatesFromUnifiedChecked(new Set(['trails']), []);
     assert.ok(backcountryEnabled.has('trails'));
     assert.ok(backcountryEnabled.has('group:trails'));
+  });
+
+  test('community Photos and Routes toggles do not cross-affect each other', () => {
+    const dynamic = unifiedDynamicCommunityLegendIds([]);
+    let checked = new Set(dynamic);
+    checked = toggleUnifiedLegendRow(checked, 'photos');
+    assert.equal(checked.has('photos'), false);
+    assert.ok(ACTIVITIES.every((activity) => checked.has(unifiedRouteActivityId(activity))));
+
+    checked = toggleUnifiedLegendRow(checked, 'routes');
+    assert.equal(checked.has('photos'), false);
+    assert.ok(ACTIVITIES.every((activity) => !checked.has(unifiedRouteActivityId(activity))));
+
+    const { communityFilters: bothOff } = deriveMapStatesFromUnifiedChecked(checked, []);
+    assert.equal(bothOff.excludeAll, true);
+
+    const points: MapFeatureCollection = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [-74, 44] },
+          properties: { kind: 'photo', title: 'P', href: '/photos/p1', who: 'A' },
+        },
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [-74.1, 44.1] },
+          properties: {
+            kind: 'route',
+            title: 'R',
+            href: '/routes/r1',
+            who: 'A',
+            activity: 'hike',
+            trackId: 'r1',
+          },
+        },
+      ],
+    };
+    const data = exploreData(points, { type: 'FeatureCollection', features: [] });
+    assert.equal(visibleItems(data, bothOff).length, 0);
+
+    checked = toggleUnifiedLegendRow(checked, 'routes');
+    const { communityFilters: routesOn } = deriveMapStatesFromUnifiedChecked(checked, []);
+    assert.deepEqual(routesOn.kinds, ['route']);
+    assert.equal(visibleItems(data, routesOn).length, 1);
+    assert.equal(visibleItems(data, routesOn)[0]?.kind, 'route');
   });
 
   test('turning camping off removes site kinds from enabled set', () => {

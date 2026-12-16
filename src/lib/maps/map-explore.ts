@@ -149,6 +149,8 @@ export type ExploreFilters = {
   activities: import('@/lib/activities').Activity[];
   pinKinds: string[];
   query: string;
+  /** Unified map: no community legend rows checked — hide crew content (empty `kinds` means show all). */
+  excludeAll?: boolean;
 };
 
 export const emptyFilters: ExploreFilters = { kinds: [], groups: [], activities: [], pinKinds: [], query: '' };
@@ -203,6 +205,7 @@ function activityGroup(activity: string | null): MapGroup | null {
 
 /** Whether the pills let this item onto the map. */
 export function passesPills(item: MapItem, state: ExploreFilters): boolean {
+  if (state.excludeAll) return false;
   if (state.kinds.length > 0 && !state.kinds.includes(item.kind)) return false;
   if (item.kind === 'route' && (state.activities?.length ?? 0) > 0) {
     if (!item.activity || !isActivity(item.activity) || !state.activities.includes(item.activity)) return false;

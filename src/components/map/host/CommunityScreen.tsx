@@ -14,6 +14,7 @@ import {
   COMMUNITY_MAP_LEGEND_ID,
   communityCheckedIds,
   communityExploreFiltersFromCheckedIds,
+  communityPinChips,
   resolveCommunityLegendFilters,
 } from '@/lib/maps/community-map-legend';
 import { legendValidIdsForMap, readMapLayersOverride } from '@/lib/maps/map-layers-url';
@@ -106,6 +107,10 @@ export function CommunityScreen({
   const options = useMemo(() => filterOptions(data), [data]);
   const results = useMemo(() => resultList(data, filters), [data, filters]);
   const communityLegendRows = useMemo(() => buildCommunityMapLegendRows(data.objects, pills), [data.objects, pills]);
+  const pinKindLabelsOnMap = useMemo(
+    () => communityPinChips(data.objects, pills).map((chip) => chip.label),
+    [data.objects, pills],
+  );
   const [legendStorageReady, setLegendStorageReady] = useState(false);
 
   const communityRowIds = useMemo(
@@ -399,7 +404,7 @@ export function CommunityScreen({
           onOpenChange={setLegendOpen}
           onToggle={(id) => {
             setPills((current) => {
-              const next = toggleCommunityLegendFilter({ ...current, query: '' }, id);
+              const next = toggleCommunityLegendFilter({ ...current, query: '' }, id, pinKindLabelsOnMap);
               const on = buildCommunityMapLegendRows(data.objects, next).find((row) => row.id === id)?.checked;
               if (on !== undefined) trackMapLayerToggle(COMMUNITY_MAP_LEGEND_ID, id, on);
               return next;

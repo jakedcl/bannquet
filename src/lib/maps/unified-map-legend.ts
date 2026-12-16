@@ -116,6 +116,15 @@ function unifiedCommunityExploreFilters(
     if (pinKinds.length > 0) kinds.push('pin');
   }
 
+  const anyCommunity =
+    checked.has('photos')
+    || activities.length > 0
+    || checked.has('pins')
+    || pinKinds.length > 0;
+  if (!anyCommunity) {
+    return { ...emptyFilters, excludeAll: true };
+  }
+
   return {
     kinds,
     groups: [],
