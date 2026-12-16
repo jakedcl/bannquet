@@ -79,6 +79,22 @@ test('webcam, snow sensor and place popups say what they are and credit their so
   assert.equal(place.kindLabel, 'Mountain');
 });
 
+test('mountain forecast popup does not duplicate Open and Forecast links', () => {
+  const href = '/weather/new-york/adirondack-high-peaks/mount-marcy';
+  const model = weatherPopupModel({
+    type: 'weather-place',
+    name: 'Mount Marcy',
+    href,
+    detail: null,
+    source: 'places',
+    lat: 44.112_778,
+    lng: -73.923_889,
+  });
+  const hrefs = model.links.map((link) => link.href);
+  assert.equal(hrefs.filter((h) => h === href).length, 1);
+  assert.ok(!model.links.some((link) => link.label.startsWith('Forecast ·')));
+});
+
 test('avalanche zone popups name the center and keep the layer marker out of the text', () => {
   const model = weatherPopupModel({
     ...base, type: 'weather-avalanche', name: 'Presidential Range', href: '/weather/snow/avalanche', detail: 'avalanche', source: 'MWAC',

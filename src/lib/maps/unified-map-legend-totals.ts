@@ -1,4 +1,5 @@
 import { ACTIVITIES, isActivity } from '@/lib/activities';
+import { challengePeakMapCount } from '@/lib/maps/challenge-peaks-geojson';
 import { communityPinChips } from '@/lib/maps/community-map-legend';
 import { backcountryCountsUrl, backcountryPmtilesBaseUrl } from '@/lib/maps/backcountry-tiles-config';
 import { backcountryLegendCountsFromLoad } from '@/lib/maps/layers/backcountry-legend-controls';
@@ -136,9 +137,12 @@ export function communityLegendTotalCounts(objects: MapObject[]): Record<string,
     if (count > 0) out[id] = count;
   }
 
+  let pinTotal = 0;
   for (const chip of communityPinChips(objects, emptyFilters)) {
     out[chip.id] = chip.count;
+    pinTotal += chip.count;
   }
+  if (pinTotal > 0) out.pins = pinTotal;
   return out;
 }
 
@@ -153,7 +157,7 @@ export async function loadUnifiedLegendTotalCounts(input: {
     loadFishingLegendTotals(input.placeCounts).catch(() => ({})),
   ]);
   return {
-    backcountry,
+    backcountry: { ...backcountry, challenge_peaks: challengePeakMapCount() },
     fishing,
     weather: weatherLegendTotalCounts(input.weatherObjects),
     community: communityLegendTotalCounts(input.communityObjects),

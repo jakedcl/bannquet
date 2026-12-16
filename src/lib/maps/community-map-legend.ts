@@ -1,5 +1,4 @@
 import { MAP_GROUPS, type MapGroup } from '@/lib/activities';
-import { NEUTRAL_PIN_COLOR } from '@/lib/maps/map';
 import { PIN_DOT_FILL } from '@/lib/maps/map-pin-dot';
 import {
   communityLegendId,
@@ -19,6 +18,9 @@ import { PIN_KIND_LABELS, PIN_KINDS } from '@/lib/pin-kinds';
 
 export const COMMUNITY_MAP_LEGEND_ID = 'community';
 
+/** Crew-uploaded pins on `/map` (distinct from route colours and official POI pins). */
+export const COMMUNITY_MEMBER_PIN_COLOR = '#6b5040';
+
 export function communityMapLegendSwatch(id: MapLegendGroupId): MapLegendSwatch {
   if (id === 'photos') {
     return { kind: 'dot', color: '#1a1a1a', ring: true };
@@ -34,7 +36,11 @@ export function communityMapLegendSwatch(id: MapLegendGroupId): MapLegendSwatch 
     };
   }
   if (id === 'pins' || id.startsWith('pin:')) {
-    return { kind: 'dot', color: id === 'pins' ? NEUTRAL_PIN_COLOR : PIN_DOT_FILL };
+    return {
+      kind: 'dot',
+      color: id === 'pins' ? COMMUNITY_MEMBER_PIN_COLOR : PIN_DOT_FILL,
+      ring: id === 'pins',
+    };
   }
   return { kind: 'dot', color: PIN_DOT_FILL };
 }

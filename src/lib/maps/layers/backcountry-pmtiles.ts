@@ -30,6 +30,12 @@ import {
 } from './backcountry-legend-controls';
 import { backcountryPopupModel } from './backcountry-popup';
 import {
+  challengePeaksInteractiveLayerIds,
+  ensureChallengePeaksLayers,
+  removeChallengePeaksLayers,
+  syncChallengePeaksVisibility,
+} from './challenge-peaks-layer';
+import {
   BACKCOUNTRY_AT_TRAIL_LAYER,
   BACKCOUNTRY_BOUNDARY_LAYER,
   BACKCOUNTRY_KIND_PAINT,
@@ -204,6 +210,8 @@ function ensurePmtilesLayers(map: MlMap, pmtilesFileUrl: string): void {
       before,
     );
   }
+
+  ensureChallengePeaksLayers(map);
 }
 
 function interactiveLayerIds(): string[] {
@@ -213,6 +221,7 @@ function interactiveLayerIds(): string[] {
     BACKCOUNTRY_BOUNDARY_LAYER,
     BACKCOUNTRY_POINTS_LAYER,
     BACKCOUNTRY_POINTS_HIT_LAYER,
+    ...challengePeaksInteractiveLayerIds(),
   ];
 }
 
@@ -303,6 +312,7 @@ function removePmtilesLayers(map: MlMap): void {
     if (map.getLayer(id)) map.removeLayer(id);
   }
   if (map.getSource(PMTILES_SOURCE)) map.removeSource(PMTILES_SOURCE);
+  removeChallengePeaksLayers(map);
 }
 
 async function loadLegendCounts(
@@ -351,6 +361,7 @@ export function syncBackcountryPmtilesLayer(
     if (options?.legendEnabled) {
       hooks.enabled = options.legendEnabled;
       applyBackcountryLegendVisibility(map, options.legendEnabled);
+      syncChallengePeaksVisibility(map, options.legendEnabled);
       applySiteKindFilter(map, options.legendEnabled);
     }
     if (!hooks.countsLoaded) {

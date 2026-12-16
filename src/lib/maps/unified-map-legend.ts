@@ -108,7 +108,7 @@ function unifiedCommunityExploreFilters(
 
   let pinKinds: string[] = [];
   if (checked.has('pins')) {
-    if (chips.length > 0) kinds.push('pin');
+    kinds.push('pin');
   } else {
     pinKinds = chips.filter((chip) => checked.has(chip.id)).map((chip) => chip.id.slice('pin:'.length));
     if (pinKinds.length > 0) kinds.push('pin');
@@ -134,7 +134,7 @@ function unifiedCommunityExploreFilters(
 
 /** Legend row ids that depend on what is on the map (routes, pins, photos). */
 export function unifiedDynamicCommunityLegendIds(objects: MapObject[]): string[] {
-  const ids = ['photos'];
+  const ids = ['photos', 'pins'];
   for (const activity of ACTIVITIES) ids.push(unifiedRouteActivityId(activity));
   for (const chip of communityPinChips(objects, emptyFilters)) ids.push(chip.id);
   return ids;
@@ -336,6 +336,9 @@ export function defaultUnifiedCheckedIds(dynamicCommunityIds: Iterable<string> =
   }
   ids.delete('avalanche');
   if (ids.has('parking')) ids.add('fishing_parking');
+  ids.add('photos');
+  ids.add('pins');
+  for (const activity of ACTIVITIES) ids.add(unifiedRouteActivityId(activity));
   return ids;
 }
 

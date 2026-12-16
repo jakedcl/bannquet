@@ -8,6 +8,14 @@
     "group": "trails"
   },
   {
+    "id": "challenge_peaks",
+    "label": "Challenge peaks",
+    "checked": false,
+    "more": false,
+    "count": 1000,
+    "group": "trails"
+  },
+  {
     "id": "public_land",
     "label": "Open public land",
     "checked": true,

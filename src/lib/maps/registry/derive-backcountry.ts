@@ -5,6 +5,7 @@ import type { BackcountryKind } from '@/lib/backcountry/types';
 export type BackcountryLegendEntryId =
   | Exclude<BackcountryKind, 'trail' | 'at_trail'>
   | 'trails'
+  | 'challenge_peaks'
   | 'public_land'
   | 'park_boundary';
 

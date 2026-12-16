@@ -19,7 +19,8 @@ function away(distanceM: number): string {
  */
 export function relatedLinks(options: RelatedLinkOptions): PopupLink[] {
   const { lat, lng, self, alsoOn = [], exclude = [], radiusM = DERIVED_CROSS_LINK_MAX_M } = options;
-  const shown = new Set(exclude);
+  const skipDerived = new Set(exclude);
+  const shown = new Set<string>();
   const links: PopupLink[] = [];
   const add = (link: PopupLink) => {
     if (shown.has(link.href)) return;
@@ -30,12 +31,12 @@ export function relatedLinks(options: RelatedLinkOptions): PopupLink[] {
   if (self) add({ kind: 'page', label: self.label, href: self.href });
 
   const place = derivedNearestWeatherPlace(lat, lng, radiusM);
-  if (place) {
+  if (place && !skipDerived.has(place.href)) {
     add({ kind: 'mountain', label: `Forecast · ${place.name}`, href: place.href, note: away(place.distanceM) });
   }
 
   const peak = derivedNearestPeak(lat, lng, radiusM);
-  if (peak) {
+  if (peak && !skipDerived.has(peak.href)) {
     add({ kind: 'peak', label: `Peak · ${peak.name}`, href: peak.href, note: away(peak.distanceM) });
   }
 

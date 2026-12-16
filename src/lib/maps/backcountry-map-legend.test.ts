@@ -47,8 +47,9 @@ test('backcountryMapLegendSwatch maps line and dot styles', () => {
 test('defaultBackcountryMapLegendRows honors default groups', () => {
   const rows = defaultBackcountryMapLegendRows();
   const trails = rows.filter((row) => row.group === 'trails');
-  assert.equal(trails.length, 1);
-  assert.ok(trails.every((row) => !row.checked));
+  assert.equal(trails.length, 2);
+  assert.equal(trails.find((row) => row.id === 'trails')?.checked, false);
+  assert.equal(trails.find((row) => row.id === 'challenge_peaks')?.checked, false);
   const land = rows.find((row) => row.id === 'public_land');
   assert.ok(land?.checked);
 });
@@ -91,7 +92,7 @@ test('every old legend row id is covered by a current row, and the two trail row
   const legacyTargets = new Set(Object.values(BACKCOUNTRY_LEGACY_LEGEND_IDS));
   for (const id of legacyTargets) assert.ok(rowIds.has(id), `${id} must be a legend row`);
   assert.ok(rowIds.has('park_boundary'));
-  assert.equal(rows.length, 11);
+  assert.equal(rows.length, 12);
 });
 
 test('migrate drops removed row ids such as other_member_pins', () => {

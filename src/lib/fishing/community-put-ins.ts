@@ -39,7 +39,7 @@ async function selectCommunityPutIns(): Promise<CommunityPutIn[]> {
       order by ph.sort_order, ph.created_at
       limit 1
     ) cover on true
-    where p.point is not null and p.kind = 'put_in'::pin_kind
+    where p.point is not null and p.kind = 'put_in'::pin_kind and p.source is not null
   `);
   const rows = (result as { rows?: Record<string, unknown>[] }).rows ?? [];
   return rows.flatMap((row) => {
@@ -60,6 +60,6 @@ async function selectCommunityPutIns(): Promise<CommunityPutIn[]> {
 
 export const loadCommunityPutIns = unstable_cache(
   selectCommunityPutIns,
-  ['fishing-community-put-ins-v1'],
+  ['fishing-community-put-ins-v2'],
   { tags: [MAP_TAG], revalidate: 3600 },
 );

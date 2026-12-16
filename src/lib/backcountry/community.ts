@@ -53,7 +53,7 @@ async function selectCommunityBackcountryFeatures(): Promise<BackcountryLoadResu
       order by ph.sort_order, ph.created_at
       limit 1
     ) cover on true
-    where p.point is not null
+    where p.point is not null and p.source is not null
   `);
 
   for (const row of (rows as { rows?: Record<string, unknown>[] }).rows ?? []) {
@@ -92,6 +92,6 @@ async function selectCommunityBackcountryFeatures(): Promise<BackcountryLoadResu
 /** Every member backcountry pin (not viewport-scoped); bumps with MAP_TAG on pin writes. */
 export const loadCommunityBackcountry = unstable_cache(
   selectCommunityBackcountryFeatures,
-  ['backcountry-community-v1'],
+  ['backcountry-community-v2'],
   { tags: [MAP_TAG], revalidate: 3600 },
 );

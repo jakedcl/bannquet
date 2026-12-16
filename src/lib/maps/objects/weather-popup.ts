@@ -120,11 +120,14 @@ function parseDetail(type: string, detail: string | null): Parsed {
  */
 export function weatherPopupModel(input: WeatherPopupInput): MapPopupModel {
   const own = input.href && input.href !== '#' ? input.href : null;
+  const skipForecastCrossLink =
+    own != null && (input.type === 'weather-place' || input.type === 'weather-forecast');
   const links = relatedLinks({
     lat: input.lat,
     lng: input.lng,
     self: own ? { label: `Open ${input.name}`, href: own } : undefined,
     alsoOn: input.type === 'weather-station' || input.type === 'weather-webcam' ? ['community'] : [],
+    exclude: skipForecastCrossLink ? [own] : [],
   });
   const stationKind = input.stationKind ?? (input.type === 'weather-station' ? input.detail : null);
   const readingType =

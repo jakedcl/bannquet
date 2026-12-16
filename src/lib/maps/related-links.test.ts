@@ -11,10 +11,11 @@ test('a point on a mountain links to that mountain and the peak on the list', ()
   assert.ok(links.some((l) => l.kind === 'peak'));
 });
 
-test('its own page comes first and is never listed twice', () => {
+test('its own page comes first and exclude only skips matching derived links', () => {
   const self = { label: 'Open station', href: '/weather/stations/x' };
   const links = relatedLinks({ ...MARCY, self, exclude: [self.href] });
-  assert.equal(links.filter((l) => l.href === self.href).length, 0);
+  assert.equal(links[0].href, self.href);
+  assert.equal(links.filter((l) => l.href === self.href).length, 1);
   const withSelf = relatedLinks({ ...MARCY, self });
   assert.equal(withSelf[0].href, self.href);
 });

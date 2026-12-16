@@ -2,6 +2,7 @@ import { MAP_ZOOM } from '@/lib/maps/map-zoom';
 import type { MapLayerRegistryEntry } from '@/lib/maps/registry/types';
 
 const TRAIL_COLOR = '#2d5a27';
+const CHALLENGE_PEAK_COLOR = '#1b6b42';
 const SHELTER_COLOR = '#6b4a2e';
 const HUT_COLOR = '#7a5838';
 const CAMPSITE_COLOR = '#c45c26';
@@ -68,6 +69,15 @@ export const BACKCOUNTRY_REGISTRY_ENTRIES: MapLayerRegistryEntry[] = [
     dashed: true,
     countField: 'trails',
     paintKey: 'trail',
+  }),
+  bc('challenge_peaks', 'Challenge peaks', 1, {
+    defaultOn: true,
+    more: false,
+    uiGroup: 'trails',
+    variant: 'dot',
+    color: CHALLENGE_PEAK_COLOR,
+    countField: 'challenge_peaks',
+    paintKey: 'challenge_peak',
   }),
   bc('public_land', 'Open public land', 1, {
     defaultOn: true,

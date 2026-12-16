@@ -60,6 +60,7 @@ describe('unified map legend', () => {
     assert.equal(hike.label, 'Hike');
     assert.deepEqual(hike.rows.map((r) => r.label), [
       'Trails',
+      'Peaks',
       'Trailheads',
       'Camping',
       'Parking',
@@ -96,11 +97,13 @@ describe('unified map legend', () => {
     assert.ok(conditions);
     assert.ok(overlays);
     assert.deepEqual(conditions.rows.map((r) => r.label), [
-      'Places',
+      'Mountain forecasts',
       'Weather stations',
       'Cameras',
       'Snow & avalanche',
     ]);
+    const forecasts = conditions.rows.find((row) => row.id === 'places');
+    assert.equal(forecasts?.detail, '72 summits · 18 base towns');
     assert.deepEqual(overlays.rows.map((r) => r.label), [
       'Radar',
       'Weather alerts',
@@ -207,19 +210,29 @@ describe('unified map legend', () => {
     assert.ok(backcountryEnabled.has('group:trails'));
   });
 
+  test('default unified legend includes Pins with Photos and Routes', () => {
+    const defaults = defaultUnifiedCheckedIds();
+    assert.ok(defaults.has('pins'));
+    assert.ok(defaults.has('photos'));
+    assert.ok(defaults.has('challenge_peaks'));
+    assert.ok(ACTIVITIES.every((activity) => defaults.has(unifiedRouteActivityId(activity))));
+  });
+
   test('community Photos and Routes toggles do not cross-affect each other', () => {
     const dynamic = unifiedDynamicCommunityLegendIds([]);
     let checked = new Set(dynamic);
     checked = toggleUnifiedLegendRow(checked, 'photos');
     assert.equal(checked.has('photos'), false);
+    assert.ok(checked.has('pins'));
     assert.ok(ACTIVITIES.every((activity) => checked.has(unifiedRouteActivityId(activity))));
 
     checked = toggleUnifiedLegendRow(checked, 'routes');
     assert.equal(checked.has('photos'), false);
     assert.ok(ACTIVITIES.every((activity) => !checked.has(unifiedRouteActivityId(activity))));
 
-    const { communityFilters: bothOff } = deriveMapStatesFromUnifiedChecked(checked, []);
-    assert.equal(bothOff.excludeAll, true);
+    const { communityFilters: routesPhotosOff } = deriveMapStatesFromUnifiedChecked(checked, []);
+    assert.notEqual(routesPhotosOff.excludeAll, true);
+    assert.deepEqual(routesPhotosOff.kinds, ['pin']);
 
     const points: MapFeatureCollection = {
       type: 'FeatureCollection',
@@ -244,7 +257,11 @@ describe('unified map legend', () => {
       ],
     };
     const data = exploreData(points, { type: 'FeatureCollection', features: [] });
-    assert.equal(visibleItems(data, bothOff).length, 0);
+    assert.equal(visibleItems(data, routesPhotosOff).length, 0);
+
+    checked = toggleUnifiedLegendRow(checked, 'pins');
+    const { communityFilters: allOff } = deriveMapStatesFromUnifiedChecked(checked, []);
+    assert.equal(allOff.excludeAll, true);
 
     checked = toggleUnifiedLegendRow(checked, 'routes');
     const { communityFilters: routesOn } = deriveMapStatesFromUnifiedChecked(checked, []);

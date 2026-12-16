@@ -130,6 +130,11 @@ function buildRow(
     if ((photos ?? 0) === 0) return null;
   }
 
+  if (spec.id === 'pins') {
+    const pins = unifiedCollapsedRowCount(spec, totals);
+    if ((pins ?? 0) === 0) return null;
+  }
+
   if (spec.id === UNIFIED_ROUTES_ROW_ID) {
     const routes = unifiedCollapsedRowCount(spec, totals);
     if ((routes ?? 0) === 0) return null;
@@ -138,7 +143,9 @@ function buildRow(
   const swatch =
     spec.id === 'photos'
       ? communityMapLegendSwatch('photos')
-      : spec.swatch ?? { kind: 'dot', color: '#444' };
+      : spec.id === 'pins'
+        ? communityMapLegendSwatch('pins')
+        : spec.swatch ?? { kind: 'dot', color: '#444' };
 
   const count = unifiedCollapsedRowCount(spec, totals, input.fishingRowTotals);
   const loading = spec.memberIds.some((id) => input.weatherLoading.has(id as MapLegendGroupId));

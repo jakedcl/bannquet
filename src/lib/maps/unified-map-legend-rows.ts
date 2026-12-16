@@ -37,6 +37,7 @@ export const UNIFIED_LEGEND_TOPIC_LABELS: Record<(typeof MAP_LAYER_GROUPS)[numbe
 /** Display order within each `/map` legend topic (ids match collapsed row specs). */
 export const UNIFIED_HIKE_ROW_ORDER = [
   'trails',
+  'challenge_peaks',
   'trailhead',
   UNIFIED_CAMPING_ROW_ID,
   'parking',
@@ -67,7 +68,7 @@ export const UNIFIED_WEATHER_OVERLAY_ROW_ORDER = [
   'imagery:smoke',
 ] as const;
 
-export const UNIFIED_COMMUNITY_ROW_ORDER = ['photos', UNIFIED_ROUTES_ROW_ID] as const;
+export const UNIFIED_COMMUNITY_ROW_ORDER = ['photos', 'pins', UNIFIED_ROUTES_ROW_ID] as const;
 
 const SATELLITE_MEMBER_BG: readonly WeatherBackgroundId[] = ['imagery:goes-color', 'imagery:goes-ir'];
 
@@ -115,6 +116,17 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     selectionKind: 'checkbox',
     iconRowId: 'trails',
     swatch: backcountryEntrySwatch('trails'),
+  },
+  {
+    id: 'challenge_peaks',
+    topic: 'Backcountry',
+    label: 'Peaks',
+    detail: '148 challenge peaks · ADK 46 · Catskills · NH 48',
+    memberIds: ['challenge_peaks'],
+    selectionKind: 'checkbox',
+    iconRowId: 'challenge_peaks',
+    swatch: backcountryEntrySwatch('challenge_peaks'),
+    countIds: ['challenge_peaks'],
   },
   {
     id: 'trailhead',
@@ -279,8 +291,8 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
   {
     id: 'places',
     topic: 'Weather',
-    label: 'Places',
-    detail: 'Forecast at any point uses these same 90 spots',
+    label: 'Mountain forecasts',
+    detail: '72 summits · 18 base towns',
     memberIds: ['places', 'forecast'],
     selectionKind: 'checkbox',
     iconRowId: 'places',
@@ -391,6 +403,15 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     memberIds: ['photos'],
     selectionKind: 'checkbox',
     iconRowId: 'photos',
+  },
+  {
+    id: 'pins',
+    topic: 'Community',
+    label: 'Pins',
+    detail: 'Member-added spots',
+    memberIds: ['pins'],
+    selectionKind: 'checkbox',
+    iconRowId: 'pins',
   },
   {
     id: UNIFIED_ROUTES_ROW_ID,
