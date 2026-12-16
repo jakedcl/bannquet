@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { shouldShowGridForecastChip, stackPopupForecastAt, withPopupAt } from './popup-grid-forecast-chip';
+import {
+  popupAnchorLngLat,
+  shouldShowGridForecastChip,
+  stackPopupForecastAt,
+  withPopupAt,
+} from './popup-grid-forecast-chip';
 
 test('forecast point pins skip the corner chip', () => {
   const model = {
@@ -22,6 +27,18 @@ test('stations show the chip when coordinates are present', () => {
     at: { lat: 44.1, lng: -73.9 },
   };
   assert.equal(shouldShowGridForecastChip(model), true);
+});
+
+test('popupAnchorLngLat prefers the picked feature coordinates', () => {
+  const fallback = { lat: 44, lng: -73 };
+  assert.deepEqual(
+    popupAnchorLngLat({ title: 'Trailhead', kindLabel: 'Trailhead', links: [], at: { lat: 42.5, lng: -72.1 } }, fallback),
+    { lat: 42.5, lng: -72.1 },
+  );
+  assert.deepEqual(
+    popupAnchorLngLat({ title: 'Area', kindLabel: 'Zone', links: [] }, fallback),
+    fallback,
+  );
 });
 
 test('stack chip uses the first model with coordinates', () => {
