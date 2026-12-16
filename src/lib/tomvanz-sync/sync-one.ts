@@ -6,7 +6,8 @@ import { removePhotoFiles } from '@/lib/blobs';
 import { bumpMapCache } from '@/lib/posts';
 import { pickAdoptCandidate, type AdoptCandidate } from './adopt';
 import { uploadTomvanzPhoto } from './blobs';
-import { TOMVANZ_EXTERNAL_SOURCE, TOMVANZ_OWNER_ID } from './constants';
+import { TOMVANZ_EXTERNAL_SOURCE } from './constants';
+import { buildDronePilotMaps, resolvePhotoOwnerId, resolveTrackOwnerId } from './owner';
 import { isSyncExcluded } from './exclusions';
 import {
   elevGainFromGpxXml,
@@ -20,7 +21,13 @@ import {
   trackLineWkt,
 } from './map';
 import { sanityRevIsNewer } from './rev';
-import { fetchSanityPhoto, fetchSanityTrack, type SanityPhoto, type SanityTrack } from './sanity';
+import {
+  fetchSanityPhoto,
+  fetchSanityTrack,
+  fetchSiteSettingsDrones,
+  type SanityPhoto,
+  type SanityTrack,
+} from './sanity';
 
 type QueryRows = { rows?: Record<string, unknown>[] };
 
@@ -116,7 +123,7 @@ async function deleteSyncedRow(row: SyncedRow, dryRun: boolean): Promise<void> {
   bumpMapCache();
 }
 
-async function loadTrackAdoptCandidates(): Promise<AdoptCandidate[]> {
+async function loadTrackAdoptCandidates(ownerId: string): Promise<AdoptCandidate[]> {
   const result = await getDb().execute(sql`
     select
       t.id::text as id,
@@ -126,7 +133,7 @@ async function loadTrackAdoptCandidates(): Promise<AdoptCandidate[]> {
       ST_Y(ST_StartPoint(t.line::geometry)) as lat,
       ST_X(ST_StartPoint(t.line::geometry)) as lng
     from tracks t
-    where t.user_id = ${TOMVANZ_OWNER_ID}
+    where t.user_id = ${ownerId}
   `);
   return asRows(result).flatMap((row) => {
     const lat = num(row.lat);
@@ -145,11 +152,53 @@ async function loadTrackAdoptCandidates(): Promise<AdoptCandidate[]> {
   });
 }
 
+async function refreshPhotoRouteLinks(photoId: string, userIdChanged: boolean): Promise<void> {
+  if (userIdChanged) {
+    await getDb().execute(sql`delete from photo_routes where photo_id = ${photoId}::uuid`);
+  }
+  const { autoLinkPhoto } = await import('@/lib/photo-route-links');
+  await autoLinkPhoto(photoId);
+}
+
+async function refreshTrackRouteLinks(trackId: string, userIdChanged: boolean): Promise<void> {
+  if (userIdChanged) {
+    await getDb().execute(sql`delete from photo_routes where track_id = ${trackId}::uuid`);
+  }
+  const { autoLinkTrack } = await import('@/lib/photo-route-links');
+  await autoLinkTrack(trackId);
+}
+
+async function resolvePhotoUserId(doc: SanityPhoto): Promise<string> {
+  const drones = await fetchSiteSettingsDrones();
+  const maps = buildDronePilotMaps(drones);
+  const bodySerial = doc.exif?.BodySerialNumber;
+  let bodySerialNumber: string | null = null;
+  if (typeof bodySerial === 'string') bodySerialNumber = bodySerial;
+  return resolvePhotoOwnerId(
+    {
+      bodySerialNumber,
+      cameraModel: doc.cameraModel,
+      flight: doc.flight,
+    },
+    maps,
+  );
+}
+
+async function syncedRowUserId(id: string, table: 'photos' | 'tracks'): Promise<string | null> {
+  const result = await getDb().execute(
+    table === 'photos'
+      ? sql`select user_id from photos where id = ${id}::uuid`
+      : sql`select user_id from tracks where id = ${id}::uuid`,
+  );
+  return text(asRows(result)[0]?.user_id);
+}
+
 async function syncPhoto(doc: SanityPhoto, dryRun: boolean, force: boolean): Promise<SyncOneResult> {
   const assetRef = doc.image?.asset?._ref;
   const parsed = parseSanityImageRef(assetRef ?? null);
   if (!parsed) return { outcome: 'failed', detail: 'Photo has no image asset.' };
 
+  const ownerId = await resolvePhotoUserId(doc);
   const existing = await findSyncedRow(doc._id);
   if (existing && !force && !sanityRevIsNewer(existing.externalRev, doc._updatedAt)) {
     return { outcome: 'skipped' };
@@ -170,8 +219,11 @@ async function syncPhoto(doc: SanityPhoto, dryRun: boolean, force: boolean): Pro
 
   const db = getDb();
   if (existing) {
+    const previousUserId = await syncedRowUserId(existing.id, 'photos');
+    const userIdChanged = previousUserId !== ownerId;
     await db.execute(sql`
       update photos set
+        user_id = ${ownerId},
         blob_url = ${urls.blobUrl},
         thumb_url = ${urls.thumbUrl},
         width = ${urls.width},
@@ -186,8 +238,7 @@ async function syncPhoto(doc: SanityPhoto, dryRun: boolean, force: boolean): Pro
       where id = ${existing.id}::uuid
     `);
     bumpMapCache();
-    const { autoLinkPhoto } = await import('@/lib/photo-route-links');
-    await autoLinkPhoto(existing.id);
+    await refreshPhotoRouteLinks(existing.id, userIdChanged);
     return { outcome: 'updated' };
   }
 
@@ -196,7 +247,7 @@ async function syncPhoto(doc: SanityPhoto, dryRun: boolean, force: boolean): Pro
       user_id, blob_url, thumb_url, width, height, taken_at, point, point_source,
       caption, alt, pin_id, external_source, external_id, external_rev
     ) values (
-      ${TOMVANZ_OWNER_ID},
+      ${ownerId},
       ${urls.blobUrl},
       ${urls.thumbUrl},
       ${urls.width},
@@ -215,10 +266,7 @@ async function syncPhoto(doc: SanityPhoto, dryRun: boolean, force: boolean): Pro
   `);
   const newPhotoId = text(asRows(created)[0]?.id);
   if (hasPoint) bumpMapCache();
-  if (newPhotoId) {
-    const { autoLinkPhoto } = await import('@/lib/photo-route-links');
-    await autoLinkPhoto(newPhotoId);
-  }
+  if (newPhotoId) await refreshPhotoRouteLinks(newPhotoId, false);
   return { outcome: 'created' };
 }
 
@@ -258,18 +306,19 @@ async function syncTrack(doc: SanityTrack, dryRun: boolean, force: boolean): Pro
     }
   }
 
+  const ownerId = resolveTrackOwnerId();
   const existing = await findSyncedRow(doc._id);
   if (existing && !force && !sanityRevIsNewer(existing.externalRev, doc._updatedAt)) {
     return { outcome: 'skipped' };
   }
 
   const start = points[0]!;
-  const adoptCandidates = await loadTrackAdoptCandidates();
+  const adoptCandidates = await loadTrackAdoptCandidates(ownerId);
   const adopt = pickAdoptCandidate(adoptCandidates, {
     lat: start.lat,
     lng: start.lng,
     distanceM,
-    ownerId: TOMVANZ_OWNER_ID,
+    ownerId,
   });
 
   if (adopt && !existing) {
@@ -292,8 +341,7 @@ async function syncTrack(doc: SanityTrack, dryRun: boolean, force: boolean): Pro
       where id = ${adopt.id}::uuid
     `);
     bumpMapCache();
-    const { autoLinkTrack } = await import('@/lib/photo-route-links');
-    await autoLinkTrack(adopt.id);
+    await refreshTrackRouteLinks(adopt.id, false);
     return { outcome: 'adopted', detail: adopt.id };
   }
 
@@ -301,8 +349,11 @@ async function syncTrack(doc: SanityTrack, dryRun: boolean, force: boolean): Pro
 
   const db = getDb();
   if (existing) {
+    const previousUserId = await syncedRowUserId(existing.id, 'tracks');
+    const userIdChanged = previousUserId !== ownerId;
     await db.execute(sql`
       update tracks set
+        user_id = ${ownerId},
         name = ${title},
         title = ${title},
         activity = ${activity}::activity,
@@ -317,8 +368,7 @@ async function syncTrack(doc: SanityTrack, dryRun: boolean, force: boolean): Pro
       where id = ${existing.id}::uuid
     `);
     bumpMapCache();
-    const { autoLinkTrack } = await import('@/lib/photo-route-links');
-    await autoLinkTrack(existing.id);
+    await refreshTrackRouteLinks(existing.id, userIdChanged);
     return { outcome: 'updated' };
   }
 
@@ -327,7 +377,7 @@ async function syncTrack(doc: SanityTrack, dryRun: boolean, force: boolean): Pro
       user_id, source, name, title, activity, line, distance_m, elev_gain_m, moving_s,
       started_at, ended_at, hide_ends, external_source, external_id, external_rev
     ) values (
-      ${TOMVANZ_OWNER_ID},
+      ${ownerId},
       'gpx',
       ${title},
       ${title},
@@ -347,10 +397,7 @@ async function syncTrack(doc: SanityTrack, dryRun: boolean, force: boolean): Pro
   `);
   bumpMapCache();
   const trackId = text(asRows(created)[0]?.id);
-  if (trackId) {
-    const { autoLinkTrack } = await import('@/lib/photo-route-links');
-    await autoLinkTrack(trackId);
-  }
+  if (trackId) await refreshTrackRouteLinks(trackId, false);
   return { outcome: 'created' };
 }
 
