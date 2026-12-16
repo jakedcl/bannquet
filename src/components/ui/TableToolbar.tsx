@@ -1,0 +1,49 @@
+'use client';
+
+import type { ReactNode } from 'react';
+
+export function formatTableCount(shown: number, total?: number): string {
+  if (total != null && total !== shown) {
+    return `${shown.toLocaleString('en-US')} of ${total.toLocaleString('en-US')}`;
+  }
+  if (shown === 0) return 'No results';
+  if (shown === 1) return '1 result';
+  return `${shown.toLocaleString('en-US')} results`;
+}
+
+/** Search, filters, and a result count on one cohesive toolbar. */
+export function TableToolbar({
+  search,
+  children,
+  shown,
+  total,
+  countLabel,
+  className = '',
+}: {
+  search: ReactNode;
+  /** Filter pill rows or extra controls below the primary row. */
+  children?: ReactNode;
+  shown?: number;
+  total?: number;
+  countLabel?: (shown: number, total?: number) => string;
+  className?: string;
+}) {
+  const count =
+    shown != null
+      ? (countLabel ?? formatTableCount)(shown, total)
+      : null;
+
+  return (
+    <div className={`table-toolbar ${className}`.trim()}>
+      <div className="table-toolbar-row">
+        <div className="table-toolbar-search">{search}</div>
+        {count ? (
+          <p className="table-toolbar-count" aria-live="polite">
+            {count}
+          </p>
+        ) : null}
+      </div>
+      {children ? <div className="table-toolbar-filters">{children}</div> : null}
+    </div>
+  );
+}

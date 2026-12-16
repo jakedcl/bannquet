@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-16 (top nav **Conditions** merges Mountains and Fishing: three header sections, nine-row Conditions dropdown, `/weather` hub copy and freshwater/saltwater rows).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-16 (top nav **Conditions** merges Mountains and Fishing: three header sections, nine-row Conditions dropdown, `/weather` hub copy and freshwater/saltwater rows; sitewide searchable table UI with `TableToolbar` and `data-table` styles).
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).

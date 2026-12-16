@@ -329,11 +329,7 @@ test('headerSectionFor maps pathnames to header sections', () => {
 
 test('headerDropdownLinks come from the menu lists and the maps registry', () => {
   const labels = (h: string) => headerDropdownLinks(h).map((l) => l.label);
-  assert.deepEqual(labels('/map'), ['Hike', 'Fish', 'Weather', 'Community']);
-  assert.deepEqual(
-    headerDropdownLinks('/map').map((l) => l.href),
-    ['/map?preset=hike', '/map?preset=fish', '/map?preset=weather', '/map?preset=community'],
-  );
+  assert.deepEqual(labels('/map'), []);
   assert.deepEqual(labels('/weather'), CONDITIONS_DROPDOWN_LINKS.map((l) => l.label));
   assert.ok(labels('/community').includes('Posts'));
   for (const href of ['/weather', '/map', '/community']) {
@@ -348,8 +344,8 @@ test('headerActiveHref marks the most specific subpage', () => {
   assert.equal(headerActiveHref('/weather/stations/KMWN', '', weather), '/weather/stations');
   assert.equal(headerActiveHref('/weather/snow/avalanche', '', weather), '/weather/snow');
   assert.equal(headerActiveHref('/weather', '', weather), null);
-  assert.equal(headerActiveHref('/map', '?preset=weather', headerDropdownLinks('/map')), '/map?preset=weather');
-  assert.equal(headerActiveHref('/map', '', headerDropdownLinks('/map')), null);
+  assert.equal(headerActiveHref('/map', '?preset=weather', headerDropdownLinks('/map')), null);
+  assert.equal(headerActiveHref('/map/weather', '', headerDropdownLinks('/map')), null);
   assert.equal(headerActiveHref('/user/someone', '', headerDropdownLinks('/community')), '/members');
   assert.equal(headerActiveHref('/fishing/freshwater', '', weather), '/fishing/freshwater');
 });

@@ -7,7 +7,7 @@ import {
   type MountainStateCode,
 } from '@/lib/mountain-weather/places';
 import { mountainStateSlug, mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { MAP_HUB_HREF, MAP_MENU_LINKS, MAP_PRESET_LINKS, MAP_TYPES } from '@/lib/maps/map-types';
+import { MAP_HUB_HREF, MAP_MENU_LINKS } from '@/lib/maps/map-types';
 import { REGION_OPTIONS } from '@/lib/regions';
 
 export type NavLink = {
@@ -667,12 +667,13 @@ export function matchSection(pathname: string, search: string, account: NavAccou
 /**
  * Pages listed in a header section's dropdown. Same lists as the hamburger
  * accordion (`menuAccordionLinks`), minus the section home (the header label
- * already links there). Maps lists the four maps from the registry. Empty
- * means the section is a plain link.
+ * already links there). **Map** is a plain header link (pick a map on `/map`);
+ * the hamburger menu still lists the four maps. Empty means the section is a
+ * plain link.
  */
 export function headerDropdownLinks(sectionHref: string): NavLink[] {
   if (sectionHref === MAP_HUB_HREF) {
-    return MAP_PRESET_LINKS.map((preset) => ({ href: preset.href, label: preset.label }));
+    return [];
   }
   const section = MENU_SECTIONS.find((row) => row.href === sectionHref);
   if (!section) return [];

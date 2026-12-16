@@ -7,14 +7,18 @@ export function FilterPills({
   value,
   options,
   onChange,
+  showLabel = true,
 }: {
   label: string;
   value: string;
   options: Array<{ id: string; label: string }>;
   onChange: (id: string) => void;
+  /** When true, shows a small caps label before the pills (default). */
+  showLabel?: boolean;
 }) {
   return (
-    <div className="flex gap-2 max-md:flex-nowrap max-md:gap-1 max-md:overflow-x-auto md:flex-wrap" role="group" aria-label={label}>
+    <div className="filter-pills-row" role="group" aria-label={label}>
+      {showLabel ? <span className="filter-pills-label">{label}</span> : null}
       {options.map((option) => {
         const on = option.id === value;
         return (
@@ -23,7 +27,7 @@ export function FilterPills({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(option.id)}
-            className={chipClass(on, 'min-h-10')}
+            className={chipClass(on, 'min-h-10 shrink-0')}
           >
             {option.label}
           </button>
