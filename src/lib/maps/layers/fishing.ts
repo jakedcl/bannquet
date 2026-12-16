@@ -40,6 +40,7 @@ import {
   fishingGisPopupModel,
   fishingCommunityPutInPopupModel,
   fishingParkingPopupModel,
+  enrichFishingLiveStationProperties,
   fishingPlacePopupModel,
   safeFishingPopupModel,
 } from './fishing-popup';
@@ -417,36 +418,6 @@ function allFishingClickLayerIds(): string[] {
   ];
 }
 
-async function enrichLiveStationProperties(
-  properties: Record<string, string>,
-  origin: string,
-  lng: number,
-  lat: number,
-): Promise<Record<string, string>> {
-  const kind = properties.kind;
-  if (!kind || !FISHING_LIVE_STATION_KINDS.has(kind) || (properties.detail ?? '').trim()) return properties;
-  const objectId = (properties.objectId ?? '').trim();
-  if (!objectId) return properties;
-  try {
-    const url = new URL(`${origin}/api/fishing/station-popup`);
-    url.searchParams.set('kind', kind);
-    url.searchParams.set('objectId', objectId);
-    url.searchParams.set('lon', String(lng));
-    url.searchParams.set('lat', String(lat));
-    if (properties.name) url.searchParams.set('name', properties.name);
-    const response = await fetch(url);
-    if (!response.ok) return properties;
-    const body = (await response.json()) as { detail?: string; sourceNote?: string };
-    return {
-      ...properties,
-      ...(body.detail != null ? { detail: body.detail } : {}),
-      ...(body.sourceNote != null ? { sourceNote: body.sourceNote } : {}),
-    };
-  } catch {
-    return properties;
-  }
-}
-
 async function fetchGisViewport(map: MlMap, origin: string): Promise<void> {
   if (fishingPmtilesEnabled()) return;
   const state = hooks.get(map);
@@ -548,6 +519,7 @@ export function addFishingMapLayer(
     onRiverSite?: (site: string) => void
     onLegendCounts?: (counts: Record<string, number>) => void
     legendEnabled?: ReadonlySet<MapLegendGroupId>
+    delegatePopupClicks?: boolean
   },
 ): void {
   const before = overlayBeforeId(map);
@@ -560,6 +532,7 @@ export function addFishingMapLayer(
     syncFishingPmtilesLayer(map, true, {
       origin: options.origin,
       legendEnabled: options.legendEnabled,
+      delegatePopupClicks: options.delegatePopupClicks,
       onLegendCounts: (tileRowCounts) => {
         const placeCounts = {
           river: options.places.filter((row) => row.kind === 'River').length,
@@ -662,7 +635,7 @@ export function addFishingMapLayer(
       }
       const point = popupPoint(event);
       const props = (top.feature.properties ?? {}) as Record<string, string>;
-      const enriched = await enrichLiveStationProperties(
+      const enriched = await enrichFishingLiveStationProperties(
         props,
         options.origin,
         point.lng,
@@ -686,6 +659,39 @@ export function addFishingMapLayer(
   const onParking = onMapFeatureClick;
   const onCommunityPutIn = onMapFeatureClick;
   const onGis = onMapFeatureClick;
+
+  const putIns = options.putIns ?? [];
+  const placeCounts = {
+    river: options.places.filter((row) => row.kind === 'River').length,
+    lake: options.places.filter((row) => row.kind === 'Lake').length,
+    stocking: options.places.filter((row) => row.kind === 'Stocking').length,
+    parking: options.parking?.length ?? 0,
+    putIns: putIns.length,
+  };
+
+  const hookState = {
+    closePopup,
+    river,
+    place,
+    parking: onParking,
+    communityPutIn: onCommunityPutIn,
+    gis: onGis,
+    abort: null as AbortController | null,
+    timer: null as ReturnType<typeof setTimeout> | null,
+    parkingAreas: options.parking ?? [],
+    putIns,
+    lastGood: new Map(),
+    onLegendCounts: options.onLegendCounts,
+    placeCounts,
+    legendEnabled: options.legendEnabled,
+    lastBody: null as FishingGisLoadResult | null,
+    origin: options.origin,
+  };
+
+  if (options.delegatePopupClicks) {
+    hooks.set(map, hookState);
+    return;
+  }
 
   map.on('click', layerId('River'), river);
   for (const kind of ['Lake', 'Stocking'] as const) {
@@ -719,32 +725,7 @@ export function addFishingMapLayer(
     }
   }
 
-  const putIns = options.putIns ?? [];
-  const placeCounts = {
-    river: options.places.filter((row) => row.kind === 'River').length,
-    lake: options.places.filter((row) => row.kind === 'Lake').length,
-    stocking: options.places.filter((row) => row.kind === 'Stocking').length,
-    parking: options.parking?.length ?? 0,
-    putIns: putIns.length,
-  };
-  hooks.set(map, {
-    closePopup,
-    river,
-    place,
-    parking: onParking,
-    communityPutIn: onCommunityPutIn,
-    gis: onGis,
-    abort: null,
-    timer: null,
-    parkingAreas: options.parking ?? [],
-    putIns,
-    lastGood: new Map(),
-    onLegendCounts: options.onLegendCounts,
-    placeCounts,
-    legendEnabled: options.legendEnabled,
-    lastBody: null,
-    origin: options.origin,
-  });
+  hooks.set(map, hookState);
   options.onLegendCounts?.(
     fishingLegendCountsForEnabled(
       options.legendEnabled ?? defaultFishingLegendEnabled(),
@@ -796,6 +777,7 @@ export function syncFishingMapLayer(
     onRiverSite?: (site: string) => void
     onLegendCounts?: (counts: Record<string, number>) => void
     legendEnabled?: ReadonlySet<MapLegendGroupId>
+    delegatePopupClicks?: boolean
   },
 ): void {
   const m = map as MapWithFish;

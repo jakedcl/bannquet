@@ -84,7 +84,7 @@ function polygonCollection(objects: MapObject[], enabled: ReadonlySet<MapLegendG
   return { type: 'FeatureCollection', features };
 }
 
-export function mountWeatherLayers(map: MlMap): () => void {
+export function mountWeatherLayers(map: MlMap, options: { delegatePopupClicks?: boolean } = {}): () => void {
   const before = exploreMemberOverlayBeforeId(map);
   const addLayer = (layer: Parameters<MlMap['addLayer']>[0]) => map.addLayer(layer, before);
   let popup: Popup | null = null;
@@ -171,79 +171,81 @@ export function mountWeatherLayers(map: MlMap): () => void {
       lng,
     });
   };
-  on('click', 'wm-point-hit', (event) => {
-    const hits = map
-      .queryRenderedFeatures(event.point, { layers: pointLayers.filter((id) => Boolean(map.getLayer(id))) })
-      .map((feature) => ({ layerId: feature.layer?.id ?? 'wm-point-hit', feature }));
-    if (hits.length === 0) return;
-    const [lng, lat] =
-      hits[0]!.feature.geometry?.type === 'Point'
-        ? [(hits[0]!.feature.geometry as GeoJSON.Point).coordinates[0]!, (hits[0]!.feature.geometry as GeoJSON.Point).coordinates[1]!]
-        : [event.lngLat.lng, event.lngLat.lat];
-    popup?.remove();
-    popup = openMapPopupFromHits(
-      map,
-      { lng, lat },
-      hits,
-      buildWeatherPointPopup,
-      { close: () => { popup?.remove(); popup = null; } },
-    );
-  });
-
-  // Shaded areas open the same popup card. A pin on top of an area wins, so one tap opens one popup.
-  const areaClick = (layer: string, build: (props: Record<string, string | null>, at: { lng: number; lat: number }) => MapPopupModel) => {
-    on('click', layer, (event) => {
-      const feature = event.features?.[0];
-      if (!feature) return;
-      if (map.queryRenderedFeatures(event.point, { layers: pointLayers }).length > 0) return;
-      const at = { lng: event.lngLat.lng, lat: event.lngLat.lat };
-      showModel(at, build((feature.properties ?? {}) as Record<string, string | null>, at));
+  if (!options.delegatePopupClicks) {
+    on('click', 'wm-point-hit', (event) => {
+      const hits = map
+        .queryRenderedFeatures(event.point, { layers: pointLayers.filter((id) => Boolean(map.getLayer(id))) })
+        .map((feature) => ({ layerId: feature.layer?.id ?? 'wm-point-hit', feature }));
+      if (hits.length === 0) return;
+      const [lng, lat] =
+        hits[0]!.feature.geometry?.type === 'Point'
+          ? [(hits[0]!.feature.geometry as GeoJSON.Point).coordinates[0]!, (hits[0]!.feature.geometry as GeoJSON.Point).coordinates[1]!]
+          : [event.lngLat.lng, event.lngLat.lat];
+      popup?.remove();
+      popup = openMapPopupFromHits(
+        map,
+        { lng, lat },
+        hits,
+        buildWeatherPointPopup,
+        { close: () => { popup?.remove(); popup = null; } },
+      );
     });
-  };
-  areaClick('wm-avalanche-fill', (props, at) =>
-    weatherPopupModel({
-      type: 'weather-avalanche',
-      name: props.name ?? 'Avalanche zone',
-      href: props.href ?? null,
-      detail: null,
-      source: props.source ?? null,
-      ...at,
-    }),
-  );
-  areaClick('wm-alerts-fill', (props, at) =>
-    weatherAlertPopupModel({
-      event: props.event ?? 'Alert',
-      severity: props.severity ?? null,
-      headline: props.headline ?? null,
-      areaDesc: props.areaDesc ?? null,
-      effective: props.effective ?? props.onset ?? null,
-      expires: props.expires ?? props.ends ?? null,
-      ...at,
-    }),
-  );
-  areaClick('wm-zones-fill', (props, at) =>
-    weatherPopupModel({
-      type: 'weather-zone',
-      name: props.zoneId ? `Forecast zone ${props.zoneId}` : 'Forecast zone',
-      href: null,
-      detail: null,
-      source: 'NWS',
-      ...at,
-    }),
-  );
-  areaClick('wm-spc-fill', (props, at) =>
-    weatherPopupModel({
-      type: 'weather-spc',
-      name: props.LABEL2 ?? props.LABEL ?? 'Storm outlook',
-      href: null,
-      detail: null,
-      source: 'SPC',
-      ...at,
-    }),
-  );
-  for (const layer of [...pointLayers, 'wm-avalanche-fill', 'wm-alerts-fill', 'wm-zones-fill', 'wm-spc-fill']) {
-    on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
-    on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
+
+    // Shaded areas open the same popup card. A pin on top of an area wins, so one tap opens one popup.
+    const areaClick = (layer: string, build: (props: Record<string, string | null>, at: { lng: number; lat: number }) => MapPopupModel) => {
+      on('click', layer, (event) => {
+        const feature = event.features?.[0];
+        if (!feature) return;
+        if (map.queryRenderedFeatures(event.point, { layers: pointLayers }).length > 0) return;
+        const at = { lng: event.lngLat.lng, lat: event.lngLat.lat };
+        showModel(at, build((feature.properties ?? {}) as Record<string, string | null>, at));
+      });
+    };
+    areaClick('wm-avalanche-fill', (props, at) =>
+      weatherPopupModel({
+        type: 'weather-avalanche',
+        name: props.name ?? 'Avalanche zone',
+        href: props.href ?? null,
+        detail: null,
+        source: props.source ?? null,
+        ...at,
+      }),
+    );
+    areaClick('wm-alerts-fill', (props, at) =>
+      weatherAlertPopupModel({
+        event: props.event ?? 'Alert',
+        severity: props.severity ?? null,
+        headline: props.headline ?? null,
+        areaDesc: props.areaDesc ?? null,
+        effective: props.effective ?? props.onset ?? null,
+        expires: props.expires ?? props.ends ?? null,
+        ...at,
+      }),
+    );
+    areaClick('wm-zones-fill', (props, at) =>
+      weatherPopupModel({
+        type: 'weather-zone',
+        name: props.zoneId ? `Forecast zone ${props.zoneId}` : 'Forecast zone',
+        href: null,
+        detail: null,
+        source: 'NWS',
+        ...at,
+      }),
+    );
+    areaClick('wm-spc-fill', (props, at) =>
+      weatherPopupModel({
+        type: 'weather-spc',
+        name: props.LABEL2 ?? props.LABEL ?? 'Storm outlook',
+        href: null,
+        detail: null,
+        source: 'SPC',
+        ...at,
+      }),
+    );
+    for (const layer of [...pointLayers, 'wm-avalanche-fill', 'wm-alerts-fill', 'wm-zones-fill', 'wm-spc-fill']) {
+      on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
+      on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
+    }
   }
 
   return () => {

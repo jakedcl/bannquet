@@ -377,3 +377,33 @@ export function safeFishingPopupModel(build: () => MapPopupModel): MapPopupModel
     return fishingPopupFailureModel();
   }
 }
+
+export async function enrichFishingLiveStationProperties(
+  properties: Record<string, string>,
+  origin: string,
+  lng: number,
+  lat: number,
+): Promise<Record<string, string>> {
+  const kind = properties.kind;
+  if (!kind || !FISHING_LIVE_STATION_KINDS.has(kind) || (properties.detail ?? '').trim()) return properties;
+  const objectId = (properties.objectId ?? '').trim();
+  if (!objectId) return properties;
+  try {
+    const url = new URL(`${origin}/api/fishing/station-popup`);
+    url.searchParams.set('kind', kind);
+    url.searchParams.set('objectId', objectId);
+    url.searchParams.set('lon', String(lng));
+    url.searchParams.set('lat', String(lat));
+    if (properties.name) url.searchParams.set('name', properties.name);
+    const response = await fetch(url);
+    if (!response.ok) return properties;
+    const body = (await response.json()) as { detail?: string; sourceNote?: string };
+    return {
+      ...properties,
+      ...(body.detail != null ? { detail: body.detail } : {}),
+      ...(body.sourceNote != null ? { sourceNote: body.sourceNote } : {}),
+    };
+  } catch {
+    return properties;
+  }
+}

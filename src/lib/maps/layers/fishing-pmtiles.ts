@@ -272,7 +272,7 @@ function applyPointKindFilter(map: MlMap, enabled: ReadonlySet<MapLegendGroupId>
   }
 }
 
-function attachInteractions(map: MlMap): void {
+function attachInteractions(map: MlMap, options: { delegatePopupClicks?: boolean } = {}): void {
   let hooks = stateByMap.get(map);
   if (hooks) {
     for (const id of interactiveLayerIds()) {
@@ -359,6 +359,8 @@ function attachInteractions(map: MlMap): void {
   };
   hooks.click = onClick;
 
+  if (options.delegatePopupClicks) return;
+
   for (const id of interactiveLayerIds()) {
     map.off('click', id, hooks.click);
     map.on('click', id, onClick);
@@ -406,6 +408,7 @@ export function syncFishingPmtilesLayer(
     origin?: string;
     legendEnabled?: ReadonlySet<MapLegendGroupId>;
     onLegendCounts?: (counts: Record<string, number>) => void;
+    delegatePopupClicks?: boolean;
   },
 ): void {
   if (!active) {
@@ -421,7 +424,7 @@ export function syncFishingPmtilesLayer(
     const before = overlayBeforeId(map);
     ensureFishingStaticWaterStationLayers(map, before);
     ensureFishingPmtilesLayers(map, fishingPmtilesUrl(base));
-    attachInteractions(map);
+    attachInteractions(map, { delegatePopupClicks: options?.delegatePopupClicks });
     const hooks = stateByMap.get(map)!;
     hooks.origin = options?.origin ?? '';
     hooks.legendEnabled = options?.legendEnabled;

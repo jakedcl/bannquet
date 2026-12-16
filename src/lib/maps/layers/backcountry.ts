@@ -307,7 +307,11 @@ function removeLayers(map: MlMap): void {
   if (map.getSource(BACKCOUNTRY_BOUNDARY_SOURCE)) map.removeSource(BACKCOUNTRY_BOUNDARY_SOURCE);
 }
 
-function attachInteractions(map: MlMap, layerIds: string[] = interactiveLayerIds()): void {
+function attachInteractions(
+  map: MlMap,
+  layerIds: string[] = interactiveLayerIds(),
+  options: { delegatePopupClicks?: boolean } = {},
+): void {
   let hooks = stateByMap.get(map);
   if (hooks) {
     for (const id of layerIds) {
@@ -356,6 +360,8 @@ function attachInteractions(map: MlMap, layerIds: string[] = interactiveLayerIds
   };
   hooks.click = onClick;
 
+  if (options.delegatePopupClicks) return;
+
   for (const id of layerIds) {
     map.on('click', id, onClick);
     map.on('mouseenter', id, hooks.pointerOn);
@@ -385,14 +391,18 @@ function syncBackcountryCommunityWithPmtiles(
   map: MlMap,
   active: boolean,
   origin: string,
-  options?: { legendEnabled?: ReadonlySet<MapLegendGroupId>; onLegendCounts?: (counts: Record<string, number>) => void },
+  options?: {
+    legendEnabled?: ReadonlySet<MapLegendGroupId>
+    onLegendCounts?: (counts: Record<string, number>) => void
+    delegatePopupClicks?: boolean
+  },
 ): void {
   if (!active) {
     removeCommunityLayers(map);
     return;
   }
   ensureCommunityLayers(map);
-  attachInteractions(map, communityInteractiveLayerIds());
+  attachInteractions(map, communityInteractiveLayerIds(), { delegatePopupClicks: options?.delegatePopupClicks });
   const hooks = stateByMap.get(map)!;
   hooks.onLegendCounts = options?.onLegendCounts;
   if (options?.legendEnabled) {
@@ -570,10 +580,14 @@ export function removeBackcountryMapLayer(map: MlMap): void {
 export function addBackcountryMapLayer(
   map: MlMap,
   origin: string,
-  options?: { legendEnabled?: ReadonlySet<MapLegendGroupId>; onLegendCounts?: (counts: Record<string, number>) => void },
+  options?: {
+    legendEnabled?: ReadonlySet<MapLegendGroupId>
+    onLegendCounts?: (counts: Record<string, number>) => void
+    delegatePopupClicks?: boolean
+  },
 ): void {
   ensureLayers(map);
-  attachInteractions(map);
+  attachInteractions(map, interactiveLayerIds(), { delegatePopupClicks: options?.delegatePopupClicks });
   const hooks = stateByMap.get(map);
   if (hooks) {
     hooks.onLegendCounts = options?.onLegendCounts;
@@ -616,11 +630,16 @@ export function syncBackcountryMapLayer(
   map: MlMap,
   active: boolean,
   origin: string,
-  options?: { legendEnabled?: ReadonlySet<MapLegendGroupId>; onLegendCounts?: (counts: Record<string, number>) => void },
+  options?: {
+    legendEnabled?: ReadonlySet<MapLegendGroupId>
+    onLegendCounts?: (counts: Record<string, number>) => void
+    delegatePopupClicks?: boolean
+  },
 ): void {
   if (backcountryPmtilesEnabled()) {
     syncBackcountryPmtilesLayer(map, active, {
       ...options,
+      delegatePopupClicks: options?.delegatePopupClicks,
       onLegendCounts: (legendFromTiles) => {
         const hooks = stateByMap.get(map);
         if (hooks) hooks.pmtilesLegendCounts = legendFromTiles;
