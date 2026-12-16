@@ -13,6 +13,8 @@ import { AvalancheSection } from '@/components/mountain-weather/AvalancheSection
 import { readAvalancheHub } from '@/lib/mountain-weather/read-place-avalanche';
 import { ADVISORIES, ADVISORIES_CHECKED, ADVISORIES_SOURCE, WATER_BODIES } from '@/lib/fishing/advisories';
 import { alertShownIn, alertWhere, parseAlertsView, type AlertsView } from '@/lib/mountain-weather/alert-where';
+import { RegionalBulletinsSection } from '@/components/weather/RegionalBulletins';
+import { ViewOnMapLink } from '@/components/map/ViewOnMapLink';
 
 export const metadata = { title: 'Alerts' };
 
@@ -44,7 +46,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
   const view = parseAlertsView((await searchParams).where);
   return (
     <PageWrapper>
-      <HubPage title="Alerts" width="4xl">
+      <HubPage title="Alerts" width="4xl" trailing={<ViewOnMapLink mapId="weather" />}>
         <Switcher
           label="Which alerts"
           value={view}
@@ -70,6 +72,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
           </Suspense>
         ) : null}
         {view !== 'land' ? <FishAdvisories /> : null}
+        {view !== 'water' ? <RegionalBulletinsSection /> : null}
       </HubPage>
     </PageWrapper>
   );
@@ -130,7 +133,7 @@ async function AvalancheAlerts() {
       )}
       <Card padded={false}>
         <ListGroup bare>
-          <ListRow href="/weather/snow/avalanche" title="Avalanche page" subtitle="Both avalanche centers and the avalanche weather guidance" />
+          <ListRow href="/weather/snow#avalanche" title="Snow and avalanche" subtitle="Avalanche center forecasts and NWS avalanche weather guidance" />
         </ListGroup>
       </Card>
     </section>

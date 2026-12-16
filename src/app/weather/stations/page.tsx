@@ -6,6 +6,7 @@ import { StationsReport } from '@/components/weather/StationsReport';
 import { loadWeatherExtremes } from '@/lib/weather-extremes';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
+import { ViewOnMapLink } from '@/components/map/ViewOnMapLink';
 import { Switcher } from '@/components/hub/Switcher';
 import { AllStationsTable, CameraStationsTable, RiverStationsTable, TideStationsTable } from '@/components/weather/WaterStationsTable';
 import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
@@ -26,7 +27,7 @@ export default async function StationsPage({ searchParams }: { searchParams: Pro
   const view = parseStationsView((await searchParams).kind);
   return (
     <PageWrapper>
-      <HubPage title="Stations" width="4xl">
+      <HubPage title="Stations" width="4xl" trailing={<ViewOnMapLink mapId="weather" />}>
         <Switcher
           label="Kinds of station"
           value={view}

@@ -8,6 +8,7 @@ export type PlaceBrowseRow = {
   href: string;
   state: string;
   stateName: string;
+  sectionId: string;
   sectionTitle: string;
   elevationFt: number | null;
   isBase: boolean;
@@ -56,17 +57,23 @@ export function sortPlaces(rows: PlaceBrowseRow[], sort: PlacesSort): PlaceBrows
 }
 
 /** With no search and no state picked, only the main mountains show; bases only appear in search or a state. */
-export function filterPlaces(rows: PlaceBrowseRow[], opts: { query: string; state: string }): PlaceBrowseRow[] {
+export function filterPlaces(
+  rows: PlaceBrowseRow[],
+  opts: { query: string; state: string; region?: string },
+): PlaceBrowseRow[] {
   const q = opts.query.trim().toLowerCase();
-  const browsing = !q && opts.state === 'all';
+  const region = opts.region?.trim() || 'all';
+  const browsing = !q && opts.state === 'all' && region === 'all';
   return rows.filter((r) => {
     if (browsing) return MAIN_PLACE_IDS.includes(r.id);
     if (opts.state !== 'all' && r.state !== opts.state) return false;
+    if (region !== 'all' && r.sectionId !== region) return false;
     if (!q) return true;
     return `${r.name} ${r.sectionTitle} ${r.stateName} ${r.lists.join(' ')}`.toLowerCase().includes(q);
   });
 }
 
-export function isBrowsing(opts: { query: string; state: string }): boolean {
-  return !opts.query.trim() && opts.state === 'all';
+export function isBrowsing(opts: { query: string; state: string; region?: string }): boolean {
+  const region = opts.region?.trim() || 'all';
+  return !opts.query.trim() && opts.state === 'all' && region === 'all';
 }

@@ -4,6 +4,7 @@ import { SaltwaterBoard } from '@/components/fishing/SaltwaterBoard';
 import { Card } from '@/components/hub/Card';
 import { chipClass } from '@/components/hub/Button';
 import { HubPage } from '@/components/hub/Page';
+import { ViewOnMapLink } from '@/components/map/ViewOnMapLink';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { stationFromParam, stationQueryParam } from '@/lib/fishing/saltwater-place';
 import { readSaltwaterState, SALTWATER_STATE_FILTERS, saltwaterHref } from '@/lib/fishing/saltwater-rows';
@@ -25,7 +26,7 @@ export default async function SaltwaterPage({
 
   return (
     <PageWrapper>
-      <HubPage title="Saltwater" eyebrow="Fishing" width="6xl">
+      <HubPage title="Saltwater" eyebrow="Fishing" width="6xl" trailing={<ViewOnMapLink mapId="fishing" />}>
         <Card title="Fishing spots">
           <p className="mb-3 text-sm text-ink-2">
             Places you can fish from. Open one for its tides, water temperature, wind and marine forecast, each labeled with

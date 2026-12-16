@@ -1,4 +1,5 @@
 import {
+  findMountainPlaceCatalogEntry,
   getMountainPlace,
   getMountainSection,
   getMountainState,
@@ -39,14 +40,13 @@ export const SNOW_AVALANCHE_LABEL = 'Snow & avalanche';
 
 /** Sub-pages under Conditions in the header dropdown and hamburger menu (section home is separate). */
 export const CONDITIONS_DROPDOWN_LINKS: NavLink[] = [
+  { href: '/places', label: 'Places' },
   { href: '/fishing/freshwater', label: 'Freshwater' },
   { href: '/fishing/saltwater', label: 'Saltwater' },
-  { href: '/weather/forecast', label: 'Forecasts' },
   { href: '/weather/alerts', label: 'Alerts' },
   { href: '/weather/stations', label: 'Stations' },
   { href: '/weather/snow', label: SNOW_AVALANCHE_LABEL },
   { href: '/weather/radar', label: WEATHER_RADAR_LABEL },
-  { href: '/weather/stations?kind=cameras', label: 'Webcams' },
   { href: PEAK_FINDER_LINK.href, label: PEAK_FINDER_LINK.label },
 ];
 
@@ -90,26 +90,19 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 /** Interactive Northeast weather layers at `/map/weather`. */
 export const WEATHER_EXPLORE_MAP_LABEL = 'Weather map';
 
+/** State-filter links for the Places browse table (`/places?state=`). */
 export const WEATHER_STATE_LINKS: NavLink[] = REGION_OPTIONS.map((option) => ({
   href: mountainWeatherPath(option.code as MountainStateCode),
   label: option.label,
 }));
 
-export const WEATHER_LINKS: NavLink[] = [
-  { href: '/weather/places', label: 'Places' },
-  { href: '/weather/stations', label: 'Stations' },
-  { href: '/weather/stations?kind=cameras', label: 'Webcams' },
-  { href: '/weather/forecast', label: 'Forecasts' },
-  { href: '/weather/alerts', label: 'Alerts' },
-  ...WEATHER_STATE_LINKS,
-];
+/** Same rows as the Conditions dropdown (for exports that still import WEATHER_LINKS). */
+export const WEATHER_LINKS: NavLink[] = [...CONDITIONS_DROPDOWN_LINKS];
 
-/** Conditions section menu: hub first, then header dropdown links and mountain state pages. */
+/** Conditions section menu: hub first, then header dropdown links. */
 export const WEATHER_MENU_LINKS: NavLink[] = [
   { href: '/weather', label: WEATHER_SECTION_LABEL },
   ...CONDITIONS_DROPDOWN_LINKS,
-  { href: '/weather/places', label: 'Places' },
-  ...WEATHER_STATE_LINKS,
 ];
 
 export const UPLOAD_LINKS: NavLink[] = [
@@ -228,8 +221,10 @@ export function linkOn(pathname: string, search: string, href: string): boolean 
   if (pathname !== path) return false;
   const want = new URLSearchParams(query);
   const have = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
-  if (path === '/weather' && want.has('state')) {
-    return have.get('state') === want.get('state');
+  if ((path === '/weather' || path === '/places') && want.has('state')) {
+    if (have.get('state') !== want.get('state')) return false;
+    if (want.has('region') && have.get('region') !== want.get('region')) return false;
+    return true;
   }
   for (const [key, value] of want) {
     if (have.get(key) !== value) return false;
@@ -255,7 +250,12 @@ export function fishingSection(pathname: string): boolean {
 
 /** Mountains (`/weather/*`), fishing (`/fishing/*`), and Peak Finder share the Conditions header section. */
 export function conditionsSection(pathname: string): boolean {
-  return pathOn(pathname, '/weather') || fishingSection(pathname) || pathOn(pathname, PEAK_FINDER_LINK.href);
+  return (
+    pathOn(pathname, '/weather')
+    || pathOn(pathname, '/places')
+    || fishingSection(pathname)
+    || pathOn(pathname, PEAK_FINDER_LINK.href)
+  );
 }
 
 function fishingCurrent(pathname: string): string | null {
@@ -350,29 +350,45 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     };
   }
 
-  if (pathOn(pathname, '/weather/snow/avalanche')) {
-    const crumbs: Crumb[] = [
-      { href: '/weather', label: WEATHER_SECTION_LABEL },
-      { href: '/weather/snow', label: SNOW_AVALANCHE_LABEL },
-      { href: '/weather/snow/avalanche', label: 'Avalanche' },
-    ];
-    if (pathname === '/weather/snow/avalanche') return { parentHref: '/weather/snow', crumbs };
-    crumbs.push(named(pathname, 'Forecast point', leaf));
-    return { parentHref: '/weather/snow/avalanche', crumbs };
+  if (/^\/weather\/snow\/avalanche\/[^/]+$/.test(pathname)) {
+    return {
+      parentHref: '/weather/snow',
+      crumbs: [
+        { href: '/weather', label: WEATHER_SECTION_LABEL },
+        { href: '/weather/snow', label: SNOW_AVALANCHE_LABEL },
+        named(pathname, 'Avalanche weather', leaf),
+      ],
+    };
   }
 
   if (pathname === '/sources') {
     return { parentHref: '/', crumbs: [{ href: SOURCES_LINK.href, label: SOURCES_LINK.label }] };
   }
 
-  if (pathname === '/weather/places') {
+  if (pathname === '/places') {
     return {
       parentHref: '/weather',
       crumbs: [
         { href: '/weather', label: WEATHER_SECTION_LABEL },
-        { href: '/weather/places', label: 'Places' },
+        { href: '/places', label: 'Places' },
       ],
     };
+  }
+
+  const placeSlug = pathname.match(/^\/places\/([^/]+)$/);
+  if (placeSlug) {
+    const slug = decodeURIComponent(placeSlug[1]);
+    const catalog = findMountainPlaceCatalogEntry(slug);
+    if (catalog) {
+      return {
+        parentHref: '/places',
+        crumbs: [
+          { href: '/weather', label: WEATHER_SECTION_LABEL },
+          { href: '/places', label: 'Places' },
+          { href: pathname, label: leaf ?? catalog.name },
+        ],
+      };
+    }
   }
 
   if (/^\/weather\/stations\/[^/]+$/.test(pathname)) {

@@ -1,7 +1,6 @@
 import {
   MOUNTAIN_STATES,
   allMountainPlaces,
-  mountainStateSlug,
   summitOfSection,
   type MountainSection,
 } from '@/lib/mountain-weather/places';
@@ -63,8 +62,7 @@ async function loadSectionGlance(
   section: MountainSection,
   now: Date,
 ): Promise<RegionGlance> {
-  const slug = mountainStateSlug(stateCode);
-  const href = `/weather/${slug}/${section.id}`;
+  const href = mountainWeatherPath(stateCode, section.id);
   const representative = summitOfSection(section);
   if (!representative) {
     return {

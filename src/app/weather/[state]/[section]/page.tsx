@@ -1,26 +1,13 @@
-import { notFound } from 'next/navigation';
-import PageWrapper from '@/components/ui/PageWrapper';
-import { PageHero } from '@/components/hub/PageHero';
-import { Card } from '@/components/hub/Card';
-import { MoreSourcesSection } from '@/components/mountain-weather/MoreSourcesSection';
-import { WeatherGlanceList } from '@/components/weather/WeatherGlanceList';
+import { notFound, permanentRedirect } from 'next/navigation';
 import {
   getMountainSection,
   getMountainState,
   isMountainStateSlug,
   resolveMountainStateSlug,
 } from '@/lib/mountain-weather/places';
-import { moreSourcesForSection } from '@/lib/mountain-weather/more-sources';
-import { ScopeBulletinsSection } from '@/components/mountain-weather/ScopeBulletinsSection';
-import {
-  bulletinOfficesForSection,
-  readBulletinsForOffices,
-} from '@/lib/mountain-weather/read-scope-bulletins';
-import { loadPlaceGlances } from '@/lib/weather-hub';
+import { mountainWeatherPath, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 
-export const dynamic = 'force-dynamic';
-
-export default async function MountainSectionPage({
+export default async function LegacyMountainSectionPage({
   params,
 }: {
   params: Promise<{ state: string; section: string }>;
@@ -32,24 +19,5 @@ export default async function MountainSectionPage({
   const stateEntry = getMountainState(stateCode);
   const section = getMountainSection(stateCode, sectionId);
   if (!stateEntry || !section) notFound();
-
-  const bulletinOffices = bulletinOfficesForSection(stateCode, sectionId);
-  const [glances, moreSources, bulletins] = await Promise.all([
-    loadPlaceGlances(stateCode, sectionId),
-    Promise.resolve(moreSourcesForSection(stateCode, sectionId)),
-    readBulletinsForOffices(bulletinOffices),
-  ]);
-
-  return (
-    <PageWrapper>
-      <PageHero eyebrow={`Weather · ${stateEntry.name}`} title={section.title} subtitle={`${glances.length} places`} />
-      <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
-        <Card title="Places" padded={false}>
-          <WeatherGlanceList items={glances} />
-        </Card>
-        <ScopeBulletinsSection bundles={bulletins} />
-        <MoreSourcesSection groups={moreSources} />
-      </div>
-    </PageWrapper>
-  );
+  permanentRedirect(mountainWeatherPath(stateCode as MountainStateCode, sectionId));
 }

@@ -1,6 +1,8 @@
 import { MOUNTAIN_STATES } from '@/lib/mountain-weather/places';
-import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
+import { placeHref } from '@/lib/mountain-weather/slugs';
 import type { PlaceBrowseRow } from '@/lib/mountain-weather/places-browser';
+
+export type PlaceBrowseTableRow = PlaceBrowseRow & { sectionId: string };
 import { alertChipAt } from '@/lib/mountain-weather/place-alerts';
 import { readNwsAlertsActiveNe } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { readNohrscStationSnowdepth } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
@@ -17,8 +19,8 @@ export async function loadPlaceBrowseData() {
   const snowRows = snowRead.status === 'ok' && snowRead.data ? snowRead.data : [];
   const alertFeatures = alertsRead.status === 'ok' && alertsRead.data ? alertsRead.data.mapGeoJson.features : [];
   const now = new Map(states.flatMap((st) => st.sections.flatMap((sec) => sec.places.map((p) => [p.href, p] as const))));
-  const rows: PlaceBrowseRow[] = buildMountains().map((m) => {
-    const href = m.place ? mountainWeatherPath(m.place.state, m.place.sectionId, m.place.id) : `/peaks/${m.peaks[0].slug}`;
+  const rows: PlaceBrowseTableRow[] = buildMountains().map((m) => {
+    const href = m.place ? placeHref(m.place.id) : `/peaks/${m.peaks[0].slug}`;
     const live = m.place ? now.get(href) : undefined;
     return {
       id: m.id,
@@ -26,6 +28,7 @@ export async function loadPlaceBrowseData() {
       href,
       state: m.state ?? 'other',
       stateName: MOUNTAIN_STATES.find((s) => s.code === m.state)?.name ?? 'Other',
+      sectionId: m.place?.sectionId ?? '',
       sectionTitle: m.sectionTitle ?? '',
       elevationFt: m.elevationFt,
       isBase: m.isBase,

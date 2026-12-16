@@ -80,7 +80,7 @@ test('webcam, snow sensor and place popups say what they are and credit their so
 });
 
 test('mountain forecast popup does not duplicate Open and Forecast links', () => {
-  const href = '/weather/new-york/adirondack-high-peaks/mount-marcy';
+  const href = '/places/mount-marcy';
   const model = weatherPopupModel({
     type: 'weather-place',
     name: 'Mount Marcy',

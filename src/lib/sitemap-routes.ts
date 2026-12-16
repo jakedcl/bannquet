@@ -7,8 +7,6 @@ import {
   WEATHER_MENU_LINKS,
   visibleLinks,
 } from '@/lib/sections';
-import { MOUNTAIN_STATES } from '@/lib/mountain-weather/places';
-import { mountainStateSlug } from '@/lib/mountain-weather/slugs';
 
 function pathOnly(href: string): string | null {
   const trimmed = href.trim();
@@ -43,9 +41,7 @@ export function publicSitemapPaths(): string[] {
     paths.add(type.href);
   }
 
-  for (const state of MOUNTAIN_STATES) {
-    paths.add(`/weather/${mountainStateSlug(state.code)}`);
-  }
+  paths.add('/places');
 
   paths.add('/sign-in');
   paths.add('/sign-up');

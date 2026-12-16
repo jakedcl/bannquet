@@ -5,7 +5,7 @@ import { filterPlaces, MAIN_PLACE_IDS, sortPlaces, windMph, type PlaceBrowseRow 
 
 function row(id: string, over: Partial<PlaceBrowseRow> = {}): PlaceBrowseRow {
   return {
-    id, name: id, href: `/${id}`, state: 'ny', stateName: 'New York', sectionTitle: 'Section',
+    id, name: id, href: `/${id}`, state: 'ny', stateName: 'New York', sectionId: 'section', sectionTitle: 'Section',
     elevationFt: 1000, isBase: false, lat: 44, lng: -74, tempF: 30, wind: null, lists: [], peakHref: null, hasForecast: true, ...over,
   };
 }
