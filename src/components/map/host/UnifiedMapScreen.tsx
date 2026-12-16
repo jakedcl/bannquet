@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { MapHubFind } from '@/components/map/MapHubFind';
 import { MapLayersButton, MapLayersPanelCard } from '@/components/map/MapLayersPanel';
 import { UnifiedMapLegend } from '@/components/map/UnifiedMapLegend';
 import { MapNotice, MapOverlayLayout } from '@/components/map/MapOverlayLayout';
@@ -506,7 +505,6 @@ export function UnifiedMapScreen({
         onFlyTo={flyToHubItem}
         onPicked={phone ? lowerSheet : undefined}
       />
-      <MapHubFind />
     </div>
   );
 
