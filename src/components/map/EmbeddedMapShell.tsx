@@ -1,46 +1,82 @@
 'use client';
 
 import '@/lib/maps/maplibre-worker';
-import { useEffect, useRef, useState } from 'react';
-import { Map as MlMap, NavigationControl } from 'maplibre-gl';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Map as MlMap, NavigationControl, type MapOptions } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { MAP_CENTER } from '@/lib/maps/map';
+import { MAP_CENTER, type BasemapId } from '@/lib/maps/map';
 import { loadEmbeddedBasemap } from '@/lib/maps/map-scene/embed';
+import type { LoadedBasemapStyle } from '@/lib/maps/map-basemap-style';
 import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 
-type Props = {
+export type EmbeddedMapShellProps = {
   center: { lng: number; lat: number };
   zoom: number;
   className?: string;
-  onMapLoad?: (map: MlMap) => void;
   interactive?: boolean;
+  basemap?: BasemapId;
+  onMap?: (map: MlMap | null) => void;
+  /** After the basemap style is applied (initial load and each basemap change). */
+  onStyleReady?: (map: MlMap, loaded: LoadedBasemapStyle) => void;
+  /** @deprecated Use `onStyleReady` (basemap applied) or `onMap` (instance created). */
+  onMapLoad?: (map: MlMap) => void;
+  /** MapLibre options besides container and style (center/zoom come from props). */
+  mapOptions?: Omit<MapOptions, 'container' | 'style' | 'center' | 'zoom'>;
+  navigationVisualizePitch?: boolean;
+  failedFallback?: ReactNode;
+  onFailed?: () => void;
 };
 
 /**
- * Lightweight MapLibre host for embedded maps (shore picker, places map, etc.).
- * Uses the same basemap loader as GroupMap; callers add scene layers in `onMapLoad`.
+ * Lightweight MapLibre host for embedded maps (shore picker, places map, group replay, etc.).
+ * Uses `loadEmbeddedBasemap`; callers add layers in `onStyleReady` or `onMap`.
  */
 export function EmbeddedMapShell({
   center,
   zoom,
   className = 'h-full w-full',
-  onMapLoad,
   interactive = true,
-}: Props) {
+  basemap = 'topo',
+  onMap,
+  onStyleReady,
+  mapOptions,
+  navigationVisualizePitch = false,
+  failedFallback,
+  onFailed,
+  onMapLoad,
+}: EmbeddedMapShellProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
+  const onMapRef = useRef(onMap);
+  const onStyleReadyRef = useRef(onStyleReady);
   const onMapLoadRef = useRef(onMapLoad);
+  const onFailedRef = useRef(onFailed);
+  const mapOptionsRef = useRef(mapOptions);
   const [failed, setFailed] = useState(false);
+  const [mapInstance, setMapInstance] = useState<MlMap | null>(null);
 
   useEffect(() => {
+    mapOptionsRef.current = mapOptions;
+  }, [mapOptions]);
+
+  useEffect(() => {
+    onFailedRef.current = onFailed;
+  }, [onFailed]);
+
+  useEffect(() => {
+    onMapRef.current = onMap;
+    onStyleReadyRef.current = onStyleReady;
     onMapLoadRef.current = onMapLoad;
-  }, [onMapLoad]);
+  }, [onMap, onStyleReady, onMapLoad]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container || mapRef.current || failed) return;
     if (!canUseWebGl2()) {
-      queueMicrotask(() => setFailed(true));
+      queueMicrotask(() => {
+        setFailed(true);
+        onFailedRef.current?.();
+      });
       return;
     }
 
@@ -56,36 +92,63 @@ export function EmbeddedMapShell({
         dragPan: interactive,
         scrollZoom: interactive,
         boxZoom: interactive,
-        dragRotate: false,
+        dragRotate: interactive && (mapOptionsRef.current?.dragRotate ?? false),
         keyboard: interactive,
         doubleClickZoom: interactive,
         touchZoomRotate: interactive,
-        touchPitch: false,
+        touchPitch: interactive && (mapOptionsRef.current?.touchPitch ?? false),
+        ...mapOptionsRef.current,
       });
     } catch {
-      queueMicrotask(() => setFailed(true));
+      queueMicrotask(() => {
+        setFailed(true);
+        onFailedRef.current?.();
+      });
       return;
     }
-    if (interactive) map.addControl(new NavigationControl({ visualizePitch: false }), 'top-right');
+    if (interactive) {
+      map.addControl(new NavigationControl({ visualizePitch: navigationVisualizePitch }), 'top-right');
+    }
     mapRef.current = map;
-
-    void loadEmbeddedBasemap(map, 'topo').then(() => {
-      onMapLoadRef.current?.(map);
+    setMapInstance(map);
+    onMapRef.current?.(map);
+    map.setRenderWorldCopies(false);
+    map.on('error', (event) => {
+      const msg = event.error?.message ?? String(event.error ?? '');
+      if (/webgl|gpu|context/i.test(msg)) {
+        setFailed(true);
+        onFailedRef.current?.();
+      }
     });
-
     requestAnimationFrame(() => map.resize());
 
     return () => {
+      onMapRef.current?.(null);
       map.remove();
       mapRef.current = null;
+      setMapInstance(null);
     };
-  }, [center.lat, center.lng, zoom, interactive, failed]);
+  }, [center.lat, center.lng, zoom, interactive, failed, navigationVisualizePitch]);
+
+  useEffect(() => {
+    const map = mapInstance;
+    if (!map) return;
+    let cancelled = false;
+    void loadEmbeddedBasemap(map, basemap).then((loaded) => {
+      if (cancelled) return;
+      onMapLoadRef.current?.(map);
+      onStyleReadyRef.current?.(map, loaded);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [mapInstance, basemap]);
 
   if (failed) {
     return (
-      <p className="p-3 text-sm font-bold text-ink-2">
-        Map unavailable in this browser.
-      </p>
+      failedFallback ?? (
+        <p className="p-3 text-sm font-bold text-ink-2">Map unavailable in this browser.</p>
+      )
     );
   }
 

@@ -1,40 +1,36 @@
 'use client';
 
-import '@/lib/maps/maplibre-worker';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   LngLatBounds,
   Map as MlMap,
-  NavigationControl,
-  Popup,
   type GeoJSONSource,
   type LngLatLike,
   type MapLayerMouseEvent,
+  type Popup,
   type StyleSpecification,
 } from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   GROUP_MAP_BASEMAPS,
   BASEMAP_LABELS,
   MAP_CENTER,
   OPENFREEMAP_ATTRIBUTION,
-  OPENFREEMAP_STYLE_URL,
   TERRAIN_ATTRIBUTION,
-  clusterHeading,
   mapCreditLine,
   type BasemapId,
 } from '@/lib/maps/map';
 import { applyHybridTopoOverlays } from '@/lib/maps/map-hybrid-client';
-import {
-  ensureUsgsRasterOnMap,
-} from '@/lib/maps/map-style';
+import { ensureUsgsRasterOnMap } from '@/lib/maps/map-style';
 import { ESRI_WORLD_IMAGERY_MAX_ZOOM } from '@/lib/maps/map';
-import { loadBasemapStyle } from '@/lib/maps/map-basemap-style';
+import type { LoadedBasemapStyle } from '@/lib/maps/map-basemap-style';
 import { terrainTileUrl } from '@/lib/maps/map-terrain';
 import { fitNortheastHomeView } from '@/lib/maps/map-view';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { LayersIcon } from '@/components/hub/Icons';
-import { leafFromProps, leafMeta, type MapLeaf } from '@/lib/maps/map-leaf';
+import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
+import { openMapPopup } from '@/components/map/mount-popup';
+import { leafFromProps, type MapLeaf } from '@/lib/maps/map-leaf';
+import { mapLeafPopupModels } from '@/lib/maps/map-leaf-popup';
 import type { MapFeatureCollection } from '@/lib/posts';
 import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 import {
@@ -91,51 +87,6 @@ function fitPins(map: MlMap, points: MapFeatureCollection) {
   map.fitBounds(bounds, { padding: 24, maxZoom: 11, animate: false });
 }
 
-function popupNode(leaves: Leaf[]): HTMLElement {
-  const root = document.createElement('div');
-  root.className = 'space-y-2 text-[15px] leading-snug';
-  const heading = document.createElement('p');
-  heading.className = 'pr-10 text-sm font-bold uppercase';
-  heading.textContent = clusterHeading(leaves.map((leaf) => leaf.kind));
-  root.append(heading);
-  for (const leaf of leaves) {
-    const link = document.createElement('a');
-    link.href = leaf.href;
-    link.className = 'block bg-white p-2 well';
-    const title = document.createElement('span');
-    title.className = 'block text-sm font-bold';
-    const swatch = document.createElement('span');
-    swatch.className = 'mr-2 inline-block h-2 w-2';
-    swatch.style.background = leaf.color;
-    title.append(swatch, document.createTextNode(leaf.title));
-    const meta = document.createElement('span');
-    meta.className = 'mt-1 block text-sm text-ink-2';
-    meta.textContent = leafMeta(leaf);
-    link.append(title, meta);
-    root.append(link);
-  }
-  return root;
-}
-
-function showPopup(map: MlMap, popupRef: { current: Popup | null }, lngLat: LngLatLike, leaves: Leaf[]) {
-  popupRef.current?.remove();
-  if (leaves.length === 0) return;
-  const popup = new Popup({
-    closeButton: true,
-    closeOnClick: true,
-    maxWidth: '22rem',
-    className: 'bnqt-popup',
-    offset: 12,
-  })
-    .setLngLat(lngLat)
-    .setDOMContent(popupNode(leaves))
-    .addTo(map);
-  popupRef.current = popup;
-  popup.on('close', () => {
-    if (popupRef.current === popup) popupRef.current = null;
-  });
-}
-
 function leafFromFeature(feature: { geometry: unknown; properties?: GeoJSON.GeoJsonProperties }): Leaf | null {
   const geometry = feature.geometry as { type?: string; coordinates?: unknown };
   const props = (feature.properties ?? {}) as Record<string, unknown>;
@@ -159,7 +110,6 @@ export default function GroupMap({
   onTerrain3dChange,
   onMap,
 }: Props) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const pointsRef = useRef(points);
   const linesRef = useRef(lines);
@@ -177,9 +127,23 @@ export default function GroupMap({
     else setTerrainInternal(next);
   };
   const popupRef = useRef<Popup | null>(null);
-  const [mapFailed, setMapFailed] = useState(false);
+  const [mapFailed, setMapFailed] = useState(!canUseWebGl2());
   const [viewCenter, setViewCenter] = useState(MAP_CENTER);
   const libertyStyleRef = useRef<StyleSpecification | null>(null);
+  const layerHandlersBoundRef = useRef(false);
+
+  const mapOptions = useMemo(
+    () => ({
+      maxZoom: preview ? 14 : ESRI_WORLD_IMAGERY_MAX_ZOOM,
+      pitch: 0,
+      maxPitch: preview ? 0 : 75,
+      transformRequest: (url: string, resourceType: import('maplibre-gl').ResourceType | undefined) =>
+        usgsRasterTransformRequest(url, resourceType) ?? { url },
+      dragRotate: !preview,
+      touchPitch: !preview,
+    }),
+    [preview],
+  );
 
   useEffect(() => {
     pointsRef.current = points;
@@ -189,102 +153,22 @@ export default function GroupMap({
     onSelectRef.current = onSelect;
   }, [lines, onPick, onSelect, picking, points]);
 
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container || mapRef.current || mapFailed) return;
-    if (!canUseWebGl2()) {
-      queueMicrotask(() => setMapFailed(true));
-      return;
-    }
+  const lngLatFrom = (at: LngLatLike): { lng: number; lat: number } => {
+    if (Array.isArray(at)) return { lng: at[0], lat: at[1] };
+    if ('lng' in at) return { lng: at.lng, lat: at.lat };
+    return { lng: at.lon, lat: at.lat };
+  };
 
-    let map: MlMap;
-    try {
-      map = new MlMap({
-      container,
-      style: OPENFREEMAP_STYLE_URL,
-      center: [focus?.lng ?? MAP_CENTER.lng, focus?.lat ?? MAP_CENTER.lat],
-      zoom: focus?.zoom ?? (preview ? 6 : 8),
-      maxZoom: preview ? 14 : ESRI_WORLD_IMAGERY_MAX_ZOOM,
-      pitch: 0,
-      maxPitch: preview ? 0 : 75,
-      attributionControl: false,
-      interactive: !preview,
-      dragPan: !preview,
-      scrollZoom: !preview,
-      boxZoom: !preview,
-      dragRotate: !preview,
-      keyboard: !preview,
-      doubleClickZoom: !preview,
-      touchZoomRotate: !preview,
-      touchPitch: !preview,
-      transformRequest: (url, resourceType) => usgsRasterTransformRequest(url, resourceType) ?? { url },
-      });
-    } catch {
-      queueMicrotask(() => setMapFailed(true));
-      return;
-    }
-    if (!preview) map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
-    mapRef.current = map;
-    onMap?.(map);
-    map.setRenderWorldCopies(false);
-    map.on('error', (event) => {
-      const msg = event.error?.message ?? String(event.error ?? '');
-      if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
-    });
-    requestAnimationFrame(() => map.resize());
-    const onMoveEnd = () => {
-      const c = map.getCenter();
-      setViewCenter({ lng: c.lng, lat: c.lat });
-    };
-    map.on('moveend', onMoveEnd);
+  const openLeafPopup = (map: MlMap, at: LngLatLike, leaves: Leaf[]) => {
+    popupRef.current?.remove();
+    if (leaves.length === 0) return;
+    const models = mapLeafPopupModels(leaves);
+    const point = lngLatFrom(at);
+    popupRef.current = openMapPopup(map, point, models.length === 1 ? models[0]! : models);
+  };
 
-    map.on('click', (event) => {
-      if (preview) return;
-      const pick = onPickRef.current;
-      const layers = ['clusters', 'pins', 'pin-dots', 'pin-dots-hit', 'routes'].filter((id) => Boolean(map.getLayer(id)));
-      const hits = layers.length > 0 ? map.queryRenderedFeatures(event.point, { layers }) : [];
-      if (!pickingRef.current && hits.length === 0) onSelectRef.current?.(null);
-      if (!pickingRef.current || !pick) return;
-      const blocked = hits.some((feature) => Number(feature.properties?.draft) !== 1);
-      if (blocked) return;
-      pick(event.lngLat.lng, event.lngLat.lat);
-    });
-
-    return () => {
-      map.off('moveend', onMoveEnd);
-      popupRef.current?.remove();
-      popupRef.current = null;
-      map.remove();
-      mapRef.current = null;
-      onMap?.(null);
-    };
-  }, [focus?.lat, focus?.lng, focus?.zoom, preview, onMap]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    let cancelled = false;
-
-    async function applyStyle() {
-      if (!map) return;
-      const terrainTiles = terrainTileUrl();
-      const loaded = await loadBasemapStyle(basemap, terrainTiles);
-      if (cancelled) return;
-      libertyStyleRef.current = loaded.openFreeMap;
-      map.setStyle(loaded.style as StyleSpecification, { diff: loaded.openFreeMap ? false : undefined });
-    }
-
-    void applyStyle();
-    return () => {
-      cancelled = true;
-    };
-  }, [basemap]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    const draw = () => {
+  const drawLayers = useCallback(
+    (map: MlMap) => {
       try {
         ensureUsgsRasterOnMap(map, basemap);
       } catch {
@@ -419,87 +303,142 @@ export default function GroupMap({
         },
       });
       if (preview) fitPins(map, pointsRef.current);
-    };
+    },
+    [basemap, terrain, preview],
+  );
 
-    const reveal = (at: LngLatLike, leaves: Leaf[]) => {
-      const select = onSelectRef.current;
-      if (!select) {
-        showPopup(map, popupRef, at, leaves);
+  const bindLayerHandlers = useCallback(
+    (map: MlMap) => {
+      if (preview || layerHandlersBoundRef.current) return;
+      layerHandlersBoundRef.current = true;
+
+      const reveal = (at: LngLatLike, leaves: Leaf[]) => {
+        const select = onSelectRef.current;
+        if (!select) {
+          openLeafPopup(map, at, leaves);
+          return;
+        }
+        if (leaves.length === 0) return;
+        select(leaves);
+        const box = map.getContainer();
+        const wide = box.clientWidth >= 768;
+        map.easeTo({
+          center: at,
+          offset: wide ? [190, 0] : [0, -Math.round(box.clientHeight * 0.25)],
+          duration: 400,
+        });
+      };
+
+      const onCluster = async (event: MapLayerMouseEvent) => {
+        if (preview || pickingRef.current) return;
+        const feature = event.features?.[0];
+        const clusterId = feature?.properties?.cluster_id;
+        const source = map.getSource('places') as GeoJSONSource | undefined;
+        if (!source || clusterId == null || !feature) return;
+        const children = await source.getClusterLeaves(Number(clusterId), 40, 0);
+        const leaves = children.map(leafFromFeature).filter((leaf): leaf is Leaf => Boolean(leaf));
+        const geometry = feature.geometry as { type?: string; coordinates?: unknown };
+        const coords =
+          geometry.type === 'Point' && Array.isArray(geometry.coordinates)
+            ? (geometry.coordinates as [number, number])
+            : ([event.lngLat.lng, event.lngLat.lat] as [number, number]);
+        reveal(coords, leaves);
+      };
+      const onPin = (event: MapLayerMouseEvent) => {
+        if (preview || pickingRef.current) return;
+        const feature = event.features?.[0];
+        if (!feature) return;
+        const leaf = leafFromFeature(feature);
+        if (!leaf) return;
+        reveal([leaf.lng, leaf.lat], [leaf]);
+      };
+      const onRoute = (event: MapLayerMouseEvent) => {
+        if (preview || pickingRef.current) return;
+        const feature = event.features?.[0];
+        if (!feature) return;
+        const props = (feature.properties ?? {}) as Record<string, unknown>;
+        const leaf = leafFromProps(props, event.lngLat.lng, event.lngLat.lat);
+        reveal(event.lngLat, [leaf]);
+      };
+
+      map.on('click', 'clusters', onCluster);
+      map.on('click', 'pins', onPin);
+      map.on('click', 'pin-dots-hit', onPin);
+      map.on('click', 'routes', onRoute);
+      map.on('mouseenter', 'clusters', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'clusters', () => {
+        map.getCanvas().style.cursor = pickingRef.current ? 'crosshair' : '';
+      });
+      map.on('mouseenter', 'pins', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'pins', () => {
+        map.getCanvas().style.cursor = pickingRef.current ? 'crosshair' : '';
+      });
+      map.on('mouseenter', 'pin-dots-hit', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'pin-dots-hit', () => {
+        map.getCanvas().style.cursor = pickingRef.current ? 'crosshair' : '';
+      });
+      map.on('mouseenter', 'routes', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'routes', () => {
+        map.getCanvas().style.cursor = pickingRef.current ? 'crosshair' : '';
+      });
+    },
+    [preview],
+  );
+
+  const onStyleReady = useCallback(
+    (map: MlMap, loaded: LoadedBasemapStyle) => {
+      libertyStyleRef.current = loaded.openFreeMap;
+      drawLayers(map);
+      bindLayerHandlers(map);
+    },
+    [bindLayerHandlers, drawLayers],
+  );
+
+  const handleMap = useCallback(
+    (map: MlMap | null) => {
+      mapRef.current = map;
+      onMap?.(map);
+      if (!map) {
+        layerHandlersBoundRef.current = false;
+        popupRef.current?.remove();
+        popupRef.current = null;
         return;
       }
-      if (leaves.length === 0) return;
-      select(leaves);
-      // Keep the tapped spot clear of the sheet (bottom on a phone, left panel from md up).
-      const box = map.getContainer();
-      const wide = box.clientWidth >= 768;
-      map.easeTo({
-        center: at,
-        offset: wide ? [190, 0] : [0, -Math.round(box.clientHeight * 0.25)],
-        duration: 400,
-      });
-    };
-
-    const onCluster = async (event: MapLayerMouseEvent) => {
-      if (preview || pickingRef.current) return;
-      const feature = event.features?.[0];
-      const clusterId = feature?.properties?.cluster_id;
-      const source = map.getSource('places') as GeoJSONSource | undefined;
-      if (!source || clusterId == null || !feature) return;
-      const children = await source.getClusterLeaves(Number(clusterId), 40, 0);
-      const leaves = children.map(leafFromFeature).filter((leaf): leaf is Leaf => Boolean(leaf));
-      const geometry = feature.geometry as { type?: string; coordinates?: unknown };
-      const coords = geometry.type === 'Point' && Array.isArray(geometry.coordinates)
-        ? geometry.coordinates as [number, number]
-        : [event.lngLat.lng, event.lngLat.lat] as [number, number];
-      reveal(coords, leaves);
-    };
-    const onPin = (event: MapLayerMouseEvent) => {
-      if (preview || pickingRef.current) return;
-      const feature = event.features?.[0];
-      if (!feature) return;
-      const leaf = leafFromFeature(feature);
-      if (!leaf) return;
-      reveal([leaf.lng, leaf.lat], [leaf]);
-    };
-    const onRoute = (event: MapLayerMouseEvent) => {
-      if (preview || pickingRef.current) return;
-      const feature = event.features?.[0];
-      if (!feature) return;
-      const props = (feature.properties ?? {}) as Record<string, unknown>;
-      const leaf = leafFromProps(props, event.lngLat.lng, event.lngLat.lat);
-      reveal(event.lngLat, [leaf]);
-    };
-
-    map.on('style.load', draw);
-    if (map.isStyleLoaded()) draw();
-    if (preview) {
-      return () => {
-        popupRef.current?.remove();
-        map.off('style.load', draw);
+      const onMoveEnd = () => {
+        const c = map.getCenter();
+        setViewCenter({ lng: c.lng, lat: c.lat });
       };
-    }
-    map.on('click', 'clusters', onCluster);
-    map.on('click', 'pins', onPin);
-    map.on('click', 'pin-dots-hit', onPin);
-    map.on('click', 'routes', onRoute);
-    map.on('mouseenter', 'clusters', () => { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', 'clusters', () => { map.getCanvas().style.cursor = picking ? 'crosshair' : ''; });
-    map.on('mouseenter', 'pins', () => { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', 'pins', () => { map.getCanvas().style.cursor = picking ? 'crosshair' : ''; });
-    map.on('mouseenter', 'pin-dots-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', 'pin-dots-hit', () => { map.getCanvas().style.cursor = picking ? 'crosshair' : ''; });
-    map.on('mouseenter', 'routes', () => { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', 'routes', () => { map.getCanvas().style.cursor = picking ? 'crosshair' : ''; });
+      map.on('moveend', onMoveEnd);
+      map.on('click', (event) => {
+        if (preview) return;
+        const pick = onPickRef.current;
+        const layers = ['clusters', 'pins', 'pin-dots', 'pin-dots-hit', 'routes'].filter((id) =>
+          Boolean(map.getLayer(id)),
+        );
+        const hits = layers.length > 0 ? map.queryRenderedFeatures(event.point, { layers }) : [];
+        if (!pickingRef.current && hits.length === 0) onSelectRef.current?.(null);
+        if (!pickingRef.current || !pick) return;
+        const blocked = hits.some((feature) => Number(feature.properties?.draft) !== 1);
+        if (blocked) return;
+        pick(event.lngLat.lng, event.lngLat.lat);
+      });
+    },
+    [onMap, preview],
+  );
 
-    return () => {
-      popupRef.current?.remove();
-      map.off('style.load', draw);
-      map.off('click', 'clusters', onCluster);
-      map.off('click', 'pins', onPin);
-      map.off('click', 'pin-dots-hit', onPin);
-      map.off('click', 'routes', onRoute);
-    };
-  }, [terrain, basemap, picking, preview, mapFailed]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    drawLayers(map);
+  }, [drawLayers, terrain]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -552,7 +491,19 @@ export default function GroupMap({
 
   return (
     <div className={`relative h-full w-full ${className}`}>
-      <div ref={containerRef} className={`h-full w-full ${picking ? 'cursor-crosshair' : ''}`} />
+      <EmbeddedMapShell
+        className={`h-full w-full ${picking ? 'cursor-crosshair' : ''}`}
+        center={{ lng: focus?.lng ?? MAP_CENTER.lng, lat: focus?.lat ?? MAP_CENTER.lat }}
+        zoom={focus?.zoom ?? (preview ? 6 : 8)}
+        interactive={!preview}
+        basemap={basemap}
+        mapOptions={mapOptions}
+        navigationVisualizePitch={!preview}
+        onMap={handleMap}
+        onStyleReady={onStyleReady}
+        onFailed={() => setMapFailed(true)}
+        failedFallback={null}
+      />
       {preview ? (
         <p className="pointer-events-none absolute bottom-1 left-1 z-10 max-w-[70%] truncate text-xs text-ink">
           {OPENFREEMAP_ATTRIBUTION}

@@ -1,7 +1,7 @@
 import type { GeoJSONSource, Map as MlMap } from 'maplibre-gl';
 import { MAP_PIN_HALO_COLOR } from '@/lib/maps/map-pin-style';
 import { MAP_PIN_DOT_SIZE_AT_FULL_ZOOM } from '@/lib/maps/map-pin-style';
-import { loadBasemapStyle } from '@/lib/maps/map-basemap-style';
+import { loadBasemapStyle, type LoadedBasemapStyle } from '@/lib/maps/map-basemap-style';
 import { terrainTileUrl } from '@/lib/maps/map-terrain';
 import type { BasemapId } from '@/lib/maps/map';
 
@@ -67,7 +67,11 @@ export function mountScenePointLayer(
   });
 }
 
-export async function loadEmbeddedBasemap(map: MlMap, basemap: BasemapId = 'topo') {
+export async function loadEmbeddedBasemap(
+  map: MlMap,
+  basemap: BasemapId = 'topo',
+): Promise<LoadedBasemapStyle> {
   const loaded = await loadBasemapStyle(basemap, terrainTileUrl());
   map.setStyle(loaded.style as never);
+  return loaded;
 }

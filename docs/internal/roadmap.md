@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-17 (`/places?view=map` uses `EmbeddedMapShell`, shared `MapPopupCard`, and all three curated place kinds with list filters; `MountainWeatherPlacesMap` popups use the same card and fix the duplicate “Wind Wind” line). Prior: top nav **Conditions**; flat `/places` browse list; route consolidation to `/places`, `/weather/snow#avalanche`, and `/weather/alerts#bulletins`.
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-17 (embedded maps share `EmbeddedMapShell` + `loadEmbeddedBasemap`: `/places?view=map`, mountain place Maps tabs, and `GroupMap` replay; popups use `MapPopupCard` / `openMapPopup` except community photo lightbox picker). Prior: top nav **Conditions**; flat `/places` browse list; route consolidation to `/places`, `/weather/snow#avalanche`, and `/weather/alerts#bulletins`.
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
