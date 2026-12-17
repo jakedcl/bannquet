@@ -1,6 +1,8 @@
 'use client';
 
 import { NavHistory } from '@/components/ui/NavHistory';
+import { CommandSearchDialog } from '@/components/search/CommandSearchDialog';
+import { CommandSearchProvider } from '@/components/search/CommandSearchContext';
 import { AccountProvider, type AccountNav } from '@/contexts/AccountContext';
 import { RegionProvider } from '@/contexts/RegionContext';
 
@@ -14,8 +16,11 @@ export default function Providers({
   return (
     <AccountProvider account={account}>
       <RegionProvider>
-        <NavHistory />
-        {children}
+        <CommandSearchProvider>
+          <NavHistory />
+          <CommandSearchDialog />
+          {children}
+        </CommandSearchProvider>
       </RegionProvider>
     </AccountProvider>
   );

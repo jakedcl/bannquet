@@ -199,3 +199,55 @@ const readCached = cachedSourceRead({
 export async function readNwsAlertsActiveNe(): Promise<SourceResult<NwsAlertsBundle>> {
   return readCached();
 }
+
+/** List-only alert read for site search — no zone geometry fetches. */
+async function loadAlertSummariesOnly(): Promise<SourceResult<{ alerts: NwsAlertSummary[] }>> {
+  const parts = await Promise.all([
+    ...STATES.map((state) => fetchSourceBody(`https://api.weather.gov/alerts/active?area=${state}`)),
+    ...EXTRA_ALERT_FEEDS.map((url) => fetchSourceBody(url)),
+  ]);
+  const okParts = parts.filter((p): p is Extract<typeof p, { ok: true }> => p.ok);
+  if (okParts.length === 0) {
+    const err = parts.find((p) => !p.ok);
+    return {
+      status: 'error',
+      data: null,
+      issuedAt: null,
+      validFrom: null,
+      validTo: null,
+      sourceUrl: NWS_ALERTS_ACTIVE_NE_DEF.url,
+      error: err && !err.ok ? err.error : 'No alert feeds responded',
+    };
+  }
+
+  const mergedAlerts: NwsAlertSummary[] = [];
+  const seen = new Set<string>();
+  let issuedAt: string | null = null;
+  for (const part of okParts) {
+    if (part.issuedAt && !issuedAt) issuedAt = part.issuedAt;
+    for (const row of parseSummaries(part.text)) {
+      if (seen.has(row.id)) continue;
+      seen.add(row.id);
+      mergedAlerts.push(row);
+    }
+  }
+
+  return {
+    status: 'ok',
+    data: { alerts: mergedAlerts },
+    issuedAt,
+    validFrom: null,
+    validTo: null,
+    sourceUrl: NWS_ALERTS_ACTIVE_NE_DEF.url,
+  };
+}
+
+const readSummariesCached = cachedSourceRead({
+  cacheKey: [NWS_ALERTS_ACTIVE_NE_DEF.id, 'summaries'],
+  def: NWS_ALERTS_ACTIVE_NE_DEF,
+  read: loadAlertSummariesOnly,
+});
+
+export async function readNwsAlertsActiveNeSummaries(): Promise<SourceResult<{ alerts: NwsAlertSummary[] }>> {
+  return readSummariesCached();
+}
