@@ -38,10 +38,8 @@ export const UNIFIED_LEGEND_TOPIC_LABELS: Record<(typeof MAP_LAYER_GROUPS)[numbe
 export const UNIFIED_HIKE_ROW_ORDER = [
   'trails',
   'challenge_peaks',
-  'trailhead',
   UNIFIED_CAMPING_ROW_ID,
   'parking',
-  UNIFIED_PUBLIC_LAND_ROW_ID,
   UNIFIED_VISTAS_ROW_ID,
 ] as const;
 
@@ -112,10 +110,12 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     id: 'trails',
     topic: 'Backcountry',
     label: 'Trails',
-    memberIds: ['trails'],
+    detail: 'Hiking trails, trailheads, and public land boundaries',
+    memberIds: ['trails', 'trailhead', 'public_land', 'park_boundary'],
     selectionKind: 'checkbox',
     iconRowId: 'trails',
     swatch: backcountryEntrySwatch('trails'),
+    countIds: ['trails', 'trailhead', 'public_land', 'park_boundary'],
   },
   {
     id: 'challenge_peaks',
@@ -127,15 +127,6 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     iconRowId: 'challenge_peaks',
     swatch: backcountryEntrySwatch('challenge_peaks'),
     countIds: ['challenge_peaks'],
-  },
-  {
-    id: 'trailhead',
-    topic: 'Backcountry',
-    label: 'Trailheads',
-    memberIds: ['trailhead'],
-    selectionKind: 'checkbox',
-    iconRowId: 'trailhead',
-    swatch: backcountryEntrySwatch('trailhead'),
   },
   {
     id: UNIFIED_CAMPING_ROW_ID,
@@ -156,17 +147,6 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     selectionKind: 'checkbox',
     iconRowId: 'parking',
     swatch: backcountryEntrySwatch('parking'),
-  },
-  {
-    id: UNIFIED_PUBLIC_LAND_ROW_ID,
-    topic: 'Backcountry',
-    label: 'Public land',
-    detail: 'Open public land shading and park boundaries',
-    memberIds: ['public_land', 'park_boundary'],
-    selectionKind: 'checkbox',
-    iconRowId: 'public_land',
-    swatch: backcountryEntrySwatch('public_land'),
-    countIds: ['public_land', 'park_boundary'],
   },
   {
     id: UNIFIED_VISTAS_ROW_ID,

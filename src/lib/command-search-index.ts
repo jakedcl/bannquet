@@ -25,7 +25,7 @@ async function buildCommandSearchIndex(): Promise<CommandSearchItem[]> {
   return mergeCommandSearchItems(staticItems, dynamicItems);
 }
 
-export const loadCommandSearchIndex = unstable_cache(buildCommandSearchIndex, ['command-search-index-v2'], {
+export const loadCommandSearchIndex = unstable_cache(buildCommandSearchIndex, ['command-search-index-v3'], {
   revalidate: 3600,
   tags: ['site-search', 'map-hub-search'],
 });

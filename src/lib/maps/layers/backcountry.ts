@@ -610,27 +610,38 @@ export function addBackcountryMapLayer(
 
 type MapWithBc = MlMap & { __bcMove?: () => void; __bcOrigin?: string };
 
-/** Opens the shared popup when a deep link names a crew pin id. */
-export function tryOpenBackcountryPinPopup(map: MlMap, pinId: string): boolean {
+export function backcountryPinDetailForId(
+  map: MlMap,
+  pinId: string,
+): { lng: number; lat: number; properties: Record<string, string> } | null {
   const hooks = stateByMap.get(map);
-  if (!hooks) return false;
+  if (!hooks) return null;
   const pools = [...hooks.communityPoints, ...hooks.sitePoints];
   const feature = pools.find((row) => {
     const props = row.properties as Record<string, string> | undefined;
     if (!props) return false;
     return props.communityPinId === pinId || (props.source === 'community' && props.objectId === pinId);
   });
-  if (!feature?.geometry || feature.geometry.type !== 'Point') return false;
+  if (!feature?.geometry || feature.geometry.type !== 'Point') return null;
   const [lng, lat] = feature.geometry.coordinates;
-  if (typeof lng !== 'number' || typeof lat !== 'number') return false;
+  if (typeof lng !== 'number' || typeof lat !== 'number') return null;
+  return { lng, lat, properties: feature.properties as Record<string, string> };
+}
+
+/** Opens the shared popup when a deep link names a crew pin id. */
+export function tryOpenBackcountryPinPopup(map: MlMap, pinId: string): boolean {
+  const row = backcountryPinDetailForId(map, pinId);
+  if (!row) return false;
+  const hooks = stateByMap.get(map);
+  if (!hooks) return false;
   hooks.popup?.remove();
   hooks.popup = openMapPopup(
     map,
-    { lng, lat },
+    { lng: row.lng, lat: row.lat },
     backcountryPopupModel({
-      properties: feature.properties as Record<string, string>,
-      lng,
-      lat,
+      properties: row.properties,
+      lng: row.lng,
+      lat: row.lat,
     }),
   );
   return true;

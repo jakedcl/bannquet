@@ -20,7 +20,7 @@ One draft PR per step below, in order, each on its own branch from latest main. 
 - Weather map: raster layers (radar, snow, satellite) get a gradient swatch row instead of a pin. Radar time/animation controls go next to the legend or timeline, not in Layers.
 - Source and license notes (currently in the Layers footer: `FishingBasemapNote.tsx`, `BackcountryBasemapNote.tsx`) move to an "i" button on the legend.
 - Checked legend rows are remembered per map (localStorage, wrapped in try/catch; page must work without it).
-- Keep the Find box (`MapHubFind`) on `/map`.
+- Unified `/map` uses the header command palette (`⌘K`) and the compact **Search map…** control on the canvas; no left sidebar search index.
 - Old links keep working: `/map?...` and `?basemap=fishing`-style links redirect to the right `/map/<type>` (`src/lib/maps/legacy-redirects.ts`, redirects in `next.config.ts`). Add tests.
 
 ## Where things are now

@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { catalogItems } from '@/db/schema';
 import { buildCatalogMemory } from '@/lib/catalog/build-memory';
+import { loadCatalogFreshwaterItems } from '@/lib/catalog/build-freshwater';
 import type { CatalogItem, CatalogWhere } from '@/lib/catalog/types';
 
 function rowToItem(row: typeof catalogItems.$inferSelect): CatalogItem {
@@ -51,7 +52,8 @@ const loadCatalogCached = unstable_cache(readCatalogFromPostgres, ['catalog-item
 export async function loadCatalogItems(): Promise<CatalogItem[]> {
   const fromDb = await loadCatalogCached();
   if (fromDb) return fromDb;
-  return buildCatalogMemory();
+  const [memory, freshwater] = await Promise.all([Promise.resolve(buildCatalogMemory()), loadCatalogFreshwaterItems()]);
+  return [...memory, ...freshwater];
 }
 
 export async function catalogTableReady(): Promise<boolean> {

@@ -79,15 +79,18 @@ export function UnifiedMapLegend({
   onOpenChange,
   onToggle,
   ariaLabel = 'Map legend',
+  embedded = false,
 }: {
   topics: readonly UnifiedLegendTopicSection[];
   title?: string;
   notes?: ReactNode;
   extraControls?: ReactNode;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   onToggle: (id: string) => void;
   ariaLabel?: string;
+  /** Plain list inside a sidebar — no floating chip or card. */
+  embedded?: boolean;
 }) {
   const hasRows = topics.some(unifiedLegendTopicHasVisibleRows);
 
@@ -130,10 +133,28 @@ export function UnifiedMapLegend({
 
   if (!hasRows && !extraControls && !notes) return null;
 
+  const body = <div className="flex flex-col gap-1 pb-1">{topicSections}</div>;
+
+  if (embedded) {
+    return (
+      <section aria-label={ariaLabel} className="min-w-0">
+        <h2 className="px-1.5 pb-1 text-caption font-bold uppercase tracking-caps text-ink-2">{title}</h2>
+        {body}
+        {extraControls ? <div className="mt-2 border-t border-hairline pt-2">{extraControls}</div> : null}
+        {notes ? (
+          <details className="mt-2 text-caption text-ink-2">
+            <summary className="cursor-pointer px-1.5 font-bold text-ink">Map notes</summary>
+            <div className="mt-1 px-1.5">{notes}</div>
+          </details>
+        ) : null}
+      </section>
+    );
+  }
+
   return (
     <MapLegendShell
-      open={open}
-      onOpenChange={onOpenChange}
+      open={open ?? false}
+      onOpenChange={onOpenChange ?? (() => {})}
       title={title}
       ariaLabel={ariaLabel}
       notes={notes}
@@ -144,7 +165,7 @@ export function UnifiedMapLegend({
         ) : null
       }
     >
-      <div className="flex flex-col gap-1 pb-1">{topicSections}</div>
+      {body}
     </MapLegendShell>
   );
 }

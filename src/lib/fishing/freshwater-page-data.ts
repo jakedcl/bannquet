@@ -313,6 +313,31 @@ async function loadFreshwater(state: FreshwaterStateFilter, tab: FreshwaterTab, 
   };
 }
 
+/** All freshwater board rows for site search (same sources as `/fishing/freshwater`). */
+export async function loadFreshwaterCatalogRows(): Promise<FreshwaterRow[]> {
+  const now = Date.now();
+  const loaded = await loadFreshwater('all', 'all', now);
+  const listing = assembleFreshwaterRows('all', 'all', {
+    gauges: loaded.gauges,
+    lakes: loaded.lakes,
+    nyStocking: loaded.nyStocking,
+    meStocking: loaded.meStocking,
+    nyDec: loaded.nyDec,
+    njWaters: loaded.njWaters,
+    meDashboard: loaded.meDashboard,
+    nhWaters: loaded.nhWaters,
+    ctDeep: loaded.ctDeep,
+    ma: loaded.ma,
+    paPfbc: loaded.paPfbc,
+    riDem: loaded.riDem,
+    parking: loaded.parking,
+    vt: loaded.vt,
+    stockingYear: loaded.stockingYear,
+  });
+  const layout = freshwaterLayout('all', 'all');
+  return hydrateWireRows(rowsForBoardCache(layout, listing.rows));
+}
+
 async function readOrNull<T>(work: Promise<T>, problem: string | null, problems: string[]): Promise<T | null> {
   try {
     return await work;

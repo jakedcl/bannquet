@@ -5,7 +5,9 @@ import { emptyBackcountryLoad, type BackcountryLoadResult } from '@/lib/backcoun
 import { backcountrySourcesForBbox } from '@/lib/backcountry/source-routing';
 import { isBackcountryApiSource, type BackcountryApiSourceId } from '@/lib/backcountry/sources';
 import { loadAtBackcountry } from '@/lib/backcountry/at';
+import { loadCtProtectedBackcountry } from '@/lib/backcountry/ct-protected';
 import { loadMaBackcountry } from '@/lib/backcountry/ma';
+import { loadPaDcnrBackcountry } from '@/lib/backcountry/pa-dcnr';
 import { loadNhBackcountry } from '@/lib/backcountry/nh';
 import { loadNyDecBackcountry } from '@/lib/backcountry/ny-dec';
 import { loadPadUsBackcountry } from '@/lib/backcountry/pad-us';
@@ -21,6 +23,8 @@ const LOADERS: Record<Exclude<BackcountryApiSourceId, 'community'>, Loader> = {
   nh: loadNhBackcountry,
   vt: loadVtBackcountry,
   ma: loadMaBackcountry,
+  ct: loadCtProtectedBackcountry,
+  'pa-dcnr': loadPaDcnrBackcountry,
 };
 
 function cachedLoader(source: Exclude<BackcountryApiSourceId, 'community'>) {

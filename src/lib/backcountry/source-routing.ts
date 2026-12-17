@@ -17,6 +17,8 @@ export function backcountrySourcesForBbox(
     if (source === 'nh') return states.has('NH');
     if (source === 'vt') return states.has('VT');
     if (source === 'ma') return states.has('MA');
+    if (source === 'ct') return states.has('CT');
+    if (source === 'pa-dcnr') return states.has('PA');
     return true;
   });
 }

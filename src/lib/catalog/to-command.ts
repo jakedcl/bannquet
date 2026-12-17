@@ -20,7 +20,12 @@ export function catalogItemToCommand(item: CatalogItem): CommandSearchItem | nul
   const category = KIND_CATEGORY[item.kind];
   if (!category) return null;
   if (!item.href.startsWith('/')) return null;
-  if (item.kind === 'freshwater_spot' && !/^\/fishing\/\d+$/.test(item.href)) return null;
+  if (
+    item.kind === 'freshwater_spot'
+    && !/^\/fishing\/(\d+|freshwater(?:\?|$))/.test(item.href)
+  ) {
+    return null;
+  }
 
   let imageUrl: string | null = null;
   if (item.kind === 'webcam' && item.sourceId) {

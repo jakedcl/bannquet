@@ -36,4 +36,14 @@ export type BackcountryFeatureProperties = {
   communityPinKind?: string;
 };
 
-export type BackcountryDataSourceId = 'ny-dec' | 'at' | 'usfs' | 'pad-us' | 'nh' | 'vt' | 'ma' | 'community';
+export type BackcountryDataSourceId =
+  | 'ny-dec'
+  | 'at'
+  | 'usfs'
+  | 'pad-us'
+  | 'nh'
+  | 'vt'
+  | 'ma'
+  | 'ct'
+  | 'pa-dcnr'
+  | 'community';
