@@ -1,12 +1,6 @@
-import { Suspense } from 'react';
-import { SiteFooter } from '@/components/hub/SiteFooter';
-import { TopBar } from '@/components/hub/TopBar';
-import { HomeScreenTip } from '@/components/ui/HomeScreenTip';
-import { LoadEntrance } from '@/components/ui/LoadEntrance';
-import { RouteMotion } from '@/components/ui/RouteMotion';
+import { SiteChrome } from '@/components/layout/SiteChrome';
 import { getViewer } from '@/app/sign-in/actions';
 import { countPendingMembers } from '@/lib/auth/members';
-import { APPROVAL_WAIT } from '@/lib/membership';
 import './globals.css';
 import Providers from './providers';
 
@@ -53,23 +47,13 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={pending ? 'has-pending' : undefined}>
         <Providers account={account}>
-          <div className="min-h-screen flex flex-col">
-            <TopBar account={account} />
-            <HomeScreenTip show={Boolean(viewer && !viewer.homeScreenTipSeenAt)} />
-            {pending ? (
-              <p className="pending-banner panel rounded-none border-x-0 bg-surface-gray px-4 py-2 text-center text-sm font-bold text-ink">
-                {APPROVAL_WAIT}
-              </p>
-            ) : null}
-            <Suspense fallback={null}>
-              <RouteMotion />
-            </Suspense>
-            <LoadEntrance />
-            <main className="route-stage flex-1 bg-page">
-              {children}
-            </main>
-            <SiteFooter account={account} />
-          </div>
+          <SiteChrome
+            account={account}
+            pending={pending}
+            showHomeScreenTip={Boolean(viewer && !viewer.homeScreenTipSeenAt)}
+          >
+            {children}
+          </SiteChrome>
         </Providers>
       </body>
     </html>
