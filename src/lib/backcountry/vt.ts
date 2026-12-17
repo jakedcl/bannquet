@@ -123,6 +123,29 @@ function parkingFeatures(
   });
 }
 
+function managedLandFeatures(
+  raw: Awaited<ReturnType<typeof queryArcgisGeoJson>>,
+): GeoJSON.Feature<GeoJSON.Geometry, BackcountryFeatureProperties>[] {
+  return raw.flatMap((feature) => {
+    if (!feature.geometry) return [];
+    const props = feature.properties ?? {};
+    const objectId = String(props.OBJECTID ?? '');
+    return [{
+      type: 'Feature' as const,
+      id: `vt-boundary-${objectId}`,
+      geometry: feature.geometry,
+      properties: {
+        kind: 'park_boundary',
+        name: nameFromFields(props, ['ANRUnit', 'ANRUnitType', 'ANRDept'], 'VT managed land'),
+        source: 'vt',
+        state: 'VT',
+        href: VT_ANR_INFO_URL,
+        objectId,
+      },
+    }];
+  });
+}
+
 function primitiveCampFeatures(
   raw: Awaited<ReturnType<typeof queryArcgisGeoJson>>,
 ): GeoJSON.Feature<GeoJSON.Geometry, BackcountryFeatureProperties>[] {
@@ -154,6 +177,19 @@ export async function loadVtBackcountry(options: BackcountryLoadOptions): Promis
 
   const result = emptyBackcountryLoad();
   const tuning: ArcgisQueryTuning = { zoom: options.zoom, bbox };
+
+  if (options.zoom >= 9) {
+    const managed = await queryArcgisGeoJson({
+      serviceRoot: VT_ANR_ATLAS_URL,
+      layerId: 32,
+      where: '1=1',
+      outFields: 'OBJECTID,ANRDept,ANRUnit,ANRUnitType',
+      tuning,
+      bbox,
+      resultRecordCount: 800,
+    });
+    for (const feature of managedLandFeatures(managed)) pushFeature(result, feature);
+  }
 
   if (options.zoom >= 10) {
     const trails = await queryArcgisGeoJson({

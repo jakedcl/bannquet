@@ -26,6 +26,13 @@ describe('backcountry source routing', () => {
     assert.deepEqual(backcountrySourcesForBbox('-80,40,-60,45'), []);
   });
 
+  test('includes CT and PA DCNR only in overlapping states', () => {
+    assert.ok(backcountrySourcesForBbox('-73.45,41.55,-73.10,41.85').includes('ct'));
+    assert.ok(!backcountrySourcesForBbox(FRANCONIA_TEST_BBOX).includes('ct'));
+    assert.ok(backcountrySourcesForBbox('-77.55,41.35,-77.05,41.75').includes('pa-dcnr'));
+    assert.ok(!backcountrySourcesForBbox('-74.25,44.05,-73.75,44.35').includes('pa-dcnr'));
+  });
+
   test('includes VT and pad-us only in overlapping viewports', () => {
     const greens = backcountrySourcesForBbox('-73.05,44.05,-72.75,44.45');
     assert.ok(greens.includes('vt'));

@@ -51,6 +51,12 @@ function featureHref(props: Record<string, unknown>): string {
   return textProp(props.PHOTO_LINK) ?? '';
 }
 
+function accessKindFromFacility(facility: string): BackcountryKind {
+  const value = facility.toLowerCase();
+  if (value.includes('trailhead')) return 'trailhead';
+  return 'parking';
+}
+
 function normalize(
   features: Awaited<ReturnType<typeof queryArcgisGeoJson>>,
   layer: LayerSpec,
@@ -62,12 +68,15 @@ function normalize(
     const boundaryLabel = layer.kind === 'park_boundary'
       ? (layer.layerId === 8 ? 'Adirondack Park' : 'Catskill Park')
       : null;
+    const pointKind: BackcountryKind | 'park_boundary' = layer.kind === 'parking'
+      ? accessKindFromFacility(textProp(props.FACILITY) ?? textProp(props.DESCRIP) ?? '')
+      : layer.kind;
     return [{
       type: 'Feature' as const,
-      id: `ny-dec-${layer.kind}-${layer.layerId}-${objectId || layer.layerId}`,
+      id: `ny-dec-${pointKind}-${layer.layerId}-${objectId || layer.layerId}`,
       geometry: feature.geometry,
       properties: {
-        kind: layer.kind,
+        kind: pointKind,
         name: boundaryLabel ?? nameFromFields(props, layer.nameFields, 'Site'),
         source: 'ny-dec',
         state: 'NY',

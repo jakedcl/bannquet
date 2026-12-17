@@ -119,7 +119,7 @@ export async function loadMaBackcountry(options: BackcountryLoadOptions): Promis
     const boundaries = await queryArcgisGeoJson({
       serviceRoot: OPEN_SPACE_ROOT,
       layerId: 0,
-      where: "FEE_OWNER LIKE 'DCR%'",
+      where: '1=1',
       outFields: 'OBJECTID,SITE_NAME,FEE_OWNER,LEV_PROT',
       tuning,
       bbox,

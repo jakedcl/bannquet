@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildCatalogMemory } from '@/lib/catalog/build-memory';
 import { queryCatalog } from '@/lib/catalog/query';
-import { catalogToCommandItems } from '@/lib/catalog/to-command';
+import { catalogItemToCommand, catalogToCommandItems } from '@/lib/catalog/to-command';
+import type { CatalogItem } from '@/lib/catalog/types';
 
 test('in-memory catalog has mountains, stations and pages', () => {
   const items = buildCatalogMemory();
@@ -17,6 +18,30 @@ test('queryCatalog filters by kind and free text', () => {
   const mountains = queryCatalog(items, { kinds: ['mountain'], q: 'marcy', limit: 5 });
   assert.ok(mountains.length >= 1);
   assert.ok(mountains.every((row) => row.kind === 'mountain'));
+});
+
+test('freshwater_spot catalog rows map for gauge pages and freshwater board links', () => {
+  const base: CatalogItem = {
+    id: 'freshwater:test',
+    slug: null,
+    kind: 'freshwater_spot',
+    name: 'Silvermine Lake',
+    region: 'NY · lake',
+    state: 'ny',
+    lat: 41.29,
+    lng: -74.05,
+    elevationFt: null,
+    tags: ['lake'],
+    href: '/fishing/freshwater?state=ny&q=Silvermine%20Lake',
+    mapHref: '/map/fishing?lat=41.29&lng=-74.05',
+    sourceId: null,
+    where: 'water',
+    meta: {},
+    searchText: 'silvermine lake orange ny',
+  };
+  assert.ok(catalogItemToCommand({ ...base, href: '/fishing/01374500' }));
+  assert.ok(catalogItemToCommand(base));
+  assert.equal(catalogItemToCommand({ ...base, href: 'https://example.com' }), null);
 });
 
 test('catalog maps to command search items', () => {

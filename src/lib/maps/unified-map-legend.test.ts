@@ -61,10 +61,8 @@ describe('unified map legend', () => {
     assert.deepEqual(hike.rows.map((r) => r.label), [
       'Trails',
       'Peaks',
-      'Trailheads',
       'Camping',
       'Parking',
-      'Public land',
       'Vistas & fire towers',
     ]);
 

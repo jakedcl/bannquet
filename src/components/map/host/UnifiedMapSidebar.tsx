@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react';
 import { useCommandSearch } from '@/components/search/CommandSearchContext';
-import { MapPresetBar } from '@/components/map/MapPresetBar';
 import { UnifiedMapLegend } from '@/components/map/UnifiedMapLegend';
 import { MapDetailContent } from '@/components/map/detail/MapDetailContent';
 import { BASEMAP_LABELS, GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
@@ -83,10 +82,6 @@ export function UnifiedMapSidebarBrowse({
   return (
     <div className="flex min-h-0 flex-col gap-4">
       <SearchFieldButton />
-      <div>
-        <h2 className="pb-1.5 text-caption font-bold uppercase tracking-caps text-ink-2">Presets</h2>
-        <MapPresetBar />
-      </div>
       <div>
         <h2 className="pb-1.5 text-caption font-bold uppercase tracking-caps text-ink-2">Basemap</h2>
         <BasemapPicker basemap={baseMode} onBasemapChange={onBasemapChange} />

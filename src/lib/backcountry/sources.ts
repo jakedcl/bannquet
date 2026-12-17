@@ -4,6 +4,8 @@ export const BACKCOUNTRY_API_SOURCES = [
   'nh',
   'vt',
   'ma',
+  'ct',
+  'pa-dcnr',
   'at',
   'usfs',
   'community',
@@ -55,6 +57,9 @@ export const MA_OPEN_SPACE_URL =
   'https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/OpenSpaceLevProt/FeatureServer';
 export const MA_DCR_INFO_URL = 'https://www.mass.gov/info-details/massgis-data-department-of-conservation-and-recreation-roads-trails';
 export const MA_LICENSE_URL = 'https://www.mass.gov/info-details/massgis-data-downloads';
+
+export { CT_PROTECTED_ATTRIBUTION, CT_PROTECTED_INFO_URL, CT_PROTECTED_OPEN_SPACE_URL } from './ct-protected';
+export { PA_DCNR_ATTRIBUTION, PA_DCNR_FORESTS_URL, PA_DCNR_INFO_URL } from './pa-dcnr';
 
 export function isBackcountryApiSource(value: string): value is BackcountryApiSourceId {
   return (BACKCOUNTRY_API_SOURCES as readonly string[]).includes(value);

@@ -5,7 +5,9 @@ import { isBackcountryApiSource, type BackcountryApiSourceId } from '@/lib/backc
 import { BACKCOUNTRY_POINT_KINDS } from '@/lib/maps/layers/backcountry-meta';
 import type { BackcountryFeatureProperties } from '@/lib/backcountry/types';
 import { loadAtBackcountry } from '@/lib/backcountry/at';
+import { loadCtProtectedBackcountry } from '@/lib/backcountry/ct-protected';
 import { loadMaBackcountry } from '@/lib/backcountry/ma';
+import { loadPaDcnrBackcountry } from '@/lib/backcountry/pa-dcnr';
 import { loadNhBackcountry } from '@/lib/backcountry/nh';
 import { loadNyDecBackcountry } from '@/lib/backcountry/ny-dec';
 import { loadPadUsBackcountry } from '@/lib/backcountry/pad-us';
@@ -28,6 +30,8 @@ const LOADERS: Record<
   nh: loadNhBackcountry,
   vt: loadVtBackcountry,
   ma: loadMaBackcountry,
+  ct: loadCtProtectedBackcountry,
+  'pa-dcnr': loadPaDcnrBackcountry,
 };
 
 function haystack(...parts: (string | null | undefined)[]): string {

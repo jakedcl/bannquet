@@ -4,8 +4,10 @@ import type { BackcountryApiSourceId } from './sources';
 import { backcountrySourcesForBbox } from './source-routing';
 import { tileBuildGridBboxes } from './tile-build-region';
 import { loadAtBackcountry } from './at';
+import { loadCtProtectedBackcountry } from './ct-protected';
 import { loadMaBackcountry } from './ma';
 import { loadNhBackcountry } from './nh';
+import { loadPaDcnrBackcountry } from './pa-dcnr';
 import { loadNyDecBackcountry } from './ny-dec';
 import { loadPadUsBackcountry } from './pad-us';
 import { loadUsfsBackcountry } from './usfs';
@@ -25,6 +27,8 @@ const LOADERS: Record<GisSourceId, Loader> = {
   nh: loadNhBackcountry,
   vt: loadVtBackcountry,
   ma: loadMaBackcountry,
+  ct: loadCtProtectedBackcountry,
+  'pa-dcnr': loadPaDcnrBackcountry,
 };
 
 const TILE_FETCH_ZOOM = 14;
