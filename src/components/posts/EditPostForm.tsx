@@ -6,7 +6,7 @@ import { updatePostAction } from '@/app/posts/actions';
 import { PostAttachmentsEditor } from '@/components/posts/PostAttachmentsEditor';
 import { SubmitButton } from '@/components/ui/SubmitButton';
 import { adminPowerLabel } from '@/lib/admin-ui';
-import type { ChatCatalogItem } from '@/lib/chat-view';
+import type { AttachCatalogItem } from '@/lib/post-attach';
 import type { DraftItem } from '@/lib/trip-draft';
 import type { PostAttachment } from '@/lib/post-attachments';
 
@@ -35,7 +35,7 @@ export function EditPostForm({
   body: string;
   attachments: PostAttachment[];
   viewerId: string;
-  catalog: ChatCatalogItem[];
+  catalog: AttachCatalogItem[];
   adminPower?: boolean;
 }) {
   const saveAdmin = adminPower ? adminPowerLabel('Save changes') : null;

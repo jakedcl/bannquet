@@ -7,11 +7,11 @@ Running list after the UI revamp (merged to `main` 2026-11-20). Add new items at
 ### To check on the Vercel preview (not testable without the database or a phone)
 - [ ] Community: photos grid, pins and routes feed, members row, profile avatar button.
 - [ ] Home: map card with newest pins and routes, recent photos row.
-- [ ] Profile, members, posts, photos, pins, routes and chat pages with real data.
+- [ ] Profile, members, posts, photos, pins and routes pages with real data.
 - [ ] Upload flow (post, route, pin, photo) and the summit prompts after a route.
 - [ ] Admin page, invite links, pending-approval banner, sign-up with approval.
 - [ ] Peak Finder on a phone: camera, gyro, line-up, offline areas (only button, text and panel styles changed).
-- [ ] Dialogs (attach picker, post attachments, chat): they keep their own styling and were not redone to the new look.
+- [ ] Dialogs (attach picker, post attachments): they keep their own styling and were not redone to the new look.
 
 ### Known gaps
 - [ ] Weather place tabs: `?tab=` links reload the page; check scroll position and speed on a phone.

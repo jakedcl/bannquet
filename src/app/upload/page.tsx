@@ -3,7 +3,7 @@ import PageWrapper from '@/components/ui/PageWrapper';
 import { Card } from '@/components/hub/Card';
 import { UploadWorkspace } from '@/components/upload/UploadWorkspace';
 import { getViewer } from '@/app/sign-in/actions';
-import { listChatCatalog } from '@/lib/chat';
+import { listAttachCatalog } from '@/lib/post-attach-catalog';
 import { isDatabaseConfigured } from '@/db';
 import { APPROVAL_WAIT, canContribute } from '@/lib/membership';
 import { presetFromCatalog } from '@/lib/trip-draft';
@@ -43,7 +43,7 @@ export default async function UploadPage({
   }
 
   const catalog = start === 'post' && isDatabaseConfigured()
-    ? await listChatCatalog().catch(() => [])
+    ? await listAttachCatalog().catch(() => [])
     : null;
   const preset = presetFromCatalog(catalog ?? [], {
     pin: params.pin,

@@ -11,7 +11,7 @@ import { preparePhoto } from '@/components/posts/prepare-photo';
 import { packFitTrack } from '@/lib/fit';
 import { packTrack } from '@/lib/gpx';
 import { cleanRouteTitle, routeTitle } from '@/lib/route-title';
-import type { ChatCatalogItem } from '@/lib/chat-view';
+import type { AttachCatalogItem } from '@/lib/post-attach';
 import type { DraftItem } from '@/lib/trip-draft';
 import {
   PHOTOS_PER_SAVE,
@@ -72,7 +72,7 @@ export function UploadWorkspace({
   start: UploadCardType | null;
   preset: DraftItem[];
   /** Read on the server only for `?kind=post`. */
-  catalog: ChatCatalogItem[] | null;
+  catalog: AttachCatalogItem[] | null;
 }) {
   const [cards, setCards] = useState<UploadCard[]>(() => (start ? [newCard(start, 'start', preset)] : []));
   const cardsRef = useRef(cards);

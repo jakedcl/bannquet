@@ -3,11 +3,11 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { draftPhotoSources, SmallPhotoImage } from '@/components/ui/SmallPhotoImage';
 import { SearchBar } from '@/components/ui/SearchBar';
-import type { ChatCatalogItem, ChatRefKind } from '@/lib/chat-view';
+import type { AttachCatalogItem, AttachRefKind } from '@/lib/post-attach';
 import { buttonClass, chipClass } from '@/components/hub/Button';
 import { CloseIcon } from '@/components/hub/Icons';
 
-const GROUPS: Array<{ id: ChatRefKind; label: string }> = [
+const GROUPS: Array<{ id: AttachRefKind; label: string }> = [
   { id: 'pin', label: 'Pins' },
   { id: 'route', label: 'Routes' },
   { id: 'photo', label: 'Photos' },
@@ -16,9 +16,9 @@ const GROUPS: Array<{ id: ChatRefKind; label: string }> = [
 export type AttachPickerHandle = { open: () => void };
 
 export const AttachPicker = forwardRef<AttachPickerHandle, {
-  catalog: ChatCatalogItem[];
+  catalog: AttachCatalogItem[];
   viewerId: string;
-  onPick: (item: ChatCatalogItem) => void;
+  onPick: (item: AttachCatalogItem) => void;
 }>(function AttachPicker({ catalog, viewerId, onPick }, ref) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [tab, setTab] = useState<'mine' | 'everyone'>('mine');
@@ -109,7 +109,7 @@ export const AttachPicker = forwardRef<AttachPickerHandle, {
   );
 });
 
-function Thumb({ item }: { item: ChatCatalogItem }) {
+function Thumb({ item }: { item: AttachCatalogItem }) {
   const photo = draftPhotoSources(item);
   if (photo) {
     return (

@@ -58,7 +58,7 @@ const PUBLIC_ROUTES = [
 ];
 
 /** Pages that need a signed-in member (skipped without SHOTS_COOKIE). */
-const MEMBER_ROUTES = ['/community', '/posts', '/photos', '/chat', '/members', '/upload', '/settings', '/account'];
+const MEMBER_ROUTES = ['/community', '/posts', '/photos', '/members', '/upload', '/settings', '/account'];
 
 const VIEWPORTS = [
   { name: 'phone', width: 390, height: 844 },

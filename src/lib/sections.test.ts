@@ -57,7 +57,6 @@ test('every section page has a breadcrumb, including the parent', () => {
   assert.equal(pageTrail('/posts', '', nobody).parentHref, '/community');
   assert.deepEqual(pageTrail('/peaks', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Peaks']);
   assert.equal(pageTrail('/peaks', '', nobody).parentHref, '/community');
-  assert.deepEqual(pageTrail('/chat', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Chat']);
   assert.deepEqual(pageTrail('/members', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Members']);
   assert.deepEqual(pageTrail('/map', '', nobody).crumbs?.map((crumb) => crumb.label), ['Map']);
   assert.deepEqual(pageTrail('/map/community', '', nobody).crumbs?.map((crumb) => crumb.label), [
@@ -146,7 +145,7 @@ test('header and footer link lists reach the main hubs', () => {
   );
   assert.deepEqual(HEADER_NAV_LINKS.map((link) => link.label), ['Conditions', 'Map', 'Community']);
   const footerHrefs = FOOTER_NAV_LINKS.map((link) => link.href);
-  for (const href of ['/weather', '/map', '/community', '/peaks', PEAK_FINDER_LINK.href, '/chat', '/members', '/photos', '/sources']) {
+  for (const href of ['/weather', '/map', '/community', '/peaks', PEAK_FINDER_LINK.href, '/members', '/photos', '/sources']) {
     assert.ok(footerHrefs.includes(href), href);
   }
 });
@@ -190,15 +189,15 @@ test('community nav has no separate top-level Peaks row', () => {
   assert.equal(MENU_SECTIONS.some((section) => section.href === '/peaks'), false);
   const community = MENU_SECTIONS.find((section) => section.href === '/community');
   assert.deepEqual(community?.links.map((link) => link.label), [
-    'Posts', 'Photos', 'Chat', 'Members', 'Pins', 'Routes', 'Peaks',
+    'Posts', 'Members', 'Photos', 'Pins', 'Routes', 'Peaks',
   ]);
 });
 
 test('section link lists include each section home first', () => {
-  const community = matchSection('/chat', '', nobody);
+  const community = matchSection('/posts', '', nobody);
   assert.deepEqual(community?.links[0], { href: '/community', label: 'Community' });
   assert.equal(linkOn('/community', '', '/community'), true);
-  assert.equal(linkOn('/chat', '', '/community'), false);
+  assert.equal(linkOn('/posts', '', '/community'), false);
 
   const weather = matchSection('/weather', '', nobody);
   assert.equal(weather?.label, 'Conditions');
@@ -289,7 +288,7 @@ test('the menu reaches every section and its sub-pages', () => {
     '/weather/snow', '/weather/radar', '/peak-finder',
     '/map', '/map?preset=community', '/map?preset=fish', '/map?preset=hike',
     '/fishing/freshwater', '/fishing/saltwater',
-    '/community', '/photos', '/posts', '/chat', '/members', '/pins', '/routes', '/peaks',
+    '/community', '/photos', '/posts', '/members', '/pins', '/routes', '/peaks',
   ]) {
     assert.ok(hrefs.includes(href), href);
   }

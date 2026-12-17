@@ -3,7 +3,7 @@
 import { useEffect, useState, type SetStateAction } from 'react';
 import { loadAttachCatalog } from '@/app/upload/publish-actions';
 import { PostAttachmentsEditor } from '@/components/posts/PostAttachmentsEditor';
-import type { ChatCatalogItem } from '@/lib/chat-view';
+import type { AttachCatalogItem } from '@/lib/post-attach';
 import type { DraftItem } from '@/lib/trip-draft';
 import type { PostCard, UploadCard } from '@/lib/upload/upload-items';
 import { CardShell, Field } from './CardShell';
@@ -37,13 +37,13 @@ export function PostCardView({
   cards: readonly UploadCard[];
   viewerId: string;
   /** Read on the server for `?kind=post`; otherwise loaded when the card opens. */
-  initialCatalog: ChatCatalogItem[] | null;
+  initialCatalog: AttachCatalogItem[] | null;
   busy: boolean;
   onChange: (update: (card: PostCard) => PostCard) => void;
   onSave: () => void;
   onRemove: () => void;
 }) {
-  const [catalog, setCatalog] = useState<ChatCatalogItem[]>(initialCatalog ?? []);
+  const [catalog, setCatalog] = useState<AttachCatalogItem[]>(initialCatalog ?? []);
   const needsCatalog = initialCatalog == null;
   useEffect(() => {
     if (!needsCatalog) return;

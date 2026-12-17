@@ -3,6 +3,7 @@ import { PinsTable } from '@/components/pins/PinsTable';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import { HubPage } from '@/components/hub/Page';
+import { CommunityIndexSwitcher } from '@/components/community/CommunityIndexSwitcher';
 import { isDatabaseConfigured } from '@/db';
 import { listCommunityPins } from '@/lib/community-lists';
 import { loadFailed } from '@/lib/load-error';
@@ -26,7 +27,11 @@ export default async function PinsPage() {
 
   return (
     <PageWrapper>
-      <HubPage title="Pins" width="5xl">
+      <HubPage
+        title="Pins"
+        width="5xl"
+        trailing={<CommunityIndexSwitcher index="pins" className="w-full sm:w-auto" />}
+      >
         {error ? <Notice tone="error">{error}</Notice> : null}
         <Card>
           {error ? null : rows.length === 0 ? (
