@@ -4,7 +4,7 @@ import { Tag } from '@/components/hub/Button';
 import { WebcamEmbedContent } from '@/components/weather/WebcamEmbedContent';
 import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { parseNysmCamSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
+import { nysmCamFromSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import { readAscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { findStation } from '@/lib/mountain-weather/station-directory';
@@ -17,8 +17,8 @@ async function loadMedia(webcam: WebcamDef) {
   if (webcam.sourceId === 'uasrc-whiteface-timelapse' && webcam.presentation === 'embed-mp4') {
     return readAscrWhitefaceTimelapse();
   }
-  const stid = parseNysmCamSourceId(webcam.sourceId);
-  if (stid && webcam.presentation === 'embed-image') return readNysmCam(stid);
+  const cam = nysmCamFromSourceId(webcam.sourceId);
+  if (cam && webcam.presentation === 'embed-image') return readNysmCam(cam.stid, cam.network);
   return null;
 }
 

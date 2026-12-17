@@ -11,7 +11,6 @@ import { Switcher } from '@/components/hub/Switcher';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { AvalancheSection } from '@/components/mountain-weather/AvalancheSection';
 import { readAvalancheHub } from '@/lib/mountain-weather/read-place-avalanche';
-import { ADVISORIES, ADVISORIES_CHECKED, ADVISORIES_SOURCE, WATER_BODIES } from '@/lib/fishing/advisories';
 import { alertShownIn, alertWhere, parseAlertsView, type AlertsView } from '@/lib/mountain-weather/alert-where';
 import { RegionalBulletinsSection } from '@/components/weather/RegionalBulletins';
 import { ViewOnMapLink } from '@/components/map/ViewOnMapLink';
@@ -51,7 +50,6 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
           label="Which alerts"
           value={view}
           items={[
-            { id: 'all', label: 'All', href: '/weather/alerts', icon: 'alert' },
             { id: 'land', label: 'Land', href: '/weather/alerts?where=land', icon: 'mountain' },
             { id: 'water', label: 'Water', href: '/weather/alerts?where=water', icon: 'water' },
           ]}
@@ -61,7 +59,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
           Every official warning in one place: National Weather Service warnings, watches and advisories in New York, Vermont,
           New Hampshire and Maine
           {view !== 'water' ? ', the avalanche centers\u2019 forecasts' : ''}
-          {view !== 'land' ? ', and fish consumption advisories' : ''}. Land and Water each also show alerts that matter to both, such as floods and high wind.
+          . Land and Water each also show alerts that matter to both, such as floods and high wind.
         </p>
         <Suspense fallback={<WeatherLoading label="Alerts" />}>
           <ActiveAlerts view={view} />
@@ -71,7 +69,6 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
             <AvalancheAlerts />
           </Suspense>
         ) : null}
-        {view !== 'land' ? <FishAdvisories /> : null}
         {view !== 'water' ? <RegionalBulletinsSection /> : null}
       </HubPage>
     </PageWrapper>
@@ -85,7 +82,7 @@ async function ActiveAlerts({ view }: { view: AlertsView }) {
   }
   const alerts = result.data.alerts.filter((alert) => alertShownIn(alertWhere(alert.event), view));
   if (alerts.length === 0) {
-    return <Notice>No active weather alerts {view === 'all' ? 'in the Northeast' : `on the ${view} side`} right now.</Notice>;
+    return <Notice>No active weather alerts on the {view} side right now.</Notice>;
   }
   return (
     <div className="space-y-5">
@@ -140,34 +137,3 @@ async function AvalancheAlerts() {
   );
 }
 
-function FishAdvisories() {
-  return (
-    <section className="mt-5 space-y-3">
-      <h2 className="font-heading text-lg uppercase">Fish consumption</h2>
-      <Card title="New York City marine waters">
-        <p className="mb-3 text-xs text-ink-2">
-          New York State Department of Health advice on how often to eat fish caught here. Sensitive means people who can become pregnant
-          (under 50) and children under 15. Checked {ADVISORIES_CHECKED};{' '}
-          <a href={ADVISORIES_SOURCE} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-            read the source
-          </a>
-          .
-        </p>
-        <div className="space-y-4">
-          {WATER_BODIES.map((water) => (
-            <div key={water.id} className="text-sm">
-              <p className="font-bold">{water.name}</p>
-              <ul className="mt-1 space-y-1">
-                {ADVISORIES.filter((row) => row.waterId === water.id).map((row) => (
-                  <li key={row.id} className="text-xs">
-                    <strong>{row.fish}:</strong> {row.general}; sensitive: {row.sensitive}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </Card>
-    </section>
-  );
-}

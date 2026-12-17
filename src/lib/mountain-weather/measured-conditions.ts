@@ -21,7 +21,9 @@ import {
   measuredFromNohrscRow,
   measuredFromScanRow,
 } from '@/lib/mountain-weather/snow-depth-readings';
+import { isCoopNohrscMergedCoopId, isCoopNohrscMergedNohrscStationId } from '@/lib/mountain-weather/coop-nohrsc-merge';
 import { snowDepthStationConfigs } from '@/lib/mountain-weather/snow-depth-stations';
+import { NOHRSC_STATION_SNOWDEPTH_DEF } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
 import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, roadStationConfigs, nwsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type NwsStation, type StationTag } from '@/lib/mountain-weather/stations';
 import { notReportingReasonText, type NotReportingEntry } from '@/lib/mountain-weather/not-reporting';
 import {
@@ -60,6 +62,8 @@ export type MeasuredStation = {
   source: NwsStation['source'];
   /** A page where this station's reading can be checked, when the source has one. */
   sourceUrl?: string;
+  /** Second NOAA feed for merged co-op / NOHRSC pairs (shown beside the primary source credit). */
+  sourceAlso?: { label: string; href: string };
   stationId: string;
   name: string;
   tag: StationTag;
@@ -444,39 +448,55 @@ export async function loadMountainConditionsReport(
     );
   }
 
+  const nohrscById = new Map((nohrscTable?.data ?? []).map((row) => [row.stationId, row]));
+  const nohrscUrl = NOHRSC_STATION_SNOWDEPTH_DEF.url;
+
   // Cooperative observers: once a day, listed whether or not they have reported lately. An observer with no recent report
   // keeps its row (blank) and fills in when it reports; it is not counted as missing.
   const observerFeeds = new Map(observerFeedRows);
+
   for (const config of observerConfigs) {
     const report = observerFeeds.get(config.network)?.data?.find((r) => r.station === config.coopId);
     const age = report ? observationAgeMinutes(report.observedAt) : null;
     // Past the drop cutoff the values go blank; the row stays listed and fills in when the observer reports again.
     const blank = age !== null && age > dropAfterMinutes('OBSERVER');
+    const nohrscRow = isCoopNohrscMergedCoopId(config.coopId) ? nohrscById.get(config.coopId) : undefined;
+    const nAge = observationAgeMinutes(nohrscRow?.reportTimeUtc ?? null);
+    const nDropped = isDroppedFor('NOHRSC', nAge);
+    const nohrscSnow = nDropped || nohrscRow?.amountIn == null ? null : nohrscRow.amountIn;
+    const coopSnow = blank ? null : (report?.snowDepthIn ?? null);
+    const snowDepthIn = blank ? (nDropped ? null : nohrscSnow) : (coopSnow ?? nohrscSnow);
+    const rowTmp = report?.row?.tmpf;
+    const tempF = blank
+      ? null
+      : (typeof rowTmp === 'number' && Number.isFinite(rowTmp) ? rowTmp : (report?.maxTempF ?? report?.minTempF ?? null));
     stations.push({
       source: 'OBSERVER',
       sourceUrl: coopPageUrl(config.network, config.coopId),
+      ...(nohrscRow ? { sourceAlso: { label: 'NOHRSC', href: nohrscUrl } } : {}),
       stationId: config.stationId,
       name: config.name,
       tag: config.tag,
       state: config.state,
       elevationFt: config.elevationFt,
-      observedAt: report?.observedAt ?? null,
+      observedAt: report?.observedAt ?? nohrscRow?.reportTimeUtc ?? null,
       ageMinutes: age,
       observer: true,
-      undated: age === null,
-      stale: isStaleFor('OBSERVER', age) && age !== null,
-      temperature: null,
+      undated: age === null && !nohrscRow,
+      stale:
+        (isStaleFor('OBSERVER', age) && age !== null) ||
+        (coopSnow == null && nohrscRow != null && isStaleFor('NOHRSC', nAge) && nAge !== null),
+      temperature: typeof tempF === 'number' ? Math.round(tempF) : null,
       windChill: null,
       windSpeed: null,
       windGust: null,
-      snowDepthIn: blank ? null : (report?.snowDepthIn ?? null),
+      snowDepthIn,
       columns: blank ? undefined : report?.columns,
     });
   }
-
-  const nohrscById = new Map((nohrscTable?.data ?? []).map((row) => [row.stationId, row]));
   const scanByTriplet = new Map((scanTable?.data ?? []).map((row) => [row.config.triplet, row]));
   for (const config of snowDepthConfigs) {
+    if (config.source === 'NOHRSC' && isCoopNohrscMergedNohrscStationId(config.stationId)) continue;
     const skip = (why: string, reason?: StoredReason) => notReported(config, why, reason);
     let reading: MeasuredStation;
     if (config.source === 'NRCS') {

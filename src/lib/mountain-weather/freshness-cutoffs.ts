@@ -32,7 +32,7 @@ export const FRESHNESS_CUTOFFS: Record<StationSource, FreshnessCutoff> = {
   NWS: { staleAfterMin: 90 * MIN, dropAfterMin: 6 * HOUR, headlineMaxMin: 90, why: 'Airport and NWS stations report hourly; a special report can come sooner. 90 min is one missed hour.' },
   MWO: { staleAfterMin: 20 * MIN, dropAfterMin: 6 * HOUR, headlineMaxMin: 20, why: 'The Observatory mesonet publishes every 5 minutes.' },
   NYSM: { staleAfterMin: 20 * MIN, dropAfterMin: 6 * HOUR, headlineMaxMin: 20, why: 'The New York State Mesonet publishes every 5 minutes.' },
-  COMPASS: { staleAfterMin: 30 * MIN, dropAfterMin: 6 * HOUR, headlineMaxMin: 30, why: 'State road stations through New England Compass update every 10 minutes or so.' },
+  COMPASS: { staleAfterMin: 60 * MIN, dropAfterMin: 6 * HOUR, headlineMaxMin: 60, why: 'State road stations through New England Compass often report on 35–45 minute cycles; one hour allows a missed cycle without greying the row.' },
   WEATHERLINK: { staleAfterMin: 15 * MIN, dropAfterMin: 6 * HOUR, headlineMaxMin: 15, why: 'A WeatherLink page updates every few minutes (Saddleback).' },
   AMBIENT: { staleAfterMin: 15 * MIN, dropAfterMin: 6 * HOUR, headlineMaxMin: 15, why: 'An Ambient Weather station updates every few minutes (Mad River Glen).' },
   ASRC: { staleAfterMin: 60 * MIN, dropAfterMin: 6 * HOUR, headlineMaxMin: 60, why: 'Whiteface summit (UAlbany) cadence is unverified: the feed has been down since 2026-11-30. One hour until it is known.' },

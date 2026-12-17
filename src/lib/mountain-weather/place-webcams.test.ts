@@ -26,7 +26,7 @@ test('every snapshot webcam stays linked (superset); explicit links are never dr
 test('Mount Washington keeps all explicit webcams when already at the summit cap', () => {
   const required = (snapshot as SnapshotFile).places['mount-washington'] ?? [];
   const got = webcamsForPlace('mount-washington').map((w) => w.id);
-  assert.equal(required.length, 8);
+  assert.equal(required.length, 7);
   for (const id of required) assert.ok(got.includes(id));
 });
 

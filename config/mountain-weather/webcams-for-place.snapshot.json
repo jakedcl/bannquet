@@ -9,7 +9,6 @@
     "ampersand-mountain": ["nysm-tupp-cam"],
     "st-regis-mountain": ["nysm-tupp-cam"],
     "mount-washington": [
-      "mwo-webcam-index",
       "mwo-observation-deck",
       "mwo-observatory-tower",
       "mwo-west-view",

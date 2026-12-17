@@ -38,6 +38,8 @@ export type ExtremeStation = {
   source?: StationSource;
   /** A page where this station's reading can be checked. */
   sourceUrl?: string;
+  /** Merged co-op / NOHRSC pair: second NOAA feed credit. */
+  sourceAlso?: { label: string; href: string };
   stationId: string;
   name: string;
   tag: StationTag;
@@ -320,6 +322,7 @@ export async function loadWeatherExtremes(): Promise<ExtremeReport> {
   const stations: ExtremeStation[] = report.stations.map((s) => ({
     source: s.source,
     sourceUrl: s.sourceUrl,
+    sourceAlso: s.sourceAlso,
     stationId: s.stationId,
     name: s.name,
     tag: s.tag,

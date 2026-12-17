@@ -2,7 +2,7 @@ import { loadMountainConditionsReport, type MeasuredStation } from '@/lib/mounta
 import { stationsForPlace, stationIdsToRead, type PlacePoint, type PlaceStations } from '@/lib/mountain-weather/place-stations';
 import { readAscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
 import type { AscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
-import { parseNysmCamSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
+import { nysmCamFromSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { NysmCamStill } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 import { webcamsForPlace, type WebcamDef } from '@/lib/mountain-weather/webcams';
@@ -26,8 +26,8 @@ export type PlaceLiveData = {
 
 async function loadWebcamMedia(webcam: WebcamDef): Promise<PlaceWebcamLive['media']> {
   if (webcam.sourceId === 'uasrc-whiteface-timelapse') return readAscrWhitefaceTimelapse();
-  const stid = parseNysmCamSourceId(webcam.sourceId);
-  if (stid) return readNysmCam(stid);
+  const cam = nysmCamFromSourceId(webcam.sourceId);
+  if (cam) return readNysmCam(cam.stid, cam.network);
   return null;
 }
 
