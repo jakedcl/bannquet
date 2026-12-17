@@ -231,15 +231,13 @@
     },
     "lyon-mountain": {
       "rec": {
-        "office": "BTV",
-        "sectionMatch": "Northern Adirondacks of New York",
+        "office": "ALY",
+        "sectionMatch": "Southern Adirondacks",
         "sectionMatches": [
-          "Northern Adirondacks of New York",
-          "Northern Adirondacks of New York and the Northern Green Mountains of Vermont",
-          "Vermont and Northern New York",
-          "Higher Summits Forecast for Vermont and Northern New York",
-          "Higher Summits Forecast for the Northern Adirondacks of New York"
-        ]
+          "Southern Adirondacks",
+          "Southern Adirondacks Recreational Forecast"
+        ],
+        "nearbyLabel": "KALY REC (Clinton Co. under Albany CWA)"
       },
       "balloon": {
         "regionMatch": "the Northern Adirondacks of New York",
@@ -336,12 +334,14 @@
     },
     "pillsbury-mountain": {
       "rec": {
-        "office": "ALY",
-        "sectionMatch": "Southern Adirondacks",
+        "office": "GYX",
+        "sectionMatch": "2500 Feet to 4000 Feet",
         "sectionMatches": [
-          "Southern Adirondacks",
-          "Southern Adirondacks Recreational Forecast"
-        ]
+          "2500 Feet to 4000 Feet",
+          "elevations between 2500 and 4000 feet",
+          "2500 feet to 4000 feet"
+        ],
+        "nearbyLabel": "KGYX mid-elevation REC (Pillsbury under Gray CWA)"
       }
     },
     "gore-mountain": {
@@ -553,7 +553,8 @@
         "sectionMatches": [
           "Mid Hudson River",
           "Mid Hudson River Recreational Forecast"
-        ]
+        ],
+        "nearbyLabel": "Mid Hudson Valley REC (nearby)"
       }
     },
     "thacher-park": {
@@ -563,7 +564,8 @@
         "sectionMatches": [
           "Mid Hudson River",
           "Mid Hudson River Recreational Forecast"
-        ]
+        ],
+        "nearbyLabel": "Mid Hudson Valley REC (nearby)"
       }
     },
     "jay-peak": {
@@ -632,7 +634,8 @@
       },
       "avg": {
         "office": "BTV",
-        "pointMatch": "Smugglers Notch"
+        "pointMatch": "Smugglers Notch",
+        "nearbyLabel": "Smugglers Notch AVG (nearby; Essex County VT Monadnock naming is unrelated — NH Mount Monadnock has no BTV AVG point)"
       },
       "balloon": {
         "regionMatch": "Central and Northeast Vermont",
@@ -820,7 +823,8 @@
       },
       "balloon": {
         "regionMatch": "Central and Northeast Vermont",
-        "bindReason": "Bradford bulletin city (Orange Co. VT, BTV WFO)."
+        "bindReason": "Bradford bulletin city (Essex Co. VT, BTV WFO).",
+        "nearbyLabel": "Essex County VT Monadnock only — NH Mount Monadnock is GYX, not this balloon product."
       }
     },
     "killington-peak": {
@@ -840,25 +844,23 @@
     "stratton-mountain": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Green Mountains",
+        "sectionMatch": "Southern Adirondacks",
         "sectionMatches": [
-          "Southern Green Mountains",
-          "Southern Green Mountains Recreational Forecast",
-          "Southern Green Mountains Recreational Forecast for elevations above 2000 feet",
-          "elevations above 2000 feet"
-        ]
+          "Southern Adirondacks",
+          "Southern Adirondacks Recreational Forecast"
+        ],
+        "nearbyLabel": "KALY recreation band nearest southern Green peak"
       }
     },
     "mount-equinox": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Green Mountains",
+        "sectionMatch": "Southern Adirondacks",
         "sectionMatches": [
-          "Southern Green Mountains",
-          "Southern Green Mountains Recreational Forecast",
-          "Southern Green Mountains Recreational Forecast for elevations above 2000 feet",
-          "elevations above 2000 feet"
-        ]
+          "Southern Adirondacks",
+          "Southern Adirondacks Recreational Forecast"
+        ],
+        "nearbyLabel": "KALY recreation band nearest southern Green peak"
       }
     },
     "dorset-mountain": {
@@ -874,13 +876,12 @@
     "haystack-mountain": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Green Mountains",
+        "sectionMatch": "Southern Adirondacks",
         "sectionMatches": [
-          "Southern Green Mountains",
-          "Southern Green Mountains Recreational Forecast",
-          "Southern Green Mountains Recreational Forecast for elevations above 2000 feet",
-          "elevations above 2000 feet"
-        ]
+          "Southern Adirondacks",
+          "Southern Adirondacks Recreational Forecast"
+        ],
+        "nearbyLabel": "KALY recreation band nearest southern Green peak"
       }
     },
     "ludlow-mountain": {
@@ -900,13 +901,12 @@
     "bromley-mountain": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Green Mountains",
+        "sectionMatch": "Southern Adirondacks",
         "sectionMatches": [
-          "Southern Green Mountains",
-          "Southern Green Mountains Recreational Forecast",
-          "Southern Green Mountains Recreational Forecast for elevations above 2000 feet",
-          "elevations above 2000 feet"
-        ]
+          "Southern Adirondacks",
+          "Southern Adirondacks Recreational Forecast"
+        ],
+        "nearbyLabel": "KALY recreation band nearest southern Green peak"
       }
     },
     "mount-ascutney": {
@@ -926,25 +926,23 @@
     "bald-mountain": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Green Mountains",
+        "sectionMatch": "Southern Adirondacks",
         "sectionMatches": [
-          "Southern Green Mountains",
-          "Southern Green Mountains Recreational Forecast",
-          "Southern Green Mountains Recreational Forecast for elevations above 2000 feet",
-          "elevations above 2000 feet"
-        ]
+          "Southern Adirondacks",
+          "Southern Adirondacks Recreational Forecast"
+        ],
+        "nearbyLabel": "KALY recreation band nearest southern Green peak"
       }
     },
     "manchester-vt": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Green Mountains",
+        "sectionMatch": "Southern Adirondacks",
         "sectionMatches": [
-          "Southern Green Mountains",
-          "Southern Green Mountains Recreational Forecast",
-          "Southern Green Mountains Recreational Forecast for elevations above 2000 feet",
-          "elevations above 2000 feet"
-        ]
+          "Southern Adirondacks",
+          "Southern Adirondacks Recreational Forecast"
+        ],
+        "nearbyLabel": "KALY recreation band nearest southern Green peak"
       }
     },
     "mount-washington": {
@@ -1246,7 +1244,8 @@
         "sectionMatch": "TOP OF MOUNT KATAHDIN",
         "sectionMatches": [
           "TOP OF MOUNT KATAHDIN"
-        ]
+        ],
+        "nearbyLabel": "Katahdin summit REC (nearby)"
       }
     },
     "white-cap-mountain": {
@@ -1275,17 +1274,6 @@
       "allLocations": {
         "office": "GYX",
         "loc": "SUGARLOAF MOUNTAIN"
-      }
-    },
-    "bigelow": {
-      "rec": {
-        "office": "GYX",
-        "sectionMatch": "2500 Feet to 4000 Feet",
-        "sectionMatches": [
-          "2500 Feet to 4000 Feet",
-          "elevations between 2500 and 4000 feet",
-          "2500 feet to 4000 feet"
-        ]
       }
     },
     "rangeley": {
@@ -1344,7 +1332,8 @@
         "sectionMatch": "TOP OF CADILLAC MOUNTAIN",
         "sectionMatches": [
           "TOP OF CADILLAC MOUNTAIN"
-        ]
+        ],
+        "nearbyLabel": "Cadillac summit REC (nearby)"
       }
     }
   }

@@ -5967,78 +5967,6 @@
         }
       ]
     },
-    "bigelow": {
-      "measured": [
-        {
-          "stationId": "KINM1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "KINGFIELD",
-          "lat": 44.9595,
-          "lon": -70.1753,
-          "stationElevationFt": 597,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 597,
-          "epqsElevationFt": null,
-          "distanceMi": 14.1,
-          "elevationDiffFt": -3553,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 14.1 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "RANM1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "RANGELEY",
-          "lat": 44.9891,
-          "lon": -70.6719,
-          "stationElevationFt": 1772,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1772,
-          "epqsElevationFt": null,
-          "distanceMi": 21.7,
-          "elevationDiffFt": -2378,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 21.7 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "RGNM1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "RANGELEY 2NW",
-          "lat": 44.9894,
-          "lon": -70.6722,
-          "stationElevationFt": 1772,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1772,
-          "epqsElevationFt": null,
-          "distanceMi": 21.7,
-          "elevationDiffFt": -2378,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 21.7 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "PPSM1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "PHILLIPS 3",
-          "lat": 44.8187,
-          "lon": -70.3866,
-          "stationElevationFt": 1152,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1152,
-          "epqsElevationFt": null,
-          "distanceMi": 23.2,
-          "elevationDiffFt": -2998,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 23.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
     "rangeley": {
       "measured": [
         {
@@ -9014,38 +8942,6 @@
       "kind": "valley",
       "distanceMi": 17.8,
       "elevationDiffFt": -2465
-    },
-    {
-      "placeId": "bigelow",
-      "stationId": "KINM1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 14.1,
-      "elevationDiffFt": -3553
-    },
-    {
-      "placeId": "bigelow",
-      "stationId": "RANM1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 21.7,
-      "elevationDiffFt": -2378
-    },
-    {
-      "placeId": "bigelow",
-      "stationId": "RGNM1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 21.7,
-      "elevationDiffFt": -2378
-    },
-    {
-      "placeId": "bigelow",
-      "stationId": "PPSM1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 23.2,
-      "elevationDiffFt": -2998
     },
     {
       "placeId": "rangeley",

@@ -1639,22 +1639,6 @@
       },
       "flagged": false
     },
-    "bigelow": {
-      "lat": 45.1469,
-      "lon": -70.288,
-      "gnisId": 578186,
-      "gnisName": "West Peak",
-      "gnisFeatureClass": "Summit",
-      "county": "Somerset",
-      "source": "usgs-gnis-national-map",
-      "matchReason": "single-after-filter",
-      "mtnFcstCheck": null,
-      "previous": {
-        "lat": 45.1469,
-        "lon": -70.288
-      },
-      "flagged": false
-    },
     "rangeley": {
       "lat": 44.9665,
       "lon": -70.6428,

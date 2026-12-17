@@ -23,52 +23,63 @@ export type SensorStation = {
   lon: number;
 };
 
-const LEGACY_BY_ID = new Map(
-  [
-    {
-      id: '8519436',
-      slug: 'great-kills',
-      label: 'Great Kills',
-      officialName: 'Great Kills Harbor',
-      lat: 40.5433,
-      lon: -74.14,
-    },
-    {
-      id: '8519112',
-      slug: 'st-george',
-      label: 'St. George',
-      officialName: 'St. George, Staten Island',
-      lat: 40.6433,
-      lon: -74.0733,
-    },
-    {
-      id: '8519483',
-      slug: 'bergen-point',
-      label: 'Bergen Point',
-      officialName: 'Bergen Point West Reach',
-      lat: 40.63911,
-      lon: -74.14631,
-    },
-    {
-      id: '8519726',
-      slug: 'princes-bay',
-      label: 'Princes Bay',
-      officialName: 'Princes Bay',
-      lat: 40.5117,
-      lon: -74.2,
-    },
-    {
-      id: '8531680',
-      slug: 'sandy-hook',
-      label: 'Sandy Hook',
-      officialName: 'Sandy Hook, Fort Hancock',
-      lat: 40.4669,
-      lon: -74.0094,
-    },
-  ].map((row) => [row.id, row]),
+const CATALOG_BY_ID = new Map(COOPS_NE_TIDE_CATALOG.map((station) => [station.id, station]));
+
+const FLAGSHIP_PLACES = [
+  { id: '8510560', slug: 'montauk', label: 'Montauk' },
+  { id: '8518750', slug: 'the-battery', label: 'The Battery' },
+  { id: '8516945', slug: 'kings-point', label: 'Kings Point' },
+  { id: '8519436', slug: 'great-kills', label: 'Great Kills' },
+  { id: '8519112', slug: 'st-george', label: 'St. George' },
+  { id: '8531680', slug: 'sandy-hook', label: 'Sandy Hook' },
+  { id: '8534720', slug: 'atlantic-city', label: 'Atlantic City' },
+  { id: '8536110', slug: 'cape-may', label: 'Cape May' },
+  { id: '8461490', slug: 'new-london', label: 'New London' },
+  { id: '8467150', slug: 'bridgeport', label: 'Bridgeport' },
+  { id: '8465705', slug: 'new-haven', label: 'New Haven' },
+  { id: '8452660', slug: 'newport', label: 'Newport' },
+  { id: '8454000', slug: 'providence', label: 'Providence' },
+  { id: '8443970', slug: 'boston', label: 'Boston' },
+  { id: '8447930', slug: 'woods-hole', label: 'Woods Hole' },
+  { id: '8449130', slug: 'nantucket', label: 'Nantucket' },
+  { id: '8447435', slug: 'chatham', label: 'Chatham' },
+  { id: '8419870', slug: 'seavey-island', label: 'Seavey Island' },
+  { id: '8418150', slug: 'portland', label: 'Portland' },
+  { id: '8413320', slug: 'bar-harbor', label: 'Bar Harbor' },
+  { id: '8410140', slug: 'eastport', label: 'Eastport' },
+] as const;
+
+type LegacyRow = {
+  id: string;
+  slug: string;
+  label: string;
+  officialName: string;
+  lat: number;
+  lon: number;
+};
+
+const LEGACY_BY_ID = new Map<string, LegacyRow>(
+  FLAGSHIP_PLACES.map((row) => {
+    const catalog = CATALOG_BY_ID.get(row.id);
+    return [
+      row.id,
+      {
+        id: row.id,
+        slug: row.slug,
+        label: row.label,
+        officialName: catalog?.name ?? row.label,
+        lat: catalog?.lat ?? 0,
+        lon: catalog?.lon ?? 0,
+      },
+    ];
+  }),
 );
 
-const LEGACY_BY_SLUG = new Map([...LEGACY_BY_ID.values()].map((row) => [row.slug, row]));
+const LEGACY_BY_SLUG = new Map<string, LegacyRow>([...LEGACY_BY_ID.values()].map((row) => [row.slug, row]));
+
+export function flagshipBySlug(slug: string) {
+  return LEGACY_BY_SLUG.get(slug.toLowerCase()) ?? null;
+}
 
 /** Short list at the top of the station picker. */
 export const POPULAR_STATION_IDS = [
@@ -90,9 +101,9 @@ export const SALTWATER_NEAR_MI = 15;
 /**
  * Subordinate stations: NOAA only publishes high/low (interval=hilo), not 30-minute curves.
  */
-export const HILO_ONLY_STATIONS = new Set(['8519112', '8519726']);
+export const HILO_ONLY_STATIONS = new Set(['8519112']);
 
-const CATALOG_BY_ID = new Map(COOPS_NE_TIDE_CATALOG.map((station) => [station.id, station]));
+export const CURATED_SALTWATER_SLUGS: readonly string[] = FLAGSHIP_PLACES.map((row) => row.slug);
 
 export function titleCaseName(raw: string): string {
   const trimmed = raw.trim();

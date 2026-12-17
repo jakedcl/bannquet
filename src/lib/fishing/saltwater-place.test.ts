@@ -19,7 +19,7 @@ test('stationQueryParam prefers slug when the catalog station has one', () => {
   const stGeorge = resolveSaltwaterPlace('st-george');
   assert.equal(stationQueryParam(stGeorge), 'st-george');
   const portland = resolveSaltwaterPlace('8418150');
-  assert.equal(stationQueryParam(portland), '8418150');
+  assert.equal(stationQueryParam(portland), 'portland');
 });
 
 test('milesBetween is zero for the same point', () => {

@@ -95,6 +95,7 @@
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: var(--color-ink-3) transparent;
+    padding-inline-end: 0.75rem;
   }
 
   .data-table-scroll::-webkit-scrollbar {
@@ -228,8 +229,13 @@
       line-height: 1.25;
     }
 
-    .data-table td:not(.cell-primary) {
+    .data-table td:not(.cell-primary):not(.cell-wrap) {
       white-space: nowrap;
+    }
+
+    .data-table td.cell-wrap {
+      white-space: normal;
+      min-width: 5.5rem;
     }
 
     table.data-table :is(a) {

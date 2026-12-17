@@ -3,13 +3,11 @@ import test from 'node:test'
 import { adviceFor } from '@/lib/fishing/advisories'
 import { nearestTideStation, SHORE_SPOTS, shoreSpot } from '@/lib/fishing/shore-spots'
 
-test('Staten Island spots link to the nearest NOAA tide station in the catalog', () => {
-  assert.equal(SHORE_SPOTS.length, 13)
+test('Staten Island hubs link to the nearest NOAA tide station in the catalog', () => {
+  assert.equal(SHORE_SPOTS.length, 4)
   assert.equal(nearestTideStation(shoreSpot('great-kills')!).id, '8519436')
   assert.equal(nearestTideStation(shoreSpot('conference-house')!).id, '8531232')
-  assert.equal(nearestTideStation(shoreSpot('faber-park')!).id, '8519483')
   assert.equal(nearestTideStation(shoreSpot('st-george')!).id, '8530985')
-  assert.equal(nearestTideStation(shoreSpot('mount-loretto')!).id, '8519726')
 })
 
 test('Arthur Kill and Kill Van Kull stripers are do not eat', () => {

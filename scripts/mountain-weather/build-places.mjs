@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds config/mountain-weather/places.json from the approved 90-place list
+ * Builds config/mountain-weather/places.json from the approved 89-place list
  * plus coordinates from place-coordinates.json, existing places.json, and peak-finder tiles.
  */
 import fs from 'node:fs';
@@ -28,7 +28,7 @@ const SECTION_SLUGS = {
   'Rumney Climbing': 'rumney-climbing',
   'Monadnock Region': 'monadnock-region',
   'Baxter State Park': 'baxter-state-park',
-  'Mahoosucs & Bigelow': 'mahoosucs-bigelow',
+  'Western Maine': 'western-maine',
   'Northern Maine': 'northern-maine',
   'Acadia': 'acadia',
 };
@@ -229,8 +229,8 @@ function isBaseName(name) {
 function main() {
   const planText = fs.readFileSync(PLAN, 'utf8');
   const rows = parsePlanRows(planText);
-  if (rows.length !== 90) {
-    throw new Error(`Expected 90 places, got ${rows.length}`);
+  if (rows.length !== 89) {
+    throw new Error(`Expected 89 places, got ${rows.length}`);
   }
   const existingPlaces = loadExistingPlaceCoords();
   const peaks = loadPeakIndex();

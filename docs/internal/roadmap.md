@@ -74,6 +74,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 3. **Per-column age** (when convenient): show the small grey "1 h 5 min ago" next to humidity, pressure and the other NWS columns when they come from an older report than the row's (the pattern already exists for temperature, wind and gust in `StationsTable.tsx`). Needs the NWS reader to record each field's time.
 4. **ASRC (Whiteface summit)** cadence is unverified (feed down since 2026-11-30); its 1 h / 6 h cutoffs in `freshness-cutoffs.ts` are a placeholder until it returns.
 5. Jake is walking through the site and will list what to change; those items go here as they come in.
+5a. **Done (in flight): unified Place tabs** — `/places` lists 153 curated mountains (89 forecast pages), freshwater USGS gauges, and saltwater hubs; Kind · State · Region filters (region only after a state is chosen); freshwater `/fishing/[site]` and saltwater spot/slug pages use the shared Now · Forecast · Radar · Rules & Info shell (mountain `/places/[slug]` unchanged).
 6. **Cleanup plan (Jake approved 2026-12-07; one draft PR per phase).**
    - Phase 1, done: deleted the unused `leaderboard.ts` (it ranked members); wrote down that fishing may show Calculated or Estimated values and weather never does (`HANDOFF.md`, `docs/fishing/DASHBOARDS.md`); this roadmap tidy.
    - Phase 2, done: moved all map code (`src/lib/map-layers/`, `src/lib/map-object/`, loose `src/lib/map-*.ts`) into `src/lib/maps/` (`layers/`, `objects/`). No visible change.

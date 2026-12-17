@@ -1,0 +1,140 @@
+import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
+import { flagshipBySlug, placeFromCatalog, CURATED_SALTWATER_SLUGS } from '@/lib/fishing/saltwater-place';
+import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
+import { buildMountains } from '@/lib/mountains';
+import { placeHref } from '@/lib/mountain-weather/slugs';
+import type { PlaceBrowseRow } from '@/lib/mountain-weather/places-browser';
+import {
+  freshwaterPlaceRegion,
+  normalizeMountainPlaceRegion,
+  placeStateName,
+  saltwaterCoastRegion,
+  stateCodeForFishingRegion,
+} from '@/lib/places-regions';
+
+export type PlaceKind = 'mountain' | 'freshwater' | 'saltwater';
+
+export type UnifiedPlaceRow = PlaceBrowseRow & {
+  kind: PlaceKind;
+  sectionId: string;
+};
+
+function mountainRows(): UnifiedPlaceRow[] {
+  return buildMountains()
+    .filter((m) => m.place)
+    .map((m) => {
+      const href = placeHref(m.place!.id);
+      const state = (m.state ?? 'ny').toLowerCase();
+      const region = normalizeMountainPlaceRegion(m.place?.sectionId ?? '', m.sectionTitle ?? '');
+      return {
+        id: m.id,
+        kind: 'mountain' as const,
+        name: m.name,
+        href,
+        state,
+        stateName: placeStateName(state),
+        sectionId: region.sectionId,
+        sectionTitle: region.sectionTitle,
+        elevationFt: m.elevationFt,
+        isBase: m.isBase,
+        lat: m.lat,
+        lng: m.lng,
+        tempF: null,
+        wind: null,
+        lists: m.peaks.map((p) => p.listShort),
+        peakHref: m.peaks.length > 0 ? `/peaks/${m.peaks[0].slug}` : null,
+        alert: null,
+        snow: null,
+        hasForecast: true,
+      };
+    });
+}
+
+function freshwaterRows(): UnifiedPlaceRow[] {
+  return MOUNTAIN_GAUGES.map((gauge) => {
+    const code = stateCodeForFishingRegion(gauge.region);
+    const region = freshwaterPlaceRegion(gauge.region);
+    return {
+      id: `fw-${gauge.site}`,
+      kind: 'freshwater' as const,
+      name: `USGS ${gauge.site}`,
+      href: `/fishing/${gauge.site}`,
+      state: code,
+      stateName: placeStateName(code),
+      sectionId: region.sectionId,
+      sectionTitle: region.sectionTitle,
+      elevationFt: null,
+      isBase: false,
+      lat: 0,
+      lng: 0,
+      tempF: null,
+      wind: null,
+      lists: [],
+      peakHref: null,
+      alert: null,
+      snow: null,
+      hasForecast: false,
+    };
+  });
+}
+
+function saltwaterSlugRow(
+  slug: string,
+  name: string,
+  stateCode: string,
+  href: string,
+  lat: number,
+  lon: number,
+): UnifiedPlaceRow {
+  const code = stateCode.toLowerCase();
+  const region = saltwaterCoastRegion(slug);
+  return {
+    id: `sw-${slug}`,
+    kind: 'saltwater',
+    name,
+    href,
+    state: code,
+    stateName: placeStateName(code),
+    sectionId: region.sectionId,
+    sectionTitle: region.sectionTitle,
+    elevationFt: null,
+    isBase: false,
+    lat,
+    lng: lon,
+    tempF: null,
+    wind: null,
+    lists: [],
+    peakHref: null,
+    alert: null,
+    snow: null,
+    hasForecast: false,
+  };
+}
+
+function saltwaterRows(): UnifiedPlaceRow[] {
+  const rows: UnifiedPlaceRow[] = SHORE_SPOTS.map((spot) =>
+    saltwaterSlugRow(spot.slug, spot.name, 'ny', `/fishing/saltwater/${spot.slug}`, spot.lat, spot.lon),
+  );
+  for (const slug of CURATED_SALTWATER_SLUGS) {
+    if (SHORE_SPOTS.some((s) => s.slug === slug)) continue;
+    const legacy = flagshipBySlug(slug);
+    if (!legacy) continue;
+    const place = placeFromCatalog(legacy.id);
+    if (!place) continue;
+    rows.push(
+      saltwaterSlugRow(
+        slug,
+        place.label,
+        place.state,
+        `/fishing/saltwater/${slug}`,
+        place.lat,
+        place.lon,
+      ),
+    );
+  }
+  return rows;
+}
+
+export function buildUnifiedPlaceDirectory(): UnifiedPlaceRow[] {
+  return [...mountainRows(), ...freshwaterRows(), ...saltwaterRows()];
+}

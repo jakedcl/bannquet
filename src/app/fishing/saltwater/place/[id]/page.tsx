@@ -5,7 +5,13 @@ import { shoreSpot, SHORE_SPOTS } from '@/lib/fishing/shore-spots';
 
 export const dynamic = 'force-dynamic';
 
-export default async function FishingSpotRoute({ params }: { params: Promise<{ id: string }> }) {
+export default async function FishingSpotRoute({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string | string[] }>;
+}) {
   const id = decodeURIComponent((await params).id);
   // Old links to a tide station's place page open the station page.
   const coops = id.match(/^coops-tide-(\d+)$/);
@@ -17,8 +23,10 @@ export default async function FishingSpotRoute({ params }: { params: Promise<{ i
   if (!row) redirect('/fishing/saltwater');
 
   const shore = id.startsWith('shore-') ? shoreSpot(id.slice('shore-'.length)) : null;
+  const path = `/fishing/saltwater/place/${id}`;
   return (
     <SaltwaterSpotPage
+      searchParams={await searchParams}
       spot={{
         name: row.name,
         kindLabel: row.kind,
@@ -29,6 +37,7 @@ export default async function FishingSpotRoute({ params }: { params: Promise<{ i
         waterId: shore && SHORE_SPOTS.includes(shore) ? shore.waterId : null,
         sourceName: row.sourceName,
         sourceHref: row.sourceHref,
+        path,
       }}
     />
   );

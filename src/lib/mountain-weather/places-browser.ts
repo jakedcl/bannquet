@@ -59,21 +59,25 @@ export function sortPlaces(rows: PlaceBrowseRow[], sort: PlacesSort): PlaceBrows
 /** With no search and no state picked, only the main mountains show; bases only appear in search or a state. */
 export function filterPlaces(
   rows: PlaceBrowseRow[],
-  opts: { query: string; state: string; region?: string },
+  opts: { query: string; state: string; region?: string; kind?: string },
 ): PlaceBrowseRow[] {
   const q = opts.query.trim().toLowerCase();
   const region = opts.region?.trim() || 'all';
-  const browsing = !q && opts.state === 'all' && region === 'all';
+  const kind = opts.kind?.trim() || 'all';
+  const browsing = !q && opts.state === 'all' && region === 'all' && kind === 'all';
   return rows.filter((r) => {
-    if (browsing) return MAIN_PLACE_IDS.includes(r.id);
+    const rowKind = 'kind' in r ? String((r as { kind?: string }).kind ?? 'mountain') : 'mountain';
+    if (browsing) return true;
+    if (kind !== 'all' && rowKind !== kind) return false;
     if (opts.state !== 'all' && r.state !== opts.state) return false;
     if (region !== 'all' && r.sectionId !== region) return false;
     if (!q) return true;
-    return `${r.name} ${r.sectionTitle} ${r.stateName} ${r.lists.join(' ')}`.toLowerCase().includes(q);
+    return `${r.name} ${r.sectionTitle} ${r.stateName} ${r.lists.join(' ')} ${rowKind}`.toLowerCase().includes(q);
   });
 }
 
-export function isBrowsing(opts: { query: string; state: string; region?: string }): boolean {
+export function isBrowsing(opts: { query: string; state: string; region?: string; kind?: string }): boolean {
   const region = opts.region?.trim() || 'all';
-  return !opts.query.trim() && opts.state === 'all' && region === 'all';
+  const kind = opts.kind?.trim() || 'all';
+  return !opts.query.trim() && opts.state === 'all' && region === 'all' && kind === 'all';
 }

@@ -337,10 +337,6 @@
       "office": "GYX",
       "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
     },
-    "bigelow": {
-      "office": "GYX",
-      "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
-    },
     "rangeley": {
       "office": "GYX",
       "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
@@ -428,9 +424,9 @@
       "office": "CAR",
       "bindReason": "Every place in Baxter State Park shares cwa CAR."
     },
-    "mahoosucs-bigelow": {
+    "western-maine": {
       "office": "GYX",
-      "bindReason": "Every place in Mahoosucs & Bigelow shares cwa GYX."
+      "bindReason": "Every place in Western Maine shares cwa GYX."
     },
     "northern-maine": {
       "office": "CAR",

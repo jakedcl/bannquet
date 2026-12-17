@@ -40,6 +40,13 @@ export function mountainWeatherRedirects(): Redirect[] {
     });
   }
 
+  out.push(
+    { source: '/weather/maine/mahoosucs-bigelow', destination: '/weather/maine/western-maine', permanent: true },
+    { source: '/weather/maine/mahoosucs-bigelow/:place', destination: '/weather/maine/western-maine/:place', permanent: true },
+    { source: '/mountain-weather/maine/mahoosucs-bigelow', destination: '/weather/maine/western-maine', permanent: true },
+    { source: '/mountain-weather/maine/mahoosucs-bigelow/:place', destination: '/weather/maine/western-maine/:place', permanent: true },
+  );
+
   // Everything else under the old prefix moves across unchanged.
   out.push(
     { source: '/mountain-weather', destination: '/weather', permanent: true },

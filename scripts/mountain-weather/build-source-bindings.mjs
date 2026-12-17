@@ -278,7 +278,7 @@ function recForPlace(place, sectionId, stateCode) {
   if (sectionId === 'presidential-range' || sectionId === 'franconia-pemi' || sectionId === 'rumney-climbing') {
     return recBind('GYX', 'Summits Above 4000 Feet', REC_MATCH.GYX_4000);
   }
-  if (sectionId === 'mahoosucs-bigelow') {
+  if (sectionId === 'western-maine') {
     return recBind('GYX', '2500 Feet to 4000 Feet', REC_MATCH.GYX_2500_4000);
   }
   if (sectionId === 'baxter-state-park') {
