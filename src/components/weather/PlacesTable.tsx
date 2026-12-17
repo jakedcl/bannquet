@@ -19,15 +19,22 @@ function pushFilters(
   router: ReturnType<typeof useRouter>,
   pathname: string,
   startTransition: (fn: () => void) => void,
-  next: { state: string; region: string; view?: string },
+  next: { state: string; region: string; kind: string; view?: string },
 ) {
   const params = new URLSearchParams();
   if (next.state !== 'all' && isRegionCode(next.state)) params.set('state', next.state);
   if (next.region !== 'all') params.set('region', next.region);
+  if (next.kind !== 'all') params.set('kind', next.kind);
   if (next.view === 'map') params.set('view', 'map');
   const q = params.toString();
   startTransition(() => router.push(q ? `${pathname}?${q}` : pathname));
 }
+
+const KIND_LABELS: Record<string, string> = {
+  mountain: 'Mountain',
+  freshwater: 'Freshwater',
+  saltwater: 'Saltwater',
+};
 
 const SORTS: { id: PlacesSort; label: string }[] = [
   { id: 'elevation', label: 'Elevation' },
@@ -40,10 +47,12 @@ export function PlacesTable({
   rows,
   initialState,
   initialRegion,
+  initialKind,
 }: {
   rows: PlaceBrowseTableRow[];
   initialState: string;
   initialRegion: string;
+  initialKind: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -53,6 +62,7 @@ export function PlacesTable({
   const [sort, setSort] = useState<PlacesSort>('elevation');
   const state = initialState;
   const region = initialRegion;
+  const kind = initialKind;
 
   const regions = useMemo(() => {
     const ids = new Map<string, string>();
@@ -63,16 +73,17 @@ export function PlacesTable({
   }, [rows]);
 
   const shown = useMemo(
-    () => sortPlaces(filterPlaces(rows, { query, state, region }), sort),
-    [rows, query, state, region, sort],
+    () => sortPlaces(filterPlaces(rows as PlaceBrowseTableRow[], { query, state, region, kind }), sort),
+    [rows, query, state, region, kind, sort],
   );
 
-  const filtered = Boolean(query.trim() || state !== 'all' || region !== 'all');
+  const filtered = Boolean(query.trim() || state !== 'all' || region !== 'all' || kind !== 'all');
 
   const setState = (id: string) => {
     pushFilters(router, pathname, startTransition, {
       state: id,
       region: id === 'all' ? region : 'all',
+      kind,
       view: searchParams.get('view') === 'map' ? 'map' : undefined,
     });
   };
@@ -81,6 +92,16 @@ export function PlacesTable({
     pushFilters(router, pathname, startTransition, {
       state,
       region: id,
+      kind,
+      view: searchParams.get('view') === 'map' ? 'map' : undefined,
+    });
+  };
+
+  const setKind = (id: string) => {
+    pushFilters(router, pathname, startTransition, {
+      state,
+      region,
+      kind: id,
       view: searchParams.get('view') === 'map' ? 'map' : undefined,
     });
   };
@@ -91,14 +112,25 @@ export function PlacesTable({
       header: 'Place',
       sticky: true,
       sortValue: (row) => row.name,
-      cell: (row) => (
-        <span className="flex items-center gap-2 whitespace-normal">
-          <Link href={row.href} className="min-w-0 whitespace-normal font-bold leading-tight underline">
-            {row.name}
-          </Link>
-          <MapSpotLink map="weather" lat={row.lat} lng={row.lng} label={row.name} />
-        </span>
-      ),
+      cell: (row) => {
+        const map = row.kind === 'mountain' ? 'weather' : 'fishing';
+        return (
+          <span className="flex items-center gap-2 whitespace-normal">
+            <Link href={row.href} className="min-w-0 whitespace-normal font-bold leading-tight underline">
+              {row.name}
+            </Link>
+            {row.lat != null && row.lng != null && (row.lat !== 0 || row.lng !== 0) ? (
+              <MapSpotLink map={map} lat={row.lat} lng={row.lng} label={row.name} />
+            ) : null}
+          </span>
+        );
+      },
+    },
+    {
+      id: 'kind',
+      header: 'Kind',
+      sortValue: (row) => row.kind,
+      cell: (row) => KIND_LABELS[row.kind] ?? row.kind,
     },
     {
       id: 'state',
@@ -166,8 +198,19 @@ export function PlacesTable({
         countLabel={(shownCount, total) =>
           `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'place' : 'places'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
         }
-        search={<SearchBar value={query} onChange={setQuery} placeholder="Mountain or region name" />}
+        search={<SearchBar value={query} onChange={setQuery} placeholder="Place name or region" />}
       >
+        <FilterPills
+          label="Kind"
+          value={kind}
+          onChange={setKind}
+          options={[
+            { id: 'all', label: 'All' },
+            { id: 'mountain', label: 'Mountains' },
+            { id: 'freshwater', label: 'Freshwater' },
+            { id: 'saltwater', label: 'Saltwater' },
+          ]}
+        />
         <FilterPills
           label="State"
           value={state}
@@ -201,15 +244,15 @@ export function PlacesTable({
         </div>
       </TableToolbar>
       <DataTable
-        rows={shown}
+        rows={shown as PlaceBrowseTableRow[]}
         columns={columns}
         rowKey={(row) => row.id}
         empty={rows.length === 0 ? 'No places yet.' : filtered ? 'Nothing matches.' : 'No places match.'}
         defaultSort={{ id: 'elevation', dir: 'desc' }}
       />
       <p className="text-meta text-ink-2">
-        NWS grid forecast values for each mountain&apos;s point — not live station readings. Open a row for hourly detail,
-        nearby measurements, snow, and radar.
+        Mountains show NWS grid &quot;now&quot; from the weather hub when available. Fishing rows open live USGS or NOAA
+        place pages.
       </p>
     </div>
   );

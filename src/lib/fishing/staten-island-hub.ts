@@ -10,13 +10,7 @@ import {
  * The five legacy NOAA CO-OPS tide places from the original Staten Island saltwater
  * board (PR #14, commit 408aa2a). Sandy Hook is NJ but kept as the Lower Bay reference.
  */
-export const STATEN_ISLAND_AREA_STATION_IDS = [
-  '8519436',
-  '8519112',
-  '8519483',
-  '8519726',
-  '8531680',
-] as const;
+export const STATEN_ISLAND_AREA_STATION_IDS = ['8519436', '8519112', '8531680'] as const;
 
 export const STATEN_ISLAND_SHORE_SPOTS = SHORE_SPOTS;
 

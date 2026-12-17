@@ -64,9 +64,15 @@ export type MapsHubData = PlaceMapsData & {
   pins: PlaceMapPin[];
 };
 
+export type MapsSectionCenter = {
+  name: string;
+  lat: number;
+  lng: number;
+};
+
 export type MapsSectionProps = {
   data: PlaceMapsData;
-  place?: MountainPlace | null;
+  place?: MountainPlace | MapsSectionCenter | null;
 };
 
 export type { MapObject, MapObjectLocationKind } from '@/lib/maps/objects';

@@ -226,3 +226,70 @@ const cachedGaugeSource = unstable_cache(
 export async function loadMountainGauges(): Promise<GaugeView[]> {
   return cachedGaugeSource()
 }
+
+/** One USGS site (curated or bookmarked). */
+export async function loadGaugeSite(site: string, now = Date.now()): Promise<GaugeView | null> {
+  if (!/^\d+$/.test(site)) return null
+  try {
+    const hit = (await loadMountainGauges()).find((row) => row.site === site)
+    if (hit) return hit
+  } catch {
+    console.error('Curated gauge list did not load', site)
+  }
+  try {
+    const [only] = await fetchGaugeSourceForSites([site], now)
+    return only ?? null
+  } catch {
+    console.error('USGS gauge did not load', site)
+    return null
+  }
+}
+
+async function fetchGaugeSourceForSites(sites: string[], now: number): Promise<GaugeView[]> {
+  if (sites.length === 0) return []
+  const curated = sites.map((site) => MOUNTAIN_GAUGES.find((gauge) => gauge.site === site) ?? { site, region: 'Whites' as const })
+  const locationIds = sites.map((site) => `USGS-${site}`)
+  const locationFilter = `agency_code='USGS' AND monitoring_location_number IN (${quoted(sites)})`
+  const seriesFilter = `monitoring_location_id IN (${quoted(locationIds)}) AND statistic_id='00011' AND parameter_code IN ('00010','00060','00065')`
+  const latestParams = {
+    monitoring_location_id: locationIds.join(','),
+    parameter_code: '00060,00065,00010',
+    statistic_id: '00011',
+  }
+
+  const [locationFeatures, seriesFeatures, latestFeatures] = await Promise.all([
+    usgsItems('monitoring-locations', { filter: locationFilter }),
+    usgsItems('time-series-metadata', { filter: seriesFilter }),
+    usgsItems('latest-continuous', latestParams),
+  ])
+
+  const end = new Date(now - 21 * 60 * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z')
+  const start = new Date(now - 27 * 60 * 60 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z')
+  const priorFeatures = await usgsItems('continuous', {
+    monitoring_location_id: locationIds.join(','),
+    parameter_code: '00060',
+    statistic_id: '00011',
+    datetime: `${start}/${end}`,
+  })
+
+  return assembleGauges({
+    gauges: curated,
+    locations: locationFeatures.flatMap((feature) => {
+      const location = locationFromFeature(feature)
+      return location ? [location] : []
+    }),
+    series: seriesFeatures.flatMap((feature) => {
+      const row = seriesFromFeature(feature)
+      return row ? [row] : []
+    }),
+    latest: latestFeatures.flatMap((feature) => {
+      const row = observationFromFeature(feature)
+      return row ? [row] : []
+    }),
+    priors: priorFeatures.flatMap((feature) => {
+      const row = observationFromFeature(feature)
+      return row ? [row] : []
+    }),
+    now,
+  })
+}

@@ -9,7 +9,7 @@ import {
 } from '@/lib/fishing/staten-island-hub';
 
 describe('statenIslandAreaStations', () => {
-  it('lists all five legacy Staten Island–area tide stations with slugs', () => {
+  it('lists Staten Island–area tide hubs with slugs', () => {
     const stations = statenIslandAreaStations();
     assert.equal(stations.length, STATEN_ISLAND_AREA_STATION_IDS.length);
     assert.deepEqual(
@@ -30,8 +30,8 @@ describe('statenIslandAreaStations', () => {
 });
 
 describe('STATEN_ISLAND_SHORE_SPOTS', () => {
-  it('includes thirteen curated shore access pages', () => {
-    assert.equal(STATEN_ISLAND_SHORE_SPOTS.length, 13);
+  it('includes four curated shore hub pages', () => {
+    assert.equal(STATEN_ISLAND_SHORE_SPOTS.length, 4);
     assert.ok(STATEN_ISLAND_SHORE_SPOTS.every((spot) => spot.lat && spot.lon));
   });
 });

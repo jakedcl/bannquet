@@ -38,7 +38,7 @@ export function GaugeSpot({
 }: {
   gauge: GaugeView;
   now: number;
-  forecast: ReactNode;
+  forecast: ReactNode | null;
 }) {
   const place = [gauge.region, gauge.county, gauge.state].filter(Boolean).join(' · ');
   const updated = gauge.updatedAt

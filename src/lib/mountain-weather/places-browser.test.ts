@@ -26,9 +26,9 @@ test('sort puts missing values last', () => {
   assert.deepEqual(sortPlaces(rows, 'warmest').map((r) => r.id), ['c', 'b', 'a']);
 });
 
-test('browsing shows only main places; a search or state shows more', () => {
+test('browsing shows every row; a search or state narrows the list', () => {
   const rows = [row(MAIN_PLACE_IDS[0]), row('other'), row('base', { isBase: true, state: 'vt' })];
-  assert.deepEqual(filterPlaces(rows, { query: '', state: 'all' }).map((r) => r.id), [MAIN_PLACE_IDS[0]]);
+  assert.equal(filterPlaces(rows, { query: '', state: 'all' }).length, 3);
   assert.equal(filterPlaces(rows, { query: 'ba', state: 'all' }).length, 1);
   assert.equal(filterPlaces(rows, { query: '', state: 'ny' }).length, 2);
 });

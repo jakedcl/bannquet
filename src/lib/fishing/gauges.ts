@@ -1,24 +1,8 @@
 /**
- * Mountain gauges for the fishing table.
+ * Curated USGS river gauges for the freshwater board and `/places` directory.
  *
- * Each site number was returned by the USGS monitoring-locations API on
- * 2026-10-15. Names, counties, and coordinates are read from USGS at request
- * time and are not stored here. A site is listed only when that check showed
- * a stream in the Catskills, Adirondacks, Green Mountains, White Mountains,
- * or Maine, and a current continuous series (or a live latest value).
- *
- * Added 2026-11-30 from the Conditions page's old river gauges (Stony Clove at
- * Chichester, Birch Creek at Big Indian, Esopus Creek near Lomontville). Esopus at
- * Coldbrook and the Saco at Bartlett were already here. Still left off, kept for
- * reference: Waterbury Reservoir VT (04288500) and Lake Champlain at Port Henry
- * (04294413), which report no discharge, and Ossipee Lake NH, which has no USGS site.
- *
- * Left off on purpose: lake sites (Champlain, West Grand Lake), gauges with
- * no current continuous record (Batten Kill at Arlington, Androscoggin at
- * Gilead, Dead River at The Forks, West Branch Ausable at Lake Placid and
- * Wilmington), and Schoharie Creek at Fort Hunter, which is outside the mountains.
- * Laplatte River at Shelburne Falls is in the Champlain valley, so it is not
- * listed under the Greens.
+ * Site numbers were checked against the USGS Water Data API before listing. Names
+ * and coordinates load from USGS at request time.
  */
 export const FISHING_REGIONS = [
   'Catskills',
@@ -26,6 +10,7 @@ export const FISHING_REGIONS = [
   'Greens',
   'Whites',
   'Maine',
+  'Rhode Island',
   'New Jersey',
   'Pennsylvania',
   'Connecticut',
@@ -39,40 +24,20 @@ export type CuratedGauge = {
   region: FishingRegion
 }
 
-/**
- * New Jersey, Pennsylvania, Connecticut, and Massachusetts sites were returned
- * by the USGS monitoring-locations API on 2026-10-17, each with a current
- * discharge. They are fishing gauges only, not mountain-weather spots.
- */
 export const MOUNTAIN_GAUGES: CuratedGauge[] = [
-  { site: '0136219503', region: 'Catskills' },
   { site: '01362200', region: 'Catskills' },
   { site: '01362500', region: 'Catskills' },
-  { site: '01362370', region: 'Catskills' },
-  { site: '013621955', region: 'Catskills' },
-  { site: '01363556', region: 'Catskills' },
-  { site: '0143400680', region: 'Catskills' },
-  { site: '01434021', region: 'Catskills' },
-  { site: '01434025', region: 'Catskills' },
-  { site: '01434498', region: 'Catskills' },
   { site: '01435000', region: 'Catskills' },
   { site: '01417500', region: 'Catskills' },
-  { site: '01419500', region: 'Catskills' },
-  { site: '01420500', region: 'Catskills' },
-  { site: '01421500', region: 'Catskills' },
-  { site: '01423000', region: 'Catskills' },
   { site: '01425000', region: 'Catskills' },
   { site: '01426500', region: 'Catskills' },
-  { site: '01427000', region: 'Catskills' },
-  { site: '01350000', region: 'Catskills' },
-  { site: '04274185', region: 'Adirondacks' },
-  { site: '04253296', region: 'Adirondacks' },
   { site: '04275000', region: 'Adirondacks' },
   { site: '01312000', region: 'Adirondacks' },
   { site: '01315500', region: 'Adirondacks' },
-  { site: '01135100', region: 'Greens' },
   { site: '01144000', region: 'Greens' },
   { site: '04288000', region: 'Greens' },
+  { site: '04292000', region: 'Greens' },
+  { site: '04294000', region: 'Greens' },
   { site: '010642505', region: 'Whites' },
   { site: '01129200', region: 'Whites' },
   { site: '01129500', region: 'Whites' },
@@ -82,6 +47,10 @@ export const MOUNTAIN_GAUGES: CuratedGauge[] = [
   { site: '01137500', region: 'Whites' },
   { site: '01054200', region: 'Maine' },
   { site: '01029100', region: 'Maine' },
+  { site: '01055000', region: 'Maine' },
+  { site: '01057000', region: 'Maine' },
+  { site: '01117500', region: 'Rhode Island' },
+  { site: '01106000', region: 'Rhode Island' },
   { site: '01445500', region: 'New Jersey' },
   { site: '01457000', region: 'New Jersey' },
   { site: '01443500', region: 'New Jersey' },
@@ -101,7 +70,11 @@ export const MOUNTAIN_GAUGES: CuratedGauge[] = [
 
 const MOUNTAIN_GAUGE_SITES = new Set(MOUNTAIN_GAUGES.map((gauge) => gauge.site));
 
-/** Internal `/fishing/<site>` page exists only for curated mountain gauges. */
+export function isCuratedGaugeSite(site: string): boolean {
+  return MOUNTAIN_GAUGE_SITES.has(site);
+}
+
+/** Whether this USGS site is on the curated freshwater list (for directory links). */
 export function mountainGaugePageHref(site: string | undefined | null): string | null {
   const id = (site ?? '').trim();
   if (!/^\d+$/.test(id) || !MOUNTAIN_GAUGE_SITES.has(id)) return null;
