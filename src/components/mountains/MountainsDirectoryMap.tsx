@@ -76,7 +76,7 @@ export function MountainsDirectoryMap({
     const href = `${pathname}${buildMountainsFilterQuery(
       next.state ?? state,
       next.list ?? list,
-      { view: 'map' },
+      { view: 'map' as const },
     )}`;
     startTransition(() => router.push(href));
   };
