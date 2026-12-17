@@ -39,7 +39,7 @@ const cachedMentions = unstable_cache(
  * (photo, post, profile and approval writes), so 12 hours is the backstop, not the freshness.
  */
 const listOptions = { tags: [MAP_TAG], revalidate: 12 * 60 * 60 };
-export const listMembersCached = unstable_cache(listApprovedMembers, ['public-members-v1'], listOptions);
+export const listMembersCached = unstable_cache(listApprovedMembers, ['public-members-v2'], listOptions);
 export const listGalleryCached = unstable_cache(listGalleryPhotos, ['public-gallery-v1'], listOptions);
 export const listPhotoMembersCached = unstable_cache(listPhotoMembers, ['public-photo-members-v1'], listOptions);
 export const listPostsCached = unstable_cache(listPosts, ['public-posts-v1'], listOptions);

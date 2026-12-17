@@ -29,10 +29,10 @@ import { WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 
 const nobody = null;
 
-test('a peak crumb is Community / Peaks / name and backs up to the list', () => {
+test('a peak crumb is Conditions / Mountains / name and backs up to the list', () => {
   const trail = pageTrail('/peaks/adk46_algonquin_peak', '', nobody, 'Algonquin Peak');
   assert.equal(trail.parentHref, '/peaks');
-  assert.deepEqual(trail.crumbs?.map((crumb) => crumb.label), ['Community', 'Peaks', 'Algonquin Peak']);
+  assert.deepEqual(trail.crumbs?.map((crumb) => crumb.label), ['Conditions', 'Mountains', 'Algonquin Peak']);
 });
 
 test('a member crumb is Community / Members / handle and backs up to Community', () => {
@@ -55,8 +55,8 @@ test('every section page has a breadcrumb, including the parent', () => {
   assert.equal(pageTrail('/community', '', nobody).parentHref, '/');
   assert.deepEqual(pageTrail('/posts', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Posts']);
   assert.equal(pageTrail('/posts', '', nobody).parentHref, '/community');
-  assert.deepEqual(pageTrail('/peaks', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Peaks']);
-  assert.equal(pageTrail('/peaks', '', nobody).parentHref, '/community');
+  assert.deepEqual(pageTrail('/peaks', '', nobody).crumbs?.map((crumb) => crumb.label), ['Conditions', 'Mountains']);
+  assert.equal(pageTrail('/peaks', '', nobody).parentHref, '/weather');
   assert.deepEqual(pageTrail('/members', '', nobody).crumbs?.map((crumb) => crumb.label), ['Community', 'Members']);
   assert.deepEqual(pageTrail('/map', '', nobody).crumbs?.map((crumb) => crumb.label), ['Map']);
   assert.deepEqual(pageTrail('/map/community', '', nobody).crumbs?.map((crumb) => crumb.label), [
@@ -83,7 +83,8 @@ test('member pages stay in Community, except your own profile', () => {
   assert.equal(communitySection('/user/jkiddf', jake), true);
   assert.equal(communitySection('/user/jake', jake), false);
   assert.equal(communitySection('/user/jake/pins', jake), false);
-  assert.equal(communitySection('/peaks/adk46_algonquin_peak', null), true);
+  assert.equal(communitySection('/peaks/adk46_algonquin_peak', null), false);
+  assert.equal(conditionsSection('/peaks/adk46_algonquin_peak'), true);
   assert.equal(linkOn('/user/jkiddf', '', '/members'), true);
   assert.equal(linkOn('/places', '', '/places?state=ny'), false);
   assert.equal(linkOn('/places', '?state=ny', '/places?state=ny'), true);
@@ -150,11 +151,12 @@ test('header and footer link lists reach the main hubs', () => {
   }
 });
 
-test('Conditions dropdown has eight items in menu order', () => {
-  assert.equal(CONDITIONS_DROPDOWN_LINKS.length, 8);
+test('Conditions dropdown has nine items in menu order', () => {
+  assert.equal(CONDITIONS_DROPDOWN_LINKS.length, 9);
   assert.deepEqual(
     CONDITIONS_DROPDOWN_LINKS.map((link) => link.label),
     [
+      'Mountains',
       'Places',
       'Freshwater',
       'Saltwater',
@@ -185,12 +187,14 @@ test('hamburger accordion chip lists match desktop: section home first', () => {
   assert.ok(menuAccordionLinks(conditions).some((l) => l.href === '/fishing/freshwater'));
 });
 
-test('community nav has no separate top-level Peaks row', () => {
+test('community nav has no separate top-level Mountains row and no Peaks in Community', () => {
   assert.equal(MENU_SECTIONS.some((section) => section.href === '/peaks'), false);
   const community = MENU_SECTIONS.find((section) => section.href === '/community');
   assert.deepEqual(community?.links.map((link) => link.label), [
-    'Posts', 'Members', 'Photos', 'Pins', 'Routes', 'Peaks',
+    'Posts', 'Members', 'Photos', 'Pins', 'Routes',
   ]);
+  const conditions = MENU_SECTIONS.find((section) => section.href === '/weather');
+  assert.ok(conditions?.links.some((link) => link.href === '/peaks' && link.label === 'Mountains'));
 });
 
 test('section link lists include each section home first', () => {

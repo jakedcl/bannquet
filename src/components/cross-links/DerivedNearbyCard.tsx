@@ -57,7 +57,7 @@ export function PeakCrossLinks({
             subtitle={sameMountain ? 'This mountain\'s forecast, stations, snow and radar' : 'Nearest weather place within about 3 km (derived)'}
           />
         ) : null}
-        <ListRow href={mapHref} title="Open on map" subtitle="Community map at this summit" />
+        <ListRow href={mapHref} title="Open on map" subtitle="Backcountry map at this summit" />
       </ListGroup>
     </Card>
   );

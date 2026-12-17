@@ -7,8 +7,6 @@ export type DirectoryMember = {
   name: string;
   avatarUrl: string | null;
   region: string | null;
-  peaks: number;
-  routes: number;
 };
 
 type QueryRows = { rows?: Record<string, unknown>[] };
@@ -24,16 +22,9 @@ function text(value: unknown): string | null {
   return next.length > 0 ? next : null;
 }
 
-function num(value: unknown): number {
-  const parsed = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
 export async function listApprovedMembers(): Promise<DirectoryMember[]> {
   const result = await getDb().execute(sql`
-    select u.id, u.handle, u.display_name, u.avatar_url, u.home_region,
-      (select count(distinct s.peak_slug)::int from summits s where s.user_id = u.id) as peaks,
-      (select count(*)::int from tracks t where t.user_id = u.id) as routes
+    select u.id, u.handle, u.display_name, u.avatar_url, u.home_region
     from users u
     where u.role in ('member', 'admin')
   `);
@@ -48,8 +39,6 @@ export async function listApprovedMembers(): Promise<DirectoryMember[]> {
       name: displayName || handle || 'Friend',
       avatarUrl: text(row.avatar_url),
       region: text(row.home_region),
-      peaks: num(row.peaks),
-      routes: num(row.routes),
     }];
   });
 }

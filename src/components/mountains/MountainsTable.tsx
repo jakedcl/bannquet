@@ -1,0 +1,228 @@
+'use client';
+
+import { useMemo, useTransition } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { DataTable, type DataColumn } from '@/components/ui/DataTable';
+import { SearchBar } from '@/components/ui/SearchBar';
+import { TableToolbar } from '@/components/ui/TableToolbar';
+import { TableFilterSelect } from '@/components/ui/TableFilterSelect';
+import { Tag } from '@/components/hub/Button';
+import { MapSpotLink } from '@/components/map/MapSpotLink';
+import { PeakCheck } from '@/components/peaks/PeakCheck';
+import { formatHikedBy } from '@/components/peaks/PeaksTable';
+import { NearestStationLink } from '@/components/nearest/NearestStationLink';
+import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
+import type { MountainBrowseRow } from '@/lib/mountains-browse';
+import { loadChallenges } from '@/lib/challenges';
+import { buildMountainsFilterQuery } from '@/lib/mountains-filter-query';
+
+export type MountainTableRow = MountainBrowseRow & {
+  hikedBy: number;
+  mine: number;
+  /** Primary peak slug for the You column when the mountain has exactly one list peak. */
+  primaryPeakSlug: string | null;
+};
+
+const STATE_ORDER = ['ny', 'nh', 'vt', 'me'];
+
+const CHALLENGES = loadChallenges();
+const LIST_OPTIONS = [
+  { id: 'all', label: 'All lists' },
+  ...CHALLENGES.map((c) => ({ id: c.id, label: c.short })),
+];
+const PEAKS_BY_LIST = new Map(CHALLENGES.map((c) => [c.id, new Set(c.peaks.map((p) => p.slug))]));
+
+export function MountainsTable({
+  rows,
+  initialState,
+  initialList,
+  query: queryProp,
+  onQueryChange,
+  canMark,
+  signedIn,
+  view,
+}: {
+  rows: MountainTableRow[];
+  initialState: string;
+  initialList: string;
+  query?: string;
+  onQueryChange?: (value: string) => void;
+  canMark: boolean;
+  signedIn: boolean;
+  view: 'list' | 'map';
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [, startTransition] = useTransition();
+  const query = queryProp ?? '';
+  const state = initialState;
+  const list = initialList;
+
+  const pushFilters = (next: { state?: string; list?: string }) => {
+    const href = `${pathname}${buildMountainsFilterQuery(
+      next.state ?? state,
+      next.list ?? list,
+      view === 'map' ? { view: 'map' } : {},
+    )}`;
+    startTransition(() => router.push(href));
+  };
+
+  const stateOptions = useMemo(() => {
+    const found = new Set(rows.map((row) => row.state));
+    return [
+      { id: 'all', label: 'All states' },
+      ...STATE_ORDER.filter((code) => found.has(code)).map((code) => ({
+        id: code,
+        label: code.toUpperCase(),
+      })),
+      ...[...found].filter((code) => !STATE_ORDER.includes(code)).sort().map((code) => ({
+        id: code,
+        label: code.toUpperCase(),
+      })),
+    ];
+  }, [rows]);
+
+  const shown = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return rows.filter((row) => {
+      if (needle && !row.name.toLowerCase().includes(needle) && !row.sectionTitle?.toLowerCase().includes(needle)) {
+        return false;
+      }
+      if (state !== 'all' && row.state !== state) return false;
+      if (list !== 'all') {
+        const slugs = PEAKS_BY_LIST.get(list);
+        if (!slugs || !row.peakSlugs.some((slug) => slugs.has(slug))) return false;
+      }
+      return true;
+    });
+  }, [rows, query, state, list]);
+
+  const columns: DataColumn<MountainTableRow>[] = [
+    {
+      id: 'name',
+      header: 'Mountain',
+      sticky: true,
+      sortValue: (row) => row.name,
+      cell: (row) => (
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="flex items-center gap-2 whitespace-normal">
+            <Link href={row.detailHref} className="min-w-0 font-bold leading-tight underline">
+              {row.name}
+            </Link>
+            <span className="shrink-0">
+              <MapSpotLink map="backcountry" lat={row.lat} lng={row.lng} label={row.name} zoom={11} />
+            </span>
+          </span>
+          {row.placeHref ? (
+            <Link href={row.placeHref} className="text-meta font-bold underline">
+              Open forecast dashboard
+            </Link>
+          ) : null}
+          <NearestStationLink match={nearestCatalogStation('weather', row.lat, row.lng)} className="text-meta text-ink-2" />
+        </span>
+      ),
+    },
+    {
+      id: 'state',
+      header: 'State',
+      sortValue: (row) => row.state,
+      cell: (row) => row.state.toUpperCase(),
+    },
+    {
+      id: 'region',
+      header: 'Region',
+      sortValue: (row) => row.sectionTitle ?? '',
+      cell: (row) => row.sectionTitle ?? '—',
+    },
+    {
+      id: 'elevation',
+      header: 'Elevation',
+      shortHeader: 'Elev',
+      align: 'right',
+      numeric: true,
+      sortValue: (row) => row.elevationFt ?? -1,
+      cell: (row) => (
+        row.elevationFt == null ? '—' : (
+          <>
+            <span className="md:hidden">{`${(row.elevationFt / 1000).toFixed(1)}k`}</span>
+            <span className="hidden md:inline">{`${row.elevationFt.toLocaleString('en-US')} ft`}</span>
+          </>
+        )
+      ),
+    },
+    {
+      id: 'lists',
+      header: 'Lists',
+      sortValue: (row) => row.lists.join(', '),
+      cell: (row) => (
+        row.lists.length ? (
+          <span className="flex flex-wrap gap-1">
+            {row.lists.map((label) => (
+              <Tag key={label} kind="green">{label}</Tag>
+            ))}
+          </span>
+        ) : '—'
+      ),
+    },
+    {
+      id: 'hikedBy',
+      header: 'Hiked by',
+      shortHeader: 'Crew',
+      align: 'right',
+      numeric: true,
+      sortValue: (row) => row.hikedBy,
+      cell: (row) => formatHikedBy(row.hikedBy),
+    },
+    ...(signedIn
+      ? [{
+          id: 'you',
+          header: 'You',
+          sortValue: (row: MountainTableRow) => row.mine,
+          cell: (row: MountainTableRow) => {
+            if (!row.primaryPeakSlug) return '—';
+            return canMark ? (
+              <PeakCheck peakSlug={row.primaryPeakSlug} count={row.mine} />
+            ) : (
+              <span>{row.mine > 1 ? `✓ ×${row.mine}` : row.mine ? '✓' : '—'}</span>
+            );
+          },
+        } satisfies DataColumn<MountainTableRow>]
+      : []),
+  ];
+
+  const filtered = query.trim() || state !== 'all' || list !== 'all';
+
+  return (
+    <div className="table-stack">
+      <TableToolbar
+        shown={shown.length}
+        total={rows.length}
+        countLabel={(shownCount, total) =>
+          `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'mountain' : 'mountains'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
+        }
+        search={onQueryChange ? <SearchBar value={query} onChange={onQueryChange} placeholder="Mountain or region" /> : undefined}
+      >
+        <TableFilterSelect
+          label="State"
+          value={state}
+          options={stateOptions}
+          onChange={(id) => pushFilters({ state: id })}
+        />
+        <TableFilterSelect
+          label="List"
+          value={list}
+          options={LIST_OPTIONS}
+          onChange={(id) => pushFilters({ list: id })}
+        />
+      </TableToolbar>
+      <DataTable
+        rows={shown}
+        columns={columns}
+        rowKey={(row) => row.id}
+        empty={rows.length === 0 ? 'No mountains yet.' : filtered ? 'Nothing matches.' : 'No mountains match.'}
+        defaultSort={{ id: 'name', dir: 'asc' }}
+      />
+    </div>
+  );
+}

@@ -22,7 +22,7 @@ export default async function CommunityPage() {
       <PageHero
         photo
         title="Community"
-        subtitle="Posts, members, photos, pins, routes and peaks from the crew."
+        subtitle="Posts, members, photos, pins and routes from the crew."
         trailing={
           profileHref && viewer ? (
             <Link href={profileHref} className="flex flex-col items-center gap-0.5 no-underline" aria-label="Your profile">
@@ -49,11 +49,6 @@ export default async function CommunityPage() {
             <ListRow href="/photos" title="Photos" subtitle="The photo gallery, newest first" />
             <ListRow href="/pins" title="Pins" subtitle="Trailheads, camps, views and other spots" />
             <ListRow href="/routes" title="Routes" subtitle="Tracks members have shared" />
-          </ListGroup>
-        </Card>
-        <Card padded={false}>
-          <ListGroup bare>
-            <ListRow href="/peaks" title="Peaks" subtitle="Peak lists and your progress on them" />
           </ListGroup>
         </Card>
       </div>

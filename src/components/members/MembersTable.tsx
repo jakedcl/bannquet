@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import type { DirectoryMember } from '@/lib/members-directory';
-import { homeStateLabel } from '@/lib/us-states';
 
 export function MembersTable({ rows }: { rows: DirectoryMember[] }) {
   const columns: DataColumn<DirectoryMember>[] = [
@@ -36,20 +35,6 @@ export function MembersTable({ rows }: { rows: DirectoryMember[] }) {
       sortValue: (row) => row.handle,
       cell: (row) => (row.handle ? `@${row.handle}` : '—'),
     },
-    {
-      id: 'peaks',
-      header: 'Peaks',
-      align: 'right',
-      sortValue: (row) => row.peaks,
-      cell: (row) => String(row.peaks),
-    },
-    {
-      id: 'routes',
-      header: 'Routes',
-      align: 'right',
-      sortValue: (row) => row.routes,
-      cell: (row) => String(row.routes),
-    },
   ];
 
   return (
@@ -61,13 +46,6 @@ export function MembersTable({ rows }: { rows: DirectoryMember[] }) {
       defaultSort={{ id: 'name', dir: 'asc' }}
       placeholder="Name or username"
       searchText={(row) => `${row.name} ${row.handle ?? ''}`}
-      facets={[
-        {
-          id: 'region',
-          label: 'Region',
-          value: (row) => homeStateLabel(row.region),
-        },
-      ]}
     />
   );
 }

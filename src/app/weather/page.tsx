@@ -8,14 +8,15 @@ import { isRegionCode } from '@/lib/regions';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
-import { PEAK_FINDER_LINK, WEATHER_RADAR_LABEL } from '@/lib/sections';
+import { MOUNTAINS_INDEX_HREF, MOUNTAINS_INDEX_LABEL, PEAK_FINDER_LINK, WEATHER_RADAR_LABEL } from '@/lib/sections';
 
 export const metadata = { title: 'Conditions' };
 
 export const dynamic = 'force-dynamic';
 
 const WEATHER_MENU = [
-  { href: '/places', title: 'Places', subtitle: 'Every Northeast mountain forecast in one searchable table' },
+  { href: MOUNTAINS_INDEX_HREF, title: MOUNTAINS_INDEX_LABEL, subtitle: 'Challenge lists, peak bagging, and every Northeast mountain in one index' },
+  { href: '/places', title: 'Places', subtitle: 'Curated mountains, river gauges, and saltwater hubs in one searchable table' },
   { href: '/weather/alerts', title: 'Alerts', subtitle: 'Active warnings, regional bulletins, and avalanche forecasts' },
   { href: '/weather/stations', title: 'Stations', subtitle: 'Live readings from summits, mountainsides, towns, rivers, and tides' },
   { href: '/weather/snow', title: 'Snow & avalanche', subtitle: 'Regional snow maps, snow stations, and avalanche center forecasts' },
