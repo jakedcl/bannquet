@@ -1,5 +1,11 @@
+import { parseMountainsCategoryView, type MountainsCategoryView } from '@/lib/conditions/category-view';
+
+export { parseMountainsCategoryView, type MountainsCategoryView };
+
+/** @deprecated Use parseMountainsCategoryView — `list` maps to peaks, `map` stays map. */
 export function mountainsViewParam(raw: string | string[] | undefined): 'list' | 'map' {
-  return (Array.isArray(raw) ? raw[0] : raw) === 'map' ? 'map' : 'list';
+  const view = parseMountainsCategoryView(raw);
+  return view === 'map' ? 'map' : 'list';
 }
 
 export function parseMountainsFilters(raw: {

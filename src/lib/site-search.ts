@@ -56,7 +56,7 @@ export const SITE_SEARCH_KIND_SECTIONS: Record<SiteSearchKind, string> = {
   page: 'Site',
 };
 
-export const SITE_SEARCH_CACHE_CONTROL = 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400';
+export const SITE_SEARCH_CACHE_CONTROL = 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400';
 
 /** Lower-case, accents removed, punctuation to spaces. "Mt. Marcy" and "mount marcy" both reach "marcy". */
 export function normalizeSearchText(value: string): string {

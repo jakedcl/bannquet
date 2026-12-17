@@ -1,13 +1,17 @@
+import { Suspense } from 'react';
 import { Notice } from '@/components/hub/Notice';
+import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { MountainsBrowseShell } from '@/components/mountains/MountainsBrowseShell';
+import { CameraStationsPanel } from '@/components/weather/stations/CameraStationsPanel';
+import { WeatherStationsPanel } from '@/components/weather/stations/WeatherStationsPanel';
 import { getViewer } from '@/app/sign-in/actions';
 import { viewerCanContribute } from '@/lib/membership';
 import { listMemberPeakRows, peakHikerCounts } from '@/lib/summits';
 import { isDatabaseConfigured } from '@/db';
 import { loadFailed } from '@/lib/load-error';
 import { mountainTableRows } from '@/lib/mountains-page-rows';
-import { mountainsViewParam, parseMountainsFilters } from '@/lib/mountains-filter-query';
+import { parseMountainsCategoryView, parseMountainsFilters } from '@/lib/mountains-filter-query';
 
 export const metadata = { title: 'Mountains', alternates: { canonical: '/peaks' } };
 
@@ -19,7 +23,7 @@ export default async function MountainsPage({
   searchParams: Promise<{ view?: string | string[]; state?: string | string[]; list?: string | string[] }>;
 }) {
   const raw = await searchParams;
-  const view = mountainsViewParam(raw.view);
+  const view = parseMountainsCategoryView(raw.view);
   const { state, list } = parseMountainsFilters(raw);
 
   const viewer = await getViewer();
@@ -43,6 +47,15 @@ export default async function MountainsPage({
 
   const rows = mountainTableRows(hikedBy, mine);
 
+  const stationsPanel =
+    view === 'stations' ? (
+      <Suspense fallback={<WeatherLoading label="Stations" />}>
+        <WeatherStationsPanel />
+      </Suspense>
+    ) : null;
+
+  const camerasPanel = view === 'cameras' ? <CameraStationsPanel /> : null;
+
   return (
     <PageWrapper>
       {error ? <Notice tone="error">{error}</Notice> : null}
@@ -53,6 +66,8 @@ export default async function MountainsPage({
         rows={rows}
         canMark={Boolean(!error && viewerCanContribute(viewer))}
         signedIn={Boolean(viewer)}
+        stationsPanel={stationsPanel}
+        camerasPanel={camerasPanel}
       />
     </PageWrapper>
   );

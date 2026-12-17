@@ -41,8 +41,14 @@ export function readSaltwaterState(raw: string | undefined): SaltwaterStateFilte
   return STATE_NAMES[key] ?? 'all'
 }
 
-export function saltwaterHref(state: SaltwaterStateFilter): string {
-  return state === 'all' ? '/fishing/saltwater' : `/fishing/saltwater?state=${state}`
+export type SaltwaterBrowseView = 'spots' | 'tides' | 'map'
+
+export function saltwaterHref(state: SaltwaterStateFilter, view: SaltwaterBrowseView = 'spots'): string {
+  const params = new URLSearchParams()
+  if (state !== 'all') params.set('state', state)
+  if (view !== 'spots') params.set('view', view)
+  const query = params.toString()
+  return query ? `/fishing/saltwater?${query}` : '/fishing/saltwater'
 }
 
 /**
