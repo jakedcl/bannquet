@@ -5,7 +5,8 @@ import { LngLatBounds, type Map as MlMap, type MapLayerMouseEvent } from 'maplib
 import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
 import { useFilterUrl } from '@/components/catalog/useFilterUrl';
 import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
-import { openMapPopup } from '@/components/map/mount-popup';
+import { MapDetailDrawer } from '@/components/map/MapDetailDrawer';
+import { useDirectoryMapDetail } from '@/components/map/useDirectoryMapDetail';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
 import { MAP_CENTER } from '@/lib/maps/map';
 import { syncScenePointsLayer } from '@/lib/maps/map-scene/embed';
@@ -63,10 +64,11 @@ export function MountainsDirectoryMap({
   const list = filterUrl.picked.list ?? initialList;
 
   const mapRef = useRef<MlMap | null>(null);
-  const popupRef = useRef<ReturnType<typeof openMapPopup> | null>(null);
   const rowsByIdRef = useRef(new Map<string, MountainTableRow>());
+  const [mapInstance, setMapInstance] = useState<MlMap | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
+  const mapDetail = useDirectoryMapDetail(mapInstance);
 
   const stateOptions = useMemo(() => {
     const found = new Set(rows.map((row) => row.state));
@@ -111,8 +113,11 @@ export function MountainsDirectoryMap({
       const rowId = String(feature.properties.rowId ?? '');
       const row = rowsByIdRef.current.get(rowId);
       if (!row) return;
-      popupRef.current?.remove();
-      popupRef.current = openMapPopup(map, event.lngLat, mountainBrowseRowPopupModel(row));
+      mapDetail.openDetail(
+        [mountainBrowseRowPopupModel(row)],
+        event.lngLat,
+        { scope: 'catalog', id: `mountain:${row.id}` },
+      );
     };
 
     const onEnter = () => {
@@ -130,7 +135,7 @@ export function MountainsDirectoryMap({
       map.off('mouseenter', LAYER_ID, onEnter);
       map.off('mouseleave', LAYER_ID, onLeave);
     };
-  }, [mapReady]);
+  }, [mapDetail, mapReady]);
 
   if (mapFailed) {
     return <MapUnavailableFallback pins={[]} />;
@@ -180,19 +185,26 @@ export function MountainsDirectoryMap({
         Mountains & challenge peaks
       </p>
 
-      <div className="h-[min(60vh,28rem)] w-full border border-hairline">
+      <div className="relative h-[min(60vh,28rem)] w-full border border-hairline">
         <EmbeddedMapShell
           className="h-full w-full"
           center={MAP_CENTER}
           zoom={6}
           onMapLoad={(map) => {
             mapRef.current = map;
+            setMapInstance(map);
             map.on('error', (event) => {
               const msg = event.error?.message ?? String(event.error ?? '');
               if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
             });
             setMapReady(true);
           }}
+        />
+        <MapDetailDrawer
+          open={mapDetail.open}
+          phone={mapDetail.phone}
+          payloads={mapDetail.payloads}
+          onClose={mapDetail.close}
         />
       </div>
 
