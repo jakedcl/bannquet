@@ -7,47 +7,67 @@ type Redirect = {
   permanent: boolean;
 };
 
-/** Permanent redirects from the old /mountain-weather URLs, short state codes and renamed place slugs. */
+function statePlacesRedirects(code: (typeof STATE_CODES)[number]): Redirect[] {
+  const slug = STATE_SLUGS[code];
+  const base = `/places?state=${code}`;
+  return [
+    { source: `/mountain-weather/${code}`, destination: base, permanent: true },
+    { source: `/mountain-weather/${code}/:section`, destination: `${base}&region=:section`, permanent: true },
+    { source: `/mountain-weather/${code}/:section/:place`, destination: '/places/:place', permanent: true },
+    { source: `/weather/${slug}`, destination: base, permanent: true },
+    { source: `/weather/${slug}/:section`, destination: `${base}&region=:section`, permanent: true },
+    { source: `/weather/${slug}/:section/:place`, destination: '/places/:place', permanent: true },
+    { source: `/weather/${code}`, destination: base, permanent: true },
+    { source: `/weather/${code}/:section`, destination: `${base}&region=:section`, permanent: true },
+    { source: `/weather/${code}/:section/:place`, destination: '/places/:place', permanent: true },
+  ];
+}
+
+/** Permanent redirects from legacy mountain URLs and `/weather/:state` shims to `/places`. */
 export function mountainWeatherRedirects(): Redirect[] {
   const out: Redirect[] = [];
 
   for (const code of STATE_CODES) {
-    const slug = STATE_SLUGS[code];
-    out.push(
-      { source: `/mountain-weather/${code}`, destination: `/weather/${slug}`, permanent: true },
-      { source: `/mountain-weather/${code}/:section`, destination: `/weather/${slug}/:section`, permanent: true },
-      { source: `/mountain-weather/${code}/:section/:place`, destination: `/weather/${slug}/:section/:place`, permanent: true },
-    );
+    out.push(...statePlacesRedirects(code));
   }
 
   for (const [oldId, newId] of Object.entries(PLACE_ID_ALIASES)) {
     for (const code of STATE_CODES) {
       const slug = STATE_SLUGS[code];
       out.push(
-        { source: `/mountain-weather/${slug}/:section/${oldId}`, destination: `/weather/${slug}/:section/${newId}`, permanent: true },
-        { source: `/mountain-weather/${code}/:section/${oldId}`, destination: `/weather/${slug}/:section/${newId}`, permanent: true },
+        { source: `/mountain-weather/${slug}/:section/${oldId}`, destination: `/places/${newId}`, permanent: true },
+        { source: `/mountain-weather/${code}/:section/${oldId}`, destination: `/places/${newId}`, permanent: true },
+        { source: `/weather/${slug}/:section/${oldId}`, destination: `/places/${newId}`, permanent: true },
+        { source: `/weather/${code}/:section/${oldId}`, destination: `/places/${newId}`, permanent: true },
       );
     }
   }
 
-  // The old place-page tab names: Live, Measured and Snow became the Now tab, and Maps became Radar.
-  for (const [from, to] of [['live|measured|snow', 'now'], ['maps', 'radar']]) {
+  for (const [from, to] of [
+    ['live|measured|snow', 'now'],
+    ['maps', 'radar'],
+  ] as const) {
     out.push({
       source: '/weather/:state/:section/:place',
       has: [{ type: 'query', key: 'tab', value: from }],
-      destination: `/weather/:state/:section/:place?tab=${to}`,
+      destination: `/places/:place?tab=${to}`,
+      permanent: true,
+    });
+    out.push({
+      source: '/places/:place',
+      has: [{ type: 'query', key: 'tab', value: from }],
+      destination: `/places/:place?tab=${to}`,
       permanent: true,
     });
   }
 
   out.push(
-    { source: '/weather/maine/mahoosucs-bigelow', destination: '/weather/maine/western-maine', permanent: true },
-    { source: '/weather/maine/mahoosucs-bigelow/:place', destination: '/weather/maine/western-maine/:place', permanent: true },
-    { source: '/mountain-weather/maine/mahoosucs-bigelow', destination: '/weather/maine/western-maine', permanent: true },
-    { source: '/mountain-weather/maine/mahoosucs-bigelow/:place', destination: '/weather/maine/western-maine/:place', permanent: true },
+    { source: '/weather/maine/mahoosucs-bigelow', destination: '/places?state=me&region=western-maine', permanent: true },
+    { source: '/weather/maine/mahoosucs-bigelow/:place', destination: '/places/:place', permanent: true },
+    { source: '/mountain-weather/maine/mahoosucs-bigelow', destination: '/places?state=me&region=western-maine', permanent: true },
+    { source: '/mountain-weather/maine/mahoosucs-bigelow/:place', destination: '/places/:place', permanent: true },
   );
 
-  // Everything else under the old prefix moves across unchanged.
   out.push(
     { source: '/mountain-weather', destination: '/weather', permanent: true },
     { source: '/mountain-weather/:path*', destination: '/weather/:path*', permanent: true },

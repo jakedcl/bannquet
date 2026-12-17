@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState, useSyncExternalStore } from 'react';
+import { Suspense, useEffect, useId, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -17,6 +17,7 @@ import {
   type NavAccount,
 } from '@/lib/sections';
 import { SiteSearch } from '@/components/search/SiteSearch';
+import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
 import { Icon, IconBadge } from '@/components/icons/Icon';
 import { iconForHref } from '@/lib/icons/page-icons';
 import { Avatar } from './Avatar';
@@ -52,12 +53,14 @@ export function TopBar({ account }: { account: BarAccount }) {
   return (
     <header className="site-header hub-bar fixed inset-x-0 top-0 z-50 border-b-4 border-brand-dark bg-banner text-on-dark shadow-bar" style={{ height: 'var(--bar-h)' }}>
       <div className="mx-auto flex h-full w-full max-w-6xl items-center gap-2 max-[400px]:gap-1 px-3.5 max-[400px]:px-3 sm:px-6">
+        <Suspense fallback={null}>
+          <HeaderBackButton />
+        </Suspense>
         <Link href="/" aria-label="Bannquet home" className="ui-press flex min-h-11 shrink-0 items-center">
           <Image src="/logo.png" alt="BANNQUET" width={398} height={114} priority unoptimized className="header-logo !h-[34px] max-[400px]:!h-[24px]" />
         </Link>
         <HeaderSectionNav account={account} />
         <div className="ml-auto flex shrink-0 items-center gap-2 max-[400px]:gap-0">
-          <SiteSearch />
           {account ? (
             <Link
               href={settingsHref(account)}
@@ -202,6 +205,12 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
         </div>
 
         <nav aria-label="Main" className="space-y-4 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-4">
+          <section className="panel">
+            <h3 className="panel-bar">Search</h3>
+            <div className="px-3 pb-3 pt-2">
+              <SiteSearch variant="menu" onNavigate={onClose} />
+            </div>
+          </section>
           <section className="panel">
             <h3 className="panel-bar">Go to</h3>
             <ul className="ui-list">

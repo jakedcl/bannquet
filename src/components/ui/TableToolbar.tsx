@@ -20,7 +20,7 @@ export function TableToolbar({
   countLabel,
   className = '',
 }: {
-  search: ReactNode;
+  search?: ReactNode;
   /** Filter pill rows or extra controls below the primary row. */
   children?: ReactNode;
   shown?: number;
@@ -35,14 +35,16 @@ export function TableToolbar({
 
   return (
     <div className={`table-toolbar ${className}`.trim()}>
-      <div className="table-toolbar-row">
-        <div className="table-toolbar-search">{search}</div>
-        {count ? (
-          <p className="table-toolbar-count" aria-live="polite">
-            {count}
-          </p>
-        ) : null}
-      </div>
+      {search || count ? (
+        <div className="table-toolbar-row">
+          {search ? <div className="table-toolbar-search">{search}</div> : <div className="min-w-0 flex-1" />}
+          {count ? (
+            <p className="table-toolbar-count" aria-live="polite">
+              {count}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       {children ? <div className="table-toolbar-filters">{children}</div> : null}
     </div>
   );

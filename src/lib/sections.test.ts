@@ -74,8 +74,6 @@ test('every section page has a breadcrumb, including the parent', () => {
     pageTrail('/places/mount-marcy', '', nobody, 'Mount Marcy').crumbs?.map((crumb) => crumb.label),
     ['Conditions', 'Places', 'Mount Marcy'],
   );
-  assert.deepEqual(pageTrail('/weather/vermont', '', nobody).crumbs?.map((crumb) => crumb.label), ['Conditions', 'Vermont']);
-  assert.equal(pageTrail('/weather/new-york', '', nobody).parentHref, '/weather');
   assert.deepEqual(pageTrail('/fishing', '', nobody).crumbs?.map((crumb) => crumb.label), ['Conditions']);
   assert.equal(pageTrail('/fishing', '', nobody).parentHref, '/weather');
   assert.equal(pageTrail('/', '', nobody).crumbs, null);
@@ -234,9 +232,6 @@ test('fishing lives under Conditions, outside community', () => {
     MENU_SECTIONS.find((s) => s.href === '/weather')?.links.some((l) => l.href === '/fishing/stocking'),
     false,
   );
-
-  const guides = pageTrail('/fishing/guides', '', nobody);
-  assert.deepEqual(guides.crumbs?.map((crumb) => crumb.label), ['Conditions', 'Guides']);
 
   const salt = pageTrail('/fishing/saltwater', '', nobody);
   assert.deepEqual(salt.crumbs?.map((crumb) => crumb.label), ['Conditions', 'Saltwater']);

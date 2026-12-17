@@ -1,23 +1,17 @@
 'use client';
 
-import { ReactNode, Suspense } from 'react';
-import { usePathname } from 'next/navigation';
-import { BackBar } from '@/components/ui/BackBar';
+import { ReactNode } from 'react';
 
 interface PageWrapperProps {
   children: ReactNode;
   className?: string;
-  /** The last breadcrumb, e.g. the trip or route name. */
+  /** @deprecated Breadcrumbs moved to the header back button; leaf is unused. */
   leaf?: string | null;
 }
 
-export default function PageWrapper({ children, className = '', leaf = null }: PageWrapperProps) {
-  const pathname = usePathname();
+export default function PageWrapper({ children, className = '' }: PageWrapperProps) {
   return (
     <div className={`page-frame mt-[var(--bar-h)] min-h-[calc(100dvh-var(--bar-h))] ${className}`}>
-      <Suspense fallback={null}>
-        {pathname === '/' ? null : <BackBar leaf={leaf} />}
-      </Suspense>
       {children}
     </div>
   );

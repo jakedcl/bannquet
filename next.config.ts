@@ -54,6 +54,7 @@ const nextConfig: NextConfig = {
       { source: "/notifications", destination: "/community", permanent: false },
       { source: "/notifications/:path*", destination: "/community", permanent: false },
       { source: "/peak-finder/sw.js", destination: "/sw-peak-finder.js", permanent: false },
+      { source: "/fishing/guides", destination: "/fishing/freshwater", permanent: true },
       { source: "/fishing/stocking", destination: "/fishing/freshwater?tab=stocking", permanent: true },
       { source: "/fishing/saltwater/south-beach", destination: "/fishing/saltwater/great-kills", permanent: true },
       { source: "/fishing/saltwater/midland-beach", destination: "/fishing/saltwater/great-kills", permanent: true },

@@ -95,7 +95,6 @@ function collectRoutes() {
     '/fishing/freshwater',
     '/fishing/saltwater',
     '/fishing/stocking',
-    '/fishing/guides',
     '/sign-in',
     '/sign-up',
     '/forgot-password',

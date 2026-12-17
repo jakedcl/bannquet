@@ -4,10 +4,9 @@ import { useMemo, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
-import { FilterPills } from '@/components/ui/FilterPills';
-import { SearchBar } from '@/components/ui/SearchBar';
 import { TableToolbar } from '@/components/ui/TableToolbar';
-import { chipClass, Tag } from '@/components/hub/Button';
+import { TableFilterSelect } from '@/components/ui/TableFilterSelect';
+import { Tag } from '@/components/hub/Button';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { formatPlaceTemp, formatPlaceWind } from '@/lib/mountain-weather/hub-glance';
 import { filterPlaces, sortPlaces, type PlacesSort } from '@/lib/mountain-weather/places-browser';
@@ -65,17 +64,23 @@ export function PlacesTable({
   initialState,
   initialRegion,
   initialKind,
+  query: queryProp,
+  onQueryChange,
 }: {
   rows: PlaceBrowseTableRow[];
   initialState: string;
   initialRegion: string;
   initialKind: string;
+  query?: string;
+  onQueryChange?: (value: string) => void;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
-  const [query, setQuery] = useState('');
+  const [localQuery, setLocalQuery] = useState('');
+  const query = queryProp ?? localQuery;
+  const setQuery = onQueryChange ?? setLocalQuery;
   const [sort, setSort] = useState<PlacesSort>('elevation');
   const state = initialState;
   const region = initialRegion;
@@ -86,7 +91,7 @@ export function PlacesTable({
   const stateOptions = useMemo(() => {
     const codes = stateCodesInRows(kindScoped);
     return [
-      { id: 'all', label: 'All' },
+      { id: 'all', label: 'All states' },
       ...codes.map((code) => ({ id: code, label: PLACE_STATE_LABELS[code] })),
     ];
   }, [kindScoped]);
@@ -213,10 +218,10 @@ export function PlacesTable({
       wrap: true,
       sortValue: () => '',
       cell: (row) => (
-        <span className="flex flex-wrap gap-1">
-          {row.isBase ? <Tag kind="gray">Base</Tag> : null}
-          {row.alert ? <Tag kind="warn">{row.alert.event}</Tag> : null}
-          {row.snow ? <Tag kind="outline">{row.snow.label}</Tag> : null}
+        <span className="flex flex-wrap gap-1 py-0.5">
+          {row.isBase ? <Tag kind="gray" className="max-w-none whitespace-normal">Base</Tag> : null}
+          {row.alert ? <Tag kind="warn" className="max-w-none whitespace-normal">{row.alert.event}</Tag> : null}
+          {row.snow ? <Tag kind="outline" className="max-w-none whitespace-normal">{row.snow.label}</Tag> : null}
         </span>
       ),
     },
@@ -230,41 +235,34 @@ export function PlacesTable({
         countLabel={(shownCount, total) =>
           `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'place' : 'places'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
         }
-        search={<SearchBar value={query} onChange={setQuery} placeholder="Place name or region" />}
       >
-        <FilterPills
-          label="Kind"
-          value={kind}
-          onChange={setKind}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'mountain', label: 'Mountains' },
-            { id: 'freshwater', label: 'Freshwater' },
-            { id: 'saltwater', label: 'Saltwater' },
-          ]}
-        />
-        <FilterPills label="State" value={state} onChange={setState} options={stateOptions} />
-        {showRegionRow ? (
-          <FilterPills
-            label="Region"
-            value={region}
-            onChange={setRegion}
-            options={[{ id: 'all', label: 'All' }, ...regionOptions.map(([id, label]) => ({ id, label }))]}
+        <div className="filter-pills-row flex flex-wrap items-center gap-2">
+          <TableFilterSelect
+            label="Kind"
+            value={kind}
+            onChange={setKind}
+            options={[
+              { id: 'all', label: 'All kinds' },
+              { id: 'mountain', label: 'Mountains' },
+              { id: 'freshwater', label: 'Freshwater' },
+              { id: 'saltwater', label: 'Saltwater' },
+            ]}
           />
-        ) : null}
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort">
-          <span className="text-meta font-semibold text-ink-2">Sort</span>
-          {SORTS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={chipClass(sort === s.id, 'min-h-11')}
-              aria-pressed={sort === s.id}
-              onClick={() => setSort(s.id)}
-            >
-              {s.label}
-            </button>
-          ))}
+          <TableFilterSelect label="State" value={state} onChange={setState} options={stateOptions} />
+          {showRegionRow ? (
+            <TableFilterSelect
+              label="Region"
+              value={region}
+              onChange={setRegion}
+              options={[{ id: 'all', label: 'All regions' }, ...regionOptions.map(([id, label]) => ({ id, label }))]}
+            />
+          ) : null}
+          <TableFilterSelect
+            label="Sort"
+            value={sort}
+            onChange={(id) => setSort(id as PlacesSort)}
+            options={SORTS.map((s) => ({ id: s.id, label: s.label }))}
+          />
         </div>
       </TableToolbar>
       <DataTable

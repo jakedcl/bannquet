@@ -70,7 +70,8 @@ export function tagClass(kind: TagKind = 'outline', extra = ''): string {
 }
 
 export function Tag({ kind = 'outline', className = '', children }: { kind?: TagKind; className?: string; children: ReactNode }) {
-  return <span className={tagClass(kind, `truncate ${className}`)}>{children}</span>;
+  const trim = className.includes('max-w-none') ? className : `truncate ${className}`;
+  return <span className={tagClass(kind, trim)}>{children}</span>;
 }
 
 /** A small plain button for secondary actions. */

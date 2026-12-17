@@ -16,6 +16,7 @@ export function HubPage({
   subtitle,
   eyebrow,
   trailing,
+  heroLayout = 'inline',
   width = '3xl',
   className = '',
   children,
@@ -24,13 +25,22 @@ export function HubPage({
   subtitle?: ReactNode;
   eyebrow?: ReactNode;
   trailing?: ReactNode;
+  /** `split` wraps the hero row on small screens (Places search + List/Map toggle). */
+  heroLayout?: 'inline' | 'split';
   width?: keyof typeof WIDTH;
   className?: string;
   children?: ReactNode;
 }) {
   return (
     <>
-      <PageHero title={title} subtitle={subtitle} eyebrow={eyebrow} trailing={trailing} innerClassName={WIDTH[width]} />
+      <PageHero
+        title={title}
+        subtitle={subtitle}
+        eyebrow={eyebrow}
+        trailing={trailing}
+        layout={heroLayout}
+        innerClassName={WIDTH[width]}
+      />
       <div className={`mx-auto w-full ${WIDTH[width]} space-y-4 px-4 pb-12 pt-4 md:pt-6 ${className}`}>
         {children}
       </div>

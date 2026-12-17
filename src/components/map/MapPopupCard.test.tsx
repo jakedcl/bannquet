@@ -12,14 +12,14 @@ test('the card shows its kind, reading with tag and age, links and source credit
         reading: { value: '14°', label: 'Temperature', tag: 'Measured', age: '8 min ago' },
         details: ['Mountainside'],
         source: { name: 'NYS Mesonet', href: 'https://nysmesonet.org' },
-        links: [{ kind: 'mountain', label: 'Forecast · Whiteface Mountain', href: '/weather/new-york/x', note: 'right here' }],
+        links: [{ kind: 'mountain', label: 'Forecast · Whiteface Mountain', href: '/places/whiteface-mountain', note: 'right here' }],
       }}
     />,
   );
   for (const text of ['Weather station', 'Whiteface Summit', '14°', 'Measured', '8 min ago', 'Mountainside', 'NYS Mesonet', 'right here']) {
     assert.ok(html.includes(text), text);
   }
-  assert.ok(html.includes('href="/weather/new-york/x"'));
+  assert.ok(html.includes('href="/places/whiteface-mountain"'));
 });
 
 test('a card with nothing but a title still renders', () => {

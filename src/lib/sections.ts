@@ -1,13 +1,9 @@
 import {
   findMountainPlaceCatalogEntry,
-  getMountainPlace,
-  getMountainSection,
-  getMountainState,
   isMountainStateSlug,
-  resolveMountainStateSlug,
   type MountainStateCode,
 } from '@/lib/mountain-weather/places';
-import { mountainStateSlug, mountainWeatherPath } from '@/lib/mountain-weather/slugs';
+import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { MAP_HUB_HREF, MAP_MENU_LINKS } from '@/lib/maps/map-types';
 import { REGION_OPTIONS } from '@/lib/regions';
 
@@ -496,67 +492,6 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     return { parentHref: '/', crumbs: [{ href: '/weather', label: WEATHER_SECTION_LABEL }] };
   }
 
-  const mountainPlace = pathname.match(/^\/weather\/([^/]+)\/([^/]+)\/([^/]+)$/);
-  if (mountainPlace) {
-    const [, stateSegment, sectionId, placeId] = mountainPlace;
-    const stateCode = resolveMountainStateSlug(stateSegment);
-    if (stateCode) {
-      const state = getMountainState(stateCode);
-      const section = getMountainSection(stateCode, sectionId);
-      const place = getMountainPlace(stateCode, sectionId, placeId);
-      if (state && section && place) {
-        const stateSlug = mountainStateSlug(stateCode);
-        return {
-          parentHref: `/weather/${stateSlug}/${sectionId}`,
-          crumbs: [
-            { href: '/weather', label: WEATHER_SECTION_LABEL },
-            { href: `/weather/${stateSlug}`, label: state.name },
-            { href: `/weather/${stateSlug}/${sectionId}`, label: section.title },
-            { href: pathname, label: leaf ?? place.name },
-          ],
-        };
-      }
-    }
-  }
-
-  const mountainSection = pathname.match(/^\/weather\/([^/]+)\/([^/]+)$/);
-  if (mountainSection) {
-    const [, stateSegment, sectionId] = mountainSection;
-    const stateCode = resolveMountainStateSlug(stateSegment);
-    if (stateCode) {
-      const state = getMountainState(stateCode);
-      const section = getMountainSection(stateCode, sectionId);
-      if (state && section) {
-        const stateSlug = mountainStateSlug(stateCode);
-        return {
-          parentHref: `/weather/${stateSlug}`,
-          crumbs: [
-            { href: '/weather', label: WEATHER_SECTION_LABEL },
-            { href: `/weather/${stateSlug}`, label: state.name },
-            { href: pathname, label: section.title },
-          ],
-        };
-      }
-    }
-  }
-
-  const mountainState = pathname.match(/^\/weather\/([^/]+)$/);
-  if (mountainState) {
-    const stateCode = resolveMountainStateSlug(mountainState[1]);
-    if (stateCode) {
-      const state = getMountainState(stateCode);
-      if (state) {
-        return {
-          parentHref: '/weather',
-          crumbs: [
-            { href: '/weather', label: WEATHER_SECTION_LABEL },
-            { href: pathname, label: state.name },
-          ],
-        };
-      }
-    }
-  }
-
   if (pathname === '/fishing') {
     return { parentHref: '/weather', crumbs: [{ href: '/weather', label: WEATHER_SECTION_LABEL }] };
   }
@@ -579,16 +514,6 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
         { href: '/weather', label: WEATHER_SECTION_LABEL },
         { href: '/fishing/saltwater', label: 'Saltwater' },
         named(pathname, pathname.includes('/station/') ? 'Tide station' : 'Spot', leaf),
-      ],
-    };
-  }
-
-  if (pathname === '/fishing/guides') {
-    return {
-      parentHref: '/weather',
-      crumbs: [
-        { href: '/weather', label: WEATHER_SECTION_LABEL },
-        { href: '/fishing/guides', label: 'Guides' },
       ],
     };
   }

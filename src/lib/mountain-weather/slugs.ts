@@ -55,12 +55,3 @@ export function mountainWeatherPath(
   return `/places?${state}`;
 }
 
-/** Legacy nested path (redirect sources only). */
-export function legacyMountainPlacePath(
-  stateCode: MountainStateCode,
-  sectionId: string,
-  placeId: string,
-): string {
-  const base = `/weather/${mountainStateSlug(stateCode)}`;
-  return `${base}/${sectionId}/${canonicalPlaceId(placeId)}`;
-}
