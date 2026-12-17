@@ -24,6 +24,20 @@ test('other pages still block the camera', () => {
   }
 });
 
+test('embed routes allow jakedcl.com framing; other pages deny frames', () => {
+  const rules = securityHeaderRules();
+  const embed = rules.find((rule) => rule.source === '/embed/:path*');
+  assert.ok(embed);
+  const embedCsp = embed?.headers.find((header) => header.key === 'Content-Security-Policy')?.value ?? '';
+  assert.match(embedCsp, /frame-ancestors/);
+  assert.match(embedCsp, /jakedcl\.com/);
+  assert.doesNotMatch(embed?.headers.map((header) => header.key).join(','), /X-Frame-Options/);
+  const site = rules.find((rule) => rule.source === '/((?!peak-finder$|embed(?:/|$)).*)');
+  assert.ok(site);
+  const deny = site?.headers.find((header) => header.key === 'X-Frame-Options')?.value;
+  assert.equal(deny, 'DENY');
+});
+
 test('only /peak-finder allows the camera and motion sensors', () => {
   assert.equal(permissionsPolicyFor('/peak-finder'), PEAK_FINDER_PERMISSIONS_POLICY);
   assert.match(PEAK_FINDER_PERMISSIONS_POLICY, /camera=\(self\)/);

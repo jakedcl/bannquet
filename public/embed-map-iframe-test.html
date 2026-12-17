@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Embed map iframe test</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #f4f0e6;
+      }
+      .page {
+        padding: 1rem;
+        max-width: 56rem;
+        margin: 0 auto;
+      }
+      .tall {
+        height: 120vh;
+        background: linear-gradient(#e8e0d0, #f4f0e6);
+        padding: 1rem 0;
+      }
+      iframe {
+        width: 100%;
+        border: 2px solid #1e4d2b;
+        border-radius: 8px;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <h1>Portfolio iframe host (test)</h1>
+      <p>Scroll the page on a phone: the map should not trap the first finger until two fingers pan.</p>
+      <div class="tall">
+        <p>Spacer above the embed…</p>
+      </div>
+      <iframe
+        id="embed"
+        title="Bannquet map embed"
+        src="/embed/map"
+        height="460"
+        loading="eager"
+      ></iframe>
+      <div class="tall">
+        <p>Spacer below the embed…</p>
+      </div>
+    </div>
+  </body>
+</html>

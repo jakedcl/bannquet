@@ -12,6 +12,16 @@ const BASE_HEADERS = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
 ] as const;
 
+/** Jake's portfolio and Vercel previews of jakedcl.com may iframe `/embed/*` only. */
+const EMBED_FRAME_ANCESTORS =
+  "frame-ancestors 'self' https://www.jakedcl.com https://jakedcl.com https://*-dcldev.vercel.app";
+
+const EMBED_HEADERS = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Content-Security-Policy', value: EMBED_FRAME_ANCESTORS },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+] as const;
+
 export type HeaderRule = {
   source: string;
   headers: { key: string; value: string }[];
@@ -38,7 +48,11 @@ export function securityHeaderRules(): HeaderRule[] {
       headers: [...BASE_HEADERS, { key: 'Permissions-Policy', value: PEAK_FINDER_PERMISSIONS_POLICY }],
     },
     {
-      source: '/((?!peak-finder$).*)',
+      source: '/embed/:path*',
+      headers: [...EMBED_HEADERS, { key: 'Permissions-Policy', value: SITE_PERMISSIONS_POLICY }],
+    },
+    {
+      source: '/((?!peak-finder$|embed(?:/|$)).*)',
       headers: [...BASE_HEADERS, { key: 'Permissions-Policy', value: SITE_PERMISSIONS_POLICY }],
     },
   ];
