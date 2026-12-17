@@ -16,7 +16,7 @@ import {
   type MenuSection,
   type NavAccount,
 } from '@/lib/sections';
-import { SiteSearch } from '@/components/search/SiteSearch';
+import { CommandSearchTrigger } from '@/components/search/CommandSearchTrigger';
 import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
 import { Icon, IconBadge } from '@/components/icons/Icon';
 import { iconForHref } from '@/lib/icons/page-icons';
@@ -60,7 +60,11 @@ export function TopBar({ account }: { account: BarAccount }) {
           <Image src="/logo.png" alt="BANNQUET" width={398} height={114} priority unoptimized className="header-logo !h-[34px] max-[400px]:!h-[24px]" />
         </Link>
         <HeaderSectionNav account={account} />
+        <div className="flex min-w-0 flex-1 justify-end px-1 md:max-w-sm md:flex-none lg:max-w-md">
+          <CommandSearchTrigger />
+        </div>
         <div className="ml-auto flex shrink-0 items-center gap-2 max-[400px]:gap-0">
+          <CommandSearchTrigger compact />
           {account ? (
             <Link
               href={settingsHref(account)}
@@ -205,12 +209,6 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
         </div>
 
         <nav aria-label="Main" className="space-y-4 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-4">
-          <section className="panel">
-            <h3 className="panel-bar">Search</h3>
-            <div className="px-3 pb-3 pt-2">
-              <SiteSearch variant="menu" onNavigate={onClose} />
-            </div>
-          </section>
           <section className="panel">
             <h3 className="panel-bar">Go to</h3>
             <ul className="ui-list">
