@@ -927,17 +927,6 @@
       "relativeLocation": "Kingfield",
       "productOffice": "GYX"
     },
-    "bigelow": {
-      "lat": 45.1469,
-      "lon": -70.288,
-      "cwa": "GYX",
-      "gridId": "GYX",
-      "forecastOffice": "GYX",
-      "forecastZone": "https://api.weather.gov/zones/forecast/MEZ009",
-      "county": "https://api.weather.gov/zones/county/MEC025",
-      "relativeLocation": "Kingfield",
-      "productOffice": "GYX"
-    },
     "rangeley": {
       "lat": 44.9665,
       "lon": -70.6428,

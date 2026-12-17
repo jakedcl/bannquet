@@ -726,15 +726,6 @@
       "gnisId": 576507,
       "gnisFeatureClass": "Summit"
     },
-    "bigelow": {
-      "catalogElevationFt": 4150,
-      "sampledElevationFt": 4127,
-      "deltaFt": -23,
-      "withinTolerance": true,
-      "source": "usgs-epqs-at-coords",
-      "gnisId": 578186,
-      "gnisFeatureClass": "Summit"
-    },
     "rangeley": {
       "skipped": true,
       "reason": "not a pinned GNIS summit",

@@ -2244,25 +2244,6 @@
         }
       ]
     },
-    "bigelow": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "K8B0",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Steven A Bean Municipal Airport",
-          "stationElevationFt": 1808,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 1808,
-          "epqsElevationFt": 1809,
-          "distanceMi": 21.24,
-          "elevationDiffFt": 2342,
-          "bindReason": "ASOS/AWOS airport K8B0 at 1808 ft (NWS metadata), 21.24 mi, WFO GYX/ME; station 2,342 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
     "rangeley": {
       "asrcTimelapse": false,
       "observations": [
@@ -3085,14 +3066,6 @@
       "kind": "valley",
       "distanceMi": 17.289,
       "elevationDiffFt": 2429
-    },
-    {
-      "place": "bigelow",
-      "station": "K8B0",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 21.24,
-      "elevationDiffFt": 2342
     },
     {
       "place": "rangeley",

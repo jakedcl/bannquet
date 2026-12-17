@@ -337,10 +337,6 @@
       "office": "GYX",
       "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
     },
-    "bigelow": {
-      "office": "GYX",
-      "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
-    },
     "rangeley": {
       "office": "GYX",
       "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
