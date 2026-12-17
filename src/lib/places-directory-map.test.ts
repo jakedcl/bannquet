@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { buildUnifiedPlaceDirectory } from '@/lib/places-directory';
 import { placeDirectoryMapPins } from '@/lib/places-directory-map';
 
-test('curated places directory has 153 rows across three kinds', () => {
+test('curated places directory has 170 rows across three kinds', () => {
   const rows = buildUnifiedPlaceDirectory();
-  assert.equal(rows.length, 153);
+  assert.equal(rows.length, 170);
   const kinds = new Set(rows.map((r) => r.kind));
   assert.deepEqual([...kinds].sort(), ['freshwater', 'mountain', 'saltwater']);
   const mountains = placeDirectoryMapPins(rows.filter((r) => r.kind === 'mountain'));

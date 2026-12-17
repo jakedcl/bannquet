@@ -7,11 +7,10 @@ Bannquet treats each webcam as its own object in `config/mountain-weather/webcam
 | Id | Operator | Bannquet | How |
 |---|---|---|---|
 | `whiteface-summit-timelapse` | UAlbany ASRC | Embed today's MP4 timelapse | `readers/asrc-whiteface-timelapse.ts` |
-| `nysm-*-cam` (WFMB, NEWC, LKPL, TUPP) | NYS Mesonet | Embed latest site still (~5 min) | `readers/nys-mesonet-cam.ts` → `api.nysmesonet.org/cam/` |
-| `nys-mesonet-camera-viewer` | NYS Mesonet | Embed the multi-panel looper (iframe) | Operator viewer on `operations.nysmesonet.org` |
-| `mwo-*` (10 cameras + index) | Mount Washington Observatory | Embed YouTube or IPCamLive where the Observatory page does; index links | Verified embed URLs from each `/weather-cams/…` page |
+| `nysm-*-cam` (WFMB, NEWC, LKPL, TUPP, plus tracked Mesonet sites and Adirondack Park cams) | NYS Mesonet | Embed latest site still (~5 min) | `readers/nys-mesonet-cam.ts` → `api.nysmesonet.org/cam/` (`nysm` or `alpine` list path) |
+| `mwo-*` (10 cameras) | Mount Washington Observatory | Embed YouTube or IPCamLive where the Observatory page does | Verified embed URLs from each `/weather-cams/…` page |
+| `ne511-*` (16 mountain-pass DOT cameras) | VTrans, NHDOT, MaineDOT (511) | Link only | New England 511 map; no stable per-camera snapshot URL |
 | `sugarbush-*-stake` | Sugarbush Resort | Link only | Snow-stake images are not exposed as stable URLs on the resort page (webcam.io stakes load elsewhere) |
-| `new-england-511-cameras` | VTrans, NHDOT, MaineDOT (511) | Link only | No stable per-camera image URL in the public 511 viewer without picking a map tile |
 
 ## Still blocked (technical only)
 

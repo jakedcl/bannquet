@@ -2,6 +2,7 @@ import { cachedSourceRead, fetchSourceBody } from '@/lib/mountain-weather/fetch-
 import type { NwsAlertsBundle, NwsAlertSummary } from '@/lib/mountain-weather/map-types';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
 import { colorForAlertEvent } from '@/lib/mountain-weather/alert-map-colors';
+import { isDrawableNwsZoneId, isNortheastAlertUgc, NWS_ALERT_LAND_STATES } from '@/lib/mountain-weather/nws-alert-zones';
 import { polygonsFromGeometry, readNwsZoneGeometry } from '@/lib/mountain-weather/readers/nws-zone-geometry';
 
 export const NWS_ALERTS_ACTIVE_NE_DEF: SourceDef = {
@@ -14,7 +15,12 @@ export const NWS_ALERTS_ACTIVE_NE_DEF: SourceDef = {
   expectedEveryHours: 1,
 };
 
-const STATES = ['NY', 'VT', 'NH', 'ME'] as const;
+const STATES = [...NWS_ALERT_LAND_STATES];
+/** Great Lakes marine (LOZ, LEZ) and Atlantic coastal (ANZ) alerts that state queries can miss. */
+const EXTRA_ALERT_FEEDS = [
+  'https://api.weather.gov/alerts/active?region=GL',
+  'https://api.weather.gov/alerts/active?region=AT',
+] as const;
 type GeoFeature = {
   id?: string;
   geometry?: GeoJSON.Geometry | null;
@@ -34,7 +40,7 @@ type GeoFeature = {
 
 function featureInStates(feature: GeoFeature): boolean {
   const ugc = feature.properties?.geocode?.UGC ?? [];
-  return ugc.some((code) => STATES.some((st) => code.startsWith(st)));
+  return ugc.some((code) => isNortheastAlertUgc(code));
 }
 
 function summaryFromFeature(feature: GeoFeature): NwsAlertSummary {
@@ -70,7 +76,7 @@ async function geometryForFeature(feature: GeoFeature): Promise<GeoJSON.Polygon 
   if (geometryIsDrawable(geometry)) return geometry;
   if (geometry?.type === 'Point') return geometry;
 
-  const zones = [...new Set(feature.properties?.geocode?.UGC ?? [])].filter((z) => /^[A-Z]{2}[CZ]/.test(z));
+  const zones = [...new Set(feature.properties?.geocode?.UGC ?? [])].filter((z) => isDrawableNwsZoneId(z));
   if (zones.length === 0) return null;
 
   const polygons: GeoJSON.Polygon[] = [];
@@ -133,9 +139,10 @@ function rawFeatures(text: string): GeoFeature[] {
 }
 
 async function loadAlerts(): Promise<SourceResult<NwsAlertsBundle>> {
-  const parts = await Promise.all(
-    STATES.map((state) => fetchSourceBody(`https://api.weather.gov/alerts/active?area=${state}`)),
-  );
+  const parts = await Promise.all([
+    ...STATES.map((state) => fetchSourceBody(`https://api.weather.gov/alerts/active?area=${state}`)),
+    ...EXTRA_ALERT_FEEDS.map((url) => fetchSourceBody(url)),
+  ]);
   const okParts = parts.filter((p): p is Extract<typeof p, { ok: true }> => p.ok);
   if (okParts.length === 0) {
     const err = parts.find((p) => !p.ok);

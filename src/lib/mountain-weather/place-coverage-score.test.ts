@@ -7,10 +7,10 @@ test('NY uses highest coverage and prefers Mount Marcy when tied with Algonquin'
   const algonquin = placeCoverageScore('algonquin-peak');
   const whiteface = placeCoverageScore('whiteface-mountain');
   assert.equal(marcy, algonquin);
-  assert.equal(marcy, whiteface);
+  assert.ok(whiteface >= marcy);
   const ny = hubPlaceShortcutsByState().find((row) => row.state === 'ny');
-  // Linked-station webcams tied Whiteface with Marcy and Algonquin at 16; NY ties prefer Marcy.
-  assert.equal(ny?.placeId, 'mount-marcy');
+  // Whiteface leads after the alpine Porcupine + summit Mesonet cams; Marcy and Algonquin stay tied behind.
+  assert.equal(ny?.placeId, 'whiteface-mountain');
 });
 
 test('NH top shortcut is Mount Washington', () => {

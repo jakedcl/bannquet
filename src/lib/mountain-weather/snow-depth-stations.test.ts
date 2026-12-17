@@ -14,5 +14,5 @@ test('snow depth directory includes SCAN Mansfield and skips MMNV1 duplicate', (
 });
 
 test('snow depth station count matches bindings minus dupes', () => {
-  assert.ok(snowDepthStationConfigs().length >= 115);
+  assert.ok(snowDepthStationConfigs().length >= 103);
 });

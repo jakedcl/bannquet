@@ -15,10 +15,28 @@ const LIST_API = 'https://api.nysmesonet.org/cam/index.php';
 /** Same two-hour window as the Mesonet camera looper default. */
 const LIST_WINDOW_SECONDS = 7200;
 
-export function nysmCamListUrl(stid: string, now = new Date()): string {
+export type NysmCamNetwork = 'nysm' | 'alpine';
+
+export function parseNysmCamSourceId(sourceId: string | null): string | null {
+  const parsed = parseNysmCamRef(sourceId);
+  return parsed?.stid ?? null;
+}
+
+export function parseNysmCamRef(sourceId: string | null): { network: NysmCamNetwork; stid: string } | null {
+  if (!sourceId?.startsWith('nysm-cam:')) return null;
+  const rest = sourceId.slice('nysm-cam:'.length).trim();
+  if (!rest) return null;
+  if (rest.toLowerCase().startsWith('alpine:')) {
+    const stid = rest.slice('alpine:'.length).trim();
+    return stid ? { network: 'alpine', stid: stid.toUpperCase() } : null;
+  }
+  return { network: 'nysm', stid: rest.toUpperCase() };
+}
+
+export function nysmCamListUrl(stid: string, network: NysmCamNetwork = 'nysm', now = new Date()): string {
   const start = new Date(now.getTime() - LIST_WINDOW_SECONDS * 1000);
   const startIso = start.toISOString().slice(0, 19) + '.000Z';
-  return `${LIST_API}/list/nysm/${encodeURIComponent(stid)}/${startIso}/latest`;
+  return `${LIST_API}/list/${network}/${encodeURIComponent(stid)}/${startIso}/latest`;
 }
 
 export function latestNysmPhoto(photos: PhotoRow[] | undefined): PhotoRow | null {
@@ -26,20 +44,21 @@ export function latestNysmPhoto(photos: PhotoRow[] | undefined): PhotoRow | null
   return photos[photos.length - 1] ?? null;
 }
 
-function sourceDefFor(stid: string): SourceDef {
+function sourceDefFor(network: NysmCamNetwork, stid: string): SourceDef {
+  const id = network === 'alpine' ? `nysm-cam:alpine:${stid}` : `nysm-cam:${stid}`;
   return {
-    id: `nysm-cam:${stid}`,
+    id,
     org: ORG,
     kind: 'measured',
     terms: 'reuse-ok',
-    url: nysmCamListUrl(stid),
+    url: nysmCamListUrl(stid, network),
     ttlSeconds: 120,
     expectedEveryHours: 5 / 60,
   };
 }
 
-async function load(stid: string): Promise<SourceResult<NysmCamStill>> {
-  const def = sourceDefFor(stid);
+async function load(network: NysmCamNetwork, stid: string): Promise<SourceResult<NysmCamStill>> {
+  const def = sourceDefFor(network, stid);
   const listUrl = def.url;
   try {
     const res = await outsideFetch(listUrl, {
@@ -110,27 +129,31 @@ async function load(stid: string): Promise<SourceResult<NysmCamStill>> {
 
 const caches = new Map<string, () => Promise<SourceResult<NysmCamStill>>>();
 
-function readCached(stid: string): Promise<SourceResult<NysmCamStill>> {
-  let fn = caches.get(stid);
+function cacheKey(network: NysmCamNetwork, stid: string): string {
+  return `${network}:${stid.toUpperCase()}`;
+}
+
+function readCached(network: NysmCamNetwork, stid: string): Promise<SourceResult<NysmCamStill>> {
+  const key = cacheKey(network, stid);
+  let fn = caches.get(key);
   if (!fn) {
-    const def = sourceDefFor(stid);
+    const def = sourceDefFor(network, stid.toUpperCase());
     fn = cachedSourceRead({
       cacheKey: [def.id],
       def,
-      read: () => load(stid),
+      read: () => load(network, stid.toUpperCase()),
     });
-    caches.set(stid, fn);
+    caches.set(key, fn);
   }
   return fn();
 }
 
 /** Latest still for an NYS Mesonet site camera (stid matches the weather station id). */
-export function readNysmCam(stid: string): Promise<SourceResult<NysmCamStill>> {
-  return readCached(stid.toUpperCase());
+export function readNysmCam(stid: string, network: NysmCamNetwork = 'nysm'): Promise<SourceResult<NysmCamStill>> {
+  return readCached(network, stid.toUpperCase());
 }
 
-export function parseNysmCamSourceId(sourceId: string | null): string | null {
-  if (!sourceId?.startsWith('nysm-cam:')) return null;
-  const stid = sourceId.slice('nysm-cam:'.length).trim();
-  return stid || null;
+/** Resolve network + station id from a webcam `sourceId`. */
+export function nysmCamFromSourceId(sourceId: string | null): { network: NysmCamNetwork; stid: string } | null {
+  return parseNysmCamRef(sourceId);
 }

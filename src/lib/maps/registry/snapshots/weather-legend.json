@@ -32,7 +32,7 @@
     "label": "Weather",
     "checked": false,
     "more": false,
-    "count": 379
+    "count": 367
   },
   {
     "id": "observations",
@@ -46,14 +46,14 @@
     "label": "Snow",
     "checked": false,
     "more": false,
-    "count": 118
+    "count": 106
   },
   {
     "id": "webcams",
     "label": "Cameras",
     "checked": false,
     "more": true,
-    "count": 20
+    "count": 55
   },
   {
     "id": "station:summit",
@@ -88,7 +88,7 @@
     "label": "Valley / town",
     "checked": true,
     "more": false,
-    "count": 167
+    "count": 155
   },
   {
     "id": "station:observer",

@@ -57,25 +57,13 @@ export function linkedPlaceIdsForWebcam(webcamId: string, _all: WebcamDef[] = we
   return ids.sort();
 }
 
-function hubUnlinkedReason(webcam: WebcamDef): string | null {
-  if (webcam.id === 'nys-mesonet-camera-viewer') {
-    return 'Statewide multi-site viewer; no single place pin.';
-  }
-  if (webcam.id === 'new-england-511-cameras') {
-    return 'Multi-state road-camera index; no single place pin.';
-  }
-  return null;
-}
-
 export function auditWebcamPlaces(all: WebcamDef[] = webcams()): WebcamPlaceAuditRow[] {
   return all.map((webcam) => {
     const linkedPlaceIds = linkedPlaceIdsForWebcam(webcam.id, all);
     const nearest = nearestPlaceToWebcam(webcam);
     let unlinkedReason: string | null = null;
     if (linkedPlaceIds.length === 0) {
-      const hub = hubUnlinkedReason(webcam);
-      if (hub) unlinkedReason = hub;
-      else if (!nearest) unlinkedReason = 'No map pin (add stationIds or lat/lon in webcams.json).';
+      if (!nearest) unlinkedReason = 'No map pin (add stationIds or lat/lon in webcams.json).';
       else if (nearest.distanceMi > maxMi()) {
         unlinkedReason = `Nearest place (${nearest.placeName}) is ${nearest.distanceKm} km away; over the ${EXPLICIT_PLACE_LINK_MAX_KM} km explicit-link threshold.`;
       } else if (webcam.dynamic === false && webcam.placeIds.length === 0) {

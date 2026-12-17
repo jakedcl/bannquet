@@ -41,14 +41,13 @@ test('operator URL list matches one view URL per webcam plus embed URLs', () => 
   assert.equal(views.length, webcams().length);
 });
 
-test('Mount Washington Observatory links to the webcam index, not the dead todays-summit-conditions slug', () => {
+test('Mount Washington Observatory cams avoid the dead todays-summit-conditions slug', () => {
   for (const webcam of webcams()) {
     assert.doesNotMatch(webcam.viewUrl, /todays-summit-conditions/);
   }
-  const index = findWebcam('mwo-webcam-index');
-  assert.equal(index?.viewUrl, 'https://mountwashington.org/webcams/');
-  assert.equal(webcams().filter((w) => w.id.startsWith('mwo-')).length, 11);
-  assert.equal(webcamsForPlace('mount-washington').length, 9);
+  assert.equal(findWebcam('mwo-webcam-index'), null);
+  assert.equal(webcams().filter((w) => w.id.startsWith('mwo-')).length, 10);
+  assert.equal(webcamsForPlace('mount-washington').length, 8);
   assert.ok(webcamsForPlace('mount-washington').some((w) => w.id === 'mwo-cog-waumbek-down'));
   assert.ok(webcamsForPlace('mount-washington').some((w) => w.id === 'mwo-cog-waumbek-up'));
   assert.ok(webcamsForPlace('mount-washington').some((w) => w.id === 'mwo-bretton-woods'));
@@ -77,10 +76,32 @@ test('still thumbnails come from Mesonet readers or a verified config stillUrl',
     'mwo-north-view',
     'mwo-observation-deck',
     'mwo-observatory-tower',
+    'nysm-ches-cam',
+    'nysm-clar-cam',
+    'nysm-edin-cam',
+    'nysm-elle-cam',
+    'nysm-essx-cam',
+    'nysm-gabr-cam',
+    'nysm-gfal-cam',
+    'nysm-hfal-cam',
+    'nysm-ilak-cam',
     'nysm-lkpl-cam',
+    'nysm-nbra-cam',
     'nysm-newc-cam',
+    'nysm-nhud-cam',
+    'nysm-oldf-cam',
+    'nysm-pise-cam',
+    'nysm-raqu-cam',
+    'nysm-roxb-cam',
+    'nysm-sara-cam',
+    'nysm-tann-cam',
+    'nysm-tico-cam',
     'nysm-tupp-cam',
+    'nysm-voor-cam',
+    'nysm-wbou-cam',
     'nysm-wfmb-cam',
+    'nysm-wfporc-cam',
+    'nysm-wgat-cam',
   ]);
 });
 

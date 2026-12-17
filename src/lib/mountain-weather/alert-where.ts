@@ -1,15 +1,15 @@
 import type { StationWhere } from './station-kinds';
 
-/** Which list an Alerts page shows: everything, or the land or water side (each also shows alerts that are Both). */
-export type AlertsView = 'all' | 'land' | 'water';
+/** Which list an Alerts page shows: land or water (each also shows alerts that are Both). */
+export type AlertsView = 'land' | 'water';
 
 export function parseAlertsView(value: string | string[] | undefined): AlertsView {
   const first = Array.isArray(value) ? value[0] : value;
-  return first === 'land' || first === 'water' ? first : 'all';
+  return first === 'water' ? 'water' : 'land';
 }
 
 const WATER = /marine|small craft|gale|^storm warning$|hurricane force wind|hazardous seas|coastal flood|rip current|beach hazards|lakeshore|special marine|freezing spray|low water|brisk wind|tsunami|storm surge/i;
-const BOTH = /flood|hurricane|tropical storm|dense fog|high wind/i;
+const BOTH = /flood|hurricane|tropical storm|dense fog|high wind|wind advisory/i;
 
 /**
  * Where an NWS alert applies, from its event name alone. Marine and shore events are Water; floods, tropical storms,
@@ -23,6 +23,6 @@ export function alertWhere(event: string): StationWhere {
 }
 
 export function alertShownIn(where: StationWhere, view: AlertsView): boolean {
-  if (view === 'all' || where === 'Both') return true;
+  if (where === 'Both') return true;
   return view === 'land' ? where === 'Land' : where === 'Water';
 }

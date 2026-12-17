@@ -108,9 +108,19 @@ const leadingColumns = (siteCameras: SiteCameras, spots: Spots): DataColumn<Extr
     cell: (row) => {
       const { label, full, href } = sourceOf(row);
       return (
-        <a href={href} target="_blank" rel="noopener noreferrer" title={full} className="whitespace-nowrap underline">
-          {label}
-        </a>
+        <span className="whitespace-nowrap">
+          <a href={href} target="_blank" rel="noopener noreferrer" title={full} className="underline">
+            {label}
+          </a>
+          {row.sourceAlso ? (
+            <>
+              {' + '}
+              <a href={row.sourceAlso.href} target="_blank" rel="noopener noreferrer" title="NOAA NOHRSC snow depth table" className="underline">
+                {row.sourceAlso.label}
+              </a>
+            </>
+          ) : null}
+        </span>
       );
     },
   },

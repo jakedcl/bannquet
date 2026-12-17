@@ -13,8 +13,15 @@
       "state": "NY",
       "elevationFt": 4867,
       "about": "Automated summit camera on Whiteface Mountain. Today's timelapse MP4 is published by ASRC; still images and numeric WFMS data use separate feeds.",
-      "placeIds": ["whiteface-mountain", "mount-marcy", "algonquin-peak", "mount-colden"],
-      "stationIds": ["WFMS"]
+      "placeIds": [
+        "whiteface-mountain",
+        "mount-marcy",
+        "algonquin-peak",
+        "mount-colden"
+      ],
+      "stationIds": [
+        "WFMS"
+      ]
     },
     "sugarbush-summit-stake": {
       "name": "Sugarbush summit snow stake camera",
@@ -28,7 +35,9 @@
       "lat": 44.136,
       "lon": -72.894,
       "about": "Camera on a snow stake near the top of Lincoln Peak. The resort reads the stake by eye and clears it around 7 AM. It sends no temperature or wind.",
-      "placeIds": ["mount-ellen"],
+      "placeIds": [
+        "mount-ellen"
+      ],
       "stationIds": [],
       "dynamic": false
     },
@@ -44,22 +53,9 @@
       "lat": 44.131,
       "lon": -72.891,
       "about": "Camera on a snow stake at mid-mountain on Lincoln Peak. The resort reads the stake by eye and clears it around 7 AM. It sends no temperature or wind.",
-      "placeIds": ["mount-ellen"],
-      "stationIds": [],
-      "dynamic": false
-    },
-    "nys-mesonet-camera-viewer": {
-      "name": "NYS Mesonet camera viewer",
-      "operator": "New York State Mesonet",
-      "terms": "reuse-ok",
-      "presentation": "embed-iframe",
-      "viewUrl": "https://operations.nysmesonet.org/~nbain/cam/viewer/",
-      "embedUrl": "https://operations.nysmesonet.org/~nbain/cam/viewer/#layout=1x1",
-      "kind": "measured",
-      "state": "NY",
-      "elevationFt": null,
-      "about": "Multi-panel looper for site cameras at NYS Mesonet stations across the state.",
-      "placeIds": [],
+      "placeIds": [
+        "mount-ellen"
+      ],
       "stationIds": [],
       "dynamic": false
     },
@@ -74,8 +70,12 @@
       "state": "NY",
       "elevationFt": 2016,
       "about": "Automated site camera at the Whiteface Mountain base lodge Mesonet station.",
-      "placeIds": ["whiteface-mountain"],
-      "stationIds": ["WFMB"]
+      "placeIds": [
+        "whiteface-mountain"
+      ],
+      "stationIds": [
+        "WFMB"
+      ]
     },
     "nysm-newc-cam": {
       "name": "Newcomb camera",
@@ -88,8 +88,14 @@
       "state": "NY",
       "elevationFt": 1645,
       "about": "Automated site camera at the Newcomb Mesonet station near the High Peaks trailheads.",
-      "placeIds": ["mount-marcy", "algonquin-peak", "mount-colden"],
-      "stationIds": ["NEWC"]
+      "placeIds": [
+        "mount-marcy",
+        "algonquin-peak",
+        "mount-colden"
+      ],
+      "stationIds": [
+        "NEWC"
+      ]
     },
     "nysm-lkpl-cam": {
       "name": "Lake Placid camera",
@@ -102,8 +108,13 @@
       "state": "NY",
       "elevationFt": 2018,
       "about": "Automated site camera at the Lake Placid Mesonet station.",
-      "placeIds": ["whiteface-mountain", "mount-van-hoevenberg"],
-      "stationIds": ["LKPL"]
+      "placeIds": [
+        "whiteface-mountain",
+        "mount-van-hoevenberg"
+      ],
+      "stationIds": [
+        "LKPL"
+      ]
     },
     "nysm-tupp-cam": {
       "name": "Tupper Lake camera",
@@ -116,22 +127,13 @@
       "state": "NY",
       "elevationFt": 1650,
       "about": "Automated site camera at the Tupper Lake Mesonet station.",
-      "placeIds": ["ampersand-mountain", "st-regis-mountain"],
-      "stationIds": ["TUPP"]
-    },
-    "mwo-webcam-index": {
-      "name": "Webcams",
-      "operator": "Mount Washington Observatory",
-      "terms": "reuse-ok",
-      "presentation": "link",
-      "viewUrl": "https://mountwashington.org/webcams/",
-      "kind": "measured",
-      "state": "NH",
-      "elevationFt": null,
-      "about": "View our live streaming and still-image weather webcams located on Mount Washington in New Hampshire and surrounding mountains.",
-      "placeIds": ["mount-washington"],
-      "stationIds": [],
-      "dynamic": false
+      "placeIds": [
+        "ampersand-mountain",
+        "st-regis-mountain"
+      ],
+      "stationIds": [
+        "TUPP"
+      ]
     },
     "mwo-observation-deck": {
       "name": "Observatory Deck Webcam",
@@ -146,8 +148,12 @@
       "state": "NH",
       "elevationFt": 6288,
       "about": "Looking east: A view of the Sherman Adams observation deck at Mount Washington State Park.",
-      "placeIds": ["mount-washington"],
-      "stationIds": ["SUMT"]
+      "placeIds": [
+        "mount-washington"
+      ],
+      "stationIds": [
+        "SUMT"
+      ]
     },
     "mwo-observatory-tower": {
       "name": "Observatory Tower Webcam",
@@ -162,8 +168,12 @@
       "state": "NH",
       "elevationFt": 6288,
       "about": "Looking south: A view from the Observatory's instrumentation tower.",
-      "placeIds": ["mount-washington"],
-      "stationIds": ["SUMT"]
+      "placeIds": [
+        "mount-washington"
+      ],
+      "stationIds": [
+        "SUMT"
+      ]
     },
     "mwo-west-view": {
       "name": "West View Webcam",
@@ -176,8 +186,12 @@
       "state": "NH",
       "elevationFt": 6288,
       "about": "Looking west: A view from the Observatory's weather room window.",
-      "placeIds": ["mount-washington"],
-      "stationIds": ["SUMT"]
+      "placeIds": [
+        "mount-washington"
+      ],
+      "stationIds": [
+        "SUMT"
+      ]
     },
     "mwo-north-view": {
       "name": "North View Webcam",
@@ -192,8 +206,13 @@
       "state": "NH",
       "elevationFt": 6288,
       "about": "Looking north: A view from the Observatory's summit weather station.",
-      "placeIds": ["mount-washington"],
-      "stationIds": ["SUMT", "KMWN"]
+      "placeIds": [
+        "mount-washington"
+      ],
+      "stationIds": [
+        "SUMT",
+        "KMWN"
+      ]
     },
     "mwo-wildcat": {
       "name": "Wildcat Webcam",
@@ -207,8 +226,12 @@
       "state": "NH",
       "elevationFt": null,
       "about": "A view of the eastern flank of Mount Washington from Wildcat Mountain.",
-      "placeIds": ["mount-washington"],
-      "stationIds": ["WILD"]
+      "placeIds": [
+        "mount-washington"
+      ],
+      "stationIds": [
+        "WILD"
+      ]
     },
     "mwo-cannon-mountain": {
       "name": "Cannon Mountain Webcam",
@@ -222,8 +245,12 @@
       "state": "NH",
       "elevationFt": null,
       "about": "A view from the near the summit of Cannon Mountain – Franconia Notch State Park.",
-      "placeIds": ["cannon-mountain"],
-      "stationIds": ["CANN"]
+      "placeIds": [
+        "cannon-mountain"
+      ],
+      "stationIds": [
+        "CANN"
+      ]
     },
     "mwo-cranmore-meister": {
       "name": "Cranmore Meister Cam",
@@ -237,8 +264,12 @@
       "state": "NH",
       "elevationFt": null,
       "about": "A view of Conway New Hampshire from the summit of Cranmore Mountain Ski Area",
-      "placeIds": ["baldface-mountain"],
-      "stationIds": ["CRAN"]
+      "placeIds": [
+        "baldface-mountain"
+      ],
+      "stationIds": [
+        "CRAN"
+      ]
     },
     "mwo-bretton-woods": {
       "name": "Bretton Woods Ski Area Live Weather Camera",
@@ -254,8 +285,12 @@
       "state": "NH",
       "elevationFt": null,
       "about": "A view of Mount Washington, Mount Washington Cog Railway and the Omni Mount Washington Hotel from Bretton Woods Ski Area in New Hampshire.",
-      "placeIds": ["mount-washington"],
-      "stationIds": ["BRWD"]
+      "placeIds": [
+        "mount-washington"
+      ],
+      "stationIds": [
+        "BRWD"
+      ]
     },
     "mwo-cog-waumbek-down": {
       "name": "Cog Waumbek Station (Down the Tracks)",
@@ -269,8 +304,12 @@
       "state": "NH",
       "elevationFt": 3806,
       "about": "A view of the Cog Railway. Trains come by about every 30 minutes during operating hours.",
-      "placeIds": ["mount-washington"],
-      "stationIds": ["CWAU"]
+      "placeIds": [
+        "mount-washington"
+      ],
+      "stationIds": [
+        "CWAU"
+      ]
     },
     "mwo-cog-waumbek-up": {
       "name": "Cog Waumbek Station (Up the Tracks)",
@@ -284,22 +323,626 @@
       "state": "NH",
       "elevationFt": 3806,
       "about": "A view from the Cog Railway looking up the tracks from Waumbek Station. Trains come by about every 30 minutes during operating hours.",
-      "placeIds": ["mount-washington"],
-      "stationIds": ["CWAU"]
+      "placeIds": [
+        "mount-washington"
+      ],
+      "stationIds": [
+        "CWAU"
+      ]
     },
-    "new-england-511-cameras": {
-      "name": "New England 511 road cameras",
+    "nysm-tann-cam": {
+      "name": "TANN Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:TANN",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station TANN.",
+      "placeIds": [],
+      "stationIds": [
+        "TANN"
+      ]
+    },
+    "nysm-clar-cam": {
+      "name": "CLAR Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:CLAR",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station CLAR.",
+      "placeIds": [],
+      "stationIds": [
+        "CLAR"
+      ]
+    },
+    "nysm-roxb-cam": {
+      "name": "ROXB Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:ROXB",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station ROXB.",
+      "placeIds": [],
+      "stationIds": [
+        "ROXB"
+      ]
+    },
+    "nysm-nbra-cam": {
+      "name": "NBRA Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:NBRA",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station NBRA.",
+      "placeIds": [],
+      "stationIds": [
+        "NBRA"
+      ]
+    },
+    "nysm-wbou-cam": {
+      "name": "WBOU Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:WBOU",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station WBOU.",
+      "placeIds": [],
+      "stationIds": [
+        "WBOU"
+      ]
+    },
+    "nysm-raqu-cam": {
+      "name": "RAQU Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:RAQU",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station RAQU.",
+      "placeIds": [],
+      "stationIds": [
+        "RAQU"
+      ]
+    },
+    "nysm-pise-cam": {
+      "name": "PISE Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:PISE",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station PISE.",
+      "placeIds": [],
+      "stationIds": [
+        "PISE"
+      ]
+    },
+    "nysm-gabr-cam": {
+      "name": "GABR Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:GABR",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station GABR.",
+      "placeIds": [],
+      "stationIds": [
+        "GABR"
+      ]
+    },
+    "nysm-oldf-cam": {
+      "name": "OLDF Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:OLDF",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station OLDF.",
+      "placeIds": [],
+      "stationIds": [
+        "OLDF"
+      ]
+    },
+    "nysm-ilak-cam": {
+      "name": "ILAK Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:ILAK",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station ILAK.",
+      "placeIds": [],
+      "stationIds": [
+        "ILAK"
+      ]
+    },
+    "nysm-nhud-cam": {
+      "name": "NHUD Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:NHUD",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station NHUD.",
+      "placeIds": [],
+      "stationIds": [
+        "NHUD"
+      ]
+    },
+    "nysm-ches-cam": {
+      "name": "CHES Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:CHES",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station CHES.",
+      "placeIds": [],
+      "stationIds": [
+        "CHES"
+      ]
+    },
+    "nysm-sara-cam": {
+      "name": "SARA Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:SARA",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station SARA.",
+      "placeIds": [],
+      "stationIds": [
+        "SARA"
+      ]
+    },
+    "nysm-elle-cam": {
+      "name": "ELLE Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:ELLE",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station ELLE.",
+      "placeIds": [],
+      "stationIds": [
+        "ELLE"
+      ]
+    },
+    "nysm-hfal-cam": {
+      "name": "HFAL Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:HFAL",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station HFAL.",
+      "placeIds": [],
+      "stationIds": [
+        "HFAL"
+      ]
+    },
+    "nysm-voor-cam": {
+      "name": "VOOR Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:VOOR",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station VOOR.",
+      "placeIds": [],
+      "stationIds": [
+        "VOOR"
+      ]
+    },
+    "nysm-gfal-cam": {
+      "name": "GFAL Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:GFAL",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "about": "Automated site camera at NYS Mesonet station GFAL.",
+      "placeIds": [],
+      "stationIds": [
+        "GFAL"
+      ]
+    },
+    "nysm-edin-cam": {
+      "name": "Edinburg Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:EDIN",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "lat": 43.22819,
+      "lon": -74.11293,
+      "about": "Automated camera at the Adirondack Park Mesonet site EDIN.",
+      "placeIds": [
+        "hadley-mountain"
+      ],
+      "stationIds": []
+    },
+    "nysm-wgat-cam": {
+      "name": "Wegatchpin Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:WGAT",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "lat": 43.53241,
+      "lon": -75.1586,
+      "about": "Automated camera at the Adirondack Park Mesonet site WGAT.",
+      "placeIds": [
+        "pillsbury-mountain"
+      ],
+      "stationIds": []
+    },
+    "nysm-essx-cam": {
+      "name": "Essex Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:ESSX",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "lat": 44.3136,
+      "lon": -73.3719,
+      "about": "Automated camera at the Adirondack Park Mesonet site ESSX.",
+      "placeIds": [
+        "giant-mountain"
+      ],
+      "stationIds": []
+    },
+    "nysm-tico-cam": {
+      "name": "Ticonderoga Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:TICO",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": null,
+      "lat": 43.87469,
+      "lon": -73.41879,
+      "about": "Automated camera at the Adirondack Park Mesonet site TICO.",
+      "placeIds": [
+        "pharaoh-mountain"
+      ],
+      "stationIds": []
+    },
+    "nysm-wfporc-cam": {
+      "name": "Whiteface Mountain Porcupine Lodge camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:alpine:WFPORC",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": 3998,
+      "lat": 44.371876,
+      "lon": -73.892202,
+      "about": "Alpine network camera at Whiteface Porcupine Lodge (3,998 ft).",
+      "placeIds": [
+        "whiteface-mountain"
+      ],
+      "stationIds": []
+    },
+    "ne511-vt-stowe-108": {
+      "name": "Stowe VT-108 (Smugglers Notch)",
       "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
       "terms": "link-only",
       "presentation": "link",
-      "viewUrl": "https://newengland511.org/",
+      "viewUrl": "https://newengland511.org/map/Cctv/VT",
       "kind": "measured",
       "state": "VT",
       "elevationFt": null,
-      "about": "State DOT road cameras in Vermont, New Hampshire and Maine. Locations come from the 511 map, not from Bannquet.",
+      "lat": 44.526127,
+      "lon": -72.778063,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
       "placeIds": [],
-      "stationIds": [],
-      "dynamic": false
+      "stationIds": []
+    },
+    "ne511-vt-buels-gore-17": {
+      "name": "Buels Gore VT-17 (Appalachian Gap)",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/VT",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": null,
+      "lat": 44.209618,
+      "lon": -72.930035,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "ne511-vt-ripton-125": {
+      "name": "Ripton VT-125 (Middlebury Gap)",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/VT",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": null,
+      "lat": 43.943853,
+      "lon": -72.968256,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "ne511-vt-westfield-242": {
+      "name": "Westfield VT-242 (Jay Peak pass)",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/VT",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": null,
+      "lat": 44.91272,
+      "lon": -72.50389,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "ne511-vt-jay-105": {
+      "name": "Jay VT-105",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/VT",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": null,
+      "lat": 44.986428,
+      "lon": -72.50455,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "ne511-vt-mendon-us4": {
+      "name": "Mendon Mountain US-4 (Sherburne Pass)",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/VT",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": null,
+      "lat": 43.66408,
+      "lon": -72.8309,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "ne511-vt-holly-103": {
+      "name": "Mount Holly VT-103",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/VT",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": null,
+      "lat": 43.45176,
+      "lon": -72.786579,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "ne511-vt-woodford-9": {
+      "name": "Woodford VT-9",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/VT",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": null,
+      "lat": 42.87799,
+      "lon": -73.09439,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "ne511-vt-searsburg-9": {
+      "name": "Searsburg VT-9",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/VT",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": null,
+      "lat": 42.89463,
+      "lon": -72.97122,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "ne511-nh-i93-franconia": {
+      "name": "I-93 Franconia Notch (MM 117.6)",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/NH",
+      "kind": "measured",
+      "state": "NH",
+      "elevationFt": null,
+      "lat": 44.238573,
+      "lon": -71.757609,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [
+        "franconia-notch"
+      ],
+      "stationIds": []
+    },
+    "ne511-nh-i93-twin": {
+      "name": "I-93 Twin Mountain / NH-302 (MM 124.6)",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/NH",
+      "kind": "measured",
+      "state": "NH",
+      "elevationFt": null,
+      "lat": 44.308618,
+      "lon": -71.799623,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [
+        "cannon-mountain"
+      ],
+      "stationIds": []
+    },
+    "ne511-nh-115-jefferson": {
+      "name": "NH-115 Jefferson / Presidentials (MM 4.0)",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/NH",
+      "kind": "measured",
+      "state": "NH",
+      "elevationFt": null,
+      "lat": 44.349892,
+      "lon": -71.517584,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [
+        "mount-adams"
+      ],
+      "stationIds": []
+    },
+    "ne511-nh-16-gorham": {
+      "name": "NH-16 / US-2 Gorham (Pinkham Notch)",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/NH",
+      "kind": "measured",
+      "state": "NH",
+      "elevationFt": null,
+      "lat": 44.39806,
+      "lon": -71.195327,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [
+        "pinkham-notch"
+      ],
+      "stationIds": []
+    },
+    "ne511-me-27-sugarloaf": {
+      "name": "ME-27 Sugarloaf / Eustis",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/ME",
+      "kind": "measured",
+      "state": "ME",
+      "elevationFt": null,
+      "lat": 45.078955,
+      "lon": -70.449967,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [
+        "sugarloaf-mountain"
+      ],
+      "stationIds": []
+    },
+    "ne511-me-4-sandy-river": {
+      "name": "ME-4 Sandy River (Rangeley / Saddleback)",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/ME",
+      "kind": "measured",
+      "state": "ME",
+      "elevationFt": null,
+      "lat": 44.92177,
+      "lon": -70.61069,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [],
+      "stationIds": []
+    },
+    "ne511-me-26-paris": {
+      "name": "ME-26 Paris (Western Maine mountains)",
+      "operator": "New England Compass (VTrans, NHDOT, MaineDOT)",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://newengland511.org/map/Cctv/ME",
+      "kind": "measured",
+      "state": "ME",
+      "elevationFt": null,
+      "lat": 44.317839,
+      "lon": -70.545971,
+      "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
+      "placeIds": [
+        "baldface-mountain"
+      ],
+      "stationIds": []
     }
   }
 }

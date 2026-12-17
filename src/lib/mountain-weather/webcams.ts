@@ -1,5 +1,5 @@
 import { webcamsForPlaceWithPoint } from '@/lib/mountain-weather/place-webcams';
-import { parseNysmCamSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
+import { nysmCamFromSourceId, parseNysmCamSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { SourceTerms } from '@/lib/mountain-weather/source-types';
 import { findWebcam, webcams, type WebcamDef, type WebcamKind, type WebcamPresentation } from '@/lib/mountain-weather/webcam-registry';
 
@@ -96,9 +96,9 @@ export function webcamMayHaveStillImage(webcam: WebcamDef): boolean {
 /** Latest still URL when the camera has one; otherwise null (use a placeholder). */
 export async function webcamStillImageUrl(webcam: WebcamDef): Promise<string | null> {
   if (webcam.stillUrl) return webcam.stillUrl;
-  const stid = parseNysmCamSourceId(webcam.sourceId);
-  if (!stid || webcam.presentation !== 'embed-image') return null;
-  const media = await readNysmCam(stid);
+  const cam = nysmCamFromSourceId(webcam.sourceId);
+  if (!cam || webcam.presentation !== 'embed-image') return null;
+  const media = await readNysmCam(cam.stid, cam.network);
   return media.status === 'ok' && media.data?.imageUrl ? media.data.imageUrl : null;
 }
 

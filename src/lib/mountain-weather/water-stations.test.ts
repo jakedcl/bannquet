@@ -15,6 +15,7 @@ test('view parameter falls back to weather', () => {
   assert.equal(parseStationsView(['tides']), 'tides');
   assert.equal(parseStationsView('nope'), 'weather');
   assert.equal(parseStationsView(undefined), 'weather');
+  assert.equal(parseStationsView('snow'), 'weather');
 });
 
 test('a river row keeps the gauge text and works out only its age', () => {

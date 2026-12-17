@@ -24,7 +24,9 @@ export const metadata = { title: 'Stations' };
 export const dynamic = 'force-dynamic';
 
 export default async function StationsPage({ searchParams }: { searchParams: Promise<{ kind?: string | string[] }> }) {
-  const view = parseStationsView((await searchParams).kind);
+  const kindParam = (await searchParams).kind;
+  const view = parseStationsView(kindParam);
+  const rawKind = Array.isArray(kindParam) ? kindParam[0] : kindParam;
   return (
     <PageWrapper>
       <HubPage title="Stations" width="4xl" trailing={<ViewOnMapLink mapId="weather" />}>
@@ -33,7 +35,6 @@ export default async function StationsPage({ searchParams }: { searchParams: Pro
           value={view}
           items={[
             { id: 'weather', label: 'Weather', href: '/weather/stations', icon: 'station' },
-            { id: 'snow', label: 'Snow', href: '/weather/stations?kind=snow', icon: 'snow' },
             { id: 'rivers', label: 'Rivers', href: '/weather/stations?kind=rivers', icon: 'water' },
             { id: 'tides', label: 'Tides', href: '/weather/stations?kind=tides', icon: 'tide' },
             { id: 'cameras', label: 'Cameras', href: '/weather/stations?kind=cameras', icon: 'webcam' },
@@ -42,14 +43,14 @@ export default async function StationsPage({ searchParams }: { searchParams: Pro
           className="mb-4"
         />
         <Suspense fallback={<WeatherLoading label="Stations" />}>
-          <LiveStations view={view} />
+          <LiveStations view={view} rawKind={rawKind} />
         </Suspense>
       </HubPage>
     </PageWrapper>
   );
 }
 
-async function LiveStations({ view }: { view: StationsView }) {
+async function LiveStations({ view, rawKind }: { view: StationsView; rawKind?: string }) {
   if (view === 'rivers' || view === 'tides') return <WaterStations view={view} />;
   if (view === 'cameras') return <Cameras />;
   if (view === 'all') return <AllStations />;
@@ -66,7 +67,7 @@ async function LiveStations({ view }: { view: StationsView }) {
       <p className="text-sm font-bold">{error ?? 'The stations did not load.'}</p>
     </Card>
   ) : (
-    <StationsReport report={report} initialKind={view === 'snow' ? 'Snow' : undefined} />
+    <StationsReport report={report} initialKind={rawKind === 'snow' ? 'Snow' : undefined} />
   );
 }
 
@@ -87,7 +88,7 @@ async function loadRivers() {
 async function WaterStations({ view }: { view: 'rivers' | 'tides' }) {
   if (view === 'tides') {
     return (
-      <Card title="Tide stations">
+      <Card title={`Tide stations (${tideStationRows().length})`}>
         <p className="text-xs text-ink-2">
           NOAA tide stations that have an instrument of their own. Open one for its live water level, wind and water temperature. Stations
           that only publish predicted tides are tide tables, not measurements.

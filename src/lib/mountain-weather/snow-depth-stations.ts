@@ -1,4 +1,5 @@
 import snowDepthJson from '../../../config/mountain-weather/snow-depth-stations.json';
+import { isCoopNohrscMergedNohrscStationId } from '@/lib/mountain-weather/coop-nohrsc-merge';
 import type { StationTag } from '@/lib/mountain-weather/stations';
 
 export type SnowDepthStationSource = 'NOHRSC' | 'COCORAHS' | 'NRCS' | 'NWS_HYD';
@@ -34,7 +35,9 @@ export function snowDepthStationRuleSummary(): string {
 }
 
 export function snowDepthStationConfigs(): Array<SnowDepthStationConfig & { stationId: string }> {
-  return Object.entries(FILE.stations).map(([stationId, config]) => ({ stationId, ...config }));
+  return Object.entries(FILE.stations)
+    .filter(([stationId]) => !isCoopNohrscMergedNohrscStationId(stationId))
+    .map(([stationId, config]) => ({ stationId, ...config }));
 }
 
 export function snowDepthStationIds(): string[] {

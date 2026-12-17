@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { cachedSourceRead, buildSourceResult, fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
+import { nwsZoneApiPath } from '@/lib/mountain-weather/nws-alert-zones';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
 
 export const NWS_ZONE_GEOJSON_DEF: SourceDef = {
@@ -38,10 +39,11 @@ function saveCache(cache: CacheFile) {
 const zoneReaders = new Map<string, () => Promise<SourceResult<GeoJSON.Polygon | GeoJSON.MultiPolygon | null>>>();
 
 function zoneDef(zoneId: string): SourceDef {
+  const url = nwsZoneApiPath(zoneId);
   return {
     ...NWS_ZONE_GEOJSON_DEF,
     id: `nws-zone-${zoneId.toLowerCase()}`,
-    url: `https://api.weather.gov/zones/forecast/${zoneId}`,
+    url,
   };
 }
 

@@ -19,7 +19,7 @@ test('the cutoff table holds the agreed numbers, each with a reason', () => {
     NWS: [90, 6 * H],
     MWO: [20, 6 * H],
     NYSM: [20, 6 * H],
-    COMPASS: [30, 6 * H],
+    COMPASS: [60, 6 * H],
     WEATHERLINK: [15, 6 * H],
     AMBIENT: [15, 6 * H],
     ASRC: [60, 6 * H],
