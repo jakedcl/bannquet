@@ -51,9 +51,8 @@ export const SOURCES_LINK: NavLink = { href: '/sources', label: 'Sources' };
 
 export const COMMUNITY_LINKS: NavLink[] = [
   { href: '/posts', label: 'Posts' },
-  { href: '/photos', label: 'Photos' },
-  { href: '/chat', label: 'Chat' },
   { href: '/members', label: 'Members' },
+  { href: '/photos', label: 'Photos' },
   { href: '/pins', label: 'Pins' },
   { href: '/routes', label: 'Routes' },
   { href: '/peaks', label: 'Peaks' },
@@ -71,7 +70,6 @@ export const FOOTER_NAV_LINKS: NavLink[] = [
   ...HEADER_NAV_LINKS,
   { href: '/peaks', label: 'Peaks' },
   { href: PEAK_FINDER_LINK.href, label: 'Peak Finder' },
-  { href: '/chat', label: 'Chat' },
   { href: '/members', label: 'Members' },
   { href: '/photos', label: 'Photos' },
   SOURCES_LINK,
@@ -108,10 +106,9 @@ export const UPLOAD_LINKS: NavLink[] = [
   { href: '/upload?kind=photo', label: 'Photo' },
 ];
 
-const COMMUNITY_ROOTS = ['/community', '/chat', '/peaks', '/posts', '/photos', '/members', '/routes', '/pins'];
+const COMMUNITY_ROOTS = ['/community', '/peaks', '/posts', '/photos', '/members', '/routes', '/pins'];
 
 const COMMUNITY_PAGES: Record<string, string> = {
-  '/chat': 'Chat',
   '/peaks': 'Peaks',
   '/posts': 'Posts',
   '/photos': 'Photos',

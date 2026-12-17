@@ -5,7 +5,7 @@ import { draftPhotoSources, SmallPhotoImage } from '@/components/ui/SmallPhotoIm
 import { PinForm } from '@/components/pins/PinForm';
 import { PhotoUpload, RouteUpload } from '@/components/posts/ProfileAdds';
 import { AttachPicker, type AttachPickerHandle } from '@/components/posts/AttachPicker';
-import type { ChatCatalogItem } from '@/lib/chat-view';
+import type { AttachCatalogItem } from '@/lib/post-attach';
 import type { DraftItem } from '@/lib/trip-draft';
 import { buttonClass } from '@/components/hub/Button';
 import { CloseIcon } from '@/components/hub/Icons';
@@ -27,11 +27,11 @@ export function PostAttachmentsEditor({
   onChange,
 }: {
   viewerId: string;
-  catalog: ChatCatalogItem[];
+  catalog: AttachCatalogItem[];
   attached: DraftItem[];
   onChange: Dispatch<SetStateAction<DraftItem[]>>;
 }) {
-  const [extra, setExtra] = useState<ChatCatalogItem[]>([]);
+  const [extra, setExtra] = useState<AttachCatalogItem[]>([]);
   const [createKind, setCreateKind] = useState<DraftItem['kind'] | null>(null);
   const [formKey, setFormKey] = useState(0);
   const pickerRef = useRef<AttachPickerHandle>(null);

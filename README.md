@@ -1,6 +1,6 @@
 # Bannquet
 
-[Bannquet](https://www.bannquet.com) is a Northeast hiking crew site: weather for summits and trails, a shared trail map, fishing conditions, peak challenges, photos, posts, and chat.
+[Bannquet](https://www.bannquet.com) is a Northeast hiking crew site: weather for summits and trails, a shared trail map, fishing conditions, peak challenges, photos, and posts.
 
 ![Bannquet homepage](docs/screenshot.png)
 
@@ -16,7 +16,7 @@
 - **Posts & uploads** — `/posts` is the trip-report style feed. Approved members use `/upload` to add a **post** (optional links to pins, routes, or photos), upload a **route** (GPX), drop a **pin** on the map, or add a **photo** (Vercel Blob). Legacy `/trips` URLs redirect to `/posts`.
 - **Photos** (`/photos`) — gallery of uploaded images.
 - **Fishing** (`/fishing`) — saltwater tides and marine conditions, USGS freshwater flows, stocking calendars, and guides.
-- **Community** (`/community`, `/chat`, `/members`) — hub previews, one group chat, and the members directory (no separate gear list).
+- **Community** (`/community`, `/members`, `/photos`, `/pins`, `/routes`) — section menu, crew posts and profiles, and map-backed indexes for photos, pins and routes.
 
 Weather and fishing boards work without API keys. Member content needs Neon Postgres and Vercel Blob for uploads.
 

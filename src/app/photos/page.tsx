@@ -10,6 +10,7 @@ import { listGalleryCached, listPhotoMembersCached } from '@/lib/public-reads';
 import { viewerCanContribute } from '@/lib/membership';
 import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
+import { CommunityIndexSwitcher } from '@/components/community/CommunityIndexSwitcher';
 
 export const metadata = { title: 'Photos' };
 
@@ -48,7 +49,16 @@ export default async function PhotosPage({
 
   return (
     <PageWrapper>
-      <HubPage title="Photos" width="5xl" trailing={canAdd ? <Button href="/upload?kind=photo" kind="yellow">+ Add photos</Button> : null}>
+      <HubPage
+        title="Photos"
+        width="5xl"
+        trailing={
+          <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-end">
+            <CommunityIndexSwitcher index="photos" className="w-full sm:w-auto" />
+            {canAdd ? <Button href="/upload?kind=photo" kind="yellow">+ Add photos</Button> : null}
+          </div>
+        }
+      >
         <Card>
           {error ? <p className="text-sm font-bold">{error}</p> : (
             <div className="space-y-4">

@@ -3,6 +3,7 @@ import { RoutesTable } from '@/components/routes/RoutesTable';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import { HubPage } from '@/components/hub/Page';
+import { CommunityIndexSwitcher } from '@/components/community/CommunityIndexSwitcher';
 import { isDatabaseConfigured } from '@/db';
 import { listCommunityRoutes } from '@/lib/community-lists';
 import { loadFailed } from '@/lib/load-error';
@@ -26,7 +27,11 @@ export default async function RoutesPage() {
 
   return (
     <PageWrapper>
-      <HubPage title="Routes" width="5xl">
+      <HubPage
+        title="Routes"
+        width="5xl"
+        trailing={<CommunityIndexSwitcher index="routes" className="w-full sm:w-auto" />}
+      >
         {error ? <Notice tone="error">{error}</Notice> : null}
         <Card>
           {error ? null : rows.length === 0 ? (

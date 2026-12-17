@@ -7,7 +7,7 @@ import { EditDetails } from '@/components/edit/EditForm';
 import { EditPostForm } from '@/components/posts/EditPostForm';
 import { draftPhotoSources, SmallPhotoImage } from '@/components/ui/SmallPhotoImage';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
-import { listChatCatalog } from '@/lib/chat';
+import { listAttachCatalog } from '@/lib/post-attach-catalog';
 import type { PostAttachment } from '@/lib/post-attachments';
 import { getViewer } from '@/app/sign-in/actions';
 import { LinkedText } from '@/components/ui/LinkedText';
@@ -96,7 +96,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
   }));
   const authorHref = post.authorHandle ? `/user/${post.authorHandle}` : null;
   const catalog = canEditPost && isDatabaseConfigured()
-    ? await listChatCatalog().catch(() => [])
+    ? await listAttachCatalog().catch(() => [])
     : [];
 
   return (

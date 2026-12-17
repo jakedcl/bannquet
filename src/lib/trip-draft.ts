@@ -1,4 +1,4 @@
-import type { ChatCatalogItem } from '@/lib/chat-view';
+import type { AttachCatalogItem } from '@/lib/post-attach';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -23,7 +23,7 @@ function many(value: string | string[] | undefined): string[] {
 }
 
 export function presetFromCatalog(
-  catalog: readonly ChatCatalogItem[],
+  catalog: readonly AttachCatalogItem[],
   params: { pin?: string | string[]; route?: string | string[]; photo?: string | string[] },
 ): DraftItem[] {
   const out: DraftItem[] = [];

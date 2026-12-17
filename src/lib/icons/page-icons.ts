@@ -35,7 +35,6 @@ const PAGE_ICONS: Record<string, IconName> = {
   '/community': 'campfire',
   '/posts': 'post',
   '/photos': 'photo',
-  '/chat': 'chat',
   '/members': 'members',
   '/pins': 'pin',
   '/routes': 'route',

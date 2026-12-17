@@ -5,7 +5,7 @@ import { createPostAction } from '@/app/posts/actions';
 import { PostAttachmentsEditor } from '@/components/posts/PostAttachmentsEditor';
 import { PublicPostNotice } from '@/components/hub/PublicPostNotice';
 import { SubmitButton } from '@/components/ui/SubmitButton';
-import type { ChatCatalogItem } from '@/lib/chat-view';
+import type { AttachCatalogItem } from '@/lib/post-attach';
 import type { DraftItem } from '@/lib/trip-draft';
 
 export function NewPostForm({
@@ -14,7 +14,7 @@ export function NewPostForm({
   preset,
 }: {
   viewerId: string;
-  catalog: ChatCatalogItem[];
+  catalog: AttachCatalogItem[];
   preset: DraftItem[];
 }) {
   const [state, action] = useActionState(createPostAction, null);

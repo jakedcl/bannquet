@@ -22,7 +22,7 @@ export default async function CommunityPage() {
       <PageHero
         photo
         title="Community"
-        subtitle="Posts, photos, chat, pins, routes and peaks from the crew."
+        subtitle="Posts, members, photos, pins, routes and peaks from the crew."
         trailing={
           profileHref && viewer ? (
             <Link href={profileHref} className="flex flex-col items-center gap-0.5 no-underline" aria-label="Your profile">
@@ -34,15 +34,26 @@ export default async function CommunityPage() {
       />
       <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
         <Card padded={false}>
-          <ListGroup bare>
+          <ListGroup bare aria-label="Social">
             <ListRow href="/posts" title="Posts" subtitle="Trip posts and write-ups from the crew" />
-            <ListRow href="/photos" title="Photos" subtitle="The photo gallery, newest first" />
-            <ListRow href="/chat" title="Chat" subtitle="Talk with the crew" />
             <ListRow href="/members" title="Members" subtitle="Everyone in the crew, with their profiles" />
+          </ListGroup>
+        </Card>
+        <Card padded={false}>
+          <ListGroup bare aria-label="On the map">
+            <ListRow
+              href="/map/community"
+              title="Community map"
+              subtitle="Routes, photos and pins on one map — use List on each index for the table or gallery"
+            />
+            <ListRow href="/photos" title="Photos" subtitle="The photo gallery, newest first" />
             <ListRow href="/pins" title="Pins" subtitle="Trailheads, camps, views and other spots" />
             <ListRow href="/routes" title="Routes" subtitle="Tracks members have shared" />
+          </ListGroup>
+        </Card>
+        <Card padded={false}>
+          <ListGroup bare>
             <ListRow href="/peaks" title="Peaks" subtitle="Peak lists and your progress on them" />
-            <ListRow href="/map/community" title="Community map" subtitle="Routes, photos and posts on one map" />
           </ListGroup>
         </Card>
       </div>
