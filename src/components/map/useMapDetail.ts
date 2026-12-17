@@ -22,11 +22,14 @@ export function useMapDetail({
   phone,
   syncUrl = true,
   bottomInset = 0,
+  applyPadding = true,
 }: {
   map: MlMap | null;
   phone: boolean;
   syncUrl?: boolean;
   bottomInset?: number;
+  /** False when a docked sidebar owns layout (no floating drawer padding). */
+  applyPadding?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -39,7 +42,7 @@ export function useMapDetail({
 
   const applyMapPadding = useCallback(
     (drawerOpen: boolean) => {
-      if (!map || phone) return;
+      if (!applyPadding || !map || phone) return;
       if (drawerOpen && !paddingApplied.current) {
         map.setPadding({ top: 0, bottom: 0, left: 0, right: DESKTOP_DRAWER_PADDING });
         paddingApplied.current = true;
@@ -48,7 +51,7 @@ export function useMapDetail({
         paddingApplied.current = false;
       }
     },
-    [map, phone],
+    [applyPadding, map, phone],
   );
 
   const syncSelectionUrl = useCallback(
@@ -94,12 +97,12 @@ export function useMapDetail({
       } else if (map && !phone) {
         map.easeTo({
           center: [lngLat.lng, lngLat.lat],
-          offset: [-DESKTOP_DRAWER_PADDING / 3, 0],
+          offset: applyPadding ? [-DESKTOP_DRAWER_PADDING / 3, 0] : [0, 0],
           duration: 300,
         });
       }
     },
-    [applyMapPadding, bottomInset, close, map, phone, syncSelectionUrl],
+    [applyPadding, bottomInset, close, map, phone, syncSelectionUrl],
   );
 
   const openFromCommunity = useCallback(

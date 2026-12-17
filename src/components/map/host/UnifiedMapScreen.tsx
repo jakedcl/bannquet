@@ -1,39 +1,40 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { MapLayersButton, MapLayersPanelCard } from '@/components/map/MapLayersPanel';
-import { UnifiedMapLegend } from '@/components/map/UnifiedMapLegend';
-import { MapNotice, MapOverlayLayout } from '@/components/map/MapOverlayLayout';
-import { MapCommandSearchButton } from '@/components/map/MapCommandSearchButton';
+import { MapOverlayLayout } from '@/components/map/MapOverlayLayout';
 import { MapThreeDButton, MapZoomControls } from '@/components/map/MapZoomControls';
-import { useMapChrome } from '@/components/map/useMapChrome';
 import { BackcountryBasemapNote } from '@/components/map/BackcountryBasemapNote';
 import { FishingBasemapNote } from '@/components/map/FishingBasemapNote';
 import { WeatherBasemapNote } from '@/components/map/WeatherBasemapNote';
 import { HostedMap } from './HostedMap';
 import { useMapHost } from './MapHostProvider';
 import { CommunityLayers } from './CommunityLayers';
+import {
+  UnifiedMapSidebarBrowse,
+  UnifiedMapSidebarCollapseButton,
+  UnifiedMapSidebarDetail,
+} from './UnifiedMapSidebar';
 import { useSyncMapLayersUrl } from '@/components/map/useMapLegendLayersUrl';
-import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
 import { isMapBaseMode, type MapBaseMode } from '@/lib/maps/map-base-mode';
 import {
   syncBackcountryMapLayer,
-  tryOpenBackcountryPinPopup,
+  backcountryPinDetailForId,
 } from '@/lib/maps/layers/backcountry';
+import { backcountryPopupModel } from '@/lib/maps/layers/backcountry-popup';
 import {
-  FISHING_LINE_MIN_ZOOM,
-  FISHING_POINT_MIN_ZOOM,
   syncFishingMapLayer,
-  tryOpenFishingPutInPopup,
 } from '@/lib/maps/layers/fishing';
+import {
+  fishingCommunityPutInPopupModel,
+  safeFishingPopupModel,
+} from '@/lib/maps/layers/fishing-popup';
 import {
   mountWeatherBackground,
   mountWeatherLayers,
   playWeatherRadarLoop,
   setWeatherData,
 } from '@/lib/maps/layers/weather-map-layers';
-import { BACKCOUNTRY_POINT_MIN_ZOOM, BACKCOUNTRY_ZOOM_HINT_TRAILS } from '@/lib/maps/layers/backcountry-meta';
 import { weatherEnabledFromControls } from '@/lib/maps/objects/weather-controls';
 import { weatherLegendLayerIsLazy } from '@/lib/maps/objects/weather-legend';
 import { weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
@@ -43,6 +44,7 @@ import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import type { CommunityPutIn } from '@/lib/fishing/community-put-ins';
 import type { ParkingArea } from '@/lib/fishing/pfr';
 import type { MapView } from '@/lib/maps/map-view';
+import { mapViewFromSearchParams } from '@/lib/maps/map-view';
 import type { MapObject } from '@/lib/maps/objects/types';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import type { MapFeatureCollection } from '@/lib/posts';
@@ -52,8 +54,6 @@ import {
   visibleItems,
   type Selection,
 } from '@/lib/maps/map-explore';
-import { zoomNoticeText } from '@/lib/maps/map-zoom';
-import { MAP_OVERLAY_AUTO_HIDE_MS, MAP_OVERLAY_FADE_MS } from '@/lib/maps/overlay-layout';
 import { unifiedLegendValidIds } from '@/lib/maps/map-presets';
 import {
   buildUnifiedMapLegendTopics,
@@ -76,11 +76,12 @@ import {
 } from '@/lib/maps/unified-map-legend-totals';
 import { readMapLegendStoredIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
 import { readMapLayersOverride } from '@/lib/maps/map-layers-url';
-import { MapDetailDrawer } from '@/components/map/MapDetailDrawer';
 import { useMapDetail } from '@/components/map/useMapDetail';
 import { mountUnifiedMapPopupClick } from '@/lib/maps/map-unified-popup-click';
 import { trackMapLayerToggle } from '@/lib/maps/track-map-layer-toggle';
 import type { WeatherMapInventoryRow } from '@/lib/maps/objects/weather-map-inventory';
+import { communityDetailSelection } from '@/lib/maps/map-detail-selection';
+import { useMediaQuery } from '@/lib/use-media-query';
 
 export function UnifiedMapScreen({
   staticWeatherObjects,
@@ -101,10 +102,21 @@ export function UnifiedMapScreen({
 }) {
   const host = useMapHost();
   const { map, ready, failed, baseMode, lookEpoch, setBaseMode, threeD, setThreeD, setCredit, frameView } = host;
-  const {
-    isDesktop, snap, layersOpen, legendOpen, setLayersOpen, setLegendOpen, mapViewQuery,
-  } = useMapChrome({ mapId: UNIFIED_MAP_LEGEND_ID, initialView, legendDefaultOpen: false });
+  const isDesktop = useMediaQuery('(min-width: 768px)', true);
   const phone = !isDesktop;
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const mobilePanelRef = useRef<HTMLElement | null>(null);
+  const [mobilePanelHeight, setMobilePanelHeight] = useState(0);
+
+  const mapViewQuery = useMemo(() => {
+    if (initialView) return initialView;
+    if (typeof window === 'undefined') return null;
+    try {
+      return mapViewFromSearchParams(new URL(window.location.href).searchParams);
+    } catch {
+      return null;
+    }
+  }, [initialView]);
 
   const communityData = useMemo(
     () => exploreData(communityPoints, communityLines),
@@ -120,9 +132,6 @@ export function UnifiedMapScreen({
     weather: {},
     community: {},
   });
-  const [zoom, setZoom] = useState(6.5);
-  const [hint, setHint] = useState<'touch' | 'mouse' | null>(null);
-  const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [radarLoop, setRadarLoop] = useState(true);
   const [weatherDynamic, setWeatherDynamic] = useState<MapObject[]>([]);
   const [geoLayers, setGeoLayers] = useState<Partial<Record<MapLegendGroupId, GeoJSON.FeatureCollection>>>({});
@@ -172,8 +181,6 @@ export function UnifiedMapScreen({
     [communityLines, routeIds],
   );
 
-  const legendLayerHints = useMemo(() => ({} as Record<string, string>), []);
-
   const legendLayoutInput = useMemo(
     () => ({
       checked: checkedIds,
@@ -187,17 +194,9 @@ export function UnifiedMapScreen({
       communityFilters: derived.communityFilters,
       weatherTotalCounts: legendTotals.weather,
       communityTotalCounts: legendTotals.community,
-      layerHints: legendLayerHints,
+      layerHints: {} as Record<string, string>,
     }),
-    [
-      checkedIds,
-      legendTotals,
-      derived,
-      weatherObjects,
-      loadingLayers,
-      communityObjects,
-      legendLayerHints,
-    ],
+    [checkedIds, legendTotals, derived, weatherObjects, loadingLayers, communityObjects],
   );
 
   const legendTopics = useMemo(() => buildUnifiedMapLegendTopics(legendLayoutInput), [legendLayoutInput]);
@@ -385,11 +384,18 @@ export function UnifiedMapScreen({
     [communityData, communityItems],
   );
 
-  const mapDetail = useMapDetail({ map, phone });
+  const mapDetail = useMapDetail({ map, phone, applyPadding: false, bottomInset: mobilePanelHeight });
 
-  useEffect(() => {
-    if (mapDetail.open) setLegendOpen(false);
-  }, [mapDetail.open, setLegendOpen]);
+  useLayoutEffect(() => {
+    if (!phone) return;
+    const panel = mobilePanelRef.current;
+    if (!panel) return;
+    const measure = () => setMobilePanelHeight(panel.clientHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [phone, mapDetail.open]);
 
   useEffect(() => {
     if (!map || !ready) return;
@@ -407,15 +413,36 @@ export function UnifiedMapScreen({
     });
   }, [map, ready, unifiedPopupCtx, mapDetail]);
 
-  useEffect(() => {
-    if (!map) return;
-    const onZoom = () => setZoom(map.getZoom());
-    onZoom();
-    map.on('moveend', onZoom);
-    return () => {
-      map.off('moveend', onZoom);
-    };
-  }, [map]);
+  const openPinDeepLink = useCallback(
+    (pinId: string) => {
+      const putIn = putIns.find((row) => row.id === pinId);
+      if (putIn) {
+        const props = {
+          name: putIn.title,
+          who: putIn.who,
+          href: `/pins/${putIn.id}`,
+          thumb: putIn.thumbUrl ?? '',
+        };
+        const model = safeFishingPopupModel(() =>
+          fishingCommunityPutInPopupModel(props, { lng: putIn.lng, lat: putIn.lat }),
+        );
+        if (model) {
+          mapDetail.openFromCommunity('pin', putIn.id, [model], { lng: putIn.lng, lat: putIn.lat });
+        }
+        return true;
+      }
+      if (!map) return false;
+      const row = backcountryPinDetailForId(map, pinId);
+      if (!row) return false;
+      mapDetail.openDetail(
+        [backcountryPopupModel({ properties: row.properties, lng: row.lng, lat: row.lat })],
+        { lng: row.lng, lat: row.lat },
+        communityDetailSelection('pin', pinId),
+      );
+      return true;
+    },
+    [map, mapDetail, putIns],
+  );
 
   useEffect(() => {
     if (!map || !ready) return;
@@ -423,167 +450,127 @@ export function UnifiedMapScreen({
     const pin = params.get('pin');
     if (!pin) return;
     const timer = window.setTimeout(() => {
-      if (tryOpenFishingPutInPopup(map, pin) || tryOpenBackcountryPinPopup(map, pin)) {
+      if (openPinDeepLink(pin)) {
         params.delete('pin');
         const query = params.toString();
         window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
       }
     }, 400);
     return () => window.clearTimeout(timer);
-  }, [map, ready, putIns]);
-
-  useEffect(() => () => {
-    if (hintTimer.current) clearTimeout(hintTimer.current);
-  }, []);
-
-  const changeThreeD = (next: boolean) => {
-    setThreeD(next);
-    setLayersOpen(false);
-    if (hintTimer.current) clearTimeout(hintTimer.current);
-    if (!next) {
-      setHint(null);
-      return;
-    }
-    setHint(window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse');
-    hintTimer.current = setTimeout(() => setHint(null), MAP_OVERLAY_AUTO_HIDE_MS + MAP_OVERLAY_FADE_MS);
-  };
-
-  const bcZoomText = zoomNoticeText(zoom, (level) => `Zoom in to level ${level}+ to load hiking trails.`);
-  const fishLineText =
-    zoom < FISHING_LINE_MIN_ZOOM ? `Zoom in to level ${FISHING_LINE_MIN_ZOOM}+ for river and lake outlines.` : null;
-  const fishPointText =
-    zoom < FISHING_POINT_MIN_ZOOM ? `Zoom in to level ${FISHING_POINT_MIN_ZOOM}+ for access sites and gauges.` : null;
+  }, [map, ready, openPinDeepLink]);
 
   const loadErrors = [...layerErrors.entries()].filter(([id]) => weatherEnabled.has(id)).map(([id, msg]) => `${id}: ${msg}`);
 
-  const legend =
-    failed || legendTopics.every((topic) => !unifiedLegendTopicHasVisibleRows(topic)) ? null : (
-    <UnifiedMapLegend
-      topics={legendTopics}
-      title="Legend"
-      ariaLabel="Map legend"
-      notes={
-        <div className="space-y-2 text-caption text-ink-2">
-          <p>
-            Each topic is a short list of layers you can turn on together. Counts are whole-map totals. A blank count
-            means overlapping parts are not summed twice.
-          </p>
-          <BackcountryBasemapNote />
-          <FishingBasemapNote />
-          <WeatherBasemapNote />
-        </div>
-      }
-      extraControls={
-        derived.weatherControls.background === 'imagery:radar' ? (
-          <label className="flex items-center gap-2 text-caption font-bold">
-            <input type="checkbox" checked={radarLoop} onChange={(event) => setRadarLoop(event.target.checked)} />
-            Radar loop
-          </label>
-        ) : null
-      }
-      open={legendOpen}
-      onOpenChange={setLegendOpen}
-      onToggle={(id) => {
-        setCheckedIds((current) => {
-          const next = toggleUnifiedLegendRow(current, id);
-          const spec = unifiedCollapsedRowSpec(id);
-          const nowOn = spec
-            ? unifiedCollapsedRowChecked(spec, next, weatherControlsFromSavedIds(next))
-            : next.has(id);
-          trackMapLayerToggle(UNIFIED_MAP_LEGEND_ID, id, nowOn);
-          return next;
-        });
+  const legendNotes = (
+    <div className="space-y-2">
+      <BackcountryBasemapNote />
+      <FishingBasemapNote />
+      <WeatherBasemapNote />
+    </div>
+  );
+
+  const onLegendToggle = useCallback((id: string) => {
+    setCheckedIds((current) => {
+      const next = toggleUnifiedLegendRow(current, id);
+      const spec = unifiedCollapsedRowSpec(id);
+      const nowOn = spec
+        ? unifiedCollapsedRowChecked(spec, next, weatherControlsFromSavedIds(next))
+        : next.has(id);
+      trackMapLayerToggle(UNIFIED_MAP_LEGEND_ID, id, nowOn);
+      return next;
+    });
+  }, []);
+
+  const browsePanel = (
+    <UnifiedMapSidebarBrowse
+      baseMode={baseMode}
+      onBasemapChange={(next) => {
+        if (isMapBaseMode(next)) setBaseMode(next);
       }}
+      legendTopics={legendTopics.filter(unifiedLegendTopicHasVisibleRows)}
+      legendNotes={legendNotes}
+      radarLoop={radarLoop}
+      onRadarLoopChange={setRadarLoop}
+      showRadarLoop={derived.weatherControls.background === 'imagery:radar'}
+      layerErrors={loadErrors}
+      onLegendToggle={onLegendToggle}
     />
   );
 
-  return (
-    <div className="hub relative h-full w-full overflow-hidden overscroll-none bg-surface-gray" data-strip="false">
-        <MapOverlayLayout
-          phone={phone}
-          map={
-            failed ? (
-              <div className="flex h-full items-center justify-center p-6 text-center text-meta text-ink-2">
-                Map unavailable in this browser.
-              </div>
-            ) : (
-              <>
-                <HostedMap />
-                <MapDetailDrawer
-                  open={mapDetail.open}
-                  phone={phone}
-                  payloads={mapDetail.payloads}
-                  onClose={mapDetail.close}
-                />
-                {map && ready ? (
-                  <CommunityLayers
-                    data={communityData}
-                    items={communityItems}
-                    lines={shownLines}
-                    selection={selection}
-                    highlight={null}
-                    onSelect={setSelection}
-                    onPile={() => {}}
-                    pile={null}
-                    delegatedPopupClicks
-                    initialView={mapViewQuery}
-                    onUserPan={() => {}}
-                    bottomInset={0}
-                    scrub={null}
-                  />
-                ) : null}
-              </>
-            )
-          }
-          notices={
-            failed ? null : (
-              <>
-                <MapCommandSearchButton compact={phone} />
-                {bcZoomText && ready ? <MapNotice autoHide>{bcZoomText}</MapNotice> : null}
-                {fishLineText && ready ? <MapNotice autoHide>{fishLineText}</MapNotice> : null}
-                {fishPointText && ready ? <MapNotice autoHide>{fishPointText}</MapNotice> : null}
-                {zoom < BACKCOUNTRY_POINT_MIN_ZOOM && ready ? (
-                  <MapNotice autoHide>{`Zoom in to level ${BACKCOUNTRY_ZOOM_HINT_TRAILS}+ for backcountry sites.`}</MapNotice>
-                ) : null}
-                {loadErrors.length > 0 ? (
-                  <MapNotice>{loadErrors.join(' · ')}</MapNotice>
-                ) : null}
-                {hint ? (
-                  <MapNotice tone="dark" autoHide>
-                    {hint === 'touch'
-                      ? 'Drag with two fingers up or down to tilt, twist to rotate, pinch to zoom.'
-                      : 'Right-click and drag (or Ctrl + drag) to tilt and rotate. Scroll to zoom.'}
-                  </MapNotice>
-                ) : null}
-              </>
-            )
-          }
-          controls={
-            failed ? null : (
-              <>
-                <MapZoomControls map={map} />
-                <MapThreeDButton on={threeD} onToggle={() => changeThreeD(!threeD)} />
-                <MapLayersButton open={layersOpen} onOpenChange={setLayersOpen} />
-              </>
-            )
-          }
-          layersPanel={
-            !failed && layersOpen ? (
-              <MapLayersPanelCard
-                onOpenChange={setLayersOpen}
-                basemap={baseMode}
-                onBasemapChange={(next: BasemapId) => {
-                  if (isMapBaseMode(next)) setBaseMode(next);
-                }}
-                basemapOptions={GROUP_MAP_BASEMAPS}
-                sections={[]}
-                onLegendToggle={() => {}}
-              />
-            ) : null
-          }
-          legend={legend}
-          sheetSnap={snap}
+  const sidebarBody = mapDetail.open ? (
+    <UnifiedMapSidebarDetail payloads={mapDetail.payloads} onBack={mapDetail.close} />
+  ) : (
+    browsePanel
+  );
+
+  const mapCanvas = failed ? (
+    <div className="flex h-full items-center justify-center p-6 text-center text-meta text-ink-2">
+      Map unavailable in this browser.
+    </div>
+  ) : (
+    <>
+      <HostedMap />
+      {map && ready ? (
+        <CommunityLayers
+          data={communityData}
+          items={communityItems}
+          lines={shownLines}
+          selection={selection}
+          highlight={null}
+          onSelect={setSelection}
+          onPile={() => {}}
+          pile={null}
+          delegatedPopupClicks
+          initialView={mapViewQuery}
+          onUserPan={() => {}}
+          bottomInset={phone ? mobilePanelHeight : 0}
+          scrub={null}
         />
+      ) : null}
+    </>
+  );
+
+  const mapControls = failed ? null : (
+    <>
+      <MapZoomControls map={map} />
+      <MapThreeDButton on={threeD} onToggle={() => setThreeD(!threeD)} />
+    </>
+  );
+
+  if (phone) {
+    return (
+      <div className="flex h-full w-full flex-col overflow-hidden overscroll-none bg-surface-gray" data-strip="false">
+        <div className="relative min-h-0 min-w-0 flex-1">
+          <MapOverlayLayout phone map={mapCanvas} controls={mapControls} />
+        </div>
+        <aside
+          ref={mobilePanelRef}
+          aria-label="Map layers and details"
+          className="flex max-h-[min(48dvh,24rem)] min-h-[12rem] shrink-0 flex-col overflow-hidden border-t border-hairline bg-surface px-2 py-2"
+        >
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{sidebarBody}</div>
+        </aside>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full w-full overflow-hidden overscroll-none bg-surface-gray" data-strip="false">
+      {sidebarOpen ? (
+        <aside
+          aria-label="Map layers and details"
+          className="map-sidebar flex h-full shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-2 py-3"
+        >
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{sidebarBody}</div>
+        </aside>
+      ) : null}
+      <UnifiedMapSidebarCollapseButton
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((value) => !value)}
+      />
+      <div className="min-h-0 min-w-0 flex-1">
+        <MapOverlayLayout phone={false} map={mapCanvas} controls={mapControls} />
+      </div>
     </div>
   );
 }
