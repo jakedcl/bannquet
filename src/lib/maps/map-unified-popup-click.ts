@@ -217,6 +217,11 @@ export function mountUnifiedMapPopupClick(
   ctx: UnifiedMapPopupContext,
   options: {
     onCommunitySelect?: (member: { kind: ItemKind; id: string } | null) => void;
+    onOpenDetail?: (input: {
+      models: MapPopupModel[];
+      lngLat: { lng: number; lat: number };
+      communityHint: { kind: ItemKind; id: string } | null;
+    }) => void;
   } = {},
 ): () => void {
   let popup: Popup | null = null;
@@ -234,16 +239,22 @@ export function mountUnifiedMapPopupClick(
     if (models.length === 0) {
       close();
       options.onCommunitySelect?.(null);
+      options.onOpenDetail?.({ models: [], lngLat, communityHint: null });
       return;
     }
-    close();
-    popup = openMapPopup(map, lngLat, models.length === 1 ? models[0]! : models);
     const hits = dedupeMapPopupHits(queryMapPopupHits(map, point, mapPopupHitLayerIds(map)));
     const primary =
       communityHint
       ?? communityPrimaryFromHits(hits, ctx.data)
       ?? communityPrimaryNearRoute(map, point, ctx.data);
     options.onCommunitySelect?.(primary);
+    if (options.onOpenDetail) {
+      close();
+      options.onOpenDetail({ models, lngLat, communityHint: primary });
+      return;
+    }
+    close();
+    popup = openMapPopup(map, lngLat, models.length === 1 ? models[0]! : models);
   };
 
   const onMapClick = (event: MapLayerMouseEvent) => {

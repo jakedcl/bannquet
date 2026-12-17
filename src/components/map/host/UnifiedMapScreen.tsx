@@ -84,6 +84,8 @@ import {
 } from '@/lib/maps/unified-map-legend-totals';
 import { readMapLegendStoredIds, saveMapLegendCheckedIds } from '@/lib/maps/map-legend';
 import { readMapLayersOverride } from '@/lib/maps/map-layers-url';
+import { MapDetailDrawer } from '@/components/map/MapDetailDrawer';
+import { useMapDetail } from '@/components/map/useMapDetail';
 import { mountUnifiedMapPopupClick } from '@/lib/maps/map-unified-popup-click';
 import { trackMapLayerToggle } from '@/lib/maps/track-map-layer-toggle';
 import type { WeatherMapInventoryRow } from '@/lib/maps/objects/weather-map-inventory';
@@ -392,14 +394,23 @@ export function UnifiedMapScreen({
     [communityData, communityItems],
   );
 
+  const mapDetail = useMapDetail({ map, phone, bottomInset: panelHeight });
+
   useEffect(() => {
     if (!map || !ready) return;
     return mountUnifiedMapPopupClick(map, unifiedPopupCtx, {
       onCommunitySelect: (member) => {
         setSelection(member ? { ...member, fly: false } : null);
       },
+      onOpenDetail: ({ models, lngLat, communityHint }) => {
+        if (communityHint) {
+          mapDetail.openFromCommunity(communityHint.kind, communityHint.id, models, lngLat);
+          return;
+        }
+        mapDetail.openDetail(models, lngLat, null);
+      },
     });
-  }, [map, ready, unifiedPopupCtx]);
+  }, [map, ready, unifiedPopupCtx, mapDetail]);
 
   useEffect(() => {
     if (!map) return;
@@ -477,12 +488,24 @@ export function UnifiedMapScreen({
         params.set('lat', String(lat));
         params.set('lng', String(lng));
         params.set('zoom', String(Number.isFinite(zoomParam) ? zoomParam : 12));
+        const selected = url.searchParams.get('selected');
+        if (selected) params.set('selected', selected);
+        else params.delete('selected');
         window.history.replaceState(window.history.state, '', `/map?${params.toString()}`);
+        if (selected) {
+          void fetch(`/api/map/detail?selected=${encodeURIComponent(selected)}`, { credentials: 'same-origin' })
+            .then((res) => (res.ok ? (res.json() as Promise<import('@/lib/maps/map-detail-types').MapDetailPayload>) : null))
+            .then((body) => {
+              if (!body) return;
+              mapDetail.openDetail([body.model], { lng, lat }, body.selection);
+            })
+            .catch(() => {});
+        }
       } catch {
         /* invalid href */
       }
     },
-    [map],
+    [map, mapDetail],
   );
 
   const bcZoomText = zoomNoticeText(zoom, (level) => `Zoom in to level ${level}+ to load hiking trails.`);
@@ -570,6 +593,13 @@ export function UnifiedMapScreen({
             ) : (
               <>
                 <HostedMap />
+                <MapDetailDrawer
+                  open={mapDetail.open}
+                  phone={phone}
+                  payloads={mapDetail.payloads}
+                  onClose={mapDetail.close}
+                  bottomInset={panelHeight}
+                />
                 {map && ready ? (
                   <CommunityLayers
                     data={communityData}

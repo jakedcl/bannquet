@@ -70,6 +70,7 @@ export function mapOpenHref(
   mapType: 'community' | 'weather' | 'fishing' | 'backcountry',
   lat: number,
   lng: number,
+  selected?: string | null,
 ): string {
   const preset = mapType === 'backcountry' ? 'hike' : mapType === 'fishing' ? 'fish' : mapType;
   const params = new URLSearchParams({
@@ -78,6 +79,7 @@ export function mapOpenHref(
     zoom: '12',
     preset,
   });
+  if (selected?.trim()) params.set('selected', selected.trim());
   return `/map?${params.toString()}`;
 }
 
