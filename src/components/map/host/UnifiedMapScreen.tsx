@@ -5,8 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { MapLayersButton, MapLayersPanelCard } from '@/components/map/MapLayersPanel';
 import { UnifiedMapLegend } from '@/components/map/UnifiedMapLegend';
 import { MapNotice, MapOverlayLayout } from '@/components/map/MapOverlayLayout';
-import { MapProfileHubSearch } from '@/components/map/MapProfileHubSearch';
-import { MapSheet } from '@/components/map/MapSheet';
+import { MapCommandSearchButton } from '@/components/map/MapCommandSearchButton';
 import { MapThreeDButton, MapZoomControls } from '@/components/map/MapZoomControls';
 import { useMapChrome } from '@/components/map/useMapChrome';
 import { BackcountryBasemapNote } from '@/components/map/BackcountryBasemapNote';
@@ -18,13 +17,6 @@ import { CommunityLayers } from './CommunityLayers';
 import { useSyncMapLayersUrl } from '@/components/map/useMapLegendLayersUrl';
 import { GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
 import { isMapBaseMode, type MapBaseMode } from '@/lib/maps/map-base-mode';
-import {
-  MAP_HUB_SEARCH_GROUPS,
-  type MapHubSearchItem,
-} from '@/lib/maps/map-hub-search';
-import { backcountryHubSearchGroupAllowed } from '@/lib/maps/backcountry-map-legend';
-import { fishingHubSearchGroupAllowed } from '@/lib/maps/fishing-map-legend';
-import { weatherHubSearchGroupAllowed } from '@/lib/maps/weather-map-legend';
 import {
   syncBackcountryMapLayer,
   tryOpenBackcountryPinPopup,
@@ -110,8 +102,8 @@ export function UnifiedMapScreen({
   const host = useMapHost();
   const { map, ready, failed, baseMode, lookEpoch, setBaseMode, threeD, setThreeD, setCredit, frameView } = host;
   const {
-    isDesktop, snap, setSnap, layersOpen, legendOpen, setLayersOpen, setLegendOpen, mapViewQuery,
-  } = useMapChrome({ mapId: UNIFIED_MAP_LEGEND_ID, initialView });
+    isDesktop, snap, layersOpen, legendOpen, setLayersOpen, setLegendOpen, mapViewQuery,
+  } = useMapChrome({ mapId: UNIFIED_MAP_LEGEND_ID, initialView, legendDefaultOpen: false });
   const phone = !isDesktop;
 
   const communityData = useMemo(
@@ -131,7 +123,6 @@ export function UnifiedMapScreen({
   const [zoom, setZoom] = useState(6.5);
   const [hint, setHint] = useState<'touch' | 'mouse' | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [panelHeight, setPanelHeight] = useState(0);
   const [radarLoop, setRadarLoop] = useState(true);
   const [weatherDynamic, setWeatherDynamic] = useState<MapObject[]>([]);
   const [geoLayers, setGeoLayers] = useState<Partial<Record<MapLegendGroupId, GeoJSON.FeatureCollection>>>({});
@@ -394,7 +385,11 @@ export function UnifiedMapScreen({
     [communityData, communityItems],
   );
 
-  const mapDetail = useMapDetail({ map, phone, bottomInset: panelHeight });
+  const mapDetail = useMapDetail({ map, phone });
+
+  useEffect(() => {
+    if (mapDetail.open) setLegendOpen(false);
+  }, [mapDetail.open, setLegendOpen]);
 
   useEffect(() => {
     if (!map || !ready) return;
@@ -453,61 +448,6 @@ export function UnifiedMapScreen({
     hintTimer.current = setTimeout(() => setHint(null), MAP_OVERLAY_AUTO_HIDE_MS + MAP_OVERLAY_FADE_MS);
   };
 
-  const lowerSheet = useCallback(() => setSnap('peek'), [setSnap]);
-
-  const searchFilter = useCallback(
-    (item: MapHubSearchItem) => {
-      if (item.group === 'backcountry_trails' || item.group === 'backcountry_land' || item.group === 'backcountry_sites') {
-        return backcountryHubSearchGroupAllowed(derived.backcountryEnabled, item.group);
-      }
-      if (item.group === 'freshwater' || item.group === 'saltwater') {
-        return fishingHubSearchGroupAllowed(derived.fishingEnabled, item.group);
-      }
-      if (item.group === 'weather_place' || item.group === 'weather_station' || item.group === 'weather_webcam') {
-        return weatherHubSearchGroupAllowed(weatherEnabled, item.group);
-      }
-      if (item.group === 'pin' || item.group === 'route' || item.group === 'peak') {
-        return true;
-      }
-      return true;
-    },
-    [derived.backcountryEnabled, derived.fishingEnabled, weatherEnabled],
-  );
-
-  const flyToHubItem = useCallback(
-    (item: MapHubSearchItem) => {
-      if (!item.mapHref || !map) return;
-      try {
-        const url = new URL(item.mapHref, window.location.origin);
-        const lat = Number(url.searchParams.get('lat'));
-        const lng = Number(url.searchParams.get('lng'));
-        const zoomParam = Number(url.searchParams.get('zoom') ?? 12);
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-        map.flyTo({ center: [lng, lat], zoom: Number.isFinite(zoomParam) ? zoomParam : 12, essential: true });
-        const params = new URLSearchParams(window.location.search);
-        params.set('lat', String(lat));
-        params.set('lng', String(lng));
-        params.set('zoom', String(Number.isFinite(zoomParam) ? zoomParam : 12));
-        const selected = url.searchParams.get('selected');
-        if (selected) params.set('selected', selected);
-        else params.delete('selected');
-        window.history.replaceState(window.history.state, '', `/map?${params.toString()}`);
-        if (selected) {
-          void fetch(`/api/map/detail?selected=${encodeURIComponent(selected)}`, { credentials: 'same-origin' })
-            .then((res) => (res.ok ? (res.json() as Promise<import('@/lib/maps/map-detail-types').MapDetailPayload>) : null))
-            .then((body) => {
-              if (!body) return;
-              mapDetail.openDetail([body.model], { lng, lat }, body.selection);
-            })
-            .catch(() => {});
-        }
-      } catch {
-        /* invalid href */
-      }
-    },
-    [map, mapDetail],
-  );
-
   const bcZoomText = zoomNoticeText(zoom, (level) => `Zoom in to level ${level}+ to load hiking trails.`);
   const fishLineText =
     zoom < FISHING_LINE_MIN_ZOOM ? `Zoom in to level ${FISHING_LINE_MIN_ZOOM}+ for river and lake outlines.` : null;
@@ -515,21 +455,6 @@ export function UnifiedMapScreen({
     zoom < FISHING_POINT_MIN_ZOOM ? `Zoom in to level ${FISHING_POINT_MIN_ZOOM}+ for access sites and gauges.` : null;
 
   const loadErrors = [...layerErrors.entries()].filter(([id]) => weatherEnabled.has(id)).map(([id, msg]) => `${id}: ${msg}`);
-
-  const sidebar = (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto overscroll-contain">
-      <MapProfileHubSearch
-        slice={null}
-        groups={MAP_HUB_SEARCH_GROUPS}
-        filterItem={searchFilter}
-        placeholder="Search the map…"
-        label="Search the map"
-        emptyStateHint="Search mountains, stations, fishing waters, trails, and crew content."
-        onFlyTo={flyToHubItem}
-        onPicked={phone ? lowerSheet : undefined}
-      />
-    </div>
-  );
 
   const legend =
     failed || legendTopics.every((topic) => !unifiedLegendTopicHasVisibleRows(topic)) ? null : (
@@ -573,16 +498,7 @@ export function UnifiedMapScreen({
   );
 
   return (
-    <div className="hub relative flex h-full w-full overflow-hidden overscroll-none bg-surface-gray" data-strip="false">
-      {isDesktop ? (
-        <aside
-          aria-label="Map search"
-          className="map-sidebar flex h-full shrink-0 flex-col overflow-hidden border-r border-hairline bg-surface px-1.5 py-3"
-        >
-          {sidebar}
-        </aside>
-      ) : null}
-      <div className="min-h-0 min-w-0 flex-1">
+    <div className="hub relative h-full w-full overflow-hidden overscroll-none bg-surface-gray" data-strip="false">
         <MapOverlayLayout
           phone={phone}
           map={
@@ -598,7 +514,6 @@ export function UnifiedMapScreen({
                   phone={phone}
                   payloads={mapDetail.payloads}
                   onClose={mapDetail.close}
-                  bottomInset={panelHeight}
                 />
                 {map && ready ? (
                   <CommunityLayers
@@ -613,7 +528,7 @@ export function UnifiedMapScreen({
                     delegatedPopupClicks
                     initialView={mapViewQuery}
                     onUserPan={() => {}}
-                    bottomInset={phone ? panelHeight : 0}
+                    bottomInset={0}
                     scrub={null}
                   />
                 ) : null}
@@ -623,6 +538,7 @@ export function UnifiedMapScreen({
           notices={
             failed ? null : (
               <>
+                <MapCommandSearchButton compact={phone} />
                 {bcZoomText && ready ? <MapNotice autoHide>{bcZoomText}</MapNotice> : null}
                 {fishLineText && ready ? <MapNotice autoHide>{fishLineText}</MapNotice> : null}
                 {fishPointText && ready ? <MapNotice autoHide>{fishPointText}</MapNotice> : null}
@@ -666,17 +582,8 @@ export function UnifiedMapScreen({
             ) : null
           }
           legend={legend}
-          sheet={
-            phone ? (
-              <MapSheet snap={snap} onSnapChange={setSnap} onHeightChange={setPanelHeight} header={null}>
-                <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto px-2 pb-2 pt-1">{sidebar}</div>
-              </MapSheet>
-            ) : undefined
-          }
-          sheetHeight={panelHeight}
           sheetSnap={snap}
         />
-      </div>
     </div>
   );
 }

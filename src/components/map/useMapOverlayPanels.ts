@@ -26,19 +26,23 @@ export function useMapOverlayPanels({
   phone,
   sheetSnap,
   onRequestPeek,
+  legendDefaultOpen,
 }: {
   mapId: string;
   phone: boolean;
   sheetSnap: SnapName;
   /** Lower the search sheet to its resting height. */
   onRequestPeek?: () => void;
+  /** When nothing is saved yet; defaults to open on desktop, closed chip on phones. */
+  legendDefaultOpen?: boolean;
 }) {
   // What this browser saved for the legend (null on the server and when nothing is saved).
   const saved = useSyncExternalStore(noSubscribe, () => loadMapLegendOpen(mapId), () => null);
   // What the person has done this visit; legend stays null until they touch it.
   const [choice, setChoice] = useState<{ layers: boolean; legend: boolean | null }>({ layers: false, legend: null });
 
-  let resolved: OpenPanels = { layers: choice.layers, legend: choice.legend ?? saved ?? defaultLegendOpen(phone) };
+  const legendFallback = legendDefaultOpen ?? defaultLegendOpen(phone);
+  let resolved: OpenPanels = { layers: choice.layers, legend: choice.legend ?? saved ?? legendFallback };
   if (phone && resolved.layers && resolved.legend) resolved = { layers: true, legend: false };
 
   // Raising the sheet closes the panels for good (they do not pop back when it is lowered).

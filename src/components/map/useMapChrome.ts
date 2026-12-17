@@ -16,10 +16,12 @@ export function useMapChrome({
   mapId,
   initialView,
   initialSnap = 'peek',
+  legendDefaultOpen,
 }: {
   mapId: string;
   initialView?: MapView | null;
   initialSnap?: SnapName;
+  legendDefaultOpen?: boolean;
 }) {
   const isDesktop = useMediaQuery('(min-width: 768px)', true);
   const [snap, setSnap] = useState<SnapName>(initialSnap);
@@ -29,6 +31,7 @@ export function useMapChrome({
     phone: !isDesktop,
     sheetSnap: snap,
     onRequestPeek: lowerSheet,
+    legendDefaultOpen,
   });
   const [zoomMap, setZoomMap] = useState<MlMap | null>(null);
   const [threeD, setThreeD] = useState(false);
