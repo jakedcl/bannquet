@@ -27,6 +27,12 @@ export const geographyPoint = customType<{ data: string; driverData: string }>({
   },
 });
 
+const tsvector = customType<{ data: string; driverData: string }>({
+  dataType() {
+    return 'tsvector';
+  },
+});
+
 export const geographyLine = customType<{ data: string; driverData: string }>({
   dataType() {
     return 'geography(LineString,4326)';
@@ -345,12 +351,16 @@ export const catalogItems = pgTable(
     where: text('where'),
     meta: jsonb('meta').$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
     searchText: text('search_text').notNull(),
+    searchVector: tsvector('search_vector').generatedAlwaysAs(
+      sql`to_tsvector('english', coalesce("search_text", ''))`,
+    ),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     index('catalog_items_kind_idx').on(table.kind),
     index('catalog_items_state_idx').on(table.state),
     index('catalog_items_href_idx').on(table.href),
+    index('catalog_items_search_vector_idx').using('gin', table.searchVector),
   ],
 );
 
