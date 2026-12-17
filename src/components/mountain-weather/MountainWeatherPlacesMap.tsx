@@ -5,6 +5,8 @@ import { forwardRef, useEffect, useRef, useState } from 'react';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
 import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 import { LngLatBounds, Map as MlMap, NavigationControl, Popup } from 'maplibre-gl';
+import { openMapPopup } from '@/components/map/mount-popup';
+import { placeMapPinPopupModel } from '@/lib/mountain-weather/place-map-pin-popup';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MAP_CENTER } from '@/lib/maps/map';
 import { loadEmbeddedBasemap } from '@/lib/maps/map-scene/embed';
@@ -26,6 +28,7 @@ type Props = {
 export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
+  const placePopupRef = useRef<Popup | null>(null);
   const [mapFailed, setMapFailed] = useState(false);
 
   useEffect(() => {
@@ -129,19 +132,8 @@ export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: P
         const feature = event.features?.[0];
         if (!feature) return;
         const props = feature.properties as PlaceMapPin & { placeId: string };
-        const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
-        const lines = [
-          props.phrase,
-          props.high != null && props.low != null ? `High ${props.high}° · Low ${props.low}°` : null,
-          props.wind ? `Wind ${props.wind}` : null,
-          props.alert ? `Alert: ${props.alert}` : null,
-        ].filter(Boolean);
-        new Popup()
-          .setLngLat([lng, lat])
-          .setHTML(
-            `<div class="text-sm"><a class="font-bold underline" href="${props.href}">${props.title}</a><p class="mt-1">${lines.join('<br/>')}</p></div>`,
-          )
-          .addTo(map);
+        placePopupRef.current?.remove();
+        placePopupRef.current = openMapPopup(map, event.lngLat, placeMapPinPopupModel(props));
       });
       map.on('mouseenter', 'mw-places-point', () => {
         map.getCanvas().style.cursor = 'pointer';

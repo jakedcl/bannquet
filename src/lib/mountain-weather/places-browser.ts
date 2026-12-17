@@ -57,10 +57,10 @@ export function sortPlaces(rows: PlaceBrowseRow[], sort: PlacesSort): PlaceBrows
 }
 
 /** With no search and no state picked, only the main mountains show; bases only appear in search or a state. */
-export function filterPlaces(
-  rows: PlaceBrowseRow[],
+export function filterPlaces<T extends PlaceBrowseRow>(
+  rows: T[],
   opts: { query: string; state: string; region?: string; kind?: string },
-): PlaceBrowseRow[] {
+): T[] {
   const q = opts.query.trim().toLowerCase();
   const region = opts.region?.trim() || 'all';
   const kind = opts.kind?.trim() || 'all';

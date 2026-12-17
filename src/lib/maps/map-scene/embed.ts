@@ -5,7 +5,31 @@ import { loadBasemapStyle } from '@/lib/maps/map-basemap-style';
 import { terrainTileUrl } from '@/lib/maps/map-terrain';
 import type { BasemapId } from '@/lib/maps/map';
 
-/** Shared point marker for embedded maps (pickers, shore map, places map). */
+/** Many colored pins (places directory, etc.). Replaces source data when the source already exists. */
+export function syncScenePointsLayer(
+  map: MlMap,
+  sourceId: string,
+  layerId: string,
+  features: GeoJSON.FeatureCollection<GeoJSON.Point>,
+) {
+  if (map.getSource(sourceId)) {
+    (map.getSource(sourceId) as GeoJSONSource).setData(features);
+    return;
+  }
+  map.addSource(sourceId, { type: 'geojson', data: features });
+  map.addLayer({
+    id: layerId,
+    source: sourceId,
+    type: 'circle',
+    paint: {
+      'circle-radius': MAP_PIN_DOT_SIZE_AT_FULL_ZOOM,
+      'circle-color': ['get', 'color'],
+      'circle-stroke-width': 1.25,
+      'circle-stroke-color': MAP_PIN_HALO_COLOR,
+    },
+  });
+}
+
 export function mountScenePointLayer(
   map: MlMap,
   sourceId: string,
