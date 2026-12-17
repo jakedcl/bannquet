@@ -1,7 +1,6 @@
 'use client';
 
-import { SearchBar } from '@/components/ui/SearchBar';
-import { TableToolbar } from '@/components/ui/TableToolbar';
+import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
 import { chipClass } from '@/components/hub/Button';
 import {
   showWaterTypeKindPills,
@@ -42,7 +41,10 @@ export function FreshwaterFilterBar({
 }) {
   const showKinds = showWaterTypeKindPills(tab, kinds.length);
   return (
-    <TableToolbar
+    <UnifiedFilterBar
+      query={query}
+      onQueryChange={onQueryChange}
+      searchPlaceholder="Water, county, species, or regs"
       shown={resultShown}
       total={resultTotal}
       countLabel={(shown, total) => {
@@ -50,33 +52,22 @@ export function FreshwaterFilterBar({
         const noun = total === 1 ? 'water matches' : 'waters match';
         return `${total.toLocaleString('en-US')} ${noun}${shown < total ? ` · ${shown.toLocaleString('en-US')} shown` : ''}`;
       }}
-      search={
-        <SearchBar
-          value={query}
-          onChange={onQueryChange}
-          placeholder="Water, county, species, or regs"
-        />
+      groups={
+        showKinds
+          ? [
+              {
+                id: 'type',
+                label: 'Type',
+                value: kind,
+                options: [{ id: 'all', label: 'All types' }, ...kinds.map((item) => ({ id: item, label: item }))],
+                onChange: onKindChange,
+              },
+            ]
+          : []
       }
     >
-      <div className="filter-pills-row">
-        {showKinds ? (
-          <label className="flex min-h-10 shrink-0 items-center gap-2 text-sm font-bold">
-            <span className="filter-pills-label">Type</span>
-            <select
-              className="min-h-10 max-w-[14rem] rounded-sm border border-hairline bg-white px-3 text-sm font-bold"
-              value={kind}
-              onChange={(event) => onKindChange(event.target.value)}
-            >
-              <option value="all">All types</option>
-              {kinds.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        {(layout === 'summary' || layout === 'River') ? (
+      {(layout === 'summary' || layout === 'River') ? (
+        <div className="filter-pills-row">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort">
             <span className="filter-pills-label">Sort</span>
             {SORT_OPTIONS.map((item) => (
@@ -91,8 +82,8 @@ export function FreshwaterFilterBar({
               </button>
             ))}
           </div>
-        ) : null}
-      </div>
-    </TableToolbar>
+        </div>
+      ) : null}
+    </UnifiedFilterBar>
   );
 }

@@ -1,13 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { LngLatBounds, type Map as MlMap, type MapLayerMouseEvent } from 'maplibre-gl';
-import { usePathname, useRouter } from 'next/navigation';
+import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
+import { useFilterUrl } from '@/components/catalog/useFilterUrl';
 import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
 import { openMapPopup } from '@/components/map/mount-popup';
-import { FilterPills } from '@/components/ui/FilterPills';
-import { SearchBar } from '@/components/ui/SearchBar';
-import { TableToolbar } from '@/components/ui/TableToolbar';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
 import { filterPlaces } from '@/lib/mountain-weather/places-browser';
 import { MAP_CENTER } from '@/lib/maps/map';
@@ -23,10 +21,11 @@ import type { PlaceBrowseTableRow } from '@/lib/places-browse-data';
 import type { PlaceKind } from '@/lib/places-directory';
 import {
   placeStateFilterOptions,
-  pushPlacesFilters,
   regionsInRows,
   rowsForKind,
+  stateCodesInRows,
 } from '@/components/weather/places-filter-helpers';
+import type { PlaceStateCode } from '@/lib/places-regions';
 
 const SOURCE_ID = 'places-directory';
 const LAYER_ID = 'places-directory-dots';
@@ -58,13 +57,15 @@ export function PlacesDirectoryMap({
   initialRegion: string;
   initialKind: string;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [, startTransition] = useTransition();
-  const [query, setQuery] = useState('');
-  const state = initialState;
-  const region = initialRegion;
-  const kind = initialKind;
+  const filterUrl = useFilterUrl({
+    keys: ['q', 'state', 'region', 'kind'],
+    preserve: ['view'],
+    defaults: { state: initialState, region: initialRegion, kind: initialKind },
+  });
+  const query = filterUrl.q;
+  const state = filterUrl.picked.state ?? initialState;
+  const region = filterUrl.picked.region ?? initialRegion;
+  const kind = filterUrl.picked.kind ?? initialKind;
 
   const mapRef = useRef<MlMap | null>(null);
   const popupRef = useRef<ReturnType<typeof openMapPopup> | null>(null);
@@ -88,31 +89,6 @@ export function PlacesDirectoryMap({
   );
 
   const filtered = Boolean(query.trim() || state !== 'all' || region !== 'all' || kind !== 'all');
-
-  const setState = (id: string) => {
-    pushPlacesFilters(router, pathname, startTransition, {
-      state: id,
-      region: 'all',
-      kind,
-      view: 'map',
-    });
-  };
-
-  const setRegion = (id: string) => {
-    pushPlacesFilters(router, pathname, startTransition, { state, region: id, kind, view: 'map' });
-  };
-
-  const setKind = (id: string) => {
-    const scoped = rowsForKind(rows, id);
-    const codes = new Set(scoped.map((row) => row.state));
-    const nextState = state !== 'all' && !codes.has(state) ? 'all' : state;
-    pushPlacesFilters(router, pathname, startTransition, {
-      state: nextState,
-      region: nextState === 'all' ? 'all' : region,
-      kind: id,
-      view: 'map',
-    });
-  };
 
   useEffect(() => {
     rowsByIdRef.current = new Map(shown.map((row) => [row.id, row]));
@@ -184,35 +160,59 @@ export function PlacesDirectoryMap({
 
   return (
     <div className="table-stack">
-      <TableToolbar
+      <UnifiedFilterBar
+        query={query}
+        onQueryChange={filterUrl.setQuery}
+        searchPlaceholder="Place name or region"
         shown={shown.length}
         total={rows.length}
         countLabel={(shownCount, total) =>
           `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'place' : 'places'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
         }
-        search={<SearchBar value={query} onChange={setQuery} placeholder="Place name or region" />}
-      >
-        <FilterPills
-          label="Kind"
-          value={kind}
-          onChange={setKind}
-          options={[
-            { id: 'all', label: 'All' },
-            { id: 'mountain', label: 'Mountains' },
-            { id: 'freshwater', label: 'Freshwater' },
-            { id: 'saltwater', label: 'Saltwater' },
-          ]}
-        />
-        <FilterPills label="State" value={state} onChange={setState} options={stateOptions} />
-        {showRegionRow ? (
-          <FilterPills
-            label="Region"
-            value={region}
-            onChange={setRegion}
-            options={[{ id: 'all', label: 'All' }, ...regionOptions.map(([id, label]) => ({ id, label }))]}
-          />
-        ) : null}
-      </TableToolbar>
+        groups={[
+          {
+            id: 'kind',
+            label: 'Kind',
+            value: kind,
+            options: [
+              { id: 'all', label: 'All' },
+              { id: 'mountain', label: 'Mountains' },
+              { id: 'freshwater', label: 'Freshwater' },
+              { id: 'saltwater', label: 'Saltwater' },
+            ],
+            onChange: (id) => {
+              const scoped = rowsForKind(rows, id);
+              const codes = new Set(stateCodesInRows(scoped));
+              const nextState = state !== 'all' && !codes.has(state as PlaceStateCode) ? 'all' : state;
+              filterUrl.write({
+                picked: {
+                  kind: id,
+                  state: nextState,
+                  region: nextState === 'all' ? 'all' : region,
+                },
+              });
+            },
+          },
+          {
+            id: 'state',
+            label: 'State',
+            value: state,
+            options: stateOptions,
+            onChange: (id) => filterUrl.write({ picked: { state: id, region: 'all' } }),
+          },
+          ...(showRegionRow
+            ? [{
+                id: 'region',
+                label: 'Region',
+                value: region,
+                options: [{ id: 'all', label: 'All' }, ...regionOptions.map(([id, label]) => ({ id, label }))],
+                onChange: (id: string) => filterUrl.setFacet('region', id),
+              }]
+            : []),
+        ]}
+        hasActiveFilters={filterUrl.hasActive}
+        onReset={filterUrl.reset}
+      />
 
       <ul className="mb-2 flex flex-wrap gap-2 text-[10px]">
         {kindLegend.map((row) => (

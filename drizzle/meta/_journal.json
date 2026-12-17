@@ -253,6 +253,13 @@
       "when": 1796934131910,
       "tag": "0035_clumsy_war_machine",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797100000000,
+      "tag": "0036_catalog_items",
+      "breakpoints": true
     }
   ]
 }

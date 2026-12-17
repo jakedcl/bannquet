@@ -1,15 +1,29 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense } from 'react';
 import { HubPage } from '@/components/hub/Page';
 import { Switcher } from '@/components/hub/Switcher';
-import { SearchBar } from '@/components/ui/SearchBar';
 import { PlacesDirectoryMap } from '@/components/weather/PlacesDirectoryMapLazy';
 import { PlacesTable } from '@/components/weather/PlacesTable';
 import type { PlaceBrowseTableRow } from '@/lib/places-browse-data';
 import { buildPlacesFilterQuery } from '@/lib/places-filter-query';
 
-export function PlacesBrowseShell({
+export function PlacesBrowseShell(props: {
+  basePath: string;
+  view: 'list' | 'map';
+  state: string;
+  region: string;
+  kind: string;
+  rows: PlaceBrowseTableRow[];
+}) {
+  return (
+    <Suspense fallback={null}>
+      <PlacesBrowseShellInner {...props} />
+    </Suspense>
+  );
+}
+
+function PlacesBrowseShellInner({
   basePath,
   view,
   state,
@@ -24,7 +38,6 @@ export function PlacesBrowseShell({
   kind: string;
   rows: PlaceBrowseTableRow[];
 }) {
-  const [query, setQuery] = useState('');
   const filterQuery = (extra: Record<string, string>) => buildPlacesFilterQuery(state, region, kind, extra);
 
   const heroTools = (
@@ -38,9 +51,6 @@ export function PlacesBrowseShell({
           { id: 'map', label: 'Map', href: `${basePath}${filterQuery({ view: 'map' })}`, icon: 'map' },
         ]}
       />
-      {view === 'list' ? (
-        <SearchBar value={query} onChange={setQuery} placeholder="Place name or region" />
-      ) : null}
     </div>
   );
 
@@ -54,18 +64,9 @@ export function PlacesBrowseShell({
       trailing={heroTools}
     >
       {view === 'map' ? (
-        <Suspense fallback={null}>
-          <PlacesDirectoryMap rows={rows} initialState={state} initialRegion={region} initialKind={kind} />
-        </Suspense>
+        <PlacesDirectoryMap rows={rows} initialState={state} initialRegion={region} initialKind={kind} />
       ) : (
-        <PlacesTable
-          rows={rows}
-          initialState={state}
-          initialRegion={region}
-          initialKind={kind}
-          query={query}
-          onQueryChange={setQuery}
-        />
+        <PlacesTable rows={rows} initialState={state} initialRegion={region} initialKind={kind} />
       )}
     </HubPage>
   );

@@ -33,3 +33,8 @@ export function buildMountainsFilterQuery(
   const q = params.toString();
   return q ? `?${q}` : '';
 }
+
+export function parseMountainsSearchQuery(raw: string | string[] | undefined): string {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value?.slice(0, 120) ?? '';
+}

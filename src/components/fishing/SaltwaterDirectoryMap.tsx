@@ -5,8 +5,7 @@ import { LngLatBounds, type Map as MlMap, type MapLayerMouseEvent } from 'maplib
 import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
 import { openMapPopup } from '@/components/map/mount-popup';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
-import { SearchBar } from '@/components/ui/SearchBar';
-import { TableToolbar } from '@/components/ui/TableToolbar';
+import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
 import {
   fishingSpotsGeoJson,
   saltwaterMapPins,
@@ -115,13 +114,15 @@ export function SaltwaterDirectoryMap({ state }: { state: SaltwaterStateFilter }
 
   return (
     <div className="table-stack">
-      <TableToolbar
+      <UnifiedFilterBar
+        query={query}
+        onQueryChange={setQuery}
+        searchPlaceholder="Spot or town"
         shown={pins.length}
         total={saltwaterMapPins(rows).length}
         countLabel={(shownCount, total) =>
           `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'spot' : 'spots'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
         }
-        search={<SearchBar value={query} onChange={setQuery} placeholder="Spot or town" />}
       />
       <p className="mb-2 text-xs text-ink-2">Coastal fishing spots from the saltwater board. Tap a pin for its page and nearest tide station.</p>
       <p className="mb-2 flex items-center gap-2 text-[10px]">

@@ -5,8 +5,7 @@ import { LngLatBounds, type Map as MlMap, type MapLayerMouseEvent } from 'maplib
 import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
 import { openMapPopup } from '@/components/map/mount-popup';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
-import { SearchBar } from '@/components/ui/SearchBar';
-import { TableToolbar } from '@/components/ui/TableToolbar';
+import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
 import { FRESHWATER_MAP_PIN_COLOR, freshwaterMapPins, freshwaterRowPopupModel, fishingSpotsGeoJson } from '@/lib/fishing/fishing-spots-directory-map';
 import { hydrateWireRows } from '@/lib/fishing/freshwater-page-data';
 import type { FreshwaterRow } from '@/lib/fishing/freshwater-rows';
@@ -118,13 +117,15 @@ export function FreshwaterDirectoryMap({ state, tab }: { state: FreshwaterStateF
 
   return (
     <div className="table-stack">
-      <TableToolbar
+      <UnifiedFilterBar
+        query={query}
+        onQueryChange={setQuery}
+        searchPlaceholder="Water or county"
         shown={pins.length}
         total={freshwaterMapPins(rows).length}
         countLabel={(shownCount, total) =>
           `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'pin' : 'pins'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
         }
-        search={<SearchBar value={query} onChange={setQuery} placeholder="Water or county" />}
       />
       <p className="mb-2 text-xs text-ink-2">
         Spots with a known location from the freshwater board. Tap a pin for links; colors follow river, lake and stocking kinds.

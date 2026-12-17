@@ -1,6 +1,8 @@
 import { unstable_cache } from 'next/cache';
 import type { CommandSearchItem } from '@/lib/command-search';
-import { buildCommandSearchStaticCatalog, hubRowToCommand } from '@/lib/command-search-static';
+import { catalogToCommandItems } from '@/lib/catalog/to-command';
+import { loadCatalogItems } from '@/lib/catalog/load';
+import { hubRowToCommand } from '@/lib/command-search-static';
 import { loadCommandSearchDynamicItems } from '@/lib/command-search-dynamic';
 
 export { hubRowToCommand };
@@ -17,7 +19,8 @@ function mergeCommandSearchItems(staticItems: CommandSearchItem[], dynamicItems:
 }
 
 async function buildCommandSearchIndex(): Promise<CommandSearchItem[]> {
-  const staticItems = buildCommandSearchStaticCatalog();
+  const catalog = await loadCatalogItems();
+  const staticItems = catalogToCommandItems(catalog);
   const dynamicItems = await loadCommandSearchDynamicItems();
   return mergeCommandSearchItems(staticItems, dynamicItems);
 }
@@ -27,4 +30,5 @@ export const loadCommandSearchIndex = unstable_cache(buildCommandSearchIndex, ['
   tags: ['site-search', 'map-hub-search'],
 });
 
-export { buildCommandSearchStaticCatalog, mergeCommandSearchItems };
+export { buildCommandSearchStaticCatalog } from '@/lib/command-search-static';
+export { mergeCommandSearchItems };

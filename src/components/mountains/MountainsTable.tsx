@@ -1,12 +1,10 @@
 'use client';
 
-import { useMemo, useTransition } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
+import { useFilterUrl } from '@/components/catalog/useFilterUrl';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
-import { SearchBar } from '@/components/ui/SearchBar';
-import { TableToolbar } from '@/components/ui/TableToolbar';
-import { TableFilterSelect } from '@/components/ui/TableFilterSelect';
 import { Tag } from '@/components/hub/Button';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { PeakCheck } from '@/components/peaks/PeakCheck';
@@ -15,7 +13,6 @@ import { NearestStationLink } from '@/components/nearest/NearestStationLink';
 import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
 import type { MountainBrowseRow } from '@/lib/mountains-browse';
 import { loadChallenges } from '@/lib/challenges';
-import { buildMountainsFilterQuery } from '@/lib/mountains-filter-query';
 
 export type MountainTableRow = MountainBrowseRow & {
   hikedBy: number;
@@ -37,36 +34,23 @@ export function MountainsTable({
   rows,
   initialState,
   initialList,
-  query: queryProp,
-  onQueryChange,
   canMark,
   signedIn,
-  view,
 }: {
   rows: MountainTableRow[];
   initialState: string;
   initialList: string;
-  query?: string;
-  onQueryChange?: (value: string) => void;
   canMark: boolean;
   signedIn: boolean;
-  view: 'peaks' | 'map';
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [, startTransition] = useTransition();
-  const query = queryProp ?? '';
-  const state = initialState;
-  const list = initialList;
-
-  const pushFilters = (next: { state?: string; list?: string }) => {
-    const href = `${pathname}${buildMountainsFilterQuery(
-      next.state ?? state,
-      next.list ?? list,
-      view === 'map' ? { view: 'map' } : {},
-    )}`;
-    startTransition(() => router.push(href));
-  };
+  const filterUrl = useFilterUrl({
+    keys: ['q', 'state', 'list'],
+    preserve: ['view'],
+    defaults: { state: initialState, list: initialList },
+  });
+  const query = filterUrl.q;
+  const state = filterUrl.picked.state ?? initialState;
+  const list = filterUrl.picked.list ?? initialList;
 
   const stateOptions = useMemo(() => {
     const found = new Set(rows.map((row) => row.state));
@@ -195,27 +179,34 @@ export function MountainsTable({
 
   return (
     <div className="table-stack">
-      <TableToolbar
+      <UnifiedFilterBar
+        query={query}
+        onQueryChange={filterUrl.setQuery}
+        searchPlaceholder="Mountain or region"
         shown={shown.length}
         total={rows.length}
         countLabel={(shownCount, total) =>
           `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'mountain' : 'mountains'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
         }
-        search={onQueryChange ? <SearchBar value={query} onChange={onQueryChange} placeholder="Mountain or region" /> : undefined}
-      >
-        <TableFilterSelect
-          label="State"
-          value={state}
-          options={stateOptions}
-          onChange={(id) => pushFilters({ state: id })}
-        />
-        <TableFilterSelect
-          label="List"
-          value={list}
-          options={LIST_OPTIONS}
-          onChange={(id) => pushFilters({ list: id })}
-        />
-      </TableToolbar>
+        groups={[
+          {
+            id: 'state',
+            label: 'State',
+            value: state,
+            options: stateOptions,
+            onChange: (id) => filterUrl.setFacet('state', id),
+          },
+          {
+            id: 'list',
+            label: 'List',
+            value: list,
+            options: LIST_OPTIONS,
+            onChange: (id) => filterUrl.setFacet('list', id),
+          },
+        ]}
+        hasActiveFilters={filterUrl.hasActive}
+        onReset={filterUrl.reset}
+      />
       <DataTable
         rows={shown}
         columns={columns}

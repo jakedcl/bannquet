@@ -3,6 +3,7 @@ import {
   boolean,
   customType,
   date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -322,6 +323,35 @@ export const syncExclusions = pgTable(
     createdAt,
   },
   (table) => [primaryKey({ columns: [table.externalSource, table.externalId] })],
+);
+
+/** Static catalog entities for unified search (mountains, stations, places, gauges, menu pages). */
+export const catalogItems = pgTable(
+  'catalog_items',
+  {
+    id: text('id').primaryKey(),
+    slug: text('slug'),
+    kind: text('kind').notNull(),
+    name: text('name').notNull(),
+    region: text('region'),
+    state: text('state'),
+    lat: doublePrecision('lat'),
+    lng: doublePrecision('lng'),
+    elevationFt: integer('elevation_ft'),
+    tags: text('tags').array().notNull().default(sql`ARRAY[]::text[]`),
+    href: text('href').notNull(),
+    mapHref: text('map_href'),
+    sourceId: text('source_id'),
+    where: text('where'),
+    meta: jsonb('meta').$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+    searchText: text('search_text').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('catalog_items_kind_idx').on(table.kind),
+    index('catalog_items_state_idx').on(table.state),
+    index('catalog_items_href_idx').on(table.href),
+  ],
 );
 
 export const summits = pgTable(
