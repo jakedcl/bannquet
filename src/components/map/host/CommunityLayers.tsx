@@ -18,8 +18,7 @@ import {
   type Selection,
 } from '@/lib/maps/map-explore';
 import type { MapFeatureCollection } from '@/lib/posts';
-import { MapPopupCard } from '../MapPopupCard';
-import { bindMapPopupWheelToMap } from '../mount-popup';
+import { bindMapPopupWheelToMap, openMapPopup } from '../mount-popup';
 import { PhotoPopupCard } from '../ExplorePanel';
 import { openUnifiedMapPopupForItem } from '@/lib/maps/map-unified-popup-click';
 import { communityPinPopupModel } from '@/lib/maps/objects/community-popup';
@@ -527,29 +526,19 @@ export function CommunityLayers(props: Props) {
     };
   }, [map, selection]);
 
-  // Selected crew pin opens the shared map popup card (community screen only; unified /map uses one click handler).
+  // Selected crew pin (community screen only; unified /map uses one click handler).
   useEffect(() => {
     if (!map || latest.current.delegatedPopupClicks || selection?.kind !== 'pin') return;
     const item = findItem(latest.current.data, selection);
     if (!item) return;
-    const node = document.createElement('div');
-    const root: Root = createRoot(node);
-    const model = communityPinPopupModel(item);
-    root.render(<MapPopupCard model={model} onClose={() => latest.current.onSelect(null)} />);
-    const popup = new Popup({
-      closeButton: false,
-      closeOnClick: true,
-      maxWidth: 'none',
-      className: 'explore-popup',
-      offset: 10,
-      focusAfterOpen: false,
-    })
-      .setLngLat([item.lng, item.lat])
-      .setDOMContent(node)
-      .addTo(map);
+    const popup = openMapPopup(
+      map,
+      { lng: item.lng, lat: item.lat },
+      communityPinPopupModel(item),
+      { onClose: () => latest.current.onSelect(null) },
+    );
     return () => {
       popup.remove();
-      queueMicrotask(() => root.unmount());
     };
   }, [map, selection]);
 
