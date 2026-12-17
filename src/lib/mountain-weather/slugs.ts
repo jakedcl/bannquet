@@ -50,8 +50,6 @@ export function mountainWeatherPath(
   placeId?: string,
 ): string {
   if (placeId) return placeHref(placeId);
-  const state = `state=${stateCode}`;
-  if (sectionId) return `/places?${state}&region=${encodeURIComponent(sectionId)}`;
-  return `/places?${state}`;
+  return `/peaks?state=${stateCode}`;
 }
 

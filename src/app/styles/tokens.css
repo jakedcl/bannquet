@@ -173,6 +173,10 @@
 
   /* Height of the fixed green top bar. */
   --bar-h: 60px;
+
+  /* Directory pages: hero-to-content gap and panel rhythm (Mountains, fishing, stations). */
+  --directory-gap: 1rem;
+  --directory-gap-lg: 1.5rem;
 }
 
 /* ---- Token utilities ---------------------------------------------- */

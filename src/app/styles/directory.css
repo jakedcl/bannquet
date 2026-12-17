@@ -1,0 +1,25 @@
+/*
+ * Directory and detail page layout: spacing between hero and panels,
+ * shared table shells, status chips in list rows.
+ */
+
+@layer components {
+  .directory-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--directory-gap);
+  }
+
+  .directory-panel {
+    min-width: 0;
+  }
+
+  /* Status and category chips in browse tables (snow, alerts, list tags). */
+  .directory-status {
+    font-size: var(--text-caption);
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+}

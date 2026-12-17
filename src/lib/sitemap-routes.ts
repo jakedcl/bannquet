@@ -41,7 +41,6 @@ export function publicSitemapPaths(): string[] {
     paths.add(type.href);
   }
 
-  paths.add('/places');
 
   paths.add('/sign-in');
   paths.add('/sign-up');

@@ -1,12 +1,12 @@
 import { Suspense } from 'react';
-import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
+import { DirectoryAsyncFallback } from '@/components/hub/DirectoryAsync';
+import { DirectoryPanel } from '@/components/hub/DirectoryPanel';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { CameraStationsPanel } from '@/components/weather/stations/CameraStationsPanel';
 import { RiverStationsPanel } from '@/components/weather/stations/RiverStationsPanel';
 import { TideStationsPanel } from '@/components/weather/stations/TideStationsPanel';
 import { WeatherStationsPanel } from '@/components/weather/stations/WeatherStationsPanel';
 import { AllStationsTable } from '@/components/weather/WaterStationsTable';
-import { Card } from '@/components/hub/Card';
 import { HubPage } from '@/components/hub/Page';
 import { Switcher } from '@/components/hub/Switcher';
 import { ViewOnMapLink } from '@/components/map/ViewOnMapLink';
@@ -51,7 +51,7 @@ export default async function StationsPage({ searchParams }: { searchParams: Pro
           ]}
           className="mb-4"
         />
-        <Suspense fallback={<WeatherLoading label="Stations" />}>
+        <Suspense fallback={<DirectoryAsyncFallback label="Stations" />}>
           <LiveStations view={view} rawKind={rawKind} />
         </Suspense>
       </HubPage>
@@ -92,11 +92,11 @@ async function AllStations() {
   const cameras = cameraStationRows(standaloneCameraDefs(), webcamPagePath);
   const all = [...weather, ...rivers.map(riverToAll), ...tideStationRows().map(tideToAll), ...cameras.map(cameraToAll)];
   return (
-    <Card title={`All stations (${all.length})`}>
+    <DirectoryPanel title={`All stations (${all.length})`}>
       <p className="text-xs text-ink-2">
         Every measuring station on one list, with only what they all have. Pick a kind above for its own columns.
       </p>
       <AllStationsTable rows={all} />
-    </Card>
+    </DirectoryPanel>
   );
 }
