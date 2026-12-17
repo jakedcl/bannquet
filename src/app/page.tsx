@@ -61,7 +61,7 @@ export default async function HomePage() {
 
         <WeatherTicker />
 
-        <RiversNowPanel href="/fishing" />
+        <RiversNowPanel href="/fishing/freshwater" />
 
         {recent.photos.length > 0 ? (
           <Card icon="photo" title="Recent photos" action={<Link href="/photos" className="-my-2 inline-flex min-h-11 items-center no-underline">Gallery ›</Link>}>

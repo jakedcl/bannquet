@@ -24,7 +24,7 @@ describe('statenIslandAreaStations', () => {
   it('builds one-click hub and saltwater links for each station', () => {
     const greatKills = statenIslandAreaStations().find((place) => place.id === '8519436');
     assert.ok(greatKills);
-    assert.equal(fishingHubHref(greatKills), '/fishing?station=great-kills');
+    assert.equal(fishingHubHref(greatKills), '/fishing/saltwater/station/great-kills');
     assert.equal(statenIslandStationBoardHref(greatKills), '/fishing/saltwater/station/great-kills');
   });
 });

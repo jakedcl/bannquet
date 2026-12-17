@@ -333,14 +333,14 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
   if (
     pathname === '/weather/radar'
     || pathname === '/weather/snow'
-    || pathname === '/weather/forecast'
+    || pathname === '/weather/sun-moon'
     || pathname === '/weather/alerts'
   ) {
     const label =
       pathname.endsWith('/radar')
       ? WEATHER_RADAR_LABEL
-      : pathname.endsWith('/forecast')
-        ? 'Forecasts'
+      : pathname.endsWith('/sun-moon')
+        ? 'Sun and moon'
         : pathname.endsWith('/alerts')
           ? 'Alerts'
           : SNOW_AVALANCHE_LABEL;

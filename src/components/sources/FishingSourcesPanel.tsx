@@ -38,8 +38,8 @@ export function FishingSourcesPanel() {
         </ul>
       </Card>
       <p className="text-sm">
-        <Link href="/fishing" className="font-bold underline">
-          Back to Fishing
+        <Link href="/fishing/freshwater" className="font-bold underline">
+          Back to Freshwater
         </Link>
       </p>
     </>

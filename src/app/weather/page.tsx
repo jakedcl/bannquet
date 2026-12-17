@@ -17,6 +17,7 @@ export const dynamic = 'force-dynamic';
 const WEATHER_MENU = [
   { href: MOUNTAINS_INDEX_HREF, title: MOUNTAINS_INDEX_LABEL, subtitle: 'Challenge lists, peak bagging, and every Northeast mountain in one index' },
   { href: '/weather/alerts', title: 'Alerts', subtitle: 'Active warnings, regional bulletins, and avalanche forecasts' },
+  { href: '/weather/sun-moon', title: 'Sun and moon', subtitle: 'Today’s sunrise, sunset, and moon for every mountain forecast place' },
   { href: '/weather/stations', title: 'Stations', subtitle: 'Live readings from summits, mountainsides, towns, rivers, and tides' },
   { href: '/weather/snow', title: 'Snow & avalanche', subtitle: 'Regional snow maps, snow stations, and avalanche center forecasts' },
   { href: '/weather/radar', title: WEATHER_RADAR_LABEL, subtitle: 'Radar, satellite, lightning, and forecast map graphics' },

@@ -2,9 +2,9 @@ import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
 import {
   placeFromCatalog,
   saltwaterConditionsHref,
-  stationQueryParam,
   type SaltwaterPlace,
 } from '@/lib/fishing/tide-stations';
+import { saltwaterSpotHref } from '@/lib/fishing/saltwater-spot-href';
 
 /**
  * The five legacy NOAA CO-OPS tide places from the original Staten Island saltwater
@@ -22,7 +22,7 @@ export function statenIslandAreaStations(): SaltwaterPlace[] {
 }
 
 export function fishingHubHref(place: SaltwaterPlace): string {
-  return `/fishing?station=${stationQueryParam(place)}`;
+  return saltwaterConditionsHref(place);
 }
 
 export function statenIslandStationBoardHref(place: SaltwaterPlace): string {
@@ -30,7 +30,7 @@ export function statenIslandStationBoardHref(place: SaltwaterPlace): string {
 }
 
 export function statenIslandShoreHref(slug: string): string {
-  return `/fishing/saltwater/${slug}`;
+  return saltwaterSpotHref(`shore-${slug}`);
 }
 
 export function statenIslandCoastalTableHref(): string {

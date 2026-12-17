@@ -53,7 +53,7 @@ State-specific `*-waters*.ts` loaders; see each state's test file and `freshwate
 Table-first. See `docs/fishing-data-provenance.md` ("Saltwater revamp") for labels and the 15-mile cutoff.
 
 - **Fishing spots** — client-loaded JSON from `/api/fishing/saltwater-places`. Places you fish from: NJ/CT/RI/ME/MA coastal access, piers and launches, plus the 13 Staten Island shore spots. Filters: state, type, Staten Island area. Columns show the nearest tide station and nearest temp/wind sensor with miles, or a dash past 15 miles. No live values on the landing.
-- **Spot pages** (`/fishing/saltwater/place/[id]`, `/fishing/saltwater/[slug]`) — one component. Predicted tides, Measured water temp and wind (named sensor, miles), Forecast NWS marine, Curated NY regs, and Curated NYS DOH eat-safe only when the spot has a DOH `waterId`. Other states link to official regulations and consumption pages.
+- **Spot pages** (`/fishing/saltwater/place/[id]`; legacy `/fishing/saltwater/[slug]` redirects) — one component. Predicted tides, Measured water temp and wind (named sensor, miles), Forecast NWS marine, Curated NY regs, and Curated NYS DOH eat-safe only when the spot has a DOH `waterId`. Other states link to official regulations and consumption pages.
 - **Tide station pages** (`/fishing/saltwater/station/[id-or-slug]`) — "Tide station: {name}", says whether the station is a prediction point, live sensors, or a live gauge (from NOAA's instrument lists).
 - **All tide stations** — collapsed table of all 702 stations at the bottom of the landing, so none is hidden.
 - Old `?station=` links redirect to the station page.
