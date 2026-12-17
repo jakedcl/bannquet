@@ -59,10 +59,17 @@ export function readFreshwaterTab(value: string | undefined): FreshwaterTab {
   return 'all'
 }
 
-export function freshwaterHref(state: FreshwaterStateFilter, tab: FreshwaterTab): string {
+export type FreshwaterBrowseView = 'spots' | 'gauges' | 'map'
+
+export function freshwaterHref(
+  state: FreshwaterStateFilter,
+  tab: FreshwaterTab,
+  view: FreshwaterBrowseView = 'spots',
+): string {
   const params = new URLSearchParams()
   if (state !== 'all') params.set('state', state)
   if (tab !== 'all') params.set('tab', tab)
+  if (view !== 'spots') params.set('view', view)
   const query = params.toString()
   return query ? `/fishing/freshwater?${query}` : '/fishing/freshwater'
 }

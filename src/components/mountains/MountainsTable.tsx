@@ -50,7 +50,7 @@ export function MountainsTable({
   onQueryChange?: (value: string) => void;
   canMark: boolean;
   signedIn: boolean;
-  view: 'list' | 'map';
+  view: 'peaks' | 'map';
 }) {
   const router = useRouter();
   const pathname = usePathname();
