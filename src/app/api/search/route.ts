@@ -4,6 +4,9 @@ import { SITE_SEARCH_CACHE_CONTROL, sitePageItems } from '@/lib/site-search';
 
 export const revalidate = 3600;
 
+/** Cold index build is static-first; allow headroom for capped dynamic slices on first cache fill. */
+export const maxDuration = 30;
+
 /**
  * GET /api/search           whole command-search index (CDN-cached; loaded when the palette opens).
  * GET /api/search?q=marcy   best matches for one query (server-side scoring).

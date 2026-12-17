@@ -10,7 +10,7 @@ import {
   searchCommandIndex,
   type CommandSearchItem,
 } from './command-search';
-import { hubRowToCommand } from './command-search-index';
+import { hubRowToCommand } from './command-search-static';
 
 const sample: CommandSearchItem[] = [
   {
