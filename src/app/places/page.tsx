@@ -2,26 +2,10 @@ import PageWrapper from '@/components/ui/PageWrapper';
 import { PlacesBrowseShell } from '@/components/weather/PlacesBrowseShell';
 import { parsePlacesFilters, placesViewParam } from '@/components/weather/PlacesPageBody';
 import { loadPlaceBrowseData } from '@/lib/places-browse-data';
-import { isPlaceStateCode } from '@/lib/places-regions';
 
 export const metadata = { title: 'Places', alternates: { canonical: '/places' } };
 
 export const dynamic = 'force-dynamic';
-
-function buildFilterQuery(
-  effectiveState: string,
-  effectiveRegion: string,
-  kind: string,
-  extra: Record<string, string>,
-) {
-  const params = new URLSearchParams();
-  if (effectiveState !== 'all' && isPlaceStateCode(effectiveState)) params.set('state', effectiveState);
-  if (effectiveRegion !== 'all') params.set('region', effectiveRegion);
-  if (kind !== 'all') params.set('kind', kind);
-  for (const [key, value] of Object.entries(extra)) params.set(key, value);
-  const q = params.toString();
-  return q ? `?${q}` : '';
-}
 
 export default async function PlacesPage({
   searchParams,
@@ -52,9 +36,6 @@ export default async function PlacesPage({
     if (!regionIds.has(effectiveRegion)) effectiveRegion = 'all';
   }
 
-  const filterQuery = (extra: Record<string, string>) =>
-    buildFilterQuery(effectiveState, effectiveRegion, kind, extra);
-
   return (
     <PageWrapper>
       <PlacesBrowseShell
@@ -65,7 +46,6 @@ export default async function PlacesPage({
         kind={kind}
         rows={rows}
         states={states}
-        filterQuery={filterQuery}
       />
     </PageWrapper>
   );

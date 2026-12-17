@@ -8,6 +8,7 @@ import { MountainWeatherPlacesMap } from '@/components/mountain-weather/Mountain
 import { PlacesTable } from '@/components/weather/PlacesTable';
 import { placesMapPins } from '@/lib/mountain-weather/places-map-pins';
 import type { PlaceBrowseTableRow } from '@/lib/places-browse-data';
+import { buildPlacesFilterQuery } from '@/lib/places-filter-query';
 import type { StatePlacesDirectory } from '@/lib/weather-hub';
 
 export function PlacesBrowseShell({
@@ -18,7 +19,6 @@ export function PlacesBrowseShell({
   kind,
   rows,
   states,
-  filterQuery,
 }: {
   basePath: string;
   view: 'list' | 'map';
@@ -27,9 +27,9 @@ export function PlacesBrowseShell({
   kind: string;
   rows: PlaceBrowseTableRow[];
   states: StatePlacesDirectory[];
-  filterQuery: (extra: Record<string, string>) => string;
 }) {
   const [query, setQuery] = useState('');
+  const filterQuery = (extra: Record<string, string>) => buildPlacesFilterQuery(state, region, kind, extra);
 
   const heroTools = (
     <div className="flex w-full min-w-0 flex-col items-stretch gap-2 sm:max-w-sm sm:items-end">

@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { mapLegacyRedirects } from "./src/lib/maps/legacy-redirects";
-import { mountainWeatherRedirects } from "./src/lib/mountain-weather/redirects";
 import { securityHeaderRules } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
@@ -30,7 +29,6 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      ...mountainWeatherRedirects(),
       ...mapLegacyRedirects(),
       { source: "/studio", destination: "/admin", permanent: false },
       { source: "/studio/:path*", destination: "/admin", permanent: false },
@@ -54,7 +52,6 @@ const nextConfig: NextConfig = {
       { source: "/notifications", destination: "/community", permanent: false },
       { source: "/notifications/:path*", destination: "/community", permanent: false },
       { source: "/peak-finder/sw.js", destination: "/sw-peak-finder.js", permanent: false },
-      { source: "/fishing/guides", destination: "/fishing/freshwater", permanent: true },
       { source: "/fishing/stocking", destination: "/fishing/freshwater?tab=stocking", permanent: true },
       { source: "/fishing/saltwater/south-beach", destination: "/fishing/saltwater/great-kills", permanent: true },
       { source: "/fishing/saltwater/midland-beach", destination: "/fishing/saltwater/great-kills", permanent: true },
