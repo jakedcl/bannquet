@@ -7,8 +7,8 @@ test('placeHref uses canonical place id', () => {
   assert.equal(placeHref('mount-marcy'), '/places/mount-marcy');
 });
 
-test('mountainWeatherPath points at flat browse URLs', () => {
-  assert.equal(mountainWeatherPath('ny'), '/places?state=ny');
-  assert.equal(mountainWeatherPath('ny', 'adirondack-high-peaks'), '/places?state=ny&region=adirondack-high-peaks');
+test('mountainWeatherPath points at mountains index and place detail', () => {
+  assert.equal(mountainWeatherPath('ny'), '/peaks?state=ny');
+  assert.equal(mountainWeatherPath('ny', 'adirondack-high-peaks'), '/peaks?state=ny');
   assert.equal(mountainWeatherPath('ny', 'adirondack-high-peaks', 'mount-marcy'), '/places/mount-marcy');
 });

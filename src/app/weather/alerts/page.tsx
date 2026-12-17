@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
+import { DirectoryAsyncFallback } from '@/components/hub/DirectoryAsync';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { HubPage } from '@/components/hub/Page';
 import { Card } from '@/components/hub/Card';
@@ -61,11 +61,11 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
           {view !== 'water' ? ', the avalanche centers\u2019 forecasts' : ''}
           . Land and Water each also show alerts that matter to both, such as floods and high wind.
         </p>
-        <Suspense fallback={<WeatherLoading label="Alerts" />}>
+        <Suspense fallback={<DirectoryAsyncFallback label="Alerts" />}>
           <ActiveAlerts view={view} />
         </Suspense>
         {view !== 'water' ? (
-          <Suspense fallback={<WeatherLoading label="Avalanche" />}>
+          <Suspense fallback={<DirectoryAsyncFallback label="Avalanche" />}>
             <AvalancheAlerts />
           </Suspense>
         ) : null}

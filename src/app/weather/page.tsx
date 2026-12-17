@@ -16,7 +16,6 @@ export const dynamic = 'force-dynamic';
 
 const WEATHER_MENU = [
   { href: MOUNTAINS_INDEX_HREF, title: MOUNTAINS_INDEX_LABEL, subtitle: 'Challenge lists, peak bagging, and every Northeast mountain in one index' },
-  { href: '/places', title: 'Places', subtitle: 'Curated mountains, river gauges, and saltwater hubs in one searchable table' },
   { href: '/weather/alerts', title: 'Alerts', subtitle: 'Active warnings, regional bulletins, and avalanche forecasts' },
   { href: '/weather/stations', title: 'Stations', subtitle: 'Live readings from summits, mountainsides, towns, rivers, and tides' },
   { href: '/weather/snow', title: 'Snow & avalanche', subtitle: 'Regional snow maps, snow stations, and avalanche center forecasts' },
@@ -25,7 +24,7 @@ const WEATHER_MENU = [
   { href: WEATHER_INTERACTIVE_MAP_HREF, title: 'Weather map', subtitle: 'Stations, forecasts, snow, and radar layers on the map' },
 ] as const;
 
-/** Conditions hub: water rows first, then mountain browse links (full list at `/places`). */
+/** Conditions hub: water rows first, then mountain browse links (full list at `/peaks`). */
 export default async function MountainWeatherPage({
   searchParams,
 }: {
@@ -38,7 +37,7 @@ export default async function MountainWeatherPage({
   if (view) {
     const raw = Array.isArray(view) ? view[0] : view;
     if (raw === 'map' || raw === 'list') {
-      redirect(raw === 'map' ? '/places?view=map' : '/places');
+      redirect(raw === 'map' ? '/peaks?view=map' : '/peaks');
     }
   }
 

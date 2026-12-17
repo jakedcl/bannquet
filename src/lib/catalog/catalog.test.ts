@@ -24,3 +24,10 @@ test('catalog maps to command search items', () => {
   assert.ok(commands.some((row) => row.category === 'stations'));
   assert.ok(commands.some((row) => row.category === 'pages'));
 });
+
+test('catalog does not duplicate the same mountain href', () => {
+  const items = buildCatalogMemory();
+  const marcy = items.filter((row) => row.href === '/places/mount-marcy');
+  assert.equal(marcy.length, 1);
+  assert.equal(marcy[0]?.kind, 'mountain');
+});

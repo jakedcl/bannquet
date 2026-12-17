@@ -41,7 +41,7 @@ export function HubPage({
         layout={heroLayout}
         innerClassName={WIDTH[width]}
       />
-      <div className={`mx-auto w-full ${WIDTH[width]} space-y-4 px-4 pb-12 pt-4 md:pt-6 ${className}`}>
+      <div className={`mx-auto w-full ${WIDTH[width]} directory-stack px-4 pb-12 pt-4 md:pt-6 md:gap-[var(--directory-gap-lg)] ${className}`}>
         {children}
       </div>
     </>

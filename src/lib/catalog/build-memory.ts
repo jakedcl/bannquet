@@ -7,13 +7,11 @@ import { buildUnifiedPlaceDirectory } from '@/lib/places-directory';
 import { mapOpenHref } from '@/lib/maps/map-hub-search';
 import { WATER_STATIONS_GEOJSON } from '@/lib/maps/generated/water-stations-geojson';
 import { loadWeatherHubSearchItems } from '@/lib/maps/map-hub-weather-index';
-import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { stationDirectory } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { stationKind, stationWhere } from '@/lib/mountain-weather/station-kinds';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
-import { mountainSearchItems } from '@/lib/site-search-index';
 import { sitePageItems } from '@/lib/site-search';
 import type { CatalogItem, CatalogKind, CatalogWhere } from '@/lib/catalog/types';
 
@@ -87,28 +85,6 @@ export function buildCatalogMemory(): CatalogItem[] {
       where: 'land',
       meta: {},
       searchText: haystack(peak.name, peak.slug, peak.note, peak.listId, 'peak'),
-    });
-  }
-
-  for (const place of allMountainPlaces()) {
-    const href = mountainWeatherPath(place.state, place.sectionId, place.id);
-    push(items, {
-      id: `weather_place:${place.id}`,
-      slug: place.id,
-      kind: 'weather_place',
-      name: place.name,
-      region: place.sectionTitle,
-      state: place.state?.toLowerCase() ?? null,
-      lat: place.lat,
-      lng: place.lng,
-      elevationFt: place.elevationFt,
-      tags: [],
-      href,
-      mapHref: mapOpenHref('weather', place.lat, place.lng, `weather_place:${place.id}`),
-      sourceId: place.id,
-      where: 'land',
-      meta: { isBase: place.isBase ?? false },
-      searchText: haystack(place.name, place.id, place.sectionTitle, place.state, 'weather', 'place'),
     });
   }
 
@@ -253,8 +229,8 @@ export function buildCatalogMemory(): CatalogItem[] {
   }
 
   for (const row of buildUnifiedPlaceDirectory()) {
-    const kind: CatalogKind =
-      row.kind === 'mountain' ? 'place' : row.kind === 'freshwater' ? 'freshwater_spot' : 'saltwater_spot';
+    if (row.kind === 'mountain') continue;
+    const kind: CatalogKind = row.kind === 'freshwater' ? 'freshwater_spot' : 'saltwater_spot';
     push(items, {
       id: `place:${row.id}`,
       slug: row.id,
@@ -268,33 +244,12 @@ export function buildCatalogMemory(): CatalogItem[] {
       tags: 'lists' in row && Array.isArray(row.lists) ? row.lists : [],
       href: row.href,
       mapHref: row.lat != null && row.lng != null
-        ? mapOpenHref(row.kind === 'mountain' ? 'weather' : 'fishing', row.lat, row.lng, `place:${row.id}`)
+        ? mapOpenHref('fishing', row.lat, row.lng, `place:${row.id}`)
         : null,
       sourceId: row.id,
-      where: row.kind === 'mountain' ? 'land' : 'water',
+      where: 'water',
       meta: { placeKind: row.kind },
       searchText: haystack(row.name, row.sectionTitle, row.state, row.kind, 'place'),
-    });
-  }
-
-  for (const row of mountainSearchItems()) {
-    push(items, {
-      id: `menu_page:mountain:${row.h}`,
-      slug: null,
-      kind: 'menu_page',
-      name: row.t,
-      region: row.p,
-      state: null,
-      lat: null,
-      lng: null,
-      elevationFt: null,
-      tags: ['mountain'],
-      href: row.h,
-      mapHref: null,
-      sourceId: null,
-      where: null,
-      meta: {},
-      searchText: haystack(row.t, row.p, row.h),
     });
   }
 

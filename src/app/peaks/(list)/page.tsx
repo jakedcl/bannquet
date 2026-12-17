@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { Notice } from '@/components/hub/Notice';
-import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
+import { DirectoryAsyncFallback } from '@/components/hub/DirectoryAsync';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { MountainsBrowseShell } from '@/components/mountains/MountainsBrowseShell';
 import { CameraStationsPanel } from '@/components/weather/stations/CameraStationsPanel';
@@ -49,7 +49,7 @@ export default async function MountainsPage({
 
   const stationsPanel =
     view === 'stations' ? (
-      <Suspense fallback={<WeatherLoading label="Stations" />}>
+      <Suspense fallback={<DirectoryAsyncFallback label="Stations" />}>
         <WeatherStationsPanel />
       </Suspense>
     ) : null;

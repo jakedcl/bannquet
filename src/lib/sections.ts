@@ -40,7 +40,6 @@ export const MOUNTAINS_INDEX_LABEL = 'Mountains';
 
 export const CONDITIONS_DROPDOWN_LINKS: NavLink[] = [
   { href: MOUNTAINS_INDEX_HREF, label: MOUNTAINS_INDEX_LABEL },
-  { href: '/places', label: 'Places' },
   { href: '/fishing/freshwater', label: 'Freshwater' },
   { href: '/fishing/saltwater', label: 'Saltwater' },
   { href: '/weather/alerts', label: 'Alerts' },
@@ -87,7 +86,7 @@ export const COMMUNITY_MENU_LINKS: NavLink[] = [
 /** Interactive Northeast weather layers at `/map/weather`. */
 export const WEATHER_EXPLORE_MAP_LABEL = 'Weather map';
 
-/** State-filter links for the Places browse table (`/places?state=`). */
+/** State-filter links for the Mountains browse table (`/peaks?state=`). */
 export const WEATHER_STATE_LINKS: NavLink[] = REGION_OPTIONS.map((option) => ({
   href: mountainWeatherPath(option.code as MountainStateCode),
   label: option.label,
@@ -204,7 +203,7 @@ export function linkOn(pathname: string, search: string, href: string): boolean 
   if (path === '/members' && pathname.startsWith('/user/')) return true;
   if (path === '/fishing') return pathname === '/fishing';
   if (path === '/fishing/freshwater') return pathname === path || /^\/fishing\/\d+$/.test(pathname);
-  if (path === MOUNTAINS_INDEX_HREF) return pathname === path || /^\/peaks\/[^/]+$/.test(pathname);
+  if (path === MOUNTAINS_INDEX_HREF && !query) return pathname === path || /^\/peaks\/[^/]+$/.test(pathname);
   if (path === '/community' && !query) return pathname === '/community';
   if (path === '/weather' && !query) return pathname === '/weather';
   if (!query) {
@@ -217,7 +216,7 @@ export function linkOn(pathname: string, search: string, href: string): boolean 
   if (pathname !== path) return false;
   const want = new URLSearchParams(query);
   const have = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
-  if ((path === '/weather' || path === '/places') && want.has('state')) {
+  if ((path === '/weather' || path === MOUNTAINS_INDEX_HREF) && want.has('state')) {
     if (have.get('state') !== want.get('state')) return false;
     if (want.has('region') && have.get('region') !== want.get('region')) return false;
     return true;
@@ -369,26 +368,16 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     return { parentHref: '/', crumbs: [{ href: SOURCES_LINK.href, label: SOURCES_LINK.label }] };
   }
 
-  if (pathname === '/places') {
-    return {
-      parentHref: '/weather',
-      crumbs: [
-        { href: '/weather', label: WEATHER_SECTION_LABEL },
-        { href: '/places', label: 'Places' },
-      ],
-    };
-  }
-
   const placeSlug = pathname.match(/^\/places\/([^/]+)$/);
   if (placeSlug) {
     const slug = decodeURIComponent(placeSlug[1]);
     const catalog = findMountainPlaceCatalogEntry(slug);
     if (catalog) {
       return {
-        parentHref: '/places',
+        parentHref: MOUNTAINS_INDEX_HREF,
         crumbs: [
           { href: '/weather', label: WEATHER_SECTION_LABEL },
-          { href: '/places', label: 'Places' },
+          { href: MOUNTAINS_INDEX_HREF, label: MOUNTAINS_INDEX_LABEL },
           { href: pathname, label: leaf ?? catalog.name },
         ],
       };
