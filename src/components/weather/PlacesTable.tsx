@@ -12,8 +12,7 @@ import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { formatPlaceTemp, formatPlaceWind } from '@/lib/mountain-weather/hub-glance';
 import { filterPlaces, sortPlaces, type PlacesSort } from '@/lib/mountain-weather/places-browser';
 import type { PlaceBrowseTableRow } from '@/lib/places-browse-data';
-import { isRegionCode } from '@/lib/regions';
-import { MOUNTAIN_STATES } from '@/lib/mountain-weather/places';
+import { isPlaceStateCode, PLACE_STATE_CODES, PLACE_STATE_LABELS, type PlaceStateCode } from '@/lib/places-regions';
 
 function pushFilters(
   router: ReturnType<typeof useRouter>,
@@ -22,7 +21,7 @@ function pushFilters(
   next: { state: string; region: string; kind: string; view?: string },
 ) {
   const params = new URLSearchParams();
-  if (next.state !== 'all' && isRegionCode(next.state)) params.set('state', next.state);
+  if (next.state !== 'all' && isPlaceStateCode(next.state)) params.set('state', next.state);
   if (next.region !== 'all') params.set('region', next.region);
   if (next.kind !== 'all') params.set('kind', next.kind);
   if (next.view === 'map') params.set('view', 'map');
@@ -42,6 +41,24 @@ const SORTS: { id: PlacesSort; label: string }[] = [
   { id: 'warmest', label: 'Warmest' },
   { id: 'windiest', label: 'Windiest' },
 ];
+
+function rowsForKind(rows: PlaceBrowseTableRow[], kind: string) {
+  if (kind === 'all') return rows;
+  return rows.filter((row) => row.kind === kind);
+}
+
+function stateCodesInRows(rows: PlaceBrowseTableRow[]): PlaceStateCode[] {
+  const present = new Set(rows.map((row) => row.state.toLowerCase()));
+  return PLACE_STATE_CODES.filter((code) => present.has(code));
+}
+
+function regionsInRows(rows: PlaceBrowseTableRow[]): [string, string][] {
+  const ids = new Map<string, string>();
+  for (const row of rows) {
+    if (row.sectionId) ids.set(row.sectionId, row.sectionTitle);
+  }
+  return [...ids.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+}
 
 export function PlacesTable({
   rows,
@@ -64,13 +81,24 @@ export function PlacesTable({
   const region = initialRegion;
   const kind = initialKind;
 
-  const regions = useMemo(() => {
-    const ids = new Map<string, string>();
-    for (const row of rows) {
-      if (row.sectionId) ids.set(row.sectionId, row.sectionTitle);
-    }
-    return [...ids.entries()].sort((a, b) => a[1].localeCompare(b[1]));
-  }, [rows]);
+  const kindScoped = useMemo(() => rowsForKind(rows, kind), [rows, kind]);
+
+  const stateOptions = useMemo(() => {
+    const codes = stateCodesInRows(kindScoped);
+    return [
+      { id: 'all', label: 'All' },
+      ...codes.map((code) => ({ id: code, label: PLACE_STATE_LABELS[code] })),
+    ];
+  }, [kindScoped]);
+
+  const regionScoped = useMemo(() => {
+    let scoped = kindScoped;
+    if (state !== 'all') scoped = scoped.filter((row) => row.state === state);
+    return scoped;
+  }, [kindScoped, state]);
+
+  const regionOptions = useMemo(() => regionsInRows(regionScoped), [regionScoped]);
+  const showRegionRow = state !== 'all' && regionOptions.length > 1;
 
   const shown = useMemo(
     () => sortPlaces(filterPlaces(rows as PlaceBrowseTableRow[], { query, state, region, kind }), sort),
@@ -82,7 +110,7 @@ export function PlacesTable({
   const setState = (id: string) => {
     pushFilters(router, pathname, startTransition, {
       state: id,
-      region: id === 'all' ? region : 'all',
+      region: 'all',
       kind,
       view: searchParams.get('view') === 'map' ? 'map' : undefined,
     });
@@ -98,9 +126,12 @@ export function PlacesTable({
   };
 
   const setKind = (id: string) => {
+    const scoped = rowsForKind(rows, id);
+    const codes = new Set(stateCodesInRows(scoped));
+    const nextState = state !== 'all' && !codes.has(state as PlaceStateCode) ? 'all' : state;
     pushFilters(router, pathname, startTransition, {
-      state,
-      region,
+      state: nextState,
+      region: nextState === 'all' ? 'all' : region,
       kind: id,
       view: searchParams.get('view') === 'map' ? 'map' : undefined,
     });
@@ -142,7 +173,7 @@ export function PlacesTable({
       id: 'region',
       header: 'Region',
       sortValue: (row) => row.sectionTitle,
-      cell: (row) => row.sectionTitle,
+      cell: (row) => row.sectionTitle || '—',
     },
     {
       id: 'elevation',
@@ -179,6 +210,7 @@ export function PlacesTable({
     {
       id: 'tags',
       header: 'Notes',
+      wrap: true,
       sortValue: () => '',
       cell: (row) => (
         <span className="flex flex-wrap gap-1">
@@ -211,21 +243,13 @@ export function PlacesTable({
             { id: 'saltwater', label: 'Saltwater' },
           ]}
         />
-        <FilterPills
-          label="State"
-          value={state}
-          onChange={setState}
-          options={[
-            { id: 'all', label: 'All' },
-            ...MOUNTAIN_STATES.map((s) => ({ id: s.code, label: s.name })),
-          ]}
-        />
-        {regions.length > 1 ? (
+        <FilterPills label="State" value={state} onChange={setState} options={stateOptions} />
+        {showRegionRow ? (
           <FilterPills
             label="Region"
             value={region}
             onChange={setRegion}
-            options={[{ id: 'all', label: 'All' }, ...regions.map(([id, label]) => ({ id, label }))]}
+            options={[{ id: 'all', label: 'All' }, ...regionOptions.map(([id, label]) => ({ id, label }))]}
           />
         ) : null}
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Sort">

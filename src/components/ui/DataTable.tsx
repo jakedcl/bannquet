@@ -18,6 +18,8 @@ export type DataColumn<T> = {
   /** Shown on hover over the header: what the column means and where it differs by source. */
   hint?: string;
   sticky?: boolean;
+  /** Allow wrapped content on narrow screens (default cells use nowrap). */
+  wrap?: boolean;
   sortValue: (row: T) => SortValue;
   cell: (row: T) => ReactNode;
 };
@@ -186,7 +188,7 @@ function Row<T>({
           return (
             <td
               key={column.id}
-              className={`${sticky ? 'data-table-sticky cell-primary' : ''} ${numeric ? 'data-table-num' : ''} ${column.align === 'right' && !numeric ? 'text-right' : ''}`}
+              className={`${sticky ? 'data-table-sticky cell-primary' : ''} ${column.wrap ? 'cell-wrap' : ''} ${numeric ? 'data-table-num' : ''} ${column.align === 'right' && !numeric ? 'text-right' : ''}`}
             >
               {column.cell(row)}
             </td>
