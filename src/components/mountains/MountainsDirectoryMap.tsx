@@ -1,0 +1,200 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { LngLatBounds, type Map as MlMap, type MapLayerMouseEvent } from 'maplibre-gl';
+import { usePathname, useRouter } from 'next/navigation';
+import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
+import { openMapPopup } from '@/components/map/mount-popup';
+import { SearchBar } from '@/components/ui/SearchBar';
+import { TableToolbar } from '@/components/ui/TableToolbar';
+import { TableFilterSelect } from '@/components/ui/TableFilterSelect';
+import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
+import { MAP_CENTER } from '@/lib/maps/map';
+import { syncScenePointsLayer } from '@/lib/maps/map-scene/embed';
+import {
+  mountainBrowseMapPins,
+  mountainBrowseRowPopupModel,
+  mountainsDirectoryGeoJson,
+  MOUNTAIN_MAP_PIN_COLOR,
+} from '@/lib/mountains-directory-map';
+import type { MountainTableRow } from '@/components/mountains/MountainsTable';
+import { buildMountainsFilterQuery } from '@/lib/mountains-filter-query';
+import { loadChallenges } from '@/lib/challenges';
+
+const SOURCE_ID = 'mountains-directory';
+const LAYER_ID = 'mountains-directory-dots';
+
+const CHALLENGES = loadChallenges();
+const LIST_OPTIONS = [
+  { id: 'all', label: 'All lists' },
+  ...CHALLENGES.map((c) => ({ id: c.id, label: c.short })),
+];
+const PEAKS_BY_LIST = new Map(CHALLENGES.map((c) => [c.id, new Set(c.peaks.map((p) => p.slug))]));
+
+function fitToRows(map: MlMap, rows: MountainTableRow[]) {
+  const pins = mountainBrowseMapPins(rows);
+  if (!pins.length) {
+    map.jumpTo({ center: [MAP_CENTER.lng, MAP_CENTER.lat], zoom: 6 });
+    return;
+  }
+  if (pins.length === 1) {
+    const only = pins[0]!;
+    map.jumpTo({ center: [only.lng, only.lat], zoom: 9 });
+    return;
+  }
+  const coords = pins.map((p) => [p.lng, p.lat] as [number, number]);
+  const bounds = coords.reduce((b, c) => b.extend(c), new LngLatBounds(coords[0], coords[0]));
+  map.fitBounds(bounds, { padding: 48, maxZoom: 9, animate: false });
+}
+
+export function MountainsDirectoryMap({
+  rows,
+  initialState,
+  initialList,
+  query,
+  onQueryChange,
+}: {
+  rows: MountainTableRow[];
+  initialState: string;
+  initialList: string;
+  query: string;
+  onQueryChange: (value: string) => void;
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [, startTransition] = useTransition();
+  const state = initialState;
+  const list = initialList;
+
+  const mapRef = useRef<MlMap | null>(null);
+  const popupRef = useRef<ReturnType<typeof openMapPopup> | null>(null);
+  const rowsByIdRef = useRef(new Map<string, MountainTableRow>());
+  const [mapReady, setMapReady] = useState(false);
+  const [mapFailed, setMapFailed] = useState(false);
+
+  const pushFilters = (next: { state?: string; list?: string }) => {
+    const href = `${pathname}${buildMountainsFilterQuery(
+      next.state ?? state,
+      next.list ?? list,
+      { view: 'map' },
+    )}`;
+    startTransition(() => router.push(href));
+  };
+
+  const stateOptions = useMemo(() => {
+    const found = new Set(rows.map((row) => row.state));
+    return [
+      { id: 'all', label: 'All states' },
+      ...['ny', 'nh', 'vt', 'me'].filter((code) => found.has(code)).map((code) => ({ id: code, label: code.toUpperCase() })),
+    ];
+  }, [rows]);
+
+  const shown = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return rows.filter((row) => {
+      if (needle && !row.name.toLowerCase().includes(needle) && !row.sectionTitle?.toLowerCase().includes(needle)) {
+        return false;
+      }
+      if (state !== 'all' && row.state !== state) return false;
+      if (list !== 'all') {
+        const slugs = PEAKS_BY_LIST.get(list);
+        if (!slugs || !row.peakSlugs.some((slug) => slugs.has(slug))) return false;
+      }
+      return true;
+    });
+  }, [rows, query, state, list]);
+
+  const filtered = Boolean(query.trim() || state !== 'all' || list !== 'all');
+
+  useEffect(() => {
+    rowsByIdRef.current = new Map(shown.map((row) => [row.id, row]));
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    syncScenePointsLayer(map, SOURCE_ID, LAYER_ID, mountainsDirectoryGeoJson(shown));
+    fitToRows(map, shown);
+  }, [shown, mapReady]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+
+    const onClick = (event: MapLayerMouseEvent) => {
+      const feature = event.features?.[0];
+      if (!feature?.properties) return;
+      const rowId = String(feature.properties.rowId ?? '');
+      const row = rowsByIdRef.current.get(rowId);
+      if (!row) return;
+      popupRef.current?.remove();
+      popupRef.current = openMapPopup(map, event.lngLat, mountainBrowseRowPopupModel(row));
+    };
+
+    const onEnter = () => {
+      map.getCanvas().style.cursor = 'pointer';
+    };
+    const onLeave = () => {
+      map.getCanvas().style.cursor = '';
+    };
+
+    map.on('click', LAYER_ID, onClick);
+    map.on('mouseenter', LAYER_ID, onEnter);
+    map.on('mouseleave', LAYER_ID, onLeave);
+    return () => {
+      map.off('click', LAYER_ID, onClick);
+      map.off('mouseenter', LAYER_ID, onEnter);
+      map.off('mouseleave', LAYER_ID, onLeave);
+    };
+  }, [mapReady]);
+
+  if (mapFailed) {
+    return <MapUnavailableFallback pins={[]} />;
+  }
+
+  return (
+    <div className="table-stack">
+      <TableToolbar
+        shown={shown.length}
+        total={rows.length}
+        countLabel={(shownCount, total) =>
+          `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'mountain' : 'mountains'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
+        }
+        search={<SearchBar value={query} onChange={onQueryChange} placeholder="Mountain or region" />}
+      >
+        <TableFilterSelect label="State" value={state} options={stateOptions} onChange={(id) => pushFilters({ state: id })} />
+        <TableFilterSelect label="List" value={list} options={LIST_OPTIONS} onChange={(id) => pushFilters({ list: id })} />
+      </TableToolbar>
+
+      <p className="mb-2 text-xs text-ink-2">
+        {filtered ? 'Map shows filtered mountains. ' : ''}
+        Green pins are challenge-list summits and catalog mountains. Tap for links to forecast dashboards and peak check-offs.
+      </p>
+
+      <p className="mb-2 flex items-center gap-2 text-[10px]">
+        <span
+          className="inline-block h-2.5 w-2.5 border border-black/20"
+          style={{ background: MOUNTAIN_MAP_PIN_COLOR }}
+        />
+        Mountains & challenge peaks
+      </p>
+
+      <div className="h-[min(60vh,28rem)] w-full border border-hairline">
+        <EmbeddedMapShell
+          className="h-full w-full"
+          center={MAP_CENTER}
+          zoom={6}
+          onMapLoad={(map) => {
+            mapRef.current = map;
+            map.on('error', (event) => {
+              const msg = event.error?.message ?? String(event.error ?? '');
+              if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
+            });
+            setMapReady(true);
+          }}
+        />
+      </div>
+
+      {shown.length === 0 ? (
+        <p className="text-meta text-ink-2">{rows.length === 0 ? 'No mountains yet.' : 'Nothing matches.'}</p>
+      ) : null}
+    </div>
+  );
+}

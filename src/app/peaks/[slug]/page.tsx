@@ -9,7 +9,10 @@ import { getViewer } from '@/app/sign-in/actions';
 import { allPeaks } from '@/lib/challenges';
 import { pairedPlaceId } from '@/lib/mountains';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
-import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
+import { placeHref } from '@/lib/mountain-weather/slugs';
+import { NearestStationLink } from '@/components/nearest/NearestStationLink';
+import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
+import { pagePreviewHref } from '@/lib/maps/page-preview';
 import { viewerCanContribute } from '@/lib/membership';
 import { listPeakVisitors, type PeakRow } from '@/lib/summits';
 import { isDatabaseConfigured } from '@/db';
@@ -17,7 +20,7 @@ import { loadFailed } from '@/lib/load-error';
 import { HubPage } from '@/components/hub/Page';
 import { PeakFinderLink } from '@/components/peaks/PeakFinderLink';
 import { PeakCrossLinks } from '@/components/cross-links/DerivedNearbyCard';
-import { communityMapHref, derivedNearestWeatherPlace } from '@/lib/pin-derived-near';
+import { derivedNearestWeatherPlace } from '@/lib/pin-derived-near';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
 import { backcountryPreviewPins, marksFromMapData } from '@/lib/maps/page-preview';
 import { loadMapDataNear } from '@/lib/posts';
@@ -64,10 +67,12 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
 
   const pairedId = pairedPlaceId(peak.slug);
   const paired = pairedId ? allMountainPlaces().find((place) => place.id === pairedId) : null;
+  const forecastHref = paired ? placeHref(paired.id) : null;
   const weatherPlace = paired
-    ? { kind: 'place' as const, name: paired.name, href: mountainWeatherPath(paired.state, paired.sectionId, paired.id), distanceM: 0 }
+    ? { kind: 'place' as const, name: paired.name, href: forecastHref!, distanceM: 0 }
     : derivedNearestWeatherPlace(peak.lat, peak.lng);
-  const mapHref = communityMapHref(peak.lng, peak.lat);
+  const mapHref = pagePreviewHref({ mapId: 'backcountry', lat: peak.lat, lng: peak.lng, zoom: 13 }) ?? '/map/backcountry';
+  const nearestStation = nearestCatalogStation('weather', peak.lat, peak.lng);
   let nearMarks = { pins: [] as ReturnType<typeof marksFromMapData>['pins'], lines: [] as ReturnType<typeof marksFromMapData>['lines'] };
   if (ready) {
     try {
@@ -101,6 +106,15 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
 
         <PeakFinderLink subtitle="See this peak and the others around you through your phone camera" />
 
+        {forecastHref ? (
+          <p className="text-sm">
+            <Link href={forecastHref} className="font-bold underline">
+              Open {paired?.name ?? peak.name} forecast dashboard
+            </Link>
+            {' '}— Now, forecast, radar and snow for this mountain.
+          </p>
+        ) : null}
+        <NearestStationLink match={nearestStation} />
         <PeakCrossLinks weatherPlace={weatherPlace} sameMountain={paired != null} mapHref={mapHref} />
 
         <Card title="Who has been here">
