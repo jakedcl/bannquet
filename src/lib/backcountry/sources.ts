@@ -26,8 +26,9 @@ export const USFS_RECREATION_URL =
 export const USFS_INFO_URL = 'https://www.fs.usda.gov/';
 
 export const PAD_US_ATTRIBUTION = 'Public land: USGS PAD-US 4.1';
+/** USGS ArcGIS Online mirror (edits.nationalmap.gov returns HTTP 522 in CI). */
 export const PAD_US_URL =
-  'https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer';
+  'https://services.arcgis.com/v01gqwM5QqNysAAi/arcgis/rest/services/Fee_Managers_PADUS/FeatureServer';
 export const PAD_US_INFO_URL = 'https://www.usgs.gov/programs/gap-analysis-project/science/protected-areas-database-united-states';
 
 export const NH_GRANIT_ATTRIBUTION = 'Trails & facilities: NH GRANIT';

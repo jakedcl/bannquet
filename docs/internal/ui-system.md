@@ -12,7 +12,7 @@ Built in the 2026 UI revamp (plan: `ui-revamp-plan.md`, weather sources: `weathe
 | Animation speeds | `tokens.css` (`--duration-*`, `--ease-soft`); motion rules in `motion.css` |
 | How buttons, chips, tags, panels, fields, switches, hero look | `src/app/styles/components.css` |
 | Top bar and the menu | `src/components/hub/TopBar.tsx` and `HeaderSectionNav` (section dropdowns in the top bar). Menu contents: `MENU_SECTIONS`, `menuAccordionLinks()`, and `headerDropdownLinks()` in `src/lib/sections.ts` (three sections: Conditions, Map, Community). Grouped sections: closed accordion by default; header toggles `aria-expanded` chips (section home first via `*_MENU_LINKS`, then sub-pages). Plain rows stay direct links. There is no brown section sub-nav bar under the header. |
-| Back button and breadcrumbs | `BackBar.tsx`, `.back-bar` in `shell.css`, parents in `pageTrail` (`sections.ts`). Sits directly under the header. |
+| Back button | `HeaderBackButton.tsx` in the green header (left of the logo); parent via `pageTrail` (`sections.ts`). `BackBar.tsx` is unused. |
 | Weather pieces (tiles, hourly strip, danger scale, freshness line) | `src/components/mountain-weather/kit.tsx` |
 
 ## Components (src/components/hub)

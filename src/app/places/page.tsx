@@ -1,8 +1,7 @@
 import PageWrapper from '@/components/ui/PageWrapper';
-import { HubPage } from '@/components/hub/Page';
-import { Switcher } from '@/components/hub/Switcher';
-import { ViewOnMapLink } from '@/components/map/ViewOnMapLink';
-import { PlacesPageBody, placesViewParam, parsePlacesFilters } from '@/components/weather/PlacesPageBody';
+import { PlacesBrowseShell } from '@/components/weather/PlacesBrowseShell';
+import { parsePlacesFilters, placesViewParam } from '@/components/weather/PlacesPageBody';
+import { loadPlaceBrowseData } from '@/lib/places-browse-data';
 
 export const metadata = { title: 'Places', alternates: { canonical: '/places' } };
 
@@ -21,17 +20,32 @@ export default async function PlacesPage({
   const raw = await searchParams;
   const view = placesViewParam(raw.view);
   const { state, region, kind } = parsePlacesFilters(raw);
+  const { rows } = await loadPlaceBrowseData();
+
+  let effectiveState = state;
+  let effectiveRegion = region;
+  const kindScoped = kind === 'all' ? rows : rows.filter((row) => row.kind === kind);
+  if (effectiveState !== 'all' && !kindScoped.some((row) => row.state === effectiveState)) {
+    effectiveState = 'all';
+    effectiveRegion = 'all';
+  }
+  if (effectiveState !== 'all' && effectiveRegion !== 'all') {
+    const regionIds = new Set(
+      kindScoped.filter((row) => row.state === effectiveState && row.sectionId).map((row) => row.sectionId),
+    );
+    if (!regionIds.has(effectiveRegion)) effectiveRegion = 'all';
+  }
+
   return (
     <PageWrapper>
-      <HubPage
-        eyebrow="Explore"
-        title="Places"
-        subtitle="Curated mountains, freshwater river gauges, and saltwater fishing hubs across the Northeast."
-        width="4xl"
-        trailing={<ViewOnMapLink mapId="weather" />}
-      >
-        <PlacesPageBody basePath="/places" view={view} state={state} region={region} kind={kind} />
-      </HubPage>
+      <PlacesBrowseShell
+        basePath="/places"
+        view={view}
+        state={effectiveState}
+        region={effectiveRegion}
+        kind={kind}
+        rows={rows}
+      />
     </PageWrapper>
   );
 }

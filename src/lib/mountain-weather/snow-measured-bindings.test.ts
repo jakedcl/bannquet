@@ -37,7 +37,7 @@ test('base/valley snow stations are not more than 250 ft above catalog place', (
 });
 
 test('summit snow bindings are within 1 mi and 500 ft (or pinned)', () => {
-  const pins = new Set(['KMWN', 'A4090', 'A3672', 'MMNV1']);
+  const pins = new Set(['KMWN', 'A4090', 'MMNV1']);
   for (const [placeId, row] of Object.entries(file.places)) {
     for (const m of row.measured) {
       if (m.kind !== 'summit') continue;

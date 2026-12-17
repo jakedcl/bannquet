@@ -227,14 +227,24 @@ function PhoneSearch() {
   );
 }
 
-/** Header search: an inline box from md up, a button and sheet on phones. */
-export function SiteSearch() {
+/** Site search in the header (deprecated) or hamburger menu. */
+export function SiteSearch({
+  variant = 'header',
+  onNavigate,
+}: {
+  variant?: 'header' | 'menu';
+  onNavigate?: () => void;
+} = {}) {
   const pathname = usePathname();
+  const done = onNavigate ?? (() => {});
+  if (variant === 'menu') {
+    return <SearchCombo key={pathname} variant="sheet" onDone={done} />;
+  }
   return (
     <>
       <div className="hidden md:block">
         {/* Keyed by page so a result you pick leaves a fresh, closed box behind. */}
-        <SearchCombo key={pathname} variant="inline" onDone={() => {}} />
+        <SearchCombo key={pathname} variant="inline" onDone={done} />
       </div>
       <div className="md:hidden">
         <PhoneSearch />

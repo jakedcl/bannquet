@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { mapLegacyRedirects } from "./src/lib/maps/legacy-redirects";
-import { mountainWeatherRedirects } from "./src/lib/mountain-weather/redirects";
 import { securityHeaderRules } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
@@ -30,7 +29,6 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      ...mountainWeatherRedirects(),
       ...mapLegacyRedirects(),
       { source: "/studio", destination: "/admin", permanent: false },
       { source: "/studio/:path*", destination: "/admin", permanent: false },

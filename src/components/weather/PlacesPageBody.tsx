@@ -1,11 +1,10 @@
 import { Suspense } from 'react';
-import { Switcher } from '@/components/hub/Switcher';
 import { PlacesDirectoryMap } from '@/components/weather/PlacesDirectoryMapLazy';
 import { PlacesTable } from '@/components/weather/PlacesTable';
 import { loadPlaceBrowseData } from '@/lib/places-browse-data';
 import { canonicalPlaceRegionFilter, isPlaceStateCode } from '@/lib/places-regions';
 
-/** The Places browse list (or its map view) at `/places`. */
+/** Legacy `/weather/places` body — canonical UI is `PlacesBrowseShell` at `/places`. */
 export async function PlacesPageBody({
   basePath,
   view,
@@ -33,25 +32,8 @@ export async function PlacesPageBody({
     );
     if (!regionIds.has(effectiveRegion)) effectiveRegion = 'all';
   }
-  const filterQuery = (extra: Record<string, string>) => {
-    const params = new URLSearchParams();
-    if (effectiveState !== 'all') params.set('state', effectiveState);
-    if (effectiveRegion !== 'all') params.set('region', effectiveRegion);
-    if (kind !== 'all') params.set('kind', kind);
-    for (const [key, value] of Object.entries(extra)) params.set(key, value);
-    const q = params.toString();
-    return q ? `?${q}` : '';
-  };
   return (
     <>
-      <Switcher
-        label="Places view"
-        value={view}
-        items={[
-          { id: 'list', label: 'List', href: `${basePath}${filterQuery({})}`, icon: 'list' },
-          { id: 'map', label: 'Map', href: `${basePath}${filterQuery({ view: 'map' })}`, icon: 'map' },
-        ]}
-      />
       {view === 'map' ? (
         <Suspense fallback={null}>
           <PlacesDirectoryMap
