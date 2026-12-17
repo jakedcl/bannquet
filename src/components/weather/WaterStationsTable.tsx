@@ -79,6 +79,8 @@ export function RiverStationsTable({ rows }: { rows: RiverStationRow[] }) {
         { id: 'region', label: 'Region', value: (r) => r.region },
         { id: 'state', label: 'State', value: (r) => r.state },
       ]}
+      urlSync
+      urlPreserve={['kind']}
     />
   );
 }
@@ -94,6 +96,8 @@ export function TideStationsTable({ rows }: { rows: TideStationRow[] }) {
       placeholder="Tide station, town or ID"
       searchText={(r) => `${r.name} ${r.stationId} ${r.state}`}
       facets={[{ id: 'state', label: 'State', value: (r) => r.state }]}
+      urlSync
+      urlPreserve={['kind']}
     />
   );
 }
@@ -112,6 +116,8 @@ export function AllStationsTable({ rows }: { rows: AllStationRow[] }) {
         { id: 'where', label: 'Where', value: (r) => r.where },
         { id: 'kind', label: 'Kind', value: (r) => r.kind },
       ]}
+      urlSync
+      urlPreserve={['kind']}
     />
   );
 }
@@ -139,6 +145,8 @@ export function CameraStationsTable({ rows }: { rows: CameraStationRow[] }) {
       placeholder="Camera, mountain or state"
       searchText={(r) => `${r.name} ${r.state} ${r.operator}`}
       facets={[{ id: 'state', label: 'State', value: (r) => r.state }]}
+      urlSync
+      urlPreserve={['kind']}
     />
   );
 }

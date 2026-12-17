@@ -1,3 +1,5 @@
+import { buildCatalogMemory } from '@/lib/catalog/build-memory';
+import { catalogToCommandItems } from '@/lib/catalog/to-command';
 import { allPeaks } from '@/lib/challenges';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
@@ -174,17 +176,5 @@ function staticWeatherItems(): CommandSearchItem[] {
 
 /** Local catalogs only — no network, database, or live USGS/NWS geometry work. */
 export function buildCommandSearchStaticCatalog(): CommandSearchItem[] {
-  const byKey = new Map<string, CommandSearchItem>();
-  const add = (item: CommandSearchItem) => {
-    const key = `${item.category}:${item.href}`;
-    if (!byKey.has(key)) byKey.set(key, item);
-  };
-
-  for (const row of sitePageItems()) add(pageRow(row));
-  for (const row of mountainSearchItems()) add(mountainRow(row));
-  for (const row of staticPeakAndPlaceItems()) add(row);
-  for (const row of staticWaterStationItems()) add(row);
-  for (const row of staticWeatherItems()) add(row);
-
-  return [...byKey.values()];
+  return catalogToCommandItems(buildCatalogMemory());
 }

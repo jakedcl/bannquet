@@ -1,13 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { LngLatBounds, type Map as MlMap, type MapLayerMouseEvent } from 'maplibre-gl';
-import { usePathname, useRouter } from 'next/navigation';
+import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
+import { useFilterUrl } from '@/components/catalog/useFilterUrl';
 import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
 import { openMapPopup } from '@/components/map/mount-popup';
-import { SearchBar } from '@/components/ui/SearchBar';
-import { TableToolbar } from '@/components/ui/TableToolbar';
-import { TableFilterSelect } from '@/components/ui/TableFilterSelect';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
 import { MAP_CENTER } from '@/lib/maps/map';
 import { syncScenePointsLayer } from '@/lib/maps/map-scene/embed';
@@ -18,7 +16,6 @@ import {
   MOUNTAIN_MAP_PIN_COLOR,
 } from '@/lib/mountains-directory-map';
 import type { MountainTableRow } from '@/components/mountains/MountainsTable';
-import { buildMountainsFilterQuery } from '@/lib/mountains-filter-query';
 import { loadChallenges } from '@/lib/challenges';
 
 const SOURCE_ID = 'mountains-directory';
@@ -51,35 +48,25 @@ export function MountainsDirectoryMap({
   rows,
   initialState,
   initialList,
-  query,
-  onQueryChange,
 }: {
   rows: MountainTableRow[];
   initialState: string;
   initialList: string;
-  query: string;
-  onQueryChange: (value: string) => void;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [, startTransition] = useTransition();
-  const state = initialState;
-  const list = initialList;
+  const filterUrl = useFilterUrl({
+    keys: ['q', 'state', 'list'],
+    preserve: ['view'],
+    defaults: { state: initialState, list: initialList },
+  });
+  const query = filterUrl.q;
+  const state = filterUrl.picked.state ?? initialState;
+  const list = filterUrl.picked.list ?? initialList;
 
   const mapRef = useRef<MlMap | null>(null);
   const popupRef = useRef<ReturnType<typeof openMapPopup> | null>(null);
   const rowsByIdRef = useRef(new Map<string, MountainTableRow>());
   const [mapReady, setMapReady] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
-
-  const pushFilters = (next: { state?: string; list?: string }) => {
-    const href = `${pathname}${buildMountainsFilterQuery(
-      next.state ?? state,
-      next.list ?? list,
-      { view: 'map' as const },
-    )}`;
-    startTransition(() => router.push(href));
-  };
 
   const stateOptions = useMemo(() => {
     const found = new Set(rows.map((row) => row.state));
@@ -151,17 +138,34 @@ export function MountainsDirectoryMap({
 
   return (
     <div className="table-stack">
-      <TableToolbar
+      <UnifiedFilterBar
+        query={query}
+        onQueryChange={filterUrl.setQuery}
+        searchPlaceholder="Mountain or region"
         shown={shown.length}
         total={rows.length}
         countLabel={(shownCount, total) =>
           `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'mountain' : 'mountains'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
         }
-        search={<SearchBar value={query} onChange={onQueryChange} placeholder="Mountain or region" />}
-      >
-        <TableFilterSelect label="State" value={state} options={stateOptions} onChange={(id) => pushFilters({ state: id })} />
-        <TableFilterSelect label="List" value={list} options={LIST_OPTIONS} onChange={(id) => pushFilters({ list: id })} />
-      </TableToolbar>
+        groups={[
+          {
+            id: 'state',
+            label: 'State',
+            value: state,
+            options: stateOptions,
+            onChange: (id) => filterUrl.setFacet('state', id),
+          },
+          {
+            id: 'list',
+            label: 'List',
+            value: list,
+            options: LIST_OPTIONS,
+            onChange: (id) => filterUrl.setFacet('list', id),
+          },
+        ]}
+        hasActiveFilters={filterUrl.hasActive}
+        onReset={filterUrl.reset}
+      />
 
       <p className="mb-2 text-xs text-ink-2">
         {filtered ? 'Map shows filtered mountains. ' : ''}

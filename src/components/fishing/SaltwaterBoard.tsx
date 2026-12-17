@@ -4,9 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
-import { FilterPills } from '@/components/ui/FilterPills';
-import { SearchBar } from '@/components/ui/SearchBar';
-import { TableToolbar } from '@/components/ui/TableToolbar';
+import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
 import { hydrateSaltwaterWireRows, saltwaterSearchHaystack } from '@/lib/fishing/saltwater-board-query';
 import type { SaltwaterRow, SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
 
@@ -148,30 +146,33 @@ export function SaltwaterBoard({ state }: { state: SaltwaterStateFilter }) {
       ))}
       {status === 'ready' ? (
         <div className="table-stack">
-          <TableToolbar
+          <UnifiedFilterBar
+            query={query}
+            onQueryChange={setQuery}
+            searchPlaceholder="Spot, town, or detail"
             shown={shown.length}
             total={rows.length}
-            search={
-              <SearchBar value={query} onChange={setQuery} placeholder="Spot, town, or detail" />
-            }
-          >
-            {kinds.length > 1 ? (
-              <FilterPills
-                label="Type"
-                value={kind}
-                options={[{ id: 'all', label: 'All types' }, ...kinds.map((item) => ({ id: item, label: item }))]}
-                onChange={setKind}
-              />
-            ) : null}
-            {hasStatenIsland ? (
-              <FilterPills
-                label="Area"
-                value={area}
-                options={[{ id: 'all', label: 'All areas' }, { id: STATEN_ISLAND, label: STATEN_ISLAND }]}
-                onChange={setArea}
-              />
-            ) : null}
-          </TableToolbar>
+            groups={[
+              ...(kinds.length > 1
+                ? [{
+                    id: 'type',
+                    label: 'Type',
+                    value: kind,
+                    options: [{ id: 'all', label: 'All types' }, ...kinds.map((item) => ({ id: item, label: item }))],
+                    onChange: setKind,
+                  }]
+                : []),
+              ...(hasStatenIsland
+                ? [{
+                    id: 'area',
+                    label: 'Area',
+                    value: area,
+                    options: [{ id: 'all', label: 'All areas' }, { id: STATEN_ISLAND, label: STATEN_ISLAND }],
+                    onChange: setArea,
+                  }]
+                : []),
+            ]}
+          />
           <DataTable
             rows={shown}
             onRowClick={(row) => {

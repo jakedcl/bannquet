@@ -1,19 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
+import { useFilterUrl } from '@/components/catalog/useFilterUrl';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
-import { FilterPills } from '@/components/ui/FilterPills';
-import { SearchBar } from '@/components/ui/SearchBar';
-import { TableToolbar } from '@/components/ui/TableToolbar';
+import type { BrowseFacet } from '@/components/ui/BrowseTable.types';
 
-export type BrowseFacet<T> = {
-  id: string;
-  label: string;
-  value: (row: T) => string | null;
-  labelFor?: (id: string) => string;
-};
+export type { BrowseFacet } from '@/components/ui/BrowseTable.types';
 
-export function BrowseTable<T>({
+function BrowseTableBody<T>({
   rows,
   columns,
   rowKey,
@@ -21,11 +16,13 @@ export function BrowseTable<T>({
   defaultSort,
   placeholder,
   searchText,
-  facets = [],
-  collapsed = false,
-  hideEmptyColumns = false,
+  facets,
+  collapsed,
+  hideEmptyColumns,
   initialPicked,
   onRowClick,
+  urlSync,
+  urlPreserve,
 }: {
   rows: T[];
   columns: DataColumn<T>[];
@@ -34,17 +31,25 @@ export function BrowseTable<T>({
   defaultSort?: { id: string; dir: 'asc' | 'desc' };
   placeholder: string;
   searchText: (row: T) => string;
-  facets?: BrowseFacet<T>[];
-  /** Fold after the preview once search and filters have run on the full list. */
-  collapsed?: boolean;
-  /** Hide a column (other than the sticky first one) when none of the rows shown has a value in it. */
-  hideEmptyColumns?: boolean;
-  /** Filters already chosen when the table opens, by facet id (for a page that is a list pre-filtered, with a link to all of it). */
+  facets: BrowseFacet<T>[];
+  collapsed: boolean;
+  hideEmptyColumns: boolean;
   initialPicked?: Record<string, string>;
   onRowClick?: (row: T) => void;
+  urlSync: boolean;
+  urlPreserve: string[];
 }) {
-  const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState<Record<string, string>>(initialPicked ?? {});
+  const facetIds = useMemo(() => facets.map((facet) => facet.id), [facets]);
+  const filterUrl = useFilterUrl({
+    keys: ['q', ...facetIds],
+    preserve: urlPreserve,
+    defaults: initialPicked,
+  });
+  const [localQuery, setLocalQuery] = useState('');
+  const [localPicked, setLocalPicked] = useState<Record<string, string>>(initialPicked ?? {});
+
+  const query = urlSync ? filterUrl.q : localQuery;
+  const picked = urlSync ? filterUrl.picked : localPicked;
 
   const groups = useMemo(() => facets.flatMap((facet) => {
     const ids = [...new Set(rows.map((row) => facet.value(row)).filter((id): id is string => Boolean(id)))].sort((a, b) => a.localeCompare(b));
@@ -75,28 +80,37 @@ export function BrowseTable<T>({
     [columns, shown, hideEmptyColumns],
   );
 
-  const filtered = query.trim() || Object.values(picked).some((value) => value !== 'all');
+  const filtered = Boolean(query.trim() || Object.values(picked).some((value) => value !== 'all'));
   const emptyMessage = filtered ? 'Nothing matches.' : empty;
 
   return (
     <div className="table-stack">
-      <TableToolbar
+      <UnifiedFilterBar
+        query={query}
+        onQueryChange={urlSync ? filterUrl.setQuery : setLocalQuery}
+        searchPlaceholder={placeholder}
         shown={shown.length}
         total={rows.length}
-        search={
-          <SearchBar value={query} onChange={setQuery} placeholder={placeholder} />
+        groups={groups.map((group) => ({
+          id: group.facet.id,
+          label: group.facet.label,
+          value: picked[group.facet.id] ?? 'all',
+          options: [{ id: 'all', label: 'All' }, ...group.options],
+          onChange: (id) => {
+            if (urlSync) filterUrl.setFacet(group.facet.id, id);
+            else setLocalPicked((current) => ({ ...current, [group.facet.id]: id }));
+          },
+        }))}
+        hasActiveFilters={urlSync ? filterUrl.hasActive : filtered}
+        onReset={
+          urlSync
+            ? filterUrl.reset
+            : () => {
+                setLocalQuery('');
+                setLocalPicked(initialPicked ?? {});
+              }
         }
-      >
-        {groups.map((group) => (
-          <FilterPills
-            key={group.facet.id}
-            label={group.facet.label}
-            value={picked[group.facet.id] ?? 'all'}
-            options={[{ id: 'all', label: 'All' }, ...group.options]}
-            onChange={(id) => setPicked((current) => ({ ...current, [group.facet.id]: id }))}
-          />
-        ))}
-      </TableToolbar>
+      />
       <DataTable
         rows={shown}
         columns={shownColumns}
@@ -107,5 +121,56 @@ export function BrowseTable<T>({
         onRowClick={onRowClick}
       />
     </div>
+  );
+}
+
+export function BrowseTable<T>({
+  rows,
+  columns,
+  rowKey,
+  empty,
+  defaultSort,
+  placeholder,
+  searchText,
+  facets = [],
+  collapsed = false,
+  hideEmptyColumns = false,
+  initialPicked,
+  onRowClick,
+  urlSync = false,
+  urlPreserve = [],
+}: {
+  rows: T[];
+  columns: DataColumn<T>[];
+  rowKey: (row: T) => string;
+  empty: string;
+  defaultSort?: { id: string; dir: 'asc' | 'desc' };
+  placeholder: string;
+  searchText: (row: T) => string;
+  facets?: BrowseFacet<T>[];
+  collapsed?: boolean;
+  hideEmptyColumns?: boolean;
+  initialPicked?: Record<string, string>;
+  onRowClick?: (row: T) => void;
+  urlSync?: boolean;
+  urlPreserve?: string[];
+}) {
+  return (
+    <BrowseTableBody
+      rows={rows}
+      columns={columns}
+      rowKey={rowKey}
+      empty={empty}
+      defaultSort={defaultSort}
+      placeholder={placeholder}
+      searchText={searchText}
+      facets={facets}
+      collapsed={collapsed}
+      hideEmptyColumns={hideEmptyColumns}
+      initialPicked={initialPicked}
+      onRowClick={onRowClick}
+      urlSync={urlSync}
+      urlPreserve={urlPreserve}
+    />
   );
 }

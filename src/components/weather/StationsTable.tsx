@@ -266,6 +266,8 @@ export function StationsTable({ stations, siteCameras = {}, spots = {}, initialK
       ]}
       hideEmptyColumns
       initialPicked={initialKind ? { type: initialKind } : undefined}
+      urlSync
+      urlPreserve={['kind']}
     />
   );
 }
