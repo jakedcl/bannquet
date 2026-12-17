@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { DirectoryAsyncFallback } from '@/components/hub/DirectoryAsync';
-import { DirectoryPanel } from '@/components/hub/DirectoryPanel';
+import { Card } from '@/components/hub/Card';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { CameraStationsPanel } from '@/components/weather/stations/CameraStationsPanel';
 import { RiverStationsPanel } from '@/components/weather/stations/RiverStationsPanel';
@@ -92,11 +92,11 @@ async function AllStations() {
   const cameras = cameraStationRows(standaloneCameraDefs(), webcamPagePath);
   const all = [...weather, ...rivers.map(riverToAll), ...tideStationRows().map(tideToAll), ...cameras.map(cameraToAll)];
   return (
-    <DirectoryPanel title={`All stations (${all.length})`}>
+    <Card title={`All stations (${all.length})`} className="directory-panel">
       <p className="text-xs text-ink-2">
         Every measuring station on one list, with only what they all have. Pick a kind above for its own columns.
       </p>
       <AllStationsTable rows={all} />
-    </DirectoryPanel>
+    </Card>
   );
 }

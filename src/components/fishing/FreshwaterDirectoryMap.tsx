@@ -3,19 +3,32 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LngLatBounds, type Map as MlMap, type MapLayerMouseEvent } from 'maplibre-gl';
 import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
-import { MapDetailDrawer } from '@/components/map/MapDetailDrawer';
+import { EmbeddedMapChrome } from '@/components/map/EmbeddedMapChrome';
 import { useDirectoryMapDetail } from '@/components/map/useDirectoryMapDetail';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
 import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
 import { FRESHWATER_MAP_PIN_COLOR, freshwaterMapPins, freshwaterRowPopupModel, fishingSpotsGeoJson } from '@/lib/fishing/fishing-spots-directory-map';
 import { hydrateWireRows } from '@/lib/fishing/freshwater-page-data';
 import type { FreshwaterRow } from '@/lib/fishing/freshwater-rows';
-import type { FreshwaterStateFilter, FreshwaterTab } from '@/lib/fishing/freshwater-states';
+import {
+  FRESHWATER_STATE_FILTERS,
+  freshwaterHref,
+  type FreshwaterStateFilter,
+  type FreshwaterTab,
+} from '@/lib/fishing/freshwater-states';
+import { useRouter } from 'next/navigation';
 import { MAP_CENTER } from '@/lib/maps/map';
 import { syncScenePointsLayer } from '@/lib/maps/map-scene/embed';
 
 const SOURCE_ID = 'freshwater-directory';
 const LAYER_ID = 'freshwater-directory-dots';
+
+const TAB_OPTIONS = [
+  { id: 'all', label: 'All' },
+  { id: 'rivers', label: 'Rivers' },
+  { id: 'lakes', label: 'Lakes & ponds' },
+  { id: 'stocking', label: 'Stocking' },
+] as const;
 
 function boardUrl(state: FreshwaterStateFilter, tab: FreshwaterTab) {
   const params = new URLSearchParams();
@@ -42,6 +55,7 @@ function fitPins(map: MlMap, pins: ReturnType<typeof freshwaterMapPins>) {
 }
 
 export function FreshwaterDirectoryMap({ state, tab }: { state: FreshwaterStateFilter; tab: FreshwaterTab }) {
+  const router = useRouter();
   const mapRef = useRef<MlMap | null>(null);
   const rowsByIdRef = useRef(new Map<string, FreshwaterRow>());
   const [mapInstance, setMapInstance] = useState<MlMap | null>(null);
@@ -132,36 +146,53 @@ export function FreshwaterDirectoryMap({ state, tab }: { state: FreshwaterStateF
         countLabel={(shownCount, total) =>
           `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'pin' : 'pins'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
         }
+        groups={[
+          {
+            id: 'state',
+            label: 'State',
+            value: state,
+            options: FRESHWATER_STATE_FILTERS.map((item) => ({ id: item.code, label: item.label })),
+            onChange: (id) => router.push(freshwaterHref(id as FreshwaterStateFilter, tab, 'map')),
+          },
+          {
+            id: 'tab',
+            label: 'Water',
+            value: tab,
+            options: TAB_OPTIONS.map((item) => ({ id: item.id, label: item.label })),
+            onChange: (id) => router.push(freshwaterHref(state, id as FreshwaterTab, 'map')),
+          },
+        ]}
       />
-      <p className="mb-2 text-xs text-ink-2">
-        Spots with a known location from the freshwater board. Tap a pin for links; colors follow river, lake and stocking kinds.
-      </p>
-      <p className="mb-2 flex items-center gap-2 text-[10px]">
-        <span className="inline-block h-2.5 w-2.5 border border-black/20" style={{ background: FRESHWATER_MAP_PIN_COLOR }} />
-        Freshwater access & waters
-      </p>
-      <div className="relative h-[min(60vh,28rem)] w-full border border-hairline">
-        <EmbeddedMapShell
-          className="h-full w-full"
-          center={MAP_CENTER}
-          zoom={6}
-          onMapLoad={(map) => {
-            mapRef.current = map;
-            setMapInstance(map);
-            map.on('error', (event) => {
-              const msg = event.error?.message ?? String(event.error ?? '');
-              if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
-            });
-            setMapReady(true);
-          }}
-        />
-        <MapDetailDrawer
-          open={mapDetail.open}
-          phone={mapDetail.phone}
-          payloads={mapDetail.payloads}
-          onClose={mapDetail.close}
-        />
-      </div>
+      <EmbeddedMapChrome
+        detailOpen={mapDetail.open}
+        payloads={mapDetail.payloads}
+        onDetailBack={mapDetail.close}
+        browse={(
+          <div className="space-y-3 px-1 py-2 text-caption text-ink-2">
+            <p>Spots with a known location from the freshwater board. Tap a pin for links.</p>
+            <p className="flex items-center gap-2 text-[10px] text-ink">
+              <span className="inline-block h-2.5 w-2.5 border border-black/20" style={{ background: FRESHWATER_MAP_PIN_COLOR }} />
+              Freshwater access &amp; waters
+            </p>
+          </div>
+        )}
+        map={(
+          <EmbeddedMapShell
+            className="h-full w-full"
+            center={MAP_CENTER}
+            zoom={6}
+            onMapLoad={(map) => {
+              mapRef.current = map;
+              setMapInstance(map);
+              map.on('error', (event) => {
+                const msg = event.error?.message ?? String(event.error ?? '');
+                if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
+              });
+              setMapReady(true);
+            }}
+          />
+        )}
+      />
       {status === 'loading' ? <p className="text-meta text-ink-2">Loading spots for the map…</p> : null}
       {status === 'error' ? <p className="text-sm font-bold">Freshwater spots did not load for the map.</p> : null}
       {status === 'ready' && pins.length === 0 ? (

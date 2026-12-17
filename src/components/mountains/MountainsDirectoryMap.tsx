@@ -5,7 +5,7 @@ import { LngLatBounds, type Map as MlMap, type MapLayerMouseEvent } from 'maplib
 import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
 import { useFilterUrl } from '@/components/catalog/useFilterUrl';
 import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
-import { MapDetailDrawer } from '@/components/map/MapDetailDrawer';
+import { EmbeddedMapChrome } from '@/components/map/EmbeddedMapChrome';
 import { useDirectoryMapDetail } from '@/components/map/useDirectoryMapDetail';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
 import { MAP_CENTER } from '@/lib/maps/map';
@@ -18,6 +18,7 @@ import {
 } from '@/lib/mountains-directory-map';
 import type { MountainTableRow } from '@/components/mountains/MountainsTable';
 import { loadChallenges } from '@/lib/challenges';
+import { MOUNTAIN_TYPE_FILTER_OPTIONS, matchesMountainBrowseType } from '@/lib/mountains-browse-type';
 
 const SOURCE_ID = 'mountains-directory';
 const LAYER_ID = 'mountains-directory-dots';
@@ -49,19 +50,22 @@ export function MountainsDirectoryMap({
   rows,
   initialState,
   initialList,
+  initialType,
 }: {
   rows: MountainTableRow[];
   initialState: string;
   initialList: string;
+  initialType: string;
 }) {
   const filterUrl = useFilterUrl({
-    keys: ['q', 'state', 'list'],
+    keys: ['q', 'state', 'list', 'type'],
     preserve: ['view'],
-    defaults: { state: initialState, list: initialList },
+    defaults: { state: initialState, list: initialList, type: initialType },
   });
   const query = filterUrl.q;
   const state = filterUrl.picked.state ?? initialState;
   const list = filterUrl.picked.list ?? initialList;
+  const type = filterUrl.picked.type ?? initialType;
 
   const mapRef = useRef<MlMap | null>(null);
   const rowsByIdRef = useRef(new Map<string, MountainTableRow>());
@@ -89,11 +93,12 @@ export function MountainsDirectoryMap({
         const slugs = PEAKS_BY_LIST.get(list);
         if (!slugs || !row.peakSlugs.some((slug) => slugs.has(slug))) return false;
       }
+      if (!matchesMountainBrowseType(row, type)) return false;
       return true;
     });
-  }, [rows, query, state, list]);
+  }, [rows, query, state, list, type]);
 
-  const filtered = Boolean(query.trim() || state !== 'all' || list !== 'all');
+  const filtered = Boolean(query.trim() || state !== 'all' || list !== 'all' || type !== 'all');
 
   useEffect(() => {
     rowsByIdRef.current = new Map(shown.map((row) => [row.id, row]));
@@ -167,46 +172,54 @@ export function MountainsDirectoryMap({
             options: LIST_OPTIONS,
             onChange: (id) => filterUrl.setFacet('list', id),
           },
+          {
+            id: 'type',
+            label: 'Type',
+            value: type,
+            options: MOUNTAIN_TYPE_FILTER_OPTIONS,
+            onChange: (id) => filterUrl.setFacet('type', id),
+          },
         ]}
         hasActiveFilters={filterUrl.hasActive}
         onReset={filterUrl.reset}
       />
 
-      <p className="mb-2 text-xs text-ink-2">
-        {filtered ? 'Map shows filtered mountains. ' : ''}
-        Green pins are challenge-list summits and catalog mountains. Tap for links to forecast dashboards and peak check-offs.
-      </p>
-
-      <p className="mb-2 flex items-center gap-2 text-[10px]">
-        <span
-          className="inline-block h-2.5 w-2.5 border border-black/20"
-          style={{ background: MOUNTAIN_MAP_PIN_COLOR }}
-        />
-        Mountains & challenge peaks
-      </p>
-
-      <div className="relative h-[min(60vh,28rem)] w-full border border-hairline">
-        <EmbeddedMapShell
-          className="h-full w-full"
-          center={MAP_CENTER}
-          zoom={6}
-          onMapLoad={(map) => {
-            mapRef.current = map;
-            setMapInstance(map);
-            map.on('error', (event) => {
-              const msg = event.error?.message ?? String(event.error ?? '');
-              if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
-            });
-            setMapReady(true);
-          }}
-        />
-        <MapDetailDrawer
-          open={mapDetail.open}
-          phone={mapDetail.phone}
-          payloads={mapDetail.payloads}
-          onClose={mapDetail.close}
-        />
-      </div>
+      <EmbeddedMapChrome
+        detailOpen={mapDetail.open}
+        payloads={mapDetail.payloads}
+        onDetailBack={mapDetail.close}
+        browse={(
+          <div className="space-y-3 px-1 py-2 text-caption text-ink-2">
+            <p>
+              {filtered ? 'Map shows filtered mountains. ' : null}
+              Tap a pin for forecast dashboards and peak check-offs.
+            </p>
+            <p className="flex items-center gap-2 text-[10px] text-ink">
+              <span
+                className="inline-block h-2.5 w-2.5 border border-black/20"
+                style={{ background: MOUNTAIN_MAP_PIN_COLOR }}
+              />
+              Mountains &amp; challenge peaks
+            </p>
+          </div>
+        )}
+        map={(
+          <EmbeddedMapShell
+            className="h-full w-full"
+            center={MAP_CENTER}
+            zoom={6}
+            onMapLoad={(map) => {
+              mapRef.current = map;
+              setMapInstance(map);
+              map.on('error', (event) => {
+                const msg = event.error?.message ?? String(event.error ?? '');
+                if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
+              });
+              setMapReady(true);
+            }}
+          />
+        )}
+      />
 
       {shown.length === 0 ? (
         <p className="text-meta text-ink-2">{rows.length === 0 ? 'No mountains yet.' : 'Nothing matches.'}</p>

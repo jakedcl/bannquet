@@ -1,13 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { type ReactNode } from 'react';
 import { Card } from '@/components/hub/Card';
-import { chipClass } from '@/components/hub/Button';
 import { HubPage } from '@/components/hub/Page';
 import { ConditionsCategorySwitcher } from '@/components/conditions/ConditionsCategorySwitcher';
 import type { SaltwaterCategoryView } from '@/lib/conditions/category-view';
-import { SALTWATER_STATE_FILTERS, saltwaterHref, type SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
+import { saltwaterHref, type SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
 
 export function SaltwaterBrowseShell({
   view,
@@ -50,18 +48,6 @@ export function SaltwaterBrowseShell({
             the station it comes from and how far away it is. Predicted is a NOAA tide prediction, Measured is a live
             instrument, Forecast is the National Weather Service, Curated is hand-checked with the date.
           </p>
-          <div className="mb-4 flex gap-2 max-md:flex-nowrap max-md:overflow-x-auto md:flex-wrap" role="group" aria-label="State">
-            {SALTWATER_STATE_FILTERS.map((item) => (
-              <Link
-                key={item.code}
-                href={saltwaterHref(item.code, 'spots')}
-                aria-current={item.code === state ? 'page' : undefined}
-                className={chipClass(item.code === state)}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
           {spotsPanel}
         </Card>
       ) : null}

@@ -20,11 +20,11 @@ export const dynamic = 'force-dynamic';
 export default async function MountainsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string | string[]; state?: string | string[]; list?: string | string[] }>;
+  searchParams: Promise<{ view?: string | string[]; state?: string | string[]; list?: string | string[]; type?: string | string[] }>;
 }) {
   const raw = await searchParams;
   const view = parseMountainsCategoryView(raw.view);
-  const { state, list } = parseMountainsFilters(raw);
+  const { state, list, type } = parseMountainsFilters(raw);
 
   const viewer = await getViewer();
   const ready = isDatabaseConfigured();
@@ -63,6 +63,7 @@ export default async function MountainsPage({
         view={view}
         state={state}
         list={list}
+        initialType={type}
         rows={rows}
         canMark={Boolean(!error && viewerCanContribute(viewer))}
         signedIn={Boolean(viewer)}

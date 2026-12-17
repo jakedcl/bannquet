@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
 import { chipClass } from '@/components/hub/Button';
 import {
@@ -7,14 +8,27 @@ import {
   type FreshwaterSortToggle,
 } from '@/lib/fishing/freshwater-filter-ui';
 import type { FreshwaterLayout } from '@/lib/fishing/freshwater-rows';
-import type { FreshwaterTab } from '@/lib/fishing/freshwater-states';
+import {
+  FRESHWATER_STATE_FILTERS,
+  freshwaterHref,
+  type FreshwaterStateFilter,
+  type FreshwaterTab,
+} from '@/lib/fishing/freshwater-states';
 
 const SORT_OPTIONS: { id: FreshwaterSortToggle; label: string }[] = [
   { id: 'name', label: 'Name' },
   { id: 'status', label: 'Status' },
 ];
 
+const TAB_OPTIONS = [
+  { id: 'all', label: 'All' },
+  { id: 'rivers', label: 'Rivers' },
+  { id: 'lakes', label: 'Lakes & ponds' },
+  { id: 'stocking', label: 'Stocking' },
+] as const;
+
 export function FreshwaterFilterBar({
+  state,
   tab,
   layout,
   kinds,
@@ -27,6 +41,7 @@ export function FreshwaterFilterBar({
   resultShown,
   resultTotal,
 }: {
+  state: FreshwaterStateFilter;
   tab: FreshwaterTab;
   layout: FreshwaterLayout;
   kinds: string[];
@@ -39,6 +54,7 @@ export function FreshwaterFilterBar({
   resultShown?: number;
   resultTotal?: number;
 }) {
+  const router = useRouter();
   const showKinds = showWaterTypeKindPills(tab, kinds.length);
   return (
     <UnifiedFilterBar
@@ -52,19 +68,31 @@ export function FreshwaterFilterBar({
         const noun = total === 1 ? 'water matches' : 'waters match';
         return `${total.toLocaleString('en-US')} ${noun}${shown < total ? ` · ${shown.toLocaleString('en-US')} shown` : ''}`;
       }}
-      groups={
-        showKinds
-          ? [
-              {
-                id: 'type',
-                label: 'Type',
-                value: kind,
-                options: [{ id: 'all', label: 'All types' }, ...kinds.map((item) => ({ id: item, label: item }))],
-                onChange: onKindChange,
-              },
-            ]
-          : []
-      }
+      groups={[
+        {
+          id: 'state',
+          label: 'State',
+          value: state,
+          options: FRESHWATER_STATE_FILTERS.map((item) => ({ id: item.code, label: item.label })),
+          onChange: (id) => router.push(freshwaterHref(id as FreshwaterStateFilter, tab, 'spots')),
+        },
+        {
+          id: 'tab',
+          label: 'Water',
+          value: tab,
+          options: TAB_OPTIONS.map((item) => ({ id: item.id, label: item.label })),
+          onChange: (id) => router.push(freshwaterHref(state, id as FreshwaterTab, 'spots')),
+        },
+        ...(showKinds
+          ? [{
+              id: 'type',
+              label: 'Type',
+              value: kind,
+              options: [{ id: 'all', label: 'All types' }, ...kinds.map((item) => ({ id: item, label: item }))],
+              onChange: onKindChange,
+            }]
+          : []),
+      ]}
     >
       {(layout === 'summary' || layout === 'River') ? (
         <div className="filter-pills-row">
