@@ -43,5 +43,7 @@ test('saltwater uses coastal regions, not access types', () => {
 test('region URL params accept legacy mountain section ids', () => {
   assert.equal(canonicalPlaceRegionFilter('adirondack-high-peaks'), 'adirondacks');
   assert.equal(canonicalPlaceRegionFilter('adirondacks'), 'adirondacks');
+  assert.equal(canonicalPlaceRegionFilter('mahoosucs-bigelow'), 'western-maine');
+  assert.equal(canonicalPlaceRegionFilter('western-maine'), 'western-maine');
   assert.equal(canonicalPlaceRegionFilter('shore-access'), null);
 });

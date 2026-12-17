@@ -32,7 +32,7 @@ const SECTION_COUNTIES = {
   'rumney-climbing': ['Grafton'],
   'monadnock-region': ['Cheshire', 'Hillsborough', 'Sullivan'],
   'baxter-state-park': ['Piscataquis', 'Penobscot'],
-  'mahoosucs-bigelow': ['Franklin', 'Oxford'],
+  'western-maine': ['Franklin', 'Oxford'],
   'northern-maine': ['Aroostook', 'Piscataquis', 'Somerset'],
   'acadia': ['Hancock'],
 };

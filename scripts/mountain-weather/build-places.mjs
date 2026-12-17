@@ -28,7 +28,7 @@ const SECTION_SLUGS = {
   'Rumney Climbing': 'rumney-climbing',
   'Monadnock Region': 'monadnock-region',
   'Baxter State Park': 'baxter-state-park',
-  'Mahoosucs & Bigelow': 'mahoosucs-bigelow',
+  'Western Maine': 'western-maine',
   'Northern Maine': 'northern-maine',
   'Acadia': 'acadia',
 };

@@ -89,6 +89,7 @@ const MOUNTAIN_SECTION_CANONICAL: Record<string, { id: string; title: string }> 
   'monadnock-region': { id: 'monadnock', title: 'Monadnock' },
   'baxter-state-park': { id: 'western-maine', title: 'Western Maine' },
   'mahoosucs-bigelow': { id: 'western-maine', title: 'Western Maine' },
+  'western-maine': { id: 'western-maine', title: 'Western Maine' },
   'northern-maine': { id: 'northern-maine', title: 'Northern Maine' },
   acadia: { id: 'acadia', title: 'Acadia' },
 };

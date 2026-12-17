@@ -401,7 +401,7 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
     entries.push(
       { id: 'baxter-rpt', scope: 'section', org: 'Baxter State Park', label: 'Conditions report', href: 'https://baxterstatepark.org/conditions-report/', mode: 'link', states: ['me'], sections: ['baxter-state-park'] },
       { id: 'acadia-cond', scope: 'section', org: 'NPS', label: 'Acadia conditions', href: 'https://www.nps.gov/acad/planyourvisit/conditions.htm', mode: 'link', states: ['me'], sections: ['acadia'] },
-      { id: 'car-baxter', scope: 'section', org: 'NWS Caribou', label: 'Baxter graphics', href: 'https://www.weather.gov/car/baxter', mode: 'link', states: ['me'], sections: ['baxter-state-park', 'mahoosucs-bigelow'] },
+      { id: 'car-baxter', scope: 'section', org: 'NWS Caribou', label: 'Baxter graphics', href: 'https://www.weather.gov/car/baxter', mode: 'link', states: ['me'], sections: ['baxter-state-park', 'western-maine'] },
       { id: 'car-acadia', scope: 'section', org: 'NWS Caribou', label: 'Acadia graphics', href: 'https://www.weather.gov/car/acadia', mode: 'link', states: ['me'], sections: ['acadia'] },
     );
   }
