@@ -111,9 +111,11 @@ export function UnifiedMapSidebarBrowse({
 export function UnifiedMapSidebarDetail({
   payloads,
   onBack,
+  backLabel = 'Back to layers',
 }: {
   payloads: readonly MapDetailPayload[];
   onBack: () => void;
+  backLabel?: string;
 }) {
   return (
     <div className="flex min-h-0 flex-col">
@@ -122,7 +124,7 @@ export function UnifiedMapSidebarDetail({
         onClick={onBack}
         className="mb-2 flex min-h-11 w-full items-center gap-1 rounded-control px-2 text-left text-caption font-bold text-ink hover:bg-surface-cream"
       >
-        <span aria-hidden>←</span> Back to layers
+        <span aria-hidden>←</span> {backLabel}
       </button>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <MapDetailContent payloads={payloads} />

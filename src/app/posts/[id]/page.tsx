@@ -12,7 +12,7 @@ import type { PostAttachment } from '@/lib/post-attachments';
 import { getViewer } from '@/app/sign-in/actions';
 import { LinkedText } from '@/components/ui/LinkedText';
 import { Card } from '@/components/hub/Card';
-import { LargeTitle } from '@/components/hub/SectionHeader';
+import { HubPage } from '@/components/hub/Page';
 import { adminPowerActing, adminPowerLabel } from '@/lib/admin-ui';
 import { canDeleteOwned, canEditOwned, viewerCanContribute } from '@/lib/membership';
 import { getPost } from '@/lib/feed-posts';
@@ -95,20 +95,21 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     ownerId: post.authorId,
   }));
   const authorHref = post.authorHandle ? `/user/${post.authorHandle}` : null;
+  const metaLine = (
+    <>
+      {authorHref ? <Link href={authorHref} className="font-bold underline">{post.authorName}</Link> : post.authorName}
+      {' · '}
+      {formatWhen(post.createdAt)}
+      {post.updatedAt !== post.createdAt ? ` · edited ${formatWhen(post.updatedAt)}` : ''}
+    </>
+  );
   const catalog = canEditPost && isDatabaseConfigured()
     ? await listAttachCatalog().catch(() => [])
     : [];
 
   return (
     <PageWrapper>
-      <div className="mx-auto max-w-3xl space-y-5 px-4 pb-12 pt-6 md:pt-8">
-        <LargeTitle title={post.title} />
-        <p className="text-sm text-ink-2">
-          {authorHref ? <Link href={authorHref} className="font-bold underline">{post.authorName}</Link> : post.authorName}
-          {' · '}
-          {formatWhen(post.createdAt)}
-          {post.updatedAt !== post.createdAt ? ` · edited ${formatWhen(post.updatedAt)}` : ''}
-        </p>
+      <HubPage title={post.title} subtitle={metaLine} width="3xl">
         {!canRead ? (
           <Card>
             <p className="text-sm font-bold"><Link href="/sign-in" className="underline">Sign in</Link> to read this post.</p>
@@ -179,7 +180,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
             ) : null}
           </>
         )}
-      </div>
+      </HubPage>
     </PageWrapper>
   );
 }

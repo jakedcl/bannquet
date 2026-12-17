@@ -1,8 +1,7 @@
 import PageWrapper from '@/components/ui/PageWrapper';
 import { Button } from '@/components/hub/Button';
 import { Card } from '@/components/hub/Card';
-import { PhotoGrid } from '@/components/profile/ProfileLists';
-import { PhotoMemberFilter } from '@/components/photos/PhotoMemberFilter';
+import { PhotosBrowsePanel } from '@/components/photos/PhotosBrowsePanel';
 import { getViewer } from '@/app/sign-in/actions';
 import { isDatabaseConfigured } from '@/db';
 import { cleanHandle, parseCursor, type GalleryPhoto } from '@/lib/gallery';
@@ -42,11 +41,6 @@ export default async function PhotosPage({
     }
   }
   const canAdd = viewerCanContribute(viewer);
-  const query = (extra: Record<string, string>) => {
-    const search = new URLSearchParams({ ...(who ? { who } : {}), ...extra }).toString();
-    return search ? `/photos?${search}` : '/photos';
-  };
-
   return (
     <PageWrapper>
       <HubPage
@@ -59,22 +53,23 @@ export default async function PhotosPage({
           </div>
         }
       >
-        <Card>
-          {error ? <p className="text-sm font-bold">{error}</p> : (
-            <div className="space-y-4">
-              {members.length > 1 ? <PhotoMemberFilter value={who ?? ''} members={members} /> : null}
-              {photos.length === 0 ? <p className="text-sm">No photos yet.</p> : (
-                <PhotoGrid photos={photos} manage={false} profilePath="/photos" wide />
-              )}
-              {before || next ? (
-                <div className="flex flex-wrap gap-2">
-                  {before ? <Button href={query({})}>Newest</Button> : null}
-                  {next ? <Button href={query({ before: next })}>Older photos</Button> : null}
-                </div>
-              ) : null}
-            </div>
-          )}
-        </Card>
+        {error ? (
+          <Card>
+            <p className="text-sm font-bold">{error}</p>
+          </Card>
+        ) : photos.length === 0 ? (
+          <Card>
+            <p className="text-sm">No photos yet.</p>
+          </Card>
+        ) : (
+          <PhotosBrowsePanel
+            photos={photos}
+            members={members}
+            who={who ?? ''}
+            before={params.before ?? null}
+            next={next}
+          />
+        )}
       </HubPage>
     </PageWrapper>
   );

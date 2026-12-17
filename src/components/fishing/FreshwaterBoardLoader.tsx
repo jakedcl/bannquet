@@ -160,6 +160,7 @@ export function FreshwaterBoardLoader({
       {error && rows.length > 0 ? <p className="mb-3 text-sm font-bold">{error}</p> : null}
       <div className="table-stack">
       <FreshwaterFilterBar
+        state={state}
         tab={tab}
         layout={meta.layout}
         kinds={meta.kinds}

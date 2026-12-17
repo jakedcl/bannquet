@@ -5,7 +5,7 @@ import { LngLatBounds, type Map as MlMap, type MapLayerMouseEvent } from 'maplib
 import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
 import { useFilterUrl } from '@/components/catalog/useFilterUrl';
 import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
-import { MapDetailDrawer } from '@/components/map/MapDetailDrawer';
+import { EmbeddedMapChrome } from '@/components/map/EmbeddedMapChrome';
 import { useDirectoryMapDetail } from '@/components/map/useDirectoryMapDetail';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
 import { filterPlaces } from '@/lib/mountain-weather/places-browser';
@@ -219,45 +219,46 @@ export function PlacesDirectoryMap({
         onReset={filterUrl.reset}
       />
 
-      <ul className="mb-2 flex flex-wrap gap-2 text-[10px]">
-        {kindLegend.map((row) => (
-          <li key={row.kind} className="flex items-center gap-1 border border-hairline bg-white px-1.5 py-0.5">
-            <span
-              className="inline-block h-2.5 w-2.5 border border-black/20"
-              style={{ background: PLACE_KIND_PIN_COLORS[row.kind] }}
-            />
-            {row.label}
-          </li>
-        ))}
-      </ul>
-
-      <p className="mb-2 text-xs text-ink-2">
-        {filtered ? 'Map shows filtered places. ' : ''}
-        Tap a pin for conditions and a link to the place page. Same basemap and popup card as the site map.
-      </p>
-
-      <div className="relative h-[min(60vh,28rem)] w-full border border-hairline">
-        <EmbeddedMapShell
-          className="h-full w-full"
-          center={MAP_CENTER}
-          zoom={6}
-          onMapLoad={(map) => {
-            mapRef.current = map;
-            setMapInstance(map);
-            map.on('error', (event) => {
-              const msg = event.error?.message ?? String(event.error ?? '');
-              if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
-            });
-            setMapReady(true);
-          }}
-        />
-        <MapDetailDrawer
-          open={mapDetail.open}
-          phone={mapDetail.phone}
-          payloads={mapDetail.payloads}
-          onClose={mapDetail.close}
-        />
-      </div>
+      <EmbeddedMapChrome
+        detailOpen={mapDetail.open}
+        payloads={mapDetail.payloads}
+        onDetailBack={mapDetail.close}
+        browse={(
+          <div className="space-y-3 px-1 py-2 text-caption text-ink-2">
+            <p>
+              {filtered ? 'Map shows filtered places. ' : null}
+              Tap a pin for conditions and a link to the place page.
+            </p>
+            <ul className="flex flex-wrap gap-2 text-[10px] text-ink">
+              {kindLegend.map((row) => (
+                <li key={row.kind} className="flex items-center gap-1 border border-hairline bg-white px-1.5 py-0.5">
+                  <span
+                    className="inline-block h-2.5 w-2.5 border border-black/20"
+                    style={{ background: PLACE_KIND_PIN_COLORS[row.kind] }}
+                  />
+                  {row.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        map={(
+          <EmbeddedMapShell
+            className="h-full w-full"
+            center={MAP_CENTER}
+            zoom={6}
+            onMapLoad={(map) => {
+              mapRef.current = map;
+              setMapInstance(map);
+              map.on('error', (event) => {
+                const msg = event.error?.message ?? String(event.error ?? '');
+                if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
+              });
+              setMapReady(true);
+            }}
+          />
+        )}
+      />
 
       {shown.length === 0 ? (
         <p className="text-meta text-ink-2">{rows.length === 0 ? 'No places yet.' : 'Nothing matches.'}</p>

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { DataTable, type DataColumn } from '@/components/ui/DataTable';
 import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
 import { hydrateSaltwaterWireRows, saltwaterSearchHaystack } from '@/lib/fishing/saltwater-board-query';
-import type { SaltwaterRow, SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
+import { SALTWATER_STATE_FILTERS, saltwaterHref, type SaltwaterRow, type SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
 
 const DASH = '—';
 const STATEN_ISLAND = 'Staten Island';
@@ -153,6 +153,13 @@ export function SaltwaterBoard({ state }: { state: SaltwaterStateFilter }) {
             shown={shown.length}
             total={rows.length}
             groups={[
+              {
+                id: 'state',
+                label: 'State',
+                value: state,
+                options: SALTWATER_STATE_FILTERS.map((item) => ({ id: item.code, label: item.label })),
+                onChange: (id) => router.push(saltwaterHref(id as SaltwaterStateFilter, 'spots')),
+              },
               ...(kinds.length > 1
                 ? [{
                     id: 'type',

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LngLatBounds, type Map as MlMap, type MapLayerMouseEvent } from 'maplibre-gl';
 import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
-import { MapDetailDrawer } from '@/components/map/MapDetailDrawer';
+import { EmbeddedMapChrome } from '@/components/map/EmbeddedMapChrome';
 import { useDirectoryMapDetail } from '@/components/map/useDirectoryMapDetail';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
 import { UnifiedFilterBar } from '@/components/catalog/UnifiedFilterBar';
@@ -14,7 +14,8 @@ import {
   SALTWATER_MAP_PIN_COLOR,
 } from '@/lib/fishing/fishing-spots-directory-map';
 import { hydrateSaltwaterWireRows } from '@/lib/fishing/saltwater-board-query';
-import type { SaltwaterRow, SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
+import { SALTWATER_STATE_FILTERS, saltwaterHref, type SaltwaterRow, type SaltwaterStateFilter } from '@/lib/fishing/saltwater-rows';
+import { useRouter } from 'next/navigation';
 import { MAP_CENTER } from '@/lib/maps/map';
 import { syncScenePointsLayer } from '@/lib/maps/map-scene/embed';
 
@@ -37,6 +38,7 @@ function fitPins(map: MlMap, pins: ReturnType<typeof saltwaterMapPins>) {
 }
 
 export function SaltwaterDirectoryMap({ state }: { state: SaltwaterStateFilter }) {
+  const router = useRouter();
   const mapRef = useRef<MlMap | null>(null);
   const rowsByIdRef = useRef(new Map<string, SaltwaterRow>());
   const [mapInstance, setMapInstance] = useState<MlMap | null>(null);
@@ -128,34 +130,46 @@ export function SaltwaterDirectoryMap({ state }: { state: SaltwaterStateFilter }
         countLabel={(shownCount, total) =>
           `${shownCount.toLocaleString('en-US')} ${shownCount === 1 ? 'spot' : 'spots'}${total != null && total !== shownCount ? ` of ${total.toLocaleString('en-US')}` : ''}`
         }
+        groups={[
+          {
+            id: 'state',
+            label: 'State',
+            value: state,
+            options: SALTWATER_STATE_FILTERS.map((item) => ({ id: item.code, label: item.label })),
+            onChange: (id) => router.push(saltwaterHref(id as SaltwaterStateFilter, 'map')),
+          },
+        ]}
       />
-      <p className="mb-2 text-xs text-ink-2">Coastal fishing spots from the saltwater board. Tap a pin for its page and nearest tide station.</p>
-      <p className="mb-2 flex items-center gap-2 text-[10px]">
-        <span className="inline-block h-2.5 w-2.5 border border-black/20" style={{ background: SALTWATER_MAP_PIN_COLOR }} />
-        Saltwater access
-      </p>
-      <div className="relative h-[min(60vh,28rem)] w-full border border-hairline">
-        <EmbeddedMapShell
-          className="h-full w-full"
-          center={MAP_CENTER}
-          zoom={6}
-          onMapLoad={(map) => {
-            mapRef.current = map;
-            setMapInstance(map);
-            map.on('error', (event) => {
-              const msg = event.error?.message ?? String(event.error ?? '');
-              if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
-            });
-            setMapReady(true);
-          }}
-        />
-        <MapDetailDrawer
-          open={mapDetail.open}
-          phone={mapDetail.phone}
-          payloads={mapDetail.payloads}
-          onClose={mapDetail.close}
-        />
-      </div>
+      <EmbeddedMapChrome
+        detailOpen={mapDetail.open}
+        payloads={mapDetail.payloads}
+        onDetailBack={mapDetail.close}
+        browse={(
+          <div className="space-y-3 px-1 py-2 text-caption text-ink-2">
+            <p>Coastal fishing spots from the saltwater board. Tap a pin for its page and nearest tide station.</p>
+            <p className="flex items-center gap-2 text-[10px] text-ink">
+              <span className="inline-block h-2.5 w-2.5 border border-black/20" style={{ background: SALTWATER_MAP_PIN_COLOR }} />
+              Saltwater access
+            </p>
+          </div>
+        )}
+        map={(
+          <EmbeddedMapShell
+            className="h-full w-full"
+            center={MAP_CENTER}
+            zoom={6}
+            onMapLoad={(map) => {
+              mapRef.current = map;
+              setMapInstance(map);
+              map.on('error', (event) => {
+                const msg = event.error?.message ?? String(event.error ?? '');
+                if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
+              });
+              setMapReady(true);
+            }}
+          />
+        )}
+      />
       {status === 'loading' ? <p className="text-meta text-ink-2">Loading spots for the map…</p> : null}
       {status === 'error' ? <p className="text-sm font-bold">Saltwater spots did not load for the map.</p> : null}
       {status === 'ready' && pins.length === 0 ? <p className="text-meta text-ink-2">Nothing matches.</p> : null}

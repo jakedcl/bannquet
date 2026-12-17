@@ -14,6 +14,7 @@ export function MountainsBrowseShell(props: {
   view: MountainsCategoryView;
   state: string;
   list: string;
+  initialType: string;
   rows: MountainTableRow[];
   canMark: boolean;
   signedIn: boolean;
@@ -31,6 +32,7 @@ function MountainsBrowseShellInner({
   view,
   state,
   list,
+  initialType,
   rows,
   canMark,
   signedIn,
@@ -40,13 +42,15 @@ function MountainsBrowseShellInner({
   view: MountainsCategoryView;
   state: string;
   list: string;
+  initialType: string;
   rows: MountainTableRow[];
   canMark: boolean;
   signedIn: boolean;
   stationsPanel: ReactNode;
   camerasPanel: ReactNode;
 }) {
-  const filterQuery = (extra: Record<string, string>) => buildMountainsFilterQuery(state, list, extra);
+  const filterQuery = (extra: Record<string, string>) =>
+    buildMountainsFilterQuery(state, list, extra, initialType);
 
   const switcherItems = [
     { id: 'peaks', label: 'Peaks', href: `/peaks${filterQuery({})}`, icon: 'mountain' as const },
@@ -86,13 +90,14 @@ function MountainsBrowseShellInner({
       {view === 'stations' ? stationsPanel : null}
       {view === 'cameras' ? camerasPanel : null}
       {view === 'map' ? (
-        <MountainsDirectoryMap rows={rows} initialState={state} initialList={list} />
+        <MountainsDirectoryMap rows={rows} initialState={state} initialList={list} initialType={initialType} />
       ) : null}
       {view === 'peaks' ? (
         <MountainsTable
           rows={rows}
           initialState={state}
           initialList={list}
+          initialType={initialType}
           canMark={canMark}
           signedIn={signedIn}
         />

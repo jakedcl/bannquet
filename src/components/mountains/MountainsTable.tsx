@@ -13,6 +13,7 @@ import { NearestStationLink } from '@/components/nearest/NearestStationLink';
 import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
 import type { MountainBrowseRow } from '@/lib/mountains-browse';
 import { loadChallenges } from '@/lib/challenges';
+import { MOUNTAIN_TYPE_FILTER_OPTIONS, matchesMountainBrowseType } from '@/lib/mountains-browse-type';
 
 export type MountainTableRow = MountainBrowseRow & {
   hikedBy: number;
@@ -34,23 +35,26 @@ export function MountainsTable({
   rows,
   initialState,
   initialList,
+  initialType,
   canMark,
   signedIn,
 }: {
   rows: MountainTableRow[];
   initialState: string;
   initialList: string;
+  initialType: string;
   canMark: boolean;
   signedIn: boolean;
 }) {
   const filterUrl = useFilterUrl({
-    keys: ['q', 'state', 'list'],
+    keys: ['q', 'state', 'list', 'type'],
     preserve: ['view'],
-    defaults: { state: initialState, list: initialList },
+    defaults: { state: initialState, list: initialList, type: initialType },
   });
   const query = filterUrl.q;
   const state = filterUrl.picked.state ?? initialState;
   const list = filterUrl.picked.list ?? initialList;
+  const type = filterUrl.picked.type ?? initialType;
 
   const stateOptions = useMemo(() => {
     const found = new Set(rows.map((row) => row.state));
@@ -78,9 +82,10 @@ export function MountainsTable({
         const slugs = PEAKS_BY_LIST.get(list);
         if (!slugs || !row.peakSlugs.some((slug) => slugs.has(slug))) return false;
       }
+      if (!matchesMountainBrowseType(row, type)) return false;
       return true;
     });
-  }, [rows, query, state, list]);
+  }, [rows, query, state, list, type]);
 
   const columns: DataColumn<MountainTableRow>[] = [
     {
@@ -175,7 +180,7 @@ export function MountainsTable({
       : []),
   ];
 
-  const filtered = query.trim() || state !== 'all' || list !== 'all';
+  const filtered = query.trim() || state !== 'all' || list !== 'all' || type !== 'all';
 
   return (
     <div className="table-stack">
@@ -202,6 +207,13 @@ export function MountainsTable({
             value: list,
             options: LIST_OPTIONS,
             onChange: (id) => filterUrl.setFacet('list', id),
+          },
+          {
+            id: 'type',
+            label: 'Type',
+            value: type,
+            options: MOUNTAIN_TYPE_FILTER_OPTIONS,
+            onChange: (id) => filterUrl.setFacet('type', id),
           },
         ]}
         hasActiveFilters={filterUrl.hasActive}
