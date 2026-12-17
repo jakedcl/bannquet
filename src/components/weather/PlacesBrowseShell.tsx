@@ -1,15 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { HubPage } from '@/components/hub/Page';
 import { Switcher } from '@/components/hub/Switcher';
 import { SearchBar } from '@/components/ui/SearchBar';
-import { MountainWeatherPlacesMap } from '@/components/mountain-weather/MountainWeatherPlacesMapLazy';
+import { PlacesDirectoryMap } from '@/components/weather/PlacesDirectoryMapLazy';
 import { PlacesTable } from '@/components/weather/PlacesTable';
-import { placesMapPins } from '@/lib/mountain-weather/places-map-pins';
 import type { PlaceBrowseTableRow } from '@/lib/places-browse-data';
 import { buildPlacesFilterQuery } from '@/lib/places-filter-query';
-import type { StatePlacesDirectory } from '@/lib/weather-hub';
 
 export function PlacesBrowseShell({
   basePath,
@@ -18,7 +16,6 @@ export function PlacesBrowseShell({
   region,
   kind,
   rows,
-  states,
 }: {
   basePath: string;
   view: 'list' | 'map';
@@ -26,7 +23,6 @@ export function PlacesBrowseShell({
   region: string;
   kind: string;
   rows: PlaceBrowseTableRow[];
-  states: StatePlacesDirectory[];
 }) {
   const [query, setQuery] = useState('');
   const filterQuery = (extra: Record<string, string>) => buildPlacesFilterQuery(state, region, kind, extra);
@@ -58,7 +54,9 @@ export function PlacesBrowseShell({
       trailing={heroTools}
     >
       {view === 'map' ? (
-        <MountainWeatherPlacesMap pins={placesMapPins(states)} />
+        <Suspense fallback={null}>
+          <PlacesDirectoryMap rows={rows} initialState={state} initialRegion={region} initialKind={kind} />
+        </Suspense>
       ) : (
         <PlacesTable
           rows={rows}

@@ -1,20 +1,22 @@
 'use client';
 
-import '@/lib/maps/maplibre-worker';
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { LngLatBounds, type GeoJSONSource, type Map as MlMap, type Popup } from 'maplibre-gl';
+import { EmbeddedMapShell } from '@/components/map/EmbeddedMapShell';
+import { openMapPopup } from '@/components/map/mount-popup';
 import { MapUnavailableFallback } from '@/components/mountain-weather/MapUnavailableFallback';
-import { canUseWebGl2 } from '@/lib/maps/map-webgl';
-import { LngLatBounds, Map as MlMap, NavigationControl, Popup } from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import { placeMapPinPopupModel } from '@/lib/mountain-weather/place-map-pin-popup';
+import { nwsAlertPopupModel } from '@/lib/mountain-weather/nws-alert-popup';
 import { MAP_CENTER } from '@/lib/maps/map';
-import { loadEmbeddedBasemap } from '@/lib/maps/map-scene/embed';
 import { MAP_PIN_DOT_SIZE_AT_FULL_ZOOM, MAP_PIN_HALO_COLOR } from '@/lib/maps/map-pin-style';
 import { WEATHER_MAP_PIN_COLORS } from '@/lib/maps/objects/weather-map-paint';
 import type { NwsAlertsBundle, PlaceMapPin } from '@/lib/mountain-weather/map-types';
+import { canUseWebGl2 } from '@/lib/maps/map-webgl';
 
-const MapShell = forwardRef<HTMLDivElement>(function MapShell(_, ref) {
-  return <div ref={ref} className="h-[min(60vh,28rem)] w-full border border-hairline" />;
-});
+const ALERTS_SOURCE = 'nws-alerts';
+const ALERTS_FILL = 'nws-alerts-fill';
+const PLACES_SOURCE = 'mw-places';
+const PLACES_LAYER = 'mw-places-point';
 
 type Props = {
   pins: PlaceMapPin[];
@@ -23,147 +25,137 @@ type Props = {
   className?: string;
 };
 
+function syncAlerts(map: MlMap, alertMap: NwsAlertsBundle | null | undefined) {
+  if (map.getLayer(ALERTS_FILL)) map.removeLayer(ALERTS_FILL);
+  if (map.getLayer('nws-alerts-line')) map.removeLayer('nws-alerts-line');
+  if (map.getSource(ALERTS_SOURCE)) map.removeSource(ALERTS_SOURCE);
+  if (!alertMap?.mapGeoJson.features.length) return;
+  map.addSource(ALERTS_SOURCE, { type: 'geojson', data: alertMap.mapGeoJson });
+  map.addLayer({
+    id: ALERTS_FILL,
+    type: 'fill',
+    source: ALERTS_SOURCE,
+    paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.35 },
+  });
+  map.addLayer({
+    id: 'nws-alerts-line',
+    type: 'line',
+    source: ALERTS_SOURCE,
+    paint: { 'line-color': ['get', 'color'], 'line-width': 2 },
+  });
+}
+
+function syncPlaces(map: MlMap, pins: PlaceMapPin[]) {
+  const placesGeo: GeoJSON.FeatureCollection = {
+    type: 'FeatureCollection',
+    features: pins.map((pin) => ({
+      type: 'Feature',
+      properties: { ...pin, placeId: pin.placeId },
+      geometry: { type: 'Point', coordinates: [pin.lng, pin.lat] },
+    })),
+  };
+  const source = map.getSource(PLACES_SOURCE) as GeoJSONSource | undefined;
+  if (source) {
+    source.setData(placesGeo);
+    return;
+  }
+  map.addSource(PLACES_SOURCE, { type: 'geojson', data: placesGeo });
+  map.addLayer({
+    id: PLACES_LAYER,
+    type: 'circle',
+    source: PLACES_SOURCE,
+    paint: {
+      'circle-color': WEATHER_MAP_PIN_COLORS['weather-place'],
+      'circle-radius': MAP_PIN_DOT_SIZE_AT_FULL_ZOOM,
+      'circle-stroke-width': 1.25,
+      'circle-stroke-color': MAP_PIN_HALO_COLOR,
+    },
+  });
+}
+
+function fitView(map: MlMap, pins: PlaceMapPin[], focus: Props['focus']) {
+  if (focus) {
+    map.jumpTo({ center: [focus.lng, focus.lat], zoom: focus.zoom ?? 9 });
+    return;
+  }
+  if (!pins.length) return;
+  if (pins.length === 1) {
+    const p = pins[0]!;
+    map.jumpTo({ center: [p.lng, p.lat], zoom: 8 });
+    return;
+  }
+  const coords = pins.map((p) => [p.lng, p.lat] as [number, number]);
+  const bounds = coords.reduce((b, c) => b.extend(c), new LngLatBounds(coords[0], coords[0]));
+  map.fitBounds(bounds, { padding: 32, maxZoom: 8, animate: false });
+}
+
 export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: Props) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
-  const [mapFailed, setMapFailed] = useState(false);
+  const placePopupRef = useRef<Popup | null>(null);
+  const alertPopupRef = useRef<Popup | null>(null);
+  const pinsRef = useRef(pins);
+  const alertRef = useRef(alertMap);
+  const focusRef = useRef(focus);
+  const handlersBoundRef = useRef(false);
+  const [mapFailed, setMapFailed] = useState(!canUseWebGl2());
 
   useEffect(() => {
-    if (!canUseWebGl2()) {
-      queueMicrotask(() => setMapFailed(true));
-      return;
-    }
-    if (!containerRef.current || mapRef.current || mapFailed) return;
-    let map: MlMap;
-    try {
-      map = new MlMap({
-      container: containerRef.current,
-      style: { version: 8, sources: {}, layers: [] },
-      center: [MAP_CENTER.lng, MAP_CENTER.lat],
-      zoom: 6,
-      attributionControl: false,
-      });
-    } catch {
-      queueMicrotask(() => setMapFailed(true));
-      return;
-    }
-    map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
-    mapRef.current = map;
-    map.on('error', (event) => {
-      const msg = event.error?.message ?? String(event.error ?? '');
-      if (/webgl|gpu|context/i.test(msg)) setMapFailed(true);
+    pinsRef.current = pins;
+    alertRef.current = alertMap;
+    focusRef.current = focus;
+    const map = mapRef.current;
+    if (!map) return;
+    syncAlerts(map, alertMap);
+    syncPlaces(map, pins);
+    fitView(map, pins, focus);
+  }, [pins, alertMap, focus]);
+
+  const bindHandlers = useCallback((map: MlMap) => {
+    if (handlersBoundRef.current) return;
+    handlersBoundRef.current = true;
+
+    map.on('click', ALERTS_FILL, (event) => {
+      const feature = event.features?.[0];
+      if (!feature) return;
+      const props = feature.properties as { event?: string; validLabel?: string; headline?: string };
+      alertPopupRef.current?.remove();
+      alertPopupRef.current = openMapPopup(map, event.lngLat, nwsAlertPopupModel(props));
+    });
+    map.on('mouseenter', ALERTS_FILL, () => {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', ALERTS_FILL, () => {
+      map.getCanvas().style.cursor = '';
     });
 
-    void loadEmbeddedBasemap(map, 'topo').then(() => {
-      if (!mapRef.current) return;
-      if (alertMap?.mapGeoJson.features.length) {
-        map.addSource('nws-alerts', { type: 'geojson', data: alertMap.mapGeoJson });
-        map.addLayer({
-          id: 'nws-alerts-fill',
-          type: 'fill',
-          source: 'nws-alerts',
-          paint: {
-            'fill-color': ['get', 'color'],
-            'fill-opacity': 0.35,
-          },
-        });
-        map.addLayer({
-          id: 'nws-alerts-line',
-          type: 'line',
-          source: 'nws-alerts',
-          paint: {
-            'line-color': ['get', 'color'],
-            'line-width': 2,
-          },
-        });
-        map.on('click', 'nws-alerts-fill', (event) => {
-          const feature = event.features?.[0];
-          if (!feature) return;
-          const props = feature.properties as { event?: string; validLabel?: string; headline?: string };
-          new Popup()
-            .setLngLat(event.lngLat)
-            .setHTML(
-              `<div class="text-sm"><strong>${props.event ?? 'Alert'}</strong><br/>${props.headline ?? ''}<br/><span class="text-xs">${props.validLabel ?? ''}</span></div>`,
-            )
-            .addTo(map);
-        });
-        map.on('mouseenter', 'nws-alerts-fill', () => {
-          map.getCanvas().style.cursor = 'pointer';
-        });
-        map.on('mouseleave', 'nws-alerts-fill', () => {
-          map.getCanvas().style.cursor = '';
-        });
-      }
-
-      const placesGeo: GeoJSON.FeatureCollection = {
-        type: 'FeatureCollection',
-        features: pins.map((pin) => ({
-          type: 'Feature',
-          properties: {
-            placeId: pin.placeId,
-            title: pin.title,
-            href: pin.href,
-            phrase: pin.phrase,
-            alert: pin.alert,
-            high: pin.high,
-            low: pin.low,
-            wind: pin.wind,
-          },
-          geometry: { type: 'Point', coordinates: [pin.lng, pin.lat] },
-        })),
-      };
-      map.addSource('mw-places', { type: 'geojson', data: placesGeo });
-      map.addLayer({
-        id: 'mw-places-point',
-        type: 'circle',
-        source: 'mw-places',
-        paint: {
-          'circle-color': WEATHER_MAP_PIN_COLORS['weather-place'],
-          'circle-radius': MAP_PIN_DOT_SIZE_AT_FULL_ZOOM,
-          'circle-stroke-width': 1.25,
-          'circle-stroke-color': MAP_PIN_HALO_COLOR,
-        },
-      });
-
-      map.on('click', 'mw-places-point', (event) => {
-        const feature = event.features?.[0];
-        if (!feature) return;
-        const props = feature.properties as PlaceMapPin & { placeId: string };
-        const [lng, lat] = (feature.geometry as GeoJSON.Point).coordinates;
-        const lines = [
-          props.phrase,
-          props.high != null && props.low != null ? `High ${props.high}° · Low ${props.low}°` : null,
-          props.wind ? `Wind ${props.wind}` : null,
-          props.alert ? `Alert: ${props.alert}` : null,
-        ].filter(Boolean);
-        new Popup()
-          .setLngLat([lng, lat])
-          .setHTML(
-            `<div class="text-sm"><a class="font-bold underline" href="${props.href}">${props.title}</a><p class="mt-1">${lines.join('<br/>')}</p></div>`,
-          )
-          .addTo(map);
-      });
-      map.on('mouseenter', 'mw-places-point', () => {
-        map.getCanvas().style.cursor = 'pointer';
-      });
-      map.on('mouseleave', 'mw-places-point', () => {
-        map.getCanvas().style.cursor = '';
-      });
-
-      if (focus) {
-        map.jumpTo({ center: [focus.lng, focus.lat], zoom: focus.zoom ?? 9 });
-      } else if (pins.length) {
-        const coords = pins.map((p) => [p.lng, p.lat] as [number, number]);
-        const bounds = coords.reduce((b, c) => b.extend(c), new LngLatBounds(coords[0], coords[0]));
-        map.fitBounds(bounds, { padding: 32, maxZoom: 8, animate: false });
-      }
+    map.on('click', PLACES_LAYER, (event) => {
+      const feature = event.features?.[0];
+      if (!feature) return;
+      const props = feature.properties as PlaceMapPin & { placeId: string };
+      placePopupRef.current?.remove();
+      placePopupRef.current = openMapPopup(map, event.lngLat, placeMapPinPopupModel(props));
     });
+    map.on('mouseenter', PLACES_LAYER, () => {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', PLACES_LAYER, () => {
+      map.getCanvas().style.cursor = '';
+    });
+  }, []);
 
-    return () => {
-      map.remove();
-      mapRef.current = null;
-    };
-  }, [pins, alertMap, focus, mapFailed]);
+  const onStyleReady = useCallback(
+    (map: MlMap) => {
+      mapRef.current = map;
+      if (!handlersBoundRef.current) {
+        bindHandlers(map);
+        handlersBoundRef.current = true;
+      }
+      syncAlerts(map, alertRef.current);
+      syncPlaces(map, pinsRef.current);
+      fitView(map, pinsRef.current, focusRef.current);
+    },
+    [bindHandlers],
+  );
 
   if (mapFailed) {
     return <MapUnavailableFallback pins={pins} className={className} />;
@@ -173,7 +165,7 @@ export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: P
     <div className={className}>
       <p className="mb-2 text-xs text-ink-2">
         {alertMap ? 'Shaded areas are active NWS alerts. ' : ''}
-        Tap a pin for {alertMap ? 'its forecast' : 'current conditions'}. Map: OpenFreeMap (OpenStreetMap).
+        Tap a pin for {alertMap ? 'its forecast' : 'current conditions'}.
       </p>
       {alertMap?.legend.length ? (
         <ul className="mb-2 flex flex-wrap gap-2 text-[10px]">
@@ -185,7 +177,16 @@ export function MountainWeatherPlacesMap({ pins, alertMap, focus, className }: P
           ))}
         </ul>
       ) : null}
-      <MapShell ref={containerRef} />
+      <div className="h-[min(60vh,28rem)] w-full border border-hairline">
+        <EmbeddedMapShell
+          className="h-full w-full"
+          center={MAP_CENTER}
+          zoom={6}
+          onStyleReady={onStyleReady}
+          onFailed={() => setMapFailed(true)}
+          failedFallback={null}
+        />
+      </div>
     </div>
   );
 }

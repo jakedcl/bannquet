@@ -11,28 +11,15 @@ import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { formatPlaceTemp, formatPlaceWind } from '@/lib/mountain-weather/hub-glance';
 import { filterPlaces, sortPlaces, type PlacesSort } from '@/lib/mountain-weather/places-browser';
 import type { PlaceBrowseTableRow } from '@/lib/places-browse-data';
-import { isPlaceStateCode, PLACE_STATE_CODES, PLACE_STATE_LABELS, type PlaceStateCode } from '@/lib/places-regions';
-
-function pushFilters(
-  router: ReturnType<typeof useRouter>,
-  pathname: string,
-  startTransition: (fn: () => void) => void,
-  next: { state: string; region: string; kind: string; view?: string },
-) {
-  const params = new URLSearchParams();
-  if (next.state !== 'all' && isPlaceStateCode(next.state)) params.set('state', next.state);
-  if (next.region !== 'all') params.set('region', next.region);
-  if (next.kind !== 'all') params.set('kind', next.kind);
-  if (next.view === 'map') params.set('view', 'map');
-  const q = params.toString();
-  startTransition(() => router.push(q ? `${pathname}?${q}` : pathname));
-}
-
-const KIND_LABELS: Record<string, string> = {
-  mountain: 'Mountain',
-  freshwater: 'Freshwater',
-  saltwater: 'Saltwater',
-};
+import type { PlaceStateCode } from '@/lib/places-regions';
+import {
+  PLACES_KIND_LABELS,
+  placeStateFilterOptions,
+  pushPlacesFilters,
+  regionsInRows,
+  rowsForKind,
+  stateCodesInRows,
+} from '@/components/weather/places-filter-helpers';
 
 const SORTS: { id: PlacesSort; label: string }[] = [
   { id: 'elevation', label: 'Elevation' },
@@ -40,24 +27,6 @@ const SORTS: { id: PlacesSort; label: string }[] = [
   { id: 'warmest', label: 'Warmest' },
   { id: 'windiest', label: 'Windiest' },
 ];
-
-function rowsForKind(rows: PlaceBrowseTableRow[], kind: string) {
-  if (kind === 'all') return rows;
-  return rows.filter((row) => row.kind === kind);
-}
-
-function stateCodesInRows(rows: PlaceBrowseTableRow[]): PlaceStateCode[] {
-  const present = new Set(rows.map((row) => row.state.toLowerCase()));
-  return PLACE_STATE_CODES.filter((code) => present.has(code));
-}
-
-function regionsInRows(rows: PlaceBrowseTableRow[]): [string, string][] {
-  const ids = new Map<string, string>();
-  for (const row of rows) {
-    if (row.sectionId) ids.set(row.sectionId, row.sectionTitle);
-  }
-  return [...ids.entries()].sort((a, b) => a[1].localeCompare(b[1]));
-}
 
 export function PlacesTable({
   rows,
@@ -88,13 +57,7 @@ export function PlacesTable({
 
   const kindScoped = useMemo(() => rowsForKind(rows, kind), [rows, kind]);
 
-  const stateOptions = useMemo(() => {
-    const codes = stateCodesInRows(kindScoped);
-    return [
-      { id: 'all', label: 'All states' },
-      ...codes.map((code) => ({ id: code, label: PLACE_STATE_LABELS[code] })),
-    ];
-  }, [kindScoped]);
+  const stateOptions = useMemo(() => placeStateFilterOptions(kindScoped), [kindScoped]);
 
   const regionScoped = useMemo(() => {
     let scoped = kindScoped;
@@ -113,7 +76,7 @@ export function PlacesTable({
   const filtered = Boolean(query.trim() || state !== 'all' || region !== 'all' || kind !== 'all');
 
   const setState = (id: string) => {
-    pushFilters(router, pathname, startTransition, {
+    pushPlacesFilters(router, pathname, startTransition, {
       state: id,
       region: 'all',
       kind,
@@ -122,7 +85,7 @@ export function PlacesTable({
   };
 
   const setRegion = (id: string) => {
-    pushFilters(router, pathname, startTransition, {
+    pushPlacesFilters(router, pathname, startTransition, {
       state,
       region: id,
       kind,
@@ -134,7 +97,7 @@ export function PlacesTable({
     const scoped = rowsForKind(rows, id);
     const codes = new Set(stateCodesInRows(scoped));
     const nextState = state !== 'all' && !codes.has(state as PlaceStateCode) ? 'all' : state;
-    pushFilters(router, pathname, startTransition, {
+    pushPlacesFilters(router, pathname, startTransition, {
       state: nextState,
       region: nextState === 'all' ? 'all' : region,
       kind: id,
@@ -166,7 +129,7 @@ export function PlacesTable({
       id: 'kind',
       header: 'Kind',
       sortValue: (row) => row.kind,
-      cell: (row) => KIND_LABELS[row.kind] ?? row.kind,
+      cell: (row) => PLACES_KIND_LABELS[row.kind] ?? row.kind,
     },
     {
       id: 'state',

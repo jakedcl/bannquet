@@ -20,7 +20,7 @@ export default async function PlacesPage({
   const raw = await searchParams;
   const view = placesViewParam(raw.view);
   const { state, region, kind } = parsePlacesFilters(raw);
-  const { states, rows } = await loadPlaceBrowseData();
+  const { rows } = await loadPlaceBrowseData();
 
   let effectiveState = state;
   let effectiveRegion = region;
@@ -45,7 +45,6 @@ export default async function PlacesPage({
         region={effectiveRegion}
         kind={kind}
         rows={rows}
-        states={states}
       />
     </PageWrapper>
   );

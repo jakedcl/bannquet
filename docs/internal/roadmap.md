@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-17 (finish-line PR 1: header back control, search in menu, `/places` hero toolbar, legacy route cleanup, PAD-US mirror, Cadillac `A3672` unbound).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-17 (finish-line PR 1: header back control, search in menu, `/places` hero toolbar, legacy route cleanup, PAD-US mirror, Cadillac `A3672` unbound; merged with main’s shared `EmbeddedMapShell` on `/places?view=map`). Prior: top nav **Conditions**; flat `/places` browse list; route consolidation to `/places`, `/weather/snow#avalanche`, and `/weather/alerts#bulletins`.
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).

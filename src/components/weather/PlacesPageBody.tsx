@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
-import { MountainWeatherPlacesMap } from '@/components/mountain-weather/MountainWeatherPlacesMapLazy';
+import { PlacesDirectoryMap } from '@/components/weather/PlacesDirectoryMapLazy';
 import { PlacesTable } from '@/components/weather/PlacesTable';
-import { placesMapPins } from '@/lib/mountain-weather/places-map-pins';
 import { loadPlaceBrowseData } from '@/lib/places-browse-data';
 import { canonicalPlaceRegionFilter, isPlaceStateCode } from '@/lib/places-regions';
 
@@ -19,7 +18,7 @@ export async function PlacesPageBody({
   region: string;
   kind: string;
 }) {
-  const { states, rows } = await loadPlaceBrowseData();
+  const { rows } = await loadPlaceBrowseData();
   let effectiveState = state;
   let effectiveRegion = region;
   const kindScoped = kind === 'all' ? rows : rows.filter((row) => row.kind === kind);
@@ -36,7 +35,14 @@ export async function PlacesPageBody({
   return (
     <>
       {view === 'map' ? (
-        <MountainWeatherPlacesMap pins={placesMapPins(states)} />
+        <Suspense fallback={null}>
+          <PlacesDirectoryMap
+            rows={rows}
+            initialState={effectiveState}
+            initialRegion={effectiveRegion}
+            initialKind={kind}
+          />
+        </Suspense>
       ) : (
         <Suspense fallback={null}>
           <PlacesTable rows={rows} initialState={effectiveState} initialRegion={effectiveRegion} initialKind={kind} />
