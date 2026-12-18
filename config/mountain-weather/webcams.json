@@ -1066,7 +1066,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/hunter1.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-hunter-midstation": {
       "name": "Hunter Mountain — Midstation",
@@ -1085,7 +1087,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/huntermidstation.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-hunter-hunter-east": {
       "name": "Hunter Mountain — Hunter East",
@@ -1104,7 +1108,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/hunternorthside.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-hunter-summit": {
       "name": "Hunter Mountain — Summit",
@@ -1123,7 +1129,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live7.brownrice.com/cam-images/huntersummit.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-holiday-mountain-camera-1": {
       "name": "Holiday Mountain — Camera 1",
@@ -1278,7 +1286,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live4.brownrice.com/cam-images/stowevillage2.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-stowe-snow-stake": {
       "name": "Stowe Mountain Resort — Snow stake",
@@ -1316,7 +1326,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://streamer8.brownrice.com/cam-images/stowevillage.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-stowe-gondola": {
       "name": "Stowe Mountain Resort — Gondola",
@@ -1335,7 +1347,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://streamer8.brownrice.com/cam-images/stowemidwaybasestation.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-stratton-summit": {
       "name": "Stratton Mountain Resort — Summit",
@@ -1466,7 +1480,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/mountsnowsnowstake.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-mount-snow-summit": {
       "name": "Mount Snow — Summit",
@@ -1483,7 +1499,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/mountsnowsummit.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-mount-snow-carinthia": {
       "name": "Mount Snow — Carinthia",
@@ -1500,7 +1518,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/mountsnowcarinthia.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-mount-snow-main-base-area": {
       "name": "Mount Snow — Main base area",
@@ -1517,7 +1537,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/mountsnowbase.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-okemo-summit": {
       "name": "Okemo Mountain Resort — Summit",
@@ -1536,7 +1558,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live6.brownrice.com/cam-images/okemosummit.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-okemo-snow-stake": {
       "name": "Okemo Mountain Resort — Snow stake",
@@ -1555,7 +1579,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live9.brownrice.com/cam-images/okemosnowstake.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-okemo-sugar-house": {
       "name": "Okemo Mountain Resort — Sugar House",
@@ -1574,7 +1600,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live9.brownrice.com/cam-images/okemosugarhouse.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-okemo-roundhouse": {
       "name": "Okemo Mountain Resort — Roundhouse",
@@ -1593,7 +1621,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live9.brownrice.com/cam-images/okemoroundhouse.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-bolton-vista-peak": {
       "name": "Bolton Valley Resort — Vista Peak",
@@ -1833,7 +1863,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live5.brownrice.com/cam-images/attitash3.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-attitash-bear-peak-base": {
       "name": "Attitash Mountain Resort — Bear Peak base",
@@ -1850,7 +1882,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://streamer6.brownrice.com/cam-images/attitash1.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-attitash-snow-stake": {
       "name": "Attitash Mountain Resort — Snow stake",
@@ -1867,7 +1901,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://streamer6.brownrice.com/cam-images/attitash4.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-gunstock-summit-toward-lake-winnipesaukee": {
       "name": "Gunstock Mountain Resort — Summit toward Lake Winnipesaukee",
@@ -2499,18 +2535,16 @@
     "ne-webcam-seven-springs-north-face-summit": {
       "name": "Seven Springs Mountain Resort — North Face Summit",
       "operator": "Seven Springs Mountain Resort",
-      "terms": "ask-first",
-      "presentation": "embed-iframe",
+      "terms": "link-only",
+      "presentation": "link",
       "viewUrl": "https://www.7springs.com/the-mountain/mountain-conditions/mountain-cams.aspx",
-      "embedUrl": "https://player.brownrice.com/embed/sevenspringstahoe",
       "kind": "measured",
       "state": "PA",
-      "about": "North Face Summit camera published by Seven Springs Mountain Resort. Camera availability and image time depend on the operator.",
+      "about": "North Face Summit camera published by Seven Springs Mountain Resort. Camera availability and image time depend on the operator. The published player failed to initialize on the Bannquet preview; use the original camera page.",
       "placeIds": [],
       "stationIds": [],
       "dynamic": false,
       "catalogOnly": true,
-      "onDemand": true,
       "elevationFt": null
     },
     "ne-webcam-seven-springs-north-face-base": {
@@ -2584,52 +2618,46 @@
     "ne-webcam-bear-creek-base": {
       "name": "Bear Creek Mountain Resort — Base",
       "operator": "Bear Creek Mountain Resort",
-      "terms": "ask-first",
-      "presentation": "embed-iframe",
+      "terms": "link-only",
+      "presentation": "link",
       "viewUrl": "https://www.bcmountainresort.com/activities/ski-snowboarding/mountain-webcam/",
-      "embedUrl": "https://live1.brownrice.com/embed/bearbase",
       "kind": "measured",
       "state": "PA",
-      "about": "Base camera published by Bear Creek Mountain Resort. Camera availability and image time depend on the operator.",
+      "about": "Base camera published by Bear Creek Mountain Resort. Camera availability and image time depend on the operator. The published player failed to initialize on the Bannquet preview; use the original camera page.",
       "placeIds": [],
       "stationIds": [],
       "dynamic": false,
       "catalogOnly": true,
-      "onDemand": true,
       "elevationFt": null
     },
     "ne-webcam-bear-creek-snowsports": {
       "name": "Bear Creek Mountain Resort — Snowsports",
       "operator": "Bear Creek Mountain Resort",
-      "terms": "ask-first",
-      "presentation": "embed-iframe",
+      "terms": "link-only",
+      "presentation": "link",
       "viewUrl": "https://www.bcmountainresort.com/activities/ski-snowboarding/mountain-webcam/",
-      "embedUrl": "https://live1.brownrice.com/embed/bearsnowsports",
       "kind": "measured",
       "state": "PA",
-      "about": "Snowsports camera published by Bear Creek Mountain Resort. Camera availability and image time depend on the operator.",
+      "about": "Snowsports camera published by Bear Creek Mountain Resort. Camera availability and image time depend on the operator. The published player failed to initialize on the Bannquet preview; use the original camera page.",
       "placeIds": [],
       "stationIds": [],
       "dynamic": false,
       "catalogOnly": true,
-      "onDemand": true,
       "elevationFt": null
     },
     "ne-webcam-bear-creek-timberline": {
       "name": "Bear Creek Mountain Resort — Timberline",
       "operator": "Bear Creek Mountain Resort",
-      "terms": "ask-first",
-      "presentation": "embed-iframe",
+      "terms": "link-only",
+      "presentation": "link",
       "viewUrl": "https://www.bcmountainresort.com/activities/ski-snowboarding/mountain-webcam/",
-      "embedUrl": "https://live1.brownrice.com/embed/beartimberline",
       "kind": "measured",
       "state": "PA",
-      "about": "Timberline camera published by Bear Creek Mountain Resort. Camera availability and image time depend on the operator.",
+      "about": "Timberline camera published by Bear Creek Mountain Resort. Camera availability and image time depend on the operator. The published player failed to initialize on the Bannquet preview; use the original camera page.",
       "placeIds": [],
       "stationIds": [],
       "dynamic": false,
       "catalogOnly": true,
-      "onDemand": true,
       "elevationFt": null
     },
     "ne-webcam-roundtop-mountain-view": {
@@ -3089,20 +3117,19 @@
       "name": "New England Outdoor Center — Dark sky camera",
       "operator": "New England Outdoor Center",
       "terms": "ask-first",
-      "presentation": "embed-image",
+      "presentation": "embed-iframe",
       "viewUrl": "https://neoc.com/webcams/",
-      "embedUrl": "https://neoc.com/wp-content/webcam3/starcamsmall.jpg",
+      "embedUrl": "https://www.youtube.com/embed/lzHbycN2CmY",
       "kind": "measured",
       "state": "ME",
-      "about": "Dark sky camera camera published by New England Outdoor Center. Camera availability and image time depend on the operator.",
+      "about": "Dark sky and aurora camera published by New England Outdoor Center. The operator’s still image was unavailable; this is its published video player. Availability depends on the operator.",
       "placeIds": [
         "millinocket"
       ],
       "stationIds": [],
       "dynamic": false,
       "catalogOnly": false,
-      "onDemand": false,
-      "stillUrl": "https://neoc.com/wp-content/webcam3/starcamsmall.jpg",
+      "onDemand": true,
       "elevationFt": null
     },
     "ne-webcam-camel-s-hump-camel-s-hump": {
@@ -3450,6 +3477,21 @@
       "stationIds": [],
       "dynamic": false,
       "catalogOnly": true
+    },
+    "ne-webcam-mountain-creek-upper-horizon": {
+      "name": "Mountain Creek — Upper Horizon (Vernon Peak)",
+      "operator": "Mountain Creek",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://mountaincreek.com/skiing-riding/mountain-report/live-cam/",
+      "kind": "measured",
+      "state": "NJ",
+      "about": "The operator identifies this view as Upper Horizon on Vernon Peak. The camera page does not expose a verified embeddable feed.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null
     }
   }
 }

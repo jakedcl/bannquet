@@ -82,3 +82,13 @@ from `webcam-source-links.json` (73 links, not counted as physical cameras).
 Provider examples: Brownrice's published iframe pattern
 (https://support.brownrice.com/content/6/225/en/what-is-the-embed-code-for-my-webcam.html);
 IPCamLive's documented snapshot option (https://web.ipcamlive.com/faqs).
+
+
+### Browser verification (2026-12-18, follow-up)
+
+- PR #321 is merged. On its actual Vercel preview, Attitash Base and Blue Mountain Camera 1 played video with nonzero dimensions and advancing playback. The Brownrice players for Hunter (4), Stowe (4), Mount Snow (4), Okemo (4) and Attitash (3) initialized in a browser. Player initialization is not proof of continuous live playback.
+- Captured 18 stable Brownrice `cam-images/*.jpg` poster URLs directly from those rendered players; excluded Stowe's archived snow-stake timelapse poster and the Blue Mountain branded player placeholders. 17 of the 18 URLs also loaded directly as images; Hunter Summit did not verify (its player-supplied poster remains a candidate with a fallback). They are previews, not timestamped observations.
+- 14 of 15 imported direct stills loaded: all eight Old Forge feeds, McCauley PTZ, both Ragged feeds, Camel's Hump, Katahdin and Sugarloaf Quad. NEOC's night-sky image failed on Bannquet and the operator page; replaced it with the operator's published YouTube iframe. Its direct top-level YouTube test returned error 153 (missing embed referrer), so actual third-party playback remains unverified. The operator page remains available.
+- All three Bear Creek player embeds triggered provider alerts and failed Video.js initialization on the preview; the base player also failed on the production origin. Seven Springs North Face Summit showed a provider alert on preview. Downgraded these four to source links. Other Seven Springs players remain candidates, not confirmed streams.
+- Mountain Creek's operator names a specific Upper Horizon/Vernon Peak camera, so it now has an individual NJ link record in addition to the directory link. No verified raw player or camera coordinates were exposed.
+- Next: validate new poster URLs in the deployed catalog, test remaining player families and exact camera locations. Do not assume that every stream sharing a provider works.

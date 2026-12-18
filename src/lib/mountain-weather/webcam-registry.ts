@@ -14,7 +14,7 @@ export type WebcamDef = {
   presentation: WebcamPresentation;
   viewUrl: string;
   embedUrl: string | null;
-  /** Public latest-still URL when one is published (YouTube maxres or IPCamLive snapshot). */
+  /** Public operator/player preview URL when one is published (freshness not inferred). */
   stillUrl: string | null;
   /** Relay that publishes the still (operator remains the source). */
   stillCredit: string | null;

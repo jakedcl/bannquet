@@ -55,7 +55,7 @@ function StillBlock({ webcam, media }: { webcam: WebcamDef; media: SourceResult<
 /** Embeds a webcam when presentation is not link-only; otherwise null. */
 export function WebcamEmbedContent({ webcam, media, selected = false }: { webcam: WebcamDef; media: WebcamEmbedMedia; selected?: boolean }) {
   if (webcam.presentation === 'embed-iframe' && webcam.embedUrl) {
-    if (webcam.onDemand && !selected) return <OnDemandWebcamPlayer name={webcam.name} url={webcam.embedUrl} />;
+    if (webcam.onDemand && !selected) return <OnDemandWebcamPlayer name={webcam.name} url={webcam.embedUrl} stillUrl={webcam.stillUrl} />;
     return (
       <iframe
         title={webcam.name}

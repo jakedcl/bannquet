@@ -51,3 +51,23 @@ test('supplemental source links are unique HTTPS directories covering all reques
     assert.ok(sourceLinks.sources.some((source) => source.state === state), state);
   }
 });
+
+test('follow-up retains failed player source links and uses only published Brownrice still URLs', () => {
+  const additions = webcams().filter((cam) => cam.id.startsWith('ne-webcam-'));
+  const posters = additions.filter((cam) => cam.stillCredit === 'Brownrice Internet');
+  assert.equal(posters.length, 18);
+  for (const cam of posters) {
+    assert.equal(cam.presentation, 'embed-iframe');
+    assert.match(cam.stillUrl ?? '', /^https:\/\/[a-z0-9]+\.brownrice\.com\/cam-images\/[^/]+\.jpg$/);
+  }
+  for (const id of ['bear-creek-base', 'bear-creek-snowsports', 'bear-creek-timberline', 'seven-springs-north-face-summit']) {
+    const cam = additions.find((cam) => cam.id === 'ne-webcam-' + id);
+    assert.equal(cam?.presentation, 'link');
+    assert.equal(cam?.embedUrl, null);
+    assert.match(cam?.viewUrl ?? '', /^https:\/\//);
+  }
+  const darkSky = additions.find((cam) => cam.id === 'ne-webcam-neoc-dark-sky-camera');
+  assert.equal(darkSky?.presentation, 'embed-iframe');
+  assert.equal(darkSky?.stillUrl, null);
+  assert.ok(additions.some((cam) => cam.state === 'NJ' && cam.presentation === 'link'));
+});
