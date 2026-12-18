@@ -50,3 +50,35 @@ Run `npm run report:place-webcams` for explicit / dynamic / final per place. Run
 - Live tab: `PlaceWebcamsSection` in `src/components/mountain-weather/PlaceWebcamsSection.tsx`
 - Embeds: `WebcamEmbedContent` in `src/components/weather/WebcamEmbedContent.tsx`
 - URL check: `npm run check:webcam-urls`
+## Northeast expansion (2026-12-18)
+
+The catalog now includes a first batch of individual public camera endpoints
+from the Northeast research: 111 operator-published web players, 15 direct
+images, and 18 individual external links. The original 55 records are unchanged
+(including Sugarbush; compare the deployed/other branch before adding more).
+The Cameras table also lists additional operator pages and camera directories
+from `webcam-source-links.json` (73 links, not counted as physical cameras).
+
+- New video players are click-to-load on multi-camera place pages and load on the selected camera detail page. The original source link is always
+  available; no restreaming or server-side video capture.
+- Direct source images have lazy thumbnails and manual refresh on the camera
+  page. An image loading does not establish when it was taken.
+- The new feeds were found on public camera pages, not verified to play on the
+  Bannquet domain. Current upstream availability, seasonal schedule and image
+  freshness remain unknown unless the operator supplies them.
+- `catalogOnly: true` identifies individual cameras deliberately listed outside
+  the curated place/station catalog. They have no invented locations. A camera
+  with a known related place can have an explicit place link without a physical
+  pin. The eight NorthernChateau camera positions and elevations were taken
+  from the individual operator pages; these retain map pins without requiring
+  a nearby curated mountain.
+- Multi-camera pages are directory links, not fake cameras. Do not duplicate
+  syndications across operators (in particular Moosehead/Split Rock and MWO).
+- Next: test players on the preview origin, verify static image freshness and
+  coordinates, inspect the remaining directory sources, then add more individual
+  cameras and provider snapshots. Do not generate presumed live YouTube
+  thumbnails or snapshot URLs without confirming they work.
+
+Provider examples: Brownrice's published iframe pattern
+(https://support.brownrice.com/content/6/225/en/what-is-the-embed-code-for-my-webcam.html);
+IPCamLive's documented snapshot option (https://web.ipcamlive.com/faqs).

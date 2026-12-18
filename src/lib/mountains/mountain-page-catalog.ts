@@ -1,4 +1,4 @@
-import { allPeaks, loadChallenges } from '@/lib/challenges';
+import { allPeaks } from '@/lib/challenges';
 import { buildMountains, pairedPlaceId, type Mountain } from '@/lib/mountains';
 import type { MountainWfo } from '@/lib/mountain-weather/nws-office';
 import {

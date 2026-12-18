@@ -21,3 +21,13 @@ test('challengePeakHref always targets /places', () => {
     assert.ok(challengePeakHref(peak.slug).startsWith('/places/'));
   }
 });
+
+test('every challenge peak resolves to the unified mountain page catalog', () => {
+  const peaks = allPeaks();
+  assert.equal(peaks.length, 148);
+  for (const peak of peaks) {
+    const page = resolveMountainPageCatalog(peak.slug);
+    assert.ok(page, `missing catalog for ${peak.slug}`);
+    assert.ok(resolveMountainPageCatalog(challengePeakHref(peak.slug).replace(/^\/places\//, '')));
+  }
+});
