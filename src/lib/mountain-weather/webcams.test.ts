@@ -62,12 +62,21 @@ test('NYS Mesonet mountain site cameras embed latest stills', () => {
   assert.ok(webcamsForPlace('whiteface-mountain').some((w) => w.id === 'nysm-wfmb-cam'));
 });
 
-test('Sugarbush stake cameras are manual link-only webcams, not stations', () => {
+test('Sugarbush cameras embed on their own pages and Parks View is omitted', () => {
+  const sugarbush = webcams().filter((w) => w.id.startsWith('sugarbush-'));
+  assert.equal(sugarbush.length, 15);
+  assert.equal(sugarbush.some((w) => w.embedUrl?.includes('g62DJU12NLs')), false);
+  for (const webcam of sugarbush) {
+    assert.equal(webcam.presentation, 'embed-iframe');
+    assert.ok(webcam.embedUrl);
+    assert.match(webcam.viewUrl, /sugarbush\.com\/mountain\/webcams/);
+  }
   const summit = findWebcam('sugarbush-summit-stake');
   const mid = findWebcam('sugarbush-mid-stake');
   assert.equal(summit?.kind, 'manual');
-  assert.equal(mid?.presentation, 'link');
+  assert.equal(mid?.kind, 'manual');
   assert.equal(webcamsForStation('SB-SUMMIT-STAKE').length, 0);
+  assert.equal(webcamsForPlace('mount-ellen').filter((w) => w.id.startsWith('sugarbush-')).length, 15);
 });
 test('still thumbnails come from Mesonet readers or a verified config stillUrl', () => {
   const stills = webcams().filter(webcamMayHaveStillImage).map((w) => w.id).sort();
