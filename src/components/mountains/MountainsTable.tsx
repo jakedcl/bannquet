@@ -13,6 +13,7 @@ import { NearestStationLink } from '@/components/nearest/NearestStationLink';
 import type { NearestStationMatch } from '@/lib/catalog/nearest-station';
 import type { MountainBrowseRow } from '@/lib/mountains-browse';
 import { loadChallenges } from '@/lib/challenges';
+import { MtnForecastListNote } from '@/components/mountain-weather/MtnForecastListNote';
 import { MOUNTAIN_TYPE_FILTER_OPTIONS, matchesMountainBrowseType } from '@/lib/mountains-browse-type';
 
 export type MountainTableRow = MountainBrowseRow & {
@@ -105,9 +106,12 @@ export function MountainsTable({
             </span>
           </span>
           {row.placeHref ? (
-            <Link href={row.placeHref} className="text-meta font-bold underline">
-              Open forecast dashboard
-            </Link>
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <Link href={row.placeHref} className="text-meta font-bold underline">
+                Open forecast dashboard
+              </Link>
+              <MtnForecastListNote placeId={row.id} />
+            </span>
           ) : null}
           <NearestStationLink match={row.nearestWeather} className="text-meta text-ink-2" />
         </span>

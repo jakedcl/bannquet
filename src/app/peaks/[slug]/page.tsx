@@ -24,6 +24,7 @@ import { derivedNearestWeatherPlace } from '@/lib/pin-derived-near';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
 import { backcountryPreviewPins, marksFromMapData } from '@/lib/maps/page-preview';
 import { loadMapDataNear } from '@/lib/posts';
+import { mtnForecastListNoteForPlace } from '@/lib/mountain-weather/mtn-point-catalog';
 
 // Dynamic because it reads the viewer's cookie; the visitor list itself is cached (listPeakVisitors).
 export const dynamic = 'force-dynamic';
@@ -112,6 +113,10 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
               Open {paired?.name ?? peak.name} forecast dashboard
             </Link>
             {' '}— Now, forecast, radar and snow for this mountain.
+            {(() => {
+              const mtnNote = mtnForecastListNoteForPlace(pairedId);
+              return mtnNote ? ` Includes ${mtnNote}.` : '';
+            })()}
           </p>
         ) : null}
         <NearestStationLink match={nearestStation} />

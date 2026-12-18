@@ -4,6 +4,8 @@ import type { MtnOffice } from '@/lib/mountain-weather/mtn-point-types';
 export type MtnPointRef = {
   office: MtnOffice;
   loc: string;
+  /** Absent means the NWS also publishes an enhanced (hourly) table for this point. */
+  product?: 'standard';
 };
 
 type PointsFile = {
@@ -14,7 +16,10 @@ type PointsFile = {
 const FILE = pointsJson as PointsFile;
 
 const BY_PLACE = new Map<string, MtnPointRef>(
-  FILE.points.map((entry) => [entry.placeId, { office: entry.office, loc: entry.loc }]),
+  FILE.points.map((entry) => [
+    entry.placeId,
+    { office: entry.office, loc: entry.loc, product: entry.product },
+  ]),
 );
 
 export function mtnPointRefForPlace(placeId: string): MtnPointRef | null {
