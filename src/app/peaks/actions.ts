@@ -4,6 +4,8 @@ import { revalidatePath, updateTag } from 'next/cache';
 import { getViewer } from '@/app/sign-in/actions';
 import { APPROVAL_WAIT, canContribute } from '@/lib/membership';
 import { redirectToSignIn } from '@/lib/sign-in-redirect';
+import { pairedPlaceId } from '@/lib/mountains';
+import { placeHref } from '@/lib/mountain-weather/slugs';
 import { addPeak, deletePeakRow, ensurePeaks, PEAKS_TAG, removePeak } from '@/lib/summits';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -11,7 +13,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function refresh(handle: string | null, peakSlug: string) {
   updateTag(PEAKS_TAG);
   revalidatePath('/peaks');
-  if (peakSlug) revalidatePath(`/peaks/${peakSlug}`);
+  if (peakSlug) {
+    revalidatePath(`/peaks/${peakSlug}`);
+    const place = pairedPlaceId(peakSlug);
+    if (place) revalidatePath(placeHref(place));
+  }
   if (handle) {
     revalidatePath(`/user/${handle}`);
   }

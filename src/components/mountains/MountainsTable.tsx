@@ -104,13 +104,15 @@ export function MountainsTable({
               <MapSpotLink map="backcountry" lat={row.lat} lng={row.lng} label={row.name} zoom={11} />
             </span>
           </span>
-          {row.placeHref ? (
+          {row.placeHref && row.placeHref !== row.detailHref ? (
             <span className="flex min-w-0 flex-col gap-0.5">
               <Link href={row.placeHref} className="text-meta font-bold underline">
                 Open forecast dashboard
               </Link>
               <MtnForecastListNote placeId={row.id} />
             </span>
+          ) : row.placeHref ? (
+            <MtnForecastListNote placeId={row.id} className="text-meta text-ink-2" />
           ) : null}
           <NearestStationLink match={nearestCatalogStation('weather', row.lat, row.lng)} className="text-meta text-ink-2" />
         </span>
