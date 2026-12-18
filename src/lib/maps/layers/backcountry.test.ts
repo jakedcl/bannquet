@@ -91,7 +91,7 @@ describe('backcountry map layer meta', () => {
 describe('backcountry popup', () => {
   const MARCY = { lat: 44.1128, lng: -73.9237 };
 
-  test('shows the kind, state, official source and links to the nearest forecast and list peak', () => {
+  test('shows the kind, state, official source and link to the unified mountain page', () => {
     const model = backcountryPopupModel({
       properties: {
         kind: 'shelter',
@@ -106,8 +106,7 @@ describe('backcountry popup', () => {
     assert.equal(model.title, 'Lean-to / shelter');
     assert.deepEqual(model.details, ['NY']);
     assert.equal(model.source?.href, 'https://dec.ny.gov/places/example');
-    assert.ok(model.links.some((l) => l.kind === 'mountain'));
-    assert.ok(model.links.some((l) => l.kind === 'peak'));
+    assert.ok(model.links.some((l) => l.kind === 'mountain' && l.href === '/places/mount-marcy'));
   });
 
   test('a named site keeps its name, and a source with no link falls back to its info page', () => {

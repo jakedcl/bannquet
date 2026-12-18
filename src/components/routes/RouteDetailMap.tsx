@@ -9,6 +9,7 @@ import { ReplayControls } from '@/components/routes/ReplayControls';
 import { routeReplayActivity } from '@/lib/route-replay/activity';
 import { enableReplayThreeD } from '@/lib/route-replay/replay-three-d';
 import { bindRouteMapReplay } from '@/components/map/routeMapReplay';
+import { MapClientBoundary } from '@/components/map/MapClientBoundary';
 import { ReplayController } from '@/lib/route-replay/replay-controller';
 import { routeReplayTrack } from '@/lib/route-replay/replay-track';
 import type { MapFeatureCollection } from '@/lib/posts';
@@ -82,15 +83,17 @@ export function RouteDetailMap({ points, lines, focus, replayCoords, activity, r
   return (
     <div className="flex h-full min-h-[420px] flex-col overflow-hidden bg-white panel">
       <div className="relative min-h-0 flex-1">
-        <GroupMap
-          points={points}
-          lines={lines}
-          focus={focus}
-          terrain3d={terrain3d}
-          onTerrain3dChange={setTerrain3d}
-          onMap={bindMap}
-          className="absolute inset-0"
-        />
+        <MapClientBoundary label="Route map">
+          <GroupMap
+            points={points}
+            lines={lines}
+            focus={focus}
+            terrain3d={terrain3d}
+            onTerrain3dChange={setTerrain3d}
+            onMap={bindMap}
+            className="absolute inset-0"
+          />
+        </MapClientBoundary>
       </div>
       {canReplay ? (
         <ReplayControls

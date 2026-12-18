@@ -1,5 +1,5 @@
 import { allPeaks } from '@/lib/challenges';
-import { buildMountains } from '@/lib/mountains';
+import { buildMountains, challengePeakHref, pairedPlaceId } from '@/lib/mountains';
 import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog';
 import { placeFromCatalog, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place';
 import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
@@ -68,6 +68,7 @@ export function buildCatalogMemory(): CatalogItem[] {
   }
 
   for (const peak of allPeaks()) {
+    if (pairedPlaceId(peak.slug)) continue;
     push(items, {
       id: `peak:${peak.slug}`,
       slug: peak.slug,
@@ -79,7 +80,7 @@ export function buildCatalogMemory(): CatalogItem[] {
       lng: peak.lng,
       elevationFt: peak.elevationFt,
       tags: peak.listId ? [peak.listId] : [],
-      href: `/peaks/${peak.slug}`,
+      href: challengePeakHref(peak.slug),
       mapHref: mapOpenHref('community', peak.lat, peak.lng, `peak:${peak.slug}`),
       sourceId: peak.slug,
       where: 'land',
