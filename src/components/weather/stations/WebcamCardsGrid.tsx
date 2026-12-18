@@ -43,17 +43,22 @@ export function WebcamCardsGrid({
     ];
   }, [allRows]);
 
-  const filterRows = (list: WebcamCardRow[]) => {
+  const shownPrimary = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return list.filter((row) => {
+    return rows.filter((row) => {
       if (needle && !`${row.name} ${row.state} ${row.operator}`.toLowerCase().includes(needle)) return false;
       if (state !== 'all' && row.state !== state) return false;
       return true;
     });
-  };
-
-  const shownPrimary = useMemo(() => filterRows(rows), [rows, query, state]);
-  const shownUnavailable = useMemo(() => filterRows(unavailable), [unavailable, query, state]);
+  }, [rows, query, state]);
+  const shownUnavailable = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return unavailable.filter((row) => {
+      if (needle && !`${row.name} ${row.state} ${row.operator}`.toLowerCase().includes(needle)) return false;
+      if (state !== 'all' && row.state !== state) return false;
+      return true;
+    });
+  }, [unavailable, query, state]);
   const shownCount = shownPrimary.length + shownUnavailable.length;
 
   return (

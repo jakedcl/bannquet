@@ -76,7 +76,9 @@
         "mount-ellen"
       ],
       "stationIds": [],
-      "dynamic": false
+      "dynamic": false,
+      "lat": 44.13678,
+      "lon": -72.90785
     },
     "sugarbush-mt-ellen-base-scenic": {
       "name": "Mt. Ellen Base Scenic",
@@ -93,7 +95,9 @@
         "mount-ellen"
       ],
       "stationIds": [],
-      "dynamic": false
+      "dynamic": false,
+      "lat": 44.1357,
+      "lon": -72.89586
     },
     "sugarbush-walts-scenic": {
       "name": "Walts Scenic",
@@ -110,7 +114,9 @@
         "mount-ellen"
       ],
       "stationIds": [],
-      "dynamic": false
+      "dynamic": false,
+      "lat": 44.1365,
+      "lon": -72.9072
     },
     "sugarbush-summit-stake": {
       "name": "Summit Snow Stake",
@@ -165,7 +171,9 @@
         "mount-ellen"
       ],
       "stationIds": [],
-      "dynamic": false
+      "dynamic": false,
+      "lat": 44.13595,
+      "lon": -72.896
     },
     "sugarbush-gate-house-lift": {
       "name": "Gate House Lift",
@@ -182,7 +190,9 @@
         "mount-ellen"
       ],
       "stationIds": [],
-      "dynamic": false
+      "dynamic": false,
+      "lat": 44.13585,
+      "lon": -72.8957
     },
     "sugarbush-heavens-gate-lift": {
       "name": "Heaven's Gate Lift",
@@ -199,7 +209,9 @@
         "mount-ellen"
       ],
       "stationIds": [],
-      "dynamic": false
+      "dynamic": false,
+      "lat": 44.1335,
+      "lon": -72.9035
     },
     "sugarbush-castlerock-lift": {
       "name": "Castlerock Lift",
@@ -216,7 +228,9 @@
         "mount-ellen"
       ],
       "stationIds": [],
-      "dynamic": false
+      "dynamic": false,
+      "lat": 44.1322,
+      "lon": -72.9048
     },
     "sugarbush-gmx-lift": {
       "name": "GMX Lift",
@@ -233,7 +247,9 @@
         "mount-ellen"
       ],
       "stationIds": [],
-      "dynamic": false
+      "dynamic": false,
+      "lat": 44.13555,
+      "lon": -72.8961
     },
     "sugarbush-north-lynx-lift": {
       "name": "North Lynx Lift",
@@ -250,7 +266,9 @@
         "mount-ellen"
       ],
       "stationIds": [],
-      "dynamic": false
+      "dynamic": false,
+      "lat": 44.1362,
+      "lon": -72.9082
     },
     "sugarbush-north-ridge-lift": {
       "name": "North Ridge Lift",
@@ -267,7 +285,9 @@
         "mount-ellen"
       ],
       "stationIds": [],
-      "dynamic": false
+      "dynamic": false,
+      "lat": 44.1318,
+      "lon": -72.9052
     },
     "sugarbush-slide-brook-lift": {
       "name": "Slide Brook Lift",
@@ -284,7 +304,9 @@
         "mount-ellen"
       ],
       "stationIds": [],
-      "dynamic": false
+      "dynamic": false,
+      "lat": 44.128,
+      "lon": -72.918
     },
     "nysm-wfmb-cam": {
       "name": "Whiteface Mountain base camera",

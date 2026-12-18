@@ -46,6 +46,7 @@ Run `npm run report:place-webcams` for explicit / dynamic / final per place. Run
 - Library: `src/lib/mountain-weather/webcams.ts`, `src/lib/mountain-weather/place-webcams.ts`
 - Readers: `readers/asrc-whiteface-timelapse.ts`, `readers/nys-mesonet-cam.ts`, `readers/compass-ne-cctv.ts`
 - Card previews: `src/lib/mountain-weather/webcam-preview.ts` (Mesonet/Compass ingest URLs, validated YouTube thumbs, no placeholder hqdefault tiles)
+- Stations **Cameras** map: one pin per standalone camera row (`standaloneWebcams()`); Sugarbush lift pins use coordinates published on the resort webcams page plus small offsets where lifts share an area.
 - Pages: `/weather/webcams`, `/weather/webcams/<id>`
 - Live tab: `PlaceWebcamsSection` in `src/components/mountain-weather/PlaceWebcamsSection.tsx`
 - Embeds: `WebcamEmbedContent` in `src/components/weather/WebcamEmbedContent.tsx`

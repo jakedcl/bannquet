@@ -33,6 +33,7 @@ test('youtubeAvailabilityFromPlayability maps private and bot blocks', () => {
     youtubeAvailabilityFromPlayability({ status: 'LOGIN_REQUIRED', reason: 'Sign in to confirm you’re not a bot' }),
     'unknown',
   );
+  // checkYoutubeEmbed may promote bot-blocked public streams to up when a real thumbnail exists (integration).
   assert.equal(
     youtubeAvailabilityFromPlayability({ status: 'UNPLAYABLE', reason: 'This live stream recording is not available.' }),
     'down',
