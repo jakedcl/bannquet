@@ -49,10 +49,19 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
       </Card>
 
       {embedded ? (
-        <Card title="Live view">
+        <Card
+          title={
+            webcam.presentation === 'embed-image' && !media
+              ? 'Source image'
+              : availability === 'down'
+                ? 'Camera view'
+                : 'Live view'
+          }
+        >
           <WebcamEmbedContent
             webcam={webcam}
             media={media}
+            selected
             availability={availability}
             availabilityDetail={availabilityRecord}
           />

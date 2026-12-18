@@ -47,6 +47,7 @@ export function MapDetailWebcamEmbed({ webcamId }: { webcamId: string }) {
       <WebcamEmbedContent
         webcam={payload.webcam as WebcamDef}
         media={payload.media}
+        selected
         availability={payload.availability.state}
         availabilityDetail={payload.availability as WebcamAvailability}
       />

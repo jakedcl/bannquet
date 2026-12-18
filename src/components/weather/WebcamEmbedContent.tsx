@@ -1,3 +1,4 @@
+import { DirectWebcamStill, OnDemandWebcamPlayer } from '@/components/weather/ExternalWebcamMedia';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
 import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
@@ -85,11 +86,13 @@ function StillBlock({ webcam, media }: { webcam: WebcamDef; media: SourceResult<
 export function WebcamEmbedContent({
   webcam,
   media,
+  selected = false,
   availability = 'up',
   availabilityDetail = null,
 }: {
   webcam: WebcamDef;
   media: WebcamEmbedMedia;
+  selected?: boolean;
   availability?: WebcamAvailabilityState;
   availabilityDetail?: WebcamAvailability | null;
 }) {
@@ -113,12 +116,15 @@ export function WebcamEmbedContent({
   if (detail.state === 'down') {
     return <WebcamUnavailableNotice operator={webcam.operator} operatorUrl={webcam.viewUrl} />;
   }
+
   if (webcam.presentation === 'embed-iframe' && webcam.embedUrl) {
+    if (webcam.onDemand && !selected) return <OnDemandWebcamPlayer name={webcam.name} url={webcam.embedUrl} />;
     return (
       <iframe
         title={webcam.name}
         src={webcam.embedUrl}
         className="aspect-video w-full well bg-black"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
         allowFullScreen
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
@@ -128,11 +134,14 @@ export function WebcamEmbedContent({
   if (webcam.presentation === 'embed-mp4' && media) {
     return <TimelapseBlock media={media as SourceResult<AscrWhitefaceTimelapse>} />;
   }
-  if (webcam.presentation === 'embed-image' && media) {
-    if (parseCompassCctvRef(webcam.sourceId)) {
-      return <CompassStillBlock webcam={webcam} media={media as SourceResult<CompassCctvStill>} />;
+  if (webcam.presentation === 'embed-image') {
+    if (media) {
+      if (parseCompassCctvRef(webcam.sourceId)) {
+        return <CompassStillBlock webcam={webcam} media={media as SourceResult<CompassCctvStill>} />;
+      }
+      return <StillBlock webcam={webcam} media={media as SourceResult<NysmCamStill>} />;
     }
-    return <StillBlock webcam={webcam} media={media as SourceResult<NysmCamStill>} />;
+    if (webcam.stillUrl) return <DirectWebcamStill name={webcam.name} url={webcam.stillUrl} />;
   }
   return null;
 }

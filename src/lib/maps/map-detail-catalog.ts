@@ -112,7 +112,7 @@ function enrichWebcam(item: CatalogItem, model: MapPopupModel): MapPopupModel {
     source: { name: cam.operator, href: cam.viewUrl ?? undefined },
     links: [
       { kind: 'page', label: 'Webcam page', href: item.href },
-      ...(cam.stillUrl ? [{ kind: 'source' as const, label: 'Live still', href: cam.stillUrl, external: true }] : []),
+      ...(cam.stillUrl ? [{ kind: 'source' as const, label: 'Source image', href: cam.stillUrl, external: true }] : []),
     ],
   };
 }
