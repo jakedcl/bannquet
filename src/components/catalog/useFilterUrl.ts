@@ -8,6 +8,8 @@ import {
   filterHref,
   readLocationQuery,
   replaceFilterLocation,
+  shouldAdoptUrlQuery,
+  trimmedQueryParam,
   type FilterUrlState,
 } from '@/components/catalog/filter-url-build';
 
@@ -42,18 +44,23 @@ export function useFilterUrl({ keys, preserve = [], defaults = {} }: Options) {
 
   const urlQ = useMemo(() => readValue(searchParams, 'q', defaults), [searchParams, defaults]);
   const [draftQ, setDraftQ] = useState(urlQ);
-  const [syncedUrlQ, setSyncedUrlQ] = useState(urlQ);
   const draftQRef = useRef(draftQ);
   const queryDebounceRef = useRef<number | null>(null);
-
-  if (syncedUrlQ !== urlQ) {
-    setSyncedUrlQ(urlQ);
-    setDraftQ(urlQ);
-  }
+  /** Trimmed `q` last written via replaceState; cleared once searchParams matches or on router nav. */
+  const pendingHistoryQRef = useRef<string | null>(null);
 
   useEffect(() => {
     draftQRef.current = draftQ;
   }, [draftQ]);
+
+  useEffect(() => {
+    const pending = pendingHistoryQRef.current;
+    if (pending !== null && urlQ === pending) {
+      pendingHistoryQRef.current = null;
+      return;
+    }
+    setDraftQ((draft) => (shouldAdoptUrlQuery(draft, urlQ, null) ? urlQ : draft));
+  }, [urlQ]);
 
   const picked = useMemo(() => {
     const next: Record<string, string> = {};
@@ -65,7 +72,10 @@ export function useFilterUrl({ keys, preserve = [], defaults = {} }: Options) {
   }, [searchParams, keys, defaults]);
 
   useEffect(() => {
-    const onPopState = () => setDraftQ(readLocationQuery());
+    const onPopState = () => {
+      pendingHistoryQRef.current = null;
+      setDraftQ(readLocationQuery());
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -89,6 +99,7 @@ export function useFilterUrl({ keys, preserve = [], defaults = {} }: Options) {
   const pushQueryToHistory = useCallback(
     (q: string) => {
       const params = buildFilterSearchParams(searchParams, keys, { q, picked }, { q });
+      pendingHistoryQRef.current = trimmedQueryParam(q);
       replaceFilterLocation(filterHref(pathname, params));
     },
     [keys, pathname, picked, searchParams],
@@ -96,6 +107,7 @@ export function useFilterUrl({ keys, preserve = [], defaults = {} }: Options) {
 
   const navigateReplace = useCallback(
     (params: URLSearchParams) => {
+      pendingHistoryQRef.current = null;
       startTransition(() => router.replace(filterHref(pathname, params), { scroll: false }));
     },
     [pathname, router, startTransition],
@@ -140,6 +152,7 @@ export function useFilterUrl({ keys, preserve = [], defaults = {} }: Options) {
 
   const reset = useCallback(() => {
     clearQueryDebounce();
+    pendingHistoryQRef.current = null;
     setDraftQ('');
     const params = new URLSearchParams();
     for (const key of preserve) {

@@ -5,6 +5,19 @@ export type FilterUrlState = {
 
 export const FILTER_URL_QUERY_DEBOUNCE_MS = 300;
 
+export function trimmedQueryParam(q: string): string {
+  return q.trim();
+}
+
+/**
+ * Whether searchParams `q` should replace the live draft.
+ * Skips adoption when the URL just caught up to our own debounced replaceState write.
+ */
+export function shouldAdoptUrlQuery(draftQ: string, urlQ: string, pendingHistoryQ: string | null): boolean {
+  if (pendingHistoryQ !== null && urlQ === pendingHistoryQ) return false;
+  return draftQ !== urlQ;
+}
+
 export function buildFilterSearchParams(
   current: URLSearchParams,
   keys: string[],
@@ -13,7 +26,8 @@ export function buildFilterSearchParams(
 ): URLSearchParams {
   const params = new URLSearchParams(current.toString());
   const q = patch.q ?? state.q;
-  if (q.trim()) params.set('q', q.trim());
+  const trimmed = trimmedQueryParam(q);
+  if (trimmed) params.set('q', trimmed);
   else params.delete('q');
 
   const picked = { ...state.picked, ...patch.picked, ...patch.replace };

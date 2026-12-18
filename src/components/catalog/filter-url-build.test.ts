@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildFilterSearchParams, filterHref, readLocationQuery, replaceFilterLocation } from './filter-url-build';
+import {
+  buildFilterSearchParams,
+  filterHref,
+  readLocationQuery,
+  replaceFilterLocation,
+  shouldAdoptUrlQuery,
+} from './filter-url-build';
+
+test('shouldAdoptUrlQuery ignores pending history match but adopts external changes', () => {
+  assert.equal(shouldAdoptUrlQuery('mount marcy extra', 'mount marcy', 'mount marcy'), false);
+  assert.equal(shouldAdoptUrlQuery('foo', 'bar', null), true);
+  assert.equal(shouldAdoptUrlQuery('foo', 'foo', null), false);
+});
 
 test('buildFilterSearchParams trims q and drops empty facets', () => {
   const params = buildFilterSearchParams(
