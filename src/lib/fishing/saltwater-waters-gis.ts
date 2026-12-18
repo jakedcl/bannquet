@@ -1,7 +1,11 @@
 import { unstable_cache } from 'next/cache'
 import { STATE_VIEW_BOUNDS } from '@/lib/backcountry/state-bbox'
 import type { FishingGisProperties, FishingGisSourceId } from '@/lib/fishing/fishing-gis-types'
+import type { FishingGisLoadResult } from '@/lib/fishing/fishing-gis-types'
+import { emptyFishingGisLoad } from '@/lib/fishing/fishing-load-result'
 import { getFishingSource } from '@/lib/fishing/fishing-source-registry'
+import { loadMaFishingSaltwaterAccess } from '@/lib/fishing/ma-fishing'
+import { loadRiFishingSaltwaterAccess } from '@/lib/fishing/ri-fishing'
 import { FISHING_STATE_ATTRIBUTION } from '@/lib/fishing/fishing-gis-types'
 import {
   CT_DEEP_FISHING_URL,
@@ -59,12 +63,19 @@ function coopsCatalogFeatures(): SaltwaterGisFeature[] {
   }))
 }
 
+async function loadStateGis(id: FishingGisSourceId, bbox: string, zoom: number): Promise<FishingGisLoadResult> {
+  if (id === 'ma') return loadMaFishingSaltwaterAccess({ bbox, zoom })
+  if (id === 'ri') return loadRiFishingSaltwaterAccess({ bbox, zoom })
+  const def = getFishingSource(id)
+  if (!def) return emptyFishingGisLoad()
+  return def.loader({ bbox, zoom })
+}
+
 async function loadSourceFeatures(id: FishingGisSourceId): Promise<SaltwaterGisFeature[]> {
   const bbox = SOURCE_BBOX[id]
-  const def = getFishingSource(id)
-  if (!bbox || !def) return []
+  if (!bbox) return []
   const zoom = SOURCE_ZOOM[id] ?? 12
-  const result = await def.loader({ bbox, zoom })
+  const result = await loadStateGis(id, bbox, zoom)
   const memory = new Map<string, import('@/lib/fishing/nhd-water-salinity').NhdSalinityResult>()
   seedSaltwaterNhdMemory(memory)
   const nhdPoints: { lat: number; lon: number }[] = []
@@ -159,6 +170,6 @@ export async function fetchSaltwaterGis(): Promise<SaltwaterGisLoad> {
   return { features: [...featureById.values()], sourceNotes, problems }
 }
 
-export const loadSaltwaterGisFeatures = unstable_cache(fetchSaltwaterGis, ['saltwater-waters-gis-v4'], {
+export const loadSaltwaterGisFeatures = unstable_cache(fetchSaltwaterGis, ['saltwater-waters-gis-v5'], {
   revalidate: 6 * 3600,
 })

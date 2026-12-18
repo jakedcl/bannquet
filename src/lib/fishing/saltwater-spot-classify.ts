@@ -190,6 +190,23 @@ function classifyWithNhd(
   if (nhd.salinity === 'freshwater') {
     return { class: 'freshwater', method: 'nhd', reason: nhd.reason ?? 'USGS NHD' };
   }
+
+  if (note === SALTWATER_GIS_SOURCE_NOTES.meLaunch || note === SALTWATER_GIS_SOURCE_NOTES.riAccess) {
+    return {
+      class: 'freshwater',
+      method: 'nhd_default',
+      reason: `Inland program default (${nhd.reason ?? 'NHD inconclusive'})`,
+    };
+  }
+
+  if (note === SALTWATER_GIS_SOURCE_NOTES.maOfba) {
+    return {
+      class: 'freshwater',
+      method: 'nhd_default',
+      reason: `OFBA non-coastal default (${nhd.reason ?? 'NHD inconclusive'})`,
+    };
+  }
+
   return { ok: false, reason: nhd.reason ?? 'USGS NHD could not classify salinity' };
 }
 

@@ -1,0 +1,369 @@
+{
+  "sources": [
+    {
+      "name": "Whiteface",
+      "state": "NY",
+      "url": "https://whiteface.com/mountain/webcams/"
+    },
+    {
+      "name": "Gore summit",
+      "state": "NY",
+      "url": "https://goremountain.com/the-mountain/summit-webcam/"
+    },
+    {
+      "name": "Van Hoevenberg",
+      "state": "NY",
+      "url": "https://mtvanhoevenberg.com/webcam/"
+    },
+    {
+      "name": "Titus",
+      "state": "NY",
+      "url": "https://www.titusmountain.com/snowcams"
+    },
+    {
+      "name": "Belleayre",
+      "state": "NY",
+      "url": "https://www.belleayre.com/mountain/web-cams/"
+    },
+    {
+      "name": "Windham",
+      "state": "NY",
+      "url": "https://www.windhammountain.com/mountain-report/"
+    },
+    {
+      "name": "Plattekill",
+      "state": "NY",
+      "url": "https://plattekill.com/on-the-trail/"
+    },
+    {
+      "name": "Snow Ridge",
+      "state": "NY",
+      "url": "https://snowridge.com/live-feed/"
+    },
+    {
+      "name": "Woods Valley",
+      "state": "NY",
+      "url": "https://woodsvalleyskiarea.com/webcams/"
+    },
+    {
+      "name": "Bristol",
+      "state": "NY",
+      "url": "https://www.bristolmountain.com/webcam/"
+    },
+    {
+      "name": "Holiday Valley",
+      "state": "NY",
+      "url": "https://www.holidayvalley.com/webcams/"
+    },
+    {
+      "name": "Peek'n Peak",
+      "state": "NY",
+      "url": "https://www.pknpk.com/conditions-report/"
+    },
+    {
+      "name": "Kissing Bridge",
+      "state": "NY",
+      "url": "https://www.kbski.com/mountain-cams/"
+    },
+    {
+      "name": "Thunder Ridge",
+      "state": "NY",
+      "url": "https://thunderridgeski.com/the-mountain/mountain-cam/"
+    },
+    {
+      "name": "Mount Peter",
+      "state": "NY",
+      "url": "https://mtpeter.com/webcam/"
+    },
+    {
+      "name": "Killington",
+      "state": "VT",
+      "url": "https://killington.com/webcams"
+    },
+    {
+      "name": "Pico",
+      "state": "VT",
+      "url": "https://picomountain.com/webcams"
+    },
+    {
+      "name": "Jay",
+      "state": "VT",
+      "url": "https://jaypeakresort.com/resort/photo-day"
+    },
+    {
+      "name": "Smuggs",
+      "state": "VT",
+      "url": "https://www.smuggs.com/conditions-stats/web-cams/"
+    },
+    {
+      "name": "Burke",
+      "state": "VT",
+      "url": "https://www.skiburke.com/webcams"
+    },
+    {
+      "name": "Magic",
+      "state": "VT",
+      "url": "https://www.magicmtn.com/snow-report"
+    },
+    {
+      "name": "Middlebury",
+      "state": "VT",
+      "url": "https://middleburysnowbowl.com/webcams/"
+    },
+    {
+      "name": "Bretton Woods",
+      "state": "NH",
+      "url": "https://www.brettonwoods.com/snow-trail-report/"
+    },
+    {
+      "name": "Waterville",
+      "state": "NH",
+      "url": "https://www.waterville.com/cams"
+    },
+    {
+      "name": "Pats Peak",
+      "state": "NH",
+      "url": "https://www.patspeak.com/the-mountain/cams-media/web-cams/"
+    },
+    {
+      "name": "King Pine",
+      "state": "NH",
+      "url": "https://www.kingpine.com/the-mountain/live-camera/"
+    },
+    {
+      "name": "Saddleback",
+      "state": "ME",
+      "url": "https://www.saddlebackmaine.com/webcams/"
+    },
+    {
+      "name": "Camden",
+      "state": "ME",
+      "url": "https://camdensnowbowl.com/"
+    },
+    {
+      "name": "Jiminy",
+      "state": "MA",
+      "url": "https://www.jiminypeak.com/webcams/"
+    },
+    {
+      "name": "Berkshire East",
+      "state": "MA",
+      "url": "https://www.berkshireeast.com/winter/mountain-conditions"
+    },
+    {
+      "name": "Bousquet",
+      "state": "MA",
+      "url": "https://bousquetmountain.com/live-cam/"
+    },
+    {
+      "name": "Catamount",
+      "state": "MA",
+      "url": "https://catamountski.com/winter/the-mountain/mountain-conditions"
+    },
+    {
+      "name": "Wachusett",
+      "state": "MA",
+      "url": "https://www.wachusett.com/the-mountain/media-center/webcams/"
+    },
+    {
+      "name": "Camelback",
+      "state": "PA",
+      "url": "https://www.camelbackresort.com/resort-information/live-cameras"
+    },
+    {
+      "name": "Elk",
+      "state": "PA",
+      "url": "https://www.elkskier.com/webcams/"
+    },
+    {
+      "name": "Mountain Creek",
+      "state": "NJ",
+      "url": "https://mountaincreek.com/skiing-riding/mountain-report/live-cam/"
+    },
+    {
+      "name": "NorthernChateau",
+      "state": "NY",
+      "url": "https://www.northernchateau.com/w/webcam102.html"
+    },
+    {
+      "name": "ILSnow",
+      "state": "NY",
+      "url": "https://ilsnow.com/weather/"
+    },
+    {
+      "name": "Saranac",
+      "state": "NY",
+      "url": "https://hotelsaranac.com/about/rooftop-camera"
+    },
+    {
+      "name": "Blue Hill",
+      "state": "MA",
+      "url": "https://bluehill.org/climate-weather/webcams/"
+    },
+    {
+      "name": "WCAX",
+      "state": "VT",
+      "url": "https://www.wcax.com/weather/cams/"
+    },
+    {
+      "name": "PACCSA",
+      "state": "PA",
+      "url": "https://www.paccsa.org/webcams"
+    },
+    {
+      "name": "Rikert",
+      "state": "VT",
+      "url": "https://rikertoutdoor.com/webcams/"
+    },
+    {
+      "name": "Mad River",
+      "state": "VT",
+      "url": "https://www.mrvre.com/webcam"
+    },
+    {
+      "name": "Moosehead",
+      "state": "ME",
+      "url": "https://mooseheadwebcams.com/"
+    },
+    {
+      "name": "Indian Hill",
+      "state": "ME",
+      "url": "https://indianhill.com/webcam/"
+    },
+    {
+      "name": "Split Rock",
+      "state": "ME",
+      "url": "https://splitrockcottage.com/camera.html"
+    },
+    {
+      "name": "Acadia",
+      "state": "ME",
+      "url": "https://www.nps.gov/acad/learn/photosmultimedia/webcams.htm"
+    },
+    {
+      "name": "Bar Harbor",
+      "state": "ME",
+      "url": "https://barharborcam.com/"
+    },
+    {
+      "name": "NERACOOS",
+      "state": "ME",
+      "url": "https://neracoos.org/projects/maine-webcams/"
+    },
+    {
+      "name": "Cape Cod",
+      "state": "MA",
+      "url": "https://www.nps.gov/caco/learn/photosmultimedia/webcams.htm"
+    },
+    {
+      "name": "Ligonier",
+      "state": "PA",
+      "url": "https://ligonierstore.com/ligcam.php"
+    },
+    {
+      "name": "NYS Mesonet",
+      "state": "NY",
+      "url": "https://nysmesonet.org/networks/standard"
+    },
+    {
+      "name": "Gotsnowcams",
+      "state": "NY",
+      "url": "https://www.gotsnowcams.com/"
+    },
+    {
+      "name": "SKI NY",
+      "state": "NY",
+      "url": "https://www.iskiny.com/webcams/"
+    },
+    {
+      "name": "Ski Vermont",
+      "state": "VT",
+      "url": "https://skivermont.com/resort-cams"
+    },
+    {
+      "name": "White Mountains directory",
+      "state": "NH",
+      "url": "https://www.visitwhitemountains.com/plan-your-visit/webcams-white-mountains/"
+    },
+    {
+      "name": "Mount Washington Valley",
+      "state": "NH",
+      "url": "https://www.visitmwv.com/live-web-cams/"
+    },
+    {
+      "name": "Winnipesaukee",
+      "state": "NH",
+      "url": "https://www.winnipesaukee.com/index.php?pageid=webcams"
+    },
+    {
+      "name": "FAA / LifeFlight Maine",
+      "state": "ME",
+      "url": "https://weathercams.faa.gov/cameras"
+    },
+    {
+      "name": "Rangeley",
+      "state": "ME",
+      "url": "https://www.rangeleymaine.com/rangeley-webcams/"
+    },
+    {
+      "name": "Pocono cameras",
+      "state": "PA",
+      "url": "https://www.poconomountains.com/plan-your-vacation/live-cameras/"
+    },
+    {
+      "name": "PA Snow Cams",
+      "state": "PA",
+      "url": "https://www.pasnowcams.com/"
+    },
+    {
+      "name": "Campgaw",
+      "state": "NJ",
+      "url": "https://opensnow.com/location/campgawmountain/cams"
+    },
+    {
+      "name": "Surfers View",
+      "state": "NJ",
+      "url": "https://thesurfersview.com/live-cams/new-jersey/"
+    },
+    {
+      "name": "Surfers View",
+      "state": "MA",
+      "url": "https://thesurfersview.com/live-cams/massachusetts/"
+    },
+    {
+      "name": "USGS CoastCams",
+      "state": "ALL",
+      "url": "https://www.usgs.gov/coastcams"
+    },
+    {
+      "name": "CAMNET",
+      "state": "ALL",
+      "url": "https://origin.hazecam.net/allsites.aspx"
+    },
+    {
+      "name": "Federal visibility",
+      "state": "ALL",
+      "url": "https://views.cira.colostate.edu/fed/Pub/Webcams.aspx"
+    },
+    {
+      "name": "511NY",
+      "state": "NY",
+      "url": "https://511ny.org/"
+    },
+    {
+      "name": "511PA",
+      "state": "PA",
+      "url": "https://www.511pa.com/"
+    },
+    {
+      "name": "511NJ",
+      "state": "NJ",
+      "url": "https://www.511nj.org/"
+    },
+    {
+      "name": "New England 511",
+      "state": "NH/VT/ME",
+      "url": "https://newengland511.org/"
+    }
+  ]
+}

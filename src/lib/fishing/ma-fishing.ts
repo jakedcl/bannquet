@@ -155,6 +155,21 @@ async function loadStocking(
   });
 }
 
+/** OFBA only — for saltwater GIS so CFR/stocking failures do not drop Massachusetts access. */
+export async function loadMaFishingSaltwaterAccess(
+  options: MaFishingLoadOptions,
+): Promise<FishingGisLoadResult> {
+  const bbox = parseBackcountryBbox(options.bbox);
+  if (!bbox || !bboxTouchesState(bbox, 'MA')) return emptyFishingGisLoad();
+  if (options.zoom < 8) return emptyFishingGisLoad();
+
+  const tuning: ArcgisQueryTuning = { zoom: options.zoom, bbox };
+  const ofba = await loadOfba(bbox, tuning).catch(() => [] as Feature[]);
+  const result = emptyFishingGisLoad();
+  for (const feature of ofba) pushFishingGisFeature(result, feature);
+  return result;
+}
+
 /**
  * Massachusetts. Any layer failing throws, so the route returns an uncached degraded result
  * instead of caching "no stocking" for hours.
