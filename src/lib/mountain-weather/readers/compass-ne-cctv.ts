@@ -52,25 +52,41 @@ function snapshotFeedUrl(network: CompassCctvNetwork): string {
 
 function parseSnapshotFeedXml(xml: string): Map<string, SnapshotEntry> {
   const byId = new Map<string, SnapshotEntry>();
-  for (const block of xml.matchAll(/<cctvSnapshot id="([^"]+)"[^>]*>([\s\S]*?)<\/cctvSnapshot>/g)) {
-    const cameraId = block[1]!;
-    const body = block[2]!;
-    const snippet = /<snippet>([\s\S]*?)<\/snippet>/i.exec(body)?.[1]?.trim();
-    if (!snippet) continue;
-    const snapshotTimestamp = /<timestamp>([^<]+)/i.exec(body)?.[1]?.trim() ?? null;
-    const sizeRaw = /<size>(\d+)/i.exec(body)?.[1];
-    let jpeg: Buffer;
-    try {
-      jpeg = Buffer.from(snippet, 'base64');
-    } catch {
-      continue;
+  const marker = '<cctvSnapshot id="';
+  let cursor = 0;
+  while (cursor < xml.length) {
+    const start = xml.indexOf(marker, cursor);
+    if (start < 0) break;
+    const idStart = start + marker.length;
+    const idEnd = xml.indexOf('"', idStart);
+    if (idEnd < 0) break;
+    const cameraId = xml.slice(idStart, idEnd);
+    const close = xml.indexOf('</cctvSnapshot>', idEnd);
+    if (close < 0) break;
+    const body = xml.slice(idEnd, close);
+    const snippetOpen = body.indexOf('<snippet>');
+    const snippetClose = body.indexOf('</snippet>');
+    const snippet =
+      snippetOpen >= 0 && snippetClose > snippetOpen
+        ? body.slice(snippetOpen + '<snippet>'.length, snippetClose).trim()
+        : '';
+    if (snippet) {
+      const snapshotTimestamp = /<timestamp>([^<]+)/i.exec(body)?.[1]?.trim() ?? null;
+      const sizeRaw = /<size>(\d+)/i.exec(body)?.[1];
+      try {
+        const jpeg = Buffer.from(snippet, 'base64');
+        if (jpeg.length >= 512) {
+          byId.set(cameraId, {
+            jpeg,
+            snapshotTimestamp,
+            size: sizeRaw ? Number(sizeRaw) : jpeg.length,
+          });
+        }
+      } catch {
+        // skip bad base64
+      }
     }
-    if (jpeg.length < 512) continue;
-    byId.set(cameraId, {
-      jpeg,
-      snapshotTimestamp,
-      size: sizeRaw ? Number(sizeRaw) : jpeg.length,
-    });
+    cursor = close + '</cctvSnapshot>'.length;
   }
   return byId;
 }

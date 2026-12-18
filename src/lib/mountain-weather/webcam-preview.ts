@@ -78,6 +78,10 @@ export async function resolveWebcamPreviewUrl(
   }
 
   if (webcam.stillUrl) {
+    // IPCamLive snapshots often reject HEAD from the server; cards still try the URL and fall back on error.
+    if (availability === 'up' || availability === 'unknown' || availability === null) {
+      return webcam.stillUrl;
+    }
     if (await imageHeadLooksReal(webcam.stillUrl)) return webcam.stillUrl;
   }
 
