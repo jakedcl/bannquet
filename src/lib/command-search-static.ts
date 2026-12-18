@@ -1,5 +1,5 @@
 import { buildCatalogMemory } from '@/lib/catalog/build-memory';
-import { catalogToCommandItems } from '@/lib/catalog/to-command';
+import { catalogToCommandItemsDeduped } from '@/lib/catalog/tide-command';
 import { findWebcam } from '@/lib/mountain-weather/webcam-registry';
 import type { MapHubSearchItem } from '@/lib/maps/map-hub-search';
 import { hubGroupToCommandCategory, type CommandSearchItem } from '@/lib/command-search';
@@ -31,5 +31,5 @@ export function hubRowToCommand(row: MapHubSearchItem): CommandSearchItem | null
 
 /** Local catalogs only — no network, database, or live USGS/NWS geometry work. */
 export function buildCommandSearchStaticCatalog(): CommandSearchItem[] {
-  return catalogToCommandItems(buildCatalogMemory());
+  return catalogToCommandItemsDeduped(buildCatalogMemory());
 }

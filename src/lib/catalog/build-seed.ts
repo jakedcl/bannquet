@@ -2,7 +2,7 @@ import pairsFile from '../../../config/mountains/list-pairs.json';
 import { allPeaksFromFiles } from '@/lib/catalog/import/challenges-from-files';
 import { buildMountainsFromFiles } from '@/lib/catalog/import/mountains-from-files';
 import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog';
-import { placeFromCatalog, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place';
+import { placeFromCatalog } from '@/lib/fishing/saltwater-place';
 import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
 import { buildUnifiedPlaceDirectoryFromFiles } from '@/lib/places-directory';
 import { mapOpenHref } from '@/lib/maps/map-hub-search';
@@ -275,34 +275,6 @@ export function buildCatalogSeed(): CatalogSeedBundle {
         meta: {},
         searchText: haystack(props.name, props.id, 'river', 'gauge', 'freshwater'),
       });
-    } else if (props.kind === 'tide' || href.includes('/fishing/saltwater/')) {
-      touchPlace(props.id, {
-        name: props.name,
-        lat,
-        lng,
-        elevationFt: null,
-        region: 'Tide station',
-        terrain: 'water',
-      });
-      pushEntry({
-        id: `tide_station:${props.id}`,
-        placeId: props.id,
-        slug: props.id,
-        kind: 'tide_station',
-        name: props.name,
-        region: 'Tide station',
-        state: null,
-        lat,
-        lng,
-        elevationFt: null,
-        tags: [],
-        href,
-        mapHref: mapOpenHref('fishing', lat, lng, `tide_station:${props.id}`),
-        sourceId: props.id,
-        where: 'water',
-        meta: {},
-        searchText: haystack(props.name, props.id, 'tide', 'saltwater'),
-      });
     }
   }
 
@@ -339,9 +311,9 @@ export function buildCatalogSeed(): CatalogSeedBundle {
 
   for (const station of COOPS_NE_TIDE_CATALOG) {
     const place = placeFromCatalog(station.id);
-    const href = place ? saltwaterConditionsHref(place) : null;
-    if (!href?.startsWith('/')) continue;
+    const href = `/fishing/saltwater/station/${station.id}`;
     const placeId = `sw-${station.id}`;
+    const predictionOnly = station.live.length === 0;
     touchPlace(placeId, {
       name: place?.label ?? station.name,
       lat: station.lat,
@@ -357,7 +329,7 @@ export function buildCatalogSeed(): CatalogSeedBundle {
       slug: station.id,
       kind: 'tide_station',
       name: place?.label ?? station.name,
-      region: station.state,
+      region: predictionOnly ? 'NOAA tide prediction point' : 'NOAA tide station (live)',
       state: station.state?.toLowerCase() ?? null,
       lat: station.lat,
       lng: station.lon,
@@ -367,7 +339,7 @@ export function buildCatalogSeed(): CatalogSeedBundle {
       mapHref: mapOpenHref('fishing', station.lat, station.lon, `tide_station:coops-${station.id}`),
       sourceId: station.id,
       where: 'water',
-      meta: {},
+      meta: { predictionOnly, live: station.live },
       searchText: haystack(station.name, station.id, station.state, 'tide', 'noaa', 'saltwater'),
     });
   }

@@ -35,6 +35,8 @@ Use SQL or an admin tool against `catalog_places`, `catalog_entries`, `catalog_p
 
 No redeploy is required for pure catalog text/href changes; cache tags `catalog` / `site-search` revalidate within an hour, or bump via deploy.
 
+**Search:** `loadCommandSearchIndex` reads `catalog_entries` (+ community DB slices and backcountry map features). `/api/map/hub-search` and `loadSiteSearchIndex` slice the same index. Tide stations dedupe to one NOAA id per station at index build (`catalog/tide-command.ts`); re-import after `build-seed` tide changes drops legacy geojson tide duplicate rows.
+
 ## Runtime file reads (inventory)
 
 **Not used to serve catalog listings at runtime** (import / tests / offline tools only):

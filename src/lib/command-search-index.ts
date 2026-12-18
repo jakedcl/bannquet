@@ -1,9 +1,10 @@
 import { unstable_cache } from 'next/cache';
 import type { CommandSearchItem } from '@/lib/command-search';
-import { catalogToCommandItems } from '@/lib/catalog/to-command';
+import { catalogToCommandItemsDeduped } from '@/lib/catalog/tide-command';
 import { loadCatalogItems } from '@/lib/catalog/load';
 import { hubRowToCommand } from '@/lib/command-search-static';
 import { loadCommandSearchDynamicItems } from '@/lib/command-search-dynamic';
+import { loadBackcountryHubSearchItems } from '@/lib/maps/map-hub-backcountry-index';
 
 export { hubRowToCommand };
 
@@ -20,12 +21,25 @@ function mergeCommandSearchItems(staticItems: CommandSearchItem[], dynamicItems:
 
 async function buildCommandSearchIndex(): Promise<CommandSearchItem[]> {
   const catalog = await loadCatalogItems();
-  const staticItems = catalogToCommandItems(catalog);
-  const dynamicItems = await loadCommandSearchDynamicItems();
-  return mergeCommandSearchItems(staticItems, dynamicItems);
+  const staticItems = catalogToCommandItemsDeduped(catalog);
+  const [dynamicItems, backcountry] = await Promise.all([
+    loadCommandSearchDynamicItems(),
+    loadBackcountryHubSearchItems()
+      .then((rows) => rows.flatMap((row) => {
+        const item = hubRowToCommand(row);
+        return item ? [item] : [];
+      }))
+      .catch((error) => {
+        console.error('Command search backcountry index failed', error);
+        return [] as CommandSearchItem[];
+      }),
+  ]);
+  return mergeCommandSearchItems(mergeCommandSearchItems(staticItems, dynamicItems), backcountry);
 }
 
-export const loadCommandSearchIndex = unstable_cache(buildCommandSearchIndex, ['command-search-index-v3'], {
+export { buildCommandSearchIndex };
+
+export const loadCommandSearchIndex = unstable_cache(buildCommandSearchIndex, ['command-search-index-v4'], {
   revalidate: 3600,
   tags: ['site-search', 'map-hub-search'],
 });

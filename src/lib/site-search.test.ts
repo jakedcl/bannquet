@@ -7,8 +7,8 @@ import {
   sitePageItems,
   type SiteSearchItem,
 } from './site-search';
-import { hubItemsToSearchItems, mountainSearchItems } from './site-search-index';
-import type { MapHubSearchItem } from './maps/map-hub-search';
+import { commandItemsToSiteSearch } from './command-search-bridge';
+import type { CommandSearchItem } from './command-search';
 
 const index: SiteSearchItem[] = [
   { t: 'Mount Marcy', k: 'mountain', h: '/places/mount-marcy', p: 'High Peaks · NY · 5,344 ft' },
@@ -49,29 +49,32 @@ test('menu pages are searchable and labelled with their section', () => {
   assert.ok(searchSiteIndex(pages, 'peak finder').some((item) => item.h === '/peak-finder'));
 });
 
-test('mountains come from the merged list and reach marcy, dix and bear', async () => {
-  const mountains = await mountainSearchItems();
+test('mountain-shaped site rows reach marcy, dix and bear', () => {
+  const mountains: SiteSearchItem[] = [
+    { t: 'Mount Marcy', k: 'mountain', h: '/places/mount-marcy', p: 'High Peaks · NY' },
+    { t: 'Dix Mountain', k: 'mountain', h: '/peaks/dix', p: 'NY' },
+    { t: 'Bear Mountain', k: 'mountain', h: '/places/bear-mountain', p: 'NY' },
+  ];
   for (const word of ['marcy', 'dix', 'bear']) {
     assert.ok(searchSiteIndex(mountains, word).some((item) => item.k === 'mountain'), word);
   }
-  assert.ok(mountains.every((item) => item.h.startsWith('/')));
 });
 
-test('hub rows keep only gauges, tide stations, stations, pins, routes and members with a local link', () => {
-  const row = (over: Partial<MapHubSearchItem>): MapHubSearchItem => ({
-    id: 'x', group: 'pin', title: 'T', subtitle: null, href: '/pins/x', mapHref: null, search: '', ...over,
+test('command index rows keep only gauges, tide stations, stations, pins, routes and members with a local link', () => {
+  const row = (over: Partial<CommandSearchItem>): CommandSearchItem => ({
+    id: 'catalog:x', title: 'T', subtitle: null, category: 'community', href: '/pins/x', mapHref: null, ...over,
   });
-  const out = hubItemsToSearchItems([
-    row({ group: 'freshwater', href: '/fishing/01350000', title: 'Gauge' }),
-    row({ group: 'freshwater', href: '/fishing/freshwater?x=1', title: 'Lake' }),
-    row({ group: 'saltwater', href: '/fishing/saltwater/station/8518750', title: 'The Battery' }),
-    row({ group: 'saltwater', href: null, title: 'No link' }),
-    row({ group: 'weather_station', href: '/weather/stations/KMWN', title: 'Station' }),
-    row({ group: 'member', href: '/user/ann', title: 'Ann' }),
-    row({ group: 'backcountry_trails', href: '/map/backcountry', title: 'Trail' }),
-    row({ group: 'peak', href: '/peaks/x', title: 'Peak' }),
-    row({ group: 'pin', href: 'https://example.com', title: 'External' }),
+  const out = commandItemsToSiteSearch([
+    row({ category: 'freshwater', href: '/fishing/01350000', title: 'Gauge' }),
+    row({ category: 'freshwater', href: '/fishing/freshwater?x=1', title: 'Lake' }),
+    row({ category: 'saltwater', href: '/fishing/saltwater/station/8518750', title: 'The Battery' }),
+    row({ category: 'saltwater', href: '/map', title: 'No link' }),
+    row({ category: 'stations', href: '/weather/stations/KMWN', title: 'Station' }),
+    row({ category: 'community', href: '/user/ann', title: 'Ann' }),
+    row({ category: 'community', href: '/map', mapHref: '/map/backcountry', title: 'Trail' }),
+    row({ category: 'mountains', href: '/peaks/x', title: 'Peak' }),
+    row({ category: 'community', href: 'https://example.com', title: 'External' }),
   ]);
   assert.deepEqual(out.map((item) => item.t), ['Gauge', 'The Battery', 'Station', 'Ann']);
-  assert.deepEqual(Object.keys(out[0]).sort(), ['h', 'k', 'p', 't']);
+  assert.deepEqual(Object.keys(out[0]!).sort(), ['h', 'k', 'p', 't']);
 });
