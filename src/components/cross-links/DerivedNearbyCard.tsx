@@ -1,6 +1,7 @@
 import { Card } from '@/components/hub/Card';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import type { DerivedCatalogLink } from '@/lib/pin-derived-near';
+import { mtnForecastListNoteForPlace, placeIdFromPlaceHref } from '@/lib/mountain-weather/mtn-point-catalog';
 
 function derivedSubtitle(link: DerivedCatalogLink): string {
   const kind = link.kind === 'peak' ? 'Challenge peak' : 'Weather place';
@@ -36,6 +37,15 @@ export function DerivedPeakLinksCard({ title, peaks }: { title: string; peaks: D
   );
 }
 
+function weatherPlaceSubtitle(link: Extract<DerivedCatalogLink, { kind: 'place' }>, sameMountain: boolean): string {
+  const base = sameMountain
+    ? 'This mountain\'s forecast, stations, snow and radar'
+    : 'Nearest weather place within about 3 km (derived)';
+  const mtnNote = mtnForecastListNoteForPlace(placeIdFromPlaceHref(link.href));
+  if (!sameMountain || !mtnNote) return base;
+  return `${base} · ${mtnNote}`;
+}
+
 export function PeakCrossLinks({
   weatherPlace,
   sameMountain = false,
@@ -54,7 +64,7 @@ export function PeakCrossLinks({
           <ListRow
             href={weatherPlace.href}
             title={`Weather · ${weatherPlace.name}`}
-            subtitle={sameMountain ? 'This mountain\'s forecast, stations, snow and radar' : 'Nearest weather place within about 3 km (derived)'}
+            subtitle={weatherPlaceSubtitle(weatherPlace, sameMountain)}
           />
         ) : null}
         <ListRow href={mapHref} title="Open on map" subtitle="Backcountry map at this summit" />

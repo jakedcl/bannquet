@@ -16,6 +16,7 @@ import {
   regionsInPoiRows,
   rowsForPoiKind,
 } from '@/lib/poi-filter-helpers';
+import { mtnForecastPoiLinkedData, mtnPointProductForPlace } from '@/lib/mountain-weather/mtn-point-catalog';
 
 export function PoiTable({
   rows,
@@ -107,14 +108,21 @@ export function PoiTable({
       id: 'reading',
       header: 'Linked data',
       sortValue: (row) => row.kind,
-      cell: (row) =>
-        row.kind === 'mountain' && row.hasForecast ? (
-          <span className="text-sm text-ink-2">Forecast · stations · webcams</span>
-        ) : row.kind === 'freshwater' ? (
+      cell: (row) => {
+        if (row.kind === 'mountain' && row.hasForecast) {
+          const product = mtnPointProductForPlace(row.id);
+          return (
+            <span className="text-sm text-ink-2">
+              {product ? mtnForecastPoiLinkedData(product) : 'Forecast · stations · webcams'}
+            </span>
+          );
+        }
+        return row.kind === 'freshwater' ? (
           <span className="text-sm text-ink-2">USGS river gauge</span>
         ) : (
           <span className="text-sm text-ink-2">Tides · marine · regulations</span>
-        ),
+        );
+      },
     },
   ];
 
