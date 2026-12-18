@@ -346,6 +346,7 @@ export function buildCatalogSeed(): CatalogSeedBundle {
 
   for (const row of buildUnifiedPlaceDirectoryFromFiles()) {
     if (row.kind === 'mountain') continue;
+    if (row.kind === 'saltwater' && row.href.includes('/fishing/saltwater/station/')) continue;
     const kind: CatalogKind = row.kind === 'freshwater' ? 'freshwater_spot' : 'saltwater_spot';
     touchPlace(row.id, {
       name: row.name,

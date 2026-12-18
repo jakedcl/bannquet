@@ -54,18 +54,25 @@ export function catalogToCommandItemsDeduped(items: readonly CatalogItem[]): Com
   const seen = new Set<string>();
 
   for (const item of items) {
-    if (item.kind === 'tide_station') {
-      const canon = tideStationCanonId(item.href, item.sourceId);
-      if (!canon) continue;
+    const stationCanon = tideStationCanonId(item.href, item.sourceId);
+    if (stationCanon) {
       const command = catalogItemToCommand(item);
       if (!command) continue;
-      command.subtitle = tideStationSubtitle(item);
-      if (!hrefUsesNumericId(command.href)) {
-        command.href = `/fishing/saltwater/station/${canon}`;
+      if (item.kind === 'tide_station') {
+        command.subtitle = tideStationSubtitle(item);
+        if (!hrefUsesNumericId(command.href)) {
+          command.href = `/fishing/saltwater/station/${stationCanon}`;
+        }
       }
       const pick: TidePick = { item, command };
-      const existing = tides.get(canon);
-      if (!existing || preferTide(pick, existing)) tides.set(canon, pick);
+      const existing = tides.get(stationCanon);
+      if (!existing) {
+        tides.set(stationCanon, pick);
+      } else if (item.kind === 'tide_station' && existing.item.kind !== 'tide_station') {
+        tides.set(stationCanon, pick);
+      } else if (item.kind === 'tide_station' && existing.item.kind === 'tide_station' && preferTide(pick, existing)) {
+        tides.set(stationCanon, pick);
+      }
       continue;
     }
 
