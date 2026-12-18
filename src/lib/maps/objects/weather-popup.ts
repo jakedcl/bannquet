@@ -1,5 +1,6 @@
 import { relatedLinks } from '@/lib/maps/related-links';
 import type { MapPopupModel, PopupReading } from '@/lib/maps/popup-model';
+import { webcamIdFromPagePath } from '@/lib/mountain-weather/webcams';
 
 /** What a tapped weather-map point is called in the popup. Source names stay in the credit line, not here. */
 const KIND_LABELS: Record<string, string> = {
@@ -62,6 +63,8 @@ export type WeatherPopupInput = {
   source: string | null;
   lat: number;
   lng: number;
+  /** Map object id (for example a webcam id on `weather-webcam` pins). */
+  objectId?: string | null;
 };
 
 type Parsed = { reading?: PopupReading; details: string[] };
@@ -139,6 +142,11 @@ export function weatherPopupModel(input: WeatherPopupInput): MapPopupModel {
     input.type === 'weather-station' && stationKind && STATION_KIND_LABELS[stationKind]
       ? STATION_KIND_LABELS[stationKind]!
       : KIND_LABELS[input.type] ?? 'Weather';
+  const webcamId =
+    input.type === 'weather-webcam'
+      ? (input.objectId ?? webcamIdFromPagePath(own))
+      : undefined;
+
   return {
     title: input.name,
     kindLabel,
@@ -148,6 +156,7 @@ export function weatherPopupModel(input: WeatherPopupInput): MapPopupModel {
     links,
     at: { lat: input.lat, lng: input.lng },
     hideGridForecastChip: input.type === 'weather-forecast',
+    webcamId: webcamId ?? undefined,
   };
 }
 

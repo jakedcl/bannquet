@@ -107,6 +107,7 @@ function enrichWebcam(item: CatalogItem, model: MapPopupModel): MapPopupModel {
   if (!cam) return model;
   return {
     ...model,
+    webcamId: cam.id,
     photoUrl: cam.stillUrl,
     source: { name: cam.operator, href: cam.viewUrl ?? undefined },
     links: [

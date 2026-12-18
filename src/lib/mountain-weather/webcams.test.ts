@@ -8,9 +8,15 @@ import {
   stationCameraGroups,
   webcamsForStation,
   webcamPagePath,
+  webcamIdFromPagePath,
   webcamMayHaveStillImage,
   webcamStillImageUrl,
 } from '@/lib/mountain-weather/webcams';
+
+test('webcamIdFromPagePath reverses webcamPagePath', () => {
+  assert.equal(webcamIdFromPagePath('/weather/webcams/mwo-wildcat'), 'mwo-wildcat');
+  assert.equal(webcamIdFromPagePath('/weather/stations'), null);
+});
 
 test('every webcam has a unique id and a valid page path', () => {
   const ids = webcams().map((w) => w.id);

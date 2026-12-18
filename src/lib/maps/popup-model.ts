@@ -46,6 +46,8 @@ export type MapPopupModel = {
   at?: { lat: number; lng: number };
   /** The card body already shows the same NWS grid glance (skip the chip). */
   hideGridForecastChip?: boolean;
+  /** Weather map webcams: load the shared live embed in the map detail sidebar. */
+  webcamId?: string;
 };
 
 export type RelatedLinkOptions = {
