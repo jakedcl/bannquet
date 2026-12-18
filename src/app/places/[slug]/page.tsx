@@ -60,9 +60,22 @@ import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { USNO_API_TWILIGHT_NOTE } from '@/lib/mountain-weather/read-place-sky';
 import { ForecastTabIntro } from '@/components/mountain-weather/ForecastPanel';
 import { DerivedPeakLinksCard } from '@/components/cross-links/DerivedNearbyCard';
+import { MountainPeakCommunitySection } from '@/components/mountains/MountainPeakCommunitySection';
+import { mountainForPlaceId } from '@/lib/mountains';
+import {
+  backcountryPreviewPins,
+  marksFromMapData,
+  pagePreviewHref,
+  weatherPreviewPins,
+  type PagePreviewMapId,
+} from '@/lib/maps/page-preview';
+import { getViewer } from '@/app/sign-in/actions';
+import { isDatabaseConfigured } from '@/db';
+import { loadMapDataNear } from '@/lib/posts';
+import { NearestStationLink } from '@/components/nearest/NearestStationLink';
+import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
 import { peaksNearPoint } from '@/lib/pin-derived-near';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
-import { weatherPreviewPins } from '@/lib/maps/page-preview';
 
 export const dynamic = 'force-dynamic';
 
@@ -132,7 +145,33 @@ export default async function MountainPlacePage({
   const avg = tab === 'now' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
   const snow = tab === 'now' ? readPlaceSnow(place) : skip;
   const maps = tab === 'radar' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
-  const nearbyPeaks = tab === 'more' ? peaksNearPoint(place.lat, place.lng) : [];
+  const unifiedMountain = mountainForPlaceId(place.id);
+  const hasChallengePeak = Boolean(unifiedMountain?.peaks.length);
+  const nearbyPeaks =
+    tab === 'more'
+      ? peaksNearPoint(place.lat, place.lng).filter((peak) => peak.href !== path)
+      : [];
+
+  const viewer = await getViewer();
+  const dbReady = isDatabaseConfigured();
+  let previewMapId: PagePreviewMapId = 'weather';
+  let previewPins = weatherPreviewPins(place.lat, place.lng);
+  let previewLines: ReturnType<typeof marksFromMapData>['lines'] = [];
+  if (hasChallengePeak) {
+    previewMapId = 'backcountry';
+    previewPins = backcountryPreviewPins(place.lat, place.lng);
+    if (dbReady) {
+      try {
+        const nearMarks = marksFromMapData(
+          await loadMapDataNear(viewer?.id ?? null, { lng: place.lng, lat: place.lat }),
+        );
+        previewPins = [...nearMarks.pins, ...previewPins];
+        previewLines = nearMarks.lines;
+      } catch {
+        /* preview still shows the summit */
+      }
+    }
+  }
 
   const eyebrow = `Mountains · ${sectionTitle} · ${stateCode.toUpperCase()}${place.elevationFt != null ? ` · ${place.elevationFt.toLocaleString('en-US')} ft` : ''}`;
 
@@ -152,6 +191,8 @@ export default async function MountainPlacePage({
             href: tabHref(t.id),
           }))}
         />
+        {hasChallengePeak ? <MountainPeakCommunitySection placeId={place.id} /> : null}
+        {hasChallengePeak ? <NearestStationLink match={nearestCatalogStation('weather', place.lat, place.lng)} /> : null}
         {tab === 'more' ? <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} /> : null}
         <Stream label="Weather alerts" data={baseline}>
           {(baseline) =>
@@ -297,11 +338,18 @@ export default async function MountainPlacePage({
           </>
         ) : null}
         <PageMapPreview
-          mapId="weather"
+          mapId={previewMapId}
           lat={place.lat}
           lng={place.lng}
+          zoom={hasChallengePeak ? 13 : undefined}
           label={place.name}
-          pins={weatherPreviewPins(place.lat, place.lng)}
+          href={
+            hasChallengePeak
+              ? pagePreviewHref({ mapId: 'backcountry', lat: place.lat, lng: place.lng, zoom: 13 }) ?? undefined
+              : undefined
+          }
+          pins={previewPins}
+          lines={previewLines}
         />
       </HubPage>
     </PageWrapper>

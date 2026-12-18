@@ -3,7 +3,8 @@ import test from 'node:test';
 import pairsFile from '../../config/mountains/list-pairs.json';
 import { allPeaks } from '@/lib/challenges';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
-import { buildMountains } from './mountains';
+import { buildMountains, challengePeakHref } from './mountains';
+import { placeHref } from '@/lib/mountain-weather/slugs';
 
 const mountains = buildMountains();
 
@@ -32,6 +33,13 @@ test('a paired mountain uses the official list elevation', () => {
   const dix = mountains.find((m) => m.id === 'dix-mountain');
   assert.equal(dix?.elevationFt, 4823);
   assert.equal(dix?.peaks[0].listShort, 'ADK 46');
+});
+
+test('paired list peaks link to the weather place page', () => {
+  assert.equal(challengePeakHref('adk46_marcy'), placeHref('mount-marcy'));
+  const gray = mountains.find((m) => m.name === 'Gray Peak');
+  assert.ok(gray?.peaks[0]);
+  assert.equal(challengePeakHref(gray.peaks[0].slug), `/peaks/${gray.peaks[0].slug}`);
 });
 
 test('neighbors that are separate mountains stay separate', () => {

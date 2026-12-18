@@ -1,7 +1,7 @@
 import pairsFile from '../../config/mountains/list-pairs.json';
 import { loadChallenges, type Challenge } from '@/lib/challenges';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
-import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
+import { canonicalPlaceId, placeHref, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 
 /**
  * One mountain, whichever list knows it. A weather place and a challenge-list peak that are the same mountain
@@ -87,4 +87,16 @@ export function buildMountains(challenges: Challenge[] = loadChallenges()): Moun
 /** The weather place that is the same mountain as a list peak, or null when it has none (neighbors do not count). */
 export function pairedPlaceId(peakSlug: string): string | null {
   return (pairsFile as PairsFile).pairs.find((pair) => pair.peak === peakSlug)?.place ?? null;
+}
+
+/** Canonical mountain page: paired weather place when one exists, else the peak check-off page. */
+export function challengePeakHref(peakSlug: string): string {
+  const place = pairedPlaceId(peakSlug);
+  return place ? placeHref(place) : `/peaks/${peakSlug}`;
+}
+
+/** Unified mountain row for a catalog place id, if the place is in the directory. */
+export function mountainForPlaceId(placeId: string): Mountain | null {
+  const id = canonicalPlaceId(placeId);
+  return buildMountains().find((mountain) => mountain.id === id) ?? null;
 }

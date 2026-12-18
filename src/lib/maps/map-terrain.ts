@@ -1,5 +1,6 @@
 import type { Map as MlMap } from 'maplibre-gl';
 import { TERRAIN_ATTRIBUTION, TERRAIN_TILE_PATH } from '@/lib/maps/map';
+import { whenMapStyleReady } from '@/lib/maps/map-style-ready';
 
 /** The terrain tiles' address in the browser (the site proxies the free AWS Terrarium tiles). */
 export function terrainTileUrl(): string {
@@ -20,6 +21,15 @@ const SKY = {
  * maps never share one) and how steeply it tilts. `ease` animates the tilt; without it the change is instant.
  */
 export function applyMapTerrain(
+  map: MlMap,
+  on: boolean,
+  ease: boolean,
+  options: { sourceId: string; tiltPitch: number },
+): void {
+  whenMapStyleReady(map, () => applyMapTerrainLoaded(map, on, ease, options));
+}
+
+function applyMapTerrainLoaded(
   map: MlMap,
   on: boolean,
   ease: boolean,

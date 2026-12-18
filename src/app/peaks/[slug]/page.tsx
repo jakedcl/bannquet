@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { Avatar } from '@/components/hub/Avatar';
 import { Notice } from '@/components/hub/Notice';
 import PageWrapper from '@/components/ui/PageWrapper';
@@ -8,7 +8,6 @@ import { PeakCheck } from '@/components/peaks/PeakCheck';
 import { getViewer } from '@/app/sign-in/actions';
 import { allPeaks } from '@/lib/challenges';
 import { pairedPlaceId } from '@/lib/mountains';
-import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { placeHref } from '@/lib/mountain-weather/slugs';
 import { NearestStationLink } from '@/components/nearest/NearestStationLink';
 import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
@@ -24,7 +23,6 @@ import { derivedNearestWeatherPlace } from '@/lib/pin-derived-near';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
 import { backcountryPreviewPins, marksFromMapData } from '@/lib/maps/page-preview';
 import { loadMapDataNear } from '@/lib/posts';
-import { mtnForecastListNoteForPlace } from '@/lib/mountain-weather/mtn-point-catalog';
 
 // Dynamic because it reads the viewer's cookie; the visitor list itself is cached (listPeakVisitors).
 export const dynamic = 'force-dynamic';
@@ -49,6 +47,8 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const peak = allPeaks().find((item) => item.slug === slug);
   if (!peak) notFound();
+  const pairedPlace = pairedPlaceId(slug);
+  if (pairedPlace) redirect(placeHref(pairedPlace));
   const list = LISTS[peak.listId] ?? peak.listId;
   const areaName = AREAS[peak.listId] ?? 'Northeast';
   // "New Hampshire · New Hampshire 48" says the state twice.
@@ -66,12 +66,7 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
     }
   }
 
-  const pairedId = pairedPlaceId(peak.slug);
-  const paired = pairedId ? allMountainPlaces().find((place) => place.id === pairedId) : null;
-  const forecastHref = paired ? placeHref(paired.id) : null;
-  const weatherPlace = paired
-    ? { kind: 'place' as const, name: paired.name, href: forecastHref!, distanceM: 0 }
-    : derivedNearestWeatherPlace(peak.lat, peak.lng);
+  const weatherPlace = derivedNearestWeatherPlace(peak.lat, peak.lng);
   const mapHref = pagePreviewHref({ mapId: 'backcountry', lat: peak.lat, lng: peak.lng, zoom: 13 }) ?? '/map/backcountry';
   const nearestStation = nearestCatalogStation('weather', peak.lat, peak.lng);
   let nearMarks = { pins: [] as ReturnType<typeof marksFromMapData>['pins'], lines: [] as ReturnType<typeof marksFromMapData>['lines'] };
@@ -107,20 +102,8 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
 
         <PeakFinderLink subtitle="See this peak and the others around you through your phone camera" />
 
-        {forecastHref ? (
-          <p className="text-sm">
-            <Link href={forecastHref} className="font-bold underline">
-              Open {paired?.name ?? peak.name} forecast dashboard
-            </Link>
-            {' '}— Now, forecast, radar and snow for this mountain.
-            {(() => {
-              const mtnNote = mtnForecastListNoteForPlace(pairedId);
-              return mtnNote ? ` Includes ${mtnNote}.` : '';
-            })()}
-          </p>
-        ) : null}
         <NearestStationLink match={nearestStation} />
-        <PeakCrossLinks weatherPlace={weatherPlace} sameMountain={paired != null} mapHref={mapHref} />
+        <PeakCrossLinks weatherPlace={weatherPlace} mapHref={mapHref} />
 
         <Card title="Who has been here">
           {visitors.length === 0 ? (
