@@ -10,6 +10,7 @@ import { deletePeakRowAction } from '@/app/peaks/actions';
 import { deletePinAction } from '@/app/pins/actions';
 import { deletePostAction } from '@/app/posts/actions';
 import { ACTIVITY_META, isActivity } from '@/lib/activities';
+import { challengePeakHref } from '@/lib/mountains';
 import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
 import { IconLabel } from '@/components/icons/IconLabel';
 import { formatFeetGain, formatMiles } from '@/lib/gpx';
@@ -350,7 +351,7 @@ export function PeakRows({
       sticky: true,
       sortValue: (row) => names[row.peakSlug] ?? 'Peak',
       cell: (row) => (
-        <Link href={`/peaks/${row.peakSlug}`} className="font-bold underline">{names[row.peakSlug] ?? 'Peak'}</Link>
+        <Link href={challengePeakHref(row.peakSlug)} className="font-bold underline">{names[row.peakSlug] ?? 'Peak'}</Link>
       ),
     },
     {
