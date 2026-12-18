@@ -9,6 +9,7 @@ import { WEATHER_MAP_PIN_COLORS } from '@/lib/maps/objects/weather-map-paint';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
 import type { PoiBrowseRow } from '@/lib/poi-browse-data';
 import type { PlaceKind } from '@/lib/places-directory';
+import { mtnForecastListNoteForPlace } from '@/lib/mountain-weather/mtn-point-catalog';
 
 export const POI_KIND_MAP_LABELS: Record<PlaceKind, string> = {
   mountain: 'Mountain',
@@ -50,6 +51,10 @@ export function poiBrowseRowPopupModel(row: PoiBrowseRow): MapPopupModel {
   });
   if (row.snow?.label) details.push(row.snow.label);
   if (row.elevationFt != null) details.push(`${row.elevationFt.toLocaleString('en-US')} ft elevation`);
+  if (row.kind === 'mountain' && row.hasForecast) {
+    const mtnNote = mtnForecastListNoteForPlace(row.id);
+    if (mtnNote) details.push(mtnNote);
+  }
   if (row.kind !== 'mountain' && !row.hasForecast && details.length === 0) {
     details.push('Open the page for live gauge, tide, or marine readings');
   }

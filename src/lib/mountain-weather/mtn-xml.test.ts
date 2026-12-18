@@ -140,7 +140,8 @@ test('mtn-points maps 53 places', () => {
   );
   const entries = JSON.parse(plan).points;
   assert.equal(entries.length, 53);
-  assert.deepEqual(mtnPointRefForPlace('mount-marcy'), { office: 'BTV', loc: 'MOUNT MARCY' });
-  assert.deepEqual(mtnPointRefForPlace('hunter-mountain'), { office: 'ALY', loc: 'HUNTER MOUNTAIN' });
+  assert.deepEqual(mtnPointRefForPlace('mount-marcy'), { office: 'BTV', loc: 'MOUNT MARCY', product: undefined });
+  assert.deepEqual(mtnPointRefForPlace('hunter-mountain'), { office: 'ALY', loc: 'HUNTER MOUNTAIN', product: undefined });
+  assert.equal(mtnPointRefForPlace('bread-loaf-mountain')?.product, 'standard');
   assert.equal(mtnPointRefForPlace('mount-washington'), null);
 });
