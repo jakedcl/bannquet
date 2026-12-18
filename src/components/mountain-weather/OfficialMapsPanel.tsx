@@ -2,6 +2,11 @@ import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSec
 import { OfficialMapDropdownCard } from '@/components/mountain-weather/OfficialMapDropdownCard';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
 import {
+  bundleHasOfficialMapCards,
+  officialMapGroupsBySource,
+  SNOW_SECTION_TITLE,
+} from '@/lib/mountain-weather/official-maps/map-display-layout';
+import {
   QUESTION_SECTION_ORDER,
   QUESTION_SECTION_TITLES,
   type QuestionSection,
@@ -28,9 +33,29 @@ function QuestionSectionBlock({
   );
 }
 
-function anyCards(bundle: OfficialMapsBundle): boolean {
-  return QUESTION_SECTION_ORDER.some(
-    (s) => bundle.mainBySection[s].length > 0 || bundle.moreBySection[s].length > 0,
+function SourceGroupBlock({
+  title,
+  cards,
+  showSourceOnCards,
+}: {
+  title: string;
+  cards: OfficialMapCard[];
+  showSourceOnCards?: boolean;
+}) {
+  if (!cards.length) return null;
+  return (
+    <section className="space-y-3">
+      <h3 className="text-sm font-bold uppercase tracking-wide">{title}</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {cards.map((card) => (
+          <OfficialMapDropdownCard
+            key={card.product.id}
+            card={card}
+            showSourceLabel={showSourceOnCards}
+          />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -44,7 +69,7 @@ export function OfficialMapsPanel({
   /** Snow tab: only show "What's coming" main dropdowns + collapsed more. */
   snowSubset?: boolean;
 }) {
-  if (!anyCards(bundle)) {
+  if (!bundleHasOfficialMapCards(bundle)) {
     return (
       <p className="text-sm text-ink-2">
         No official map graphics resolved right now. Sources may be between issuances or temporarily unavailable.
@@ -52,27 +77,41 @@ export function OfficialMapsPanel({
     );
   }
 
-  const mainSections = snowSubset
-    ? (['falling', 'coming'] as QuestionSection[])
-    : QUESTION_SECTION_ORDER;
+  if (snowSubset) {
+    const mainSections = ['falling', 'coming'] as QuestionSection[];
+    return (
+      <section className="space-y-4">
+        {mainSections.map((sectionId) => (
+          <QuestionSectionBlock key={`main-${sectionId}`} sectionId={sectionId} cards={bundle.mainBySection[sectionId]} />
+        ))}
+
+        <CollapsibleSection title="More official maps" subtitle="Extra graphics by topic" defaultOpen={false}>
+          <div className="space-y-4">
+            {QUESTION_SECTION_ORDER.map((sectionId) => (
+              <QuestionSectionBlock
+                key={`more-${sectionId}`}
+                sectionId={sectionId}
+                cards={bundle.moreBySection[sectionId]}
+              />
+            ))}
+          </div>
+        </CollapsibleSection>
+      </section>
+    );
+  }
+
+  const groups = officialMapGroupsBySource(bundle);
 
   return (
     <section className="space-y-4">
-      {mainSections.map((sectionId) => (
-        <QuestionSectionBlock key={`main-${sectionId}`} sectionId={sectionId} cards={bundle.mainBySection[sectionId]} />
+      {groups.map((group) => (
+        <SourceGroupBlock
+          key={group.id}
+          title={group.title}
+          cards={group.cards}
+          showSourceOnCards={group.title === SNOW_SECTION_TITLE}
+        />
       ))}
-
-      <CollapsibleSection title="More official maps" subtitle="Extra graphics by topic" defaultOpen={false}>
-        <div className="space-y-4">
-          {QUESTION_SECTION_ORDER.map((sectionId) => (
-            <QuestionSectionBlock
-              key={`more-${sectionId}`}
-              sectionId={sectionId}
-              cards={bundle.moreBySection[sectionId]}
-            />
-          ))}
-        </div>
-      </CollapsibleSection>
 
       {failedNote && bundle.failedProductIds.length ? (
         <p className="text-xs text-ink-2">

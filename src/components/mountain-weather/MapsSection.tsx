@@ -35,8 +35,7 @@ export function MapsSection({ data, place }: MapsSectionProps) {
 
   return (
     <CollapsibleSection title="Radar" subtitle="Radar, satellite, lightning, alerts and outlooks, from government sources">
-      <section className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Radar and satellite now</h3>
+      <section className="space-y-4">
         {place ? (
           <p className="text-sm text-ink-2">
             These are the same maps as the{' '}
@@ -55,25 +54,32 @@ export function MapsSection({ data, place }: MapsSectionProps) {
           </p>
         ) : null}
 
-        <MapImageGrid
-          title="Radar"
-          sourceUrl={NWS_RIDGE_NE_MOSAIC_DEF.url}
-          images={radarImages}
-          refreshNote="Radar loops (RIDGE), refreshed about every 5 minutes"
-        />
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold uppercase tracking-wide">NWS RIDGE</h3>
+          <MapImageGrid
+            title="Radar loops"
+            sourceUrl={NWS_RIDGE_NE_MOSAIC_DEF.url}
+            images={radarImages}
+            refreshNote="Radar loops (RIDGE), refreshed about every 5 minutes"
+          />
+        </div>
 
-        <MapImageGrid
-          title="Satellite and lightning"
-          sourceUrl={GOES19_NE_GEOCOLOR_DEF.url}
-          images={satelliteImages}
-          refreshNote="GOES-19 Northeast sector, refreshed about every 5 minutes"
-        />
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold uppercase tracking-wide">NOAA STAR (GOES-19)</h3>
+          <MapImageGrid
+            title="Satellite and lightning"
+            sourceUrl={GOES19_NE_GEOCOLOR_DEF.url}
+            images={satelliteImages}
+            refreshNote="GOES-19 Northeast sector, refreshed about every 5 minutes"
+          />
+        </div>
       </section>
 
       <OfficialMapsPanel bundle={data.officialMaps} failedNote={!place} />
 
       <section className="panel panel-cream p-4 space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Weather alerts</h3>
+        <h3 className="text-sm font-bold uppercase tracking-wide">National Weather Service</h3>
+        <h4 className="text-sm font-bold">Active weather alerts</h4>
         <p className="text-xs text-ink-2">
           From NWS · {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME {place ? `· ${alertBundle?.mapGeoJson.features.length ?? 0} shaded on the places map below` : ''}
         </p>
@@ -126,8 +132,8 @@ export function MapsSection({ data, place }: MapsSectionProps) {
       </section>
 
       <section className="panel panel-cream p-4">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Thunderstorm and long-range outlooks</h3>
-        <p className="text-xs text-ink-2">Official thunderstorm outlook maps and longer-range outlooks.</p>
+        <h3 className="text-sm font-bold uppercase tracking-wide">Storm Prediction Center</h3>
+        <p className="text-xs text-ink-2">Convective outlook maps and links to longer-range CPC outlooks.</p>
         <ul className="list-disc space-y-2 pl-5 text-sm">
           {data.outlooks.map((link) => (
             <li key={link.id}>
