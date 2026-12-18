@@ -2,6 +2,7 @@ import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
 import { CHALLENGE_PEAK_MAP_COLOR } from '@/lib/maps/challenge-peaks-geojson';
 import type { MountainBrowseRow } from '@/lib/mountains-browse';
+import { mtnForecastPopupLinkNote } from '@/lib/mountain-weather/mtn-point-catalog';
 
 export const MOUNTAIN_MAP_PIN_COLOR = CHALLENGE_PEAK_MAP_COLOR;
 
@@ -33,7 +34,12 @@ export function mountainBrowseRowPopupModel(row: MountainBrowseRow): MapPopupMod
 
   const links: MapPopupModel['links'] = [{ kind: 'page', label: 'Mountain page', href: row.detailHref }];
   if (row.placeHref && row.placeHref !== row.detailHref) {
-    links.unshift({ kind: 'page', label: 'Forecast dashboard', href: row.placeHref });
+    links.unshift({
+      kind: 'page',
+      label: 'Forecast dashboard',
+      href: row.placeHref,
+      note: mtnForecastPopupLinkNote(row.id) ?? undefined,
+    });
   }
   if (nearest) {
     links.push({ kind: 'page', label: 'Nearest station', href: nearest.href });

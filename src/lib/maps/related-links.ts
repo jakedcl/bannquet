@@ -2,6 +2,7 @@ import { derivedNearestPeak, derivedNearestWeatherPlace, DERIVED_CROSS_LINK_MAX_
 import { mapSpotHref, type SpotMap } from '@/lib/maps/map-spot';
 import { MAP_TYPE_BY_ID } from '@/lib/maps/map-types';
 import type { PopupLink, RelatedLinkOptions } from '@/lib/maps/popup-model';
+import { joinPopupLinkNotes, mtnForecastPopupLinkNote, placeIdFromPlaceHref } from '@/lib/mountain-weather/mtn-point-catalog';
 
 const MILES_PER_METER = 0.000621371;
 
@@ -32,7 +33,13 @@ export function relatedLinks(options: RelatedLinkOptions): PopupLink[] {
 
   const place = derivedNearestWeatherPlace(lat, lng, radiusM);
   if (place && !skipDerived.has(place.href)) {
-    add({ kind: 'mountain', label: `Forecast · ${place.name}`, href: place.href, note: away(place.distanceM) });
+    const mtnNote = mtnForecastPopupLinkNote(placeIdFromPlaceHref(place.href));
+    add({
+      kind: 'mountain',
+      label: `Forecast · ${place.name}`,
+      href: place.href,
+      note: joinPopupLinkNotes(away(place.distanceM), mtnNote),
+    });
   }
 
   const peak = derivedNearestPeak(lat, lng, radiusM);
