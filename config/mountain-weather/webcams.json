@@ -946,7 +946,9 @@
       "lat": 44.209618,
       "lon": -72.930035,
       "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Bannquet does not embed a per-camera image URL.",
-      "placeIds": [],
+      "placeIds": [
+        "mount-ellen"
+      ],
       "stationIds": []
     },
     "ne511-vt-ripton-125": {
