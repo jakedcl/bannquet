@@ -1,31 +1,69 @@
-import { and, eq } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { getDb, isDatabaseConfigured } from '@/db';
-import { catalogEntries } from '@/db/schema';
 import type { SaltwaterWireRow } from '@/lib/fishing/saltwater-board-query';
-import { CatalogUnavailableError, catalogTablesReady } from '@/lib/catalog/load';
 
-async function readSaltwaterSpotById(id: string): Promise<SaltwaterWireRow | null> {
-  if (!isDatabaseConfigured() || !(await catalogTablesReady())) {
-    throw new CatalogUnavailableError('Catalog is required for saltwater spot pages.');
+type CatalogSpotRow = {
+  name: string;
+  href: string;
+  slug: string | null;
+  tags: string[] | null;
+  meta: unknown;
+  source_id: string | null;
+};
+
+export async function catalogEntriesTableReady(): Promise<boolean> {
+  if (!isDatabaseConfigured()) return false;
+  try {
+    const result = await getDb().execute(
+      sql`SELECT to_regclass('public.catalog_entries') IS NOT NULL AS ok`,
+    );
+    const row = result.rows[0] as { ok?: boolean } | undefined;
+    return Boolean(row?.ok);
+  } catch {
+    return false;
   }
-  const [row] = await getDb()
-    .select()
-    .from(catalogEntries)
-    .where(and(eq(catalogEntries.kind, 'saltwater_spot'), eq(catalogEntries.sourceId, id)))
-    .limit(1);
-  if (!row) return null;
-  const wire = (row.meta as { wire?: SaltwaterWireRow }).wire;
+}
+
+async function countSaltwaterSpotCatalogRows(): Promise<number> {
+  if (!(await catalogEntriesTableReady())) return 0;
+  try {
+    const result = await getDb().execute(
+      sql`SELECT count(*)::int AS n FROM catalog_entries WHERE kind = 'saltwater_spot'`,
+    );
+    const row = result.rows[0] as { n?: number } | undefined;
+    return row?.n ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+const saltwaterCatalogActive = unstable_cache(
+  async () => {
+    const n = await countSaltwaterSpotCatalogRows();
+    return n > 0;
+  },
+  ['catalog-saltwater-spots-active-v1'],
+  { revalidate: 3600, tags: ['catalog'] },
+);
+
+/** True when Postgres has imported saltwater_spot rows (#313). */
+export async function saltwaterCatalogSpotPagesActive(): Promise<boolean> {
+  return saltwaterCatalogActive();
+}
+
+function wireFromCatalogRow(id: string, row: CatalogSpotRow): SaltwaterWireRow | null {
+  const wire = (row.meta as { wire?: SaltwaterWireRow } | null)?.wire;
   if (wire && wire.id === id) return wire;
-  if (row.slug !== id) return null;
-  const meta = row.meta as { lat?: number; lon?: number };
+  if (row.source_id !== id && row.slug !== id) return null;
+  const meta = row.meta as { lat?: number; lon?: number; stateLabel?: string; kind?: string } | null;
   return {
     id,
     name: row.name,
-    stateLabel: wire?.stateLabel ?? row.tags[0] ?? '',
-    kind: wire?.kind ?? row.tags[0] ?? 'Spot',
-    lat: wire?.lat ?? (meta.lat as number),
-    lon: wire?.lon ?? (meta.lon as number),
+    stateLabel: wire?.stateLabel ?? meta?.stateLabel ?? '',
+    kind: wire?.kind ?? row.tags?.[0] ?? meta?.kind ?? 'Spot',
+    lat: wire?.lat ?? (meta?.lat as number),
+    lon: wire?.lon ?? (meta?.lon as number),
     status: wire?.status ?? null,
     county: wire?.county ?? null,
     town: wire?.town ?? null,
@@ -39,12 +77,26 @@ async function readSaltwaterSpotById(id: string): Promise<SaltwaterWireRow | nul
   };
 }
 
+async function readSaltwaterSpotFromCatalog(id: string): Promise<SaltwaterWireRow | null> {
+  if (!(await catalogEntriesTableReady())) return null;
+  const result = await getDb().execute(sql`
+    SELECT name, href, slug, tags, meta, source_id
+    FROM catalog_entries
+    WHERE kind = 'saltwater_spot' AND source_id = ${id}
+    LIMIT 1
+  `);
+  const row = result.rows[0] as CatalogSpotRow | undefined;
+  if (!row) return null;
+  return wireFromCatalogRow(id, row);
+}
+
 const loadSpotCached = unstable_cache(
-  async (id: string) => readSaltwaterSpotById(id),
-  ['catalog-saltwater-spot-v1'],
+  async (id: string) => readSaltwaterSpotFromCatalog(id),
+  ['catalog-saltwater-spot-v2'],
   { revalidate: 3600, tags: ['catalog'] },
 );
 
+/** Postgres `catalog_entries` row for one GIS spot id (when #313 catalog is seeded). */
 export async function loadSaltwaterSpotFromCatalog(id: string): Promise<SaltwaterWireRow | null> {
   return loadSpotCached(id);
 }

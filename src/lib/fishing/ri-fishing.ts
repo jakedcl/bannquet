@@ -95,6 +95,7 @@ async function loadAccess(
         href: RI_DEM_FISHING_URL,
         detail: riAccessDetail(p),
         sourceNote: ACCESS_NOTE,
+        sourceWaterType: text(p.Wat_Ttp) || undefined,
       }),
     }];
   });
@@ -228,6 +229,30 @@ async function loadStockedLakes(
       }),
     }];
   });
+}
+
+/** Access + CRMC only — for saltwater GIS so stocking layers cannot zero out the state. */
+export async function loadRiFishingSaltwaterAccess(
+  options: RiFishingLoadOptions,
+): Promise<FishingGisLoadResult> {
+  const bbox = parseBackcountryBbox(options.bbox);
+  if (!bbox || !bboxTouchesState(bbox, 'RI')) return emptyFishingGisLoad();
+
+  const zoom = options.zoom;
+  const bulkViewport = riBboxIsBulk(bbox);
+  const quietPoints = bulkViewport && zoom >= 10;
+  const tuning = riTuning(bbox, zoom, 'point', quietPoints);
+  const pointCap = quietPoints ? 400 : 500;
+
+  const result = emptyFishingGisLoad();
+  if (zoom < 8) return result;
+
+  const access = await loadAccess(bbox, tuning, pointCap).catch(() => [] as Feature[]);
+  const crmc = await loadCrmc(bbox, tuning, pointCap).catch(() => [] as Feature[]);
+  for (const feature of [...access, ...crmc]) {
+    pushFishingGisFeature(result, feature);
+  }
+  return result;
 }
 
 /** Rhode Island (RI DEM). Any layer failing throws so the route returns an uncached degraded result. */

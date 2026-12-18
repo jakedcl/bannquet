@@ -5,6 +5,7 @@ import {
   type SaltwaterRow,
   type SaltwaterStateFilter,
 } from '@/lib/fishing/saltwater-rows';
+import { saltwaterSpotIdStateFilter } from '@/lib/fishing/saltwater-spot-id';
 import { loadSaltwaterGisFeatures } from '@/lib/fishing/saltwater-waters-gis';
 import {
   hydrateSaltwaterWireRows,
@@ -12,7 +13,14 @@ import {
   type SaltwaterWireRow,
 } from '@/lib/fishing/saltwater-board-query';
 import { gisConsumptionRows } from '@/lib/fishing/saltwater-jurisdiction';
-import { loadSaltwaterSpotFromCatalog } from '@/lib/catalog/load-saltwater-spot';
+import {
+  loadSaltwaterSpotFromCatalog,
+  saltwaterCatalogSpotPagesActive,
+} from '@/lib/catalog/load-saltwater-spot';
+import {
+  gisSpotUsesSaltwaterClassificationGate,
+  isIdInClassifiedSaltwaterSet,
+} from '@/lib/fishing/saltwater-spot-gate';
 
 const PLACES_CACHE_SECONDS = 3600;
 
@@ -37,7 +45,7 @@ async function buildPlacesPayload(state: SaltwaterStateFilter): Promise<Saltwate
 
 const loadCachedPlaces = unstable_cache(
   async (state: SaltwaterStateFilter) => buildPlacesPayload(state),
-  ['saltwater-places-wire-v2'],
+  ['saltwater-places-wire-v5'],
   { revalidate: PLACES_CACHE_SECONDS, tags: ['saltwater-places'] },
 );
 
@@ -60,19 +68,33 @@ async function buildAllPlacesPayload(): Promise<SaltwaterPlacesPayload> {
   return { state: 'all', rows, problems };
 }
 
-/**
- * Map a GIS spot id (`njf-…`, `maf-…`, `shore-…`) to the state filter used for cached slices.
- * Returns null when the prefix is unknown (caller should scan all slices).
- */
-export function saltwaterSpotIdStateFilter(id: string): SaltwaterStateFilter | null {
-  const key = id.trim();
-  if (!key) return null;
-  if (key.startsWith('shore-')) return 'ny';
-  const match = /^([a-z]{2})f-/.exec(key);
-  if (!match) return null;
-  const code = match[1] as SaltwaterStateFilter;
-  return SALTWATER_STATE_SLICES.includes(code) ? code : null;
+const loadClassifiedSaltwaterSpotIds = unstable_cache(
+  async () => {
+    const all = await buildAllPlacesPayload();
+    return new Set(all.rows.map((row) => row.id));
+  },
+  ['saltwater-classified-spot-ids-v1'],
+  { revalidate: PLACES_CACHE_SECONDS, tags: ['saltwater-places'] },
+);
+
+async function isCurrentClassifiedSaltwaterSpot(id: string): Promise<boolean> {
+  if (!gisSpotUsesSaltwaterClassificationGate(id)) return true;
+  const ids = await loadClassifiedSaltwaterSpotIds();
+  return isIdInClassifiedSaltwaterSet(id, ids);
 }
+
+async function loadSaltwaterPlaceFromGis(id: string): Promise<SaltwaterWireRow | null> {
+  const state = saltwaterSpotIdStateFilter(id);
+  if (state) {
+    const payload = await loadCachedPlaces(state);
+    return payload.rows.find((row) => row.id === id) ?? null;
+  }
+  const all = await buildAllPlacesPayload();
+  return all.rows.find((row) => row.id === id) ?? null;
+}
+
+export { saltwaterSpotIdStateFilter } from '@/lib/fishing/saltwater-spot-id';
+export { gisSpotUsesSaltwaterClassificationGate } from '@/lib/fishing/saltwater-spot-gate';
 
 export async function loadSaltwaterPlacesPayload(
   stateRaw: string | null,
@@ -84,9 +106,20 @@ export async function loadSaltwaterPlacesPayload(
   return loadCachedPlaces(state);
 }
 
-/** One spot for RSC pages — row meta from Postgres (`catalog:import` GIS seed). */
+/**
+ * One spot for RSC pages. After #313, prefers Postgres when seeded; always gates GIS ids on the
+ * classified saltwater list so stale `saltwater_spot` catalog rows cannot serve inland pages.
+ */
 export async function loadSaltwaterPlaceById(id: string): Promise<SaltwaterWireRow | null> {
-  return loadSaltwaterSpotFromCatalog(id);
+  const key = id.trim();
+  if (!(await isCurrentClassifiedSaltwaterSpot(key))) return null;
+
+  if (await saltwaterCatalogSpotPagesActive()) {
+    const fromCatalog = await loadSaltwaterSpotFromCatalog(key);
+    if (fromCatalog) return fromCatalog;
+  }
+
+  return loadSaltwaterPlaceFromGis(key);
 }
 
 export function findSaltwaterRow(rows: SaltwaterRow[], id: string): SaltwaterRow | null {
