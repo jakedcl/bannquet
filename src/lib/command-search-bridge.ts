@@ -12,7 +12,8 @@ export function commandSearchHaystack(item: CommandSearchItem): string {
 function categoryToSiteKind(item: CommandSearchItem): SiteSearchKind | null {
   switch (item.category) {
     case 'mountains':
-      return item.href.startsWith('/peaks/') ? 'mountain' : 'mountain';
+      if (item.href.startsWith('/peaks/')) return null;
+      return 'mountain';
     case 'stations':
       return 'station';
     case 'cameras':

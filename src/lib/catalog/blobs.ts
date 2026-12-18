@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { catalogBlobs } from '@/db/schema';
 import type { CatalogBlobKey } from '@/lib/catalog/blob-keys';
+import { catalogUsesDirectPostgresReads } from '@/lib/catalog/direct-postgres';
 import { CatalogUnavailableError } from '@/lib/catalog/load';
 
 async function readCatalogBlobRaw(key: CatalogBlobKey): Promise<unknown> {
@@ -25,8 +26,14 @@ function cachedCatalogBlob<T>(key: CatalogBlobKey): () => Promise<T> {
 
 const blobLoaders = new Map<CatalogBlobKey, () => Promise<unknown>>();
 
-/** Typed catalog snapshot from Postgres (no repo JSON at runtime). */
+/** Typed catalog snapshot from Postgres. */
 export function getCatalogBlob<T>(key: CatalogBlobKey): Promise<T> {
+  if (!isDatabaseConfigured()) {
+    throw new CatalogUnavailableError('DATABASE_URL is required for catalog blobs.');
+  }
+  if (catalogUsesDirectPostgresReads()) {
+    return readCatalogBlobRaw(key) as Promise<T>;
+  }
   let loader = blobLoaders.get(key);
   if (!loader) {
     loader = cachedCatalogBlob<T>(key);

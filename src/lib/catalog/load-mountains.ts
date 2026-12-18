@@ -5,6 +5,7 @@ import { catalogEntries, catalogMountainPeaks, catalogPlaces } from '@/db/schema
 import type { MountainBrowseRow } from '@/lib/mountains-browse';
 import { placeStateName } from '@/lib/places-regions';
 import { placeHref } from '@/lib/mountain-weather/slugs';
+import { catalogUsesDirectPostgresReads } from '@/lib/catalog/direct-postgres';
 import { CatalogUnavailableError, catalogTablesReady } from '@/lib/catalog/load';
 
 async function readMountainBrowseRows(): Promise<MountainBrowseRow[]> {
@@ -61,5 +62,8 @@ const loadMountainsCached = unstable_cache(readMountainBrowseRows, ['catalog-mou
 });
 
 export async function loadMountainBrowseRowsFromCatalog(): Promise<MountainBrowseRow[]> {
+  if (catalogUsesDirectPostgresReads()) {
+    return readMountainBrowseRows();
+  }
   return loadMountainsCached();
 }
