@@ -23,12 +23,102 @@
         "WFMS"
       ]
     },
-    "sugarbush-summit-stake": {
-      "name": "Sugarbush summit snow stake camera",
+    "sugarbush-gadd-peak-scenic": {
+      "name": "Gadd Peak Scenic",
       "operator": "Sugarbush Resort",
-      "terms": "link-only",
-      "presentation": "link",
-      "viewUrl": "https://sugarbush.com/mountain/webcams",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://camstreamer.com/embed/bTcqcQsmHOENtNR6r5bshdLwLcYV2abBDZPN5tYd",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": 2877,
+      "lat": 44.12846,
+      "lon": -72.9152,
+      "about": "Scenic view from Gadd Peak at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-gate-house-plaza-scenic": {
+      "name": "Gate House Plaza Scenic",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/jhCh3dsEv-M",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": 1621,
+      "lat": 44.1357,
+      "lon": -72.89586,
+      "about": "Scenic view from Gate House Plaza at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-heavens-gate-scenic": {
+      "name": "Top of Heaven's Gate Scenic",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/F5m1Ac9ZvKc",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": 3975,
+      "about": "Scenic view from the top of Heaven's Gate at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-mt-ellen-base-scenic": {
+      "name": "Mt. Ellen Base Scenic",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://camstreamer.com/embed/5LEkrmqQkQalj530H5HDOtxd6q99Lkyk6e7JKzrq",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": 1563,
+      "about": "Scenic view from the base of Mt. Ellen at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-walts-scenic": {
+      "name": "Walts Scenic",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/umsLot5kKUc",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": 3010,
+      "about": "Scenic view from Walt's area at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-summit-stake": {
+      "name": "Summit Snow Stake",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/gWPiruOopeE",
       "kind": "manual",
       "state": "VT",
       "elevationFt": 3900,
@@ -42,17 +132,154 @@
       "dynamic": false
     },
     "sugarbush-mid-stake": {
-      "name": "Sugarbush mid-mountain snow stake camera",
+      "name": "Mid Mountain Snow Stake",
       "operator": "Sugarbush Resort",
-      "terms": "link-only",
-      "presentation": "link",
-      "viewUrl": "https://sugarbush.com/mountain/webcams",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/2Kjx9cnxRXA",
       "kind": "manual",
       "state": "VT",
       "elevationFt": 3125,
       "lat": 44.131,
       "lon": -72.891,
       "about": "Camera on a snow stake at mid-mountain on Lincoln Peak. The resort reads the stake by eye and clears it around 7 AM. It sends no temperature or wind.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-super-bravo-lift": {
+      "name": "Super Bravo Lift",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/2QRI0htNYP0",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": 1635,
+      "about": "Live view from the Super Bravo lift at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-gate-house-lift": {
+      "name": "Gate House Lift",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/KWTAUk1cbg4",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": 1622,
+      "about": "Live view from the Gate House lift at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-heavens-gate-lift": {
+      "name": "Heaven's Gate Lift",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/phmhwM0XWDw",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": 2476,
+      "about": "Live view from the Heaven's Gate lift at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-castlerock-lift": {
+      "name": "Castlerock Lift",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/hSMkDRS10dQ",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": 2072,
+      "about": "Live view from the Castlerock lift at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-gmx-lift": {
+      "name": "GMX Lift",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/-b5pqYeUu4o",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": 1549,
+      "about": "Live view from the GMX lift at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-north-lynx-lift": {
+      "name": "North Lynx Lift",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/e2o2QNHAbiA",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": null,
+      "about": "Live view from the North Lynx lift at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-north-ridge-lift": {
+      "name": "North Ridge Lift",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/tWcZj6BrS-Q",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": 2066,
+      "about": "Live view from the North Ridge lift at Sugarbush.",
+      "placeIds": [
+        "mount-ellen"
+      ],
+      "stationIds": [],
+      "dynamic": false
+    },
+    "sugarbush-slide-brook-lift": {
+      "name": "Slide Brook Lift",
+      "operator": "Sugarbush Resort",
+      "terms": "reuse-ok",
+      "presentation": "embed-iframe",
+      "viewUrl": "https://www.sugarbush.com/mountain/webcams",
+      "embedUrl": "https://www.youtube.com/embed/ddiewf7WDWs",
+      "kind": "measured",
+      "state": "VT",
+      "elevationFt": null,
+      "about": "Live view from the Slide Brook lift at Sugarbush.",
       "placeIds": [
         "mount-ellen"
       ],

@@ -52,11 +52,12 @@ test('configured Killington sensors match what the resort page lists', () => {
   for (const config of killingtonStationConfigs()) assert.ok(listed.includes(config.resortName), config.resortName);
 });
 
-test('Sugarbush snow stake webcams link out and Mad River Glen has its three stations', () => {
+test('Sugarbush snow stake webcams embed YouTube and Mad River Glen has its three stations', () => {
   const summit = findWebcam('sugarbush-summit-stake');
   assert.ok(summit);
   assert.match(summit?.about, /snow stake/i);
-  assert.match(summit?.viewUrl ?? '', /^https:\/\//);
+  assert.equal(summit?.presentation, 'embed-iframe');
+  assert.match(summit?.embedUrl ?? '', /gWPiruOopeE/);
   assert.equal(ambientStationConfigs().length, 3);
 });
 

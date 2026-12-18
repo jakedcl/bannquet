@@ -10,13 +10,12 @@ Bannquet treats each webcam as its own object in `config/mountain-weather/webcam
 | `nysm-*-cam` (WFMB, NEWC, LKPL, TUPP, plus tracked Mesonet sites and Adirondack Park cams) | NYS Mesonet | Embed latest site still (~5 min) | `readers/nys-mesonet-cam.ts` → `api.nysmesonet.org/cam/` (`nysm` or `alpine` list path) |
 | `mwo-*` (10 cameras) | Mount Washington Observatory | Embed YouTube or IPCamLive where the Observatory page does | Verified embed URLs from each `/weather-cams/…` page |
 | `ne511-*` (16 mountain-pass DOT cameras) | VTrans, NHDOT, MaineDOT (511) | Link only | New England 511 map; no stable per-camera snapshot URL |
-| `sugarbush-*-stake` | Sugarbush Resort | Link only | Snow-stake images are not exposed as stable URLs on the resort page (webcam.io stakes load elsewhere) |
+| `sugarbush-*` (15 cameras) | Sugarbush Resort | Embed YouTube or CamStreamer like the resort webcams page | One Bannquet page per camera on `/mountain/webcams`; Parks View omitted (private YouTube) |
 
 ## Still blocked (technical only)
 
 | Source | Why |
 |---|---|
-| **Sugarbush snow stakes** | Summit/mid stake JPEGs are not in the server-rendered webcams HTML; only a scenic `webcam.io` cam with redirecting `latest.jpg`. |
 | **NY 511NY road cameras** | Developer API needs a key the project will not get (Jake, 2026-12-07); no alternate $0 feed verified. |
 | **Most resort webcams** (Jay, Stowe, …) | Third-party players; no stable image URL tested. |
 | **NWS office webcams** | Not inventoried one-by-one; would need per-office image URL verification. |
