@@ -1,3 +1,4 @@
+import sourceLinks from '../../../../config/mountain-weather/webcam-source-links.json';
 import { Card } from '@/components/hub/Card';
 import { CameraStationsBrowse } from '@/components/weather/stations/CameraStationsBrowse';
 import { WebcamCardsGrid } from '@/components/weather/stations/WebcamCardsGrid';
@@ -49,21 +50,50 @@ export async function CameraStationsPanel({
   }
 
   return (
-    <Card title={`Cameras (${baseRows.length})`}>
-      {intro ? (
-        <p className="text-xs text-ink-2">
-          Cameras with no weather station of their own. Each is named for what it shows and who runs it. A camera mounted
-          at a weather station (the four New York Mesonet site cameras) is on that station&rsquo;s row in Weather.
-          {primary.some((row) => row.availability === 'unknown') ? (
-            <>
-              {' '}
-              <span className="font-bold">Status unknown</span> means we could not verify the embed this refresh (often a
-              temporary network issue), not that the camera is down.
-            </>
-          ) : null}
+    <>
+      <Card title={`Cameras (${baseRows.length})`}>
+        {intro ? (
+          <p className="text-xs text-ink-2">
+            Cameras with no weather station of their own. Each is named for what it shows and who runs it. A camera mounted
+            at a weather station is on that station&rsquo;s row in Weather. Cameras without verified positions stay in the
+            list but do not have a map pin.
+            {primary.some((row) => row.availability === 'unknown') ? (
+              <>
+                {' '}
+                <span className="font-bold">Status unknown</span> means we could not verify the embed this refresh (often a
+                temporary network issue), not that the camera is down.
+              </>
+            ) : null}
+          </p>
+        ) : null}
+        <CameraStationsBrowse primary={primary} unavailable={unavailable} />
+      </Card>
+      <Card title="More webcam sources">
+        <p className="mb-3 text-xs text-ink-2">
+          Additional public camera pages and directories. Open the original source for available views.
         </p>
-      ) : null}
-      <CameraStationsBrowse primary={primary} unavailable={unavailable} />
-    </Card>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from(new Set(sourceLinks.sources.map((source) => source.state)))
+            .sort()
+            .map((state) => (
+              <div key={state}>
+                <h3 className="mb-1 text-sm font-bold">{state === 'ALL' ? 'Regional networks' : state}</h3>
+                <ul className="space-y-1 text-sm">
+                  {sourceLinks.sources
+                    .filter((source) => source.state === state)
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .map((source) => (
+                      <li key={source.url}>
+                        <a className="underline" href={source.url} target="_blank" rel="noopener noreferrer">
+                          {source.name}
+                        </a>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
+        </div>
+      </Card>
+    </>
   );
 }

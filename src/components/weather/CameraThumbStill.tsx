@@ -8,12 +8,12 @@ export function CameraThumbPlaceholder() {
   return (
     <span className="flex h-16 w-24 flex-col items-center justify-center gap-0.5 well bg-surface-sunken text-ink" aria-hidden="true">
       <CameraIcon className="h-5 w-5" />
-      <span className="text-caption font-bold">LIVE</span>
+      <span className="text-caption font-bold">CAMERA</span>
     </span>
   );
 }
 
-/** Lazy operator still; swaps to the LIVE tile if the image does not load. */
+/** Lazy operator still; swaps to the camera tile if the image does not load. */
 export function CameraThumbStill({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <CameraThumbPlaceholder />;

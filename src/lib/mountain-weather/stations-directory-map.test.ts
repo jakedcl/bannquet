@@ -5,13 +5,13 @@ import { standaloneCameraDefs } from '@/lib/mountain-weather/stations-panel-data
 import { cameraStationRows } from '@/lib/mountain-weather/water-stations';
 import { webcamPagePath } from '@/lib/mountain-weather/webcams';
 
-test('every standalone camera row has a map pin', () => {
+test('every located standalone camera row has a map pin', () => {
   const rows = cameraStationRows(standaloneCameraDefs(), webcamPagePath);
+  const located = rows.filter((row) => row.lat != null && row.lng != null);
   const pins = cameraStationPins(rows);
-  const missing = rows.filter((row) => row.lat == null || row.lng == null);
   assert.equal(
     pins.length,
-    rows.length,
-    `expected ${rows.length} pins, got ${pins.length}; missing coords: ${missing.map((r) => r.id).join(', ')}`,
+    located.length,
+    `expected ${located.length} pins, got ${pins.length}`,
   );
 });
