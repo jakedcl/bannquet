@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { SaltwaterSpotPage } from '@/components/fishing/SaltwaterSpotPage';
 import { saltwaterSpotHref } from '@/lib/fishing/saltwater-spot-href';
-import { loadSaltwaterPlacesPayload } from '@/lib/fishing/saltwater-places-load';
+import { loadSaltwaterPlaceById } from '@/lib/fishing/saltwater-places-load';
 import { shoreSpot, SHORE_SPOTS } from '@/lib/fishing/shore-spots';
 
 export const dynamic = 'force-dynamic';
@@ -18,8 +18,7 @@ export default async function FishingSpotRoute({
   const coops = id.match(/^coops-tide-(\d+)$/);
   if (coops) redirect(`/fishing/saltwater/station/${coops[1]}`);
 
-  const payload = await loadSaltwaterPlacesPayload('all');
-  const row = payload.rows.find((item) => item.id === id);
+  const row = await loadSaltwaterPlaceById(id);
   // Old links to ocean areas, reefs and advisory pins (no longer spots) land on the spots table.
   if (!row) redirect('/fishing/saltwater');
 
