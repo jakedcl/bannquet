@@ -1,3 +1,5 @@
+process.env.CATALOG_IMPORT = '1';
+
 /**
  * One-time import: copies the legacy file-based catalog into Postgres.
  * Refuses to run when catalog_entries already has rows (so file edits cannot clobber DB edits).
@@ -10,7 +12,7 @@ import { buildCatalogBlobSeeds } from '@/lib/catalog/import/file-blobs';
 import { buildSaltwaterCatalogSeed } from '@/lib/catalog/import/saltwater-seed';
 import { getDb, closeDb, isDatabaseConfigured } from '@/db';
 import { buildCatalogSeed } from '@/lib/catalog/build-seed';
-import { loadFreshwaterCatalogRows } from '@/lib/fishing/freshwater-page-data';
+import { loadFreshwaterCatalogRowsForImport } from './freshwater-import';
 import { mapOpenHref } from '@/lib/maps/map-hub-search';
 import type { CatalogSeedEntry, CatalogSeedPlace } from '@/lib/catalog/seed-types';
 import type { FreshwaterRow } from '@/lib/fishing/freshwater-rows';
@@ -90,7 +92,7 @@ async function main() {
   const bundle = buildCatalogSeed();
   const blobSeeds = buildCatalogBlobSeeds();
   const saltwaterSeed = await buildSaltwaterCatalogSeed();
-  const freshwaterRows = await loadFreshwaterCatalogRows();
+  const freshwaterRows = await loadFreshwaterCatalogRowsForImport();
   const seenFresh = new Set<string>();
   for (const row of freshwaterRows) {
     const key = `${row.stateCode ?? 'all'}:${row.kind}:${row.name}`;
@@ -112,35 +114,42 @@ async function main() {
   }
 
   const now = new Date();
+  const chunkInsert = async <T>(label: string, rows: T[], work: (slice: T[]) => Promise<unknown>) => {
+    const size = 250;
+    for (let i = 0; i < rows.length; i += size) {
+      const slice = rows.slice(i, i + size);
+      await work(slice);
+    }
+    console.log(`catalog:import ${label}: ${rows.length}`);
+  };
 
-  await db.transaction(async (tx) => {
-    if (blobSeeds.length > 0) {
-      await tx.insert(catalogBlobs).values(
-        blobSeeds.map((blob) => ({
-          key: blob.key,
-          data: blob.data as Record<string, unknown>,
-          updatedAt: now,
-        })),
-      );
-    }
-    if (bundle.places.length > 0) {
-      await tx.insert(catalogPlaces).values(bundle.places.map((place) => ({ ...place, updatedAt: now })));
-    }
-    if (bundle.entries.length > 0) {
-      await tx.insert(catalogEntries).values(
-        bundle.entries.map((entry) => {
-          const { placeId, ...rest } = entry;
-          return { ...rest, placeId, updatedAt: now };
-        }),
-      );
-    }
-    if (bundle.poi.length > 0) {
-      await tx.insert(catalogPoi).values(bundle.poi);
-    }
-    if (bundle.mountainPeaks.length > 0) {
-      await tx.insert(catalogMountainPeaks).values(bundle.mountainPeaks);
-    }
-  });
+  if (blobSeeds.length > 0) {
+    await db.insert(catalogBlobs).values(
+      blobSeeds.map((blob) => ({
+        key: blob.key,
+        data: blob.data as Record<string, unknown>,
+        updatedAt: now,
+      })),
+    );
+  }
+  await chunkInsert('places', bundle.places, (slice) =>
+    db.insert(catalogPlaces).values(slice.map((place) => ({ ...place, updatedAt: now }))),
+  );
+  await chunkInsert('entries', bundle.entries, (slice) =>
+    db.insert(catalogEntries).values(
+      slice.map((entry) => {
+        const { placeId, ...rest } = entry;
+        return { ...rest, placeId, updatedAt: now };
+      }),
+    ),
+  );
+  if (bundle.poi.length > 0) {
+    await db.insert(catalogPoi).values(bundle.poi);
+    console.log(`catalog:import poi: ${bundle.poi.length}`);
+  }
+  if (bundle.mountainPeaks.length > 0) {
+    await chunkInsert('mountainPeaks', bundle.mountainPeaks, (slice) => db.insert(catalogMountainPeaks).values(slice));
+  }
 
   console.log(
     `catalog:import wrote ${bundle.places.length} places, ${bundle.entries.length} entries, ${bundle.poi.length} poi, ${bundle.mountainPeaks.length} mountain peaks`,

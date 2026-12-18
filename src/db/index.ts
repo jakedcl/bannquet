@@ -31,7 +31,7 @@ export function getDb(): Database {
     connectionString: databaseConnectionString(connectionString),
     max: 5,
     connectionTimeoutMillis: 5_000,
-    query_timeout: 7_000,
+    query_timeout: process.env.CATALOG_IMPORT === '1' ? 120_000 : 7_000,
   });
   attachDatabasePool(pool);
   database = drizzle(pool, { schema });
