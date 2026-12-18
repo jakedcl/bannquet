@@ -2,7 +2,7 @@ import { unstable_cache } from 'next/cache';
 import { eq, sql } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { catalogEntries, catalogPlaces } from '@/db/schema';
-import { catalogUsesDirectPostgresReads } from '@/lib/catalog/direct-postgres';
+import { catalogUsesDirectPostgresReads, memoCatalogDirectRead } from '@/lib/catalog/direct-postgres';
 import { catalogRowToItem } from '@/lib/catalog/entry-row';
 import type { CatalogItem } from '@/lib/catalog/types';
 
@@ -39,7 +39,7 @@ const loadCatalogCached = unstable_cache(readCatalogFromPostgres, ['catalog-entr
 /** Canonical catalog rows from Postgres (no JSON fallback). */
 export async function loadCatalogItems(): Promise<CatalogItem[]> {
   if (catalogUsesDirectPostgresReads()) {
-    return readCatalogFromPostgres();
+    return memoCatalogDirectRead('catalog-entries', readCatalogFromPostgres);
   }
   return loadCatalogCached();
 }
