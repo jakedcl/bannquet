@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { SaltwaterSpotPage } from '@/components/fishing/SaltwaterSpotPage';
 import { saltwaterSpotHref } from '@/lib/fishing/saltwater-spot-href';
+import { freshwaterHrefForReclassifiedGisSpot } from '@/lib/fishing/saltwater-reclassified-redirect';
 import { loadSaltwaterPlaceById } from '@/lib/fishing/saltwater-places-load';
 import { shoreSpot, SHORE_SPOTS } from '@/lib/fishing/shore-spots';
 
@@ -19,8 +20,12 @@ export default async function FishingSpotRoute({
   if (coops) redirect(`/fishing/saltwater/station/${coops[1]}`);
 
   const row = await loadSaltwaterPlaceById(id);
-  // Old links to ocean areas, reefs and advisory pins (no longer spots) land on the spots table.
-  if (!row) redirect('/fishing/saltwater');
+  if (!row) {
+    const fromFreshwater = freshwaterHrefForReclassifiedGisSpot(id, '');
+    if (fromFreshwater) redirect(fromFreshwater);
+    // Ocean areas, reefs, advisory pins, and unknown ids land on the spots table.
+    redirect('/fishing/saltwater');
+  }
 
   const shore = id.startsWith('shore-') ? shoreSpot(id.slice('shore-'.length)) : null;
   const path = saltwaterSpotHref(id);

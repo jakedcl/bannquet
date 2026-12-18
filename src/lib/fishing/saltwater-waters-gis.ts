@@ -1,8 +1,11 @@
 import { unstable_cache } from 'next/cache'
 import { STATE_VIEW_BOUNDS } from '@/lib/backcountry/state-bbox'
-import { fishingCoopsActiveForBbox } from '@/lib/fishing/fishing-coastal-bbox'
-import type { FishingGisKind, FishingGisProperties, FishingGisSourceId } from '@/lib/fishing/fishing-gis-types'
+import type { FishingGisProperties, FishingGisSourceId } from '@/lib/fishing/fishing-gis-types'
+import type { FishingGisLoadResult } from '@/lib/fishing/fishing-gis-types'
+import { emptyFishingGisLoad } from '@/lib/fishing/fishing-load-result'
 import { getFishingSource } from '@/lib/fishing/fishing-source-registry'
+import { loadMaFishingSaltwaterAccess } from '@/lib/fishing/ma-fishing'
+import { loadRiFishingSaltwaterAccess } from '@/lib/fishing/ri-fishing'
 import { FISHING_STATE_ATTRIBUTION } from '@/lib/fishing/fishing-gis-types'
 import {
   CT_DEEP_FISHING_URL,
@@ -14,18 +17,11 @@ import { MA_LICENSE_URL } from '@/lib/backcountry/sources'
 import { locationFromGeometry } from '@/lib/fishing/fishing-waters-geometry'
 import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog'
 import { coopsStationHref } from '@/lib/fishing/coops-tide-catalog'
+import { nhdSalinityCacheKey, prefetchNhdSalinity } from '@/lib/fishing/nhd-water-salinity'
+import { seedSaltwaterNhdMemory } from '@/lib/fishing/saltwater-nhd-prefetch'
+import { accessSpotNeedsNhd, saltwaterGisFeatureIncluded } from '@/lib/fishing/saltwater-spot-classify'
 
 export type SaltwaterGisFeature = GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>
-
-const SALTWATER_SOURCE_KINDS = new Set<FishingGisKind>([
-  'coastal_access',
-  'tide_station',
-  'fish_consumption_advisory',
-  'ocean_fishing_area',
-  'artificial_reef',
-])
-
-const COASTAL_ACCESS_KINDS = new Set<FishingGisKind>(['boat_launch', 'fishing_pier', 'fishing_access'])
 
 const SOURCE_BBOX: Partial<Record<FishingGisSourceId, string>> = {
   nj: STATE_VIEW_BOUNDS.NJ.join(','),
@@ -43,22 +39,10 @@ const SOURCE_INFO: Partial<Record<FishingGisSourceId, string>> = {
   ma: MA_LICENSE_URL,
 }
 
-const DASHBOARD_ZOOM = 12
-
-function pointInSaltwaterCoast(lat: number, lon: number): boolean {
-  const pad = 0.02
-  const bbox = `${lon - pad},${lat - pad},${lon + pad},${lat + pad}`
-  return fishingCoopsActiveForBbox(bbox)
-}
-
-function coastalAccessDetail(detail: string | undefined): boolean {
-  return Boolean(detail && /\bcoastal\b/i.test(detail))
-}
-
-function keepFeature(kind: FishingGisKind, lat: number, lon: number, detail?: string): boolean {
-  if (SALTWATER_SOURCE_KINDS.has(kind)) return true
-  if (!COASTAL_ACCESS_KINDS.has(kind)) return false
-  return coastalAccessDetail(detail) || pointInSaltwaterCoast(lat, lon)
+/** Saltwater GIS only needs access layers — skip MA trout CFR / stocking and RI stocked layers that fail statewide. */
+const SOURCE_ZOOM: Partial<Record<FishingGisSourceId, number>> = {
+  ma: 8,
+  ri: 8,
 }
 
 function coopsCatalogFeatures(): SaltwaterGisFeature[] {
@@ -79,19 +63,49 @@ function coopsCatalogFeatures(): SaltwaterGisFeature[] {
   }))
 }
 
+async function loadStateGis(id: FishingGisSourceId, bbox: string, zoom: number): Promise<FishingGisLoadResult> {
+  if (id === 'ma') return loadMaFishingSaltwaterAccess({ bbox, zoom })
+  if (id === 'ri') return loadRiFishingSaltwaterAccess({ bbox, zoom })
+  const def = getFishingSource(id)
+  if (!def) return emptyFishingGisLoad()
+  return def.loader({ bbox, zoom })
+}
+
 async function loadSourceFeatures(id: FishingGisSourceId): Promise<SaltwaterGisFeature[]> {
   const bbox = SOURCE_BBOX[id]
-  const def = getFishingSource(id)
-  if (!bbox || !def) return []
-  const result = await def.loader({ bbox, zoom: DASHBOARD_ZOOM })
+  if (!bbox) return []
+  const zoom = SOURCE_ZOOM[id] ?? 12
+  const result = await loadStateGis(id, bbox, zoom)
+  const memory = new Map<string, import('@/lib/fishing/nhd-water-salinity').NhdSalinityResult>()
+  seedSaltwaterNhdMemory(memory)
+  const nhdPoints: { lat: number; lon: number }[] = []
+
+  for (const feature of result.features) {
+    const props = feature.properties
+    if (!props) continue
+    const point = locationFromGeometry(feature.geometry)
+    if (!point) continue
+    if (accessSpotNeedsNhd(props.kind, props)) {
+      const key = nhdSalinityCacheKey(point.lat, point.lon)
+      if (!memory.has(key)) nhdPoints.push(point)
+    }
+  }
+
+  try {
+    await prefetchNhdSalinity(nhdPoints, memory, 12)
+  } catch (error) {
+    console.error('Saltwater NHD prefetch failed', id, error)
+  }
+
   const kept: SaltwaterGisFeature[] = []
   for (const feature of result.features) {
     const props = feature.properties
     if (!props) continue
     const point = locationFromGeometry(feature.geometry)
     if (!point) continue
-    if (!keepFeature(props.kind, point.lat, point.lon, props.detail)) continue
-    kept.push(feature as SaltwaterGisFeature)
+    if (await saltwaterGisFeatureIncluded(props.kind, props, point.lat, point.lon, memory)) {
+      kept.push(feature as SaltwaterGisFeature)
+    }
   }
   return kept
 }
@@ -156,6 +170,6 @@ export async function fetchSaltwaterGis(): Promise<SaltwaterGisLoad> {
   return { features: [...featureById.values()], sourceNotes, problems }
 }
 
-export const loadSaltwaterGisFeatures = unstable_cache(fetchSaltwaterGis, ['saltwater-waters-gis-v2'], {
+export const loadSaltwaterGisFeatures = unstable_cache(fetchSaltwaterGis, ['saltwater-waters-gis-v5'], {
   revalidate: 6 * 3600,
 })

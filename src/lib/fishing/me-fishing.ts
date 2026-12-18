@@ -76,6 +76,7 @@ async function loadLaunches(bbox: [number, number, number, number], tuning: Arcg
         ...(water ? { water } : {}),
         detail: meLaunchDetail(p),
         sourceNote: LAUNCH_NOTE,
+        sourceWaterType: text(p.TIDE_COMBO) || undefined,
       }),
     }];
   });

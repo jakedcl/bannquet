@@ -1,6 +1,8 @@
 import { loadSaltwaterPlacesPayload } from '@/lib/fishing/saltwater-places-load';
 
 export const dynamic = 'force-dynamic';
+/** Cold saltwater GIS cache may prefetch many USGS NHD keys once per deploy. */
+export const maxDuration = 300;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
