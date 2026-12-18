@@ -4,17 +4,11 @@ import { nysmCamFromSourceId, readNysmCam } from '@/lib/mountain-weather/readers
 import type { WebcamAvailabilityState } from '@/lib/mountain-weather/webcam-availability';
 import { youtubeVideoIdFromUrl } from '@/lib/mountain-weather/webcam-availability';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
+import { firstWorkingYouTubeThumb, youtubeThumbnailCandidates } from '@/lib/mountain-weather/webcam-youtube-thumb';
+
+export { youtubeThumbnailCandidates } from '@/lib/mountain-weather/webcam-youtube-thumb';
 
 const MIN_REAL_JPEG_BYTES = 8_000;
-const YOUTUBE_PLACEHOLDER_MAX_BYTES = 4_500;
-
-export function youtubeThumbnailCandidates(videoId: string): string[] {
-  return [
-    `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
-    `https://i.ytimg.com/vi/${videoId}/sddefault.jpg`,
-    `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
-  ];
-}
 
 export function syncWebcamPreviewImageUrl(webcam: WebcamDef): string | null {
   if (webcam.stillUrl) return webcam.stillUrl;
@@ -40,21 +34,6 @@ async function imageHeadLooksReal(url: string, maxBytes = MIN_REAL_JPEG_BYTES): 
   } catch {
     return false;
   }
-}
-
-async function firstWorkingYouTubeThumb(videoId: string): Promise<string | null> {
-  for (const thumbUrl of youtubeThumbnailCandidates(videoId)) {
-    try {
-      const res = await nwsApiFetch(thumbUrl, { method: 'HEAD', headers: { 'User-Agent': UA }, cache: 'no-store' }, 8_000);
-      if (!res.ok) continue;
-      const len = res.headers.get('content-length');
-      if (len != null && Number(len) <= YOUTUBE_PLACEHOLDER_MAX_BYTES) continue;
-      return thumbUrl;
-    } catch {
-      continue;
-    }
-  }
-  return null;
 }
 
 /** Card and list preview URL; respects verified-down embeds and placeholder YouTube thumbs. */

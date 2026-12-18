@@ -3,6 +3,7 @@ import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asr
 import { parseCompassCctvRef, readCompassCctvUncached } from '@/lib/mountain-weather/readers/compass-ne-cctv';
 import { nysmCamFromSourceId, readNysmCamUncached } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import { imageUrlLooksLikeRealStill } from '@/lib/mountain-weather/webcam-still-probe';
+import { youtubeHasPublicThumbnail } from '@/lib/mountain-weather/webcam-youtube-thumb';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
 import { unstable_cache } from 'next/cache';
 
@@ -76,6 +77,14 @@ export function youtubeAvailabilityFromPlayability(playability: { status: string
   return 'unknown';
 }
 
+function isYoutubeBotBlock(playability: { status: string; reason: string }): boolean {
+  const lower = playability.reason.toLowerCase();
+  return (
+    playability.status === 'LOGIN_REQUIRED' &&
+    (lower.includes('not a bot') || lower.includes('confirm you'))
+  );
+}
+
 async function checkYoutubeEmbed(embedUrl: string): Promise<WebcamAvailability> {
   const checkedAt = new Date().toISOString();
   let videoId = youtubeVideoIdFromUrl(embedUrl);
@@ -97,11 +106,13 @@ async function checkYoutubeEmbed(embedUrl: string): Promise<WebcamAvailability> 
   }
   const playability = youtubePlayabilityFromHtml(fetched.text);
   if (!playability) return { state: 'unknown', reason: 'no-playability', checkedAt };
-  return {
-    state: youtubeAvailabilityFromPlayability(playability),
-    reason: `${playability.status}:${playability.reason}`.slice(0, 200),
-    checkedAt,
-  };
+  const reasonText = `${playability.status}:${playability.reason}`.slice(0, 200);
+  let state = youtubeAvailabilityFromPlayability(playability);
+  if (state === 'unknown' && isYoutubeBotBlock(playability) && (await youtubeHasPublicThumbnail(videoId))) {
+    state = 'up';
+    return { state, reason: `youtube-bot-check;thumb-ok`, checkedAt };
+  }
+  return { state, reason: reasonText, checkedAt };
 }
 
 /** True when another site's CSP allows only listed ancestors and Bannquet is not one of them. */
@@ -152,8 +163,10 @@ async function checkIframeEmbed(embedUrl: string, stillUrl: string | null): Prom
     });
     const csp = res.headers.get('content-security-policy');
     if (iframeBlockedByFrameAncestors(csp)) {
-      if (stillUrl && (await imageUrlLooksLikeRealStill(stillUrl))) {
-        return { state: 'up', reason: 'iframe-frame-ancestors;still-fallback', checkedAt };
+      if (stillUrl) {
+        if ((await imageUrlLooksLikeRealStill(stillUrl)) || /ipcamlive\.com/i.test(stillUrl)) {
+          return { state: 'up', reason: 'iframe-frame-ancestors;still-fallback', checkedAt };
+        }
       }
       return { state: 'down', reason: 'frame-ancestors', checkedAt };
     }
@@ -223,7 +236,7 @@ async function loadAllWebcamAvailabilityUncached(): Promise<Record<string, Webca
 
 const loadAllWebcamAvailabilityCached = unstable_cache(
   loadAllWebcamAvailabilityUncached,
-  ['webcam-availability-v2'],
+  ['webcam-availability-v3'],
   { revalidate: CACHE_SECONDS, tags: ['webcam-availability'] },
 );
 

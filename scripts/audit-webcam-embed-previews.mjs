@@ -2,7 +2,7 @@
  * One-off audit: embed/preview status per webcam. Network-heavy (Compass snapshot feeds).
  * Usage: npx tsx scripts/audit-webcam-embed-previews.mjs
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { webcams } from '../src/lib/mountain-weather/webcam-registry.ts';
 import { checkWebcamAvailability } from '../src/lib/mountain-weather/webcam-availability.ts';
 import { nysmCamFromSourceId, readNysmCamUncached } from '../src/lib/mountain-weather/readers/nys-mesonet-cam.ts';
