@@ -150,6 +150,8 @@ export type CameraStationRow = {
   operator: string;
   hostCredit: string | null;
   manual: boolean;
+  stillUrl: string | null;
+  presentation: string;
   href: string;
   viewUrl: string;
   lat: number | null;
@@ -157,7 +159,7 @@ export type CameraStationRow = {
 };
 
 export function cameraStationRows(
-  cams: Array<{ id: string; name: string; lat: number | null; lon: number | null; state: string; elevationFt: number | null; operator: string; hostCredit: string | null; kind: 'measured' | 'manual'; viewUrl: string }>,
+  cams: Array<{ id: string; name: string; lat: number | null; lon: number | null; state: string; elevationFt: number | null; operator: string; hostCredit: string | null; kind: 'measured' | 'manual'; viewUrl: string; stillUrl?: string | null; presentation?: string }>,
   pagePath: (id: string) => string,
 ): CameraStationRow[] {
   return cams
@@ -169,6 +171,8 @@ export function cameraStationRows(
       operator: cam.operator,
       hostCredit: cam.hostCredit,
       manual: cam.kind === 'manual',
+      stillUrl: cam.stillUrl ?? null,
+      presentation: cam.presentation ?? 'link',
       href: pagePath(cam.id),
       viewUrl: cam.viewUrl,
       lat: cam.lat,
@@ -183,7 +187,7 @@ export function cameraToAll(row: CameraStationRow): AllStationRow {
     name: row.name,
     kind: 'Camera',
     where: 'Land',
-    main: row.manual ? 'Snow stake photo' : 'Live view',
+    main: row.manual ? 'Snow stake' : row.presentation === 'link' ? 'External camera' : 'Camera view',
     ageMinutes: null,
     observedAt: null,
     href: row.href,
