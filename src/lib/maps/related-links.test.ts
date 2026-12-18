@@ -5,10 +5,11 @@ import { relatedLinks } from './related-links';
 // Mount Marcy's summit.
 const MARCY = { lat: 44.1128, lng: -73.9237 };
 
-test('a point on a mountain links to that mountain and the peak on the list', () => {
+test('a point on a mountain links to the unified mountain page', () => {
   const links = relatedLinks({ ...MARCY });
   assert.ok(links.some((l) => l.kind === 'mountain' && l.label.includes('Mount Marcy')));
-  assert.ok(links.some((l) => l.kind === 'peak'));
+  assert.ok(links.some((l) => l.href === '/places/mount-marcy'));
+  assert.equal(links.filter((l) => l.href === '/places/mount-marcy').length, 1);
 });
 
 test('its own page comes first and exclude only skips matching derived links', () => {

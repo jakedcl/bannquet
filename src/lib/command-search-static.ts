@@ -1,6 +1,7 @@
 import { buildCatalogMemory } from '@/lib/catalog/build-memory';
 import { catalogToCommandItems } from '@/lib/catalog/to-command';
 import { allPeaks } from '@/lib/challenges';
+import { challengePeakHref } from '@/lib/mountains';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { placeFromCatalog, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place';
@@ -81,7 +82,7 @@ function staticPeakAndPlaceItems(): CommandSearchItem[] {
       group: 'peak',
       title: peak.name,
       subtitle: peak.elevationFt ? `${peak.elevationFt.toLocaleString('en-US')} ft` : null,
-      href: `/peaks/${peak.slug}`,
+      href: challengePeakHref(peak.slug),
       mapHref: mapOpenHref('community', peak.lat, peak.lng),
       search: haystack(peak.name, peak.slug, peak.note, 'peak'),
     });

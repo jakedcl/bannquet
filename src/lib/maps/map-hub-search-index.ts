@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { isDatabaseConfigured } from '@/db';
 import { allPeaks } from '@/lib/challenges';
+import { challengePeakHref } from '@/lib/mountains';
 import { listCommunityPins, listCommunityRoutes } from '@/lib/community-lists';
 import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog';
 import { loadFishingMapLayerData } from '@/lib/fishing/map-places';
@@ -31,7 +32,7 @@ async function buildMapHubSearchIndex(): Promise<MapHubSearchItem[]> {
       group: 'peak',
       title: peak.name,
       subtitle: peak.elevationFt ? `${peak.elevationFt.toLocaleString('en-US')} ft` : null,
-      href: `/peaks/${peak.slug}`,
+      href: challengePeakHref(peak.slug),
       mapHref: mapOpenHref('community', peak.lat, peak.lng),
       search: haystack(peak.name, peak.slug, peak.note, 'peak'),
     });

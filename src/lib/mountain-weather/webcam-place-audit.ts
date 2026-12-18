@@ -58,8 +58,18 @@ export function linkedPlaceIdsForWebcam(webcamId: string, _all: WebcamDef[] = we
 }
 
 export function auditWebcamPlaces(all: WebcamDef[] = webcams()): WebcamPlaceAuditRow[] {
+  // Resolve each place once, rather than repeating the complete station/place
+  // matching pass for every camera in the expanded directory.
+  const placesByCamera = new Map<string, string[]>();
+  for (const place of allMountainPlaces()) {
+    for (const webcam of mergeWebcamsForPlace(place.id, place, all)) {
+      const ids = placesByCamera.get(webcam.id) ?? [];
+      ids.push(place.id);
+      placesByCamera.set(webcam.id, ids);
+    }
+  }
   return all.map((webcam) => {
-    const linkedPlaceIds = linkedPlaceIdsForWebcam(webcam.id, all);
+    const linkedPlaceIds = (placesByCamera.get(webcam.id) ?? []).sort();
     const nearest = nearestPlaceToWebcam(webcam);
     let unlinkedReason: string | null = null;
     if (linkedPlaceIds.length === 0) {

@@ -7,6 +7,7 @@ function fakeMap() {
   const calls: string[] = [];
   const sources = new Set<string>();
   const map = {
+    isStyleLoaded: () => true,
     getSource: (id: string) => (sources.has(id) ? {} : undefined),
     addSource: (id: string) => { sources.add(id); calls.push(`addSource:${id}`); },
     setTerrain: (value: unknown) => calls.push(`setTerrain:${value ? 'on' : 'off'}`),

@@ -85,6 +85,11 @@ export type FishingGisProperties = {
   accessLabel?: string;
   rampType?: string;
   state: FishingState;
+  /**
+   * Raw water-type / salinity field from the state GIS when one exists
+   * (e.g. ME `TIDE_COMBO`, MA `COASTAL_ACCESS`, RI `Wat_Ttp`).
+   */
+  sourceWaterType?: string;
   /** Internal Bannquet page when one exists (board row, gauge, saltwater place). */
   bannquetHref?: string;
 };
