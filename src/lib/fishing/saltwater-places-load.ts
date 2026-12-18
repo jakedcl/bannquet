@@ -5,6 +5,7 @@ import {
   type SaltwaterRow,
   type SaltwaterStateFilter,
 } from '@/lib/fishing/saltwater-rows';
+import { saltwaterSpotIdStateFilter } from '@/lib/fishing/saltwater-spot-id';
 import { loadSaltwaterGisFeatures } from '@/lib/fishing/saltwater-waters-gis';
 import {
   hydrateSaltwaterWireRows,
@@ -36,7 +37,7 @@ async function buildPlacesPayload(state: SaltwaterStateFilter): Promise<Saltwate
 
 const loadCachedPlaces = unstable_cache(
   async (state: SaltwaterStateFilter) => buildPlacesPayload(state),
-  ['saltwater-places-wire-v2'],
+  ['saltwater-places-wire-v3'],
   { revalidate: PLACES_CACHE_SECONDS, tags: ['saltwater-places'] },
 );
 
@@ -59,19 +60,7 @@ async function buildAllPlacesPayload(): Promise<SaltwaterPlacesPayload> {
   return { state: 'all', rows, problems };
 }
 
-/**
- * Map a GIS spot id (`njf-…`, `maf-…`, `shore-…`) to the state filter used for cached slices.
- * Returns null when the prefix is unknown (caller should scan all slices).
- */
-export function saltwaterSpotIdStateFilter(id: string): SaltwaterStateFilter | null {
-  const key = id.trim();
-  if (!key) return null;
-  if (key.startsWith('shore-')) return 'ny';
-  const match = /^([a-z]{2})f-/.exec(key);
-  if (!match) return null;
-  const code = match[1] as SaltwaterStateFilter;
-  return SALTWATER_STATE_SLICES.includes(code) ? code : null;
-}
+export { saltwaterSpotIdStateFilter } from '@/lib/fishing/saltwater-spot-id';
 
 export async function loadSaltwaterPlacesPayload(
   stateRaw: string | null,

@@ -95,6 +95,7 @@ async function loadAccess(
         href: RI_DEM_FISHING_URL,
         detail: riAccessDetail(p),
         sourceNote: ACCESS_NOTE,
+        sourceWaterType: text(p.Wat_Ttp) || undefined,
       }),
     }];
   });

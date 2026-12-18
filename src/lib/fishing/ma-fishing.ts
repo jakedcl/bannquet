@@ -103,6 +103,10 @@ async function loadOfba(bbox: [number, number, number, number], tuning: ArcgisQu
         ...(town ? { water: `${town}, MA` } : {}),
         ...(detail ? { detail } : {}),
         sourceNote: OFBA_NOTE,
+        sourceWaterType:
+          typeof props.COASTAL_ACCESS === 'string' && props.COASTAL_ACCESS.trim()
+            ? props.COASTAL_ACCESS.trim()
+            : undefined,
       },
     }];
   });

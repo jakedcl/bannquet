@@ -1,6 +1,5 @@
 import { unstable_cache } from 'next/cache'
 import { STATE_VIEW_BOUNDS } from '@/lib/backcountry/state-bbox'
-import { fishingCoopsActiveForBbox } from '@/lib/fishing/fishing-coastal-bbox'
 import type { FishingGisKind, FishingGisProperties, FishingGisSourceId } from '@/lib/fishing/fishing-gis-types'
 import { getFishingSource } from '@/lib/fishing/fishing-source-registry'
 import { FISHING_STATE_ATTRIBUTION } from '@/lib/fishing/fishing-gis-types'
@@ -14,6 +13,7 @@ import { MA_LICENSE_URL } from '@/lib/backcountry/sources'
 import { locationFromGeometry } from '@/lib/fishing/fishing-waters-geometry'
 import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog'
 import { coopsStationHref } from '@/lib/fishing/coops-tide-catalog'
+import { saltwaterGisFeatureIncluded } from '@/lib/fishing/saltwater-spot-classify'
 
 export type SaltwaterGisFeature = GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>
 
@@ -45,20 +45,22 @@ const SOURCE_INFO: Partial<Record<FishingGisSourceId, string>> = {
 
 const DASHBOARD_ZOOM = 12
 
-function pointInSaltwaterCoast(lat: number, lon: number): boolean {
-  const pad = 0.02
-  const bbox = `${lon - pad},${lat - pad},${lon + pad},${lat + pad}`
-  return fishingCoopsActiveForBbox(bbox)
-}
-
-function coastalAccessDetail(detail: string | undefined): boolean {
-  return Boolean(detail && /\bcoastal\b/i.test(detail))
-}
-
-function keepFeature(kind: FishingGisKind, lat: number, lon: number, detail?: string): boolean {
-  if (SALTWATER_SOURCE_KINDS.has(kind)) return true
-  if (!COASTAL_ACCESS_KINDS.has(kind)) return false
-  return coastalAccessDetail(detail) || pointInSaltwaterCoast(lat, lon)
+async function keepFeature(
+  kind: FishingGisKind,
+  props: FishingGisProperties,
+  lat: number,
+  lon: number,
+): Promise<boolean> {
+  if (SALTWATER_SOURCE_KINDS.has(kind) && kind !== 'coastal_access') {
+    return true
+  }
+  if (kind === 'coastal_access') {
+    return true
+  }
+  if (!COASTAL_ACCESS_KINDS.has(kind)) {
+    return false
+  }
+  return saltwaterGisFeatureIncluded(kind, props, lat, lon)
 }
 
 function coopsCatalogFeatures(): SaltwaterGisFeature[] {
@@ -90,7 +92,7 @@ async function loadSourceFeatures(id: FishingGisSourceId): Promise<SaltwaterGisF
     if (!props) continue
     const point = locationFromGeometry(feature.geometry)
     if (!point) continue
-    if (!keepFeature(props.kind, point.lat, point.lon, props.detail)) continue
+    if (!(await keepFeature(props.kind, props, point.lat, point.lon))) continue
     kept.push(feature as SaltwaterGisFeature)
   }
   return kept
@@ -156,6 +158,6 @@ export async function fetchSaltwaterGis(): Promise<SaltwaterGisLoad> {
   return { features: [...featureById.values()], sourceNotes, problems }
 }
 
-export const loadSaltwaterGisFeatures = unstable_cache(fetchSaltwaterGis, ['saltwater-waters-gis-v2'], {
+export const loadSaltwaterGisFeatures = unstable_cache(fetchSaltwaterGis, ['saltwater-waters-gis-v3'], {
   revalidate: 6 * 3600,
 })
