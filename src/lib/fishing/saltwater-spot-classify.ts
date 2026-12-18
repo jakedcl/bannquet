@@ -139,7 +139,12 @@ function classifyBySourceNote(
   }
 
   if (note === SALTWATER_GIS_SOURCE_NOTES.njPublic) {
-    return null;
+    return {
+      class: 'saltwater',
+      method: 'dedicated_layer',
+      reason:
+        'NJDEP public shoreline access (layer 7 shoreline inventory; freshwater lake ramps come from Great Fishing Close to Home)',
+    };
   }
 
   return null;
@@ -175,7 +180,7 @@ export async function classifySaltwaterGisSpot(
   if (!ACCESS_KINDS.has(kind)) return 'not_saltwater_layer';
 
   const note = text(props.sourceNote);
-  if (note === SALTWATER_GIS_SOURCE_NOTES.njPublic || note === '') {
+  if (note === '') {
     const { nhdSalinityNearPoint } = await import('@/lib/fishing/nhd-water-salinity');
     const nhd = await nhdSalinityNearPoint(lat, lon);
     if (nhd.salinity === 'saltwater') {

@@ -161,6 +161,22 @@ test('Dedicated coastal layers and NJ saltwater access stay saltwater', async ()
   assert.equal(meCoast !== 'map_only' && meCoast !== 'not_saltwater_layer' && 'class' in meCoast && meCoast.class, 'saltwater');
 });
 
+test('NJ public shoreline layer stays saltwater (shoreline inventory, not Close to Home)', async () => {
+  const shore = await classifySaltwaterGisSpot(
+    'fishing_pier',
+    props({
+      kind: 'fishing_pier',
+      source: 'nj',
+      state: 'NJ',
+      sourceNote: SALTWATER_GIS_SOURCE_NOTES.njPublic,
+      name: 'Sandy Hook pier',
+    }),
+    40.4,
+    -74.0,
+  );
+  assert.equal(shore !== 'map_only' && shore !== 'not_saltwater_layer' && 'class' in shore && shore.class, 'saltwater');
+});
+
 test('RI access uses Wat_Ttp', async () => {
   const fresh = await classifySaltwaterGisSpot(
     'boat_launch',
