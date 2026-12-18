@@ -6,7 +6,6 @@ import { webcamPagePath } from '@/lib/mountain-weather/webcams';
 
 function WebcamCard({ row }: { row: PlaceWebcamLive }) {
   const { webcam, media } = row;
-  const embedded = webcam.presentation !== 'link';
   return (
     <CollapsibleSection
       title={webcam.name}
@@ -14,11 +13,9 @@ function WebcamCard({ row }: { row: PlaceWebcamLive }) {
       defaultOpen
     >
       <p className="text-sm text-ink-2">{webcam.about}</p>
-      {embedded ? (
-        <div className="mt-3">
-          <WebcamEmbedContent webcam={webcam} media={media} />
-        </div>
-      ) : null}
+      <div className="mt-3">
+        <WebcamEmbedContent webcam={webcam} media={media} />
+      </div>
       {webcam.presentation === 'link' ? (
         <p className="mt-3 text-sm">
           <a href={webcam.viewUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">

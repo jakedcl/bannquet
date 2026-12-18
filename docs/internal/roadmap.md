@@ -44,7 +44,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Fishing basemap finish plan (Phases 1 to 8).** All nine state loaders, NOAA tides, extra USGS flow dots, QA report. See `docs/fishing/FISHING-FINISH-PLAN.md` (status line at the top) and `QA-REPORT.md`.
 - **Community is a section menu** like Weather, Maps and Fishing: rows with subtitles, no live panels, no database reads (the page only checks who is signed in for the profile button). Removed the old board and its three loaders.
 - **"No live station here."** A place with no station on it and none within 15 mi says so on its Live tab and points to the Forecast tab (`nearestMaxMiles` in `place-stations.ts`; `live-tab.md`).
-- **Webcams.** `/weather/webcams` and `/weather/webcams/<id>` from `config/mountain-weather/webcams.json`; place Live tab webcams (commit 6998d0e) and a station-page camera panel with live stills (titled "Camera" only for a Mesonet site camera at that station, otherwise "Nearby cameras"); Whiteface timelapse is a webcam reader; Sugarbush resort cameras are individual embedded pages (15 cams from their webcams page; Parks View omitted). **PR #318:** cached up/down status, Stations List/Map/Cards, NE511 pass cameras ingest Compass `cctvSnapshotData` stills (no per-camera URL in 511 UI), card previews use Mesonet/Compass ingest + validated YouTube thumbs, IPCamLive CSP-blocked players fall back to operator stills when reachable. Inventory and terms: `docs/internal/webcams.md`. Credits are on `/sources?tab=weather`.
+- **Webcams.** `/weather/webcams` and `/weather/webcams/<id>` from `config/mountain-weather/webcams.json`; place Live tab webcams (commit 6998d0e) and a station-page camera panel with live stills (titled "Camera" only for a Mesonet site camera at that station, otherwise "Nearby cameras"); Whiteface timelapse is a webcam reader; Sugarbush resort cameras are individual embedded pages (15 cams from their webcams page; Parks View omitted). **PR #318:** merges **#322** verified catalog (215 cameras with config `stillUrl` previews and **LINK ONLY** tiles for external-link feeds) plus cached up/down status, Stations List/Cards/Map, map sidebar embed, NE511 Compass ingest stills, and IPCamLive/YouTube preview fallbacks. Inventory and terms: `docs/internal/webcams.md`. Credits are on `/sources?tab=weather`.
 - **Platform P0 (#211, #212).** Versioned migrations with a Neon branch per PR; Sentry (off until env vars are set), structured upstream-failure logs, `GET /api/health`, and the uptime workflow. See `docs/monitoring.md`.
 - **Fishing split.** `/fishing` is a section menu (#196); `/fishing/freshwater` and `/fishing/saltwater` are their own pages with the old links redirecting; saltwater revamp (#213). `/fishing/guides` redirect removed 2026-12-17 (was only a shim to freshwater).
 - **Stations table** opens unfolded with the search box expanded (#198).
@@ -128,10 +128,24 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Places list is one list of 192 mountains (2026-12-10): weather places plus challenge-list peaks, built by `src/lib/mountains.ts` from `config/mountains/list-pairs.json` (28 paired, list elevation wins). List tags on rows; list-only mountains link to their peak page; paired peak pages link to their forecast. Rows show the most serious active NWS alert over the mountain's point. Snow chips are not built: a reading per mountain would be 192 reads, and a forecast snow number would be calculated.
 - Places list redesigned (2026-12-10): 8 main mountains first (`config/mountain-weather/main-places.json`), search across all 72, state chips, sort, map icon per row. Still to add: alert chips and challenge-list tags (the latter needs the mountains and peaks merge).
 
-- **Northeast webcam expansion (2026-12-18, draft):** 144 individual camera
+- **Northeast webcam expansion (2026-12-18, merged #321):** 144 individual camera
   additions (111 operator players, 15 source images, 18 external links) and
   73 additional public source links in the Cameras catalog. Players load on
   demand, stills support previews and manual refresh, and eight verified
   NorthernChateau coordinates are pinned. Next: preview-origin playback and
   freshness checks, exact locations for remaining cameras, and expansion of
   the unresolved source directories. See `docs/internal/webcams.md`.
+
+- **Webcam verification follow-up (2026-12-18):** 18 additional operator/player
+  preview URLs, 14 confirmed direct image loads, two observed playing videos,
+  four failing players converted to operator links, NEOC dark-sky video
+  candidate and one individual NJ source record. Remaining provider and
+  coordinate verification is still open; see the browser verification notes in
+  `docs/internal/webcams.md`.
+
+- **Second webcam verification pass (2026-12-18):** 31 additional published
+  preview URLs, 15 individual CAMNET/NPS camera/view entries (14 source images,
+  one external link), three further broken Seven Springs players switched to
+  operator links, five source-backed site-level pins, and clear LINK ONLY
+  thumbnail/preview tiles. Registry now has 215 records, not necessarily distinct
+  physical cameras. See `docs/internal/webcams.md` for verification limitations.
