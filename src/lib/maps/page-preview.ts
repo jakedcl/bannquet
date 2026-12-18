@@ -2,11 +2,7 @@ import { USA_TOPO_TILE_MAX_ZOOM, USA_TOPO_TILES } from '@/lib/maps/map';
 import { PLACE_DEEP_LINK_ZOOM } from '@/lib/maps/map-view';
 import { communityMarksFromMapData } from '@/lib/maps/map-scene/community-marks';
 import { unifiedMapDeepLink } from '@/lib/maps/map-scene/deep-link';
-import {
-  backcountryScenePins,
-  fishingScenePins,
-  weatherScenePins,
-} from '@/lib/maps/map-scene/static-marks';
+import { backcountryScenePins, fishingScenePins } from '@/lib/maps/map-scene/static-marks';
 import type { SceneLine, ScenePin } from '@/lib/maps/map-scene/types';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import type { MapData } from '@/lib/posts';
@@ -69,11 +65,6 @@ export function pointsNear<T extends { id: string; lat: number; lng: number }>(
     .sort((a, b) => a.distanceMi - b.distanceMi || a.point.id.localeCompare(b.point.id))
     .slice(0, cap)
     .map((row) => row.point);
-}
-
-/** Nearby weather-map pins from the static config (no network). */
-export async function weatherPreviewPins(lat: number, lng: number): Promise<ScenePin[]> {
-  return weatherScenePins(lat, lng);
 }
 
 /** Nearby fishing station points and shore spots (no vector tiles in the preview). */

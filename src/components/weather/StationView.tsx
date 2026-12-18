@@ -15,7 +15,8 @@ import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions
 import { formatColumnValue, EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
 import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
-import { stationCameraGroups, webcamPagePath, webcamStillImageUrls, type WebcamDef } from '@/lib/mountain-weather/webcams';
+import { stationCameraGroups } from '@/lib/mountain-weather/webcams.server';
+import { webcamPagePath, webcamStillImageUrls, type WebcamDef } from '@/lib/mountain-weather/webcams';
 
 function CameraThumb({ webcam, imageUrl }: { webcam: WebcamDef; imageUrl: string | null }) {
   return (

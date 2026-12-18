@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { EmbedPortfolioMap } from '@/components/map/EmbedPortfolioMap';
-import { loadEmbedPortfolioMapPayload } from '@/lib/maps/embed-portfolio-map';
+import { loadEmbedPortfolioMapPayload } from '@/lib/maps/embed-portfolio-map.server';
 
 export const metadata: Metadata = {
   title: 'Map embed',

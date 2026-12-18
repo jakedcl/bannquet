@@ -12,7 +12,7 @@ import { notReportingReasonFor } from '@/lib/mountain-weather/not-reporting';
 import { readStoredStation } from '@/lib/mountain-weather/station-store';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
-import { weatherPreviewPins } from '@/lib/maps/page-preview';
+import { weatherPreviewPins } from '@/lib/maps/page-preview.server';
 
 export const dynamic = 'force-dynamic';
 

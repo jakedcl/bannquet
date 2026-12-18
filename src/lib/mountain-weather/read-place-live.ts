@@ -5,7 +5,8 @@ import type { AscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc
 import { nysmCamFromSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { NysmCamStill } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
-import { webcamsForPlace, type WebcamDef } from '@/lib/mountain-weather/webcams';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
+import { webcamsForPlace } from '@/lib/mountain-weather/webcams.server';
 
 export type WebcamEmbedMedia = SourceResult<AscrWhitefaceTimelapse | NysmCamStill> | null;
 

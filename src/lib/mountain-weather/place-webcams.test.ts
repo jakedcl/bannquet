@@ -3,7 +3,7 @@ import test from 'node:test';
 import snapshot from '../../../config/mountain-weather/webcams-for-place.snapshot.json';
 import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { dynamicWebcamsForPlace, explicitWebcamsForPlace, mergeWebcamsForPlace } from '@/lib/mountain-weather/place-webcams';
-import { webcamsForPlace } from '@/lib/mountain-weather/webcams';
+import { webcamsForPlace } from '@/lib/mountain-weather/webcams.server';
 import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 
 type SnapshotFile = {
@@ -42,8 +42,9 @@ test('mount-adams gains Observatory webcams within 10 km', async () => {
 test('explicit links are listed before dynamic matches', async () => {
   const whiteface = allMountainPlacesFromFiles().find((p) => p.id === 'whiteface-mountain');
   assert.ok(whiteface);
-  const explicit = explicitWebcamsForPlace(whiteface!.id, webcamsFromFiles());
-  const final = await mergeWebcamsForPlace(whiteface!.id, whiteface!);
+  const catalog = webcamsFromFiles();
+  const explicit = explicitWebcamsForPlace(whiteface!.id, catalog);
+  const final = await mergeWebcamsForPlace(whiteface!.id, whiteface!, catalog);
   assert.ok(explicit.length >= 1);
   for (let i = 0; i < explicit.length; i++) {
     assert.equal(final[i]?.id, explicit[i]?.id);

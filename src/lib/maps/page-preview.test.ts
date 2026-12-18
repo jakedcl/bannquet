@@ -15,12 +15,12 @@ import {
   previewTileZoom,
   projectToPreview,
   tilesForPreview,
-  weatherPreviewPins,
   webMercatorPx,
   PAGE_PREVIEW_HEIGHT,
   PAGE_PREVIEW_NEAR_CAP,
   PAGE_PREVIEW_WIDTH,
 } from './page-preview';
+import { weatherPreviewPins } from './page-preview.server';
 
 test('isPreviewLatLng rejects missing or out-of-range values', () => {
   assert.equal(isPreviewLatLng(44.11, -73.92), true);

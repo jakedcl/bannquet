@@ -2,7 +2,8 @@ import { loadMountainGauges } from '@/lib/fishing/usgs';
 import { loadFailed } from '@/lib/load-error';
 import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import { riverStationRows } from '@/lib/mountain-weather/water-stations';
-import { standaloneWebcams, type WebcamDef } from '@/lib/mountain-weather/webcams';
+import { standaloneWebcams } from '@/lib/mountain-weather/webcams.server';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
 
 /** A camera with its pin: its own coordinates, or its first station's. */
 export async function withWebcamPosition<T extends Parameters<typeof webcamPosition>[0]>(

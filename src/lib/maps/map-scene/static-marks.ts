@@ -1,39 +1,14 @@
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
 import { loadPeaksGeoJson, loadWaterStationsGeoJson } from '@/lib/maps/static-map-features';
-import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather-map-catalog.server';
-import { pointFromGeometry } from '@/lib/maps/objects/location';
 import { WEATHER_MAP_PIN_COLORS } from '@/lib/maps/objects/weather-map-paint';
 import { PIN_DOT_FILL } from '@/lib/maps/map-pin-dot';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
 import { PAGE_PREVIEW_NEAR_CAP, PAGE_PREVIEW_RADIUS_M, pointsNear } from '@/lib/maps/page-preview';
 import type { ScenePin } from '@/lib/maps/map-scene/types';
 
-function weatherPinColor(type: string): string {
-  return WEATHER_MAP_PIN_COLORS[type] ?? WEATHER_MAP_PIN_COLORS['weather-station'] ?? '#444444';
-}
-
 function tideKindColor(kind: string): string {
   if (kind === 'river') return WATER_PIN_COLOR.River;
   return WATER_PIN_COLOR.Lake;
-}
-
-/** Nearby weather-map points from static config (no network). */
-export async function weatherScenePins(lat: number, lng: number): Promise<ScenePin[]> {
-  const pins: ScenePin[] = [];
-  for (const object of await weatherMapObjectsFromConfig()) {
-    const point = pointFromGeometry(object.geometry);
-    if (!point) continue;
-    pins.push({
-      id: object.id,
-      lat: point.lat,
-      lng: point.lng,
-      color: weatherPinColor(object.type),
-    });
-  }
-  return pointsNear({ lat, lng }, pins, PAGE_PREVIEW_RADIUS_M, PAGE_PREVIEW_NEAR_CAP).map((pin) => ({
-    ...pin,
-    color: pin.color,
-  }));
 }
 
 /**

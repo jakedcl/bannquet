@@ -3,7 +3,7 @@ import { ExtremesReport } from '@/components/weather/ExtremesReport';
 import { StationsTable } from '@/components/weather/StationsTable';
 import { EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
-import { siteCamerasByStation } from '@/lib/mountain-weather/webcams';
+import { siteCamerasByStation } from '@/lib/mountain-weather/webcams.server';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';

@@ -6,7 +6,7 @@ import { snowStakeLinksForPlace } from '@/lib/mountain-weather/snow-place-extras
 import { snowMeasuredBindingsForPlace } from '@/lib/mountain-weather/snow-measured-bindings';
 import { sourceBindingForPlace, type PlaceSourceBinding } from '@/lib/mountain-weather/source-bindings';
 import { stationBindingForPlace, visibleStationBindings } from '@/lib/mountain-weather/station-bindings';
-import { webcamsForPlace } from '@/lib/mountain-weather/webcams';
+import { webcamsForPlace } from '@/lib/mountain-weather/webcams.server';
 import { mountainWeatherPath, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 function countSource(binding: PlaceSourceBinding | null) {
   if (!binding) return { rec: 0, avg: 0, allLocations: 0, balloon: 0 };

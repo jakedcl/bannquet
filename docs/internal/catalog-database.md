@@ -30,8 +30,8 @@ Preview import (Dec 18, 2026) after full seed: **22,277** `catalog_entries` — 
 
 - **Runtime** (`/weather/webcams`, place Live tab, station camera panels, weather map pins): `catalog_webcams` via `webcamCatalog()` / `findWebcam()`.
 - **Search / map `?selected=`:** `catalog_entries` with `kind = webcam` (import copies ids and `meta.stillUrl` from the same source).
-- **`config/mountain-weather/webcams.json`** remains for audits, URL checks, and `npm run catalog:import` on **new** databases only. Edits there do **not** change production until someone updates Postgres.
-- **Adding a camera:** insert/upsert a row in `catalog_webcams` and matching `catalog_places` / `catalog_entries` rows (or run `scripts/catalog/sync-webcams-to-prod.mjs` on a workstation after editing JSON, for bulk upsert without truncating). After Jake merges webcam PRs, apply the same rows to production SQL — do not rely on deploy or import-on-deploy.
+- **`config/mountain-weather/webcams.json`** is **not** a second runtime source. The app never reads it on requests. It is a **staging file**: edits there are copied into Postgres with `scripts/catalog/sync-webcams-to-prod.mjs` (or hand-written SQL). It also feeds `catalog:import` on **brand-new** databases and offline tools (`check:webcam-urls`, tests that use `webcamsFromFiles()`).
+- **Adding a camera today (no admin UI):** edit JSON on a branch → merge → run `PROD_URL=… npx tsx scripts/catalog/sync-webcams-to-prod.mjs` against production (preview uses the same script with that branch’s `DATABASE_URL_UNPOOLED`). That step is **manual** until go-live adds an admin flow or CI job; deploy alone does not sync webcams. Long term, Jake’s copies can live only in SQL if he prefers to skip the file.
 
 ## Changing the catalog after go-live
 

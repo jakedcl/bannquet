@@ -1,4 +1,3 @@
-import 'server-only';
 import { webcamCatalog } from '@/lib/catalog/load-webcams.server';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { webcamPagePath } from '@/lib/mountain-weather/webcam-links';

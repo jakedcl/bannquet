@@ -5,7 +5,7 @@ import { parseAmbientPublic } from './ambient-public';
 import { killingtonBlock, parseKillington } from './killington-report';
 import { parseKillingtonStation } from '../station-fields/killington';
 import { killingtonStationConfigs, ambientStationConfigs } from '../stations';
-import { findWebcam } from '../webcams';
+import { findWebcam } from '../webcams.server';
 import { extremeStatsFromStations, type ExtremeStation } from '../../weather-extremes';
 
 const fixture = (name: string) => readFileSync(new URL(`../fixtures/stations/${name}`, import.meta.url), 'utf8');

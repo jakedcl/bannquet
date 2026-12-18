@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   findWebcam,
-  webcamOperatorUrls,
   webcamsForPlace,
   stationCameraGroups,
   webcamsForStation,
+} from '@/lib/mountain-weather/webcams.server';
+import {
+  webcamOperatorUrls,
   webcamPagePath,
   webcamMayHaveStillImage,
   webcamStillImageUrl,

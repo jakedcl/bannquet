@@ -2,7 +2,8 @@ import extrasJson from '../../../config/mountain-weather/snow-place-extras.json'
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import type { SnowStakeLink } from '@/lib/mountain-weather/snow-types';
-import { webcamsForPlace, type WebcamDef } from '@/lib/mountain-weather/webcams';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
+import { webcamsForPlace } from '@/lib/mountain-weather/webcams.server';
 
 type LinkRow = {
   id: string;

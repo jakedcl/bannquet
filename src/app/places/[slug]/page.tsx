@@ -62,7 +62,7 @@ import { ForecastTabIntro } from '@/components/mountain-weather/ForecastPanel';
 import { DerivedPeakLinksCard } from '@/components/cross-links/DerivedNearbyCard';
 import { peaksNearPoint } from '@/lib/pin-derived-near';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
-import { weatherPreviewPins } from '@/lib/maps/page-preview';
+import { weatherPreviewPins } from '@/lib/maps/page-preview.server';
 
 export const dynamic = 'force-dynamic';
 

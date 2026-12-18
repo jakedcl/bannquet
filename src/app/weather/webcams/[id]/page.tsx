@@ -4,9 +4,9 @@ import PageWrapper from '@/components/ui/PageWrapper';
 import { HubPage } from '@/components/hub/Page';
 import { WebcamView } from '@/components/weather/WebcamView';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
-import { weatherPreviewPins } from '@/lib/maps/page-preview';
+import { weatherPreviewPins } from '@/lib/maps/page-preview.server';
 import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
-import { findWebcam } from '@/lib/mountain-weather/webcams';
+import { findWebcam } from '@/lib/mountain-weather/webcams.server';
 
 export const dynamic = 'force-dynamic';
 

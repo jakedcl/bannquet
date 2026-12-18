@@ -1,4 +1,3 @@
-import 'server-only';
 import { cache } from 'react';
 import { catalogWebcams } from '@/db/schema';
 import { getDb } from '@/db';
