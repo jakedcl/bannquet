@@ -39,7 +39,7 @@ test('paired list peaks link to the weather place page', () => {
   assert.equal(challengePeakHref('adk46_marcy'), placeHref('mount-marcy'));
   const gray = mountains.find((m) => m.name === 'Gray Peak');
   assert.ok(gray?.peaks[0]);
-  assert.equal(challengePeakHref(gray.peaks[0].slug), `/peaks/${gray.peaks[0].slug}`);
+  assert.equal(challengePeakHref(gray.peaks[0].slug), placeHref(gray.peaks[0].slug));
 });
 
 test('neighbors that are separate mountains stay separate', () => {

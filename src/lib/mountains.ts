@@ -89,13 +89,13 @@ export function pairedPlaceId(peakSlug: string): string | null {
   return (pairsFile as PairsFile).pairs.find((pair) => pair.peak === peakSlug)?.place ?? null;
 }
 
-/** Canonical mountain page: paired weather place when one exists, else the peak check-off page. */
+/** Canonical mountain page at `/places/...` (curated place id or list-only peak slug). */
 export function challengePeakHref(peakSlug: string): string {
   const place = pairedPlaceId(peakSlug);
-  return place ? placeHref(place) : `/peaks/${peakSlug}`;
+  return placeHref(place ?? peakSlug);
 }
 
-/** Unified mountain row for a catalog place id, if the place is in the directory. */
+/** Unified mountain row for a place or peak slug used on `/places/[slug]`. */
 export function mountainForPlaceId(placeId: string): Mountain | null {
   const id = canonicalPlaceId(placeId);
   return buildMountains().find((mountain) => mountain.id === id) ?? null;

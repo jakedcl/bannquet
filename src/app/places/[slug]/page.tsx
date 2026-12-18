@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { Card } from '@/components/hub/Card';
 import { HubPage } from '@/components/hub/Page';
@@ -36,13 +36,12 @@ import {
   groundSourceNotes,
 } from '@/components/mountain-weather/GroundAccessSection';
 import {
-  findMountainPlaceCatalogEntry,
   getMountainSection,
   getMountainState,
   type MountainPlace,
 } from '@/lib/mountain-weather/places';
 import { readPageSources, type PageSourceTab } from '@/lib/mountain-weather/page-sources';
-import { placeHref, type MountainStateCode } from '@/lib/mountain-weather/slugs';
+import { canonicalPlaceId, placeHref, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { readAvgForPlace } from '@/lib/mountain-weather/read-place-avg';
 import { readAllLocationsForPlace, readRecForPlace } from '@/lib/mountain-weather/read-place-rec';
 import { bulletinOfficeForPlace } from '@/lib/mountain-weather/bulletin-bindings';
@@ -63,6 +62,10 @@ import { DerivedPeakLinksCard } from '@/components/cross-links/DerivedNearbyCard
 import { MountainPeakCommunitySection } from '@/components/mountains/MountainPeakCommunitySection';
 import { mountainForPlaceId } from '@/lib/mountains';
 import {
+  mountainPageCanonicalId,
+  resolveMountainPageCatalog,
+} from '@/lib/mountains/mountain-page-catalog';
+import {
   backcountryPreviewPins,
   marksFromMapData,
   pagePreviewHref,
@@ -80,11 +83,11 @@ import { PageMapPreview } from '@/components/map/PageMapPreview';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const catalog = findMountainPlaceCatalogEntry((await params).slug);
+  const catalog = resolveMountainPageCatalog((await params).slug);
   if (!catalog) return { title: 'Place' };
   return {
     title: catalog.name,
-    alternates: { canonical: placeHref(catalog.id) },
+    alternates: { canonical: placeHref(mountainPageCanonicalId(catalog)) },
   };
 }
 
@@ -116,14 +119,18 @@ export default async function MountainPlacePage({
 }) {
   const { slug } = await params;
   const tab = tabOf((await searchParams).tab);
-  const catalog = findMountainPlaceCatalogEntry(slug);
+  const catalog = resolveMountainPageCatalog(slug);
   if (!catalog) notFound();
-  const { state: stateCode, sectionId, sectionTitle, ...place } = catalog;
+  const canonicalId = mountainPageCanonicalId(catalog);
+  if (canonicalPlaceId(slug) !== canonicalId) {
+    redirect(placeHref(canonicalId));
+  }
+  const { state: stateCode, sectionId, sectionTitle, curated, ...place } = catalog;
   const stateEntry = getMountainState(stateCode);
-  const section = getMountainSection(stateCode, sectionId);
-  if (!stateEntry || !section) notFound();
+  if (!stateEntry) notFound();
+  const section = curated ? getMountainSection(stateCode, sectionId) : null;
 
-  const path = placeHref(place.id);
+  const path = placeHref(canonicalId);
   const tabHref = (id: TabId) => (id === 'forecast' ? path : `${path}?tab=${id}`);
   const snowHref = `${tabHref('now')}#snow`;
   const bulletinOffice = bulletinOfficeForPlace(place.id)?.office ?? null;
@@ -145,7 +152,7 @@ export default async function MountainPlacePage({
   const avg = tab === 'now' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
   const snow = tab === 'now' ? readPlaceSnow(place) : skip;
   const maps = tab === 'radar' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
-  const unifiedMountain = mountainForPlaceId(place.id);
+  const unifiedMountain = mountainForPlaceId(canonicalId);
   const hasChallengePeak = Boolean(unifiedMountain?.peaks.length);
   const nearbyPeaks =
     tab === 'more'
@@ -314,7 +321,7 @@ export default async function MountainPlacePage({
                 </div>
               )}
             </Stream>
-            <PlaceFactsSection place={place} stateName={stateEntry.name} sectionTitle={section.title} />
+            <PlaceFactsSection place={place} stateName={stateEntry.name} sectionTitle={section?.title ?? sectionTitle} />
             <Stream label="Land and access" data={ground}>
               {(ground) =>
                 ground ? (
