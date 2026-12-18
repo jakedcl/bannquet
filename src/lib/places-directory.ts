@@ -1,5 +1,6 @@
 import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
-import { flagshipBySlug, placeFromCatalog, CURATED_SALTWATER_SLUGS } from '@/lib/fishing/saltwater-place';
+import { flagshipBySlug, placeFromCatalog, CURATED_SALTWATER_SLUGS, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place';
+import { saltwaterSpotHref } from '@/lib/fishing/saltwater-spot-href';
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
 import { buildMountains } from '@/lib/mountains';
 import { placeHref } from '@/lib/mountain-weather/slugs';
@@ -113,7 +114,7 @@ function saltwaterSlugRow(
 
 function saltwaterRows(): UnifiedPlaceRow[] {
   const rows: UnifiedPlaceRow[] = SHORE_SPOTS.map((spot) =>
-    saltwaterSlugRow(spot.slug, spot.name, 'ny', `/fishing/saltwater/${spot.slug}`, spot.lat, spot.lon),
+    saltwaterSlugRow(spot.slug, spot.name, 'ny', saltwaterSpotHref(`shore-${spot.slug}`), spot.lat, spot.lon),
   );
   for (const slug of CURATED_SALTWATER_SLUGS) {
     if (SHORE_SPOTS.some((s) => s.slug === slug)) continue;
@@ -126,7 +127,7 @@ function saltwaterRows(): UnifiedPlaceRow[] {
         slug,
         place.label,
         place.state,
-        `/fishing/saltwater/${slug}`,
+        saltwaterConditionsHref(place),
         place.lat,
         place.lon,
       ),

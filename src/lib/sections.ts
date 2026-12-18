@@ -38,7 +38,12 @@ export const SNOW_AVALANCHE_LABEL = 'Snow & avalanche';
 export const MOUNTAINS_INDEX_HREF = '/peaks';
 export const MOUNTAINS_INDEX_LABEL = 'Mountains';
 
+/** Curated POI directory (mountains, gauges, coast hubs). */
+export const POI_INDEX_HREF = '/places';
+export const POI_INDEX_LABEL = 'Points of Interest';
+
 export const CONDITIONS_DROPDOWN_LINKS: NavLink[] = [
+  { href: POI_INDEX_HREF, label: POI_INDEX_LABEL },
   { href: MOUNTAINS_INDEX_HREF, label: MOUNTAINS_INDEX_LABEL },
   { href: '/fishing/freshwater', label: 'Freshwater' },
   { href: '/fishing/saltwater', label: 'Saltwater' },
@@ -203,6 +208,7 @@ export function linkOn(pathname: string, search: string, href: string): boolean 
   if (path === '/members' && pathname.startsWith('/user/')) return true;
   if (path === '/fishing') return pathname === '/fishing';
   if (path === '/fishing/freshwater') return pathname === path || /^\/fishing\/\d+$/.test(pathname);
+  if (path === POI_INDEX_HREF && !query) return pathname === path || /^\/places\/[^/]+$/.test(pathname);
   if (path === MOUNTAINS_INDEX_HREF && !query) return pathname === path || /^\/peaks\/[^/]+$/.test(pathname);
   if (path === '/community' && !query) return pathname === '/community';
   if (path === '/weather' && !query) return pathname === '/weather';
@@ -333,14 +339,14 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
   if (
     pathname === '/weather/radar'
     || pathname === '/weather/snow'
-    || pathname === '/weather/forecast'
+    || pathname === '/weather/sun-moon'
     || pathname === '/weather/alerts'
   ) {
     const label =
       pathname.endsWith('/radar')
       ? WEATHER_RADAR_LABEL
-      : pathname.endsWith('/forecast')
-        ? 'Forecasts'
+      : pathname.endsWith('/sun-moon')
+        ? 'Sun and moon'
         : pathname.endsWith('/alerts')
           ? 'Alerts'
           : SNOW_AVALANCHE_LABEL;
@@ -368,16 +374,26 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     return { parentHref: '/', crumbs: [{ href: SOURCES_LINK.href, label: SOURCES_LINK.label }] };
   }
 
+  if (pathname === POI_INDEX_HREF) {
+    return {
+      parentHref: '/weather',
+      crumbs: [
+        { href: '/weather', label: WEATHER_SECTION_LABEL },
+        { href: POI_INDEX_HREF, label: POI_INDEX_LABEL },
+      ],
+    };
+  }
+
   const placeSlug = pathname.match(/^\/places\/([^/]+)$/);
   if (placeSlug) {
     const slug = decodeURIComponent(placeSlug[1]);
     const catalog = findMountainPlaceCatalogEntry(slug);
     if (catalog) {
       return {
-        parentHref: MOUNTAINS_INDEX_HREF,
+        parentHref: POI_INDEX_HREF,
         crumbs: [
           { href: '/weather', label: WEATHER_SECTION_LABEL },
-          { href: MOUNTAINS_INDEX_HREF, label: MOUNTAINS_INDEX_LABEL },
+          { href: POI_INDEX_HREF, label: POI_INDEX_LABEL },
           { href: pathname, label: leaf ?? catalog.name },
         ],
       };

@@ -7,44 +7,41 @@ import {
 } from '@/lib/mountain-weather/popup-condition-lines';
 import { WEATHER_MAP_PIN_COLORS } from '@/lib/maps/objects/weather-map-paint';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
-import type { PlaceBrowseTableRow } from '@/lib/places-browse-data';
+import type { PoiBrowseRow } from '@/lib/poi-browse-data';
 import type { PlaceKind } from '@/lib/places-directory';
 
-export const PLACE_KIND_MAP_LABELS: Record<PlaceKind, string> = {
+export const POI_KIND_MAP_LABELS: Record<PlaceKind, string> = {
   mountain: 'Mountain',
-  freshwater: 'Freshwater gauge',
-  saltwater: 'Saltwater hub',
+  freshwater: 'River gauge',
+  saltwater: 'Coast',
 };
 
-/** Pin colors for the curated places map (match weather / fishing map semantics). */
-export const PLACE_KIND_PIN_COLORS: Record<PlaceKind, string> = {
+export const POI_KIND_PIN_COLORS: Record<PlaceKind, string> = {
   mountain: WEATHER_MAP_PIN_COLORS['weather-place'] ?? '#8b4513',
   freshwater: WATER_PIN_COLOR.River,
   saltwater: WATER_PIN_COLOR.Lake,
 };
 
-export function placeDirectoryMapPins(rows: PlaceBrowseTableRow[]): PlaceBrowseTableRow[] {
+export function poiDirectoryMapPins(rows: PoiBrowseRow[]): PoiBrowseRow[] {
   return rows.filter((row) => {
     const { lat, lng } = row;
     return Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0);
   });
 }
 
-export function placesDirectoryGeoJson(
-  rows: PlaceBrowseTableRow[],
-): GeoJSON.FeatureCollection<GeoJSON.Point> {
-  const features = placeDirectoryMapPins(rows).map((row) => ({
+export function poiDirectoryGeoJson(rows: PoiBrowseRow[]): GeoJSON.FeatureCollection<GeoJSON.Point> {
+  const features = poiDirectoryMapPins(rows).map((row) => ({
     type: 'Feature' as const,
     geometry: { type: 'Point' as const, coordinates: [row.lng, row.lat] as [number, number] },
     properties: {
       rowId: row.id,
-      color: PLACE_KIND_PIN_COLORS[row.kind],
+      color: POI_KIND_PIN_COLORS[row.kind],
     },
   }));
   return { type: 'FeatureCollection', features };
 }
 
-export function placeBrowseRowPopupModel(row: PlaceBrowseTableRow): MapPopupModel {
+export function poiBrowseRowPopupModel(row: PoiBrowseRow): MapPopupModel {
   const details = placeMapPopupDetailLines({
     phrase: row.hasForecast ? placeMapNowPhrase(row.tempF, true) : null,
     tempF: row.tempF,
@@ -54,7 +51,7 @@ export function placeBrowseRowPopupModel(row: PlaceBrowseTableRow): MapPopupMode
   if (row.snow?.label) details.push(row.snow.label);
   if (row.elevationFt != null) details.push(`${row.elevationFt.toLocaleString('en-US')} ft elevation`);
   if (row.kind !== 'mountain' && !row.hasForecast && details.length === 0) {
-    details.push('Open the place page for gauge or marine readings');
+    details.push('Open the page for live gauge, tide, or marine readings');
   }
 
   const reading =
@@ -70,11 +67,11 @@ export function placeBrowseRowPopupModel(row: PlaceBrowseTableRow): MapPopupMode
 
   return {
     title: row.name,
-    kindLabel: PLACE_KIND_MAP_LABELS[row.kind],
+    kindLabel: POI_KIND_MAP_LABELS[row.kind],
     subtitle,
     reading,
     details: details.length ? details : undefined,
-    links: [{ kind: 'page', label: 'Place page', href: row.href }],
+    links: [{ kind: 'page', label: 'Open page', href: row.href }],
     at: { lat: row.lat, lng: row.lng },
     hideGridForecastChip: true,
   };

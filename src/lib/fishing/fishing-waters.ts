@@ -876,7 +876,7 @@ export function buildSaltwaterGisRows(
     const placeHref = linkOnly
       ? null
       : type === 'tide_station' && props.objectId
-        ? `/fishing/saltwater?station=${encodeURIComponent(String(props.objectId))}`
+        ? `/fishing/saltwater/station/${encodeURIComponent(String(props.objectId))}`
         : `/fishing/saltwater/place/${encodeURIComponent(id)}`
     rows.push({
       id,
@@ -938,7 +938,7 @@ export function buildShoreSpotRows(spots: ShoreSpot[]): FishingWaterRow[] {
     accessType: 'Shore',
     photoHref: null,
     linkOnly: false,
-    href: `/fishing/saltwater/${spot.slug}`,
+    href: `/fishing/saltwater/place/shore-${spot.slug}`,
     external: false,
     usgsHref: null,
     site: spot.slug,

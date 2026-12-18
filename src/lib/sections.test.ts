@@ -69,9 +69,9 @@ test('every section page has a breadcrumb, including the parent', () => {
   assert.equal(pageTrail('/weather', '', nobody).parentHref, '/');
   assert.deepEqual(
     pageTrail('/places/mount-marcy', '', nobody, 'Mount Marcy').crumbs?.map((crumb) => crumb.label),
-    ['Conditions', 'Mountains', 'Mount Marcy'],
+    ['Conditions', 'Points of Interest', 'Mount Marcy'],
   );
-  assert.equal(pageTrail('/places/mount-marcy', '', nobody).parentHref, '/peaks');
+  assert.equal(pageTrail('/places/mount-marcy', '', nobody).parentHref, '/places');
   assert.deepEqual(pageTrail('/fishing', '', nobody).crumbs?.map((crumb) => crumb.label), ['Conditions']);
   assert.equal(pageTrail('/fishing', '', nobody).parentHref, '/weather');
   assert.equal(pageTrail('/', '', nobody).crumbs, null);
@@ -150,11 +150,12 @@ test('header and footer link lists reach the main hubs', () => {
   }
 });
 
-test('Conditions dropdown has eight items in menu order', () => {
-  assert.equal(CONDITIONS_DROPDOWN_LINKS.length, 8);
+test('Conditions dropdown has nine items in menu order', () => {
+  assert.equal(CONDITIONS_DROPDOWN_LINKS.length, 9);
   assert.deepEqual(
     CONDITIONS_DROPDOWN_LINKS.map((link) => link.label),
     [
+      'Points of Interest',
       'Mountains',
       'Freshwater',
       'Saltwater',
@@ -236,8 +237,11 @@ test('fishing lives under Conditions, outside community', () => {
 
   const salt = pageTrail('/fishing/saltwater', '', nobody);
   assert.deepEqual(salt.crumbs?.map((crumb) => crumb.label), ['Conditions', 'Saltwater']);
-  assert.equal(linkOn('/fishing/saltwater/great-kills', '', '/fishing/saltwater'), true);
-  assert.deepEqual(pageTrail('/fishing/saltwater/great-kills', '', nobody, 'Great Kills').crumbs?.map((crumb) => crumb.label), ['Conditions', 'Saltwater', 'Great Kills']);
+  assert.equal(linkOn('/fishing/saltwater/place/shore-great-kills', '', '/fishing/saltwater'), true);
+  assert.deepEqual(
+    pageTrail('/fishing/saltwater/place/shore-great-kills', '', nobody, 'Great Kills').crumbs?.map((crumb) => crumb.label),
+    ['Conditions', 'Saltwater', 'Great Kills'],
+  );
 
   assert.equal(linkOn('/fishing/01362500', '', '/fishing/freshwater'), true);
   assert.equal(linkOn('/fishing/01362500', '', '/fishing/saltwater'), false);

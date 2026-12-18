@@ -1,7 +1,10 @@
 import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
+import { Card } from '@/components/hub/Card';
+import { HubPage } from '@/components/hub/Page';
 import { Switcher } from '@/components/hub/Switcher';
-import { PlaceHero } from '@/components/mountain-weather/PlaceHero';
+import { MountainPlaceForecastCard } from '@/components/mountain-weather/MountainPlaceForecastCard';
+import { PlaceSunBar } from '@/components/place/PlaceSunBar';
 import { AboutSourcesSection } from '@/components/mountain-weather/AboutSourcesSection';
 import { PlaceFactsSection } from '@/components/mountain-weather/PlaceFactsSection';
 import {
@@ -55,7 +58,6 @@ import { readPlaceMaps } from '@/lib/mountain-weather/read-place-maps';
 import { readPlaceSky } from '@/lib/mountain-weather/read-place-sky';
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { USNO_API_TWILIGHT_NOTE } from '@/lib/mountain-weather/read-place-sky';
-import { formatClock12 } from '@/lib/mountain-weather/format-display';
 import { ForecastTabIntro } from '@/components/mountain-weather/ForecastPanel';
 import { DerivedPeakLinksCard } from '@/components/cross-links/DerivedNearbyCard';
 import { peaksNearPoint } from '@/lib/pin-derived-near';
@@ -132,18 +134,14 @@ export default async function MountainPlacePage({
   const maps = tab === 'radar' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
   const nearbyPeaks = tab === 'more' ? peaksNearPoint(place.lat, place.lng) : [];
 
+  const eyebrow = `Mountains · ${sectionTitle} · ${stateCode.toUpperCase()}${place.elevationFt != null ? ` · ${place.elevationFt.toLocaleString('en-US')} ft` : ''}`;
+
   return (
     <PageWrapper leaf={place.name}>
-      <Stream label={`${place.name} forecast`} data={baseline}>
-        {(baseline) => (
-          <PlaceHero
-            place={place}
-            eyebrow={`${sectionTitle} · ${stateCode.toUpperCase()}${place.elevationFt != null ? ` · ${place.elevationFt.toLocaleString('en-US')} ft` : ''}`}
-            baseline={baseline}
-          />
-        )}
-      </Stream>
-      <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
+      <HubPage title={place.name} eyebrow={eyebrow} width="3xl">
+        <Stream label={`${place.name} forecast`} data={baseline}>
+          {(baseline) => <MountainPlaceForecastCard place={place} baseline={baseline} />}
+        </Stream>
         <Switcher
           label="Weather for this place"
           value={tab}
@@ -154,9 +152,7 @@ export default async function MountainPlacePage({
             href: tabHref(t.id),
           }))}
         />
-        {tab === 'more' && nearbyPeaks.length > 0 ? (
-          <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} />
-        ) : null}
+        {tab === 'more' ? <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} /> : null}
         <Stream label="Weather alerts" data={baseline}>
           {(baseline) =>
             baseline.data?.hazards?.length ? <WeatherHazardsHeader hazards={baseline.data.hazards} /> : null
@@ -166,28 +162,13 @@ export default async function MountainPlacePage({
           {(avalanche) => <AvalancheStatus data={avalanche} snowHref={snowHref} onlyIssued />}
         </Stream>
         {tab === 'forecast' ? <ForecastTabIntro /> : null}
-        <Stream label="Sunrise and sunset" data={sky}>
-          {(sky) => {
-            const today = sky.days[0];
-            const sunrise = formatClock12(today?.sunEvents.find((event) => event.phen === 'Rise')?.display);
-            const sunset = formatClock12(today?.sunEvents.find((event) => event.phen === 'Set')?.display);
-            return sunrise || sunset ? (
-              <p className="panel flex items-center gap-4 px-3.5 py-2.5 text-meta">
-                <span>
-                  Sunrise <b>{sunrise ?? '—'}</b>
-                </span>
-                <span>
-                  Sunset <b>{sunset ?? '—'}</b>
-                </span>
-                {tab !== 'more' ? (
-                  <a href={`${tabHref('more')}#sun-moon`} className="ml-auto font-bold underline">
-                    More ›
-                  </a>
-                ) : null}
-              </p>
-            ) : null;
-          }}
-        </Stream>
+        {tab !== 'more' ? (
+          <Stream label="Sunrise and sunset" data={sky}>
+            {(skyData) => (
+              <PlaceSunBar sky={skyData} moreHref={`${tabHref('more')}#sun-moon`} />
+            )}
+          </Stream>
+        ) : null}
 
         {tab === 'forecast' ? (
           <>
@@ -229,15 +210,16 @@ export default async function MountainPlacePage({
 
         {tab === 'now' ? (
           <>
-            <p className="panel flex flex-wrap items-center gap-x-4 gap-y-1 px-3.5 py-2.5 text-meta">
-              <span className="font-bold">On this tab</span>
-              <a href="#live" className="font-bold underline">
-                Stations near here
-              </a>
-              <a href="#snow" className="font-bold underline">
-                Snow and avalanche
-              </a>
-            </p>
+            <Card title="On this tab" bodyClassName="text-meta">
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <a href="#live" className="font-bold underline">
+                  Stations near here
+                </a>
+                <a href="#snow" className="font-bold underline">
+                  Snow and avalanche
+                </a>
+              </p>
+            </Card>
             <div id="live" className="scroll-mt-20 space-y-4">
               <Stream label="Live readings" data={live}>
                 {(live) => (live ? <LiveStationsSection data={live} place={place} /> : null)}
@@ -314,14 +296,14 @@ export default async function MountainPlacePage({
             </Stream>
           </>
         ) : null}
-      </div>
-      <PageMapPreview
-        mapId="weather"
-        lat={place.lat}
-        lng={place.lng}
-        label={place.name}
-        pins={weatherPreviewPins(place.lat, place.lng)}
-      />
+        <PageMapPreview
+          mapId="weather"
+          lat={place.lat}
+          lng={place.lng}
+          label={place.name}
+          pins={weatherPreviewPins(place.lat, place.lng)}
+        />
+      </HubPage>
     </PageWrapper>
   );
 }

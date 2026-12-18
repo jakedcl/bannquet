@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { SaltwaterSpotPage } from '@/components/fishing/SaltwaterSpotPage';
+import { saltwaterSpotHref } from '@/lib/fishing/saltwater-spot-href';
 import { loadSaltwaterPlacesPayload } from '@/lib/fishing/saltwater-places-load';
 import { shoreSpot, SHORE_SPOTS } from '@/lib/fishing/shore-spots';
 
@@ -23,7 +24,7 @@ export default async function FishingSpotRoute({
   if (!row) redirect('/fishing/saltwater');
 
   const shore = id.startsWith('shore-') ? shoreSpot(id.slice('shore-'.length)) : null;
-  const path = `/fishing/saltwater/place/${id}`;
+  const path = saltwaterSpotHref(id);
   return (
     <SaltwaterSpotPage
       searchParams={await searchParams}

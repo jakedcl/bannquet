@@ -8,8 +8,9 @@ import type { IconName } from '@/components/icons/Icon';
 const PAGE_ICONS: Record<string, IconName> = {
   '/': 'home',
 
+  '/places': 'mountain',
   '/weather': 'mountain',
-  '/weather/forecast': 'forecast',
+  '/weather/sun-moon': 'sun',
   '/weather/alerts': 'alert',
   '/weather/stations': 'station',
   '/weather/stations?kind=cameras': 'webcam',
