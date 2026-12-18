@@ -1,4 +1,5 @@
 import { allPeaks } from '@/lib/challenges';
+import { challengePeakHref } from '@/lib/mountains';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { distanceM } from '@/lib/peak-finder/geo';
@@ -66,7 +67,7 @@ export async function derivedCatalogLink(
     const candidate: DerivedCatalogLink = {
       kind: 'peak',
       name: peak.name,
-      href: `/peaks/${peak.slug}`,
+      href: challengePeakHref(peak.slug),
       distanceM: d,
     };
     if (!best || d < best.distanceM) best = candidate;
@@ -117,7 +118,7 @@ export async function derivedNearestPeak(
     const candidate = {
       kind: 'peak' as const,
       name: peak.name,
-      href: `/peaks/${peak.slug}`,
+      href: challengePeakHref(peak.slug),
       distanceM: d,
     };
     if (!best || d < best.distanceM) best = candidate;
@@ -138,7 +139,7 @@ export async function peaksNearPoint(
     out.push({
       kind: 'peak',
       name: peak.name,
-      href: `/peaks/${peak.slug}`,
+      href: challengePeakHref(peak.slug),
       distanceM: d,
     });
   }

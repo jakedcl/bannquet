@@ -22,9 +22,9 @@ export type MountainBrowseRow = {
 
 function rowFromMountain(m: Mountain): MountainBrowseRow | null {
   const state = (m.state ?? 'ny').toLowerCase();
-  const placeHrefVal = m.place ? placeHref(m.place.id) : null;
   const peakSlug = m.peaks[0]?.slug;
-  const detailHref = placeHrefVal ?? (peakSlug ? `/peaks/${peakSlug}` : null);
+  const detailHref = placeHref(m.place?.id ?? peakSlug ?? m.id);
+  const placeHrefVal = m.place ? placeHref(m.place.id) : null;
   if (!detailHref) return null;
   return {
     id: m.id,

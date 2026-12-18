@@ -35,19 +35,12 @@ export function mountainBrowseRowPopupModel(
   }
 
   const links: MapPopupModel['links'] = [{ kind: 'page', label: 'Mountain page', href: row.detailHref }];
-  if (row.placeHref && row.placeHref !== row.detailHref) {
-    links.unshift({
-      kind: 'page',
-      label: 'Forecast dashboard',
-      href: row.placeHref,
-      note: mtnForecastPopupLinkNote(row.id) ?? undefined,
-    });
+  const forecastNote = mtnForecastPopupLinkNote(row.id);
+  if (forecastNote && row.placeHref) {
+    links[0] = { ...links[0]!, note: forecastNote };
   }
   if (nearest) {
     links.push({ kind: 'page', label: 'Nearest station', href: nearest.href });
-  }
-  for (const slug of row.peakSlugs) {
-    links.push({ kind: 'page', label: 'Peak check-off', href: `/peaks/${slug}` });
   }
 
   const subtitle = [row.sectionTitle, row.stateName].filter(Boolean).join(' · ') || undefined;

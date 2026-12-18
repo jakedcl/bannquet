@@ -15,7 +15,6 @@ import {
   BASEMAP_LABELS,
   MAP_CENTER,
   OPENFREEMAP_ATTRIBUTION,
-  TERRAIN_ATTRIBUTION,
   mapCreditLine,
   type BasemapId,
 } from '@/lib/maps/map';
@@ -23,7 +22,8 @@ import { applyHybridTopoOverlays } from '@/lib/maps/map-hybrid-client';
 import { ensureUsgsRasterOnMap } from '@/lib/maps/map-style';
 import { ESRI_WORLD_IMAGERY_MAX_ZOOM } from '@/lib/maps/map';
 import type { LoadedBasemapStyle } from '@/lib/maps/map-basemap-style';
-import { terrainTileUrl } from '@/lib/maps/map-terrain';
+import { applyMapTerrain, terrainTileUrl } from '@/lib/maps/map-terrain';
+import { whenMapStyleReady } from '@/lib/maps/map-style-ready';
 import { fitNortheastHomeView } from '@/lib/maps/map-view';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import { LayersIcon } from '@/components/hub/Icons';
@@ -169,6 +169,7 @@ export default function GroupMap({
 
   const drawLayers = useCallback(
     (map: MlMap) => {
+      if (!map.isStyleLoaded()) return;
       try {
         ensureUsgsRasterOnMap(map, basemap);
       } catch {
@@ -193,23 +194,13 @@ export default function GroupMap({
       if (map.getSource('terrain')) map.removeSource('terrain');
 
       if (terrain) {
-        map.addSource('terrain', {
-          type: 'raster-dem',
-          tiles: [terrainTileUrl()],
-          encoding: 'terrarium',
-          tileSize: 256,
-          maxzoom: 15,
-          attribution: TERRAIN_ATTRIBUTION,
-        });
-        map.setTerrain({ source: 'terrain', exaggeration: 1.05 });
-        map.easeTo({ pitch: 62, duration: 600 });
+        applyMapTerrain(map, true, true, { sourceId: 'terrain', tiltPitch: 62 });
         map.dragRotate.enable();
         map.touchZoomRotate.enableRotation();
       } else if (!preview) {
-        map.setTerrain(null);
-        map.easeTo({ pitch: 0, bearing: 0, duration: 400 });
+        applyMapTerrain(map, false, true, { sourceId: 'terrain', tiltPitch: 62 });
       } else {
-        map.setTerrain(null);
+        applyMapTerrain(map, false, false, { sourceId: 'terrain', tiltPitch: 62 });
       }
 
       map.addSource('routes', { type: 'geojson', data: linesRef.current });
@@ -433,7 +424,7 @@ export default function GroupMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    drawLayers(map);
+    whenMapStyleReady(map, () => drawLayers(map));
   }, [drawLayers, terrain]);
 
   useEffect(() => {

@@ -4,14 +4,20 @@ import { revalidatePath, updateTag } from 'next/cache';
 import { getViewer } from '@/app/sign-in/actions';
 import { APPROVAL_WAIT, canContribute } from '@/lib/membership';
 import { redirectToSignIn } from '@/lib/sign-in-redirect';
+import { pairedPlaceId } from '@/lib/mountains';
+import { placeHref } from '@/lib/mountain-weather/slugs';
 import { addPeak, deletePeakRow, ensurePeaks, PEAKS_TAG, removePeak } from '@/lib/summits';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function refresh(handle: string | null, peakSlug: string) {
+async function refresh(handle: string | null, peakSlug: string) {
   updateTag(PEAKS_TAG);
   revalidatePath('/peaks');
-  if (peakSlug) revalidatePath(`/peaks/${peakSlug}`);
+  if (peakSlug) {
+    revalidatePath(`/peaks/${peakSlug}`);
+    const place = await pairedPlaceId(peakSlug);
+    if (place) revalidatePath(placeHref(place));
+  }
   if (handle) {
     revalidatePath(`/user/${handle}`);
   }
@@ -41,7 +47,7 @@ async function recordPeak(formData: FormData): Promise<PeakActionState> {
   await ensurePeaks();
   const result = await addPeak(viewer.id, peakSlug);
   if (result === 'missing') return { error: 'That peak is missing.' };
-  refresh(viewer.handle, peakSlug);
+  await refresh(viewer.handle, peakSlug);
   return {};
 }
 
@@ -56,7 +62,7 @@ export async function removePeakAction(
   if (!peakSlug) return { error: 'That peak is missing.' };
   const removed = await removePeak(viewer.id, peakSlug);
   if (!removed) return { error: 'That visit is already gone.' };
-  refresh(viewer.handle, peakSlug);
+  await refresh(viewer.handle, peakSlug);
   return {};
 }
 
@@ -72,7 +78,7 @@ export async function deletePeakRowAction(
   if (!UUID.test(id)) return { error: 'That peak is missing.' };
   const ok = await deletePeakRow(id, { id: viewer.id, admin: viewer.role === 'admin' });
   if (!ok) return { error: 'You can only remove your own peaks.' };
-  refresh(viewer.handle, peakSlug);
+  await refresh(viewer.handle, peakSlug);
   revalidatePath('/user', 'layout');
   return {};
 }

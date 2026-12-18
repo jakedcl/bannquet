@@ -52,7 +52,7 @@ test('derivedCatalogLink returns href for the nearest catalog entry', async () =
   const link = await derivedCatalogLink(marcy!.lat, marcy!.lng, DERIVED_CROSS_LINK_MAX_M);
   assert.ok(link);
   assert.equal(link!.name, marcy!.name);
-  assert.equal(link!.href, `/peaks/${marcy!.slug}`);
+  assert.equal(link!.href, '/places/mount-marcy');
 });
 
 test('derivedNearestWeatherPlace finds Mount Marcy weather place at the summit', async () => {

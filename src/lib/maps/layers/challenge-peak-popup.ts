@@ -1,3 +1,4 @@
+import { challengePeakHref } from '@/lib/mountains/challenge-peak-href';
 import { derivedNearestWeatherPlaceFromFiles } from '@/lib/maps/related-links';
 import type { MapPopupModel, PopupLink } from '@/lib/maps/popup-model';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
@@ -31,15 +32,16 @@ export function challengePeakPopupModel({ properties, lng, lat }: ChallengePeakP
   ].filter((line): line is string => Boolean(line));
 
   const links: PopupLink[] = [];
-  if (slug) {
-    links.push({ kind: 'page', label: 'Peak check-off', href: `/peaks/${slug}` });
+  const mountainHref = slug ? challengePeakHref(slug) : '';
+  if (mountainHref) {
+    links.push({ kind: 'page', label: 'Mountain page', href: mountainHref });
   }
   let forecastHref = (properties.forecastHref ?? '').trim();
   if (!forecastHref) {
     const near = derivedNearestWeatherPlaceFromFiles(lat, lng);
     forecastHref = near?.href ?? '';
   }
-  if (forecastHref) {
+  if (forecastHref && forecastHref !== mountainHref) {
     links.push({ kind: 'mountain', label: 'Mountain forecast', href: forecastHref });
   }
 

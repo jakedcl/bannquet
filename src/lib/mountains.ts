@@ -1,12 +1,17 @@
 import { getCatalogBlob } from '@/lib/catalog/blobs';
 import { CATALOG_BLOB_KEYS } from '@/lib/catalog/blob-keys';
+import {
+  buildMountainsFromFiles,
+  type Mountain,
+  type MountainPeakEntry,
+} from '@/lib/catalog/import/mountains-from-files';
 import { catalogPeakPairs } from '@/db/schema';
 import { getDb } from '@/db';
 import type { Challenge } from '@/lib/challenges/validate';
 import { loadChallenges } from '@/lib/challenges';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
-import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
-import { buildMountainsFromFiles, type Mountain, type MountainPeakEntry } from '@/lib/catalog/import/mountains-from-files';
+import { canonicalPlaceId, type MountainStateCode } from '@/lib/mountain-weather/slugs';
+import { challengePeakHref } from '@/lib/mountains/challenge-peak-href';
 
 export type { Mountain, MountainPeakEntry };
 
@@ -92,4 +97,13 @@ export { buildMountainsFromFiles };
 export async function pairedPlaceId(peakSlug: string): Promise<string | null> {
   const pairs = await peakPlacePairMap();
   return pairs.get(peakSlug) ?? null;
+}
+
+export { challengePeakHref };
+
+/** Unified mountain row for a place or peak slug used on `/places/[slug]`. */
+export async function mountainForPlaceId(placeId: string): Promise<Mountain | null> {
+  const id = canonicalPlaceId(placeId);
+  const mountains = await buildMountains();
+  return mountains.find((mountain) => mountain.id === id) ?? null;
 }

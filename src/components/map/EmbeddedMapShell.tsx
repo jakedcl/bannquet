@@ -8,6 +8,7 @@ import { MAP_CENTER, type BasemapId } from '@/lib/maps/map';
 import { loadEmbeddedBasemap } from '@/lib/maps/map-scene/embed';
 import type { LoadedBasemapStyle } from '@/lib/maps/map-basemap-style';
 import { canUseWebGl2 } from '@/lib/maps/map-webgl';
+import { whenMapStyleReady } from '@/lib/maps/map-style-ready';
 
 export type EmbeddedMapShellProps = {
   center: { lng: number; lat: number };
@@ -134,13 +135,19 @@ export function EmbeddedMapShell({
     const map = mapInstance;
     if (!map) return;
     let cancelled = false;
+    let onStyleLoaded: (() => void) | null = null;
     void loadEmbeddedBasemap(map, basemap).then((loaded) => {
       if (cancelled) return;
-      onMapLoadRef.current?.(map);
-      onStyleReadyRef.current?.(map, loaded);
+      onStyleLoaded = () => {
+        if (cancelled) return;
+        onMapLoadRef.current?.(map);
+        onStyleReadyRef.current?.(map, loaded);
+      };
+      whenMapStyleReady(map, onStyleLoaded);
     });
     return () => {
       cancelled = true;
+      if (onStyleLoaded) map.off('style.load', onStyleLoaded);
     };
   }, [mapInstance, basemap]);
 
