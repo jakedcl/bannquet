@@ -63,7 +63,7 @@ function freshwaterToSeed(row: FreshwaterRow): { place: CatalogSeedPlace; entry:
 
 async function main() {
   if (!isDatabaseConfigured()) {
-    console.error('DATABASE_URL is not set.');
+    console.error('DATABASE_URL or DATABASE_URL_UNPOOLED is not set.');
     process.exit(1);
   }
 
