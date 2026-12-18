@@ -60,16 +60,29 @@ export async function linkedPlaceIdsForWebcam(webcamId: string): Promise<string[
 
 export async function auditWebcamPlaces(all: WebcamDef[] = webcams()): Promise<WebcamPlaceAuditRow[]> {
   const places = await allMountainPlaces();
+  const placesByCamera = new Map<string, string[]>();
+  for (const place of places) {
+    for (const webcam of await mergeWebcamsForPlace(place.id, place, all)) {
+      const ids = placesByCamera.get(webcam.id) ?? [];
+      ids.push(place.id);
+      placesByCamera.set(webcam.id, ids);
+    }
+  }
   return Promise.all(
     all.map(async (webcam) => {
-      const linkedPlaceIds = await linkedPlaceIdsForWebcam(webcam.id);
+      const linkedPlaceIds = (placesByCamera.get(webcam.id) ?? []).sort();
       const nearest = await nearestPlaceToWebcam(webcam, places);
-      const unlinkedReason =
-        linkedPlaceIds.length === 0 && nearest && nearest.distanceMi > maxMi()
-          ? `Nearest place is ${nearest.distanceKm} km away (max ${EXPLICIT_PLACE_LINK_MAX_KM} km for explicit links)`
-          : linkedPlaceIds.length === 0 && !nearest
-            ? 'No pin in config'
-            : null;
+      let unlinkedReason: string | null = null;
+      if (linkedPlaceIds.length === 0) {
+        if (!nearest) unlinkedReason = 'No map pin (add stationIds or lat/lon in webcams.json).';
+        else if (nearest.distanceMi > maxMi()) {
+          unlinkedReason = `Nearest place (${nearest.placeName}) is ${nearest.distanceKm} km away; over the ${EXPLICIT_PLACE_LINK_MAX_KM} km explicit-link threshold.`;
+        } else if (webcam.dynamic === false && webcam.placeIds.length === 0) {
+          unlinkedReason = `dynamic:false with empty placeIds; nearest is ${nearest.placeName} (${nearest.distanceKm} km).`;
+        } else {
+          unlinkedReason = 'Not linked by explicit or dynamic rules (check caps and excludePlaceIds).';
+        }
+      }
       return { id: webcam.id, name: webcam.name, linkedPlaceIds, nearest, unlinkedReason };
     }),
   );

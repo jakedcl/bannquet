@@ -127,3 +127,11 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Forecasts has a Sun and moon view (`?view=sun`): today's USNO sunrise, sunset, daylight and moon for every mountain (one cached USNO call per mountain, 12 h).
 - Places list is one list of 192 mountains (2026-12-10): weather places plus challenge-list peaks, built by `src/lib/mountains.ts` from `config/mountains/list-pairs.json` (28 paired, list elevation wins). List tags on rows; list-only mountains link to their peak page; paired peak pages link to their forecast. Rows show the most serious active NWS alert over the mountain's point. Snow chips are not built: a reading per mountain would be 192 reads, and a forecast snow number would be calculated.
 - Places list redesigned (2026-12-10): 8 main mountains first (`config/mountain-weather/main-places.json`), search across all 72, state chips, sort, map icon per row. Still to add: alert chips and challenge-list tags (the latter needs the mountains and peaks merge).
+
+- **Northeast webcam expansion (2026-12-18, draft):** 144 individual camera
+  additions (111 operator players, 15 source images, 18 external links) and
+  73 additional public source links in the Cameras catalog. Players load on
+  demand, stills support previews and manual refresh, and eight verified
+  NorthernChateau coordinates are pinned. Next: preview-origin playback and
+  freshness checks, exact locations for remaining cameras, and expansion of
+  the unresolved source directories. See `docs/internal/webcams.md`.

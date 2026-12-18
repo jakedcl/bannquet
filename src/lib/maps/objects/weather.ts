@@ -152,37 +152,25 @@ function webcamPositionFromConfig(webcam: WebcamDef) {
 }
 
 function webcamObjects(): MapObject[] {
-  return webcams().map((webcam: WebcamDef) => {
-    const link = webcamPagePath(webcam.id);
+  return webcams().flatMap((webcam: WebcamDef): MapObject[] => {
     const pos = webcamPositionFromConfig(webcam);
-    if (!pos) {
-      return {
+    // Directory-only cameras are accessible in the Cameras table, not a map layer count or pin.
+    if (!pos) return [];
+    return [
+      {
         id: webcam.id,
         type: 'weather-webcam',
         name: webcam.name,
-        locationKind: 'none',
-        geometry: { kind: 'none' },
+        locationKind: 'point',
+        geometry: pointGeometry(pos.lon, pos.lat),
         parentPlaceId: null,
         source: webcam.operator,
-        link,
+        link: webcamPagePath(webcam.id),
         status: webcam.kind,
-        linkOnly: webcam.terms === 'link-only',
+        linkOnly: false, // A known physical camera is a map point even if viewing it requires an external link.
         updatedAt: null,
-      };
-    }
-    return {
-      id: webcam.id,
-      type: 'weather-webcam',
-      name: webcam.name,
-      locationKind: 'point',
-      geometry: pointGeometry(pos.lon, pos.lat),
-      parentPlaceId: null,
-      source: webcam.operator,
-      link,
-      status: webcam.kind,
-      linkOnly: false,
-      updatedAt: null,
-    };
+      },
+    ];
   });
 }
 
