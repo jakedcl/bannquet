@@ -48,4 +48,5 @@ Run `npm run report:place-webcams` for explicit / dynamic / final per place. Run
 - Pages: `/weather/webcams`, `/weather/webcams/<id>`
 - Live tab: `PlaceWebcamsSection` in `src/components/mountain-weather/PlaceWebcamsSection.tsx`
 - Embeds: `WebcamEmbedContent` in `src/components/weather/WebcamEmbedContent.tsx`
+- Availability: `src/lib/mountain-weather/webcam-availability.ts` (15-minute cache; YouTube watch-page playability, iframe CSP, CamStreamer redirects, NYS Mesonet stills, Whiteface timelapse HEAD)
 - URL check: `npm run check:webcam-urls`

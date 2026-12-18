@@ -5,6 +5,8 @@ import type { AscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc
 import type { NysmCamStill } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { WebcamEmbedMedia } from '@/lib/mountain-weather/read-place-live';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
+import { WebcamUnavailableNotice } from '@/components/weather/WebcamUnavailableNotice';
+import type { WebcamAvailabilityState } from '@/lib/mountain-weather/webcam-availability';
 import type { WebcamDef } from '@/lib/mountain-weather/webcams';
 
 function TimelapseBlock({ media }: { media: SourceResult<AscrWhitefaceTimelapse> }) {
@@ -52,7 +54,18 @@ function StillBlock({ webcam, media }: { webcam: WebcamDef; media: SourceResult<
 }
 
 /** Embeds a webcam when presentation is not link-only; otherwise null. */
-export function WebcamEmbedContent({ webcam, media }: { webcam: WebcamDef; media: WebcamEmbedMedia }) {
+export function WebcamEmbedContent({
+  webcam,
+  media,
+  availability = 'up',
+}: {
+  webcam: WebcamDef;
+  media: WebcamEmbedMedia;
+  availability?: WebcamAvailabilityState;
+}) {
+  if (availability === 'down') {
+    return <WebcamUnavailableNotice operator={webcam.operator} operatorUrl={webcam.viewUrl} />;
+  }
   if (webcam.presentation === 'embed-iframe' && webcam.embedUrl) {
     return (
       <iframe

@@ -41,7 +41,7 @@ function WebcamCard({ row }: { row: PlaceWebcamLive }) {
   );
 }
 
-/** Live tab: webcams linked to this place. */
+/** Now tab: webcams linked to this place (down embeds are omitted in readPlaceLive). */
 export function PlaceWebcamsSection({ webcams }: { webcams: PlaceWebcamLive[] }) {
   if (webcams.length === 0) return null;
   return (

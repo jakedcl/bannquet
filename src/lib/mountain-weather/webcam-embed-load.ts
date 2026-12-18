@@ -1,0 +1,43 @@
+import { readAscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
+import type { AscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
+import { nysmCamFromSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
+import type { NysmCamStill } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
+import type { SourceResult } from '@/lib/mountain-weather/source-types';
+import { findWebcam, type WebcamDef } from '@/lib/mountain-weather/webcam-registry';
+import { loadWebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
+import type { WebcamAvailabilityState } from '@/lib/mountain-weather/webcam-availability';
+
+export type WebcamEmbedMedia = SourceResult<AscrWhitefaceTimelapse | NysmCamStill> | null;
+
+export function webcamNeedsIngestMedia(webcam: WebcamDef): boolean {
+  return webcam.presentation === 'embed-mp4' || webcam.presentation === 'embed-image';
+}
+
+export async function loadWebcamEmbedMedia(webcam: WebcamDef): Promise<WebcamEmbedMedia> {
+  if (webcam.sourceId === 'uasrc-whiteface-timelapse' && webcam.presentation === 'embed-mp4') {
+    return readAscrWhitefaceTimelapse();
+  }
+  const cam = nysmCamFromSourceId(webcam.sourceId);
+  if (cam && webcam.presentation === 'embed-image') return readNysmCam(cam.stid, cam.network);
+  return null;
+}
+
+export type WebcamSidebarEmbedPayload = {
+  webcam: WebcamDef;
+  media: WebcamEmbedMedia;
+  availability: WebcamAvailabilityState;
+};
+
+export async function loadWebcamSidebarEmbed(webcamId: string): Promise<WebcamSidebarEmbedPayload | null> {
+  const webcam = findWebcam(webcamId);
+  if (!webcam) return null;
+  const [availabilityRow, media] = await Promise.all([
+    loadWebcamAvailability(webcamId),
+    webcamNeedsIngestMedia(webcam) ? loadWebcamEmbedMedia(webcam) : Promise.resolve(null),
+  ]);
+  return {
+    webcam,
+    media,
+    availability: availabilityRow?.state ?? 'unknown',
+  };
+}
