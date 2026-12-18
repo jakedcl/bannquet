@@ -29,6 +29,7 @@ import type { MapObject } from '@/lib/maps/objects/types';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
 import { fishingPmtilesBaseUrl } from '@/lib/maps/fishing-tiles-config';
 import { mapCreditLine } from '@/lib/maps/map';
+import { whenMapStyleReady } from '@/lib/maps/map-style-ready';
 
 const WEATHER_EMBED_CONTROLS: WeatherControls = weatherControlsFromSavedIds([
   'stations',
@@ -143,6 +144,7 @@ export function EmbedPortfolioMap({ payload }: { payload: EmbedPortfolioMapPaylo
 
   const applyMode = useCallback(
     (map: MlMap, next: EmbedPortfolioMapMode) => {
+      if (!map.isStyleLoaded()) return;
       fishingCleanupRef.current?.();
       fishingCleanupRef.current = null;
       weatherCleanupRef.current?.();
@@ -175,7 +177,7 @@ export function EmbedPortfolioMap({ payload }: { payload: EmbedPortfolioMapPaylo
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    applyMode(map, mode);
+    whenMapStyleReady(map, () => applyMode(map, mode));
   }, [applyMode, mode]);
 
   useEffect(() => {
