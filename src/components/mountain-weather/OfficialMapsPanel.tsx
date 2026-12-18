@@ -1,78 +1,166 @@
+import type { ReactNode } from 'react';
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { MapOutlookLinks } from '@/components/mountain-weather/MapOutlookLinks';
 import { OfficialMapDropdownCard } from '@/components/mountain-weather/OfficialMapDropdownCard';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
+import type { OutlookLink } from '@/lib/mountain-weather/map-types';
 import {
-  QUESTION_SECTION_ORDER,
-  QUESTION_SECTION_TITLES,
-  type QuestionSection,
-} from '@/lib/mountain-weather/official-maps/product-defs';
+  SNOW_MAPS_SECTION_HEADING,
+  SOURCE_GROUP_DISPLAY_ORDER,
+  SOURCE_GROUP_HEADINGS,
+  bundleHasOfficialCards,
+  groupOfficialMapsBundle,
+  outlookOrgToSourceKey,
+  type SourceMapGroup,
+} from '@/lib/mountain-weather/official-maps/source-groups';
 import type { OfficialMapCard, OfficialMapsBundle } from '@/lib/mountain-weather/official-maps/types';
 
-function QuestionSectionBlock({
-  sectionId,
+function SourceSectionBlock({
+  heading,
+  subtitle,
   cards,
+  emphasizeSourceOnCards,
+  footer,
 }: {
-  sectionId: QuestionSection;
+  heading: string;
+  subtitle?: string;
   cards: OfficialMapCard[];
+  emphasizeSourceOnCards?: boolean;
+  footer?: ReactNode;
 }) {
-  if (!cards.length) return null;
+  if (!cards.length && !footer) return null;
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-bold uppercase tracking-wide">{QUESTION_SECTION_TITLES[sectionId]}</h3>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {cards.map((card) => (
-          <OfficialMapDropdownCard key={card.product.id} card={card} />
-        ))}
+      <div>
+        <h3 className="text-sm font-bold uppercase tracking-wide">{heading}</h3>
+        {subtitle ? <p className="text-xs text-ink-2">{subtitle}</p> : null}
       </div>
+      {cards.length ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {cards.map((card) => (
+            <OfficialMapDropdownCard
+              key={card.product.id}
+              card={card}
+              emphasizeSource={emphasizeSourceOnCards}
+            />
+          ))}
+        </div>
+      ) : null}
+      {footer}
     </section>
   );
 }
 
-function anyCards(bundle: OfficialMapsBundle): boolean {
-  return QUESTION_SECTION_ORDER.some(
-    (s) => bundle.mainBySection[s].length > 0 || bundle.moreBySection[s].length > 0,
-  );
+function outlookLinksForGroup(links: OutlookLink[] | undefined, groupKey: string): OutlookLink[] {
+  if (!links?.length) return [];
+  return links.filter((link) => outlookOrgToSourceKey(link.org) === groupKey);
+}
+
+function insertSourcePlaceholder(groups: SourceMapGroup[], key: string): SourceMapGroup[] {
+  if (groups.some((s) => s.key === key)) return groups;
+  const heading = SOURCE_GROUP_HEADINGS[key] ?? key;
+  const placeholder: SourceMapGroup = { key, heading, cards: [] };
+  const order = SOURCE_GROUP_DISPLAY_ORDER.indexOf(key);
+  if (order < 0) return [...groups, placeholder];
+  const next = [...groups];
+  const at = next.findIndex((s) => SOURCE_GROUP_DISPLAY_ORDER.indexOf(s.key) > order);
+  next.splice(at < 0 ? next.length : at, 0, placeholder);
+  return next;
+}
+
+function sourceKeysForOutlookLinks(links: OutlookLink[] | undefined): string[] {
+  if (!links?.length) return [];
+  const keys = new Set<string>();
+  for (const link of links) {
+    const key = outlookOrgToSourceKey(link.org);
+    // SPC outlook links + images render in MapsSection, not this panel.
+    if (key && key !== 'spc') keys.add(key);
+  }
+  return [...keys];
 }
 
 export function OfficialMapsPanel({
   bundle,
   failedNote,
   snowSubset,
+  omitSourceKeys,
+  outlookLinks,
+  sourceExtras,
 }: {
   bundle: OfficialMapsBundle;
   failedNote?: boolean;
-  /** Snow tab: only show "What's coming" main dropdowns + collapsed more. */
+  /** Snow hub/tab: Snow section plus collapsed non-snow maps by source. */
   snowSubset?: boolean;
+  /** Source groups rendered outside this panel (e.g. live GOES tiles). */
+  omitSourceKeys?: string[];
+  /** Long-range / outlook product links slotted under matching source headings. */
+  outlookLinks?: OutlookLink[];
+  /** Extra UI merged into a source section (e.g. NWS active alerts under National Weather Service). */
+  sourceExtras?: Partial<Record<string, ReactNode>>;
 }) {
-  if (!anyCards(bundle)) {
-    return (
-      <p className="text-sm text-ink-2">
-        No official map graphics resolved right now. Sources may be between issuances or temporarily unavailable.
-      </p>
-    );
+  const noOfficialCards = !bundleHasOfficialCards(bundle);
+  const grouped = groupOfficialMapsBundle(bundle, { omitSourceKeys });
+
+  const keysToEnsure = new Set<string>([
+    ...Object.keys(sourceExtras ?? {}),
+    ...sourceKeysForOutlookLinks(outlookLinks),
+  ]);
+  let sourcesWithExtras: SourceMapGroup[] = [...grouped.sources];
+  for (const key of keysToEnsure) {
+    sourcesWithExtras = insertSourcePlaceholder(sourcesWithExtras, key);
   }
 
-  const mainSections = snowSubset
-    ? (['falling', 'coming'] as QuestionSection[])
-    : QUESTION_SECTION_ORDER;
+  const sourceSections = sourcesWithExtras.map((group) => {
+    const links = outlookLinksForGroup(outlookLinks, group.key);
+    const extra = sourceExtras?.[group.key];
+    const footer = (
+      <>
+        {links.length ? <MapOutlookLinks links={links} /> : null}
+        {extra}
+      </>
+    );
+    const hasFooter = links.length > 0 || extra;
+    return (
+      <SourceSectionBlock
+        key={group.key}
+        heading={group.heading}
+        cards={group.cards}
+        footer={hasFooter ? footer : undefined}
+      />
+    );
+  });
+
+  const moreOfficial =
+    snowSubset && sourcesWithExtras.length ? (
+      <CollapsibleSection title="More official maps" subtitle="Extra graphics by source" defaultOpen={false}>
+        <div className="space-y-4">{sourceSections}</div>
+      </CollapsibleSection>
+    ) : (
+      sourceSections
+    );
 
   return (
     <section className="space-y-4">
-      {mainSections.map((sectionId) => (
-        <QuestionSectionBlock key={`main-${sectionId}`} sectionId={sectionId} cards={bundle.mainBySection[sectionId]} />
-      ))}
+      {noOfficialCards ? (
+        <p className="text-sm text-ink-2">
+          No official map graphics resolved right now. Sources may be between issuances or temporarily unavailable.
+        </p>
+      ) : null}
 
-      <CollapsibleSection title="More official maps" subtitle="Extra graphics by topic" defaultOpen={false}>
-        <div className="space-y-4">
-          {QUESTION_SECTION_ORDER.map((sectionId) => (
-            <QuestionSectionBlock
-              key={`more-${sectionId}`}
-              sectionId={sectionId}
-              cards={bundle.moreBySection[sectionId]}
-            />
-          ))}
-        </div>
-      </CollapsibleSection>
+      {grouped.snow.length ? (
+        <SourceSectionBlock
+          heading={SNOW_MAPS_SECTION_HEADING}
+          subtitle={
+            snowSubset
+              ? 'From several NOAA and NWS sources · source on each card'
+              : 'Forecasts and analyses from several offices, grouped here so you can compare snow products in one place.'
+          }
+          cards={grouped.snow}
+          emphasizeSourceOnCards
+        />
+      ) : null}
+
+      {moreOfficial}
 
       {failedNote && bundle.failedProductIds.length ? (
         <p className="text-xs text-ink-2">
@@ -80,7 +168,14 @@ export function OfficialMapsPanel({
           and {bundle.failedProductIds.length === 1 ? 'was' : 'were'} skipped.
         </p>
       ) : null}
-      <SourceReceipt org="Various NOAA/NWS sources" product="Official forecast and analysis graphics" href="https://www.weather.gov" linkLabel="weather.gov" />
+      {!snowSubset ? (
+        <SourceReceipt
+          org="Various NOAA/NWS sources"
+          product="Official forecast and analysis graphics"
+          href="https://www.weather.gov"
+          linkLabel="weather.gov"
+        />
+      ) : null}
     </section>
   );
 }
