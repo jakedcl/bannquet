@@ -7,7 +7,8 @@ import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
 import { buildUnifiedPlaceDirectoryFromFiles } from '@/lib/places-directory';
 import { mapOpenHref } from '@/lib/maps/map-hub-search';
 import { WATER_STATIONS_GEOJSON } from '@/lib/maps/generated/water-stations-geojson';
-import { loadWeatherHubSearchItemsFromFiles } from '@/lib/maps/map-hub-weather-index';
+import { webcamPagePath } from '@/lib/mountain-weather/webcam-links';
+import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { buildStationDirectoryFromConfigs } from '@/lib/mountain-weather/station-directory-build';
 import generated from '../../../config/mountain-weather/station-locations.json';
@@ -207,37 +208,43 @@ export function buildCatalogSeed(): CatalogSeedBundle {
     });
   }
 
-  for (const hub of loadWeatherHubSearchItemsFromFiles()) {
-    if (hub.group !== 'weather_webcam') continue;
-    const href = hub.href;
-    if (!href) continue;
-    const camId = hub.id;
-    touchPlace(`webcam:${camId}`, {
-      name: hub.title,
-      lat: null,
-      lng: null,
-      elevationFt: null,
-      region: hub.subtitle,
+  for (const cam of webcamsFromFiles()) {
+    const href = webcamPagePath(cam.id);
+    const lat = cam.lat;
+    const lng = cam.lon;
+    touchPlace(`webcam:${cam.id}`, {
+      name: cam.name,
+      lat: typeof lat === 'number' && Number.isFinite(lat) ? lat : null,
+      lng: typeof lng === 'number' && Number.isFinite(lng) ? lng : null,
+      elevationFt: cam.elevationFt,
+      region: cam.state || cam.operator,
       terrain: 'land',
     });
+    const mapHref =
+      typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)
+        ? mapOpenHref('weather', lat, lng, `webcam:${cam.id}`)
+        : null;
     pushEntry({
-      id: `webcam:${camId}`,
-      placeId: `webcam:${camId}`,
-      slug: camId,
+      id: `webcam:${cam.id}`,
+      placeId: `webcam:${cam.id}`,
+      slug: cam.id,
       kind: 'webcam',
-      name: hub.title,
-      region: hub.subtitle,
-      state: null,
-      lat: null,
-      lng: null,
-      elevationFt: null,
+      name: cam.name,
+      region: cam.state || cam.operator,
+      state: cam.state?.toLowerCase() ?? null,
+      lat: typeof lat === 'number' && Number.isFinite(lat) ? lat : null,
+      lng: typeof lng === 'number' && Number.isFinite(lng) ? lng : null,
+      elevationFt: cam.elevationFt,
       tags: [],
       href,
-      mapHref: hub.mapHref,
-      sourceId: camId,
+      mapHref,
+      sourceId: cam.id,
       where: 'land',
-      meta: {},
-      searchText: hub.search,
+      meta: {
+        catalogOnly: cam.catalogOnly === true,
+        stillUrl: cam.stillUrl,
+      },
+      searchText: haystack(cam.name, cam.id, cam.state, cam.operator, 'webcam', 'weather'),
     });
   }
 

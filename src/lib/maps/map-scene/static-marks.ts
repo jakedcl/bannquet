@@ -1,6 +1,6 @@
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
 import { loadPeaksGeoJson, loadWaterStationsGeoJson } from '@/lib/maps/static-map-features';
-import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
+import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather-map-catalog.server';
 import { pointFromGeometry } from '@/lib/maps/objects/location';
 import { WEATHER_MAP_PIN_COLORS } from '@/lib/maps/objects/weather-map-paint';
 import { PIN_DOT_FILL } from '@/lib/maps/map-pin-dot';
@@ -18,9 +18,9 @@ function tideKindColor(kind: string): string {
 }
 
 /** Nearby weather-map points from static config (no network). */
-export function weatherScenePins(lat: number, lng: number): ScenePin[] {
+export async function weatherScenePins(lat: number, lng: number): Promise<ScenePin[]> {
   const pins: ScenePin[] = [];
-  for (const object of weatherMapObjectsFromConfig()) {
+  for (const object of await weatherMapObjectsFromConfig()) {
     const point = pointFromGeometry(object.geometry);
     if (!point) continue;
     pins.push({

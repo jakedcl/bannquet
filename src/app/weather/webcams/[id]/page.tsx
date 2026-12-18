@@ -13,12 +13,12 @@ export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const webcam = findWebcam(decodeURIComponent((await params).id));
+  const webcam = await findWebcam(decodeURIComponent((await params).id));
   return { title: webcam ? webcam.name : 'Webcam' };
 }
 
 export default async function WebcamPage({ params }: Params) {
-  const webcam = findWebcam(decodeURIComponent((await params).id));
+  const webcam = await findWebcam(decodeURIComponent((await params).id));
   if (!webcam) notFound();
   const position = await webcamPosition(webcam);
   return (
@@ -32,7 +32,7 @@ export default async function WebcamPage({ params }: Params) {
           lat={position.lat}
           lng={position.lon}
           label={webcam.name}
-          pins={weatherPreviewPins(position.lat, position.lon)}
+          pins={await weatherPreviewPins(position.lat, position.lon)}
         />
       ) : null}
     </PageWrapper>

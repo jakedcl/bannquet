@@ -416,6 +416,35 @@ export const catalogBlobs = pgTable('catalog_blobs', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+/** Operator webcams (full embed/link config). Search/list uses `catalog_entries` kind `webcam`. */
+export const catalogWebcams = pgTable('catalog_webcams', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  operator: text('operator').notNull(),
+  hostCredit: text('host_credit'),
+  terms: text('terms').notNull(),
+  termsNote: text('terms_note'),
+  presentation: text('presentation').notNull(),
+  viewUrl: text('view_url').notNull(),
+  embedUrl: text('embed_url'),
+  stillUrl: text('still_url'),
+  stillCredit: text('still_credit'),
+  sourceId: text('source_id'),
+  kind: text('kind').notNull(),
+  state: text('state').notNull(),
+  elevationFt: integer('elevation_ft'),
+  about: text('about').notNull(),
+  lat: doublePrecision('lat'),
+  lng: doublePrecision('lng'),
+  placeIds: text('place_ids').array().notNull().default(sql`ARRAY[]::text[]`),
+  excludePlaceIds: text('exclude_place_ids').array().notNull().default(sql`ARRAY[]::text[]`),
+  stationIds: text('station_ids').array().notNull().default(sql`ARRAY[]::text[]`),
+  dynamic: boolean('dynamic').notNull().default(true),
+  catalogOnly: boolean('catalog_only').notNull().default(false),
+  onDemand: boolean('on_demand').notNull().default(false),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
 /** Challenge-list peaks tied to a mountain row (bagging + Mountains index). */
 export const catalogMountainPeaks = pgTable(
   'catalog_mountain_peaks',

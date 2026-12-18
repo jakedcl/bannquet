@@ -118,8 +118,8 @@ test('pointsNear keeps the closest points and caps the list', () => {
   );
 });
 
-test('weatherPreviewPins returns in-memory pins around a High Peaks point', () => {
-  const pins = weatherPreviewPins(44.112857, -73.923784);
+test('weatherPreviewPins returns in-memory pins around a High Peaks point', async () => {
+  const pins = await weatherPreviewPins(44.112857, -73.923784);
   assert.ok(pins.length >= 1, 'expected at least the nearby weather places or stations');
   assert.ok(pins.length <= PAGE_PREVIEW_NEAR_CAP);
   assert.ok(pins.every((pin) => isPreviewLatLng(pin.lat, pin.lng)));

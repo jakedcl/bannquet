@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { auditWebcamPlaces } from '@/lib/mountain-weather/webcam-place-audit';
-import { webcams, webcamsForPlace } from '@/lib/mountain-weather/webcams';
+import { webcamsForPlace } from '@/lib/mountain-weather/webcams';
+import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 
 test('every catalog webcam is linked or intentionally standalone', async () => {
-  const all = webcams();
+  const all = webcamsFromFiles();
   const byId = new Map(all.map((w) => [w.id, w]));
   const rows = await auditWebcamPlaces(all);
   for (const row of rows) {

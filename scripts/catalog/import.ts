@@ -7,7 +7,9 @@ process.env.CATALOG_IMPORT = '1';
  */
 import 'dotenv/config';
 import { sql } from 'drizzle-orm';
-import { catalogBlobs, catalogEntries, catalogMountainPeaks, catalogPlaces, catalogPoi } from '@/db/schema';
+import { catalogBlobs, catalogEntries, catalogMountainPeaks, catalogPlaces, catalogPoi, catalogWebcams } from '@/db/schema';
+import { webcamRowFromDef } from '@/lib/catalog/load-webcams';
+import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 import { buildCatalogBlobSeeds } from '@/lib/catalog/import/file-blobs';
 import { buildSaltwaterCatalogSeed } from '@/lib/catalog/import/saltwater-seed';
 import { getDb, closeDb, isDatabaseConfigured } from '@/db';
@@ -84,6 +86,7 @@ async function main() {
   if (existing > 0) {
     await db.delete(catalogMountainPeaks);
     await db.delete(catalogPoi);
+    await db.delete(catalogWebcams);
     await db.delete(catalogEntries);
     await db.delete(catalogPlaces);
     await db.delete(catalogBlobs);
@@ -122,6 +125,11 @@ async function main() {
     }
     console.log(`catalog:import ${label}: ${rows.length}`);
   };
+
+  const webcamRows = webcamsFromFiles().map((cam) => webcamRowFromDef(cam, now));
+  if (webcamRows.length > 0) {
+    await chunkInsert('webcams', webcamRows, (slice) => db.insert(catalogWebcams).values(slice));
+  }
 
   if (blobSeeds.length > 0) {
     await db.insert(catalogBlobs).values(

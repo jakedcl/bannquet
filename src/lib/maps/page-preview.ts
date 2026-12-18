@@ -72,7 +72,7 @@ export function pointsNear<T extends { id: string; lat: number; lng: number }>(
 }
 
 /** Nearby weather-map pins from the static config (no network). */
-export function weatherPreviewPins(lat: number, lng: number): ScenePin[] {
+export async function weatherPreviewPins(lat: number, lng: number): Promise<ScenePin[]> {
   return weatherScenePins(lat, lng);
 }
 

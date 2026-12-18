@@ -1,6 +1,6 @@
 import { buildCatalogMemory } from '@/lib/catalog/build-memory';
 import { catalogToCommandItemsDeduped } from '@/lib/catalog/tide-command';
-import { findWebcam } from '@/lib/mountain-weather/webcam-registry';
+import { findWebcamInFiles } from '@/lib/mountain-weather/webcams-from-files';
 import type { MapHubSearchItem } from '@/lib/maps/map-hub-search';
 import { hubGroupToCommandCategory, type CommandSearchItem } from '@/lib/command-search';
 
@@ -15,7 +15,7 @@ export function hubRowToCommand(row: MapHubSearchItem): CommandSearchItem | null
 
   let imageUrl: string | null = null;
   if (row.group === 'weather_webcam') {
-    imageUrl = findWebcam(row.id)?.stillUrl ?? null;
+    imageUrl = findWebcamInFiles(row.id)?.stillUrl ?? null;
   }
 
   return {

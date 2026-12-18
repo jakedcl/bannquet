@@ -1,51 +1,43 @@
 import { webcamsForPlaceWithPoint } from '@/lib/mountain-weather/place-webcams';
 import { nysmCamFromSourceId, parseNysmCamSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { SourceTerms } from '@/lib/mountain-weather/source-types';
-import { findWebcam, webcams, type WebcamDef, type WebcamKind, type WebcamPresentation } from '@/lib/mountain-weather/webcam-registry';
+import { findWebcamInCatalog, webcamCatalog } from '@/lib/catalog/load-webcams.server';
+import type { WebcamDef, WebcamKind, WebcamPresentation } from '@/lib/mountain-weather/webcam-def';
 
 export type { WebcamDef, WebcamKind, WebcamPresentation };
-export { findWebcam, webcams };
+export { webcamCatalog, findWebcamInCatalog as findWebcam };
 
 export async function webcamsForPlace(placeId: string): Promise<WebcamDef[]> {
   return webcamsForPlaceWithPoint(placeId);
 }
 
-export function webcamsForStation(stationId: string): WebcamDef[] {
+export async function webcamsForStation(stationId: string): Promise<WebcamDef[]> {
   const key = stationId.toUpperCase();
-  return webcams().filter((w) => w.stationIds.some((id) => id.toUpperCase() === key));
+  const all = await webcamCatalog();
+  return all.filter((w) => w.stationIds.some((id) => id.toUpperCase() === key));
 }
 
-/**
- * True when this is the station's own site camera: a NYS Mesonet camera is mounted at its Mesonet station, and its
- * sourceId names that station. Every other camera tied to a station is a view from nearby (a summit, a ski area,
- * a railway stop), so station pages call those "Nearby cameras", not cameras at the station.
- */
 export function webcamIsStationSiteCamera(webcam: WebcamDef, stationId: string): boolean {
   const camStation = parseNysmCamSourceId(webcam.sourceId);
   return camStation != null && camStation.toUpperCase() === stationId.toUpperCase();
 }
 
-/**
- * Station id (upper case) to the camera mounted at that station. Those cameras are shown inside their station's row,
- * so the Cameras list leaves them out and each camera appears once.
- */
-export function siteCamerasByStation(): Record<string, { id: string; name: string }> {
+export async function siteCamerasByStation(): Promise<Record<string, { id: string; name: string }>> {
   const out: Record<string, { id: string; name: string }> = {};
-  for (const webcam of webcams()) {
+  for (const webcam of await webcamCatalog()) {
     const station = parseNysmCamSourceId(webcam.sourceId);
     if (station) out[station.toUpperCase()] = { id: webcam.id, name: webcam.name };
   }
   return out;
 }
 
-/** Cameras that are their own row in the Stations list: every camera except a station's own site camera. */
-export function standaloneWebcams(): WebcamDef[] {
-  return webcams().filter((webcam) => parseNysmCamSourceId(webcam.sourceId) == null);
+export async function standaloneWebcams(): Promise<WebcamDef[]> {
+  const all = await webcamCatalog();
+  return all.filter((webcam) => parseNysmCamSourceId(webcam.sourceId) == null);
 }
 
-/** Station-page camera cards: the station's own site cameras first, then the nearby ones, each with an honest heading. */
-export function stationCameraGroups(stationId: string): Array<{ title: string; webcams: WebcamDef[] }> {
-  const all = webcamsForStation(stationId);
+export async function stationCameraGroups(stationId: string): Promise<Array<{ title: string; webcams: WebcamDef[] }>> {
+  const all = await webcamsForStation(stationId);
   const site = all.filter((webcam) => webcamIsStationSiteCamera(webcam, stationId));
   const nearby = all.filter((webcam) => !webcamIsStationSiteCamera(webcam, stationId));
   const groups: Array<{ title: string; webcams: WebcamDef[] }> = [];
@@ -56,7 +48,6 @@ export function stationCameraGroups(stationId: string): Array<{ title: string; w
 
 export { webcamOperatorUrls, webcamPagePath } from '@/lib/mountain-weather/webcam-links';
 
-/** Plain label for terms badges on webcam pages. */
 export function webcamTermsLabel(terms: SourceTerms): string {
   switch (terms) {
     case 'reuse-ok':
@@ -74,13 +65,11 @@ export function webcamTermsLabel(terms: SourceTerms): string {
   }
 }
 
-/** True when this camera can supply a latest still (config stillUrl or a NYS Mesonet cam). */
 export function webcamMayHaveStillImage(webcam: WebcamDef): boolean {
   if (webcam.stillUrl) return true;
   return webcam.presentation === 'embed-image' && parseNysmCamSourceId(webcam.sourceId) != null;
 }
 
-/** Latest still URL when the camera has one; otherwise null (use a placeholder). */
 export async function webcamStillImageUrl(webcam: WebcamDef): Promise<string | null> {
   if (webcam.stillUrl) return webcam.stillUrl;
   const cam = nysmCamFromSourceId(webcam.sourceId);
@@ -89,7 +78,6 @@ export async function webcamStillImageUrl(webcam: WebcamDef): Promise<string | n
   return media.status === 'ok' && media.data?.imageUrl ? media.data.imageUrl : null;
 }
 
-/** Still URLs keyed by webcam id; cameras without a still are omitted. */
 export async function webcamStillImageUrls(cams: WebcamDef[]): Promise<ReadonlyMap<string, string>> {
   const rows = await Promise.all(
     cams.map(async (webcam) => {

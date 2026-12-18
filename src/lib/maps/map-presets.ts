@@ -5,7 +5,6 @@ import { defaultFishingMapLegendRows } from '@/lib/maps/fishing-map-legend';
 import { defaultCommunityMapLegendRows } from '@/lib/maps/community-map-legend';
 import { buildWeatherLegendSections } from '@/lib/maps/weather-map-legend';
 import { defaultWeatherControls } from '@/lib/maps/objects/weather-controls';
-import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
 import type { MapObject } from '@/lib/maps/objects/types';
 
 /** Quick layer sets on the one map page (backcountry → Hike). */
@@ -56,8 +55,7 @@ export function presetDefaultCheckedIds(preset: MapPresetId, communityObjects: M
     return new Set(defaultFishingMapLegendRows().filter((row) => row.checked).map((row) => row.id));
   }
   if (mapId === 'weather') {
-    const objects = weatherMapObjectsFromConfig();
-    const sections = buildWeatherLegendSections(objects, defaultWeatherControls(), new Set());
+    const sections = buildWeatherLegendSections([], defaultWeatherControls(), new Set());
     const flat = [
       ...sections.points,
       ...sections.stations,

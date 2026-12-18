@@ -2,7 +2,7 @@ import { unstable_cache } from 'next/cache';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
 import { loadFishingMapLayerData } from '@/lib/fishing/map-places';
 import { pointFromGeometry } from '@/lib/maps/objects/location';
-import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
+import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather-map-catalog.server';
 import type { MapLegendGroupId, MapObject } from '@/lib/maps/objects/types';
 import type { MapView } from '@/lib/maps/map-view';
 
@@ -40,8 +40,8 @@ function placesForEmbed(all: FishingMapPlace[]): FishingMapPlace[] {
   return all.filter((row) => row.kind === 'River' || row.kind === 'Lake');
 }
 
-function weatherObjectsNear(lng: number, lat: number, delta = 1.75): MapObject[] {
-  return weatherMapObjectsFromConfig().filter((object) => {
+async function weatherObjectsNear(lng: number, lat: number, delta = 1.75): Promise<MapObject[]> {
+  return (await weatherMapObjectsFromConfig()).filter((object) => {
     if (object.type !== 'weather-station' && object.type !== 'weather-observation') return false;
     const pt = pointFromGeometry(object.geometry);
     if (!pt) return false;
@@ -61,7 +61,7 @@ async function loadEmbedPortfolioMapPayloadUncached(): Promise<EmbedPortfolioMap
     view: { lng: featured.lng, lat: featured.lat, zoom: 9.2 },
     featured,
     places,
-    weatherObjects: weatherObjectsNear(featured.lng, featured.lat),
+    weatherObjects: await weatherObjectsNear(featured.lng, featured.lat),
     lastUpdatedIso,
   };
 }

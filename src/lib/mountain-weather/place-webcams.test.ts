@@ -4,6 +4,7 @@ import snapshot from '../../../config/mountain-weather/webcams-for-place.snapsho
 import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { dynamicWebcamsForPlace, explicitWebcamsForPlace, mergeWebcamsForPlace } from '@/lib/mountain-weather/place-webcams';
 import { webcamsForPlace } from '@/lib/mountain-weather/webcams';
+import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 
 type SnapshotFile = {
   note?: string;
@@ -41,7 +42,7 @@ test('mount-adams gains Observatory webcams within 10 km', async () => {
 test('explicit links are listed before dynamic matches', async () => {
   const whiteface = allMountainPlacesFromFiles().find((p) => p.id === 'whiteface-mountain');
   assert.ok(whiteface);
-  const explicit = explicitWebcamsForPlace(whiteface!.id);
+  const explicit = explicitWebcamsForPlace(whiteface!.id, webcamsFromFiles());
   const final = await mergeWebcamsForPlace(whiteface!.id, whiteface!);
   assert.ok(explicit.length >= 1);
   for (let i = 0; i < explicit.length; i++) {

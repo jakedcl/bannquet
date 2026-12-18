@@ -2,7 +2,9 @@ import { buildStationDirectoryFromConfigs } from '@/lib/mountain-weather/station
 import { stationLocationFromFiles } from '@/lib/mountain-weather/place-stations-from-files';
 import { stationDirectory } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
-import { webcams } from '@/lib/mountain-weather/webcam-registry';
+import { webcamCatalog } from '@/lib/catalog/load-webcams.server';
+import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
 import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import { webcamPagePath } from '@/lib/mountain-weather/webcams';
 import { mapOpenHref, type MapHubSearchItem } from '@/lib/maps/map-hub-search';
@@ -14,7 +16,7 @@ function haystack(...parts: (string | null | undefined)[]): string {
     .toLowerCase();
 }
 
-function webcamPositionFromConfig(cam: (ReturnType<typeof webcams>)[number]) {
+function webcamPositionFromConfig(cam: WebcamDef) {
   if (cam.lat != null && cam.lon != null) {
     return { lat: cam.lat, lon: cam.lon };
   }
@@ -43,7 +45,7 @@ export function loadWeatherHubSearchItemsFromFiles(): MapHubSearchItem[] {
     });
   }
 
-  for (const cam of webcams()) {
+  for (const cam of webcamsFromFiles()) {
     const pos = webcamPositionFromConfig(cam);
     if (!pos) continue;
     const href = webcamPagePath(cam.id);
@@ -78,7 +80,7 @@ export async function loadWeatherHubSearchItems(): Promise<MapHubSearchItem[]> {
     });
   }
 
-  for (const cam of webcams()) {
+  for (const cam of await webcamCatalog()) {
     const pos = await webcamPosition(cam);
     if (!pos) continue;
     const href = webcamPagePath(cam.id);

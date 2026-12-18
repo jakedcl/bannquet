@@ -305,7 +305,7 @@ export default async function MountainPlacePage({
           lat={place.lat}
           lng={place.lng}
           label={place.name}
-          pins={weatherPreviewPins(place.lat, place.lng)}
+          pins={await weatherPreviewPins(place.lat, place.lng)}
         />
       </HubPage>
     </PageWrapper>

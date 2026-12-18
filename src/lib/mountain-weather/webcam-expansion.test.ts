@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import sourceLinks from '../../../config/mountain-weather/webcam-source-links.json';
-import { webcams } from '@/lib/mountain-weather/webcam-registry';
+import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import { webcamStillImageUrl } from '@/lib/mountain-weather/webcams';
 import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
 
 test('new individual camera records are distinct and retain their original source', async () => {
-  const all = webcams();
+  const all = webcamsFromFiles();
   const additions = all.filter((cam) => cam.id.startsWith('ne-webcam-'));
   assert.ok(additions.length >= 140);
   const endpoints = new Set<string>();
@@ -34,7 +34,7 @@ test('new individual camera records are distinct and retain their original sourc
 });
 
 test('catalog-only cameras are never assigned a made-up map pin', async () => {
-  const additions = webcams().filter((cam) => cam.id.startsWith('ne-webcam-'));
+  const additions = webcamsFromFiles().filter((cam) => cam.id.startsWith('ne-webcam-'));
   const pinned: typeof additions = [];
   for (const cam of additions) {
     if ((await webcamPosition(cam)) !== null) pinned.push(cam);

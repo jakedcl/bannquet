@@ -5,6 +5,9 @@
  */
 import { allMountainPlacesFromFiles } from '../../src/lib/mountain-weather/places-from-files';
 import { explicitWebcamsForPlace } from '../../src/lib/mountain-weather/place-webcams';
+import { webcamsFromFiles } from '../../src/lib/mountain-weather/webcams-from-files';
+
+const ALL_WEBCAMS = webcamsFromFiles();
 
 const ft = (n: number | null) => (n === null ? '?' : `${n.toLocaleString('en-US')} ft`);
 const names = (ids: string[]) => (ids.length ? ids.join(', ') : 'none');
@@ -14,7 +17,7 @@ const lines: string[] = [];
 let currentSection = '';
 
 for (const place of places) {
-  const explicit = explicitWebcamsForPlace(place.id);
+  const explicit = explicitWebcamsForPlace(place.id, ALL_WEBCAMS);
   const section = `${place.state.toUpperCase()} · ${place.sectionTitle}`;
   if (section !== currentSection) {
     lines.push('', `## ${section}`, '');

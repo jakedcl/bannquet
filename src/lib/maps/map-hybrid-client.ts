@@ -1,5 +1,4 @@
 import type { Map as MlMap, StyleSpecification } from 'maplibre-gl';
-import { catalogPeaksGeoJson } from '@/lib/maps/map-catalog-peaks';
 import {
   CONTOUR_LABELS,
   CONTOUR_LINES,
@@ -20,6 +19,16 @@ import { restackFishingMarkersAboveBasemapDecor } from '@/lib/maps/map-overlay-s
 
 const HYBRID_OS_PREFIX = 'bannquet-hybrid-osm-';
 
+let catalogPeaksCache: GeoJSON.FeatureCollection<GeoJSON.Point> | null = null;
+
+async function loadCatalogPeaksGeoJson(): Promise<GeoJSON.FeatureCollection<GeoJSON.Point>> {
+  if (catalogPeaksCache) return catalogPeaksCache;
+  const res = await fetch('/api/catalog/peak-labels');
+  if (!res.ok) throw new Error('Catalog peak labels did not load');
+  catalogPeaksCache = (await res.json()) as GeoJSON.FeatureCollection<GeoJSON.Point>;
+  return catalogPeaksCache;
+}
+
 function removeHybridOverlays(map: MlMap) {
   for (const layer of map.getStyle().layers ?? []) {
     const { id } = layer;
@@ -37,11 +46,11 @@ function removeHybridOverlays(map: MlMap) {
 }
 
 /** Satellite + hillshade + Terrarium contours and trimmed OSM topo details. */
-export function applyHybridTopoOverlays(
+export async function applyHybridTopoOverlays(
   map: MlMap,
   terrainTileUrl: string,
   libertyStyle: StyleSpecification | null,
-): void {
+): Promise<void> {
   // Already on the map: leave it. Taking the layers off and putting them back while the map is drawing labels
   // breaks MapLibre's symbol buffers ("Length of new data is 0...").
   if (map.getLayer(CONTOUR_LINES) && map.getLayer('bannquet-hybrid-catalog-peaks')) return;
@@ -81,7 +90,7 @@ export function applyHybridTopoOverlays(
   }
 
   if (!map.getSource(CATALOG_PEAKS_SOURCE)) {
-    map.addSource(CATALOG_PEAKS_SOURCE, { type: 'geojson', data: catalogPeaksGeoJson() });
+    map.addSource(CATALOG_PEAKS_SOURCE, { type: 'geojson', data: await loadCatalogPeaksGeoJson() });
   }
   if (!map.getLayer('bannquet-hybrid-catalog-peaks')) {
     map.addLayer(catalogPeakLayer(), before);

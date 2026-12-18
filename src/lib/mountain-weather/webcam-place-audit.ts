@@ -1,7 +1,8 @@
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import { allMountainPlaces, type MountainPlace } from '@/lib/mountain-weather/places';
 import { mergeWebcamsForPlace, webcamPosition } from '@/lib/mountain-weather/place-webcams';
-import { webcams, type WebcamDef } from '@/lib/mountain-weather/webcam-registry';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
+import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 
 /**
  * Max horizontal distance for suggesting an explicit `placeIds` link in config (not the 10 km dynamic radius).
@@ -58,7 +59,7 @@ export async function linkedPlaceIdsForWebcam(webcamId: string): Promise<string[
   return ids.sort();
 }
 
-export async function auditWebcamPlaces(all: WebcamDef[] = webcams()): Promise<WebcamPlaceAuditRow[]> {
+export async function auditWebcamPlaces(all: WebcamDef[] = webcamsFromFiles()): Promise<WebcamPlaceAuditRow[]> {
   const places = await allMountainPlaces();
   const placesByCamera = new Map<string, string[]>();
   for (const place of places) {

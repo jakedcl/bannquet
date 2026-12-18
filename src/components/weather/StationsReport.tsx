@@ -83,7 +83,7 @@ export async function StationsReport({ report, initialKind }: { report: ExtremeR
             Sorted by elevation. Click a station for everything its source reports; the Source column links to the source itself. Filter by kind, or by Where (land, water or both), to see just the
             summits, the mountainside stations, or the towns and valleys.
           </p>
-          <StationsTable stations={report.stations} siteCameras={siteCamerasByStation()} spots={spots} initialKind={initialKind} />
+          <StationsTable stations={report.stations} siteCameras={await siteCamerasByStation()} spots={spots} initialKind={initialKind} />
         </Card>
       )}
 

@@ -24,5 +24,5 @@ export async function loadRiverStationPanelRows() {
 }
 
 export async function standaloneCameraDefs(): Promise<Array<WebcamDef & { lat: number | null; lon: number | null }>> {
-  return Promise.all(standaloneWebcams().map(withWebcamPosition));
+  return Promise.all((await standaloneWebcams()).map(withWebcamPosition));
 }

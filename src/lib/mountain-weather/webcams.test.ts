@@ -3,7 +3,6 @@ import test from 'node:test';
 import {
   findWebcam,
   webcamOperatorUrls,
-  webcams,
   webcamsForPlace,
   stationCameraGroups,
   webcamsForStation,
@@ -11,11 +10,12 @@ import {
   webcamMayHaveStillImage,
   webcamStillImageUrl,
 } from '@/lib/mountain-weather/webcams';
+import { findWebcamInFiles, webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 
 test('every webcam has a unique id and a valid page path', () => {
-  const ids = webcams().map((w) => w.id);
+  const ids = webcamsFromFiles().map((w) => w.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const webcam of webcams()) {
+  for (const webcam of webcamsFromFiles()) {
     assert.match(webcamPagePath(webcam.id), /^\/weather\/webcams\//);
     assert.match(webcam.viewUrl, /^https:\/\//);
     if (webcam.presentation === 'embed-mp4' || webcam.presentation === 'embed-image') {
@@ -26,52 +26,52 @@ test('every webcam has a unique id and a valid page path', () => {
 });
 
 test('Whiteface timelapse is linked to WFMS and the four Adirondack places', async () => {
-  const cam = findWebcam('whiteface-summit-timelapse');
+  const cam = await findWebcam('whiteface-summit-timelapse');
   assert.ok(cam);
   assert.equal(cam?.presentation, 'embed-mp4');
   assert.deepEqual(cam?.stationIds, ['WFMS']);
   assert.deepEqual(new Set(cam?.placeIds), new Set(['whiteface-mountain', 'mount-marcy', 'algonquin-peak', 'mount-colden']));
   assert.ok((await webcamsForPlace('mount-marcy')).length >= 1);
-  assert.equal(webcamsForStation('WFMS').length, 1);
+  assert.equal((await webcamsForStation('WFMS')).length, 1);
 });
 
 test('operator URL list matches one view URL per webcam plus embed URLs', () => {
   const rows = webcamOperatorUrls();
   const views = rows.filter((r) => r.role === 'view');
-  assert.equal(views.length, webcams().length);
+  assert.equal(views.length, webcamsFromFiles().length);
 });
 
 test('Mount Washington Observatory cams avoid the dead todays-summit-conditions slug', async () => {
-  for (const webcam of webcams()) {
+  for (const webcam of webcamsFromFiles()) {
     assert.doesNotMatch(webcam.viewUrl, /todays-summit-conditions/);
   }
-  assert.equal(findWebcam('mwo-webcam-index'), null);
-  assert.equal(webcams().filter((w) => w.id.startsWith('mwo-')).length, 10);
+  assert.equal(findWebcamInFiles('mwo-webcam-index'), null);
+  assert.equal(webcamsFromFiles().filter((w) => w.id.startsWith('mwo-')).length, 10);
   const washCams = await webcamsForPlace('mount-washington');
   assert.equal(washCams.length, 8);
   assert.ok(washCams.some((w) => w.id === 'mwo-cog-waumbek-down'));
   assert.ok(washCams.some((w) => w.id === 'mwo-cog-waumbek-up'));
   assert.ok(washCams.some((w) => w.id === 'mwo-bretton-woods'));
-  assert.ok(webcamsForStation('SUMT').length >= 4);
+  assert.ok((await webcamsForStation('SUMT')).length >= 4);
 });
 
 test('NYS Mesonet mountain site cameras embed latest stills', async () => {
-  const wfmb = findWebcam('nysm-wfmb-cam');
+  const wfmb = await findWebcam('nysm-wfmb-cam');
   assert.equal(wfmb?.presentation, 'embed-image');
   assert.equal(wfmb?.sourceId, 'nysm-cam:WFMB');
-  assert.equal(webcamsForStation('WFMB').length, 1);
+  assert.equal((await webcamsForStation('WFMB')).length, 1);
   assert.ok((await webcamsForPlace('whiteface-mountain')).some((w) => w.id === 'nysm-wfmb-cam'));
 });
 
-test('Sugarbush stake cameras are manual link-only webcams, not stations', () => {
-  const summit = findWebcam('sugarbush-summit-stake');
-  const mid = findWebcam('sugarbush-mid-stake');
+test('Sugarbush stake cameras are manual link-only webcams, not stations', async () => {
+  const summit = await findWebcam('sugarbush-summit-stake');
+  const mid = await findWebcam('sugarbush-mid-stake');
   assert.equal(summit?.kind, 'manual');
   assert.equal(mid?.presentation, 'link');
-  assert.equal(webcamsForStation('SB-SUMMIT-STAKE').length, 0);
+  assert.equal((await webcamsForStation('SB-SUMMIT-STAKE')).length, 0);
 });
 test('still thumbnails come from Mesonet readers or a verified config stillUrl', () => {
-  const stills = webcams().filter(webcamMayHaveStillImage).map((w) => w.id).sort();
+  const stills = webcamsFromFiles().filter(webcamMayHaveStillImage).map((w) => w.id).sort();
   assert.deepEqual(stills, [
     'mwo-bretton-woods',
     'mwo-north-view',
@@ -122,10 +122,10 @@ test('still thumbnails come from Mesonet readers or a verified config stillUrl',
 });
 
 test('verified Mount Washington stills keep their source credit', async () => {
-  const deck = findWebcam('mwo-observation-deck');
-  const tower = findWebcam('mwo-observatory-tower');
-  const north = findWebcam('mwo-north-view');
-  const bretton = findWebcam('mwo-bretton-woods');
+  const deck = await findWebcam('mwo-observation-deck');
+  const tower = await findWebcam('mwo-observatory-tower');
+  const north = await findWebcam('mwo-north-view');
+  const bretton = await findWebcam('mwo-bretton-woods');
   assert.equal(deck?.stillUrl, 'https://i.ytimg.com/vi/XLP41GH-amE/maxresdefault.jpg');
   assert.equal(deck?.stillCredit, 'YouTube');
   assert.equal(await webcamStillImageUrl(deck!), deck?.stillUrl);
@@ -138,7 +138,7 @@ test('verified Mount Washington stills keep their source credit', async () => {
 });
 
 test('iframe, link, and timelapse cameras without a verified still have no still URL', async () => {
-  const samples = [
+  const samples = await Promise.all([
     findWebcam('mwo-west-view'),
     findWebcam('mwo-wildcat'),
     findWebcam('mwo-cannon-mountain'),
@@ -147,7 +147,7 @@ test('iframe, link, and timelapse cameras without a verified still have no still
     findWebcam('mwo-cog-waumbek-up'),
     findWebcam('whiteface-summit-timelapse'),
     findWebcam('sugarbush-summit-stake'),
-  ];
+  ]);
   for (const webcam of samples) {
     assert.ok(webcam, 'sample webcam');
     assert.equal(webcam.stillUrl, null);
@@ -156,16 +156,16 @@ test('iframe, link, and timelapse cameras without a verified still have no still
   }
 });
 
-test('station pages only call a camera a site camera when it is the station\'s own Mesonet camera', () => {
+test('station pages only call a camera a site camera when it is the station\'s own Mesonet camera', async () => {
   // Mesonet site cameras are mounted at their Mesonet station.
   for (const stid of ['WFMB', 'NEWC', 'LKPL', 'TUPP']) {
-    const groups = stationCameraGroups(stid);
+    const groups = await stationCameraGroups(stid);
     assert.deepEqual(groups.map((g) => g.title), ['Camera'], stid);
     assert.equal(groups[0].webcams[0].sourceId, `nysm-cam:${stid}`);
   }
   // Everything else tied to a station is a view from nearby.
   for (const stid of ['WFMS', 'SUMT', 'WILD', 'CANN', 'CRAN', 'BRWD', 'CWAU']) {
-    assert.deepEqual(stationCameraGroups(stid).map((g) => g.title), ['Nearby cameras'], stid);
+    assert.deepEqual((await stationCameraGroups(stid)).map((g) => g.title), ['Nearby cameras'], stid);
   }
-  assert.deepEqual(stationCameraGroups('NO-SUCH-STATION'), []);
+  assert.deepEqual(await stationCameraGroups('NO-SUCH-STATION'), []);
 });

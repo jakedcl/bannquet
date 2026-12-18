@@ -111,7 +111,7 @@ export async function StationView({ data, notReportingReason = null, stored = nu
     : entry.shareId
       ? `https://www.weatherlink.com/embeddablePage/show/${entry.shareId}/summary`
       : undefined;
-  const cameraGroups = stationCameraGroups(entry.id);
+  const cameraGroups = await stationCameraGroups(entry.id);
   const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl, state: entry.state });
   const location = await stationLocation(entry.id);
   const noLocation = location ? null : await stationWithoutLocationReason(entry.id);

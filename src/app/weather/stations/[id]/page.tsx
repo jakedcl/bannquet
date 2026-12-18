@@ -62,7 +62,7 @@ async function Loaded({ id }: { id: string }) {
           lat={location.lat}
           lng={location.lon}
           label={entry.name}
-          pins={weatherPreviewPins(location.lat, location.lon)}
+          pins={await weatherPreviewPins(location.lat, location.lon)}
         />
       ) : null}
     </>

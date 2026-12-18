@@ -10,6 +10,7 @@ The public catalog (search, `/places`, `/peaks`, peak detail, station pages, fre
 | `catalog_entries` | Search/map surfaces with stable ids (`mountain:marcy`, `saltwater_spot:nj-…`), href, tags, `meta` (e.g. slim saltwater wire row), search text. |
 | `catalog_poi` | The 170 curated **Points of Interest** on `/places`. |
 | `catalog_mountain_peaks` | Challenge-list peaks tied to each mountain (bagging + list filters). |
+| `catalog_webcams` | Full webcam config (embed URLs, terms, place/station links). Runtime pages and the weather map read this table — not `webcams.json`. |
 | `catalog_blobs` | One-time snapshots for runtime config that used to live only in JSON: `mountain_weather_places`, `challenge_lists`, `challenge_groups`, `station_directory`, `station_locations`, `peak_place_pairs`. Pages read these via `getCatalogBlob()` — not from repo files. |
 
 ## One-time import
@@ -25,9 +26,16 @@ npm run catalog:import
 
 Preview import (Dec 18, 2026) after full seed: **22,277** `catalog_entries` — **3,523** `saltwater_spot`, **17,151** `freshwater_spot`, plus mountains, peaks, stations, tide stations, etc. **`catalog_blobs`**: 7 keys.
 
+## Webcams after go-live
+
+- **Runtime** (`/weather/webcams`, place Live tab, station camera panels, weather map pins): `catalog_webcams` via `webcamCatalog()` / `findWebcam()`.
+- **Search / map `?selected=`:** `catalog_entries` with `kind = webcam` (import copies ids and `meta.stillUrl` from the same source).
+- **`config/mountain-weather/webcams.json`** remains for audits, URL checks, and `npm run catalog:import` on **new** databases only. Edits there do **not** change production until someone updates Postgres.
+- **Adding a camera:** insert/upsert a row in `catalog_webcams` and matching `catalog_places` / `catalog_entries` rows (or run `scripts/catalog/sync-webcams-to-prod.mjs` on a workstation after editing JSON, for bulk upsert without truncating). After Jake merges webcam PRs, apply the same rows to production SQL — do not rely on deploy or import-on-deploy.
+
 ## Changing the catalog after go-live
 
-Use SQL or an admin tool against `catalog_places`, `catalog_entries`, `catalog_poi`, `catalog_mountain_peaks`, and `catalog_blobs`. Examples:
+Use SQL or an admin tool against `catalog_places`, `catalog_entries`, `catalog_poi`, `catalog_mountain_peaks`, `catalog_webcams`, and `catalog_blobs`. Examples:
 
 - Rename a POI label: update `catalog_places.name` and/or `catalog_poi.display_name`, and `catalog_entries.name` for the relevant entry ids.
 - Add a menu page to search: insert a `catalog_entries` row (`kind = menu_page`, `place_id` null).
@@ -59,7 +67,7 @@ No redeploy is required for pure catalog text/href changes; cache tags `catalog`
 | `src/lib/mountain-weather/stations.ts`, `snow-depth-stations.ts`, parsers | **How** to call each live station feed (NWS, coop, Compass, etc.) — not the station directory listing |
 | `src/lib/mountain-weather/*-bindings*.json` (and bindings in code) | NWS grid/point keys, avalanche zones, sun paths for **live** forecast fetches on `/places/[slug]` |
 | `config/mountain-weather/main-places.json` | Home dashboard **picker** ids (`MAIN_PLACE_IDS`), not the catalog index |
-| `src/lib/maps/map-catalog-peaks.ts` | Hybrid map peak labels still built from `places.json` (map decoration; candidate to move to blob) |
+| `src/lib/maps/map-catalog-peaks.ts` | Hybrid map peak labels from `mountain_weather_places` blob via `/api/catalog/peak-labels` |
 | Generated geojson / PMTiles (incl. R2 fishing & backcountry tiles) | Map shapes; not catalog rows |
 | `src/lib/fishing/saltwater-places-load.ts` | Saltwater **board** payload (live tide/sensor links); spot **pages** use `catalog_entries.meta.wire` |
 | Peak Finder `public/peak-finder/*` | Separate static product; not the site catalog |
