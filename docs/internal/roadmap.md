@@ -141,3 +141,10 @@ The one place for what is done, in progress, next and later. Any session or agen
   candidate and one individual NJ source record. Remaining provider and
   coordinate verification is still open; see the browser verification notes in
   `docs/internal/webcams.md`.
+
+- **Second webcam verification pass (2026-12-18):** 31 additional published
+  preview URLs, 15 individual CAMNET/NPS camera/view entries (14 source images,
+  one external link), three further broken Seven Springs players switched to
+  operator links, five source-backed site-level pins, and clear LINK ONLY
+  thumbnail/preview tiles. Registry now has 215 records, not necessarily distinct
+  physical cameras. See `docs/internal/webcams.md` for verification limitations.

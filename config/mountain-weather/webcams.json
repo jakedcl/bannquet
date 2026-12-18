@@ -961,7 +961,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://b15.hdrelay.com/camera/ae2aab18-54cc-4ea3-979c-0edb66075a86/snapshot",
+      "stillCredit": "HDRelay"
     },
     "ne-webcam-mccauley-ptz-summit": {
       "name": "McCauley Mountain — PTZ summit",
@@ -1013,7 +1015,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://s162.ipcamlive.com/streams/a2ekpxvjo46inlmkr/snapshot.jpg",
+      "stillCredit": "IPCamLive"
     },
     "ne-webcam-royal-summit": {
       "name": "Royal Mountain Ski Area — Summit",
@@ -1030,7 +1034,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://s165.ipcamlive.com/streams/a5uj8edvkclp032qo/snapshot.jpg",
+      "stillCredit": "IPCamLive"
     },
     "ne-webcam-royal-bunny-slope": {
       "name": "Royal Mountain Ski Area — Bunny slope",
@@ -1047,7 +1053,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://s157.ipcamlive.com/streams/9dfkbpr6wzsypntml/snapshot.jpg",
+      "stillCredit": "IPCamLive"
     },
     "ne-webcam-hunter-base-area": {
       "name": "Hunter Mountain — Base area",
@@ -1725,7 +1733,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live9.brownrice.com/cam-images/wildcat2.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-wildcat-snow-stake": {
       "name": "Wildcat Mountain — Snow stake",
@@ -1742,7 +1752,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live9.brownrice.com/cam-images/wildcat3.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-wildcat-base-lodge": {
       "name": "Wildcat Mountain — Base lodge",
@@ -1759,7 +1771,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live9.brownrice.com/cam-images/wildcat1.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-cannon-mountain-view": {
       "name": "Cannon Mountain — Mountain view",
@@ -1778,7 +1792,9 @@
       "dynamic": false,
       "catalogOnly": false,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://s33.ipcamlive.com/streams/21mfwzfuga3j1vno5/snapshot.jpg",
+      "stillCredit": "IPCamLive"
     },
     "ne-webcam-loon-loon-peak": {
       "name": "Loon Mountain Resort — Loon Peak",
@@ -1971,7 +1987,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://streamer2.brownrice.com/cam-images/sunapeesummit.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-sunapee-spruce-lodge": {
       "name": "Mount Sunapee — Spruce Lodge",
@@ -1988,7 +2006,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/sunapeesprucelodge.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-sunapee-express-lift": {
       "name": "Mount Sunapee — Express lift",
@@ -2005,7 +2025,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/sunapeeexpresslift.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-ragged-elmwood-lodge": {
       "name": "Ragged Mountain Resort — Elmwood Lodge",
@@ -2411,7 +2433,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/jackfrost2.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-jfbb-big-boulder-discovery": {
       "name": "Jack Frost Big Boulder — Big Boulder Discovery",
@@ -2428,7 +2452,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://streamer2.brownrice.com/cam-images/bigboulderlpark.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-jfbb-big-boulder-tannenbaum": {
       "name": "Jack Frost Big Boulder — Big Boulder Tannenbaum",
@@ -2445,7 +2471,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/bigboulder1.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-montage-camera-1": {
       "name": "Montage Mountain Resorts — Camera 1",
@@ -2518,18 +2546,16 @@
     "ne-webcam-seven-springs-stowe-and-wagner-slopes": {
       "name": "Seven Springs Mountain Resort — Stowe and Wagner slopes",
       "operator": "Seven Springs Mountain Resort",
-      "terms": "ask-first",
-      "presentation": "embed-iframe",
+      "terms": "link-only",
+      "presentation": "link",
       "viewUrl": "https://www.7springs.com/the-mountain/mountain-conditions/mountain-cams.aspx",
-      "embedUrl": "https://player.brownrice.com/embed/sevensprings",
       "kind": "measured",
       "state": "PA",
-      "about": "Stowe and Wagner slopes camera published by Seven Springs Mountain Resort. Camera availability and image time depend on the operator.",
+      "about": "Stowe and Wagner slopes camera published by Seven Springs Mountain Resort. Camera availability and image time depend on the operator. The published player triggered a provider alert on the Bannquet preview; use the original camera page.",
       "placeIds": [],
       "stationIds": [],
       "dynamic": false,
       "catalogOnly": true,
-      "onDemand": true,
       "elevationFt": null
     },
     "ne-webcam-seven-springs-north-face-summit": {
@@ -2550,35 +2576,31 @@
     "ne-webcam-seven-springs-north-face-base": {
       "name": "Seven Springs Mountain Resort — North Face Base",
       "operator": "Seven Springs Mountain Resort",
-      "terms": "ask-first",
-      "presentation": "embed-iframe",
+      "terms": "link-only",
+      "presentation": "link",
       "viewUrl": "https://www.7springs.com/the-mountain/mountain-conditions/mountain-cams.aspx",
-      "embedUrl": "https://player.brownrice.com/embed/sevenspringsnorthface",
       "kind": "measured",
       "state": "PA",
-      "about": "North Face Base camera published by Seven Springs Mountain Resort. Camera availability and image time depend on the operator.",
+      "about": "North Face Base camera published by Seven Springs Mountain Resort. Camera availability and image time depend on the operator. The published player triggered a provider alert on the Bannquet preview; use the original camera page.",
       "placeIds": [],
       "stationIds": [],
       "dynamic": false,
       "catalogOnly": true,
-      "onDemand": true,
       "elevationFt": null
     },
     "ne-webcam-seven-springs-tubing-park": {
       "name": "Seven Springs Mountain Resort — Tubing park",
       "operator": "Seven Springs Mountain Resort",
-      "terms": "ask-first",
-      "presentation": "embed-iframe",
+      "terms": "link-only",
+      "presentation": "link",
       "viewUrl": "https://www.7springs.com/the-mountain/mountain-conditions/mountain-cams.aspx",
-      "embedUrl": "https://player.brownrice.com/embed/sevenspringstubing",
       "kind": "measured",
       "state": "PA",
-      "about": "Tubing park camera published by Seven Springs Mountain Resort. Camera availability and image time depend on the operator.",
+      "about": "Tubing park camera published by Seven Springs Mountain Resort. Camera availability and image time depend on the operator. The published player triggered a provider alert on the Bannquet preview; use the original camera page.",
       "placeIds": [],
       "stationIds": [],
       "dynamic": false,
       "catalogOnly": true,
-      "onDemand": true,
       "elevationFt": null
     },
     "ne-webcam-hidden-valley-front-face": {
@@ -2596,7 +2618,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/hiddenvalleyfrontface1.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-hidden-valley-avalanche-lodge": {
       "name": "Hidden Valley Resort — Avalanche Lodge",
@@ -2613,7 +2637,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/hiddenvalleyavalanchelodge.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-bear-creek-base": {
       "name": "Bear Creek Mountain Resort — Base",
@@ -2675,7 +2701,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/roundtop1.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-roundtop-disco": {
       "name": "Roundtop Mountain Resort — Disco",
@@ -2692,7 +2720,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live9.brownrice.com/cam-images/roundtopdisco.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-roundtop-j-bar": {
       "name": "Roundtop Mountain Resort — J Bar",
@@ -2709,7 +2739,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live9.brownrice.com/cam-images/roundtopjbar.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-liberty-courtyard": {
       "name": "Liberty Mountain Resort — Courtyard",
@@ -2726,7 +2758,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/libertyiceskate1.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-liberty-learning-area": {
       "name": "Liberty Mountain Resort — Learning area",
@@ -2743,7 +2777,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/libertymountaintlc.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-liberty-alpine-base": {
       "name": "Liberty Mountain Resort — Alpine base",
@@ -2760,7 +2796,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/libertyalpinebase.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-liberty-summit": {
       "name": "Liberty Mountain Resort — Summit",
@@ -2777,7 +2815,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/libertysummit.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-liberty-backside": {
       "name": "Liberty Mountain Resort — Backside",
@@ -2794,7 +2834,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/libertybackside.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-liberty-boulder-ridge-tubing": {
       "name": "Liberty Mountain Resort — Boulder Ridge tubing",
@@ -2811,7 +2853,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/libertytubing.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-whitetail-expert-s-choice": {
       "name": "Whitetail Resort — Expert’s Choice",
@@ -2828,7 +2872,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/whitetail2.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-whitetail-snowpark": {
       "name": "Whitetail Resort — Snowpark",
@@ -2845,7 +2891,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://streamer8.brownrice.com/cam-images/whitetaillearning.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-whitetail-summit": {
       "name": "Whitetail Resort — Summit",
@@ -2862,7 +2910,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live9.brownrice.com/cam-images/whitetailsummit.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-whitetail-snow-tubing": {
       "name": "Whitetail Resort — Snow tubing",
@@ -2879,7 +2929,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://live8p.brownrice.com/cam-images/whitetail1.jpg",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-sawmill-camera-1": {
       "name": "Ski Sawmill — Camera 1",
@@ -2896,7 +2948,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://s162.ipcamlive.com/streams/a2wxl0hip2iz5jray/snapshot.jpg",
+      "stillCredit": "IPCamLive"
     },
     "ne-webcam-sawmill-camera-2": {
       "name": "Ski Sawmill — Camera 2",
@@ -2913,7 +2967,9 @@
       "dynamic": false,
       "catalogOnly": true,
       "onDemand": true,
-      "elevationFt": null
+      "elevationFt": null,
+      "stillUrl": "https://s54.ipcamlive.com/streams/36cnwogqygjpkhk8y/snapshot.jpg",
+      "stillCredit": "IPCamLive"
     },
     "ne-webcam-mirror-lake-mirror-lake-waterfront": {
       "name": "Mirror Lake waterfront",
@@ -3491,6 +3547,278 @@
       "stationIds": [],
       "dynamic": false,
       "catalogOnly": true,
+      "elevationFt": null
+    },
+    "ne-webcam-camnet-acadia-left": {
+      "name": "CAMNET — Acadia (Frenchman Bay) (left view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=acadia",
+      "kind": "measured",
+      "state": "ME",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. View across Frenchman Bay from the Schoodic Peninsula.",
+      "placeIds": [
+        "bar-harbor"
+      ],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": false,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/acadia_left.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/acadia_left.jpg"
+    },
+    "ne-webcam-camnet-acadia-right": {
+      "name": "CAMNET — Acadia (Frenchman Bay) (right view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=acadia",
+      "kind": "measured",
+      "state": "ME",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. View across Frenchman Bay from the Schoodic Peninsula.",
+      "placeIds": [
+        "bar-harbor"
+      ],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": false,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/acadia_right.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/acadia_right.jpg"
+    },
+    "ne-webcam-camnet-bluehill-left": {
+      "name": "CAMNET — Blue Hill Observatory (left view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=bluehill",
+      "kind": "measured",
+      "state": "MA",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. Pin represents the Blue Hill Observatory site, not the exact lens.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/bluehill_left.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/bluehill_left.jpg",
+      "lat": 42.2121,
+      "lon": -71.1142
+    },
+    "ne-webcam-camnet-bluehill-right": {
+      "name": "CAMNET — Blue Hill Observatory (right view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=bluehill",
+      "kind": "measured",
+      "state": "MA",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. Pin represents the Blue Hill Observatory site, not the exact lens.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/bluehill_right.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/bluehill_right.jpg",
+      "lat": 42.2121,
+      "lon": -71.1142
+    },
+    "ne-webcam-camnet-boston-left": {
+      "name": "CAMNET — Boston (left view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=boston",
+      "kind": "measured",
+      "state": "MA",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/boston_left.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/boston_left.jpg"
+    },
+    "ne-webcam-camnet-boston-right": {
+      "name": "CAMNET — Boston (right view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=boston",
+      "kind": "measured",
+      "state": "MA",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/boston_right.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/boston_right.jpg"
+    },
+    "ne-webcam-camnet-brigantine-left": {
+      "name": "CAMNET — Brigantine (left view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=brigantine",
+      "kind": "measured",
+      "state": "NJ",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. Pin represents the Brigantine wildlife refuge monitoring site, not the exact lens.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/brigantine_left.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/brigantine_left.jpg",
+      "lat": 39.464872,
+      "lon": -74.448736
+    },
+    "ne-webcam-camnet-brigantine-right": {
+      "name": "CAMNET — Brigantine (right view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=brigantine",
+      "kind": "measured",
+      "state": "NJ",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. Pin represents the Brigantine wildlife refuge monitoring site, not the exact lens.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/brigantine_right.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/brigantine_right.jpg",
+      "lat": 39.464872,
+      "lon": -74.448736
+    },
+    "ne-webcam-camnet-burlington-left": {
+      "name": "CAMNET — Burlington (left view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=burlington",
+      "kind": "measured",
+      "state": "VT",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/burlington_left.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/burlington_left.jpg"
+    },
+    "ne-webcam-camnet-burlington-right": {
+      "name": "CAMNET — Burlington (right view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=burlington",
+      "kind": "measured",
+      "state": "VT",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/burlington_right.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/burlington_right.jpg"
+    },
+    "ne-webcam-camnet-nyc-left": {
+      "name": "CAMNET — New York City (left view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=nyc",
+      "kind": "measured",
+      "state": "NY",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/nyc_left.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/nyc_left.jpg"
+    },
+    "ne-webcam-camnet-nyc-right": {
+      "name": "CAMNET — New York City (right view)",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=nyc",
+      "kind": "measured",
+      "state": "NY",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/nyc_right.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/nyc_right.jpg"
+    },
+    "ne-webcam-camnet-mtwash": {
+      "name": "CAMNET — Mount Washington view from Conway",
+      "operator": "NESCAUM CAMNET",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://origin.hazecam.net/camsite.aspx?site=mtwash",
+      "kind": "measured",
+      "state": "NH",
+      "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. The camera looks toward Mount Washington from Kennett Middle School in Conway; the pin marks the camera site, not the summit.",
+      "placeIds": [],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": true,
+      "elevationFt": null,
+      "embedUrl": "https://origin.hazecam.net/images/main/mtwash.jpg",
+      "stillUrl": "https://origin.hazecam.net/images/main/mtwash.jpg",
+      "lat": 43.975,
+      "lon": -71.135
+    },
+    "ne-webcam-nps-jordan-pond": {
+      "name": "Acadia National Park — Jordan Pond",
+      "operator": "National Park Service / Dawnland LLC",
+      "terms": "ask-first",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nps.gov/media/webcam/view.htm?id=A483238F-BAE9-C9E2-BE362FE8240C5E7F",
+      "kind": "measured",
+      "state": "ME",
+      "about": "Jordan Pond view published by NPS in partnership with Dawnland LLC. The NPS page refreshes the image about once a minute. Camera availability depends on the operator.",
+      "placeIds": [
+        "bar-harbor"
+      ],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": false,
+      "elevationFt": null,
+      "embedUrl": "https://barharborcam.com/webcams/jordanpond/jordanpond.jpg",
+      "stillUrl": "https://barharborcam.com/webcams/jordanpond/jordanpond.jpg",
+      "stillCredit": "Bar Harbor Cam"
+    },
+    "ne-webcam-nps-mcfarland-hill": {
+      "name": "Acadia National Park — McFarland Hill air quality",
+      "operator": "National Park Service",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://www.nps.gov/AirWebCams/acad",
+      "kind": "measured",
+      "state": "ME",
+      "about": "Northeast-facing air-quality view and archive. The NPS describes seasonal summer operation; consult the source for actual availability.",
+      "placeIds": [
+        "bar-harbor"
+      ],
+      "stationIds": [],
+      "dynamic": false,
+      "catalogOnly": false,
       "elevationFt": null
     }
   }
