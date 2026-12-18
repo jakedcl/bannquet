@@ -1,35 +1,35 @@
-import { buildUnifiedPlaceDirectory, type UnifiedPlaceRow } from '@/lib/places-directory';
-import { loadWaterStationsGeoJson } from '@/lib/maps/static-map-features';
-import { plainWaterName } from '@/lib/fishing/readings';
+import { buildCatalogSeed } from '@/lib/catalog/build-seed';
+import type { UnifiedPlaceRow } from '@/lib/places-directory';
 import type { PlaceKind } from '@/lib/places-directory';
 
 export type PoiBrowseRow = UnifiedPlaceRow;
 
-const GAUGE_COORDS = new Map<string, { lat: number; lng: number; name: string }>();
-for (const feature of loadWaterStationsGeoJson().features) {
-  const href = feature.properties?.href ?? '';
-  const match = href.match(/^\/fishing\/(\d+)$/);
-  if (!match || feature.properties?.kind !== 'river') continue;
-  const [lon, lat] = feature.geometry.coordinates;
-  GAUGE_COORDS.set(match[1], {
-    lat,
-    lng: lon,
-    name: plainWaterName(feature.properties.name ?? `USGS ${match[1]}`),
-  });
-}
-
-/** Curated Points of Interest: mountain forecast pages, river gauges, and coast hubs. */
-export function buildPoiBrowseRows(): PoiBrowseRow[] {
-  return buildUnifiedPlaceDirectory().map((row) => {
-    if (row.kind !== 'freshwater') return row;
-    const site = row.href.replace('/fishing/', '');
-    const gauge = GAUGE_COORDS.get(site);
-    if (!gauge) return row;
+/** Config/seed preview of POI rows for tests and `catalog:sync` validation. */
+export function buildPoiBrowseRowsFromSeed(): PoiBrowseRow[] {
+  const seed = buildCatalogSeed();
+  const placeById = new Map(seed.places.map((place) => [place.id, place]));
+  return seed.poi.map((row) => {
+    const place = placeById.get(row.placeId);
     return {
-      ...row,
-      name: gauge.name,
-      lat: gauge.lat,
-      lng: gauge.lng,
+      id: row.placeId,
+      kind: row.kind,
+      name: row.displayName ?? place?.name ?? row.placeId,
+      href: row.href,
+      state: row.state,
+      stateName: row.stateName,
+      sectionId: row.sectionId,
+      sectionTitle: row.sectionTitle,
+      elevationFt: place?.elevationFt ?? null,
+      isBase: row.isBase,
+      lat: place?.lat ?? 0,
+      lng: place?.lng ?? 0,
+      tempF: null,
+      wind: null,
+      lists: row.lists,
+      peakHref: row.peakHref,
+      alert: null,
+      snow: null,
+      hasForecast: row.hasForecast,
     };
   });
 }

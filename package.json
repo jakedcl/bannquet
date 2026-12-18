@@ -27,7 +27,7 @@
     "tiles:fishing": "tsx scripts/tiles/build-fishing-pmtiles.ts",
     "maps:peaks": "tsx scripts/maps/build-peaks-geojson.ts",
     "maps:water-stations": "tsx scripts/maps/build-water-stations-geojson.ts",
-    "catalog:sync": "tsx scripts/catalog/sync.ts"
+    "catalog:import": "tsx scripts/catalog/import.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.29",

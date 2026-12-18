@@ -3,6 +3,7 @@ import { Notice } from '@/components/hub/Notice';
 import { DirectoryAsyncFallback } from '@/components/hub/DirectoryAsync';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { MountainsBrowseShell } from '@/components/mountains/MountainsBrowseShell';
+import type { MountainTableRow } from '@/components/mountains/MountainsTable';
 import { CameraStationsPanel } from '@/components/weather/stations/CameraStationsPanel';
 import { WeatherStationsPanel } from '@/components/weather/stations/WeatherStationsPanel';
 import { getViewer } from '@/app/sign-in/actions';
@@ -45,7 +46,15 @@ export default async function MountainsPage({
     }
   }
 
-  const rows = mountainTableRows(hikedBy, mine);
+  let rows: MountainTableRow[] = [];
+  try {
+    rows = await mountainTableRows(hikedBy, mine);
+  } catch (err) {
+    if (!error) {
+      error = loadFailed('mountains list', err, 'The mountain list did not load. Try again in a minute.');
+    }
+    rows = [];
+  }
 
   const stationsPanel =
     view === 'stations' ? (

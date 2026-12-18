@@ -3,11 +3,11 @@ import test from 'node:test';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
-import { buildPoiBrowseRows, countPoiByKind } from '@/lib/poi-browse-data';
+import { buildPoiBrowseRowsFromSeed, countPoiByKind } from '@/lib/poi-browse-data';
 import { poiDirectoryMapPins } from '@/lib/poi-directory-map';
 
 test('curated POI directory counts', () => {
-  const rows = buildPoiBrowseRows();
+  const rows = buildPoiBrowseRowsFromSeed();
   const counts = countPoiByKind(rows);
   assert.equal(counts.mountain, allMountainPlaces().length);
   assert.equal(counts.freshwater, MOUNTAIN_GAUGES.length);

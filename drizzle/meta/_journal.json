@@ -260,6 +260,13 @@
       "when": 1797100000000,
       "tag": "0036_catalog_items",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797200000000,
+      "tag": "0037_catalog_core",
+      "breakpoints": true
     }
   ]
 }

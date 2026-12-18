@@ -1,6 +1,9 @@
 import Link from 'next/link';
-import type { NearestStationMatch } from '@/lib/nearest-catalog-station';
-import { formatNearestStationLine, nearestStationLabel } from '@/lib/nearest-catalog-station';
+import {
+  formatNearestStationLine,
+  nearestStationLabel,
+  type NearestStationMatch,
+} from '@/lib/catalog/nearest-station';
 
 export function NearestStationLink({
   match,

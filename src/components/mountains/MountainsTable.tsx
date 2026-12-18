@@ -10,7 +10,7 @@ import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { PeakCheck } from '@/components/peaks/PeakCheck';
 import { formatHikedBy } from '@/components/peaks/PeaksTable';
 import { NearestStationLink } from '@/components/nearest/NearestStationLink';
-import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
+import type { NearestStationMatch } from '@/lib/catalog/nearest-station';
 import type { MountainBrowseRow } from '@/lib/mountains-browse';
 import { loadChallenges } from '@/lib/challenges';
 import { MOUNTAIN_TYPE_FILTER_OPTIONS, matchesMountainBrowseType } from '@/lib/mountains-browse-type';
@@ -20,6 +20,7 @@ export type MountainTableRow = MountainBrowseRow & {
   mine: number;
   /** Primary peak slug for the You column when the mountain has exactly one list peak. */
   primaryPeakSlug: string | null;
+  nearestWeather: NearestStationMatch | null;
 };
 
 const STATE_ORDER = ['ny', 'nh', 'vt', 'me'];
@@ -108,7 +109,7 @@ export function MountainsTable({
               Open forecast dashboard
             </Link>
           ) : null}
-          <NearestStationLink match={nearestCatalogStation('weather', row.lat, row.lng)} className="text-meta text-ink-2" />
+          <NearestStationLink match={row.nearestWeather} className="text-meta text-ink-2" />
         </span>
       ),
     },

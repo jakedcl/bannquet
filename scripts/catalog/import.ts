@@ -1,0 +1,130 @@
+/**
+ * One-time import: copies the legacy file-based catalog into Postgres.
+ * Refuses to run when catalog_entries already has rows (so file edits cannot clobber DB edits).
+ * Use ALLOW_CATALOG_REIMPORT=1 only on a throwaway database.
+ */
+import 'dotenv/config';
+import { sql } from 'drizzle-orm';
+import { catalogEntries, catalogMountainPeaks, catalogPlaces, catalogPoi } from '@/db/schema';
+import { getDb, closeDb, isDatabaseConfigured } from '@/db';
+import { buildCatalogSeed } from '@/lib/catalog/build-seed';
+import { loadFreshwaterCatalogRows } from '@/lib/fishing/freshwater-page-data';
+import { mapOpenHref } from '@/lib/maps/map-hub-search';
+import type { CatalogSeedEntry, CatalogSeedPlace } from '@/lib/catalog/seed-types';
+import type { FreshwaterRow } from '@/lib/fishing/freshwater-rows';
+
+function catalogHref(row: FreshwaterRow): string {
+  if (row.href?.startsWith('/')) return row.href;
+  const params = new URLSearchParams();
+  if (row.stateCode) params.set('state', row.stateCode);
+  params.set('q', row.name);
+  return `/fishing/freshwater?${params.toString()}`;
+}
+
+function freshwaterToSeed(row: FreshwaterRow): { place: CatalogSeedPlace; entry: CatalogSeedEntry } {
+  const lat = row.lat;
+  const lng = row.lon;
+  const placeId = `freshwater:${row.id}`;
+  return {
+    place: {
+      id: placeId,
+      name: row.name,
+      lat: typeof lat === 'number' && Number.isFinite(lat) ? lat : null,
+      lng: typeof lng === 'number' && Number.isFinite(lng) ? lng : null,
+      elevationFt: null,
+      state: row.stateCode ?? null,
+      region: `${row.stateLabel} · ${row.kind}`,
+      terrain: 'water',
+    },
+    entry: {
+      id: `freshwater:${row.id}`,
+      placeId,
+      slug: row.site ?? null,
+      kind: 'freshwater_spot',
+      name: row.name,
+      region: `${row.stateLabel} · ${row.kind}`,
+      state: row.stateCode ?? null,
+      lat: typeof lat === 'number' && Number.isFinite(lat) ? lat : null,
+      lng: typeof lng === 'number' && Number.isFinite(lng) ? lng : null,
+      elevationFt: null,
+      tags: [row.kind],
+      href: catalogHref(row),
+      mapHref:
+        typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)
+          ? mapOpenHref('fishing', lat, lng, `freshwater:${row.id}`)
+          : null,
+      sourceId: row.site,
+      where: 'water',
+      meta: { freshwaterKind: row.kind },
+      searchText: row.search,
+    },
+  };
+}
+
+async function main() {
+  if (!isDatabaseConfigured()) {
+    console.error('DATABASE_URL is not set.');
+    process.exit(1);
+  }
+
+  const db = getDb();
+  const countRow = await db.select({ n: sql<number>`count(*)::int` }).from(catalogEntries);
+  const existing = countRow[0]?.n ?? 0;
+  if (existing > 0 && process.env.ALLOW_CATALOG_REIMPORT !== '1') {
+    console.error(
+      `catalog_entries already has ${existing} rows. Import is one-time only; edit the database directly, or set ALLOW_CATALOG_REIMPORT=1 on a disposable database.`,
+    );
+    process.exit(1);
+  }
+
+  if (existing > 0) {
+    await db.delete(catalogMountainPeaks);
+    await db.delete(catalogPoi);
+    await db.delete(catalogEntries);
+    await db.delete(catalogPlaces);
+  }
+
+  const bundle = buildCatalogSeed();
+  const freshwaterRows = await loadFreshwaterCatalogRows();
+  const seenFresh = new Set<string>();
+  for (const row of freshwaterRows) {
+    const key = `${row.stateCode ?? 'all'}:${row.kind}:${row.name}`;
+    if (seenFresh.has(key)) continue;
+    seenFresh.add(key);
+    const { place, entry } = freshwaterToSeed(row);
+    bundle.places.push(place);
+    bundle.entries.push(entry);
+  }
+
+  const now = new Date();
+
+  await db.transaction(async (tx) => {
+    if (bundle.places.length > 0) {
+      await tx.insert(catalogPlaces).values(bundle.places.map((place) => ({ ...place, updatedAt: now })));
+    }
+    if (bundle.entries.length > 0) {
+      await tx.insert(catalogEntries).values(
+        bundle.entries.map((entry) => {
+          const { placeId, ...rest } = entry;
+          return { ...rest, placeId, updatedAt: now };
+        }),
+      );
+    }
+    if (bundle.poi.length > 0) {
+      await tx.insert(catalogPoi).values(bundle.poi);
+    }
+    if (bundle.mountainPeaks.length > 0) {
+      await tx.insert(catalogMountainPeaks).values(bundle.mountainPeaks);
+    }
+  });
+
+  console.log(
+    `catalog:import wrote ${bundle.places.length} places, ${bundle.entries.length} entries, ${bundle.poi.length} poi, ${bundle.mountainPeaks.length} mountain peaks`,
+  );
+  await closeDb();
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

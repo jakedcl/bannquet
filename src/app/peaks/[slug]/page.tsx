@@ -72,7 +72,7 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
     ? { kind: 'place' as const, name: paired.name, href: forecastHref!, distanceM: 0 }
     : derivedNearestWeatherPlace(peak.lat, peak.lng);
   const mapHref = pagePreviewHref({ mapId: 'backcountry', lat: peak.lat, lng: peak.lng, zoom: 13 }) ?? '/map/backcountry';
-  const nearestStation = nearestCatalogStation('weather', peak.lat, peak.lng);
+  const nearestStation = await nearestCatalogStation('weather', peak.lat, peak.lng);
   let nearMarks = { pins: [] as ReturnType<typeof marksFromMapData>['pins'], lines: [] as ReturnType<typeof marksFromMapData>['lines'] };
   if (ready) {
     try {

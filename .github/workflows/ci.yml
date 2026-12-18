@@ -83,6 +83,8 @@ jobs:
       - run: npm ci
       - name: Apply all migrations to an empty database
         run: npm run db:migrate -- --yes
+      - name: One-time catalog import (empty CI database)
+        run: npm run catalog:import
       - name: Nothing left pending
         run: npm run db:status | grep -q "0 pending"
       - name: Migrations match the Drizzle schema (no drift)
