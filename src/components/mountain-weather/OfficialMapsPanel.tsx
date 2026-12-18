@@ -1,36 +1,40 @@
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
 import { OfficialMapDropdownCard } from '@/components/mountain-weather/OfficialMapDropdownCard';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
 import {
-  QUESTION_SECTION_ORDER,
-  QUESTION_SECTION_TITLES,
-  type QuestionSection,
-} from '@/lib/mountain-weather/official-maps/product-defs';
+  SNOW_MAPS_SECTION_HEADING,
+  bundleHasOfficialCards,
+  groupOfficialMapsBundle,
+} from '@/lib/mountain-weather/official-maps/source-groups';
 import type { OfficialMapCard, OfficialMapsBundle } from '@/lib/mountain-weather/official-maps/types';
 
-function QuestionSectionBlock({
-  sectionId,
+function SourceSectionBlock({
+  heading,
+  subtitle,
   cards,
+  emphasizeSourceOnCards,
 }: {
-  sectionId: QuestionSection;
+  heading: string;
+  subtitle?: string;
   cards: OfficialMapCard[];
+  emphasizeSourceOnCards?: boolean;
 }) {
   if (!cards.length) return null;
   return (
     <section className="space-y-3">
-      <h3 className="text-sm font-bold uppercase tracking-wide">{QUESTION_SECTION_TITLES[sectionId]}</h3>
+      <div>
+        <h3 className="text-sm font-bold uppercase tracking-wide">{heading}</h3>
+        {subtitle ? <p className="text-xs text-ink-2">{subtitle}</p> : null}
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {cards.map((card) => (
-          <OfficialMapDropdownCard key={card.product.id} card={card} />
+          <OfficialMapDropdownCard
+            key={card.product.id}
+            card={card}
+            emphasizeSource={emphasizeSourceOnCards}
+          />
         ))}
       </div>
     </section>
-  );
-}
-
-function anyCards(bundle: OfficialMapsBundle): boolean {
-  return QUESTION_SECTION_ORDER.some(
-    (s) => bundle.mainBySection[s].length > 0 || bundle.moreBySection[s].length > 0,
   );
 }
 
@@ -38,13 +42,16 @@ export function OfficialMapsPanel({
   bundle,
   failedNote,
   snowSubset,
+  omitSourceKeys,
 }: {
   bundle: OfficialMapsBundle;
   failedNote?: boolean;
-  /** Snow tab: only show "What's coming" main dropdowns + collapsed more. */
+  /** Snow hub/tab: only the combined snow section. */
   snowSubset?: boolean;
+  /** Source groups rendered outside this panel (e.g. live GOES tiles). */
+  omitSourceKeys?: string[];
 }) {
-  if (!anyCards(bundle)) {
+  if (!bundleHasOfficialCards(bundle)) {
     return (
       <p className="text-sm text-ink-2">
         No official map graphics resolved right now. Sources may be between issuances or temporarily unavailable.
@@ -52,27 +59,29 @@ export function OfficialMapsPanel({
     );
   }
 
-  const mainSections = snowSubset
-    ? (['falling', 'coming'] as QuestionSection[])
-    : QUESTION_SECTION_ORDER;
+  const grouped = groupOfficialMapsBundle(bundle, {
+    snowOnly: snowSubset,
+    omitSourceKeys,
+  });
 
   return (
     <section className="space-y-4">
-      {mainSections.map((sectionId) => (
-        <QuestionSectionBlock key={`main-${sectionId}`} sectionId={sectionId} cards={bundle.mainBySection[sectionId]} />
-      ))}
+      {grouped.snow.length ? (
+        <SourceSectionBlock
+          heading={SNOW_MAPS_SECTION_HEADING}
+          subtitle={
+            snowSubset
+              ? 'From several NOAA and NWS sources · source on each card'
+              : 'Forecasts and analyses from several offices, grouped here so you can compare snow products in one place.'
+          }
+          cards={grouped.snow}
+          emphasizeSourceOnCards
+        />
+      ) : null}
 
-      <CollapsibleSection title="More official maps" subtitle="Extra graphics by topic" defaultOpen={false}>
-        <div className="space-y-4">
-          {QUESTION_SECTION_ORDER.map((sectionId) => (
-            <QuestionSectionBlock
-              key={`more-${sectionId}`}
-              sectionId={sectionId}
-              cards={bundle.moreBySection[sectionId]}
-            />
-          ))}
-        </div>
-      </CollapsibleSection>
+      {grouped.sources.map((group) => (
+        <SourceSectionBlock key={group.key} heading={group.heading} cards={group.cards} />
+      ))}
 
       {failedNote && bundle.failedProductIds.length ? (
         <p className="text-xs text-ink-2">
@@ -80,7 +89,14 @@ export function OfficialMapsPanel({
           and {bundle.failedProductIds.length === 1 ? 'was' : 'were'} skipped.
         </p>
       ) : null}
-      <SourceReceipt org="Various NOAA/NWS sources" product="Official forecast and analysis graphics" href="https://www.weather.gov" linkLabel="weather.gov" />
+      {!snowSubset ? (
+        <SourceReceipt
+          org="Various NOAA/NWS sources"
+          product="Official forecast and analysis graphics"
+          href="https://www.weather.gov"
+          linkLabel="weather.gov"
+        />
+      ) : null}
     </section>
   );
 }

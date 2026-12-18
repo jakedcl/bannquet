@@ -6,14 +6,19 @@ import { ImageCaption, SourceReceipt } from '@/components/mountain-weather/kit';
 import { MapImageGrid } from '@/components/mountain-weather/MapImageGrid';
 import { MapRemoteImage } from '@/components/mountain-weather/MapRemoteImage';
 import { MountainWeatherPlacesMap } from '@/components/mountain-weather/MountainWeatherPlacesMapLazy';
+import { OfficialMapDropdownCard } from '@/components/mountain-weather/OfficialMapDropdownCard';
 import { OfficialMapsPanel } from '@/components/mountain-weather/OfficialMapsPanel';
 import type { MapsSectionProps } from '@/lib/mountain-weather/map-types';
+import { groupOfficialMapsBundle } from '@/lib/mountain-weather/official-maps/source-groups';
 import { NWS_ALERTS_MAP_URL } from '@/lib/mountain-weather/read-place-maps';
 import { NWS_RIDGE_NE_MOSAIC_DEF } from '@/lib/mountain-weather/readers/nws-ridge-radar';
 import { GOES19_NE_GEOCOLOR_DEF } from '@/lib/mountain-weather/readers/goes-19-ne';
 import { radarSiteLabel, nwsRidgeLoopUrl } from '@/lib/mountain-weather/radar-sites';
 import { NWS_ALERTS_ACTIVE_NE_DEF as ALERTS_DEF } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { SPC_CONVECTIVE_OUTLOOK_DEF } from '@/lib/mountain-weather/readers/spc-convective-outlook';
+
+const NWS_RIDGE_HEADING = 'NWS RIDGE';
+const GOES_HEADING = 'NOAA STAR (GOES-19)';
 
 function formatValid(summary: { effective: string | null; expires: string | null; onset: string | null; ends: string | null }) {
   const from = summary.effective ?? summary.onset;
@@ -31,12 +36,18 @@ export function MapsSection({ data, place }: MapsSectionProps) {
     (img): img is NonNullable<typeof data.goesColor> => Boolean(img),
   );
 
+  const goesExtraGroup = groupOfficialMapsBundle(data.officialMaps, { omitSourceKeys: [] }).sources.find(
+    (g) => g.key === 'noaa-star',
+  );
+  const goesExtraCards = goesExtraGroup?.cards ?? [];
+
   const alertBundle = data.alerts.status === 'ok' && data.alerts.data ? data.alerts.data : null;
+  const spcOutlook = data.outlooks.find((l) => l.id === 'spc-outlook');
 
   return (
     <CollapsibleSection title="Radar" subtitle="Radar, satellite, lightning, alerts and outlooks, from government sources">
       <section className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Radar and satellite now</h3>
+        <h3 className="text-sm font-bold uppercase tracking-wide">{NWS_RIDGE_HEADING}</h3>
         {place ? (
           <p className="text-sm text-ink-2">
             These are the same maps as the{' '}
@@ -56,26 +67,37 @@ export function MapsSection({ data, place }: MapsSectionProps) {
         ) : null}
 
         <MapImageGrid
-          title="Radar"
+          title="Northeast mosaic and nearest site"
           sourceUrl={NWS_RIDGE_NE_MOSAIC_DEF.url}
           images={radarImages}
           refreshNote="Radar loops (RIDGE), refreshed about every 5 minutes"
         />
+      </section>
 
+      <section className="space-y-3">
+        <h3 className="text-sm font-bold uppercase tracking-wide">{GOES_HEADING}</h3>
         <MapImageGrid
           title="Satellite and lightning"
           sourceUrl={GOES19_NE_GEOCOLOR_DEF.url}
           images={satelliteImages}
           refreshNote="GOES-19 Northeast sector, refreshed about every 5 minutes"
         />
+        {goesExtraCards.length ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {goesExtraCards.map((card) => (
+              <OfficialMapDropdownCard key={card.product.id} card={card} />
+            ))}
+          </div>
+        ) : null}
       </section>
 
-      <OfficialMapsPanel bundle={data.officialMaps} failedNote={!place} />
+      <OfficialMapsPanel bundle={data.officialMaps} failedNote={!place} omitSourceKeys={['noaa-star']} />
 
       <section className="panel panel-cream p-4 space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Weather alerts</h3>
+        <h3 className="text-sm font-bold uppercase tracking-wide">National Weather Service</h3>
+        <p className="text-xs font-bold uppercase tracking-wide text-ink-2">Active alerts</p>
         <p className="text-xs text-ink-2">
-          From NWS · {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME {place ? `· ${alertBundle?.mapGeoJson.features.length ?? 0} shaded on the places map below` : ''}
+          {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME {place ? `· ${alertBundle?.mapGeoJson.features.length ?? 0} shaded on the places map below` : ''}
         </p>
         {data.alerts.status === 'error' ? (
           <SourceErrorNote label="NWS active alerts" href={data.alerts.sourceUrl ?? ALERTS_DEF.url} />
@@ -126,18 +148,15 @@ export function MapsSection({ data, place }: MapsSectionProps) {
       </section>
 
       <section className="panel panel-cream p-4">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Thunderstorm and long-range outlooks</h3>
-        <p className="text-xs text-ink-2">Official thunderstorm outlook maps and longer-range outlooks.</p>
-        <ul className="list-disc space-y-2 pl-5 text-sm">
-          {data.outlooks.map((link) => (
-            <li key={link.id}>
-              <a href={link.href} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-                {link.label}
-              </a>
-              <span className="text-xs text-ink-2"> · {link.org}</span>
-            </li>
-          ))}
-        </ul>
+        <h3 className="text-sm font-bold uppercase tracking-wide">Storm Prediction Center</h3>
+        <p className="text-xs text-ink-2">Official thunderstorm outlook maps.</p>
+        {spcOutlook ? (
+          <p className="text-sm">
+            <a href={spcOutlook.href} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+              {spcOutlook.label} ›
+            </a>
+          </p>
+        ) : null}
         <div className="mt-3 grid gap-4 sm:grid-cols-3">
           {data.spcImages.map((img) => (
             <figure key={img.id} className="space-y-1">
