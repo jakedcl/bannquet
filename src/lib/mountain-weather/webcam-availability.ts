@@ -1,6 +1,8 @@
 import { fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
 import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
+import { parseCompassCctvRef, readCompassCctvUncached } from '@/lib/mountain-weather/readers/compass-ne-cctv';
 import { nysmCamFromSourceId, readNysmCamUncached } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
+import { imageUrlLooksLikeRealStill } from '@/lib/mountain-weather/webcam-still-probe';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
 import { unstable_cache } from 'next/cache';
 
@@ -117,7 +119,7 @@ export function iframeBlockedByFrameAncestors(csp: string | null, siteHost = 'ba
   return true;
 }
 
-async function checkIframeEmbed(embedUrl: string): Promise<WebcamAvailability> {
+async function checkIframeEmbed(embedUrl: string, stillUrl: string | null): Promise<WebcamAvailability> {
   const checkedAt = new Date().toISOString();
   if (/youtube\.com\/embed|youtu\.be/.test(embedUrl)) return checkYoutubeEmbed(embedUrl);
 
@@ -150,6 +152,9 @@ async function checkIframeEmbed(embedUrl: string): Promise<WebcamAvailability> {
     });
     const csp = res.headers.get('content-security-policy');
     if (iframeBlockedByFrameAncestors(csp)) {
+      if (stillUrl && (await imageUrlLooksLikeRealStill(stillUrl))) {
+        return { state: 'up', reason: 'iframe-frame-ancestors;still-fallback', checkedAt };
+      }
       return { state: 'down', reason: 'frame-ancestors', checkedAt };
     }
     if (!res.ok) {
@@ -178,16 +183,27 @@ async function checkWebcamEmbedAvailability(webcam: WebcamDef): Promise<WebcamAv
   }
   if (webcam.presentation === 'embed-image') {
     const cam = nysmCamFromSourceId(webcam.sourceId);
-    if (!cam) return { state: 'unknown', reason: 'no-nysm-source', checkedAt };
-    const media = await readNysmCamUncached(cam.stid, cam.network);
-    return {
-      state: media.status === 'ok' && media.data?.imageUrl ? 'up' : media.status === 'error' ? 'down' : 'unknown',
-      reason: media.error ?? null,
-      checkedAt,
-    };
+    if (cam) {
+      const media = await readNysmCamUncached(cam.stid, cam.network);
+      return {
+        state: media.status === 'ok' && media.data?.imageUrl ? 'up' : media.status === 'error' ? 'down' : 'unknown',
+        reason: media.error ?? null,
+        checkedAt,
+      };
+    }
+    const compass = parseCompassCctvRef(webcam.sourceId);
+    if (compass) {
+      const media = await readCompassCctvUncached(compass.network, compass.cameraId);
+      return {
+        state: media.status === 'ok' && media.data?.imageUrl ? 'up' : media.status === 'error' ? 'down' : 'unknown',
+        reason: media.error ?? null,
+        checkedAt,
+      };
+    }
+    return { state: 'unknown', reason: 'no-ingest-source', checkedAt };
   }
   if (webcam.presentation === 'embed-iframe' && webcam.embedUrl) {
-    return checkIframeEmbed(webcam.embedUrl);
+    return checkIframeEmbed(webcam.embedUrl, webcam.stillUrl);
   }
   return { state: 'unknown', reason: 'no-embed', checkedAt };
 }
@@ -207,7 +223,7 @@ async function loadAllWebcamAvailabilityUncached(): Promise<Record<string, Webca
 
 const loadAllWebcamAvailabilityCached = unstable_cache(
   loadAllWebcamAvailabilityUncached,
-  ['webcam-availability-v1'],
+  ['webcam-availability-v2'],
   { revalidate: CACHE_SECONDS, tags: ['webcam-availability'] },
 );
 
@@ -258,10 +274,7 @@ export function partitionCamerasForList<T extends { id: string; name: string }>(
   return { primary, unavailable };
 }
 
-export function webcamPreviewImageUrl(webcam: WebcamDef): string | null {
-  if (webcam.stillUrl) return webcam.stillUrl;
-  const embed = webcam.embedUrl ?? '';
-  const videoId = youtubeVideoIdFromUrl(embed);
-  if (videoId) return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-  return null;
+export function webcamUsesStillInsteadOfIframe(webcam: WebcamDef, availability: WebcamAvailability): boolean {
+  if (webcam.presentation !== 'embed-iframe' || !webcam.stillUrl) return false;
+  return availability.reason?.includes('still-fallback') === true;
 }

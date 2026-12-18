@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { WebcamEmbedContent } from '@/components/weather/WebcamEmbedContent';
 import { Notice } from '@/components/hub/Notice';
-import type { WebcamAvailabilityState } from '@/lib/mountain-weather/webcam-availability';
+import type { WebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
 import type { WebcamSidebarEmbedPayload } from '@/lib/mountain-weather/webcam-embed-load';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
 
@@ -47,7 +47,8 @@ export function MapDetailWebcamEmbed({ webcamId }: { webcamId: string }) {
       <WebcamEmbedContent
         webcam={payload.webcam as WebcamDef}
         media={payload.media}
-        availability={payload.availability as WebcamAvailabilityState}
+        availability={payload.availability.state}
+        availabilityDetail={payload.availability as WebcamAvailability}
       />
     </div>
   );

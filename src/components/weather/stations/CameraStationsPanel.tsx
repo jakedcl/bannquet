@@ -2,7 +2,8 @@ import { Card } from '@/components/hub/Card';
 import { CameraStationsBrowse } from '@/components/weather/stations/CameraStationsBrowse';
 import { WebcamCardsGrid } from '@/components/weather/stations/WebcamCardsGrid';
 import type { StationsDisplayMode } from '@/lib/mountain-weather/stations-display';
-import { loadWebcamAvailabilityMap, partitionCamerasForList, webcamPreviewImageUrl } from '@/lib/mountain-weather/webcam-availability';
+import { loadWebcamAvailabilityMap, partitionCamerasForList } from '@/lib/mountain-weather/webcam-availability';
+import { loadWebcamPreviewUrlMap } from '@/lib/mountain-weather/webcam-preview';
 import { cameraStationRows } from '@/lib/mountain-weather/water-stations';
 import { standaloneCameraDefs } from '@/lib/mountain-weather/stations-panel-data';
 import { webcamPagePath } from '@/lib/mountain-weather/webcams';
@@ -25,7 +26,17 @@ export async function CameraStationsPanel({
   const { primary, unavailable } = partitionCamerasForList(withStatus, availabilityMap);
 
   if (display === 'cards') {
-    const cardRows = [...withStatus].sort((a, b) => a.name.localeCompare(b.name));
+    const previewMap = await loadWebcamPreviewUrlMap(defs, availabilityMap);
+    const cardRows = withStatus.map((row) => ({
+      id: row.id,
+      name: row.name,
+      href: row.href,
+      state: row.state,
+      operator: row.operator,
+      previewUrl: previewMap.get(row.id) ?? null,
+      availability: row.availability,
+    }));
+    const partitioned = partitionCamerasForList(cardRows, availabilityMap);
     return (
       <Card title={`Cameras (${baseRows.length})`}>
         {intro ? (
@@ -33,17 +44,7 @@ export async function CameraStationsPanel({
             Every standalone camera at a glance. Open one for the full live view and operator link.
           </p>
         ) : null}
-        <WebcamCardsGrid
-          rows={cardRows.map((row) => ({
-            id: row.id,
-            name: row.name,
-            href: row.href,
-            state: row.state,
-            operator: row.operator,
-            previewUrl: defsById.has(row.id) ? webcamPreviewImageUrl(defsById.get(row.id)!) : null,
-            availability: row.availability,
-          }))}
-        />
+        <WebcamCardsGrid primary={partitioned.primary} unavailable={partitioned.unavailable} />
       </Card>
     );
   }
