@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { MapOutlookLinks } from '@/components/mountain-weather/MapOutlookLinks';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { ImageCaption, SourceReceipt } from '@/components/mountain-weather/kit';
 import { MapImageGrid } from '@/components/mountain-weather/MapImageGrid';
@@ -9,7 +10,7 @@ import { MountainWeatherPlacesMap } from '@/components/mountain-weather/Mountain
 import { OfficialMapDropdownCard } from '@/components/mountain-weather/OfficialMapDropdownCard';
 import { OfficialMapsPanel } from '@/components/mountain-weather/OfficialMapsPanel';
 import type { MapsSectionProps } from '@/lib/mountain-weather/map-types';
-import { groupOfficialMapsBundle } from '@/lib/mountain-weather/official-maps/source-groups';
+import { groupOfficialMapsBundle, outlookOrgToSourceKey } from '@/lib/mountain-weather/official-maps/source-groups';
 import { NWS_ALERTS_MAP_URL } from '@/lib/mountain-weather/read-place-maps';
 import { NWS_RIDGE_NE_MOSAIC_DEF } from '@/lib/mountain-weather/readers/nws-ridge-radar';
 import { GOES19_NE_GEOCOLOR_DEF } from '@/lib/mountain-weather/readers/goes-19-ne';
@@ -19,6 +20,7 @@ import { SPC_CONVECTIVE_OUTLOOK_DEF } from '@/lib/mountain-weather/readers/spc-c
 
 const NWS_RIDGE_HEADING = 'NWS RIDGE';
 const GOES_HEADING = 'NOAA STAR (GOES-19)';
+const SPC_HEADING = 'Storm Prediction Center';
 
 function formatValid(summary: { effective: string | null; expires: string | null; onset: string | null; ends: string | null }) {
   const from = summary.effective ?? summary.onset;
@@ -27,6 +29,72 @@ function formatValid(summary: { effective: string | null; expires: string | null
   if (from) return `from ${from}`;
   if (to) return `until ${to}`;
   return null;
+}
+
+function NwsActiveAlertsBlock({
+  data,
+  place,
+  alertBundle,
+}: {
+  data: MapsSectionProps['data'];
+  place: MapsSectionProps['place'];
+  alertBundle: NonNullable<MapsSectionProps['data']['alerts']['data']> | null;
+}) {
+  return (
+    <div className="panel panel-cream space-y-3 p-4">
+      <p className="text-xs font-bold uppercase tracking-wide text-ink-2">Active alerts</p>
+      <p className="text-xs text-ink-2">
+        {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME{' '}
+        {place ? `· ${alertBundle?.mapGeoJson.features.length ?? 0} shaded on the places map below` : ''}
+      </p>
+      {data.alerts.status === 'error' ? (
+        <SourceErrorNote label="NWS active alerts" href={data.alerts.sourceUrl ?? ALERTS_DEF.url} />
+      ) : null}
+      {alertBundle && alertBundle.alerts.length === 0 ? (
+        <p className="text-sm">No active alerts in NY, VT, NH, or ME right now.</p>
+      ) : null}
+      <ul className="list-disc space-y-1 pl-5 text-sm">
+        {(alertBundle?.alerts ?? []).slice(0, place ? 6 : 20).map((row) => (
+          <li key={row.id}>
+            <span className="font-bold">{row.event}</span>
+            {row.severity ? ` (${row.severity})` : ''}
+            {row.headline ? ` — ${row.headline}` : ''}
+            {formatValid(row) ? <span className="block text-xs text-ink-2">Valid {formatValid(row)}</span> : null}
+          </li>
+        ))}
+      </ul>
+      <SourceReceipt
+        org={ALERTS_DEF.org}
+        product="Active alerts"
+        at={data.alerts.issuedAt}
+        verb="checked"
+        status={data.alerts.status}
+        href={data.alerts.sourceUrl ?? ALERTS_DEF.url}
+        extra={
+          <a href={NWS_ALERTS_MAP_URL} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+            National warnings map ›
+          </a>
+        }
+      />
+
+      {place ? (
+        <>
+          <h4 className="text-sm font-bold uppercase tracking-wide">Places and alerts map</h4>
+          <MountainWeatherPlacesMap
+            pins={data.pins ?? []}
+            alertMap={alertBundle}
+            focus={{ lat: place.lat, lng: place.lng, zoom: 9 }}
+          />
+        </>
+      ) : (
+        <p className="text-sm">
+          <Link href={WEATHER_INTERACTIVE_MAP_HREF} className="font-bold underline">
+            See alerts and places on the Weather map ›
+          </Link>
+        </p>
+      )}
+    </div>
+  );
 }
 
 export function MapsSection({ data, place }: MapsSectionProps) {
@@ -42,7 +110,7 @@ export function MapsSection({ data, place }: MapsSectionProps) {
   const goesExtraCards = goesExtraGroup?.cards ?? [];
 
   const alertBundle = data.alerts.status === 'ok' && data.alerts.data ? data.alerts.data : null;
-  const spcOutlook = data.outlooks.find((l) => l.id === 'spc-outlook');
+  const spcOutlookLinks = data.outlooks.filter((link) => outlookOrgToSourceKey(link.org) === 'spc');
 
   return (
     <CollapsibleSection title="Radar" subtitle="Radar, satellite, lightning, alerts and outlooks, from government sources">
@@ -91,72 +159,20 @@ export function MapsSection({ data, place }: MapsSectionProps) {
         ) : null}
       </section>
 
-      <OfficialMapsPanel bundle={data.officialMaps} failedNote={!place} omitSourceKeys={['noaa-star']} />
+      <OfficialMapsPanel
+        bundle={data.officialMaps}
+        failedNote={!place}
+        omitSourceKeys={['noaa-star']}
+        outlookLinks={data.outlooks}
+        sourceExtras={{
+          'nws-national': <NwsActiveAlertsBlock data={data} place={place} alertBundle={alertBundle} />,
+        }}
+      />
 
-      <section className="panel panel-cream p-4 space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">National Weather Service</h3>
-        <p className="text-xs font-bold uppercase tracking-wide text-ink-2">Active alerts</p>
-        <p className="text-xs text-ink-2">
-          {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME {place ? `· ${alertBundle?.mapGeoJson.features.length ?? 0} shaded on the places map below` : ''}
-        </p>
-        {data.alerts.status === 'error' ? (
-          <SourceErrorNote label="NWS active alerts" href={data.alerts.sourceUrl ?? ALERTS_DEF.url} />
-        ) : null}
-        {alertBundle && alertBundle.alerts.length === 0 ? (
-          <p className="text-sm">No active alerts in NY, VT, NH, or ME right now.</p>
-        ) : null}
-        <ul className="list-disc space-y-1 pl-5 text-sm">
-          {(alertBundle?.alerts ?? []).slice(0, place ? 6 : 20).map((row) => (
-            <li key={row.id}>
-              <span className="font-bold">{row.event}</span>
-              {row.severity ? ` (${row.severity})` : ''}
-              {row.headline ? ` — ${row.headline}` : ''}
-              {formatValid(row) ? <span className="block text-xs text-ink-2">Valid {formatValid(row)}</span> : null}
-            </li>
-          ))}
-        </ul>
-        <SourceReceipt
-          org={ALERTS_DEF.org}
-          product="Active alerts"
-          at={data.alerts.issuedAt}
-          verb="checked"
-          status={data.alerts.status}
-          href={data.alerts.sourceUrl ?? ALERTS_DEF.url}
-          extra={
-            <a href={NWS_ALERTS_MAP_URL} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-              National warnings map ›
-            </a>
-          }
-        />
-
-        {place ? (
-          <>
-            <h4 className="text-sm font-bold uppercase tracking-wide">Places and alerts map</h4>
-            <MountainWeatherPlacesMap
-              pins={data.pins ?? []}
-              alertMap={alertBundle}
-              focus={{ lat: place.lat, lng: place.lng, zoom: 9 }}
-            />
-          </>
-        ) : (
-          <p className="text-sm">
-            <Link href={WEATHER_INTERACTIVE_MAP_HREF} className="font-bold underline">
-              See alerts and places on the Weather map ›
-            </Link>
-          </p>
-        )}
-      </section>
-
-      <section className="panel panel-cream p-4">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Storm Prediction Center</h3>
+      <section className="panel panel-cream space-y-3 p-4">
+        <h3 className="text-sm font-bold uppercase tracking-wide">{SPC_HEADING}</h3>
         <p className="text-xs text-ink-2">Official thunderstorm outlook maps.</p>
-        {spcOutlook ? (
-          <p className="text-sm">
-            <a href={spcOutlook.href} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-              {spcOutlook.label} ›
-            </a>
-          </p>
-        ) : null}
+        <MapOutlookLinks links={spcOutlookLinks} />
         <div className="mt-3 grid gap-4 sm:grid-cols-3">
           {data.spcImages.map((img) => (
             <figure key={img.id} className="space-y-1">

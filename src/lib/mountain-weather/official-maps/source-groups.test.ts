@@ -6,6 +6,7 @@ import {
   flattenOfficialMapCards,
   groupOfficialMapsBundle,
   isSnowMapsSectionProduct,
+  outlookOrgToSourceKey,
   sourceGroupKey,
 } from '@/lib/mountain-weather/official-maps/source-groups';
 import type { OfficialMapCard, OfficialMapsBundle } from '@/lib/mountain-weather/official-maps/types';
@@ -110,4 +111,9 @@ test('snow section heading constant', () => {
 
 test('sourceGroupKey normalizes GOES operator', () => {
   assert.equal(sourceGroupKey('NOAA STAR (GOES-19)', 'goes19-ne-goes-ir13'), 'noaa-star');
+});
+
+test('outlookOrgToSourceKey maps CPC and SPC outlook links', () => {
+  assert.equal(outlookOrgToSourceKey('CPC'), 'cpc');
+  assert.equal(outlookOrgToSourceKey('SPC'), 'spc');
 });

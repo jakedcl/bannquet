@@ -31,6 +31,13 @@ export function sourceGroupKey(operator: string, _productId: string): string {
   return `other:${operator}`;
 }
 
+/** Map outlook link `org` (from MAP_OUTLOOK_LINKS) to a source group key. */
+export function outlookOrgToSourceKey(org: string): string | null {
+  if (org === 'CPC') return 'cpc';
+  if (org === 'SPC') return 'spc';
+  return null;
+}
+
 export const SOURCE_GROUP_HEADINGS: Record<string, string> = {
   'noaa-star': 'NOAA STAR (GOES-19)',
   'nws-national': 'National Weather Service',
