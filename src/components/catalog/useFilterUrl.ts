@@ -1,12 +1,17 @@
 'use client';
 
-import { useCallback, useMemo, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import {
+  FILTER_URL_QUERY_DEBOUNCE_MS,
+  buildFilterSearchParams,
+  filterHref,
+  readLocationQuery,
+  replaceFilterLocation,
+  type FilterUrlState,
+} from '@/components/catalog/filter-url-build';
 
-export type FilterUrlState = {
-  q: string;
-  picked: Record<string, string>;
-};
+export type { FilterUrlState };
 
 type Options = {
   /** Query keys managed by this hook (e.g. q, state, list, where, kind). */
@@ -23,41 +28,107 @@ function readValue(params: URLSearchParams, key: string, defaults: Record<string
   return raw;
 }
 
-/** Keeps filter chips and search in sync with URL query params (replace, no scroll). */
+/**
+ * Keeps filter chips and search in sync with URL query params.
+ * Search types in local state immediately; `q` is written with replaceState after a short
+ * debounce so typing does not soft-navigate or refetch the page. Facet changes still use
+ * router.replace so server-provided tab/filter props stay aligned.
+ */
 export function useFilterUrl({ keys, preserve = [], defaults = {} }: Options) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
 
-  const state = useMemo((): FilterUrlState => {
-    const picked: Record<string, string> = {};
+  const urlQ = useMemo(() => readValue(searchParams, 'q', defaults), [searchParams, defaults]);
+  const [draftQ, setDraftQ] = useState(urlQ);
+  const [syncedUrlQ, setSyncedUrlQ] = useState(urlQ);
+  const draftQRef = useRef(draftQ);
+  const queryDebounceRef = useRef<number | null>(null);
+
+  if (syncedUrlQ !== urlQ) {
+    setSyncedUrlQ(urlQ);
+    setDraftQ(urlQ);
+  }
+
+  useEffect(() => {
+    draftQRef.current = draftQ;
+  }, [draftQ]);
+
+  const picked = useMemo(() => {
+    const next: Record<string, string> = {};
     for (const key of keys) {
       if (key === 'q') continue;
-      picked[key] = readValue(searchParams, key, defaults);
+      next[key] = readValue(searchParams, key, defaults);
     }
-    return { q: readValue(searchParams, 'q', defaults), picked };
+    return next;
   }, [searchParams, keys, defaults]);
+
+  useEffect(() => {
+    const onPopState = () => setDraftQ(readLocationQuery());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (queryDebounceRef.current) window.clearTimeout(queryDebounceRef.current);
+    },
+    [],
+  );
+
+  const state = useMemo((): FilterUrlState => ({ q: draftQ, picked }), [draftQ, picked]);
+
+  const clearQueryDebounce = useCallback(() => {
+    if (queryDebounceRef.current) {
+      window.clearTimeout(queryDebounceRef.current);
+      queryDebounceRef.current = null;
+    }
+  }, []);
+
+  const pushQueryToHistory = useCallback(
+    (q: string) => {
+      const params = buildFilterSearchParams(searchParams, keys, { q, picked }, { q });
+      replaceFilterLocation(filterHref(pathname, params));
+    },
+    [keys, pathname, picked, searchParams],
+  );
+
+  const navigateReplace = useCallback(
+    (params: URLSearchParams) => {
+      startTransition(() => router.replace(filterHref(pathname, params), { scroll: false }));
+    },
+    [pathname, router, startTransition],
+  );
 
   const write = useCallback(
     (next: Partial<FilterUrlState> & { replace?: Record<string, string> }) => {
-      const params = new URLSearchParams(searchParams.toString());
-      const q = next.q ?? state.q;
-      if (q.trim()) params.set('q', q.trim());
-      else params.delete('q');
+      const facetChange = Boolean(next.picked || next.replace);
+      const qChange = next.q !== undefined;
 
-      const picked = { ...state.picked, ...next.picked, ...next.replace };
-      for (const key of keys) {
-        if (key === 'q') continue;
-        const value = picked[key] ?? 'all';
-        if (!value || value === 'all') params.delete(key);
-        else params.set(key, value);
+      if (qChange) setDraftQ(next.q!);
+
+      const working: FilterUrlState = {
+        q: qChange ? next.q! : draftQRef.current,
+        picked,
+      };
+
+      if (facetChange) {
+        clearQueryDebounce();
+        const params = buildFilterSearchParams(searchParams, keys, working, next);
+        navigateReplace(params);
+        return;
       }
 
-      const href = params.toString() ? `${pathname}?${params.toString()}` : pathname;
-      startTransition(() => router.replace(href, { scroll: false }));
+      if (qChange) {
+        clearQueryDebounce();
+        queryDebounceRef.current = window.setTimeout((): void => {
+          queryDebounceRef.current = null;
+          pushQueryToHistory(draftQRef.current);
+        }, FILTER_URL_QUERY_DEBOUNCE_MS);
+      }
     },
-    [keys, pathname, router, searchParams, startTransition, state.picked, state.q],
+    [clearQueryDebounce, keys, navigateReplace, picked, pushQueryToHistory, searchParams],
   );
 
   const setQuery = useCallback((q: string) => write({ q }), [write]);
@@ -68,14 +139,15 @@ export function useFilterUrl({ keys, preserve = [], defaults = {} }: Options) {
   );
 
   const reset = useCallback(() => {
+    clearQueryDebounce();
+    setDraftQ('');
     const params = new URLSearchParams();
     for (const key of preserve) {
       const value = searchParams.get(key);
       if (value) params.set(key, value);
     }
-    const href = params.toString() ? `${pathname}?${params.toString()}` : pathname;
-    startTransition(() => router.replace(href, { scroll: false }));
-  }, [pathname, preserve, router, searchParams, startTransition]);
+    navigateReplace(params);
+  }, [clearQueryDebounce, navigateReplace, preserve, searchParams]);
 
   const hasActive = useMemo(() => {
     if (state.q.trim()) return true;

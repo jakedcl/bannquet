@@ -29,18 +29,21 @@ export function RouteMotion() {
   const router = useRouter();
   const job = useRef<Job | null>(null);
   const seen = useRef<string | null>(null);
+  const seenPath = useRef<string | null>(null);
 
   useLayoutEffect(() => {
-    const url = here();
-    const changed = seen.current !== null && seen.current !== url;
+    const url = pathname + (search ? `?${search}` : '');
+    const urlChanged = seen.current !== null && seen.current !== url;
+    const pathChanged = seenPath.current !== null && seenPath.current !== pathname;
     seen.current = url;
-    if (changed) clearLoadEntrance();
+    seenPath.current = pathname;
+    if (urlChanged) clearLoadEntrance();
     const pending = job.current;
     if (pending && (pending.target === null || pending.target === url)) {
       pending.finish();
       return;
     }
-    if (!changed || prefersReducedMotion()) return;
+    if (!pathChanged || prefersReducedMotion()) return;
     const main = document.querySelector('main.route-stage');
     const frame = main?.querySelector(':scope > .page-frame');
     const map = main?.querySelector(':scope > .map-bleed');
