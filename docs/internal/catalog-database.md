@@ -10,8 +10,11 @@ The public catalog (search, `/places`, `/peaks`, peak detail, station pages, fre
 | `catalog_entries` | Search/map surfaces with stable ids (`mountain:marcy`, `saltwater_spot:nj-…`), href, tags, `meta` (e.g. slim saltwater wire row), search text. |
 | `catalog_poi` | The 170 curated **Points of Interest** on `/places`. |
 | `catalog_mountain_peaks` | Challenge-list peaks tied to each mountain (bagging + list filters). |
-| `catalog_webcams` | Full webcam config (embed URLs, terms, place/station links). Runtime pages and the weather map read this table — not `webcams.json`. |
-| `catalog_blobs` | Seven imported JSON snapshots for config that does not fit one row per place (see **Blobs vs rows** below). Pages read via `getCatalogBlob()` — not repo files. |
+| `catalog_webcams` | Full webcam config (embed URLs, terms, place/station links). Runtime pages and the weather map read this table — not `webcams.json`. Column `repo_fingerprint` tracks the last merged repo JSON snapshot per camera. |
+| `catalog_peak_pairs` | `list-pairs.json` peak slug → forecast place id (Mountains index pairing). |
+| `catalog_station_feeds` | Per-station feed wiring (coop, road, resort, snow-depth-only, etc.) for live station pages — not just `catalog_entries` search rows. |
+| `catalog_station_locations` | Station map coordinates and hand-maintained “no pin” reasons. |
+| `catalog_blobs` | Seven imported JSON snapshots for config that does not fit one row per place (see **Blobs vs rows** below). Pages read via `getCatalogBlob()` when normalized tables are empty (CI import still seeds both). |
 
 ## One-time import
 
@@ -30,8 +33,10 @@ Preview import (Dec 18, 2026) after full seed: **22,277** `catalog_entries` — 
 
 - **Runtime** (pages, map, search): Postgres only — `catalog_webcams` and `catalog_entries` (`kind = webcam`). No JSON read on requests.
 - **Authoring:** `config/mountain-weather/webcams.json` in git (Jake’s normal workflow). Merging to `main` and a Vercel deploy applies it to the database automatically.
-- **Deploy sync:** `prebuild` runs `npm run catalog:sync-webcams` when `DATABASE_URL` / `DATABASE_URL_UNPOOLED` is set (Vercel preview and production). It **upserts** every camera in the JSON into `catalog_webcams`, matching `catalog_places`, and `catalog_entries`. It **never deletes** rows — cameras that exist only in the database (not in the JSON) are left alone. Cameras listed in the JSON are updated from the file on each deploy so the live site matches what merged.
-- **Why this is not “two sources of truth”:** The database is the only runtime catalog. The file is versioned authoring input (like migration SQL). Deploy is the one-way apply step; there is no silent drift at request time.
+- **Deploy sync:** `prebuild` runs `catalog:sync-webcams` and `catalog:sync-config-rows` when `DATABASE_URL` / `DATABASE_URL_UNPOOLED` is set (Vercel preview and production).
+  - **Webcams:** each camera in the JSON gets a stable SHA-256 `repo_fingerprint`. When the fingerprint matches the database, deploy **skips** that camera (so edits made only in Postgres survive). When the JSON changes in git, the fingerprint changes and that camera is upserted into `catalog_webcams`, `catalog_places`, and `catalog_entries`. Rows with a null fingerprint and an existing DB row get the fingerprint backfilled from the current file **without** overwriting other columns (one-time bootstrap after migration 0040). **Never deletes** — cameras only in the database stay.
+  - **Config rows:** peak pairs, station feeds, and station locations are upserted from repo configs on every deploy (feed wiring is not hand-edited in production today).
+- **Why this is not “two sources of truth”:** The database is the only runtime catalog. Git files are versioned authoring input. Deploy applies file **changes**; request handlers never read JSON.
 - **Offline tools:** `webcamsFromFiles()`, `check:webcam-urls`, and `catalog:import` on empty databases still use the same JSON. Per-PR Neon branches get `catalog:sync-webcams` after migrate in CI.
 
 ## Changing the catalog after go-live
@@ -53,13 +58,12 @@ No redeploy is required for pure catalog text/href changes; cache tags `catalog`
 | Blob key | Overlaps table rows? | Why the blob stays |
 | --- | --- | --- |
 | `mountain_weather_places` | Yes — ~90 forecast places also have `catalog_entries` / `catalog_places` | Full `places.json` shape (zones, bindings keys, copy) for peak-label GeoJSON and loaders that still expect the file layout |
-| `station_directory` | Yes — ~367 `weather_station` entries | Blob holds **feed wiring** (coop ids, road stations, snow-depth-only flags); entries are search/map surfaces only |
-| `station_locations` | Partial — same station ids | Blob is the merged location map JSON; entries carry href/search, not raw lon/lat feed metadata |
+| `station_directory` | Yes — ~367 `weather_station` entries | **Runtime:** `catalog_station_feeds` when populated (deploy sync). Blob kept for import parity and empty-db fallback. |
+| `station_locations` / `station_location_none` | Partial — same station ids | **Runtime:** `catalog_station_locations` when populated. Blobs kept for import parity and fallback. |
 | `challenge_lists` / `challenge_groups` | Yes — peaks in `catalog_mountain_peaks` and `peak` entries | List definitions (slugs, groupings) for challenge UI beyond flat entry rows |
-| `peak_place_pairs` | Links `mountain:*` and `peak:*` entries | Small pairing index; not stored as normalized columns |
-| `station_location_none` | No | Hand-maintained “no location” reasons |
+| `peak_place_pairs` | Yes — paired peaks/places | **Runtime:** `catalog_peak_pairs` when populated. Blob kept for import parity and fallback. |
 
-Webcams are **not** in blobs; they use `catalog_webcams` only. Folding blobs into rows would be a large refactor with little gain until each consumer is rewired.
+Webcams are **not** in blobs; they use `catalog_webcams` only. Remaining blobs are rich JSON shapes or list metadata not yet modeled as one row per entity.
 
 ## Runtime file reads (inventory)
 

@@ -65,6 +65,7 @@ jobs:
           npm run db:status
           npm run db:migrate -- --yes
           npm run catalog:sync-webcams
+          npm run catalog:sync-config-rows
 
       - name: Summary
         run: |

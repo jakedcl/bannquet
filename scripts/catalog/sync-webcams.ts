@@ -2,13 +2,15 @@
  * Upsert webcams from `config/mountain-weather/webcams.json` into catalog_webcams,
  * catalog_places, and catalog_entries. Never deletes rows — cameras only in the DB stay.
  *
+ * Skips rows whose repo JSON fingerprint is unchanged so direct database edits survive deploy.
  * Runs automatically before `npm run build` when DATABASE_URL is set (Vercel preview/production).
  */
 import 'dotenv/config';
-import { notInArray, sql } from 'drizzle-orm';
+import { eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { catalogEntries, catalogPlaces, catalogWebcams } from '@/db/schema';
 import { getDb, closeDb, isDatabaseConfigured } from '@/db';
 import { webcamRowFromDef } from '@/lib/catalog/load-webcams';
+import { webcamRepoFingerprint } from '@/lib/catalog/webcam-repo-fingerprint';
 import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 import { webcamPagePath } from '@/lib/mountain-weather/webcam-links';
 import { mapOpenHref } from '@/lib/maps/map-hub-search';
@@ -22,11 +24,38 @@ async function main() {
   const db = getDb();
   const cams = webcamsFromFiles();
   const now = new Date();
-  let webcamRows = 0;
+  const jsonIds = cams.map((c) => c.id);
+
+  const existingRows =
+    jsonIds.length > 0
+      ? await db
+          .select({ id: catalogWebcams.id, repoFingerprint: catalogWebcams.repoFingerprint })
+          .from(catalogWebcams)
+          .where(inArray(catalogWebcams.id, jsonIds))
+      : [];
+  const fpById = new Map(existingRows.map((row) => [row.id, row.repoFingerprint]));
+
+  let webcamUpserts = 0;
+  let fingerprintOnly = 0;
+  let skipped = 0;
   let placeRows = 0;
   let entryRows = 0;
 
   for (const cam of cams) {
+    const fingerprint = webcamRepoFingerprint(cam);
+    const prev = fpById.get(cam.id);
+
+    if (prev === fingerprint) {
+      skipped += 1;
+      continue;
+    }
+
+    if (fpById.has(cam.id) && prev === null) {
+      await db.update(catalogWebcams).set({ repoFingerprint: fingerprint }).where(eq(catalogWebcams.id, cam.id));
+      fingerprintOnly += 1;
+      continue;
+    }
+
     const row = webcamRowFromDef(cam, now);
     await db
       .insert(catalogWebcams)
@@ -57,10 +86,11 @@ async function main() {
           dynamic: row.dynamic,
           catalogOnly: row.catalogOnly,
           onDemand: row.onDemand,
+          repoFingerprint: fingerprint,
           updatedAt: now,
         },
       });
-    webcamRows += 1;
+    webcamUpserts += 1;
 
     const placeId = `webcam:${cam.id}`;
     const lat = cam.lat;
@@ -131,7 +161,6 @@ async function main() {
     entryRows += 1;
   }
 
-  const jsonIds = cams.map((c) => c.id);
   const dbOnlyRow =
     jsonIds.length > 0
       ? await db
@@ -142,7 +171,7 @@ async function main() {
   const dbOnly = dbOnlyRow[0]?.n ?? 0;
 
   console.log(
-    `catalog:sync-webcams upserted ${webcamRows} from JSON; ${dbOnly} camera row(s) in DB only (left unchanged)`,
+    `catalog:sync-webcams upserted ${webcamUpserts} (${placeRows} places, ${entryRows} entries), fingerprint-only ${fingerprintOnly}, skipped unchanged ${skipped}; ${dbOnly} camera row(s) in DB only (left unchanged)`,
   );
   await closeDb();
 }

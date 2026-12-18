@@ -1,4 +1,5 @@
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
+import { webcamRepoFingerprint } from '@/lib/catalog/webcam-repo-fingerprint';
 
 export function webcamRowFromDef(cam: WebcamDef, updatedAt = new Date()) {
   return {
@@ -26,6 +27,7 @@ export function webcamRowFromDef(cam: WebcamDef, updatedAt = new Date()) {
     dynamic: cam.dynamic,
     catalogOnly: cam.catalogOnly === true,
     onDemand: cam.onDemand === true,
+    repoFingerprint: webcamRepoFingerprint(cam),
     updatedAt,
   };
 }

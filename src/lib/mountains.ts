@@ -1,5 +1,7 @@
 import { getCatalogBlob } from '@/lib/catalog/blobs';
 import { CATALOG_BLOB_KEYS } from '@/lib/catalog/blob-keys';
+import { catalogPeakPairs } from '@/db/schema';
+import { getDb } from '@/db';
 import type { Challenge } from '@/lib/challenges/validate';
 import { loadChallenges } from '@/lib/challenges';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
@@ -12,11 +14,23 @@ type PairsFile = { pairs: Array<{ peak: string; place: string }> };
 
 const LIST_STATE: Record<string, MountainStateCode> = { adk46: 'ny', cat3500: 'ny', nh48: 'nh', vt4000: 'vt', me4000: 'me' };
 
+async function peakPlacePairMap(): Promise<Map<string, string>> {
+  try {
+    const rows = await getDb().select().from(catalogPeakPairs);
+    if (rows.length > 0) {
+      return new Map(rows.map((row) => [row.peakSlug, row.placeId]));
+    }
+  } catch {
+    // Tests without DATABASE_URL fall through to blob.
+  }
+  const pairsFile = await getCatalogBlob<PairsFile>(CATALOG_BLOB_KEYS.peakPlacePairs);
+  return new Map(pairsFile.pairs.map((p) => [p.peak, p.place]));
+}
+
 export async function buildMountains(challenges?: Challenge[]): Promise<Mountain[]> {
   const lists = challenges ?? (await loadChallenges());
   const places = await allMountainPlaces();
-  const pairsFile = await getCatalogBlob<PairsFile>(CATALOG_BLOB_KEYS.peakPlacePairs);
-  const pairs = new Map(pairsFile.pairs.map((p) => [p.peak, p.place]));
+  const pairs = await peakPlacePairMap();
   const byPlace = new Map<string, Mountain>();
   const mountains: Mountain[] = [];
 
@@ -76,6 +90,6 @@ export async function buildMountains(challenges?: Challenge[]): Promise<Mountain
 export { buildMountainsFromFiles };
 
 export async function pairedPlaceId(peakSlug: string): Promise<string | null> {
-  const pairsFile = await getCatalogBlob<PairsFile>(CATALOG_BLOB_KEYS.peakPlacePairs);
-  return pairsFile.pairs.find((pair) => pair.peak === peakSlug)?.place ?? null;
+  const pairs = await peakPlacePairMap();
+  return pairs.get(peakSlug) ?? null;
 }

@@ -1,6 +1,10 @@
 import { cache } from 'react';
+import { asc } from 'drizzle-orm';
 import { getCatalogBlob } from '@/lib/catalog/blobs';
 import { CATALOG_BLOB_KEYS } from '@/lib/catalog/blob-keys';
+import { stationFeedRowToEntry } from '@/lib/catalog/station-feed-rows';
+import { catalogStationFeeds } from '@/db/schema';
+import { getDb } from '@/db';
 import type { StationSource, StationTag } from '@/lib/mountain-weather/stations';
 
 /** Every station that has a page: one entry, one unique id. */
@@ -21,6 +25,17 @@ export type StationEntry = {
 };
 
 export const stationDirectory = cache(async (): Promise<StationEntry[]> => {
+  try {
+    const rows = await getDb()
+      .select()
+      .from(catalogStationFeeds)
+      .orderBy(asc(catalogStationFeeds.id));
+    if (rows.length > 0) {
+      return rows.map((row) => stationFeedRowToEntry(row));
+    }
+  } catch {
+    // Tests without DATABASE_URL fall through to blob.
+  }
   return getCatalogBlob<StationEntry[]>(CATALOG_BLOB_KEYS.stationDirectory);
 });
 

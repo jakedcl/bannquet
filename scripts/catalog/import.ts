@@ -7,7 +7,22 @@ process.env.CATALOG_IMPORT = '1';
  */
 import 'dotenv/config';
 import { sql } from 'drizzle-orm';
-import { catalogBlobs, catalogEntries, catalogMountainPeaks, catalogPlaces, catalogPoi, catalogWebcams } from '@/db/schema';
+import {
+  catalogBlobs,
+  catalogEntries,
+  catalogMountainPeaks,
+  catalogPeakPairs,
+  catalogPlaces,
+  catalogPoi,
+  catalogStationFeeds,
+  catalogStationLocations,
+  catalogWebcams,
+} from '@/db/schema';
+import {
+  buildPeakPairRows,
+  buildStationFeedRows,
+  buildStationLocationRows,
+} from '@/lib/catalog/normalized-catalog-seed';
 import { webcamRowFromDef } from '@/lib/catalog/load-webcams';
 import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 import { buildCatalogBlobSeeds } from '@/lib/catalog/import/file-blobs';
@@ -87,6 +102,9 @@ async function main() {
     await db.delete(catalogMountainPeaks);
     await db.delete(catalogPoi);
     await db.delete(catalogWebcams);
+    await db.delete(catalogStationLocations);
+    await db.delete(catalogStationFeeds);
+    await db.delete(catalogPeakPairs);
     await db.delete(catalogEntries);
     await db.delete(catalogPlaces);
     await db.delete(catalogBlobs);
@@ -129,6 +147,19 @@ async function main() {
   const webcamRows = webcamsFromFiles().map((cam) => webcamRowFromDef(cam, now));
   if (webcamRows.length > 0) {
     await chunkInsert('webcams', webcamRows, (slice) => db.insert(catalogWebcams).values(slice));
+  }
+
+  const pairRows = buildPeakPairRows();
+  if (pairRows.length > 0) {
+    await chunkInsert('peakPairs', pairRows, (slice) => db.insert(catalogPeakPairs).values(slice));
+  }
+  const feedRows = buildStationFeedRows(now);
+  if (feedRows.length > 0) {
+    await chunkInsert('stationFeeds', feedRows, (slice) => db.insert(catalogStationFeeds).values(slice));
+  }
+  const locRows = buildStationLocationRows();
+  if (locRows.length > 0) {
+    await chunkInsert('stationLocations', locRows, (slice) => db.insert(catalogStationLocations).values(slice));
   }
 
   if (blobSeeds.length > 0) {
