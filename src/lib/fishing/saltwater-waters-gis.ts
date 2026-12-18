@@ -13,7 +13,8 @@ import { MA_LICENSE_URL } from '@/lib/backcountry/sources'
 import { locationFromGeometry } from '@/lib/fishing/fishing-waters-geometry'
 import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog'
 import { coopsStationHref } from '@/lib/fishing/coops-tide-catalog'
-import { prefetchNhdSalinity } from '@/lib/fishing/nhd-water-salinity'
+import { nhdSalinityCacheKey, prefetchNhdSalinity } from '@/lib/fishing/nhd-water-salinity'
+import { seedSaltwaterNhdMemory } from '@/lib/fishing/saltwater-nhd-prefetch'
 import { accessSpotNeedsNhd, saltwaterGisFeatureIncluded } from '@/lib/fishing/saltwater-spot-classify'
 
 export type SaltwaterGisFeature = GeoJSON.Feature<GeoJSON.Geometry, FishingGisProperties>
@@ -65,6 +66,7 @@ async function loadSourceFeatures(id: FishingGisSourceId): Promise<SaltwaterGisF
   const zoom = SOURCE_ZOOM[id] ?? 12
   const result = await def.loader({ bbox, zoom })
   const memory = new Map<string, import('@/lib/fishing/nhd-water-salinity').NhdSalinityResult>()
+  seedSaltwaterNhdMemory(memory)
   const nhdPoints: { lat: number; lon: number }[] = []
 
   for (const feature of result.features) {
@@ -73,7 +75,8 @@ async function loadSourceFeatures(id: FishingGisSourceId): Promise<SaltwaterGisF
     const point = locationFromGeometry(feature.geometry)
     if (!point) continue
     if (accessSpotNeedsNhd(props.kind, props)) {
-      nhdPoints.push(point)
+      const key = nhdSalinityCacheKey(point.lat, point.lon)
+      if (!memory.has(key)) nhdPoints.push(point)
     }
   }
 

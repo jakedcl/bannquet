@@ -3,9 +3,6 @@ import { outsideFetch } from '@/lib/outside-fetch';
 
 const NHD_QUERY_URL = 'https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer';
 
-/** Layers: small-scale waterbody (10) and flowline (6) — enough for inland lake vs coast. */
-const NHD_LAYERS = [10, 6] as const;
-
 export type NhdSalinityHit = {
   layerId: number;
   ftype: string;
@@ -202,8 +199,11 @@ export async function prefetchNhdSalinity(
       const lat = Number(latRaw);
       const lon = Number(lonRaw);
       if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-      const result = await fetchNhdSalinity(lat, lon);
-      memory.set(key, result);
+      try {
+        await nhdSalinityNearPoint(lat, lon, memory);
+      } catch {
+        memory.set(key, await fetchNhdSalinity(lat, lon));
+      }
     }
   }
   await Promise.all(Array.from({ length: workers }, () => worker()));
