@@ -1,3 +1,4 @@
+import { DirectWebcamStill, OnDemandWebcamPlayer } from '@/components/weather/ExternalWebcamMedia';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
 import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
@@ -52,13 +53,15 @@ function StillBlock({ webcam, media }: { webcam: WebcamDef; media: SourceResult<
 }
 
 /** Embeds a webcam when presentation is not link-only; otherwise null. */
-export function WebcamEmbedContent({ webcam, media }: { webcam: WebcamDef; media: WebcamEmbedMedia }) {
+export function WebcamEmbedContent({ webcam, media, selected = false }: { webcam: WebcamDef; media: WebcamEmbedMedia; selected?: boolean }) {
   if (webcam.presentation === 'embed-iframe' && webcam.embedUrl) {
+    if (webcam.onDemand && !selected) return <OnDemandWebcamPlayer name={webcam.name} url={webcam.embedUrl} />;
     return (
       <iframe
         title={webcam.name}
         src={webcam.embedUrl}
         className="aspect-video w-full well bg-black"
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
         allowFullScreen
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
@@ -68,8 +71,9 @@ export function WebcamEmbedContent({ webcam, media }: { webcam: WebcamDef; media
   if (webcam.presentation === 'embed-mp4' && media) {
     return <TimelapseBlock media={media as SourceResult<AscrWhitefaceTimelapse>} />;
   }
-  if (webcam.presentation === 'embed-image' && media) {
-    return <StillBlock webcam={webcam} media={media as SourceResult<NysmCamStill>} />;
+  if (webcam.presentation === 'embed-image') {
+    if (media) return <StillBlock webcam={webcam} media={media as SourceResult<NysmCamStill>} />;
+    if (webcam.stillUrl) return <DirectWebcamStill name={webcam.name} url={webcam.stillUrl} />;
   }
   return null;
 }

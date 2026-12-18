@@ -22,12 +22,12 @@ function optionLabel(card: OfficialMapCard, key: string, resolved: ResolvedMapVa
 export function OfficialMapDropdownCard({
   card,
   wholeUsTag,
-  showSourceLabel,
+  emphasizeSource,
 }: {
   card: OfficialMapCard;
   wholeUsTag?: boolean;
-  /** Snow section on /weather/radar: operator above the title. */
-  showSourceLabel?: boolean;
+  /** Snow section: make issuing office obvious at a glance. */
+  emphasizeSource?: boolean;
 }) {
   const [variant, setVariant] = useState(card.selectedVariant);
   const [resolved, setResolved] = useState<ResolvedMapVariant>(card.resolved);
@@ -52,8 +52,8 @@ export function OfficialMapDropdownCard({
   return (
     <figure className="space-y-2 rounded-sm border border-hairline bg-white/60 p-3">
       <figcaption className="space-y-2">
-        {showSourceLabel ? (
-          <p className="text-xs font-bold uppercase tracking-wide text-ink-2">{card.product.operator}</p>
+        {emphasizeSource ? (
+          <p className="text-xs font-bold uppercase tracking-wide text-ink-2">{resolved.operator}</p>
         ) : null}
         <p className="text-sm font-bold leading-snug">
           {card.product.title}

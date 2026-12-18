@@ -29,6 +29,10 @@ export type WebcamDef = {
   placeIds: string[];
   excludePlaceIds: string[];
   dynamic: boolean;
+  /** Standalone directory camera outside the curated place/station catalog. */
+  catalogOnly?: boolean;
+  /** Initialize the operator player only after a viewer requests it. */
+  onDemand?: boolean;
   stationIds: string[];
 };
 
