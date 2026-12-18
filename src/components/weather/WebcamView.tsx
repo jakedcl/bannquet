@@ -50,7 +50,12 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
 
       {embedded ? (
         <Card title="Live view">
-          <WebcamEmbedContent webcam={webcam} media={media} availability={availability} />
+          <WebcamEmbedContent
+            webcam={webcam}
+            media={media}
+            availability={availability}
+            availabilityDetail={availabilityRecord}
+          />
           <p className="mt-3 text-sm">
             <a href={webcam.viewUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
               Full camera page on {webcam.operator}&apos;s site ›

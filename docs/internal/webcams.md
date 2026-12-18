@@ -9,7 +9,7 @@ Bannquet treats each webcam as its own object in `config/mountain-weather/webcam
 | `whiteface-summit-timelapse` | UAlbany ASRC | Embed today's MP4 timelapse | `readers/asrc-whiteface-timelapse.ts` |
 | `nysm-*-cam` (WFMB, NEWC, LKPL, TUPP, plus tracked Mesonet sites and Adirondack Park cams) | NYS Mesonet | Embed latest site still (~5 min) | `readers/nys-mesonet-cam.ts` → `api.nysmesonet.org/cam/` (`nysm` or `alpine` list path) |
 | `mwo-*` (10 cameras) | Mount Washington Observatory | Embed YouTube or IPCamLive where the Observatory page does | Verified embed URLs from each `/weather-cams/…` page |
-| `ne511-*` (16 mountain-pass DOT cameras) | VTrans, NHDOT, MaineDOT (511) | Link only | New England 511 map; no stable per-camera snapshot URL |
+| `ne511-*` (16 mountain-pass DOT cameras) | VTrans, NHDOT, MaineDOT (511) | Embed latest DOT still (~5 min) | `readers/compass-ne-cctv.ts` → NEC Compass `cctvSnapshotData` (base64 JPEG); served via `/api/weather/compass-cctv/snapshot` |
 | `sugarbush-*` (15 cameras) | Sugarbush Resort | Embed YouTube or CamStreamer like the resort webcams page | One Bannquet page per camera on `/mountain/webcams`; Parks View omitted (private YouTube) |
 
 ## Still blocked (technical only)
@@ -44,7 +44,8 @@ Run `npm run report:place-webcams` for explicit / dynamic / final per place. Run
 
 - Config: `config/mountain-weather/webcams.json`
 - Library: `src/lib/mountain-weather/webcams.ts`, `src/lib/mountain-weather/place-webcams.ts`
-- Readers: `readers/asrc-whiteface-timelapse.ts`, `readers/nys-mesonet-cam.ts`
+- Readers: `readers/asrc-whiteface-timelapse.ts`, `readers/nys-mesonet-cam.ts`, `readers/compass-ne-cctv.ts`
+- Card previews: `src/lib/mountain-weather/webcam-preview.ts` (Mesonet/Compass ingest URLs, validated YouTube thumbs, no placeholder hqdefault tiles)
 - Pages: `/weather/webcams`, `/weather/webcams/<id>`
 - Live tab: `PlaceWebcamsSection` in `src/components/mountain-weather/PlaceWebcamsSection.tsx`
 - Embeds: `WebcamEmbedContent` in `src/components/weather/WebcamEmbedContent.tsx`

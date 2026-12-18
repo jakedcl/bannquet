@@ -3,10 +3,12 @@ import test from 'node:test';
 import {
   iframeBlockedByFrameAncestors,
   partitionCamerasForList,
+  webcamUsesStillInsteadOfIframe,
   youtubeAvailabilityFromPlayability,
   youtubePlayabilityFromHtml,
   youtubeVideoIdFromUrl,
 } from '@/lib/mountain-weather/webcam-availability';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
 
 test('youtubeVideoIdFromUrl parses embed and watch URLs', () => {
   assert.equal(youtubeVideoIdFromUrl('https://www.youtube.com/embed/Al8DjPO4gbU'), 'Al8DjPO4gbU');
@@ -44,6 +46,30 @@ test('iframeBlockedByFrameAncestors detects ipcamlive MWO-only policy', () => {
   assert.equal(iframeBlockedByFrameAncestors(csp, 'bannquet.com'), true);
   assert.equal(iframeBlockedByFrameAncestors(csp, 'mountwashington.org'), false);
   assert.equal(iframeBlockedByFrameAncestors(null), false);
+});
+
+test('webcamUsesStillInsteadOfIframe when availability notes still-fallback', () => {
+  const webcam = {
+    presentation: 'embed-iframe',
+    stillUrl: 'https://example.com/snap.jpg',
+    embedUrl: 'https://g1.ipcamlive.com/player/player.php?alias=x',
+  } as WebcamDef;
+  assert.equal(
+    webcamUsesStillInsteadOfIframe(webcam, {
+      state: 'up',
+      reason: 'iframe-frame-ancestors;still-fallback',
+      checkedAt: new Date().toISOString(),
+    }),
+    true,
+  );
+  assert.equal(
+    webcamUsesStillInsteadOfIframe(webcam, {
+      state: 'down',
+      reason: 'frame-ancestors',
+      checkedAt: new Date().toISOString(),
+    }),
+    false,
+  );
 });
 
 test('partitionCamerasForList keeps unknown in primary and sorts up first', () => {

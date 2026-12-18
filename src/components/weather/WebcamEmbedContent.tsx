@@ -5,8 +5,11 @@ import type { AscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc
 import type { NysmCamStill } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { WebcamEmbedMedia } from '@/lib/mountain-weather/read-place-live';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
+import { WebcamRefreshingStill } from '@/components/weather/WebcamRefreshingStill';
 import { WebcamUnavailableNotice } from '@/components/weather/WebcamUnavailableNotice';
-import type { WebcamAvailabilityState } from '@/lib/mountain-weather/webcam-availability';
+import { parseCompassCctvRef, type CompassCctvStill } from '@/lib/mountain-weather/readers/compass-ne-cctv';
+import type { WebcamAvailability, WebcamAvailabilityState } from '@/lib/mountain-weather/webcam-availability';
+import { webcamUsesStillInsteadOfIframe } from '@/lib/mountain-weather/webcam-availability';
 import type { WebcamDef } from '@/lib/mountain-weather/webcams';
 
 function TimelapseBlock({ media }: { media: SourceResult<AscrWhitefaceTimelapse> }) {
@@ -27,6 +30,31 @@ function TimelapseBlock({ media }: { media: SourceResult<AscrWhitefaceTimelapse>
         status={media.status}
         expectedEveryHours={def.expectedEveryHours}
         href={media.sourceUrl}
+      />
+    </>
+  );
+}
+
+function CompassStillBlock({ webcam, media }: { webcam: WebcamDef; media: SourceResult<CompassCctvStill> }) {
+  if (media.status === 'error' || !media.data) {
+    return <SourceErrorNote label={webcam.name} href={media.sourceUrl ?? webcam.viewUrl} />;
+  }
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- Compass CCTV JPEG via Bannquet proxy */}
+      <img
+        src={media.data.imageUrl}
+        alt={webcam.name}
+        className="max-h-72 w-full well object-contain bg-black md:max-h-96"
+      />
+      <SourceReceipt
+        org={webcam.operator}
+        product={webcam.name}
+        at={media.issuedAt}
+        verb="updated"
+        status={media.status}
+        expectedEveryHours={1}
+        href={webcam.viewUrl}
       />
     </>
   );
@@ -58,12 +86,31 @@ export function WebcamEmbedContent({
   webcam,
   media,
   availability = 'up',
+  availabilityDetail = null,
 }: {
   webcam: WebcamDef;
   media: WebcamEmbedMedia;
   availability?: WebcamAvailabilityState;
+  availabilityDetail?: WebcamAvailability | null;
 }) {
-  if (availability === 'down') {
+  const detail: WebcamAvailability =
+    availabilityDetail ?? { state: availability, reason: null, checkedAt: new Date().toISOString() };
+
+  if (webcamUsesStillInsteadOfIframe(webcam, detail) && webcam.stillUrl) {
+    return (
+      <>
+        <WebcamRefreshingStill src={webcam.stillUrl} alt={webcam.name} />
+        <p className="mt-2 text-caption text-ink-2">
+          Live player cannot be embedded here; showing the operator&apos;s latest still image instead.{' '}
+          <a href={webcam.viewUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
+            Open on {webcam.operator} ›
+          </a>
+        </p>
+      </>
+    );
+  }
+
+  if (detail.state === 'down') {
     return <WebcamUnavailableNotice operator={webcam.operator} operatorUrl={webcam.viewUrl} />;
   }
   if (webcam.presentation === 'embed-iframe' && webcam.embedUrl) {
@@ -82,6 +129,9 @@ export function WebcamEmbedContent({
     return <TimelapseBlock media={media as SourceResult<AscrWhitefaceTimelapse>} />;
   }
   if (webcam.presentation === 'embed-image' && media) {
+    if (parseCompassCctvRef(webcam.sourceId)) {
+      return <CompassStillBlock webcam={webcam} media={media as SourceResult<CompassCctvStill>} />;
+    }
     return <StillBlock webcam={webcam} media={media as SourceResult<NysmCamStill>} />;
   }
   return null;
