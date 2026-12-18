@@ -38,6 +38,7 @@ const buildWeatherPopup: BuildMapPopupModel = (hit, lngLat) => {
       stationKind: props.stationKind || null,
       liveDetail: props.liveDetail || null,
       source: props.source || null,
+      objectId: props.id ?? null,
       lat,
       lng,
     });

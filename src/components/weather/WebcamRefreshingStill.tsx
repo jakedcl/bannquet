@@ -1,0 +1,30 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+/** Operator still that refreshes on an interval (IPCamLive snapshots, YouTube poster stills). */
+export function WebcamRefreshingStill({
+  src,
+  alt,
+  refreshSeconds = 60,
+  className = 'max-h-72 w-full well object-contain bg-black md:max-h-96',
+}: {
+  src: string;
+  alt: string;
+  refreshSeconds?: number;
+  className?: string;
+}) {
+  const [cacheKey, setCacheKey] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setCacheKey(Date.now()), refreshSeconds * 1000);
+    return () => window.clearInterval(id);
+  }, [refreshSeconds]);
+
+  const url = src.includes('?') ? `${src}&t=${cacheKey}` : `${src}?t=${cacheKey}`;
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- operator-hosted still, not Blob/NWS
+    <img src={url} alt={alt} className={className} loading="lazy" decoding="async" />
+  );
+}

@@ -153,6 +153,11 @@ export function readNysmCam(stid: string, network: NysmCamNetwork = 'nysm'): Pro
   return readCached(network, stid.toUpperCase());
 }
 
+/** Uncached read for availability probes (avoids Next incremental cache outside a request). */
+export function readNysmCamUncached(stid: string, network: NysmCamNetwork = 'nysm'): Promise<SourceResult<NysmCamStill>> {
+  return load(network, stid.toUpperCase());
+}
+
 /** Resolve network + station id from a webcam `sourceId`. */
 export function nysmCamFromSourceId(sourceId: string | null): { network: NysmCamNetwork; stid: string } | null {
   return parseNysmCamRef(sourceId);

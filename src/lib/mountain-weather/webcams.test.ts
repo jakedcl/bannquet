@@ -9,10 +9,16 @@ import {
 import {
   webcamOperatorUrls,
   webcamPagePath,
+  webcamIdFromPagePath,
   webcamMayHaveStillImage,
   webcamStillImageUrl,
 } from '@/lib/mountain-weather/webcams';
 import { findWebcamInFiles, webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
+
+test('webcamIdFromPagePath reverses webcamPagePath', () => {
+  assert.equal(webcamIdFromPagePath('/weather/webcams/mwo-wildcat'), 'mwo-wildcat');
+  assert.equal(webcamIdFromPagePath('/weather/stations'), null);
+});
 
 test('every webcam has a unique id and a valid page path', () => {
   const ids = webcamsFromFiles().map((w) => w.id);
@@ -65,12 +71,25 @@ test('NYS Mesonet mountain site cameras embed latest stills', async () => {
   assert.ok((await webcamsForPlace('whiteface-mountain')).some((w) => w.id === 'nysm-wfmb-cam'));
 });
 
-test('Sugarbush stake cameras are manual link-only webcams, not stations', async () => {
-  const summit = await findWebcam('sugarbush-summit-stake');
-  const mid = await findWebcam('sugarbush-mid-stake');
+test('Sugarbush cameras match repo JSON (embed or link) and are not faux stations', async () => {
+  const sugarbush = webcamsFromFiles().filter((w) => w.id.startsWith('sugarbush-'));
+  assert.ok(sugarbush.length >= 2);
+  assert.equal(sugarbush.some((w) => w.embedUrl?.includes('g62DJU12NLs')), false);
+  for (const webcam of sugarbush) {
+    assert.match(webcam.viewUrl, /sugarbush\.com\/mountain\/webcams/i);
+    if (webcam.presentation === 'embed-iframe') {
+      assert.ok(webcam.embedUrl);
+    }
+    if (webcam.presentation === 'link') {
+      assert.equal(webcam.embedUrl, null);
+    }
+  }
+  const summit = webcamsFromFiles().find((w) => w.id === 'sugarbush-summit-stake');
+  const mid = webcamsFromFiles().find((w) => w.id === 'sugarbush-mid-stake');
   assert.equal(summit?.kind, 'manual');
-  assert.equal(mid?.presentation, 'link');
+  assert.equal(mid?.kind, 'manual');
   assert.equal((await webcamsForStation('SB-SUMMIT-STAKE')).length, 0);
+  assert.ok((await webcamsForPlace('mount-ellen')).some((w) => w.id.startsWith('sugarbush-')));
 });
 test('still thumbnails come from Mesonet readers or a verified config stillUrl', () => {
   const stills = webcamsFromFiles().filter(webcamMayHaveStillImage).map((w) => w.id).sort();

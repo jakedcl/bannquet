@@ -4,26 +4,23 @@ import { Tag } from '@/components/hub/Button';
 import { WebcamEmbedContent } from '@/components/weather/WebcamEmbedContent';
 import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { nysmCamFromSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
-import { readAscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
+import { loadWebcamEmbedMedia, webcamNeedsIngestMedia } from '@/lib/mountain-weather/webcam-embed-load';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { findStation } from '@/lib/mountain-weather/station-directory';
 import type { WebcamDef } from '@/lib/mountain-weather/webcams';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
+import { loadWebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
 
 async function loadMedia(webcam: WebcamDef) {
-  if (webcam.sourceId === 'uasrc-whiteface-timelapse' && webcam.presentation === 'embed-mp4') {
-    return readAscrWhitefaceTimelapse();
-  }
-  const cam = nysmCamFromSourceId(webcam.sourceId);
-  if (cam && webcam.presentation === 'embed-image') return readNysmCam(cam.stid, cam.network);
-  return null;
+  if (!webcamNeedsIngestMedia(webcam)) return null;
+  return loadWebcamEmbedMedia(webcam);
 }
 
 export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
-  const media = await loadMedia(webcam);
+  const [media, availabilityRecord] = await Promise.all([loadMedia(webcam), loadWebcamAvailability(webcam.id)]);
+  const availability = availabilityRecord?.state ?? 'unknown';
   const embedded = webcam.presentation !== 'link';
   const position = await webcamPosition(webcam);
   const placeRows = (
@@ -66,8 +63,22 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
       </Card>
 
       {embedded ? (
-        <Card title={webcam.presentation === 'embed-image' && !media ? 'Source image' : 'Camera view'}>
-          <WebcamEmbedContent webcam={webcam} media={media} selected />
+        <Card
+          title={
+            webcam.presentation === 'embed-image' && !media
+              ? 'Source image'
+              : availability === 'down'
+                ? 'Camera view'
+                : 'Live view'
+          }
+        >
+          <WebcamEmbedContent
+            webcam={webcam}
+            media={media}
+            selected
+            availability={availability}
+            availabilityDetail={availabilityRecord}
+          />
           <p className="mt-3 text-sm">
             <a href={webcam.viewUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
               Full camera page on {webcam.operator}&apos;s site ›
