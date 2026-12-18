@@ -1,4 +1,3 @@
-import 'server-only';
 import { allPeaks, loadChallenges, type ChallengePeak } from '@/lib/challenges';
 import { pairedPlaceId } from '@/lib/mountains';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
