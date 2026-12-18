@@ -56,6 +56,29 @@ function outlookLinksForGroup(links: OutlookLink[] | undefined, groupKey: string
   return links.filter((link) => outlookOrgToSourceKey(link.org) === groupKey);
 }
 
+function insertSourcePlaceholder(groups: SourceMapGroup[], key: string): SourceMapGroup[] {
+  if (groups.some((s) => s.key === key)) return groups;
+  const heading = SOURCE_GROUP_HEADINGS[key] ?? key;
+  const placeholder: SourceMapGroup = { key, heading, cards: [] };
+  const order = SOURCE_GROUP_DISPLAY_ORDER.indexOf(key);
+  if (order < 0) return [...groups, placeholder];
+  const next = [...groups];
+  const at = next.findIndex((s) => SOURCE_GROUP_DISPLAY_ORDER.indexOf(s.key) > order);
+  next.splice(at < 0 ? next.length : at, 0, placeholder);
+  return next;
+}
+
+function sourceKeysForOutlookLinks(links: OutlookLink[] | undefined): string[] {
+  if (!links?.length) return [];
+  const keys = new Set<string>();
+  for (const link of links) {
+    const key = outlookOrgToSourceKey(link.org);
+    // SPC outlook links + images render in MapsSection, not this panel.
+    if (key && key !== 'spc') keys.add(key);
+  }
+  return [...keys];
+}
+
 export function OfficialMapsPanel({
   bundle,
   failedNote,
@@ -75,28 +98,16 @@ export function OfficialMapsPanel({
   /** Extra UI merged into a source section (e.g. NWS active alerts under National Weather Service). */
   sourceExtras?: Partial<Record<string, ReactNode>>;
 }) {
-  if (!bundleHasOfficialCards(bundle)) {
-    return (
-      <p className="text-sm text-ink-2">
-        No official map graphics resolved right now. Sources may be between issuances or temporarily unavailable.
-      </p>
-    );
-  }
-
+  const noOfficialCards = !bundleHasOfficialCards(bundle);
   const grouped = groupOfficialMapsBundle(bundle, { omitSourceKeys });
 
-  const sourcesWithExtras: SourceMapGroup[] = [...grouped.sources];
-  for (const key of Object.keys(sourceExtras ?? {})) {
-    if (sourcesWithExtras.some((s) => s.key === key)) continue;
-    const heading = SOURCE_GROUP_HEADINGS[key] ?? key;
-    const order = SOURCE_GROUP_DISPLAY_ORDER.indexOf(key);
-    const placeholder: SourceMapGroup = { key, heading, cards: [] };
-    if (order < 0) {
-      sourcesWithExtras.push(placeholder);
-    } else {
-      const at = sourcesWithExtras.findIndex((s) => SOURCE_GROUP_DISPLAY_ORDER.indexOf(s.key) > order);
-      sourcesWithExtras.splice(at < 0 ? sourcesWithExtras.length : at, 0, placeholder);
-    }
+  const keysToEnsure = new Set<string>([
+    ...Object.keys(sourceExtras ?? {}),
+    ...sourceKeysForOutlookLinks(outlookLinks),
+  ]);
+  let sourcesWithExtras: SourceMapGroup[] = [...grouped.sources];
+  for (const key of keysToEnsure) {
+    sourcesWithExtras = insertSourcePlaceholder(sourcesWithExtras, key);
   }
 
   const sourceSections = sourcesWithExtras.map((group) => {
@@ -130,6 +141,12 @@ export function OfficialMapsPanel({
 
   return (
     <section className="space-y-4">
+      {noOfficialCards ? (
+        <p className="text-sm text-ink-2">
+          No official map graphics resolved right now. Sources may be between issuances or temporarily unavailable.
+        </p>
+      ) : null}
+
       {grouped.snow.length ? (
         <SourceSectionBlock
           heading={SNOW_MAPS_SECTION_HEADING}
