@@ -8,13 +8,21 @@ import { isRegionCode } from '@/lib/regions';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
-import { MOUNTAINS_INDEX_HREF, MOUNTAINS_INDEX_LABEL, PEAK_FINDER_LINK, WEATHER_RADAR_LABEL } from '@/lib/sections';
+import {
+  MOUNTAINS_INDEX_HREF,
+  MOUNTAINS_INDEX_LABEL,
+  PEAK_FINDER_LINK,
+  POI_INDEX_HREF,
+  POI_INDEX_LABEL,
+  WEATHER_RADAR_LABEL,
+} from '@/lib/sections';
 
 export const metadata = { title: 'Conditions' };
 
 export const dynamic = 'force-dynamic';
 
 const WEATHER_MENU = [
+  { href: POI_INDEX_HREF, title: POI_INDEX_LABEL, subtitle: 'Curated mountains, river gauges, and coast spots with linked forecasts and live readings' },
   { href: MOUNTAINS_INDEX_HREF, title: MOUNTAINS_INDEX_LABEL, subtitle: 'Challenge lists, peak bagging, and every Northeast mountain in one index' },
   { href: '/weather/alerts', title: 'Alerts', subtitle: 'Active warnings, regional bulletins, and avalanche forecasts' },
   { href: '/weather/sun-moon', title: 'Sun and moon', subtitle: 'Today’s sunrise, sunset, and moon for every mountain forecast place' },
