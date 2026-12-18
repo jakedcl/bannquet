@@ -13,6 +13,7 @@ import { isDatabaseConfigured } from '@/db';
 import { loadFailed } from '@/lib/load-error';
 import { mountainTableRows } from '@/lib/mountains-page-rows';
 import { parseMountainsCategoryView, parseMountainsFilters } from '@/lib/mountains-filter-query';
+import { loadChallenges } from '@/lib/challenges';
 
 export const metadata = { title: 'Mountains', alternates: { canonical: '/peaks' } };
 
@@ -64,6 +65,9 @@ export default async function MountainsPage({
     ) : null;
 
   const camerasPanel = view === 'cameras' ? <CameraStationsPanel /> : null;
+  const challenges = await loadChallenges();
+  const listOptions = [{ id: 'all', label: 'All lists' }, ...challenges.map((c) => ({ id: c.id, label: c.short }))];
+  const peaksByList = Object.fromEntries(challenges.map((c) => [c.id, c.peaks.map((p) => p.slug)]));
 
   return (
     <PageWrapper>
@@ -76,6 +80,8 @@ export default async function MountainsPage({
         rows={rows}
         canMark={Boolean(!error && viewerCanContribute(viewer))}
         signedIn={Boolean(viewer)}
+        listOptions={listOptions}
+        peaksByList={peaksByList}
         stationsPanel={stationsPanel}
         camerasPanel={camerasPanel}
       />

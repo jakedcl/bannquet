@@ -409,6 +409,13 @@ export const catalogPoi = pgTable(
   ],
 );
 
+/** One-shot imported JSON snapshots (challenge lists, forecast places, station directory). Runtime reads these, not repo files. */
+export const catalogBlobs = pgTable('catalog_blobs', {
+  key: text('key').primaryKey(),
+  data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
 /** Challenge-list peaks tied to a mountain row (bagging + Mountains index). */
 export const catalogMountainPeaks = pgTable(
   'catalog_mountain_peaks',

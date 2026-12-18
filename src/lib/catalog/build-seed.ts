@@ -1,16 +1,18 @@
 import pairsFile from '../../../config/mountains/list-pairs.json';
-import { allPeaks } from '@/lib/challenges';
-import { buildMountains } from '@/lib/mountains';
+import { allPeaksFromFiles } from '@/lib/catalog/import/challenges-from-files';
+import { buildMountainsFromFiles } from '@/lib/catalog/import/mountains-from-files';
 import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog';
 import { placeFromCatalog, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place';
 import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
-import { buildUnifiedPlaceDirectory } from '@/lib/places-directory';
+import { buildUnifiedPlaceDirectoryFromFiles } from '@/lib/places-directory';
 import { mapOpenHref } from '@/lib/maps/map-hub-search';
 import { WATER_STATIONS_GEOJSON } from '@/lib/maps/generated/water-stations-geojson';
-import { loadWeatherHubSearchItems } from '@/lib/maps/map-hub-weather-index';
+import { loadWeatherHubSearchItemsFromFiles } from '@/lib/maps/map-hub-weather-index';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { stationDirectory } from '@/lib/mountain-weather/station-directory';
-import { stationLocation } from '@/lib/mountain-weather/station-locations';
+import { buildStationDirectoryFromConfigs } from '@/lib/mountain-weather/station-directory-build';
+import generated from '../../../config/mountain-weather/station-locations.json';
+import hand from '../../../config/mountain-weather/station-locations-hand.json';
+import { snowDepthStationConfigs } from '@/lib/mountain-weather/snow-depth-stations';
 import { stationKind, stationWhere } from '@/lib/mountain-weather/station-kinds';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { sitePageItems } from '@/lib/site-search';
@@ -27,6 +29,35 @@ import type {
 } from '@/lib/catalog/seed-types';
 
 type PairsFile = { pairs: Array<{ peak: string; place: string }> };
+
+type RawStationLoc = { lat: number; lon: number; elevationFt: number | null; basis: string; approximate?: boolean };
+
+const IMPORT_STATION_LOCATIONS = new Map<string, RawStationLoc>();
+for (const [id, raw] of Object.entries({
+  ...(generated as { stations: Record<string, RawStationLoc> }).stations,
+  ...(hand as { stations: Record<string, RawStationLoc> }).stations,
+})) {
+  IMPORT_STATION_LOCATIONS.set(id, raw);
+}
+for (const row of snowDepthStationConfigs()) {
+  if (IMPORT_STATION_LOCATIONS.has(row.stationId)) continue;
+  IMPORT_STATION_LOCATIONS.set(row.stationId, {
+    lat: row.lat,
+    lon: row.lon,
+    elevationFt: row.elevationFt,
+    basis:
+      row.source === 'NWS_HYD'
+        ? (row.note ?? 'Same pin as MMNV1 (stake coordinates unverified)')
+        : 'NOHRSC snow-depth table',
+    approximate: row.approximate === true,
+  });
+}
+
+function importStationLocation(id: string): { lat: number; lon: number; elevationFt: number | null } | null {
+  const row = IMPORT_STATION_LOCATIONS.get(id);
+  if (!row) return null;
+  return { lat: row.lat, lon: row.lon, elevationFt: row.elevationFt };
+}
 
 function haystack(...parts: (string | null | undefined)[]): string {
   return parts
@@ -66,7 +97,7 @@ export function buildCatalogSeed(): CatalogSeedBundle {
     if (!entries.some((row) => row.id === item.id)) entries.push(item);
   };
 
-  for (const mountain of buildMountains()) {
+  for (const mountain of buildMountainsFromFiles()) {
     const href = mountain.place
       ? mountainWeatherPath(mountain.place.state, mountain.place.sectionId, mountain.place.id)
       : mountain.peaks[0]
@@ -109,7 +140,7 @@ export function buildCatalogSeed(): CatalogSeedBundle {
     });
   }
 
-  for (const peak of allPeaks()) {
+  for (const peak of allPeaksFromFiles()) {
     const mountainPlaceId = peakToMountain.get(peak.slug) ?? peak.slug;
     touchPlace(mountainPlaceId, {
       name: peak.name,
@@ -141,8 +172,8 @@ export function buildCatalogSeed(): CatalogSeedBundle {
     });
   }
 
-  for (const entry of stationDirectory()) {
-    const loc = stationLocation(entry.id);
+  for (const entry of buildStationDirectoryFromConfigs()) {
+    const loc = importStationLocation(entry.id);
     if (!loc) continue;
     const kindRow = { tag: entry.tag, observer: Boolean(entry.coop), source: entry.source };
     const terrain = whereFromStation(stationWhere(kindRow));
@@ -176,7 +207,7 @@ export function buildCatalogSeed(): CatalogSeedBundle {
     });
   }
 
-  for (const hub of loadWeatherHubSearchItems()) {
+  for (const hub of loadWeatherHubSearchItemsFromFiles()) {
     if (hub.group !== 'weather_webcam') continue;
     const href = hub.href;
     if (!href) continue;
@@ -341,7 +372,7 @@ export function buildCatalogSeed(): CatalogSeedBundle {
     });
   }
 
-  for (const row of buildUnifiedPlaceDirectory()) {
+  for (const row of buildUnifiedPlaceDirectoryFromFiles()) {
     if (row.kind === 'mountain') continue;
     const kind: CatalogKind = row.kind === 'freshwater' ? 'freshwater_spot' : 'saltwater_spot';
     touchPlace(row.id, {
@@ -401,7 +432,7 @@ export function buildCatalogSeed(): CatalogSeedBundle {
   }
 
   const mountainPeaks: CatalogSeedMountainPeak[] = [];
-  for (const mountain of buildMountains()) {
+  for (const mountain of buildMountainsFromFiles()) {
     for (const peak of mountain.peaks) {
       mountainPeaks.push({
         mountainPlaceId: mountain.id,
@@ -426,7 +457,7 @@ export function buildCatalogSeed(): CatalogSeedBundle {
     });
   }
 
-  const poi: CatalogSeedPoi[] = buildUnifiedPlaceDirectory().map((row) => {
+  const poi: CatalogSeedPoi[] = buildUnifiedPlaceDirectoryFromFiles().map((row) => {
     let displayName: string | null = null;
     let lat = row.lat;
     let lng = row.lng;

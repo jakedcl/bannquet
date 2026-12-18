@@ -25,13 +25,13 @@ test('every webcam has a unique id and a valid page path', () => {
   }
 });
 
-test('Whiteface timelapse is linked to WFMS and the four Adirondack places', () => {
+test('Whiteface timelapse is linked to WFMS and the four Adirondack places', async () => {
   const cam = findWebcam('whiteface-summit-timelapse');
   assert.ok(cam);
   assert.equal(cam?.presentation, 'embed-mp4');
   assert.deepEqual(cam?.stationIds, ['WFMS']);
   assert.deepEqual(new Set(cam?.placeIds), new Set(['whiteface-mountain', 'mount-marcy', 'algonquin-peak', 'mount-colden']));
-  assert.ok(webcamsForPlace('mount-marcy').length >= 1);
+  assert.ok((await webcamsForPlace('mount-marcy')).length >= 1);
   assert.equal(webcamsForStation('WFMS').length, 1);
 });
 
@@ -41,25 +41,26 @@ test('operator URL list matches one view URL per webcam plus embed URLs', () => 
   assert.equal(views.length, webcams().length);
 });
 
-test('Mount Washington Observatory cams avoid the dead todays-summit-conditions slug', () => {
+test('Mount Washington Observatory cams avoid the dead todays-summit-conditions slug', async () => {
   for (const webcam of webcams()) {
     assert.doesNotMatch(webcam.viewUrl, /todays-summit-conditions/);
   }
   assert.equal(findWebcam('mwo-webcam-index'), null);
   assert.equal(webcams().filter((w) => w.id.startsWith('mwo-')).length, 10);
-  assert.equal(webcamsForPlace('mount-washington').length, 8);
-  assert.ok(webcamsForPlace('mount-washington').some((w) => w.id === 'mwo-cog-waumbek-down'));
-  assert.ok(webcamsForPlace('mount-washington').some((w) => w.id === 'mwo-cog-waumbek-up'));
-  assert.ok(webcamsForPlace('mount-washington').some((w) => w.id === 'mwo-bretton-woods'));
+  const washCams = await webcamsForPlace('mount-washington');
+  assert.equal(washCams.length, 8);
+  assert.ok(washCams.some((w) => w.id === 'mwo-cog-waumbek-down'));
+  assert.ok(washCams.some((w) => w.id === 'mwo-cog-waumbek-up'));
+  assert.ok(washCams.some((w) => w.id === 'mwo-bretton-woods'));
   assert.ok(webcamsForStation('SUMT').length >= 4);
 });
 
-test('NYS Mesonet mountain site cameras embed latest stills', () => {
+test('NYS Mesonet mountain site cameras embed latest stills', async () => {
   const wfmb = findWebcam('nysm-wfmb-cam');
   assert.equal(wfmb?.presentation, 'embed-image');
   assert.equal(wfmb?.sourceId, 'nysm-cam:WFMB');
   assert.equal(webcamsForStation('WFMB').length, 1);
-  assert.ok(webcamsForPlace('whiteface-mountain').some((w) => w.id === 'nysm-wfmb-cam'));
+  assert.ok((await webcamsForPlace('whiteface-mountain')).some((w) => w.id === 'nysm-wfmb-cam'));
 });
 
 test('Sugarbush stake cameras are manual link-only webcams, not stations', () => {

@@ -4,9 +4,10 @@
  *
  *   npx tsx scripts/mountain-weather/report-place-stations.ts > docs/internal/live-tab-report.md
  */
-import { allMountainPlaces } from '../../src/lib/mountain-weather/places';
+import { allMountainPlacesFromFiles } from '../../src/lib/mountain-weather/places-from-files';
 import { visibleStationBindings } from '../../src/lib/mountain-weather/station-bindings';
-import { RULES, stationsForPlace, type PlaceStationLink } from '../../src/lib/mountain-weather/place-stations';
+import { RULES, type PlaceStationLink } from '../../src/lib/mountain-weather/place-stations';
+import { stationsForPlaceFromFiles } from '../../src/lib/mountain-weather/place-stations-from-files';
 
 const OLD_WORDS: Record<string, string> = { summit: 'Summit', 'nearby-higher': 'Higher', valley: 'Valley', base: 'Base' };
 const ft = (n: number | null) => (n === null ? '?' : `${n.toLocaleString('en-US')} ft`);
@@ -25,13 +26,13 @@ function linkText(link: PlaceStationLink): string {
   return `${link.station.name} (${extras.join(', ')})`;
 }
 
-const places = allMountainPlaces();
+const places = allMountainPlacesFromFiles();
 const counts = { atPlace: 0, both: 0, two: 0, nearestOnly: 0 };
 const lines: string[] = [];
 let currentSection = '';
 
 for (const place of places) {
-  const { atPlace, closestInElevation, nearest, observers, others } = stationsForPlace(place);
+  const { atPlace, closestInElevation, nearest, observers, others } = stationsForPlaceFromFiles(place);
   const old = visibleStationBindings(place.id);
   const section = `${place.state.toUpperCase()} · ${place.sectionTitle}`;
   if (section !== currentSection) {
@@ -48,7 +49,7 @@ for (const place of places) {
   if (atPlace.length) {
     counts.atPlace++;
     for (const link of atPlace) lines.push(`- **${atWord}:** ${linkText(link)}`);
-    const fb = stationsForPlace(place).fallback;
+    const fb = stationsForPlaceFromFiles(place).fallback;
     const fbText = [fb?.closestInElevation, fb?.nearest].filter((l): l is PlaceStationLink => Boolean(l)).map(linkText).join('; ');
     if (fbText) lines.push(`- If that is not reporting, also shown: ${fbText}`);
   } else if (closestInElevation && !nearest) {

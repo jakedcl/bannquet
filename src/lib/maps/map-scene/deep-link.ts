@@ -95,3 +95,5 @@ export function pinMapDeepLink(input: {
 export function communityMapDeepLink(lng: number, lat: number, zoom = 12): string {
   return unifiedMapDeepLink({ mapId: 'community', lat, lng, zoom }) ?? '/map';
 }
+
+export { communityMapDeepLink as communityMapHref, pinMapDeepLink as pinMapHref };

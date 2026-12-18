@@ -2,7 +2,7 @@ import { mapPinCircleLayout, mapPinCircleRadius, mapPinHitCirclePaint } from '@/
 import { exploreMemberOverlayBeforeId } from '@/lib/maps/map-overlay-stack';
 import type { Map as MlMap } from 'maplibre-gl';
 import type { GeoJSONSource } from 'maplibre-gl';
-import { CHALLENGE_PEAK_MAP_COLOR, challengePeaksGeoJson } from '@/lib/maps/challenge-peaks-geojson';
+import { CHALLENGE_PEAK_MAP_COLOR } from '@/lib/maps/challenge-peaks-map-meta';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import { backcountryEntryOn } from './backcountry-legend-controls';
 import type { BackcountryLegendEntryId } from '@/lib/maps/registry/derive-backcountry';
@@ -15,10 +15,22 @@ import {
 const CHALLENGE_PEAK_ENTRY: BackcountryLegendEntryId = 'challenge_peaks';
 
 let cachedData: GeoJSON.FeatureCollection | null = null;
+let loadPromise: Promise<GeoJSON.FeatureCollection> | null = null;
 
-function geoJson(): GeoJSON.FeatureCollection {
-  if (!cachedData) cachedData = challengePeaksGeoJson();
-  return cachedData;
+function loadGeoJson(): Promise<GeoJSON.FeatureCollection> {
+  if (cachedData) return Promise.resolve(cachedData);
+  if (!loadPromise) {
+    loadPromise = fetch('/api/maps/challenge-peaks', { credentials: 'same-origin' })
+      .then((res) => {
+        if (!res.ok) throw new Error(`challenge-peaks: ${res.status}`);
+        return res.json() as Promise<GeoJSON.FeatureCollection>;
+      })
+      .then((data) => {
+        cachedData = data;
+        return data;
+      });
+  }
+  return loadPromise;
 }
 
 function overlayBeforeId(map: MlMap): string | undefined {
@@ -31,40 +43,42 @@ export function challengePeaksInteractiveLayerIds(): string[] {
 
 export function ensureChallengePeaksLayers(map: MlMap): void {
   const before = overlayBeforeId(map);
-  if (!map.getSource(CHALLENGE_PEAKS_SOURCE)) {
-    map.addSource(CHALLENGE_PEAKS_SOURCE, { type: 'geojson', data: geoJson() });
-  } else {
-    (map.getSource(CHALLENGE_PEAKS_SOURCE) as GeoJSONSource).setData(geoJson());
-  }
-  if (!map.getLayer(CHALLENGE_PEAKS_HIT_LAYER)) {
-    map.addLayer(
-      {
-        id: CHALLENGE_PEAKS_HIT_LAYER,
-        type: 'circle',
-        source: CHALLENGE_PEAKS_SOURCE,
-        layout: mapPinCircleLayout('sortKey'),
-        paint: mapPinHitCirclePaint(),
-      },
-      before,
-    );
-  }
-  if (!map.getLayer(CHALLENGE_PEAKS_LAYER)) {
-    map.addLayer(
-      {
-        id: CHALLENGE_PEAKS_LAYER,
-        type: 'circle',
-        source: CHALLENGE_PEAKS_SOURCE,
-        layout: mapPinCircleLayout('sortKey'),
-        paint: {
-          'circle-color': CHALLENGE_PEAK_MAP_COLOR,
-          'circle-radius': ['+', mapPinCircleRadius(), 1.25],
-          'circle-stroke-width': 2,
-          'circle-stroke-color': '#0d3d24',
+  void loadGeoJson().then((data) => {
+    if (!map.getSource(CHALLENGE_PEAKS_SOURCE)) {
+      map.addSource(CHALLENGE_PEAKS_SOURCE, { type: 'geojson', data });
+    } else {
+      (map.getSource(CHALLENGE_PEAKS_SOURCE) as GeoJSONSource).setData(data);
+    }
+    if (!map.getLayer(CHALLENGE_PEAKS_HIT_LAYER)) {
+      map.addLayer(
+        {
+          id: CHALLENGE_PEAKS_HIT_LAYER,
+          type: 'circle',
+          source: CHALLENGE_PEAKS_SOURCE,
+          layout: mapPinCircleLayout('sortKey'),
+          paint: mapPinHitCirclePaint(),
         },
-      },
-      before,
-    );
-  }
+        before,
+      );
+    }
+    if (!map.getLayer(CHALLENGE_PEAKS_LAYER)) {
+      map.addLayer(
+        {
+          id: CHALLENGE_PEAKS_LAYER,
+          type: 'circle',
+          source: CHALLENGE_PEAKS_SOURCE,
+          layout: mapPinCircleLayout('sortKey'),
+          paint: {
+            'circle-color': CHALLENGE_PEAK_MAP_COLOR,
+            'circle-radius': ['+', mapPinCircleRadius(), 1.25],
+            'circle-stroke-width': 2,
+            'circle-stroke-color': '#0d3d24',
+          },
+        },
+        before,
+      );
+    }
+  });
 }
 
 export function syncChallengePeaksVisibility(map: MlMap, enabled: ReadonlySet<MapLegendGroupId>): void {

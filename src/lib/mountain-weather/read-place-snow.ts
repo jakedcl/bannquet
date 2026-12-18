@@ -97,7 +97,7 @@ function filterPns(product: PlaceSnowData['pns']): PlaceSnowData['pns'] {
 
 export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData> {
   const bindings = snowMeasuredBindingsForPlace(place.id);
-  const stationLayout = stationsForPlace(place);
+  const stationLayout = await stationsForPlace(place);
   const skipNohrsc = nohrscIdsReplacedByScan();
   const snowBindingIds = bindings
     .map((b) => b.stationId)
@@ -149,12 +149,16 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
   const readings: Record<string, import('@/lib/mountain-weather/measured-conditions').MeasuredStation> = {};
   for (const row of liveReport.stations) readings[row.stationId] = row;
 
-  const bindingGround = snowGroundFromBindings(place, stationLayout, bindings, readings, skipNohrsc);
-  const nohrscFallback = snowGroundFromNohrsc(measured, now).filter(
+  const [bindingGround, nohrscFallbackAll, liveGround, scanFallbackAll] = await Promise.all([
+    snowGroundFromBindings(place, stationLayout, bindings, readings, skipNohrsc),
+    snowGroundFromNohrsc(measured, now),
+    snowGroundFromLive(place, stationLayout, readings, mesonetById),
+    snowGroundFromScan(place, scanNear),
+  ]);
+  const nohrscFallback = nohrscFallbackAll.filter(
     (row) => !skipNohrsc.has(row.stationId) && !readings[row.stationId],
   );
-  const liveGround = snowGroundFromLive(place, stationLayout, readings, mesonetById);
-  const scanFallback = snowGroundFromScan(place, scanNear).filter((row) => !readings[row.stationId]);
+  const scanFallback = scanFallbackAll.filter((row) => !readings[row.stationId]);
   const onTheGround = dedupeSnowGround([...liveGround, ...bindingGround, ...scanFallback, ...nohrscFallback]);
 
   return {
@@ -168,7 +172,7 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
     lsrSnow: lsr.status === 'ok' ? localSnowReports(lsr.data ?? [], place) : [],
     measured,
     onTheGround,
-    stakes: snowStakeLinksForPlace(place.id),
+    stakes: await snowStakeLinksForPlace(place.id),
     nohrscTableUrl: nohrscStations.sourceUrl,
     nohrscTableIssuedAt: nohrscStations.issuedAt,
     eventTotalSnow: eventTotal.status === 'ok' && eventTotal.data ? eventTotal.data : null,

@@ -3,13 +3,11 @@ import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { distanceM } from '@/lib/peak-finder/geo';
 
-/** Beyond this radius the derived “near …” line is omitted (shown as —). */
-export const DERIVED_NEAR_MAX_MI = 10;
+import { DERIVED_CROSS_LINK_MAX_M, DERIVED_NEAR_MAX_MI } from '@/lib/pin-derived-near-constants';
+
+export { DERIVED_CROSS_LINK_MAX_M, DERIVED_NEAR_MAX_MI } from '@/lib/pin-derived-near-constants';
 
 const DERIVED_NEAR_MAX_M = DERIVED_NEAR_MAX_MI * 1609.344;
-
-/** Tighter radius for peak ↔ weather place cross-links (derived; labeled on page). */
-export const DERIVED_CROSS_LINK_MAX_M = 3000;
 
 export type NearCatalogPoint = {
   name: string;
@@ -19,7 +17,7 @@ export type NearCatalogPoint = {
 
 let cachedCatalog: NearCatalogPoint[] | null = null;
 
-export function nearCatalogPoints(): NearCatalogPoint[] {
+export async function nearCatalogPoints(): Promise<NearCatalogPoint[]> {
   if (cachedCatalog) return cachedCatalog;
   const seen = new Set<string>();
   const points: NearCatalogPoint[] = [];
@@ -29,8 +27,8 @@ export function nearCatalogPoints(): NearCatalogPoint[] {
     seen.add(key);
     points.push({ name, lat, lng });
   };
-  for (const peak of allPeaks()) push(peak.name, peak.lat, peak.lng);
-  for (const place of allMountainPlaces()) push(place.name, place.lat, place.lng);
+  for (const peak of await allPeaks()) push(peak.name, peak.lat, peak.lng);
+  for (const place of await allMountainPlaces()) push(place.name, place.lat, place.lng);
   cachedCatalog = points;
   return points;
 }
@@ -40,9 +38,14 @@ export type DerivedCatalogLink =
   | { kind: 'place'; name: string; href: string; distanceM: number };
 
 /** Nearest challenge peak or weather place within {@link DERIVED_NEAR_MAX_MI} mi, else null. */
-export function derivedNearPlaceName(lat: number, lng: number, catalog = nearCatalogPoints()): string | null {
+export async function derivedNearPlaceName(
+  lat: number,
+  lng: number,
+  catalog?: NearCatalogPoint[],
+): Promise<string | null> {
+  const points = catalog ?? (await nearCatalogPoints());
   let best: { name: string; distanceM: number } | null = null;
-  for (const point of catalog) {
+  for (const point of points) {
     const d = distanceM(lat, lng, point.lat, point.lng);
     if (d > DERIVED_NEAR_MAX_M) continue;
     if (!best || d < best.distanceM) best = { name: point.name, distanceM: d };
@@ -51,13 +54,13 @@ export function derivedNearPlaceName(lat: number, lng: number, catalog = nearCat
 }
 
 /** Nearest peak or weather place with an href, within `maxM` metres (default list radius). */
-export function derivedCatalogLink(
+export async function derivedCatalogLink(
   lat: number,
   lng: number,
   maxM: number = DERIVED_NEAR_MAX_M,
-): DerivedCatalogLink | null {
+): Promise<DerivedCatalogLink | null> {
   let best: DerivedCatalogLink | null = null;
-  for (const peak of allPeaks()) {
+  for (const peak of await allPeaks()) {
     const d = distanceM(lat, lng, peak.lat, peak.lng);
     if (d > maxM) continue;
     const candidate: DerivedCatalogLink = {
@@ -68,7 +71,7 @@ export function derivedCatalogLink(
     };
     if (!best || d < best.distanceM) best = candidate;
   }
-  for (const place of allMountainPlaces()) {
+  for (const place of await allMountainPlaces()) {
     const d = distanceM(lat, lng, place.lat, place.lng);
     if (d > maxM) continue;
     const candidate: DerivedCatalogLink = {
@@ -82,13 +85,13 @@ export function derivedCatalogLink(
   return best;
 }
 
-export function derivedNearestWeatherPlace(
+export async function derivedNearestWeatherPlace(
   lat: number,
   lng: number,
   maxM: number = DERIVED_CROSS_LINK_MAX_M,
-): Extract<DerivedCatalogLink, { kind: 'place' }> | null {
+): Promise<Extract<DerivedCatalogLink, { kind: 'place' }> | null> {
   let best: Extract<DerivedCatalogLink, { kind: 'place' }> | null = null;
-  for (const place of allMountainPlaces()) {
+  for (const place of await allMountainPlaces()) {
     const d = distanceM(lat, lng, place.lat, place.lng);
     if (d > maxM) continue;
     const candidate = {
@@ -102,13 +105,13 @@ export function derivedNearestWeatherPlace(
   return best;
 }
 
-export function derivedNearestPeak(
+export async function derivedNearestPeak(
   lat: number,
   lng: number,
   maxM: number = DERIVED_CROSS_LINK_MAX_M,
-): Extract<DerivedCatalogLink, { kind: 'peak' }> | null {
+): Promise<Extract<DerivedCatalogLink, { kind: 'peak' }> | null> {
   let best: Extract<DerivedCatalogLink, { kind: 'peak' }> | null = null;
-  for (const peak of allPeaks()) {
+  for (const peak of await allPeaks()) {
     const d = distanceM(lat, lng, peak.lat, peak.lng);
     if (d > maxM) continue;
     const candidate = {
@@ -123,13 +126,13 @@ export function derivedNearestPeak(
 }
 
 /** Challenge peaks within `maxM` metres, nearest first. */
-export function peaksNearPoint(
+export async function peaksNearPoint(
   lat: number,
   lng: number,
   maxM: number = DERIVED_CROSS_LINK_MAX_M,
-): Array<Extract<DerivedCatalogLink, { kind: 'peak' }>> {
+): Promise<Array<Extract<DerivedCatalogLink, { kind: 'peak' }>>> {
   const out: Array<Extract<DerivedCatalogLink, { kind: 'peak' }>> = [];
-  for (const peak of allPeaks()) {
+  for (const peak of await allPeaks()) {
     const d = distanceM(lat, lng, peak.lat, peak.lng);
     if (d > maxM) continue;
     out.push({
@@ -145,12 +148,4 @@ export function peaksNearPoint(
 
 export { communityMapDeepLink as communityMapHref, pinMapDeepLink as pinMapHref } from '@/lib/maps/map-scene/deep-link';
 
-export type PinSourceBucket = 'imported' | 'member';
-
-export function pinSourceBucket(source: string | null | undefined): PinSourceBucket {
-  return source ? 'imported' : 'member';
-}
-
-export function pinSourceFacetLabel(bucket: PinSourceBucket): string {
-  return bucket === 'imported' ? 'Imported' : 'Member-made';
-}
+export { pinSourceBucket, pinSourceFacetLabel, type PinSourceBucket } from '@/lib/pin-source';

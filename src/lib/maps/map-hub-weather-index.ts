@@ -1,3 +1,5 @@
+import { buildStationDirectoryFromConfigs } from '@/lib/mountain-weather/station-directory-build';
+import { stationLocationFromFiles } from '@/lib/mountain-weather/place-stations-from-files';
 import { stationDirectory } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { webcams } from '@/lib/mountain-weather/webcam-registry';
@@ -12,11 +14,23 @@ function haystack(...parts: (string | null | undefined)[]): string {
     .toLowerCase();
 }
 
-export function loadWeatherHubSearchItems(): MapHubSearchItem[] {
+function webcamPositionFromConfig(cam: (ReturnType<typeof webcams>)[number]) {
+  if (cam.lat != null && cam.lon != null) {
+    return { lat: cam.lat, lon: cam.lon };
+  }
+  for (const stationId of cam.stationIds) {
+    const loc = stationLocationFromFiles(stationId);
+    if (loc) return { lat: loc.lat, lon: loc.lon };
+  }
+  return null;
+}
+
+/** Config / seed scripts only — no Postgres catalog blobs. */
+export function loadWeatherHubSearchItemsFromFiles(): MapHubSearchItem[] {
   const items: MapHubSearchItem[] = [];
 
-  for (const entry of stationDirectory()) {
-    const loc = stationLocation(entry.id);
+  for (const entry of buildStationDirectoryFromConfigs()) {
+    const loc = stationLocationFromFiles(entry.id);
     if (!loc) continue;
     items.push({
       id: entry.id,
@@ -30,7 +44,42 @@ export function loadWeatherHubSearchItems(): MapHubSearchItem[] {
   }
 
   for (const cam of webcams()) {
-    const pos = webcamPosition(cam);
+    const pos = webcamPositionFromConfig(cam);
+    if (!pos) continue;
+    const href = webcamPagePath(cam.id);
+    items.push({
+      id: cam.id,
+      group: 'weather_webcam',
+      title: cam.name,
+      subtitle: cam.state || cam.operator,
+      href,
+      mapHref: mapOpenHref('weather', pos.lat, pos.lon),
+      search: haystack(cam.name, cam.id, cam.state, cam.operator, 'webcam', 'weather'),
+    });
+  }
+
+  return items;
+}
+
+export async function loadWeatherHubSearchItems(): Promise<MapHubSearchItem[]> {
+  const items: MapHubSearchItem[] = [];
+
+  for (const entry of await stationDirectory()) {
+    const loc = await stationLocation(entry.id);
+    if (!loc) continue;
+    items.push({
+      id: entry.id,
+      group: 'weather_station',
+      title: entry.name,
+      subtitle: [entry.tag, entry.source].filter(Boolean).join(' · ') || null,
+      href: `/weather/stations/${encodeURIComponent(entry.id)}`,
+      mapHref: mapOpenHref('weather', loc.lat, loc.lon),
+      search: haystack(entry.name, entry.id, entry.tag, entry.source, 'station', 'weather'),
+    });
+  }
+
+  for (const cam of webcams()) {
+    const pos = await webcamPosition(cam);
     if (!pos) continue;
     const href = webcamPagePath(cam.id);
     items.push({

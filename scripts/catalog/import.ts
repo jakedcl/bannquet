@@ -5,7 +5,9 @@
  */
 import 'dotenv/config';
 import { sql } from 'drizzle-orm';
-import { catalogEntries, catalogMountainPeaks, catalogPlaces, catalogPoi } from '@/db/schema';
+import { catalogBlobs, catalogEntries, catalogMountainPeaks, catalogPlaces, catalogPoi } from '@/db/schema';
+import { buildCatalogBlobSeeds } from '@/lib/catalog/import/file-blobs';
+import { buildSaltwaterCatalogSeed } from '@/lib/catalog/import/saltwater-seed';
 import { getDb, closeDb, isDatabaseConfigured } from '@/db';
 import { buildCatalogSeed } from '@/lib/catalog/build-seed';
 import { loadFreshwaterCatalogRows } from '@/lib/fishing/freshwater-page-data';
@@ -82,9 +84,12 @@ async function main() {
     await db.delete(catalogPoi);
     await db.delete(catalogEntries);
     await db.delete(catalogPlaces);
+    await db.delete(catalogBlobs);
   }
 
   const bundle = buildCatalogSeed();
+  const blobSeeds = buildCatalogBlobSeeds();
+  const saltwaterSeed = await buildSaltwaterCatalogSeed();
   const freshwaterRows = await loadFreshwaterCatalogRows();
   const seenFresh = new Set<string>();
   for (const row of freshwaterRows) {
@@ -96,9 +101,28 @@ async function main() {
     bundle.entries.push(entry);
   }
 
+  const entryIds = new Set(bundle.entries.map((entry) => entry.id));
+  for (const place of saltwaterSeed.places) {
+    if (!bundle.places.some((row) => row.id === place.id)) bundle.places.push(place);
+  }
+  for (const entry of saltwaterSeed.entries) {
+    if (entryIds.has(entry.id)) continue;
+    entryIds.add(entry.id);
+    bundle.entries.push(entry);
+  }
+
   const now = new Date();
 
   await db.transaction(async (tx) => {
+    if (blobSeeds.length > 0) {
+      await tx.insert(catalogBlobs).values(
+        blobSeeds.map((blob) => ({
+          key: blob.key,
+          data: blob.data as Record<string, unknown>,
+          updatedAt: now,
+        })),
+      );
+    }
     if (bundle.places.length > 0) {
       await tx.insert(catalogPlaces).values(bundle.places.map((place) => ({ ...place, updatedAt: now })));
     }

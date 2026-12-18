@@ -40,8 +40,8 @@ function webcamNeedsMedia(webcam: WebcamDef): boolean {
  * the same loader as the Stations table, so a station reads the same on both pages.
  */
 export async function readPlaceLive(place: PlacePoint & { id: string }): Promise<PlaceLiveData> {
-  const stations = stationsForPlace(place);
-  const placeWebcams = webcamsForPlace(place.id);
+  const stations = await stationsForPlace(place);
+  const placeWebcams = await webcamsForPlace(place.id);
   const [report, ...mediaResults] = await Promise.all([
     loadMountainConditionsReport({ only: new Set(stationIdsToRead(stations)), storedFallback: true }),
     ...placeWebcams.map((w) => (webcamNeedsMedia(w) ? loadWebcamMedia(w) : Promise.resolve(null))),

@@ -5,10 +5,10 @@ import { riverStationRows } from '@/lib/mountain-weather/water-stations';
 import { standaloneWebcams, type WebcamDef } from '@/lib/mountain-weather/webcams';
 
 /** A camera with its pin: its own coordinates, or its first station's. */
-export function withWebcamPosition<T extends Parameters<typeof webcamPosition>[0]>(
+export async function withWebcamPosition<T extends Parameters<typeof webcamPosition>[0]>(
   cam: T,
-): T & { lat: number | null; lon: number | null } {
-  const pos = webcamPosition(cam);
+): Promise<T & { lat: number | null; lon: number | null }> {
+  const pos = await webcamPosition(cam);
   return { ...cam, lat: pos?.lat ?? null, lon: pos?.lon ?? null };
 }
 
@@ -23,6 +23,6 @@ export async function loadRiverStationPanelRows() {
   }
 }
 
-export function standaloneCameraDefs(): Array<WebcamDef & { lat: number | null; lon: number | null }> {
-  return standaloneWebcams().map(withWebcamPosition);
+export async function standaloneCameraDefs(): Promise<Array<WebcamDef & { lat: number | null; lon: number | null }>> {
+  return Promise.all(standaloneWebcams().map(withWebcamPosition));
 }

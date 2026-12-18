@@ -15,11 +15,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { allMountainPlaces } from '../../src/lib/mountain-weather/places';
+import { allMountainPlacesFromFiles } from '../../src/lib/mountain-weather/places-from-files';
 import { milesBetween } from '../../src/lib/mountain-weather/geo-miles';
-import { stationsForPlace } from '../../src/lib/mountain-weather/place-stations';
-import { stationDirectory } from '../../src/lib/mountain-weather/station-directory';
-import { stationLocation } from '../../src/lib/mountain-weather/station-locations';
+import { stationsForPlaceFromFiles, stationDirectoryFromFiles, stationLocationFromFiles } from '../../src/lib/mountain-weather/place-stations-from-files';
 
 const TOKEN = process.env.SYNOPTIC_TOKEN;
 if (!TOKEN) {
@@ -80,22 +78,22 @@ async function main() {
   const stations = await fetchStations();
   console.log(`Synoptic lists ${stations.length} active stations in NY, VT, NH and ME.`);
 
-  const ours = stationDirectory()
-    .map((s) => ({ id: s.id.toUpperCase(), loc: stationLocation(s.id) }))
-    .filter((s): s is { id: string; loc: NonNullable<ReturnType<typeof stationLocation>> } => s.loc !== null);
+  const ours = stationDirectoryFromFiles()
+    .map((s) => ({ id: s.id.toUpperCase(), loc: stationLocationFromFiles(s.id) }))
+    .filter((s): s is { id: string; loc: NonNullable<ReturnType<typeof stationLocationFromFiles>> } => s.loc !== null);
   const ourIds = new Set(ours.map((s) => s.id));
 
   // Places that could use a better station: nothing within 5 mi today.
-  const weak = allMountainPlaces()
+  const weak = allMountainPlacesFromFiles()
     .map((place) => {
-      const picks = stationsForPlace(place);
+      const picks = stationsForPlaceFromFiles(place);
       const best = [...picks.atPlace, picks.closestInElevation, picks.nearest]
         .filter((l): l is NonNullable<typeof l> => l !== null)
         .reduce((min, l) => Math.min(min, l.distanceMi), Infinity);
       return { place, best };
     })
     .filter((row) => row.best > WEAK_PICK_MILES);
-  console.log(`${weak.length} of ${allMountainPlaces().length} places have no station within ${WEAK_PICK_MILES} mi today.`);
+  console.log(`${weak.length} of ${allMountainPlacesFromFiles().length} places have no station within ${WEAK_PICK_MILES} mi today.`);
 
   const rows: Array<{ s: SynopticStation; place: string; miles: number; lowerFt: number | null; placeBest: number }> = [];
   for (const s of stations) {

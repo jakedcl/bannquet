@@ -28,9 +28,9 @@ const GROUP_KIND: Partial<Record<MapHubSearchGroup, SiteSearchKind>> = {
 /** River gauges have their own page at /fishing/<USGS site>; other freshwater rows link out and are skipped. */
 const GAUGE_HREF = /^\/fishing\/\d+$/;
 
-export function mountainSearchItems(): SiteSearchItem[] {
+export async function mountainSearchItems(): Promise<SiteSearchItem[]> {
   const items: SiteSearchItem[] = [];
-  for (const mountain of buildMountains()) {
+  for (const mountain of await buildMountains()) {
     const href = mountain.place
       ? mountainWeatherPath(mountain.place.state, mountain.place.sectionId, mountain.place.id)
       : mountain.peaks[0]
@@ -59,7 +59,7 @@ export function hubItemsToSearchItems(hub: readonly MapHubSearchItem[]): SiteSea
 }
 
 async function buildSiteSearchIndex(): Promise<SiteSearchItem[]> {
-  const items = mountainSearchItems();
+  const items = await mountainSearchItems();
   try {
     items.push(...hubItemsToSearchItems(await loadMapHubSearchIndex()));
   } catch (error) {

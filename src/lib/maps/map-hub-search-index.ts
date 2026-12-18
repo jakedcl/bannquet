@@ -25,7 +25,7 @@ function haystack(...parts: (string | null | undefined)[]): string {
 async function buildMapHubSearchIndex(): Promise<MapHubSearchItem[]> {
   const items: MapHubSearchItem[] = [];
 
-  for (const peak of allPeaks()) {
+  for (const peak of await allPeaks()) {
     items.push({
       id: peak.slug,
       group: 'peak',
@@ -37,7 +37,7 @@ async function buildMapHubSearchIndex(): Promise<MapHubSearchItem[]> {
     });
   }
 
-  for (const place of allMountainPlaces()) {
+  for (const place of await allMountainPlaces()) {
     const href = mountainWeatherPath(place.state, place.sectionId, place.id);
     items.push({
       id: place.id,
@@ -105,7 +105,7 @@ async function buildMapHubSearchIndex(): Promise<MapHubSearchItem[]> {
   }
 
   try {
-    items.push(...loadWeatherHubSearchItems());
+    items.push(...(await loadWeatherHubSearchItems()));
   } catch (error) {
     console.error('Map hub search weather stations/webcams failed', error);
   }

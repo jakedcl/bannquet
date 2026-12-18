@@ -71,25 +71,30 @@ async function AllStations() {
   let weather: AllStationRow[] = [];
   try {
     const report = await loadWeatherExtremes();
-    weather = report.stations.map((s) => ({
-      key: `weather-${s.source ?? 'NWS'}-${s.stationId}`,
-      name: s.name,
-      kind: stationKind(s),
-      where: stationWhere(s),
-      main: s.temperature == null ? '—' : `${s.temperature} °F`,
-      ageMinutes: s.ageMinutes ?? null,
-      observedAt: s.observedAt ?? null,
-      href: stationPagePath(s.stationId),
-      sourceLabel: stationSourceLink(s).label,
-      sourceHref: stationSourceLink(s).href,
-      lat: stationLocation(s.stationId)?.lat ?? null,
-      lng: stationLocation(s.stationId)?.lon ?? null,
-    }));
+    weather = await Promise.all(
+      report.stations.map(async (s) => {
+        const loc = await stationLocation(s.stationId);
+        return {
+          key: `weather-${s.source ?? 'NWS'}-${s.stationId}`,
+          name: s.name,
+          kind: stationKind(s),
+          where: stationWhere(s),
+          main: s.temperature == null ? '—' : `${s.temperature} °F`,
+          ageMinutes: s.ageMinutes ?? null,
+          observedAt: s.observedAt ?? null,
+          href: stationPagePath(s.stationId),
+          sourceLabel: stationSourceLink(s).label,
+          sourceHref: stationSourceLink(s).href,
+          lat: loc?.lat ?? null,
+          lng: loc?.lon ?? null,
+        };
+      }),
+    );
   } catch (err) {
     loadFailed('stations', err, 'The weather stations did not load.');
   }
   const { rows: rivers } = await loadRiverStationPanelRows();
-  const cameras = cameraStationRows(standaloneCameraDefs(), webcamPagePath);
+  const cameras = cameraStationRows(await standaloneCameraDefs(), webcamPagePath);
   const all = [...weather, ...rivers.map(riverToAll), ...tideStationRows().map(tideToAll), ...cameras.map(cameraToAll)];
   return (
     <Card title={`All stations (${all.length})`} className="directory-panel">

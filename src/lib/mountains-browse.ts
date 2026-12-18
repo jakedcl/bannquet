@@ -43,8 +43,8 @@ function rowFromMountain(m: Mountain): MountainBrowseRow | null {
   };
 }
 
-export function buildMountainBrowseRows(): MountainBrowseRow[] {
-  return buildMountains()
+export async function buildMountainBrowseRows(): Promise<MountainBrowseRow[]> {
+  return (await buildMountains())
     .map(rowFromMountain)
     .filter((row): row is MountainBrowseRow => row != null)
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));

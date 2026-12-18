@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { allMountainPlaces } from '@/lib/mountain-weather/places';
+import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '../..');
@@ -14,7 +14,7 @@ const OUT_TS = path.join(ROOT, 'src', 'lib', 'maps', 'generated', 'peaks-geojson
 
 function main(): void {
   const features: GeoJSON.Feature[] = [];
-  for (const place of allMountainPlaces()) {
+  for (const place of allMountainPlacesFromFiles()) {
     const href = mountainWeatherPath(place.state, place.sectionId, place.id);
     features.push({
       type: 'Feature',

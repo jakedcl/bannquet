@@ -3,8 +3,8 @@ import test from 'node:test';
 import { buildMountainBrowseRows } from '@/lib/mountains-browse';
 import { matchesMountainBrowseType, mountainBrowseType } from '@/lib/mountains-browse-type';
 
-test('mountain browse types partition forecast rows', () => {
-  const rows = buildMountainBrowseRows();
+test('mountain browse types partition forecast rows', async () => {
+  const rows = await buildMountainBrowseRows();
   let summits = 0;
   let valleys = 0;
   let notches = 0;

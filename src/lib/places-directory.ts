@@ -2,7 +2,8 @@ import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
 import { flagshipBySlug, placeFromCatalog, CURATED_SALTWATER_SLUGS, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place';
 import { saltwaterSpotHref } from '@/lib/fishing/saltwater-spot-href';
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
-import { buildMountains } from '@/lib/mountains';
+import { buildMountains, type Mountain } from '@/lib/mountains';
+import { buildMountainsFromFiles } from '@/lib/catalog/import/mountains-from-files';
 import { placeHref } from '@/lib/mountain-weather/slugs';
 import type { PlaceBrowseRow } from '@/lib/mountain-weather/places-browser';
 import {
@@ -20,8 +21,8 @@ export type UnifiedPlaceRow = PlaceBrowseRow & {
   sectionId: string;
 };
 
-function mountainRows(): UnifiedPlaceRow[] {
-  return buildMountains()
+function mountainRowsFrom(mountains: Mountain[]): UnifiedPlaceRow[] {
+  return mountains
     .filter((m) => m.place)
     .map((m) => {
       const href = placeHref(m.place!.id);
@@ -136,6 +137,11 @@ function saltwaterRows(): UnifiedPlaceRow[] {
   return rows;
 }
 
-export function buildUnifiedPlaceDirectory(): UnifiedPlaceRow[] {
-  return [...mountainRows(), ...freshwaterRows(), ...saltwaterRows()];
+export async function buildUnifiedPlaceDirectory(): Promise<UnifiedPlaceRow[]> {
+  return [...mountainRowsFrom(await buildMountains()), ...freshwaterRows(), ...saltwaterRows()];
+}
+
+/** Catalog import / seed only — reads config files, not Postgres blobs. */
+export function buildUnifiedPlaceDirectoryFromFiles(): UnifiedPlaceRow[] {
+  return [...mountainRowsFrom(buildMountainsFromFiles()), ...freshwaterRows(), ...saltwaterRows()];
 }

@@ -77,10 +77,10 @@ async function enrichRiverOrTide(item: CatalogItem): Promise<MapPopupModel> {
   }
 }
 
-function enrichWeatherStation(item: CatalogItem, model: MapPopupModel): MapPopupModel {
+async function enrichWeatherStation(item: CatalogItem, model: MapPopupModel): Promise<MapPopupModel> {
   const stationId = item.sourceId ?? item.slug;
   if (!stationId) return model;
-  const loc = stationLocation(stationId);
+  const loc = await stationLocation(stationId);
   const objects = weatherMapObjectsFromConfig();
   const match = objects.find((object) => {
     if (object.type !== 'weather-station') return false;
@@ -128,7 +128,7 @@ export async function mapDetailFromCatalogSelection(selected: string): Promise<M
   if (!item) return null;
 
   let model = baseCatalogModel(item);
-  if (item.kind === 'weather_station') model = enrichWeatherStation(item, model);
+  if (item.kind === 'weather_station') model = await enrichWeatherStation(item, model);
   else if (item.kind === 'webcam') model = enrichWebcam(item, model);
   else if (item.kind === 'river_gauge' || item.kind === 'tide_station') {
     model = await enrichRiverOrTide(item);

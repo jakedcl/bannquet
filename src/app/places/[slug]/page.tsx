@@ -67,7 +67,7 @@ import { weatherPreviewPins } from '@/lib/maps/page-preview';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const catalog = findMountainPlaceCatalogEntry((await params).slug);
+  const catalog = await findMountainPlaceCatalogEntry((await params).slug);
   if (!catalog) return { title: 'Place' };
   return {
     title: catalog.name,
@@ -103,11 +103,11 @@ export default async function MountainPlacePage({
 }) {
   const { slug } = await params;
   const tab = tabOf((await searchParams).tab);
-  const catalog = findMountainPlaceCatalogEntry(slug);
+  const catalog = await findMountainPlaceCatalogEntry(slug);
   if (!catalog) notFound();
   const { state: stateCode, sectionId, sectionTitle, ...place } = catalog;
-  const stateEntry = getMountainState(stateCode);
-  const section = getMountainSection(stateCode, sectionId);
+  const stateEntry = await getMountainState(stateCode);
+  const section = await getMountainSection(stateCode, sectionId);
   if (!stateEntry || !section) notFound();
 
   const path = placeHref(place.id);
@@ -132,7 +132,7 @@ export default async function MountainPlacePage({
   const avg = tab === 'now' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
   const snow = tab === 'now' ? readPlaceSnow(place) : skip;
   const maps = tab === 'radar' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
-  const nearbyPeaks = tab === 'more' ? peaksNearPoint(place.lat, place.lng) : [];
+  const nearbyPeaksPromise = tab === 'more' ? peaksNearPoint(place.lat, place.lng) : Promise.resolve([]);
 
   const eyebrow = `Mountains · ${sectionTitle} · ${stateCode.toUpperCase()}${place.elevationFt != null ? ` · ${place.elevationFt.toLocaleString('en-US')} ft` : ''}`;
 
@@ -152,7 +152,11 @@ export default async function MountainPlacePage({
             href: tabHref(t.id),
           }))}
         />
-        {tab === 'more' ? <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} /> : null}
+        {tab === 'more' ? (
+          <Stream label="Nearby peaks" data={nearbyPeaksPromise}>
+            {(nearbyPeaks) => <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} />}
+          </Stream>
+        ) : null}
         <Stream label="Weather alerts" data={baseline}>
           {(baseline) =>
             baseline.data?.hazards?.length ? <WeatherHazardsHeader hazards={baseline.data.hazards} /> : null

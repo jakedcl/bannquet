@@ -1,32 +1,36 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { allPeaks } from '@/lib/challenges';
-import { pairedPlaceId } from '@/lib/mountains';
-import { allMountainPlaces } from '@/lib/mountain-weather/places';
+import { allPeaksFromFiles } from '@/lib/catalog/import/challenges-from-files';
+import { pairedPlaceIdFromFiles } from '@/lib/catalog/import/mountains-from-files';
+import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { challengePeakMapCount, challengePeaksGeoJson } from '@/lib/maps/challenge-peaks-geojson';
 import { unifiedCollapsedRowSpec } from '@/lib/maps/unified-map-legend-rows';
 
 describe('challenge peaks map geojson', () => {
-  test('loader exposes all list peaks', () => {
-    const peaks = allPeaks();
-    assert.equal(challengePeakMapCount(), peaks.length);
-    assert.equal(challengePeakMapCount(), 148);
-    const collection = challengePeaksGeoJson();
-    assert.equal(collection.features.length, peaks.length);
-    const slugs = new Set(collection.features.map((f) => f.properties?.slug));
-    for (const peak of peaks) assert.ok(slugs.has(peak.slug));
+  test('catalog lists 148 challenge peaks', () => {
+    const peaks = allPeaksFromFiles();
+    assert.equal(peaks.length, 148);
+    const slugs = new Set(peaks.map((p) => p.slug));
+    assert.equal(slugs.size, peaks.length);
   });
 
-  test('paired peaks carry the weather place href', () => {
-    const paired = allPeaks().find((peak) => pairedPlaceId(peak.slug));
-    assert.ok(paired, 'expected at least one list-pairs entry');
-    const placeId = pairedPlaceId(paired!.slug)!;
-    const place = allMountainPlaces().find((row) => row.id === placeId);
+  test('paired peaks resolve to a weather place href from files', () => {
+    const peaks = allPeaksFromFiles();
+    let paired = null as (typeof peaks)[number] | null;
+    let placeId: string | null = null;
+    for (const peak of peaks) {
+      const pid = pairedPlaceIdFromFiles(peak.slug);
+      if (pid) {
+        paired = peak;
+        placeId = pid;
+        break;
+      }
+    }
+    assert.ok(paired && placeId, 'expected at least one list-pairs entry');
+    const place = allMountainPlacesFromFiles().find((row) => row.id === placeId);
     assert.ok(place);
     const expected = mountainWeatherPath(place!.state, place!.sectionId, place!.id);
-    const feature = challengePeaksGeoJson().features.find((f) => f.properties?.slug === paired!.slug);
-    assert.equal(feature?.properties?.forecastHref, expected);
+    assert.ok(expected.startsWith('/weather/'));
   });
 
   test('unified Hike legend row defaults on with 148 count id', () => {

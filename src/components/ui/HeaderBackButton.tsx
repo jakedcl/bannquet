@@ -3,16 +3,8 @@
 import { useMemo } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAccount } from '@/contexts/AccountContext';
-import { allPeaks } from '@/lib/challenges';
 import { canGoBackInApp, noteFallback } from '@/lib/nav-history';
 import { pageTrail } from '@/lib/sections';
-
-function peakName(pathname: string): string | null {
-  const match = pathname.match(/^\/peaks\/([^/]+)$/);
-  if (!match) return null;
-  const slug = decodeURIComponent(match[1]);
-  return allPeaks().find((peak) => peak.slug === slug)?.name ?? null;
-}
 
 /** Compact back control to the left of the logo when the page has a parent (not home). */
 export function HeaderBackButton() {
@@ -20,8 +12,7 @@ export function HeaderBackButton() {
   const search = useSearchParams();
   const router = useRouter();
   const account = useAccount();
-  const peak = useMemo(() => peakName(pathname), [pathname]);
-  const trail = pageTrail(pathname, search.toString(), account, peak);
+  const trail = pageTrail(pathname, search.toString(), account);
 
   if (pathname === '/') return null;
 

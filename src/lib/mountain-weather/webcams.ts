@@ -6,7 +6,7 @@ import { findWebcam, webcams, type WebcamDef, type WebcamKind, type WebcamPresen
 export type { WebcamDef, WebcamKind, WebcamPresentation };
 export { findWebcam, webcams };
 
-export function webcamsForPlace(placeId: string): WebcamDef[] {
+export async function webcamsForPlace(placeId: string): Promise<WebcamDef[]> {
   return webcamsForPlaceWithPoint(placeId);
 }
 
@@ -54,20 +54,7 @@ export function stationCameraGroups(stationId: string): Array<{ title: string; w
   return groups;
 }
 
-export function webcamPagePath(id: string): string {
-  return `/weather/webcams/${encodeURIComponent(id)}`;
-}
-
-/** Operator view and embed URLs from webcams.json (used by check-webcam-urls.mjs). */
-export function webcamOperatorUrls(): Array<{ id: string; role: 'view' | 'embed'; url: string }> {
-  return webcams().flatMap((webcam) => {
-    const rows: Array<{ id: string; role: 'view' | 'embed'; url: string }> = [
-      { id: webcam.id, role: 'view', url: webcam.viewUrl },
-    ];
-    if (webcam.embedUrl) rows.push({ id: webcam.id, role: 'embed', url: webcam.embedUrl });
-    return rows;
-  });
-}
+export { webcamOperatorUrls, webcamPagePath } from '@/lib/mountain-weather/webcam-links';
 
 /** Plain label for terms badges on webcam pages. */
 export function webcamTermsLabel(terms: SourceTerms): string {

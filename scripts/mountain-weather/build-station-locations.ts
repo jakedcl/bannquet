@@ -16,7 +16,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { stationDirectory, type StationEntry } from '../../src/lib/mountain-weather/station-directory';
+import { buildStationDirectoryFromConfigs } from '../../src/lib/mountain-weather/station-directory-build';
+import type { StationEntry } from '../../src/lib/mountain-weather/station-directory';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const OUT = path.join(ROOT, 'config/mountain-weather/station-locations.json');
@@ -132,7 +133,7 @@ async function main() {
   const [mwo, nysm] = await Promise.all([mesonetTable(), nysMesonetTable()]);
   const road = roadTable();
   const hand = JSON.parse(fs.readFileSync(HAND, 'utf8')) as { stations: Record<string, unknown>; none: Record<string, string> };
-  const entries = stationDirectory();
+  const entries = buildStationDirectoryFromConfigs();
   const stations: Record<string, Located> = {};
   const missing: string[] = [];
   for (const entry of entries) {

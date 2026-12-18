@@ -19,13 +19,13 @@ export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const entry = stationForPageParam((await params).id);
+  const entry = await stationForPageParam((await params).id);
   if (!entry) notFound();
   return { title: entry.name };
 }
 
 export default async function StationPage({ params }: Params) {
-  const entry = stationForPageParam((await params).id);
+  const entry = await stationForPageParam((await params).id);
   if (!entry) notFound();
   return (
     <PageWrapper>
@@ -39,7 +39,7 @@ export default async function StationPage({ params }: Params) {
 }
 
 async function Loaded({ id }: { id: string }) {
-  const entry = stationForPageParam(id);
+  const entry = await stationForPageParam(id);
   if (!entry) notFound();
   // Observers are always listed (never "not reporting"), so only the other sources are checked against the live list.
   const [data, notReportingReason] = await Promise.all([
@@ -52,7 +52,7 @@ async function Loaded({ id }: { id: string }) {
   ]);
   // When the source sent nothing usable, show the station's last saved reading (if any, within 12 hours), labelled as such.
   const stored = data.error && !data.parsed ? await readStoredStation(entry.id) : null;
-  const location = stationLocation(entry.id);
+  const location = await stationLocation(entry.id);
   return (
     <>
       <StationView data={data} notReportingReason={notReportingReason} stored={stored} />

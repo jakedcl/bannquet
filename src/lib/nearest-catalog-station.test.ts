@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildCatalogMemory } from '@/lib/catalog/build-memory';
 import { nearestCatalogStationFromItems, formatNearestStationLine } from '@/lib/catalog/nearest-station';
-import { allMountainPlaces } from '@/lib/mountain-weather/places';
+import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
 
 test('nearest weather station for Mount Marcy is in range', () => {
-  const place = allMountainPlaces().find((p) => p.id === 'mount-marcy');
+  const place = allMountainPlacesFromFiles().find((p) => p.id === 'mount-marcy');
   assert.ok(place);
   const items = buildCatalogMemory();
   const match = nearestCatalogStationFromItems(items, 'weather', place!.lat, place!.lng);

@@ -6,9 +6,9 @@ import PageWrapper from '@/components/ui/PageWrapper';
 import { Card } from '@/components/hub/Card';
 import { PeakCheck } from '@/components/peaks/PeakCheck';
 import { getViewer } from '@/app/sign-in/actions';
-import { allPeaks } from '@/lib/challenges';
+import { loadCatalogPeakBySlug } from '@/lib/catalog/load-peak';
 import { pairedPlaceId } from '@/lib/mountains';
-import { allMountainPlaces } from '@/lib/mountain-weather/places';
+import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
 import { placeHref } from '@/lib/mountain-weather/slugs';
 import { NearestStationLink } from '@/components/nearest/NearestStationLink';
 import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
@@ -47,7 +47,7 @@ const LISTS: Record<string, string> = {
 
 export default async function PeakPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const peak = allPeaks().find((item) => item.slug === slug);
+  const peak = await loadCatalogPeakBySlug(slug);
   if (!peak) notFound();
   const list = LISTS[peak.listId] ?? peak.listId;
   const areaName = AREAS[peak.listId] ?? 'Northeast';
@@ -66,12 +66,12 @@ export default async function PeakPage({ params }: { params: Promise<{ slug: str
     }
   }
 
-  const pairedId = pairedPlaceId(peak.slug);
-  const paired = pairedId ? allMountainPlaces().find((place) => place.id === pairedId) : null;
+  const pairedId = await pairedPlaceId(peak.slug);
+  const paired = pairedId ? await findMountainPlaceCatalogEntry(pairedId) : null;
   const forecastHref = paired ? placeHref(paired.id) : null;
   const weatherPlace = paired
     ? { kind: 'place' as const, name: paired.name, href: forecastHref!, distanceM: 0 }
-    : derivedNearestWeatherPlace(peak.lat, peak.lng);
+    : await derivedNearestWeatherPlace(peak.lat, peak.lng);
   const mapHref = pagePreviewHref({ mapId: 'backcountry', lat: peak.lat, lng: peak.lng, zoom: 13 }) ?? '/map/backcountry';
   const nearestStation = await nearestCatalogStation('weather', peak.lat, peak.lng);
   let nearMarks = { pins: [] as ReturnType<typeof marksFromMapData>['pins'], lines: [] as ReturnType<typeof marksFromMapData>['lines'] };

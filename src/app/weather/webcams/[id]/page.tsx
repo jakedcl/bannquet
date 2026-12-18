@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function WebcamPage({ params }: Params) {
   const webcam = findWebcam(decodeURIComponent((await params).id));
   if (!webcam) notFound();
-  const position = webcamPosition(webcam);
+  const position = await webcamPosition(webcam);
   return (
     <PageWrapper>
       <HubPage eyebrow="Webcam" title={webcam.name} width="4xl">

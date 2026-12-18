@@ -104,7 +104,7 @@ function StoredReadingCard({ stored }: { stored: MeasuredStation }) {
 }
 
 /** Everything a source sends about one station, grouped, with the raw response underneath. */
-export function StationView({ data, notReportingReason = null, stored = null }: { data: StationPageData; notReportingReason?: string | null; stored?: MeasuredStation | null }) {
+export async function StationView({ data, notReportingReason = null, stored = null }: { data: StationPageData; notReportingReason?: string | null; stored?: MeasuredStation | null }) {
   const { entry, parsed, raw, error, ageMinutes: age } = data;
   const sourceUrl = entry.slug
     ? `https://ambientweather.net/devices/public/${entry.slug}`
@@ -113,8 +113,8 @@ export function StationView({ data, notReportingReason = null, stored = null }: 
       : undefined;
   const cameraGroups = stationCameraGroups(entry.id);
   const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl, state: entry.state });
-  const location = stationLocation(entry.id);
-  const noLocation = location ? null : stationWithoutLocationReason(entry.id);
+  const location = await stationLocation(entry.id);
+  const noLocation = location ? null : await stationWithoutLocationReason(entry.id);
   // How old is too old depends on the source: freshness-cutoffs.ts (a mesonet report is old at 20 minutes, an observer's at 36 hours).
   const staleLimit = staleAfterMinutes(entry.source);
   const stale = age !== null && staleLimit !== null && age > staleLimit;

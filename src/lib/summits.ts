@@ -16,7 +16,7 @@ function asRows(result: unknown): Record<string, unknown>[] {
  * so `summits.peak_slug` has a foreign key; the JSON stays the source of truth.
  */
 export async function ensurePeaks(): Promise<void> {
-  const peaks = allPeaks();
+  const peaks = await allPeaks();
   if (peaks.length === 0) return;
   const values = peaks.map(
     (peak) => sql`(
@@ -47,7 +47,7 @@ export async function ensurePeaks(): Promise<void> {
 
 /** Log one more time a member has been up a peak. Each visit is its own row. */
 export async function addPeak(userId: string, peakSlug: string): Promise<'added' | 'missing'> {
-  const known = allPeaks().some((peak) => peak.slug === peakSlug);
+  const known = (await allPeaks()).some((peak) => peak.slug === peakSlug);
   if (!known) return 'missing';
   return oneAtATime('peak', userId, async (tx) => {
     await tx.execute(sql`

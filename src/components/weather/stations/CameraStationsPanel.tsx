@@ -4,8 +4,8 @@ import { cameraStationRows } from '@/lib/mountain-weather/water-stations';
 import { standaloneCameraDefs } from '@/lib/mountain-weather/stations-panel-data';
 import { webcamPagePath } from '@/lib/mountain-weather/webcams';
 
-export function CameraStationsPanel({ intro = true }: { intro?: boolean }) {
-  const rows = cameraStationRows(standaloneCameraDefs(), webcamPagePath);
+export async function CameraStationsPanel({ intro = true }: { intro?: boolean }) {
+  const rows = cameraStationRows(await standaloneCameraDefs(), webcamPagePath);
   return (
     <Card title={`Cameras (${rows.length})`}>
       {intro ? (

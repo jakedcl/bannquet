@@ -49,8 +49,8 @@ test('menu pages are searchable and labelled with their section', () => {
   assert.ok(searchSiteIndex(pages, 'peak finder').some((item) => item.h === '/peak-finder'));
 });
 
-test('mountains come from the merged list and reach marcy, dix and bear', () => {
-  const mountains = mountainSearchItems();
+test('mountains come from the merged list and reach marcy, dix and bear', async () => {
+  const mountains = await mountainSearchItems();
   for (const word of ['marcy', 'dix', 'bear']) {
     assert.ok(searchSiteIndex(mountains, word).some((item) => item.k === 'mountain'), word);
   }

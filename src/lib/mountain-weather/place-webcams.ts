@@ -28,29 +28,30 @@ export type WebcamPlaceLink = {
 };
 
 /** Pin from explicit lat/lon in config, else the first station id that has a location. */
-export function webcamPosition(webcam: WebcamDef): WebcamPosition | null {
+export async function webcamPosition(webcam: WebcamDef): Promise<WebcamPosition | null> {
   if (webcam.lat != null && webcam.lon != null) {
     return { lat: webcam.lat, lon: webcam.lon, elevationFt: webcam.elevationFt };
   }
+  const directory = await stationDirectory();
   for (const stationId of webcam.stationIds) {
-    const loc = stationLocation(stationId);
+    const loc = await stationLocation(stationId);
     if (!loc) continue;
-    const station = stationDirectory().find((row) => row.id === stationId);
+    const station = directory.find((row) => row.id === stationId);
     const elevationFt = webcam.elevationFt ?? station?.elevationFt ?? loc.elevationFt;
     return { lat: loc.lat, lon: loc.lon, elevationFt };
   }
   return null;
 }
 
-function isDynamicEligible(webcam: WebcamDef): boolean {
+async function isDynamicEligible(webcam: WebcamDef): Promise<boolean> {
   if (webcam.dynamic === false) return false;
-  return webcamPosition(webcam) !== null;
+  return (await webcamPosition(webcam)) !== null;
 }
 
-function webcamLinksForPlace(place: PlacePoint, pool: WebcamDef[]): WebcamPlaceLink[] {
+async function webcamLinksForPlace(place: PlacePoint, pool: WebcamDef[]): Promise<WebcamPlaceLink[]> {
   const links: WebcamPlaceLink[] = [];
   for (const webcam of pool) {
-    const pos = webcamPosition(webcam);
+    const pos = await webcamPosition(webcam);
     if (!pos) continue;
     const distanceMi = Math.round(milesBetween(place.lat, place.lng, pos.lat, pos.lon) * 10) / 10;
     if (distanceMi > radiusMi()) continue;
@@ -67,8 +68,8 @@ export function explicitWebcamsForPlace(placeId: string, all: WebcamDef[] = webc
 }
 
 /** Station ids the Live tab shows for this place (picks, observers, snow-depth, and the collapsed nearby list). */
-function linkedStationIds(place: PlacePoint): Set<string> {
-  const layout = stationsForPlace(place);
+async function linkedStationIds(place: PlacePoint): Promise<Set<string>> {
+  const layout = await stationsForPlace(place);
   const ids = new Set<string>();
   const add = (link: PlaceStationLink | null | undefined) => {
     if (link) ids.add(link.station.id.toUpperCase());
@@ -88,8 +89,12 @@ function linkedStationIds(place: PlacePoint): Set<string> {
  * Webcams whose `stationIds` include a station this place shows on its Live tab.
  * `excludePlaceIds` still blocks a cam. Already-listed `placeIds` matches are omitted.
  */
-export function stationWebcamsForPlace(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): WebcamDef[] {
-  const stationIds = linkedStationIds(place);
+export async function stationWebcamsForPlace(
+  placeId: string,
+  place: PlacePoint,
+  all: WebcamDef[] = webcams(),
+): Promise<WebcamDef[]> {
+  const stationIds = await linkedStationIds(place);
   return all.filter(
     (w) =>
       !w.excludePlaceIds.includes(placeId) &&
@@ -99,11 +104,17 @@ export function stationWebcamsForPlace(placeId: string, place: PlacePoint, all: 
 }
 
 /** Distance-based matches; honors `dynamic: false`, missing pins, and per-webcam `excludePlaceIds`. */
-export function dynamicWebcamsForPlace(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): WebcamDef[] {
-  const pool = all.filter(
-    (w) => isDynamicEligible(w) && !w.excludePlaceIds.includes(placeId) && !w.placeIds.includes(placeId),
-  );
-  const links = webcamLinksForPlace(place, pool);
+export async function dynamicWebcamsForPlace(
+  placeId: string,
+  place: PlacePoint,
+  all: WebcamDef[] = webcams(),
+): Promise<WebcamDef[]> {
+  const pool: WebcamDef[] = [];
+  for (const w of all) {
+    if (w.excludePlaceIds.includes(placeId) || w.placeIds.includes(placeId)) continue;
+    if (await isDynamicEligible(w)) pool.push(w);
+  }
+  const links = await webcamLinksForPlace(place, pool);
   if (place.isBase) return links.slice(0, WEBCAM_RULES.baseMax).map((link) => link.webcam);
   const atPlace = links.filter((link) => link.atPlace);
   const rest = links.filter((link) => !link.atPlace);
@@ -117,11 +128,15 @@ export type PlaceWebcamBreakdown = {
   final: WebcamDef[];
 };
 
-export function placeWebcamBreakdown(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): PlaceWebcamBreakdown {
+export async function placeWebcamBreakdown(
+  placeId: string,
+  place: PlacePoint,
+  all: WebcamDef[] = webcams(),
+): Promise<PlaceWebcamBreakdown> {
   const explicit = explicitWebcamsForPlace(placeId, all);
-  const fromStations = stationWebcamsForPlace(placeId, place, all);
+  const fromStations = await stationWebcamsForPlace(placeId, place, all);
   const taken = new Set([...explicit, ...fromStations].map((w) => w.id));
-  let dynamic = dynamicWebcamsForPlace(placeId, place, all).filter((w) => !taken.has(w.id));
+  let dynamic = (await dynamicWebcamsForPlace(placeId, place, all)).filter((w) => !taken.has(w.id));
   if (!place.isBase) {
     const room = Math.max(0, WEBCAM_RULES.summitCap - explicit.length - fromStations.length);
     dynamic = dynamic.slice(0, room);
@@ -129,30 +144,36 @@ export function placeWebcamBreakdown(placeId: string, place: PlacePoint, all: We
   return { explicit, fromStations, dynamic, final: [...explicit, ...fromStations, ...dynamic] };
 }
 
-export function mergeWebcamsForPlace(placeId: string, place: PlacePoint, all: WebcamDef[] = webcams()): WebcamDef[] {
-  return placeWebcamBreakdown(placeId, place, all).final;
-}
-
-/** Dynamic-only webcams newly linked vs explicit config, with distance in miles (for reports). */
-export function gainedWebcamsForPlace(
+export async function mergeWebcamsForPlace(
   placeId: string,
   place: PlacePoint,
   all: WebcamDef[] = webcams(),
-): Array<{ webcamId: string; distanceMi: number }> {
-  const { explicit, dynamic } = placeWebcamBreakdown(placeId, place, all);
+): Promise<WebcamDef[]> {
+  return (await placeWebcamBreakdown(placeId, place, all)).final;
+}
+
+/** Dynamic-only webcams newly linked vs explicit config, with distance in miles (for reports). */
+export async function gainedWebcamsForPlace(
+  placeId: string,
+  place: PlacePoint,
+  all: WebcamDef[] = webcams(),
+): Promise<Array<{ webcamId: string; distanceMi: number }>> {
+  const { explicit, dynamic } = await placeWebcamBreakdown(placeId, place, all);
   const explicitIds = new Set(explicit.map((w) => w.id));
-  const pool = all.filter(
-    (w) => isDynamicEligible(w) && !w.excludePlaceIds.includes(placeId) && !w.placeIds.includes(placeId),
-  );
-  const links = webcamLinksForPlace(place, pool);
+  const pool: WebcamDef[] = [];
+  for (const w of all) {
+    if (w.excludePlaceIds.includes(placeId) || w.placeIds.includes(placeId)) continue;
+    if (await isDynamicEligible(w)) pool.push(w);
+  }
+  const links = await webcamLinksForPlace(place, pool);
   const linkById = new Map(links.map((link) => [link.webcam.id, link.distanceMi]));
   return dynamic
     .filter((w) => !explicitIds.has(w.id))
     .map((w) => ({ webcamId: w.id, distanceMi: linkById.get(w.id) ?? NaN }));
 }
 
-export function webcamsForPlaceWithPoint(placeId: string): WebcamDef[] {
-  const catalog = findMountainPlaceCatalogEntry(placeId);
+export async function webcamsForPlaceWithPoint(placeId: string): Promise<WebcamDef[]> {
+  const catalog = await findMountainPlaceCatalogEntry(placeId);
   if (!catalog) return explicitWebcamsForPlace(placeId);
   const place: PlacePoint = {
     lat: catalog.lat,

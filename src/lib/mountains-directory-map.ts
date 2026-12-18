@@ -1,6 +1,6 @@
 import type { NearestStationMatch } from '@/lib/catalog/nearest-station';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
-import { CHALLENGE_PEAK_MAP_COLOR } from '@/lib/maps/challenge-peaks-geojson';
+import { CHALLENGE_PEAK_MAP_COLOR } from '@/lib/maps/challenge-peaks-map-meta';
 import type { MountainBrowseRow } from '@/lib/mountains-browse';
 import { mtnForecastPopupLinkNote } from '@/lib/mountain-weather/mtn-point-catalog';
 
