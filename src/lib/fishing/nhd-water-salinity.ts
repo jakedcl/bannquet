@@ -35,7 +35,7 @@ function normalizeFtype(ftype: string): string {
 }
 
 /** NHD FType labels that indicate marine, estuarine, or coastal water. */
-function ftypeIsSaline(ftype: string): boolean {
+export function ftypeIsSaline(ftype: string): boolean {
   const key = normalizeFtype(ftype);
   return (
     key.includes('estuary')
@@ -48,7 +48,7 @@ function ftypeIsSaline(ftype: string): boolean {
   );
 }
 
-function ftypeIsFresh(ftype: string): boolean {
+export function ftypeIsFresh(ftype: string): boolean {
   const key = normalizeFtype(ftype);
   return (
     key.includes('lake/pond')
@@ -60,7 +60,7 @@ function ftypeIsFresh(ftype: string): boolean {
   );
 }
 
-function salinityFromHits(hits: NhdSalinityHit[]): Pick<NhdSalinityResult, 'salinity' | 'reason'> {
+export function salinityFromNhdHits(hits: NhdSalinityHit[]): Pick<NhdSalinityResult, 'salinity' | 'reason'> {
   const waterbody = hits.filter((hit) => hit.layerId === 10);
   const flow = hits.filter((hit) => hit.layerId === 6);
   const ordered = [...waterbody, ...flow];
@@ -102,7 +102,7 @@ async function queryNhdLayer(
   url.searchParams.set('outFields', 'FTYPE,FCode,GNIS_NAME');
   url.searchParams.set('returnGeometry', 'false');
 
-  const response = await outsideFetch(url, { next: { revalidate: 7 * 24 * 3600 } }, 15_000);
+  const response = await outsideFetch(url, { next: { revalidate: 7 * 24 * 3600 } }, 8_000);
   if (!response.ok) return [];
   const body = (await response.json()) as { features?: { attributes?: Record<string, unknown> }[] };
   const out: NhdSalinityHit[] = [];
@@ -120,21 +120,27 @@ async function queryNhdLayer(
   return out;
 }
 
-async function fetchNhdSalinity(lat: number, lon: number): Promise<NhdSalinityResult> {
+export async function fetchNhdSalinity(lat: number, lon: number): Promise<NhdSalinityResult> {
   const hits: NhdSalinityHit[] = [];
-  for (const layerId of NHD_LAYERS) {
-    try {
-      hits.push(...(await queryNhdLayer(layerId, lat, lon)));
-    } catch {
-      // One layer failing should not block the other.
-    }
+  try {
+    hits.push(...(await queryNhdLayer(10, lat, lon)));
+  } catch {
+    // Waterbody layer failing should not block flowline lookup.
   }
-  const { salinity, reason } = salinityFromHits(hits);
+  let { salinity, reason } = salinityFromNhdHits(hits);
+  if (salinity === null) {
+    try {
+      hits.push(...(await queryNhdLayer(6, lat, lon)));
+    } catch {
+      // Flowline is best-effort when waterbody was inconclusive.
+    }
+    ({ salinity, reason } = salinityFromNhdHits(hits));
+  }
   return { hits, salinity, reason };
 }
 
 /** Round to ~11 m so nearby launches share one cached NHD read. */
-function cacheKey(lat: number, lon: number): string {
+export function nhdSalinityCacheKey(lat: number, lon: number): string {
   return `${lat.toFixed(4)},${lon.toFixed(4)}`;
 }
 
@@ -148,13 +154,57 @@ const loadCachedNhdSalinity = unstable_cache(
     }
     return fetchNhdSalinity(lat, lon);
   },
-  ['nhd-water-salinity-v1'],
+  ['nhd-water-salinity-v2'],
   { revalidate: 7 * 24 * 3600 },
 );
 
-export async function nhdSalinityNearPoint(lat: number, lon: number): Promise<NhdSalinityResult> {
+export async function nhdSalinityNearPoint(
+  lat: number,
+  lon: number,
+  memory?: Map<string, NhdSalinityResult>,
+): Promise<NhdSalinityResult> {
+  const key = nhdSalinityCacheKey(lat, lon);
+  if (memory?.has(key)) return memory.get(key)!;
+
+  let result: NhdSalinityResult;
   if (process.env.BANNQUET_NHD_UNCACHED === '1') {
-    return fetchNhdSalinity(lat, lon);
+    result = await fetchNhdSalinity(lat, lon);
+  } else {
+    try {
+      result = await loadCachedNhdSalinity(key);
+    } catch {
+      result = await fetchNhdSalinity(lat, lon);
+    }
   }
-  return loadCachedNhdSalinity(cacheKey(lat, lon));
+
+  memory?.set(key, result);
+  return result;
+}
+
+/** Prefetch NHD for many points in parallel (deduped by cache key) before per-spot classification. */
+export async function prefetchNhdSalinity(
+  points: { lat: number; lon: number }[],
+  memory: Map<string, NhdSalinityResult>,
+  concurrency = 24,
+): Promise<void> {
+  const keys = [...new Set(points.map((point) => nhdSalinityCacheKey(point.lat, point.lon)))];
+  if (keys.length === 0) return;
+  let index = 0;
+  const workers = Math.min(concurrency, keys.length);
+  async function worker(): Promise<void> {
+    for (;;) {
+      const slot = index;
+      index += 1;
+      if (slot >= keys.length) return;
+      const key = keys[slot]!;
+      if (memory.has(key)) continue;
+      const [latRaw, lonRaw] = key.split(',');
+      const lat = Number(latRaw);
+      const lon = Number(lonRaw);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+      const result = await fetchNhdSalinity(lat, lon);
+      memory.set(key, result);
+    }
+  }
+  await Promise.all(Array.from({ length: workers }, () => worker()));
 }

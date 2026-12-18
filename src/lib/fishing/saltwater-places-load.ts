@@ -37,7 +37,7 @@ async function buildPlacesPayload(state: SaltwaterStateFilter): Promise<Saltwate
 
 const loadCachedPlaces = unstable_cache(
   async (state: SaltwaterStateFilter) => buildPlacesPayload(state),
-  ['saltwater-places-wire-v3'],
+  ['saltwater-places-wire-v4'],
   { revalidate: PLACES_CACHE_SECONDS, tags: ['saltwater-places'] },
 );
 

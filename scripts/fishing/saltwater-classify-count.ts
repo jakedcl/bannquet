@@ -8,7 +8,9 @@ import { loadMaFishing } from '@/lib/fishing/ma-fishing';
 import { loadMeFishing } from '@/lib/fishing/me-fishing';
 import { loadNjFishing } from '@/lib/fishing/nj-fishing';
 import { loadRiFishing } from '@/lib/fishing/ri-fishing';
+import { prefetchNhdSalinity } from '@/lib/fishing/nhd-water-salinity';
 import {
+  accessSpotNeedsNhd,
   classifySaltwaterGisSpot,
   isUncertainSalinity,
   SALTWATER_GIS_SOURCE_NOTES,
@@ -18,12 +20,12 @@ import { buildSaltwaterGisRows } from '@/lib/fishing/fishing-waters';
 import { fetchSaltwaterGis } from '@/lib/fishing/saltwater-waters-gis';
 
 const LOADERS = [
-  ['nj', loadNjFishing],
-  ['ct', loadCtFishing],
-  ['ri', loadRiFishing],
-  ['me', loadMeFishing],
-  ['ma', loadMaFishing],
-] as const;
+  ['nj', loadNjFishing, 12] as const,
+  ['ct', loadCtFishing, 12] as const,
+  ['ri', loadRiFishing, 8] as const,
+  ['me', loadMeFishing, 12] as const,
+  ['ma', loadMaFishing, 8] as const,
+];
 
 type Bucket = { toFresh: number; staySalt: number; uncertain: number };
 
@@ -31,6 +33,7 @@ async function main() {
   process.env.BANNQUET_NHD_UNCACHED = '1';
   const bySource = new Map<string, Bucket>();
   const uncertainList: { id: string; name: string; source: string; reason: string }[] = [];
+  const memory = new Map<string, import('@/lib/fishing/nhd-water-salinity').NhdSalinityResult>();
 
   function bump(source: string, key: keyof Bucket) {
     const row = bySource.get(source) ?? { toFresh: 0, staySalt: 0, uncertain: 0 };
@@ -38,9 +41,20 @@ async function main() {
     bySource.set(source, row);
   }
 
-  for (const [code, loader] of LOADERS) {
+  for (const [code, loader, zoom] of LOADERS) {
     const bbox = STATE_VIEW_BOUNDS[code.toUpperCase() as keyof typeof STATE_VIEW_BOUNDS].join(',');
-    const raw = await loader({ bbox, zoom: 12 });
+    const raw = await loader({ bbox, zoom });
+    const nhdPoints: { lat: number; lon: number }[] = [];
+    for (const feature of raw.features) {
+      const props = feature.properties;
+      if (!props) continue;
+      if (!['boat_launch', 'fishing_pier', 'fishing_access', 'coastal_access'].includes(props.kind)) continue;
+      const point = locationFromGeometry(feature.geometry);
+      if (!point) continue;
+      if (accessSpotNeedsNhd(props.kind, props)) nhdPoints.push(point);
+    }
+    await prefetchNhdSalinity(nhdPoints, memory, 24);
+
     for (const feature of raw.features) {
       const props = feature.properties;
       if (!props) continue;
@@ -48,11 +62,7 @@ async function main() {
       const point = locationFromGeometry(feature.geometry);
       if (!point) continue;
       const source = props.sourceNote ?? props.source;
-      if (props.sourceNote === SALTWATER_GIS_SOURCE_NOTES.njPublic) {
-        bump(source, 'staySalt');
-        continue;
-      }
-      const outcome = await classifySaltwaterGisSpot(props.kind, props, point.lat, point.lon);
+      const outcome = await classifySaltwaterGisSpot(props.kind, props, point.lat, point.lon, memory);
       if (isUncertainSalinity(outcome)) {
         bump(source, 'uncertain');
         uncertainList.push({
@@ -79,6 +89,7 @@ async function main() {
         bySourceNote: Object.fromEntries(bySource),
         uncertainSample: uncertainList.slice(0, 20),
         uncertainTotal: uncertainList.length,
+        saltwaterGisProblems: gis.problems,
         saltwaterSpotRowsAfterFilter: rows.length,
         spotRowsByKind: Object.fromEntries(
           [...waters.reduce((map, row) => {
@@ -86,7 +97,11 @@ async function main() {
             return map;
           }, new Map<string, number>())],
         ),
-        dedicatedFreshwaterLayers: [SALTWATER_GIS_SOURCE_NOTES.njCloseToHome, SALTWATER_GIS_SOURCE_NOTES.ctLaunch],
+        nhdPerSpotNotes: [
+          SALTWATER_GIS_SOURCE_NOTES.njPublic,
+          SALTWATER_GIS_SOURCE_NOTES.njCloseToHome,
+          SALTWATER_GIS_SOURCE_NOTES.ctLaunch,
+        ],
       },
       null,
       2,

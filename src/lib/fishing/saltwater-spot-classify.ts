@@ -1,4 +1,5 @@
 import type { FishingGisKind, FishingGisProperties } from '@/lib/fishing/fishing-gis-types';
+import type { NhdSalinityResult } from '@/lib/fishing/nhd-water-salinity';
 
 /** Must match loader `sourceNote` strings exactly. */
 export const SALTWATER_GIS_SOURCE_NOTES = {
@@ -19,7 +20,7 @@ export type SalinityClass = 'saltwater' | 'freshwater';
 export type SalinityClassification = {
   class: SalinityClass;
   /** How the decision was made — for tests, PR notes, and uncertain-spot logs. */
-  method: 'dedicated_layer' | 'source_field' | 'freshwater_program_layer' | 'nhd';
+  method: 'dedicated_layer' | 'source_field' | 'freshwater_program_layer' | 'nhd' | 'nhd_default';
   reason: string;
 };
 
@@ -35,6 +36,14 @@ const SALTWATER_MAP_ONLY_KINDS = new Set<FishingGisKind>([
 ]);
 
 const ACCESS_KINDS = new Set<FishingGisKind>(['boat_launch', 'fishing_pier', 'fishing_access']);
+
+const NHD_PER_SPOT_NOTES = new Set<string>([
+  SALTWATER_GIS_SOURCE_NOTES.njPublic,
+  SALTWATER_GIS_SOURCE_NOTES.njCloseToHome,
+  SALTWATER_GIS_SOURCE_NOTES.ctLaunch,
+]);
+
+export type NhdSalinityMemory = Map<string, NhdSalinityResult>;
 
 function text(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -89,7 +98,7 @@ function sourceWaterType(props: FishingGisProperties): string {
   return text(props.sourceWaterType) || tideComboFromDetail(props.detail) || riWaterTypeFromDetail(props.detail);
 }
 
-function classifyBySourceNote(
+function classifyFromSourceFields(
   kind: FishingGisKind,
   props: FishingGisProperties,
 ): SalinityClassification | 'map_only' | 'not_saltwater_layer' | null {
@@ -103,24 +112,23 @@ function classifyBySourceNote(
 
   if (!ACCESS_KINDS.has(kind)) return 'not_saltwater_layer';
 
-  if (note === SALTWATER_GIS_SOURCE_NOTES.njSalt || note === SALTWATER_GIS_SOURCE_NOTES.ctCoastal || note === SALTWATER_GIS_SOURCE_NOTES.meCoastal || note === SALTWATER_GIS_SOURCE_NOTES.riCrmc) {
+  if (
+    note === SALTWATER_GIS_SOURCE_NOTES.njSalt
+    || note === SALTWATER_GIS_SOURCE_NOTES.ctCoastal
+    || note === SALTWATER_GIS_SOURCE_NOTES.meCoastal
+    || note === SALTWATER_GIS_SOURCE_NOTES.riCrmc
+  ) {
     return { class: 'saltwater', method: 'dedicated_layer', reason: `Dedicated saltwater/coastal layer: ${note}` };
   }
 
-  if (note === SALTWATER_GIS_SOURCE_NOTES.njCloseToHome || note === SALTWATER_GIS_SOURCE_NOTES.ctLaunch) {
-    return { class: 'freshwater', method: 'freshwater_program_layer', reason: `Freshwater-only state layer: ${note}` };
-  }
-
   if (note === SALTWATER_GIS_SOURCE_NOTES.meLaunch) {
-    const tide = sourceWaterType(props);
-    const fromTide = meTideComboClass(tide);
+    const fromTide = meTideComboClass(sourceWaterType(props));
     if (fromTide) return fromTide;
     return null;
   }
 
   if (note === SALTWATER_GIS_SOURCE_NOTES.maOfba) {
-    const coastal = text(props.sourceWaterType);
-    const fromCoastal = maCoastalAccessClass(coastal);
+    const fromCoastal = maCoastalAccessClass(text(props.sourceWaterType));
     if (fromCoastal) return fromCoastal;
     if (props.detail?.includes('Coastal')) {
       return { class: 'saltwater', method: 'source_field', reason: 'MassWildlife COASTAL_ACCESS: Yes (detail)' };
@@ -132,22 +140,73 @@ function classifyBySourceNote(
   }
 
   if (note === SALTWATER_GIS_SOURCE_NOTES.riAccess) {
-    const wat = sourceWaterType(props);
-    const fromWat = riWaterTypeClass(wat);
+    const fromWat = riWaterTypeClass(sourceWaterType(props));
     if (fromWat) return fromWat;
     return null;
   }
 
-  if (note === SALTWATER_GIS_SOURCE_NOTES.njPublic) {
-    return {
-      class: 'saltwater',
-      method: 'dedicated_layer',
-      reason:
-        'NJDEP public shoreline access (layer 7 shoreline inventory; freshwater lake ramps come from Great Fishing Close to Home)',
-    };
+  if (NHD_PER_SPOT_NOTES.has(note)) {
+    return null;
   }
 
   return null;
+}
+
+function classifyWithNhd(
+  note: string,
+  nhd: NhdSalinityResult,
+): SalinityClassification | SalinityClassificationOutcome {
+  if (note === SALTWATER_GIS_SOURCE_NOTES.njPublic) {
+    if (nhd.salinity === 'freshwater') {
+      return { class: 'freshwater', method: 'nhd', reason: nhd.reason ?? 'USGS NHD freshwater within 200 m' };
+    }
+    if (nhd.salinity === 'saltwater') {
+      return { class: 'saltwater', method: 'nhd', reason: nhd.reason ?? 'USGS NHD salt water within 200 m' };
+    }
+    return {
+      class: 'saltwater',
+      method: 'nhd_default',
+      reason: `NJDEP public shoreline access; NHD inconclusive (${nhd.reason ?? 'unknown'}) — kept as shoreline`,
+    };
+  }
+
+  if (note === SALTWATER_GIS_SOURCE_NOTES.njCloseToHome || note === SALTWATER_GIS_SOURCE_NOTES.ctLaunch) {
+    if (nhd.salinity === 'saltwater') {
+      return { class: 'saltwater', method: 'nhd', reason: nhd.reason ?? 'USGS NHD salt water within 200 m' };
+    }
+    if (nhd.salinity === 'freshwater') {
+      return { class: 'freshwater', method: 'nhd', reason: nhd.reason ?? 'USGS NHD freshwater within 200 m' };
+    }
+    return {
+      class: 'freshwater',
+      method: 'freshwater_program_layer',
+      reason: `Freshwater program default (${nhd.reason ?? 'NHD inconclusive'})`,
+    };
+  }
+
+  if (nhd.salinity === 'saltwater') {
+    return { class: 'saltwater', method: 'nhd', reason: nhd.reason ?? 'USGS NHD' };
+  }
+  if (nhd.salinity === 'freshwater') {
+    return { class: 'freshwater', method: 'nhd', reason: nhd.reason ?? 'USGS NHD' };
+  }
+  return { ok: false, reason: nhd.reason ?? 'USGS NHD could not classify salinity' };
+}
+
+/** True when this access feature needs an NHD read during saltwater GIS filtering. */
+export function accessSpotNeedsNhd(kind: FishingGisKind, props: FishingGisProperties): boolean {
+  if (!ACCESS_KINDS.has(kind)) return false;
+  const fromFields = classifyFromSourceFields(kind, props);
+  if (fromFields && fromFields !== 'map_only' && fromFields !== 'not_saltwater_layer') {
+    return false;
+  }
+  const note = text(props.sourceNote);
+  if (NHD_PER_SPOT_NOTES.has(note)) return true;
+  if (note === SALTWATER_GIS_SOURCE_NOTES.meLaunch) return true;
+  if (note === SALTWATER_GIS_SOURCE_NOTES.maOfba) return true;
+  if (note === SALTWATER_GIS_SOURCE_NOTES.riAccess) return true;
+  if (note === '') return true;
+  return false;
 }
 
 /**
@@ -159,8 +218,9 @@ export async function saltwaterGisFeatureIncluded(
   props: FishingGisProperties,
   lat: number,
   lon: number,
+  memory?: NhdSalinityMemory,
 ): Promise<boolean> {
-  const decision = await classifySaltwaterGisSpot(kind, props, lat, lon);
+  const decision = await classifySaltwaterGisSpot(kind, props, lat, lon, memory);
   if (decision === 'map_only') return true;
   if (decision === 'not_saltwater_layer') return false;
   if (isUncertainSalinity(decision)) return false;
@@ -172,24 +232,22 @@ export async function classifySaltwaterGisSpot(
   props: FishingGisProperties,
   lat: number,
   lon: number,
+  memory?: NhdSalinityMemory,
+  /** Test hook: skip live NHD and use this result. */
+  nhdOverride?: NhdSalinityResult,
 ): Promise<SalinityClassification | 'map_only' | 'not_saltwater_layer' | SalinityClassificationOutcome> {
-  const fromNote = classifyBySourceNote(kind, props);
-  if (fromNote === 'map_only' || fromNote === 'not_saltwater_layer') return fromNote;
-  if (fromNote) return fromNote;
+  const fromFields = classifyFromSourceFields(kind, props);
+  if (fromFields === 'map_only' || fromFields === 'not_saltwater_layer') return fromFields;
+  if (fromFields) return fromFields;
 
   if (!ACCESS_KINDS.has(kind)) return 'not_saltwater_layer';
 
   const note = text(props.sourceNote);
-  if (note === '') {
-    const { nhdSalinityNearPoint } = await import('@/lib/fishing/nhd-water-salinity');
-    const nhd = await nhdSalinityNearPoint(lat, lon);
-    if (nhd.salinity === 'saltwater') {
-      return { class: 'saltwater', method: 'nhd', reason: nhd.reason ?? 'USGS NHD' };
-    }
-    if (nhd.salinity === 'freshwater') {
-      return { class: 'freshwater', method: 'nhd', reason: nhd.reason ?? 'USGS NHD' };
-    }
-    return { ok: false, reason: nhd.reason ?? 'USGS NHD could not classify salinity' };
+  if (accessSpotNeedsNhd(kind, props) || note === '') {
+    const resolved =
+      nhdOverride
+      ?? (await (await import('@/lib/fishing/nhd-water-salinity')).nhdSalinityNearPoint(lat, lon, memory));
+    return classifyWithNhd(note, resolved);
   }
 
   const tide = sourceWaterType(props);
