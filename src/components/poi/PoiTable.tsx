@@ -16,28 +16,46 @@ import {
   regionsInPoiRows,
   rowsForPoiKind,
 } from '@/lib/poi-filter-helpers';
+import { placesTypeToKind } from '@/lib/conditions/hub-query';
 import { mtnForecastPoiLinkedData, mtnPointProductForPlace } from '@/lib/mountain-weather/mtn-point-catalog';
+
+function hubKindOptions() {
+  return POI_KIND_FILTER_OPTIONS.map((row) => ({
+    id: row.id === 'mountain' ? 'mountains' : row.id,
+    label: row.label,
+  }));
+}
 
 export function PoiTable({
   rows,
   initialState,
   initialRegion,
   initialKind,
+  hubPlaces = false,
 }: {
   rows: PoiBrowseRow[];
   initialState: string;
   initialRegion: string;
   initialKind: string;
+  hubPlaces?: boolean;
 }) {
   const filterUrl = useFilterUrl({
-    keys: ['q', 'state', 'region', 'kind'],
-    preserve: ['view'],
-    defaults: { state: initialState, region: initialRegion, kind: initialKind },
+    keys: hubPlaces ? ['q', 'state', 'region', 'type'] : ['q', 'state', 'region', 'kind'],
+    preserve: hubPlaces ? ['tab', 'view'] : ['view'],
+    defaults: hubPlaces
+      ? {
+          state: initialState,
+          region: initialRegion,
+          type: initialKind === 'mountain' ? 'mountains' : initialKind,
+        }
+      : { state: initialState, region: initialRegion, kind: initialKind },
   });
   const query = filterUrl.q;
   const state = filterUrl.picked.state ?? initialState;
   const region = filterUrl.picked.region ?? initialRegion;
-  const kind = filterUrl.picked.kind ?? initialKind;
+  const kind = hubPlaces
+    ? placesTypeToKind(filterUrl.picked.type ?? (initialKind === 'mountain' ? 'mountains' : initialKind))
+    : (filterUrl.picked.kind ?? initialKind);
   const kindScoped = useMemo(() => rowsForPoiKind(rows, kind), [rows, kind]);
   const stateOptions = useMemo(() => poiStateFilterOptions(kindScoped), [kindScoped]);
 
@@ -138,11 +156,11 @@ export function PoiTable({
       hasActiveFilters={filterUrl.hasActive}
       groups={[
         {
-          id: 'kind',
+          id: hubPlaces ? 'type' : 'kind',
           label: 'Category',
-          value: kind,
-          options: POI_KIND_FILTER_OPTIONS,
-          onChange: (id) => filterUrl.setFacet('kind', id),
+          value: hubPlaces ? (kind === 'mountain' ? 'mountains' : kind) : kind,
+          options: hubPlaces ? hubKindOptions() : POI_KIND_FILTER_OPTIONS,
+          onChange: (id) => filterUrl.setFacet(hubPlaces ? 'type' : 'kind', id),
         },
         {
           id: 'state',

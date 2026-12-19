@@ -4,6 +4,7 @@ import { buttonClass } from '@/components/hub/Button';
 import type { ExtremeReport } from '@/lib/weather-extremes';
 import { LiveAge } from '@/components/weather/LiveAge';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
+import { conditionsTabHref } from '@/lib/conditions/hub-paths';
 
 /** The headline numbers across every live station, each naming and linking to the station that holds it. */
 export function ExtremesReport({ report, compact = false }: { report: ExtremeReport; compact?: boolean }) {
@@ -56,7 +57,7 @@ export function ExtremesReport({ report, compact = false }: { report: ExtremeRep
       </p>
       {!compact ? (
         <p className="mt-3">
-          <Link href="/weather/stations" className={buttonClass('green', 'md')}>
+          <Link href={conditionsTabHref('stations')} className={buttonClass('green', 'md')}>
             See all stations
           </Link>
         </p>

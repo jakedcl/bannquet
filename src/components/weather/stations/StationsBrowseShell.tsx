@@ -14,6 +14,7 @@ export function StationsBrowseShell({
   listPanel,
   mapPanel,
   cardsPanel,
+  embedded = false,
 }: {
   stationsView: StationsView;
   display: StationsDisplayMode;
@@ -21,6 +22,8 @@ export function StationsBrowseShell({
   listPanel: ReactNode;
   mapPanel: ReactNode | null;
   cardsPanel: ReactNode | null;
+  /** When true, skip the page hero (Conditions hub tab). */
+  embedded?: boolean;
 }) {
   const layoutItems = [
     { id: 'list', label: 'List', href: stationsPageHref(stationsView, 'list'), icon: 'list' as const },
@@ -31,22 +34,33 @@ export function StationsBrowseShell({
   ];
 
   const layoutValue = display === 'map' ? 'map' : display === 'cards' ? 'cards' : 'list';
+  const layoutSwitcher = (
+    <MotionSwitcher
+      stationsView={stationsView}
+      layoutItems={layoutItems}
+      layoutValue={layoutValue}
+    />
+  );
+  const body = (
+    <>
+      {embedded ? (
+        <div className="mb-4 flex flex-wrap items-center justify-end gap-2">{layoutSwitcher}</div>
+      ) : null}
+      {kindSwitcher}
+      {display === 'map' ? mapPanel : display === 'cards' ? cardsPanel : listPanel}
+    </>
+  );
+
+  if (embedded) return body;
 
   return (
     <HubPage
       title="Stations"
       width="4xl"
       heroLayout="split"
-      trailing={(
-        <MotionSwitcher
-          stationsView={stationsView}
-          layoutItems={layoutItems}
-          layoutValue={layoutValue}
-        />
-      )}
+      trailing={layoutSwitcher}
     >
-      {kindSwitcher}
-      {display === 'map' ? mapPanel : display === 'cards' ? cardsPanel : listPanel}
+      {body}
     </HubPage>
   );
 }
