@@ -12,7 +12,7 @@ import { SnowTabPanel } from '@/components/conditions/tabs/SnowTabPanel';
 import { PlacesTabPanel } from '@/components/conditions/tabs/PlacesTabPanel';
 import { StationsTabPanel } from '@/components/conditions/tabs/StationsTabPanel';
 import { WebcamsTabPanel } from '@/components/conditions/tabs/WebcamsTabPanel';
-import { parseConditionsTab, parseNowSubTab } from '@/lib/conditions/hub-query';
+import { conditionsHubTitle, parseConditionsTab, parseNowSubTab } from '@/lib/conditions/hub-query';
 import { isRegionCode } from '@/lib/regions';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
@@ -57,11 +57,15 @@ export default async function ConditionsHubPage({
   return (
     <PageWrapper>
       <HubPage
-        title="Conditions"
+        title={conditionsHubTitle(tab)}
         subtitle={subtitle}
         width={tab === 'places' ? '5xl' : '4xl'}
         heroLayout="split"
-        trailing={<ConditionsHubSwitcher value={tab} />}
+        trailing={
+          <div className="md:hidden">
+            <ConditionsHubSwitcher value={tab} />
+          </div>
+        }
       >
         {tab === 'now' ? (
           <>

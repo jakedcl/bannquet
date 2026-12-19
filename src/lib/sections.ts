@@ -57,18 +57,30 @@ export const COMMUNITY_LINKS: NavLink[] = [
   PEAK_FINDER_LINK,
 ];
 
-/** Desktop header main destinations (the menu has the same three rows). */
-export const HEADER_NAV_LINKS: NavLink[] = [
-  { href: '/weather', label: WEATHER_SECTION_LABEL },
-  { href: '/map', label: 'Map' },
-  { href: '/community', label: 'Community' },
+export type TopPillId = 'now' | 'places' | 'stations' | 'webcams' | 'map' | 'community';
+
+export type TopPillLink = NavLink & { id: TopPillId };
+
+/** Desktop header pill bar (six destinations, no dropdowns). */
+export const TOP_PILL_NAV: TopPillLink[] = [
+  { id: 'now', href: '/weather', label: 'Now' },
+  { id: 'places', href: '/weather?tab=places', label: 'Places' },
+  { id: 'stations', href: '/weather?tab=stations', label: 'Stations' },
+  { id: 'webcams', href: '/weather?tab=webcams', label: 'Webcams' },
+  { id: 'map', href: MAP_HUB_HREF, label: 'Map' },
+  { id: 'community', href: '/community', label: 'Community' },
 ];
 
-/** Site footer: the three sections, a few community pages, then Sources (moved here from the menu). */
+/** Desktop header main destinations (same six as {@link TOP_PILL_NAV}). */
+export const HEADER_NAV_LINKS: NavLink[] = TOP_PILL_NAV.map(({ id, ...link }) => {
+  void id;
+  return link;
+});
+
+/** Site footer: top hubs, Peak Finder, a few community pages, then Sources. */
 export const FOOTER_NAV_LINKS: NavLink[] = [
   ...HEADER_NAV_LINKS,
-  { href: '/weather?tab=places', label: 'Places' },
-  { href: PEAK_FINDER_LINK.href, label: 'Peak Finder' },
+  PEAK_FINDER_LINK,
   { href: '/members', label: 'Members' },
   { href: '/photos', label: 'Photos' },
   SOURCES_LINK,
@@ -153,21 +165,16 @@ export function menuAccordionLinks(section: MenuSection): NavLink[] {
 }
 
 /**
- * The menu: three sections (Home is the logo, Sources is in the footer, the signed-in part is
- * `menuAccountLinks`). Every page is reachable from here: a main row, or a link under its section.
+ * The menu: six top rows on mobile (Home is the logo, Sources is in the footer, the signed-in part is
+ * `menuAccountLinks`). Map and Community still accordion to their sub-pages.
  */
 export const MENU_SECTIONS: MenuSection[] = [
-  {
-    href: '/weather',
-    label: WEATHER_SECTION_LABEL,
-    links: CONDITIONS_DROPDOWN_LINKS,
-  },
-  { href: '/map', label: 'Map', links: MAP_MENU_LINKS.filter((link) => link.href !== '/map') },
-  {
-    href: '/community',
-    label: 'Community',
-    links: COMMUNITY_LINKS,
-  },
+  { href: '/weather', label: 'Now', links: [] },
+  { href: '/weather?tab=places', label: 'Places', links: [] },
+  { href: '/weather?tab=stations', label: 'Stations', links: [] },
+  { href: '/weather?tab=webcams', label: 'Webcams', links: [] },
+  { href: MAP_HUB_HREF, label: 'Map', links: MAP_MENU_LINKS.filter((link) => link.href !== MAP_HUB_HREF) },
+  { href: '/community', label: 'Community', links: COMMUNITY_LINKS },
 ];
 
 /** The signed-in part of the menu. */
@@ -687,26 +694,45 @@ export function matchSection(pathname: string, search: string, account: NavAccou
  * plain link.
  */
 export function headerDropdownLinks(sectionHref: string): NavLink[] {
-  if (sectionHref === MAP_HUB_HREF) {
-    return [];
-  }
   const section = MENU_SECTIONS.find((row) => row.href === sectionHref);
-  if (!section) return [];
-  return menuAccordionLinks(section).filter((link) => {
-    if (link.href !== sectionHref) return true;
-    return sectionHref === '/weather' && link.label === 'Now';
-  });
+  if (!section || section.links.length === 0) return [];
+  return menuAccordionLinks(section).filter((link) => link.href !== section.href);
 }
 
-/** The header section a pathname belongs to, or null (home, sources, sign-in, own profile...). */
-export function headerSectionFor(pathname: string, account: NavAccount = null): NavLink | null {
-  return (
-    HEADER_NAV_LINKS.find((item) => {
-      if (item.href === '/community') return communitySection(pathname, account);
-      if (item.href === '/weather') return conditionsSection(pathname);
-      return pathOn(pathname, item.href);
-    }) ?? null
-  );
+/** Which desktop header pill is active for this page, or null off the six hubs. */
+export function headerTopPillId(pathname: string, search: string, account: NavAccount = null): TopPillId | null {
+  if (pathname === '/peak-finder' || communitySection(pathname, account)) return 'community';
+  if (pathOn(pathname, MAP_HUB_HREF)) return 'map';
+  if (pathname === '/weather/webcams' || pathname.startsWith('/weather/webcams/')) return 'webcams';
+  if (pathname === '/weather/stations' || pathname.startsWith('/weather/stations/')) return 'stations';
+  if (
+    pathname === POI_INDEX_HREF
+    || pathname.startsWith('/places/')
+    || pathname === MOUNTAINS_INDEX_HREF
+    || pathname.startsWith('/peaks/')
+    || fishingSection(pathname)
+  ) {
+    return 'places';
+  }
+  if (pathOn(pathname, '/weather')) {
+    if (pathname === '/weather') {
+      const tab = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('tab') ?? 'now';
+      if (tab === 'places') return 'places';
+      if (tab === 'stations') return 'stations';
+      if (tab === 'webcams') return 'webcams';
+      return 'now';
+    }
+    return 'now';
+  }
+  return null;
+}
+
+/** The header pill a pathname belongs to, or null (home, sources, sign-in, own profile...). */
+export function headerSectionFor(pathname: string, account: NavAccount = null, search = ''): NavLink | null {
+  const id = headerTopPillId(pathname, search, account);
+  if (!id) return null;
+  const pill = TOP_PILL_NAV.find((item) => item.id === id);
+  return pill ? { href: pill.href, label: pill.label } : null;
 }
 
 /** The dropdown link for the current page: the most specific match, or null on the section page itself. */

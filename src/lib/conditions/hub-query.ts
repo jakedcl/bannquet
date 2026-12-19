@@ -4,6 +4,17 @@ import type { PlaceKind } from '@/lib/places-directory';
 export type ConditionsTab = 'now' | 'places' | 'stations' | 'webcams';
 export type NowSubTab = 'overview' | 'alerts' | 'radar' | 'snow';
 
+const CONDITIONS_HUB_TITLES: Record<ConditionsTab, string> = {
+  now: 'Now',
+  places: 'Places',
+  stations: 'Stations',
+  webcams: 'Webcams',
+};
+
+export function conditionsHubTitle(tab: ConditionsTab): string {
+  return CONDITIONS_HUB_TITLES[tab];
+}
+
 export function parseConditionsTab(raw?: string | string[]): ConditionsTab {
   const value = Array.isArray(raw) ? raw[0] : raw;
   if (value === 'places' || value === 'stations' || value === 'webcams') return value;
