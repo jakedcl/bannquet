@@ -1,4 +1,5 @@
-import { MENU_SECTIONS, SOURCES_LINK, WEATHER_SECTION_LABEL } from '@/lib/sections';
+import { nowSubTabHref } from '@/lib/conditions/hub-paths';
+import { COMMUNITY_LINKS, MENU_SECTIONS, SOURCES_LINK, WEATHER_SECTION_LABEL } from '@/lib/sections';
 
 /**
  * Site-wide search: one small index (title, kind, href, place text) that the header search box filters in the
@@ -69,6 +70,40 @@ export function normalizeSearchText(value: string): string {
     .trim();
 }
 
+export type SiteSearchPageRow = {
+  label: string;
+  href: string;
+  /** Shown in `siteSearchMeta` after “Page ·” (e.g. Conditions, Community, Map). */
+  section: string | null;
+};
+
+const NOW_HUB_EXTRAS: SiteSearchPageRow[] = [
+  { label: 'Alerts', href: nowSubTabHref('alerts'), section: WEATHER_SECTION_LABEL },
+  { label: 'Radar', href: nowSubTabHref('radar'), section: WEATHER_SECTION_LABEL },
+  { label: 'Snow', href: nowSubTabHref('snow'), section: WEATHER_SECTION_LABEL },
+];
+
+function siteSearchSectionForMenuRow(href: string, label: string): string | null {
+  if (href === '/map' || label === 'Map') return 'Map';
+  if (href === '/community' || label === 'Community') return 'Community';
+  if (href.startsWith('/weather')) return WEATHER_SECTION_LABEL;
+  return null;
+}
+
+/** Hamburger hub rows plus jumps that are not menu chips but should stay searchable. */
+export function siteSearchNavPages(): SiteSearchPageRow[] {
+  const rows: SiteSearchPageRow[] = MENU_SECTIONS.map((section) => ({
+    label: section.label,
+    href: section.href,
+    section: siteSearchSectionForMenuRow(section.href, section.label),
+  }));
+  for (const link of COMMUNITY_LINKS) {
+    rows.push({ label: link.label, href: link.href, section: 'Community' });
+  }
+  rows.push(...NOW_HUB_EXTRAS);
+  return rows;
+}
+
 /** Pages named in the menu (and Sources, which lives in the footer). Built in the browser, not sent from the server. */
 export function sitePageItems(): SiteSearchItem[] {
   const seen = new Set<string>();
@@ -78,9 +113,8 @@ export function sitePageItems(): SiteSearchItem[] {
     seen.add(item.h);
     items.push(item);
   };
-  for (const section of MENU_SECTIONS) {
-    add({ t: section.label, k: 'page', h: section.href, p: null });
-    for (const link of section.links) add({ t: link.label, k: 'page', h: link.href, p: section.label });
+  for (const row of siteSearchNavPages()) {
+    add({ t: row.label, k: 'page', h: row.href, p: row.section });
   }
   add({ t: SOURCES_LINK.label, k: 'page', h: SOURCES_LINK.href, p: 'Data sources and credits' });
   return items;
