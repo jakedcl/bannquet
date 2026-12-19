@@ -331,24 +331,43 @@ export const syncExclusions = pgTable(
   (table) => [primaryKey({ columns: [table.externalSource, table.externalId] })],
 );
 
-/** Static catalog entities for unified search (mountains, stations, places, gauges, menu pages). */
-export const catalogItems = pgTable(
-  'catalog_items',
+/**
+ * Canonical geographic identity: one row per mountain, peak summit, station, gauge hub, etc.
+ * Search/list "faces" live in `catalog_entries`; POI hub membership in `catalog_poi`.
+ */
+export const catalogPlaces = pgTable(
+  'catalog_places',
   {
     id: text('id').primaryKey(),
-    slug: text('slug'),
-    kind: text('kind').notNull(),
     name: text('name').notNull(),
-    region: text('region'),
-    state: text('state'),
     lat: doublePrecision('lat'),
     lng: doublePrecision('lng'),
     elevationFt: integer('elevation_ft'),
-    tags: text('tags').array().notNull().default(sql`ARRAY[]::text[]`),
+    state: text('state'),
+    region: text('region'),
+    /** land | water | both */
+    terrain: text('terrain'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('catalog_places_state_idx').on(table.state),
+    index('catalog_places_name_idx').on(table.name),
+  ],
+);
+
+/** Searchable catalog surface (command palette, map `?selected=`, detail drawer). */
+export const catalogEntries = pgTable(
+  'catalog_entries',
+  {
+    id: text('id').primaryKey(),
+    placeId: text('place_id').references(() => catalogPlaces.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    slug: text('slug'),
+    name: text('name').notNull(),
     href: text('href').notNull(),
     mapHref: text('map_href'),
     sourceId: text('source_id'),
-    where: text('where'),
+    tags: text('tags').array().notNull().default(sql`ARRAY[]::text[]`),
     meta: jsonb('meta').$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
     searchText: text('search_text').notNull(),
     searchVector: tsvector('search_vector').generatedAlwaysAs(
@@ -357,11 +376,123 @@ export const catalogItems = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
-    index('catalog_items_kind_idx').on(table.kind),
-    index('catalog_items_state_idx').on(table.state),
-    index('catalog_items_href_idx').on(table.href),
-    index('catalog_items_search_vector_idx').using('gin', table.searchVector),
+    index('catalog_entries_kind_idx').on(table.kind),
+    index('catalog_entries_place_idx').on(table.placeId),
+    index('catalog_entries_href_idx').on(table.href),
+    index('catalog_entries_search_vector_idx').using('gin', table.searchVector),
   ],
+);
+
+/** Curated rows on `/places` (170 POIs: mountains, river gauges, saltwater hubs). */
+export const catalogPoi = pgTable(
+  'catalog_poi',
+  {
+    placeId: text('place_id')
+      .primaryKey()
+      .references(() => catalogPlaces.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    sectionId: text('section_id').notNull(),
+    sectionTitle: text('section_title').notNull(),
+    href: text('href').notNull(),
+    state: text('state').notNull(),
+    stateName: text('state_name').notNull(),
+    lists: text('lists').array().notNull().default(sql`ARRAY[]::text[]`),
+    peakHref: text('peak_href'),
+    hasForecast: boolean('has_forecast').notNull().default(false),
+    isBase: boolean('is_base').notNull().default(false),
+    /** Optional label override (e.g. USGS gauge title from map geojson). */
+    displayName: text('display_name'),
+  },
+  (table) => [
+    index('catalog_poi_kind_idx').on(table.kind),
+    index('catalog_poi_state_idx').on(table.state),
+  ],
+);
+
+/** One-shot imported JSON snapshots (challenge lists, forecast places, station directory). Runtime reads these, not repo files. */
+export const catalogBlobs = pgTable('catalog_blobs', {
+  key: text('key').primaryKey(),
+  data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Operator webcams (full embed/link config). Search/list uses `catalog_entries` kind `webcam`. */
+export const catalogWebcams = pgTable('catalog_webcams', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  operator: text('operator').notNull(),
+  hostCredit: text('host_credit'),
+  terms: text('terms').notNull(),
+  termsNote: text('terms_note'),
+  presentation: text('presentation').notNull(),
+  viewUrl: text('view_url').notNull(),
+  embedUrl: text('embed_url'),
+  stillUrl: text('still_url'),
+  stillCredit: text('still_credit'),
+  sourceId: text('source_id'),
+  kind: text('kind').notNull(),
+  state: text('state').notNull(),
+  elevationFt: integer('elevation_ft'),
+  about: text('about').notNull(),
+  lat: doublePrecision('lat'),
+  lng: doublePrecision('lng'),
+  placeIds: text('place_ids').array().notNull().default(sql`ARRAY[]::text[]`),
+  excludePlaceIds: text('exclude_place_ids').array().notNull().default(sql`ARRAY[]::text[]`),
+  stationIds: text('station_ids').array().notNull().default(sql`ARRAY[]::text[]`),
+  dynamic: boolean('dynamic').notNull().default(true),
+  catalogOnly: boolean('catalog_only').notNull().default(false),
+  onDemand: boolean('on_demand').notNull().default(false),
+  /** SHA-256 of canonical repo JSON; deploy sync skips rows when this still matches. */
+  repoFingerprint: text('repo_fingerprint'),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Peak list slug paired with a forecast place id (`list-pairs.json`). */
+export const catalogPeakPairs = pgTable('catalog_peak_pairs', {
+  peakSlug: text('peak_slug').primaryKey(),
+  placeId: text('place_id').notNull(),
+});
+
+/** Per-station feed wiring (source, tag, coop/road/resort ids) — not the search row alone. */
+export const catalogStationFeeds = pgTable(
+  'catalog_station_feeds',
+  {
+    id: text('id').primaryKey(),
+    source: text('source').notNull(),
+    name: text('name').notNull(),
+    tag: text('tag').notNull(),
+    state: text('state').notNull(),
+    elevationFt: integer('elevation_ft'),
+    feedExtra: jsonb('feed_extra').$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('catalog_station_feeds_state_idx').on(table.state)],
+);
+
+/** Station map coordinates and optional “no pin” reason. */
+export const catalogStationLocations = pgTable('catalog_station_locations', {
+  id: text('id').primaryKey(),
+  lat: doublePrecision('lat'),
+  lng: doublePrecision('lng'),
+  elevationFt: integer('elevation_ft'),
+  basis: text('basis'),
+  approximate: boolean('approximate'),
+  noLocationReason: text('no_location_reason'),
+});
+
+/** Challenge-list peaks tied to a mountain row (bagging + Mountains index). */
+export const catalogMountainPeaks = pgTable(
+  'catalog_mountain_peaks',
+  {
+    mountainPlaceId: text('mountain_place_id')
+      .notNull()
+      .references(() => catalogPlaces.id, { onDelete: 'cascade' }),
+    peakSlug: text('peak_slug').notNull(),
+    listId: text('list_id').notNull(),
+    listShort: text('list_short').notNull(),
+    listName: text('list_name').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.mountainPlaceId, table.peakSlug] })],
 );
 
 export const summits = pgTable(

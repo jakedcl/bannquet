@@ -1,10 +1,10 @@
 import { loadCatalogItems } from '@/lib/catalog/load';
 import type { CatalogItem, CatalogKind } from '@/lib/catalog/types';
 import { enrichFishingStationPopup } from '@/lib/fishing/enrich-fishing-station-popup';
-import { findWebcam } from '@/lib/mountain-weather/webcam-registry';
+import { findWebcamInCatalog } from '@/lib/catalog/load-webcams.server';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { fishingGisPopupModel } from '@/lib/maps/layers/fishing-popup';
-import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
+import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather-map-catalog.server';
 import { pointFromGeometry } from '@/lib/maps/objects/location';
 import { weatherPopupModel } from '@/lib/maps/objects/weather-popup';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
@@ -77,11 +77,11 @@ async function enrichRiverOrTide(item: CatalogItem): Promise<MapPopupModel> {
   }
 }
 
-function enrichWeatherStation(item: CatalogItem, model: MapPopupModel): MapPopupModel {
+async function enrichWeatherStation(item: CatalogItem, model: MapPopupModel): Promise<MapPopupModel> {
   const stationId = item.sourceId ?? item.slug;
   if (!stationId) return model;
-  const loc = stationLocation(stationId);
-  const objects = weatherMapObjectsFromConfig();
+  const loc = await stationLocation(stationId);
+  const objects = await weatherMapObjectsFromConfig();
   const match = objects.find((object) => {
     if (object.type !== 'weather-station') return false;
     return object.id === stationId || object.id === `station-${stationId}`;
@@ -102,11 +102,12 @@ function enrichWeatherStation(item: CatalogItem, model: MapPopupModel): MapPopup
   });
 }
 
-function enrichWebcam(item: CatalogItem, model: MapPopupModel): MapPopupModel {
-  const cam = item.sourceId ? findWebcam(item.sourceId) : null;
+async function enrichWebcam(item: CatalogItem, model: MapPopupModel): Promise<MapPopupModel> {
+  const cam = item.sourceId ? await findWebcamInCatalog(item.sourceId) : null;
   if (!cam) return model;
   return {
     ...model,
+    webcamId: cam.id,
     photoUrl: cam.stillUrl,
     source: { name: cam.operator, href: cam.viewUrl ?? undefined },
     links: [
@@ -128,8 +129,8 @@ export async function mapDetailFromCatalogSelection(selected: string): Promise<M
   if (!item) return null;
 
   let model = baseCatalogModel(item);
-  if (item.kind === 'weather_station') model = enrichWeatherStation(item, model);
-  else if (item.kind === 'webcam') model = enrichWebcam(item, model);
+  if (item.kind === 'weather_station') model = await enrichWeatherStation(item, model);
+  else if (item.kind === 'webcam') model = await enrichWebcam(item, model);
   else if (item.kind === 'river_gauge' || item.kind === 'tide_station') {
     model = await enrichRiverOrTide(item);
   }

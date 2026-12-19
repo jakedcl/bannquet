@@ -1,17 +1,16 @@
-import adk46 from '../../config/challenges/adk46.json';
-import cat3500 from '../../config/challenges/cat3500.json';
-import groupsFile from '../../config/challenges/groups.json';
-import me4000 from '../../config/challenges/me4000.json';
-import nh48 from '../../config/challenges/nh48.json';
-import vt4000 from '../../config/challenges/vt4000.json';
 import type { TrackPoint } from '@/lib/gpx';
+import { getCatalogBlob } from '@/lib/catalog/blobs';
+import { CATALOG_BLOB_KEYS } from '@/lib/catalog/blob-keys';
+import {
+  asChallenge,
+  asChallengeGroups,
+  type Challenge,
+  type ChallengeFile,
+  type ChallengeGroup,
+  type ChallengePeak,
+} from '@/lib/challenges/validate';
 
-/**
- * A new challenge is a JSON file in config/challenges plus one import in this
- * file. The id is stored as text, so Colorado 14ers do not need a migration.
- * A group, such as the New England 67, points at other lists and does not copy peaks.
- */
-const CHALLENGE_FILES = [cat3500, adk46, nh48, vt4000, me4000];
+export type { Challenge, ChallengeGroup, ChallengePeak };
 
 /** About 500 feet. Enough for tree cover and a drifted GPS, not the next peak. */
 export const SUMMIT_MATCH_METERS = 152;
@@ -21,110 +20,28 @@ export const SUMMIT_SUGGEST_METERS = 50;
 
 const METERS_PER_DEGREE_LAT = 111_320;
 
-export type ChallengePeak = {
-  slug: string;
-  name: string;
-  elevationFt: number;
-  lat: number;
-  lng: number;
-  winter?: boolean;
-  note?: string;
-};
-
-export type Challenge = {
-  id: string;
-  name: string;
-  short: string;
-  peaks: ChallengePeak[];
-};
-
-export type ChallengeGroup = {
-  id: string;
-  name: string;
-  short: string;
-  listIds: string[];
-};
-
-type ChallengeFile = {
-  id: string;
-  name: string;
-  short: string;
-  peaks: Array<ChallengePeak & { winter?: boolean; note?: string }>;
-};
-
-type GroupFile = {
-  id: string;
-  name: string;
-  short: string;
-  lists: string[];
-};
-
-function asChallenge(file: ChallengeFile): Challenge {
-  if (!/^[a-z0-9]+$/.test(file.id)) throw new Error(`Challenge id ${file.id} should be simple letters and numbers.`);
-  if (!file.name || !file.short) throw new Error(`Challenge ${file.id} needs a name.`);
-  if (file.peaks.length === 0) throw new Error(`Challenge ${file.id} has no peaks.`);
-  const slugs = new Set<string>();
-  for (const peak of file.peaks) {
-    if (!peak.slug.startsWith(`${file.id}_`)) throw new Error(`${peak.slug} should start with ${file.id}_`);
-    if (slugs.has(peak.slug)) throw new Error(`Duplicate peak ${peak.slug}`);
-    slugs.add(peak.slug);
-    if (peak.lat < -90 || peak.lat > 90 || peak.lng < -180 || peak.lng > 180) {
-      throw new Error(`${peak.slug} is not a real coordinate.`);
-    }
-    if (!Number.isFinite(peak.elevationFt) || peak.elevationFt < 1000) {
-      throw new Error(`${peak.slug} is missing an elevation.`);
-    }
-    if (peak.winter != null && typeof peak.winter !== 'boolean') {
-      throw new Error(`${peak.slug} has a bad winter flag.`);
-    }
-    if (peak.note != null && typeof peak.note !== 'string') {
-      throw new Error(`${peak.slug} has a bad note.`);
-    }
-  }
-  return {
-    id: file.id,
-    name: file.name,
-    short: file.short,
-    peaks: [...file.peaks]
-      .map((peak) => ({
-        slug: peak.slug,
-        name: peak.name,
-        elevationFt: peak.elevationFt,
-        lat: peak.lat,
-        lng: peak.lng,
-        ...(peak.winter ? { winter: true } : {}),
-        ...(peak.note ? { note: peak.note } : {}),
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name)),
-  };
+export async function loadChallenges(): Promise<Challenge[]> {
+  const files = await getCatalogBlob<ChallengeFile[]>(CATALOG_BLOB_KEYS.challengeLists);
+  return files.map((file) => asChallenge(file));
 }
 
-export function loadChallenges(): Challenge[] {
-  return CHALLENGE_FILES.map((file) => asChallenge(file));
+export async function loadGroups(): Promise<ChallengeGroup[]> {
+  const [files, groupsJson] = await Promise.all([
+    getCatalogBlob<ChallengeFile[]>(CATALOG_BLOB_KEYS.challengeLists),
+    getCatalogBlob<Array<{ id: string; name: string; short: string; lists: string[] }>>(CATALOG_BLOB_KEYS.challengeGroups),
+  ]);
+  return asChallengeGroups(files, groupsJson);
 }
 
-export function loadGroups(): ChallengeGroup[] {
-  const known = new Set(loadChallenges().map((challenge) => challenge.id));
-  return (groupsFile as GroupFile[]).map((group) => {
-    if (!/^[a-z0-9]+$/.test(group.id)) throw new Error(`Group id ${group.id} should be simple letters and numbers.`);
-    if (!group.name || !group.short) throw new Error(`Group ${group.id} needs a name.`);
-    if (!Array.isArray(group.lists) || group.lists.length === 0) throw new Error(`Group ${group.id} needs lists.`);
-    for (const listId of group.lists) {
-      if (!known.has(listId)) throw new Error(`Group ${group.id} points at a missing list ${listId}.`);
-    }
-    return { id: group.id, name: group.name, short: group.short, listIds: [...group.lists] };
-  });
-}
-
-export function groupPeaks(group: ChallengeGroup): Array<ChallengePeak & { listId: string }> {
+export async function groupPeaks(group: ChallengeGroup): Promise<Array<ChallengePeak & { listId: string }>> {
   const wanted = new Set(group.listIds);
-  return allPeaks().filter((peak) => wanted.has(peak.listId));
+  const peaks = await allPeaks();
+  return peaks.filter((peak) => wanted.has(peak.listId));
 }
 
-export function allPeaks(): Array<ChallengePeak & { listId: string }> {
-  return loadChallenges().flatMap((challenge) =>
-    challenge.peaks.map((peak) => ({ ...peak, listId: challenge.id })),
-  );
+export async function allPeaks(): Promise<Array<ChallengePeak & { listId: string }>> {
+  const challenges = await loadChallenges();
+  return challenges.flatMap((challenge) => challenge.peaks.map((peak) => ({ ...peak, listId: challenge.id })));
 }
 
 export function challengeProgress(total: number, climbed: number): { total: number; climbed: number; complete: boolean } {
@@ -179,7 +96,7 @@ export function peaksNearTrack(
 export function suggestSummits(
   points: TrackPoint[],
   climbed: ReadonlySet<string>,
-  peaks: ChallengePeak[] = allPeaks(),
+  peaks: ChallengePeak[],
 ): Array<{ slug: string; name: string }> {
   const open = peaks.filter((peak) => !climbed.has(peak.slug));
   const near = new Set(peaksNearTrack(points, open, SUMMIT_SUGGEST_METERS));

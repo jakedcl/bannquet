@@ -12,20 +12,20 @@ import { notReportingReasonFor } from '@/lib/mountain-weather/not-reporting';
 import { readStoredStation } from '@/lib/mountain-weather/station-store';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
-import { weatherPreviewPins } from '@/lib/maps/page-preview';
+import { weatherPreviewPins } from '@/lib/maps/page-preview.server';
 
 export const dynamic = 'force-dynamic';
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const entry = stationForPageParam((await params).id);
+  const entry = await stationForPageParam((await params).id);
   if (!entry) notFound();
   return { title: entry.name };
 }
 
 export default async function StationPage({ params }: Params) {
-  const entry = stationForPageParam((await params).id);
+  const entry = await stationForPageParam((await params).id);
   if (!entry) notFound();
   return (
     <PageWrapper>
@@ -39,7 +39,7 @@ export default async function StationPage({ params }: Params) {
 }
 
 async function Loaded({ id }: { id: string }) {
-  const entry = stationForPageParam(id);
+  const entry = await stationForPageParam(id);
   if (!entry) notFound();
   // Observers are always listed (never "not reporting"), so only the other sources are checked against the live list.
   const [data, notReportingReason] = await Promise.all([
@@ -52,7 +52,7 @@ async function Loaded({ id }: { id: string }) {
   ]);
   // When the source sent nothing usable, show the station's last saved reading (if any, within 12 hours), labelled as such.
   const stored = data.error && !data.parsed ? await readStoredStation(entry.id) : null;
-  const location = stationLocation(entry.id);
+  const location = await stationLocation(entry.id);
   return (
     <>
       <StationView data={data} notReportingReason={notReportingReason} stored={stored} />
@@ -62,7 +62,7 @@ async function Loaded({ id }: { id: string }) {
           lat={location.lat}
           lng={location.lon}
           label={entry.name}
-          pins={weatherPreviewPins(location.lat, location.lon)}
+          pins={await weatherPreviewPins(location.lat, location.lon)}
         />
       ) : null}
     </>

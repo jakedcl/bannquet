@@ -1,4 +1,4 @@
-import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
+import type { NearestStationMatch } from '@/lib/catalog/nearest-station';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
 import type { FreshwaterRow } from '@/lib/fishing/freshwater-rows';
@@ -49,12 +49,14 @@ export function fishingSpotsGeoJson(pins: MapPinRow[]): GeoJSON.FeatureCollectio
   };
 }
 
-export function freshwaterRowPopupModel(row: FreshwaterRow): MapPopupModel {
+export function freshwaterRowPopupModel(
+  row: FreshwaterRow,
+  nearestGauge: NearestStationMatch | null = null,
+): MapPopupModel {
   const links: MapPopupModel['links'] = [];
   if (row.href && !row.external) links.push({ kind: 'page', label: 'Freshwater page', href: row.href });
   else if (row.href && row.external) links.push({ kind: 'source', label: 'Official source', href: row.href, external: true });
-  const gauge =
-    row.lat != null && row.lon != null ? nearestCatalogStation('river_gauge', row.lat, row.lon) : null;
+  const gauge = nearestGauge;
   if (gauge) links.push({ kind: 'page', label: 'Nearest gauge', href: gauge.href });
   const details = [row.kind, row.stateLabel, row.status].filter(Boolean) as string[];
   return {

@@ -2,7 +2,8 @@ import extrasJson from '../../../config/mountain-weather/snow-place-extras.json'
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import type { SnowStakeLink } from '@/lib/mountain-weather/snow-types';
-import { webcamsForPlace, type WebcamDef } from '@/lib/mountain-weather/webcams';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
+import { webcamsForPlace } from '@/lib/mountain-weather/webcams.server';
 
 type LinkRow = {
   id: string;
@@ -26,7 +27,7 @@ function webcamToStake(webcam: WebcamDef): SnowStakeLink {
   };
 }
 
-export function snowStakeLinksForPlace(placeId: string): SnowStakeLink[] {
+export async function snowStakeLinksForPlace(placeId: string): Promise<SnowStakeLink[]> {
   const links: SnowStakeLink[] = FILE.links
     .filter((row) => row.placeIds.includes(placeId))
     .map((row) => ({
@@ -37,7 +38,7 @@ export function snowStakeLinksForPlace(placeId: string): SnowStakeLink[] {
       kind: 'manual-stake',
       note: row.note ?? null,
     }));
-  for (const webcam of webcamsForPlace(placeId)) {
+  for (const webcam of await webcamsForPlace(placeId)) {
     if (/stake/i.test(webcam.name)) links.push(webcamToStake(webcam));
   }
   return links;

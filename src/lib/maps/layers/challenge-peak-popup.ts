@@ -1,5 +1,5 @@
-import { challengePeakHref } from '@/lib/mountains';
-import { derivedNearestWeatherPlace } from '@/lib/pin-derived-near';
+import { challengePeakHref } from '@/lib/mountains/challenge-peak-href';
+import { derivedNearestWeatherPlaceFromFiles } from '@/lib/maps/related-links';
 import type { MapPopupModel, PopupLink } from '@/lib/maps/popup-model';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 
@@ -38,7 +38,7 @@ export function challengePeakPopupModel({ properties, lng, lat }: ChallengePeakP
   }
   let forecastHref = (properties.forecastHref ?? '').trim();
   if (!forecastHref) {
-    const near = derivedNearestWeatherPlace(lat, lng);
+    const near = derivedNearestWeatherPlaceFromFiles(lat, lng);
     forecastHref = near?.href ?? '';
   }
   if (forecastHref && forecastHref !== mountainHref) {

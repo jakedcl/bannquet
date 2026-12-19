@@ -28,7 +28,7 @@ export default function SunMoonPage() {
 }
 
 async function SunAndMoon() {
-  const places = allMountainPlaces().filter((place) => !place.isBase);
+  const places = (await allMountainPlaces()).filter((place) => !place.isBase);
   const today = usnoEtDatesThrough(new Date(), 1)[0];
   const rows: SunMoonRow[] = [];
   let next = 0;

@@ -1,8 +1,12 @@
-import { derivedNearestPeak, derivedNearestWeatherPlace, DERIVED_CROSS_LINK_MAX_M } from '@/lib/pin-derived-near';
+import { allPeaksFromFiles } from '@/lib/catalog/import/challenges-from-files';
+import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { mapSpotHref, type SpotMap } from '@/lib/maps/map-spot';
 import { MAP_TYPE_BY_ID } from '@/lib/maps/map-types';
 import type { PopupLink, RelatedLinkOptions } from '@/lib/maps/popup-model';
 import { joinPopupLinkNotes, mtnForecastPopupLinkNote, placeIdFromPlaceHref } from '@/lib/mountain-weather/mtn-point-catalog';
+import { distanceM } from '@/lib/peak-finder/geo';
+import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
+import { DERIVED_CROSS_LINK_MAX_M } from '@/lib/pin-derived-near-constants';
 
 const MILES_PER_METER = 0.000621371;
 
@@ -10,6 +14,40 @@ function away(distanceM: number): string {
   if (distanceM < 160) return 'right here';
   const miles = distanceM * MILES_PER_METER;
   return `${miles < 10 ? miles.toFixed(1) : Math.round(miles)} mi away`;
+}
+
+export function derivedNearestWeatherPlaceFromFiles(
+  lat: number,
+  lng: number,
+  maxM: number = DERIVED_CROSS_LINK_MAX_M,
+) {
+  let best: { name: string; href: string; distanceM: number } | null = null;
+  for (const place of allMountainPlacesFromFiles()) {
+    const d = distanceM(lat, lng, place.lat, place.lng);
+    if (d > maxM) continue;
+    const candidate = {
+      name: place.name,
+      href: mountainWeatherPath(place.state, place.sectionId, place.id),
+      distanceM: d,
+    };
+    if (!best || d < best.distanceM) best = candidate;
+  }
+  return best;
+}
+
+function derivedNearestPeakFromFiles(lat: number, lng: number, maxM: number = DERIVED_CROSS_LINK_MAX_M) {
+  let best: { name: string; href: string; distanceM: number } | null = null;
+  for (const peak of allPeaksFromFiles()) {
+    const d = distanceM(lat, lng, peak.lat, peak.lng);
+    if (d > maxM) continue;
+    const candidate = {
+      name: peak.name,
+      href: `/peaks/${peak.slug}`,
+      distanceM: d,
+    };
+    if (!best || d < best.distanceM) best = candidate;
+  }
+  return best;
 }
 
 /**
@@ -31,7 +69,7 @@ export function relatedLinks(options: RelatedLinkOptions): PopupLink[] {
 
   if (self) add({ kind: 'page', label: self.label, href: self.href });
 
-  const place = derivedNearestWeatherPlace(lat, lng, radiusM);
+  const place = derivedNearestWeatherPlaceFromFiles(lat, lng, radiusM);
   if (place && !skipDerived.has(place.href)) {
     const mtnNote = mtnForecastPopupLinkNote(placeIdFromPlaceHref(place.href));
     add({
@@ -42,7 +80,7 @@ export function relatedLinks(options: RelatedLinkOptions): PopupLink[] {
     });
   }
 
-  const peak = derivedNearestPeak(lat, lng, radiusM);
+  const peak = derivedNearestPeakFromFiles(lat, lng, radiusM);
   if (peak && !skipDerived.has(peak.href)) {
     add({ kind: 'peak', label: `Peak · ${peak.name}`, href: peak.href, note: away(peak.distanceM) });
   }

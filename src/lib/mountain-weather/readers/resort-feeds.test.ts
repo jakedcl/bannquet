@@ -5,7 +5,7 @@ import { parseAmbientPublic } from './ambient-public';
 import { killingtonBlock, parseKillington } from './killington-report';
 import { parseKillingtonStation } from '../station-fields/killington';
 import { killingtonStationConfigs, ambientStationConfigs } from '../stations';
-import { findWebcam } from '../webcams';
+import { findWebcam } from '../webcams.server';
 import { extremeStatsFromStations, type ExtremeStation } from '../../weather-extremes';
 
 const fixture = (name: string) => readFileSync(new URL(`../fixtures/stations/${name}`, import.meta.url), 'utf8');
@@ -52,11 +52,11 @@ test('configured Killington sensors match what the resort page lists', () => {
   for (const config of killingtonStationConfigs()) assert.ok(listed.includes(config.resortName), config.resortName);
 });
 
-test('Sugarbush snow stake webcams link out and Mad River Glen has its three stations', () => {
-  const summit = findWebcam('sugarbush-summit-stake');
+test('Sugarbush snow stake webcams and Mad River Glen has its three stations', async () => {
+  const summit = await findWebcam('sugarbush-summit-stake');
   assert.ok(summit);
-  assert.match(summit?.about, /snow stake/i);
-  assert.match(summit?.viewUrl ?? '', /^https:\/\//);
+  assert.match(summit.about, /snow stake/i);
+  assert.match(summit.viewUrl, /^https:\/\//);
   assert.equal(ambientStationConfigs().length, 3);
 });
 

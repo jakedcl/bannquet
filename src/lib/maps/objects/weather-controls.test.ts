@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { objectMatchesWeatherLegend, weatherLegendGroups, weatherLegendLayerIsLazy } from './weather-legend';
-import { weatherLegendIdForObject, weatherMapObjectsFromConfig } from './weather';
+import { weatherLegendIdForObject } from './weather';
+import { weatherMapObjectsFromConfig } from './weather-map-catalog.server';
 import { WEATHER_IMAGERY_LEGEND } from '../weather-map-legend';
 import {
   defaultWeatherControls,
@@ -56,8 +57,8 @@ test('every old layer id is covered by exactly one of the new controls', () => {
   assert.deepEqual([...fromControls].sort(), [...OLD_LAYER_IDS].sort());
 });
 
-test('the hand-written id list matches what the old legend and the map objects actually produce', () => {
-  const objects = weatherMapObjectsFromConfig();
+test('the hand-written id list matches what the old legend and the map objects actually produce', async () => {
+  const objects = await weatherMapObjectsFromConfig();
   const allOn = new Set<string>(OLD_LAYER_IDS);
   const fromLegend = weatherLegendGroups(objects, allOn).map((toggle) => toggle.id as string);
   for (const id of [...fromLegend, ...WEATHER_IMAGERY_LEGEND.map((row) => row.id as string)]) {
@@ -91,9 +92,9 @@ test('every lazy layer is still selectable, and the radio controls hold exactly 
   assert.equal(setWeatherArea(controls, null).area, null);
 });
 
-test('avalanche weather shows configured points without fetching a layer', () => {
+test('avalanche weather shows configured points without fetching a layer', async () => {
   const layer = 'avg-guidance';
-  const objects = weatherMapObjectsFromConfig().filter((object) =>
+  const objects = (await weatherMapObjectsFromConfig()).filter((object) =>
     weatherLegendIdForObject(object) === layer && object.locationKind === 'point',
   );
   assert.ok(objects.length > 0);

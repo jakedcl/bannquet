@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { Tag, buttonClass } from '@/components/hub/Button';
 import { MapPopupCornerForecast } from '@/components/map/MapPopupCornerForecast';
 import type { PopupAt } from '@/lib/maps/popup-grid-forecast-chip';
+import { MapDetailWebcamEmbed } from '@/components/map/detail/MapDetailWebcamEmbed';
 import type { MapPopupModel, PopupLink } from '@/lib/maps/popup-model';
 
 export function DetailLinkRow({ link }: { link: PopupLink }) {
@@ -93,7 +94,9 @@ export function MapDetailBody({
         onClose={onClose}
       />
 
-      {model.photoUrl ? (
+      {model.webcamId ? <MapDetailWebcamEmbed key={model.webcamId} webcamId={model.webcamId} /> : null}
+
+      {model.webcamId ? null : model.photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={model.photoUrl} alt={model.title} className="aspect-[4/3] w-full object-cover" />
       ) : null}

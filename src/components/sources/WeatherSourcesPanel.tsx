@@ -8,9 +8,9 @@ function kindLabel(kind: 'measured' | 'manual') {
 }
 
 /** Every feed Weather reads, who runs it, how often it updates, and operator credits. */
-export function WeatherSourcesPanel() {
+export async function WeatherSourcesPanel() {
   const { rows, stationCount, notes } = sourceCatalog();
-  const { stations, webcams } = weatherCredits();
+  const { stations, webcams } = await weatherCredits();
   const tabs = [...new Set(rows.map((row) => row.tab))];
   return (
     <>

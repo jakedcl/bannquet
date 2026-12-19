@@ -1,4 +1,4 @@
-import { webcams } from '@/lib/mountain-weather/webcams';
+import { webcamCatalog } from '@/lib/catalog/load-webcams.server';
 
 export type WeatherCreditKind = 'measured' | 'manual';
 
@@ -105,9 +105,9 @@ export const WEATHER_STATION_CREDITS: WeatherCreditEntry[] = [
 ];
 
 /** One row per webcam operator in config (details per camera on /weather/webcams). */
-export function weatherWebcamCredits(): WeatherCreditEntry[] {
+export async function weatherWebcamCredits(): Promise<WeatherCreditEntry[]> {
   const byOperator = new Map<string, WeatherCreditEntry>();
-  for (const cam of webcams()) {
+  for (const cam of await webcamCatalog()) {
     if (byOperator.has(cam.operator)) continue;
     byOperator.set(cam.operator, {
       id: `webcam-${cam.id}`,
@@ -121,6 +121,6 @@ export function weatherWebcamCredits(): WeatherCreditEntry[] {
   return [...byOperator.values()].sort((a, b) => a.operator.localeCompare(b.operator));
 }
 
-export function weatherCredits() {
-  return { stations: WEATHER_STATION_CREDITS, webcams: weatherWebcamCredits() };
+export async function weatherCredits() {
+  return { stations: WEATHER_STATION_CREDITS, webcams: await weatherWebcamCredits() };
 }

@@ -177,11 +177,7 @@ export default function GroupMap({
       }
       if (basemap === 'hybrid') {
         try {
-          applyHybridTopoOverlays(
-            map,
-            terrainTileUrl(),
-            libertyStyleRef.current,
-          );
+          void applyHybridTopoOverlays(map, terrainTileUrl(), libertyStyleRef.current);
         } catch {
           /* imagery + hillshade remain */
         }

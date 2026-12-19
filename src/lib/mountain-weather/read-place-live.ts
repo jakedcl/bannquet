@@ -1,13 +1,15 @@
 import { loadMountainConditionsReport, type MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import { stationsForPlace, stationIdsToRead, type PlacePoint, type PlaceStations } from '@/lib/mountain-weather/place-stations';
-import { readAscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
-import type { AscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
-import { nysmCamFromSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
-import type { NysmCamStill } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
-import type { SourceResult } from '@/lib/mountain-weather/source-types';
-import { webcamsForPlace, type WebcamDef } from '@/lib/mountain-weather/webcams';
+import { loadWebcamAvailabilityMap } from '@/lib/mountain-weather/webcam-availability';
+import {
+  loadWebcamEmbedMedia,
+  webcamNeedsIngestMedia,
+  type WebcamEmbedMedia,
+} from '@/lib/mountain-weather/webcam-embed-load';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
+import { webcamsForPlace } from '@/lib/mountain-weather/webcams.server';
 
-export type WebcamEmbedMedia = SourceResult<AscrWhitefaceTimelapse | NysmCamStill> | null;
+export type { WebcamEmbedMedia };
 
 export type PlaceWebcamLive = {
   webcam: WebcamDef;
@@ -24,34 +26,27 @@ export type PlaceLiveData = {
   webcams: PlaceWebcamLive[];
 };
 
-async function loadWebcamMedia(webcam: WebcamDef): Promise<PlaceWebcamLive['media']> {
-  if (webcam.sourceId === 'uasrc-whiteface-timelapse') return readAscrWhitefaceTimelapse();
-  const cam = nysmCamFromSourceId(webcam.sourceId);
-  if (cam) return readNysmCam(cam.stid, cam.network);
-  return null;
-}
-
-function webcamNeedsMedia(webcam: WebcamDef): boolean {
-  return webcam.presentation === 'embed-mp4' || webcam.presentation === 'embed-image';
-}
-
 /**
- * Everything the Live tab shows for a place. The stations are matched by place-stations.ts; their readings come from
+ * Everything the Now tab shows for a place. The stations are matched by place-stations.ts; their readings come from
  * the same loader as the Stations table, so a station reads the same on both pages.
  */
 export async function readPlaceLive(place: PlacePoint & { id: string }): Promise<PlaceLiveData> {
-  const stations = stationsForPlace(place);
-  const placeWebcams = webcamsForPlace(place.id);
-  const [report, ...mediaResults] = await Promise.all([
+  const stations = await stationsForPlace(place);
+  const placeWebcams = await webcamsForPlace(place.id);
+  const [report, availabilityMap, ...mediaResults] = await Promise.all([
     loadMountainConditionsReport({ only: new Set(stationIdsToRead(stations)), storedFallback: true }),
-    ...placeWebcams.map((w) => (webcamNeedsMedia(w) ? loadWebcamMedia(w) : Promise.resolve(null))),
+    loadWebcamAvailabilityMap(),
+    ...placeWebcams.map((w) => (webcamNeedsIngestMedia(w) ? loadWebcamEmbedMedia(w) : Promise.resolve(null))),
   ]);
   const readings: Record<string, MeasuredStation> = {};
   for (const reading of report.stations) readings[reading.stationId] = reading;
   let mediaIndex = 0;
-  const webcams: PlaceWebcamLive[] = placeWebcams.map((webcam) => {
-    const media = webcamNeedsMedia(webcam) ? mediaResults[mediaIndex++] ?? null : null;
-    return { webcam, media };
-  });
+  const webcams: PlaceWebcamLive[] = placeWebcams
+    .map((webcam) => {
+      const media = webcamNeedsIngestMedia(webcam) ? mediaResults[mediaIndex++] ?? null : null;
+      return { webcam, media };
+    })
+    // Hide verified-down embeds on the Now tab; unknown stays visible.
+    .filter((row) => availabilityMap.get(row.webcam.id)?.state !== 'down');
   return { stations, readings, unavailable: report.unavailable, webcams };
 }

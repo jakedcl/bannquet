@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { webcams } from './webcam-registry';
+import { webcamsFromFiles } from './webcams-from-files';
 
 test('every webcam is linked or explicitly catalog-only (no hub viewers)', () => {
-  const unpinned = webcams().filter(
+  const unpinned = webcamsFromFiles().filter(
     (w) =>
       w.dynamic === false &&
       !w.catalogOnly &&

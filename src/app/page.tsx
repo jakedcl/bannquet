@@ -19,14 +19,14 @@ import type { PostSummary } from '@/lib/feed-posts';
 
 export const dynamic = 'force-dynamic';
 
-function mainPlaces() {
-  const all = allMountainPlaces();
+async function mainPlaces() {
+  const all = await allMountainPlaces();
   return MAIN_PLACE_IDS.flatMap((id) => all.filter((place) => place.id === id).slice(0, 1));
 }
 
 /** The eight main mountains: NWS weekend forecast plus the active alert chip. Same cached reads the Mountains list uses. */
 async function loadWeekend() {
-  const places = mainPlaces();
+  const places = await mainPlaces();
   const [alertsRead, baselines] = await Promise.all([
     readNwsAlertsActiveNe(),
     Promise.all(places.map((place) => readNwsGridBaseline(place))),

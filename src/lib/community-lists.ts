@@ -59,26 +59,28 @@ async function selectCommunityPins(): Promise<CommunityPinRow[]> {
     where p.point is not null
     order by p.visited_on desc nulls last, p.created_at desc
   `);
-  return asRows(result).flatMap((row) => {
+  const out: CommunityPinRow[] = [];
+  for (const row of asRows(result)) {
     const id = text(row.id);
     const kind = text(row.kind);
     const lat = num(row.lat);
     const lng = num(row.lng);
-    if (!id || !kind || lat == null || lng == null) return [];
+    if (!id || !kind || lat == null || lng == null) continue;
     const source = text(row.source);
-    return [{
+    out.push({
       id,
       title: text(row.title) ?? 'Pin',
       kind,
       lat,
       lng,
-      near: derivedNearPlaceName(lat, lng),
+      near: await derivedNearPlaceName(lat, lng),
       who: text(row.who) ?? 'Friend',
       handle: text(row.handle),
       source,
       sourceBucket: pinSourceBucket(source),
-    }];
-  });
+    });
+  }
+  return out;
 }
 
 async function selectCommunityRoutes(): Promise<CommunityRouteRow[]> {

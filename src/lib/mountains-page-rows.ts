@@ -1,11 +1,14 @@
 import type { MountainTableRow } from '@/components/mountains/MountainsTable';
-import { buildMountainBrowseRows } from '@/lib/mountains-browse';
+import { loadMountainBrowseRowsFromCatalog } from '@/lib/catalog/load-mountains';
+import { loadCatalogItems } from '@/lib/catalog/load';
+import { nearestCatalogStationFromItems } from '@/lib/catalog/nearest-station';
 
-export function mountainTableRows(
+export async function mountainTableRows(
   hikedBy: Map<string, number>,
   mine: Map<string, number>,
-): MountainTableRow[] {
-  return buildMountainBrowseRows().map((row) => {
+): Promise<MountainTableRow[]> {
+  const [browseRows, catalog] = await Promise.all([loadMountainBrowseRowsFromCatalog(), loadCatalogItems()]);
+  return browseRows.map((row) => {
     const primaryPeakSlug = row.peakSlugs.length === 1 ? row.peakSlugs[0]! : null;
     let hiked = 0;
     let my = 0;
@@ -18,6 +21,7 @@ export function mountainTableRows(
       hikedBy: hiked,
       mine: my,
       primaryPeakSlug,
+      nearestWeather: nearestCatalogStationFromItems(catalog, 'weather', row.lat, row.lng),
     };
   });
 }

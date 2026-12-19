@@ -1,6 +1,8 @@
-import placesJson from '../../../config/mountain-weather/places.json';
+import { cache } from 'react';
 import type { MountainWfo } from '@/lib/mountain-weather/nws-office';
 import { canonicalPlaceId, resolveMountainStateSlug, type MountainStateCode } from '@/lib/mountain-weather/slugs';
+import { getCatalogBlob } from '@/lib/catalog/blobs';
+import { CATALOG_BLOB_KEYS } from '@/lib/catalog/blob-keys';
 
 export type MountainPlace = {
   id: string;
@@ -67,9 +69,14 @@ function mountainStateFromJson(state: PlacesFile['states'][number]): MountainSta
   };
 }
 
-const FILE = placesJson as PlacesFile;
+async function readPlacesFile(): Promise<PlacesFile> {
+  return getCatalogBlob<PlacesFile>(CATALOG_BLOB_KEYS.mountainWeatherPlaces);
+}
 
-export const MOUNTAIN_STATES = FILE.states.map(mountainStateFromJson);
+export const loadMountainStates = cache(async (): Promise<MountainState[]> => {
+  const file = await readPlacesFile();
+  return file.states.map(mountainStateFromJson);
+});
 
 export {
   STATE_CODES,
@@ -83,41 +90,55 @@ export function isMountainStateCode(value: string): value is MountainStateCode {
   return resolveMountainStateSlug(value) !== null;
 }
 
-export function getMountainState(codeOrSlug: string): MountainState | null {
+export async function getMountainState(codeOrSlug: string): Promise<MountainState | null> {
   const code = resolveMountainStateSlug(codeOrSlug);
   if (!code) return null;
-  return MOUNTAIN_STATES.find((state) => state.code === code) ?? null;
+  const states = await loadMountainStates();
+  return states.find((state) => state.code === code) ?? null;
 }
 
-export function getMountainSection(stateCodeOrSlug: string, sectionId: string): MountainSection | null {
-  const state = getMountainState(stateCodeOrSlug);
+export async function getMountainSection(stateCodeOrSlug: string, sectionId: string): Promise<MountainSection | null> {
+  const state = await getMountainState(stateCodeOrSlug);
   return state?.sections.find((section) => section.id === sectionId) ?? null;
 }
 
-export function getMountainPlace(stateCodeOrSlug: string, sectionId: string, placeId: string): MountainPlace | null {
-  const section = getMountainSection(stateCodeOrSlug, sectionId);
+export async function getMountainPlace(
+  stateCodeOrSlug: string,
+  sectionId: string,
+  placeId: string,
+): Promise<MountainPlace | null> {
+  const section = await getMountainSection(stateCodeOrSlug, sectionId);
   const wanted = canonicalPlaceId(placeId);
   return section?.places.find((place) => place.id === wanted) ?? null;
 }
 
-export function findMountainPlaceCatalogEntry(
+export async function findMountainPlaceCatalogEntry(
   placeId: string,
-): (MountainPlace & { state: MountainStateCode; sectionId: string; sectionTitle: string }) | null {
+): Promise<(MountainPlace & { state: MountainStateCode; sectionId: string; sectionTitle: string }) | null> {
   const wanted = canonicalPlaceId(placeId);
-  return allMountainPlaces().find((place) => place.id === wanted) ?? null;
+  const places = await allMountainPlaces();
+  return places.find((place) => place.id === wanted) ?? null;
 }
 
-export function allMountainPlaces(): Array<MountainPlace & { state: MountainStateCode; sectionId: string; sectionTitle: string }> {
-  return MOUNTAIN_STATES.flatMap((state) => state.sections.flatMap((section) => section.places.map((place) => ({
-    ...place,
-    state: state.code,
-    sectionId: section.id,
-    sectionTitle: section.title,
-  }))));
-}
+export const allMountainPlaces = cache(
+  async (): Promise<Array<MountainPlace & { state: MountainStateCode; sectionId: string; sectionTitle: string }>> => {
+    const states = await loadMountainStates();
+    return states.flatMap((state) =>
+      state.sections.flatMap((section) =>
+        section.places.map((place) => ({
+          ...place,
+          state: state.code,
+          sectionId: section.id,
+          sectionTitle: section.title,
+        })),
+      ),
+    );
+  },
+);
 
-export function placeCount(): number {
-  return allMountainPlaces().length;
+export async function placeCount(): Promise<number> {
+  const places = await allMountainPlaces();
+  return places.length;
 }
 
 export function summitOfSection(section: MountainSection): MountainPlace | null {

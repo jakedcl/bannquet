@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getMountainPlace } from '@/lib/mountain-weather/places';
+import { findMountainPlaceFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { MAP_PRODUCTS } from '@/lib/mountain-weather/official-maps/product-defs';
 import {
   placeGeoFlags,
@@ -8,10 +8,10 @@ import {
   placeProductVisible,
 } from '@/lib/mountain-weather/official-maps/map-product-coverage';
 
-function ctx(placeId: string, state: string, section: string) {
-  const place = getMountainPlace(state, section, placeId);
+function ctx(placeId: string) {
+  const place = findMountainPlaceFromFiles(placeId);
   assert.ok(place);
-  return { lat: place.lat, lng: place.lng, office: place.office, state };
+  return { lat: place.lat, lng: place.lng, office: place.office, state: place.state };
 }
 
 test('every catalog product declares coverage', () => {
@@ -21,7 +21,7 @@ test('every catalog product declares coverage', () => {
 });
 
 test('Mount Marcy: office maps main, CONUS in more', () => {
-  const marcy = ctx('mount-marcy', 'ny', 'adirondack-high-peaks');
+  const marcy = ctx('mount-marcy');
   const geo = placeGeoFlags(marcy);
   assert.equal(geo.officeErh, true);
   assert.equal(geo.inNerfc, true);
@@ -32,7 +32,7 @@ test('Mount Marcy: office maps main, CONUS in more', () => {
 });
 
 test('Mount Washington: defaults GYX, NERFC and NDFD NE main', () => {
-  const wash = ctx('mount-washington', 'nh', 'presidential-range');
+  const wash = ctx('mount-washington');
   assert.equal(wash.office, 'GYX');
   const ndfd = MAP_PRODUCTS.find((p) => p.id === 'ndfd-ne-snowamt')!;
   assert.equal(placeProductPanel(ndfd, wash), 'main');
@@ -41,7 +41,7 @@ test('Mount Washington: defaults GYX, NERFC and NDFD NE main', () => {
 });
 
 test('Mount Mansfield: Vermont BTV hazards main; Maine CAR products hidden', () => {
-  const mans = ctx('mount-mansfield', 'vt', 'northern-greens');
+  const mans = ctx('mount-mansfield');
   const hazards = MAP_PRODUCTS.find((p) => p.id === 'nws-btv-winter-hazards')!;
   assert.equal(placeProductPanel(hazards, mans), 'main');
   const bangor = MAP_PRODUCTS.find((p) => p.id === 'nws-car-storm-bangor')!;
@@ -49,7 +49,7 @@ test('Mount Mansfield: Vermont BTV hazards main; Maine CAR products hidden', () 
 });
 
 test('Catskills (Slide Mountain): ALY office tier, NERFC main in NY', () => {
-  const slide = ctx('slide-mountain', 'ny', 'catskill-mountains');
+  const slide = ctx('slide-mountain');
   assert.equal(slide.office, 'ALY');
   const gis = MAP_PRODUCTS.find((p) => p.id === 'erh-gis-snow')!;
   assert.equal(placeProductPanel(gis, slide), 'main');

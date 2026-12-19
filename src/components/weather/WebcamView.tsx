@@ -4,28 +4,39 @@ import { Tag } from '@/components/hub/Button';
 import { WebcamEmbedContent } from '@/components/weather/WebcamEmbedContent';
 import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { nysmCamFromSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
-import { readAscrWhitefaceTimelapse } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
+import { loadWebcamEmbedMedia, webcamNeedsIngestMedia } from '@/lib/mountain-weather/webcam-embed-load';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { findStation } from '@/lib/mountain-weather/station-directory';
 import type { WebcamDef } from '@/lib/mountain-weather/webcams';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
+import { loadWebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
 
 async function loadMedia(webcam: WebcamDef) {
-  if (webcam.sourceId === 'uasrc-whiteface-timelapse' && webcam.presentation === 'embed-mp4') {
-    return readAscrWhitefaceTimelapse();
-  }
-  const cam = nysmCamFromSourceId(webcam.sourceId);
-  if (cam && webcam.presentation === 'embed-image') return readNysmCam(cam.stid, cam.network);
-  return null;
+  if (!webcamNeedsIngestMedia(webcam)) return null;
+  return loadWebcamEmbedMedia(webcam);
 }
 
 export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
-  const media = await loadMedia(webcam);
+  const [media, availabilityRecord] = await Promise.all([loadMedia(webcam), loadWebcamAvailability(webcam.id)]);
+  const availability = availabilityRecord?.state ?? 'unknown';
   const embedded = webcam.presentation !== 'link';
-  const position = webcamPosition(webcam);
+  const position = await webcamPosition(webcam);
+  const placeRows = (
+    await Promise.all(
+      webcam.placeIds.map(async (placeId) => {
+        const place = await findMountainPlaceCatalogEntry(placeId);
+        return place ? { placeId, place } : null;
+      }),
+    )
+  ).filter((row): row is { placeId: string; place: NonNullable<Awaited<ReturnType<typeof findMountainPlaceCatalogEntry>>> } => row != null);
+  const stationRows = await Promise.all(
+    webcam.stationIds.map(async (stationId) => ({
+      stationId,
+      station: await findStation(stationId),
+    })),
+  );
 
   return (
     <div className="space-y-5">
@@ -52,8 +63,22 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
       </Card>
 
       {embedded ? (
-        <Card title={webcam.presentation === 'embed-image' && !media ? 'Source image' : 'Camera view'}>
-          <WebcamEmbedContent webcam={webcam} media={media} selected />
+        <Card
+          title={
+            webcam.presentation === 'embed-image' && !media
+              ? 'Source image'
+              : availability === 'down'
+                ? 'Camera view'
+                : 'Live view'
+          }
+        >
+          <WebcamEmbedContent
+            webcam={webcam}
+            media={media}
+            selected
+            availability={availability}
+            availabilityDetail={availabilityRecord}
+          />
           <p className="mt-3 text-sm">
             <a href={webcam.viewUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
               Full camera page on {webcam.operator}&apos;s site ›
@@ -73,20 +98,16 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
       {webcam.placeIds.length > 0 ? (
         <Card title="On these place pages (Now tab)">
           <ul className="divide-y divide-hairline text-sm">
-            {webcam.placeIds.map((placeId) => {
-              const place = findMountainPlaceCatalogEntry(placeId);
-              if (!place) return null;
-              return (
-                <li key={placeId} className="py-2 first:pt-0 last:pb-0">
-                  <Link
-                    href={`${mountainWeatherPath(place.state, place.sectionId, place.id)}?tab=now`}
-                    className="font-bold underline"
-                  >
-                    {place.name}
-                  </Link>
-                </li>
-              );
-            })}
+            {placeRows.map(({ placeId, place }) => (
+              <li key={placeId} className="py-2 first:pt-0 last:pb-0">
+                <Link
+                  href={`${mountainWeatherPath(place.state, place.sectionId, place.id)}?tab=now`}
+                  className="font-bold underline"
+                >
+                  {place.name}
+                </Link>
+              </li>
+            ))}
           </ul>
         </Card>
       ) : null}
@@ -94,16 +115,13 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
       {webcam.stationIds.length > 0 ? (
         <Card title="Linked weather stations">
           <ul className="divide-y divide-hairline text-sm">
-            {webcam.stationIds.map((stationId) => {
-              const station = findStation(stationId);
-              return (
-                <li key={stationId} className="py-2 first:pt-0 last:pb-0">
-                  <a href={stationPagePath(stationId)} className="font-bold underline">
-                    {station?.name ?? stationId}
-                  </a>
-                </li>
-              );
-            })}
+            {stationRows.map(({ stationId, station }) => (
+              <li key={stationId} className="py-2 first:pt-0 last:pb-0">
+                <a href={stationPagePath(stationId)} className="font-bold underline">
+                  {station?.name ?? stationId}
+                </a>
+              </li>
+            ))}
           </ul>
         </Card>
       ) : null}

@@ -17,18 +17,11 @@ import {
   MOUNTAIN_MAP_PIN_COLOR,
 } from '@/lib/mountains-directory-map';
 import type { MountainTableRow } from '@/components/mountains/MountainsTable';
-import { loadChallenges } from '@/lib/challenges';
 import { MOUNTAIN_TYPE_FILTER_OPTIONS, matchesMountainBrowseType } from '@/lib/mountains-browse-type';
+import type { MountainsListFilterOption } from '@/components/mountains/MountainsTable';
 
 const SOURCE_ID = 'mountains-directory';
 const LAYER_ID = 'mountains-directory-dots';
-
-const CHALLENGES = loadChallenges();
-const LIST_OPTIONS = [
-  { id: 'all', label: 'All lists' },
-  ...CHALLENGES.map((c) => ({ id: c.id, label: c.short })),
-];
-const PEAKS_BY_LIST = new Map(CHALLENGES.map((c) => [c.id, new Set(c.peaks.map((p) => p.slug))]));
 
 function fitToRows(map: MlMap, rows: MountainTableRow[]) {
   const pins = mountainBrowseMapPins(rows);
@@ -51,12 +44,20 @@ export function MountainsDirectoryMap({
   initialState,
   initialList,
   initialType,
+  listOptions,
+  peaksByList,
 }: {
   rows: MountainTableRow[];
   initialState: string;
   initialList: string;
   initialType: string;
+  listOptions: MountainsListFilterOption[];
+  peaksByList: Record<string, string[]>;
 }) {
+  const peaksByListMap = useMemo(
+    () => new Map(Object.entries(peaksByList).map(([id, slugs]) => [id, new Set(slugs)] as const)),
+    [peaksByList],
+  );
   const filterUrl = useFilterUrl({
     keys: ['q', 'state', 'list', 'type'],
     preserve: ['view'],
@@ -90,7 +91,7 @@ export function MountainsDirectoryMap({
       }
       if (state !== 'all' && row.state !== state) return false;
       if (list !== 'all') {
-        const slugs = PEAKS_BY_LIST.get(list);
+        const slugs = peaksByListMap.get(list);
         if (!slugs || !row.peakSlugs.some((slug) => slugs.has(slug))) return false;
       }
       if (!matchesMountainBrowseType(row, type)) return false;
@@ -169,7 +170,7 @@ export function MountainsDirectoryMap({
             id: 'list',
             label: 'List',
             value: list,
-            options: LIST_OPTIONS,
+            options: listOptions,
             onChange: (id) => filterUrl.setFacet('list', id),
           },
           {

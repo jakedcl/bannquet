@@ -8,6 +8,7 @@ import type { MapHubSearchItem } from '@/lib/maps/map-hub-search';
 import type { CommandSearchItem } from '@/lib/command-search';
 import { hubRowToCommand } from '@/lib/command-search-static';
 import { withCommandSearchTimeout } from '@/lib/command-search-timeout';
+import { listPhotosForCommandSearch } from '@/lib/gallery';
 
 function haystack(...parts: (string | null | undefined)[]): string {
   return parts
@@ -31,7 +32,6 @@ async function loadCommunityHubRows(): Promise<MapHubSearchItem[]> {
 
   const pins = await listCommunityPins();
   for (const row of pins) {
-    if (row.kind !== 'put_in') continue;
     items.push({
       id: row.id,
       group: 'pin',
@@ -39,7 +39,7 @@ async function loadCommunityHubRows(): Promise<MapHubSearchItem[]> {
       subtitle: row.near ?? row.who,
       href: `/pins/${row.id}`,
       mapHref: pinMapHref(row),
-      search: haystack(row.title, row.who, row.handle, row.near, row.kind, 'put-in'),
+      search: haystack(row.title, row.who, row.handle, row.near, row.kind),
     });
   }
 
@@ -87,11 +87,26 @@ async function loadAlertCommandItems(): Promise<CommandSearchItem[]> {
   }));
 }
 
+async function loadPhotoCommandItems(): Promise<CommandSearchItem[]> {
+  if (!isDatabaseConfigured()) return [];
+  const photos = await listPhotosForCommandSearch();
+  return photos.map((photo) => ({
+    id: `photo:${photo.id}`,
+    title: photo.title,
+    subtitle: photo.subtitle,
+    category: 'community' as const,
+    href: `/photos/${photo.id}`,
+    mapHref: photo.mapHref,
+    imageUrl: photo.thumbUrl,
+  }));
+}
+
 /** Community DB rows and live alert summaries — each slice is time-capped. */
 export async function loadCommandSearchDynamicItems(): Promise<CommandSearchItem[]> {
-  const [community, alerts] = await Promise.all([
+  const [community, alerts, photos] = await Promise.all([
     withCommandSearchTimeout('community', loadCommunityHubRows().then(hubRowsToCommands), []),
     withCommandSearchTimeout('alerts', loadAlertCommandItems(), []),
+    withCommandSearchTimeout('photos', loadPhotoCommandItems(), []),
   ]);
-  return [...community, ...alerts];
+  return [...community, ...alerts, ...photos];
 }

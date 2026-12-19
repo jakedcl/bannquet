@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
   const stationParam = stationPageParamFromPath(pathname);
   if (stationParam !== null) {
     const { stationForPageParam } = await import('@/lib/mountain-weather/station-page-route');
-    if (!stationForPageParam(stationParam)) {
+    if (!(await stationForPageParam(stationParam))) {
       return NextResponse.rewrite(new URL('/station-not-found', request.url), { status: 404 });
     }
   }

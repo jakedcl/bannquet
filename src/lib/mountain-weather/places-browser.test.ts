@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { allMountainPlaces } from './places';
+import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { filterPlaces, MAIN_PLACE_IDS, sortPlaces, windMph, type PlaceBrowseRow } from './places-browser';
 
 function row(id: string, over: Partial<PlaceBrowseRow> = {}): PlaceBrowseRow {
@@ -11,7 +11,7 @@ function row(id: string, over: Partial<PlaceBrowseRow> = {}): PlaceBrowseRow {
 }
 
 test('every main place id exists in places.json', () => {
-  const ids = new Set(allMountainPlaces().map((p) => p.id));
+  const ids = new Set(allMountainPlacesFromFiles().map((p) => p.id));
   for (const id of MAIN_PLACE_IDS) assert.ok(ids.has(id), id);
 });
 

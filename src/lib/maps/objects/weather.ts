@@ -1,13 +1,11 @@
 import geometryJson from '../../../../config/mountain-weather/avalanche-map-layer-geometry.json';
-import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
+import { findMountainPlaceFromFiles } from '@/lib/mountain-weather/places-from-files';
+import { buildStationDirectoryFromConfigs } from '@/lib/mountain-weather/station-directory-build';
+import { stationLocationFromFiles } from '@/lib/mountain-weather/place-stations-from-files';
 import { loadPeaksGeoJson } from '@/lib/maps/static-map-features';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import avgPointsJson from '../../../../config/mountain-weather/avalanche-avg-points.json';
-import { stationDirectory, type StationEntry } from '@/lib/mountain-weather/station-directory';
-import { stationLocation } from '@/lib/mountain-weather/station-locations';
-import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
-import { webcams, type WebcamDef } from '@/lib/mountain-weather/webcam-registry';
-import { webcamPagePath } from '@/lib/mountain-weather/webcams';
+import type { StationEntry } from '@/lib/mountain-weather/station-directory';
 import type { AvalancheCenterId } from '@/lib/mountain-weather/avalanche-types';
 import type { MapObject, MapObjectGeometry } from './types';
 
@@ -30,7 +28,7 @@ export type WeatherLegendLayerId =
   | 'air-quality'
   | 'observations';
 
-function pointGeometry(lng: number, lat: number): MapObjectGeometry {
+export function pointGeometry(lng: number, lat: number): MapObjectGeometry {
   return { kind: 'point', lng, lat };
 }
 
@@ -66,11 +64,11 @@ function lonLatRings(geometry: { type: string; coordinates: unknown }): [number,
   return [];
 }
 
-function placeObjects(): MapObject[] {
+export function placeObjects(): MapObject[] {
   return loadPeaksGeoJson().features.map((feature) => {
     const props = feature.properties;
     const [lng, lat] = feature.geometry.coordinates;
-    const catalog = findMountainPlaceCatalogEntry(props.id);
+    const catalog = findMountainPlaceFromFiles(props.id);
     return {
       id: props.id,
       type: 'weather-place',
@@ -87,10 +85,10 @@ function placeObjects(): MapObject[] {
   });
 }
 
-function stationObjects(): MapObject[] {
+export function stationObjects(): MapObject[] {
   const objects: MapObject[] = [];
-  for (const entry of stationDirectory()) {
-    const loc = stationLocation(entry.id);
+  for (const entry of buildStationDirectoryFromConfigs()) {
+    const loc = stationLocationFromFiles(entry.id);
   const link = `/weather/stations/${encodeURIComponent(entry.id)}`;
     if (!loc) {
       objects.push({
@@ -140,28 +138,7 @@ function stationObjects(): MapObject[] {
   return objects;
 }
 
-function webcamObjects(): MapObject[] {
-  return webcams().flatMap((webcam: WebcamDef): MapObject[] => {
-    const pos = webcamPosition(webcam);
-    // Directory-only cameras are accessible in the Cameras table, not a map layer count or pin.
-    if (!pos) return [];
-    return [{
-      id: webcam.id,
-      type: 'weather-webcam',
-      name: webcam.name,
-      locationKind: 'point',
-      geometry: pointGeometry(pos.lon, pos.lat),
-      parentPlaceId: null,
-      source: webcam.operator,
-      link: webcamPagePath(webcam.id),
-      status: webcam.kind,
-      linkOnly: false, // A known physical camera is a map point even if viewing it requires an external link.
-      updatedAt: null,
-    }];
-  });
-}
-
-function avalancheObjects(): MapObject[] {
+export function avalancheObjects(): MapObject[] {
   const geom = geometryJson as {
     centers: Record<
       AvalancheCenterId,
@@ -190,7 +167,7 @@ function avalancheObjects(): MapObject[] {
   });
 }
 
-function avgPointObjects(): MapObject[] {
+export function avgPointObjects(): MapObject[] {
   const file = avgPointsJson as {
     points: Array<{
       slug: string;
@@ -201,7 +178,7 @@ function avgPointObjects(): MapObject[] {
     }>;
   };
   return file.points.map((point) => {
-    const place = point.examplePlaceId ? findMountainPlaceCatalogEntry(point.examplePlaceId) : null;
+    const place = point.examplePlaceId ? findMountainPlaceFromFiles(point.examplePlaceId) : null;
     const link = place
       ? mountainWeatherPath(place.state, place.sectionId, place.id)
       : `/weather/snow/avalanche/${encodeURIComponent(point.slug)}`;
@@ -234,11 +211,6 @@ function avgPointObjects(): MapObject[] {
       updatedAt: null,
     };
   });
-}
-
-/** Static weather map objects from config (no network). */
-export function weatherMapObjectsFromConfig(): MapObject[] {
-  return [...placeObjects(), ...stationObjects(), ...webcamObjects(), ...avalancheObjects(), ...avgPointObjects()];
 }
 
 export function weatherLegendIdForObject(object: MapObject): WeatherLegendLayerId | null {

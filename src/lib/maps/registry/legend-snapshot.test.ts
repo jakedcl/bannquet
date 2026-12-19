@@ -16,7 +16,7 @@ import { defaultFishingLegendEnabled } from '@/lib/maps/layers/fishing-legend-co
 import { FISHING_LEGEND_ROWS } from '@/lib/maps/layers/fishing-meta';
 import { buildWeatherLegendSections } from '@/lib/maps/weather-map-legend';
 import { defaultWeatherControls } from '@/lib/maps/objects/weather-controls';
-import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
+import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather-map-catalog.server';
 import { buildCommunityMapLegendRows } from '@/lib/maps/community-map-legend';
 import { emptyFilters } from '@/lib/maps/map-explore';
 import { mapLayerRegistryLegendRowIds } from '@/lib/maps/registry/index';
@@ -59,8 +59,8 @@ function snapFishing(): LegendSnapRow[] {
   }));
 }
 
-function snapWeather(): LegendSnapRow[] {
-  const objects = weatherMapObjectsFromConfig();
+async function snapWeather(): Promise<LegendSnapRow[]> {
+  const objects = await weatherMapObjectsFromConfig();
   const sections = buildWeatherLegendSections(objects, defaultWeatherControls(), new Set());
   const flat = [
     ...sections.points,
@@ -109,15 +109,15 @@ test('fishing legend snapshot', () => {
   );
 });
 
-test('weather legend snapshot', () => {
-  assert.deepEqual(snapWeather(), readSnap('weather-legend'));
+test('weather legend snapshot', async () => {
+  assert.deepEqual(await snapWeather(), readSnap('weather-legend'));
 });
 
 test('community legend snapshot with no objects', () => {
   assert.deepEqual(snapCommunityEmpty(), readSnap('community-legend-empty'));
 });
 
-test('legend snapshot ids are registered legend rows for each map', () => {
+test('legend snapshot ids are registered legend rows for each map', async () => {
   const snapIds = (rows: LegendSnapRow[]) => rows.map((row) => row.id);
   const assertSubset = (mapId: 'backcountry' | 'fishing' | 'weather', ids: string[]) => {
     const registry = new Set(mapLayerRegistryLegendRowIds(mapId));
@@ -125,5 +125,5 @@ test('legend snapshot ids are registered legend rows for each map', () => {
   };
   assertSubset('backcountry', snapIds(snapBackcountry()));
   assertSubset('fishing', snapIds(snapFishing()));
-  assertSubset('weather', snapIds(snapWeather()));
+  assertSubset('weather', snapIds(await snapWeather()));
 });

@@ -7,15 +7,15 @@ import webcamsJson from '../../../config/mountain-weather/webcams.json';
 import locationsJson from '../../../config/mountain-weather/station-locations.json';
 import handLocationsJson from '../../../config/mountain-weather/station-locations-hand.json';
 import snowBindingsJson from '../../../config/mountain-weather/snow-measured-bindings.json';
-import { stationDirectory } from '@/lib/mountain-weather/station-directory';
-import { stationForPageParam } from '@/lib/mountain-weather/station-page-route';
+import { buildStationDirectoryFromConfigs } from '@/lib/mountain-weather/station-directory-build';
+import { stationForPageParamFromConfigs } from '@/lib/mountain-weather/station-page-route-from-files';
 import { stationPagePath, stationPageParamFromPath } from '@/lib/mountain-weather/station-links';
 import { nohrscIdsReplacedByScan } from '@/lib/mountain-weather/readers/nrcs-scan';
 
 /** The id a rendered link carries, resolved the way the proxy and the page resolve it. */
 function linkResolves(stationId: string): boolean {
   const param = stationPageParamFromPath(stationPagePath(stationId));
-  return param !== null && stationForPageParam(param) !== null;
+  return param !== null && stationForPageParamFromConfigs(param) !== null;
 }
 
 function unresolved(ids: Iterable<string>): string[] {
@@ -25,7 +25,7 @@ function unresolved(ids: Iterable<string>): string[] {
 const keysOf = (record: object) => Object.keys(record).filter((key) => key !== 'note');
 
 test('every station in the directory has a page', () => {
-  const ids = stationDirectory().map((entry) => entry.id);
+  const ids = buildStationDirectoryFromConfigs().map((entry) => entry.id);
   assert.ok(ids.length > 300, `expected the full directory, got ${ids.length}`);
   assert.deepEqual(unresolved(ids), []);
 });
@@ -75,6 +75,6 @@ test('station page paths: only /weather/stations/<id> is checked', () => {
 
 test('unknown, empty and malformed ids are 404s, not errors', () => {
   for (const raw of ['NOPE123', '%20', '%', '%E0%A4%A']) {
-    assert.equal(stationForPageParam(raw), null, raw);
+    assert.equal(stationForPageParamFromConfigs(raw), null, raw);
   }
 });

@@ -35,14 +35,14 @@ test('gunks and thacher bulletin office is ALY; NY and VT states have no whole-a
   assert.ok(bindings.unboundScopes['central-southern-adirondacks']);
 });
 
-test('mixed states and sections enumerate every covering WFO', () => {
-  assert.deepEqual(bulletinOfficesForState('ny'), ['BTV', 'ALY']);
-  assert.deepEqual(bulletinOfficesForState('vt'), ['BTV', 'ALY']);
-  assert.deepEqual(bulletinOfficesForState('me'), ['GYX', 'CAR']);
-  assert.deepEqual(bulletinOfficesForState('nh'), ['GYX']);
-  assert.deepEqual(bulletinOfficesForSection('ny', 'central-southern-adirondacks'), ['BTV', 'ALY']);
-  assert.deepEqual(bulletinOfficesForSection('vt', 'southern-greens'), ['BTV', 'ALY']);
-  assert.deepEqual(bulletinOfficesForSection('ny', 'adirondack-high-peaks'), ['BTV']);
+test('mixed states and sections enumerate every covering WFO', async () => {
+  assert.deepEqual(await bulletinOfficesForState('ny'), ['BTV', 'ALY']);
+  assert.deepEqual(await bulletinOfficesForState('vt'), ['BTV', 'ALY']);
+  assert.deepEqual(await bulletinOfficesForState('me'), ['GYX', 'CAR']);
+  assert.deepEqual(await bulletinOfficesForState('nh'), ['GYX']);
+  assert.deepEqual(await bulletinOfficesForSection('ny', 'central-southern-adirondacks'), ['BTV', 'ALY']);
+  assert.deepEqual(await bulletinOfficesForSection('vt', 'southern-greens'), ['BTV', 'ALY']);
+  assert.deepEqual(await bulletinOfficesForSection('ny', 'adirondack-high-peaks'), ['BTV']);
 });
 test('discussion preamble drops the transmission header and $$ lines', () => {
   const text = '000\nFXUS61 KGYX 192310\nAFDGYX\n\nArea Forecast Discussion\nNational Weather Service Gray ME\n610 PM EST Thu Nov 19 2026\n\n\n\n\n.KEY MESSAGES...\nWindy.\n\n$$\n';

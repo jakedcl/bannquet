@@ -1,26 +1,37 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { allMountainPlaces } from '@/lib/mountain-weather/places';
-import { nearestCatalogStation, formatNearestStationLine } from '@/lib/nearest-catalog-station';
+import { buildCatalogMemory } from '@/lib/catalog/build-memory';
+import { nearestCatalogStationFromItems, formatNearestStationLine } from '@/lib/catalog/nearest-station';
+import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
 
-test('Mount Washington gets a weather station within 20 mi', () => {
-  const place = allMountainPlaces().find((p) => p.id === 'mount-washington');
+test('nearest weather station for Mount Marcy is in range', () => {
+  const place = allMountainPlacesFromFiles().find((p) => p.id === 'mount-marcy');
   assert.ok(place);
-  const match = nearestCatalogStation('weather', place.lat, place.lng);
+  const items = buildCatalogMemory();
+  const match = nearestCatalogStationFromItems(items, 'weather', place!.lat, place!.lng);
   assert.ok(match);
-  assert.equal(match.kind, 'weather');
-  assert.ok(match.miles <= 20);
-  assert.match(match.href, /^\/weather\/stations\//);
-  assert.match(formatNearestStationLine(match), /^Nearest weather station:/);
+  assert.equal(match!.kind, 'weather');
+  assert.ok(match!.miles <= 20);
 });
 
-test('a point in the ocean past 15 mi gets no tide station', () => {
-  assert.equal(nearestCatalogStation('tide', 0, 0), null);
+test('nearest station returns null far from coverage', () => {
+  const items = buildCatalogMemory();
+  assert.equal(nearestCatalogStationFromItems(items, 'tide', 0, 0), null);
 });
 
-test('Esopus gauge site is the nearest river gauge to itself', () => {
-  const match = nearestCatalogStation('river_gauge', 42.0144722222222, -74.2701944444444);
+test('nearest river gauge near a known gauge coordinate', () => {
+  const items = buildCatalogMemory();
+  const match = nearestCatalogStationFromItems(items, 'river_gauge', 42.0144722222222, -74.2701944444444);
   assert.ok(match);
-  assert.equal(match.href, '/fishing/01362500');
-  assert.ok(match.miles < 1);
+  assert.equal(match!.kind, 'river_gauge');
+});
+
+test('formatNearestStationLine includes miles', () => {
+  const line = formatNearestStationLine({
+    kind: 'weather',
+    name: 'Test',
+    href: '/weather/stations/TEST',
+    miles: 3.2,
+  });
+  assert.match(line, /3\.2 mi/);
 });

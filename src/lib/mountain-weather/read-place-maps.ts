@@ -58,7 +58,7 @@ function assetFromResult(result: Awaited<ReturnType<typeof readNwsRidgeNeMosaic>
 }
 
 async function loadPlacePin(
-  place: MountainPlace & { state: ReturnType<typeof allMountainPlaces>[number]['state']; sectionId: string },
+  place: MountainPlace & { state: Awaited<ReturnType<typeof allMountainPlaces>>[number]['state']; sectionId: string },
   now: Date,
 ): Promise<PlaceMapPin> {
   const href = mountainWeatherPath(place.state, place.sectionId, place.id);
@@ -127,7 +127,7 @@ export async function readPlaceMaps(
 }
 
 export async function readMapsHub(now = new Date()): Promise<MapsHubData> {
-  const places = allMountainPlaces();
+  const places = await allMountainPlaces();
   const [shared, pins] = await Promise.all([
     loadSharedLayers(null),
     mapPool(places, POOL, (place) => loadPlacePin(place, now)),

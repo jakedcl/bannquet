@@ -77,7 +77,7 @@ export async function loadWeatherMapLazyLayer(layer: WeatherLazyLayerId): Promis
         };
       }
       case 'forecast': {
-        const places = allMountainPlaces();
+        const places = await allMountainPlaces();
         const now = new Date();
         const pins = await mapPool(places, POOL, async (place) => {
           const baseline = await readNwsGridBaseline(place);
@@ -100,7 +100,7 @@ export async function loadWeatherMapLazyLayer(layer: WeatherLazyLayerId): Promis
         const report = await loadMountainConditionsReport();
         const objects: MapObject[] = [];
         for (const station of report.stations) {
-          const loc = stationLocation(station.stationId);
+          const loc = await stationLocation(station.stationId);
           if (!loc) continue;
           const parts = [
             station.temperature != null ? `${Math.round(station.temperature)}°` : null,

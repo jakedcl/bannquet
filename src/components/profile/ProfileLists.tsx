@@ -10,7 +10,7 @@ import { deletePeakRowAction } from '@/app/peaks/actions';
 import { deletePinAction } from '@/app/pins/actions';
 import { deletePostAction } from '@/app/posts/actions';
 import { ACTIVITY_META, isActivity } from '@/lib/activities';
-import { challengePeakHref } from '@/lib/mountains';
+import { challengePeakHref } from '@/lib/mountains/challenge-peak-href';
 import { PIN_KIND_LABELS, isPinKind } from '@/lib/pin-kinds';
 import { IconLabel } from '@/components/icons/IconLabel';
 import { formatFeetGain, formatMiles } from '@/lib/gpx';

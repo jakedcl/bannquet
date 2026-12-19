@@ -130,7 +130,7 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
     if (!current) return;
     if (baseModeRef.current === 'hybrid') {
       try {
-        applyHybridTopoOverlays(current, terrainTileUrl(), libertyRef.current);
+        void applyHybridTopoOverlays(current, terrainTileUrl(), libertyRef.current);
       } catch {
         /* imagery + hillshade still show */
       }

@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import pairsFile from '../../config/mountains/list-pairs.json';
-import { allPeaks } from '@/lib/challenges';
-import { allMountainPlaces } from '@/lib/mountain-weather/places';
-import { buildMountains, challengePeakHref } from './mountains';
+import { allPeaksFromFiles } from '@/lib/catalog/import/challenges-from-files';
+import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
+import { buildMountainsFromFiles } from '@/lib/catalog/import/mountains-from-files';
+import { challengePeakHref } from './mountains';
 import { placeHref } from '@/lib/mountain-weather/slugs';
 
-const mountains = buildMountains();
+const mountains = buildMountainsFromFiles();
 
 test('every pair points at a real list peak and a real weather place', () => {
-  const peaks = new Set(allPeaks().map((p) => p.slug));
-  const places = new Set(allMountainPlaces().map((p) => p.id));
+  const peaks = new Set(allPeaksFromFiles().map((p) => p.slug));
+  const places = new Set(allMountainPlacesFromFiles().map((p) => p.id));
   for (const pair of pairsFile.pairs) {
     assert.ok(peaks.has(pair.peak), pair.peak);
     assert.ok(places.has(pair.place), pair.place);
@@ -20,12 +21,12 @@ test('every pair points at a real list peak and a real weather place', () => {
 test('a list peak or weather place is never counted twice', () => {
   const peakSlugs = mountains.flatMap((m) => m.peaks.map((p) => p.slug));
   assert.equal(new Set(peakSlugs).size, peakSlugs.length);
-  assert.equal(peakSlugs.length, allPeaks().length);
+  assert.equal(peakSlugs.length, allPeaksFromFiles().length);
   assert.equal(new Set(mountains.map((m) => m.id)).size, mountains.length);
 });
 
 test('totals: weather places plus list peaks minus the paired ones', () => {
-  assert.equal(mountains.length, allMountainPlaces().length + allPeaks().length - pairsFile.pairs.length);
+  assert.equal(mountains.length, allMountainPlacesFromFiles().length + allPeaksFromFiles().length - pairsFile.pairs.length);
   assert.equal(mountains.filter((m) => !m.isBase).length, 192);
 });
 
