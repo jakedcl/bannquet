@@ -26,7 +26,11 @@ export function youtubeVideoIdFromUrl(url: string): string | null {
   try {
     const parsed = new URL(url);
     if (parsed.hostname.includes('youtube.com')) {
-      if (parsed.pathname.startsWith('/embed/')) return parsed.pathname.split('/')[2] ?? null;
+      if (parsed.pathname.startsWith('/embed/')) {
+        const segment = parsed.pathname.split('/')[2] ?? null;
+        if (!segment || segment === 'live_stream' || segment === 'videoseries') return null;
+        return segment;
+      }
       if (parsed.pathname === '/watch') return parsed.searchParams.get('v');
     }
     if (parsed.hostname === 'youtu.be') return parsed.pathname.slice(1) || null;
@@ -34,6 +38,23 @@ export function youtubeVideoIdFromUrl(url: string): string | null {
     return null;
   }
   return null;
+}
+
+export function youtubeLiveChannelIdFromUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes('youtube.com') && parsed.pathname === '/embed/live_stream') {
+      return parsed.searchParams.get('channel') || null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function youtubeCanonicalVideoIdFromHtml(html: string): string | null {
+  const match = /<link\s+rel="canonical"\s+href="([^"]+)"/i.exec(html);
+  return match?.[1] ? youtubeVideoIdFromUrl(match[1]) : null;
 }
 
 /** Parse the `playabilityStatus` object from a YouTube watch page HTML blob. */
@@ -87,6 +108,28 @@ function isYoutubeBotBlock(playability: { status: string; reason: string }): boo
 
 async function checkYoutubeEmbed(embedUrl: string): Promise<WebcamAvailability> {
   const checkedAt = new Date().toISOString();
+  const liveChannelId = youtubeLiveChannelIdFromUrl(embedUrl);
+  if (liveChannelId) {
+    const liveUrl = `https://www.youtube.com/channel/${liveChannelId}/live`;
+    const fetched = await fetchSourceBody(liveUrl, 12_000, { accept: 'text/html' });
+    if (!fetched.ok) {
+      const transient = fetched.httpStatus == null || fetched.httpStatus >= 500;
+      return { state: transient ? 'unknown' : 'down', reason: fetched.error, checkedAt };
+    }
+    const playability = youtubePlayabilityFromHtml(fetched.text);
+    if (!playability) return { state: 'unknown', reason: 'no-live-playability', checkedAt };
+    const reasonText = `${playability.status}:${playability.reason}`.slice(0, 200);
+    let state = youtubeAvailabilityFromPlayability(playability);
+    if (state === 'unknown' && isYoutubeBotBlock(playability)) {
+      const canonicalVideoId = youtubeCanonicalVideoIdFromHtml(fetched.text);
+      if (canonicalVideoId && (await youtubeHasPublicThumbnail(canonicalVideoId))) {
+        state = 'up';
+        return { state, reason: `youtube-bot-check;thumb-ok`, checkedAt };
+      }
+    }
+    return { state, reason: reasonText, checkedAt };
+  }
+
   let videoId = youtubeVideoIdFromUrl(embedUrl);
   if (!videoId) {
     const head = await fetchSourceBody(embedUrl, 8_000);
@@ -236,7 +279,7 @@ async function loadAllWebcamAvailabilityUncached(): Promise<Record<string, Webca
 
 const loadAllWebcamAvailabilityCached = unstable_cache(
   loadAllWebcamAvailabilityUncached,
-  ['webcam-availability-v3'],
+  ['webcam-availability-v4'],
   { revalidate: CACHE_SECONDS, tags: ['webcam-availability'] },
 );
 

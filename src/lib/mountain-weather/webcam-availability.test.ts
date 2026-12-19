@@ -6,6 +6,7 @@ import {
   webcamUsesStillInsteadOfIframe,
   youtubeAvailabilityFromPlayability,
   youtubePlayabilityFromHtml,
+  youtubeLiveChannelIdFromUrl,
   youtubeVideoIdFromUrl,
 } from '@/lib/mountain-weather/webcam-availability';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
@@ -14,6 +15,15 @@ test('youtubeVideoIdFromUrl parses embed and watch URLs', () => {
   assert.equal(youtubeVideoIdFromUrl('https://www.youtube.com/embed/Al8DjPO4gbU'), 'Al8DjPO4gbU');
   assert.equal(youtubeVideoIdFromUrl('https://www.youtube.com/watch?v=hSMkDRS10dQ'), 'hSMkDRS10dQ');
   assert.equal(youtubeVideoIdFromUrl('https://youtu.be/abc123'), 'abc123');
+  assert.equal(
+    youtubeVideoIdFromUrl('https://www.youtube.com/embed/live_stream?channel=UCVMsc49pej_Xcnp3N-99XHA'),
+    null,
+  );
+  assert.equal(
+    youtubeLiveChannelIdFromUrl('https://www.youtube.com/embed/live_stream?channel=UCVMsc49pej_Xcnp3N-99XHA'),
+    'UCVMsc49pej_Xcnp3N-99XHA',
+  );
+  assert.equal(youtubeLiveChannelIdFromUrl('https://www.youtube.com/embed/Al8DjPO4gbU'), null);
 });
 
 test('youtubePlayabilityFromHtml extracts status', () => {
