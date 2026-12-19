@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { allPeaks } from '@/lib/challenges';
+import pairsFile from '../../../config/mountains/list-pairs.json';
 import { challengePeakHref } from '@/lib/mountains';
 import { placeHref } from '@/lib/mountain-weather/slugs';
 import { resolveMountainPageCatalog } from '@/lib/mountains/mountain-page-catalog';
@@ -29,5 +29,20 @@ test('challengePeakHref always targets /places', () => {
 
 test('mountains index shape from files', () => {
   const mountains = buildMountainsFromFiles();
-  assert.equal(mountains.length, allMountainPlacesFromFiles().length + allPeaksFromFiles().length - 28);
+  assert.equal(
+    mountains.length,
+    allMountainPlacesFromFiles().length + allPeaksFromFiles().length - pairsFile.pairs.length,
+  );
+});
+
+test('every challenge peak resolves to the unified mountain page catalog', async () => {
+  const peaks = allPeaksFromFiles();
+  assert.equal(peaks.length, 148);
+  for (const peak of peaks) {
+    const page = await resolveMountainPageCatalog(peak.slug);
+    assert.ok(page, `missing catalog for ${peak.slug}`);
+    assert.ok(
+      await resolveMountainPageCatalog(challengePeakHref(peak.slug).replace(/^\/places\//, '')),
+    );
+  }
 });

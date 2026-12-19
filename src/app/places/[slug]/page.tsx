@@ -179,7 +179,6 @@ export default async function MountainPlacePage({
       }
     }
   }
-
   const nearestStation = hasChallengePeak
     ? await nearestCatalogStation('weather', place.lat, place.lng)
     : null;
