@@ -166,7 +166,7 @@ export function menuAccordionLinks(section: MenuSection): NavLink[] {
 
 /**
  * The menu: six top rows on mobile (Home is the logo, Sources is in the footer, the signed-in part is
- * `menuAccountLinks`). Only Community accordion-opens to sub-pages.
+ * `menuAccountLinks`). Every row is a direct link (Community sub-pages live on `/community`).
  */
 export const MENU_SECTIONS: MenuSection[] = [
   { href: '/weather', label: 'Now', links: [] },
@@ -174,7 +174,7 @@ export const MENU_SECTIONS: MenuSection[] = [
   { href: '/weather?tab=stations', label: 'Stations', links: [] },
   { href: '/weather?tab=webcams', label: 'Webcams', links: [] },
   { href: MAP_HUB_HREF, label: 'Map', links: [] },
-  { href: '/community', label: 'Community', links: COMMUNITY_LINKS },
+  { href: '/community', label: 'Community', links: [] },
 ];
 
 /** The signed-in part of the menu. */
