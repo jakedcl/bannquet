@@ -45,6 +45,7 @@ export const CONDITIONS_DROPDOWN_LINKS: NavLink[] = [
   { href: '/fishing/saltwater', label: 'Saltwater' },
   { href: '/weather/alerts', label: 'Alerts' },
   { href: '/weather/stations', label: 'Stations' },
+  { href: '/weather/webcams', label: 'Webcams' },
   { href: '/weather/snow', label: SNOW_AVALANCHE_LABEL },
   { href: '/weather/radar', label: WEATHER_RADAR_LABEL },
   { href: PEAK_FINDER_LINK.href, label: PEAK_FINDER_LINK.label },
@@ -404,12 +405,22 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
     };
   }
 
-  if (/^\/weather\/webcams\/[^/]+$/.test(pathname)) {
+  if (pathname === '/weather/webcams') {
     return {
-      parentHref: '/weather/stations?kind=cameras',
+      parentHref: '/weather',
       crumbs: [
         { href: '/weather', label: WEATHER_SECTION_LABEL },
-        { href: '/weather/stations?kind=cameras', label: 'Webcams' },
+        { href: '/weather/webcams', label: 'Webcams' },
+      ],
+    };
+  }
+
+  if (/^\/weather\/webcams\/[^/]+$/.test(pathname)) {
+    return {
+      parentHref: '/weather/webcams',
+      crumbs: [
+        { href: '/weather', label: WEATHER_SECTION_LABEL },
+        { href: '/weather/webcams', label: 'Webcams' },
         { href: pathname, label: decodeURIComponent(pathname.split('/').pop() ?? 'Webcam') },
       ],
     };

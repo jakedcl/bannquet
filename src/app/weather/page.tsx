@@ -27,6 +27,7 @@ const WEATHER_MENU = [
   { href: '/weather/alerts', title: 'Alerts', subtitle: 'Active warnings, regional bulletins, and avalanche forecasts' },
   { href: '/weather/sun-moon', title: 'Sun and moon', subtitle: 'Today’s sunrise, sunset, and moon for every mountain forecast place' },
   { href: '/weather/stations', title: 'Stations', subtitle: 'Live readings from summits, mountainsides, towns, rivers, and tides' },
+  { href: '/weather/webcams', title: 'Webcams', subtitle: 'Live mountain, ski area, and town webcams across the Northeast' },
   { href: '/weather/snow', title: 'Snow & avalanche', subtitle: 'Regional snow maps, snow stations, and avalanche center forecasts' },
   { href: '/weather/radar', title: WEATHER_RADAR_LABEL, subtitle: 'Radar, satellite, lightning, and forecast map graphics' },
   { href: PEAK_FINDER_LINK.href, title: PEAK_FINDER_LINK.label, subtitle: 'Pick a summit on terrain and see nearby peaks' },

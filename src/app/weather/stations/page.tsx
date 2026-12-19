@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
 import { DirectoryAsyncFallback } from '@/components/hub/DirectoryAsync';
 import { Card } from '@/components/hub/Card';
 import PageWrapper from '@/components/ui/PageWrapper';
-import { CameraStationsPanel } from '@/components/weather/stations/CameraStationsPanel';
 import { RiverStationsPanel } from '@/components/weather/stations/RiverStationsPanel';
 import { StationsBrowseShell } from '@/components/weather/stations/StationsBrowseShell';
 import { StationsMapPanel } from '@/components/weather/stations/StationsMapPanel';
@@ -10,15 +10,12 @@ import { TideStationsPanel } from '@/components/weather/stations/TideStationsPan
 import { WeatherStationsPanel } from '@/components/weather/stations/WeatherStationsPanel';
 import { AllStationsTable } from '@/components/weather/WaterStationsTable';
 import { Switcher } from '@/components/hub/Switcher';
-import { loadRiverStationPanelRows, standaloneCameraDefs } from '@/lib/mountain-weather/stations-panel-data';
+import { loadRiverStationPanelRows } from '@/lib/mountain-weather/stations-panel-data';
 import { parseStationsDisplayMode } from '@/lib/mountain-weather/stations-display';
-import { webcamPagePath } from '@/lib/mountain-weather/webcams';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { stationKind, stationWhere } from '@/lib/mountain-weather/station-kinds';
 import { stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import {
-  cameraStationRows,
-  cameraToAll,
   parseStationsView,
   riverToAll,
   tideStationRows,
@@ -44,6 +41,10 @@ export default async function StationsPage({
   const display = parseStationsDisplayMode(query.display, view);
   const rawKind = Array.isArray(kindParam) ? kindParam[0] : kindParam;
 
+  if (view === 'cameras') {
+    redirect(display === 'list' ? '/weather/webcams' : `/weather/webcams?display=${display}`);
+  }
+
   const kindSwitcher = (
     <Switcher
       label="Kinds of station"
@@ -52,7 +53,6 @@ export default async function StationsPage({
         { id: 'weather', label: 'Weather', href: '/weather/stations', icon: 'station' },
         { id: 'rivers', label: 'Rivers', href: '/weather/stations?kind=rivers', icon: 'water' },
         { id: 'tides', label: 'Tides', href: '/weather/stations?kind=tides', icon: 'tide' },
-        { id: 'cameras', label: 'Cameras', href: '/weather/stations?kind=cameras', icon: 'webcam' },
         { id: 'all', label: 'All', href: '/weather/stations?kind=all', icon: 'grid' },
       ]}
       className="mb-4"
@@ -77,13 +77,7 @@ export default async function StationsPage({
             <StationsMapPanel view={view} />
           </Suspense>
         )}
-        cardsPanel={
-          view === 'cameras' ? (
-            <Suspense fallback={<DirectoryAsyncFallback label="Cameras" />}>
-              <CameraStationsPanel display="cards" />
-            </Suspense>
-          ) : null
-        }
+        cardsPanel={null}
       />
     </PageWrapper>
   );
@@ -92,7 +86,6 @@ export default async function StationsPage({
 async function LiveStations({ view, rawKind }: { view: StationsView; rawKind?: string }) {
   if (view === 'rivers') return <RiverStationsPanel />;
   if (view === 'tides') return <TideStationsPanel />;
-  if (view === 'cameras') return <CameraStationsPanel display="list" />;
   if (view === 'all') return <AllStations />;
   return <WeatherStationsPanel initialKind={rawKind === 'snow' ? 'Snow' : undefined} />;
 }
@@ -124,8 +117,7 @@ async function AllStations() {
     loadFailed('stations', err, 'The weather stations did not load.');
   }
   const { rows: rivers } = await loadRiverStationPanelRows();
-  const cameras = cameraStationRows(await standaloneCameraDefs(), webcamPagePath);
-  const all = [...weather, ...rivers.map(riverToAll), ...tideStationRows().map(tideToAll), ...cameras.map(cameraToAll)];
+  const all = [...weather, ...rivers.map(riverToAll), ...tideStationRows().map(tideToAll)];
   return (
     <Card title={`All stations (${all.length})`}>
       <p className="text-xs text-ink-2">

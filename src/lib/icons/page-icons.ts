@@ -13,6 +13,7 @@ const PAGE_ICONS: Record<string, IconName> = {
   '/weather/sun-moon': 'sun',
   '/weather/alerts': 'alert',
   '/weather/stations': 'station',
+  '/weather/webcams': 'webcam',
   '/weather/stations?kind=cameras': 'webcam',
   '/weather/stations?kind=snow': 'snow',
   '/weather/stations?kind=rivers': 'water',

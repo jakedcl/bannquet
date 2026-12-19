@@ -154,7 +154,7 @@ export async function StationsReport({ report, initialKind }: { report: ExtremeR
             <>
               Killington temperatures are read from the resort&apos;s mountain report page and carry no time stamp, so they never count in the numbers above.{' '}
               Snow stake cameras are on the{' '}
-              <Link href="/weather/stations?kind=cameras" className="font-bold underline">
+              <Link href="/weather/webcams" className="font-bold underline">
                 Cameras
               </Link>{' '}
               list, not Weather.

@@ -150,8 +150,8 @@ test('header and footer link lists reach the main hubs', () => {
   }
 });
 
-test('Conditions dropdown has nine items in menu order', () => {
-  assert.equal(CONDITIONS_DROPDOWN_LINKS.length, 9);
+test('Conditions dropdown has ten items in menu order', () => {
+  assert.equal(CONDITIONS_DROPDOWN_LINKS.length, 10);
   assert.deepEqual(
     CONDITIONS_DROPDOWN_LINKS.map((link) => link.label),
     [
@@ -161,6 +161,7 @@ test('Conditions dropdown has nine items in menu order', () => {
       'Saltwater',
       'Alerts',
       'Stations',
+      'Webcams',
       SNOW_AVALANCHE_LABEL,
       WEATHER_RADAR_LABEL,
       PEAK_FINDER_LINK.label,
@@ -290,7 +291,7 @@ test('weather sub-pages back up one level', () => {
 test('the menu reaches every section and its sub-pages', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   for (const href of [
-    '/weather', '/peaks', '/fishing/freshwater', '/fishing/saltwater', '/weather/alerts', '/weather/stations',
+    '/weather', '/peaks', '/fishing/freshwater', '/fishing/saltwater', '/weather/alerts', '/weather/stations', '/weather/webcams',
     '/weather/snow', '/weather/radar', '/peak-finder',
     '/map', '/map?preset=community', '/map?preset=fish', '/map?preset=hike',
     '/fishing/freshwater', '/fishing/saltwater',
