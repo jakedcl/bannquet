@@ -76,10 +76,7 @@ export function RiverStationsTable({ rows }: { rows: RiverStationRow[] }) {
       defaultSort={{ id: 'station', dir: 'asc' }}
       placeholder="Gauge, river or site number"
       searchText={(r) => `${r.name} ${r.stationId} ${r.region} ${r.state ?? ''}`}
-      facets={[
-        { id: 'region', label: 'Region', value: (r) => r.region },
-        { id: 'state', label: 'State', value: (r) => r.state },
-      ]}
+      facets={[{ id: 'state', label: 'State', value: (r) => r.state }]}
       urlSync
       urlPreserve={['kind']}
     />
