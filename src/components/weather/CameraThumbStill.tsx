@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { CameraIcon } from '@/components/hub/Icons';
 
 /** Fallback tile when a camera has no still, or the still fails to load. */
-export function CameraThumbPlaceholder() {
+export function CameraThumbPlaceholder({ linkOnly = false, large = false }: { linkOnly?: boolean; large?: boolean }) {
   return (
-    <span className="flex h-16 w-24 flex-col items-center justify-center gap-0.5 well bg-surface-sunken text-ink" aria-hidden="true">
+    <span className={`flex flex-col items-center justify-center gap-0.5 well bg-surface-sunken text-ink ${large ? 'aspect-video w-full max-h-72' : 'h-16 w-24'}`}>
       <CameraIcon className="h-5 w-5" />
-      <span className="text-caption font-bold">CAMERA</span>
+      <span className="text-caption font-bold">{linkOnly ? 'LINK ONLY' : 'CAMERA'}</span>
     </span>
   );
 }

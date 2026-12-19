@@ -4,7 +4,7 @@ import { parseCompassCctvRef, readCompassCctvUncached } from '@/lib/mountain-wea
 import { nysmCamFromSourceId, readNysmCamUncached } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import { imageUrlLooksLikeRealStill } from '@/lib/mountain-weather/webcam-still-probe';
 import { youtubeHasPublicThumbnail } from '@/lib/mountain-weather/webcam-youtube-thumb';
-import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
 import { unstable_cache } from 'next/cache';
 
 const BROWSER_UA =

@@ -4,9 +4,14 @@ import { useState } from 'react';
 import { Button } from '@/components/hub/Button';
 
 /** Provider-controlled players stay unloaded in lists and multi-camera place pages until requested. */
-export function OnDemandWebcamPlayer({ name, url }: { name: string; url: string }) {
+export function OnDemandWebcamPlayer({ name, url, stillUrl }: { name: string; url: string; stillUrl?: string | null }) {
   const [opened, setOpened] = useState(false);
-  if (!opened) return <Button onClick={() => setOpened(true)}>Open camera player</Button>;
+  if (!opened) return (
+    <div className="space-y-2">
+      {stillUrl ? <DirectWebcamStill key={stillUrl} name={name} url={stillUrl} /> : null}
+      <Button onClick={() => setOpened(true)}>Open camera player</Button>
+    </div>
+  );
   return (
     <div className="space-y-2">
       <iframe title={name} src={url} className="aspect-video w-full well bg-black"
@@ -34,7 +39,7 @@ export function DirectWebcamStill({ name, url }: { name: string; url: string }) 
         <img src={src} alt={name} onError={() => setFailed(true)} loading="lazy"
           className="max-h-72 w-full well object-contain bg-black md:max-h-96" />
       )}
-      <p className="text-xs text-ink-2">Image time is supplied by the operator.</p>
+      <p className="text-xs text-ink-2">Image freshness depends on the operator.</p>
       <Button size="sm" onClick={refresh}>Refresh image</Button>
     </div>
   );

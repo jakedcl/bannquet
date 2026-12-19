@@ -71,25 +71,26 @@ test('NYS Mesonet mountain site cameras embed latest stills', async () => {
   assert.ok((await webcamsForPlace('whiteface-mountain')).some((w) => w.id === 'nysm-wfmb-cam'));
 });
 
-test('Sugarbush cameras match repo JSON (embed or link) and are not faux stations', async () => {
+test('Sugarbush cameras embed on their own pages and Parks View is omitted', async () => {
   const sugarbush = webcamsFromFiles().filter((w) => w.id.startsWith('sugarbush-'));
-  assert.ok(sugarbush.length >= 2);
+  assert.equal(sugarbush.length, 15);
   assert.equal(sugarbush.some((w) => w.embedUrl?.includes('g62DJU12NLs')), false);
+  assert.equal(findWebcamInFiles('sugarbush-parks-view'), null);
   for (const webcam of sugarbush) {
+    assert.equal(webcam.presentation, 'embed-iframe');
+    assert.ok(webcam.embedUrl);
     assert.match(webcam.viewUrl, /sugarbush\.com\/mountain\/webcams/i);
-    if (webcam.presentation === 'embed-iframe') {
-      assert.ok(webcam.embedUrl);
-    }
-    if (webcam.presentation === 'link') {
-      assert.equal(webcam.embedUrl, null);
-    }
   }
   const summit = webcamsFromFiles().find((w) => w.id === 'sugarbush-summit-stake');
   const mid = webcamsFromFiles().find((w) => w.id === 'sugarbush-mid-stake');
   assert.equal(summit?.kind, 'manual');
   assert.equal(mid?.kind, 'manual');
+  assert.match(summit?.embedUrl ?? '', /gWPiruOopeE/);
   assert.equal((await webcamsForStation('SB-SUMMIT-STAKE')).length, 0);
-  assert.ok((await webcamsForPlace('mount-ellen')).some((w) => w.id.startsWith('sugarbush-')));
+  assert.equal(
+    (await webcamsForPlace('mount-ellen')).filter((w) => w.id.startsWith('sugarbush-')).length,
+    15,
+  );
 });
 test('still thumbnails come from Mesonet readers or a verified config stillUrl', () => {
   const stills = webcamsFromFiles().filter(webcamMayHaveStillImage).map((w) => w.id).sort();
@@ -98,10 +99,51 @@ test('still thumbnails come from Mesonet readers or a verified config stillUrl',
     'mwo-north-view',
     'mwo-observation-deck',
     'mwo-observatory-tower',
+    'ne-webcam-attitash-base-area',
+    'ne-webcam-attitash-bear-peak-base',
+    'ne-webcam-attitash-snow-stake',
     'ne-webcam-camel-s-hump-camel-s-hump',
+    'ne-webcam-camnet-acadia-left',
+    'ne-webcam-camnet-acadia-right',
+    'ne-webcam-camnet-bluehill-left',
+    'ne-webcam-camnet-bluehill-right',
+    'ne-webcam-camnet-boston-left',
+    'ne-webcam-camnet-boston-right',
+    'ne-webcam-camnet-brigantine-left',
+    'ne-webcam-camnet-brigantine-right',
+    'ne-webcam-camnet-burlington-left',
+    'ne-webcam-camnet-burlington-right',
+    'ne-webcam-camnet-mtwash',
+    'ne-webcam-camnet-nyc-left',
+    'ne-webcam-camnet-nyc-right',
+    'ne-webcam-cannon-mountain-view',
+    'ne-webcam-gore-bear-bear-mountain',
+    'ne-webcam-hidden-valley-avalanche-lodge',
+    'ne-webcam-hidden-valley-front-face',
+    'ne-webcam-hunter-base-area',
+    'ne-webcam-hunter-hunter-east',
+    'ne-webcam-hunter-midstation',
+    'ne-webcam-hunter-summit',
+    'ne-webcam-jfbb-big-boulder-discovery',
+    'ne-webcam-jfbb-big-boulder-tannenbaum',
+    'ne-webcam-jfbb-jack-frost-discovery',
+    'ne-webcam-liberty-alpine-base',
+    'ne-webcam-liberty-backside',
+    'ne-webcam-liberty-boulder-ridge-tubing',
+    'ne-webcam-liberty-courtyard',
+    'ne-webcam-liberty-learning-area',
+    'ne-webcam-liberty-summit',
     'ne-webcam-mccauley-ptz-summit',
-    'ne-webcam-neoc-dark-sky-camera',
+    'ne-webcam-mount-snow-carinthia',
+    'ne-webcam-mount-snow-main-base-area',
+    'ne-webcam-mount-snow-snow-stake',
+    'ne-webcam-mount-snow-summit',
     'ne-webcam-neoc-katahdin-region',
+    'ne-webcam-nps-jordan-pond',
+    'ne-webcam-okemo-roundhouse',
+    'ne-webcam-okemo-snow-stake',
+    'ne-webcam-okemo-sugar-house',
+    'ne-webcam-okemo-summit',
     'ne-webcam-old-forge-information-center',
     'ne-webcam-old-forge-main-street',
     'ne-webcam-old-forge-mccauley-mountain-base',
@@ -112,6 +154,27 @@ test('still thumbnails come from Mesonet readers or a verified config stillUrl',
     'ne-webcam-old-forge-stillwater-reservoir',
     'ne-webcam-ragged-elmwood-lodge',
     'ne-webcam-ragged-meetinghouse-lodge',
+    'ne-webcam-roundtop-disco',
+    'ne-webcam-roundtop-j-bar',
+    'ne-webcam-roundtop-mountain-view',
+    'ne-webcam-royal-bunny-slope',
+    'ne-webcam-royal-main-view',
+    'ne-webcam-royal-summit',
+    'ne-webcam-sawmill-camera-1',
+    'ne-webcam-sawmill-camera-2',
+    'ne-webcam-stowe-gondola',
+    'ne-webcam-stowe-spruce-peak-village',
+    'ne-webcam-stowe-stowe',
+    'ne-webcam-sunapee-express-lift',
+    'ne-webcam-sunapee-spruce-lodge',
+    'ne-webcam-sunapee-summit',
+    'ne-webcam-whitetail-expert-s-choice',
+    'ne-webcam-whitetail-snow-tubing',
+    'ne-webcam-whitetail-snowpark',
+    'ne-webcam-whitetail-summit',
+    'ne-webcam-wildcat-base-area',
+    'ne-webcam-wildcat-base-lodge',
+    'ne-webcam-wildcat-snow-stake',
     'ne-webcam-wski-sugarloaf-quad-cam',
     'nysm-ches-cam',
     'nysm-clar-cam',

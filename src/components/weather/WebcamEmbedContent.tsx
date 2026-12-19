@@ -1,3 +1,4 @@
+import { CameraThumbPlaceholder } from '@/components/weather/CameraThumbStill';
 import { DirectWebcamStill, OnDemandWebcamPlayer } from '@/components/weather/ExternalWebcamMedia';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
@@ -82,7 +83,7 @@ function StillBlock({ webcam, media }: { webcam: WebcamDef; media: SourceResult<
   );
 }
 
-/** Embeds a webcam when presentation is not link-only; otherwise null. */
+/** Embeds a webcam, labels link-only feeds, and honors availability when embeddable. */
 export function WebcamEmbedContent({
   webcam,
   media,
@@ -96,6 +97,14 @@ export function WebcamEmbedContent({
   availability?: WebcamAvailabilityState;
   availabilityDetail?: WebcamAvailability | null;
 }) {
+  if (webcam.presentation === 'link') {
+    return (
+      <a href={webcam.viewUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${webcam.name} on the operator site (link only)`}>
+        <CameraThumbPlaceholder linkOnly large />
+      </a>
+    );
+  }
+
   const detail: WebcamAvailability =
     availabilityDetail ?? { state: availability, reason: null, checkedAt: new Date().toISOString() };
 
@@ -118,7 +127,7 @@ export function WebcamEmbedContent({
   }
 
   if (webcam.presentation === 'embed-iframe' && webcam.embedUrl) {
-    if (webcam.onDemand && !selected) return <OnDemandWebcamPlayer name={webcam.name} url={webcam.embedUrl} />;
+    if (webcam.onDemand && !selected) return <OnDemandWebcamPlayer name={webcam.name} url={webcam.embedUrl} stillUrl={webcam.stillUrl} />;
     return (
       <iframe
         title={webcam.name}

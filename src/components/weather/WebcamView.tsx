@@ -87,6 +87,7 @@ export async function WebcamView({ webcam }: { webcam: WebcamDef }) {
         </Card>
       ) : (
         <Card title="View">
+          <WebcamEmbedContent webcam={webcam} media={media} selected />
           <p className="mt-3 text-sm">
             <a href={webcam.viewUrl} target="_blank" rel="noopener noreferrer" className="font-bold underline">
               Open {webcam.name} ›
