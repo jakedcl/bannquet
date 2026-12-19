@@ -13,14 +13,12 @@ export function ExtremesReport({ report, compact = false }: { report: ExtremeRep
   return (
     <Card title="Live extremes right now">
       <p className="text-xs text-ink-2">
-        Measured by weather stations, not forecasts. Each reading is named for the place the station is in, and
-        readings too old to be current are left out (each source has its own limit: 20 minutes for the mesonets, 90
-        for NWS stations).
+        Live weather station readings — stale reports are excluded.
       </p>
       {!hasMeasured ? (
         <p className="text-sm font-bold">{report.error ?? 'The live extremes did not load.'}</p>
       ) : (
-        <ul className={compact ? 'mt-2 grid gap-2 sm:grid-cols-2' : 'mt-2 space-y-3 text-sm'}>
+        <ul className={compact ? 'mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2' : 'mt-2 space-y-3 text-sm'}>
           {report.stats.map((stat) => (
             <li key={stat.label} className={compact ? 'min-w-0 text-sm' : undefined}>
               <span className="font-bold">{stat.label}:</span> {stat.value}
@@ -48,7 +46,7 @@ export function ExtremesReport({ report, compact = false }: { report: ExtremeRep
           ))}
         </ul>
       )}
-      <p className="mt-3 text-sm">
+      <p className="mt-2 text-xs text-ink-2">
         {hasMeasured ? (
           <>
             {report.attempted} stations.{' '}

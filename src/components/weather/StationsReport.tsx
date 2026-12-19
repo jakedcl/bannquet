@@ -66,22 +66,12 @@ export async function StationsReport({ report, initialKind }: { report: ExtremeR
     <div className="space-y-5">
       <ExtremesReport report={report} compact />
 
-      <p className="text-sm text-ink-2">
-        Measured by weather stations, not forecasts. Each reading is named for the place the station is in. Kind says
-        where a station is: on a summit, on a mountainside below the top, at an airport, beside a state road (Road: a VTrans, NHDOT or MaineDOT road weather station), or in a town or valley (called
-        &ldquo;Weather station&rdquo;). Greyed-out rows are stations whose last report is older than that source’s usual update interval.
-        {savedCount > 0
-          ? ' Rows marked "Last saved reading" are a station\'s last good reading, kept from an earlier refresh because the station or its source did not answer this time. They keep the station\'s own time and are never counted as current.'
-          : ''}
-      </p>
-
       {!hasMeasured ? (
         <Notice tone="warn">{report.error ?? 'The stations did not load. Try again in a minute.'}</Notice>
       ) : (
         <Card title={`All stations (${report.stations.length})`}>
           <p className="text-xs text-ink-2">
-            Sorted by elevation. Click a station for everything its source reports; the Source column links to the source itself. Filter by kind, or by Where (land, water or both), to see just the
-            summits, the mountainside stations, or the towns and valleys.
+            Sorted by elevation. Click any station for its full report; greyed-out rows are older than usual.
           </p>
           <StationsTable stations={report.stations} siteCameras={await siteCamerasByStation()} spots={spots} initialKind={initialKind} />
         </Card>
@@ -95,7 +85,7 @@ export async function StationsReport({ report, initialKind }: { report: ExtremeR
               Scroll the table sideways: the columns are in order of how many stations report them, so the ones near the
               left have a value for most stations and the ones on the right only for a few. A dash means that station
               does not send it. Nothing is calculated; the only changes are unit conversions. Hover a column name for what
-              it means.
+              it means. Rows marked &ldquo;Last saved reading&rdquo; keep a station&rsquo;s last good report when its source did not answer and are never counted as current.
             </p>
             <ul className="list-disc space-y-1 pl-5">
               {EXTRA_COLUMNS.map((column) => (
