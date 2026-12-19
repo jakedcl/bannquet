@@ -9,6 +9,28 @@ import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { spotMapFor, type SpotMap } from '@/lib/maps/map-spot';
 import type { AllStationRow, CameraStationRow, RiverStationRow, TideStationRow } from '@/lib/mountain-weather/water-stations';
 
+const STATE_CODES: Record<string, string> = {
+  connecticut: 'CT',
+  delaware: 'DE',
+  maine: 'ME',
+  maryland: 'MD',
+  massachusetts: 'MA',
+  'new hampshire': 'NH',
+  'new jersey': 'NJ',
+  'new york': 'NY',
+  pennsylvania: 'PA',
+  'rhode island': 'RI',
+  vermont: 'VT',
+};
+
+function stateCode(state: string | null | undefined): string | null {
+  if (!state) return null;
+  const trimmed = state.trim();
+  if (!trimmed) return null;
+  if (/^[A-Z]{2}$/.test(trimmed)) return trimmed;
+  return STATE_CODES[trimmed.toLowerCase()] ?? trimmed;
+}
+
 const right = { align: 'right' as const };
 const dash = (value: string | null) => <span className="whitespace-nowrap">{value ?? '—'}</span>;
 
@@ -40,12 +62,14 @@ const ageCell = (row: { ageMinutes: number | null; observedAt: string | null }) 
   row.ageMinutes == null ? <span>—</span> : <LiveAge observedAt={row.observedAt} ageMinutes={row.ageMinutes} kind="elapsed" />;
 
 const riverColumns: DataColumn<RiverStationRow>[] = [
-  { id: 'station', header: 'Station', sticky: true, sortValue: (r) => r.name, cell: (r) => nameCell(r, `${r.state ?? ''} · USGS ${r.stationId}`, { map: 'fishing', lat: r.lat, lng: r.lon }) },
-  { id: 'region', header: 'Region', sortValue: (r) => r.region, cell: (r) => <span className="whitespace-nowrap">{r.region}</span> },
   {
-    id: 'source', header: 'Source', sortValue: () => 'USGS',
-    cell: (r) => sourceCell('USGS', r.sourceHref, 'US Geological Survey, Water Data'),
+    id: 'station',
+    header: 'Station',
+    sticky: true,
+    sortValue: (r) => r.name,
+    cell: (r) => nameCell(r, `${stateCode(r.state) ?? ''} · USGS ${r.stationId}`, { map: 'fishing', lat: r.lat, lng: r.lon }),
   },
+  { id: 'region', header: 'Region', sortValue: (r) => r.region, cell: (r) => <span className="whitespace-nowrap">{r.region}</span> },
   { id: 'flow', header: 'Flow', ...right, hint: 'Discharge the gauge reports, in cubic feet per second.', sortValue: (r) => Number.parseFloat((r.flow ?? '').replace(/,/g, '')) || null, cell: (r) => dash(r.flow) },
   { id: 'height', header: 'Height', ...right, hint: 'Gauge height the station reports.', sortValue: (r) => Number.parseFloat(r.height ?? '') || null, cell: (r) => dash(r.height) },
   { id: 'temp', header: 'Water temp', shortHeader: 'Temp', ...right, hint: 'Only gauges with a temperature sensor have one.', sortValue: (r) => Number.parseFloat(r.temp ?? '') || null, cell: (r) => dash(r.temp) },
@@ -75,8 +99,8 @@ export function RiverStationsTable({ rows }: { rows: RiverStationRow[] }) {
       empty="No river gauges reported."
       defaultSort={{ id: 'station', dir: 'asc' }}
       placeholder="Gauge, river or site number"
-      searchText={(r) => `${r.name} ${r.stationId} ${r.region} ${r.state ?? ''}`}
-      facets={[{ id: 'state', label: 'State', value: (r) => r.state }]}
+      searchText={(r) => `${r.name} ${r.stationId} ${r.region} ${r.state ?? ''} ${stateCode(r.state) ?? ''}`}
+      facets={[{ id: 'state', label: 'State', value: (r) => stateCode(r.state) }]}
       urlSync
       urlPreserve={['kind']}
     />
@@ -92,8 +116,8 @@ export function TideStationsTable({ rows }: { rows: TideStationRow[] }) {
       empty="No tide stations."
       defaultSort={{ id: 'station', dir: 'asc' }}
       placeholder="Tide station, town or ID"
-      searchText={(r) => `${r.name} ${r.stationId} ${r.state}`}
-      facets={[{ id: 'state', label: 'State', value: (r) => r.state }]}
+      searchText={(r) => `${r.name} ${r.stationId} ${r.state} ${stateCode(r.state) ?? ''}`}
+      facets={[{ id: 'state', label: 'State', value: (r) => stateCode(r.state) }]}
       urlSync
       urlPreserve={['kind']}
     />
