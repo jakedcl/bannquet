@@ -1,7 +1,7 @@
-import { MENU_SECTIONS, PEAK_FINDER_LINK, SOURCES_LINK, WEATHER_SECTION_LABEL } from '@/lib/sections';
+import { SOURCES_LINK } from '@/lib/sections';
 import { iconForHref } from '@/lib/icons/page-icons';
 import type { IconName } from '@/components/icons/Icon';
-import { normalizeSearchText } from '@/lib/site-search';
+import { normalizeSearchText, siteSearchNavPages } from '@/lib/site-search';
 import type { MapHubSearchGroup } from '@/lib/maps/map-hub-search';
 
 /** Filter pills in the command palette (All is UI-only). */
@@ -153,35 +153,16 @@ export function commandSearchQuickActions(): CommandSearchItem[] {
     items.push(item);
   };
 
-  for (const section of MENU_SECTIONS) {
+  for (const row of siteSearchNavPages()) {
     add({
-      id: `page:${section.href}`,
-      title: section.label,
-      subtitle: section.label === WEATHER_SECTION_LABEL ? 'Weather and fishing conditions' : null,
+      id: `page:${row.href}`,
+      title: row.label,
+      subtitle: row.section,
       category: 'pages',
-      href: section.href,
-      mapHref: section.href === '/map' ? '/map' : null,
+      href: row.href,
+      mapHref: row.href === '/map' ? '/map' : null,
     });
-    for (const link of section.links) {
-      add({
-        id: `page:${link.href}`,
-        title: link.label,
-        subtitle: section.label,
-        category: 'pages',
-        href: link.href,
-        mapHref: link.href === '/map' || link.href.startsWith('/map/') ? link.href : null,
-      });
-    }
   }
-
-  add({
-    id: 'page:peak-finder',
-    title: PEAK_FINDER_LINK.label,
-    subtitle: 'Public peak line-of-sight tool',
-    category: 'pages',
-    href: PEAK_FINDER_LINK.href,
-    mapHref: null,
-  });
   add({
     id: 'page:sources',
     title: SOURCES_LINK.label,

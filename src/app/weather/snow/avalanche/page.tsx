@@ -1,5 +1,6 @@
 import { permanentRedirect } from 'next/navigation';
+import { nowSubTabHref } from '@/lib/conditions/hub-paths';
 
 export default function LegacyAvalancheHubPage() {
-  permanentRedirect('/weather/snow#avalanche');
+  permanentRedirect(`${nowSubTabHref('snow')}#avalanche`);
 }

@@ -9,11 +9,10 @@ import { readFreshwaterState, readFreshwaterTab } from '@/lib/fishing/freshwater
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 
-test('freshwater page shell loads board data over JSON, not RSC props', () => {
+test('freshwater index redirects into Conditions Places tab', () => {
   const src = readFileSync(join(repoRoot, 'src/app/fishing/(board)/freshwater/page.tsx'), 'utf8');
-  assert.doesNotMatch(src, /assembleFreshwaterRows/);
-  assert.doesNotMatch(src, /loadMountainGauges/);
-  assert.match(src, /FreshwaterBoardLoader/);
+  assert.match(src, /fishingBoardRedirect/);
+  assert.match(src, /permanentRedirect/);
 });
 
 test('board API query params normalize like the page', () => {

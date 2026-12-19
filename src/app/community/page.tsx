@@ -49,6 +49,7 @@ export default async function CommunityPage() {
             <ListRow href="/photos" title="Photos" subtitle="The photo gallery, newest first" />
             <ListRow href="/pins" title="Pins" subtitle="Trailheads, camps, views and other spots" />
             <ListRow href="/routes" title="Routes" subtitle="Tracks members have shared" />
+            <ListRow href="/peak-finder" title="Peak Finder (beta)" subtitle="Pick a summit on terrain and see nearby peaks" />
           </ListGroup>
         </Card>
       </div>

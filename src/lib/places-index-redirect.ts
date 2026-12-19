@@ -1,42 +1,38 @@
+import { placesHubHref } from '@/lib/conditions/hub-paths';
 import { isPlaceStateCode } from '@/lib/places-regions';
 
-const PRESERVE_ON_MOUNTAINS = ['state', 'q'] as const;
+const PRESERVE = ['state', 'q', 'view', 'region'] as const;
 
 function first(raw: string | string[] | undefined): string | undefined {
   return Array.isArray(raw) ? raw[0] : raw;
 }
 
-/** Canonical redirect for the retired `/places` index (detail pages stay at `/places/[slug]`). */
+/** Canonical redirect for retired directory URLs (detail pages stay on their paths). */
 export function placesIndexRedirectPath(search: URLSearchParams): string {
-  const kind = (first(search.getAll('kind')) ?? 'all').toLowerCase();
-  if (kind === 'freshwater') return fishingDirectoryPath('/fishing/freshwater', search);
-  if (kind === 'saltwater') return fishingDirectoryPath('/fishing/saltwater', search);
+  const kind = (first(search.getAll('kind')) ?? first(search.getAll('type')) ?? 'all').toLowerCase();
+  const extra: Record<string, string | undefined> = {};
 
-  return mountainsDirectoryPath(search);
-}
-
-function fishingDirectoryPath(base: string, search: URLSearchParams): string {
-  const out = new URLSearchParams();
   const q = first(search.getAll('q'));
-  if (q) out.set('q', q.slice(0, 120));
-  const state = first(search.getAll('state'));
-  if (state && isPlaceStateCode(state)) out.set('state', state.toLowerCase());
-  const query = out.toString();
-  return query ? `${base}?${query}` : base;
-}
+  if (q) extra.q = q.slice(0, 120);
 
-function mountainsDirectoryPath(search: URLSearchParams): string {
-  const out = new URLSearchParams();
-  for (const key of PRESERVE_ON_MOUNTAINS as readonly string[]) {
-    const value = first(search.getAll(key));
-    if (!value) continue;
-    if (key === 'state' && !isPlaceStateCode(value)) continue;
-    out.set(key, key === 'q' ? value.slice(0, 120) : value.toLowerCase());
-  }
+  const state = first(search.getAll('state'));
+  if (state && isPlaceStateCode(state)) extra.state = state.toLowerCase();
+
   const view = first(search.getAll('view'));
-  if (view === 'map') out.set('view', 'map');
-  const query = out.toString();
-  return query ? `/peaks?${query}` : '/peaks';
+  if (view === 'map') extra.view = 'map';
+
+  const region = first(search.getAll('region'));
+  if (region && region !== 'all') extra.region = region;
+
+  if (kind === 'freshwater' || kind === 'saltwater') {
+    extra.type = kind;
+    return placesHubHref(extra);
+  }
+  if (kind === 'mountain' || kind === 'mountains') {
+    extra.type = 'mountains';
+    return placesHubHref(extra);
+  }
+  return placesHubHref(extra);
 }
 
 export function placesIndexRedirectPathFromRecord(
@@ -52,4 +48,21 @@ export function placesIndexRedirectPathFromRecord(
     }
   }
   return placesIndexRedirectPath(params);
+}
+
+/** `/peaks` and fishing board indexes → Places tab with the right type filter. */
+export function legacyDirectoryToPlacesHub(
+  base: 'mountains' | 'freshwater' | 'saltwater',
+  search: URLSearchParams,
+): string {
+  const extra: Record<string, string | undefined> = {
+    type: base === 'mountains' ? 'mountains' : base,
+  };
+  for (const key of PRESERVE) {
+    const value = first(search.getAll(key));
+    if (!value) continue;
+    if (key === 'state' && !isPlaceStateCode(value)) continue;
+    extra[key] = key === 'q' ? value.slice(0, 120) : value;
+  }
+  return placesHubHref(extra);
 }

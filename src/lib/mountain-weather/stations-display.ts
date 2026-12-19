@@ -1,3 +1,4 @@
+import { stationsHubHref } from '@/lib/conditions/hub-paths';
 import type { StationsView } from '@/lib/mountain-weather/water-stations';
 
 /** How the Stations page shows the active kind (list is default). */
@@ -14,10 +15,5 @@ export function parseStationsDisplayMode(
 }
 
 export function stationsPageHref(view: StationsView, display: StationsDisplayMode): string {
-  const params = new URLSearchParams();
-  if (view !== 'weather') params.set('kind', view);
-  if (display === 'map') params.set('display', 'map');
-  else if (display === 'cards' && view === 'cameras') params.set('display', 'cards');
-  const qs = params.toString();
-  return qs ? `/weather/stations?${qs}` : '/weather/stations';
+  return stationsHubHref(view, display);
 }

@@ -3,31 +3,34 @@ import test from 'node:test';
 import { placesIndexRedirectPath, placesIndexRedirectPathFromRecord } from '@/lib/places-index-redirect';
 
 test('places index redirects by kind', () => {
-  assert.equal(placesIndexRedirectPath(new URLSearchParams()), '/peaks');
-  assert.equal(placesIndexRedirectPath(new URLSearchParams('kind=mountains')), '/peaks');
-  assert.equal(placesIndexRedirectPath(new URLSearchParams('kind=all')), '/peaks');
-  assert.equal(placesIndexRedirectPath(new URLSearchParams('kind=freshwater')), '/fishing/freshwater');
-  assert.equal(placesIndexRedirectPath(new URLSearchParams('kind=saltwater')), '/fishing/saltwater');
+  assert.equal(placesIndexRedirectPath(new URLSearchParams()), '/weather?tab=places');
+  assert.equal(placesIndexRedirectPath(new URLSearchParams('kind=mountains')), '/weather?tab=places&type=mountains');
+  assert.equal(placesIndexRedirectPath(new URLSearchParams('kind=all')), '/weather?tab=places');
+  assert.equal(placesIndexRedirectPath(new URLSearchParams('kind=freshwater')), '/weather?tab=places&type=freshwater');
+  assert.equal(placesIndexRedirectPath(new URLSearchParams('kind=saltwater')), '/weather?tab=places&type=saltwater');
 });
 
-test('places index preserves q and state on mountain redirect', () => {
+test('places index preserves q and state on redirect', () => {
   assert.equal(
     placesIndexRedirectPath(new URLSearchParams('state=ny&q=marcy')),
-    '/peaks?state=ny&q=marcy',
+    '/weather?tab=places&state=ny&q=marcy',
   );
-  assert.equal(placesIndexRedirectPath(new URLSearchParams('view=map&state=vt')), '/peaks?state=vt&view=map');
+  assert.equal(
+    placesIndexRedirectPath(new URLSearchParams('view=map&state=vt')),
+    '/weather?tab=places&state=vt&view=map',
+  );
 });
 
-test('places index drops region and kind on mountain redirect', () => {
+test('places index keeps region on redirect', () => {
   assert.equal(
     placesIndexRedirectPath(new URLSearchParams('region=adirondack-high-peaks&kind=mountains&state=nh')),
-    '/peaks?state=nh',
+    '/weather?tab=places&type=mountains&state=nh&region=adirondack-high-peaks',
   );
 });
 
 test('placesIndexRedirectPathFromRecord mirrors search params', () => {
   assert.equal(
     placesIndexRedirectPathFromRecord({ kind: 'freshwater', q: 'essex' }),
-    '/fishing/freshwater?q=essex',
+    '/weather?tab=places&type=freshwater&q=essex',
   );
 });

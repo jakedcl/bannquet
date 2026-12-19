@@ -10,6 +10,6 @@ export default async function LegacyForecastRedirect({
   const view = Array.isArray(raw) ? raw[0] : raw;
   if (view === 'sun') permanentRedirect('/weather/sun-moon');
   if (view === 'tides') permanentRedirect('/fishing/saltwater?view=tides');
-  if (view === 'weather') permanentRedirect('/weather/alerts#bulletins');
+  if (view === 'weather') permanentRedirect('/weather?now=alerts#bulletins');
   permanentRedirect('/weather');
 }

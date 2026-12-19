@@ -4,14 +4,14 @@ import { Suspense, useEffect, useId, useState, useSyncExternalStore } from 'reac
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { signOutAction } from '@/app/sign-in/actions';
 import { SubmitButton } from '@/components/ui/SubmitButton';
 import {
   MENU_SECTIONS,
   menuAccordionLinks,
   menuAccountLinks,
-  pathOn,
+  linkOn,
   settingsHref,
   type MenuSection,
   type NavAccount,
@@ -59,7 +59,9 @@ export function TopBar({ account }: { account: BarAccount }) {
         <Link href="/" aria-label="Bannquet home" className="ui-press flex min-h-11 shrink-0 items-center">
           <Image src="/logo.png" alt="BANNQUET" width={398} height={114} priority unoptimized className="header-logo !h-[34px] max-[400px]:!h-[24px]" />
         </Link>
-        <HeaderSectionNav account={account} />
+        <Suspense fallback={null}>
+          <HeaderSectionNav account={account} />
+        </Suspense>
         <div className="flex min-w-0 flex-1 justify-end px-1 md:max-w-sm md:flex-none lg:max-w-md">
           <CommandSearchTrigger />
         </div>
@@ -96,7 +98,11 @@ export function TopBar({ account }: { account: BarAccount }) {
         </button>
         </div>
       </div>
-      {open ? <MenuPanel account={account} pathname={pathname} onClose={() => setOpenOn(null)} /> : null}
+      {open ? (
+        <Suspense fallback={null}>
+          <MenuPanel account={account} pathname={pathname} onClose={() => setOpenOn(null)} />
+        </Suspense>
+      ) : null}
     </header>
   );
 }
@@ -116,6 +122,7 @@ function MenuChevron({ open }: { open: boolean }) {
 function MenuSectionAccordion({
   section,
   pathname,
+  search,
   expanded,
   onToggle,
   onNavigate,
@@ -123,6 +130,7 @@ function MenuSectionAccordion({
 }: {
   section: MenuSection;
   pathname: string;
+  search: string;
   expanded: boolean;
   onToggle: () => void;
   onNavigate: () => void;
@@ -130,9 +138,9 @@ function MenuSectionAccordion({
 }) {
   const links = menuAccordionLinks(section);
   const inSection =
-    pathname === section.href ||
-    section.links.some((link) => pathOn(pathname, link.href)) ||
-    links.some((link) => pathOn(pathname, link.href));
+    linkOn(pathname, search, section.href)
+    || section.links.some((link) => linkOn(pathname, search, link.href))
+    || links.some((link) => linkOn(pathname, search, link.href));
 
   return (
     <li className="menu-section-block">
@@ -155,7 +163,7 @@ function MenuSectionAccordion({
                 key={link.href}
                 href={link.href}
                 onClick={onNavigate}
-                aria-current={pathOn(pathname, link.href) ? 'page' : undefined}
+                aria-current={linkOn(pathname, search, link.href) ? 'page' : undefined}
                 className="chip !min-h-8 gap-1.5 !text-tag"
               >
                 <ChipIcon href={link.href} />
@@ -175,6 +183,8 @@ function MenuSectionAccordion({
  */
 function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathname: string; onClose: () => void }) {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const searchParams = useSearchParams();
+  const search = searchParams.toString() ? `?${searchParams.toString()}` : '';
   const baseId = useId();
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
 
@@ -220,7 +230,7 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
                       <MenuRow
                         href={section.href}
                         title={section.label}
-                        current={pathname === section.href}
+                        current={linkOn(pathname, search, section.href)}
                         onNavigate={onClose}
                       />
                     </li>
@@ -232,6 +242,7 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
                     key={section.href}
                     section={section}
                     pathname={pathname}
+                    search={search}
                     expanded={expandedSections[section.href] === true}
                     onToggle={() => toggleSection(section.href)}
                     onNavigate={onClose}

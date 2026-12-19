@@ -33,10 +33,12 @@ const nextConfig: NextConfig = {
       { source: "/studio", destination: "/admin", permanent: false },
       { source: "/studio/:path*", destination: "/admin", permanent: false },
       { source: "/hikers/:username", destination: "/user/:username", permanent: false },
-      { source: "/conditions", destination: "/weather/stations", permanent: false },
-      { source: "/weather/conditions", destination: "/weather/stations", permanent: true },
-      { source: "/weather/extremes", destination: "/weather/stations", permanent: true },
-      { source: "/weather/maps", destination: "/weather/radar", permanent: true },
+      // Legacy Conditions URLs → unified hub (`/weather` + `tab` / `now`). Destinations must be
+      // final hub URLs, not retired routes like `/weather/radar` (those pages redirect again).
+      { source: "/conditions", destination: "/weather", permanent: false },
+      { source: "/weather/conditions", destination: "/weather?tab=stations", permanent: true },
+      { source: "/weather/extremes", destination: "/weather?tab=stations", permanent: true },
+      { source: "/weather/maps", destination: "/weather?now=radar", permanent: true },
       { source: "/fishing/data-sources", destination: "/sources?tab=fishing", permanent: true },
       { source: "/fishing/sources", destination: "/sources?tab=fishing", permanent: true },
       { source: "/weather/sources", destination: "/sources?tab=weather", permanent: true },

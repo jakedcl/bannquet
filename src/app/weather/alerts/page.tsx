@@ -1,139 +1,17 @@
-import { Suspense } from 'react';
-import { DirectoryAsyncFallback } from '@/components/hub/DirectoryAsync';
-import PageWrapper from '@/components/ui/PageWrapper';
-import { HubPage } from '@/components/hub/Page';
-import { Card } from '@/components/hub/Card';
-import { Notice } from '@/components/hub/Notice';
-import { tagClass, type TagKind } from '@/components/hub/Button';
-import { readNwsAlertsActiveNe, NWS_ALERTS_ACTIVE_NE_DEF } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
-import type { NwsAlertSummary } from '@/lib/mountain-weather/map-types';
-import { Switcher } from '@/components/hub/Switcher';
-import { ListGroup, ListRow } from '@/components/hub/ListRow';
-import { AvalancheSection } from '@/components/mountain-weather/AvalancheSection';
-import { readAvalancheHub } from '@/lib/mountain-weather/read-place-avalanche';
-import { alertShownIn, alertWhere, parseAlertsView, type AlertsView } from '@/lib/mountain-weather/alert-where';
-import { RegionalBulletinsSection } from '@/components/weather/RegionalBulletins';
-import { ViewOnMapLink } from '@/components/map/ViewOnMapLink';
+import { permanentRedirect } from 'next/navigation';
+import { nowSubTabHref } from '@/lib/conditions/hub-paths';
 
-export const metadata = { title: 'Alerts' };
+function first(raw: string | string[] | undefined): string | undefined {
+  return Array.isArray(raw) ? raw[0] : raw;
+}
 
 export const dynamic = 'force-dynamic';
 
-const ORDER = ['Warning', 'Watch', 'Advisory', 'Statement'] as const;
-type Level = (typeof ORDER)[number];
-
-function levelOf(event: string): Level {
-  if (/warning/i.test(event)) return 'Warning';
-  if (/watch/i.test(event)) return 'Watch';
-  if (/advisory/i.test(event)) return 'Advisory';
-  return 'Statement';
+export default async function WeatherAlertsRedirect({
+  searchParams,
+}: {
+  searchParams: Promise<{ where?: string | string[] }>;
+}) {
+  const where = first((await searchParams).where);
+  permanentRedirect(nowSubTabHref('alerts', where ? { where } : {}));
 }
-
-const PLURAL: Record<Level, string> = { Warning: 'Warnings', Watch: 'Watches', Advisory: 'Advisories', Statement: 'Statements' };
-
-const TAG: Record<Level, TagKind> = { Warning: 'arrow', Watch: 'arrow', Advisory: 'outline', Statement: 'outline' };
-
-function when(alert: NwsAlertSummary): string | null {
-  const to = alert.expires ?? alert.ends;
-  if (!to) return null;
-  const date = new Date(to);
-  if (Number.isNaN(date.getTime())) return null;
-  return `until ${date.toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' })} ET`;
-}
-
-export default async function AlertsPage({ searchParams }: { searchParams: Promise<{ where?: string | string[] }> }) {
-  const view = parseAlertsView((await searchParams).where);
-  return (
-    <PageWrapper>
-      <HubPage title="Alerts" width="4xl" trailing={<ViewOnMapLink mapId="weather" />}>
-        <Switcher
-          label="Which alerts"
-          value={view}
-          items={[
-            { id: 'land', label: 'Land', href: '/weather/alerts?where=land', icon: 'mountain' },
-            { id: 'water', label: 'Water', href: '/weather/alerts?where=water', icon: 'water' },
-          ]}
-          className="mb-4"
-        />
-        <p className="text-sm text-ink-2">
-          Every official warning in one place: National Weather Service warnings, watches and advisories in New York, Vermont,
-          New Hampshire and Maine
-          {view !== 'water' ? ', the avalanche centers\u2019 forecasts' : ''}
-          . Land and Water each also show alerts that matter to both, such as floods and high wind.
-        </p>
-        <Suspense fallback={<DirectoryAsyncFallback label="Alerts" />}>
-          <ActiveAlerts view={view} />
-        </Suspense>
-        {view !== 'water' ? (
-          <Suspense fallback={<DirectoryAsyncFallback label="Avalanche" />}>
-            <AvalancheAlerts />
-          </Suspense>
-        ) : null}
-        {view !== 'water' ? <RegionalBulletinsSection /> : null}
-      </HubPage>
-    </PageWrapper>
-  );
-}
-
-async function ActiveAlerts({ view }: { view: AlertsView }) {
-  const result = await readNwsAlertsActiveNe();
-  if (result.status === 'error' || !result.data) {
-    return <Notice>The alerts did not load. They come from the National Weather Service; try again in a minute.</Notice>;
-  }
-  const alerts = result.data.alerts.filter((alert) => alertShownIn(alertWhere(alert.event), view));
-  if (alerts.length === 0) {
-    return <Notice>No active weather alerts on the {view} side right now.</Notice>;
-  }
-  return (
-    <div className="space-y-5">
-      {ORDER.map((level) => {
-        const rows = alerts.filter((alert) => levelOf(alert.event) === level);
-        if (rows.length === 0) return null;
-        return (
-          <Card key={level} title={`${PLURAL[level]} (${rows.length})`}>
-            <ul className="space-y-4">
-              {rows.map((alert) => (
-                <li key={alert.id} className="text-sm">
-                  <p className="flex flex-wrap items-center gap-2">
-                    <span className={tagClass(TAG[level])}>{level}</span>
-                    <strong className="font-heading uppercase [overflow-wrap:anywhere]">{alert.event}</strong>
-                    {when(alert) ? <span className="text-xs text-ink-2">{when(alert)}</span> : null}
-                  </p>
-                  {alert.headline ? <p className="mt-1 [overflow-wrap:anywhere]">{alert.headline}</p> : null}
-                  {alert.areaDesc ? <p className="mt-1 text-xs text-ink-2 [overflow-wrap:anywhere]">{alert.areaDesc}</p> : null}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        );
-      })}
-      <p className="text-xs text-ink-2">
-        Source: {NWS_ALERTS_ACTIVE_NE_DEF.org}, refreshed every few minutes.
-      </p>
-    </div>
-  );
-}
-
-async function AvalancheAlerts() {
-  let hub: Awaited<ReturnType<typeof readAvalancheHub>> | null = null;
-  try {
-    hub = await readAvalancheHub();
-  } catch {
-    hub = null;
-  }
-  return (
-    <section className="mt-5 space-y-3">
-      {hub ? (
-        <AvalancheSection data={{ binding: { centers: ['MWAC', 'NYSAC'], bindReason: '' }, centers: [hub.mwac, hub.nysac], avg: null }} showAvg={false} />
-      ) : (
-        <Notice>The avalanche forecasts did not load. Try again in a minute.</Notice>
-      )}
-      <Card padded={false}>
-        <ListGroup bare>
-          <ListRow href="/weather/snow#avalanche" title="Snow and avalanche" subtitle="Avalanche center forecasts and NWS avalanche weather guidance" />
-        </ListGroup>
-      </Card>
-    </section>
-  );
-}
-
