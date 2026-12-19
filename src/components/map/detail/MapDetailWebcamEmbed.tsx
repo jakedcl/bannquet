@@ -5,7 +5,7 @@ import { WebcamEmbedContent } from '@/components/weather/WebcamEmbedContent';
 import { Notice } from '@/components/hub/Notice';
 import type { WebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
 import type { WebcamSidebarEmbedPayload } from '@/lib/mountain-weather/webcam-embed-load';
-import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
 
 export function MapDetailWebcamEmbed({ webcamId }: { webcamId: string }) {
   const [payload, setPayload] = useState<WebcamSidebarEmbedPayload | null>(null);

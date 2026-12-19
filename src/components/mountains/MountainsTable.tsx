@@ -10,27 +10,22 @@ import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { PeakCheck } from '@/components/peaks/PeakCheck';
 import { formatHikedBy } from '@/components/peaks/PeaksTable';
 import { NearestStationLink } from '@/components/nearest/NearestStationLink';
-import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
+import type { NearestStationMatch } from '@/lib/catalog/nearest-station';
 import type { MountainBrowseRow } from '@/lib/mountains-browse';
-import { loadChallenges } from '@/lib/challenges';
 import { MtnForecastListNote } from '@/components/mountain-weather/MtnForecastListNote';
 import { MOUNTAIN_TYPE_FILTER_OPTIONS, matchesMountainBrowseType } from '@/lib/mountains-browse-type';
+
+export type MountainsListFilterOption = { id: string; label: string };
 
 export type MountainTableRow = MountainBrowseRow & {
   hikedBy: number;
   mine: number;
   /** Primary peak slug for the You column when the mountain has exactly one list peak. */
   primaryPeakSlug: string | null;
+  nearestWeather: NearestStationMatch | null;
 };
 
 const STATE_ORDER = ['ny', 'nh', 'vt', 'me'];
-
-const CHALLENGES = loadChallenges();
-const LIST_OPTIONS = [
-  { id: 'all', label: 'All lists' },
-  ...CHALLENGES.map((c) => ({ id: c.id, label: c.short })),
-];
-const PEAKS_BY_LIST = new Map(CHALLENGES.map((c) => [c.id, new Set(c.peaks.map((p) => p.slug))]));
 
 export function MountainsTable({
   rows,
@@ -39,6 +34,8 @@ export function MountainsTable({
   initialType,
   canMark,
   signedIn,
+  listOptions,
+  peaksByList,
 }: {
   rows: MountainTableRow[];
   initialState: string;
@@ -46,7 +43,13 @@ export function MountainsTable({
   initialType: string;
   canMark: boolean;
   signedIn: boolean;
+  listOptions: MountainsListFilterOption[];
+  peaksByList: Record<string, string[]>;
 }) {
+  const peaksByListMap = useMemo(
+    () => new Map(Object.entries(peaksByList).map(([id, slugs]) => [id, new Set(slugs)] as const)),
+    [peaksByList],
+  );
   const filterUrl = useFilterUrl({
     keys: ['q', 'state', 'list', 'type'],
     preserve: ['view'],
@@ -80,7 +83,7 @@ export function MountainsTable({
       }
       if (state !== 'all' && row.state !== state) return false;
       if (list !== 'all') {
-        const slugs = PEAKS_BY_LIST.get(list);
+        const slugs = peaksByListMap.get(list);
         if (!slugs || !row.peakSlugs.some((slug) => slugs.has(slug))) return false;
       }
       if (!matchesMountainBrowseType(row, type)) return false;
@@ -114,7 +117,7 @@ export function MountainsTable({
           ) : row.placeHref ? (
             <MtnForecastListNote placeId={row.id} className="text-meta text-ink-2" />
           ) : null}
-          <NearestStationLink match={nearestCatalogStation('weather', row.lat, row.lng)} className="text-meta text-ink-2" />
+          <NearestStationLink match={row.nearestWeather} className="text-meta text-ink-2" />
         </span>
       ),
     },
@@ -211,7 +214,7 @@ export function MountainsTable({
             id: 'list',
             label: 'List',
             value: list,
-            options: LIST_OPTIONS,
+            options: listOptions,
             onChange: (id) => filterUrl.setFacet('list', id),
           },
           {

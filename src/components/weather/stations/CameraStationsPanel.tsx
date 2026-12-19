@@ -16,7 +16,7 @@ export async function CameraStationsPanel({
   intro?: boolean;
   display?: StationsDisplayMode;
 }) {
-  const defs = standaloneCameraDefs();
+  const defs = await standaloneCameraDefs();
   const baseRows = cameraStationRows(defs, webcamPagePath);
   const availabilityMap = await loadWebcamAvailabilityMap();
   const withStatus = baseRows.map((row) => ({

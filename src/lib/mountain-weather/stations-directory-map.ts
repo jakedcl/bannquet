@@ -1,11 +1,7 @@
 import type { CameraStationRow, RiverStationRow, TideStationRow } from '@/lib/mountain-weather/water-stations';
 import { weatherPopupModel } from '@/lib/maps/objects/weather-popup';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
-import { stationKind } from '@/lib/mountain-weather/station-kinds';
-import { stationLocation } from '@/lib/mountain-weather/station-locations';
-import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import type { StationsView } from '@/lib/mountain-weather/water-stations';
-import type { ExtremeStation } from '@/lib/weather-extremes';
 
 export type StationsDirectoryPin = {
   rowId: string;
@@ -24,25 +20,6 @@ const PIN_COLORS: Record<string, string> = {
   tides: '#1d6fa5',
   cameras: '#2d6a4f',
 };
-
-export function weatherStationPins(stations: ExtremeStation[]): StationsDirectoryPin[] {
-  const pins: StationsDirectoryPin[] = [];
-  for (const station of stations) {
-    const loc = stationLocation(station.stationId);
-    if (!loc) continue;
-    pins.push({
-      rowId: station.stationId,
-      name: station.name,
-      href: stationPagePath(station.stationId),
-      lat: loc.lat,
-      lng: loc.lon,
-      subtitle: stationKind(station),
-      state: station.state || null,
-      color: PIN_COLORS.weather,
-    });
-  }
-  return pins;
-}
 
 export function riverStationPins(rows: RiverStationRow[]): StationsDirectoryPin[] {
   return rows

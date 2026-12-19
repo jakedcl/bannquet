@@ -3,7 +3,7 @@ import { ExtremesReport } from '@/components/weather/ExtremesReport';
 import { StationsTable } from '@/components/weather/StationsTable';
 import { EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
-import { siteCamerasByStation } from '@/lib/mountain-weather/webcams';
+import { siteCamerasByStation } from '@/lib/mountain-weather/webcams.server';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import type { ExtremeReport } from '@/lib/weather-extremes';
@@ -14,10 +14,10 @@ import { MWO_MESONET_PAGE } from '@/lib/mountain-weather/readers/mesonet-mwo';
 import { NYS_MESONET_PAGE } from '@/lib/mountain-weather/readers/nys-mesonet';
 
 /** Where each shown station is, from the station-locations files (each as its operator publishes it). */
-function stationSpots(stations: ExtremeReport['stations']): Record<string, { lat: number; lng: number }> {
+async function stationSpots(stations: ExtremeReport['stations']): Promise<Record<string, { lat: number; lng: number }>> {
   const out: Record<string, { lat: number; lng: number }> = {};
   for (const station of stations) {
-    const spot = stationLocation(station.stationId);
+    const spot = await stationLocation(station.stationId);
     if (spot) out[station.stationId] = { lat: spot.lat, lng: spot.lon };
   }
   return out;
@@ -27,7 +27,29 @@ function upperFirst(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function StationsReport({ report, initialKind }: { report: ExtremeReport; initialKind?: string }) {
+type NotReportingStation = { name: string; stationId?: string; reason: string };
+type NotReportingGroup = { reason: string; stations: Array<NotReportingStation & { pageId: string | null }> };
+
+async function resolveNotReportingGroups(report: ExtremeReport): Promise<NotReportingGroup[]> {
+  const missing = report.missing ?? [];
+  const raw = groupNotReporting(report.notReporting ?? missing.map((name) => ({ name, reason: '' })));
+  return Promise.all(
+    raw.map(async (group) => ({
+      reason: group.reason,
+      stations: await Promise.all(
+        group.stations.map(async (station) => ({
+          ...station,
+          pageId: station.stationId ?? (await stationIdForName(station.name)),
+        })),
+      ),
+    })),
+  );
+}
+
+export async function StationsReport({ report, initialKind }: { report: ExtremeReport; initialKind?: string }) {
+  const spots = await stationSpots(report.stations);
+  const notReportingGroups = await resolveNotReportingGroups(report);
+
   const unavailable = report.unavailable ?? [];
   const hasMesonet = report.stations.some((station) => station.source === 'MWO');
   const hasNysMesonet = report.stations.some((station) => station.source === 'NYSM');
@@ -38,8 +60,6 @@ export function StationsReport({ report, initialKind }: { report: ExtremeReport;
   const hasObservers = report.stations.some((station) => station.source === 'OBSERVER');
   const hasMeasured = report.stations.length > 0;
   const missing = report.missing ?? [];
-  // An older cached report has names only; those show as one list without a reason.
-  const notReportingGroups = groupNotReporting(report.notReporting ?? missing.map((name) => ({ name, reason: '' })));
   const savedCount = report.stations.filter((station) => station.fromStore).length;
 
   return (
@@ -63,7 +83,7 @@ export function StationsReport({ report, initialKind }: { report: ExtremeReport;
             Sorted by elevation. Click a station for everything its source reports; the Source column links to the source itself. Filter by kind, or by Where (land, water or both), to see just the
             summits, the mountainside stations, or the towns and valleys.
           </p>
-          <StationsTable stations={report.stations} siteCameras={siteCamerasByStation()} spots={stationSpots(report.stations)} initialKind={initialKind} />
+          <StationsTable stations={report.stations} siteCameras={await siteCamerasByStation()} spots={spots} initialKind={initialKind} />
         </Card>
       )}
 
@@ -170,7 +190,7 @@ export function StationsReport({ report, initialKind }: { report: ExtremeReport;
                 {group.reason ? <p className="text-caption font-bold text-ink">{upperFirst(group.reason)}</p> : null}
                 <p>
                   {group.stations.map((station, index) => {
-                    const id = station.stationId ?? stationIdForName(station.name);
+                    const id = station.pageId;
                     return (
                       <span key={station.stationId ?? station.name}>
                         {id ? (

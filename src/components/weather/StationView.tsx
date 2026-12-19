@@ -15,7 +15,8 @@ import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions
 import { formatColumnValue, EXTRA_COLUMNS } from '@/lib/mountain-weather/station-columns';
 import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
-import { stationCameraGroups, webcamPagePath, webcamStillImageUrls, type WebcamDef } from '@/lib/mountain-weather/webcams';
+import { stationCameraGroups } from '@/lib/mountain-weather/webcams.server';
+import { webcamPagePath, webcamStillImageUrls, type WebcamDef } from '@/lib/mountain-weather/webcams';
 
 function CameraThumb({ webcam, imageUrl }: { webcam: WebcamDef; imageUrl: string | null }) {
   return (
@@ -104,17 +105,17 @@ function StoredReadingCard({ stored }: { stored: MeasuredStation }) {
 }
 
 /** Everything a source sends about one station, grouped, with the raw response underneath. */
-export function StationView({ data, notReportingReason = null, stored = null }: { data: StationPageData; notReportingReason?: string | null; stored?: MeasuredStation | null }) {
+export async function StationView({ data, notReportingReason = null, stored = null }: { data: StationPageData; notReportingReason?: string | null; stored?: MeasuredStation | null }) {
   const { entry, parsed, raw, error, ageMinutes: age } = data;
   const sourceUrl = entry.slug
     ? `https://ambientweather.net/devices/public/${entry.slug}`
     : entry.shareId
       ? `https://www.weatherlink.com/embeddablePage/show/${entry.shareId}/summary`
       : undefined;
-  const cameraGroups = stationCameraGroups(entry.id);
+  const cameraGroups = await stationCameraGroups(entry.id);
   const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl, state: entry.state });
-  const location = stationLocation(entry.id);
-  const noLocation = location ? null : stationWithoutLocationReason(entry.id);
+  const location = await stationLocation(entry.id);
+  const noLocation = location ? null : await stationWithoutLocationReason(entry.id);
   // How old is too old depends on the source: freshness-cutoffs.ts (a mesonet report is old at 20 minutes, an observer's at 36 hours).
   const staleLimit = staleAfterMinutes(entry.source);
   const stale = age !== null && staleLimit !== null && age > staleLimit;

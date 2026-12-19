@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { UnifiedMapLoader } from '@/components/map/host/UnifiedMapLoader';
 import { weatherMapInventoryUnmapped } from '@/lib/maps/objects/weather-map-inventory';
-import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather';
+import { weatherMapObjectsFromConfig } from '@/lib/maps/objects/weather-map-catalog.server';
 import { selectionFromParams } from '@/lib/maps/map-explore';
 import { pinMapHref } from '@/lib/pin-derived-near';
 import { normalizeBasemap } from '@/lib/maps/map';
@@ -54,7 +54,7 @@ export default async function UnifiedMapPage({
   return (
     <Suspense fallback={<div className="h-full w-full animate-pulse bg-surface-gray" aria-busy="true" aria-label="Loading map" />}>
       <UnifiedMapLoader
-        staticWeatherObjects={weatherMapObjectsFromConfig()}
+        staticWeatherObjects={await weatherMapObjectsFromConfig()}
         unmappedWeatherRows={weatherMapInventoryUnmapped()}
         initialSelection={initialSelection}
         initialBasemap={initialBasemap}

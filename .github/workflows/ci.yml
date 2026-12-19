@@ -22,7 +22,20 @@ jobs:
   check:
     name: Typecheck, lint, test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL_UNPOOLED: postgres://postgres:ci@localhost:5432/ci?sslmode=disable
+      BANNQUET_CATALOG_DIRECT: '1'
+      CATALOG_IMPORT: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,6 +44,10 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+      - name: Apply migrations and seed catalog for tests
+        run: |
+          npm run db:migrate -- --yes
+          npm run catalog:import
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
@@ -83,6 +100,8 @@ jobs:
       - run: npm ci
       - name: Apply all migrations to an empty database
         run: npm run db:migrate -- --yes
+      - name: One-time catalog import (empty CI database)
+        run: npm run catalog:import
       - name: Nothing left pending
         run: npm run db:status | grep -q "0 pending"
       - name: Migrations match the Drizzle schema (no drift)

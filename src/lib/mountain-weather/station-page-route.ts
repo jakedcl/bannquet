@@ -2,7 +2,7 @@ import { isCoopNohrscMergedNohrscStationId, mergedCoopStationId } from '@/lib/mo
 import { findStation, type StationEntry } from '@/lib/mountain-weather/station-directory';
 
 /** Resolve `/weather/stations/<id>`; null means the page should return 404. */
-export function stationForPageParam(rawId: string): StationEntry | null {
+export async function stationForPageParam(rawId: string): Promise<StationEntry | null> {
   let id: string;
   try {
     id = decodeURIComponent(rawId).trim();

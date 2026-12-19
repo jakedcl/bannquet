@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadWeatherHubSearchItems } from './map-hub-weather-index';
+import { loadWeatherHubSearchItemsFromFiles } from './map-hub-weather-index';
 
 test('loadWeatherHubSearchItems only includes coordinates', () => {
-  const items = loadWeatherHubSearchItems();
+  const items = loadWeatherHubSearchItemsFromFiles();
   assert.ok(items.length > 0);
   for (const item of items) {
     assert.ok(item.mapHref);

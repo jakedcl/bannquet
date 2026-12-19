@@ -8,7 +8,7 @@ import type { BulletinOffice } from '@/lib/mountain-weather/bulletin-types';
 
 /** Regional NWS Area Forecast Discussions (AFD) for every office in the catalog. */
 export async function RegionalBulletins() {
-  const offices = [...new Set(allMountainPlaces().map((place) => place.office))] as BulletinOffice[];
+  const offices = [...new Set((await allMountainPlaces()).map((place) => place.office))] as BulletinOffice[];
   const bundles = await Promise.all(offices.sort().map((office) => readOfficeBulletins(office)));
   return (
     <section id="bulletins" className="scroll-mt-24 space-y-3">

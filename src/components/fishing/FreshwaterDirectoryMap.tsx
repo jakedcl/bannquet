@@ -111,11 +111,26 @@ export function FreshwaterDirectoryMap({ state, tab }: { state: FreshwaterStateF
       const row = rowsByIdRef.current.get(String(feature.properties.rowId ?? ''));
       if (!row) return;
       const catalogId = row.site ? `freshwater_spot:${row.site}` : null;
-      mapDetail.openDetail(
-        [freshwaterRowPopupModel(row)],
-        event.lngLat,
-        catalogId ? { scope: 'catalog', id: catalogId } : null,
-      );
+      void (async () => {
+        let nearestGauge = null;
+        if (row.lat != null && row.lon != null) {
+          const params = new URLSearchParams({
+            kind: 'river_gauge',
+            lat: String(row.lat),
+            lng: String(row.lon),
+          });
+          const res = await fetch(`/api/catalog/nearest?${params}`);
+          if (res.ok) {
+            const body = (await res.json()) as { match?: typeof nearestGauge };
+            nearestGauge = body.match ?? null;
+          }
+        }
+        mapDetail.openDetail(
+          [freshwaterRowPopupModel(row, nearestGauge)],
+          event.lngLat,
+          catalogId ? { scope: 'catalog', id: catalogId } : null,
+        );
+      })();
     };
     const onEnter = () => {
       map.getCanvas().style.cursor = 'pointer';

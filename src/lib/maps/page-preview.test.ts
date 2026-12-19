@@ -15,12 +15,12 @@ import {
   previewTileZoom,
   projectToPreview,
   tilesForPreview,
-  weatherPreviewPins,
   webMercatorPx,
   PAGE_PREVIEW_HEIGHT,
   PAGE_PREVIEW_NEAR_CAP,
   PAGE_PREVIEW_WIDTH,
 } from './page-preview';
+import { weatherPreviewPins } from './page-preview.server';
 
 test('isPreviewLatLng rejects missing or out-of-range values', () => {
   assert.equal(isPreviewLatLng(44.11, -73.92), true);
@@ -118,8 +118,8 @@ test('pointsNear keeps the closest points and caps the list', () => {
   );
 });
 
-test('weatherPreviewPins returns in-memory pins around a High Peaks point', () => {
-  const pins = weatherPreviewPins(44.112857, -73.923784);
+test('weatherPreviewPins returns in-memory pins around a High Peaks point', async () => {
+  const pins = await weatherPreviewPins(44.112857, -73.923784);
   assert.ok(pins.length >= 1, 'expected at least the nearby weather places or stations');
   assert.ok(pins.length <= PAGE_PREVIEW_NEAR_CAP);
   assert.ok(pins.every((pin) => isPreviewLatLng(pin.lat, pin.lng)));

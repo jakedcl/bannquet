@@ -43,8 +43,8 @@ function formatEt(iso: string | null): string | null {
 }
 
 /** Bannquet's station page, only when the station is in the directory (so the link never 404s). */
-function pageFor(stationId: string): string | null {
-  return findStation(stationId) ? stationPagePath(stationId) : null;
+async function pageFor(stationId: string): Promise<string | null> {
+  return (await findStation(stationId)) ? stationPagePath(stationId) : null;
 }
 
 function operatorForReading(reading: MeasuredStation): { operator: string; relay: string | null } {
@@ -83,11 +83,11 @@ function linksForMeta(stations: PlaceStations): PlaceStationLink[] {
   ];
 }
 
-function linkMeta(
+async function linkMeta(
   stationId: string,
   stations: PlaceStations,
   place: MountainPlace,
-): { distanceMi: number; elevationDiffFt: number | null } {
+): Promise<{ distanceMi: number; elevationDiffFt: number | null }> {
   const hit = linksForMeta(stations).find((l) => l.station.id === stationId);
   if (hit) {
     return {
@@ -95,8 +95,8 @@ function linkMeta(
       elevationDiffFt: hit.stationLowerByFt !== null ? -hit.stationLowerByFt : null,
     };
   }
-  const entry = findStation(stationId);
-  const loc = stationLocation(stationId);
+  const entry = await findStation(stationId);
+  const loc = await stationLocation(stationId);
   if (!loc) return { distanceMi: 0, elevationDiffFt: null };
   const distanceMi = Math.round(milesBetween(place.lat, place.lng, loc.lat, loc.lon) * 10) / 10;
   const elev = entry?.elevationFt ?? loc.elevationFt;
@@ -128,14 +128,14 @@ export function fieldsFromMeasured(reading: MeasuredStation, mesonet?: MesonetSt
   return fields;
 }
 
-function rowFromReading(
+async function rowFromReading(
   reading: MeasuredStation,
   meta: { distanceMi: number; elevationDiffFt: number | null },
   fields: SnowGroundField[],
   keyPrefix: string,
-): SnowGroundReading {
+): Promise<SnowGroundReading> {
   const { operator, relay } = operatorForReading(reading);
-  const entry = findStation(reading.stationId);
+  const entry = await findStation(reading.stationId);
   return {
     stationId: reading.stationId,
     name: reading.name.replace(/\s*\(observer\)\s*$/i, ''),
@@ -151,7 +151,7 @@ function rowFromReading(
     stale: reading.stale,
     source: reading.source,
     fields,
-    href: pageFor(reading.stationId),
+    href: await pageFor(reading.stationId),
     sourceHref:
       reading.source === 'OBSERVER' && entry?.coop ? coopPageUrl(entry.coop.network, entry.coop.id) : reading.sourceUrl ?? null,
     dedupeKey: `${keyPrefix}:${reading.stationId}`,
@@ -163,12 +163,12 @@ function rowFromReading(
  * stations within 10 mi, and observers. Sensor stations appear only when they report snow; observers always
  * appear, so a quiet observer still shows when it last reported.
  */
-export function snowGroundFromLive(
+export async function snowGroundFromLive(
   place: MountainPlace,
   stations: PlaceStations,
   readings: Record<string, MeasuredStation>,
   mesonetById: Map<string, MesonetStation>,
-): SnowGroundReading[] {
+): Promise<SnowGroundReading[]> {
   const ids = new Set([
     ...stations.atPlace.map((s) => s.station.id),
     ...stations.snowDepthNear.map((s) => s.station.id),
@@ -181,16 +181,16 @@ export function snowGroundFromLive(
     if (!reading) continue;
     const fields = fieldsFromMeasured(reading, mesonetById.get(stationId));
     if (!fields.length && !stations.snowDepthNear.some((s) => s.station.id === stationId)) continue;
-    out.push(rowFromReading(reading, linkMeta(stationId, stations, place), fields, 'live'));
+    out.push(await rowFromReading(reading, await linkMeta(stationId, stations, place), fields, 'live'));
   }
   for (const link of stations.observers) {
     const reading = readings[link.station.id];
     const meta = { distanceMi: link.distanceMi, elevationDiffFt: link.stationLowerByFt !== null ? -link.stationLowerByFt : null };
     if (reading) {
-      out.push(rowFromReading(reading, meta, fieldsFromMeasured(reading), 'live'));
+      out.push(await rowFromReading(reading, meta, fieldsFromMeasured(reading), 'live'));
       continue;
     }
-    const entry = findStation(link.station.id);
+    const entry = await findStation(link.station.id);
     out.push({
       stationId: link.station.id,
       name: link.station.name.replace(/\s*\(observer\)\s*$/i, ''),
@@ -206,7 +206,7 @@ export function snowGroundFromLive(
       stale: true,
       source: 'OBSERVER',
       fields: [],
-      href: pageFor(link.station.id),
+      href: await pageFor(link.station.id),
       sourceHref: entry?.coop ? coopPageUrl(entry.coop.network, entry.coop.id) : null,
       dedupeKey: `live:${link.station.id}`,
     });
@@ -215,21 +215,21 @@ export function snowGroundFromLive(
 }
 
 /** Rows for this place's snow bindings (snow-measured-bindings.json) that the station loader read. */
-export function snowGroundFromBindings(
+export async function snowGroundFromBindings(
   place: MountainPlace,
   stations: PlaceStations,
   bindings: MeasuredSnowBinding[],
   readings: Record<string, MeasuredStation>,
   skipIds: Set<string>,
-): SnowGroundReading[] {
+): Promise<SnowGroundReading[]> {
   const out: SnowGroundReading[] = [];
   for (const binding of bindings) {
     if (skipIds.has(binding.stationId)) continue;
     if (!findSnowDepthStationConfig(binding.stationId)) continue;
     const reading = readings[binding.stationId];
     if (!reading) continue;
-    const meta = linkMeta(binding.stationId, stations, place);
-    const row = rowFromReading(
+    const meta = await linkMeta(binding.stationId, stations, place);
+    const row = await rowFromReading(
       reading,
       { distanceMi: binding.distanceMi ?? meta.distanceMi, elevationDiffFt: binding.elevationDiffFt ?? meta.elevationDiffFt },
       fieldsFromMeasured(reading),
@@ -241,8 +241,8 @@ export function snowGroundFromBindings(
 }
 
 /** Bound NOHRSC / CoCoRaHS stations the loader did not return (for example when the NOHRSC table is down). */
-export function snowGroundFromNohrsc(measured: MeasuredSnowReport[], now = Date.now()): SnowGroundReading[] {
-  return measured.map((row) => {
+export async function snowGroundFromNohrsc(measured: MeasuredSnowReport[], now = Date.now()): Promise<SnowGroundReading[]> {
+  return Promise.all(measured.map(async (row) => {
     const b = row.binding;
     const reportMs = row.reportTimeUtc ? Date.parse(row.reportTimeUtc) : NaN;
     const age = Number.isFinite(reportMs) ? observationAgeMinutes(row.reportTimeUtc, now) : null;
@@ -266,16 +266,16 @@ export function snowGroundFromNohrsc(measured: MeasuredSnowReport[], now = Date.
       stale,
       source: cocorahs ? 'COCORAHS' : 'NOHRSC',
       fields,
-      href: pageFor(b.stationId),
+      href: await pageFor(b.stationId),
       sourceHref: null,
       dedupeKey: `nohrsc:${b.stationId}`,
     };
-  });
+  }));
 }
 
 /** NRCS SCAN sites within 40 mi that the station loader did not return. */
-export function snowGroundFromScan(place: MountainPlace, scan: NrcsScanReading[]): SnowGroundReading[] {
-  return scan.map((row) => {
+export async function snowGroundFromScan(place: MountainPlace, scan: NrcsScanReading[]): Promise<SnowGroundReading[]> {
+  return Promise.all(scan.map(async (row) => {
     const distanceMi = Math.round(milesBetween(place.lat, place.lng, row.config.lat, row.config.lon) * 10) / 10;
     const elevationDiffFt = place.elevationFt != null ? row.config.elevationFt - place.elevationFt : null;
     const age = observationAgeMinutes(row.observedAt);
@@ -299,11 +299,11 @@ export function snowGroundFromScan(place: MountainPlace, scan: NrcsScanReading[]
       stale: isStaleFor('NRCS', age),
       source: 'NRCS',
       fields,
-      href: pageFor(id),
+      href: await pageFor(id),
       sourceHref: row.config.siteUrl ?? null,
       dedupeKey: `scan:${row.config.sitenum}`,
     };
-  });
+  }));
 }
 
 /** One row per station: the first source to name a station wins (Live matches first, then bindings, then fallbacks). */

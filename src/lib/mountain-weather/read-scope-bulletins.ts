@@ -14,19 +14,19 @@ function sortOffices(offices: Iterable<BulletinOffice>): BulletinOffice[] {
   return OFFICE_ORDER.filter((o) => set.has(o));
 }
 
-export function bulletinOfficesForState(stateCode: MountainStateCode): BulletinOffice[] {
+export async function bulletinOfficesForState(stateCode: MountainStateCode): Promise<BulletinOffice[]> {
   const homogenous = bulletinOfficeForState(stateCode);
   if (homogenous?.office) return [homogenous.office];
-  const state = getMountainState(stateCode);
+  const state = await getMountainState(stateCode);
   if (!state) return [];
   const offices = state.sections.flatMap((section) => section.places.map((place) => place.office));
   return sortOffices(offices);
 }
 
-export function bulletinOfficesForSection(stateCode: MountainStateCode, sectionId: string): BulletinOffice[] {
+export async function bulletinOfficesForSection(stateCode: MountainStateCode, sectionId: string): Promise<BulletinOffice[]> {
   const homogenous = bulletinOfficeForSection(sectionId);
   if (homogenous?.office) return [homogenous.office];
-  const section = getMountainSection(stateCode, sectionId);
+  const section = await getMountainSection(stateCode, sectionId);
   if (!section) return [];
   return sortOffices(section.places.map((place) => place.office));
 }

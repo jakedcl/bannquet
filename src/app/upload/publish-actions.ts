@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { getViewer } from '@/app/sign-in/actions';
 import { isActivity } from '@/lib/activities';
-import { suggestSummits } from '@/lib/challenges';
+import { allPeaks, suggestSummits } from '@/lib/challenges';
 import { packTrack, unpackTrack, type PackedTrack } from '@/lib/gpx';
 import { listAttachCatalog } from '@/lib/post-attach-catalog';
 import type { AttachCatalogItem } from '@/lib/post-attach';
@@ -20,7 +20,7 @@ async function summitsOnTrack(userId: string, track: PackedTrack): Promise<Summi
   try {
     // Only peaks the member has not added yet.
     const added = await memberPeakSlugs(userId);
-    return suggestSummits(track.points, added);
+    return suggestSummits(track.points, added, await allPeaks());
   } catch (err) {
     console.error('Peak suggestions did not load', err);
     return [];

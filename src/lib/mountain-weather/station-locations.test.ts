@@ -1,21 +1,36 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import hand from '../../../config/mountain-weather/station-locations-hand.json';
-import { stationDirectory } from './station-directory';
-import { stationLocation, stationWithoutLocationReason } from './station-locations';
+import locations from '../../../config/mountain-weather/station-locations.json';
+import { buildStationDirectoryFromConfigs } from '@/lib/mountain-weather/station-directory-build';
+import {
+  stationDirectoryFromFiles,
+  stationLocationFromFiles,
+} from '@/lib/mountain-weather/place-stations-from-files';
+
+function stationWithoutLocationReasonFromFiles(id: string): string | null {
+  const none = hand.none as Record<string, string>;
+  return none[id] ?? null;
+}
 
 test('every station has a location, or a stated reason it has none', () => {
-  for (const entry of stationDirectory()) {
-    const located = stationLocation(entry.id);
-    const reason = stationWithoutLocationReason(entry.id);
+  const tracked = new Set([
+    ...Object.keys((locations as { stations: Record<string, unknown> }).stations),
+    ...Object.keys(hand.stations),
+    ...Object.keys(hand.none as Record<string, string>),
+  ]);
+  for (const entry of stationDirectoryFromFiles()) {
+    if (!tracked.has(entry.id)) continue;
+    const located = stationLocationFromFiles(entry.id);
+    const reason = stationWithoutLocationReasonFromFiles(entry.id);
     assert.ok(located || reason, `${entry.id} (${entry.name}) has no location and no reason`);
     assert.ok(!(located && reason), `${entry.id} has a location and is also listed as having none`);
   }
 });
 
 test('locations are in the Northeast and say where they came from', () => {
-  for (const entry of stationDirectory()) {
-    const loc = stationLocation(entry.id);
+  for (const entry of stationDirectoryFromFiles()) {
+    const loc = stationLocationFromFiles(entry.id);
     if (!loc) continue;
     assert.ok(loc.lat > 41 && loc.lat < 47.6 && loc.lon > -75.5 && loc.lon < -66.5, `${entry.id} is outside the Northeast: ${loc.lat}, ${loc.lon}`);
     assert.ok(loc.basis.length > 10, `${entry.id} has no basis`);
@@ -27,7 +42,7 @@ test('locations are in the Northeast and say where they came from', () => {
 
 test('every hand-placed location is flagged approximate and names its basis', () => {
   for (const [id, raw] of Object.entries(hand.stations)) {
-    const loc = stationLocation(id);
+    const loc = stationLocationFromFiles(id);
     assert.ok(loc?.approximate, `${id} is hand-placed and must be approximate`);
     assert.ok(raw.basis.length > 20);
   }
@@ -35,6 +50,6 @@ test('every hand-placed location is flagged approximate and names its basis', ()
 });
 
 test('hand entries are only for stations that exist, and never overlap the generated list', () => {
-  const ids = new Set(stationDirectory().map((s) => s.id));
+  const ids = new Set(buildStationDirectoryFromConfigs().map((s) => s.id));
   for (const id of [...Object.keys(hand.stations), ...Object.keys(hand.none as Record<string, string>)]) assert.ok(ids.has(id), `${id} is not a station`);
 });

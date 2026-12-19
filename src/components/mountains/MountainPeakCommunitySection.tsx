@@ -21,10 +21,10 @@ const LIST_LABELS: Record<string, string> = {
 };
 
 export async function MountainPeakCommunitySection({ placeId }: { placeId: string }) {
-  const mountain = mountainForPlaceId(placeId);
+  const mountain = await mountainForPlaceId(placeId);
   const peakEntry = mountain?.peaks[0];
   if (!peakEntry) return null;
-  const peak = allPeaks().find((item) => item.slug === peakEntry.slug);
+  const peak = (await allPeaks()).find((item) => item.slug === peakEntry.slug);
   if (!peak) return null;
 
   const viewer = await getViewer();

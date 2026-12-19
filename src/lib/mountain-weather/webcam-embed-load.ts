@@ -5,7 +5,8 @@ import type { CompassCctvStill } from '@/lib/mountain-weather/readers/compass-ne
 import { nysmCamFromSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { NysmCamStill } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
-import { findWebcam, type WebcamDef } from '@/lib/mountain-weather/webcam-registry';
+import { findWebcamInCatalog } from '@/lib/catalog/load-webcams.server';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
 import { loadWebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
 import type { WebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
 
@@ -33,7 +34,7 @@ export type WebcamSidebarEmbedPayload = {
 };
 
 export async function loadWebcamSidebarEmbed(webcamId: string): Promise<WebcamSidebarEmbedPayload | null> {
-  const webcam = findWebcam(webcamId);
+  const webcam = await findWebcamInCatalog(webcamId);
   if (!webcam) return null;
   const [availabilityRow, media] = await Promise.all([
     loadWebcamAvailability(webcamId),

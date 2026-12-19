@@ -1,7 +1,12 @@
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PoiBrowseShell, type PoiBrowseView } from '@/components/poi/PoiBrowseShell';
-import { buildPoiBrowseRows, countPoiByKind } from '@/lib/poi-browse-data';
+import { loadPoiBrowseRows } from '@/lib/catalog/load-poi';
+import { countPoiByKind, type PoiBrowseRow } from '@/lib/poi-browse-data';
+import { CatalogUnavailableError } from '@/lib/catalog/load';
+import { Notice } from '@/components/hub/Notice';
 import { readPoiKind, readPoiState } from '@/lib/poi-filter-helpers';
+export const dynamic = 'force-dynamic';
+
 export const metadata = {
   title: 'Points of Interest',
   description: 'Curated mountains, river gauges, and coast spots with linked forecasts and live readings.',
@@ -23,11 +28,22 @@ export default async function PointsOfInterestPage({
   const regionRaw = first(params.region)?.trim() ?? 'all';
   const region = regionRaw === 'all' || !regionRaw ? 'all' : regionRaw;
 
-  const rows = buildPoiBrowseRows();
+  let rows: PoiBrowseRow[] = [];
+  let catalogError: string | null = null;
+  try {
+    rows = await loadPoiBrowseRows();
+  } catch (err) {
+    catalogError =
+      err instanceof CatalogUnavailableError
+        ? err.message
+        : 'The Points of Interest list did not load. Try again in a minute.';
+    rows = [];
+  }
   const counts = countPoiByKind(rows);
 
   return (
     <PageWrapper>
+      {catalogError ? <Notice tone="error">{catalogError}</Notice> : null}
       <PoiBrowseShell view={view} state={state} region={region} kind={kind} rows={rows} counts={counts} />
     </PageWrapper>
   );

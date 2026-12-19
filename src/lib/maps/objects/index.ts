@@ -30,5 +30,5 @@ export {
   weatherLegendGroups,
   weatherLegendLayerIsLazy,
 } from './weather-legend';
-export { weatherLegendIdForObject, weatherMapObjectsFromConfig, type WeatherLegendLayerId } from './weather';
+export { weatherLegendIdForObject, type WeatherLegendLayerId } from './weather';
 export { weatherMapInventory, weatherMapInventoryUnmapped, type WeatherMapInventoryRow } from './weather-map-inventory';

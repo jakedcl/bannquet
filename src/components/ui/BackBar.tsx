@@ -4,16 +4,8 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAccount } from '@/contexts/AccountContext';
-import { allPeaks } from '@/lib/challenges';
 import { canGoBackInApp, noteFallback } from '@/lib/nav-history';
 import { pageTrail, type Crumb } from '@/lib/sections';
-
-function peakName(pathname: string): string | null {
-  const match = pathname.match(/^\/peaks\/([^/]+)$/);
-  if (!match) return null;
-  const slug = decodeURIComponent(match[1]);
-  return allPeaks().find((peak) => peak.slug === slug)?.name ?? null;
-}
 
 function CrumbList({ crumbs }: { crumbs: Crumb[] }) {
   return crumbs.map((crumb, index) => {
@@ -37,8 +29,7 @@ export function BackBar({ leaf = null }: { leaf?: string | null }) {
   const search = useSearchParams();
   const router = useRouter();
   const account = useAccount();
-  const peak = useMemo(() => peakName(pathname), [pathname]);
-  const trail = pageTrail(pathname, search.toString(), account, leaf || peak);
+  const trail = pageTrail(pathname, search.toString(), account, leaf);
   const crumbs = trail.crumbs;
 
   const arrow = (

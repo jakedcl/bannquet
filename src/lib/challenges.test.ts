@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { challengeProgress, groupPeaks, loadChallenges, loadGroups, peaksNearTrack, suggestSummits, SUMMIT_MATCH_METERS, SUMMIT_SUGGEST_METERS } from './challenges';
+import {
+  allPeaksFromFiles,
+  groupPeaksFromFiles,
+  loadChallengesFromFiles,
+  loadGroupsFromFiles,
+} from '@/lib/catalog/import/challenges-from-files';
+import { challengeProgress, peaksNearTrack, suggestSummits, SUMMIT_MATCH_METERS, SUMMIT_SUGGEST_METERS } from './challenges';
 
 test('the starter challenges are the Adirondack 46 and the New Hampshire 48', () => {
-  const challenges = loadChallenges();
+  const challenges = loadChallengesFromFiles();
   const adk = challenges.find((challenge) => challenge.id === 'adk46');
   const nh = challenges.find((challenge) => challenge.id === 'nh48');
   const cats = challenges.find((challenge) => challenge.id === 'cat3500');
@@ -17,9 +23,9 @@ test('the starter challenges are the Adirondack 46 and the New Hampshire 48', ()
   assert.equal(me?.peaks.length, 14);
   assert.equal(adk?.short, 'ADK 46');
   assert.equal(nh?.short, 'NH 48');
-  const ne = loadGroups().find((group) => group.id === 'ne67');
+  const ne = loadGroupsFromFiles().find((group) => group.id === 'ne67');
   if (!ne) throw new Error('missing ne67');
-  assert.equal(groupPeaks(ne).length, 67);
+  assert.equal(groupPeaksFromFiles(ne).length, 67);
   const slugs = challenges.flatMap((challenge) => challenge.peaks.map((peak) => peak.slug));
   assert.equal(new Set(slugs).size, slugs.length);
   for (const peak of adk?.peaks ?? []) {
@@ -33,8 +39,8 @@ test('the starter challenges are the Adirondack 46 and the New Hampshire 48', ()
 });
 
 test('a route credits a summit it passes and ignores the next mountain', () => {
-  const marcy = loadChallenges().flatMap((challenge) => challenge.peaks).find((peak) => peak.slug === 'adk46_marcy');
-  const algonquin = loadChallenges().flatMap((challenge) => challenge.peaks).find((peak) => peak.slug === 'adk46_algonquin_peak');
+  const marcy = loadChallengesFromFiles().flatMap((challenge) => challenge.peaks).find((peak) => peak.slug === 'adk46_marcy');
+  const algonquin = loadChallengesFromFiles().flatMap((challenge) => challenge.peaks).find((peak) => peak.slug === 'adk46_algonquin_peak');
   assert.ok(marcy && algonquin);
   const near = { lat: marcy.lat + 100 / 111_320, lng: marcy.lng, ele: null };
   const far = { lat: marcy.lat + 400 / 111_320, lng: marcy.lng, ele: null };
@@ -49,8 +55,8 @@ test('a route credits a summit it passes and ignores the next mountain', () => {
 });
 
 test('a route suggests a summit within 50 m and skips one already on your peaks', () => {
-  const marcy = loadChallenges().flatMap((challenge) => challenge.peaks).find((peak) => peak.slug === 'adk46_marcy');
-  const algonquin = loadChallenges().flatMap((challenge) => challenge.peaks).find((peak) => peak.slug === 'adk46_algonquin_peak');
+  const marcy = loadChallengesFromFiles().flatMap((challenge) => challenge.peaks).find((peak) => peak.slug === 'adk46_marcy');
+  const algonquin = loadChallengesFromFiles().flatMap((challenge) => challenge.peaks).find((peak) => peak.slug === 'adk46_algonquin_peak');
   assert.ok(marcy && algonquin);
   const close = { lat: marcy.lat + 40 / 111_320, lng: marcy.lng, ele: null };
   const hundred = { lat: marcy.lat + 100 / 111_320, lng: marcy.lng, ele: null };

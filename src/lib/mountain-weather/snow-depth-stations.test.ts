@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { snowDepthStationConfigs, snowDepthDirectorySkipIds } from '@/lib/mountain-weather/snow-depth-stations';
-import { stationDirectory } from '@/lib/mountain-weather/station-directory';
+import { buildStationDirectoryFromConfigs } from '@/lib/mountain-weather/station-directory-build';
 
 test('snow depth directory includes SCAN Mansfield and skips MMNV1 duplicate', () => {
-  const ids = new Set(stationDirectory().map((e) => e.id));
+  const ids = new Set(buildStationDirectoryFromConfigs().map((e) => e.id));
   assert.ok(ids.has('SCAN-2041'));
   assert.ok(ids.has('SCAN-2042'));
   assert.ok(ids.has('MANSFIELD-HYD'));

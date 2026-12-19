@@ -6,7 +6,8 @@ import {
   webcamNeedsIngestMedia,
   type WebcamEmbedMedia,
 } from '@/lib/mountain-weather/webcam-embed-load';
-import { webcamsForPlace, type WebcamDef } from '@/lib/mountain-weather/webcams';
+import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
+import { webcamsForPlace } from '@/lib/mountain-weather/webcams.server';
 
 export type { WebcamEmbedMedia };
 
@@ -30,8 +31,8 @@ export type PlaceLiveData = {
  * the same loader as the Stations table, so a station reads the same on both pages.
  */
 export async function readPlaceLive(place: PlacePoint & { id: string }): Promise<PlaceLiveData> {
-  const stations = stationsForPlace(place);
-  const placeWebcams = webcamsForPlace(place.id);
+  const stations = await stationsForPlace(place);
+  const placeWebcams = await webcamsForPlace(place.id);
   const [report, availabilityMap, ...mediaResults] = await Promise.all([
     loadMountainConditionsReport({ only: new Set(stationIdsToRead(stations)), storedFallback: true }),
     loadWebcamAvailabilityMap(),
@@ -45,7 +46,7 @@ export async function readPlaceLive(place: PlacePoint & { id: string }): Promise
       const media = webcamNeedsIngestMedia(webcam) ? mediaResults[mediaIndex++] ?? null : null;
       return { webcam, media };
     })
-  // Hide verified-down embeds on the Now tab; unknown stays visible.
+    // Hide verified-down embeds on the Now tab; unknown stays visible.
     .filter((row) => availabilityMap.get(row.webcam.id)?.state !== 'down');
   return { stations, readings, unavailable: report.unavailable, webcams };
 }

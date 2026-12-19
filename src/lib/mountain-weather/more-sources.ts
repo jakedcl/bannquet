@@ -1,5 +1,6 @@
 import sourceBindings from '../../../config/mountain-weather/source-bindings.json';
-import { findMountainPlaceCatalogEntry, type MountainPlace } from '@/lib/mountain-weather/places';
+import type { MountainPlace } from '@/lib/mountain-weather/places';
+import { findMountainPlaceFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { countyFipsForPlace } from '@/lib/mountain-weather/place-county-fips';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 
@@ -558,7 +559,7 @@ export function allOutboundMoreSourceLinks(): string[] {
     { stateCode: 'me', sectionId: 'baxter-state-park', placeId: 'katahdin' },
   ];
   for (const row of samplePlaces) {
-    const found = findMountainPlaceCatalogEntry(row.placeId);
+    const found = findMountainPlaceFromFiles(row.placeId);
     if (!found) continue;
     for (const g of Object.values(moreSourcesForPlace(found.state, found.sectionId, found))) {
       for (const link of g) hrefs.add(link.href);

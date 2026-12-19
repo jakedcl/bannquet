@@ -1,6 +1,6 @@
-import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
+import type { NearestStationMatch } from '@/lib/catalog/nearest-station';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
-import { CHALLENGE_PEAK_MAP_COLOR } from '@/lib/maps/challenge-peaks-geojson';
+import { CHALLENGE_PEAK_MAP_COLOR } from '@/lib/maps/challenge-peaks-map-meta';
 import type { MountainBrowseRow } from '@/lib/mountains-browse';
 import { mtnForecastPopupLinkNote } from '@/lib/mountain-weather/mtn-point-catalog';
 
@@ -21,8 +21,10 @@ export function mountainsDirectoryGeoJson(rows: MountainBrowseRow[]): GeoJSON.Fe
   };
 }
 
-export function mountainBrowseRowPopupModel(row: MountainBrowseRow): MapPopupModel {
-  const nearest = nearestCatalogStation('weather', row.lat, row.lng);
+export function mountainBrowseRowPopupModel(
+  row: MountainBrowseRow & { nearestWeather?: NearestStationMatch | null },
+): MapPopupModel {
+  const nearest = row.nearestWeather ?? null;
   const details: string[] = [];
   if (row.elevationFt != null) {
     details.push(`${row.elevationFt.toLocaleString('en-US')} ft elevation`);

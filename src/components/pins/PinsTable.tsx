@@ -5,7 +5,8 @@ import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { isPinKind, PIN_KIND_LABELS } from '@/lib/pin-kinds';
 import { IconLabel } from '@/components/icons/IconLabel';
-import { pinMapHref, pinSourceFacetLabel, type PinSourceBucket } from '@/lib/pin-derived-near';
+import { pinMapHref } from '@/lib/maps/map-scene/deep-link';
+import { pinSourceFacetLabel, type PinSourceBucket } from '@/lib/pin-source';
 import type { CommunityPinRow } from '@/lib/community-lists';
 
 export function PinsTable({ rows }: { rows: CommunityPinRow[] }) {

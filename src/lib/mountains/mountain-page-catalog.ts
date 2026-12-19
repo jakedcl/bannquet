@@ -25,9 +25,9 @@ export type MountainPageCatalog = MountainPlace & {
   curated: boolean;
 };
 
-function officeNearSummit(lat: number, lng: number): MountainWfo {
+async function officeNearSummit(lat: number, lng: number): Promise<MountainWfo> {
   let best: { office: MountainWfo; distanceM: number } | null = null;
-  for (const place of allMountainPlaces()) {
+  for (const place of await allMountainPlaces()) {
     const d = distanceM(lat, lng, place.lat, place.lng);
     if (d > 120_000) continue;
     if (!best || d < best.distanceM) best = { office: place.office, distanceM: d };
@@ -35,13 +35,13 @@ function officeNearSummit(lat: number, lng: number): MountainWfo {
   return best?.office ?? 'BTV';
 }
 
-function catalogFromMountain(mountain: Mountain, curated: boolean): MountainPageCatalog {
+async function catalogFromMountain(mountain: Mountain, curated: boolean): Promise<MountainPageCatalog> {
   const peak = mountain.peaks[0];
   const state = (mountain.state ?? LIST_STATE[peak?.listId ?? ''] ?? 'ny') as MountainStateCode;
   const sectionId = mountain.place?.sectionId ?? peak?.listId ?? 'peaks';
   const sectionTitle = mountain.sectionTitle ?? peak?.listName ?? 'Challenge peaks';
   if (curated && mountain.place) {
-    const entry = findMountainPlaceCatalogEntry(mountain.place.id);
+    const entry = await findMountainPlaceCatalogEntry(mountain.place.id);
     if (entry) return { ...entry, curated: true };
   }
   return {
@@ -50,7 +50,7 @@ function catalogFromMountain(mountain: Mountain, curated: boolean): MountainPage
     lat: mountain.lat,
     lng: mountain.lng,
     elevationFt: mountain.elevationFt,
-    office: officeNearSummit(mountain.lat, mountain.lng),
+    office: await officeNearSummit(mountain.lat, mountain.lng),
     isBase: mountain.isBase,
     state,
     sectionId,
@@ -62,28 +62,30 @@ function catalogFromMountain(mountain: Mountain, curated: boolean): MountainPage
 /**
  * Resolves any mountain detail slug: curated place ids, paired peak slugs, or list-only peak slugs.
  */
-export function resolveMountainPageCatalog(slug: string): MountainPageCatalog | null {
+export async function resolveMountainPageCatalog(slug: string): Promise<MountainPageCatalog | null> {
   const wanted = canonicalPlaceId(slug.trim());
-  const curated = findMountainPlaceCatalogEntry(wanted);
+  const curated = await findMountainPlaceCatalogEntry(wanted);
   if (curated) return { ...curated, curated: true };
 
-  const pairedPlace = pairedPlaceId(wanted);
+  const pairedPlace = await pairedPlaceId(wanted);
   if (pairedPlace) {
-    const fromPair = findMountainPlaceCatalogEntry(pairedPlace);
+    const fromPair = await findMountainPlaceCatalogEntry(pairedPlace);
     if (fromPair) return { ...fromPair, curated: true };
   }
 
-  const peak = allPeaks().find((item) => item.slug === wanted);
+  const peaks = await allPeaks();
+  const peak = peaks.find((item) => item.slug === wanted);
+  const mountains = await buildMountains();
   if (!peak) {
-    const mountain = buildMountains().find((row) => row.id === wanted);
+    const mountain = mountains.find((row) => row.id === wanted);
     if (!mountain) return null;
     return catalogFromMountain(mountain, Boolean(mountain.place));
   }
 
-  const mountain = buildMountains().find((row) => row.peaks.some((entry) => entry.slug === peak.slug));
+  const mountain = mountains.find((row) => row.peaks.some((entry) => entry.slug === peak.slug));
   if (!mountain || mountain.place) {
     if (mountain?.place) {
-      const fromPlace = findMountainPlaceCatalogEntry(mountain.place.id);
+      const fromPlace = await findMountainPlaceCatalogEntry(mountain.place.id);
       if (fromPlace) return { ...fromPlace, curated: true };
     }
     return null;

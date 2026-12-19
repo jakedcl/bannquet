@@ -33,7 +33,7 @@ export default async function UserPage({ params }: { params: Promise<{ username:
     notFound();
   }
   const viewer = await getViewer();
-  const challenges = loadChallenges();
+  const challenges = await loadChallenges();
   let library: Awaited<ReturnType<typeof loadProfileLibrary>> = { routes: [], photos: [] };
   let activities: Awaited<ReturnType<typeof loadLoggedActivities>> = [];
   let pins: Awaited<ReturnType<typeof loadProfilePins>> = [];
@@ -59,7 +59,7 @@ export default async function UserPage({ params }: { params: Promise<{ username:
     ownerId: member.id,
   }));
   const isOwner = viewer?.id === member.id;
-  const peakNames = new Map(allPeaks().map((peak) => [peak.slug, peak.name]));
+  const peakNames = new Map((await allPeaks()).map((peak) => [peak.slug, peak.name]));
   const startedChallenges = challenges.flatMap((challenge) => {
     const climbed = summitCounts.find((row) => row.listId === challenge.id)?.count ?? 0;
     if (climbed < 1) return [];

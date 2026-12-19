@@ -1,12 +1,12 @@
-import { allMountainPlaces, MOUNTAIN_STATES } from '@/lib/mountain-weather/places';
+import { allMountainPlaces, loadMountainStates, type MountainPlace } from '@/lib/mountain-weather/places';
 
-type CatalogPlace = ReturnType<typeof allMountainPlaces>[number];
+type CatalogPlace = MountainPlace & { state: import('@/lib/mountain-weather/slugs').MountainStateCode; sectionId: string; sectionTitle: string };
 import { avalancheBindingForPlace } from '@/lib/mountain-weather/avalanche-bindings';
 import { snowStakeLinksForPlace } from '@/lib/mountain-weather/snow-place-extras';
 import { snowMeasuredBindingsForPlace } from '@/lib/mountain-weather/snow-measured-bindings';
 import { sourceBindingForPlace, type PlaceSourceBinding } from '@/lib/mountain-weather/source-bindings';
 import { stationBindingForPlace, visibleStationBindings } from '@/lib/mountain-weather/station-bindings';
-import { webcamsForPlace } from '@/lib/mountain-weather/webcams';
+import { webcamsForPlace } from '@/lib/mountain-weather/webcams.server';
 import { mountainWeatherPath, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 function countSource(binding: PlaceSourceBinding | null) {
   if (!binding) return { rec: 0, avg: 0, allLocations: 0, balloon: 0 };
@@ -18,12 +18,12 @@ function countSource(binding: PlaceSourceBinding | null) {
 }
 
 /** Config-bound richness (stations, webcams, forecast sources, snow, avalanche). */
-export function placeCoverageScore(placeId: string): number {
+export async function placeCoverageScore(placeId: string): Promise<number> {
   const src = countSource(sourceBindingForPlace(placeId));
   const stations = visibleStationBindings(placeId).length;
-  const webcams = webcamsForPlace(placeId).length;
+  const webcams = (await webcamsForPlace(placeId)).length;
   const snowMeas = snowMeasuredBindingsForPlace(placeId).length;
-  const snowStakes = snowStakeLinksForPlace(placeId).length;
+  const snowStakes = (await snowStakeLinksForPlace(placeId)).length;
   const avyCenters = avalancheBindingForPlace(placeId)?.centers.length ?? 0;
   const asrc = stationBindingForPlace(placeId)?.asrcTimelapse ? 1 : 0;
   return (
@@ -68,12 +68,12 @@ export type HubPlaceShortcut = {
 };
 
 /** One summit shortcut per catalog state (highest coverage; NY/NH ties use preferred ids). */
-export function hubPlaceShortcutsByState(): HubPlaceShortcut[] {
+export async function hubPlaceShortcutsByState(): Promise<HubPlaceShortcut[]> {
   const best = new Map<MountainStateCode, { place: CatalogPlace; score: number }>();
 
-  for (const place of allMountainPlaces()) {
+  for (const place of await allMountainPlaces()) {
     if (place.isBase) continue;
-    const score = placeCoverageScore(place.id);
+    const score = await placeCoverageScore(place.id);
     const state = place.state;
     const prefer = PREFERRED_TOP_PLACE[state];
     const candidate = { place, score };
@@ -81,7 +81,9 @@ export function hubPlaceShortcutsByState(): HubPlaceShortcut[] {
     best.set(state, existing ? pickBetter(existing, candidate, prefer) : candidate);
   }
 
-  return MOUNTAIN_STATES.map((state) => best.get(state.code))
+  const states = await loadMountainStates();
+  return states
+    .map((state) => best.get(state.code))
     .filter((row): row is { place: CatalogPlace; score: number } => row !== undefined)
     .map(({ place, score }) => ({
       name: place.name,

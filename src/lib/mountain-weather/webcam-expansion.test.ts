@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import sourceLinks from '../../../config/mountain-weather/webcam-source-links.json';
-import { webcams } from '@/lib/mountain-weather/webcam-registry';
+import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import { webcamStillImageUrl } from '@/lib/mountain-weather/webcams';
 import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
 
 test('new individual camera records are distinct and retain their original source', async () => {
-  const all = webcams();
+  const all = webcamsFromFiles();
   const additions = all.filter((cam) => cam.id.startsWith('ne-webcam-'));
   assert.ok(additions.length >= 140);
   const endpoints = new Set<string>();
@@ -20,7 +20,7 @@ test('new individual camera records are distinct and retain their original sourc
     assert.match(cam.viewUrl, /^https:\/\//);
     assert.equal(cam.dynamic, false);
     assert.deepEqual(cam.stationIds, []);
-    for (const place of cam.placeIds) assert.ok(findMountainPlaceCatalogEntry(place), place);
+    for (const place of cam.placeIds) assert.ok(await findMountainPlaceCatalogEntry(place), place);
     if (cam.catalogOnly) assert.deepEqual(cam.placeIds, []);
     if (cam.presentation === 'embed-iframe') {
       assert.ok(cam.onDemand, cam.id);
@@ -33,27 +33,32 @@ test('new individual camera records are distinct and retain their original sourc
   }
 });
 
-test('catalog-only cameras are never assigned a made-up map pin', () => {
-  const additions = webcams().filter((cam) => cam.id.startsWith('ne-webcam-'));
-  const pinned = additions.filter((cam) => webcamPosition(cam) !== null);
-  assert.equal(pinned.length, 13);
-  const tugHill = pinned.filter((cam) => cam.id.startsWith('ne-webcam-northernchateau-'));
-  assert.equal(tugHill.length, 8);
-  for (const cam of tugHill) {
-    assert.ok(cam.lat! > 43 && cam.lat! < 44 && cam.lon! > -76 && cam.lon! < -75);
+test('catalog-only cameras are never assigned a made-up map pin', async () => {
+  const additions = webcamsFromFiles().filter((cam) => cam.id.startsWith('ne-webcam-'));
+  const pinned: typeof additions = [];
+  for (const cam of additions) {
+    if ((await webcamPosition(cam)) !== null) pinned.push(cam);
   }
-  const expected = {
+  const hasCamnet = additions.some((cam) => cam.id.startsWith('ne-webcam-camnet-'));
+  assert.ok(hasCamnet);
+  assert.equal(pinned.length, 13);
+  const camnetExpected = {
     'bluehill-left': [42.2121, -71.1142],
     'bluehill-right': [42.2121, -71.1142],
     'brigantine-left': [39.464872, -74.448736],
     'brigantine-right': [39.464872, -74.448736],
     mtwash: [43.975, -71.135],
   };
-  for (const [id, coords] of Object.entries(expected)) {
+  for (const [id, coords] of Object.entries(camnetExpected)) {
     const cam = pinned.find((c) => c.id === 'ne-webcam-camnet-' + id);
     assert.ok(cam, id);
     assert.deepEqual([cam.lat, cam.lon], coords);
     assert.deepEqual(cam.placeIds, []);
+  }
+  const tugHill = pinned.filter((cam) => cam.id.startsWith('ne-webcam-northernchateau-'));
+  assert.equal(tugHill.length, 8);
+  for (const cam of tugHill) {
+    assert.ok(cam.lat! > 43 && cam.lat! < 44 && cam.lon! > -76 && cam.lon! < -75);
   }
 });
 
@@ -67,15 +72,23 @@ test('supplemental source links are unique HTTPS directories covering all reques
 });
 
 test('follow-up retains failed player source links and uses only published Brownrice still URLs', () => {
-  const additions = webcams().filter((cam) => cam.id.startsWith('ne-webcam-'));
+  const additions = webcamsFromFiles().filter((cam) => cam.id.startsWith('ne-webcam-'));
   const posters = additions.filter((cam) => cam.stillCredit === 'Brownrice Internet');
   assert.equal(posters.length, 42);
   for (const cam of posters) {
     assert.equal(cam.presentation, 'embed-iframe');
     assert.match(cam.stillUrl ?? '', /^https:\/\/[a-z0-9]+\.brownrice\.com\/cam-images\/[^/]+\.jpg$/);
   }
-  for (const id of ['bear-creek-base', 'bear-creek-snowsports', 'bear-creek-timberline', 'seven-springs-north-face-summit', 'seven-springs-stowe-and-wagner-slopes', 'seven-springs-north-face-base', 'seven-springs-tubing-park']) {
-    const cam = additions.find((cam) => cam.id === 'ne-webcam-' + id);
+  for (const id of [
+    'bear-creek-base',
+    'bear-creek-snowsports',
+    'bear-creek-timberline',
+    'seven-springs-north-face-summit',
+    'seven-springs-stowe-and-wagner-slopes',
+    'seven-springs-north-face-base',
+    'seven-springs-tubing-park',
+  ]) {
+    const cam = additions.find((row) => row.id === 'ne-webcam-' + id);
     assert.equal(cam?.presentation, 'link');
     assert.equal(cam?.embedUrl, null);
     assert.match(cam?.viewUrl ?? '', /^https:\/\//);
@@ -87,7 +100,7 @@ test('follow-up retains failed player source links and uses only published Brown
 });
 
 test('CAMNET and Acadia use individual source images or explicit source links', () => {
-  const all = webcams();
+  const all = webcamsFromFiles();
   const camnet = all.filter((c) => c.id.startsWith('ne-webcam-camnet-'));
   assert.equal(camnet.length, 13);
   for (const cam of camnet) {
@@ -97,4 +110,8 @@ test('CAMNET and Acadia use individual source images or explicit source links', 
   }
   assert.equal(all.find((c) => c.id === 'ne-webcam-nps-jordan-pond')?.presentation, 'embed-image');
   assert.equal(all.find((c) => c.id === 'ne-webcam-nps-mcfarland-hill')?.presentation, 'link');
+});
+
+test('repo webcam JSON has 228 cameras for catalog sync', () => {
+  assert.equal(webcamsFromFiles().length, 228);
 });

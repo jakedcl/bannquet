@@ -1,5 +1,4 @@
 import type { CommandSearchItem, CommandSearchCategory } from '@/lib/command-search';
-import { findWebcam } from '@/lib/mountain-weather/webcam-registry';
 import type { CatalogItem, CatalogKind } from '@/lib/catalog/types';
 
 const KIND_CATEGORY: Partial<Record<CatalogKind, CommandSearchCategory>> = {
@@ -28,8 +27,8 @@ export function catalogItemToCommand(item: CatalogItem): CommandSearchItem | nul
   }
 
   let imageUrl: string | null = null;
-  if (item.kind === 'webcam' && item.sourceId) {
-    imageUrl = findWebcam(item.sourceId)?.stillUrl ?? null;
+  if (item.kind === 'webcam' && typeof item.meta?.stillUrl === 'string') {
+    imageUrl = item.meta.stillUrl;
   }
 
   return {

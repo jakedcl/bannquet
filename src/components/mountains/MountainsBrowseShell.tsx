@@ -8,6 +8,7 @@ import { MountainsDirectoryMap } from '@/components/mountains/MountainsDirectory
 import { MountainsTable, type MountainTableRow } from '@/components/mountains/MountainsTable';
 import { PEAK_FINDER_LINK } from '@/lib/sections';
 import type { MountainsCategoryView } from '@/lib/conditions/category-view';
+import type { MountainsListFilterOption } from '@/components/mountains/MountainsTable';
 import { buildMountainsFilterQuery } from '@/lib/mountains-filter-query';
 
 export function MountainsBrowseShell(props: {
@@ -18,6 +19,8 @@ export function MountainsBrowseShell(props: {
   rows: MountainTableRow[];
   canMark: boolean;
   signedIn: boolean;
+  listOptions: MountainsListFilterOption[];
+  peaksByList: Record<string, string[]>;
   stationsPanel: ReactNode;
   camerasPanel: ReactNode;
 }) {
@@ -36,6 +39,8 @@ function MountainsBrowseShellInner({
   rows,
   canMark,
   signedIn,
+  listOptions,
+  peaksByList,
   stationsPanel,
   camerasPanel,
 }: {
@@ -46,6 +51,8 @@ function MountainsBrowseShellInner({
   rows: MountainTableRow[];
   canMark: boolean;
   signedIn: boolean;
+  listOptions: MountainsListFilterOption[];
+  peaksByList: Record<string, string[]>;
   stationsPanel: ReactNode;
   camerasPanel: ReactNode;
 }) {
@@ -90,7 +97,14 @@ function MountainsBrowseShellInner({
       {view === 'stations' ? stationsPanel : null}
       {view === 'cameras' ? camerasPanel : null}
       {view === 'map' ? (
-        <MountainsDirectoryMap rows={rows} initialState={state} initialList={list} initialType={initialType} />
+        <MountainsDirectoryMap
+          rows={rows}
+          initialState={state}
+          initialList={list}
+          initialType={initialType}
+          listOptions={listOptions}
+          peaksByList={peaksByList}
+        />
       ) : null}
       {view === 'peaks' ? (
         <MountainsTable
@@ -100,6 +114,8 @@ function MountainsBrowseShellInner({
           initialType={initialType}
           canMark={canMark}
           signedIn={signedIn}
+          listOptions={listOptions}
+          peaksByList={peaksByList}
         />
       ) : null}
     </HubPage>

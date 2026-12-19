@@ -6,8 +6,8 @@ import {
   cameraStationPins,
   riverStationPins,
   tideStationPins,
-  weatherStationPins,
 } from '@/lib/mountain-weather/stations-directory-map';
+import { weatherStationPins } from '@/lib/mountain-weather/stations-directory-map-pins.server';
 import { loadRiverStationPanelRows, standaloneCameraDefs } from '@/lib/mountain-weather/stations-panel-data';
 import { cameraStationRows, tideStationRows } from '@/lib/mountain-weather/water-stations';
 import { loadWeatherExtremes } from '@/lib/weather-extremes';
@@ -24,11 +24,11 @@ export async function StationsMapPanel({ view }: { view: StationsView }) {
 }
 
 async function WeatherMap() {
-  let pins = weatherStationPins([]);
+  let pins: Awaited<ReturnType<typeof weatherStationPins>> = [];
   let error: string | null = null;
   try {
     const report = await loadWeatherExtremes();
-    pins = weatherStationPins(report.stations);
+    pins = await weatherStationPins(report.stations);
   } catch (err) {
     error = loadFailed('stations', err, 'The weather stations did not load.');
   }
@@ -71,8 +71,8 @@ function TideMap() {
   );
 }
 
-function CameraMap() {
-  const rows = cameraStationRows(standaloneCameraDefs(), webcamPagePath);
+async function CameraMap() {
+  const rows = cameraStationRows(await standaloneCameraDefs(), webcamPagePath);
   return (
     <Suspense fallback={null}>
       <StationsDirectoryMap view="cameras" pins={cameraStationPins(rows)} placeholder="Camera, mountain or state" />
@@ -81,15 +81,13 @@ function CameraMap() {
 }
 
 async function AllMap() {
-  let pins = [
-    ...tideStationPins(tideStationRows()),
-    ...cameraStationPins(cameraStationRows(standaloneCameraDefs(), webcamPagePath)),
-  ];
+  const cameraRows = cameraStationRows(await standaloneCameraDefs(), webcamPagePath);
+  let pins = [...tideStationPins(tideStationRows()), ...cameraStationPins(cameraRows)];
   let error: string | null = null;
   try {
     const [report, rivers] = await Promise.all([loadWeatherExtremes(), loadRiverStationPanelRows()]);
     pins = [
-      ...weatherStationPins(report.stations),
+      ...(await weatherStationPins(report.stations)),
       ...riverStationPins(rivers.rows),
       ...pins,
     ];

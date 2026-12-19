@@ -1,5 +1,5 @@
 import { ACTIVITIES, isActivity } from '@/lib/activities';
-import { challengePeakMapCount } from '@/lib/maps/challenge-peaks-geojson';
+import { CHALLENGE_PEAK_MAP_COUNT } from '@/lib/maps/challenge-peaks-map-meta';
 import { communityPinChips } from '@/lib/maps/community-map-legend';
 import { backcountryCountsUrl, backcountryPmtilesBaseUrl } from '@/lib/maps/backcountry-tiles-config';
 import { backcountryLegendCountsFromLoad } from '@/lib/maps/layers/backcountry-legend-controls';
@@ -157,7 +157,7 @@ export async function loadUnifiedLegendTotalCounts(input: {
     loadFishingLegendTotals(input.placeCounts).catch(() => ({})),
   ]);
   return {
-    backcountry: { ...backcountry, challenge_peaks: challengePeakMapCount() },
+    backcountry: { ...backcountry, challenge_peaks: CHALLENGE_PEAK_MAP_COUNT },
     fishing,
     weather: weatherLegendTotalCounts(input.weatherObjects),
     community: communityLegendTotalCounts(input.communityObjects),

@@ -70,6 +70,45 @@ export async function listGalleryPhotos(input: {
   return { photos, next };
 }
 
+/** Title + link fields for site search (no blobs). */
+export async function listPhotosForCommandSearch(): Promise<
+  Array<{ id: string; title: string; subtitle: string | null; thumbUrl: string | null; mapHref: string | null }>
+> {
+  const result = await getDb().execute(sql`
+    select p.id::text as id,
+      coalesce(nullif(trim(p.caption), ''), 'Photo') as title,
+      coalesce(nullif(u.display_name, ''), u.handle) as author_name,
+      u.handle as author_handle,
+      p.thumb_url as thumb_url,
+      st_y(p.point::geometry) as lat,
+      st_x(p.point::geometry) as lng
+    from photos p
+    left join users u on u.id = p.user_id
+    order by p.created_at desc
+  `);
+  return rows(result).flatMap((row) => {
+    const id = text(row.id);
+    const title = text(row.title);
+    if (!id || !title) return [];
+    const authorName = text(row.author_name);
+    const authorHandle = text(row.author_handle);
+    const subtitle = authorHandle ? `${authorName ?? authorHandle} · @${authorHandle}` : authorName;
+    const lat = typeof row.lat === 'number' ? row.lat : Number(row.lat);
+    const lng = typeof row.lng === 'number' ? row.lng : Number(row.lng);
+    const mapHref =
+      Number.isFinite(lat) && Number.isFinite(lng)
+        ? `/map/community?photo=${encodeURIComponent(id)}&lat=${lat}&lng=${lng}&zoom=13`
+        : null;
+    return [{
+      id,
+      title,
+      subtitle,
+      thumbUrl: text(row.thumb_url),
+      mapHref,
+    }];
+  });
+}
+
 /** Members who have posted photos, for the filter. */
 export async function listPhotoMembers(): Promise<Array<{ handle: string; name: string }>> {
   const result = await getDb().execute(sql`

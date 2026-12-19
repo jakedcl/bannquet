@@ -1,8 +1,4 @@
-import {
-  findMountainPlaceCatalogEntry,
-  isMountainStateSlug,
-  type MountainStateCode,
-} from '@/lib/mountain-weather/places';
+import { isMountainStateSlug, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { MAP_HUB_HREF, MAP_MENU_LINKS } from '@/lib/maps/map-types';
 import { REGION_OPTIONS } from '@/lib/regions';
@@ -387,17 +383,14 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
   const placeSlug = pathname.match(/^\/places\/([^/]+)$/);
   if (placeSlug) {
     const slug = decodeURIComponent(placeSlug[1]);
-    const catalog = findMountainPlaceCatalogEntry(slug);
-    if (catalog) {
-      return {
-        parentHref: POI_INDEX_HREF,
-        crumbs: [
-          { href: '/weather', label: WEATHER_SECTION_LABEL },
-          { href: POI_INDEX_HREF, label: POI_INDEX_LABEL },
-          { href: pathname, label: leaf ?? catalog.name },
-        ],
-      };
-    }
+    return {
+      parentHref: POI_INDEX_HREF,
+      crumbs: [
+        { href: '/weather', label: WEATHER_SECTION_LABEL },
+        { href: POI_INDEX_HREF, label: POI_INDEX_LABEL },
+        { href: pathname, label: leaf ?? slug },
+      ],
+    };
   }
 
   if (/^\/weather\/stations\/[^/]+$/.test(pathname)) {

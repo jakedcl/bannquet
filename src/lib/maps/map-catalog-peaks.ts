@@ -1,19 +1,20 @@
-import placesJson from '../../../config/mountain-weather/places.json';
+import { unstable_cache } from 'next/cache';
 import type { FeatureCollection, Point } from 'geojson';
+import { allMountainPlaces } from '@/lib/mountain-weather/places';
 
-/** Catalog summits and trailheads for the Hybrid peak label layer. */
-export function catalogPeaksGeoJson(): FeatureCollection<Point> {
-  const features: FeatureCollection<Point>['features'] = [];
-  for (const state of placesJson.states) {
-    for (const section of state.sections) {
-      for (const place of section.places) {
-        features.push({
-          type: 'Feature',
-          geometry: { type: 'Point', coordinates: [place.lon, place.lat] },
-          properties: { name: place.name, elevFt: place.elevationFt },
-        });
-      }
-    }
-  }
-  return { type: 'FeatureCollection', features };
+/** Catalog summits and trailheads for the Hybrid peak label layer (from Postgres catalog blobs). */
+export async function catalogPeaksGeoJson(): Promise<FeatureCollection<Point>> {
+  return unstable_cache(
+    async () => {
+      const places = await allMountainPlaces();
+      const features: FeatureCollection<Point>['features'] = places.map((place) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [place.lng, place.lat] },
+        properties: { name: place.name, elevFt: place.elevationFt },
+      }));
+      return { type: 'FeatureCollection' as const, features };
+    },
+    ['catalog-peaks-geojson-v1'],
+    { revalidate: 3600, tags: ['catalog'] },
+  )();
 }

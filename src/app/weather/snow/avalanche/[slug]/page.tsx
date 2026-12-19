@@ -20,7 +20,7 @@ export default async function AvalancheAvgPointPage({ params }: { params: Promis
   const placeAvalanche = await readPlaceAvalanche(point.examplePlaceId);
   const avgOnly = placeAvalanche?.avg?.filter((a) => a.data?.pointMatch === point.pointMatch) ?? null;
   const binding = avalancheBindingForPlace(point.examplePlaceId);
-  const catalog = findMountainPlaceCatalogEntry(point.examplePlaceId);
+  const catalog = await findMountainPlaceCatalogEntry(point.examplePlaceId);
   const placeHref = catalog ? mountainWeatherPath(catalog.state, catalog.sectionId, catalog.id) : null;
 
   return (
