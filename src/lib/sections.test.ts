@@ -170,11 +170,13 @@ test('grouped menu sections have titles and chips only, no subtitle line', () =>
   }
 });
 
-test('hamburger lists six top destinations; Map and Community accordion', () => {
+test('hamburger lists six top destinations; only Community accordion', () => {
   assert.deepEqual(
     MENU_SECTIONS.map((section) => section.label),
     ['Now', 'Places', 'Stations', 'Webcams', 'Map', 'Community'],
   );
+  const map = MENU_SECTIONS.find((s) => s.href === '/map');
+  assert.ok(map && map.links.length === 0);
   const community = MENU_SECTIONS.find((s) => s.href === '/community');
   assert.ok(community);
   assert.deepEqual(menuAccordionLinks(community)[0], { href: '/community', label: 'Community' });
@@ -243,10 +245,13 @@ test('the menu reaches every section and its sub-pages', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   for (const href of [
     '/weather', '/weather?tab=places', '/weather?tab=stations', '/weather?tab=webcams', '/peak-finder',
-    '/map', '/map?preset=community', '/map?preset=fish', '/map?preset=hike',
+    '/map',
     '/community', '/photos', '/posts', '/members', '/pins', '/routes',
   ]) {
     assert.ok(hrefs.includes(href), href);
+  }
+  for (const stale of ['/map?preset=community', '/map?preset=fish', '/map?preset=hike', WEATHER_INTERACTIVE_MAP_HREF]) {
+    assert.equal(hrefs.includes(stale), false, stale);
   }
   assert.deepEqual(menuAccountLinks(null), []);
 });
@@ -289,11 +294,11 @@ test('headerSectionFor maps pathnames to header pills', () => {
   for (const p of ['/', '/sources', '/sign-in']) assert.equal(href(p), null, p);
 });
 
-test('headerDropdownLinks lists accordion chips for Map and Community only', () => {
+test('headerDropdownLinks lists accordion chips for Community only', () => {
   const labels = (h: string) => headerDropdownLinks(h).map((l) => l.label);
   assert.deepEqual(labels('/weather'), []);
   assert.deepEqual(labels('/weather?tab=places'), []);
-  assert.ok(labels('/map').length > 0);
+  assert.deepEqual(labels('/map'), []);
   assert.ok(labels('/community').includes('Posts'));
   const communitySection = MENU_SECTIONS.find((s) => s.href === '/community');
   assert.ok(communitySection);

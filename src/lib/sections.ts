@@ -1,6 +1,6 @@
 import { isMountainStateSlug, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
-import { MAP_HUB_HREF, MAP_MENU_LINKS } from '@/lib/maps/map-types';
+import { MAP_HUB_HREF } from '@/lib/maps/map-types';
 import { REGION_OPTIONS } from '@/lib/regions';
 
 export type NavLink = {
@@ -166,14 +166,14 @@ export function menuAccordionLinks(section: MenuSection): NavLink[] {
 
 /**
  * The menu: six top rows on mobile (Home is the logo, Sources is in the footer, the signed-in part is
- * `menuAccountLinks`). Map and Community still accordion to their sub-pages.
+ * `menuAccountLinks`). Only Community accordion-opens to sub-pages.
  */
 export const MENU_SECTIONS: MenuSection[] = [
   { href: '/weather', label: 'Now', links: [] },
   { href: '/weather?tab=places', label: 'Places', links: [] },
   { href: '/weather?tab=stations', label: 'Stations', links: [] },
   { href: '/weather?tab=webcams', label: 'Webcams', links: [] },
-  { href: MAP_HUB_HREF, label: 'Map', links: MAP_MENU_LINKS.filter((link) => link.href !== MAP_HUB_HREF) },
+  { href: MAP_HUB_HREF, label: 'Map', links: [] },
   { href: '/community', label: 'Community', links: COMMUNITY_LINKS },
 ];
 
@@ -687,11 +687,9 @@ export function matchSection(pathname: string, search: string, account: NavAccou
 }
 
 /**
- * Pages listed in a header section's dropdown. Same lists as the hamburger
- * accordion (`menuAccordionLinks`), minus the section home (the header label
- * already links there). **Map** is a plain header link (pick a map on `/map`);
- * the hamburger menu still lists the four maps. Empty means the section is a
- * plain link.
+ * Sub-pages under a menu section accordion, minus the section home. Empty when
+ * the section is a plain link (Now, Places, Stations, Webcams, Map) or when the
+ * desktop bar no longer uses dropdowns.
  */
 export function headerDropdownLinks(sectionHref: string): NavLink[] {
   const section = MENU_SECTIONS.find((row) => row.href === sectionHref);
