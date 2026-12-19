@@ -13,6 +13,7 @@ export type WebcamCardRow = {
   href: string;
   state: string;
   operator: string;
+  presentation?: string;
   previewUrl: string | null;
   availability: WebcamAvailabilityState;
 };
@@ -129,7 +130,13 @@ function PreviewThumb({ row }: { row: WebcamCardRow }) {
   if (!row.previewUrl || failed || unavailable) {
     return (
       <div className="flex aspect-video items-center justify-center bg-surface-gray text-center text-caption text-ink-2">
-        {unavailable ? 'Camera unavailable' : failed ? 'Preview unavailable' : 'No preview'}
+        {unavailable
+          ? 'Camera unavailable'
+          : row.presentation === 'link'
+            ? 'Link only'
+            : failed
+              ? 'Preview unavailable'
+              : 'No preview'}
       </div>
     );
   }

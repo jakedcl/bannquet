@@ -300,8 +300,27 @@ export type CameraListPartition<T extends { id: string; name: string }> = {
   unavailable: T[];
 };
 
-/** Working cameras first; unknown stays in the main list; verified-down cameras go below. */
-export function partitionCamerasForList<T extends { id: string; name: string }>(
+export type CameraRankable = {
+  previewUrl?: string | null;
+  stillUrl?: string | null;
+  presentation?: string;
+  availability?: WebcamAvailabilityState;
+};
+
+/**
+ * Display tier for webcam lists and card grids:
+ * 0 = live preview available, 1 = embed without preview, 2 = link-only, 3 = unavailable.
+ */
+export function cameraDisplayRank(row: CameraRankable, stateOverride?: WebcamAvailabilityState): number {
+  const state = stateOverride ?? row.availability ?? 'unknown';
+  if (state === 'down') return 3;
+  if (row.presentation === 'link') return 2;
+  if (row.previewUrl || row.stillUrl) return 0;
+  return 1;
+}
+
+/** Working cameras first (preview -> embed -> link-only); verified-down cameras go below. */
+export function partitionCamerasForList<T extends { id: string; name: string } & CameraRankable>(
   rows: T[],
   availability: ReadonlyMap<string, WebcamAvailabilityState | WebcamAvailability>,
 ): CameraListPartition<T> {
@@ -322,6 +341,9 @@ export function partitionCamerasForList<T extends { id: string; name: string }>(
   primary.sort((a, b) => {
     const sa = stateFor(a.id);
     const sb = stateFor(b.id);
+    const ra = cameraDisplayRank(a, sa);
+    const rb = cameraDisplayRank(b, sb);
+    if (ra !== rb) return ra - rb;
     if (sa === 'up' && sb !== 'up') return -1;
     if (sb === 'up' && sa !== 'up') return 1;
     return byName(a, b);

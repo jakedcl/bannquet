@@ -128,7 +128,7 @@ const cameraColumns: DataColumn<CameraStationRow>[] = [
     id: 'station', header: 'Camera', sticky: true, sortValue: (r) => r.name,
     cell: (r) => nameCell(r, `${r.state}${r.elevationFt != null ? ` · ${r.elevationFt.toLocaleString('en-US')} ft` : ''}`, { map: 'weather', lat: r.lat, lng: r.lng }),
   },
-  { id: 'preview', header: 'Preview', sortValue: (r) => r.stillUrl ? 1 : 0, cell: (r) => r.presentation === 'link' ? <Link href={r.href} aria-label={`${r.name} (link only)`}><CameraThumbPlaceholder linkOnly /></Link> : r.stillUrl ? <Link href={r.href}><CameraThumbStill src={r.stillUrl} alt={r.name} /></Link> : <Link href={r.href} className="font-bold underline">View camera</Link> },
+  { id: 'preview', header: 'Preview', sortValue: (r) => r.presentation === 'link' ? 2 : r.stillUrl ? 0 : 1, cell: (r) => r.presentation === 'link' ? <Link href={r.href} aria-label={`${r.name} (link only)`}><CameraThumbPlaceholder linkOnly /></Link> : r.stillUrl ? <Link href={r.href}><CameraThumbStill src={r.stillUrl} alt={r.name} /></Link> : <Link href={r.href} className="font-bold underline">View camera</Link> },
   { id: 'shows', header: 'View', sortValue: (r) => r.presentation, cell: (r) => <span className="whitespace-nowrap">{r.manual ? 'Snow stake' : r.presentation === 'link' ? 'External link' : r.presentation === 'embed-image' ? 'Source image' : r.presentation === 'embed-mp4' ? 'Timelapse' : 'Video player'}</span> },
   {
     id: 'source', header: 'Operator', sortValue: (r) => r.operator,
@@ -143,7 +143,7 @@ export function CameraStationsTable({ rows }: { rows: CameraStationRow[] }) {
       columns={cameraColumns}
       rowKey={(r) => r.id}
       empty="No cameras."
-      defaultSort={{ id: 'station', dir: 'asc' }}
+      defaultSort={{ id: 'preview', dir: 'asc' }}
       placeholder="Camera, mountain or state"
       searchText={(r) => `${r.name} ${r.state} ${r.operator}`}
       facets={[{ id: 'state', label: 'State', value: (r) => r.state }]}

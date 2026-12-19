@@ -19,21 +19,23 @@ export async function CameraStationsPanel({
   const defs = await standaloneCameraDefs();
   const baseRows = cameraStationRows(defs, webcamPagePath);
   const availabilityMap = await loadWebcamAvailabilityMap();
+  const previewMap = await loadWebcamPreviewUrlMap(defs, availabilityMap);
   const withStatus = baseRows.map((row) => ({
     ...row,
+    previewUrl: previewMap.get(row.id) ?? null,
     availability: availabilityMap.get(row.id)?.state ?? 'unknown',
   }));
   const { primary, unavailable } = partitionCamerasForList(withStatus, availabilityMap);
 
   if (display === 'cards') {
-    const previewMap = await loadWebcamPreviewUrlMap(defs, availabilityMap);
     const cardRows = withStatus.map((row) => ({
       id: row.id,
       name: row.name,
       href: row.href,
       state: row.state,
       operator: row.operator,
-      previewUrl: previewMap.get(row.id) ?? null,
+      presentation: row.presentation,
+      previewUrl: row.previewUrl,
       availability: row.availability,
     }));
     const partitioned = partitionCamerasForList(cardRows, availabilityMap);

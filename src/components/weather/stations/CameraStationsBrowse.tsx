@@ -5,10 +5,17 @@ import { Tag } from '@/components/hub/Button';
 import { BrowseTable } from '@/components/ui/BrowseTable';
 import type { DataColumn } from '@/components/ui/DataTable';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
-import type { WebcamAvailabilityState } from '@/lib/mountain-weather/webcam-availability';
+import { CameraThumbPlaceholder, CameraThumbStill } from '@/components/weather/CameraThumbStill';
+import {
+  cameraDisplayRank,
+  type WebcamAvailabilityState,
+} from '@/lib/mountain-weather/webcam-availability';
 import type { CameraStationRow } from '@/lib/mountain-weather/water-stations';
 
-type CameraRow = CameraStationRow & { availability: WebcamAvailabilityState };
+type CameraRow = CameraStationRow & {
+  previewUrl: string | null;
+  availability: WebcamAvailabilityState;
+};
 
 const columns: DataColumn<CameraRow>[] = [
   {
@@ -21,7 +28,11 @@ const columns: DataColumn<CameraRow>[] = [
         <Link href={r.href} className="font-bold underline">
           {r.name}
         </Link>
-        {r.availability === 'unknown' ? (
+        {r.availability === 'down' ? (
+          <Tag kind="outline" className="ml-1.5 align-middle">
+            Unavailable
+          </Tag>
+        ) : r.availability === 'unknown' ? (
           <Tag kind="outline" className="ml-1.5 align-middle">
             Status unknown
           </Tag>
@@ -41,10 +52,47 @@ const columns: DataColumn<CameraRow>[] = [
     ),
   },
   {
+    id: 'preview',
+    header: 'Preview',
+    sortValue: (r) => cameraDisplayRank(r),
+    cell: (r) => {
+      if (r.availability === 'down') {
+        return (
+          <Link href={r.href} className="text-caption font-semibold text-ink-2 underline">
+            Unavailable
+          </Link>
+        );
+      }
+      if (r.presentation === 'link') {
+        return (
+          <Link href={r.href} aria-label={`${r.name} (link only)`}>
+            <CameraThumbPlaceholder linkOnly />
+          </Link>
+        );
+      }
+      if (r.previewUrl) {
+        return (
+          <Link href={r.href}>
+            <CameraThumbStill src={r.previewUrl} alt={r.name} />
+          </Link>
+        );
+      }
+      return (
+        <Link href={r.href}>
+          <CameraThumbPlaceholder />
+        </Link>
+      );
+    },
+  },
+  {
     id: 'shows',
     header: 'Shows',
-    sortValue: (r) => (r.manual ? 1 : 0),
-    cell: (r) => <span className="whitespace-nowrap">{r.manual ? 'Snow stake photo' : 'Live view'}</span>,
+    sortValue: (r) => (r.manual ? 1 : r.presentation === 'link' ? 2 : 0),
+    cell: (r) => (
+      <span className="whitespace-nowrap">
+        {r.manual ? 'Snow stake photo' : r.presentation === 'link' ? 'External link' : 'Live view'}
+      </span>
+    ),
   },
   {
     id: 'source',
@@ -64,29 +112,6 @@ const columns: DataColumn<CameraRow>[] = [
   },
 ];
 
-function CameraTable({
-  rows,
-  empty,
-}: {
-  rows: CameraRow[];
-  empty: string;
-}) {
-  return (
-    <BrowseTable
-      rows={rows}
-      columns={columns}
-      rowKey={(r) => r.id}
-      empty={empty}
-      defaultSort={{ id: 'station', dir: 'asc' }}
-      placeholder="Camera, mountain or state"
-      searchText={(r) => `${r.name} ${r.state} ${r.operator}`}
-      facets={[{ id: 'state', label: 'State', value: (r) => r.state }]}
-      urlSync
-      urlPreserve={['kind', 'display']}
-    />
-  );
-}
-
 export function CameraStationsBrowse({
   primary,
   unavailable,
@@ -94,19 +119,19 @@ export function CameraStationsBrowse({
   primary: CameraRow[];
   unavailable: CameraRow[];
 }) {
+  const allRows = [...primary, ...unavailable];
   return (
-    <div className="space-y-6">
-      <CameraTable rows={primary} empty="No cameras match your filters." />
-      {unavailable.length > 0 ? (
-        <section>
-          <h3 className="mb-2 font-heading text-body font-bold uppercase">Unavailable</h3>
-          <p className="mb-3 text-xs text-ink-2">
-            These embeds are not playable right now. Each camera page still has the operator link if you want to check
-            directly.
-          </p>
-          <CameraTable rows={unavailable} empty="No unavailable cameras." />
-        </section>
-      ) : null}
-    </div>
+    <BrowseTable
+      rows={allRows}
+      columns={columns}
+      rowKey={(r) => r.id}
+      empty="No cameras match your filters."
+      defaultSort={{ id: 'preview', dir: 'asc' }}
+      placeholder="Camera, mountain or state"
+      searchText={(r) => `${r.name} ${r.state} ${r.operator}`}
+      facets={[{ id: 'state', label: 'State', value: (r) => r.state }]}
+      urlSync
+      urlPreserve={['kind', 'display']}
+    />
   );
 }
