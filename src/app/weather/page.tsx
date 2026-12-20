@@ -27,22 +27,26 @@ export default async function ConditionsHubPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const { state, view } = params;
-  if (state && isRegionCode(typeof state === 'string' ? state : state[0])) {
-    const code = (Array.isArray(state) ? state[0] : state) as MountainStateCode;
-    redirect(mountainWeatherPath(code));
-  }
-  if (view) {
-    const raw = Array.isArray(view) ? view[0] : view;
-    if (raw === 'map' || raw === 'list') {
-      const q = new URLSearchParams();
-      q.set('tab', 'places');
-      if (raw === 'map') q.set('view', 'map');
-      redirect(`/weather?${q.toString()}`);
+  const rawTab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
+  const tab = parseConditionsTab(params.tab);
+  // Canonical tab URLs have their own state and view filters.
+  if (rawTab !== tab) {
+    const { state, view } = params;
+    if (state && isRegionCode(typeof state === 'string' ? state : state[0])) {
+      const code = (Array.isArray(state) ? state[0] : state) as MountainStateCode;
+      redirect(mountainWeatherPath(code));
+    }
+    if (view) {
+      const raw = Array.isArray(view) ? view[0] : view;
+      if (raw === 'map' || raw === 'list') {
+        const q = new URLSearchParams();
+        q.set('tab', 'places');
+        if (raw === 'map') q.set('view', 'map');
+        redirect(`/weather?${q.toString()}`);
+      }
     }
   }
 
-  const tab = parseConditionsTab(params.tab);
   const nowSub = parseNowSubTab(params.now);
 
   const subtitle =
