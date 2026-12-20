@@ -1,9 +1,8 @@
-import { unstable_cache } from 'next/cache';
-import { eq, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from '@/db';
-import { catalogEntries, catalogPlaces } from '@/db/schema';
 import { catalogUsesDirectPostgresReads, memoCatalogDirectRead } from '@/lib/catalog/direct-postgres';
-import { catalogRowToItem } from '@/lib/catalog/entry-row';
+import { catalogEntrySelect } from '@/lib/catalog/entry-select';
+import { loadCatalogItemsFromChunks } from '@/lib/catalog/load-chunks';
 import type { CatalogItem } from '@/lib/catalog/types';
 
 export class CatalogUnavailableError extends Error {
@@ -13,7 +12,7 @@ export class CatalogUnavailableError extends Error {
   }
 }
 
-async function readCatalogFromPostgres(): Promise<CatalogItem[]> {
+async function readCatalogFromPostgresLegacy(): Promise<CatalogItem[]> {
   if (!isDatabaseConfigured()) {
     throw new CatalogUnavailableError('DATABASE_URL is required for the site catalog.');
   }
@@ -21,27 +20,15 @@ async function readCatalogFromPostgres(): Promise<CatalogItem[]> {
   if (!ready) {
     throw new CatalogUnavailableError('Catalog tables are missing. Apply migration 0037_catalog_core.sql, then run npm run catalog:import once.');
   }
-  const rows = await getDb()
-    .select({ entry: catalogEntries, place: catalogPlaces })
-    .from(catalogEntries)
-    .leftJoin(catalogPlaces, eq(catalogEntries.placeId, catalogPlaces.id));
-  if (rows.length === 0) {
-    throw new CatalogUnavailableError('Catalog is empty. Run npm run catalog:import once on this database before deploy.');
-  }
-  return rows.map(({ entry, place }) => catalogRowToItem(entry, place));
+  return loadCatalogItemsFromChunks();
 }
-
-const loadCatalogCached = unstable_cache(readCatalogFromPostgres, ['catalog-entries-v2'], {
-  revalidate: 3600,
-  tags: ['catalog', 'site-search'],
-});
 
 /** Canonical catalog rows from Postgres (no JSON fallback). */
 export async function loadCatalogItems(): Promise<CatalogItem[]> {
   if (catalogUsesDirectPostgresReads()) {
-    return memoCatalogDirectRead('catalog-entries', readCatalogFromPostgres);
+    return memoCatalogDirectRead('catalog-entries', readCatalogFromPostgresLegacy);
   }
-  return loadCatalogCached();
+  return readCatalogFromPostgresLegacy();
 }
 
 export async function catalogTablesReady(): Promise<boolean> {
@@ -60,4 +47,9 @@ export async function catalogTablesReady(): Promise<boolean> {
 /** @deprecated use catalogTablesReady */
 export async function catalogTableReady(): Promise<boolean> {
   return catalogTablesReady();
+}
+
+/** Guard for imports: catalog queries must not pull `search_vector`. */
+export function catalogSelectExcludesSearchVector(): boolean {
+  return !('searchVector' in catalogEntrySelect) && !('search_vector' in catalogEntrySelect);
 }

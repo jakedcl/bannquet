@@ -33,13 +33,15 @@ function tenth(miles: number): number {
 
 type CatalogPoint = { lat: number; lon: number; name: string; href: string };
 
+export type NearestCatalogInput = Pick<CatalogItem, 'kind' | 'name' | 'href' | 'lat' | 'lng' | 'meta'>;
+
 const ENTRY_KINDS: Record<NearestStationKind, CatalogItem['kind'][]> = {
   weather: ['weather_station'],
   river_gauge: ['river_gauge', 'freshwater_spot'],
   tide: ['tide_station'],
 };
 
-function pointsForKind(items: readonly CatalogItem[], kind: NearestStationKind): CatalogPoint[] {
+function pointsForKind(items: readonly NearestCatalogInput[], kind: NearestStationKind): CatalogPoint[] {
   const kinds = new Set(ENTRY_KINDS[kind]);
   const out: CatalogPoint[] = [];
   for (const item of items) {
@@ -70,7 +72,7 @@ function nearestPoint(
 
 /** Nearest catalog station of a kind, using Postgres-backed catalog rows only. */
 export function nearestCatalogStationFromItems(
-  items: readonly CatalogItem[],
+  items: readonly NearestCatalogInput[],
   kind: NearestStationKind,
   lat: number,
   lng: number,

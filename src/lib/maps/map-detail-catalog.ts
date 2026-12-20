@@ -1,4 +1,4 @@
-import { loadCatalogItems } from '@/lib/catalog/load';
+import { loadCatalogItemById } from '@/lib/catalog/load-by-id';
 import type { CatalogItem, CatalogKind } from '@/lib/catalog/types';
 import { enrichFishingStationPopup } from '@/lib/fishing/enrich-fishing-station-popup';
 import { findWebcamInCatalog } from '@/lib/catalog/load-webcams.server';
@@ -118,8 +118,7 @@ async function enrichWebcam(item: CatalogItem, model: MapPopupModel): Promise<Ma
 }
 
 export async function findCatalogItem(selectedId: string): Promise<CatalogItem | null> {
-  const items = await loadCatalogItems();
-  return items.find((row) => row.id === selectedId) ?? null;
+  return loadCatalogItemById(selectedId);
 }
 
 export async function mapDetailFromCatalogSelection(selected: string): Promise<MapDetailPayload | null> {

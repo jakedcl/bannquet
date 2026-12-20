@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache';
 import { asc, eq } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { catalogEntries, catalogMountainPeaks, catalogPlaces } from '@/db/schema';
+import { catalogEntrySelect, catalogPlaceSelect } from '@/lib/catalog/entry-select';
 import type { MountainBrowseRow } from '@/lib/mountains-browse';
 import { placeStateName } from '@/lib/places-regions';
 import { placeHref } from '@/lib/mountain-weather/slugs';
@@ -14,7 +15,7 @@ async function readMountainBrowseRows(): Promise<MountainBrowseRow[]> {
     throw new CatalogUnavailableError('Catalog tables are missing. Apply migrations and run catalog:import once.');
   }
   const mountains = await getDb()
-    .select({ entry: catalogEntries, place: catalogPlaces })
+    .select({ entry: catalogEntrySelect, place: catalogPlaceSelect })
     .from(catalogEntries)
     .innerJoin(catalogPlaces, eq(catalogEntries.placeId, catalogPlaces.id))
     .where(eq(catalogEntries.kind, 'mountain'))

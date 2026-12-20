@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { catalogEntries, catalogPlaces } from '@/db/schema';
+import { catalogEntrySelect, catalogPlaceSelect } from '@/lib/catalog/entry-select';
 import type { ChallengePeak } from '@/lib/challenges/validate';
 import { CatalogUnavailableError, catalogTablesReady } from '@/lib/catalog/load';
 
@@ -12,7 +13,7 @@ async function readPeakBySlug(slug: string): Promise<CatalogPeak | null> {
     throw new CatalogUnavailableError('Catalog is required for peak pages.');
   }
   const [row] = await getDb()
-    .select({ entry: catalogEntries, place: catalogPlaces })
+    .select({ entry: catalogEntrySelect, place: catalogPlaceSelect })
     .from(catalogEntries)
     .leftJoin(catalogPlaces, eq(catalogEntries.placeId, catalogPlaces.id))
     .where(and(eq(catalogEntries.kind, 'peak'), eq(catalogEntries.slug, slug)))
