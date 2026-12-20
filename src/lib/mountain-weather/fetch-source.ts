@@ -106,6 +106,12 @@ class SourceCacheSkip<T> extends Error {
   }
 }
 
+/** Next.js Data Cache rejects `unstable_cache` payloads at or above 2MB. */
+function isNextDataCacheLimitError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /2\s*mb/i.test(msg) || /can not be cached/i.test(msg) || /cannot be cached/i.test(msg);
+}
+
 /** Cached parsed source; one entry per cache key (never stores raw gridpoint JSON). */
 export function cachedSourceRead<T>(options: {
   cacheKey: string[];
@@ -130,6 +136,9 @@ export function cachedSourceRead<T>(options: {
       return await rememberTtl(cacheKey.join('\0'), options.def.ttlSeconds * 1000, cached);
     } catch (err) {
       if (err instanceof SourceCacheSkip) return err.result;
+      if (isNextDataCacheLimitError(err)) {
+        return compute();
+      }
       throw err;
     }
   };

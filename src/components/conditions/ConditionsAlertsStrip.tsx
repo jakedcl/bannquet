@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { conditionsTabHref } from '@/lib/conditions/hub-paths';
-import { readNwsAlertsActiveNe } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
+import { readNwsAlertsActiveNeSummaries } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { alertLabel } from '@/lib/weather-glance';
 
 /** Quiet when clear; one compact row when NWS has active alerts in the Northeast. */
 export async function ConditionsAlertsStrip() {
-  const result = await readNwsAlertsActiveNe();
+  const result = await readNwsAlertsActiveNeSummaries();
   if (result.status !== 'ok' || !result.data) return null;
   const alerts = result.data.alerts;
   if (alerts.length === 0) {
