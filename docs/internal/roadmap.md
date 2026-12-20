@@ -1,6 +1,12 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-20 (catalog Neon egress: shard unstable_cache under 2 MB). Prior: 2026-12-19 (#318 on #313: 228-camera repo JSON syncs to `catalog_webcams`; merges #322 verified previews/LINK ONLY with availability + Stations List/Cards/Map). Prior: 2026-12-18 (#313 unified catalog DB, fingerprint `catalog:sync-webcams`). Prior: 2026-12-18 (Saltwater spot classification; unified peaks/map `style.load`). Prior: 2026-12-18 (webcam up/down; map sidebar embed; Now tab hides down cams). Prior: 2026-12-18 (Radar grouped by source). Prior: 2026-12-18 (catalog browse search debounced `?q=`). Prior: 2026-12-17 uniformity pass Step 3; unified `/map` sidebar.
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-20 (3-pillar nav: home hub at `/`, unified alerts, community tabs).
+
+## Done (2026-12-20, 3-pillar collapse PR)
+- **Header:** three pills — **Conditions** (`/`), **Map**, **Community**; mobile hamburger matches (no accordions).
+- **Home (`/`):** conditions hub (Stations default · Places · Webcams · Radar); compact alerts strip; `?tab=alerts` unified land/water list and map with NWS polygons; `/weather` and legacy paths redirect with query preservation.
+- **Community (`/community`):** Feed (filter pills) · Map (community layer on `/map`) · Members · Peak Finder; profile/upload/settings header when signed in.
+- **Map:** NWS alert layer remains on unified `/map` (`?layers=alerts`). Prior: 2026-12-19 (#318 on #313: 228-camera repo JSON syncs to `catalog_webcams`; merges #322 verified previews/LINK ONLY with availability + Stations List/Cards/Map). Prior: 2026-12-18 (#313 unified catalog DB, fingerprint `catalog:sync-webcams`). Prior: 2026-12-18 (Saltwater spot classification; unified peaks/map `style.load`). Prior: 2026-12-18 (webcam up/down; map sidebar embed; Now tab hides down cams). Prior: 2026-12-18 (Radar grouped by source). Prior: 2026-12-18 (catalog browse search debounced `?q=`). Prior: 2026-12-17 uniformity pass Step 3; unified `/map` sidebar.
 
 ## Decisions Jake has made (do not re-ask)
 - **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).

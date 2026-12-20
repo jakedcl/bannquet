@@ -1,11 +1,13 @@
 import type { StationWhere } from './station-kinds';
 
-/** Which list an Alerts page shows: land or water (each also shows alerts that are Both). */
-export type AlertsView = 'land' | 'water';
+/** Which list an Alerts page shows: all alerts, or land or water (each side also shows Both). */
+export type AlertsView = 'all' | 'land' | 'water';
 
 export function parseAlertsView(value: string | string[] | undefined): AlertsView {
   const first = Array.isArray(value) ? value[0] : value;
-  return first === 'water' ? 'water' : 'land';
+  if (first === 'water') return 'water';
+  if (first === 'land') return 'land';
+  return 'all';
 }
 
 const WATER = /marine|small craft|gale|^storm warning$|hurricane force wind|hazardous seas|coastal flood|rip current|beach hazards|lakeshore|special marine|freezing spray|low water|brisk wind|tsunami|storm surge/i;
@@ -23,6 +25,7 @@ export function alertWhere(event: string): StationWhere {
 }
 
 export function alertShownIn(where: StationWhere, view: AlertsView): boolean {
+  if (view === 'all') return true;
   if (where === 'Both') return true;
   return view === 'land' ? where === 'Land' : where === 'Water';
 }

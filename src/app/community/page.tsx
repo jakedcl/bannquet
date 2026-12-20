@@ -1,58 +1,106 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
-import { Avatar } from '@/components/hub/Avatar';
-import { Card } from '@/components/hub/Card';
+import { HubPage } from '@/components/hub/Page';
+import { Button } from '@/components/hub/Button';
+import { DirectoryAsyncFallback } from '@/components/hub/DirectoryAsync';
+import { CommunityHubSwitcher } from '@/components/community/CommunityHubSwitcher';
+import { CommunityFeedPanel } from '@/components/community/CommunityFeedPanel';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
-import { PageHero } from '@/components/hub/PageHero';
+import { Card } from '@/components/hub/Card';
 import { getViewer } from '@/app/sign-in/actions';
+import { parseCommunityFeedFilter, parseCommunityTab } from '@/lib/community/hub-query';
+import { communityTabHref } from '@/lib/community/hub-paths';
+import { settingsHref } from '@/lib/sections';
+import { listMembersCached } from '@/lib/public-reads';
+import { viewerCanContribute } from '@/lib/membership';
+import { Avatar } from '@/components/hub/Avatar';
 
 export const metadata = { title: 'Community' };
 
 export const dynamic = 'force-dynamic';
 
-/** The Community section menu. Like Weather, Maps and Fishing: rows with subtitles, no live panels and no database reads. */
-export default async function CommunityPage() {
-  const viewer = await getViewer();
+export default async function CommunityPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const tab = parseCommunityTab(params.tab);
+  if (tab === 'map') redirect(communityTabHref('map'));
+  if (tab === 'peak-finder') redirect(communityTabHref('peak-finder'));
 
-  // The avatar button opens the viewer's profile (settings, edit profile, log out).
-  const profileHref = viewer ? (viewer.handle ? `/user/${viewer.handle}` : '/account') : null;
+  const filter = parseCommunityFeedFilter(params.filter);
+  const viewer = await getViewer();
+  const canUpload = viewerCanContribute(viewer);
+
+  const headerActions = (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {viewer ? (
+        <>
+          <Link href={settingsHref(viewer)} className="flex items-center gap-2 no-underline" aria-label="Your profile">
+            <Avatar name={viewer.displayName ?? viewer.handle ?? '?'} src={viewer.avatarUrl ?? null} size={36} />
+            <span className="hidden text-xs font-bold sm:inline">Profile</span>
+          </Link>
+          {canUpload ? (
+            <Button href="/upload" kind="yellow">
+              + Upload
+            </Button>
+          ) : null}
+          <Link href="/account" className="flex min-h-11 min-w-11 items-center justify-center rounded-control" aria-label="Settings">
+            <span className="sr-only">Settings</span>
+            ⚙
+          </Link>
+        </>
+      ) : (
+        <Button href="/sign-in" kind="yellow">
+          Sign in
+        </Button>
+      )}
+    </div>
+  );
 
   return (
     <PageWrapper className="hub">
-      <PageHero
-        photo
+      <HubPage
         title="Community"
-        subtitle="Posts, members, photos, pins and routes from the crew."
-        trailing={
-          profileHref && viewer ? (
-            <Link href={profileHref} className="flex flex-col items-center gap-0.5 no-underline" aria-label="Your profile">
-              <Avatar name={viewer.displayName ?? viewer.handle ?? '?'} src={viewer.avatarUrl ?? null} size={40} />
-              <span className="eyebrow text-yellow">Profile</span>
-            </Link>
-          ) : null
-        }
-      />
-      <div className="mx-auto max-w-3xl space-y-4 px-4 pb-12 pt-4">
-        <Card padded={false}>
-          <ListGroup bare aria-label="Social">
-            <ListRow href="/posts" title="Posts" subtitle="Trip posts and write-ups from the crew" />
-            <ListRow href="/members" title="Members" subtitle="Everyone in the crew, with their profiles" />
-          </ListGroup>
-        </Card>
-        <Card padded={false}>
-          <ListGroup bare aria-label="On the map">
-            <ListRow
-              href="/map/community"
-              title="Community map"
-              subtitle="Routes, photos and pins on one map — use List on each index for the table or gallery"
-            />
-            <ListRow href="/photos" title="Photos" subtitle="The photo gallery, newest first" />
-            <ListRow href="/pins" title="Pins" subtitle="Trailheads, camps, views and other spots" />
-            <ListRow href="/routes" title="Routes" subtitle="Tracks members have shared" />
-            <ListRow href="/peak-finder" title="Peak Finder (beta)" subtitle="Pick a summit on terrain and see nearby peaks" />
-          </ListGroup>
-        </Card>
-      </div>
+        subtitle="Posts, photos, pins, routes, and members from the crew."
+        width="3xl"
+        trailing={headerActions}
+      >
+        <CommunityHubSwitcher value={tab} />
+
+        {tab === 'feed' ? (
+          <Suspense fallback={<DirectoryAsyncFallback label="Feed" />}>
+            <CommunityFeedPanel filter={filter} />
+          </Suspense>
+        ) : null}
+
+        {tab === 'members' ? (
+          <Suspense fallback={<DirectoryAsyncFallback label="Members" />}>
+            <MembersPanel />
+          </Suspense>
+        ) : null}
+      </HubPage>
     </PageWrapper>
+  );
+}
+
+async function MembersPanel() {
+  const members = await listMembersCached();
+  return (
+    <Card padded={false}>
+      <ListGroup bare>
+        {members.map((member) => (
+          <ListRow
+            key={member.id}
+            href={member.handle ? `/user/${member.handle}` : '/members'}
+            title={member.name}
+            subtitle={member.handle ? `@${member.handle}` : undefined}
+          />
+        ))}
+      </ListGroup>
+    </Card>
   );
 }

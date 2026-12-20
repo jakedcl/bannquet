@@ -127,7 +127,7 @@ test('an alert popup shows the event, severity as an Official reading, and when 
   assert.deepEqual(model.reading, { value: 'Severe', label: 'Severity', tag: 'Official' });
   assert.equal(model.details?.[1], 'Thu 5:00 AM to Fri 7:00 AM');
   assert.equal(model.source?.name, 'National Weather Service');
-  assert.equal(model.links[0].href, '/weather/alerts');
+  assert.equal(model.links[0].href, '/?tab=alerts');
 });
 
 test('an alert with no severity or times has no reading and no invented lines', () => {

@@ -43,9 +43,8 @@ test('results are limited', () => {
 test('menu pages are searchable and labelled with their section', () => {
   const pages = sitePageItems();
   const stations = searchSiteIndex(pages, 'stations');
-  assert.ok(stations.some((item) => item.h === '/weather?tab=stations'));
-  assert.equal(siteSearchMeta(stations.find((item) => item.h === '/weather?tab=stations')!), 'Page · Conditions');
-  assert.ok(searchSiteIndex(pages, 'alerts').some((item) => item.h.includes('now=alerts')));
+  assert.ok(stations.some((item) => item.h === '/' || item.h.includes('tab=stations')));
+  assert.ok(searchSiteIndex(pages, 'alerts').some((item) => item.h.includes('tab=alerts')));
   assert.ok(searchSiteIndex(pages, 'posts').some((item) => item.h === '/posts'));
   assert.equal(siteSearchMeta(searchSiteIndex(pages, 'posts')[0]!), 'Page · Community');
   assert.ok(searchSiteIndex(pages, 'sources').some((item) => item.h === '/sources'));

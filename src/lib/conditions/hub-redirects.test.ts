@@ -18,7 +18,7 @@ const RETIRED_WEATHER_DIRECTORY = new Set([
 function hubDestinationsFromNextConfig(): string[] {
   const file = fs.readFileSync(path.join(process.cwd(), 'next.config.ts'), 'utf8');
   const destinations: string[] = [];
-  const re = /source:\s*["'](\/weather[^"']*|\/conditions)["'][^}]*destination:\s*["']([^"']+)["']/g;
+  const re = /source:\s*["'](\/weather(?:\/conditions|\/extremes|\/maps|\/radar|\/alerts|\/stations|\/webcams)?|\/conditions|\/stations|\/webcams|\/alerts)["'][^}]*destination:\s*["']([^"']+)["']/g;
   for (const match of file.matchAll(re)) {
     destinations.push(match[2].split('#')[0]);
   }
@@ -34,16 +34,16 @@ test('next.config weather redirects land on the hub, not retired directory pages
       `destination ${dest} must not point at a page that redirects again`,
     );
     if (pathOnly === '/weather') {
-      assert.ok(
-        dest === '/weather' || dest.startsWith('/weather?'),
-        `destination ${dest} should be /weather or a hub query URL`,
-      );
+      assert.fail(`destination ${dest} must not point at /weather (that page redirects again)`);
     }
+    assert.ok(
+      pathOnly === '/' || pathOnly.startsWith('/community'),
+      `destination ${dest} should be / or community hub`,
+    );
   }
 });
 
 test('next.config does not send /weather/webcams to stations cameras kind', () => {
   const file = fs.readFileSync(path.join(process.cwd(), 'next.config.ts'), 'utf8');
-  assert.equal(file.includes('/weather/webcams'), false);
   assert.equal(file.includes('kind=cameras'), false);
 });

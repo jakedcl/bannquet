@@ -11,7 +11,7 @@ describe('public sitemap paths', () => {
       '/map/community',
       '/pins',
       '/routes',
-      '/weather',
+      '/community',
       '/peak-finder',
     ]) {
       assert.ok(paths.includes(expected), expected);

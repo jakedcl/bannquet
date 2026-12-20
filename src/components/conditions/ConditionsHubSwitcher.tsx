@@ -11,10 +11,10 @@ export function ConditionsHubSwitcher({ value }: { value: ConditionsTab }) {
       value={value}
       className="w-full min-w-0 max-w-full sm:w-auto"
       items={[
-        { id: 'now', label: 'Now', href: conditionsTabHref('now'), icon: 'forecast' },
-        { id: 'places', label: 'Places', href: conditionsTabHref('places'), icon: 'mountain' },
         { id: 'stations', label: 'Stations', href: conditionsTabHref('stations'), icon: 'station' },
+        { id: 'places', label: 'Places', href: conditionsTabHref('places'), icon: 'mountain' },
         { id: 'webcams', label: 'Webcams', href: conditionsTabHref('webcams'), icon: 'webcam' },
+        { id: 'radar', label: 'Radar', href: conditionsTabHref('radar'), icon: 'radar' },
       ]}
     />
   );

@@ -23,6 +23,9 @@ test('a side shows its own alerts and the Both ones', () => {
   assert.equal(alertShownIn('Water', 'water'), true);
   assert.equal(alertShownIn('Land', 'land'), true);
   assert.equal(parseAlertsView('water'), 'water');
-  assert.equal(parseAlertsView('all'), 'land');
-  assert.equal(parseAlertsView(undefined), 'land');
+  assert.equal(alertShownIn('Land', 'all'), true);
+  assert.equal(alertShownIn('Water', 'all'), true);
+  assert.equal(parseAlertsView('land'), 'land');
+  assert.equal(parseAlertsView('all'), 'all');
+  assert.equal(parseAlertsView(undefined), 'all');
 });

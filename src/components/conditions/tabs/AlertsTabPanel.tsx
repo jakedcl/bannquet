@@ -4,15 +4,13 @@ import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import { tagClass, type TagKind } from '@/components/hub/Button';
 import { readNwsAlertsActiveNe, NWS_ALERTS_ACTIVE_NE_DEF } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
-import type { NwsAlertSummary } from '@/lib/mountain-weather/map-types';
+import type { NwsAlertSummary, NwsAlertsBundle } from '@/lib/mountain-weather/map-types';
 import { Switcher } from '@/components/hub/Switcher';
-import { ListGroup, ListRow } from '@/components/hub/ListRow';
-import { AvalancheSection } from '@/components/mountain-weather/AvalancheSection';
-import { readAvalancheHub } from '@/lib/mountain-weather/read-place-avalanche';
+import { AlertsDirectoryMap } from '@/components/conditions/AlertsDirectoryMap';
 import { alertShownIn, alertWhere, parseAlertsView, type AlertsView } from '@/lib/mountain-weather/alert-where';
-import { RegionalBulletinsSection } from '@/components/weather/RegionalBulletins';
-import { ViewOnMapLink } from '@/components/map/ViewOnMapLink';
-import { alertsViewHref, nowSubTabHref } from '@/lib/conditions/hub-paths';
+import { alertsViewHref, conditionsTabHref } from '@/lib/conditions/hub-paths';
+import Link from 'next/link';
+import { MAP_HUB_HREF } from '@/lib/maps/map-types';
 
 const ORDER = ['Warning', 'Watch', 'Advisory', 'Statement'] as const;
 type Level = (typeof ORDER)[number];
@@ -35,43 +33,80 @@ function when(alert: NwsAlertSummary): string | null {
   return `until ${date.toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' })} ET`;
 }
 
-export function AlertsTabPanel({ where }: { where?: string | string[] }) {
+function parseAlertsDisplay(raw?: string | string[]): 'list' | 'map' {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value === 'map' ? 'map' : 'list';
+}
+
+function alertsLayoutHref(view: AlertsView, display: 'list' | 'map'): string {
+  const extra: Record<string, string> = {};
+  if (view !== 'all') extra.where = view;
+  if (display === 'map') extra.display = 'map';
+  return conditionsTabHref('alerts', extra);
+}
+
+export function AlertsTabPanel({
+  where,
+  display: displayRaw,
+}: {
+  where?: string | string[];
+  display?: string | string[];
+}) {
   const view = parseAlertsView(where);
+  const display = parseAlertsDisplay(displayRaw);
   return (
-  <>
-    <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
-      <ViewOnMapLink mapId="weather" />
-    </div>
-    <Switcher
-      label="Which alerts"
-      value={view}
-      items={[
-        { id: 'land', label: 'Land', href: alertsViewHref('land'), icon: 'mountain' },
-        { id: 'water', label: 'Water', href: alertsViewHref('water'), icon: 'water' },
-      ]}
-      className="mb-4"
-    />
-    <Suspense fallback={<DirectoryAsyncFallback label="Alerts" />}>
-      <ActiveAlerts view={view} />
-    </Suspense>
-    {view !== 'water' ? (
-      <Suspense fallback={<DirectoryAsyncFallback label="Avalanche" />}>
-        <AvalancheAlerts />
+    <>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <Switcher
+          label="Land or water"
+          value={view}
+          items={[
+            { id: 'all', label: 'All', href: alertsLayoutHref('all', display), icon: 'grid' },
+            { id: 'land', label: 'Land', href: alertsViewHref('land'), icon: 'mountain' },
+            { id: 'water', label: 'Water', href: alertsViewHref('water'), icon: 'water' },
+          ]}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Switcher
+            label="Alerts view"
+            value={display}
+            items={[
+              { id: 'list', label: 'List', href: alertsLayoutHref(view, 'list'), icon: 'list' },
+              { id: 'map', label: 'Map', href: alertsLayoutHref(view, 'map'), icon: 'map' },
+            ]}
+          />
+          <Link href={`${MAP_HUB_HREF}?layers=alerts`} className="text-sm font-bold underline">
+            Overlay on site map
+          </Link>
+        </div>
+      </div>
+      <Suspense fallback={<DirectoryAsyncFallback label="Alerts" />}>
+        <ActiveAlerts view={view} display={display} />
       </Suspense>
-    ) : null}
-    {view !== 'water' ? <RegionalBulletinsSection /> : null}
-  </>
+    </>
   );
 }
 
-async function ActiveAlerts({ view }: { view: AlertsView }) {
+async function ActiveAlerts({ view, display }: { view: AlertsView; display: 'list' | 'map' }) {
   const result = await readNwsAlertsActiveNe();
   if (result.status === 'error' || !result.data) {
     return <Notice>The alerts did not load. They come from the National Weather Service; try again in a minute.</Notice>;
   }
-  const alerts = result.data.alerts.filter((alert) => alertShownIn(alertWhere(alert.event), view));
+  const bundle = filterBundle(result.data, view);
+  const alerts = bundle.alerts;
   if (alerts.length === 0) {
-    return <Notice>No active weather alerts on the {view} side right now.</Notice>;
+    const side = view === 'all' ? 'Northeast' : view;
+    return <Notice>No active weather alerts for {side} right now.</Notice>;
+  }
+  if (display === 'map') {
+    return (
+      <div className="space-y-3">
+        <AlertsDirectoryMap alertMap={bundle} className="h-[min(70vh,520px)] w-full rounded-panel" />
+        <p className="text-xs text-ink-2">
+          Shaded areas use NWS alert geometry when available. Source: {NWS_ALERTS_ACTIVE_NE_DEF.org}.
+        </p>
+      </div>
+    );
   }
   return (
     <div className="space-y-5">
@@ -103,55 +138,15 @@ async function ActiveAlerts({ view }: { view: AlertsView }) {
   );
 }
 
-async function AvalancheAlerts() {
-  let hub: Awaited<ReturnType<typeof readAvalancheHub>> | null = null;
-  try {
-    hub = await readAvalancheHub();
-  } catch {
-    hub = null;
-  }
-  return (
-    <section className="mt-5 space-y-3">
-      {hub ? (
-        <AvalancheSection data={{ binding: { centers: ['MWAC', 'NYSAC'], bindReason: '' }, centers: [hub.mwac, hub.nysac], avg: null }} showAvg={false} />
-      ) : (
-        <Notice>The avalanche forecasts did not load. Try again in a minute.</Notice>
-      )}
-      <Card padded={false}>
-        <ListGroup bare>
-          <ListRow href={nowSubTabHref('snow')} title="Snow and avalanche" subtitle="Avalanche center forecasts and NWS avalanche weather guidance" />
-        </ListGroup>
-      </Card>
-    </section>
-  );
-}
-
-/** Compact alert count for the Now overview. */
-export async function ActiveAlertsSummary() {
-  const result = await readNwsAlertsActiveNe();
-  if (result.status === 'error' || !result.data) {
-    return <Notice tone="warn">Active alerts did not load.</Notice>;
-  }
-  const land = result.data.alerts.filter((a) => alertShownIn(alertWhere(a.event), 'land'));
-  const warnings = land.filter((a) => levelOf(a.event) === 'Warning').length;
-  const total = land.length;
-  return (
-    <Card title="Active alerts">
-      <p className="text-sm">
-        {total === 0 ? (
-          'No active land alerts in the Northeast right now.'
-        ) : (
-          <>
-            <strong>{total}</strong> active land alert{total === 1 ? '' : 's'}
-            {warnings > 0 ? ` · ${warnings} warning${warnings === 1 ? '' : 's'}` : ''}.
-          </>
-        )}
-      </p>
-      <p className="mt-2">
-        <a href={nowSubTabHref('alerts')} className="text-sm font-bold underline">
-          Open alerts
-        </a>
-      </p>
-    </Card>
-  );
+function filterBundle(data: NwsAlertsBundle, view: AlertsView): NwsAlertsBundle {
+  const alerts = data.alerts.filter((alert) => alertShownIn(alertWhere(alert.event), view));
+  const ids = new Set(alerts.map((a) => a.id));
+  return {
+    ...data,
+    alerts,
+    mapGeoJson: {
+      type: 'FeatureCollection',
+      features: data.mapGeoJson.features.filter((f) => ids.has(String(f.properties?.id ?? ''))),
+    },
+  };
 }

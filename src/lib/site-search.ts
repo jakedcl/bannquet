@@ -1,4 +1,4 @@
-import { nowSubTabHref } from '@/lib/conditions/hub-paths';
+import { conditionsTabHref } from '@/lib/conditions/hub-paths';
 import { COMMUNITY_LINKS, MENU_SECTIONS, SOURCES_LINK, WEATHER_SECTION_LABEL } from '@/lib/sections';
 
 /**
@@ -77,16 +77,19 @@ export type SiteSearchPageRow = {
   section: string | null;
 };
 
-const NOW_HUB_EXTRAS: SiteSearchPageRow[] = [
-  { label: 'Alerts', href: nowSubTabHref('alerts'), section: WEATHER_SECTION_LABEL },
-  { label: 'Radar', href: nowSubTabHref('radar'), section: WEATHER_SECTION_LABEL },
-  { label: 'Snow', href: nowSubTabHref('snow'), section: WEATHER_SECTION_LABEL },
+const CONDITIONS_HUB_EXTRAS: SiteSearchPageRow[] = [
+  { label: 'Stations', href: '/?tab=stations', section: WEATHER_SECTION_LABEL },
+  { label: 'Places', href: conditionsTabHref('places'), section: WEATHER_SECTION_LABEL },
+  { label: 'Webcams', href: conditionsTabHref('webcams'), section: WEATHER_SECTION_LABEL },
+  { label: 'Alerts', href: conditionsTabHref('alerts'), section: WEATHER_SECTION_LABEL },
+  { label: 'Radar', href: conditionsTabHref('radar'), section: WEATHER_SECTION_LABEL },
+  { label: 'Snow', href: '/weather/snow', section: WEATHER_SECTION_LABEL },
 ];
 
 function siteSearchSectionForMenuRow(href: string, label: string): string | null {
   if (href === '/map' || label === 'Map') return 'Map';
   if (href === '/community' || label === 'Community') return 'Community';
-  if (href.startsWith('/weather')) return WEATHER_SECTION_LABEL;
+  if (href === '/' || href.startsWith('/?') || href.startsWith('/weather')) return WEATHER_SECTION_LABEL;
   return null;
 }
 
@@ -100,7 +103,7 @@ export function siteSearchNavPages(): SiteSearchPageRow[] {
   for (const link of COMMUNITY_LINKS) {
     rows.push({ label: link.label, href: link.href, section: 'Community' });
   }
-  rows.push(...NOW_HUB_EXTRAS);
+  rows.push(...CONDITIONS_HUB_EXTRAS);
   return rows;
 }
 
@@ -109,8 +112,9 @@ export function sitePageItems(): SiteSearchItem[] {
   const seen = new Set<string>();
   const items: SiteSearchItem[] = [];
   const add = (item: SiteSearchItem) => {
-    if (seen.has(item.h)) return;
-    seen.add(item.h);
+    const key = `${item.h}\0${item.t}`;
+    if (seen.has(key)) return;
+    seen.add(key);
     items.push(item);
   };
   for (const row of siteSearchNavPages()) {
