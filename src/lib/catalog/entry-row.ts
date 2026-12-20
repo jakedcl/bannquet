@@ -1,14 +1,24 @@
 import type { catalogEntries, catalogPlaces } from '@/db/schema';
-import type { CatalogItem, CatalogWhere } from '@/lib/catalog/types';
+import type { CatalogItem, CatalogKind, CatalogWhere } from '@/lib/catalog/types';
 
 type EntryRow = typeof catalogEntries.$inferSelect;
 type PlaceRow = typeof catalogPlaces.$inferSelect;
 
-export function catalogRowToItem(entry: EntryRow, place: PlaceRow | null): CatalogItem {
+export type CatalogEntrySlice = Pick<
+  EntryRow,
+  'id' | 'slug' | 'kind' | 'name' | 'href' | 'mapHref' | 'sourceId' | 'tags' | 'meta' | 'searchText'
+>;
+
+export type CatalogPlaceSlice = Pick<
+  PlaceRow,
+  'name' | 'lat' | 'lng' | 'elevationFt' | 'state' | 'region' | 'terrain'
+>;
+
+export function catalogRowToItem(entry: CatalogEntrySlice, place: CatalogPlaceSlice | null): CatalogItem {
   return {
     id: entry.id,
     slug: entry.slug,
-    kind: entry.kind as CatalogItem['kind'],
+    kind: entry.kind as CatalogKind,
     name: entry.name,
     region: place?.region ?? entry.meta?.region?.toString() ?? null,
     state: place?.state ?? null,

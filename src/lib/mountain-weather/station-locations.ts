@@ -1,7 +1,8 @@
-import { cache } from 'react';
 import { eq, isNotNull } from 'drizzle-orm';
+import { cache } from 'react';
 import { getCatalogBlob } from '@/lib/catalog/blobs';
 import { CATALOG_BLOB_KEYS } from '@/lib/catalog/blob-keys';
+import { wrapCatalogRequestCache } from '@/lib/catalog/wrap-request-cache';
 import { catalogStationLocations } from '@/db/schema';
 import { getDb } from '@/db';
 
@@ -13,10 +14,17 @@ type StationsBlob = {
   stations: Record<string, StationLocation>;
 };
 
-const loadLocationMap = cache(async (): Promise<Map<string, StationLocation>> => {
+async function readStationLocationMap(): Promise<Map<string, StationLocation>> {
   try {
     const rows = await getDb()
-      .select()
+      .select({
+        id: catalogStationLocations.id,
+        lat: catalogStationLocations.lat,
+        lng: catalogStationLocations.lng,
+        elevationFt: catalogStationLocations.elevationFt,
+        basis: catalogStationLocations.basis,
+        approximate: catalogStationLocations.approximate,
+      })
       .from(catalogStationLocations)
       .where(isNotNull(catalogStationLocations.lat));
     if (rows.length > 0) {
@@ -38,11 +46,25 @@ const loadLocationMap = cache(async (): Promise<Map<string, StationLocation>> =>
   }
   const blob = await getCatalogBlob<StationsBlob>(CATALOG_BLOB_KEYS.stationLocations);
   return new Map(Object.entries(blob.stations));
-});
+}
+
+const loadLocationMapCrossRequest = wrapCatalogRequestCache(
+  'catalog-station-locations-v1',
+  readStationLocationMap,
+  { revalidate: 3600, tags: ['catalog'] },
+);
+
+/** Per-request dedupe on top of cross-request cache. */
+const loadLocationMapRequest = cache(loadLocationMapCrossRequest);
+
+/** Full station location map (~53 KB), cached across requests. */
+export async function loadStationLocationMap(): Promise<Map<string, StationLocation>> {
+  return loadLocationMapRequest();
+}
 
 /** The station's location, or null when nobody publishes one (see {@link stationWithoutLocationReason}). */
 export async function stationLocation(id: string): Promise<StationLocation | null> {
-  const map = await loadLocationMap();
+  const map = await loadLocationMapRequest();
   return map.get(id) ?? null;
 }
 
@@ -64,6 +86,6 @@ export async function stationWithoutLocationReason(id: string): Promise<string |
 
 /** Ids of stations that have a location. */
 export async function locatedStationIds(): Promise<string[]> {
-  const map = await loadLocationMap();
+  const map = await loadLocationMapRequest();
   return [...map.keys()];
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { loadCatalogItems } from '@/lib/catalog/load';
-import { nearestCatalogStationFromItems, type NearestStationKind } from '@/lib/catalog/nearest-station';
+import { nearestCatalogStationFromDb } from '@/lib/catalog/load-nearest-points';
+import { nearestWeatherStationFromDirectory } from '@/lib/catalog/nearest-weather-directory';
+import type { NearestStationKind } from '@/lib/catalog/nearest-station';
 
 const KINDS: NearestStationKind[] = ['weather', 'river_gauge', 'tide'];
 
@@ -13,8 +14,10 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'kind, lat, and lng are required' }, { status: 400 });
   }
   try {
-    const items = await loadCatalogItems();
-    const match = nearestCatalogStationFromItems(items, kind, lat, lng);
+    const match =
+      kind === 'weather'
+        ? await nearestWeatherStationFromDirectory(lat, lng)
+        : await nearestCatalogStationFromDb(kind, lat, lng);
     return NextResponse.json({ match });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Catalog unavailable';
