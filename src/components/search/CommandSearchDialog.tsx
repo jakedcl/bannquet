@@ -99,22 +99,23 @@ function CommandSearchPanel({ onClose }: { onClose: () => void }) {
 
   const close = onClose;
 
-  const navigate = (href: string) => {
-    if (trimmed) pushRecentSearch(trimmed);
+  const navigate = (href: string, recentLabel?: string) => {
+    const label = recentLabel?.trim() || trimmed;
+    if (label) pushRecentSearch(label);
     router.push(href);
     close();
   };
 
-  const openCard = (card: SearchIndexCard) => navigate(card.href);
+  const openCard = (card: SearchIndexCard) => navigate(card.href, card.title);
   const mapCard = (card: SearchIndexCard) => {
     const href = searchIndexNavigateMapHref(card);
-    if (href) navigate(href);
+    if (href) navigate(href, card.title);
   };
 
-  const openQuick = (item: CommandSearchItem) => navigate(commandSearchOpenHref(item));
+  const openQuick = (item: CommandSearchItem) => navigate(commandSearchOpenHref(item), item.title);
   const mapQuick = (item: CommandSearchItem) => {
     const href = commandSearchMapHref(item);
-    if (href) navigate(href);
+    if (href) navigate(href, item.title);
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {

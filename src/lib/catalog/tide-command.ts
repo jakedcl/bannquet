@@ -3,6 +3,11 @@ import { flagshipBySlug, stationFromParam } from '@/lib/fishing/saltwater-place'
 import type { CatalogItem } from '@/lib/catalog/types';
 import type { CommandSearchItem } from '@/lib/command-search';
 import { catalogItemToCommand } from '@/lib/catalog/to-command';
+import {
+  buildMountainCatalogIndexes,
+  catalogItemToMountainCommand,
+  catalogPeakShouldSkipForSearch,
+} from '@/lib/catalog/paired-peak-command';
 
 const COOPS_BY_ID = new Map(COOPS_NE_TIDE_CATALOG.map((station) => [station.id, station]));
 
@@ -49,6 +54,7 @@ function preferTide(next: TidePick, current: TidePick): boolean {
 
 /** One Cmd+K row per NOAA tide station; subtitle distinguishes prediction vs live. */
 export function catalogToCommandItemsDeduped(items: readonly CatalogItem[]): CommandSearchItem[] {
+  const { mountainsByPlaceId, mountainHrefSet } = buildMountainCatalogIndexes(items);
   const tides = new Map<string, TidePick>();
   const out: CommandSearchItem[] = [];
   const seen = new Set<string>();
@@ -76,7 +82,12 @@ export function catalogToCommandItemsDeduped(items: readonly CatalogItem[]): Com
       continue;
     }
 
-    const row = catalogItemToCommand(item);
+    if (catalogPeakShouldSkipForSearch(item, mountainsByPlaceId, mountainHrefSet)) continue;
+
+    const row =
+      item.kind === 'mountain'
+        ? catalogItemToMountainCommand(item)
+        : catalogItemToCommand(item);
     if (!row) continue;
     const key = `${row.category}:${row.href}`;
     if (seen.has(key)) continue;

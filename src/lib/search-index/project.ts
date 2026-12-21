@@ -78,6 +78,7 @@ function badgeForItem(item: CommandSearchItem, type: IndexItemType): string | un
 function keywordsForItem(item: CommandSearchItem): string[] {
   const parts = [item.id, item.href, item.category];
   if (item.subtitle) parts.push(item.subtitle);
+  if (item.searchExtras?.length) parts.push(...item.searchExtras);
   if (item.severity) parts.push(item.severity);
   const slug = item.href.match(/\/([^/?#]+)\/?$/)?.[1];
   if (slug) parts.push(slug);
@@ -114,14 +115,27 @@ export function commandItemToSearchIndexCard(item: CommandSearchItem): SearchInd
   };
 }
 
+function canonicalPlaceDedupeKey(card: SearchIndexCard): string | null {
+  if (card.type !== 'place') return null;
+  const title = normalizeSearchText(card.title);
+  if (!title) return null;
+  return `${title}:${card.href}`;
+}
+
 export function commandItemsToSearchIndexCards(items: readonly CommandSearchItem[]): SearchIndexCard[] {
   const out: SearchIndexCard[] = [];
   const seen = new Set<string>();
+  const seenPlaceTitleHref = new Set<string>();
   for (const item of items) {
     const card = commandItemToSearchIndexCard(item);
     if (!card) continue;
     const key = `${card.type}:${card.href}`;
     if (seen.has(key)) continue;
+    const placeKey = canonicalPlaceDedupeKey(card);
+    if (placeKey) {
+      if (seenPlaceTitleHref.has(placeKey)) continue;
+      seenPlaceTitleHref.add(placeKey);
+    }
     seen.add(key);
     out.push(card);
   }
