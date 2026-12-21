@@ -40,6 +40,7 @@ const nextConfig: NextConfig = {
       { source: "/weather/extremes", destination: "/", permanent: true },
       { source: "/weather/maps", destination: "/?tab=radar", permanent: true },
       { source: "/weather/radar", destination: "/?tab=radar", permanent: true },
+      { source: "/weather/snow", destination: "/?tab=snow", permanent: true },
       { source: "/weather/alerts", destination: "/?tab=alerts", permanent: true },
       { source: "/weather/stations", destination: "/", permanent: true },
       { source: "/weather/webcams", destination: "/?tab=webcams", permanent: true },

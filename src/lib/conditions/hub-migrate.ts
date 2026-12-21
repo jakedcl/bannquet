@@ -16,7 +16,7 @@ export function migrateConditionsHubSearch(
   const now = first('now');
   if (now === 'alerts') tab = 'alerts';
   else if (now === 'radar') tab = 'radar';
-  else if (now === 'snow') tab = 'stations';
+  else if (now === 'snow') tab = 'snow';
   else if (tab === 'now') tab = undefined;
 
   if (tab && tab !== 'stations') params.set('tab', tab);

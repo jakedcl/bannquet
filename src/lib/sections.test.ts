@@ -72,7 +72,7 @@ test('header and footer link lists reach the main hubs', () => {
 });
 
 test('Conditions dropdown export lists hub tabs', () => {
-  assert.equal(CONDITIONS_DROPDOWN_LINKS.length, 4);
+  assert.equal(CONDITIONS_DROPDOWN_LINKS.length, 5);
   assert.deepEqual(headerDropdownLinks('/'), []);
 });
 
@@ -128,7 +128,7 @@ test('Peak Finder is under Community hub and breadcrumbs', () => {
 test('weather sub-pages back up to home hub', () => {
   assert.equal(pageTrail('/weather/snow', '', nobody).parentHref, '/');
   const point = pageTrail('/weather/snow/avalanche/mwac', '', nobody, 'Mount Washington');
-  assert.equal(point.parentHref, '/weather/snow');
+  assert.equal(point.parentHref, conditionsTabHref('snow'));
   assert.deepEqual(point.crumbs?.map((crumb) => crumb.label), ['Conditions', SNOW_AVALANCHE_LABEL, 'Mount Washington']);
 });
 

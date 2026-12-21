@@ -15,6 +15,7 @@ export function ConditionsHubSwitcher({ value }: { value: ConditionsTab }) {
         { id: 'places', label: 'Places', href: conditionsTabHref('places'), icon: 'mountain' },
         { id: 'webcams', label: 'Webcams', href: conditionsTabHref('webcams'), icon: 'webcam' },
         { id: 'radar', label: 'Radar', href: conditionsTabHref('radar'), icon: 'radar' },
+        { id: 'snow', label: 'Snow', href: conditionsTabHref('snow'), icon: 'snow' },
       ]}
     />
   );
