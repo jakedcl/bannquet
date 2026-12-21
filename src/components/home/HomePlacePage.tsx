@@ -8,12 +8,7 @@ import { HomePlaceSelector, type HomePlaceSelectorRow } from '@/components/home/
 import { buildUnifiedPlaceDirectoryFromFiles } from '@/lib/places-directory';
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
 import { DEFAULT_HOME_PLACE_SLUG, homePlaceHref } from '@/lib/conditions/home-place-paths';
-import {
-  parseHomePlaceTab,
-  persistHomePlaceCookie,
-  readHomePlaceCookie,
-  readHomePlaceParam,
-} from '@/lib/conditions/home-place';
+import { parseHomePlaceTab, readHomePlaceCookie, readHomePlaceParam } from '@/lib/conditions/home-place';
 import {
   mountainPageCanonicalId,
   resolveMountainPageCatalog,
@@ -39,10 +34,6 @@ export async function HomePlacePage({
   const canonicalId = mountainPageCanonicalId(catalog);
   if (canonicalPlaceId(slug) !== canonicalId) {
     redirect(homePlaceHref(canonicalId, parseHomePlaceTab(params.tab)));
-  }
-
-  if (fromQuery) {
-    await persistHomePlaceCookie(canonicalId);
   }
 
   const tab = parseHomePlaceTab(params.tab);

@@ -1,4 +1,5 @@
 export const HOME_PLACE_COOKIE = 'bannquet_home_place';
+export const HOME_PLACE_COOKIE_MAX_AGE_SEC = 60 * 60 * 24 * 400;
 export const DEFAULT_HOME_PLACE_SLUG = 'mount-washington';
 
 export type HomePlaceTab = 'forecast' | 'now' | 'radar' | 'more';

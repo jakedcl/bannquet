@@ -1,9 +1,15 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { conditionsTabHref } from '@/lib/conditions/hub-paths';
-import { homePlaceHref } from '@/lib/conditions/home-place-paths';
+import {
+  HOME_PLACE_COOKIE,
+  HOME_PLACE_COOKIE_MAX_AGE_SEC,
+  homePlaceHref,
+} from '@/lib/conditions/home-place-paths';
+import { canonicalPlaceId } from '@/lib/mountain-weather/slugs';
 import { normalizeSearchText } from '@/lib/site-search';
 import type { PlaceKind } from '@/lib/places-directory';
 import { Icon } from '@/components/icons/Icon';
@@ -97,6 +103,11 @@ function rowStorageId(row: HomePlaceSelectorRow): string {
   return row.mountainSlug ?? row.id;
 }
 
+function writeHomePlaceCookie(slug: string) {
+  const value = encodeURIComponent(slug);
+  document.cookie = `${HOME_PLACE_COOKIE}=${value}; path=/; max-age=${HOME_PLACE_COOKIE_MAX_AGE_SEC}; samesite=lax`;
+}
+
 /** Compact location bar with searchable curated places, pins, and recents. */
 export function HomePlaceSelector({
   current,
@@ -105,6 +116,7 @@ export function HomePlaceSelector({
   current: HomePlaceSelectorCurrent;
   places: HomePlaceSelectorRow[];
 }) {
+  const searchParams = useSearchParams();
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -114,6 +126,13 @@ export function HomePlaceSelector({
   const recent = useStorageList(recentStore);
 
   const byId = useMemo(() => new Map(places.map((row) => [rowStorageId(row), row])), [places]);
+
+  const placeFromUrl = searchParams.get('place');
+  useEffect(() => {
+    if (!placeFromUrl) return;
+    const slug = canonicalPlaceId(placeFromUrl);
+    if (slug === current.slug) writeHomePlaceCookie(slug);
+  }, [placeFromUrl, current.slug]);
 
   useEffect(() => {
     if (!open) return;
@@ -162,6 +181,7 @@ export function HomePlaceSelector({
     const id = rowStorageId(row);
     const nextRecent = [id, ...recent.filter((item) => item !== id)].slice(0, MAX_RECENT);
     recentStore.set(nextRecent);
+    if (row.mountainSlug) writeHomePlaceCookie(row.mountainSlug);
     setOpen(false);
     setQuery('');
   };

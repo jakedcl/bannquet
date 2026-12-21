@@ -29,7 +29,17 @@ test('directory request without place context', () => {
   assert.equal(isConditionsDirectoryRequest({ tab: 'radar' }, null), true);
 });
 
+test('place param keeps radar on the place page, not the directory hub', () => {
+  assert.equal(
+    isConditionsDirectoryRequest({ place: 'mount-washington', tab: 'radar' }, null),
+    false,
+  );
+  assert.equal(isConditionsDirectoryRequest({ place: 'mount-washington' }, null), false);
+  assert.equal(isConditionsDirectoryRequest({ place: 'mount-washington', tab: 'now' }, null), false);
+});
+
 test('homePlaceHref keeps place param for tab switches', () => {
   assert.equal(homePlaceHref('mount-washington'), '/?place=mount-washington');
   assert.equal(homePlaceHref('mount-washington', 'now'), '/?place=mount-washington&tab=now');
+  assert.equal(homePlaceHref('mount-washington', 'radar'), '/?place=mount-washington&tab=radar');
 });

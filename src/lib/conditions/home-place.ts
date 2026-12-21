@@ -1,10 +1,6 @@
 import { cookies } from 'next/headers';
 import { canonicalPlaceId } from '@/lib/mountain-weather/slugs';
-import {
-  DEFAULT_HOME_PLACE_SLUG,
-  HOME_PLACE_COOKIE,
-  type HomePlaceTab,
-} from '@/lib/conditions/home-place-paths';
+import { HOME_PLACE_COOKIE } from '@/lib/conditions/home-place-paths';
 
 export { DEFAULT_HOME_PLACE_SLUG, HOME_PLACE_COOKIE } from '@/lib/conditions/home-place-paths';
 export type { HomePlaceTab } from '@/lib/conditions/home-place-paths';
@@ -37,30 +33,26 @@ export async function readHomePlaceCookie(): Promise<string | null> {
   return canonicalPlaceId(raw.trim());
 }
 
-export async function persistHomePlaceCookie(slug: string): Promise<void> {
-  const jar = await cookies();
-  jar.set(HOME_PLACE_COOKIE, slug, {
-    path: '/',
-    maxAge: 60 * 60 * 24 * 400,
-    sameSite: 'lax',
-    httpOnly: false,
-  });
-}
-
 /** True when `/` should render the conditions directory hub instead of a live place. */
 export function isConditionsDirectoryRequest(
   params: Record<string, string | string[] | undefined>,
   cookieSlug: string | null,
 ): boolean {
   const rawTab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
-  if (isConditionsDirectoryTab(rawTab)) return true;
+  const placeParam = readHomePlaceParam(params.place);
+
+  if (placeParam) {
+    if (!rawTab || PLACE_TABS.has(rawTab)) return false;
+    if (isConditionsDirectoryTab(rawTab)) return true;
+    return false;
+  }
 
   const legacyNow = Array.isArray(params.now) ? params.now[0] : params.now;
   if (legacyNow === 'alerts' || legacyNow === 'radar' || legacyNow === 'snow') return true;
 
-  const placeParam = readHomePlaceParam(params.place);
-  const hasPlaceContext = Boolean(placeParam || cookieSlug);
+  if (isConditionsDirectoryTab(rawTab)) return true;
 
+  const hasPlaceContext = Boolean(cookieSlug);
   if (rawTab === 'now' && !hasPlaceContext) return true;
   return false;
 }
