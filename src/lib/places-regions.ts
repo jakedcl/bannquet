@@ -62,11 +62,6 @@ const FRESHWATER_GEO_REGIONS: Record<string, { id: string; title: string }> = {
   Greens: { id: 'greens', title: 'Greens' },
   Whites: { id: 'whites', title: 'Whites' },
   Maine: { id: 'interior-maine', title: 'Interior Maine' },
-  'Rhode Island': { id: 'rhode-island', title: 'Rhode Island' },
-  Massachusetts: { id: 'massachusetts', title: 'Massachusetts' },
-  Connecticut: { id: 'connecticut', title: 'Connecticut' },
-  'New Jersey': { id: 'new-jersey', title: 'New Jersey' },
-  Pennsylvania: { id: 'pennsylvania', title: 'Pennsylvania' },
 };
 
 /** Freshwater gauges: geographic regions only — never a state name as region. */
