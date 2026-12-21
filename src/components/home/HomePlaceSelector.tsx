@@ -128,6 +128,13 @@ export function HomePlaceSelector({
   const byId = useMemo(() => new Map(places.map((row) => [rowStorageId(row), row])), [places]);
 
   const placeFromUrl = searchParams.get('place');
+  const searchKey = searchParams.toString();
+
+  useEffect(() => {
+    setOpen(false);
+    setQuery('');
+  }, [current.slug, searchKey]);
+
   useEffect(() => {
     if (!placeFromUrl) return;
     const slug = canonicalPlaceId(placeFromUrl);
@@ -177,13 +184,17 @@ export function HomePlaceSelector({
     pinStore.set(next);
   };
 
+  const closeList = () => {
+    setOpen(false);
+    setQuery('');
+  };
+
   const onPick = (row: HomePlaceSelectorRow) => {
+    closeList();
     const id = rowStorageId(row);
     const nextRecent = [id, ...recent.filter((item) => item !== id)].slice(0, MAX_RECENT);
     recentStore.set(nextRecent);
     if (row.mountainSlug) writeHomePlaceCookie(row.mountainSlug);
-    setOpen(false);
-    setQuery('');
   };
 
   return (
@@ -283,12 +294,12 @@ export function HomePlaceSelector({
           </ul>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-cream/60 px-3 py-2">
-            <Link href="/map" onClick={() => setOpen(false)} className="text-sm font-bold text-brand underline underline-offset-2">
+            <Link href="/map" onClick={closeList} className="text-sm font-bold text-brand underline underline-offset-2">
               Explore on map
             </Link>
             <Link
               href={conditionsTabHref('places')}
-              onClick={() => setOpen(false)}
+              onClick={closeList}
               className={`${buttonClass('green', 'sm')} !min-h-9`}
             >
               Browse all places
@@ -326,7 +337,7 @@ function PlaceRow({
     <li>
       <Link
         href={rowPickHref(row)}
-        onClick={() => onPick(row)}
+        onPointerDown={() => onPick(row)}
         className={`ui-row-press flex min-h-11 items-center gap-2 rounded-control px-2 py-1.5 no-underline ${current ? 'bg-yellow-soft' : ''}`}
       >
         <span className="min-w-0 flex-1">
