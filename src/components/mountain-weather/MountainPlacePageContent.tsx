@@ -173,8 +173,20 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
             <h2 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Live stations &amp; webcams</h2>
           </header>
           <div className="px-0 py-0 sm:px-0">
-            <Stream label="Live readings" data={live}>
-              {(liveData) => (liveData ? <LiveStationsSection data={liveData} place={place} /> : null)}
+            <Stream
+              label="Live readings"
+              data={showSnow ? Promise.all([live, snow]) : Promise.all([live, Promise.resolve(null)])}
+            >
+              {([liveData, snowData]) =>
+                liveData ? (
+                  <LiveStationsSection
+                    data={liveData}
+                    place={place}
+                    snowGroundRows={snowData?.onTheGround}
+                    nohrscTableUrl={snowData?.nohrscTableUrl}
+                  />
+                ) : null
+              }
             </Stream>
           </div>
         </section>
@@ -189,6 +201,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
                   avalanche={avalancheData}
                   avgRows={avgRows}
                   mansfieldPack={mansfieldPackData}
+                  hideStationList
                 />
               ) : null
             }

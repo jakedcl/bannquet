@@ -18,6 +18,11 @@ import {
 } from '@/lib/mountain-weather/station-smart-card';
 import { elapsedText, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
+import {
+  PlaceSnowGroundStationList,
+  snowGroundRowsExcludingLivePicks,
+} from '@/components/mountain-weather/PlaceSnowGroundStationList';
+import type { SnowGroundReading } from '@/lib/mountain-weather/snow-types';
 
 type PlaceInfo = { isBase: boolean };
 
@@ -248,7 +253,18 @@ function FlatStationList({
 /**
  * Now tab: flat station rows, webcams, and observer reports.
  */
-export function LiveStationsSection({ data, place }: { data: PlaceLiveData; place: PlaceInfo }) {
+export function LiveStationsSection({
+  data,
+  place,
+  snowGroundRows,
+  nohrscTableUrl,
+}: {
+  data: PlaceLiveData;
+  place: PlaceInfo;
+  /** On-the-ground snow rows (from place snow read); daily depth gauges render above webcams. */
+  snowGroundRows?: SnowGroundReading[] | null;
+  nohrscTableUrl?: string | null;
+}) {
   const { atPlace, closestInElevation, nearest, observers, snowDepthNear, others, fallback } = data.stations;
   const pushPicks = (into: PlaceStationLink[], ce: PlaceStationLink | null, n: PlaceStationLink | null) => {
     if (ce) into.push(ce);
@@ -270,15 +286,26 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
   const allOthers = [...unusedFallback, ...listed].sort((a, b) => a.distanceMi - b.distanceMi);
 
   const noStation = atPlace.length === 0 && picks.length === 0;
-  const primaryCards = [...picks, ...fallbackPicks, ...snowDepthNear];
+  const primaryCards = [...picks, ...fallbackPicks];
   const previewStations = primaryCards.slice(0, 3);
   const moreStations = primaryCards.slice(3);
+
+  const liveWeatherIds = new Set(
+    [...primaryCards, ...allOthers, ...observers].map((link) => link.station.id),
+  );
+  const snowDepthRows = snowGroundRows?.length
+    ? snowGroundRowsExcludingLivePicks(snowGroundRows, liveWeatherIds)
+    : [];
+  const snowDepthIdsShown = new Set(snowDepthRows.map((row) => row.stationId));
+  const extraSnowDepthLinks = snowDepthNear.filter(
+    (link) => !liveWeatherIds.has(link.station.id) && !snowDepthIdsShown.has(link.station.id),
+  );
 
   return (
     <div className="space-y-3 px-0 py-2 sm:py-2.5">
       {noStation ? (
         <Notice>
-          No live station within {RULES.nearestMaxMiles} miles. Use the Forecast tab for modeled conditions.
+          No live station within {RULES.nearestMaxMiles} miles. Use the forecast above for modeled conditions.
         </Notice>
       ) : null}
       {!noStation && !place.isBase && atPlace.length === 0 ? (
@@ -309,6 +336,19 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
       >
         <FlatStationList liveRows={previewStations} observerRows={observers} place={place} readings={data.readings} />
       </SeeMoreToggle>
+      {snowDepthRows.length > 0 || extraSnowDepthLinks.length > 0 ? (
+        <section className="border-t border-hairline">
+          <h3 className="px-2.5 py-2 font-heading text-tag font-bold uppercase tracking-wide text-ink-2 sm:px-3">
+            Snow depth stations
+          </h3>
+          {snowDepthRows.length > 0 ? (
+            <PlaceSnowGroundStationList rows={snowDepthRows} nohrscTableUrl={nohrscTableUrl} />
+          ) : null}
+          {extraSnowDepthLinks.length > 0 ? (
+            <FlatStationList liveRows={extraSnowDepthLinks} observerRows={[]} place={place} readings={data.readings} />
+          ) : null}
+        </section>
+      ) : null}
       <PlaceWebcamsGrid webcams={data.webcams} />
     </div>
   );

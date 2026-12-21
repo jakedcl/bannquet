@@ -6,6 +6,7 @@ const page = readFileSync(new URL('./MountainPlacePageContent.tsx', import.meta.
 const hero = readFileSync(new URL('../home/HomePlaceSelector.tsx', import.meta.url), 'utf8');
 const live = readFileSync(new URL('./LiveStationsSection.tsx', import.meta.url), 'utf8');
 const snow = readFileSync(new URL('./smart-card/SnowDashboardCard.tsx', import.meta.url), 'utf8');
+const snowGroundList = readFileSync(new URL('./PlaceSnowGroundStationList.tsx', import.meta.url), 'utf8');
 const maps = readFileSync(new URL('./MapsSection.tsx', import.meta.url), 'utf8');
 
 test('unified place page drops tab switcher and stacks main sections', () => {
@@ -28,9 +29,17 @@ test('hero more button links to tab=more', () => {
 });
 
 test('live and snow use See more toggles', () => {
-  assert.match(live, /SeeMoreToggle/);
   assert.match(live, /See more stations/);
-  assert.match(snow, /See more snow stations/);
+  assert.match(live, /Snow depth stations/);
+  assert.match(live, /PlaceSnowGroundStationList/);
+  assert.match(snowGroundList, /See more snow stations/);
+});
+
+test('unified page moves snow gauges to live and hides list on snow card', () => {
+  assert.match(page, /snowGroundRows=\{snowData\?\.onTheGround\}/);
+  assert.match(page, /hideStationList/);
+  assert.match(snow, /hideStationList/);
+  assert.match(snow, /PlaceSnowGroundStationList/);
 });
 
 test('radar section exposes all radars control when flat', () => {

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Notice } from '@/components/hub/Notice';
 import { AvgForecastSection } from '@/components/mountain-weather/AvgForecastSection';
 import { MansfieldPackSection } from '@/components/mountain-weather/MansfieldPackSection';
 import { DANGER_COLORS } from '@/components/mountain-weather/kit';
@@ -9,9 +8,6 @@ import {
   bestSnowGroundForHeader,
   formatSnowAgeAgo,
   groupSnowGround,
-  snowGroundReadingLine,
-  snowRowCompactMeta,
-  sortedSnowGroundReporting,
 } from '@/lib/mountain-weather/snow-place-ground';
 import {
   avalancheSnowHeaderBadge,
@@ -26,9 +22,8 @@ import { iemLsrSnowSourceDef } from '@/lib/mountain-weather/readers/iem-lsr-snow
 import { nwsPnsSourceDef } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
 import { FlatCollapsible } from '@/components/mountain-weather/FlatCollapsible';
-import { SeeMoreToggle } from '@/components/mountain-weather/SeeMoreToggle';
+import { PlaceSnowGroundStationList } from '@/components/mountain-weather/PlaceSnowGroundStationList';
 import { SnowAvalanchePlacePanel } from '@/components/mountain-weather/SnowAvalanchePlacePanel';
-import { stationPagePath } from '@/lib/mountain-weather/station-links';
 
 const COCORAHS_MAPS_URL = 'https://maps.cocorahs.org/';
 import { NOHRSC_NE_INDEX_DEF } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
@@ -105,54 +100,6 @@ function SnowAvalancheHeaderLine({ avy }: { avy: NonNullable<ReturnType<typeof a
   return inner;
 }
 
-const SNOW_PREVIEW = 3;
-
-function MeasuredRowList({ rows }: { rows: ReturnType<typeof sortedSnowGroundReporting> }) {
-  return (
-    <ul className="divide-y divide-hairline">
-      {rows.map((row) => {
-        const age = formatSnowAgeAgo(row.ageMinutes);
-        const faded = row.stale ? 'opacity-60' : '';
-        const titleHref = row.href ?? stationPagePath(row.stationId);
-        return (
-          <li key={row.dedupeKey} className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
-            <a href={titleHref} className="text-sm font-bold leading-tight underline">
-              {row.name}
-            </a>
-            <p className="mt-0.5 text-caption leading-tight text-ink-2">{snowRowCompactMeta(row)}</p>
-            <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>{snowGroundReadingLine(row)}</p>
-            {age ? <p className="mt-1 text-caption text-ink-2">{age}</p> : null}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function MeasuredRows({ data }: { data: PlaceSnowData }) {
-  const rows = sortedSnowGroundReporting(data.onTheGround);
-  if (!rows.length) {
-    return (
-      <Notice>
-        No recent snow reports near here.{' '}
-        <a href={data.nohrscTableUrl ?? NOHRSC_STATION_SNOWDEPTH_DEF.url} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-          NOHRSC table ›
-        </a>
-      </Notice>
-    );
-  }
-  const preview = rows.slice(0, SNOW_PREVIEW);
-  const rest = rows.slice(SNOW_PREVIEW);
-  return (
-    <SeeMoreToggle
-      moreLabel={rest.length > 0 ? `See more snow stations (${rest.length})` : 'See more snow stations'}
-      hidden={rest.length > 0 ? <MeasuredRowList rows={rest} /> : null}
-    >
-      <MeasuredRowList rows={preview} />
-    </SeeMoreToggle>
-  );
-}
-
 function SnowLinksChips({ data }: { data: PlaceSnowData }) {
   const chips = [
     ...data.stakes.map((stake) => ({ key: stake.id, label: stake.title, href: stake.href })),
@@ -210,12 +157,15 @@ export function SnowDashboardCard({
   avalanche,
   avgRows,
   mansfieldPack,
+  hideStationList = false,
 }: {
   data: PlaceSnowData;
   place: { isBase: boolean; id: string };
   avalanche: PlaceAvalancheData | null;
   avgRows: AvgRows | null | undefined;
   mansfieldPack: Mansfield | null | undefined;
+  /** Unified place page: snow depth gauges live under #live; keep storm reports and avalanche here. */
+  hideStationList?: boolean;
 }) {
   const groups = groupSnowGround(data.onTheGround);
   const headerStation = bestSnowGroundForHeader([...groups.measured, ...groups.manual, ...groups.quiet]);
@@ -226,9 +176,11 @@ export function SnowDashboardCard({
   const hasMansfield = place.id === 'mount-mansfield' && mansfieldPack;
   const showAvalanche = placeHasAvalancheForecastTab(avalanche) && avalanche;
 
-  const measured = (
+  const measured = hideStationList ? (
+    <StormReportsCompact data={data} />
+  ) : (
     <>
-      <MeasuredRows data={data} />
+      <PlaceSnowGroundStationList rows={data.onTheGround} nohrscTableUrl={data.nohrscTableUrl} />
       <StormReportsCompact data={data} />
     </>
   );
