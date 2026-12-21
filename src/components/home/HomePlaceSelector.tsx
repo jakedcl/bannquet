@@ -109,14 +109,30 @@ function writeHomePlaceCookie(slug: string) {
 }
 
 /** Compact location bar with searchable curated places, pins, and recents. */
-export function HomePlaceSelector({
-  current,
-  places,
-}: {
+export function HomePlaceSelector(props: {
   current: HomePlaceSelectorCurrent;
   places: HomePlaceSelectorRow[];
 }) {
   const searchParams = useSearchParams();
+  const searchKey = searchParams.toString();
+  return (
+    <HomePlaceSelectorBody
+      key={`${props.current.slug}:${searchKey}`}
+      {...props}
+      placeFromUrl={searchParams.get('place')}
+    />
+  );
+}
+
+function HomePlaceSelectorBody({
+  current,
+  places,
+  placeFromUrl,
+}: {
+  current: HomePlaceSelectorCurrent;
+  places: HomePlaceSelectorRow[];
+  placeFromUrl: string | null;
+}) {
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -126,14 +142,6 @@ export function HomePlaceSelector({
   const recent = useStorageList(recentStore);
 
   const byId = useMemo(() => new Map(places.map((row) => [rowStorageId(row), row])), [places]);
-
-  const placeFromUrl = searchParams.get('place');
-  const searchKey = searchParams.toString();
-
-  useEffect(() => {
-    setOpen(false);
-    setQuery('');
-  }, [current.slug, searchKey]);
 
   useEffect(() => {
     if (!placeFromUrl) return;
