@@ -3,6 +3,8 @@ import test from 'node:test';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import {
+  observerPlaceCardHeadline,
+  observerPlaceCardReadings,
   stationCardDistanceTag,
   stationCardHero,
   stationCardInlineMeta,
@@ -80,4 +82,18 @@ test('summit badge hides redundant 0 mi distance and uses inline meta', () => {
   assert.equal(stationCardDistanceTag(onSummit, 'On summit'), null);
   assert.deepEqual(stationCardInlineMeta(onSummit, 'On summit', 'NWS'), ['On summit', 'NWS']);
   assert.equal(stationCardDistanceTag(summitLink({ stationLowerByFt: 180 }), 'On summit'), '-180 ft');
+});
+
+test('observer Now tab rows headline snow and list structured metrics', () => {
+  const reading = baseReading({
+    source: 'OBSERVER',
+    observer: true,
+    snowDepthIn: 9,
+    columns: { snowfallDay: 4, precipDay: 0.33 },
+  });
+  assert.equal(observerPlaceCardHeadline(reading), '9 in snow depth · 4.0 in new snow');
+  const metrics = observerPlaceCardReadings(reading);
+  assert.ok(metrics.some((m) => m.label === 'Snow depth' && m.value === '9 in'));
+  assert.ok(metrics.some((m) => m.label === 'New snow' && m.value === '4.0 in'));
+  assert.ok(metrics.some((m) => m.label === 'Precip' && m.value === '0.33 in'));
 });

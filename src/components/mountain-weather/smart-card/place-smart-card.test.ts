@@ -20,6 +20,7 @@ test('place page uses smart-card dashboards and drops forecast intro', () => {
 test('removed verbose live tab intro', () => {
   const live = readFileSync(new URL('../LiveStationsSection.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(live, /Live readings from weather stations/);
+  assert.doesNotMatch(live, /Observer reports/);
 });
 
 test('snow dashboard has no verbose tab intro', () => {

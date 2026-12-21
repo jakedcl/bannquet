@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place Snow tab polish).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place Now tab observer rows).
+
+## Done (2026-12-21, Place Now tab observer rows)
+- **Now tab observers:** Dropped the separate **Observer reports** heading; cooperative observers sit in the same flat station list as live picks. Observer rows use the same typography as live stations (bold headline, label/value metrics, footer age line + **Station ›**). Stale reports use a gray status dot, not green.
 
 ## Done (2026-12-21, Place Snow tab polish)
 - **Snow tab (place dashboards):** Avalanche status in the card header is inline text (rated danger uses a dot + label; general bulletins are not yellow pills). Measured rows sort by distance/elevation relevance (not measured-before-manual); header **Depth** follows the nearest good station. Ages use `8h ago` / `25m ago` (no bare `492m` beside inches). Measured list matches Now-tab flat rows; storm reports default to five with **Show all (N)**; LSR timestamps no longer double **ET**.

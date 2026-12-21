@@ -147,3 +147,59 @@ export function stationCardInlineMeta(
   if (sourceLabel) parts.push(sourceLabel);
   return parts;
 }
+
+const OBSERVER_GRID: Array<{ id: ColumnId; label: string; suffix?: string }> = [
+  { id: 'snowfallDay', label: 'New snow', suffix: ' in' },
+  { id: 'precipDay', label: 'Precip', suffix: ' in' },
+  { id: 'highDay', label: 'High', suffix: '°F' },
+  { id: 'lowDay', label: 'Low', suffix: '°F' },
+];
+
+function observerSnowDepth(reading: MeasuredStation): StationCardReading | null {
+  if (reading.snowDepthIn == null || !Number.isFinite(reading.snowDepthIn)) return null;
+  const rounded = Math.round(reading.snowDepthIn * 10) / 10;
+  return { label: 'Snow depth', value: `${rounded} in` };
+}
+
+/** Structured metrics for an observer row on the place Now tab (every reported field). */
+export function observerPlaceCardReadings(reading: MeasuredStation): StationCardReading[] {
+  const out: StationCardReading[] = [];
+  const depth = observerSnowDepth(reading);
+  if (depth) out.push(depth);
+  if (reading.temperature != null && Number.isFinite(reading.temperature)) {
+    out.push({ label: 'Temperature', value: `${reading.temperature}°F` });
+  }
+  for (const col of OBSERVER_GRID) {
+    const row = columnReading(col.id, reading.columns?.[col.id], col.label, col.suffix);
+    if (row) out.push(row);
+  }
+  return out;
+}
+
+/** Bold primary line for observer reports: temp and/or snow readings, never hiding what they sent. */
+export function observerPlaceCardHeadline(reading: MeasuredStation): string {
+  const bits: string[] = [];
+  if (reading.temperature != null && Number.isFinite(reading.temperature)) bits.push(`${reading.temperature}°F`);
+  const high = reading.columns?.highDay;
+  const low = reading.columns?.lowDay;
+  if (high !== undefined && low !== undefined && Number.isFinite(high) && Number.isFinite(low)) {
+    bits.push(`high ${formatColumnValue('highDay', high)}° · low ${formatColumnValue('lowDay', low)}°`);
+  } else if (high !== undefined && Number.isFinite(high)) {
+    bits.push(`high ${formatColumnValue('highDay', high)}°`);
+  } else if (low !== undefined && Number.isFinite(low)) {
+    bits.push(`low ${formatColumnValue('lowDay', low)}°`);
+  }
+  if (reading.snowDepthIn != null && Number.isFinite(reading.snowDepthIn)) {
+    const rounded = Math.round(reading.snowDepthIn * 10) / 10;
+    bits.push(`${rounded} in snow depth`);
+  }
+  const newSnow = reading.columns?.snowfallDay;
+  if (newSnow !== undefined && Number.isFinite(newSnow)) {
+    bits.push(`${formatColumnValue('snowfallDay', newSnow)} in new snow`);
+  }
+  const precip = reading.columns?.precipDay;
+  if (precip !== undefined && Number.isFinite(precip) && bits.length === 0) {
+    bits.push(`${formatColumnValue('precipDay', precip)} in precip`);
+  }
+  return bits.join(' · ');
+}
