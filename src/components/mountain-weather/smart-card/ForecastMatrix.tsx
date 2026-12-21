@@ -11,6 +11,11 @@ import {
   buildMatrixCells,
   chillTier,
   matrixCeilingRowVisible,
+  matrixRowHasFeels,
+  matrixRowHasPrecipPct,
+  matrixRowHasRain,
+  matrixRowHasSkyCover,
+  matrixRowHasSnow,
   sunEventsForDay,
   tempTier,
   type ForecastMatrixCell,
@@ -101,7 +106,11 @@ export function ForecastMatrix({
     return <p className="text-sm text-ink-2">Hourly forecast not available.</p>;
   }
 
-  type BodyRow = { label: string; render: (cell: ForecastMatrixCell, index: number) => ReactNode };
+  type BodyRow = {
+    label: string;
+    render: (cell: ForecastMatrixCell, index: number) => ReactNode;
+    visible?: (cells: ForecastMatrixCell[]) => boolean;
+  };
   const bodyRows: BodyRow[] = [
     {
       label: 'Weather',
@@ -112,7 +121,11 @@ export function ForecastMatrix({
         </div>
       ),
     },
-    { label: 'Cloud %', render: (cell) => (cell.skyCover != null ? `${Math.round(cell.skyCover)}%` : '—') },
+    {
+      label: 'Cloud %',
+      render: (cell) => (cell.skyCover != null ? `${Math.round(cell.skyCover)}%` : '—'),
+      visible: matrixRowHasSkyCover,
+    },
   ];
   if (showCeiling) {
     bodyRows.push({
@@ -129,6 +142,7 @@ export function ForecastMatrix({
           {fmtInches(cell.snowIn)}
         </span>
       ),
+      visible: matrixRowHasSnow,
     },
     {
       label: 'Rain in',
@@ -137,8 +151,13 @@ export function ForecastMatrix({
           {fmtInches(cell.rainIn)}
         </span>
       ),
+      visible: matrixRowHasRain,
     },
-    { label: 'Precip %', render: (cell) => <span className="tabular-nums">{fmtPct(cell.precipPct)}</span> },
+    {
+      label: 'Precip %',
+      render: (cell) => <span className="tabular-nums">{fmtPct(cell.precipPct)}</span>,
+      visible: matrixRowHasPrecipPct,
+    },
     {
       label: 'Temp °F',
       render: (cell) => {
@@ -164,25 +183,17 @@ export function ForecastMatrix({
           </span>
         );
       },
+      visible: matrixRowHasFeels,
     },
   );
-  if (mode === '6day') {
-    bodyRows.push({
-      label: 'Sun',
-      render: (_cell, index) => {
-        const col = columns[index];
-        if (col.part !== 'am') return <span className="text-ink-3">—</span>;
-        const sun = sunEventsForDay(sky, col.dayKey);
-        if (!sun.sunrise && !sun.sunset) return '—';
-        return (
-          <span className="text-tag leading-tight">
-            {sun.sunrise ? <span className="block">↑ {sun.sunrise}</span> : null}
-            {sun.sunset ? <span className="block">↓ {sun.sunset}</span> : null}
-          </span>
-        );
-      },
+
+  const visibleRows = bodyRows.filter((row) => (row.visible ? row.visible(cells) : true));
+  const showSunRow =
+    mode === '6day' &&
+    groups.some((g) => {
+      const sun = sunEventsForDay(sky, g.key);
+      return Boolean(sun.sunrise || sun.sunset);
     });
-  }
 
   return (
     <div className="fx-matrix-scroll -mx-1 px-1">
@@ -217,7 +228,7 @@ export function ForecastMatrix({
           )}
         </thead>
         <tbody>
-          {bodyRows.map((bodyRow, rowIndex) => (
+          {visibleRows.map((bodyRow, rowIndex) => (
             <tr key={bodyRow.label} className={rowIndex % 2 === 1 ? 'fx-matrix-row-stripe' : undefined}>
               <th scope="row" className="fx-matrix-sticky-label">
                 {bodyRow.label}
@@ -229,6 +240,31 @@ export function ForecastMatrix({
               ))}
             </tr>
           ))}
+          {showSunRow ? (
+            <tr className={visibleRows.length % 2 === 1 ? 'fx-matrix-row-stripe' : undefined}>
+              <th scope="row" className="fx-matrix-sticky-label">
+                Sun
+              </th>
+              {groups.map((g) => {
+                const sun = sunEventsForDay(sky, g.key);
+                if (!sun.sunrise && !sun.sunset) {
+                  return (
+                    <td key={`sun-${g.key}`} colSpan={g.span} className="fx-matrix-cell text-ink-3">
+                      —
+                    </td>
+                  );
+                }
+                return (
+                  <td key={`sun-${g.key}`} colSpan={g.span} className="fx-matrix-cell">
+                    <span className="text-tag leading-tight">
+                      {sun.sunrise ? <span className="mr-2">↑ {sun.sunrise}</span> : null}
+                      {sun.sunset ? <span>↓ {sun.sunset}</span> : null}
+                    </span>
+                  </td>
+                );
+              })}
+            </tr>
+          ) : null}
         </tbody>
       </table>
     </div>

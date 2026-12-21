@@ -1,8 +1,6 @@
 import { Notice } from '@/components/hub/Notice';
-import { Tag } from '@/components/hub/Button';
-import { StationTypeTag } from '@/components/mountain-weather/StationTypeTag';
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
-import { ReadingGrid, ReadingTile, freshnessOf } from '@/components/mountain-weather/kit';
+import { freshnessOf } from '@/components/mountain-weather/kit';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import { RULES, type PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
@@ -11,10 +9,9 @@ import { formatColumnValue } from '@/lib/mountain-weather/station-columns';
 import { ObservationAgeText } from '@/components/mountain-weather/ObservationAgeLine';
 import { stationCompactTag } from '@/lib/mountain-weather/place-station-compact';
 import {
-  stationCardDistanceTag,
   stationCardHero,
+  stationCardInlineMeta,
   stationCardMoreTiles,
-  stationCardShowTypeTag,
 } from '@/lib/mountain-weather/station-smart-card';
 import { elapsedText, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
@@ -24,6 +21,16 @@ type PlaceInfo = { isBase: boolean };
 function summitBadge(link: PlaceStationLink, place: PlaceInfo): string | null {
   if (!link.atPlace) return null;
   return place.isBase ? 'At this place' : 'On summit';
+}
+
+function weatherPrimaryLine(hero: Extract<ReturnType<typeof stationCardHero>, { kind: 'weather' }>): string {
+  const bits: string[] = [];
+  if (hero.temp != null) bits.push(`${hero.temp}°`);
+  if (hero.wind != null) {
+    bits.push(`${hero.wind} mph`);
+    if (hero.gust != null && hero.gust > (hero.wind ?? 0)) bits.push(`gust ${hero.gust}`);
+  }
+  return bits.join(' · ');
 }
 
 function SmartStationCard({
@@ -46,108 +53,87 @@ function SmartStationCard({
     level === 'fresh' ? 'bg-ok' : level === 'aging' ? 'bg-yellow-deep' : level === 'stale' ? 'bg-stale' : 'bg-stale';
 
   const hero = stationCardHero(reading);
-  const distanceTag = stationCardDistanceTag(link, badge);
-  const showTypeTag = stationCardShowTypeTag(link, badge);
+  const metaParts = stationCardInlineMeta(link, badge, source.label);
   const moreTiles = stationCardMoreTiles(reading);
+  const faded = reading?.stale ? 'opacity-60' : '';
+
+  const statGrid =
+    hero.kind === 'weather' && hero.extras.length > 0 ? (
+      <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-caption leading-tight text-ink-2">
+        {hero.extras.slice(0, 6).map((row) => (
+          <li key={row.label}>
+            <span className="text-ink-3">{row.label}</span>{' '}
+            <span className="font-bold tabular-nums text-ink">{row.value}</span>
+          </li>
+        ))}
+      </ul>
+    ) : null;
 
   return (
-    <article className="panel flex h-full flex-col p-3 sm:p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <a href={stationPagePath(link.station.id)} className="font-bold underline">
-            {link.station.name}
-          </a>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {badge ? (
-              <Tag kind="green" className="normal-case tracking-normal">
-                {badge}
-              </Tag>
-            ) : null}
-            {distanceTag ? (
-              <Tag kind="outline" className="normal-case tracking-normal">
-                {distanceTag}
-              </Tag>
-            ) : null}
-            {showTypeTag ? <StationTypeTag tag={link.station.tag} /> : null}
-            <Tag kind="outline" className="normal-case tracking-normal">
-              {source.label}
-            </Tag>
-          </div>
-        </div>
+    <article className="panel flex flex-col px-2.5 py-2 sm:px-3">
+      <div className="min-w-0">
+        <a href={stationPagePath(link.station.id)} className="text-sm font-bold leading-tight underline">
+          {link.station.name}
+        </a>
+        {metaParts.length > 0 ? (
+          <p className="mt-0.5 text-caption leading-tight text-ink-2">{metaParts.join(' · ')}</p>
+        ) : null}
       </div>
+
       {hero.kind === 'weather' ? (
-        <div className={`mt-3 space-y-2 ${reading?.stale ? 'opacity-60' : ''}`}>
-          <div className="flex flex-wrap items-baseline gap-3">
-            <p className="text-display font-bold tabular-nums">{hero.temp != null ? `${hero.temp}°` : '—'}</p>
-            <p className="text-stat font-bold tabular-nums">
-              {hero.wind != null ? `${hero.wind} mph` : '—'}
-              {hero.gust != null ? (
-                <span className="text-caption font-normal text-ink-2"> gust {hero.gust}</span>
-              ) : null}
-            </p>
-          </div>
-          {hero.extras.length > 0 ? (
-            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-meta text-ink-2">
-              {hero.extras.slice(0, 4).map((row) => (
-                <li key={row.label}>
-                  <span className="text-ink-3">{row.label}: </span>
-                  <span className="font-bold tabular-nums text-ink">{row.value}</span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
+        <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>{weatherPrimaryLine(hero) || '—'}</p>
       ) : null}
       {hero.kind === 'readings' ? (
-        <div className={`mt-3 ${reading?.stale ? 'opacity-60' : ''}`}>
-          <p className="text-display font-bold tabular-nums">{hero.primary.value}</p>
-          <p className="text-meta font-bold text-ink-2">{hero.primary.label}</p>
+        <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>
+          {hero.primary.value}
+          <span className="ml-1.5 text-caption font-bold text-ink-2">{hero.primary.label}</span>
           {hero.secondary ? (
-            <p className="mt-1 text-meta text-ink-2">
-              <span className="text-ink-3">{hero.secondary.label}: </span>
-              <span className="font-bold tabular-nums text-ink">{hero.secondary.value}</span>
-            </p>
+            <span className="ml-2 text-caption font-normal text-ink-2">
+              {hero.secondary.label} {hero.secondary.value}
+            </span>
           ) : null}
-        </div>
+        </p>
       ) : null}
       {hero.kind === 'empty' && reading ? (
-        <p className={`mt-3 text-display font-bold tabular-nums ${reading.stale ? 'opacity-60' : ''}`}>—</p>
+        <p className={`mt-1 text-base font-bold tabular-nums ${faded}`}>—</p>
       ) : null}
+      {statGrid}
+
       {reading?.fromStore && reading.ageMinutes != null ? (
-        <p className="mt-2 text-caption text-ink-2">
-          <span className="font-bold text-ink">{storedReadingLine(elapsedText(reading.ageMinutes), reading.fromStoreReason)}.</span>{' '}
+        <p className="mt-1.5 text-caption leading-tight text-ink-2">
+          <span className="font-bold text-ink">
+            {storedReadingLine(elapsedText(reading.ageMinutes), reading.fromStoreReason)}.
+          </span>{' '}
           Not current.
         </p>
-      ) : reading ? (
-        <p className="mt-2 flex flex-wrap items-center gap-1.5 text-caption text-ink-2">
-          {!reading.fromStore ? <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden /> : null}
-          <ObservationAgeText reading={reading} />
-        </p>
       ) : (
-        <p className="mt-2 text-sm">Not reporting right now.</p>
+        <footer className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption leading-tight text-ink-2">
+          {reading ? (
+            <>
+              {!reading.fromStore ? <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden /> : null}
+              <ObservationAgeText reading={reading} />
+            </>
+          ) : (
+            <span>Not reporting</span>
+          )}
+          {moreTiles.length > 0 ? (
+            <details className="inline [&_summary]:list-none [&_summary::-webkit-details-marker]:hidden">
+              <summary className="cursor-pointer font-bold text-ink-2 underline">More readings</summary>
+              <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-caption">
+                {moreTiles.map((tile) => (
+                  <li key={tile.label}>
+                    <span className="text-ink-3">{tile.label}</span>{' '}
+                    <span className="font-bold tabular-nums text-ink">{tile.value}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+          <a href={stationPagePath(link.station.id)} className="font-bold underline text-ink">
+            Station ›
+          </a>
+        </footer>
       )}
-      {moreTiles.length > 0 ? (
-        <details className="mt-3 group">
-          <summary className="btn btn-sm list-none [&::-webkit-details-marker]:hidden">More readings</summary>
-          <div className="mt-2">
-            <ReadingGrid>
-              {moreTiles.map((tile) => (
-                <ReadingTile key={tile.label} label={tile.label} value={tile.value} sub={tile.sub} />
-              ))}
-            </ReadingGrid>
-            <p className="mt-2 text-caption">
-              <a href={source.href} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-                Source ›
-              </a>
-            </p>
-          </div>
-        </details>
-      ) : null}
-      <p className="mt-auto pt-3 text-sm">
-        <a href={stationPagePath(link.station.id)} className="font-bold underline">
-          Station page ›
-        </a>
-      </p>
     </article>
   );
 }
@@ -169,29 +155,16 @@ function ObserverSmartCard({
     reading && reading.ageMinutes !== null
       ? `${reading.stale ? 'old, ' : ''}${elapsedText(reading.ageMinutes)} ago`
       : null;
-  const source = stationSourceLink({
-    source: link.station.source,
-    stationId: link.station.id,
-    state: link.station.state,
-  });
 
   return (
-    <article className="panel p-3 sm:p-4">
-      <a href={stationPagePath(link.station.id)} className="font-bold underline">
+    <article className="panel px-2.5 py-2 sm:px-3">
+      <a href={stationPagePath(link.station.id)} className="text-sm font-bold underline">
         {link.station.name}
       </a>
-      <div className="mt-1 flex flex-wrap gap-1.5">
-        <Tag kind="outline" className="normal-case tracking-normal">
-          {stationCompactTag(link)}
-        </Tag>
-        <Tag kind="outline" className="normal-case tracking-normal">
-          Observer
-        </Tag>
-        <Tag kind="outline" className="normal-case tracking-normal">
-          {source.label}
-        </Tag>
-      </div>
-      <p className="mt-2 text-sm">
+      <p className="mt-0.5 text-caption text-ink-2">
+        {stationCompactTag(link)} · Observer
+      </p>
+      <p className="mt-1 text-caption leading-snug">
         {when ? `${bits.length ? bits.join(', ') : 'No snow or precip in report'} (${when})` : 'No report lately.'}
       </p>
     </article>
@@ -203,7 +176,6 @@ function ObserverSmartCard({
  */
 export function LiveStationsSection({ data, place }: { data: PlaceLiveData; place: PlaceInfo }) {
   const { atPlace, closestInElevation, nearest, observers, snowDepthNear, others, fallback } = data.stations;
-  const atWord = place.isBase ? 'At this place' : 'On the summit';
   const pushPicks = (into: PlaceStationLink[], ce: PlaceStationLink | null, n: PlaceStationLink | null) => {
     if (ce) into.push(ce);
     if (n && n.station.id !== ce?.station.id) into.push(n);
@@ -225,10 +197,9 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
 
   const noStation = atPlace.length === 0 && picks.length === 0;
   const primaryCards = [...picks, ...fallbackPicks, ...snowDepthNear];
-  void atWord;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {noStation ? (
         <Notice>
           No live station within {RULES.nearestMaxMiles} miles. Use the Forecast tab for modeled conditions.
@@ -244,7 +215,7 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
         <Notice>Summit station quiet — showing nearest alternatives.</Notice>
       ) : null}
       {primaryCards.length > 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           {primaryCards.map((link) => (
             <SmartStationCard key={link.station.id} link={link} reading={data.readings[link.station.id]} place={place} />
           ))}
@@ -252,8 +223,8 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
       ) : null}
       {observers.length > 0 ? (
         <section>
-          <h3 className="mb-2 font-heading text-meta font-bold uppercase tracking-wide text-ink-2">Observer reports</h3>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <h3 className="mb-1.5 font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Observer reports</h3>
+          <div className="grid gap-2 sm:grid-cols-2">
             {observers.map((link) => (
               <ObserverSmartCard key={link.station.id} link={link} reading={data.readings[link.station.id]} />
             ))}
@@ -268,7 +239,7 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
         >
           <ul className="divide-y divide-hairline text-sm">
             {allOthers.map((link) => (
-              <li key={link.station.id} className="py-2 first:pt-0 last:pb-0">
+              <li key={link.station.id} className="py-1.5 first:pt-0 last:pb-0">
                 <a href={stationPagePath(link.station.id)} className="font-bold underline">
                   {link.station.name}
                 </a>

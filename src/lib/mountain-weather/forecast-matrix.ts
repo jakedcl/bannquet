@@ -335,3 +335,23 @@ export function matrixCeilingRowVisible(extras: GridExtras | null | undefined, c
   if (!extras?.ceilingHeight?.length) return false;
   return cells.some((c) => c.ceilingFt != null);
 }
+
+export function matrixRowHasSkyCover(cells: ForecastMatrixCell[]): boolean {
+  return cells.some((c) => c.skyCover != null);
+}
+
+export function matrixRowHasFeels(cells: ForecastMatrixCell[]): boolean {
+  return cells.some((c) => c.feelsF != null);
+}
+
+export function matrixRowHasSnow(cells: ForecastMatrixCell[]): boolean {
+  return cells.some((c) => c.snowIn != null && c.snowIn > 0);
+}
+
+export function matrixRowHasRain(cells: ForecastMatrixCell[]): boolean {
+  return cells.some((c) => c.rainIn != null && c.rainIn > 0);
+}
+
+export function matrixRowHasPrecipPct(cells: ForecastMatrixCell[]): boolean {
+  return cells.some((c) => c.precipPct != null && c.precipPct > 0);
+}

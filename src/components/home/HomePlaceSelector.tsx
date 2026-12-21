@@ -9,6 +9,7 @@ import {
   HOME_PLACE_COOKIE_MAX_AGE_SEC,
   homePlaceHref,
 } from '@/lib/conditions/home-place-paths';
+import type { HomePlaceTab } from '@/lib/conditions/home-place-paths';
 import { canonicalPlaceId } from '@/lib/mountain-weather/slugs';
 import { normalizeSearchText } from '@/lib/site-search';
 import type { PlaceKind } from '@/lib/places-directory';
@@ -106,9 +107,8 @@ function writeStringList(key: string, ids: string[]) {
   }
 }
 
-function rowPickHref(row: HomePlaceSelectorRow): string {
-  if (row.mountainSlug) return homePlaceHref(row.mountainSlug);
-  return row.href;
+function defaultMountainHref(slug: string): string {
+  return homePlaceHref(slug, 'forecast' satisfies HomePlaceTab);
 }
 
 function rowStorageId(row: HomePlaceSelectorRow): string {
@@ -128,6 +128,8 @@ export function HomePlaceSelector(props: {
   places: HomePlaceSelectorRow[];
   /** `hero` — title + picker live in the green page hero; `bar` — standalone cream card. */
   variant?: HomePlaceSelectorVariant;
+  /** Links for mountain rows (default `/?place=`). */
+  mountainHref?: (slug: string) => string;
 }) {
   const searchParams = useSearchParams();
   const searchKey = searchParams.toString();
@@ -136,6 +138,7 @@ export function HomePlaceSelector(props: {
       key={`${props.current.slug}:${searchKey}`}
       {...props}
       variant={props.variant ?? 'bar'}
+      mountainHref={props.mountainHref ?? defaultMountainHref}
       placeFromUrl={searchParams.get('place')}
     />
   );
@@ -146,11 +149,13 @@ function HomePlaceSelectorBody({
   places,
   placeFromUrl,
   variant,
+  mountainHref,
 }: {
   current: HomePlaceSelectorCurrent;
   places: HomePlaceSelectorRow[];
   placeFromUrl: string | null;
   variant: HomePlaceSelectorVariant;
+  mountainHref: (slug: string) => string;
 }) {
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -322,6 +327,7 @@ function HomePlaceSelectorBody({
                     row={row}
                     pinned={pinned.includes(rowStorageId(row))}
                     current={row.mountainSlug === current.slug}
+                    mountainHref={mountainHref}
                     onPin={togglePin}
                     onPick={onPick}
                   />
@@ -336,6 +342,7 @@ function HomePlaceSelectorBody({
                     row={row}
                     pinned={pinned.includes(rowStorageId(row))}
                     current={row.mountainSlug === current.slug}
+                    mountainHref={mountainHref}
                     onPin={togglePin}
                     onPick={onPick}
                   />
@@ -350,6 +357,7 @@ function HomePlaceSelectorBody({
                     row={row}
                     pinned={pinned.includes(rowStorageId(row))}
                     current={row.mountainSlug === current.slug}
+                    mountainHref={mountainHref}
                     onPin={togglePin}
                     onPick={onPick}
                   />
@@ -387,23 +395,30 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+function rowPickHref(row: HomePlaceSelectorRow, mountainHref: (slug: string) => string): string {
+  if (row.mountainSlug) return mountainHref(row.mountainSlug);
+  return row.href;
+}
+
 function PlaceRow({
   row,
   pinned,
   current,
+  mountainHref,
   onPin,
   onPick,
 }: {
   row: HomePlaceSelectorRow;
   pinned: boolean;
   current: boolean;
+  mountainHref: (slug: string) => string;
   onPin: (row: HomePlaceSelectorRow, event: React.MouseEvent) => void;
   onPick: (row: HomePlaceSelectorRow) => void;
 }) {
   return (
     <li>
       <Link
-        href={rowPickHref(row)}
+        href={rowPickHref(row, mountainHref)}
         onClick={() => onPick(row)}
         className={`ui-row-press flex min-h-11 items-center gap-2 rounded-control px-2 py-1.5 no-underline ${current ? 'bg-yellow-soft' : ''}`}
       >

@@ -5,7 +5,7 @@ import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import {
   stationCardDistanceTag,
   stationCardHero,
-  stationCardShowTypeTag,
+  stationCardInlineMeta,
 } from '@/lib/mountain-weather/station-smart-card';
 
 function baseReading(overrides: Partial<MeasuredStation>): MeasuredStation {
@@ -75,9 +75,9 @@ test('weather station keeps temp and wind in the hero with snow in extras', () =
   assert.ok(hero.extras.some((e) => e.label === 'Snow on the ground' && e.value === '11 in'));
 });
 
-test('summit badge hides redundant 0 mi distance and Station · Summit type tag', () => {
+test('summit badge hides redundant 0 mi distance and uses inline meta', () => {
   const onSummit = summitLink();
   assert.equal(stationCardDistanceTag(onSummit, 'On summit'), null);
-  assert.equal(stationCardShowTypeTag(onSummit, 'On summit'), false);
+  assert.deepEqual(stationCardInlineMeta(onSummit, 'On summit', 'NWS'), ['On summit', 'NWS']);
   assert.equal(stationCardDistanceTag(summitLink({ stationLowerByFt: 180 }), 'On summit'), '-180 ft');
 });

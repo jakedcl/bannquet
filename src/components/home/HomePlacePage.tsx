@@ -2,8 +2,8 @@ import { notFound, redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { HubPage } from '@/components/hub/Page';
 import { MountainPlacePageContent } from '@/components/mountain-weather/MountainPlacePageContent';
-import { HomePlaceSelector, type HomePlaceSelectorRow } from '@/components/home/HomePlaceSelector';
-import { buildHomePlaceSelectorRows } from '@/lib/places-directory';
+import { HomePlaceSelector } from '@/components/home/HomePlaceSelector';
+import { buildPlaceHeroSelectorRows } from '@/lib/places/place-hero-selector-rows';
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
 import { DEFAULT_HOME_PLACE_SLUG, homePlaceHref } from '@/lib/conditions/home-place-paths';
 import { readHomePlaceCookie, readHomePlaceParam } from '@/lib/conditions/home-place';
@@ -41,7 +41,7 @@ export async function HomePlacePage({
   const { state: stateCode, sectionTitle, ...place } = catalog;
   const eyebrow = `Mountains · ${sectionTitle} · ${stateCode.toUpperCase()}${place.elevationFt != null ? ` · ${place.elevationFt.toLocaleString('en-US')} ft` : ''}`;
 
-  const selectorPlaces = selectorRowsFromDirectory();
+  const selectorPlaces = buildPlaceHeroSelectorRows();
 
   return (
     <PageWrapper leaf={place.name}>
@@ -53,6 +53,7 @@ export async function HomePlacePage({
             variant="hero"
             current={{ slug: canonicalId, name: place.name, badge: eyebrow }}
             places={selectorPlaces}
+            mountainHref={(slug) => homePlaceHref(slug, tab)}
           />
         }
       >
@@ -60,22 +61,4 @@ export async function HomePlacePage({
       </HubPage>
     </PageWrapper>
   );
-}
-
-function selectorRowsFromDirectory(): HomePlaceSelectorRow[] {
-  return buildHomePlaceSelectorRows().map((row) => {
-    const mountainSlug =
-      row.kind === 'mountain' && row.href.startsWith('/places/')
-        ? row.href.slice('/places/'.length)
-        : null;
-    return {
-      id: row.id,
-      name: row.name,
-      kind: row.kind,
-      href: row.href,
-      stateName: row.stateName,
-      sectionTitle: row.sectionTitle,
-      mountainSlug,
-    };
-  });
 }

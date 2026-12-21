@@ -139,6 +139,7 @@ export function ForecastDashboardCard({
           <ForecastDashboardViews sixDay={matrix} fortyEight={matrix48} />
           <ForecastSummitSection
             placeName={place.name}
+            placeElevationFt={place.elevationFt}
             rec={rec}
             allLocationsFiltered={allLocationsFiltered}
             mtnPoint={mtnPoint}

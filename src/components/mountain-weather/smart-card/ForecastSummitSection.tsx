@@ -17,22 +17,24 @@ type MtnPoint = Awaited<ReturnType<typeof readMtnPointForPlace>>;
 
 export function ForecastSummitSection({
   placeName,
+  placeElevationFt,
   rec,
   allLocationsFiltered,
   mtnPoint,
   mansfieldPack,
 }: {
   placeName: string;
+  placeElevationFt?: number | null;
   rec: RecList | null | undefined;
   allLocationsFiltered: AllLocs | null | undefined;
   mtnPoint: MtnPoint | null | undefined;
   mansfieldPack: MansfieldPackData | null | undefined;
 }) {
-  if (!placeHasSummitForecast(rec, allLocationsFiltered, mtnPoint, mansfieldPack)) {
+  if (!placeHasSummitForecast(rec, allLocationsFiltered, mtnPoint, mansfieldPack, placeElevationFt)) {
     return null;
   }
 
-  const recFlat = recSummitResults(rec);
+  const recFlat = recSummitResults(rec, placeElevationFt);
   const mtnOk = mtnPoint?.data && mtnPoint.status !== 'error';
   const allOk =
     allLocationsFiltered?.filter(
@@ -50,7 +52,7 @@ export function ForecastSummitSection({
 
   return (
     <div className="border-t border-hairline">
-      {recFlat.length > 0 ? <RecWrittenForecastFlat results={rec} /> : null}
+      {recFlat.length > 0 ? <RecWrittenForecastFlat results={recFlat} /> : null}
       {mtnOk && mtnPoint ? (
         <SummitDrawer title={`Peak hourly forecast · ${placeName}`} subtitle={mtnSubtitle}>
           <MountainForecastTables result={mtnPoint} placeName={placeName} />

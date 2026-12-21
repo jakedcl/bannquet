@@ -132,8 +132,18 @@ export function stationCardDistanceTag(link: PlaceStationLink, summitBadge: stri
   return full;
 }
 
-/** Whether to show the generic `Station · Summit` type pill. */
-export function stationCardShowTypeTag(link: PlaceStationLink, summitBadge: string | null): boolean {
-  if (summitBadge && link.atPlace) return false;
-  return true;
+/** Inline meta chips for compact Now-tab station cards (distance/elevation · source). */
+export function stationCardInlineMeta(
+  link: PlaceStationLink,
+  summitBadge: string | null,
+  sourceLabel: string,
+): string[] {
+  const parts: string[] = [];
+  if (summitBadge) parts.push(summitBadge);
+  else {
+    const distance = stationCardDistanceTag(link, summitBadge);
+    if (distance) parts.push(distance);
+  }
+  if (sourceLabel) parts.push(sourceLabel);
+  return parts;
 }
