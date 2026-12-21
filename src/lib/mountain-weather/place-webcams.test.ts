@@ -31,7 +31,7 @@ test('Mount Washington keeps all explicit webcams when already at the summit cap
   for (const id of required) assert.ok(got.includes(id));
 });
 
-test('mount-adams gains Observatory webcams within 10 km', async () => {
+test('mount-adams gains Observatory webcams within 25 km', async () => {
   const adams = allMountainPlacesFromFiles().find((p) => p.id === 'mount-adams');
   assert.ok(adams);
   const dynamic = await dynamicWebcamsForPlace('mount-adams', adams!);

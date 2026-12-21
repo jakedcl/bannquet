@@ -1,5 +1,5 @@
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
-import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
+import { resolveWebcamPlacePoint, webcamPlaceIdAliases } from '@/lib/place/resolve-webcam-place-point';
 import { RULES, stationsForPlace, type PlacePoint, type PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import { stationDirectory } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
@@ -11,7 +11,8 @@ import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
  * Full explanation: docs/internal/webcams.md.
  */
 export const WEBCAM_RULES = {
-  radiusKm: 10,
+  /** Matches explicit `placeIds` config reach; regional Mesonet and resort cams can link without hand-listing every summit. */
+  radiusKm: 25,
   /** Summits may show up to this many dynamic matches; explicit `placeIds` and linked-station cams come first and are never dropped for the cap. */
   summitCap: 8,
   /** Bases and towns get at most one nearest webcam within the radius. */
@@ -181,15 +182,21 @@ export async function gainedWebcamsForPlace(
     .map((w) => ({ webcamId: w.id, distanceMi: linkById.get(w.id) ?? NaN }));
 }
 
-export async function webcamsForPlaceWithPoint(placeId: string): Promise<WebcamDef[]> {
+export async function webcamsForPlaceWithPoint(
+  placeId: string,
+  coords?: { lat: number; lng: number; elevationFt?: number | null; isBase?: boolean },
+): Promise<WebcamDef[]> {
   const all = await webcamCatalog();
-  const catalog = await findMountainPlaceCatalogEntry(placeId);
-  if (!catalog) return explicitWebcamsForPlace(placeId, all);
-  const place: PlacePoint = {
-    lat: catalog.lat,
-    lng: catalog.lng,
-    elevationFt: catalog.elevationFt,
-    isBase: catalog.isBase,
-  };
-  return mergeWebcamsForPlace(placeId, place);
+  const point = await resolveWebcamPlacePoint(placeId, coords);
+  const seen = new Set<string>();
+  const out: WebcamDef[] = [];
+  for (const alias of webcamPlaceIdAliases(placeId)) {
+    const batch = point ? await mergeWebcamsForPlace(alias, point, all) : explicitWebcamsForPlace(alias, all);
+    for (const cam of batch) {
+      if (seen.has(cam.id)) continue;
+      seen.add(cam.id);
+      out.push(cam);
+    }
+  }
+  return out;
 }

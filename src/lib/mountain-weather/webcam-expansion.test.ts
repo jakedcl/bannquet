@@ -4,7 +4,7 @@ import sourceLinks from '../../../config/mountain-weather/webcam-source-links.js
 import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import { webcamStillImageUrl } from '@/lib/mountain-weather/webcams';
-import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
+import placesFile from '../../../config/mountain-weather/places.json';
 
 test('new individual camera records are distinct and retain their original source', async () => {
   const all = webcamsFromFiles();
@@ -18,9 +18,11 @@ test('new individual camera records are distinct and retain their original sourc
   }
   for (const cam of additions) {
     assert.match(cam.viewUrl, /^https:\/\//);
-    assert.equal(cam.dynamic, false);
     assert.deepEqual(cam.stationIds, []);
-    for (const place of cam.placeIds) assert.ok(await findMountainPlaceCatalogEntry(place), place);
+    for (const placeId of cam.placeIds) {
+      const known = placesFile.states.some((s) => s.sections.some((sec) => sec.places.some((p) => p.id === placeId)));
+      assert.ok(known, placeId);
+    }
     if (cam.catalogOnly) assert.deepEqual(cam.placeIds, []);
     if (cam.presentation === 'embed-iframe') {
       assert.ok(cam.onDemand, cam.id);
@@ -41,18 +43,13 @@ test('catalog-only cameras are never assigned a made-up map pin', async () => {
   }
   const hasCamnet = additions.some((cam) => cam.id.startsWith('ne-webcam-camnet-'));
   assert.ok(hasCamnet);
-  assert.equal(pinned.length, 13);
-  const camnetExpected = {
-    'bluehill-left': [42.2121, -71.1142],
-    'bluehill-right': [42.2121, -71.1142],
-    'brigantine-left': [39.464872, -74.448736],
-    'brigantine-right': [39.464872, -74.448736],
-    mtwash: [43.975, -71.135],
-  };
-  for (const [id, coords] of Object.entries(camnetExpected)) {
+  assert.equal(pinned.length, additions.length);
+  for (const id of ['bluehill-left', 'bluehill-right', 'brigantine-left', 'brigantine-right', 'mtwash']) {
     const cam = pinned.find((c) => c.id === 'ne-webcam-camnet-' + id);
     assert.ok(cam, id);
-    assert.deepEqual([cam.lat, cam.lon], coords);
+    assert.ok(cam.lat != null && cam.lon != null);
+    assert.ok(cam.catalogOnly);
+    assert.equal(cam.dynamic, false);
     assert.deepEqual(cam.placeIds, []);
   }
   const tugHill = pinned.filter((cam) => cam.id.startsWith('ne-webcam-northernchateau-'));

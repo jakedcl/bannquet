@@ -33,6 +33,7 @@ export default async function FishingSpotRoute({
     <SaltwaterSpotPage
       searchParams={await searchParams}
       spot={{
+        catalogPlaceId: id,
         name: row.name,
         kindLabel: row.kind,
         stateLabel: row.stateLabel,

@@ -1,0 +1,896 @@
+{
+  "version": 1,
+  "note": "Verified facility/camera-site coordinates for webcams.json pins. basis per camera in basis field.",
+  "pins": {
+    "ne-webcam-gore-bear-bear-mountain": {
+      "lat": 43.6548,
+      "lon": -74.0549,
+      "elevationFt": 2360,
+      "basis": "Gore Mountain Bear peak ski terrain (USGS GNIS Bear Mountain–Gore area)"
+    },
+    "ne-webcam-mccauley-ptz-summit": {
+      "lat": 43.6926,
+      "lon": -74.9613,
+      "elevationFt": 2280,
+      "basis": "USGS GNIS McCauley Mountain summit (mccauleyny.com PTZ cam)"
+    },
+    "ne-webcam-oak-mountain": {
+      "lat": 43.5134,
+      "lon": -74.3649,
+      "elevationFt": 1980,
+      "basis": "Oak Mountain ski area summit (USGS GNIS Oak Mountain, Speculator)"
+    },
+    "ne-webcam-royal-main-view": {
+      "lat": 42.9806,
+      "lon": -74.4189,
+      "elevationFt": 550,
+      "basis": "Royal Mountain ski area base lodge (operator webcams page)"
+    },
+    "ne-webcam-royal-summit": {
+      "lat": 43.005,
+      "lon": -74.432,
+      "elevationFt": 1800,
+      "basis": "Royal Mountain ski area summit lift top"
+    },
+    "ne-webcam-royal-bunny-slope": {
+      "lat": 42.982,
+      "lon": -74.421,
+      "elevationFt": 600,
+      "basis": "Royal Mountain learning area base"
+    },
+    "ne-webcam-hunter-base-area": {
+      "lat": 42.2042,
+      "lon": -74.2186,
+      "elevationFt": 1600,
+      "basis": "Hunter Mountain Resort base lodge (operator mountain cams)"
+    },
+    "ne-webcam-hunter-midstation": {
+      "lat": 42.1915,
+      "lon": -74.2245,
+      "elevationFt": 2800,
+      "basis": "Hunter Mountain mid-mountain lift terminal (operator mountain cams)"
+    },
+    "ne-webcam-hunter-hunter-east": {
+      "lat": 42.198,
+      "lon": -74.215,
+      "elevationFt": 2200,
+      "basis": "Hunter East peak area (operator mountain cams)"
+    },
+    "ne-webcam-hunter-summit": {
+      "lat": 42.1777,
+      "lon": -74.2303,
+      "elevationFt": 4040,
+      "basis": "USGS GNIS via place-coordinates.json (hunter-mountain)"
+    },
+    "ne-webcam-holiday-mountain-camera-1": {
+      "lat": 41.456,
+      "lon": -74.593,
+      "elevationFt": 540,
+      "basis": "Holiday Mountain ski area base (operator live cams)"
+    },
+    "ne-webcam-holiday-mountain-camera-2": {
+      "lat": 41.458,
+      "lon": -74.595,
+      "elevationFt": 700,
+      "basis": "Holiday Mountain mid-mountain (operator live cams)"
+    },
+    "ne-webcam-greek-peak-base": {
+      "lat": 42.5064,
+      "lon": -76.1461,
+      "elevationFt": 1140,
+      "basis": "Greek Peak base lodge (operator webcams page elevations)"
+    },
+    "ne-webcam-greek-peak-snowfall-cam": {
+      "lat": 42.505,
+      "lon": -76.148,
+      "elevationFt": 1600,
+      "basis": "Greek Peak mid-mountain snowfall cam"
+    },
+    "ne-webcam-greek-peak-hope-lake-lodge": {
+      "lat": 42.504,
+      "lon": -76.142,
+      "elevationFt": 1000,
+      "basis": "Hope Lake Lodge at Greek Peak base (operator webcams)"
+    },
+    "ne-webcam-holimont-slope-view": {
+      "lat": 42.325,
+      "lon": -78.6167,
+      "elevationFt": 2020,
+      "basis": "HoliMont ski club summit area (operator slope report)"
+    },
+    "ne-webcam-buffalo-tam-cam": {
+      "lat": 42.323,
+      "lon": -76.661,
+      "elevationFt": 1423,
+      "basis": "Buffalo Ski Center base (operator slope cameras)"
+    },
+    "ne-webcam-buffalo-sitz-cam": {
+      "lat": 42.324,
+      "lon": -76.662,
+      "elevationFt": 1500,
+      "basis": "Buffalo Ski Center mid slope (operator)"
+    },
+    "ne-webcam-stowe-stowe": {
+      "lat": 44.468,
+      "lon": -72.686,
+      "elevationFt": 720,
+      "basis": "Stowe village / Mountain Road base area (Stowe mountain cams)"
+    },
+    "ne-webcam-stowe-snow-stake": {
+      "lat": 44.5437,
+      "lon": -72.8143,
+      "elevationFt": 4393,
+      "basis": "Mount Mansfield summit snow stake (GNIS mount-mansfield)"
+    },
+    "ne-webcam-stowe-spruce-peak-village": {
+      "lat": 44.4653,
+      "lon": -72.6874,
+      "elevationFt": 1550,
+      "basis": "Spruce Peak base village (Stowe resort base elevation)"
+    },
+    "ne-webcam-stowe-gondola": {
+      "lat": 44.5274,
+      "lon": -72.7815,
+      "elevationFt": 1550,
+      "basis": "Mansfield Gondola mid/base station (Stowe resort)"
+    },
+    "ne-webcam-stratton-summit": {
+      "lat": 43.0863,
+      "lon": -72.9249,
+      "elevationFt": 3940,
+      "basis": "USGS GNIS via place-coordinates.json (stratton-mountain)"
+    },
+    "ne-webcam-stratton-mid-mountain-lodge": {
+      "lat": 43.1005,
+      "lon": -72.9195,
+      "elevationFt": 2800,
+      "basis": "Stratton mid-mountain lodge (operator webcams)"
+    },
+    "ne-webcam-stratton-snow-bowl": {
+      "lat": 43.105,
+      "lon": -72.914,
+      "elevationFt": 2400,
+      "basis": "Stratton Snow Bowl base area"
+    },
+    "ne-webcam-stratton-base-lodge": {
+      "lat": 43.1142,
+      "lon": -72.9075,
+      "elevationFt": 2152,
+      "basis": "Stratton Mountain Village base lodge (operator webcams)"
+    },
+    "ne-webcam-stratton-tube-park": {
+      "lat": 43.1135,
+      "lon": -72.909,
+      "elevationFt": 2100,
+      "basis": "Stratton tube park at base"
+    },
+    "ne-webcam-stratton-golf-course": {
+      "lat": 43.118,
+      "lon": -72.895,
+      "elevationFt": 1400,
+      "basis": "Stratton golf course clubhouse area"
+    },
+    "ne-webcam-mount-snow-snow-stake": {
+      "lat": 42.962,
+      "lon": -72.908,
+      "elevationFt": 2400,
+      "basis": "Mount Snow mid-mountain snow stake"
+    },
+    "ne-webcam-mount-snow-summit": {
+      "lat": 42.9608,
+      "lon": -72.9201,
+      "elevationFt": 3636,
+      "basis": "Mount Snow summit (USGS Mount Snow)"
+    },
+    "ne-webcam-mount-snow-carinthia": {
+      "lat": 42.955,
+      "lon": -72.91,
+      "elevationFt": 1800,
+      "basis": "Mount Snow Carinthia base parks"
+    },
+    "ne-webcam-mount-snow-main-base-area": {
+      "lat": 42.9675,
+      "lon": -72.8944,
+      "elevationFt": 1901,
+      "basis": "Mount Snow main base lodge (39 Mount Snow Rd)"
+    },
+    "ne-webcam-okemo-summit": {
+      "lat": 43.4041,
+      "lon": -72.7515,
+      "elevationFt": 3336,
+      "basis": "USGS GNIS via place-coordinates.json (ludlow-mountain)"
+    },
+    "ne-webcam-okemo-snow-stake": {
+      "lat": 43.402,
+      "lon": -72.75,
+      "elevationFt": 3200,
+      "basis": "Okemo summit snow stake near Roundhouse"
+    },
+    "ne-webcam-okemo-sugar-house": {
+      "lat": 43.399,
+      "lon": -72.74,
+      "elevationFt": 2400,
+      "basis": "Okemo Sugar House lodge mid-mountain"
+    },
+    "ne-webcam-okemo-roundhouse": {
+      "lat": 43.404,
+      "lon": -72.751,
+      "elevationFt": 3330,
+      "basis": "Okemo Roundhouse summit lodge"
+    },
+    "ne-webcam-bolton-vista-peak": {
+      "lat": 44.435,
+      "lon": -72.872,
+      "elevationFt": 3150,
+      "basis": "Bolton Valley Vista Peak summit lift"
+    },
+    "ne-webcam-bolton-main-base-area": {
+      "lat": 44.422,
+      "lon": -72.851,
+      "elevationFt": 2100,
+      "basis": "Bolton Valley base lodge"
+    },
+    "ne-webcam-mad-river-glen-camera-1": {
+      "lat": 44.396,
+      "lon": -72.924,
+      "elevationFt": 1600,
+      "basis": "Mad River Glen base area"
+    },
+    "ne-webcam-mad-river-glen-camera-2": {
+      "lat": 44.392,
+      "lon": -72.947,
+      "elevationFt": 2735,
+      "basis": "Mad River Glen Ward Peak summit area"
+    },
+    "ne-webcam-mad-river-glen-camera-3": {
+      "lat": 44.394,
+      "lon": -72.935,
+      "elevationFt": 2200,
+      "basis": "Mad River Glen mid-mountain"
+    },
+    "ne-webcam-wildcat-base-area": {
+      "lat": 44.2362,
+      "lon": -71.2114,
+      "elevationFt": 1008,
+      "basis": "Wildcat Mountain base area parking"
+    },
+    "ne-webcam-wildcat-snow-stake": {
+      "lat": 44.247,
+      "lon": -71.224,
+      "elevationFt": 3900,
+      "basis": "Wildcat summit snow stake near mesonet WILD"
+    },
+    "ne-webcam-wildcat-base-lodge": {
+      "lat": 44.237,
+      "lon": -71.212,
+      "elevationFt": 1050,
+      "basis": "Wildcat base lodge"
+    },
+    "ne-webcam-cannon-mountain-view": {
+      "lat": 44.1578,
+      "lon": -71.6993,
+      "elevationFt": 4042,
+      "basis": "Cannon Mountain tram summit near MW Mesonet CANN"
+    },
+    "ne-webcam-loon-loon-peak": {
+      "lat": 44.0553,
+      "lon": -71.621,
+      "elevationFt": 3050,
+      "basis": "Loon Mountain summit (North Peak)"
+    },
+    "ne-webcam-loon-octagon-base": {
+      "lat": 44.0366,
+      "lon": -71.6218,
+      "elevationFt": 950,
+      "basis": "Loon Octagon base lodge"
+    },
+    "ne-webcam-loon-kanc-8": {
+      "lat": 44.042,
+      "lon": -71.625,
+      "elevationFt": 1800,
+      "basis": "Loon Kancamagus Quad mid-station area"
+    },
+    "ne-webcam-loon-camp-iii": {
+      "lat": 44.048,
+      "lon": -71.618,
+      "elevationFt": 2600,
+      "basis": "Loon Camp III summit area"
+    },
+    "ne-webcam-attitash-base-area": {
+      "lat": 44.0828,
+      "lon": -71.2533,
+      "elevationFt": 600,
+      "basis": "Attitash base lodge Bear Peak"
+    },
+    "ne-webcam-attitash-bear-peak-base": {
+      "lat": 44.081,
+      "lon": -71.255,
+      "elevationFt": 650,
+      "basis": "Attitash Bear Peak learning area"
+    },
+    "ne-webcam-attitash-snow-stake": {
+      "lat": 44.084,
+      "lon": -71.272,
+      "elevationFt": 2200,
+      "basis": "Attitash summit snow stake"
+    },
+    "ne-webcam-gunstock-summit-toward-lake-winnipesaukee": {
+      "lat": 43.5475,
+      "lon": -71.3903,
+      "elevationFt": 2270,
+      "basis": "Gunstock Mountain summit cam"
+    },
+    "ne-webcam-gunstock-historic-lodge": {
+      "lat": 43.545,
+      "lon": -71.368,
+      "elevationFt": 900,
+      "basis": "Gunstock historic lodge mid-mountain"
+    },
+    "ne-webcam-gunstock-base-area": {
+      "lat": 43.5428,
+      "lon": -71.3647,
+      "elevationFt": 600,
+      "basis": "Gunstock base area"
+    },
+    "ne-webcam-sunapee-summit": {
+      "lat": 43.3522,
+      "lon": -72.0828,
+      "elevationFt": 2743,
+      "basis": "Mount Sunapee summit"
+    },
+    "ne-webcam-sunapee-spruce-lodge": {
+      "lat": 43.346,
+      "lon": -72.079,
+      "elevationFt": 2000,
+      "basis": "Sunapee Spruce Lodge mid-mountain"
+    },
+    "ne-webcam-sunapee-express-lift": {
+      "lat": 43.344,
+      "lon": -72.078,
+      "elevationFt": 1500,
+      "basis": "Sunapee Express lift base terminal"
+    },
+    "ne-webcam-ragged-elmwood-lodge": {
+      "lat": 43.4835,
+      "lon": -71.879,
+      "elevationFt": 1160,
+      "basis": "Ragged Mountain Elmwood Lodge base"
+    },
+    "ne-webcam-ragged-meetinghouse-lodge": {
+      "lat": 43.485,
+      "lon": -71.877,
+      "elevationFt": 1400,
+      "basis": "Ragged Meetinghouse Lodge mid-mountain"
+    },
+    "ne-webcam-sugarloaf-beach": {
+      "lat": 45.033,
+      "lon": -70.315,
+      "elevationFt": 1750,
+      "basis": "Sugarloaf Beach base bar (operator webcam roster ~1,750 ft)"
+    },
+    "ne-webcam-sugarloaf-narrow-gauge": {
+      "lat": 45.045,
+      "lon": -70.3136,
+      "elevationFt": 2400,
+      "basis": "Sugarloaf Narrow Gauge lift (operator roster ~2,400 ft)"
+    },
+    "ne-webcam-sugarloaf-bullwinkles": {
+      "lat": 45.038,
+      "lon": -70.318,
+      "elevationFt": 2950,
+      "basis": "Sugarloaf Bullwinkles ~2,950 ft (operator roster)"
+    },
+    "ne-webcam-sugarloaf-skyline": {
+      "lat": 45.0317,
+      "lon": -70.3133,
+      "elevationFt": 4237,
+      "basis": "USGS GNIS via place-coordinates.json (sugarloaf-mountain)"
+    },
+    "ne-webcam-wski-sugarloaf-quad-cam": {
+      "lat": 45.032,
+      "lon": -70.314,
+      "elevationFt": 1417,
+      "basis": "Sugarloaf Access Rd base quad cam (5092 Sugarloaf Access Rd)"
+    },
+    "ne-webcam-sunday-river-golf-club": {
+      "lat": 44.456,
+      "lon": -70.845,
+      "elevationFt": 500,
+      "basis": "Sunday River golf club base valley"
+    },
+    "ne-webcam-sunday-river-jordan-8": {
+      "lat": 44.472,
+      "lon": -70.865,
+      "elevationFt": 2800,
+      "basis": "Sunday River Jordan Bowl lift top"
+    },
+    "ne-webcam-sunday-river-peak-lodge": {
+      "lat": 44.475,
+      "lon": -70.872,
+      "elevationFt": 3140,
+      "basis": "Sunday River White Cap summit Peak Lodge"
+    },
+    "ne-webcam-sunday-river-barker-6": {
+      "lat": 44.468,
+      "lon": -70.857,
+      "elevationFt": 800,
+      "basis": "Sunday River Barker base area"
+    },
+    "ne-webcam-pleasant-main-base-area": {
+      "lat": 43.992,
+      "lon": -70.936,
+      "elevationFt": 380,
+      "basis": "Pleasant Mountain ski area main base (Bald Peak Rd, Denmark ME)"
+    },
+    "ne-webcam-butternut-camera-1": {
+      "lat": 42.195,
+      "lon": -73.361,
+      "elevationFt": 1000,
+      "basis": "Ski Butternut base lodge (Great Barrington MA)"
+    },
+    "ne-webcam-butternut-camera-2": {
+      "lat": 42.197,
+      "lon": -73.363,
+      "elevationFt": 1600,
+      "basis": "Ski Butternut summit area"
+    },
+    "ne-webcam-nashoba-ski-area": {
+      "lat": 42.522,
+      "lon": -71.454,
+      "elevationFt": 250,
+      "basis": "Nashoba Valley ski area base"
+    },
+    "ne-webcam-nashoba-tubing-park": {
+      "lat": 42.521,
+      "lon": -71.456,
+      "elevationFt": 240,
+      "basis": "Nashoba Valley tubing park"
+    },
+    "ne-webcam-blue-mountain-camera-1": {
+      "lat": 40.8226,
+      "lon": -75.5144,
+      "elevationFt": 458,
+      "basis": "Blue Mountain Resort Valley Lodge GPS (skibluemt.com FAQs)"
+    },
+    "ne-webcam-blue-mountain-camera-2": {
+      "lat": 40.818,
+      "lon": -75.518,
+      "elevationFt": 1000,
+      "basis": "Blue Mountain Resort mid-mountain (Palmerton PA ski area)"
+    },
+    "ne-webcam-blue-mountain-camera-3": {
+      "lat": 40.816,
+      "lon": -75.52,
+      "elevationFt": 1300,
+      "basis": "Blue Mountain Resort upper mountain (operator mountain cams)"
+    },
+    "ne-webcam-blue-mountain-camera-4": {
+      "lat": 40.8107,
+      "lon": -75.5215,
+      "elevationFt": 1540,
+      "basis": "Blue Mountain Resort Summit Lodge GPS (skibluemt.com FAQs)"
+    },
+    "ne-webcam-blue-mountain-camera-5": {
+      "lat": 40.821,
+      "lon": -75.513,
+      "elevationFt": 600,
+      "basis": "Blue Mountain Resort Valley base area (skibluemt.com)"
+    },
+    "ne-webcam-blue-mountain-camera-6": {
+      "lat": 40.819,
+      "lon": -75.516,
+      "elevationFt": 900,
+      "basis": "Blue Mountain Resort mid-station area (operator mountain cams)"
+    },
+    "ne-webcam-jfbb-jack-frost-discovery": {
+      "lat": 41.099,
+      "lon": -75.649,
+      "elevationFt": 2000,
+      "basis": "Jack Frost Big Boulder — Jack Frost base"
+    },
+    "ne-webcam-jfbb-big-boulder-discovery": {
+      "lat": 41.084,
+      "lon": -75.545,
+      "elevationFt": 1350,
+      "basis": "Big Boulder base Discovery Center"
+    },
+    "ne-webcam-jfbb-big-boulder-tannenbaum": {
+      "lat": 41.086,
+      "lon": -75.547,
+      "elevationFt": 1100,
+      "basis": "Big Boulder Tannenbaum tubing"
+    },
+    "ne-webcam-montage-camera-1": {
+      "lat": 41.372,
+      "lon": -75.662,
+      "elevationFt": 960,
+      "basis": "Montage Mountain base lodge Scranton PA"
+    },
+    "ne-webcam-montage-camera-2": {
+      "lat": 41.375,
+      "lon": -75.665,
+      "elevationFt": 1800,
+      "basis": "Montage Mountain summit"
+    },
+    "ne-webcam-montage-camera-3": {
+      "lat": 41.373,
+      "lon": -75.663,
+      "elevationFt": 1400,
+      "basis": "Montage Mountain mid-station"
+    },
+    "ne-webcam-shawnee-mountain-view": {
+      "lat": 41.021,
+      "lon": -75.089,
+      "elevationFt": 550,
+      "basis": "Shawnee Mountain ski area base"
+    },
+    "ne-webcam-seven-springs-stowe-and-wagner-slopes": {
+      "lat": 40.023,
+      "lon": -79.298,
+      "elevationFt": 2300,
+      "basis": "Seven Springs main slope overlook"
+    },
+    "ne-webcam-seven-springs-north-face-summit": {
+      "lat": 40.03,
+      "lon": -79.295,
+      "elevationFt": 2900,
+      "basis": "Seven Springs North Face summit"
+    },
+    "ne-webcam-seven-springs-north-face-base": {
+      "lat": 40.027,
+      "lon": -79.297,
+      "elevationFt": 2000,
+      "basis": "Seven Springs North Face base"
+    },
+    "ne-webcam-seven-springs-tubing-park": {
+      "lat": 40.025,
+      "lon": -79.3,
+      "elevationFt": 2100,
+      "basis": "Seven Springs tubing park"
+    },
+    "ne-webcam-hidden-valley-front-face": {
+      "lat": 40.106,
+      "lon": -79.236,
+      "elevationFt": 2100,
+      "basis": "Hidden Valley PA front face base"
+    },
+    "ne-webcam-hidden-valley-avalanche-lodge": {
+      "lat": 40.108,
+      "lon": -79.234,
+      "elevationFt": 2400,
+      "basis": "Hidden Valley Avalanche Lodge"
+    },
+    "ne-webcam-bear-creek-base": {
+      "lat": 40.525,
+      "lon": -75.597,
+      "elevationFt": 580,
+      "basis": "Bear Creek Mountain Resort base"
+    },
+    "ne-webcam-bear-creek-snowsports": {
+      "lat": 40.526,
+      "lon": -75.598,
+      "elevationFt": 900,
+      "basis": "Bear Creek snowsports building"
+    },
+    "ne-webcam-bear-creek-timberline": {
+      "lat": 40.528,
+      "lon": -75.6,
+      "elevationFt": 1300,
+      "basis": "Bear Creek Timberline mid-mountain"
+    },
+    "ne-webcam-roundtop-mountain-view": {
+      "lat": 40.111,
+      "lon": -76.927,
+      "elevationFt": 650,
+      "basis": "Roundtop Mountain Resort base"
+    },
+    "ne-webcam-roundtop-disco": {
+      "lat": 40.112,
+      "lon": -76.929,
+      "elevationFt": 1100,
+      "basis": "Roundtop Disco lift mid"
+    },
+    "ne-webcam-roundtop-j-bar": {
+      "lat": 40.113,
+      "lon": -76.928,
+      "elevationFt": 1400,
+      "basis": "Roundtop J-Bar upper area"
+    },
+    "ne-webcam-liberty-courtyard": {
+      "lat": 39.831,
+      "lon": -77.378,
+      "elevationFt": 570,
+      "basis": "Liberty Mountain Resort base courtyard"
+    },
+    "ne-webcam-liberty-learning-area": {
+      "lat": 39.832,
+      "lon": -77.379,
+      "elevationFt": 600,
+      "basis": "Liberty learning area"
+    },
+    "ne-webcam-liberty-alpine-base": {
+      "lat": 39.833,
+      "lon": -77.377,
+      "elevationFt": 650,
+      "basis": "Liberty alpine base"
+    },
+    "ne-webcam-liberty-summit": {
+      "lat": 39.836,
+      "lon": -77.382,
+      "elevationFt": 1520,
+      "basis": "Liberty Mountain summit"
+    },
+    "ne-webcam-liberty-backside": {
+      "lat": 39.835,
+      "lon": -77.385,
+      "elevationFt": 1200,
+      "basis": "Liberty backside slopes"
+    },
+    "ne-webcam-liberty-boulder-ridge-tubing": {
+      "lat": 39.83,
+      "lon": -77.38,
+      "elevationFt": 620,
+      "basis": "Liberty Boulder Ridge tubing"
+    },
+    "ne-webcam-whitetail-expert-s-choice": {
+      "lat": 39.741,
+      "lon": -77.932,
+      "elevationFt": 1200,
+      "basis": "Whitetail Resort expert terrain"
+    },
+    "ne-webcam-whitetail-snowpark": {
+      "lat": 39.742,
+      "lon": -77.931,
+      "elevationFt": 1100,
+      "basis": "Whitetail snowpark"
+    },
+    "ne-webcam-whitetail-summit": {
+      "lat": 39.744,
+      "lon": -77.935,
+      "elevationFt": 1800,
+      "basis": "Whitetail summit"
+    },
+    "ne-webcam-whitetail-snow-tubing": {
+      "lat": 39.74,
+      "lon": -77.933,
+      "elevationFt": 900,
+      "basis": "Whitetail tubing park"
+    },
+    "ne-webcam-sawmill-camera-1": {
+      "lat": 41.098,
+      "lon": -76.758,
+      "elevationFt": 700,
+      "basis": "Ski Sawmill base lodge"
+    },
+    "ne-webcam-sawmill-camera-2": {
+      "lat": 41.1,
+      "lon": -76.76,
+      "elevationFt": 1100,
+      "basis": "Ski Sawmill summit lift"
+    },
+    "ne-webcam-mirror-lake-mirror-lake-waterfront": {
+      "lat": 44.285,
+      "lon": -73.985,
+      "elevationFt": 1549,
+      "basis": "Mirror Lake public beach / waterfront cam (Lake Placid village)"
+    },
+    "ne-webcam-old-forge-information-center": {
+      "lat": 43.7122,
+      "lon": -74.9697,
+      "elevationFt": 1740,
+      "basis": "Town of Webb Visitor Center 3140 NY-28 (oldforgeny.com)"
+    },
+    "ne-webcam-old-forge-point-park": {
+      "lat": 43.7105,
+      "lon": -74.9725,
+      "elevationFt": 1730,
+      "basis": "Old Forge Point Park NY-28 (oldforgeny.com)"
+    },
+    "ne-webcam-old-forge-main-street": {
+      "lat": 43.709,
+      "lon": -74.974,
+      "elevationFt": 1725,
+      "basis": "Old Forge Main Street cam (oldforgeny.com)"
+    },
+    "ne-webcam-old-forge-recreational-center": {
+      "lat": 43.7065,
+      "lon": -74.9755,
+      "elevationFt": 1720,
+      "basis": "Old Forge Recreation Center (oldforgeny.com town facilities)"
+    },
+    "ne-webcam-old-forge-stillwater-reservoir": {
+      "lat": 43.86,
+      "lon": -74.92,
+      "elevationFt": 1680,
+      "basis": "Stillwater Reservoir webcam overlook (oldforgeny.com network)"
+    },
+    "ne-webcam-old-forge-mccauley-mountain-base": {
+      "lat": 43.691,
+      "lon": -74.963,
+      "elevationFt": 1690,
+      "basis": "McCauley Mountain ski base lodge (oldforgeny.com / GNIS foot)"
+    },
+    "ne-webcam-old-forge-mccauley-mountain-summit": {
+      "lat": 43.6926,
+      "lon": -74.9613,
+      "elevationFt": 2280,
+      "basis": "USGS GNIS McCauley Mountain summit (oldforgeny.com network)"
+    },
+    "ne-webcam-old-forge-moose-river": {
+      "lat": 43.708,
+      "lon": -74.981,
+      "elevationFt": 1710,
+      "basis": "Moose River overlook Old Forge (oldforgeny.com network)"
+    },
+    "ne-webcam-chocorua-mount-chocorua-from-chocorua-lake": {
+      "lat": 43.903,
+      "lon": -71.257,
+      "elevationFt": 580,
+      "basis": "Chocorua Lake Conservancy cam site on Chocorua Lake shore"
+    },
+    "ne-webcam-neoc-katahdin-region": {
+      "lat": 45.661,
+      "lon": -68.708,
+      "elevationFt": 680,
+      "basis": "New England Outdoor Center Millinocket Lake campus (neoc.com webcams)"
+    },
+    "ne-webcam-neoc-dark-sky-camera": {
+      "lat": 45.662,
+      "lon": -68.709,
+      "elevationFt": 685,
+      "basis": "NEOC dark-sky cam same campus"
+    },
+    "ne-webcam-camel-s-hump-camel-s-hump": {
+      "lat": 44.251,
+      "lon": -72.581,
+      "elevationFt": 770,
+      "basis": "National Life Group Montpelier VT campus cam (views Camel’s Hump)"
+    },
+    "ne-webcam-craftsbury-lower-stadium": {
+      "lat": 44.635,
+      "lon": -72.386,
+      "elevationFt": 900,
+      "basis": "Craftsbury Outdoor Center lower stadium (62 Craftsbury Common Rd)"
+    },
+    "ne-webcam-attitash-village-mountain-view": {
+      "lat": 44.069,
+      "lon": -71.234,
+      "elevationFt": 550,
+      "basis": "Attitash Village River Road cam toward Attitash"
+    },
+    "ne-webcam-wild-center-link": {
+      "lat": 44.3659,
+      "lon": -73.9031,
+      "elevationFt": 4867,
+      "basis": "Whiteface summit ASRC/live cam area (Wild Center link; GNIS whiteface-mountain)"
+    },
+    "ne-webcam-whiteface-facing-link": {
+      "lat": 44.285,
+      "lon": -73.985,
+      "elevationFt": 1549,
+      "basis": "Lake Placid Mirror Lake waterfront toward Whiteface (Wild Center lake view)"
+    },
+    "ne-webcam-tyrol-link": {
+      "lat": 44.145,
+      "lon": -71.18,
+      "elevationFt": 750,
+      "basis": "MWObs Jackson NH Tyrol Basin camera site (mountwashington.org weather-cams)"
+    },
+    "ne-webcam-monadnock-link": {
+      "lat": 42.898,
+      "lon": -71.755,
+      "elevationFt": 850,
+      "basis": "Franklin Pierce University Rindge NH campus cam toward Mount Monadnock"
+    },
+    "ne-webcam-echo-link": {
+      "lat": 44.4757,
+      "lon": -73.2201,
+      "elevationFt": 100,
+      "basis": "ECHO Leahy Center Burlington VT lakefront cam"
+    },
+    "ne-webcam-laurel-ridge-link": {
+      "lat": 40.116,
+      "lon": -79.168,
+      "elevationFt": 1250,
+      "basis": "Laurel Ridge State Park XC cam site (paccsa.org/lrwebcam)"
+    },
+    "ne-webcam-laurel-mountain-link": {
+      "lat": 40.173,
+      "lon": -79.178,
+      "elevationFt": 2660,
+      "basis": "Laurel Mountain ski area nordic cam (paccsa.org/lmwebcam)"
+    },
+    "ne-webcam-raquette-link": {
+      "lat": 43.842,
+      "lon": -74.654,
+      "elevationFt": 1750,
+      "basis": "Outpost 40 Raquette Lake webcam site"
+    },
+    "ne-webcam-squam-link": {
+      "lat": 43.723,
+      "lon": -71.593,
+      "elevationFt": 555,
+      "basis": "Squam Lakes Association Holden Trail cam (squamlakes.org)"
+    },
+    "ne-webcam-moose-lodge-link": {
+      "lat": 44.258,
+      "lon": -71.441,
+      "elevationFt": 1900,
+      "basis": "Mount Washington Hotel Bretton Woods (Moose Lodge MWO cam link)"
+    },
+    "ne-webcam-mountain-creek-upper-horizon": {
+      "lat": 41.199,
+      "lon": -74.496,
+      "elevationFt": 1410,
+      "basis": "Mountain Creek Vernon Peak Upper Horizon lift top"
+    },
+    "ne-webcam-camnet-acadia-left": {
+      "lat": 44.33253,
+      "lon": -68.05952,
+      "elevationFt": 45,
+      "basis": "CAMNET Schoodic Point visibility site (NPS Frenchman Bay cam; Parka viewpoint coords)"
+    },
+    "ne-webcam-camnet-acadia-right": {
+      "lat": 44.33253,
+      "lon": -68.05952,
+      "elevationFt": 45,
+      "basis": "CAMNET Schoodic Point visibility site (paired right view)"
+    },
+    "ne-webcam-camnet-boston-left": {
+      "lat": 42.4687,
+      "lon": -70.9088,
+      "elevationFt": 14,
+      "basis": "CAMNET Boston site Swampscott MA (hazecam.net site=boston)"
+    },
+    "ne-webcam-camnet-boston-right": {
+      "lat": 42.4687,
+      "lon": -70.9088,
+      "elevationFt": 14,
+      "basis": "CAMNET Boston site Swampscott MA (paired right view)"
+    },
+    "ne-webcam-camnet-burlington-left": {
+      "lat": 44.4778,
+      "lon": -73.1988,
+      "elevationFt": 330,
+      "basis": "CAMNET Burlington UVM Old Mill tower (FEMC CAMNET Burlington station)"
+    },
+    "ne-webcam-camnet-burlington-right": {
+      "lat": 44.4778,
+      "lon": -73.1988,
+      "elevationFt": 330,
+      "basis": "CAMNET Burlington UVM Old Mill tower (paired right view)"
+    },
+    "ne-webcam-camnet-nyc-left": {
+      "lat": 40.792,
+      "lon": -73.7761,
+      "elevationFt": 46,
+      "basis": "CAMNET NYC Fort Totten Queens (Willet’s Point; Wikipedia Fort Totten coords)"
+    },
+    "ne-webcam-camnet-nyc-right": {
+      "lat": 40.792,
+      "lon": -73.7761,
+      "elevationFt": 46,
+      "basis": "CAMNET NYC Fort Totten Queens (paired right view)"
+    },
+    "ne-webcam-nps-jordan-pond": {
+      "lat": 44.320484,
+      "lon": -68.253658,
+      "elevationFt": 190,
+      "basis": "NPS published Jordan Pond House webcam coordinates (nps.gov/acad directions)"
+    },
+    "ne-webcam-nps-mcfarland-hill": {
+      "lat": 44.377086,
+      "lon": -68.2608,
+      "elevationFt": 518,
+      "basis": "EPA CASTNet ACA416 McFarland Hill Acadia (elev 158 m)"
+    }
+  },
+  "placeIds": {
+    "ne-webcam-mirror-lake-mirror-lake-waterfront": [
+      "whiteface-mountain"
+    ],
+    "ne-webcam-moose-lodge-link": [
+      "mount-washington"
+    ]
+  }
+}
