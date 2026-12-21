@@ -228,7 +228,7 @@ function StormReports({ data }: { data: PlaceSnowData }) {
                   {e.state ? `, ${e.state}` : ''}
                 </p>
                 <p className="text-caption text-ink-2">
-                  {e.distanceMi?.toFixed(1) ?? '—'} mi away · {formatEt(e.valid)} ET
+                  {e.distanceMi?.toFixed(1) ?? '—'} mi away · {formatEt(e.valid)}
                   {e.source ? ` · ${e.source}` : ''}
                   {e.remark && !/^[\s&$]*$/.test(e.remark) ? ` · ${e.remark}` : ''}
                 </p>

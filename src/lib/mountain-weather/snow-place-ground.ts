@@ -326,6 +326,72 @@ export type SnowGroundGroups = {
   quiet: SnowGroundReading[];
 };
 
+export function compareSnowGroundRelevance(a: SnowGroundReading, b: SnowGroundReading): number {
+  const byDist = a.distanceMi - b.distanceMi;
+  if (Math.abs(byDist) > 0.05) return byDist;
+  const gapA = Math.abs(a.elevationDiffFt ?? Infinity);
+  const gapB = Math.abs(b.elevationDiffFt ?? Infinity);
+  if (gapA !== gapB) return gapA - gapB;
+  return a.name.localeCompare(b.name);
+}
+
+/** Stations with snow readings, nearest and closest in elevation first (measured and manual together). */
+export function sortedSnowGroundReporting(rows: SnowGroundReading[]): SnowGroundReading[] {
+  return rows.filter((r) => r.fields.length > 0).sort(compareSnowGroundRelevance);
+}
+
+/** Top station for the Snow tab header depth readout. */
+export function bestSnowGroundForHeader(rows: SnowGroundReading[]): SnowGroundReading | null {
+  const reporting = sortedSnowGroundReporting(rows);
+  return reporting.find((r) => !r.stale) ?? reporting[0] ?? null;
+}
+
+/** Crisp ages for the Snow tab (`25m ago`, `8h ago`, `1d ago`) — never bare `492m` next to inches. */
+export function formatSnowAgeAgo(minutes: number | null): string | null {
+  if (minutes == null) return null;
+  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}h ago`;
+  return `${Math.floor(minutes / 1440)}d ago`;
+}
+
+/** Compact meta for Snow measured rows, e.g. `2.7 mi · 2,454 ft (-3,834 ft) · Manual`. */
+export function snowRowCompactMeta(
+  row: Pick<SnowGroundReading, 'distanceMi' | 'elevationFt' | 'elevationDiffFt' | 'kind'>,
+): string {
+  const mi =
+    row.distanceMi < 0.1 ? '0 mi' : `${row.distanceMi % 1 === 0 ? row.distanceMi : row.distanceMi.toFixed(1)} mi`;
+  const parts: string[] = [mi];
+  const diff = row.elevationDiffFt;
+  if (row.elevationFt != null) {
+    if (diff !== null && Math.abs(diff) >= 100) {
+      const signed =
+        diff < 0
+          ? `-${Math.abs(Math.round(diff)).toLocaleString('en-US')}`
+          : `+${Math.round(diff).toLocaleString('en-US')}`;
+      parts.push(`${row.elevationFt.toLocaleString('en-US')} ft (${signed} ft)`);
+    } else {
+      parts.push(`${row.elevationFt.toLocaleString('en-US')} ft`);
+    }
+  }
+  parts.push(row.kind === 'manual' ? 'Manual' : 'Measured');
+  if (distanceKmFromMi(row.distanceMi) > STATION_DISTANCE_RULES.farKm) parts.push('distant');
+  return parts.join(' · ');
+}
+
+/** Inline snow readings, e.g. `10 in snow depth · 0.0 in new · 0.00 in precip`. */
+export function snowGroundReadingLine(row: SnowGroundReading): string {
+  return row.fields
+    .map((f) => {
+      const label = f.label.toLowerCase();
+      if (label === 'snow depth') return `${f.value} snow depth`;
+      if (label === 'new snow') return `${f.value} new`;
+      if (label === 'precipitation') return `${f.value} precip`;
+      if (label === 'season snowfall') return `${f.value} season snow`;
+      return `${f.value} ${label}`;
+    })
+    .join(' · ');
+}
+
 export function groupSnowGround(rows: SnowGroundReading[]): SnowGroundGroups {
   const byDistance = (a: SnowGroundReading, b: SnowGroundReading) => a.distanceMi - b.distanceMi || a.name.localeCompare(b.name);
   const reporting = rows.filter((r) => r.fields.length > 0);

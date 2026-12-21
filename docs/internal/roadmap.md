@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Radar maps streamline).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place Snow tab polish).
+
+## Done (2026-12-21, Place Snow tab polish)
+- **Snow tab (place dashboards):** Avalanche status in the card header is inline text (rated danger uses a dot + label; general bulletins are not yellow pills). Measured rows sort by distance/elevation relevance (not measured-before-manual); header **Depth** follows the nearest good station. Ages use `8h ago` / `25m ago` (no bare `492m` beside inches). Measured list matches Now-tab flat rows; storm reports default to five with **Show all (N)**; LSR timestamps no longer double **ET**.
 
 ## Done (2026-12-21, Radar maps streamline)
 - **`/?tab=radar` and place Radar tab:** Above the fold: Live radar (nearest WSR-88D first) then **Snowfall & snow depth** (office totals, ERH snow, NDFD Northeast snow, Caribou regional when applicable, live NOHRSC depth). **Forecast maps** (ERH QPF and Northeast NDFD temp/wind/sky/QPF) plus satellite, lightning, winter, surface/marine, SPC Day 1, and aurora sit in collapsed **More maps**. NDFD URLs use `graphical.weather.gov/images/northeast/…`; CONUS clutter and stale duplicates dropped (`official-maps/radar-hub-layout.ts`).

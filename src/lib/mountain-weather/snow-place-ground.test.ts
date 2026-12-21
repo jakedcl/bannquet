@@ -2,11 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import {
+  bestSnowGroundForHeader,
   dedupeSnowGround,
   fieldsFromMeasured,
+  formatSnowAgeAgo,
   groupSnowGround,
   quietReason,
+  snowGroundReadingLine,
   snowPlacementLine,
+  snowRowCompactMeta,
+  sortedSnowGroundReporting,
 } from '@/lib/mountain-weather/snow-place-ground';
 import type { SnowGroundReading } from '@/lib/mountain-weather/snow-types';
 
@@ -105,4 +110,49 @@ test('quiet reasons say what is missing', () => {
   assert.equal(quietReason({ ageMinutes: null, stale: true }), 'No report lately');
   assert.equal(quietReason({ ageMinutes: 3000, stale: true }), 'No recent report (last one 2 d 2 h ago)');
   assert.equal(quietReason({ ageMinutes: 90, stale: false }), 'Latest report (1 h 30 min ago) has no snow or precipitation');
+});
+
+test('sortedSnowGroundReporting ranks by distance, not measured vs manual', () => {
+  const rows = sortedSnowGroundReporting([
+    row({ stationId: 'berlin', name: 'BERLIN', distanceMi: 13.9, kind: 'measured', fields: [{ label: 'Snow depth', value: '3 in', element: 'snowdepth' }] }),
+    row({ stationId: 'pinkham', name: 'Pinkham Notch', distanceMi: 2.7, kind: 'manual' }),
+    row({ stationId: 'north', name: 'NORTH CONWAY', distanceMi: 17.1, kind: 'measured', fields: [{ label: 'Snow depth', value: '1 in', element: 'snowdepth' }] }),
+  ]);
+  assert.deepEqual(rows.map((r) => r.stationId), ['pinkham', 'berlin', 'north']);
+});
+
+test('bestSnowGroundForHeader prefers nearest non-stale station', () => {
+  const best = bestSnowGroundForHeader([
+    row({ stationId: 'berlin', distanceMi: 13.9, stale: false, fields: [{ label: 'Snow depth', value: '3 in', element: 'snowdepth' }] }),
+    row({ stationId: 'pinkham', name: 'Pinkham Notch', distanceMi: 2.7, kind: 'manual' }),
+  ]);
+  assert.equal(best?.stationId, 'pinkham');
+});
+
+test('formatSnowAgeAgo uses h/d suffixes, not bare minutes beside inches', () => {
+  assert.equal(formatSnowAgeAgo(25), '25m ago');
+  assert.equal(formatSnowAgeAgo(492), '8h ago');
+  assert.equal(formatSnowAgeAgo(60 * 26), '1d ago');
+});
+
+test('snowRowCompactMeta is imperial and compact', () => {
+  assert.equal(
+    snowRowCompactMeta({ distanceMi: 2.7, elevationFt: 2454, elevationDiffFt: -3834, kind: 'manual' }),
+    '2.7 mi · 2,454 ft (-3,834 ft) · Manual',
+  );
+});
+
+test('snowGroundReadingLine joins fields inline', () => {
+  assert.equal(
+    snowGroundReadingLine(
+      row({
+        fields: [
+          { label: 'Snow depth', value: '10 in', element: 'snowdepth' },
+          { label: 'New snow', value: '0.0 in', element: 'snowfall' },
+          { label: 'Precipitation', value: '0.00 in', element: 'precip' },
+        ],
+      }),
+    ),
+    '10 in snow depth · 0.0 in new · 0.00 in precip',
+  );
 });

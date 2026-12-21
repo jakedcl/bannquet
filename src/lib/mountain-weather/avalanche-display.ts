@@ -96,10 +96,10 @@ export function avalancheStripWorthy(
   return avalancheMaxDangerLevel(bundle) >= 4;
 }
 
-/** Snow tab header chip: rated danger, “General bulletin”, or nothing — never long prose. */
+/** Snow tab header line: rated danger, “General bulletin”, or nothing — never long prose. */
 export function avalancheSnowHeaderBadge(
   data: PlaceAvalancheData | null,
-): { label: string; href: string | null } | null {
+): { label: string; href: string | null; dangerLevel: number | null } | null {
   if (!data) return null;
   let topRated: { level: number; href: string | null } | null = null;
   let generalHref: string | null = null;
@@ -115,9 +115,9 @@ export function avalancheSnowHeaderBadge(
     }
   }
   if (topRated && topRated.level > 0 && topRated.level < DANGER_RATING_NAMES.length) {
-    return { label: DANGER_RATING_NAMES[topRated.level], href: topRated.href };
+    return { label: DANGER_RATING_NAMES[topRated.level], href: topRated.href, dangerLevel: topRated.level };
   }
-  if (generalHref) return { label: 'General bulletin', href: generalHref };
+  if (generalHref) return { label: 'General bulletin', href: generalHref, dangerLevel: null };
   return null;
 }
 
