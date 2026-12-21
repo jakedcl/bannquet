@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { conditionsTabHref } from '@/lib/conditions/hub-paths';
+import { alertsStripMiddleCopy } from '@/lib/conditions/alerts-strip-summary';
 import { readNwsAlertsActiveNeSummaries } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
-import { alertLabel } from '@/lib/weather-glance';
 
 /** Quiet when clear; one compact row when NWS has active alerts in the Northeast. */
 export async function ConditionsAlertsStrip() {
@@ -10,19 +10,28 @@ export async function ConditionsAlertsStrip() {
   const alerts = result.data.alerts;
   if (alerts.length === 0) return null;
 
-  const headline = alertLabel(alerts.map((a) => ({ event: a.event, severity: a.severity ?? undefined })));
   const severe = alerts.some((a) => /warning/i.test(a.event) || a.severity === 'Severe' || a.severity === 'Extreme');
+  const { mobile, desktop } = alertsStripMiddleCopy(alerts);
   return (
     <Link
       href={conditionsTabHref('alerts')}
       aria-live="polite"
-      className={`flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-panel border border-hairline px-3 py-2 text-sm no-underline ${
-        severe ? 'border-l-4 border-l-danger bg-danger/5' : 'border-l-4 border-l-warn bg-warn-soft/40'
+      className={`flex min-h-10 items-center gap-2 rounded-panel border border-hairline px-3 py-2 text-sm no-underline sm:gap-3 ${
+        severe ? 'bg-danger/5' : 'bg-warn-soft/40'
       }`}
     >
-      <span className="min-w-0 font-heading text-xs font-bold uppercase tracking-wide text-danger">
+      <span className="flex shrink-0 items-center gap-1.5 font-heading text-xs font-bold uppercase tracking-wide text-danger">
+        <span
+          className={`h-2 w-2 shrink-0 rounded-full ${severe ? 'bg-danger' : 'bg-warn'}`}
+          aria-hidden
+        />
         {alerts.length} active alert{alerts.length === 1 ? '' : 's'}
-        {headline ? <span className="ml-2 font-normal normal-case text-ink">· {headline}</span> : null}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-xs normal-case text-ink sm:hidden" title={mobile}>
+        {mobile}
+      </span>
+      <span className="hidden min-w-0 flex-1 truncate text-xs normal-case text-ink sm:block" title={desktop}>
+        {desktop}
       </span>
       <span className="shrink-0 text-xs font-bold text-ink underline decoration-danger/40 underline-offset-2">
         View alerts →
