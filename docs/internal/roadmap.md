@@ -1,17 +1,20 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Snow & avalanche revamp + WPC WSSI PNG maps).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Avalanche on Alerts tab; Snow hub tab removed).
+
+## Done (2026-12-21, Avalanche on Alerts)
+- **`/?tab=alerts`:** All · Weather · Fishing · Avalanche category pills. MWAC + NYSAC region overview (from the old Snow tab) under All and Avalanche. Slim alerts strip counts NWS products only; routine summary / Low–Moderate avalanche bulletins stay off the strip unless there is an avalanche warning product or High/Extreme danger.
+- **Snow hub tab removed** from `/` (snow maps on Radar, snow stations via Stations `kind=snow`, AVG on place Forecast). `/weather/snow` and `/?tab=snow` redirect to `/?tab=alerts&category=avalanche`. `/weather/snow/avalanche/[slug]` unchanged.
 
 ## Done (2026-12-21, Snow & avalanche revamp)
 - **NAC v2 product API:** Forecast bulletins load via `…/v2/public/product?type=forecast&center_id=…&zone_id=…` (zone id from map layer, not path `/product/<id>`). General-information / summary bulletins render bottom line and hazard discussion with correct issued vs expires in ET; rated forecasts unchanged.
-- **Snow tab (`/?tab=snow`):** MWAC + NYSAC region overview first; AVG list links to place Forecast `#avalanche-weather-guidance`; snow stations link kept; snow maps (incl. WPC WSSI PNGs) below. Removed “Snow near a place”.
 - **Place Forecast tab:** NWS AVG hour-by-hour tables on bound peaks (`#avalanche-weather-guidance`). `/weather/snow/avalanche/[slug]` kept for direct links.
 
 ## Done (2026-12-21, WPC WSSI PNG maps)
-- **Winter storm impact graphics:** Removed the static four-office link list on `/?tab=snow`. WPC live-updated `WSSI_OVERALL_*.png` maps (NERFC + BTV/ALY/GYX/CAR via office dropdown) are in the official maps panel on `/?tab=snow` and `/?tab=radar`, same as other NWS/WPC forecast graphics. No custom MapLibre components.
+- **Winter storm impact graphics:** WPC live-updated `WSSI_OVERALL_*.png` maps (NERFC + BTV/ALY/GYX/CAR via office dropdown) are in the official maps panel on `/?tab=radar`, same as other NWS/WPC forecast graphics. No custom MapLibre components.
 
 ## Done (2026-12-21, conditions alerts strip)
-- **Alerts strip:** below the Conditions tab bar (not in the header gap); hidden on `?tab=alerts`; high-contrast styling. Strip count shares the same cached NWS merge as `/?tab=alerts` (no separate summaries cache).
+- **Alerts strip:** below the Conditions tab bar (not in the header gap); hidden on `?tab=alerts`; high-contrast styling. Strip count shares the same cached NWS merge as `/?tab=alerts` (no separate summaries cache). Avalanche warning / High–Extreme only when centers warrant it.
 
 ## Done (2026-12-21, webcams unified)
 - **All 228 catalog webcams map-pinned** via verified coordinates in `webcam-unpinned-pins.json` (merged into `webcams.json`). Dynamic matching radius **25 km**; metro CAMNET / NorthernChateau stay `catalogOnly`. **Webcams** section on mountain `/places/[slug]`, freshwater `/fishing/[site]`, and saltwater spot/station pages (`readPointWebcams`). Vercel `prebuild` still runs `catalog:sync-webcams` — no manual prod sync after merge.

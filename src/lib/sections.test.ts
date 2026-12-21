@@ -27,7 +27,7 @@ import {
   WEATHER_SECTION_LABEL,
   WEATHER_STATE_LINKS,
 } from './sections';
-import { conditionsTabHref } from '@/lib/conditions/hub-paths';
+import { ALERTS_AVALANCHE_HREF, conditionsTabHref } from '@/lib/conditions/hub-paths';
 import { WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 
 const nobody = null;
@@ -128,7 +128,7 @@ test('Peak Finder is under Community hub and breadcrumbs', () => {
 test('weather sub-pages back up to home hub', () => {
   assert.equal(pageTrail('/weather/snow', '', nobody).parentHref, '/');
   const point = pageTrail('/weather/snow/avalanche/mwac', '', nobody, 'Mount Washington');
-  assert.equal(point.parentHref, conditionsTabHref('snow'));
+  assert.equal(point.parentHref, ALERTS_AVALANCHE_HREF);
   assert.deepEqual(point.crumbs?.map((crumb) => crumb.label), ['Conditions', SNOW_AVALANCHE_LABEL, 'Mount Washington']);
 });
 

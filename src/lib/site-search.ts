@@ -83,7 +83,6 @@ const CONDITIONS_HUB_EXTRAS: SiteSearchPageRow[] = [
   { label: 'Webcams', href: conditionsTabHref('webcams'), section: WEATHER_SECTION_LABEL },
   { label: 'Alerts', href: conditionsTabHref('alerts'), section: WEATHER_SECTION_LABEL },
   { label: 'Radar', href: conditionsTabHref('radar'), section: WEATHER_SECTION_LABEL },
-  { label: 'Snow', href: conditionsTabHref('snow'), section: WEATHER_SECTION_LABEL },
 ];
 
 function siteSearchSectionForMenuRow(href: string, label: string): string | null {

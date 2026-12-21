@@ -2,14 +2,13 @@ import { readPoiKind, readPoiState } from '@/lib/poi-filter-helpers';
 import type { PlaceKind } from '@/lib/places-directory';
 
 /** Primary tabs on the home conditions hub (`/`). */
-export type ConditionsTab = 'stations' | 'places' | 'webcams' | 'radar' | 'snow' | 'alerts';
+export type ConditionsTab = 'stations' | 'places' | 'webcams' | 'radar' | 'alerts';
 
 const CONDITIONS_HUB_TITLES: Record<ConditionsTab, string> = {
   stations: 'Stations',
   places: 'Places',
   webcams: 'Webcams',
   radar: 'Radar',
-  snow: 'Snow',
   alerts: 'Alerts',
 };
 
@@ -19,7 +18,7 @@ export function conditionsHubTitle(tab: ConditionsTab): string {
 
 export function parseConditionsTab(raw?: string | string[]): ConditionsTab {
   const value = Array.isArray(raw) ? raw[0] : raw;
-  if (value === 'places' || value === 'webcams' || value === 'radar' || value === 'snow' || value === 'alerts') return value;
+  if (value === 'places' || value === 'webcams' || value === 'radar' || value === 'alerts') return value;
   return 'stations';
 }
 

@@ -29,6 +29,7 @@ const SKIP_PRODUCT_KEYS = new Set([
   'created_at',
   'updated_at',
   'json_data',
+  'warning',
 ]);
 
 function asRecord(v: unknown): Record<string, unknown> | null {
@@ -146,6 +147,9 @@ export function parseAvalancheProduct(
   const expiresTime = stringOrNull(doc.expires_time);
   const lastKnownIssued =
     publishedTime ?? (offSeason ? mapLayer.endDate ?? mapLayer.startDate : null);
+  const warning = asRecord(doc.warning);
+  const warningProduct =
+    warning && warning.product !== null && warning.product !== undefined ? warning.product : null;
 
   return {
     centerId: mapLayer.centerId,
@@ -171,6 +175,7 @@ export function parseAvalancheProduct(
     extraTopLevel,
     forecastZone: doc.forecast_zone ?? null,
     link: mapLayer.link,
+    warningProduct,
     mapLayer,
   };
 }
