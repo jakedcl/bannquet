@@ -2,7 +2,6 @@ import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSec
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
 import type { PlaceGroundData } from '@/lib/mountain-weather/ground-access-types';
-import { GROUND_ACCESS_NOTES } from '@/lib/mountain-weather/read-place-ground';
 import { USDM_COUNTY_DROUGHT_DEF } from '@/lib/mountain-weather/readers/usdm-county-drought';
 import { formatObservationAge } from '@/lib/mountain-weather/format-display';
 
@@ -92,17 +91,6 @@ export function LandAccessSection({ data }: { data: PlaceGroundData }) {
 
     </CollapsibleSection>
   );
-}
-
-/** Plain-language notes about how these sources are read, for the About panel. */
-export function groundSourceNotes(data: PlaceGroundData): string[] {
-  return [
-    GROUND_ACCESS_NOTES.dec,
-    GROUND_ACCESS_NOTES.baxter,
-    GROUND_ACCESS_NOTES.fire,
-    GROUND_ACCESS_NOTES.compassCameras,
-    data.airQualityNote,
-  ].filter(Boolean);
 }
 
 function SubBlock({ title, children }: { title: string; children: React.ReactNode }) {

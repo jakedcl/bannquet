@@ -1,6 +1,5 @@
 import { Switcher } from '@/components/hub/Switcher';
 import { MountainPlaceForecastCard } from '@/components/mountain-weather/MountainPlaceForecastCard';
-import { AboutSourcesSection } from '@/components/mountain-weather/AboutSourcesSection';
 import { PlaceFactsSection } from '@/components/mountain-weather/PlaceFactsSection';
 import {
   BaselineError,
@@ -24,11 +23,7 @@ import { LiveStationsSection } from '@/components/mountain-weather/LiveStationsS
 import { SnowLinksSection, SnowSection } from '@/components/mountain-weather/SnowSection';
 import { MapsSection } from '@/components/mountain-weather/MapsSection';
 import { SkySection } from '@/components/mountain-weather/SkySection';
-import {
-  AirQualitySection,
-  LandAccessSection,
-  groundSourceNotes,
-} from '@/components/mountain-weather/GroundAccessSection';
+import { AirQualitySection, LandAccessSection } from '@/components/mountain-weather/GroundAccessSection';
 import { getMountainSection, getMountainState, type MountainPlace } from '@/lib/mountain-weather/places';
 import { readPageSources, type PageSourceTab } from '@/lib/mountain-weather/page-sources';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
@@ -46,8 +41,6 @@ import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-bas
 import { readPlaceMaps } from '@/lib/mountain-weather/read-place-maps';
 import { readPlaceSky } from '@/lib/mountain-weather/read-place-sky';
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
-import { USNO_API_TWILIGHT_NOTE } from '@/lib/mountain-weather/read-place-sky';
-import { ForecastTabIntro } from '@/components/mountain-weather/ForecastPanel';
 import { DerivedPeakLinksCard } from '@/components/cross-links/DerivedNearbyCard';
 import { mountainForPlaceId } from '@/lib/mountains';
 import type { MountainPageCatalog } from '@/lib/mountains/mountain-page-catalog';
@@ -169,7 +162,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
         }))}
       />
       {activeTab === 'more' ? <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} /> : null}
-      {activeTab === 'forecast' ? <ForecastTabIntro /> : null}
       {activeTab === 'forecast' ? (
         <>
           <Stream label="Forecast" data={baseline}>
@@ -275,11 +267,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           >
             <PlaceSources place={place} stateCode={stateCode} sectionId={sectionId} tabHref={tabHref} />
           </Suspense>
-          <Stream label="About sources" data={ground}>
-            {(ground) => (
-              <AboutSourcesSection notes={[...(ground ? groundSourceNotes(ground) : []), USNO_API_TWILIGHT_NOTE]} />
-            )}
-          </Stream>
         </>
       ) : null}
       <PageMapPreview

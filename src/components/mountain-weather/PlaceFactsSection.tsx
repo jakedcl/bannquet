@@ -20,7 +20,7 @@ export function PlaceFactsSection({ place, stateName, sectionTitle }: { place: M
     ['Coordinates', `${place.lat.toFixed(4)}, ${place.lng.toFixed(4)}`],
   ];
   return (
-    <CollapsibleSection title="Place facts" subtitle="From Bannquet's list of places">
+    <CollapsibleSection title="Place facts">
       <dl className="ui-list">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-3 py-2 text-meta">

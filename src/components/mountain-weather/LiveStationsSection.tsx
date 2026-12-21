@@ -147,11 +147,6 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
 
   return (
     <>
-      <p className="text-meta text-ink-2">
-        Live readings from weather stations. Each one says how far away it is and how much higher or lower than this{' '}
-        {place.isBase ? 'place' : 'summit'}. A station is only called {place.isBase ? '"At this place"' : '"On the summit"'} when it is
-        within 1 mile and 500 feet.
-      </p>
       {noStation ? (
         <Notice>
           No live station here. No weather station is within {RULES.nearestMaxMiles} miles of this {place.isBase ? 'place' : 'summit'}. For

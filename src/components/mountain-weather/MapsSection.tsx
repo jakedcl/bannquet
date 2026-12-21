@@ -113,7 +113,7 @@ export function MapsSection({ data, place }: MapsSectionProps) {
   const spcOutlookLinks = data.outlooks.filter((link) => outlookOrgToSourceKey(link.org) === 'spc');
 
   return (
-    <CollapsibleSection title="Radar" subtitle="Radar, satellite, lightning, alerts and outlooks, from government sources">
+    <CollapsibleSection title="Radar">
       <section className="space-y-3">
         <h3 className="text-sm font-bold uppercase tracking-wide">{NWS_RIDGE_HEADING}</h3>
         {place ? (
@@ -138,7 +138,7 @@ export function MapsSection({ data, place }: MapsSectionProps) {
           title="Northeast mosaic and nearest site"
           sourceUrl={NWS_RIDGE_NE_MOSAIC_DEF.url}
           images={radarImages}
-          refreshNote="Radar loops (RIDGE), refreshed about every 5 minutes"
+          refreshNote="Northeast RIDGE radar loops"
         />
       </section>
 
