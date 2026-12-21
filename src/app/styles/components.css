@@ -591,6 +591,23 @@
     overflow-wrap: anywhere;
   }
 
+  .home-place-hero-trigger {
+    transition: background-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .home-place-hero-trigger:hover {
+    background: color-mix(in srgb, var(--color-brand-dark) 35%, transparent);
+  }
+
+  .home-place-hero-trigger:active {
+    background: color-mix(in srgb, var(--color-brand-dark) 50%, transparent);
+  }
+
+  .home-place-hero-trigger:focus-visible {
+    outline: 2px solid var(--color-yellow);
+    outline-offset: 2px;
+  }
+
   .eyebrow {
     font-size: var(--text-tag);
     font-weight: 700;

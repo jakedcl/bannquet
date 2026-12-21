@@ -7,7 +7,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Surfaces:** `⌘K` / `Ctrl+K` spotlight (type pills, preview, recent searches, explore footer link), **`/explore`** index page with `?q=&type=&state=&domain=` (debounced `replaceState`), unified **`/map`** sidebar search (coords-only, flies the map; `⌘K` still opens global spotlight). Hamburger **Explore index** under Conditions.
 
 ## Done (2026-12-21, Place-first home)
-- **Home (`/`):** Default view is a full live mountain **Place** (Mount Washington when no cookie/`?place=`). `/?place=<slug>` plus `bannquet_home_place` cookie for SSR; shared loader/UI with `/places/[slug]`. Location selector (search, kind filters, pins/recents, map + directory footer links) and NWS alerts strip stay on top. All place tabs (`Forecast`, `Now`, `Radar`, `More`) unchanged.
+- **Home (`/`):** Default view is a full live mountain **Place** (Mount Washington when no cookie/`?place=`). `/?place=<slug>` plus `bannquet_home_place` cookie for SSR; shared loader/UI with `/places/[slug]`. Location picker is the green hero title (search, kind filters, pins/recents, map + directory footer links); NWS alerts strip below. All place tabs (`Forecast`, `Now`, `Radar`, `More`) unchanged.
 - **Directory hub:** `/?tab=stations|places|webcams|radar|alerts` unchanged (`/?tab=snow` redirects into alerts). Hamburger **Conditions** accordion lists All Places, Stations, Webcams, Radar & Snow Maps, Alerts & Avalanche. Desktop three-pill nav unchanged.
 
 ## Done (2026-12-21, Avalanche on Alerts)

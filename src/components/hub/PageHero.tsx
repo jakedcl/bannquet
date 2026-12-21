@@ -11,6 +11,7 @@ export function PageHero({
   eyebrow,
   subtitle,
   trailing,
+  titleBlock,
   innerClassName = 'max-w-3xl',
   layout = 'inline',
   photo = false,
@@ -19,6 +20,8 @@ export function PageHero({
   eyebrow?: ReactNode;
   subtitle?: ReactNode;
   trailing?: ReactNode;
+  /** Replaces the default eyebrow + title + subtitle stack (e.g. home place picker in the hero). */
+  titleBlock?: ReactNode;
   innerClassName?: string;
   layout?: 'inline' | 'split';
   /** Green-tinted mountain photo with a rounded bottom (Home, Weather hub). */
@@ -32,9 +35,13 @@ export function PageHero({
     <header className={`page-hero ${photo ? 'page-hero-photo' : ''}`}>
       <div className={`${rowClass} ${photo ? 'pb-7 pt-6' : 'py-3.5'} ${innerClassName}`}>
         <div className="min-w-0 flex-1">
-          {eyebrow ? <p className="eyebrow mb-0.5 text-yellow">{eyebrow}</p> : null}
-          <h1 className="page-hero-title">{title}</h1>
-          {subtitle ? <p className="mt-1 text-meta text-on-dark/90">{subtitle}</p> : null}
+          {titleBlock ?? (
+            <>
+              {eyebrow ? <p className="eyebrow mb-0.5 text-yellow">{eyebrow}</p> : null}
+              <h1 className="page-hero-title">{title}</h1>
+              {subtitle ? <p className="mt-1 text-meta text-on-dark/90">{subtitle}</p> : null}
+            </>
+          )}
         </div>
         {trailing ? <div className="shrink-0">{trailing}</div> : null}
       </div>

@@ -108,10 +108,14 @@ function writeHomePlaceCookie(slug: string) {
   document.cookie = `${HOME_PLACE_COOKIE}=${value}; path=/; max-age=${HOME_PLACE_COOKIE_MAX_AGE_SEC}; samesite=lax`;
 }
 
+export type HomePlaceSelectorVariant = 'bar' | 'hero';
+
 /** Compact location bar with searchable curated places, pins, and recents. */
 export function HomePlaceSelector(props: {
   current: HomePlaceSelectorCurrent;
   places: HomePlaceSelectorRow[];
+  /** `hero` — title + picker live in the green page hero; `bar` — standalone cream card. */
+  variant?: HomePlaceSelectorVariant;
 }) {
   const searchParams = useSearchParams();
   const searchKey = searchParams.toString();
@@ -119,6 +123,7 @@ export function HomePlaceSelector(props: {
     <HomePlaceSelectorBody
       key={`${props.current.slug}:${searchKey}`}
       {...props}
+      variant={props.variant ?? 'bar'}
       placeFromUrl={searchParams.get('place')}
     />
   );
@@ -128,10 +133,12 @@ function HomePlaceSelectorBody({
   current,
   places,
   placeFromUrl,
+  variant,
 }: {
   current: HomePlaceSelectorCurrent;
   places: HomePlaceSelectorRow[];
   placeFromUrl: string | null;
+  variant: HomePlaceSelectorVariant;
 }) {
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -205,31 +212,62 @@ function HomePlaceSelectorBody({
     if (row.mountainSlug) writeHomePlaceCookie(row.mountainSlug);
   };
 
+  const shellClass =
+    variant === 'hero'
+      ? `relative ${open ? 'z-40' : 'z-20'}`
+      : 'relative z-20';
+
+  const popoverClass =
+    variant === 'hero'
+      ? 'absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 max-h-[min(70vh,28rem)] overflow-hidden rounded-panel border-2 border-brand-dark/15 bg-page text-ink shadow-bar'
+      : 'absolute left-0 right-0 top-[calc(100%+0.35rem)] max-h-[min(70vh,28rem)] overflow-hidden rounded-panel border-2 border-brand-dark/15 bg-page shadow-bar';
+
   return (
-    <div ref={rootRef} className="relative z-20">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={listboxId}
-        onClick={() => setOpen((value) => !value)}
-        className="ui-press flex w-full min-h-12 items-center gap-3 rounded-panel border-2 border-brand-dark/20 bg-cream px-3 py-2.5 text-left shadow-sm sm:px-4"
-      >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-on-dark">
-          <Icon name="mountain" className="h-5 w-5" strokeWidth={2} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="t-headline block truncate text-ink">{current.name}</span>
-          <span className="block truncate text-caption text-ink-2">{current.badge}</span>
-        </span>
-        <ChevronIcon className={`h-4 w-4 shrink-0 rotate-90 text-ink-2 transition-transform ${open ? '-rotate-90' : ''}`} />
-      </button>
+    <div ref={rootRef} className={shellClass}>
+      {variant === 'hero' ? (
+        <>
+          <p className="eyebrow mb-0.5 text-yellow">{current.badge}</p>
+          <h1 className="page-hero-title m-0">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={listboxId}
+              aria-label={`${current.name}. Choose a different place`}
+              onClick={() => setOpen((value) => !value)}
+              className="home-place-hero-trigger ui-press flex w-full min-w-0 items-center gap-2 rounded-control py-0.5 pr-1 text-left text-on-dark"
+            >
+              <span className="min-w-0 flex-1 truncate">{current.name}</span>
+              <ChevronIcon
+                className={`h-5 w-5 shrink-0 text-yellow transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
+              />
+            </button>
+          </h1>
+        </>
+      ) : (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={listboxId}
+          onClick={() => setOpen((value) => !value)}
+          className="ui-press flex w-full min-h-12 items-center gap-3 rounded-panel border-2 border-brand-dark/20 bg-cream px-3 py-2.5 text-left shadow-sm sm:px-4"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-on-dark">
+            <Icon name="mountain" className="h-5 w-5" strokeWidth={2} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="t-headline block truncate text-ink">{current.name}</span>
+            <span className="block truncate text-caption text-ink-2">{current.badge}</span>
+          </span>
+          <ChevronIcon className={`h-4 w-4 shrink-0 rotate-90 text-ink-2 transition-transform ${open ? '-rotate-90' : ''}`} />
+        </button>
+      )}
 
       {open ? (
         <div
           id={listboxId}
           role="dialog"
           aria-label="Choose a place"
-          className="absolute left-0 right-0 top-[calc(100%+0.35rem)] max-h-[min(70vh,28rem)] overflow-hidden rounded-panel border-2 border-brand-dark/15 bg-page shadow-bar"
+          className={popoverClass}
         >
           <div className="border-b border-hairline p-2">
             <input
