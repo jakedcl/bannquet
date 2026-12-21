@@ -169,7 +169,6 @@ export function menuAccordionLinks(section: MenuSection): NavLink[] {
  */
 /** Directory tabs reachable from the hamburger under Conditions (place-first home keeps them one tap away). */
 export const CONDITIONS_EXPLORE_LINKS: NavLink[] = [
-  { href: '/explore', label: 'Explore index' },
   { href: conditionsTabHref('places'), label: 'All Places' },
   { href: conditionsTabHref('stations'), label: 'Stations' },
   { href: conditionsTabHref('webcams'), label: 'Webcams' },

@@ -1,6 +1,15 @@
+import type { NwsAlertSummary } from '@/lib/mountain-weather/map-types';
 import type { WeatherHazard } from '@/types/weather';
 
 const SEVERITY_RANK: Record<string, number> = { Extreme: 4, Severe: 3, Moderate: 2, Minor: 1 };
+
+/** NWS hazards at a grid point, shaped for the shared alerts-strip copy helper. */
+export function placeHazardsForAlertsStrip(hazards: WeatherHazard[]): Pick<NwsAlertSummary, 'event' | 'areaDesc'>[] {
+  return hazards.map((hazard) => ({
+    event: hazard.event,
+    areaDesc: hazard.areaDesc?.trim() || null,
+  }));
+}
 
 export function sortHazardsBySeverity(hazards: WeatherHazard[]): WeatherHazard[] {
   return [...hazards].sort(

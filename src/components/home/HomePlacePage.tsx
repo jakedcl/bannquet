@@ -1,9 +1,7 @@
-import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { HubPage } from '@/components/hub/Page';
 import { MountainPlacePageContent } from '@/components/mountain-weather/MountainPlacePageContent';
-import { ConditionsAlertsStrip } from '@/components/conditions/ConditionsAlertsStrip';
 import { HomePlaceSelector, type HomePlaceSelectorRow } from '@/components/home/HomePlaceSelector';
 import { buildHomePlaceSelectorRows } from '@/lib/places-directory';
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
@@ -52,9 +50,6 @@ export async function HomePlacePage({
           current={{ slug: canonicalId, name: place.name, badge: eyebrow }}
           places={selectorPlaces}
         />
-        <Suspense fallback={null}>
-          <ConditionsAlertsStrip />
-        </Suspense>
         <MountainPlacePageContent catalog={catalog} tab={tab} path={path} tabHref={tabHref} />
       </HubPage>
     </PageWrapper>
