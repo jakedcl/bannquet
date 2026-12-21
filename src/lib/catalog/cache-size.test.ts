@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildCatalogMemory } from '@/lib/catalog/build-memory';
-import { catalogChunkIds, FRESHWATER_BOARD_STATE_CODES } from '@/lib/catalog/load-chunks';
+import { catalogChunkIds } from '@/lib/catalog/load-chunks';
 import { NEXT_DATA_CACHE_MAX_BYTES, jsonUtf8Bytes } from '@/lib/catalog/cache-limit';
 import { catalogEntrySelect } from '@/lib/catalog/entry-select';
 import type { CatalogItem, CatalogKind } from '@/lib/catalog/types';
@@ -24,16 +24,6 @@ function memoryChunks(items: CatalogItem[]): CatalogItem[][] {
   for (const kind of STATIC_KINDS) {
     chunks.push(items.filter((row) => row.kind === kind));
   }
-  for (const state of FRESHWATER_BOARD_STATE_CODES) {
-    chunks.push(items.filter((row) => row.kind === 'freshwater_spot' && row.state === state));
-  }
-  chunks.push(
-    items.filter(
-      (row) =>
-        row.kind === 'freshwater_spot' &&
-        (row.state == null || !FRESHWATER_BOARD_STATE_CODES.includes(row.state as (typeof FRESHWATER_BOARD_STATE_CODES)[number])),
-    ),
-  );
   return chunks;
 }
 
@@ -43,7 +33,7 @@ test('catalog entry projection omits search_vector', () => {
   assert.doesNotMatch(src, /searchVector:\s*catalogEntries/);
 });
 
-test('sharded catalog chunks stay under Next data cache limit (seed data)', () => {
+test('static kind chunks stay under Next data cache limit (seed data)', () => {
   const items = buildCatalogMemory();
   for (const chunk of memoryChunks(items)) {
     if (chunk.length === 0) continue;
@@ -61,6 +51,15 @@ test('saltwater uses 16 distinct shards, never one whole-kind cache entry', () =
   assert.deepEqual(
     chunks.flatMap((chunk) => chunk.type === 'saltwater' ? [chunk.bucket] : []),
     Array.from({ length: 16 }, (_, bucket) => bucket),
+  );
+});
+
+test('freshwater uses 32 distinct hash buckets and no whole-kind chunk', () => {
+  const chunks = catalogChunkIds();
+  assert.equal(chunks.some((chunk) => chunk.type === 'kind' && chunk.kind === 'freshwater_spot'), false);
+  assert.deepEqual(
+    chunks.flatMap((chunk) => chunk.type === 'freshwater' ? [chunk.bucket] : []),
+    Array.from({ length: 32 }, (_, bucket) => bucket),
   );
 });
 
