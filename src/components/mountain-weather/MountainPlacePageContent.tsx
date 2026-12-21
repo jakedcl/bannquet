@@ -1,6 +1,5 @@
 import { PlaceConditionsAlertsStrip } from '@/components/mountain-weather/PlaceConditionsAlertsStrip';
 import { ForecastDashboardCard } from '@/components/mountain-weather/smart-card/ForecastDashboardCard';
-import { ForecastBriefingSection } from '@/components/mountain-weather/smart-card/ForecastBriefingSection';
 import { SnowDashboardCard } from '@/components/mountain-weather/smart-card/SnowDashboardCard';
 import { PlaceLegacyTabScroll } from '@/components/mountain-weather/PlaceLegacyTabScroll';
 import { PlaceLandAccessSection } from '@/components/mountain-weather/PlaceLandAccessSection';
@@ -8,7 +7,8 @@ import { PlaceNearbyPeaksSection } from '@/components/mountain-weather/PlaceNear
 import { PlacePageSourcesFooter } from '@/components/mountain-weather/PlacePageSourcesFooter';
 import { Suspense, type ReactNode } from 'react';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
-import { LiveStationsSection } from '@/components/mountain-weather/LiveStationsSection';
+import { PlaceLiveSection } from '@/components/mountain-weather/PlaceLiveSection';
+import { readPlaceLiveSection } from '@/lib/mountain-weather/read-place-live-section';
 import { getMountainSection, getMountainState } from '@/lib/mountain-weather/places';
 import { readPageSources, type PageSourceTab } from '@/lib/mountain-weather/page-sources';
 import { readAvgForPlace } from '@/lib/mountain-weather/read-place-avg';
@@ -16,12 +16,10 @@ import { readAllLocationsForPlace, readRecForPlace } from '@/lib/mountain-weathe
 import { bulletinOfficeForPlace } from '@/lib/mountain-weather/bulletin-bindings';
 import { readOfficeBulletins } from '@/lib/mountain-weather/read-office-bulletins';
 import { readMansfieldPack } from '@/lib/mountain-weather/read-mansfield-pack';
-import { readPlaceLive } from '@/lib/mountain-weather/read-place-live';
 import { readPlaceAvalanche } from '@/lib/mountain-weather/read-place-avalanche';
 import { readPlaceSnow } from '@/lib/mountain-weather/read-place-snow';
 import { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
-import { readPlaceMaps } from '@/lib/mountain-weather/read-place-maps';
 import { readPlaceSky } from '@/lib/mountain-weather/read-place-sky';
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { mountainForPlaceId } from '@/lib/mountains';
@@ -75,10 +73,8 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
   const allLocations = readAllLocationsForPlace(place.id);
   const bulletins = bulletinOffice ? readOfficeBulletins(bulletinOffice) : Promise.resolve(null);
   const mansfieldPack = readMansfieldPack(place.id);
-  const live = readPlaceLive(place);
   const snow = showSnow ? readPlaceSnow(place) : Promise.resolve(null);
   const avg = showSnow ? avalanche.then((data) => data?.avg ?? readAvgForPlace(place.id)) : Promise.resolve(null);
-  const maps = readPlaceMaps(place, { state: stateCode, sectionId });
 
   const unifiedMountain = await mountainForPlaceId(canonicalId);
   const hasChallengePeak = Boolean(unifiedMountain?.peaks.length);
@@ -138,20 +134,15 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           }
         </Stream>
 
-        <Stream label="Forecast dashboard" data={Promise.all([baseline, sky])}>
-          {([baselineResult, skyData]) => (
-            <ForecastDashboardCard place={place} baseline={baselineResult} sky={skyData} />
-          )}
-        </Stream>
-
         <Stream
-          label="Forecaster briefing"
-          data={Promise.all([bulletins, rec, allLocationsPromise, mtnPoint, mansfieldPack])}
+          label="Forecast dashboard"
+          data={Promise.all([baseline, sky, bulletins, rec, allLocationsPromise, mtnPoint, mansfieldPack])}
         >
-          {([bulletinsData, recData, allFiltered, mtnPointData, mansfieldData]) => (
-            <ForecastBriefingSection
-              placeName={place.name}
-              placeElevationFt={place.elevationFt}
+          {([baselineResult, skyData, bulletinsData, recData, allFiltered, mtnPointData, mansfieldData]) => (
+            <ForecastDashboardCard
+              place={place}
+              baseline={baselineResult}
+              sky={skyData}
               bulletins={bulletinsData}
               rec={recData}
               allLocationsFiltered={allFiltered}
@@ -163,20 +154,14 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
         <Stream
           label="Live readings"
-          data={showSnow ? Promise.all([live, snow, maps]) : Promise.all([live, Promise.resolve(null), maps])}
+          data={readPlaceLiveSection({
+            place,
+            stateCode,
+            sectionId,
+            showSnow,
+          })}
         >
-          {([liveData, snowData, mapsData]) =>
-            liveData && mapsData ? (
-              <LiveStationsSection
-                data={liveData}
-                place={place}
-                mapPlace={place}
-                mapsData={mapsData}
-                snowGroundRows={snowData?.onTheGround}
-                nohrscTableUrl={snowData?.nohrscTableUrl}
-              />
-            ) : null
-          }
+          {(bundle) => <PlaceLiveSection bundle={bundle} place={place} mapPlace={place} />}
         </Stream>
 
         {showSnow ? (
@@ -186,6 +171,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
                 <SnowDashboardCard
                   data={snowData}
                   place={place}
+                  sectionId={sectionId}
                   avalanche={avalancheData}
                   avgRows={avgRows}
                   mansfieldPack={mansfieldPackData}
@@ -209,6 +195,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           }
           pins={previewPins}
           lines={previewLines}
+          layoutReserve={false}
         />
 
         <PlaceNearbyPeaksSection peaks={nearbyPeaks} />

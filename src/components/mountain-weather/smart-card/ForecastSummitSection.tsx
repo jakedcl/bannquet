@@ -51,7 +51,7 @@ export function ForecastSummitSection({
   }
 
   return (
-    <div className="border-t border-hairline">
+    <div className="divide-y divide-hairline">
       {recFlat.length > 0 ? <RecWrittenForecastFlat results={recFlat} /> : null}
       {mtnOk && mtnPoint ? (
         <SummitDrawer title={`Peak hourly forecast · ${placeName}`} subtitle={mtnSubtitle}>

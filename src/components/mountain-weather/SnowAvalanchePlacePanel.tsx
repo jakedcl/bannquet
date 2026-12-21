@@ -19,19 +19,6 @@ const CENTER_DEF: Record<string, SourceDef> = {
   NYSAC: AVALANCHE_MAP_LAYER_NYSAC_DEF,
 };
 
-function formatEt(value: string | null): string {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleString('en-US', {
-    timeZone: 'America/New_York',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-}
-
 function CenterFlat({
   result,
   regionLabel,
@@ -48,11 +35,13 @@ function CenterFlat({
   const live = data ? avalancheBulletinIsLive(result.status, data) : false;
   const dangerLevel = data?.dangerLevel;
 
+  const forecastHref = data?.link?.trim() || result.sourceUrl || null;
+
   return (
-    <section className="border-t border-hairline px-2.5 py-2.5 sm:px-3">
+    <section className="px-2.5 py-2.5 sm:px-3">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">{regionLabel}</h3>
-        {dangerLevel != null && dangerLevel >= 1 && dangerLevel <= 5 ? (
+        {!general && dangerLevel != null && dangerLevel >= 1 && dangerLevel <= 5 ? (
           <span className="inline-flex items-center gap-1.5 text-sm font-bold">
             <span
               className="h-2 w-2 shrink-0 rounded-full border border-ink/20"
@@ -61,9 +50,9 @@ function CenterFlat({
             />
             {headline}
           </span>
-        ) : (
+        ) : !general ? (
           <span className="text-sm font-bold text-ink-2">{headline}</span>
-        )}
+        ) : null}
       </div>
       {result.status === 'error' && !data ? (
         <SourceErrorNote label="Avalanche forecast" href={result.sourceUrl ?? 'https://www.avalanche.org/'} />
@@ -75,32 +64,22 @@ function CenterFlat({
             </p>
           ) : null}
           {data.hazardDiscussion ? (
-            <FlatCollapsible title="Forecast discussion" subtitle="Forecaster discussion" defaultOpen={false}>
+            <FlatCollapsible title="Forecast discussion" defaultOpen={false}>
               <p className="whitespace-pre-wrap text-sm leading-relaxed">{data.hazardDiscussion}</p>
             </FlatCollapsible>
           ) : null}
-          {general ? (
-            <p className="text-caption text-ink-2">General avalanche information (no danger rating).</p>
-          ) : null}
           {!live && !general ? (
             <p className="text-caption text-ink-2">{data.travelAdvice ?? 'No forecast issued right now.'}</p>
-          ) : null}
-          {data.link ? (
-            <p className="text-caption">
-              <a href={data.link.trim()} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-                Center forecast page ›
-              </a>
-            </p>
           ) : null}
         </div>
       ) : null}
       <SourceReceipt
         org={layerDef.org}
-        product="Avalanche forecast"
+        product={general ? 'General avalanche information' : 'Avalanche forecast'}
         at={data?.publishedTime ?? result.issuedAt}
         verb="issued"
-        href={result.sourceUrl}
-        extra={data?.publishedTime ? <span className="text-ink-2">issued {formatEt(data.publishedTime)} ET</span> : null}
+        href={forecastHref}
+        linkLabel="Center forecast page"
       />
     </section>
   );
@@ -113,7 +92,7 @@ export function SnowAvalanchePlacePanel({ data }: { data: PlaceAvalancheData }) 
     return zoneName ? `${centerId} · ${zoneName}` : centerId;
   };
   return (
-    <>
+    <div className="divide-y divide-hairline">
       {data.centers.map((result, idx) => (
         <CenterFlat
           key={result.data?.centerId ?? idx}
@@ -121,6 +100,6 @@ export function SnowAvalanchePlacePanel({ data }: { data: PlaceAvalancheData }) 
           regionLabel={regionTitle(result.data?.centerId ?? '', result.data?.zoneName)}
         />
       ))}
-    </>
+    </div>
   );
 }

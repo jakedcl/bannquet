@@ -43,6 +43,7 @@ export function PageMapPreview({
   pins = [],
   lines = [],
   focusColor,
+  layoutReserve = true,
 }: {
   mapId: PagePreviewMapId;
   lat: number;
@@ -55,6 +56,8 @@ export function PageMapPreview({
   lines?: readonly PagePreviewLine[];
   /** Override focus dot color (defaults to the focus item's pin color when found). */
   focusColor?: string;
+  /** When false, skip the in-flow spacer (fixed preview only; use on stacked hub pages). */
+  layoutReserve?: boolean;
 }) {
   if (!isPreviewLatLng(lat, lng)) return null;
   const resolvedZoom = zoom ?? defaultPreviewZoom(mapId);
@@ -175,7 +178,7 @@ export function PageMapPreview({
           </span>
         </span>
       </Link>
-      <div className="page-map-preview-spacer" aria-hidden="true" />
+      {layoutReserve ? <div className="page-map-preview-spacer" aria-hidden="true" /> : null}
     </>
   );
 }

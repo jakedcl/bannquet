@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import { stationsForPlace } from '@/lib/mountain-weather/place-stations';
 import type { PlaceSnowData } from '@/lib/mountain-weather/snow-types';
@@ -95,7 +96,7 @@ function filterPns(product: PlaceSnowData['pns']): PlaceSnowData['pns'] {
   return product;
 }
 
-export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData> {
+export const readPlaceSnow = cache(async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData> {
   const bindings = snowMeasuredBindingsForPlace(place.id);
   const stationLayout = await stationsForPlace(place);
   const skipNohrsc = nohrscIdsReplacedByScan();
@@ -180,7 +181,7 @@ export async function readPlaceSnow(place: MountainPlace): Promise<PlaceSnowData
     nohrscTableOk: nohrscStations.status !== 'error' && Boolean(nohrscStations.data?.length),
     unavailable: liveReport.unavailable,
   };
-}
+});
 
 export async function readSnowHub() {
   const [wpc, nerfc, nohrscImgs, officialForecastMaps] = await Promise.all([

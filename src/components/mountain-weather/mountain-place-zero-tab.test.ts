@@ -19,7 +19,8 @@ const tabs = readFileSync(new URL('../../lib/mountain-weather/mountain-place-tab
 test('unified place page drops tab switcher and stacks main sections', () => {
   assert.doesNotMatch(page, /<Switcher/);
   assert.match(page, /ForecastDashboardCard/);
-  assert.match(page, /ForecastBriefingSection/);
+  assert.match(forecastDash, /ForecastBriefingCollapsible/);
+  assert.doesNotMatch(page, /ForecastBriefingSection/);
   assert.match(page, /PlaceLegacyTabScroll/);
   assert.doesNotMatch(page, /MapsSection/);
   assert.doesNotMatch(page, /MoreTabBento/);
@@ -63,18 +64,48 @@ test('map preview shows coordinates in caption', () => {
   assert.match(mapPreview, /toFixed\(4\)/);
 });
 
-test('live and snow use See more toggles', () => {
+test('live stations unified list with one See more toggle', () => {
   assert.match(live, /See more stations/);
-  assert.match(live, /Snow depth stations/);
-  assert.match(live, /PlaceSnowGroundStationList/);
+  assert.match(live, /buildUnifiedPlaceStations|readPlaceLiveSection/);
+  assert.match(live, />\s*Stations\s*</);
+  assert.doesNotMatch(live, /Snow depth stations/);
+  assert.doesNotMatch(live, /PlaceSnowGroundStationList/);
   assert.match(snowGroundList, /See more snow stations/);
 });
 
-test('main stack order: forecast, briefing, then live strip content', () => {
+test('nearby peaks rows show distance without section header', () => {
+  const peaks = readFileSync(new URL('./PlaceNearbyPeaksSection.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(peaks, /Nearby peaks/);
+  assert.match(peaks, /mountain/);
+  assert.match(peaks, /distanceM/);
+});
+
+test('place map preview skips layout spacer on stacked page', () => {
+  assert.match(page, /layoutReserve=\{false\}/);
+});
+
+test('site footer has brand and hub nav', () => {
+  const footer = readFileSync(new URL('../hub/SiteFooter.tsx', import.meta.url), 'utf8');
+  assert.match(footer, /Bannquet/);
+  assert.match(footer, /FOOTER_NAV_LINKS/);
+  assert.match(footer, /max-w-3xl/);
+});
+
+test('Adirondack snow card links ADK Avy Observations', () => {
+  assert.match(page, /sectionId=\{sectionId\}/);
+  assert.match(snow, /AdirondackAvalancheCommunityNote/);
+  assert.match(snow, /SnowResourceLinks/);
+  assert.doesNotMatch(snow, /SnowLinksChips/);
+  const adkNote = readFileSync(new URL('./AdirondackAvalancheCommunityNote.tsx', import.meta.url), 'utf8');
+  assert.match(adkNote, /ADK_AVY_OBSERVATIONS_URL/);
+});
+
+test('main stack order: forecast card then live strip (briefing inside forecast)', () => {
   const forecastIdx = page.indexOf('ForecastDashboardCard');
-  const briefingIdx = page.indexOf('ForecastBriefingSection');
-  const liveIdx = page.indexOf('LiveStationsSection');
-  assert.ok(forecastIdx >= 0 && briefingIdx > forecastIdx && liveIdx > briefingIdx);
+  const liveIdx = page.indexOf('PlaceLiveSection');
+  const forecastCard = readFileSync(new URL('./smart-card/ForecastDashboardCard.tsx', import.meta.url), 'utf8');
+  assert.ok(forecastIdx >= 0 && liveIdx > forecastIdx);
+  assert.match(forecastCard, /ForecastBriefingCollapsible/);
 });
 
 test('webcams and radar strip sit above #live stations panel', () => {
@@ -94,7 +125,10 @@ test('webcams and radar strip sit above #live stations panel', () => {
 });
 
 test('unified page moves snow gauges to live and hides list on snow card', () => {
-  assert.match(page, /snowGroundRows=\{snowData\?\.onTheGround\}/);
+  assert.match(page, /readPlaceLiveSection/);
+  assert.match(live, /snowGroundRows/);
+  const liveSection = readFileSync(new URL('./PlaceLiveSection.tsx', import.meta.url), 'utf8');
+  assert.match(liveSection, /snowGroundRows/);
   assert.match(page, /hideStationList/);
   assert.match(snow, /hideStationList/);
   assert.match(snow, /PlaceSnowGroundStationList/);

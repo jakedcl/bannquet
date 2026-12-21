@@ -1,5 +1,4 @@
-import { ForecastKeyMessagesStrip } from '@/components/mountain-weather/smart-card/ForecastKeyMessagesStrip';
-import { ForecastSummitSection } from '@/components/mountain-weather/smart-card/ForecastSummitSection';
+import { ForecastBriefingBody } from '@/components/mountain-weather/smart-card/ForecastBriefingBody';
 import type { OfficeBulletinBundle } from '@/lib/mountain-weather/read-office-bulletins';
 import type { readAllLocationsForPlace, readRecForPlace } from '@/lib/mountain-weather/read-place-rec';
 import type { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
@@ -10,7 +9,7 @@ type AllLocs = Awaited<ReturnType<typeof readAllLocationsForPlace>>;
 type MtnPoint = Awaited<ReturnType<typeof readMtnPointForPlace>>;
 type Mansfield = Awaited<ReturnType<typeof readMansfieldPack>>;
 
-/** Forecaster's briefing stack: key messages, REC, peak hourly, more REC, Mansfield profile. */
+/** @deprecated Unified place page uses {@link ForecastDashboardCard} briefing collapsible. */
 export function ForecastBriefingSection({
   placeName,
   placeElevationFt,
@@ -33,10 +32,10 @@ export function ForecastBriefingSection({
       <header className="border-b border-hairline px-2.5 py-2 sm:px-3 sm:py-2.5">
         <h2 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Forecaster&apos;s briefing</h2>
       </header>
-      <ForecastKeyMessagesStrip bulletins={bulletins} />
-      <ForecastSummitSection
+      <ForecastBriefingBody
         placeName={placeName}
         placeElevationFt={placeElevationFt}
+        bulletins={bulletins}
         rec={rec}
         allLocationsFiltered={allLocationsFiltered}
         mtnPoint={mtnPoint}

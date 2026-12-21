@@ -1,12 +1,23 @@
 import { Notice } from '@/components/hub/Notice';
+import { Icon } from '@/components/icons/Icon';
 import { SeeMoreToggle } from '@/components/mountain-weather/SeeMoreToggle';
 import { freshnessOf } from '@/components/mountain-weather/kit';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
-import { RULES, type PlaceStationLink } from '@/lib/mountain-weather/place-stations';
+import { RULES } from '@/lib/mountain-weather/place-stations';
+import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
 import { PlaceWebcamsGrid } from '@/components/mountain-weather/smart-card/PlaceWebcamsGrid';
 import { ObservationAgeText } from '@/components/mountain-weather/ObservationAgeLine';
 import { stationCompactTag } from '@/lib/mountain-weather/place-station-compact';
+import {
+  buildUnifiedPlaceStations,
+  collectPlaceStationLinks,
+  observerHasRecentReport,
+  snowFieldsAsMetrics,
+  unifiedStationIcon,
+  type UnifiedPlaceStation,
+  type UnifiedStationIcon,
+} from '@/lib/mountain-weather/place-unified-stations';
 import {
   observerPlaceCardHeadline,
   observerPlaceCardMoreTiles,
@@ -19,9 +30,10 @@ import {
 import { elapsedText, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 import {
-  PlaceSnowGroundStationList,
-  snowGroundRowsExcludingLivePicks,
-} from '@/components/mountain-weather/PlaceSnowGroundStationList';
+  formatSnowAgeAgo,
+  snowGroundReadingLine,
+  snowRowCompactMeta,
+} from '@/lib/mountain-weather/snow-place-ground';
 import type { SnowGroundReading } from '@/lib/mountain-weather/snow-types';
 import { PlaceRadarSnowMapsStrip } from '@/components/mountain-weather/PlaceRadarSnowMapsStrip';
 import type { PlaceMapsData } from '@/lib/mountain-weather/map-types';
@@ -52,6 +64,10 @@ function stationFreshnessDot(reading: MeasuredStation | undefined): string {
   return 'bg-stale';
 }
 
+function snowFreshnessDot(snow: SnowGroundReading): string {
+  return snow.stale || snow.fields.length === 0 ? 'bg-stale' : 'bg-ok';
+}
+
 function metricGrid(rows: { label: string; value: string }[]) {
   if (rows.length === 0) return null;
   return (
@@ -66,45 +82,167 @@ function metricGrid(rows: { label: string; value: string }[]) {
   );
 }
 
-function StationLiveRow({
-  link,
+function MetaWithIcon({ icon, text }: { icon: UnifiedStationIcon; text: string }) {
+  return (
+    <p className="mt-0.5 flex items-start gap-1.5 text-caption leading-tight text-ink-2">
+      <Icon name={icon} className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-3" strokeWidth={2} />
+      <span className="min-w-0">{text}</span>
+    </p>
+  );
+}
+
+function StationFooter({
   reading,
-  place,
+  snow,
+  moreTiles,
+  pagePath,
 }: {
-  link: PlaceStationLink;
   reading: MeasuredStation | undefined;
-  place: PlaceInfo;
+  snow: SnowGroundReading | null;
+  moreTiles: { label: string; value: string }[];
+  pagePath: string;
 }) {
-  const source = stationSourceLink({
-    source: link.station.source,
-    stationId: link.station.id,
-    state: link.station.state,
-  });
-  const badge = summitBadge(link, place);
-  const dot = stationFreshnessDot(reading);
+  const snowAge = snow ? formatSnowAgeAgo(snow.ageMinutes) : null;
+
+  if (reading?.fromStore && reading.ageMinutes != null) {
+    return (
+      <p className="mt-1.5 text-caption leading-tight text-ink-2">
+        <span className="font-bold text-ink">
+          {storedReadingLine(elapsedText(reading.ageMinutes), reading.fromStoreReason)}.
+        </span>{' '}
+        Not current.
+      </p>
+    );
+  }
+
+  return (
+    <footer className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption leading-tight text-ink-2">
+      {reading ? (
+        <>
+          {!reading.fromStore ? (
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${stationFreshnessDot(reading)}`} aria-hidden />
+          ) : null}
+          <ObservationAgeText reading={reading} />
+        </>
+      ) : snow ? (
+        <>
+          <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${snowFreshnessDot(snow)}`} aria-hidden />
+          <span>{snowAge ?? 'No report lately'}</span>
+        </>
+      ) : (
+        <span>Not reporting</span>
+      )}
+      {moreTiles.length > 0 ? (
+        <details className="inline [&_summary]:list-none [&_summary::-webkit-details-marker]:hidden">
+          <summary className="cursor-pointer font-bold text-ink-2 underline">More readings</summary>
+          <ul className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-caption">
+            {moreTiles.map((tile) => (
+              <li key={tile.label}>
+                <span className="text-ink-3">{tile.label}</span>{' '}
+                <span className="font-bold tabular-nums text-ink">{tile.value}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      <a href={pagePath} className="font-bold text-ink underline">
+        Station ›
+      </a>
+    </footer>
+  );
+}
+
+function UnifiedStationRow({ row, place }: { row: UnifiedPlaceStation; place: PlaceInfo }) {
+  const icon = unifiedStationIcon(row);
+  const reading = row.reading;
+  const link = row.link;
+  const snow = row.snow;
+  const name = link?.station.name ?? snow?.name ?? row.stationId;
+  const pagePath = link ? stationPagePath(link.station.id) : (snow?.href ?? stationPagePath(row.stationId));
+  const faded = reading?.stale || snow?.stale ? 'opacity-60' : '';
+
+  if (row.isObserver) {
+    const metrics = reading ? observerPlaceCardReadings(reading) : [];
+    const moreTiles = reading ? observerPlaceCardMoreTiles(reading) : [];
+    const headline = reading ? observerPlaceCardHeadline(reading) : '';
+    const hasReport = observerHasRecentReport(reading);
+    const meta = link ? `${stationCompactTag(link)} · Observer` : snow ? snowRowCompactMeta(snow) : 'Observer';
+
+    return (
+      <li className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
+        <div className="min-w-0">
+          <a href={pagePath} className="text-sm font-bold leading-tight underline">
+            {name}
+          </a>
+          <MetaWithIcon icon={icon} text={meta} />
+        </div>
+        {hasReport ? (
+          <>
+            {headline ? (
+              <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>{headline}</p>
+            ) : null}
+            {metricGrid(metrics)}
+          </>
+        ) : (
+          <p className={`mt-1 text-base font-bold tabular-nums leading-tight text-ink-2 ${faded}`}>No report lately.</p>
+        )}
+        <StationFooter reading={reading} snow={snow} moreTiles={moreTiles} pagePath={pagePath} />
+      </li>
+    );
+  }
 
   const hero = stationCardHero(reading);
-  const metaParts = stationCardInlineMeta(link, badge, source.label);
-  const moreTiles = stationCardMoreTiles(reading);
-  const faded = reading?.stale ? 'opacity-60' : '';
+  const source = link
+    ? stationSourceLink({
+        source: link.station.source,
+        stationId: link.station.id,
+        state: link.station.state,
+      })
+    : null;
+  const badge = link ? summitBadge(link, place) : null;
+  const metaParts = link && source ? stationCardInlineMeta(link, badge, source.label) : [];
+  const metaText =
+    metaParts.length > 0
+      ? metaParts.join(' · ')
+      : snow
+        ? snowRowCompactMeta(snow)
+        : link
+          ? stationCompactTag(link)
+          : '';
 
-  const inlineMetrics =
-    hero.kind === 'weather'
-      ? hero.extras
-      : hero.kind === 'readings' && reading
-        ? stationCardInlineReadings(reading).filter((row) => row.label !== hero.primary.label)
-        : [];
+  const inlineMetrics = (() => {
+    const base =
+      hero.kind === 'weather'
+        ? [...hero.extras]
+        : hero.kind === 'readings' && reading
+          ? stationCardInlineReadings(reading).filter((r) => r.label !== hero.primary.label)
+          : [];
+    if (!snow) return base;
+    const seen = new Set(base.map((m) => m.label.toLowerCase()));
+    const merged = [...base];
+    for (const m of snowFieldsAsMetrics(snow)) {
+      const key = m.label.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(m);
+      }
+    }
+    return merged;
+  })();
+
+  const moreTiles = reading ? stationCardMoreTiles(reading) : [];
   const statGrid = inlineMetrics.length > 0 ? metricGrid(inlineMetrics) : null;
+
+  const snowPrimary = snow && snow.fields.length > 0 ? snowGroundReadingLine(snow) : '';
+  const showSnowPrimary = hero.kind === 'empty' && snowPrimary.length > 0;
 
   return (
     <li className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
       <div className="min-w-0">
-        <a href={stationPagePath(link.station.id)} className="text-sm font-bold leading-tight underline">
-          {link.station.name}
+        <a href={pagePath} className="text-sm font-bold leading-tight underline">
+          {name}
         </a>
-        {metaParts.length > 0 ? (
-          <p className="mt-0.5 text-caption leading-tight text-ink-2">{metaParts.join(' · ')}</p>
-        ) : null}
+        {metaText ? <MetaWithIcon icon={icon} text={metaText} /> : null}
       </div>
 
       {hero.kind === 'weather' ? (
@@ -116,145 +254,34 @@ function StationLiveRow({
           <span className="ml-1.5 text-caption font-bold text-ink-2">{hero.primary.label}</span>
         </p>
       ) : null}
-      {hero.kind === 'empty' && reading ? (
-        <p className={`mt-1 text-base font-bold tabular-nums ${faded}`}>—</p>
+      {showSnowPrimary ? (
+        <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>{snowPrimary}</p>
+      ) : null}
+      {hero.kind === 'empty' && !showSnowPrimary ? (
+        <p className={`mt-1 text-base font-bold tabular-nums leading-tight text-ink-2 ${faded}`}>
+          {reading ? '—' : snow ? 'No report lately.' : '—'}
+        </p>
       ) : null}
       {statGrid}
 
-      {reading?.fromStore && reading.ageMinutes != null ? (
-        <p className="mt-1.5 text-caption leading-tight text-ink-2">
-          <span className="font-bold text-ink">
-            {storedReadingLine(elapsedText(reading.ageMinutes), reading.fromStoreReason)}.
-          </span>{' '}
-          Not current.
-        </p>
-      ) : (
-        <footer className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption leading-tight text-ink-2">
-          {reading ? (
-            <>
-              {!reading.fromStore ? <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden /> : null}
-              <ObservationAgeText reading={reading} />
-            </>
-          ) : (
-            <span>Not reporting</span>
-          )}
-          {moreTiles.length > 0 ? (
-            <details className="inline [&_summary]:list-none [&_summary::-webkit-details-marker]:hidden">
-              <summary className="cursor-pointer font-bold text-ink-2 underline">More readings</summary>
-              <ul className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-caption">
-                {moreTiles.map((tile) => (
-                  <li key={tile.label}>
-                    <span className="text-ink-3">{tile.label}</span>{' '}
-                    <span className="font-bold tabular-nums text-ink">{tile.value}</span>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          ) : null}
-          <a href={stationPagePath(link.station.id)} className="font-bold text-ink underline">
-            Station ›
-          </a>
-        </footer>
-      )}
+      <StationFooter reading={reading} snow={snow} moreTiles={moreTiles} pagePath={pagePath} />
     </li>
   );
 }
 
-function ObserverLiveRow({
-  link,
-  reading,
-}: {
-  link: PlaceStationLink;
-  reading: MeasuredStation | undefined;
-}) {
-  const dot = stationFreshnessDot(reading);
-  const faded = reading?.stale ? 'opacity-60' : '';
-  const metrics = reading ? observerPlaceCardReadings(reading) : [];
-  const moreTiles = reading ? observerPlaceCardMoreTiles(reading) : [];
-  const headline = reading ? observerPlaceCardHeadline(reading) : '';
-  const hasReport = reading && (headline.length > 0 || metrics.length > 0);
-
+function UnifiedStationList({ rows, place }: { rows: UnifiedPlaceStation[]; place: PlaceInfo }) {
+  if (rows.length === 0) return null;
   return (
-    <li className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
-      <div className="min-w-0">
-        <a href={stationPagePath(link.station.id)} className="text-sm font-bold leading-tight underline">
-          {link.station.name}
-        </a>
-        <p className="mt-0.5 text-caption leading-tight text-ink-2">
-          {stationCompactTag(link)} · Observer
-        </p>
-      </div>
-
-      {hasReport ? (
-        <>
-          {headline ? (
-            <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>{headline}</p>
-          ) : null}
-          {metricGrid(metrics)}
-        </>
-      ) : (
-        <p className={`mt-1 text-base font-bold tabular-nums leading-tight text-ink-2 ${faded}`}>No report lately.</p>
-      )}
-
-      <footer className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption leading-tight text-ink-2">
-        {reading ? (
-          <>
-            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden />
-            <ObservationAgeText reading={reading} />
-          </>
-        ) : (
-          <span>No report lately.</span>
-        )}
-        {moreTiles.length > 0 ? (
-          <details className="inline [&_summary]:list-none [&_summary::-webkit-details-marker]:hidden">
-            <summary className="cursor-pointer font-bold text-ink-2 underline">More readings</summary>
-            <ul className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-caption">
-              {moreTiles.map((tile) => (
-                <li key={tile.label}>
-                  <span className="text-ink-3">{tile.label}</span>{' '}
-                  <span className="font-bold tabular-nums text-ink">{tile.value}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
-        <a href={stationPagePath(link.station.id)} className="font-bold text-ink underline">
-          Station ›
-        </a>
-      </footer>
-    </li>
-  );
-}
-
-function FlatStationList({
-  liveRows,
-  observerRows,
-  place,
-  readings,
-}: {
-  liveRows: PlaceStationLink[];
-  observerRows: PlaceStationLink[];
-  place: PlaceInfo;
-  readings: PlaceLiveData['readings'];
-}) {
-  if (liveRows.length === 0 && observerRows.length === 0) return null;
-  const sortedObservers = [...observerRows].sort((a, b) => a.distanceMi - b.distanceMi);
-  return (
-    <div className="overflow-hidden">
-      <ul className="divide-y divide-hairline">
-        {liveRows.map((link) => (
-          <StationLiveRow key={link.station.id} link={link} reading={readings[link.station.id]} place={place} />
-        ))}
-        {sortedObservers.map((link) => (
-          <ObserverLiveRow key={link.station.id} link={link} reading={readings[link.station.id]} />
-        ))}
-      </ul>
-    </div>
+    <ul className="divide-y divide-hairline">
+      {rows.map((row) => (
+        <UnifiedStationRow key={row.stationId} row={row} place={place} />
+      ))}
+    </ul>
   );
 }
 
 /**
- * Now tab: flat station rows, webcams, and observer reports.
+ * Place page: webcams, radar strip, and one unified stations list (weather + snow depth + observers).
  */
 export function LiveStationsSection({
   data,
@@ -262,7 +289,6 @@ export function LiveStationsSection({
   mapPlace,
   mapsData,
   snowGroundRows,
-  nohrscTableUrl,
 }: {
   data: PlaceLiveData;
   place: PlaceInfo;
@@ -271,41 +297,10 @@ export function LiveStationsSection({
   snowGroundRows?: SnowGroundReading[] | null;
   nohrscTableUrl?: string | null;
 }) {
-  const { atPlace, closestInElevation, nearest, observers, snowDepthNear, others, fallback } = data.stations;
-  const pushPicks = (into: PlaceStationLink[], ce: PlaceStationLink | null, n: PlaceStationLink | null) => {
-    if (ce) into.push(ce);
-    if (n && n.station.id !== ce?.station.id) into.push(n);
-  };
-  const picks: PlaceStationLink[] = [];
-  if (atPlace.length > 0) picks.push(...atPlace);
-  else pushPicks(picks, closestInElevation, nearest);
-  const atPlaceSilent =
-    atPlace.length > 0 && atPlace.every((link) => !data.readings[link.station.id] || data.readings[link.station.id].fromStore);
-  const fallbackPicks: PlaceStationLink[] = [];
-  if (atPlaceSilent && fallback) pushPicks(fallbackPicks, fallback.closestInElevation, fallback.nearest);
-  const fallbackIds = new Set(fallbackPicks.map((p) => p.station.id));
-  const listed = others.filter((link) => !fallbackIds.has(link.station.id));
-  const unusedFallback =
-    fallback && !atPlaceSilent
-      ? [fallback.closestInElevation, fallback.nearest].filter((l): l is PlaceStationLink => l !== null)
-      : [];
-  const allOthers = [...unusedFallback, ...listed].sort((a, b) => a.distanceMi - b.distanceMi);
-
-  const noStation = atPlace.length === 0 && picks.length === 0;
-  const primaryCards = [...picks, ...fallbackPicks];
-  const previewStations = primaryCards.slice(0, 3);
-  const moreStations = primaryCards.slice(3);
-
-  const liveWeatherIds = new Set(
-    [...primaryCards, ...allOthers, ...observers].map((link) => link.station.id),
-  );
-  const snowDepthRows = snowGroundRows?.length
-    ? snowGroundRowsExcludingLivePicks(snowGroundRows, liveWeatherIds)
-    : [];
-  const snowDepthIdsShown = new Set(snowDepthRows.map((row) => row.stationId));
-  const extraSnowDepthLinks = snowDepthNear.filter(
-    (link) => !liveWeatherIds.has(link.station.id) && !snowDepthIdsShown.has(link.station.id),
-  );
+  const { atPlace } = data.stations;
+  const collected = collectPlaceStationLinks(data);
+  const { preview, rest } = buildUnifiedPlaceStations(data, snowGroundRows);
+  const totalHidden = rest.length;
 
   return (
     <div className="space-y-0 px-0 py-0">
@@ -313,55 +308,34 @@ export function LiveStationsSection({
       <PlaceRadarSnowMapsStrip data={mapsData} place={mapPlace} />
       <section id="live" className="panel scroll-mt-20">
         <header className="border-b border-hairline px-2.5 py-2 sm:px-3 sm:py-2.5">
-          <h2 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Live stations</h2>
+          <h2 className="flex items-center gap-1.5 font-heading text-tag font-bold uppercase tracking-wide text-ink-2">
+            <Icon name="station" className="h-4 w-4 shrink-0 text-ink-3" label="Weather stations" />
+            Stations
+          </h2>
         </header>
         <div className="space-y-3 px-0 py-2 sm:py-2.5">
-      {noStation ? (
-        <Notice>
-          No live station within {RULES.nearestMaxMiles} miles. Use the forecast above for modeled conditions.
-        </Notice>
-      ) : null}
-      {!noStation && !place.isBase && atPlace.length === 0 ? (
-        <Notice>No station on this summit — picks below are nearby, not on the peak.</Notice>
-      ) : null}
-      {data.unavailable.length > 0 ? (
-        <Notice tone="warn">Not answering right now: {data.unavailable.join(', ')}.</Notice>
-      ) : null}
-      {atPlaceSilent && fallbackPicks.length > 0 ? (
-        <Notice>Summit station quiet — showing nearest alternatives.</Notice>
-      ) : null}
-      <SeeMoreToggle
-        moreLabel={
-          moreStations.length + allOthers.length > 0
-            ? `See more stations (${moreStations.length + allOthers.length})`
-            : 'See more stations'
-        }
-        hidden={
-          moreStations.length + allOthers.length > 0 ? (
-            <FlatStationList
-              liveRows={[...moreStations, ...allOthers]}
-              observerRows={[]}
-              place={place}
-              readings={data.readings}
-            />
-          ) : null
-        }
-      >
-        <FlatStationList liveRows={previewStations} observerRows={observers} place={place} readings={data.readings} />
-      </SeeMoreToggle>
-      {snowDepthRows.length > 0 || extraSnowDepthLinks.length > 0 ? (
-        <section className="border-t border-hairline">
-          <h3 className="px-2.5 py-2 font-heading text-tag font-bold uppercase tracking-wide text-ink-2 sm:px-3">
-            Snow depth stations
-          </h3>
-          {snowDepthRows.length > 0 ? (
-            <PlaceSnowGroundStationList rows={snowDepthRows} nohrscTableUrl={nohrscTableUrl} />
+          {collected.noStation ? (
+            <Notice>
+              No live station within {RULES.nearestMaxMiles} miles. Use the forecast above for modeled conditions.
+            </Notice>
           ) : null}
-          {extraSnowDepthLinks.length > 0 ? (
-            <FlatStationList liveRows={extraSnowDepthLinks} observerRows={[]} place={place} readings={data.readings} />
+          {!collected.noStation && !place.isBase && atPlace.length === 0 ? (
+            <Notice>No station on this summit — picks below are nearby, not on the peak.</Notice>
           ) : null}
-        </section>
-      ) : null}
+          {data.unavailable.length > 0 ? (
+            <Notice tone="warn">Not answering right now: {data.unavailable.join(', ')}.</Notice>
+          ) : null}
+          {collected.atPlaceSilent && collected.fallbackPicks.length > 0 ? (
+            <Notice>Summit station quiet — showing nearest alternatives.</Notice>
+          ) : null}
+          {preview.length > 0 || totalHidden > 0 ? (
+            <SeeMoreToggle
+              moreLabel={totalHidden > 0 ? `See more stations (${totalHidden})` : 'See more stations'}
+              hidden={totalHidden > 0 ? <UnifiedStationList rows={rest} place={place} /> : null}
+            >
+              <UnifiedStationList rows={preview} place={place} />
+            </SeeMoreToggle>
+          ) : null}
         </div>
       </section>
     </div>
