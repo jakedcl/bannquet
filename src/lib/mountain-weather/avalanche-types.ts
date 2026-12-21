@@ -62,5 +62,7 @@ export type AvalancheProductBundle = {
   extraTopLevel: { key: string; value: unknown }[];
   forecastZone: unknown;
   link: string | null;
+  /** NAC `warning.product` when the center issues an avalanche warning product. */
+  warningProduct: unknown | null;
   mapLayer: AvalancheMapLayerFeature;
 };

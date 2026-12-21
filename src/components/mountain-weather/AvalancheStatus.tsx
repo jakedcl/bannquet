@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ALERTS_AVALANCHE_HREF } from '@/lib/conditions/hub-paths';
 import { ChevronIcon } from '@/components/hub/Icons';
 import { DangerBox, DANGER_NAMES } from '@/components/mountain-weather/kit';
 import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
@@ -6,18 +7,22 @@ import { avalancheBulletinIsLive, isGeneralAvalancheInformation } from '@/lib/mo
 
 /**
  * Avalanche center status for a place, one row per center, linking to the
- * full guidance on the Snow tab. Shown under the alerts on every tab while a forecast is issued.
+ * regional overview on the Alerts tab. Shown under NWS alerts on place pages while a forecast is issued.
  */
 export function AvalancheStatus({
   data,
   snowHref,
+  alertsHref = ALERTS_AVALANCHE_HREF,
   onlyIssued = false,
 }: {
   data: PlaceAvalancheData | null;
-  snowHref: string;
-  /** Hide centers with no issued forecast (off-season); the Snow tab panel still says so. */
+  /** @deprecated Use the Alerts tab; `alertsHref` overrides when set. */
+  snowHref?: string;
+  alertsHref?: string;
+  /** Hide centers with no issued forecast (off-season). */
   onlyIssued?: boolean;
 }) {
+  const href = snowHref ?? alertsHref;
   if (!data) return null;
   const centers = data.centers.filter((center) => {
     if (!center.data) return false;
@@ -42,7 +47,7 @@ export function AvalancheStatus({
             : product.dangerLabel || (level && level > 0 ? DANGER_NAMES[level] : 'Active forecast')
           : 'No current forecast';
         return (
-          <Link key={product.centerId} href={snowHref} className="panel flex items-center gap-3 px-3.5 py-2.5 no-underline">
+          <Link key={product.centerId} href={href} className="panel flex items-center gap-3 px-3.5 py-2.5 no-underline">
             <DangerBox level={level && level > 0 ? level : null} color={color} />
             <span className="min-w-0 flex-1">
               <span className="block font-heading text-meta font-bold uppercase [overflow-wrap:anywhere]">Avalanche: {label}</span>

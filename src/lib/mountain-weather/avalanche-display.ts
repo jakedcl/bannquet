@@ -71,6 +71,28 @@ export function avalancheCenterHeadline(
   return 'Active forecast';
 }
 
+export function avalancheMaxDangerLevel(bundle: AvalancheProductBundle): number {
+  let max = typeof bundle.dangerLevel === 'number' && bundle.dangerLevel > 0 ? bundle.dangerLevel : 0;
+  for (const band of bundle.dangerBands) {
+    if (typeof band.dangerLevel === 'number' && band.dangerLevel > max) max = band.dangerLevel;
+  }
+  return max;
+}
+
+/**
+ * Slim hub alerts strip: only avalanche warnings and High/Extreme danger (not routine
+ * summary bulletins or Low/Moderate daily forecasts).
+ */
+export function avalancheStripWorthy(
+  status: SourceResult<AvalancheProductBundle>['status'],
+  bundle: AvalancheProductBundle | null,
+): boolean {
+  if (!bundle || status === 'error' || status === 'stale') return false;
+  if (avalancheProductIsExpired(bundle)) return false;
+  if (bundle.warningProduct != null) return true;
+  return avalancheMaxDangerLevel(bundle) >= 4;
+}
+
 export function avalancheBulletinIsLive(
   status: SourceResult<AvalancheProductBundle>['status'],
   bundle: AvalancheProductBundle | null,

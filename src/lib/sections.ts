@@ -1,7 +1,7 @@
 import { isMountainStateSlug, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { MAP_HUB_HREF } from '@/lib/maps/map-types';
-import { CONDITIONS_HUB_HREF, conditionsTabHref } from '@/lib/conditions/hub-paths';
+import { ALERTS_AVALANCHE_HREF, CONDITIONS_HUB_HREF, conditionsTabHref } from '@/lib/conditions/hub-paths';
 import { REGION_OPTIONS } from '@/lib/regions';
 
 export type NavLink = {
@@ -28,8 +28,8 @@ export const WEATHER_SECTION_LABEL = 'Conditions';
 /** User-facing label for `/weather/radar` (not the site Map at `/map` or a place Maps tab). */
 export const WEATHER_RADAR_LABEL = 'Radar';
 
-/** Header dropdown and menu row for snow and avalanche forecasts (`/weather/snow`, `/weather/snow/avalanche`). */
-export const SNOW_AVALANCHE_LABEL = 'Snow & avalanche';
+/** Breadcrumb label for avalanche overview and legacy `/weather/snow` URLs. */
+export const SNOW_AVALANCHE_LABEL = 'Avalanche';
 
 /** Sub-pages under Conditions in the header dropdown and hamburger menu (section home is separate). */
 export const MOUNTAINS_INDEX_HREF = '/peaks';
@@ -44,7 +44,7 @@ export const CONDITIONS_DROPDOWN_LINKS: NavLink[] = [
   { href: conditionsTabHref('places'), label: 'Places' },
   { href: conditionsTabHref('webcams'), label: 'Webcams' },
   { href: conditionsTabHref('radar'), label: WEATHER_RADAR_LABEL },
-  { href: conditionsTabHref('snow'), label: 'Snow' },
+  { href: conditionsTabHref('alerts'), label: 'Alerts' },
 ];
 
 /** One Sources page for the whole site, with a tab per part of it. */
@@ -336,7 +336,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
   const placesMountainsHub = conditionsTabHref('places', { type: 'mountains' });
   const stationsHub = conditionsTabHref('stations');
   const webcamsHub = conditionsTabHref('webcams');
-  const snowHub = conditionsTabHref('snow');
+  const avalancheHub = ALERTS_AVALANCHE_HREF;
   const conditionsHome = CONDITIONS_HUB_HREF;
 
   if (pathname === MOUNTAINS_INDEX_HREF) {
@@ -395,7 +395,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
         : pathname === '/weather/alerts'
           ? conditionsTabHref('alerts')
           : pathname === '/weather/snow'
-            ? snowHub
+            ? avalancheHub
             : '/weather/sun-moon';
     const label =
       pathname.endsWith('/radar')
@@ -416,10 +416,10 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
 
   if (/^\/weather\/snow\/avalanche\/[^/]+$/.test(pathname)) {
     return {
-      parentHref: snowHub,
+      parentHref: avalancheHub,
       crumbs: [
         { href: conditionsHome, label: WEATHER_SECTION_LABEL },
-        { href: snowHub, label: SNOW_AVALANCHE_LABEL },
+        { href: avalancheHub, label: SNOW_AVALANCHE_LABEL },
         named(pathname, 'Avalanche weather', leaf),
       ],
     };

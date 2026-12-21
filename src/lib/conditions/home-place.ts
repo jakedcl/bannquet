@@ -1,6 +1,5 @@
 import { cookies } from 'next/headers';
 import { canonicalPlaceId } from '@/lib/mountain-weather/slugs';
-import type { ConditionsTab } from '@/lib/conditions/hub-query';
 import {
   DEFAULT_HOME_PLACE_SLUG,
   HOME_PLACE_COOKIE,
@@ -10,13 +9,13 @@ import {
 export { DEFAULT_HOME_PLACE_SLUG, HOME_PLACE_COOKIE } from '@/lib/conditions/home-place-paths';
 export type { HomePlaceTab } from '@/lib/conditions/home-place-paths';
 
-const DIRECTORY_TABS = new Set<ConditionsTab>(['stations', 'places', 'webcams', 'radar', 'snow', 'alerts']);
+const DIRECTORY_HUB_TABS = new Set(['stations', 'places', 'webcams', 'radar', 'alerts', 'snow']);
 
 const PLACE_TABS = new Set(['forecast', 'now', 'radar', 'more']);
 
-export function isConditionsDirectoryTab(raw?: string | null): raw is ConditionsTab {
+export function isConditionsDirectoryTab(raw?: string | null): boolean {
   if (!raw) return false;
-  return DIRECTORY_TABS.has(raw as ConditionsTab);
+  return DIRECTORY_HUB_TABS.has(raw);
 }
 
 export function parseHomePlaceTab(raw?: string | string[] | null): HomePlaceTab {

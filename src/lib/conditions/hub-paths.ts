@@ -1,10 +1,11 @@
+import type { AlertsCategory } from '@/lib/conditions/alerts-category';
 import type { StationsDisplayMode } from '@/lib/mountain-weather/stations-display';
 import type { StationsView } from '@/lib/mountain-weather/water-stations';
 import { placesKindToType, type ConditionsTab } from '@/lib/conditions/hub-query';
 
 export const CONDITIONS_HUB_HREF = '/';
 
-const HUB_QUERY_ORDER = ['tab', 'type', 'kind', 'state', 'region', 'view', 'display', 'where', 'q'] as const;
+const HUB_QUERY_ORDER = ['tab', 'category', 'type', 'kind', 'state', 'region', 'view', 'display', 'where', 'q'] as const;
 
 export function conditionsHubSearch(extra: Record<string, string | undefined>): string {
   const params = new URLSearchParams();
@@ -31,13 +32,25 @@ export function conditionsTabHref(tab: ConditionsTab, extra: Record<string, stri
 /** @deprecated Use {@link conditionsTabHref} with `tab: 'alerts' | 'radar'`. */
 export function nowSubTabHref(sub: 'overview' | 'alerts' | 'radar' | 'snow', extra: Record<string, string | undefined> = {}): string {
   if (sub === 'overview') return conditionsTabHref('stations', extra);
-  if (sub === 'snow') return conditionsTabHref('snow', extra);
+  if (sub === 'snow') return alertsTabHref('avalanche', {});
   return conditionsTabHref(sub === 'alerts' ? 'alerts' : 'radar', extra);
 }
 
 export function alertsViewHref(view: 'all' | 'land' | 'water'): string {
   return conditionsTabHref('alerts', view === 'all' ? {} : { where: view });
 }
+
+export function alertsTabHref(
+  category: AlertsCategory,
+  extra: { display?: 'list' | 'map' } = {},
+): string {
+  return conditionsTabHref('alerts', {
+    category: category === 'all' ? undefined : category,
+    display: extra.display === 'map' ? 'map' : undefined,
+  });
+}
+
+export const ALERTS_AVALANCHE_HREF = alertsTabHref('avalanche');
 
 export function placesHubFilterHref(
   state: string,
