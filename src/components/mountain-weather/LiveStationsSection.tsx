@@ -25,7 +25,7 @@ function summitBadge(link: PlaceStationLink, place: PlaceInfo): string | null {
 
 function weatherPrimaryLine(hero: Extract<ReturnType<typeof stationCardHero>, { kind: 'weather' }>): string {
   const bits: string[] = [];
-  if (hero.temp != null) bits.push(`${hero.temp}°`);
+  if (hero.temp != null) bits.push(`${hero.temp}°F`);
   if (hero.wind != null) {
     bits.push(`${hero.wind} mph`);
     if (hero.gust != null && hero.gust > (hero.wind ?? 0)) bits.push(`gust ${hero.gust}`);

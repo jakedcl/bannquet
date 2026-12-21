@@ -41,8 +41,6 @@ export default async function MountainPlacePage({
   const path = placeHref(canonicalId);
   const tabHref = (id: typeof tab) => (id === 'forecast' ? path : `${path}?tab=${id}`);
   const eyebrow = `Mountains · ${sectionTitle} · ${stateCode.toUpperCase()}${place.elevationFt != null ? ` · ${place.elevationFt.toLocaleString('en-US')} ft` : ''}`;
-  const mountainHref = (slug: string) => (tab === 'forecast' ? placeHref(slug) : `${placeHref(slug)}?tab=${tab}`);
-
   return (
     <PageWrapper leaf={place.name}>
       <HubPage
@@ -53,7 +51,8 @@ export default async function MountainPlacePage({
             variant="hero"
             current={{ slug: canonicalId, name: place.name, badge: eyebrow }}
             places={buildPlaceHeroSelectorRows()}
-            mountainHref={mountainHref}
+            placeLinkMode="place"
+            activeTab={tab}
           />
         }
       >

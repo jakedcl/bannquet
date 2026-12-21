@@ -30,7 +30,7 @@ export function MountainPlaceForecastStrip({
   const dot =
     level === 'fresh' ? 'bg-ok' : level === 'aging' ? 'bg-yellow-deep' : level === 'stale' ? 'bg-stale' : 'bg-stale';
   const sourceTag = nwsForecastSourceTag(place.office, 'grid');
-  const headline = now?.conditions[0] ?? (temp !== null ? `${temp}°` : 'Forecast');
+  const headline = now?.conditions[0] ?? (temp !== null ? `${temp}°F` : 'Forecast');
   const forecastTabNote = (
     <Link href={forecastHref} className="shrink-0 text-caption font-bold underline">
       Full forecast ›
@@ -48,7 +48,7 @@ export function MountainPlaceForecastStrip({
           </Tag>
         </div>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <p className="text-stat font-bold tabular-nums">{temp !== null ? `${temp}°` : '—'}</p>
+          <p className="text-stat font-bold tabular-nums">{temp !== null ? `${temp}°F` : '—'}</p>
           <p className="min-w-0 truncate text-sm font-bold">{headline}</p>
         </div>
         {now ? (

@@ -53,7 +53,8 @@ export async function HomePlacePage({
             variant="hero"
             current={{ slug: canonicalId, name: place.name, badge: eyebrow }}
             places={selectorPlaces}
-            mountainHref={(slug) => homePlaceHref(slug, tab)}
+            placeLinkMode="home"
+            activeTab={tab}
           />
         }
       >

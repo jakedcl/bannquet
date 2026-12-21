@@ -68,8 +68,8 @@ function Header({
             <span className="text-base font-bold leading-snug">{headline}</span>
           </div>
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-meta leading-snug">
-            <span className="text-2xl font-bold leading-none tabular-nums text-ink">{temp !== null ? `${temp}°` : '—'}</span>
-            {now?.feelsLike != null ? <span>Feels {Math.round(now.feelsLike)}°</span> : null}
+            <span className="text-2xl font-bold leading-none tabular-nums text-ink">{temp !== null ? `${temp}°F` : '—'}</span>
+            {now?.feelsLike != null ? <span>Feels like {Math.round(now.feelsLike)}°F</span> : null}
             {windWithGust ? (
               <span className="inline-flex items-center gap-0.5">
                 <WindArrow from={now?.windDirection} className="h-3 w-3 shrink-0" />
