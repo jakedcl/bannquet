@@ -3,8 +3,11 @@ import test from 'node:test';
 import {
   avalancheProductIsExpired,
   avalancheProductSourceStatus,
+  avalancheSnowHeaderBadge,
   avalancheStripWorthy,
+  placeHasAvalancheForecastTab,
 } from '@/lib/mountain-weather/avalanche-display';
+import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
 import type { AvalancheMapLayerFeature, AvalancheProductBundle } from '@/lib/mountain-weather/avalanche-types';
 
 const MAP: AvalancheMapLayerFeature = {
@@ -81,4 +84,41 @@ test('product is stale after expires_time passes', () => {
   const b = bundle({});
   assert.equal(avalancheProductIsExpired(b, now), true);
   assert.equal(avalancheProductSourceStatus(b, 12, now), 'stale');
+});
+
+test('snow header badge uses danger name not bottom line prose', () => {
+  const data: PlaceAvalancheData = {
+    binding: { centers: ['MWAC'], bindReason: 'test' },
+    centers: [
+      {
+        status: 'ok',
+        data: bundle({ dangerLevel: 2, productType: 'forecast' }),
+        sourceUrl: 'https://x',
+        issuedAt: null,
+        validFrom: null,
+        validTo: null,
+      },
+    ],
+    avg: null,
+  };
+  assert.equal(avalancheSnowHeaderBadge(data)?.label, 'Moderate');
+  assert.equal(
+    avalancheSnowHeaderBadge({
+      ...data,
+      centers: [{ ...data.centers[0], data: bundle({ bottomLine: '<p>Long paragraph...</p>' }) }],
+    })?.label,
+    'General bulletin',
+  );
+});
+
+test('placeHasAvalancheForecastTab requires MWAC or NYSAC binding', () => {
+  assert.equal(
+    placeHasAvalancheForecastTab({
+      binding: { centers: ['MWAC'], bindReason: '' },
+      centers: [],
+      avg: null,
+    }),
+    true,
+  );
+  assert.equal(placeHasAvalancheForecastTab(null), false);
 });

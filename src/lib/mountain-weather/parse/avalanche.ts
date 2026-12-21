@@ -5,6 +5,7 @@ import type {
   AvalancheProblem,
   AvalancheProductBundle,
 } from '@/lib/mountain-weather/avalanche-types';
+import { plainAvalancheText } from '@/lib/mountain-weather/avalanche-plain-text';
 
 const SKIP_PRODUCT_KEYS = new Set([
   'id',
@@ -40,6 +41,10 @@ function stringOrNull(v: unknown): string | null {
   return typeof v === 'string' && v.trim() ? v.trim() : null;
 }
 
+function proseOrNull(v: unknown): string | null {
+  return plainAvalancheText(typeof v === 'string' ? v : null);
+}
+
 function numberOrNull(v: unknown): number | null {
   return typeof v === 'number' && Number.isFinite(v) ? v : null;
 }
@@ -60,7 +65,7 @@ export function parseAvalancheMapLayer(text: string, centerId: AvalancheCenterId
       centerId,
       centerName: stringOrNull(p.center) ?? centerId,
       offSeason: Boolean(p.off_season),
-      travelAdvice: stringOrNull(p.travel_advice),
+      travelAdvice: proseOrNull(p.travel_advice),
       dangerLabel: stringOrNull(p.danger),
       dangerLevel: numberOrNull(p.danger_level),
       link: stringOrNull(p.link),
@@ -113,7 +118,7 @@ function parseProblems(raw: unknown): AvalancheProblem[] {
       name: stringOrNull(e.name),
       likelihood: stringOrNull(e.likelihood),
       size: stringOrNull(e.size),
-      comment: stringOrNull(e.comment),
+      comment: proseOrNull(e.comment),
       aspects,
       elevations,
       roseData: e.roseData ?? e.rose ?? null,
@@ -129,11 +134,9 @@ export function parseAvalancheProduct(
   const doc = JSON.parse(text) as Record<string, unknown>;
   const dangerBands = parseDangerBands(doc.danger);
   const problems = parseProblems(doc.forecast_avalanche_problems);
-  const bottomLine = stringOrNull(doc.bottom_line);
-  const hazardDiscussion =
-    stringOrNull(doc.hazard_discussion) ??
-    stringOrNull(doc.discussion) ??
-    stringOrNull(doc.advisory);
+  const bottomLine =
+    proseOrNull(doc.bottom_line) ?? proseOrNull(doc.discussion) ?? proseOrNull(doc.advisory);
+  const hazardDiscussion = proseOrNull(doc.hazard_discussion) ?? proseOrNull(doc.advisory);
   const hasIssuedProse = Boolean(bottomLine || hazardDiscussion);
   const hasRatedProduct = dangerBands.some((b) => typeof b.dangerLevel === 'number' && b.dangerLevel > 0);
   const offSeason = !hasIssuedProse && !hasRatedProduct && (Boolean(doc.off_season) || mapLayer.offSeason);

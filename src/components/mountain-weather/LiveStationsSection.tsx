@@ -33,7 +33,7 @@ function weatherPrimaryLine(hero: Extract<ReturnType<typeof stationCardHero>, { 
   return bits.join(' · ');
 }
 
-function SmartStationCard({
+function StationLiveRow({
   link,
   reading,
   place,
@@ -59,7 +59,7 @@ function SmartStationCard({
 
   const statGrid =
     hero.kind === 'weather' && hero.extras.length > 0 ? (
-      <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-0.5 text-caption leading-tight text-ink-2">
+      <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-caption leading-tight text-ink-2">
         {hero.extras.slice(0, 6).map((row) => (
           <li key={row.label}>
             <span className="text-ink-3">{row.label}</span>{' '}
@@ -70,7 +70,7 @@ function SmartStationCard({
     ) : null;
 
   return (
-    <article className="panel flex flex-col px-2.5 py-2 sm:px-3">
+    <li className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
       <div className="min-w-0">
         <a href={stationPagePath(link.station.id)} className="text-sm font-bold leading-tight underline">
           {link.station.name}
@@ -119,7 +119,7 @@ function SmartStationCard({
           {moreTiles.length > 0 ? (
             <details className="inline [&_summary]:list-none [&_summary::-webkit-details-marker]:hidden">
               <summary className="cursor-pointer font-bold text-ink-2 underline">More readings</summary>
-              <ul className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-caption">
+              <ul className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-caption">
                 {moreTiles.map((tile) => (
                   <li key={tile.label}>
                     <span className="text-ink-3">{tile.label}</span>{' '}
@@ -129,16 +129,16 @@ function SmartStationCard({
               </ul>
             </details>
           ) : null}
-          <a href={stationPagePath(link.station.id)} className="font-bold underline text-ink">
+          <a href={stationPagePath(link.station.id)} className="font-bold text-ink underline">
             Station ›
           </a>
         </footer>
       )}
-    </article>
+    </li>
   );
 }
 
-function ObserverSmartCard({
+function ObserverLiveRow({
   link,
   reading,
 }: {
@@ -157,22 +157,43 @@ function ObserverSmartCard({
       : null;
 
   return (
-    <article className="panel px-2.5 py-2 sm:px-3">
+    <li className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
       <a href={stationPagePath(link.station.id)} className="text-sm font-bold underline">
         {link.station.name}
       </a>
       <p className="mt-0.5 text-caption text-ink-2">
         {stationCompactTag(link)} · Observer
       </p>
-      <p className="mt-1 text-caption leading-snug">
+      <p className="mt-1 text-caption leading-snug text-ink">
         {when ? `${bits.length ? bits.join(', ') : 'No snow or precip in report'} (${when})` : 'No report lately.'}
       </p>
-    </article>
+    </li>
+  );
+}
+
+function FlatStationList({
+  rows,
+  place,
+  readings,
+}: {
+  rows: PlaceStationLink[];
+  place: PlaceInfo;
+  readings: PlaceLiveData['readings'];
+}) {
+  if (rows.length === 0) return null;
+  return (
+    <div className="panel overflow-hidden">
+      <ul className="divide-y divide-hairline">
+        {rows.map((link) => (
+          <StationLiveRow key={link.station.id} link={link} reading={readings[link.station.id]} place={place} />
+        ))}
+      </ul>
+    </div>
   );
 }
 
 /**
- * Now tab: smart station cards, webcams, and observer reports.
+ * Now tab: flat station rows, webcams, and observer reports.
  */
 export function LiveStationsSection({ data, place }: { data: PlaceLiveData; place: PlaceInfo }) {
   const { atPlace, closestInElevation, nearest, observers, snowDepthNear, others, fallback } = data.stations;
@@ -214,20 +235,16 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
       {atPlaceSilent && fallbackPicks.length > 0 ? (
         <Notice>Summit station quiet — showing nearest alternatives.</Notice>
       ) : null}
-      {primaryCards.length > 0 ? (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {primaryCards.map((link) => (
-            <SmartStationCard key={link.station.id} link={link} reading={data.readings[link.station.id]} place={place} />
-          ))}
-        </div>
-      ) : null}
+      <FlatStationList rows={primaryCards} place={place} readings={data.readings} />
       {observers.length > 0 ? (
         <section>
           <h3 className="mb-1.5 font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Observer reports</h3>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {observers.map((link) => (
-              <ObserverSmartCard key={link.station.id} link={link} reading={data.readings[link.station.id]} />
-            ))}
+          <div className="panel overflow-hidden">
+            <ul className="divide-y divide-hairline">
+              {observers.map((link) => (
+                <ObserverLiveRow key={link.station.id} link={link} reading={data.readings[link.station.id]} />
+              ))}
+            </ul>
           </div>
         </section>
       ) : null}

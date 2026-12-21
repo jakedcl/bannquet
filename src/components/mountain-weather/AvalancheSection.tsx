@@ -10,7 +10,6 @@ import {
   avalancheProductIsExpired,
   isGeneralAvalancheInformation,
 } from '@/lib/mountain-weather/avalanche-display';
-import { sanitizeAvalancheHtml } from '@/lib/mountain-weather/avalanche-html';
 import { AVALANCHE_MAP_LAYER_MWAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-mwac';
 import { AVALANCHE_MAP_LAYER_NYSAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-nysac';
 import { avalancheProductSourceDef } from '@/lib/mountain-weather/readers/avalanche-product';
@@ -108,19 +107,6 @@ function RecordFields({ record, label }: { record: Record<string, unknown> | nul
   );
 }
 
-function AvalancheHtmlBlock({ title, html }: { title: string; html: string }) {
-  const safe = sanitizeAvalancheHtml(html);
-  return (
-    <div className="space-y-1 text-sm">
-      <p className="text-xs font-bold uppercase text-ink">{title}</p>
-      <div
-        className="avalanche-prose space-y-2 text-sm [&_a]:font-bold [&_a]:underline [&_li]:ml-4 [&_ol]:list-decimal [&_ul]:list-disc"
-        dangerouslySetInnerHTML={{ __html: safe }}
-      />
-    </div>
-  );
-}
-
 function IssuedExpiresLine({ data }: { data: AvalancheProductBundle }) {
   return (
     <p className="text-xs text-ink-2">
@@ -182,20 +168,13 @@ function CenterBlock({
             <p className="text-xs font-bold text-ink">Forecast expired — showing last issued product only.</p>
           ) : null}
           {data.bottomLine ? (
-            /<[a-z][\s\S]*>/i.test(data.bottomLine) ? (
-              <AvalancheHtmlBlock title="The bottom line" html={data.bottomLine} />
-            ) : (
-              <p>
-                <span className="font-bold">The bottom line:</span> {data.bottomLine}
-              </p>
-            )
+            <p className="whitespace-pre-wrap">
+              <span className="font-bold">The bottom line:</span> {data.bottomLine}
+            </p>
           ) : null}
           {data.hazardDiscussion ? (
             <CollapsibleSection title="Forecast discussion" subtitle="Forecaster discussion" defaultOpen={false}>
-              <div
-                className="avalanche-prose space-y-2 text-sm [&_a]:font-bold [&_a]:underline [&_li]:ml-4 [&_ol]:list-decimal [&_ul]:list-disc"
-                dangerouslySetInnerHTML={{ __html: sanitizeAvalancheHtml(data.hazardDiscussion) }}
-              />
+              <p className="whitespace-pre-wrap text-sm leading-relaxed">{data.hazardDiscussion}</p>
             </CollapsibleSection>
           ) : null}
           {live && !general ? (
@@ -228,9 +207,13 @@ function CenterBlock({
       <SourceReceipt
         org={layerDef.org}
         product={
-          general
-            ? 'General avalanche information (NAC product)'
-            : 'Avalanche forecast (map layer and product)'
+          centerId === 'NYSAC'
+            ? general
+              ? 'DECAF general avalanche information (NAC product)'
+              : 'DECAF avalanche forecast (NAC product)'
+            : general
+              ? 'General avalanche information (NAC product)'
+              : 'Avalanche forecast (map layer and product)'
         }
         at={data?.publishedTime ?? result.issuedAt}
         verb="issued"
@@ -266,7 +249,7 @@ export function AvalancheSection({
   const regionTitle = (centerId: string, zoneName: string | null | undefined) => {
     if (!hubOverview) return null;
     if (centerId === 'MWAC') return 'MWAC · Presidential Range';
-    if (centerId === 'NYSAC') return 'NYSAC · Adirondack Park';
+    if (centerId === 'NYSAC') return 'NY DEC Avalanche Forecast (DECAF)';
     return zoneName ? `${centerId} · ${zoneName}` : centerId;
   };
 
