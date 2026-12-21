@@ -21,7 +21,6 @@ import {
   mapPinCirclePaint,
   mapPinHitCirclePaint,
 } from '@/lib/maps/map-pin-style';
-import { mountWpcWssiLayers, setWpcWssiGeoJson, WSSI_FILL_LAYER_ID } from '@/lib/maps/wpc-wssi-map-layers';
 
 /**
  * The weather map's own layers (points you tap, shaded areas, the background picture), drawn on the shared map
@@ -248,38 +247,19 @@ export function mountWeatherLayers(map: MlMap, options: { delegatePopupClicks?: 
         ...at,
       }),
     );
-    areaClick(WSSI_FILL_LAYER_ID, (props, at) =>
-      weatherPopupModel({
-        type: 'weather-wssi',
-        name: formatWssiImpactLabel(props.impact),
-        href: null,
-        detail: props.valid_time ?? null,
-        source: 'NWS WPC',
-        ...at,
-      }),
-    );
-    for (const layer of [...pointLayers, 'wm-avalanche-fill', 'wm-alerts-fill', 'wm-zones-fill', 'wm-spc-fill', WSSI_FILL_LAYER_ID]) {
+    for (const layer of [...pointLayers, 'wm-avalanche-fill', 'wm-alerts-fill', 'wm-zones-fill', 'wm-spc-fill']) {
       on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
       on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
     }
   }
 
-  const unmountWssi = mountWpcWssiLayers(map, before);
-
   return () => {
     for (const off of handlers) off();
     popup?.remove();
-    unmountWssi();
     for (const id of LAYERS) if (map.getLayer(id)) map.removeLayer(id);
     for (const id of SOURCES) if (map.getSource(id)) map.removeSource(id);
     map.getCanvas().style.cursor = '';
   };
-}
-
-function formatWssiImpactLabel(raw: string | null | undefined): string {
-  if (!raw) return 'Winter storm impact';
-  const normalized = raw.replace(/_/g, ' ').toLowerCase();
-  return normalized.replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 /** Puts the objects and the shaded areas the legend has on into the sources. */
@@ -301,11 +281,6 @@ export function setWeatherData(
   bindGeo('wm-alerts', 'alerts');
   bindGeo('wm-zones', 'forecast-zones');
   bindGeo('wm-spc', 'spc-outlook');
-  if (enabled.has('winter-storm-impacts') && geoLayers['winter-storm-impacts']) {
-    setWpcWssiGeoJson(map, geoLayers['winter-storm-impacts']!);
-  } else {
-    setWpcWssiGeoJson(map, { type: 'FeatureCollection', features: [] });
-  }
 }
 
 /**

@@ -17,7 +17,6 @@ import { GOES19_NE_GEOCOLOR_DEF } from '@/lib/mountain-weather/readers/goes-19-n
 import { radarSiteLabel, nwsRidgeLoopUrl } from '@/lib/mountain-weather/radar-sites';
 import { NWS_ALERTS_ACTIVE_NE_DEF as ALERTS_DEF } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { SPC_CONVECTIVE_OUTLOOK_DEF } from '@/lib/mountain-weather/readers/spc-convective-outlook';
-import { WinterStormImpactsMapCard } from '@/components/conditions/WinterStormImpactsMapCard';
 
 const NWS_RIDGE_HEADING = 'NWS RIDGE';
 const GOES_HEADING = 'NOAA STAR (GOES-19)';
@@ -115,8 +114,6 @@ export function MapsSection({ data, place }: MapsSectionProps) {
 
   return (
     <CollapsibleSection title="Radar" subtitle="Radar, satellite, lightning, alerts and outlooks, from government sources">
-      <WinterStormImpactsMapCard showRadarToggle={!place} />
-
       <section className="space-y-3">
         <h3 className="text-sm font-bold uppercase tracking-wide">{NWS_RIDGE_HEADING}</h3>
         {place ? (

@@ -105,13 +105,6 @@
     "count": "none"
   },
   {
-    "id": "winter-storm-impacts",
-    "label": "Winter storm impacts",
-    "checked": false,
-    "more": false,
-    "count": "none"
-  },
-  {
     "id": "avalanche",
     "label": "Avalanche zones",
     "checked": true,

@@ -1,5 +1,4 @@
 import { Card } from '@/components/hub/Card';
-import { WinterStormImpactsMapCard } from '@/components/conditions/WinterStormImpactsMapCard';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { SnowSection } from '@/components/mountain-weather/SnowSection';
 import { AvalancheSection } from '@/components/mountain-weather/AvalancheSection';
@@ -59,7 +58,6 @@ export async function SnowTabPanel() {
           />
         </ListGroup>
       </Card>
-      <WinterStormImpactsMapCard />
       <SnowSection data={hubSnow} isHub />
       <section id="avalanche" className="scroll-mt-24 space-y-4">
         <h2 className="font-heading text-lg uppercase">Avalanche</h2>

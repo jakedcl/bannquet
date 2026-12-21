@@ -24,7 +24,6 @@ export type WeatherLegendLayerId =
   | 'avalanche'
   | 'avg-guidance'
   | 'alerts'
-  | 'winter-storm-impacts'
   | 'lsr-snow'
   | 'air-quality'
   | 'observations';

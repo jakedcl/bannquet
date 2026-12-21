@@ -54,7 +54,6 @@ const ROW_TO_GLYPH: Record<string, MapLegendGlyphName> = {
 
   // Weather — shaded areas
   alerts: 'alert',
-  'winter-storm-impacts': 'storm',
   avalanche: 'zone_avalanche',
   'forecast-zones': 'forecast_zones',
   'spc-outlook': 'storm',

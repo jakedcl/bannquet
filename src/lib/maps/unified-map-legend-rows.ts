@@ -59,7 +59,6 @@ export const UNIFIED_WEATHER_CONDITION_ROW_ORDER = ['places', 'stations', 'webca
 export const UNIFIED_WEATHER_OVERLAY_ROW_ORDER = [
   'imagery:radar',
   'alerts',
-  'winter-storm-impacts',
   'imagery:nohrsc',
   UNIFIED_SATELLITE_BG_ID,
   'imagery:rain-24h',
@@ -329,15 +328,6 @@ export const UNIFIED_COLLAPSED_ROW_SPECS: readonly UnifiedCollapsedRowSpec[] = [
     selectionKind: 'radio',
     iconRowId: 'alerts',
     swatch: weatherMapLegendSwatch('alerts'),
-  },
-  {
-    id: 'winter-storm-impacts',
-    topic: 'Weather',
-    label: 'Winter storm impacts',
-    memberIds: ['winter-storm-impacts'],
-    selectionKind: 'radio',
-    iconRowId: 'winter-storm-impacts',
-    swatch: weatherMapLegendSwatch('winter-storm-impacts'),
   },
   {
     id: 'imagery:nohrsc',

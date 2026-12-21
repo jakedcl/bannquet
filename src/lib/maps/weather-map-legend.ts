@@ -22,7 +22,6 @@ import type { MapLegendGroupId, MapObject } from '@/lib/maps/objects/types';
 import type { MapHubSearchGroup } from '@/lib/maps/map-hub-search';
 import type { MapLegendRowBase, MapLegendSwatch } from '@/lib/maps/map-legend';
 import { WEATHER_MAP_PIN_COLORS, WEATHER_MAP_OVERLAY_FILLS } from '@/lib/maps/objects/weather-map-paint';
-import { WPC_WSSI_LEGEND_ROWS } from '@/lib/maps/wpc-wssi';
 
 export const WEATHER_MAP_LEGEND_ID = 'weather';
 
@@ -37,7 +36,6 @@ export {
 const RASTER_LAYER_IDS = new Set<string>([
   'forecast',
   'alerts',
-  'winter-storm-impacts',
   'lsr-snow',
   'air-quality',
   ...WEATHER_IMAGERY_LEGEND.map((row) => row.id),
@@ -61,9 +59,6 @@ export function weatherMapLegendSwatch(id: MapLegendGroupId): MapLegendSwatch {
   if (id === 'snow') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-snow'] };
   if (id === 'observations') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-observation'] };
   if (id === 'avalanche') return { kind: 'fill', color: '#9a4a2a', borderColor: '#5c3a1e' };
-  if (id === 'winter-storm-impacts') {
-    return { kind: 'gradient', stops: WPC_WSSI_LEGEND_ROWS.map((row) => row.color) };
-  }
   if (id === 'avg-guidance') return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-avg'] };
   if (id === 'stations' || id.startsWith('station:')) {
     return { kind: 'dot', color: WEATHER_MAP_PIN_COLORS['weather-station'] };

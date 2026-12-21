@@ -1,9 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (live WPC winter storm impacts map).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (WPC WSSI official PNG maps).
 
-## Done (2026-12-21, WPC WSSI live map)
-- **Winter storm impacts:** Snow tab (`/?tab=snow`) shows a live Northeast MapLibre card (WPC WSSI MapServer GeoJSON, day switcher, legend, quiet state, NWS WPC credit) instead of the four-office link list. Radar tab and unified `/map` expose the same layer (`winter-storm-impacts`); Radar tab adds optional Radar underlay toggle. No database reads.
+## Done (2026-12-21, WPC WSSI PNG maps)
+- **Winter storm impact graphics:** Removed the static four-office link list on `/?tab=snow`. WPC live-updated `WSSI_OVERALL_*.png` maps (NERFC + BTV/ALY/GYX/CAR via office dropdown) are in the official maps panel on `/?tab=snow` and `/?tab=radar`, same as other NWS/WPC forecast graphics. No custom MapLibre components.
 
 ## Done (2026-12-21, conditions alerts strip)
 - **Alerts strip:** below the Conditions tab bar (not in the header gap); hidden on `?tab=alerts`; high-contrast styling. Strip count shares the same cached NWS merge as `/?tab=alerts` (no separate summaries cache).

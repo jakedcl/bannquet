@@ -14,7 +14,6 @@ const WEATHER_MORE_BACKGROUNDS = new Set([
 
 const LAZY = new Set([
   'alerts',
-  'winter-storm-impacts',
   'forecast',
   'lsr-snow',
   'air-quality',
@@ -53,15 +52,7 @@ const WEATHER_STATION_TYPES: WDef[] = [
 
 const WEATHER_AREAS: WDef[] = [
   { id: 'alerts', label: 'Weather alerts', control: 'area', order: 20, defaultOn: false, group: 'Weather' },
-  {
-    id: 'winter-storm-impacts',
-    label: 'Winter storm impacts',
-    control: 'area',
-    order: 21,
-    defaultOn: false,
-    group: 'Weather',
-  },
-  { id: 'avalanche', label: 'Avalanche zones', control: 'area', order: 22, defaultOn: true, group: 'Weather' },
+  { id: 'avalanche', label: 'Avalanche zones', control: 'area', order: 21, defaultOn: true, group: 'Weather' },
   { id: 'air-quality', label: 'Air quality', control: 'area', order: 24, defaultOn: false, group: 'Weather' },
 ];
 

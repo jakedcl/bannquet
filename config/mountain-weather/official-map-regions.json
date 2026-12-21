@@ -18,7 +18,7 @@
     "north": 47.5,
     "west": -80.5,
     "east": -66,
-    "source": "WPC Winter Storm Severity Index Northeast image (WSSI_OVERALL_NE.png) — same footprint as ERH-centric winter products."
+    "source": "WPC Winter Storm Severity Index Northeast office graphics (WSSI_OVERALL_*.png) — same footprint as ERH-centric winter products."
   },
   "nerfcStates": ["ny", "vt", "nh", "me"],
   "nerfcSource": "Northeast River Forecast Center service area (weather.gov/nerfc; NY/VT/NH/ME river basins)."

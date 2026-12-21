@@ -36,7 +36,6 @@ const EXPECTED_CONTROL = {
   avalanche: 'area',
   'avg-guidance': 'point',
   alerts: 'area',
-  'winter-storm-impacts': 'area',
   'lsr-snow': 'point',
   'air-quality': 'area',
   observations: 'point',
