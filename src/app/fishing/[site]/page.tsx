@@ -20,6 +20,8 @@ import { readSkyAt } from '@/lib/mountain-weather/read-place-sky';
 import { readPointMaps } from '@/lib/place/read-point-maps';
 import { fishingPreviewPins } from '@/lib/maps/page-preview';
 import { freshwaterStateCode } from '@/lib/fishing/freshwater-states';
+import { readPointWebcams } from '@/lib/place/read-point-webcams';
+import { PlaceWebcamsSection } from '@/components/mountain-weather/PlaceWebcamsSection';
 
 export const dynamic = 'force-dynamic';
 
@@ -102,7 +104,19 @@ export default async function FishingSpotPage({
             </PlaceTabStream>
           ) : null}
 
-          {tab === 'now' ? <GaugeSpot gauge={shown} now={now} forecast={null} /> : null}
+          {tab === 'now' ? (
+            <>
+              <GaugeSpot gauge={shown} now={now} forecast={null} />
+              {shown.lat != null && shown.lon != null ? (
+                <PlaceTabStream
+                  label="Webcams"
+                  data={readPointWebcams(placeId, { lat: shown.lat, lng: shown.lon, isBase: true })}
+                >
+                  {(webcams) => <PlaceWebcamsSection webcams={webcams} />}
+                </PlaceTabStream>
+              ) : null}
+            </>
+          ) : null}
 
           {tab === 'forecast' && shown.lat != null && shown.lon != null ? (
             <PlaceTabStream

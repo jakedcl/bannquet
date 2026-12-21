@@ -24,8 +24,12 @@ import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-bas
 import { readNwsOfficeAt } from '@/lib/mountain-weather/nws-point-meta';
 import { readSkyAt } from '@/lib/mountain-weather/read-place-sky';
 import { readPointMaps } from '@/lib/place/read-point-maps';
+import { readPointWebcams } from '@/lib/place/read-point-webcams';
+import { PlaceWebcamsSection } from '@/components/mountain-weather/PlaceWebcamsSection';
 
 export type SaltwaterSpotInput = {
+  /** Catalog place id for webcam linking (`sw-…`, GIS id, or shore id). */
+  catalogPlaceId: string;
   name: string;
   kindLabel: string;
   stateLabel: string;
@@ -117,19 +121,31 @@ export async function SaltwaterSpotPage({
           ) : null}
 
           {tab === 'now' ? (
-            <SaltwaterConditions
-              subject="spot"
-              tideStation={tideStation}
-              tideMiles={tideLink?.miles ?? null}
-              tides={settled(tideResult, 'Tide predictions')}
-              water={readingWithinCutoff(settled(waterResult, 'Water temperature'))}
-              wind={readingWithinCutoff(settled(windResult, 'Wind'))}
-              marine={settled(marineResult, 'Marine forecast')}
-              sky={skyFor(spot.lat, spot.lon, now)}
-              now={now}
-              harborMet={settled(harborMetResult, 'Harbor met')}
-              harborWaterLevel={settled(harborWlResult, 'Harbor water level')}
-            />
+            <>
+              <SaltwaterConditions
+                subject="spot"
+                tideStation={tideStation}
+                tideMiles={tideLink?.miles ?? null}
+                tides={settled(tideResult, 'Tide predictions')}
+                water={readingWithinCutoff(settled(waterResult, 'Water temperature'))}
+                wind={readingWithinCutoff(settled(windResult, 'Wind'))}
+                marine={settled(marineResult, 'Marine forecast')}
+                sky={skyFor(spot.lat, spot.lon, now)}
+                now={now}
+                harborMet={settled(harborMetResult, 'Harbor met')}
+                harborWaterLevel={settled(harborWlResult, 'Harbor water level')}
+              />
+              <PlaceTabStream
+                label="Webcams"
+                data={readPointWebcams(spot.catalogPlaceId, {
+                  lat: spot.lat,
+                  lng: spot.lon,
+                  isBase: true,
+                })}
+              >
+                {(webcams) => <PlaceWebcamsSection webcams={webcams} />}
+              </PlaceTabStream>
+            </>
           ) : null}
 
           {tab === 'forecast' ? (

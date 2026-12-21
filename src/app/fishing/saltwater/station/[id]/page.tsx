@@ -29,6 +29,7 @@ export default async function TideStationPage({
       searchParams={await searchParams}
       tideStation={station}
       spot={{
+        catalogPlaceId: `sw-${station.id}`,
         name,
         kindLabel: instrumentSubtitle(kind),
         stateLabel: station.state,
