@@ -27,10 +27,10 @@ export function ForecastKeyMessagesStrip({
   const issued = ago ? `issued ${ago}` : afd.issuedAt ? 'issued recently' : null;
 
   return (
-    <div className="border-b border-hairline bg-surface-cream px-3 py-2.5 sm:px-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+    <div className="border-b border-hairline bg-surface-cream px-2.5 py-1.5 sm:px-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
         <p className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Key messages</p>
-        <p className="text-caption text-ink-3">
+        <p className="text-caption leading-tight text-ink-3">
           <span>{org}</span>
           {issued ? <span> · {issued}</span> : null}
           <span>
@@ -41,7 +41,7 @@ export function ForecastKeyMessagesStrip({
           </span>
         </p>
       </div>
-      <ul className="mt-1.5 list-none space-y-1 text-meta leading-snug text-ink">
+      <ul className="mt-1 list-none space-y-0.5 text-caption leading-tight text-ink">
         {lines.map((line, i) => (
           <li key={i} className="[overflow-wrap:anywhere]">
             {/^\d+\.\s/.test(line) ? (

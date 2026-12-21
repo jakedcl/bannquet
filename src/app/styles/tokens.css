@@ -88,6 +88,8 @@
   --color-fx-chill-cold: #c8daf0;
   --color-fx-chill-cool: #d0e8e4;
   --color-fx-chill-mild: #faf6ee;
+  /* Forecast matrix zebra (warm neutral, barely there) */
+  --color-fx-matrix-stripe: #f6f3ec;
 
   /* ---- Radius (always paired with the squircle utility) --------- */
   --radius-tag: 6px;

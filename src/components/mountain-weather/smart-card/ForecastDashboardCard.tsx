@@ -43,35 +43,42 @@ function Header({
   const todayLabel = now?.forecastPeriods?.[0]?.name?.includes('Today') ? now.forecastPeriods[0].name : 'Today';
   const updatedLine = ago ? `Updated ${ago}` : null;
 
+  const windText = [now?.windDirection, now?.windSpeed].filter(Boolean).join(' ');
+  const windWithGust =
+    windText && now?.windGust != null
+      ? `${windText} · G${Math.round(now.windGust)}`
+      : windText || null;
+
   return (
-    <header className="border-b border-hairline p-3 sm:p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
+    <header className="border-b border-hairline px-2.5 py-2 sm:px-3 sm:py-2.5">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Tag kind="green" className="normal-case tracking-normal">
               Forecast
             </Tag>
             <Tag kind="outline" className="normal-case tracking-normal">
-              <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${dot}`} aria-hidden />
+              <span className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden />
               {sourceTag}
             </Tag>
+            {updatedLine ? <span className="text-caption text-ink-3">{updatedLine}</span> : null}
           </div>
-          <h2 className="mt-2 font-heading text-meta font-bold uppercase tracking-wide text-ink-2">{todayLabel}</h2>
-          <p className="mt-0.5 text-lg font-bold">{headline}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-4">
-            <p className="text-display font-bold tabular-nums">{temp !== null ? `${temp}°` : '—'}</p>
-            <div className="min-w-0 text-meta">
-              {now?.feelsLike != null ? <p>Feels like {Math.round(now.feelsLike)}°</p> : null}
-              <p className="flex items-center gap-1">
-                <WindArrow from={now?.windDirection} className="h-3.5 w-3.5" />
-                {[now?.windDirection, now?.windSpeed].filter(Boolean).join(' ') || 'Wind —'}
-                {now?.windGust != null ? ` · gusts to ${Math.round(now.windGust)} mph` : ''}
-              </p>
-              {now?.precipitation != null ? <p>Precip {Math.round(now.precipitation)}%</p> : null}
-              <PlaceSunTimes sky={sky} moreHref={sunMoreHref} className="text-meta" />
-            </div>
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">{todayLabel}</span>
+            <span className="text-base font-bold leading-snug">{headline}</span>
           </div>
-          {updatedLine ? <p className="mt-2 text-caption text-ink-2">{updatedLine}</p> : null}
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-meta leading-snug">
+            <span className="text-2xl font-bold leading-none tabular-nums text-ink">{temp !== null ? `${temp}°` : '—'}</span>
+            {now?.feelsLike != null ? <span>Feels {Math.round(now.feelsLike)}°</span> : null}
+            {windWithGust ? (
+              <span className="inline-flex items-center gap-0.5">
+                <WindArrow from={now?.windDirection} className="h-3 w-3 shrink-0" />
+                {windWithGust}
+              </span>
+            ) : null}
+            {now?.precipitation != null ? <span>Precip {Math.round(now.precipitation)}%</span> : null}
+          </div>
+          <PlaceSunTimes sky={sky} moreHref={sunMoreHref} className="text-caption leading-tight" />
         </div>
         <MapSpotLink
           map="weather"

@@ -22,7 +22,7 @@ export function ForecastDashboardViews({ sixDay, fortyEight }: { sixDay: ReactNo
   return (
     <>
       <InCardPills items={views} value={active} onSelect={(id) => setView(id as ForecastDashboardViewId)} label="Forecast range" />
-      <div className="space-y-3 p-3 sm:p-4">
+      <div className="space-y-2 px-2 py-2 sm:px-2.5 sm:py-2.5">
         {active === '6day' ? sixDay : null}
         {active === '48hr' ? fortyEight : null}
       </div>

@@ -16,8 +16,14 @@ export function InCardPills({
 }) {
   if (items.length <= 1) return null;
   return (
-    <div className="border-b border-hairline bg-surface-cream px-3 py-2 sm:px-4">
-      <Switcher label={label} items={items} value={value} onSelect={onSelect} className="w-full max-w-full" />
+    <div className="border-b border-hairline bg-surface-cream px-2.5 py-1 sm:px-3">
+      <Switcher
+        label={label}
+        items={items}
+        value={value}
+        onSelect={onSelect}
+        className="switcher--compact w-full max-w-full"
+      />
     </div>
   );
 }

@@ -295,6 +295,17 @@
     }
   }
 
+  .switcher--compact {
+    gap: 0.0625rem;
+    padding: 0.125rem;
+  }
+
+  .switcher--compact .switcher-item {
+    min-height: 1.75rem;
+    padding: 0 0.375rem;
+    letter-spacing: 0.01em;
+  }
+
   .switcher-item[aria-current="page"],
   .switcher-item[aria-selected="true"],
   .switcher-item[aria-pressed="true"] {
@@ -815,21 +826,29 @@
     position: sticky;
     left: 0;
     z-index: 10;
-    min-width: 5.5rem;
-    max-width: 5.5rem;
+    min-width: 4.65rem;
+    max-width: 4.65rem;
     background-color: var(--color-surface);
     border-right: 1px solid var(--color-hairline);
     font-weight: 700;
+    font-size: var(--text-tag);
     color: var(--color-ink-2);
     vertical-align: middle;
-    padding: 0.35rem 0.5rem;
+    padding: 0.2rem 0.35rem;
+    line-height: 1.2;
+  }
+
+  .fx-matrix-table tbody tr.fx-matrix-row-stripe .fx-matrix-sticky-label,
+  .fx-matrix-table tbody tr.fx-matrix-row-stripe .fx-matrix-cell {
+    background-color: var(--color-fx-matrix-stripe);
   }
 
   .fx-matrix-head-day {
     text-align: center;
     font-weight: 700;
+    font-size: var(--text-tag);
     border-bottom: 1px solid var(--color-hairline);
-    padding: 0.25rem;
+    padding: 0.15rem 0.2rem;
     white-space: nowrap;
   }
 
@@ -839,16 +858,17 @@
     font-weight: 700;
     color: var(--color-ink-3);
     border-bottom: 1px solid var(--color-hairline);
-    padding: 0.2rem 0.35rem;
-    min-width: 3.25rem;
+    padding: 0.12rem 0.25rem;
+    min-width: 2.85rem;
   }
 
   .fx-matrix-cell {
     text-align: center;
     vertical-align: middle;
     border-bottom: 1px solid var(--color-hairline);
-    padding: 0.35rem 0.25rem;
-    min-width: 3.25rem;
+    padding: 0.2rem 0.15rem;
+    min-width: 2.85rem;
+    line-height: 1.2;
   }
 
   .fx-wind-calm { background-color: var(--color-fx-wind-calm); color: var(--color-brand); }
@@ -871,12 +891,12 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.15rem;
+    height: 2.15rem;
     border-radius: 999px;
     font-weight: 700;
     font-size: var(--text-tag);
-    line-height: 1.1;
+    line-height: 1.05;
   }
 
   .fx-matrix-precip-hit {

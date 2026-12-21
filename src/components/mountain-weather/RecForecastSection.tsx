@@ -188,12 +188,12 @@ function RecWrittenBody({ result }: { result: SourceResult<RecPlaceSlice> }) {
           {formatEt(result.issuedAt)} ET instead.
         </p>
       ) : null}
-      <div className="space-y-3 text-sm">
+      <div className="space-y-2 text-meta leading-snug">
         {section.periods.length > 0 ? (
-          <ul className="space-y-2">
+          <ul className="space-y-1.5">
             {section.periods.map((period) => (
               <li key={period.name}>
-                <p className="font-bold">{period.name}</p>
+                <p className="font-bold text-ink">{period.name}</p>
                 <p className="text-ink">{period.text.replace(/\s*\n\s*/g, ' ')}</p>
               </li>
             ))}
@@ -252,9 +252,9 @@ export function RecWrittenForecastFlat({ results }: { results: SourceResult<RecP
   const def = anchor.data ? recSourceDef(anchor.data.office) : null;
 
   return (
-    <div className="space-y-4 p-3 sm:p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-heading text-meta font-bold uppercase tracking-wide text-ink-2">{PANEL_TITLE}</h3>
+    <div className="space-y-2 px-2.5 py-2 sm:px-3 sm:py-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+        <h3 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">{PANEL_TITLE}</h3>
         {def ? (
           <p className="text-caption text-ink-2">
             {def.org}

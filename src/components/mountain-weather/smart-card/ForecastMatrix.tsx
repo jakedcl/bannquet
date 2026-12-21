@@ -101,18 +101,88 @@ export function ForecastMatrix({
     return <p className="text-sm text-ink-2">Hourly forecast not available.</p>;
   }
 
-  const row = (label: string, render: (cell: ForecastMatrixCell, index: number) => ReactNode) => (
-    <tr>
-      <th scope="row" className="fx-matrix-sticky-label">
-        {label}
-      </th>
-      {cells.map((cell, index) => (
-        <td key={columns[index].key} className="fx-matrix-cell">
-          {render(cell, index)}
-        </td>
-      ))}
-    </tr>
+  type BodyRow = { label: string; render: (cell: ForecastMatrixCell, index: number) => ReactNode };
+  const bodyRows: BodyRow[] = [
+    {
+      label: 'Weather',
+      render: (cell) => (
+        <div className="flex flex-col items-center gap-px">
+          <ConditionIcon text={cell.shortForecast} isDaytime={cell.isDaytime} className="h-4 w-4 text-brand" />
+          <span className="max-w-[4.25rem] text-tag leading-tight text-ink-2">{cell.conditionLabel}</span>
+        </div>
+      ),
+    },
+    { label: 'Cloud %', render: (cell) => (cell.skyCover != null ? `${Math.round(cell.skyCover)}%` : '—') },
+  ];
+  if (showCeiling) {
+    bodyRows.push({
+      label: 'Ceiling ft',
+      render: (cell) => (cell.ceilingFt != null ? gridNumber(cell.ceilingFt) : '—'),
+    });
+  }
+  bodyRows.push(
+    { label: 'Wind mph', render: (cell) => <WindCell cell={cell} /> },
+    {
+      label: 'Snow in',
+      render: (cell) => (
+        <span className={cell.snowIn != null && cell.snowIn > 0 ? 'fx-matrix-snow-hit tabular-nums' : 'tabular-nums'}>
+          {fmtInches(cell.snowIn)}
+        </span>
+      ),
+    },
+    {
+      label: 'Rain in',
+      render: (cell) => (
+        <span className={cell.rainIn != null && cell.rainIn > 0 ? 'fx-matrix-precip-hit tabular-nums' : 'tabular-nums'}>
+          {fmtInches(cell.rainIn)}
+        </span>
+      ),
+    },
+    { label: 'Precip %', render: (cell) => <span className="tabular-nums">{fmtPct(cell.precipPct)}</span> },
+    {
+      label: 'Temp °F',
+      render: (cell) => {
+        const tier = tempTier(cell.tempF);
+        return (
+          <span
+            className={`tabular-nums font-bold ${tier ? `fx-temp-${tier}` : ''} inline-block min-w-[2.25rem] rounded-control px-0.5 py-px`}
+          >
+            {fmtTemp(cell.tempF)}
+          </span>
+        );
+      },
+    },
+    {
+      label: 'Feels °F',
+      render: (cell) => {
+        const tier = chillTier(cell.feelsF);
+        return (
+          <span
+            className={`tabular-nums ${tier ? `fx-chill-${tier}` : ''} inline-block min-w-[2.25rem] rounded-control px-0.5 py-px`}
+          >
+            {fmtTemp(cell.feelsF)}
+          </span>
+        );
+      },
+    },
   );
+  if (mode === '6day') {
+    bodyRows.push({
+      label: 'Sun',
+      render: (_cell, index) => {
+        const col = columns[index];
+        if (col.part !== 'am') return <span className="text-ink-3">—</span>;
+        const sun = sunEventsForDay(sky, col.dayKey);
+        if (!sun.sunrise && !sun.sunset) return '—';
+        return (
+          <span className="text-tag leading-tight">
+            {sun.sunrise ? <span className="block">↑ {sun.sunrise}</span> : null}
+            {sun.sunset ? <span className="block">↓ {sun.sunset}</span> : null}
+          </span>
+        );
+      },
+    });
+  }
 
   return (
     <div className="fx-matrix-scroll -mx-1 px-1">
@@ -147,62 +217,18 @@ export function ForecastMatrix({
           )}
         </thead>
         <tbody>
-          {row('Weather', (cell) => (
-            <div className="flex flex-col items-center gap-0.5">
-              <ConditionIcon text={cell.shortForecast} isDaytime={cell.isDaytime} className="h-5 w-5 text-brand" />
-              <span className="max-w-[4.5rem] text-tag leading-tight">{cell.conditionLabel}</span>
-            </div>
+          {bodyRows.map((bodyRow, rowIndex) => (
+            <tr key={bodyRow.label} className={rowIndex % 2 === 1 ? 'fx-matrix-row-stripe' : undefined}>
+              <th scope="row" className="fx-matrix-sticky-label">
+                {bodyRow.label}
+              </th>
+              {cells.map((cell, index) => (
+                <td key={columns[index].key} className="fx-matrix-cell">
+                  {bodyRow.render(cell, index)}
+                </td>
+              ))}
+            </tr>
           ))}
-          {row('Cloud %', (cell) => (cell.skyCover != null ? `${Math.round(cell.skyCover)}%` : '—'))}
-          {showCeiling
-            ? row('Ceiling ft', (cell) => (cell.ceilingFt != null ? gridNumber(cell.ceilingFt) : '—'))
-            : null}
-          {row('Wind mph', (cell) => (
-            <WindCell cell={cell} />
-          ))}
-          {row('Snow in', (cell) => (
-            <span className={cell.snowIn != null && cell.snowIn > 0 ? 'fx-matrix-snow-hit tabular-nums' : 'tabular-nums'}>
-              {fmtInches(cell.snowIn)}
-            </span>
-          ))}
-          {row('Rain in', (cell) => (
-            <span className={cell.rainIn != null && cell.rainIn > 0 ? 'fx-matrix-precip-hit tabular-nums' : 'tabular-nums'}>
-              {fmtInches(cell.rainIn)}
-            </span>
-          ))}
-          {row('Precip %', (cell) => (
-            <span className="tabular-nums">{fmtPct(cell.precipPct)}</span>
-          ))}
-          {row('Temp °F', (cell) => {
-            const tier = tempTier(cell.tempF);
-            return (
-              <span className={`tabular-nums font-bold ${tier ? `fx-temp-${tier}` : ''} inline-block min-w-[2.5rem] rounded-control px-1 py-0.5`}>
-                {fmtTemp(cell.tempF)}
-              </span>
-            );
-          })}
-          {row('Feels °F', (cell) => {
-            const tier = chillTier(cell.feelsF);
-            return (
-              <span className={`tabular-nums ${tier ? `fx-chill-${tier}` : ''} inline-block min-w-[2.5rem] rounded-control px-1 py-0.5`}>
-                {fmtTemp(cell.feelsF)}
-              </span>
-            );
-          })}
-          {mode === '6day'
-            ? row('Sun', (_cell, index) => {
-                const col = columns[index];
-                if (col.part !== 'am') return <span className="text-ink-3">—</span>;
-                const sun = sunEventsForDay(sky, col.dayKey);
-                if (!sun.sunrise && !sun.sunset) return '—';
-                return (
-                  <span className="text-tag leading-tight">
-                    {sun.sunrise ? <span className="block">↑ {sun.sunrise}</span> : null}
-                    {sun.sunset ? <span className="block">↓ {sun.sunset}</span> : null}
-                  </span>
-                );
-              })
-            : null}
         </tbody>
       </table>
     </div>
