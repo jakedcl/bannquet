@@ -27,7 +27,7 @@ sources. A tab with no data for that place is hidden.
 | Breadcrumb line, title, Summit/Base eyebrow | Back bar crumbs; green hero with eyebrow "Section · state · elevation", place name |
 | Elevation line (NWS ft or catalog ft), office, lat/lon | Hero sub-line: elevation with its source, NWS office. Lat/lon moves to More |
 | Now (from the NWS grid "Now" row): temp, sky, wind, gusts | Hero: big temperature, feels like, wind arrow and gusts, labeled "NWS forecast for this map point, not a measured reading" (as the boards do) |
-| `PlaceNwsAlertChip`: active NWS alerts | Compact chip beside the tab bar linking to `/?tab=alerts` (full cards only on Alerts hub) |
+| `PlaceConditionsAlertsStrip`: active NWS alerts at the place | Strip above the forecast card (place hazards only); full cards on Alerts hub |
 | `AvalancheStatus`: center status chip (MWAC, NYSAC) | Avalanche strip under the alerts on every tab, linking to the Snow tab |
 | Sun & moon (only inside its section today) | Sunrise and sunset line under the tabs; full table stays in More |
 

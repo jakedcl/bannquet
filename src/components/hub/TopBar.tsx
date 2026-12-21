@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useId, useState, useSyncExternalStore } from 'react';
+import { Suspense, useEffect, useId, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -23,6 +23,8 @@ import { iconForHref } from '@/lib/icons/page-icons';
 import { Avatar } from './Avatar';
 import { HeaderSectionNav } from './HeaderSectionNav';
 import { buttonClass } from './Button';
+import { MenuAlertsBanner } from '@/components/conditions/MenuAlertsBanner';
+import { MenuCommandSearchTrigger } from '@/components/search/MenuCommandSearchTrigger';
 import { ChevronIcon, CloseIcon } from './Icons';
 
 export type BarAccount = (NonNullable<NavAccount> & {
@@ -45,7 +47,7 @@ function PendingBadge({ count }: { count?: number }) {
 }
 
 /** The green banner: logo, desktop section links, sign-in, and the menu button. */
-export function TopBar({ account }: { account: BarAccount }) {
+export function TopBar({ account, menuAlerts }: { account: BarAccount; menuAlerts?: ReactNode }) {
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
@@ -100,7 +102,12 @@ export function TopBar({ account }: { account: BarAccount }) {
       </div>
       {open ? (
         <Suspense fallback={null}>
-          <MenuPanel account={account} pathname={pathname} onClose={() => setOpenOn(null)} />
+          <MenuPanel
+            account={account}
+            pathname={pathname}
+            menuAlerts={menuAlerts}
+            onClose={() => setOpenOn(null)}
+          />
         </Suspense>
       ) : null}
     </header>
@@ -181,7 +188,17 @@ function MenuSectionAccordion({
  * The menu: every page is here, either as a main row or as a link under
  * its section. Opens over the page from the right.
  */
-function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathname: string; onClose: () => void }) {
+function MenuPanel({
+  account,
+  pathname,
+  menuAlerts,
+  onClose,
+}: {
+  account: BarAccount;
+  pathname: string;
+  menuAlerts?: ReactNode;
+  onClose: () => void;
+}) {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const searchParams = useSearchParams();
   const search = searchParams.toString() ? `?${searchParams.toString()}` : '';
@@ -218,7 +235,14 @@ function MenuPanel({ account, pathname, onClose }: { account: BarAccount; pathna
           </button>
         </div>
 
-        <nav aria-label="Main" className="space-y-4 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-4">
+        <div className="space-y-2 px-4 pb-3 pt-1">
+          {menuAlerts ? (
+            <MenuAlertsBanner onClose={onClose}>{menuAlerts}</MenuAlertsBanner>
+          ) : null}
+          <MenuCommandSearchTrigger onMenuClose={onClose} />
+        </div>
+
+        <nav aria-label="Main" className="space-y-4 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-2">
           <section className="panel">
             <h3 className="panel-bar">Go to</h3>
             <ul className="ui-list">
