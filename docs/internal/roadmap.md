@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Spotlight paired-peak dedupe).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place tab smart cards).
+
+## Done (2026-12-21, Place tab smart cards)
+- **Mountain place tabs (`/` + `?place=`, `/places/[slug]`):** Forecast / Now / Snow / Radar / More use unified in-card dashboards (hourly · 7-day · summit forecast, station smart cards, snow and radar pill switchers, More bento + collapsible sources). Compact forecast strip above the tab bar on non-Forecast tabs; place NWS alert strip above the Forecast dashboard only. Verbose tab intro captions removed.
 
 ## Done (2026-12-21, Place-scoped NWS alert strip)
 - **Mountain place pages (`/` with a place, `/places/[slug]`):** Tab switcher is full width again (side `PlaceNwsAlertChip` removed). A place-scoped alerts strip above the forecast card shows only NWS hazards for that grid point; hidden when none. Regional strip on `/?tab=…` directory hub unchanged.

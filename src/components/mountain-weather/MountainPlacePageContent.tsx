@@ -1,28 +1,14 @@
 import { Switcher } from '@/components/hub/Switcher';
-import { MountainPlaceForecastCard } from '@/components/mountain-weather/MountainPlaceForecastCard';
-import { AboutSourcesSection } from '@/components/mountain-weather/AboutSourcesSection';
 import { PlaceFactsSection } from '@/components/mountain-weather/PlaceFactsSection';
-import {
-  BaselineError,
-  ForecastNowPanel,
-  GridDetailsPanel,
-  Next48Panel,
-  SevenDayPanel,
-} from '@/components/mountain-weather/BasicForecastSection';
-import { AllLocationsSection } from '@/components/mountain-weather/AllLocationsSection';
-import { MountainForecastSection } from '@/components/mountain-weather/MountainForecastSection';
-import { AvgForecastSection } from '@/components/mountain-weather/AvgForecastSection';
-import { RecForecastSection } from '@/components/mountain-weather/RecForecastSection';
-import { BalloonForecastSection } from '@/components/mountain-weather/BalloonForecastSection';
-import { MansfieldPackSection } from '@/components/mountain-weather/MansfieldPackSection';
 import { PlaceConditionsAlertsStrip } from '@/components/mountain-weather/PlaceConditionsAlertsStrip';
-import { PageSourcesSection } from '@/components/mountain-weather/PageSourcesSection';
+import { ForecastDashboardCard } from '@/components/mountain-weather/smart-card/ForecastDashboardCard';
+import { MountainPlaceForecastStrip } from '@/components/mountain-weather/smart-card/MountainPlaceForecastStrip';
+import { SnowDashboardCard } from '@/components/mountain-weather/smart-card/SnowDashboardCard';
+import { RadarUnifiedViewer } from '@/components/mountain-weather/smart-card/RadarViewerPanels';
+import { MoreTabBento } from '@/components/mountain-weather/smart-card/MoreTabBento';
 import { Suspense, type ReactNode } from 'react';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
-import { BulletinsSection } from '@/components/mountain-weather/BulletinsSection';
 import { LiveStationsSection } from '@/components/mountain-weather/LiveStationsSection';
-import { SnowLinksSection, SnowSection } from '@/components/mountain-weather/SnowSection';
-import { MapsSection } from '@/components/mountain-weather/MapsSection';
 import { SkySection } from '@/components/mountain-weather/SkySection';
 import {
   AirQualitySection,
@@ -47,7 +33,6 @@ import { readPlaceMaps } from '@/lib/mountain-weather/read-place-maps';
 import { readPlaceSky } from '@/lib/mountain-weather/read-place-sky';
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { USNO_API_TWILIGHT_NOTE } from '@/lib/mountain-weather/read-place-sky';
-import { ForecastTabIntro } from '@/components/mountain-weather/ForecastPanel';
 import { DerivedPeakLinksCard } from '@/components/cross-links/DerivedNearbyCard';
 import { mountainForPlaceId } from '@/lib/mountains';
 import type { MountainPageCatalog } from '@/lib/mountains/mountain-page-catalog';
@@ -78,7 +63,7 @@ type ContentProps = {
 };
 
 /**
- * A mountain place: hero forecast card, tab switcher (optional Snow), then tab panels.
+ * Mountain place tabs with unified smart-card dashboards per tab.
  * Shared by `/places/[slug]` and place-first home.
  */
 export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: ContentProps) {
@@ -92,6 +77,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
   const activeTab = placeTabs.some((t) => t.id === tab) ? tab : 'forecast';
   const bulletinOffice = bulletinOfficeForPlace(place.id)?.office ?? null;
   const skip = Promise.resolve(null);
+  const sunMoreHref = activeTab !== 'more' ? `${tabHref('more')}#sun-moon` : null;
 
   const baseline = readNwsGridBaseline(place);
   const avalanche = readPlaceAvalanche(place.id);
@@ -104,7 +90,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
   const mansfieldPack =
     activeTab === 'forecast' || activeTab === 'snow' ? readMansfieldPack(place.id) : skip;
   const live = activeTab === 'now' ? readPlaceLive(place) : skip;
-  const ground = activeTab === 'more' ? readPlaceGround(place, stateCode, sectionId) : skip;
   const avg =
     activeTab === 'snow'
       ? avalanche.then((data) => data?.avg ?? readAvgForPlace(place.id))
@@ -141,23 +126,19 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
   return (
     <>
-      <Stream label="Place alerts" data={baseline}>
-        {(baselineResult) =>
-          baselineResult.data?.hazards?.length ? (
-            <PlaceConditionsAlertsStrip hazards={baselineResult.data.hazards} />
-          ) : null
-        }
-      </Stream>
-      <Stream label={`${place.name} forecast`} data={Promise.all([baseline, sky])}>
-        {([baselineResult, skyData]) => (
-          <MountainPlaceForecastCard
-            place={place}
-            baseline={baselineResult}
-            sky={skyData}
-            sunMoreHref={activeTab !== 'more' ? `${tabHref('more')}#sun-moon` : null}
-          />
-        )}
-      </Stream>
+      {activeTab !== 'forecast' ? (
+        <Stream label={`${place.name} forecast`} data={Promise.all([baseline, sky])}>
+          {([baselineResult, skyData]) => (
+            <MountainPlaceForecastStrip
+              place={place}
+              baseline={baselineResult}
+              sky={skyData}
+              sunMoreHref={sunMoreHref}
+              forecastHref={tabHref('forecast')}
+            />
+          )}
+        </Stream>
+      ) : null}
       <Switcher
         label="Weather for this place"
         value={activeTab}
@@ -168,119 +149,83 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           href: tabHref(t.id),
         }))}
       />
-      {activeTab === 'more' ? <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} /> : null}
-      {activeTab === 'forecast' ? <ForecastTabIntro /> : null}
       {activeTab === 'forecast' ? (
         <>
-          <Stream label="Forecast" data={baseline}>
-            {(baseline) => (
-              <>
-                <BaselineError result={baseline} office={place.office} />
-                <ForecastNowPanel result={baseline} office={place.office} placeElevationFt={place.elevationFt} defaultOpen={false} />
-                <Next48Panel result={baseline} office={place.office} />
-                <SevenDayPanel result={baseline} office={place.office} />
-              </>
+          <Stream label="Place alerts" data={baseline}>
+            {(baselineResult) =>
+              baselineResult.data?.hazards?.length ? (
+                <PlaceConditionsAlertsStrip hazards={baselineResult.data.hazards} />
+              ) : null
+            }
+          </Stream>
+          <Stream
+            label="Forecast dashboard"
+            data={Promise.all([baseline, sky, rec, allLocations, mtnPoint, mansfieldPack, bulletins, balloon])}
+          >
+            {([baselineResult, skyData, recData, allLocationsData, mtnPointData, mansfieldData, bulletinsData, balloonData]) => (
+              <ForecastDashboardCard
+                place={place}
+                baseline={baselineResult}
+                sky={skyData}
+                sunMoreHref={sunMoreHref}
+                rec={recData}
+                allLocations={allLocationsData}
+                mtnPoint={mtnPointData}
+                mansfieldPack={mansfieldData}
+                bulletins={bulletinsData}
+                balloon={balloonData}
+                allLocationsFiltered={allLocationsNotInRec(allLocationsData, recData)}
+              />
             )}
-          </Stream>
-          <Stream label="Mountain forecast" data={rec}>
-            {(rec) => <RecForecastSection results={rec ?? []} />}
-          </Stream>
-          <Stream label="Additional mountain forecast" data={Promise.all([rec, allLocations])}>
-            {([rec, allLocations]) => <AllLocationsSection results={allLocationsNotInRec(allLocations, rec)} />}
-          </Stream>
-          <Stream label="Hourly mountain forecast" data={mtnPoint}>
-            {(mtnPoint) => <MountainForecastSection result={mtnPoint} placeName={place.name} />}
-          </Stream>
-          <Stream label="Mansfield forecast" data={mansfieldPack}>
-            {(mansfieldPack) => <MansfieldPackSection pack={mansfieldPack} part="forecast" />}
-          </Stream>
-          <Stream label="Forecaster discussion" data={bulletins}>
-            {(bulletins) => <BulletinsSection bundle={bulletins} />}
-          </Stream>
-          <Stream label="Grid details" data={baseline}>
-            {(baseline) => <GridDetailsPanel result={baseline} office={place.office} />}
-          </Stream>
-          <Stream label="Winds aloft" data={balloon}>
-            {(balloon) => <BalloonForecastSection result={balloon} />}
           </Stream>
         </>
       ) : null}
 
       {activeTab === 'now' ? (
-        <div id="live" className="scroll-mt-20 space-y-4">
+        <div id="live" className="scroll-mt-20">
           <Stream label="Live readings" data={live}>
-            {(live) => (live ? <LiveStationsSection data={live} place={place} /> : null)}
+            {(liveData) => (liveData ? <LiveStationsSection data={liveData} place={place} /> : null)}
           </Stream>
         </div>
       ) : null}
 
       {activeTab === 'snow' ? (
-        <div id="snow" className="scroll-mt-20 space-y-4">
-          <Stream label="Snow" data={Promise.all([snow, mansfieldPack, avalanche])}>
-            {([snowData, mansfieldPackData, avalancheData]) =>
-              snowData ? (
-                <SnowSection
-                  data={snowData}
-                  place={place}
-                  avalanche={avalancheData}
-                  adirondackPlace={sectionId === 'adirondack-high-peaks'}
-                  mansfield={
-                    place.id === 'mount-mansfield' ? (
-                      <MansfieldPackSection pack={mansfieldPackData} part="snow" />
-                    ) : null
-                  }
-                />
-              ) : (
-                <MansfieldPackSection pack={mansfieldPackData} part="snow" />
-              )
-            }
-          </Stream>
-          <Stream label="Avalanche weather guidance" data={avg}>
-            {(avgRows) => <AvgForecastSection results={avgRows} sectionId="avalanche-weather-guidance" />}
-          </Stream>
-          <Stream label="Snow links" data={snow}>
-            {(snowData) => (snowData ? <SnowLinksSection data={snowData} /> : null)}
-          </Stream>
-        </div>
+        <Stream label="Snow" data={Promise.all([snow, mansfieldPack, avalanche, avg])}>
+          {([snowData, mansfieldPackData, avalancheData, avgRows]) =>
+            snowData ? (
+              <SnowDashboardCard
+                data={snowData}
+                place={place}
+                avalanche={avalancheData}
+                avgRows={avgRows}
+                mansfieldPack={mansfieldPackData}
+                adirondackPlace={sectionId === 'adirondack-high-peaks'}
+              />
+            ) : null
+          }
+        </Stream>
       ) : null}
 
       {activeTab === 'radar' ? (
         <Stream label="Radar" data={maps}>
-          {(maps) => (maps ? <MapsSection data={maps} place={place} /> : null)}
+          {(mapsData) => (mapsData ? <RadarUnifiedViewer data={mapsData} place={place} /> : null)}
         </Stream>
       ) : null}
 
       {activeTab === 'more' ? (
-        <>
-          <Stream label="Sun and moon" data={sky}>
-            {(sky) => (
-              <div id="sun-moon">
-                <SkySection data={sky} />
-              </div>
-            )}
-          </Stream>
-          <PlaceFactsSection place={place} stateName={stateEntry.name} sectionTitle={section?.title ?? sectionTitle} />
-          <Stream label="Land and access" data={ground}>
-            {(ground) =>
-              ground ? (
-                <>
-                  <LandAccessSection data={ground} />
-                  <AirQualitySection data={ground} />
-                </>
-              ) : null
-            }
-          </Stream>
-          <Suspense
-            fallback={<p className="panel px-3.5 py-3 text-meta text-ink-2">Checking every source for this page…</p>}
-          >
-            <PlaceSources place={place} stateCode={stateCode} sectionId={sectionId} tabHref={tabHref} />
-          </Suspense>
-          <Stream label="About sources" data={ground}>
-            {(ground) => (
-              <AboutSourcesSection notes={[...(ground ? groundSourceNotes(ground) : []), USNO_API_TWILIGHT_NOTE]} />
-            )}
-          </Stream>
-        </>
+        <Suspense fallback={<WeatherLoading label="More" />}>
+          <MoreResolved
+            place={place}
+            stateCode={stateCode}
+            sectionId={sectionId}
+            tabHref={tabHref}
+            stateName={stateEntry.name}
+            sectionTitle={section?.title ?? sectionTitle}
+            nearbyPeaks={nearbyPeaks}
+            ground={readPlaceGround(place, stateCode, sectionId)}
+            sky={sky}
+          />
+        </Suspense>
       ) : null}
       <PageMapPreview
         mapId={previewMapId}
@@ -300,33 +245,52 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
   );
 }
 
-async function PlaceSources({
+async function MoreResolved({
   place,
   stateCode,
   sectionId,
   tabHref,
+  stateName,
+  sectionTitle,
+  nearbyPeaks,
+  ground,
+  sky,
 }: {
   place: MountainPlace;
   stateCode: MountainStateCode;
   sectionId: string;
   tabHref: (tab: MountainPlaceTabId) => string;
+  stateName: string;
+  sectionTitle: string;
+  nearbyPeaks: Awaited<ReturnType<typeof peaksNearPoint>>;
+  ground: Promise<Awaited<ReturnType<typeof readPlaceGround>>>;
+  sky: ReturnType<typeof readPlaceSky>;
 }) {
   const sources = await readPageSources(place, stateCode, sectionId);
-  const landHrefs = new Set((await readPlaceGround(place, stateCode, sectionId)).landLinks.map((l) => l.href));
-  const sourcesTabHref = (tab: PageSourceTab) => {
-    if (tab === 'forecast') return tabHref('forecast');
-    if (tab === 'live') return `${tabHref('now')}#live`;
-    if (tab === 'snow') return tabHref('snow');
-    if (tab === 'radar') return tabHref('radar');
+  const [groundData, skyData] = await Promise.all([ground, sky]);
+  const landHrefs = new Set(groundData?.landLinks.map((l) => l.href) ?? []);
+  const sourcesTabHref = (t: PageSourceTab) => {
+    if (t === 'forecast') return tabHref('forecast');
+    if (t === 'live') return `${tabHref('now')}#live`;
+    if (t === 'snow') return tabHref('snow');
+    if (t === 'radar') return tabHref('radar');
     return tabHref('more');
   };
+  const notes = [...(groundData ? groundSourceNotes(groundData) : []), USNO_API_TWILIGHT_NOTE];
+
   return (
-    <PageSourcesSection
+    <MoreTabBento
+      sunMoon={<SkySection data={skyData} />}
+      facts={<PlaceFactsSection place={place} stateName={stateName} sectionTitle={sectionTitle} />}
+      nearbyPeaks={nearbyPeaks.length ? <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} /> : null}
+      airQuality={groundData ? <AirQualitySection data={groundData} /> : <p className="text-sm text-ink-2">—</p>}
+      landAccess={groundData ? <LandAccessSection data={groundData} /> : <p className="text-sm text-ink-2">—</p>}
       sources={{
         ...sources,
         links: sources.links.filter((l) => !landHrefs.has(l.href)),
       }}
-      tabHref={sourcesTabHref}
+      sourcesTabHref={sourcesTabHref}
+      sourceNotes={notes}
     />
   );
 }
