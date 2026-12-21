@@ -2,9 +2,11 @@ import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { Card } from '@/components/hub/Card';
 import { WindArrow } from '@/components/mountain-weather/kit';
 import { gridElevationNote } from '@/lib/mountain-weather/format-display';
+import { PlaceSunTimes } from '@/components/place/PlaceSunBar';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
+import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
 
 function timeEt(iso: string | null | undefined): string | null {
   if (!iso) return null;
@@ -17,9 +19,13 @@ function timeEt(iso: string | null | undefined): string | null {
 export function MountainPlaceForecastCard({
   place,
   baseline,
+  sky,
+  sunMoreHref,
 }: {
   place: MountainPlace;
   baseline: SourceResult<BaselineForecast>;
+  sky?: PlaceSkyData | null;
+  sunMoreHref?: string | null;
 }) {
   const now = baseline.data;
   const temp = now?.temperature != null ? Math.round(now.temperature) : null;
@@ -39,7 +45,12 @@ export function MountainPlaceForecastCard({
                 {[now.windDirection, now.windSpeed].filter(Boolean).join(' ') || 'Wind —'}
                 {now.windGust != null ? ` · gusts to ${Math.round(now.windGust)} mph` : ''}
               </p>
-              {now.conditions[0] ? <p>{now.conditions[0]}</p> : null}
+              {now.conditions[0] || sky ? (
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                  {now.conditions[0] ? <p className="font-bold">{now.conditions[0]}</p> : <span />}
+                  <PlaceSunTimes sky={sky} moreHref={sunMoreHref} className="sm:text-meta" />
+                </div>
+              ) : null}
               {temp !== null && temp <= 32 ? <p className="font-bold">Below freezing</p> : null}
             </div>
           </div>

@@ -1,7 +1,6 @@
 import { Card } from '@/components/hub/Card';
 import { Switcher } from '@/components/hub/Switcher';
 import { MountainPlaceForecastCard } from '@/components/mountain-weather/MountainPlaceForecastCard';
-import { PlaceSunBar } from '@/components/place/PlaceSunBar';
 import { AboutSourcesSection } from '@/components/mountain-weather/AboutSourcesSection';
 import { PlaceFactsSection } from '@/components/mountain-weather/PlaceFactsSection';
 import {
@@ -52,7 +51,6 @@ import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { USNO_API_TWILIGHT_NOTE } from '@/lib/mountain-weather/read-place-sky';
 import { ForecastTabIntro } from '@/components/mountain-weather/ForecastPanel';
 import { DerivedPeakLinksCard } from '@/components/cross-links/DerivedNearbyCard';
-import { MountainPeakCommunitySection } from '@/components/mountains/MountainPeakCommunitySection';
 import { mountainForPlaceId } from '@/lib/mountains';
 import type { MountainPageCatalog } from '@/lib/mountains/mountain-page-catalog';
 import {
@@ -156,8 +154,15 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
   return (
     <>
-      <Stream label={`${place.name} forecast`} data={baseline}>
-        {(baseline) => <MountainPlaceForecastCard place={place} baseline={baseline} />}
+      <Stream label={`${place.name} forecast`} data={Promise.all([baseline, sky])}>
+        {([baselineResult, skyData]) => (
+          <MountainPlaceForecastCard
+            place={place}
+            baseline={baselineResult}
+            sky={skyData}
+            sunMoreHref={tab !== 'more' ? `${tabHref('more')}#sun-moon` : null}
+          />
+        )}
       </Stream>
       <Switcher
         label="Weather for this place"
@@ -169,7 +174,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           href: tabHref(t.id),
         }))}
       />
-      {hasChallengePeak ? <MountainPeakCommunitySection placeId={place.id} /> : null}
       {hasChallengePeak ? <NearestStationLink match={nearestStation} /> : null}
       {tab === 'more' ? <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} /> : null}
       <Stream label="Weather alerts" data={baseline}>
@@ -181,14 +185,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
         {(avalanche) => <AvalancheStatus data={avalanche} snowHref={snowHref} onlyIssued />}
       </Stream>
       {tab === 'forecast' ? <ForecastTabIntro /> : null}
-      {tab !== 'more' ? (
-        <Stream label="Sunrise and sunset" data={sky}>
-          {(skyData) => (
-            <PlaceSunBar sky={skyData} moreHref={`${tabHref('more')}#sun-moon`} />
-          )}
-        </Stream>
-      ) : null}
-
       {tab === 'forecast' ? (
         <>
           <Stream label="Forecast" data={baseline}>
