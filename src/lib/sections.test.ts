@@ -107,6 +107,7 @@ test('headerSectionFor maps pathnames to header pills', () => {
 test('the menu lists hub rows plus explore links under Conditions', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   assert.ok(hrefs.includes('/'));
+  assert.ok(hrefs.includes('/explore'));
   assert.ok(hrefs.includes(conditionsTabHref('stations')));
   assert.deepEqual(hrefs.filter((href) => href === '/map' || href === '/community'), ['/map', '/community']);
 });
