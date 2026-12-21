@@ -4,22 +4,11 @@ import { WindArrow, freshnessOf } from '@/components/mountain-weather/kit';
 import { PlaceSunTimes } from '@/components/place/PlaceSunBar';
 import { BaselineError } from '@/components/mountain-weather/BasicForecastSection';
 import { ForecastMatrix } from '@/components/mountain-weather/smart-card/ForecastMatrix';
-import { ForecastKeyMessagesStrip } from '@/components/mountain-weather/smart-card/ForecastKeyMessagesStrip';
-import { ForecastSummitSection } from '@/components/mountain-weather/smart-card/ForecastSummitSection';
 import { nwsForecastSourceTag } from '@/lib/mountain-weather/forecast-source-tag';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
-import type { OfficeBulletinBundle } from '@/lib/mountain-weather/read-office-bulletins';
-import type { readAllLocationsForPlace, readRecForPlace } from '@/lib/mountain-weather/read-place-rec';
-import type { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
-import type { readMansfieldPack } from '@/lib/mountain-weather/read-mansfield-pack';
-
-type RecList = Awaited<ReturnType<typeof readRecForPlace>>;
-type AllLocs = Awaited<ReturnType<typeof readAllLocationsForPlace>>;
-type MtnPoint = Awaited<ReturnType<typeof readMtnPointForPlace>>;
-type Mansfield = Awaited<ReturnType<typeof readMansfieldPack>>;
 
 function Header({
   place,
@@ -92,29 +81,17 @@ function Header({
   );
 }
 
-/** Unified forecast dashboard for the Forecast tab. */
+/** Forecast header and hourly / 7-day matrix for the unified place page. */
 export function ForecastDashboardCard({
   place,
   baseline,
   sky,
   sunMoreHref,
-  rec,
-  allLocations,
-  mtnPoint,
-  mansfieldPack,
-  bulletins,
-  allLocationsFiltered,
 }: {
   place: MountainPlace;
   baseline: SourceResult<BaselineForecast>;
   sky?: PlaceSkyData | null;
   sunMoreHref?: string | null;
-  rec: RecList | null | undefined;
-  allLocations: AllLocs | null | undefined;
-  mtnPoint: MtnPoint | null | undefined;
-  mansfieldPack: Mansfield | null | undefined;
-  bulletins: OfficeBulletinBundle | null | undefined;
-  allLocationsFiltered: AllLocs | null | undefined;
 }) {
   const data = baseline.data;
 
@@ -131,15 +108,6 @@ export function ForecastDashboardCard({
               <p className="text-sm text-ink-2">Forecast not available.</p>
             )}
           </div>
-          <ForecastKeyMessagesStrip bulletins={bulletins} />
-          <ForecastSummitSection
-            placeName={place.name}
-            placeElevationFt={place.elevationFt}
-            rec={rec}
-            allLocationsFiltered={allLocationsFiltered}
-            mtnPoint={mtnPoint}
-            mansfieldPack={mansfieldPack ?? null}
-          />
         </>
       )}
     </section>

@@ -55,6 +55,7 @@ export async function HomePlacePage({
             places={selectorPlaces}
             placeLinkMode="home"
             activeTab={tab}
+            moreHref={tab === 'more' ? undefined : tabHref('more')}
           />
         }
       >

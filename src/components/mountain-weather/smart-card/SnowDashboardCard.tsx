@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
 import { Notice } from '@/components/hub/Notice';
-import { SnowAvalancheBlock } from '@/components/mountain-weather/SnowAvalancheBlock';
 import { AvgForecastSection } from '@/components/mountain-weather/AvgForecastSection';
-import { SnowDashboardViews } from '@/components/mountain-weather/smart-card/SnowDashboardViews';
 import { MansfieldPackSection } from '@/components/mountain-weather/MansfieldPackSection';
 import { DANGER_COLORS } from '@/components/mountain-weather/kit';
 import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
@@ -27,7 +25,9 @@ import { formatEt } from '@/lib/mountain-weather/format-display';
 import { iemLsrSnowSourceDef } from '@/lib/mountain-weather/readers/iem-lsr-snow';
 import { nwsPnsSourceDef } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { FlatCollapsible } from '@/components/mountain-weather/FlatCollapsible';
+import { SeeMoreToggle } from '@/components/mountain-weather/SeeMoreToggle';
+import { SnowAvalanchePlacePanel } from '@/components/mountain-weather/SnowAvalanchePlacePanel';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 
 const COCORAHS_MAPS_URL = 'https://maps.cocorahs.org/';
@@ -105,18 +105,9 @@ function SnowAvalancheHeaderLine({ avy }: { avy: NonNullable<ReturnType<typeof a
   return inner;
 }
 
-function MeasuredRows({ data }: { data: PlaceSnowData }) {
-  const rows = sortedSnowGroundReporting(data.onTheGround);
-  if (!rows.length) {
-    return (
-      <Notice>
-        No recent snow reports near here.{' '}
-        <a href={data.nohrscTableUrl ?? NOHRSC_STATION_SNOWDEPTH_DEF.url} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-          NOHRSC table ›
-        </a>
-      </Notice>
-    );
-  }
+const SNOW_PREVIEW = 3;
+
+function MeasuredRowList({ rows }: { rows: ReturnType<typeof sortedSnowGroundReporting> }) {
   return (
     <ul className="divide-y divide-hairline">
       {rows.map((row) => {
@@ -135,6 +126,30 @@ function MeasuredRows({ data }: { data: PlaceSnowData }) {
         );
       })}
     </ul>
+  );
+}
+
+function MeasuredRows({ data }: { data: PlaceSnowData }) {
+  const rows = sortedSnowGroundReporting(data.onTheGround);
+  if (!rows.length) {
+    return (
+      <Notice>
+        No recent snow reports near here.{' '}
+        <a href={data.nohrscTableUrl ?? NOHRSC_STATION_SNOWDEPTH_DEF.url} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+          NOHRSC table ›
+        </a>
+      </Notice>
+    );
+  }
+  const preview = rows.slice(0, SNOW_PREVIEW);
+  const rest = rows.slice(SNOW_PREVIEW);
+  return (
+    <SeeMoreToggle
+      moreLabel={rest.length > 0 ? `See more snow stations (${rest.length})` : 'See more snow stations'}
+      hidden={rest.length > 0 ? <MeasuredRowList rows={rest} /> : null}
+    >
+      <MeasuredRowList rows={preview} />
+    </SeeMoreToggle>
   );
 }
 
@@ -167,13 +182,13 @@ function StormReportsCompact({ data }: { data: PlaceSnowData }) {
   return (
     <div className="mt-4 space-y-3">
       {data.lsrSnow.length ? (
-        <CollapsibleSection title={`Storm reports (${data.lsrSnow.length})`} subtitle={`Within ${LOCAL_SNOW_RADIUS_MI} mi`} defaultOpen={false}>
+        <FlatCollapsible title={`Storm reports (${data.lsrSnow.length})`} subtitle={`Within ${LOCAL_SNOW_RADIUS_MI} mi`} defaultOpen={false}>
           <StormReportsList reports={data.lsrSnow} />
           <SourceReceipt org={lsrDef.org} product="Local Storm Reports" href={lsrDef.url} />
-        </CollapsibleSection>
+        </FlatCollapsible>
       ) : null}
       {data.pns ? (
-        <CollapsibleSection title="Office snowfall bulletin" defaultOpen={false}>
+        <FlatCollapsible title="Office snowfall bulletin" defaultOpen={false}>
           <ul className="divide-y divide-hairline text-sm">
             {data.pns.parsedLines.slice(0, 20).map((line, i) => (
               <li key={i} className="py-1.5">
@@ -182,7 +197,7 @@ function StormReportsCompact({ data }: { data: PlaceSnowData }) {
             ))}
           </ul>
           <SourceReceipt org={pnsDef.org} product="PNS" at={data.pns.issuanceTime} href={pnsDef.url} />
-        </CollapsibleSection>
+        </FlatCollapsible>
       ) : null}
     </div>
   );
@@ -217,22 +232,12 @@ export function SnowDashboardCard({
       <StormReportsCompact data={data} />
     </>
   );
-  const avalancheView = showAvalanche ? (
-    <>
-      <SnowAvalancheBlock data={avalanche} />
-      {avgRows ? <AvgForecastSection results={avgRows} sectionId="avalanche-weather-guidance" /> : null}
-    </>
-  ) : null;
   const snowpack: ReactNode = hasMansfield ? <MansfieldPackSection pack={mansfieldPack} part="snow" /> : null;
-
-  const views: { id: string; label: string }[] = [{ id: 'measured', label: 'Measured' }];
-  if (showAvalanche) views.push({ id: 'avalanche', label: 'Avalanche' });
-  if (hasMansfield) views.push({ id: 'snowpack', label: 'Snowpack' });
 
   return (
     <section id="snow" className="panel scroll-mt-20">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-hairline p-3 sm:p-4">
-        <h2 className="font-heading text-meta font-bold uppercase tracking-wide">Snow</h2>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-hairline px-2.5 py-2 sm:px-3 sm:py-2.5">
+        <h2 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Snow &amp; avalanche</h2>
         {avy ? <SnowAvalancheHeaderLine avy={avy} /> : null}
         {depthField ? (
           <span className="text-sm">
@@ -252,11 +257,16 @@ export function SnowDashboardCard({
         ) : null}
         {headerAge ? <span className="text-caption text-ink-2">{headerAge}</span> : null}
       </div>
-      {views.length > 1 ? (
-        <SnowDashboardViews views={views} measured={measured} avalanche={avalancheView} snowpack={snowpack} />
-      ) : (
-        <div className="space-y-3 p-3 sm:p-4">{measured}</div>
-      )}
+      <div className="space-y-0">
+        {measured}
+        {showAvalanche ? <SnowAvalanchePlacePanel data={avalanche} /> : null}
+        {avgRows ? (
+          <div className="border-t border-hairline px-2.5 py-2 sm:px-3">
+            <AvgForecastSection results={avgRows} sectionId="avalanche-weather-guidance" />
+          </div>
+        ) : null}
+        {snowpack ? <div className="border-t border-hairline">{snowpack}</div> : null}
+      </div>
       <SnowLinksChips data={data} />
     </section>
   );

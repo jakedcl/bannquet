@@ -27,3 +27,16 @@ export function mountainPlaceTabOf(
   if (hit && allowed.has(hit.id)) return hit.id;
   return 'forecast';
 }
+
+/** Secondary More view (`?tab=more`); everything else is the unified main stack. */
+export function mountainPlaceIsMoreView(tab: MountainPlaceTabId): boolean {
+  return tab === 'more';
+}
+
+/** Hash to scroll to when legacy tab URLs open the unified main page. */
+export function mountainPlaceLegacyHash(tab: MountainPlaceTabId): string | null {
+  if (tab === 'now') return '#live';
+  if (tab === 'snow') return '#snow';
+  if (tab === 'radar') return '#radar';
+  return null;
+}

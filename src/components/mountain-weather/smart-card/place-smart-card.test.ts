@@ -12,7 +12,8 @@ test('place page uses smart-card dashboards and drops forecast intro', () => {
   assert.match(page, /SnowDashboardCard/);
   assert.match(page, /MapsSection/);
   assert.match(page, /MoreTabBento/);
-  assert.match(page, /MountainPlaceForecastStrip/);
+  assert.doesNotMatch(page, /MountainPlaceForecastStrip/);
+  assert.match(page, /ForecastBriefingSection/);
   assert.doesNotMatch(page, /ForecastTabIntro/);
   assert.doesNotMatch(page, /MountainPlaceForecastCard/);
 });

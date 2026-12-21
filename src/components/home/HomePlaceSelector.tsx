@@ -142,6 +142,8 @@ export function HomePlaceSelector(props: {
   placeLinkMode?: PlaceHeroLinkMode;
   /** Tab preserved when switching mountains (default `forecast`). */
   activeTab?: MountainPlaceTabId;
+  /** Link to `?tab=more` on the current place (unified page More view). */
+  moreHref?: string;
 }) {
   const searchParams = useSearchParams();
   const searchKey = searchParams.toString();
@@ -152,6 +154,7 @@ export function HomePlaceSelector(props: {
       variant={props.variant ?? 'bar'}
       placeLinkMode={props.placeLinkMode ?? 'home'}
       activeTab={props.activeTab ?? 'forecast'}
+      moreHref={props.moreHref}
       placeFromUrl={searchParams.get('place')}
     />
   );
@@ -164,6 +167,7 @@ function HomePlaceSelectorBody({
   variant,
   placeLinkMode,
   activeTab,
+  moreHref,
 }: {
   current: HomePlaceSelectorCurrent;
   places: HomePlaceSelectorRow[];
@@ -171,6 +175,7 @@ function HomePlaceSelectorBody({
   variant: HomePlaceSelectorVariant;
   placeLinkMode: PlaceHeroLinkMode;
   activeTab: MountainPlaceTabId;
+  moreHref?: string;
 }) {
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -279,21 +284,33 @@ function HomePlaceSelectorBody({
       {variant === 'hero' ? (
         <>
           <p className="eyebrow mb-0.5 text-yellow">{current.badge}</p>
-          <h1 className="page-hero-title m-0">
-            <button
-              type="button"
-              aria-expanded={open}
-              aria-controls={listboxId}
-              aria-label={`${current.name}. Choose a different place`}
-              onClick={() => setOpen((value) => !value)}
-              className="home-place-hero-trigger ui-press flex w-full min-w-0 items-center gap-2 rounded-control py-0.5 pr-1 text-left text-on-dark"
-            >
-              <span className="min-w-0 flex-1 truncate">{current.name}</span>
-              <ChevronIcon
-                className={`h-5 w-5 shrink-0 text-yellow transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
-              />
-            </button>
-          </h1>
+          <div className="flex items-start gap-1">
+            <h1 className="page-hero-title m-0 min-w-0 flex-1">
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={listboxId}
+                aria-label={`${current.name}. Choose a different place`}
+                onClick={() => setOpen((value) => !value)}
+                className="home-place-hero-trigger ui-press flex w-full min-w-0 items-center gap-2 rounded-control py-0.5 pr-1 text-left text-on-dark"
+              >
+                <span className="min-w-0 flex-1 truncate">{current.name}</span>
+                <ChevronIcon
+                  className={`h-5 w-5 shrink-0 text-yellow transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
+                />
+              </button>
+            </h1>
+            {moreHref ? (
+              <Link
+                href={moreHref}
+                className="ui-press -mr-1 mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-on-dark"
+                aria-label={`More info for ${current.name}`}
+                title={`More info for ${current.name}`}
+              >
+                <Icon name="more" className="h-5 w-5" strokeWidth={2} />
+              </Link>
+            ) : null}
+          </div>
         </>
       ) : (
         <button

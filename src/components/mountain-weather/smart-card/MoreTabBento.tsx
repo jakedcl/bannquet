@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { FlatCollapsible } from '@/components/mountain-weather/FlatCollapsible';
 import { PageSourcesSection } from '@/components/mountain-weather/PageSourcesSection';
 import type { PageSourceTab, PageSources } from '@/lib/mountain-weather/page-sources';
 
@@ -39,13 +39,13 @@ export function MoreTabBento({
         <BentoTile>{airQuality}</BentoTile>
         <BentoTile>{landAccess}</BentoTile>
       </div>
-      <CollapsibleSection
+      <FlatCollapsible
         title={`Sources · ${activeRows} active`}
         subtitle="Every feed this page reads"
         defaultOpen={false}
       >
         <PageSourcesSection sources={sources} tabHref={sourcesTabHref} compact />
-      </CollapsibleSection>
+      </FlatCollapsible>
     </div>
   );
 }

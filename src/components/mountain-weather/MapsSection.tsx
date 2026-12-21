@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { Icon } from '@/components/icons/Icon';
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
 import { MapOutlookLinks } from '@/components/mountain-weather/MapOutlookLinks';
 import { OfficialMapDropdownCard } from '@/components/mountain-weather/OfficialMapDropdownCard';
@@ -39,9 +40,11 @@ function MapCardGrid({
   );
 }
 
-function SnowDepthMapTile({ depth }: { depth: MapImageAsset }) {
+function SnowDepthMapTile({ depth, flat }: { depth: MapImageAsset; flat?: boolean }) {
   return (
-    <figure className="flex h-full flex-col space-y-2 rounded-sm border border-hairline bg-white/60 p-3">
+    <figure
+      className={`flex h-full flex-col space-y-2 p-3 ${flat ? 'border border-hairline bg-page' : 'rounded-sm border border-hairline bg-white/60'}`}
+    >
       <figcaption className="text-sm font-bold leading-snug">Modeled snow depth · Northeast</figcaption>
       <a href={NOHRSC_NE_INDEX_DEF.url} className="block min-h-12 flex-1" target="_blank" rel="noopener noreferrer">
         <MapRemoteImage src={depth.url} alt={depth.label} expectedOk />
@@ -66,7 +69,11 @@ function MoreMapsGroup({ title, children }: { title: string; children: ReactNode
   );
 }
 
-export function MapsSection({ data, place }: MapsSectionProps) {
+export function MapsSection({
+  data,
+  place,
+  flatLayout = false,
+}: MapsSectionProps & { flatLayout?: boolean }) {
   const radarLead = place && data.radarSite ? data.radarSite : data.radarMosaic;
   const radarSecondary =
     place && data.radarSite && data.radarMosaic && data.radarMosaic.id !== data.radarSite.id ? data.radarMosaic : null;
@@ -107,40 +114,57 @@ export function MapsSection({ data, place }: MapsSectionProps) {
     Boolean(spcDay1) ||
     data.outlooks.length > 0;
 
+  const sectionPad = flatLayout ? 'px-2.5 py-2 sm:px-3 sm:py-2.5' : '';
+
   return (
-    <div className="space-y-6">
-      <section className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Live radar</h3>
-        {place && data.radarSiteId ? (
-          <p className="text-sm text-ink-2">
-            Nearest site: {radarSiteLabel(data.radarSiteId)} (WSR-88D) ·{' '}
-            <a href={nwsRidgeLoopUrl(data.radarSiteId)} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-              Full-size loop ›
-            </a>
-          </p>
-        ) : (
-          <p className="text-sm text-ink-2">Northeast RIDGE mosaic when no single place is selected.</p>
-        )}
+    <div className={flatLayout ? 'divide-y divide-hairline' : 'space-y-6'}>
+      <section className={`space-y-2 ${sectionPad}`}>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Live radar</h3>
+            {place && data.radarSiteId ? (
+              <p className="mt-1 text-caption text-ink-2">
+                Nearest site: {radarSiteLabel(data.radarSiteId)} (WSR-88D) ·{' '}
+                <a href={nwsRidgeLoopUrl(data.radarSiteId)} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+                  Full-size loop ›
+                </a>
+              </p>
+            ) : (
+              <p className="mt-1 text-caption text-ink-2">Northeast RIDGE mosaic when no single place is selected.</p>
+            )}
+          </div>
+          {flatLayout ? (
+            <Link
+              href="/weather/radar"
+              className="ui-press flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ink"
+              aria-label="All radars"
+              title="All radars"
+            >
+              <Icon name="more" className="h-5 w-5" />
+            </Link>
+          ) : null}
+        </div>
         {radarImages.length ? (
           <MapImageGrid
-            title={place && data.radarSite ? 'Nearest site and Northeast mosaic' : 'Northeast mosaic'}
+            title={flatLayout ? '' : place && data.radarSite ? 'Nearest site and Northeast mosaic' : 'Northeast mosaic'}
             sourceUrl={NWS_RIDGE_NE_MOSAIC_DEF.url}
             images={radarImages}
             refreshNote="NWS RIDGE standard loops · about every 5 minutes"
+            flat={flatLayout}
           />
         ) : (
           <p className="text-sm text-ink-2">Radar loops unavailable right now.</p>
         )}
       </section>
 
-      <section className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Snowfall &amp; snow depth</h3>
+      <section className={`space-y-2 ${sectionPad}`}>
+        <h3 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Snowfall &amp; snow depth</h3>
         {snowCards.length || nohrscDepth ? (
           <div className={`grid gap-3 ${snowGridCols}`}>
             {snowCards.map((card) => (
               <OfficialMapDropdownCard key={card.product.id} card={card} compactHonestPrint />
             ))}
-            {nohrscDepth ? <SnowDepthMapTile depth={nohrscDepth} /> : null}
+            {nohrscDepth ? <SnowDepthMapTile depth={nohrscDepth} flat={flatLayout} /> : null}
           </div>
         ) : (
           <p className="text-sm text-ink-2">Snowfall map graphics did not load.</p>

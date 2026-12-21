@@ -40,7 +40,7 @@ const FIRST_ROWS = 24;
 function HourlyRows({ rows, meta }: { rows: ReturnType<typeof buildMtnDisplay>['hourly']; meta: ReturnType<typeof buildMtnDisplay>['meta'] }) {
   return (
           <div className="overflow-x-auto">
-            <table className="min-w-full whitespace-nowrap text-caption [&_td]:whitespace-nowrap">
+            <table className="w-max min-w-full text-caption">
               <thead className="bg-surface-gray text-tag uppercase tracking-label">
                 <tr className="text-left uppercase tracking-wide">
                   <th className="px-2 py-1">Period</th>
@@ -62,7 +62,7 @@ function HourlyRows({ rows, meta }: { rows: ReturnType<typeof buildMtnDisplay>['
                     {meta.showGust ? <td className="px-2 py-1 tabular-nums">{fmtNum(row.gustMph, ' mph')}</td> : null}
                     <td className="px-2 py-1 tabular-nums">{fmtNum(row.windChillF, '°')}</td>
                     <td className="px-2 py-1 tabular-nums">{fmtNum(row.precipPct, '%')}</td>
-                    <td className="px-2 py-1">{row.sky ?? '—'}</td>
+                    <td className="min-w-[9rem] max-w-[14rem] whitespace-normal px-2 py-1 [overflow-wrap:anywhere]">{row.sky ?? '—'}</td>
                     {meta.showLightning ? (
                       <td className="px-2 py-1">{fmtMtnLightning(row.lightning)}</td>
                     ) : null}

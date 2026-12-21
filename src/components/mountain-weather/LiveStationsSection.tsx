@@ -1,5 +1,5 @@
 import { Notice } from '@/components/hub/Notice';
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { SeeMoreToggle } from '@/components/mountain-weather/SeeMoreToggle';
 import { freshnessOf } from '@/components/mountain-weather/kit';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import { RULES, type PlaceStationLink } from '@/lib/mountain-weather/place-stations';
@@ -232,7 +232,7 @@ function FlatStationList({
   if (liveRows.length === 0 && observerRows.length === 0) return null;
   const sortedObservers = [...observerRows].sort((a, b) => a.distanceMi - b.distanceMi);
   return (
-    <div className="panel overflow-hidden">
+    <div className="overflow-hidden">
       <ul className="divide-y divide-hairline">
         {liveRows.map((link) => (
           <StationLiveRow key={link.station.id} link={link} reading={readings[link.station.id]} place={place} />
@@ -271,9 +271,11 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
 
   const noStation = atPlace.length === 0 && picks.length === 0;
   const primaryCards = [...picks, ...fallbackPicks, ...snowDepthNear];
+  const previewStations = primaryCards.slice(0, 3);
+  const moreStations = primaryCards.slice(3);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 px-0 py-2 sm:py-2.5">
       {noStation ? (
         <Notice>
           No live station within {RULES.nearestMaxMiles} miles. Use the Forecast tab for modeled conditions.
@@ -288,25 +290,25 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
       {atPlaceSilent && fallbackPicks.length > 0 ? (
         <Notice>Summit station quiet — showing nearest alternatives.</Notice>
       ) : null}
-      <FlatStationList liveRows={primaryCards} observerRows={observers} place={place} readings={data.readings} />
-      {allOthers.length > 0 ? (
-        <CollapsibleSection
-          title={`More stations within 10 mi (${allOthers.length})`}
-          subtitle="Links to each station page"
-          defaultOpen={false}
-        >
-          <ul className="divide-y divide-hairline text-sm">
-            {allOthers.map((link) => (
-              <li key={link.station.id} className="py-1.5 first:pt-0 last:pb-0">
-                <a href={stationPagePath(link.station.id)} className="font-bold underline">
-                  {link.station.name}
-                </a>
-                <p className="text-caption text-ink-2">{stationCompactTag(link)}</p>
-              </li>
-            ))}
-          </ul>
-        </CollapsibleSection>
-      ) : null}
+      <SeeMoreToggle
+        moreLabel={
+          moreStations.length + allOthers.length > 0
+            ? `See more stations (${moreStations.length + allOthers.length})`
+            : 'See more stations'
+        }
+        hidden={
+          moreStations.length + allOthers.length > 0 ? (
+            <FlatStationList
+              liveRows={[...moreStations, ...allOthers]}
+              observerRows={[]}
+              place={place}
+              readings={data.readings}
+            />
+          ) : null
+        }
+      >
+        <FlatStationList liveRows={previewStations} observerRows={observers} place={place} readings={data.readings} />
+      </SeeMoreToggle>
       <PlaceWebcamsGrid webcams={data.webcams} />
     </div>
   );

@@ -53,6 +53,7 @@ export default async function MountainPlacePage({
             places={buildPlaceHeroSelectorRows()}
             placeLinkMode="place"
             activeTab={tab}
+            moreHref={tab === 'more' ? undefined : tabHref('more')}
           />
         }
       >
