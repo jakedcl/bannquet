@@ -20,6 +20,17 @@ const PIN_KEY = 'bannquet_home_place_pins';
 const RECENT_KEY = 'bannquet_home_place_recent';
 const MAX_RECENT = 8;
 
+/** Applied to `header.page-hero` while the hero variant picker is open (stacking fix). */
+export const HOME_PLACE_HERO_PICKER_OPEN_CLASS = 'page-hero--place-picker-open';
+
+export function shouldDismissPlacePicker(
+  root: { contains(node: unknown): boolean } | null,
+  target: unknown,
+): boolean {
+  if (!root || target == null) return false;
+  return !root.contains(target);
+}
+
 export type HomePlaceSelectorRow = {
   id: string;
   name: string;
@@ -63,9 +74,10 @@ function createStorageListStore(key: string) {
 
 const pinStore = createStorageListStore(PIN_KEY);
 const recentStore = createStorageListStore(RECENT_KEY);
+const EMPTY_STORAGE_LIST: string[] = [];
 
 function useStorageList(store: ReturnType<typeof createStorageListStore>) {
-  return useSyncExternalStore(store.subscribe, store.getSnapshot, () => []);
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, () => EMPTY_STORAGE_LIST);
 }
 
 function kindLabel(kind: PlaceKind): string {
@@ -157,9 +169,18 @@ function HomePlaceSelectorBody({
   }, [placeFromUrl, current.slug]);
 
   useEffect(() => {
+    if (variant !== 'hero') return;
+    const header = rootRef.current?.closest('header.page-hero');
+    if (!header) return;
+    if (open) header.classList.add(HOME_PLACE_HERO_PICKER_OPEN_CLASS);
+    else header.classList.remove(HOME_PLACE_HERO_PICKER_OPEN_CLASS);
+    return () => header.classList.remove(HOME_PLACE_HERO_PICKER_OPEN_CLASS);
+  }, [open, variant]);
+
+  useEffect(() => {
     if (!open) return;
     const onPointer = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      if (shouldDismissPlacePicker(rootRef.current, event.target)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
@@ -383,7 +404,7 @@ function PlaceRow({
     <li>
       <Link
         href={rowPickHref(row)}
-        onPointerDown={() => onPick(row)}
+        onClick={() => onPick(row)}
         className={`ui-row-press flex min-h-11 items-center gap-2 rounded-control px-2 py-1.5 no-underline ${current ? 'bg-yellow-soft' : ''}`}
       >
         <span className="min-w-0 flex-1">
