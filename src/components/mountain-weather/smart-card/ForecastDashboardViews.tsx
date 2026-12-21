@@ -11,14 +11,12 @@ export function ForecastDashboardViews({
   sixDay,
   fortyEight,
   summit,
-  writtenSevenDay,
   footer,
 }: {
   showSummit: boolean;
   sixDay: ReactNode;
   fortyEight: ReactNode;
   summit: ReactNode;
-  writtenSevenDay: ReactNode;
   footer: ReactNode;
 }) {
   const views = useMemo(() => {
@@ -40,7 +38,6 @@ export function ForecastDashboardViews({
         {active === '6day' ? sixDay : null}
         {active === '48hr' ? fortyEight : null}
         {active === 'summit' ? summit : null}
-        {active !== 'summit' ? writtenSevenDay : null}
       </div>
       {footer ? footer : null}
     </>

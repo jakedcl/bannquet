@@ -5,7 +5,6 @@ import { PlaceSunTimes } from '@/components/place/PlaceSunBar';
 import { BaselineError } from '@/components/mountain-weather/BasicForecastSection';
 import { ForecastDashboardViews } from '@/components/mountain-weather/smart-card/ForecastDashboardViews';
 import { ForecastMatrix } from '@/components/mountain-weather/smart-card/ForecastMatrix';
-import { ForecastWrittenSevenDay } from '@/components/mountain-weather/smart-card/ForecastWrittenSevenDay';
 import { ForecastDashboardFooter } from '@/components/mountain-weather/smart-card/ForecastDashboardFooter';
 import { AllLocationsSection } from '@/components/mountain-weather/AllLocationsSection';
 import { RecForecastSection } from '@/components/mountain-weather/RecForecastSection';
@@ -19,15 +18,12 @@ import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
 import type { OfficeBulletinBundle } from '@/lib/mountain-weather/read-office-bulletins';
 import type { readAllLocationsForPlace, readRecForPlace } from '@/lib/mountain-weather/read-place-rec';
 import type { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
-import type { readBalloonForPlace } from '@/lib/mountain-weather/read-place-balloon';
 import type { readMansfieldPack } from '@/lib/mountain-weather/read-mansfield-pack';
 
 type RecList = Awaited<ReturnType<typeof readRecForPlace>>;
 type AllLocs = Awaited<ReturnType<typeof readAllLocationsForPlace>>;
 type MtnPoint = Awaited<ReturnType<typeof readMtnPointForPlace>>;
 type Mansfield = Awaited<ReturnType<typeof readMansfieldPack>>;
-type Balloon = Awaited<ReturnType<typeof readBalloonForPlace>>;
-
 function hasRecData(rec: RecList | null | undefined): boolean {
   return Boolean(rec?.some((r) => r.data && r.status !== 'error'));
 }
@@ -119,7 +115,6 @@ export function ForecastDashboardCard({
   mtnPoint,
   mansfieldPack,
   bulletins,
-  balloon,
   allLocationsFiltered,
 }: {
   place: MountainPlace;
@@ -131,11 +126,9 @@ export function ForecastDashboardCard({
   mtnPoint: MtnPoint | null | undefined;
   mansfieldPack: Mansfield | null | undefined;
   bulletins: OfficeBulletinBundle | null | undefined;
-  balloon: Balloon | null | undefined;
   allLocationsFiltered: AllLocs | null | undefined;
 }) {
   const data = baseline.data;
-  const narrativePeriods = data?.forecastPeriods ?? [];
   const showSummit = summitPillAvailable(rec, allLocations, mtnPoint, mansfieldPack);
 
   const summit = (
@@ -168,10 +161,7 @@ export function ForecastDashboardCard({
             sixDay={matrix}
             fortyEight={matrix48}
             summit={summit}
-            writtenSevenDay={<ForecastWrittenSevenDay periods={narrativePeriods} />}
-            footer={
-              bulletins || balloon ? <ForecastDashboardFooter bulletins={bulletins} balloon={balloon} /> : null
-            }
+            footer={bulletins ? <ForecastDashboardFooter bulletins={bulletins} /> : null}
           />
         </>
       )}

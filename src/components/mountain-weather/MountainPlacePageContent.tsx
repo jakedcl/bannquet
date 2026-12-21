@@ -17,7 +17,6 @@ import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { readAvgForPlace } from '@/lib/mountain-weather/read-place-avg';
 import { readAllLocationsForPlace, readRecForPlace } from '@/lib/mountain-weather/read-place-rec';
 import { bulletinOfficeForPlace } from '@/lib/mountain-weather/bulletin-bindings';
-import { readBalloonForPlace } from '@/lib/mountain-weather/read-place-balloon';
 import { readOfficeBulletins } from '@/lib/mountain-weather/read-office-bulletins';
 import { readMansfieldPack } from '@/lib/mountain-weather/read-mansfield-pack';
 import { readPlaceLive } from '@/lib/mountain-weather/read-place-live';
@@ -80,7 +79,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
   const mtnPoint = activeTab === 'forecast' ? readMtnPointForPlace(place.id) : skip;
   const rec = activeTab === 'forecast' ? readRecForPlace(place.id) : skip;
   const allLocations = activeTab === 'forecast' ? readAllLocationsForPlace(place.id) : skip;
-  const balloon = activeTab === 'forecast' ? readBalloonForPlace(place.id) : skip;
   const bulletins = activeTab === 'forecast' && bulletinOffice ? readOfficeBulletins(bulletinOffice) : skip;
   const mansfieldPack =
     activeTab === 'forecast' || activeTab === 'snow' ? readMansfieldPack(place.id) : skip;
@@ -155,9 +153,9 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           </Stream>
           <Stream
             label="Forecast dashboard"
-            data={Promise.all([baseline, sky, rec, allLocations, mtnPoint, mansfieldPack, bulletins, balloon])}
+            data={Promise.all([baseline, sky, rec, allLocations, mtnPoint, mansfieldPack, bulletins])}
           >
-            {([baselineResult, skyData, recData, allLocationsData, mtnPointData, mansfieldData, bulletinsData, balloonData]) => (
+            {([baselineResult, skyData, recData, allLocationsData, mtnPointData, mansfieldData, bulletinsData]) => (
               <ForecastDashboardCard
                 place={place}
                 baseline={baselineResult}
@@ -168,7 +166,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
                 mtnPoint={mtnPointData}
                 mansfieldPack={mansfieldData}
                 bulletins={bulletinsData}
-                balloon={balloonData}
                 allLocationsFiltered={allLocationsNotInRec(allLocationsData, recData)}
               />
             )}
