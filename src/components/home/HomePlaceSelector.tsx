@@ -12,6 +12,7 @@ import {
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
 import type { MountainPlaceTabId } from '@/lib/mountain-weather/mountain-place-tabs';
 import { normalizeSearchText } from '@/lib/site-search';
+import { homePlaceRowMatchesFilter } from '@/lib/conditions/home-place-selector-filter';
 import type { PlaceKind } from '@/lib/places-directory';
 import { Icon } from '@/components/icons/Icon';
 import { buttonClass } from '@/components/hub/Button';
@@ -214,22 +215,33 @@ function HomePlaceSelectorBody({
 
   const normalizedQuery = normalizeSearchText(query);
 
-  const filtered = useMemo(() => {
-    let rows = places;
-    if (kindFilter !== 'all') rows = rows.filter((row) => row.kind === kindFilter);
-    if (!normalizedQuery) return rows;
-    return rows.filter((row) => {
-      const hay = normalizeSearchText(`${row.name} ${row.stateName} ${row.sectionTitle}`);
-      return hay.includes(normalizedQuery);
-    });
-  }, [places, kindFilter, normalizedQuery]);
+  const filtered = useMemo(
+    () => places.filter((row) => homePlaceRowMatchesFilter(row, kindFilter, normalizedQuery)),
+    [places, kindFilter, normalizedQuery],
+  );
 
-  const pinnedRows = pinned.map((id) => byId.get(id)).filter((row): row is HomePlaceSelectorRow => Boolean(row));
+  const pinnedRows = pinned
+    .map((id) => byId.get(id))
+    .filter((row): row is HomePlaceSelectorRow => Boolean(row))
+    .filter((row) => homePlaceRowMatchesFilter(row, kindFilter, normalizedQuery));
+
   const recentRows = recent
     .filter((id) => !pinned.includes(id) && id !== current.slug)
     .map((id) => byId.get(id))
     .filter((row): row is HomePlaceSelectorRow => Boolean(row))
+    .filter((row) => homePlaceRowMatchesFilter(row, kindFilter, normalizedQuery))
     .slice(0, MAX_RECENT);
+
+  const listedAboveIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const row of [...pinnedRows, ...recentRows]) ids.add(rowStorageId(row));
+    return ids;
+  }, [pinnedRows, recentRows]);
+
+  const browseRows = useMemo(
+    () => filtered.filter((row) => !listedAboveIds.has(rowStorageId(row))),
+    [filtered, listedAboveIds],
+  );
 
   const togglePin = (row: HomePlaceSelectorRow, event: React.MouseEvent) => {
     event.preventDefault();
@@ -366,8 +378,8 @@ function HomePlaceSelectorBody({
               </Section>
             ) : null}
             <Section title={pinnedRows.length || recentRows.length ? 'All places' : 'Places'}>
-              {filtered.length ? (
-                filtered.map((row) => (
+              {browseRows.length ? (
+                browseRows.map((row) => (
                   <PlaceRow
                     key={rowStorageId(row)}
                     row={row}

@@ -6,9 +6,8 @@ import { WindArrow } from '@/components/mountain-weather/kit';
 import { gridNumber } from '@/lib/mountain-weather/grid-display-units';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import {
-  build48hrColumns,
-  build6DayColumns,
   buildMatrixCells,
+  buildUnifiedTimelineColumns,
   chillTier,
   matrixCeilingRowVisible,
   matrixRowHasFeels,
@@ -20,7 +19,6 @@ import {
   tempTier,
   type ForecastMatrixCell,
   type ForecastMatrixColumn,
-  type MatrixMode,
   windSpeedTier,
 } from '@/lib/mountain-weather/forecast-matrix';
 import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
@@ -48,6 +46,11 @@ function partLabel(part: 'am' | 'pm' | 'night'): string {
   return 'Night';
 }
 
+function slotLabel(col: ForecastMatrixColumn): string {
+  if (col.part) return partLabel(col.part);
+  return col.timeLabel ?? '';
+}
+
 function WindCell({ cell }: { cell: ForecastMatrixCell }) {
   const tier = windSpeedTier(cell.windMph);
   const tierClass = tier ? `fx-wind-${tier}` : '';
@@ -63,44 +66,40 @@ function WindCell({ cell }: { cell: ForecastMatrixCell }) {
   );
 }
 
-function headerGroups(columns: ForecastMatrixColumn[], mode: MatrixMode) {
+function headerGroups(columns: ForecastMatrixColumn[]) {
   const groups: { key: string; label: string; span: number }[] = [];
   for (const col of columns) {
     const last = groups[groups.length - 1];
-    if (mode === '48hr') {
-      if (!last || last.key !== col.headerGroupKey) {
-        groups.push({ key: col.headerGroupKey, label: col.dayLabel, span: 1 });
-      } else {
-        last.span += 1;
-      }
-    } else if (!last || last.key !== col.headerGroupKey) {
-      groups.push({ key: col.headerGroupKey, label: col.dayLabel, span: 3 });
+    if (!last || last.key !== col.headerGroupKey) {
+      groups.push({ key: col.headerGroupKey, label: col.dayLabel, span: 1 });
+    } else {
+      last.span += 1;
     }
   }
   return groups;
 }
 
+function boundaryClass(col: ForecastMatrixColumn): string {
+  return col.granularityBoundary ? 'fx-matrix-granularity-boundary' : '';
+}
+
 export function ForecastMatrix({
   baseline,
   sky,
-  mode,
 }: {
   baseline: BaselineForecast;
   sky?: PlaceSkyData | null;
-  mode: MatrixMode;
 }) {
   const hourly = baseline.hourlyForecast ?? [];
   const extras = baseline.gridExtras;
   const [nowMs] = useState(() => Date.now());
-  const columns = useMemo(() => {
-    return mode === '6day' ? build6DayColumns(hourly, nowMs, 6) : build48hrColumns(hourly, nowMs);
-  }, [hourly, mode, nowMs]);
+  const columns = useMemo(() => buildUnifiedTimelineColumns(hourly, nowMs, 6), [hourly, nowMs]);
   const cells = useMemo(
-    () => buildMatrixCells(mode, columns, hourly, extras ?? null),
-    [columns, extras, hourly, mode],
+    () => buildMatrixCells(columns, hourly, extras ?? null),
+    [columns, extras, hourly],
   );
   const showCeiling = matrixCeilingRowVisible(extras ?? null, cells);
-  const groups = headerGroups(columns, mode);
+  const groups = headerGroups(columns);
 
   if (columns.length === 0) {
     return <p className="text-sm text-ink-2">Hourly forecast not available.</p>;
@@ -188,16 +187,14 @@ export function ForecastMatrix({
   );
 
   const visibleRows = bodyRows.filter((row) => (row.visible ? row.visible(cells) : true));
-  const showSunRow =
-    mode === '6day' &&
-    groups.some((g) => {
-      const sun = sunEventsForDay(sky, g.key);
-      return Boolean(sun.sunrise || sun.sunset);
-    });
+  const showSunRow = groups.some((g) => {
+    const sun = sunEventsForDay(sky, g.key);
+    return Boolean(sun.sunrise || sun.sunset);
+  });
 
   return (
     <div className="fx-matrix-scroll -mx-1 px-1">
-      <table className="fx-matrix-table" aria-label="Forecast matrix">
+      <table className="fx-matrix-table" aria-label="Six-day forecast timeline">
         <thead>
           <tr>
             <th className="fx-matrix-sticky-label bg-surface" aria-hidden />
@@ -207,25 +204,21 @@ export function ForecastMatrix({
               </th>
             ))}
           </tr>
-          {mode === '6day' ? (
-            <tr>
-              <th className="fx-matrix-sticky-label bg-surface" aria-hidden />
-              {columns.map((col) => (
-                <th key={col.key} className="fx-matrix-head-slot">
-                  {col.part ? partLabel(col.part) : ''}
-                </th>
-              ))}
-            </tr>
-          ) : (
-            <tr>
-              <th className="fx-matrix-sticky-label bg-surface" aria-hidden />
-              {columns.map((col) => (
-                <th key={col.key} className="fx-matrix-head-slot">
-                  {col.timeLabel}
-                </th>
-              ))}
-            </tr>
-          )}
+          <tr>
+            <th className="fx-matrix-sticky-label bg-surface" aria-hidden />
+            {columns.map((col) => (
+              <th
+                key={col.key}
+                className={`fx-matrix-head-slot ${boundaryClass(col)}`}
+                title={col.granularityBoundary ? '3-hour columns · then AM / PM / Night' : undefined}
+              >
+                {col.granularityBoundary ? (
+                  <span className="fx-matrix-granularity-cue">AM/PM</span>
+                ) : null}
+                {slotLabel(col)}
+              </th>
+            ))}
+          </tr>
         </thead>
         <tbody>
           {visibleRows.map((bodyRow, rowIndex) => (
@@ -234,7 +227,7 @@ export function ForecastMatrix({
                 {bodyRow.label}
               </th>
               {cells.map((cell, index) => (
-                <td key={columns[index].key} className="fx-matrix-cell">
+                <td key={columns[index].key} className={`fx-matrix-cell ${boundaryClass(columns[index])}`}>
                   {bodyRow.render(cell, index)}
                 </td>
               ))}
