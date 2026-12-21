@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (all 228 webcams pinned; unified webcams on mountain + fishing place pages).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (conditions alerts strip placement + count parity).
+
+## Done (2026-12-21, conditions alerts strip)
+- **Alerts strip:** below the Conditions tab bar (not in the header gap); hidden on `?tab=alerts`; high-contrast styling. Strip count shares the same cached NWS merge as `/?tab=alerts` (no separate summaries cache).
 
 ## Done (2026-12-21, webcams unified)
 - **All 228 catalog webcams map-pinned** via verified coordinates in `webcam-unpinned-pins.json` (merged into `webcams.json`). Dynamic matching radius **25 km**; metro CAMNET / NorthernChateau stay `catalogOnly`. **Webcams** section on mountain `/places/[slug]`, freshwater `/fishing/[site]`, and saltwater spot/station pages (`readPointWebcams`). Vercel `prebuild` still runs `catalog:sync-webcams` — no manual prod sync after merge.

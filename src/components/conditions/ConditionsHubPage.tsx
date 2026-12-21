@@ -73,11 +73,6 @@ export async function ConditionsHubPage({
 
   return (
     <PageWrapper>
-      <div className="mx-auto max-w-5xl space-y-3 px-4 pt-3">
-        <Suspense fallback={null}>
-          <ConditionsAlertsStrip />
-        </Suspense>
-      </div>
       <HubPage
         title={tab === 'stations' ? 'Conditions' : conditionsHubTitle(tab)}
         subtitle={subtitle}
@@ -92,6 +87,13 @@ export async function ConditionsHubPage({
         <div className="hidden md:block mb-4">
           <ConditionsHubSwitcher value={tab} />
         </div>
+        {tab !== 'alerts' ? (
+          <div className="mb-4">
+            <Suspense fallback={null}>
+              <ConditionsAlertsStrip />
+            </Suspense>
+          </div>
+        ) : null}
         {tab === 'stations' ? (
           <Suspense fallback={<DirectoryAsyncFallback label="Stations" />}>
             <StationsTabPanel kind={params.kind} display={params.display} />
