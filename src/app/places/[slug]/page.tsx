@@ -1,7 +1,9 @@
 import { notFound, redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { HubPage } from '@/components/hub/Page';
+import { HomePlaceSelector } from '@/components/home/HomePlaceSelector';
 import { MountainPlacePageContent } from '@/components/mountain-weather/MountainPlacePageContent';
+import { buildPlaceHeroSelectorRows } from '@/lib/places/place-hero-selector-rows';
 import { mountainPlaceTabOf } from '@/lib/mountain-weather/mountain-place-tabs';
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
 import {
@@ -39,10 +41,21 @@ export default async function MountainPlacePage({
   const path = placeHref(canonicalId);
   const tabHref = (id: typeof tab) => (id === 'forecast' ? path : `${path}?tab=${id}`);
   const eyebrow = `Mountains · ${sectionTitle} · ${stateCode.toUpperCase()}${place.elevationFt != null ? ` · ${place.elevationFt.toLocaleString('en-US')} ft` : ''}`;
-
   return (
     <PageWrapper leaf={place.name}>
-      <HubPage title={place.name} eyebrow={eyebrow} width="3xl">
+      <HubPage
+        title={place.name}
+        width="3xl"
+        titleBlock={
+          <HomePlaceSelector
+            variant="hero"
+            current={{ slug: canonicalId, name: place.name, badge: eyebrow }}
+            places={buildPlaceHeroSelectorRows()}
+            placeLinkMode="place"
+            activeTab={tab}
+          />
+        }
+      >
         <MountainPlacePageContent catalog={catalog} tab={tab} path={path} tabHref={tabHref} />
       </HubPage>
     </PageWrapper>

@@ -24,7 +24,15 @@ const DOT: Record<RowState, string> = { ...RECEIPT_DOT, empty: RECEIPT_DOT.off }
  * Every source this place page reads, once, grouped by the tab that shows it, with a dot
  * for whether it is working right now; then the useful pages the site only links to.
  */
-export function PageSourcesSection({ sources, tabHref }: { sources: PageSources; tabHref: (tab: PageSourceTab) => string }) {
+export function PageSourcesSection({
+  sources,
+  tabHref,
+  compact = false,
+}: {
+  sources: PageSources;
+  tabHref: (tab: PageSourceTab) => string;
+  compact?: boolean;
+}) {
   const counts = new Map<RowState, number>();
   for (const row of sources.rows) {
     const state = rowState(row);
@@ -36,8 +44,8 @@ export function PageSourcesSection({ sources, tabHref }: { sources: PageSources;
     .join(' · ');
   const tabs = (Object.keys(TAB_LABEL) as PageSourceTab[]).filter((tab) => sources.rows.some((row) => row.tab === tab));
 
-  return (
-    <CollapsibleSection title="Sources for this page" subtitle={summary || 'Every source this page reads'}>
+  const body = (
+    <>
       <div className="space-y-4">
         {tabs.map((tab) => (
           <section key={tab}>
@@ -102,6 +110,14 @@ export function PageSourcesSection({ sources, tabHref }: { sources: PageSources;
           </section>
         ) : null}
       </div>
+    </>
+  );
+
+  if (compact) return body;
+
+  return (
+    <CollapsibleSection title="Sources for this page" subtitle={summary || 'Every source this page reads'}>
+      {body}
     </CollapsibleSection>
   );
 }

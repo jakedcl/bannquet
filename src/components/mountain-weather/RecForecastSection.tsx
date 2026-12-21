@@ -174,6 +174,120 @@ function RecBlock({ result, inGroup = false }: { result: SourceResult<RecPlaceSl
   );
 }
 
+function RecWrittenBody({ result }: { result: SourceResult<RecPlaceSlice> }) {
+  const def = result.data ? recSourceDef(result.data.office) : null;
+  if (!result.data) return null;
+  const data = result.data;
+  const section = data.section;
+
+  return (
+    <>
+      {data.notInLatestIssuance ? (
+        <p className="mb-2 text-xs text-ink-2">
+          Not in latest bulletin ({formatEt(data.latestIssuanceTime)} ET). Showing{' '}
+          {formatEt(result.issuedAt)} ET instead.
+        </p>
+      ) : null}
+      <div className="space-y-2 text-meta leading-snug">
+        {section.periods.length > 0 ? (
+          <ul className="space-y-1.5">
+            {section.periods.map((period) => (
+              <li key={period.name}>
+                <p className="font-bold text-ink">{period.name}</p>
+                <p className="text-ink">{period.text.replace(/\s*\n\s*/g, ' ')}</p>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {section.bands.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="min-w-full border border-hairline text-xs">
+              <thead className="bg-surface">
+                <tr className="text-left uppercase tracking-wide">
+                  <th className="px-2 py-1">Period</th>
+                  <th className="px-2 py-1">Fields</th>
+                </tr>
+              </thead>
+              <tbody>
+                {section.bands.map((band) => (
+                  <tr key={band.label} className="border-t border-hairline">
+                    <td className="whitespace-nowrap px-2 py-1 font-bold">{band.label}</td>
+                    <td className="px-2 py-1">
+                      <ul>
+                        {Object.entries(band.fields).map(([key, value]) => (
+                          <li key={key}>
+                            <span className="font-bold">{key}:</span> {value ?? '—'}
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+        <SourceReceipt
+          org={def?.org ?? `National Weather Service ${data.office}`}
+          product="Recreation Forecast (REC)"
+          at={result.issuedAt}
+          status={result.status}
+          expectedEveryHours={def?.expectedEveryHours}
+          href={result.sourceUrl}
+        />
+      </div>
+    </>
+  );
+}
+
+/** Flat REC narrative for the unified Forecast dashboard (no collapsible chrome). */
+export function RecWrittenForecastFlat({ results }: { results: SourceResult<RecPlaceSlice>[] | null | undefined }) {
+  if (!results?.length) return null;
+  const ok = results.filter(
+    (r) => r.status !== 'error' && r.data && (r.data.section.periods.length > 0 || r.data.section.bands.length > 0),
+  );
+  if (ok.length === 0) return null;
+
+  const anchor = ok[0];
+  const def = anchor.data ? recSourceDef(anchor.data.office) : null;
+
+  return (
+    <div className="space-y-2 px-2.5 py-2 sm:px-3 sm:py-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+        <h3 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">{PANEL_TITLE}</h3>
+        {def ? (
+          <p className="text-caption text-ink-2">
+            {def.org}
+            {anchor.issuedAt ? ` · ${formatEt(anchor.issuedAt)} ET` : ''}
+          </p>
+        ) : null}
+      </div>
+      {ok.length === 1 ? (
+        <RecWrittenBody result={ok[0]} />
+      ) : (
+        <div className="space-y-6">
+          {ok.map((result, idx) => {
+            const title =
+              result.data?.matchedSectionTitle ??
+              result.data?.section.theTitle ??
+              result.data?.section.ellipsisTitle ??
+              result.data?.section.zoneHeader ??
+              result.data?.sectionMatch;
+            return (
+              <div key={`${result.data?.sectionMatch ?? 'band'}-${idx}`}>
+                <h4 className="text-sm font-bold">{recArea(title)}</h4>
+                <div className="mt-2">
+                  <RecWrittenBody result={result} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function RecForecastSection({ results }: { results: SourceResult<RecPlaceSlice>[] | null }) {
   if (!results || results.length === 0) return null;
   if (results.length === 1) return <RecBlock result={results[0]} />;

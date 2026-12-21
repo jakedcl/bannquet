@@ -295,6 +295,17 @@
     }
   }
 
+  .switcher--compact {
+    gap: 0.0625rem;
+    padding: 0.125rem;
+  }
+
+  .switcher--compact .switcher-item {
+    min-height: 1.75rem;
+    padding: 0 0.375rem;
+    letter-spacing: 0.01em;
+  }
+
   .switcher-item[aria-current="page"],
   .switcher-item[aria-selected="true"],
   .switcher-item[aria-pressed="true"] {
@@ -796,5 +807,104 @@
 
   .icon-badge-cream > svg {
     filter: none;
+  }
+
+  /* Forecast matrix (place Forecast tab) */
+  .fx-matrix-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .fx-matrix-table {
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-caption);
+  }
+
+  .fx-matrix-sticky-label {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    min-width: 4.65rem;
+    max-width: 4.65rem;
+    background-color: var(--color-surface);
+    border-right: 1px solid var(--color-hairline);
+    font-weight: 700;
+    font-size: var(--text-tag);
+    color: var(--color-ink-2);
+    vertical-align: middle;
+    padding: 0.2rem 0.35rem;
+    line-height: 1.2;
+  }
+
+  .fx-matrix-table tbody tr.fx-matrix-row-stripe .fx-matrix-sticky-label,
+  .fx-matrix-table tbody tr.fx-matrix-row-stripe .fx-matrix-cell {
+    background-color: var(--color-fx-matrix-stripe);
+  }
+
+  .fx-matrix-head-day {
+    text-align: center;
+    font-weight: 700;
+    font-size: var(--text-tag);
+    border-bottom: 1px solid var(--color-hairline);
+    padding: 0.15rem 0.2rem;
+    white-space: nowrap;
+  }
+
+  .fx-matrix-head-slot {
+    text-align: center;
+    font-size: var(--text-tag);
+    font-weight: 700;
+    color: var(--color-ink-3);
+    border-bottom: 1px solid var(--color-hairline);
+    padding: 0.12rem 0.25rem;
+    min-width: 2.85rem;
+  }
+
+  .fx-matrix-cell {
+    text-align: center;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-hairline);
+    padding: 0.2rem 0.15rem;
+    min-width: 2.85rem;
+    line-height: 1.2;
+  }
+
+  .fx-wind-calm { background-color: var(--color-fx-wind-calm); color: var(--color-brand); }
+  .fx-wind-moderate { background-color: var(--color-fx-wind-moderate); color: var(--color-brown); }
+  .fx-wind-strong { background-color: var(--color-fx-wind-strong); color: var(--color-warn); }
+  .fx-wind-severe { background-color: var(--color-fx-wind-severe); color: var(--color-danger); }
+
+  .fx-temp-polar { background-color: var(--color-fx-temp-polar); }
+  .fx-temp-freeze { background-color: var(--color-fx-temp-freeze); }
+  .fx-temp-cool { background-color: var(--color-fx-temp-cool); }
+  .fx-temp-mild { background-color: var(--color-fx-temp-mild); }
+
+  .fx-chill-extreme { background-color: var(--color-fx-chill-extreme); }
+  .fx-chill-cold { background-color: var(--color-fx-chill-cold); }
+  .fx-chill-cool { background-color: var(--color-fx-chill-cool); }
+  .fx-chill-mild { background-color: var(--color-fx-chill-mild); }
+
+  .fx-matrix-wind-badge {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: var(--text-tag);
+    line-height: 1.05;
+  }
+
+  .fx-matrix-precip-hit {
+    font-weight: 700;
+    color: var(--color-brand-light);
+  }
+
+  .fx-matrix-snow-hit {
+    font-weight: 700;
   }
 }

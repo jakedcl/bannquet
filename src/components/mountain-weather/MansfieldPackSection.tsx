@@ -140,6 +140,67 @@ function PackBlock<T>({
   );
 }
 
+/** Elevation profile table only — for compact forecast-dashboard drawers. */
+export function MansfieldElevationProfileContent({ pack }: { pack: MansfieldPackData | null }) {
+  if (!pack) return null;
+  const result = pack.profile;
+  if (result.status === 'error' || !result.data) return null;
+  const def = mansfieldPackSourceDefs().find((s) => s.key === 'profile')?.def;
+  if (!def) return null;
+
+  return (
+    <div className="space-y-2 text-sm">
+      <div className="overflow-x-auto">
+        <table className="min-w-full border border-hairline text-xs">
+          <thead className="bg-surface">
+            <tr className="text-left">
+              <th className="px-2 py-1">Site</th>
+              <th className="px-2 py-1">Elev (ft)</th>
+              <th className="px-2 py-1">Temp</th>
+              <th className="px-2 py-1">Wind dir</th>
+              <th className="px-2 py-1">Wind</th>
+              <th className="px-2 py-1">Gust</th>
+            </tr>
+          </thead>
+          <tbody>
+            {result.data.stations.map((row) => (
+              <tr key={row.id} className="border-t border-hairline">
+                <td className="px-2 py-1 font-bold">{row.id}</td>
+                <td className="px-2 py-1">{row.elevationFt ?? '—'}</td>
+                <td className="px-2 py-1">{row.temperature ?? '—'}</td>
+                <td className="px-2 py-1">{row.windDir ?? '—'}</td>
+                <td className="px-2 py-1">{row.wind ?? '—'}</td>
+                <td className="px-2 py-1">{row.gust ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="text-xs">
+        <li>
+          <span className="font-bold">Lapse:</span> {result.data.lapse ?? '—'}
+        </li>
+        <li>
+          <span className="font-bold">Shear:</span> {result.data.shear ?? '—'}
+        </li>
+        <li>
+          <span className="font-bold">Froude:</span> {result.data.froude ?? '—'}
+        </li>
+        <li>
+          <span className="font-bold">LCL (ft):</span> {result.data.lclFt ?? '—'}
+        </li>
+      </ul>
+      <Footer
+        def={def}
+        product="Mount Mansfield elevation profile"
+        issuedAt={result.issuedAt}
+        status={result.status}
+        sourceUrl={result.sourceUrl}
+      />
+    </div>
+  );
+}
+
 /** Mount Mansfield forecast-only products: elevation profile (Forecast tab) and snow depth climatology (Snow tab). Live stake and summit readings are stations MANSFIELD-HYD and MMNV1. */
 export function MansfieldPackSection({ pack, part }: { pack: MansfieldPackData | null; part?: 'forecast' | 'snow' }) {
   if (!pack) return null;
