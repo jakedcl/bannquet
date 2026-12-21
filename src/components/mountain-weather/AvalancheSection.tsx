@@ -4,6 +4,12 @@ import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { AvgForecastSection } from '@/components/mountain-weather/AvgForecastSection';
 import type { AvalancheDangerBand, AvalancheProblem, AvalancheProductBundle } from '@/lib/mountain-weather/avalanche-types';
 import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
+import {
+  avalancheBulletinIsLive,
+  avalancheCenterHeadline,
+  isGeneralAvalancheInformation,
+} from '@/lib/mountain-weather/avalanche-display';
+import { sanitizeAvalancheHtml } from '@/lib/mountain-weather/avalanche-html';
 import { AVALANCHE_MAP_LAYER_MWAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-mwac';
 import { AVALANCHE_MAP_LAYER_NYSAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-nysac';
 import { avalancheProductSourceDef } from '@/lib/mountain-weather/readers/avalanche-product';
@@ -32,15 +38,6 @@ function showAvalancheBindNote(reason: string): boolean {
   if (/point-in-polygon/i.test(reason)) return false;
   if (/geometry cached/i.test(reason)) return false;
   return true;
-}
-
-function statusHeadline(status: SourceResult<AvalancheProductBundle>['status'], data: AvalancheProductBundle | null): string {
-  if (status === 'seasonal-off') return 'Not issued / off-season';
-  if (status === 'error') return 'Unavailable';
-  if (status === 'stale') return 'Expired forecast';
-  if (!data) return 'No data';
-  if (data.offSeason) return 'Not issued / off-season';
-  return 'Active forecast';
 }
 
 function DangerBandTable({ bands }: { bands: AvalancheDangerBand[] }) {
@@ -110,48 +107,97 @@ function RecordFields({ record, label }: { record: Record<string, unknown> | nul
   );
 }
 
-function CenterBlock({ result }: { result: SourceResult<AvalancheProductBundle> }) {
+function AvalancheHtmlBlock({ title, html }: { title: string; html: string }) {
+  const safe = sanitizeAvalancheHtml(html);
+  return (
+    <div className="space-y-1 text-sm">
+      <p className="text-xs font-bold uppercase text-ink">{title}</p>
+      <div
+        className="avalanche-prose space-y-2 text-sm [&_a]:font-bold [&_a]:underline [&_li]:ml-4 [&_ol]:list-decimal [&_ul]:list-disc"
+        dangerouslySetInnerHTML={{ __html: safe }}
+      />
+    </div>
+  );
+}
+
+function IssuedExpiresLine({ data }: { data: AvalancheProductBundle }) {
+  return (
+    <p className="text-xs text-ink-2">
+      Issued {formatEt(data.publishedTime)} ET
+      {data.expiresTime ? ` · Expires ${formatEt(data.expiresTime)} ET` : ''}
+      {data.author ? ` · ${data.author}` : ''}
+    </p>
+  );
+}
+
+function CenterBlock({
+  result,
+  defaultOpen,
+  regionLabel,
+}: {
+  result: SourceResult<AvalancheProductBundle>;
+  defaultOpen?: boolean;
+  regionLabel?: string | null;
+}) {
   const data = result.data;
   const centerId = data?.centerId ?? 'MWAC';
   const layerDef = CENTER_DEF[centerId] ?? CENTER_DEF.MWAC;
   const productDef = data ? avalancheProductSourceDef(data.mapLayer) : layerDef;
-  const headline = statusHeadline(result.status, data);
+  const headline = avalancheCenterHeadline(result.status, data);
+  const general = data ? isGeneralAvalancheInformation(data) : false;
+  const live = data ? avalancheBulletinIsLive(result.status, data) : false;
+  const showOffSeason =
+    data &&
+    !general &&
+    !live &&
+    (result.status === 'seasonal-off' || data.offSeason);
+
+  const title = regionLabel
+    ? regionLabel
+    : `Avalanche forecast${data?.zoneName ? `: ${data.zoneName}` : ''}`;
 
   return (
     <CollapsibleSection
-      title={`Avalanche forecast${data?.zoneName ? `: ${data.zoneName}` : ''}`}
+      title={title}
       subtitle={`${productDef.org} (${centerId}) · ${headline}`}
-      defaultOpen={result.status === 'ok'}
+      defaultOpen={defaultOpen ?? live}
     >
       {result.status === 'error' && !data ? (
         <SourceErrorNote label="Avalanche forecast" href={result.sourceUrl ?? 'https://www.avalanche.org/'} />
       ) : data ? (
         <div className="space-y-3 text-sm">
-          {(result.status === 'seasonal-off' || data.offSeason) && (
+          {general ? (
+            <p className="border border-hairline bg-surface p-2 text-xs font-bold">
+              General avalanche information (no danger rating). That does not mean low danger.
+            </p>
+          ) : null}
+          {showOffSeason ? (
             <p className="border border-hairline bg-surface p-2 text-xs font-bold">
               No forecast is issued right now (off-season). That does not mean low danger.
-              {data.mapLayer.startDate && data.mapLayer.endDate
-                ? ` Issued ${formatEt(data.mapLayer.startDate)} ET, expires ${formatEt(data.mapLayer.endDate)} ET.`
-                : data.lastKnownIssued
-                  ? ` Last known issued ${formatEt(data.lastKnownIssued)} ET.`
-                  : ''}
               {data.travelAdvice ? ` ${data.travelAdvice}` : ''}
             </p>
-          )}
+          ) : null}
           {result.status === 'stale' ? (
             <p className="text-xs font-bold text-ink">Forecast expired — showing last issued product only.</p>
           ) : null}
           {data.bottomLine ? (
-            <p>
-              <span className="font-bold">Bottom line:</span> {data.bottomLine}
-            </p>
+            /<[a-z][\s\S]*>/i.test(data.bottomLine) ? (
+              <AvalancheHtmlBlock title="The bottom line" html={data.bottomLine} />
+            ) : (
+              <p>
+                <span className="font-bold">The bottom line:</span> {data.bottomLine}
+              </p>
+            )
           ) : null}
-          {data.discussion ? (
-            <p>
-              <span className="font-bold">Discussion:</span> {data.discussion}
-            </p>
+          {data.hazardDiscussion ? (
+            <CollapsibleSection title="Forecast discussion" subtitle="Forecaster discussion" defaultOpen={false}>
+              <div
+                className="avalanche-prose space-y-2 text-sm [&_a]:font-bold [&_a]:underline [&_li]:ml-4 [&_ol]:list-decimal [&_ul]:list-disc"
+                dangerouslySetInnerHTML={{ __html: sanitizeAvalancheHtml(data.hazardDiscussion) }}
+              />
+            </CollapsibleSection>
           ) : null}
-          {!data.offSeason && result.status === 'ok' ? (
+          {live && !general ? (
             <>
               <DangerBandTable bands={data.dangerBands} />
               <ProblemList problems={data.problems} />
@@ -166,11 +212,9 @@ function CenterBlock({ result }: { result: SourceResult<AvalancheProductBundle> 
                   ))}
                 </ul>
               ) : null}
-              <p className="text-xs text-ink-2">
-                Issued {formatEt(data.publishedTime)} ET · Expires {formatEt(data.expiresTime)} ET
-              </p>
             </>
           ) : null}
+          {(live || general) && data.publishedTime ? <IssuedExpiresLine data={data} /> : null}
           {data.link ? (
             <p className="text-xs">
               <a href={data.link.trim()} className="font-bold underline" target="_blank" rel="noopener noreferrer">
@@ -182,26 +226,63 @@ function CenterBlock({ result }: { result: SourceResult<AvalancheProductBundle> 
       ) : null}
       <SourceReceipt
         org={layerDef.org}
-        product="Avalanche forecast (map layer and product)"
-        at={result.issuedAt}
+        product={
+          general
+            ? 'General avalanche information (NAC product)'
+            : 'Avalanche forecast (map layer and product)'
+        }
+        at={data?.publishedTime ?? result.issuedAt}
+        verb="issued"
         status={result.status}
         href={result.sourceUrl}
+        extra={
+          data?.expiresTime ? (
+            <span className="text-ink-2">
+              expires {formatEt(data.expiresTime)} ET
+            </span>
+          ) : null
+        }
       />
     </CollapsibleSection>
   );
 }
 
-export function AvalancheSection({ data, showAvg = true }: { data: PlaceAvalancheData | null; showAvg?: boolean }) {
+export function AvalancheSection({
+  data,
+  showAvg = true,
+  showHeading = true,
+  hubOverview = false,
+}: {
+  data: PlaceAvalancheData | null;
+  showAvg?: boolean;
+  showHeading?: boolean;
+  /** Snow tab: MWAC / NYSAC region cards open by default with regional titles. */
+  hubOverview?: boolean;
+}) {
   if (!data) return null;
+
+  const regionTitle = (centerId: string, zoneName: string | null | undefined) => {
+    if (!hubOverview) return null;
+    if (centerId === 'MWAC') return 'MWAC · Presidential Range';
+    if (centerId === 'NYSAC') return 'NYSAC · Adirondack Park';
+    return zoneName ? `${centerId} · ${zoneName}` : centerId;
+  };
 
   return (
     <>
-      <h2 className="text-lg font-bold uppercase tracking-wide text-ink">Avalanche</h2>
+      {showHeading ? (
+        <h2 className="text-lg font-bold uppercase tracking-wide text-ink">Avalanche</h2>
+      ) : null}
       {showAvalancheBindNote(data.binding.bindReason) ? (
         <p className="text-sm text-ink-2">{data.binding.bindReason}</p>
       ) : null}
       {data.centers.map((result, idx) => (
-        <CenterBlock key={result.data?.centerId ?? idx} result={result} />
+        <CenterBlock
+          key={result.data?.centerId ?? idx}
+          result={result}
+          defaultOpen={hubOverview}
+          regionLabel={regionTitle(result.data?.centerId ?? '', result.data?.zoneName)}
+        />
       ))}
       {showAvg && data.avg ? <AvgForecastSection results={data.avg} /> : null}
     </>

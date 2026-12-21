@@ -56,7 +56,7 @@ test('Mount Washington Observatory cams avoid the dead todays-summit-conditions 
   assert.equal(findWebcamInFiles('mwo-webcam-index'), null);
   assert.equal(webcamsFromFiles().filter((w) => w.id.startsWith('mwo-')).length, 10);
   const washCams = await webcamsForPlace('mount-washington');
-  assert.equal(washCams.length, 8);
+  assert.equal(washCams.length, 9);
   assert.ok(washCams.some((w) => w.id === 'mwo-cog-waumbek-down'));
   assert.ok(washCams.some((w) => w.id === 'mwo-cog-waumbek-up'));
   assert.ok(washCams.some((w) => w.id === 'mwo-bretton-woods'));

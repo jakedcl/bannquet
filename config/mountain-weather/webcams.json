@@ -502,8 +502,12 @@
       "kind": "measured",
       "state": "NY",
       "elevationFt": null,
-      "about": "Automated site camera at NYS Mesonet station NHUD.",
-      "placeIds": [],
+      "about": "Automated site camera at the North Hudson Mesonet station, useful context for Adirondack High Peaks trips.",
+      "placeIds": [
+        "mount-marcy",
+        "algonquin-peak",
+        "mount-colden"
+      ],
       "stationIds": [
         "NHUD"
       ]
@@ -998,6 +1002,8 @@
       "placeIds": [],
       "stationIds": [],
       "onDemand": false,
+      "dynamic": false,
+      "catalogOnly": true,
       "stillUrl": "https://www.thesnowcam.com/webcam.jpg",
       "elevationFt": 2280,
       "lat": 43.6926,

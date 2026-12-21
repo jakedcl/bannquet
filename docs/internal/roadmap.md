@@ -1,6 +1,11 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (WPC WSSI official PNG maps).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Snow & avalanche revamp + WPC WSSI PNG maps).
+
+## Done (2026-12-21, Snow & avalanche revamp)
+- **NAC v2 product API:** Forecast bulletins load via `…/v2/public/product?type=forecast&center_id=…&zone_id=…` (zone id from map layer, not path `/product/<id>`). General-information / summary bulletins render bottom line and hazard discussion with correct issued vs expires in ET; rated forecasts unchanged.
+- **Snow tab (`/?tab=snow`):** MWAC + NYSAC region overview first; AVG list links to place Forecast `#avalanche-weather-guidance`; snow stations link kept; snow maps (incl. WPC WSSI PNGs) below. Removed “Snow near a place”.
+- **Place Forecast tab:** NWS AVG hour-by-hour tables on bound peaks (`#avalanche-weather-guidance`). `/weather/snow/avalanche/[slug]` kept for direct links.
 
 ## Done (2026-12-21, WPC WSSI PNG maps)
 - **Winter storm impact graphics:** Removed the static four-office link list on `/?tab=snow`. WPC live-updated `WSSI_OVERALL_*.png` maps (NERFC + BTV/ALY/GYX/CAR via office dropdown) are in the official maps panel on `/?tab=snow` and `/?tab=radar`, same as other NWS/WPC forecast graphics. No custom MapLibre components.

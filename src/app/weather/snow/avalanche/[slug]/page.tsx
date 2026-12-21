@@ -32,7 +32,11 @@ export default async function AvalancheAvgPointPage({ params }: { params: Promis
         {binding && placeHref ? (
           <Card padded={false}>
             <ListGroup bare>
-              <ListRow href={placeHref} title={catalog?.name ?? point.examplePlaceId} subtitle="Related place: its forecast and measured conditions" />
+              <ListRow
+                href={`${placeHref}?tab=forecast#avalanche-weather-guidance`}
+                title={catalog?.name ?? point.examplePlaceId}
+                subtitle="AVG hour-by-hour on the place Forecast tab"
+              />
             </ListGroup>
           </Card>
         ) : null}

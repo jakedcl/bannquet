@@ -345,9 +345,12 @@ export function SnowLinksSection({ data }: { data: PlaceSnowData }) {
 function SnowHubMaps({ data }: { data: PlaceSnowData }) {
   return (
     <>
-      <h2 className="text-lg font-bold uppercase tracking-wide text-ink">Snow</h2>
+      <SectionHeader
+        title="Snow maps"
+        subtitle="Regional forecast and modeled snow products (after avalanche overview above)"
+      />
       <p className="text-sm text-ink-2">
-        Regional snow maps and links. Place pages list measured snow, stakes and avalanche notes for that mountain.{' '}
+        Place pages list measured snow, stakes and avalanche notes for that mountain.{' '}
         <a href={WPC_SNOW_PAGE_URL} className="font-bold underline" target="_blank" rel="noopener noreferrer">
           WPC snow forecast ›
         </a>

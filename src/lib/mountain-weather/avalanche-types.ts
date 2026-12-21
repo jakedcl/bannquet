@@ -38,13 +38,19 @@ export type AvalancheProblem = {
 
 export type AvalancheProductBundle = {
   centerId: AvalancheCenterId;
+  /** Map-layer zone id (used in the product query URL). */
   productId: number;
+  /** Bulletin id from the product JSON when present. */
+  bulletinId: number | null;
   zoneName: string | null;
+  productType: string | null;
+  author: string | null;
   offSeason: boolean;
   publishedTime: string | null;
   expiresTime: string | null;
   lastKnownIssued: string | null;
   bottomLine: string | null;
+  hazardDiscussion: string | null;
   discussion: string | null;
   travelAdvice: string | null;
   dangerLabel: string | null;

@@ -37,12 +37,14 @@
       "id": "MWAC",
       "name": "Mount Washington Avalanche Center",
       "mapLayerUrl": "https://api.avalanche.org/v2/public/products/map-layer/MWAC",
+      "productQueryUrl": "https://api.avalanche.org/v2/public/product?type=forecast&center_id=MWAC&zone_id=2355",
       "org": "MWAC (USFS)"
     },
     "NYSAC": {
       "id": "NYSAC",
       "name": "NY DEC Adirondack avalanche guidance",
       "mapLayerUrl": "https://api.avalanche.org/v2/public/products/map-layer/NYSAC",
+      "productQueryUrl": "https://api.avalanche.org/v2/public/product?type=forecast&center_id=NYSAC&zone_id=3017",
       "org": "NY DEC"
     }
   },

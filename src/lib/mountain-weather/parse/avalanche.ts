@@ -16,8 +16,19 @@ const SKIP_PRODUCT_KEYS = new Set([
   'published_time',
   'expires_time',
   'bottom_line',
+  'hazard_discussion',
+  'weather_discussion',
+  'announcement',
+  'product_type',
+  'author',
+  'discussion',
+  'advisory',
   'off_season',
   'media',
+  'status',
+  'created_at',
+  'updated_at',
+  'json_data',
 ]);
 
 function asRecord(v: unknown): Record<string, unknown> | null {
@@ -115,9 +126,16 @@ export function parseAvalancheProduct(
   mapLayer: AvalancheMapLayerFeature,
 ): AvalancheProductBundle {
   const doc = JSON.parse(text) as Record<string, unknown>;
-  const offSeason = Boolean(doc.off_season) || mapLayer.offSeason;
   const dangerBands = parseDangerBands(doc.danger);
   const problems = parseProblems(doc.forecast_avalanche_problems);
+  const bottomLine = stringOrNull(doc.bottom_line);
+  const hazardDiscussion =
+    stringOrNull(doc.hazard_discussion) ??
+    stringOrNull(doc.discussion) ??
+    stringOrNull(doc.advisory);
+  const hasIssuedProse = Boolean(bottomLine || hazardDiscussion);
+  const hasRatedProduct = dangerBands.some((b) => typeof b.dangerLevel === 'number' && b.dangerLevel > 0);
+  const offSeason = !hasIssuedProse && !hasRatedProduct && (Boolean(doc.off_season) || mapLayer.offSeason);
   const extraTopLevel: { key: string; value: unknown }[] = [];
   for (const [key, value] of Object.entries(doc)) {
     if (SKIP_PRODUCT_KEYS.has(key)) continue;
@@ -132,13 +150,17 @@ export function parseAvalancheProduct(
   return {
     centerId: mapLayer.centerId,
     productId: mapLayer.productId,
+    bulletinId: numberOrNull(doc.id),
     zoneName: mapLayer.zoneName,
+    productType: stringOrNull(doc.product_type),
+    author: stringOrNull(doc.author),
     offSeason,
     publishedTime,
     expiresTime,
     lastKnownIssued,
-    bottomLine: stringOrNull(doc.bottom_line),
-    discussion: stringOrNull(doc.discussion) ?? stringOrNull(doc.advisory),
+    bottomLine,
+    hazardDiscussion,
+    discussion: hazardDiscussion,
     travelAdvice: mapLayer.travelAdvice,
     dangerLabel: dangerBands[0]?.danger ?? mapLayer.dangerLabel,
     dangerLevel: dangerBands[0]?.dangerLevel ?? mapLayer.dangerLevel,
