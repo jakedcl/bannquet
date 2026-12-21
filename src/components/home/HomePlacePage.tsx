@@ -5,7 +5,7 @@ import { HubPage } from '@/components/hub/Page';
 import { MountainPlacePageContent } from '@/components/mountain-weather/MountainPlacePageContent';
 import { ConditionsAlertsStrip } from '@/components/conditions/ConditionsAlertsStrip';
 import { HomePlaceSelector, type HomePlaceSelectorRow } from '@/components/home/HomePlaceSelector';
-import { buildUnifiedPlaceDirectoryFromFiles } from '@/lib/places-directory';
+import { buildHomePlaceSelectorRows } from '@/lib/places-directory';
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
 import { DEFAULT_HOME_PLACE_SLUG, homePlaceHref } from '@/lib/conditions/home-place-paths';
 import { readHomePlaceCookie, readHomePlaceParam } from '@/lib/conditions/home-place';
@@ -62,7 +62,7 @@ export async function HomePlacePage({
 }
 
 function selectorRowsFromDirectory(): HomePlaceSelectorRow[] {
-  return buildUnifiedPlaceDirectoryFromFiles().map((row) => {
+  return buildHomePlaceSelectorRows().map((row) => {
     const mountainSlug =
       row.kind === 'mountain' && row.href.startsWith('/places/')
         ? row.href.slice('/places/'.length)

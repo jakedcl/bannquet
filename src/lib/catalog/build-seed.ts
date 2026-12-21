@@ -18,8 +18,9 @@ import { stationKind, stationWhere } from '@/lib/mountain-weather/station-kinds'
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
 import { sitePageItems } from '@/lib/site-search';
 import { loadWaterStationsGeoJson } from '@/lib/maps/static-map-features';
+import { freshwaterPlaceDisplayName, riverGaugeGeo } from '@/lib/fishing/freshwater-place';
 import { plainWaterName } from '@/lib/fishing/readings';
-import { placeStateName } from '@/lib/places-regions';
+import { placeStateName, stateCodeForFishingRegion } from '@/lib/places-regions';
 import type { CatalogKind, CatalogWhere } from '@/lib/catalog/types';
 import type {
   CatalogSeedBundle,
@@ -287,12 +288,16 @@ export function buildCatalogSeed(): CatalogSeedBundle {
 
   for (const gauge of MOUNTAIN_GAUGES) {
     const placeId = `fw-${gauge.site}`;
+    const label = freshwaterPlaceDisplayName(gauge.site);
+    const geo = riverGaugeGeo(gauge.site);
+    const state = stateCodeForFishingRegion(gauge.region);
     touchPlace(placeId, {
-      name: `USGS ${gauge.site}`,
-      lat: null,
-      lng: null,
+      name: label,
+      lat: geo?.lat ?? null,
+      lng: geo?.lon ?? null,
       elevationFt: null,
       region: gauge.region,
+      state,
       terrain: 'water',
     });
     pushEntry({
@@ -300,19 +305,20 @@ export function buildCatalogSeed(): CatalogSeedBundle {
       placeId,
       slug: gauge.site,
       kind: 'freshwater_spot',
-      name: `USGS ${gauge.site}`,
+      name: label,
       region: gauge.region,
-      state: null,
-      lat: null,
-      lng: null,
+      state,
+      lat: geo?.lat ?? null,
+      lng: geo?.lon ?? null,
       elevationFt: null,
       tags: [],
       href: `/fishing/${gauge.site}`,
-      mapHref: null,
+      mapHref:
+        geo != null ? mapOpenHref('fishing', geo.lat, geo.lon, `freshwater_spot:${gauge.site}`) : null,
       sourceId: gauge.site,
       where: 'water',
       meta: {},
-      searchText: haystack(gauge.site, gauge.region, 'freshwater', 'usgs', 'river'),
+      searchText: haystack(label, gauge.site, gauge.region, state, 'freshwater', 'river'),
     });
   }
 
@@ -444,12 +450,18 @@ export function buildCatalogSeed(): CatalogSeedBundle {
     let name = row.name;
     if (row.kind === 'freshwater') {
       const site = row.href.replace('/fishing/', '');
+      displayName = freshwaterPlaceDisplayName(site);
+      name = displayName;
       const gauge = gaugeCoords.get(site);
       if (gauge) {
-        displayName = gauge.name;
         lat = gauge.lat;
         lng = gauge.lng;
-        name = gauge.name;
+      } else {
+        const geo = riverGaugeGeo(site);
+        if (geo) {
+          lat = geo.lat;
+          lng = geo.lon;
+        }
       }
     }
     touchPlace(row.id, {

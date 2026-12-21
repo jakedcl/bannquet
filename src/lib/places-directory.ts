@@ -1,4 +1,9 @@
 import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
+import {
+  compareFreshwaterDirectory,
+  freshwaterPlaceDisplayName,
+  riverGaugeGeo,
+} from '@/lib/fishing/freshwater-place';
 import { flagshipBySlug, placeFromCatalog, CURATED_SALTWATER_SLUGS, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place';
 import { saltwaterSpotHref } from '@/lib/fishing/saltwater-spot-href';
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
@@ -59,13 +64,14 @@ function mountainRowsFrom(mountains: Mountain[]): UnifiedPlaceRow[] {
 }
 
 function freshwaterRows(): UnifiedPlaceRow[] {
-  return MOUNTAIN_GAUGES.map((gauge) => {
+  return [...MOUNTAIN_GAUGES].sort(compareFreshwaterDirectory).map((gauge) => {
     const code = stateCodeForFishingRegion(gauge.region);
     const region = freshwaterPlaceRegion(gauge.region);
+    const geo = riverGaugeGeo(gauge.site);
     return {
       id: `fw-${gauge.site}`,
       kind: 'freshwater' as const,
-      name: `USGS ${gauge.site}`,
+      name: freshwaterPlaceDisplayName(gauge.site),
       href: `/fishing/${gauge.site}`,
       state: code,
       stateName: placeStateName(code),
@@ -73,8 +79,8 @@ function freshwaterRows(): UnifiedPlaceRow[] {
       sectionTitle: region.sectionTitle,
       elevationFt: null,
       isBase: false,
-      lat: 0,
-      lng: 0,
+      lat: geo?.lat ?? 0,
+      lng: geo?.lon ?? 0,
       tempF: null,
       wind: null,
       lists: [],
@@ -150,4 +156,9 @@ export async function buildUnifiedPlaceDirectory(): Promise<UnifiedPlaceRow[]> {
 /** Catalog import / seed only — reads config files, not Postgres blobs. */
 export function buildUnifiedPlaceDirectoryFromFiles(): UnifiedPlaceRow[] {
   return [...mountainRowsFrom(buildMountainsFromFiles()), ...freshwaterRows(), ...saltwaterRows()];
+}
+
+/** Rows for the home place selector: mountains, then ranked freshwater, then saltwater. */
+export function buildHomePlaceSelectorRows(): UnifiedPlaceRow[] {
+  return buildUnifiedPlaceDirectoryFromFiles();
 }
