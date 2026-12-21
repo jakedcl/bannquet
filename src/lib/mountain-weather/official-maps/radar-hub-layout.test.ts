@@ -4,7 +4,8 @@ import { MAP_PRODUCTS } from '@/lib/mountain-weather/official-maps/product-defs'
 import {
   RADAR_HUB_PRODUCT_IDS,
   RADAR_MORE_SATELLITE_IDS,
-  RADAR_PRIMARY_FORECAST_IDS,
+  RADAR_MORE_FORECAST_IDS,
+  RADAR_PRIMARY_SNOW_IDS,
   isRadarHubCatalogProduct,
   radarHubTier,
 } from '@/lib/mountain-weather/official-maps/radar-hub-layout';
@@ -27,13 +28,19 @@ test('radar hub ids do not include whole-US clutter products', () => {
 });
 
 test('radarHubTier maps known products', () => {
-  assert.equal(radarHubTier('ndfd-ne-qpf'), 'primary-forecast');
+  assert.equal(radarHubTier('ndfd-ne-qpf'), 'more-forecast');
   assert.equal(radarHubTier('nws-event-total-snow'), 'primary-snow');
   assert.equal(radarHubTier(RADAR_MORE_SATELLITE_IDS[0]!), 'more-satellite');
   assert.equal(radarHubTier('cpc-610-temp'), null);
 });
 
+test('primary snow ids stay above the fold; forecast ids live in More maps', () => {
+  assert.ok(RADAR_PRIMARY_SNOW_IDS.includes('ndfd-ne-snowamt'));
+  assert.ok(RADAR_MORE_FORECAST_IDS.includes('ndfd-ne-qpf'));
+  assert.ok(!RADAR_MORE_FORECAST_IDS.includes('nws-event-total-snow'));
+});
+
 test('isRadarHubCatalogProduct', () => {
-  assert.equal(isRadarHubCatalogProduct(RADAR_PRIMARY_FORECAST_IDS[0]!), true);
+  assert.equal(isRadarHubCatalogProduct(RADAR_MORE_FORECAST_IDS[0]!), true);
   assert.equal(isRadarHubCatalogProduct('usdm-current'), false);
 });

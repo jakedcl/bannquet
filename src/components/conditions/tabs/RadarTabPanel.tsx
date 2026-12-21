@@ -7,9 +7,9 @@ export async function RadarTabPanel() {
   return (
     <>
       <p className="mb-4 text-sm text-ink-2">
-        Live NWS radar, Northeast forecast graphics, and snowfall maps up front — extra satellite, winter, and marine
-        products are under <span className="font-bold">More maps</span>. Every place&apos;s Radar tab leads with its
-        nearest WSR-88D site ({count} forecast places).
+        Live NWS radar and snowfall / snow-depth maps up front — forecast, satellite, lightning, and other graphics are
+        under <span className="font-bold">More maps</span>. Every place&apos;s Radar tab leads with its nearest WSR-88D
+        site ({count} forecast places).
       </p>
       <MapsSection data={hub} />
     </>

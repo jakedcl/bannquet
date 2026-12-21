@@ -7,12 +7,13 @@ import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { ImageCaption, SourceReceipt } from '@/components/mountain-weather/kit';
 import { MapImageGrid } from '@/components/mountain-weather/MapImageGrid';
 import { MapRemoteImage } from '@/components/mountain-weather/MapRemoteImage';
-import type { MapsSectionProps } from '@/lib/mountain-weather/map-types';
+import type { MapImageAsset, MapsSectionProps } from '@/lib/mountain-weather/map-types';
+import type { OfficialMapCard } from '@/lib/mountain-weather/official-maps/types';
 import {
+  radarMoreForecastCards,
   radarMoreSatelliteCards,
   radarMoreSurfaceCards,
   radarMoreWinterCards,
-  radarPrimaryForecastCards,
   radarPrimarySnowCards,
 } from '@/lib/mountain-weather/official-maps/radar-hub-layout';
 import { NWS_RIDGE_NE_MOSAIC_DEF } from '@/lib/mountain-weather/readers/nws-ridge-radar';
@@ -21,14 +22,37 @@ import { NOHRSC_NE_INDEX_DEF } from '@/lib/mountain-weather/readers/nohrsc-north
 import { radarSiteLabel, nwsRidgeLoopUrl } from '@/lib/mountain-weather/radar-sites';
 import { SPC_CONVECTIVE_OUTLOOK_DEF } from '@/lib/mountain-weather/readers/spc-convective-outlook';
 
-function MapCardGrid({ cards }: { cards: ReturnType<typeof radarPrimaryForecastCards> }) {
+function MapCardGrid({
+  cards,
+  compactHonestPrint,
+}: {
+  cards: OfficialMapCard[];
+  compactHonestPrint?: boolean;
+}) {
   if (!cards.length) return null;
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {cards.map((card) => (
-        <OfficialMapDropdownCard key={card.product.id} card={card} />
+        <OfficialMapDropdownCard key={card.product.id} card={card} compactHonestPrint={compactHonestPrint} />
       ))}
     </div>
+  );
+}
+
+function SnowDepthMapTile({ depth }: { depth: MapImageAsset }) {
+  return (
+    <figure className="flex h-full flex-col space-y-2 rounded-sm border border-hairline bg-white/60 p-3">
+      <figcaption className="text-sm font-bold leading-snug">Modeled snow depth · Northeast</figcaption>
+      <a href={NOHRSC_NE_INDEX_DEF.url} className="block min-h-12 flex-1" target="_blank" rel="noopener noreferrer">
+        <MapRemoteImage src={depth.url} alt={depth.label} expectedOk />
+      </a>
+      <ImageCaption label={depth.validTimeLabel} href={NOHRSC_NE_INDEX_DEF.url} prefix="Model run" />
+      <p className="text-xs">
+        <a href={NOHRSC_NE_INDEX_DEF.url} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+          NOHRSC source ›
+        </a>
+      </p>
+    </figure>
   );
 }
 
@@ -50,8 +74,8 @@ export function MapsSection({ data, place }: MapsSectionProps) {
     (img): img is NonNullable<typeof data.radarMosaic> => Boolean(img),
   );
 
-  const forecastCards = radarPrimaryForecastCards(data.officialMaps);
   const snowCards = radarPrimarySnowCards(data.officialMaps);
+  const forecastCards = radarMoreForecastCards(data.officialMaps);
   const moreSatellite = radarMoreSatelliteCards(data.officialMaps);
   const moreWinter = radarMoreWinterCards(data.officialMaps);
   const moreSurface = radarMoreSurfaceCards(data.officialMaps);
@@ -65,13 +89,23 @@ export function MapsSection({ data, place }: MapsSectionProps) {
     (img): img is NonNullable<typeof goesLoop> => Boolean(img),
   );
 
+  const snowTileCount = snowCards.length + (nohrscDepth ? 1 : 0);
+  const snowGridCols =
+    snowTileCount === 3
+      ? 'sm:grid-cols-3'
+      : snowTileCount >= 5
+        ? 'sm:grid-cols-2 lg:grid-cols-3'
+        : 'sm:grid-cols-2';
+
   const moreHasContent =
+    forecastCards.length > 0 ||
     satelliteMoreImages.length > 0 ||
     Boolean(glm) ||
     moreSatellite.length > 0 ||
     moreWinter.length > 0 ||
     moreSurface.length > 0 ||
-    Boolean(spcDay1);
+    Boolean(spcDay1) ||
+    data.outlooks.length > 0;
 
   return (
     <div className="space-y-6">
@@ -100,31 +134,33 @@ export function MapsSection({ data, place }: MapsSectionProps) {
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Forecast maps</h3>
-        <p className="text-xs text-ink-2">Northeast NDFD zooms and local Eastern Region rain and melted snow graphics.</p>
-        <MapCardGrid cards={forecastCards} />
-        {!forecastCards.length ? <p className="text-sm text-ink-2">Forecast map graphics did not load.</p> : null}
-      </section>
-
-      <section className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">Snowfall accumulation</h3>
-        <p className="text-xs text-ink-2">Storm totals, office snowfall forecasts, and modeled Northeast snow depth.</p>
-        <MapCardGrid cards={snowCards} />
-        {nohrscDepth ? (
-          <figure className="space-y-1">
-            <figcaption className="text-xs font-bold">{nohrscDepth.label}</figcaption>
-            <MapRemoteImage src={nohrscDepth.url} alt={nohrscDepth.label} expectedOk />
-            <ImageCaption label={nohrscDepth.validTimeLabel} href={NOHRSC_NE_INDEX_DEF.url} prefix="Model run" />
-            <SourceReceipt org={NOHRSC_NE_INDEX_DEF.org} product="Northeast snow depth" href={NOHRSC_NE_INDEX_DEF.url} />
-          </figure>
+        <h3 className="text-sm font-bold uppercase tracking-wide">Snowfall &amp; snow depth</h3>
+        {snowCards.length || nohrscDepth ? (
+          <div className={`grid gap-3 ${snowGridCols}`}>
+            {snowCards.map((card) => (
+              <OfficialMapDropdownCard key={card.product.id} card={card} compactHonestPrint />
+            ))}
+            {nohrscDepth ? <SnowDepthMapTile depth={nohrscDepth} /> : null}
+          </div>
         ) : (
-          <SourceErrorNote label="NOHRSC Northeast snow depth" href={NOHRSC_NE_INDEX_DEF.url} />
+          <p className="text-sm text-ink-2">Snowfall map graphics did not load.</p>
         )}
+        {!nohrscDepth ? <SourceErrorNote label="NOHRSC Northeast snow depth" href={NOHRSC_NE_INDEX_DEF.url} /> : null}
       </section>
 
       {moreHasContent ? (
-        <CollapsibleSection title="More maps" subtitle="Satellite · winter · surface and severe" defaultOpen={false}>
+        <CollapsibleSection
+          title="More maps"
+          subtitle="Forecast · satellite · lightning · winter · surface"
+          defaultOpen={false}
+        >
           <div className="space-y-5">
+            {forecastCards.length ? (
+              <MoreMapsGroup title="Forecast maps">
+                <MapCardGrid cards={forecastCards} />
+              </MoreMapsGroup>
+            ) : null}
+
             {satelliteMoreImages.length || moreSatellite.length ? (
               <MoreMapsGroup title="Satellite">
                 {satelliteMoreImages.length ? (
@@ -139,22 +175,30 @@ export function MapsSection({ data, place }: MapsSectionProps) {
               </MoreMapsGroup>
             ) : null}
 
+            {glm ? (
+              <MoreMapsGroup title="Lightning">
+                <figure className="space-y-1">
+                  <figcaption className="text-xs font-bold">{glm.label}</figcaption>
+                  <MapRemoteImage src={glm.url} alt={glm.label} expectedOk />
+                  <ImageCaption label={glm.validTimeLabel} href={glm.url} prefix="Valid" />
+                </figure>
+              </MoreMapsGroup>
+            ) : null}
+
             {moreWinter.length ? (
               <MoreMapsGroup title="Winter and ice">
                 <MapCardGrid cards={moreWinter} />
               </MoreMapsGroup>
             ) : null}
 
-            {glm || moreSurface.length || spcDay1 || data.outlooks.length ? (
-              <MoreMapsGroup title="Severe, surface and marine">
-                {glm ? (
-                  <figure className="space-y-1">
-                    <figcaption className="text-xs font-bold">{glm.label}</figcaption>
-                    <MapRemoteImage src={glm.url} alt={glm.label} expectedOk />
-                    <ImageCaption label={glm.validTimeLabel} href={glm.url} prefix="Valid" />
-                  </figure>
-                ) : null}
-                {moreSurface.length ? <MapCardGrid cards={moreSurface} /> : null}
+            {moreSurface.length ? (
+              <MoreMapsGroup title="Surface and marine">
+                <MapCardGrid cards={moreSurface} />
+              </MoreMapsGroup>
+            ) : null}
+
+            {spcDay1 || data.outlooks.length ? (
+              <MoreMapsGroup title="Severe weather">
                 {spcDay1 ? (
                   <figure className="space-y-1">
                     <figcaption className="text-xs font-bold">{spcDay1.label}</figcaption>

@@ -1,8 +1,8 @@
 import type { OfficialMapCard, OfficialMapsBundle } from '@/lib/mountain-weather/official-maps/types';
 import { flattenOfficialMapCards } from '@/lib/mountain-weather/official-maps/source-groups';
 
-/** Primary forecast maps on the Radar tab (Northeast NDFD period 1 + local ERH QPF). */
-export const RADAR_PRIMARY_FORECAST_IDS: readonly string[] = [
+/** Forecast maps tucked under More maps (Northeast NDFD + local ERH QPF). */
+export const RADAR_MORE_FORECAST_IDS: readonly string[] = [
   'erh-gis-qpf',
   'ndfd-ne-qpf',
   'ndfd-ne-windgust',
@@ -11,7 +11,7 @@ export const RADAR_PRIMARY_FORECAST_IDS: readonly string[] = [
   'ndfd-ne-mint',
 ];
 
-/** Primary snowfall accumulation maps on the Radar tab. */
+/** Primary snowfall and snow depth maps directly under Live radar. */
 export const RADAR_PRIMARY_SNOW_IDS: readonly string[] = [
   'nws-event-total-snow',
   'erh-gis-snow',
@@ -43,14 +43,14 @@ export const RADAR_MORE_SURFACE_IDS: readonly string[] = [
   'nerfc-ice-thickness',
 ];
 
-const PRIMARY_FORECAST_SET = new Set(RADAR_PRIMARY_FORECAST_IDS);
+const MORE_FORECAST_SET = new Set(RADAR_MORE_FORECAST_IDS);
 const PRIMARY_SNOW_SET = new Set(RADAR_PRIMARY_SNOW_IDS);
 const MORE_SATELLITE_SET = new Set(RADAR_MORE_SATELLITE_IDS);
 const MORE_WINTER_SET = new Set(RADAR_MORE_WINTER_IDS);
 const MORE_SURFACE_SET = new Set(RADAR_MORE_SURFACE_IDS);
 
 export const RADAR_HUB_PRODUCT_IDS: ReadonlySet<string> = new Set([
-  ...RADAR_PRIMARY_FORECAST_IDS,
+  ...RADAR_MORE_FORECAST_IDS,
   ...RADAR_PRIMARY_SNOW_IDS,
   ...RADAR_MORE_SATELLITE_IDS,
   ...RADAR_MORE_WINTER_IDS,
@@ -67,8 +67,13 @@ function findCards(bundle: OfficialMapsBundle, ids: readonly string[]): Official
   return out;
 }
 
+export function radarMoreForecastCards(bundle: OfficialMapsBundle): OfficialMapCard[] {
+  return findCards(bundle, RADAR_MORE_FORECAST_IDS);
+}
+
+/** @deprecated use radarMoreForecastCards */
 export function radarPrimaryForecastCards(bundle: OfficialMapsBundle): OfficialMapCard[] {
-  return findCards(bundle, RADAR_PRIMARY_FORECAST_IDS);
+  return radarMoreForecastCards(bundle);
 }
 
 export function radarPrimarySnowCards(bundle: OfficialMapsBundle): OfficialMapCard[] {
@@ -93,8 +98,8 @@ export function isRadarHubCatalogProduct(id: string): boolean {
 
 export function radarHubTier(
   id: string,
-): 'primary-forecast' | 'primary-snow' | 'more-satellite' | 'more-winter' | 'more-surface' | null {
-  if (PRIMARY_FORECAST_SET.has(id)) return 'primary-forecast';
+): 'more-forecast' | 'primary-snow' | 'more-satellite' | 'more-winter' | 'more-surface' | null {
+  if (MORE_FORECAST_SET.has(id)) return 'more-forecast';
   if (PRIMARY_SNOW_SET.has(id)) return 'primary-snow';
   if (MORE_SATELLITE_SET.has(id)) return 'more-satellite';
   if (MORE_WINTER_SET.has(id)) return 'more-winter';
