@@ -5,7 +5,7 @@ import { PlaceSunTimes } from '@/components/place/PlaceSunBar';
 import { BaselineError } from '@/components/mountain-weather/BasicForecastSection';
 import { ForecastDashboardViews } from '@/components/mountain-weather/smart-card/ForecastDashboardViews';
 import { ForecastMatrix } from '@/components/mountain-weather/smart-card/ForecastMatrix';
-import { ForecastDashboardFooter } from '@/components/mountain-weather/smart-card/ForecastDashboardFooter';
+import { ForecastKeyMessagesStrip } from '@/components/mountain-weather/smart-card/ForecastKeyMessagesStrip';
 import { AllLocationsSection } from '@/components/mountain-weather/AllLocationsSection';
 import { RecForecastSection } from '@/components/mountain-weather/RecForecastSection';
 import { MansfieldPackSection } from '@/components/mountain-weather/MansfieldPackSection';
@@ -158,10 +158,10 @@ export function ForecastDashboardCard({
           <Header place={place} baseline={baseline} sky={sky} sunMoreHref={sunMoreHref} />
           <ForecastDashboardViews
             showSummit={showSummit}
+            keyMessagesStrip={<ForecastKeyMessagesStrip bulletins={bulletins} />}
             sixDay={matrix}
             fortyEight={matrix48}
             summit={summit}
-            footer={bulletins ? <ForecastDashboardFooter bulletins={bulletins} /> : null}
           />
         </>
       )}

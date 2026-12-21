@@ -8,16 +8,16 @@ export type ForecastDashboardViewId = '6day' | '48hr' | 'summit';
 
 export function ForecastDashboardViews({
   showSummit,
+  keyMessagesStrip,
   sixDay,
   fortyEight,
   summit,
-  footer,
 }: {
   showSummit: boolean;
+  keyMessagesStrip: ReactNode;
   sixDay: ReactNode;
   fortyEight: ReactNode;
   summit: ReactNode;
-  footer: ReactNode;
 }) {
   const views = useMemo(() => {
     const items: { id: ForecastDashboardViewId; label: string }[] = [
@@ -30,16 +30,17 @@ export function ForecastDashboardViews({
 
   const [view, setView] = useState<ForecastDashboardViewId>('6day');
   const active = views.some((v) => v.id === view) ? view : '6day';
+  const showMatrixStrip = active !== 'summit';
 
   return (
     <>
       <InCardPills items={views} value={active} onSelect={(id) => setView(id as ForecastDashboardViewId)} label="Forecast views" />
+      {showMatrixStrip ? keyMessagesStrip : null}
       <div className="space-y-3 p-3 sm:p-4">
         {active === '6day' ? sixDay : null}
         {active === '48hr' ? fortyEight : null}
         {active === 'summit' ? summit : null}
       </div>
-      {footer ? footer : null}
     </>
   );
 }
