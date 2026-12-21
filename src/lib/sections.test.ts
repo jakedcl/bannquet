@@ -73,13 +73,13 @@ test('header and footer link lists reach the main hubs', () => {
 
 test('Conditions dropdown export lists hub tabs', () => {
   assert.equal(CONDITIONS_DROPDOWN_LINKS.length, 5);
-  assert.equal(headerDropdownLinks('/').length, 5);
+  assert.equal(headerDropdownLinks('/').length, 6);
   assert.ok(CONDITIONS_DROPDOWN_LINKS.some((link) => link.href.includes('tab=stations')));
 });
 
 test('hamburger lists three sections; Conditions carries directory links', () => {
   assert.deepEqual(MENU_SECTIONS.map((section) => section.label), ['Conditions', 'Map', 'Community']);
-  assert.equal(MENU_SECTIONS[0]?.links.length, 5);
+  assert.equal(MENU_SECTIONS[0]?.links.length, 6);
   assert.equal(MENU_SECTIONS[1]?.links.length, 0);
 });
 
@@ -107,6 +107,7 @@ test('headerSectionFor maps pathnames to header pills', () => {
 test('the menu lists hub rows plus explore links under Conditions', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
   assert.ok(hrefs.includes('/'));
+  assert.ok(hrefs.includes('/explore'));
   assert.ok(hrefs.includes(conditionsTabHref('stations')));
   assert.deepEqual(hrefs.filter((href) => href === '/map' || href === '/community'), ['/map', '/community']);
 });

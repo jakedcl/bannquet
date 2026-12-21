@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
@@ -8,18 +8,24 @@ import { Icon } from '@/components/icons/Icon';
 import { buttonClass } from '@/components/hub/Button';
 import { CloseIcon } from '@/components/hub/Icons';
 import {
-  COMMAND_SEARCH_CATEGORIES,
-  COMMAND_SEARCH_CATEGORY_LABELS,
   commandSearchCanShowOnMap,
   commandSearchItemIcon,
   commandSearchMapHref,
   commandSearchOpenHref,
-  searchCommandIndex,
-  type CommandSearchFilter,
+  commandSearchQuickActions,
   type CommandSearchItem,
 } from '@/lib/command-search';
+import {
+  SearchIndexFilterPills,
+  SearchIndexPreview,
+  SearchIndexResultList,
+  searchIndexNavigateMapHref,
+} from '@/components/search/SearchIndexResults';
+import { pushRecentSearch, readRecentSearches } from '@/lib/search-index/recent';
+import { searchIndexCards, searchIndexCardCanShowOnMap } from '@/lib/search-index/search';
+import type { SearchIndexCard, SearchIndexFilter } from '@/lib/search-index/types';
 import { useCommandSearch } from './CommandSearchContext';
-import { useCommandSearchIndex } from './useCommandSearchIndex';
+import { useSearchIndex } from './useSearchIndex';
 
 function subscribe() {
   return () => {};
@@ -34,52 +40,6 @@ function SearchIcon({ className = 'h-5 w-5' }: { className?: string }) {
         clipRule="evenodd"
       />
     </svg>
-  );
-}
-
-function PreviewCard({
-  item,
-  onOpen,
-  onMap,
-}: {
-  item: CommandSearchItem;
-  onOpen: () => void;
-  onMap: () => void;
-}) {
-  const showMap = commandSearchCanShowOnMap(item);
-  return (
-    <div className="flex min-h-0 flex-col gap-3 p-4">
-      <div className="flex items-start gap-3">
-        <Icon name={commandSearchItemIcon(item)} className="mt-0.5 h-6 w-6 shrink-0 text-brand" />
-        <div className="min-w-0">
-          <p className="text-tag font-bold uppercase tracking-wide text-ink-2">
-            {COMMAND_SEARCH_CATEGORY_LABELS[item.category]}
-          </p>
-          <h3 className="t-headline text-ink [overflow-wrap:anywhere]">{item.title}</h3>
-          {item.subtitle ? <p className="mt-1 text-caption text-ink-2 [overflow-wrap:anywhere]">{item.subtitle}</p> : null}
-          {item.severity ? (
-            <p className="mt-2 text-caption text-ink-2">
-              Severity: <span className="font-bold text-ink">{item.severity}</span>
-            </p>
-          ) : null}
-        </div>
-      </div>
-      {item.imageUrl ? (
-        <div className="relative aspect-video overflow-hidden rounded-control border border-hairline bg-surface-gray">
-          <Image src={item.imageUrl} alt="" fill unoptimized className="object-cover" sizes="320px" />
-        </div>
-      ) : null}
-      <div className="mt-auto flex flex-wrap gap-2">
-        <button type="button" className={buttonClass('yellow', 'sm')} onClick={onOpen}>
-          Open page
-        </button>
-        {showMap ? (
-          <button type="button" className={buttonClass('green', 'sm')} onClick={onMap}>
-            Show on map
-          </button>
-        ) : null}
-      </div>
-    </div>
   );
 }
 
@@ -103,10 +63,12 @@ export function CommandSearchDialog() {
 
 function CommandSearchPanel({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const { items, state, load, quick } = useCommandSearchIndex();
+  const { items, state, load } = useSearchIndex();
+  const quick = useMemo(() => commandSearchQuickActions(), []);
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<CommandSearchFilter>('all');
+  const [filter, setFilter] = useState<SearchIndexFilter>('all');
   const [active, setActive] = useState(0);
+  const recents = readRecentSearches();
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -116,44 +78,65 @@ function CommandSearchPanel({ onClose }: { onClose: () => void }) {
   }, [load]);
 
   const trimmed = query.trim();
-  const results = useMemo(() => {
-    if (!trimmed) return filter === 'all' ? quick : quick.filter((item) => item.category === filter);
-    return searchCommandIndex(items, query, { filter, limit: 50 });
-  }, [trimmed, filter, quick, items, query]);
+  const cardResults = useMemo(() => {
+    if (!trimmed) return [] as SearchIndexCard[];
+    return searchIndexCards(items, query, { filter, limit: 50 });
+  }, [trimmed, filter, items, query]);
 
-  const current = results[Math.min(active, Math.max(results.length - 1, 0))];
+  const quickResults = useMemo(() => {
+    if (trimmed) return [] as CommandSearchItem[];
+    return quick;
+  }, [trimmed, quick]);
+
+  const resultCount = trimmed ? cardResults.length : quickResults.length;
+  const currentCard = trimmed ? cardResults[Math.min(active, Math.max(cardResults.length - 1, 0))] : undefined;
+  const currentQuick = !trimmed ? quickResults[Math.min(active, Math.max(quickResults.length - 1, 0))] : undefined;
 
   useEffect(() => {
-    if (results.length === 0) return;
-    document.getElementById(`${listId}-${Math.min(active, results.length - 1)}`)?.scrollIntoView({ block: 'nearest' });
-  }, [active, listId, results.length]);
+    if (resultCount === 0) return;
+    document.getElementById(`${listId}-${Math.min(active, resultCount - 1)}`)?.scrollIntoView({ block: 'nearest' });
+  }, [active, listId, resultCount]);
 
   const close = onClose;
 
   const navigate = (href: string) => {
+    if (trimmed) pushRecentSearch(trimmed);
     router.push(href);
     close();
   };
 
-  const openItem = (item: CommandSearchItem) => navigate(commandSearchOpenHref(item));
-  const mapItem = (item: CommandSearchItem) => {
+  const openCard = (card: SearchIndexCard) => navigate(card.href);
+  const mapCard = (card: SearchIndexCard) => {
+    const href = searchIndexNavigateMapHref(card);
+    if (href) navigate(href);
+  };
+
+  const openQuick = (item: CommandSearchItem) => navigate(commandSearchOpenHref(item));
+  const mapQuick = (item: CommandSearchItem) => {
     const href = commandSearchMapHref(item);
     if (href) navigate(href);
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      if (results.length === 0) return;
+      if (resultCount === 0) return;
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      setActive((value) => (Math.min(value, results.length - 1) + step + results.length) % results.length);
+      setActive((value) => (Math.min(value, resultCount - 1) + step + resultCount) % resultCount);
     } else if (event.key === 'Enter') {
-      if (!current) return;
       event.preventDefault();
-      if ((event.metaKey || event.ctrlKey) && event.shiftKey && commandSearchCanShowOnMap(current)) {
-        mapItem(current);
-      } else {
-        openItem(current);
+      if (trimmed && currentCard) {
+        if ((event.metaKey || event.ctrlKey) && event.shiftKey && searchIndexCardCanShowOnMap(currentCard)) {
+          mapCard(currentCard);
+        } else {
+          openCard(currentCard);
+        }
+      } else if (!trimmed && currentQuick) {
+        if ((event.metaKey || event.ctrlKey) && event.shiftKey && commandSearchCanShowOnMap(currentQuick)) {
+          mapQuick(currentQuick);
+        } else {
+          openQuick(currentQuick);
+        }
       }
     } else if (event.key === 'Escape') {
       event.preventDefault();
@@ -186,12 +169,12 @@ function CommandSearchPanel({ onClose }: { onClose: () => void }) {
               aria-expanded
               aria-controls={listId}
               aria-autocomplete="list"
-              aria-activedescendant={results.length > 0 ? `${listId}-${Math.min(active, results.length - 1)}` : undefined}
+              aria-activedescendant={resultCount > 0 ? `${listId}-${Math.min(active, resultCount - 1)}` : undefined}
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
               enterKeyHint="search"
-              placeholder="Search mountains, waters, stations, people, pages…"
+              placeholder="Search mountains, waters, stations, webcams, alerts…"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -213,43 +196,64 @@ function CommandSearchPanel({ onClose }: { onClose: () => void }) {
               </button>
             ) : null}
           </div>
-          <div className="scrollbar-thin -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-3 pt-2">
-            <FilterPill
-              active={filter === 'all'}
-              onClick={() => {
-                setFilter('all');
-                setActive(0);
-              }}
-            >
-              All
-            </FilterPill>
-            {COMMAND_SEARCH_CATEGORIES.map((category) => (
-              <FilterPill
-                key={category}
-                active={filter === category}
-                onClick={() => {
-                  setFilter(category);
-                  setActive(0);
-                }}
-              >
-                {COMMAND_SEARCH_CATEGORY_LABELS[category]}
-              </FilterPill>
-            ))}
-          </div>
+          <SearchIndexFilterPills
+            filter={filter}
+            onFilter={(next) => {
+              setFilter(next);
+              setActive(0);
+            }}
+          />
         </div>
 
-        {current ? (
+        {currentCard ? (
           <div className="border-b border-hairline bg-surface-gray px-3 py-3 md:hidden">
-            <PreviewCard item={current} onOpen={() => openItem(current)} onMap={() => mapItem(current)} />
+            <SearchIndexPreview card={currentCard} onOpen={() => openCard(currentCard)} onMap={() => mapCard(currentCard)} />
           </div>
         ) : null}
 
         <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[1fr_minmax(14rem,17rem)]">
           <div className="min-h-0 overflow-y-auto border-hairline md:border-r" aria-live="polite">
-            {results.length > 0 ? (
-              <ul id={listId} role="listbox" aria-label="Search results" className="ui-list">
-                {results.map((item, index) => {
-                  const on = index === Math.min(active, results.length - 1);
+            {!trimmed && recents.length > 0 ? (
+              <div className="border-b border-hairline px-3 py-2">
+                <p className="text-tag font-bold uppercase tracking-wide text-ink-2">Recent</p>
+                <ul className="mt-1 flex flex-wrap gap-1.5">
+                  {recents.map((row) => (
+                    <li key={row.at}>
+                      <button
+                        type="button"
+                        className="chip !min-h-8 !text-tag"
+                        onClick={() => {
+                          setQuery(row.query);
+                          setActive(0);
+                        }}
+                      >
+                        {row.query}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {trimmed ? (
+              cardResults.length > 0 ? (
+                <SearchIndexResultList
+                  listId={listId}
+                  results={cardResults}
+                  activeIndex={Math.min(active, cardResults.length - 1)}
+                  onActiveIndex={setActive}
+                  onOpen={openCard}
+                />
+              ) : state === 'loading' ? (
+                <p className="px-4 py-6 text-caption text-ink-2">Searching…</p>
+              ) : (
+                <p className="px-4 py-6 text-caption text-ink-2">
+                  {state === 'error' ? 'The search index did not load. Try again in a minute.' : 'No matches.'}
+                </p>
+              )
+            ) : quickResults.length > 0 ? (
+              <ul id={listId} role="listbox" aria-label="Quick links" className="ui-list">
+                {quickResults.map((item, index) => {
+                  const on = index === Math.min(active, quickResults.length - 1);
                   return (
                     <li
                       key={item.id}
@@ -262,82 +266,53 @@ function CommandSearchPanel({ onClose }: { onClose: () => void }) {
                       <button
                         type="button"
                         tabIndex={-1}
-                        onClick={() => openItem(item)}
+                        onClick={() => openQuick(item)}
                         className="ui-row-press flex min-h-11 w-full items-center gap-2.5 px-3 py-2 text-left"
                       >
                         <Icon name={commandSearchItemIcon(item)} className="h-5 w-5 shrink-0 text-brand" />
                         <span className="flex min-w-0 flex-1 flex-col justify-center">
                           <span className="font-bold text-ink [overflow-wrap:anywhere]">{item.title}</span>
-                          <span className="text-caption text-ink-2 [overflow-wrap:anywhere]">
-                            {item.subtitle ?? COMMAND_SEARCH_CATEGORY_LABELS[item.category]}
-                          </span>
-                        </span>
-                        <span className="hidden shrink-0 rounded-full bg-surface-gray px-2 py-0.5 text-tag font-bold text-ink-2 sm:inline">
-                          {COMMAND_SEARCH_CATEGORY_LABELS[item.category]}
+                          <span className="text-caption text-ink-2 [overflow-wrap:anywhere]">{item.subtitle ?? 'Page'}</span>
                         </span>
                       </button>
                     </li>
                   );
                 })}
               </ul>
-            ) : trimmed && state === 'loading' ? (
-              <p className="px-4 py-6 text-caption text-ink-2">Searching…</p>
             ) : (
-              <p className="px-4 py-6 text-caption text-ink-2">
-                {state === 'error'
-                  ? 'The full search did not load. Menu pages still work; try again in a minute.'
-                  : trimmed
-                    ? 'No matches.'
-                    : 'Type to search, or pick a quick action.'}
-              </p>
+              <p className="px-4 py-6 text-caption text-ink-2">Type to search the index.</p>
             )}
           </div>
 
           <div className="hidden min-h-0 overflow-y-auto bg-surface-gray md:block">
-            {current ? (
-              <PreviewCard item={current} onOpen={() => openItem(current)} onMap={() => mapItem(current)} />
+            {currentCard ? (
+              <SearchIndexPreview card={currentCard} onOpen={() => openCard(currentCard)} onMap={() => mapCard(currentCard)} />
             ) : (
               <p className="p-4 text-caption text-ink-2">Highlight a result to preview it.</p>
             )}
           </div>
         </div>
 
-        <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-hairline bg-surface-gray px-3 py-2 text-tag text-ink-2 sm:px-4">
-          <span>
-            <kbd className="font-bold text-ink">↑↓</kbd> Navigate
-          </span>
-          <span>
-            <kbd className="font-bold text-ink">↵</kbd> Open
-          </span>
-          <span className="hidden sm:inline">
-            <kbd className="font-bold text-ink">⌘⇧↵</kbd> Show on map
-          </span>
-          <span>
-            <kbd className="font-bold text-ink">Esc</kbd> Close
-          </span>
+        <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-hairline bg-surface-gray px-3 py-2 text-tag text-ink-2 sm:px-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>
+              <kbd className="font-bold text-ink">↑↓</kbd> Navigate
+            </span>
+            <span>
+              <kbd className="font-bold text-ink">↵</kbd> Open
+            </span>
+            <span className="hidden sm:inline">
+              <kbd className="font-bold text-ink">⌘⇧↵</kbd> Show on map
+            </span>
+            <span>
+              <kbd className="font-bold text-ink">Esc</kbd> Close
+            </span>
+          </div>
+          <Link href="/explore" onClick={close} className="font-bold text-ink underline-offset-2 hover:underline">
+            Full explore index →
+          </Link>
         </footer>
       </div>
     </div>
-  );
-}
-
-function FilterPill({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`chip !min-h-8 whitespace-nowrap !text-tag ${active ? '!bg-yellow !text-ink' : ''}`}
-      aria-pressed={active}
-    >
-      {children}
-    </button>
   );
 }

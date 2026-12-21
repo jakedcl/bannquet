@@ -1,29 +1,13 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useCommandSearch } from '@/components/search/CommandSearchContext';
+import { UnifiedMapSpotlightSearch } from '@/components/map/UnifiedMapSpotlightSearch';
 import { UnifiedMapLegend } from '@/components/map/UnifiedMapLegend';
 import { MapDetailContent } from '@/components/map/detail/MapDetailContent';
 import { BASEMAP_LABELS, GROUP_MAP_BASEMAPS, type BasemapId } from '@/lib/maps/map';
 import { isMapBaseMode, type MapBaseMode } from '@/lib/maps/map-base-mode';
 import type { UnifiedLegendTopicSection } from '@/lib/maps/unified-map-legend-layout';
 import type { MapDetailPayload } from '@/lib/maps/map-detail-types';
-
-function SearchFieldButton() {
-  const { setOpen } = useCommandSearch();
-  return (
-    <button
-      type="button"
-      onClick={() => setOpen(true)}
-      className="flex w-full min-w-0 items-center gap-2 rounded-control border border-hairline bg-surface-cream px-3 py-2.5 text-left text-caption text-ink-2 hover:bg-surface-gray focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light"
-    >
-      <span className="min-w-0 flex-1 truncate">Search map…</span>
-      <kbd className="shrink-0 rounded border border-hairline bg-surface px-1.5 py-0.5 text-tag font-bold text-ink-2">
-        ⌘K
-      </kbd>
-    </button>
-  );
-}
 
 function BasemapPicker({
   basemap,
@@ -81,7 +65,7 @@ export function UnifiedMapSidebarBrowse({
 }) {
   return (
     <div className="flex min-h-0 flex-col gap-4">
-      <SearchFieldButton />
+      <UnifiedMapSpotlightSearch />
       <div>
         <h2 className="pb-1.5 text-caption font-bold uppercase tracking-caps text-ink-2">Basemap</h2>
         <BasemapPicker basemap={baseMode} onBasemapChange={onBasemapChange} />

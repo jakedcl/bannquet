@@ -1,10 +1,10 @@
 import { unstable_cache } from 'next/cache';
-import { loadCommandSearchIndex } from '@/lib/command-search-index';
-import { commandItemsToMapHub } from '@/lib/command-search-bridge';
+import { loadSearchIndexCards } from '@/lib/search-index/load';
+import { searchIndexCardsToMapHub } from '@/lib/search-index/map-bridge';
 import type { MapHubSearchItem } from '@/lib/maps/map-hub-search';
 
 async function buildMapHubSearchIndex(): Promise<MapHubSearchItem[]> {
-  return commandItemsToMapHub(await loadCommandSearchIndex());
+  return searchIndexCardsToMapHub(await loadSearchIndexCards());
 }
 
 export const loadMapHubSearchIndex = unstable_cache(
