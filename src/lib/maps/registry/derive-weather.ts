@@ -27,7 +27,7 @@ const WEATHER_STATION_TYPE_ORDER = [
   'station:observer',
 ] as const;
 
-const WEATHER_AREA_ORDER = ['alerts', 'avalanche', 'air-quality'] as const;
+const WEATHER_AREA_ORDER = ['alerts', 'winter-storm-impacts', 'avalanche', 'air-quality'] as const;
 
 const WEATHER_BACKGROUND_ORDER = [
   'imagery:radar',

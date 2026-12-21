@@ -10,6 +10,7 @@ export const WEATHER_STATION_SUBGROUPS: { id: WeatherLegendLayerId; label: strin
 // Avalanche weather (AVG) points already come from weatherMapObjectsFromConfig.
 const LAZY_LAYER_IDS = [
   'alerts',
+  'winter-storm-impacts',
   'forecast',
   'lsr-snow',
   'air-quality',
@@ -37,6 +38,7 @@ const LABELS: Record<WeatherLegendLayerId, string> = {
   avalanche: 'Avalanche zones',
   'avg-guidance': 'Avalanche weather',
   alerts: 'Weather alerts',
+  'winter-storm-impacts': 'Winter storm impacts',
   'lsr-snow': 'Snowfall reports (14 days)',
   'air-quality': 'Air quality',
   observations: 'Latest readings',
@@ -119,7 +121,7 @@ export function weatherLegendGroups(
     toggles.push({ id, label: LABELS[id], count, enabled: enabled.has(id) });
   }
 
-  for (const id of ['alerts', 'lsr-snow', 'air-quality'] as const) {
+  for (const id of ['alerts', 'winter-storm-impacts', 'lsr-snow', 'air-quality'] as const) {
     toggles.push({
       id,
       label: LABELS[id],

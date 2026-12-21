@@ -1,5 +1,5 @@
-import { OFFICE_DROPDOWN_LABELS, type ErhWfo } from '@/lib/mountain-weather/official-maps/wfo';
 import { Card } from '@/components/hub/Card';
+import { WinterStormImpactsMapCard } from '@/components/conditions/WinterStormImpactsMapCard';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
 import { SnowSection } from '@/components/mountain-weather/SnowSection';
 import { AvalancheSection } from '@/components/mountain-weather/AvalancheSection';
@@ -59,21 +59,7 @@ export async function SnowTabPanel() {
           />
         </ListGroup>
       </Card>
-      <Card title="Winter storm pages" padded={false}>
-        <ul className="ui-list">
-          {hub.winterLinks.map((row) => (
-            <li key={row.office} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5 text-meta">
-              <span className="min-w-28 font-bold">{OFFICE_DROPDOWN_LABELS[row.office as ErhWfo] ?? row.office}</span>
-              <a href={row.wssiUrl} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-                Winter storm impact map
-              </a>
-              <a href={row.winterPageUrl} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-                Winter weather page (NWS)
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <WinterStormImpactsMapCard />
       <SnowSection data={hubSnow} isHub />
       <section id="avalanche" className="scroll-mt-24 space-y-4">
         <h2 className="font-heading text-lg uppercase">Avalanche</h2>

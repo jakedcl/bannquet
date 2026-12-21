@@ -17,6 +17,7 @@ const KIND_LABELS: Record<string, string> = {
   'weather-alert': 'Weather alert',
   'weather-zone': 'Forecast zone',
   'weather-spc': 'Storm outlook',
+  'weather-wssi': 'Winter storm impact',
 };
 
 /** Station pins carry their type in `detail` (`station:summit`); the popup names the kind of station instead. */

@@ -17,6 +17,7 @@ import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-co
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import type { MapObject } from '@/lib/maps/objects/types';
 import type { WeatherLazyLayerId } from '@/lib/maps/objects/weather-legend';
+import { fetchWpcWssiNortheastGeoJson, type WpcWssiPeriod } from '@/lib/maps/wpc-wssi';
 const POOL = 4;
 const OFFICES: MountainWfo[] = ['BTV', 'ALY', 'GYX', 'CAR'];
 
@@ -65,7 +66,10 @@ function pointObject(
   };
 }
 
-export async function loadWeatherMapLazyLayer(layer: WeatherLazyLayerId): Promise<WeatherMapLazyResult> {
+export async function loadWeatherMapLazyLayer(
+  layer: WeatherLazyLayerId,
+  options?: { wssiPeriod?: WpcWssiPeriod },
+): Promise<WeatherMapLazyResult> {
   try {
     switch (layer) {
       case 'alerts': {
@@ -75,6 +79,11 @@ export async function loadWeatherMapLazyLayer(layer: WeatherLazyLayerId): Promis
           objects: [],
           geojson: alerts.status === 'ok' && alerts.data ? alerts.data.mapGeoJson : { type: 'FeatureCollection', features: [] },
         };
+      }
+      case 'winter-storm-impacts': {
+        const period = options?.wssiPeriod ?? 'days1-3';
+        const geojson = await fetchWpcWssiNortheastGeoJson(period);
+        return { layer, objects: [], geojson };
       }
       case 'forecast': {
         const places = await allMountainPlaces();

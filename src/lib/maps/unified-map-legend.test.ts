@@ -105,6 +105,7 @@ describe('unified map legend', () => {
     assert.deepEqual(overlays.rows.map((r) => r.label), [
       'Radar',
       'Weather alerts',
+      'Winter storm impacts',
       'Snow on the ground',
       'Satellite',
       'Rain (24h)',
