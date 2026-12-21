@@ -1,192 +1,239 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { WEATHER_INTERACTIVE_MAP_HREF } from '@/lib/maps/map-types';
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
 import { MapOutlookLinks } from '@/components/mountain-weather/MapOutlookLinks';
+import { OfficialMapDropdownCard } from '@/components/mountain-weather/OfficialMapDropdownCard';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { ImageCaption, SourceReceipt } from '@/components/mountain-weather/kit';
 import { MapImageGrid } from '@/components/mountain-weather/MapImageGrid';
 import { MapRemoteImage } from '@/components/mountain-weather/MapRemoteImage';
-import { MountainWeatherPlacesMap } from '@/components/mountain-weather/MountainWeatherPlacesMapLazy';
-import { OfficialMapDropdownCard } from '@/components/mountain-weather/OfficialMapDropdownCard';
-import { OfficialMapsPanel } from '@/components/mountain-weather/OfficialMapsPanel';
-import type { MapsSectionProps } from '@/lib/mountain-weather/map-types';
-import { groupOfficialMapsBundle, outlookOrgToSourceKey } from '@/lib/mountain-weather/official-maps/source-groups';
-import { NWS_ALERTS_MAP_URL } from '@/lib/mountain-weather/read-place-maps';
+import type { MapImageAsset, MapsSectionProps } from '@/lib/mountain-weather/map-types';
+import type { OfficialMapCard } from '@/lib/mountain-weather/official-maps/types';
+import {
+  radarMoreForecastCards,
+  radarMoreSatelliteCards,
+  radarMoreSurfaceCards,
+  radarMoreWinterCards,
+  radarPrimarySnowCards,
+} from '@/lib/mountain-weather/official-maps/radar-hub-layout';
 import { NWS_RIDGE_NE_MOSAIC_DEF } from '@/lib/mountain-weather/readers/nws-ridge-radar';
 import { GOES19_NE_GEOCOLOR_DEF } from '@/lib/mountain-weather/readers/goes-19-ne';
+import { NOHRSC_NE_INDEX_DEF } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
 import { radarSiteLabel, nwsRidgeLoopUrl } from '@/lib/mountain-weather/radar-sites';
-import { NWS_ALERTS_ACTIVE_NE_DEF as ALERTS_DEF } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { SPC_CONVECTIVE_OUTLOOK_DEF } from '@/lib/mountain-weather/readers/spc-convective-outlook';
 
-const NWS_RIDGE_HEADING = 'NWS RIDGE';
-const GOES_HEADING = 'NOAA STAR (GOES-19)';
-const SPC_HEADING = 'Storm Prediction Center';
-
-function formatValid(summary: { effective: string | null; expires: string | null; onset: string | null; ends: string | null }) {
-  const from = summary.effective ?? summary.onset;
-  const to = summary.expires ?? summary.ends;
-  if (from && to) return `${from} – ${to}`;
-  if (from) return `from ${from}`;
-  if (to) return `until ${to}`;
-  return null;
+function MapCardGrid({
+  cards,
+  compactHonestPrint,
+}: {
+  cards: OfficialMapCard[];
+  compactHonestPrint?: boolean;
+}) {
+  if (!cards.length) return null;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {cards.map((card) => (
+        <OfficialMapDropdownCard key={card.product.id} card={card} compactHonestPrint={compactHonestPrint} />
+      ))}
+    </div>
+  );
 }
 
-function NwsActiveAlertsBlock({
-  data,
-  place,
-  alertBundle,
-}: {
-  data: MapsSectionProps['data'];
-  place: MapsSectionProps['place'];
-  alertBundle: NonNullable<MapsSectionProps['data']['alerts']['data']> | null;
-}) {
+function SnowDepthMapTile({ depth }: { depth: MapImageAsset }) {
   return (
-    <div className="panel panel-cream space-y-3 p-4">
-      <p className="text-xs font-bold uppercase tracking-wide text-ink-2">Active alerts</p>
-      <p className="text-xs text-ink-2">
-        {alertBundle?.alerts.length ?? 0} in NY, VT, NH and ME{' '}
-        {place ? `· ${alertBundle?.mapGeoJson.features.length ?? 0} shaded on the places map below` : ''}
+    <figure className="flex h-full flex-col space-y-2 rounded-sm border border-hairline bg-white/60 p-3">
+      <figcaption className="text-sm font-bold leading-snug">Modeled snow depth · Northeast</figcaption>
+      <a href={NOHRSC_NE_INDEX_DEF.url} className="block min-h-12 flex-1" target="_blank" rel="noopener noreferrer">
+        <MapRemoteImage src={depth.url} alt={depth.label} expectedOk />
+      </a>
+      <ImageCaption label={depth.validTimeLabel} href={NOHRSC_NE_INDEX_DEF.url} prefix="Model run" />
+      <p className="text-xs">
+        <a href={NOHRSC_NE_INDEX_DEF.url} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+          NOHRSC source ›
+        </a>
       </p>
-      {data.alerts.status === 'error' ? (
-        <SourceErrorNote label="NWS active alerts" href={data.alerts.sourceUrl ?? ALERTS_DEF.url} />
-      ) : null}
-      {alertBundle && alertBundle.alerts.length === 0 ? (
-        <p className="text-sm">No active alerts in NY, VT, NH, or ME right now.</p>
-      ) : null}
-      <ul className="list-disc space-y-1 pl-5 text-sm">
-        {(alertBundle?.alerts ?? []).slice(0, place ? 6 : 20).map((row) => (
-          <li key={row.id}>
-            <span className="font-bold">{row.event}</span>
-            {row.severity ? ` (${row.severity})` : ''}
-            {row.headline ? ` — ${row.headline}` : ''}
-            {formatValid(row) ? <span className="block text-xs text-ink-2">Valid {formatValid(row)}</span> : null}
-          </li>
-        ))}
-      </ul>
-      <SourceReceipt
-        org={ALERTS_DEF.org}
-        product="Active alerts"
-        at={data.alerts.issuedAt}
-        verb="checked"
-        status={data.alerts.status}
-        href={data.alerts.sourceUrl ?? ALERTS_DEF.url}
-        extra={
-          <a href={NWS_ALERTS_MAP_URL} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-            National warnings map ›
-          </a>
-        }
-      />
+    </figure>
+  );
+}
 
-      {place ? (
-        <>
-          <h4 className="text-sm font-bold uppercase tracking-wide">Places and alerts map</h4>
-          <MountainWeatherPlacesMap
-            pins={data.pins ?? []}
-            alertMap={alertBundle}
-            focus={{ lat: place.lat, lng: place.lng, zoom: 9 }}
-          />
-        </>
-      ) : (
-        <p className="text-sm">
-          <Link href={WEATHER_INTERACTIVE_MAP_HREF} className="font-bold underline">
-            See alerts and places on the Weather map ›
-          </Link>
-        </p>
-      )}
+function MoreMapsGroup({ title, children }: { title: string; children: ReactNode }) {
+  if (!children) return null;
+  return (
+    <div className="space-y-3">
+      <h4 className="text-xs font-bold uppercase tracking-wide text-ink-2">{title}</h4>
+      {children}
     </div>
   );
 }
 
 export function MapsSection({ data, place }: MapsSectionProps) {
-  const radarImages = [data.radarMosaic, data.radarSite].filter((img): img is NonNullable<typeof data.radarMosaic> => Boolean(img));
-
-  const satelliteImages = [data.goesColor, data.goesGlm].filter(
-    (img): img is NonNullable<typeof data.goesColor> => Boolean(img),
+  const radarLead = place && data.radarSite ? data.radarSite : data.radarMosaic;
+  const radarSecondary =
+    place && data.radarSite && data.radarMosaic && data.radarMosaic.id !== data.radarSite.id ? data.radarMosaic : null;
+  const radarImages = [radarLead, radarSecondary].filter(
+    (img): img is NonNullable<typeof data.radarMosaic> => Boolean(img),
   );
 
-  const goesExtraGroup = groupOfficialMapsBundle(data.officialMaps, { omitSourceKeys: [] }).sources.find(
-    (g) => g.key === 'noaa-star',
-  );
-  const goesExtraCards = goesExtraGroup?.cards ?? [];
+  const snowCards = radarPrimarySnowCards(data.officialMaps);
+  const forecastCards = radarMoreForecastCards(data.officialMaps);
+  const moreSatellite = radarMoreSatelliteCards(data.officialMaps);
+  const moreWinter = radarMoreWinterCards(data.officialMaps);
+  const moreSurface = radarMoreSurfaceCards(data.officialMaps);
 
-  const alertBundle = data.alerts.status === 'ok' && data.alerts.data ? data.alerts.data : null;
-  const spcOutlookLinks = data.outlooks.filter((link) => outlookOrgToSourceKey(link.org) === 'spc');
+  const goesLoop = data.goesGeocolorLoop;
+  const glm = data.goesGlm;
+  const nohrscDepth = data.nohrscSnowDepth;
+  const spcDay1 = data.spcImages[0] ?? null;
+
+  const satelliteMoreImages = [goesLoop, data.goesColor].filter(
+    (img): img is NonNullable<typeof goesLoop> => Boolean(img),
+  );
+
+  const snowTileCount = snowCards.length + (nohrscDepth ? 1 : 0);
+  const snowGridCols =
+    snowTileCount === 3
+      ? 'sm:grid-cols-3'
+      : snowTileCount >= 5
+        ? 'sm:grid-cols-2 lg:grid-cols-3'
+        : 'sm:grid-cols-2';
+
+  const moreHasContent =
+    forecastCards.length > 0 ||
+    satelliteMoreImages.length > 0 ||
+    Boolean(glm) ||
+    moreSatellite.length > 0 ||
+    moreWinter.length > 0 ||
+    moreSurface.length > 0 ||
+    Boolean(spcDay1) ||
+    data.outlooks.length > 0;
 
   return (
-    <CollapsibleSection title="Radar">
+    <div className="space-y-6">
       <section className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">{NWS_RIDGE_HEADING}</h3>
-        {place ? (
-          <p className="text-sm text-ink-2">
-            These are the same maps as the{' '}
-            <Link href="/weather/radar" className="font-bold underline">
-              Radar page
-            </Link>
-            , with this place&apos;s nearest radar site.
-          </p>
-        ) : null}
+        <h3 className="text-sm font-bold uppercase tracking-wide">Live radar</h3>
         {place && data.radarSiteId ? (
           <p className="text-sm text-ink-2">
-            Nearest radar: {radarSiteLabel(data.radarSiteId)} (WSR-88D) ·{' '}
+            Nearest site: {radarSiteLabel(data.radarSiteId)} (WSR-88D) ·{' '}
             <a href={nwsRidgeLoopUrl(data.radarSiteId)} className="font-bold underline" target="_blank" rel="noopener noreferrer">
               Full-size loop ›
             </a>
           </p>
-        ) : null}
-
-        <MapImageGrid
-          title="Northeast mosaic and nearest site"
-          sourceUrl={NWS_RIDGE_NE_MOSAIC_DEF.url}
-          images={radarImages}
-          refreshNote="Northeast RIDGE radar loops"
-        />
+        ) : (
+          <p className="text-sm text-ink-2">Northeast RIDGE mosaic when no single place is selected.</p>
+        )}
+        {radarImages.length ? (
+          <MapImageGrid
+            title={place && data.radarSite ? 'Nearest site and Northeast mosaic' : 'Northeast mosaic'}
+            sourceUrl={NWS_RIDGE_NE_MOSAIC_DEF.url}
+            images={radarImages}
+            refreshNote="NWS RIDGE standard loops · about every 5 minutes"
+          />
+        ) : (
+          <p className="text-sm text-ink-2">Radar loops unavailable right now.</p>
+        )}
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-sm font-bold uppercase tracking-wide">{GOES_HEADING}</h3>
-        <MapImageGrid
-          title="Satellite and lightning"
-          sourceUrl={GOES19_NE_GEOCOLOR_DEF.url}
-          images={satelliteImages}
-          refreshNote="GOES-19 Northeast sector, refreshed about every 5 minutes"
-        />
-        {goesExtraCards.length ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {goesExtraCards.map((card) => (
-              <OfficialMapDropdownCard key={card.product.id} card={card} />
+        <h3 className="text-sm font-bold uppercase tracking-wide">Snowfall &amp; snow depth</h3>
+        {snowCards.length || nohrscDepth ? (
+          <div className={`grid gap-3 ${snowGridCols}`}>
+            {snowCards.map((card) => (
+              <OfficialMapDropdownCard key={card.product.id} card={card} compactHonestPrint />
             ))}
+            {nohrscDepth ? <SnowDepthMapTile depth={nohrscDepth} /> : null}
           </div>
-        ) : null}
+        ) : (
+          <p className="text-sm text-ink-2">Snowfall map graphics did not load.</p>
+        )}
+        {!nohrscDepth ? <SourceErrorNote label="NOHRSC Northeast snow depth" href={NOHRSC_NE_INDEX_DEF.url} /> : null}
       </section>
 
-      <OfficialMapsPanel
-        bundle={data.officialMaps}
-        failedNote={!place}
-        omitSourceKeys={['noaa-star']}
-        outlookLinks={data.outlooks}
-        sourceExtras={{
-          'nws-national': <NwsActiveAlertsBlock data={data} place={place} alertBundle={alertBundle} />,
-        }}
-      />
+      {moreHasContent ? (
+        <CollapsibleSection
+          title="More maps"
+          subtitle="Forecast · satellite · lightning · winter · surface"
+          defaultOpen={false}
+        >
+          <div className="space-y-5">
+            {forecastCards.length ? (
+              <MoreMapsGroup title="Forecast maps">
+                <MapCardGrid cards={forecastCards} />
+              </MoreMapsGroup>
+            ) : null}
 
-      <section className="panel panel-cream space-y-3 p-4">
-        <h3 className="text-sm font-bold uppercase tracking-wide">{SPC_HEADING}</h3>
-        <p className="text-xs text-ink-2">Official thunderstorm outlook maps.</p>
-        <MapOutlookLinks links={spcOutlookLinks} />
-        <div className="mt-3 grid gap-4 sm:grid-cols-3">
-          {data.spcImages.map((img) => (
-            <figure key={img.id} className="space-y-1">
-              <figcaption className="text-xs font-bold">{img.label}</figcaption>
-              <MapRemoteImage src={img.url} alt={img.label} expectedOk={img.httpOk} />
-              <ImageCaption label={img.validTimeLabel} href={img.pageUrl} prefix="Issued" />
-            </figure>
-          ))}
-        </div>
-        <SourceReceipt org={SPC_CONVECTIVE_OUTLOOK_DEF.org} product="Convective outlooks" href={SPC_CONVECTIVE_OUTLOOK_DEF.url} linkLabel="Source page" />
-        {data.spcImages.length === 0 ? (
-          <p className="text-sm font-bold text-red-800">Storm outlook images could not be loaded.</p>
-        ) : null}
-      </section>
-    </CollapsibleSection>
+            {satelliteMoreImages.length || moreSatellite.length ? (
+              <MoreMapsGroup title="Satellite">
+                {satelliteMoreImages.length ? (
+                  <MapImageGrid
+                    title="GOES-19 Northeast"
+                    sourceUrl={GOES19_NE_GEOCOLOR_DEF.url}
+                    images={satelliteMoreImages}
+                    refreshNote="NOAA STAR · GeoColor loop and still"
+                  />
+                ) : null}
+                {moreSatellite.length ? <MapCardGrid cards={moreSatellite} /> : null}
+              </MoreMapsGroup>
+            ) : null}
+
+            {glm ? (
+              <MoreMapsGroup title="Lightning">
+                <figure className="space-y-1">
+                  <figcaption className="text-xs font-bold">{glm.label}</figcaption>
+                  <MapRemoteImage src={glm.url} alt={glm.label} expectedOk />
+                  <ImageCaption label={glm.validTimeLabel} href={glm.url} prefix="Valid" />
+                </figure>
+              </MoreMapsGroup>
+            ) : null}
+
+            {moreWinter.length ? (
+              <MoreMapsGroup title="Winter and ice">
+                <MapCardGrid cards={moreWinter} />
+              </MoreMapsGroup>
+            ) : null}
+
+            {moreSurface.length ? (
+              <MoreMapsGroup title="Surface and marine">
+                <MapCardGrid cards={moreSurface} />
+              </MoreMapsGroup>
+            ) : null}
+
+            {spcDay1 || data.outlooks.length ? (
+              <MoreMapsGroup title="Severe weather">
+                {spcDay1 ? (
+                  <figure className="space-y-1">
+                    <figcaption className="text-xs font-bold">{spcDay1.label}</figcaption>
+                    <MapRemoteImage src={spcDay1.url} alt={spcDay1.label} expectedOk={spcDay1.httpOk} />
+                    <ImageCaption label={spcDay1.validTimeLabel} href={spcDay1.pageUrl} prefix="Issued" />
+                    <SourceReceipt
+                      org={SPC_CONVECTIVE_OUTLOOK_DEF.org}
+                      product="Day 1 convective outlook"
+                      href={SPC_CONVECTIVE_OUTLOOK_DEF.url}
+                    />
+                  </figure>
+                ) : null}
+                {data.outlooks.length ? <MapOutlookLinks links={data.outlooks} /> : null}
+              </MoreMapsGroup>
+            ) : null}
+          </div>
+        </CollapsibleSection>
+      ) : null}
+
+      {place ? (
+        <p className="text-sm text-ink-2">
+          Interactive weather layers:{' '}
+          <Link href="/map/weather" className="font-bold underline">
+            Weather map ›
+          </Link>
+        </p>
+      ) : null}
+
+      {data.officialMaps.failedProductIds.length ? (
+        <p className="text-xs text-ink-2">
+          {data.officialMaps.failedProductIds.length} configured map
+          {data.officialMaps.failedProductIds.length === 1 ? '' : 's'} failed HTTP check and{' '}
+          {data.officialMaps.failedProductIds.length === 1 ? 'was' : 'were'} skipped.
+        </p>
+      ) : null}
+    </div>
   );
 }
