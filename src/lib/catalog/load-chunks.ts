@@ -1,4 +1,4 @@
-import { and, eq, isNull, notInArray, or, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { getDb } from '@/db';
 import { catalogEntries, catalogPlaces } from '@/db/schema';
 import { assertUnderNextDataCacheLimit } from '@/lib/catalog/cache-limit';
@@ -9,7 +9,7 @@ import type { CatalogItem, CatalogKind } from '@/lib/catalog/types';
 
 const CATALOG_CACHE_TAGS = ['catalog', 'site-search'] as const;
 
-/** States that appear on freshwater board rows (also used to shard large `freshwater_spot` chunks). */
+/** States that appear on freshwater board rows. */
 export const FRESHWATER_BOARD_STATE_CODES = [
   'ct',
   'ma',
@@ -24,6 +24,8 @@ export const FRESHWATER_BOARD_STATE_CODES = [
 
 // The production saltwater rows alone serialize to over 4 MB.
 const SALTWATER_SHARD_COUNT = 16;
+// Freshwater is larger still; the production `other` bucket alone exceeded 9 MB.
+const FRESHWATER_SHARD_COUNT = 32;
 
 const STATIC_KIND_CHUNKS: CatalogKind[] = [
   'mountain',
@@ -40,14 +42,13 @@ const STATIC_KIND_CHUNKS: CatalogKind[] = [
 export type CatalogChunkId =
   | { type: 'kind'; kind: CatalogKind }
   | { type: 'saltwater'; bucket: number }
-  | { type: 'freshwater'; state: (typeof FRESHWATER_BOARD_STATE_CODES)[number] | 'other' };
+  | { type: 'freshwater'; bucket: number };
 
 export function catalogChunkIds(): CatalogChunkId[] {
   const chunks: CatalogChunkId[] = STATIC_KIND_CHUNKS.map((kind) => ({ type: 'kind', kind }));
-  for (const state of FRESHWATER_BOARD_STATE_CODES) {
-    chunks.push({ type: 'freshwater', state });
+  for (let bucket = 0; bucket < FRESHWATER_SHARD_COUNT; bucket++) {
+    chunks.push({ type: 'freshwater', bucket });
   }
-  chunks.push({ type: 'freshwater', state: 'other' });
   for (let bucket = 0; bucket < SALTWATER_SHARD_COUNT; bucket++) {
     chunks.push({ type: 'saltwater', bucket });
   }
@@ -57,7 +58,7 @@ export function catalogChunkIds(): CatalogChunkId[] {
 function chunkCacheKey(chunk: CatalogChunkId): string {
   if (chunk.type === 'kind') return `catalog-chunk-v5-${chunk.kind}`;
   if (chunk.type === 'saltwater') return `catalog-chunk-v6-saltwater_spot-${chunk.bucket}`;
-  return `catalog-chunk-v5-freshwater_spot-${chunk.state}`;
+  return `catalog-chunk-v6-freshwater_spot-${chunk.bucket}`;
 }
 
 async function readCatalogChunk(chunk: CatalogChunkId): Promise<CatalogItem[]> {
@@ -65,19 +66,16 @@ async function readCatalogChunk(chunk: CatalogChunkId): Promise<CatalogItem[]> {
   let where;
   if (chunk.type === 'kind') {
     where = eq(catalogEntries.kind, chunk.kind);
-  } else if (chunk.type === 'saltwater') {
+  } else {
+    const [kind, shardCount] = chunk.type === 'saltwater'
+      ? (['saltwater_spot', SALTWATER_SHARD_COUNT] as const)
+      : (['freshwater_spot', FRESHWATER_SHARD_COUNT] as const);
+    // Every row belongs to exactly one bucket, including rows without state.
     // Bitmask keeps PostgreSQL's signed hash in a nonnegative bucket.
     where = and(
-      eq(catalogEntries.kind, 'saltwater_spot'),
-      sql`(hashtext(${catalogEntries.id}::text) & ${SALTWATER_SHARD_COUNT - 1}::integer) = ${chunk.bucket}::integer`,
+      eq(catalogEntries.kind, kind),
+      sql`(hashtext(${catalogEntries.id}::text) & ${shardCount - 1}::integer) = ${chunk.bucket}::integer`,
     );
-  } else if (chunk.state === 'other') {
-    where = and(
-      eq(catalogEntries.kind, 'freshwater_spot'),
-      or(isNull(catalogPlaces.state), notInArray(catalogPlaces.state, [...FRESHWATER_BOARD_STATE_CODES])),
-    );
-  } else {
-    where = and(eq(catalogEntries.kind, 'freshwater_spot'), eq(catalogPlaces.state, chunk.state));
   }
 
   const rows = await db
