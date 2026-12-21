@@ -1,6 +1,6 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place-scoped NWS alert strip).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Spotlight paired-peak dedupe).
 
 ## Done (2026-12-21, Place-scoped NWS alert strip)
 - **Mountain place pages (`/` with a place, `/places/[slug]`):** Tab switcher is full width again (side `PlaceNwsAlertChip` removed). A place-scoped alerts strip above the forecast card shows only NWS hazards for that grid point; hidden when none. Regional strip on `/?tab=…` directory hub unchanged.
@@ -16,6 +16,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 ## Done (2026-12-21, Spotlight unified index)
 - **`SearchIndexCard` engine:** Six honest types (`place`, `station`, `webcam`, `alert`, `map_image`, `community`) projected from existing catalog/command loaders plus static radar map rows and avalanche entry points (`src/lib/search-index/`).
 - **Surfaces:** `⌘K` / `Ctrl+K` spotlight (type pills, preview, recent searches, explore footer link), **`/explore`** index page with `?q=&type=&state=&domain=` (debounced `replaceState`), unified **`/map`** sidebar search (coords-only, flies the map; `⌘K` still opens global spotlight). Hamburger search opens spotlight; regional alerts pill when active.
+- **Paired peaks (2026-12-21):** `list-pairs.json` drops duplicate `catalog:peak:*` rows when a weather place is indexed; the canonical `/places/…` row carries challenge list subtitle and slug haystack (`src/lib/catalog/paired-peak-command.ts`). Recent searches collapse case- and prefix-duplicate chips and save result titles on open.
 
 ## Done (2026-12-21, Place-first home)
 - **Home (`/`):** Default view is a full live mountain **Place** (Mount Washington when no cookie/`?place=`). `/?place=<slug>` plus `bannquet_home_place` cookie for SSR; shared loader/UI with `/places/[slug]`. Location picker is the green hero title (search, kind filters, pins/recents, map + directory footer links); place-scoped NWS strip above forecast when active. All place tabs (`Forecast`, `Now`, `Radar`, `More`) unchanged.

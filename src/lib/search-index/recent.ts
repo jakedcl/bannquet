@@ -6,6 +6,32 @@ export type RecentSearchEntry = {
   at: number;
 };
 
+function normalizeRecent(query: string): string {
+  return query.trim().toLowerCase();
+}
+
+/** Collapse partial-prefix typing variants; keep the longer or newer full query. */
+export function mergeRecentSearchEntries(existing: RecentSearchEntry[], incoming: string, at = Date.now()): RecentSearchEntry[] {
+  const trimmed = incoming.trim();
+  if (!trimmed) return existing;
+  const normIncoming = normalizeRecent(trimmed);
+
+  const longerExisting = existing.find((row) => {
+    const norm = normalizeRecent(row.query);
+    return norm.startsWith(normIncoming) && norm.length > normIncoming.length;
+  });
+  if (longerExisting) return existing;
+
+  const next = existing.filter((row) => {
+    const norm = normalizeRecent(row.query);
+    if (norm === normIncoming) return false;
+    if (normIncoming.startsWith(norm) && normIncoming.length > norm.length) return false;
+    return true;
+  });
+
+  return [{ query: trimmed, at }, ...next].slice(0, MAX_RECENT);
+}
+
 export function readRecentSearches(): RecentSearchEntry[] {
   if (typeof window === 'undefined') return [];
   try {
@@ -20,13 +46,9 @@ export function readRecentSearches(): RecentSearchEntry[] {
 }
 
 export function pushRecentSearch(query: string) {
-  const trimmed = query.trim();
-  if (!trimmed || typeof window === 'undefined') return;
-  const now = Date.now();
-  const next = [{ query: trimmed, at: now }, ...readRecentSearches().filter((row) => row.query !== trimmed)].slice(
-    0,
-    MAX_RECENT,
-  );
+  if (typeof window === 'undefined') return;
+  const next = mergeRecentSearchEntries(readRecentSearches(), query);
+  if (next.length === 0 && !query.trim()) return;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {

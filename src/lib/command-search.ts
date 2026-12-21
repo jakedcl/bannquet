@@ -41,6 +41,8 @@ export type CommandSearchItem = {
   severity?: string | null;
   /** Latest still for webcams when published. */
   imageUrl?: string | null;
+  /** Extra haystack (paired peak slugs, challenge list names) for search projection. */
+  searchExtras?: string[];
 };
 
 export function hubGroupToCommandCategory(group: MapHubSearchGroup): CommandSearchCategory | null {
