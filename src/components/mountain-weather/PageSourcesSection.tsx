@@ -5,7 +5,7 @@ import type { PageSourceRow, PageSourceTab, PageSources } from '@/lib/mountain-w
 const TAB_LABEL: Record<PageSourceTab, string> = {
   forecast: 'Forecast tab',
   live: 'Now tab · stations',
-  snow: 'Now tab · snow',
+  snow: 'Snow tab',
   radar: 'Radar tab',
   more: 'More tab',
 };

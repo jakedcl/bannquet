@@ -1,10 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { HubPage } from '@/components/hub/Page';
-import {
-  MountainPlacePageContent,
-  mountainPlaceTabOf,
-} from '@/components/mountain-weather/MountainPlacePageContent';
+import { MountainPlacePageContent } from '@/components/mountain-weather/MountainPlacePageContent';
+import { mountainPlaceTabOf } from '@/lib/mountain-weather/mountain-place-tabs';
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
 import {
   mountainPageCanonicalId,
@@ -30,10 +28,10 @@ export default async function MountainPlacePage({
   searchParams: Promise<{ tab?: string | string[] }>;
 }) {
   const { slug } = await params;
-  const tab = mountainPlaceTabOf((await searchParams).tab);
   const catalog = await resolveMountainPageCatalog(slug);
   if (!catalog) notFound();
   const canonicalId = mountainPageCanonicalId(catalog);
+  const tab = mountainPlaceTabOf((await searchParams).tab, canonicalId);
   if (canonicalPlaceId(slug) !== canonicalId) {
     redirect(placeHref(canonicalId));
   }

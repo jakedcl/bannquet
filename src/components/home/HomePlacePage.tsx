@@ -8,7 +8,8 @@ import { HomePlaceSelector, type HomePlaceSelectorRow } from '@/components/home/
 import { buildUnifiedPlaceDirectoryFromFiles } from '@/lib/places-directory';
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
 import { DEFAULT_HOME_PLACE_SLUG, homePlaceHref } from '@/lib/conditions/home-place-paths';
-import { parseHomePlaceTab, readHomePlaceCookie, readHomePlaceParam } from '@/lib/conditions/home-place';
+import { readHomePlaceCookie, readHomePlaceParam } from '@/lib/conditions/home-place';
+import { mountainPlaceTabOf, type MountainPlaceTabId } from '@/lib/mountain-weather/mountain-place-tabs';
 import {
   mountainPageCanonicalId,
   resolveMountainPageCatalog,
@@ -33,11 +34,11 @@ export async function HomePlacePage({
 
   const canonicalId = mountainPageCanonicalId(catalog);
   if (canonicalPlaceId(slug) !== canonicalId) {
-    redirect(homePlaceHref(canonicalId, parseHomePlaceTab(params.tab)));
+    redirect(homePlaceHref(canonicalId, mountainPlaceTabOf(params.tab, canonicalId)));
   }
 
-  const tab = parseHomePlaceTab(params.tab);
-  const tabHref = (id: typeof tab) => homePlaceHref(canonicalId, id);
+  const tab = mountainPlaceTabOf(params.tab, canonicalId);
+  const tabHref = (id: MountainPlaceTabId) => homePlaceHref(canonicalId, id);
   const path = placeHref(canonicalId);
   const { state: stateCode, sectionTitle, ...place } = catalog;
   const eyebrow = `Mountains · ${sectionTitle} · ${stateCode.toUpperCase()}${place.elevationFt != null ? ` · ${place.elevationFt.toLocaleString('en-US')} ft` : ''}`;

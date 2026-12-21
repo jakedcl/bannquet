@@ -1,6 +1,10 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place-first home; avalanche on Alerts).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place Snow tab; compact NWS alert chip).
+
+## Done (2026-12-21, Place Snow tab & alert chip)
+- **Mountain place tabs:** `Forecast · Now · Snow · Radar · More` when the place has snow/winter bindings (shared on `/` with `?place=` and `/places/[slug]`; `?tab=snow` and legacy `live`/`maps` aliases). All snow, avalanche, and AVG panels live on **Snow** only.
+- **NWS alerts on place pages:** Full-width advisory cards removed from every tab; a compact chip beside the tab bar links to `/?tab=alerts`. Conditions Alerts hub and category pills unchanged; directory `/?tab=snow` still redirects to avalanche alerts.
 
 ## Done (2026-12-21, Spotlight unified index)
 - **`SearchIndexCard` engine:** Six honest types (`place`, `station`, `webcam`, `alert`, `map_image`, `community`) projected from existing catalog/command loaders plus static radar map rows and avalanche entry points (`src/lib/search-index/`).
@@ -16,7 +20,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 
 ## Done (2026-12-21, Snow & avalanche revamp)
 - **NAC v2 product API:** Forecast bulletins load via `…/v2/public/product?type=forecast&center_id=…&zone_id=…` (zone id from map layer, not path `/product/<id>`). General-information / summary bulletins render bottom line and hazard discussion with correct issued vs expires in ET; rated forecasts unchanged.
-- **Place Forecast tab:** NWS AVG hour-by-hour tables on bound peaks (`#avalanche-weather-guidance`). `/weather/snow/avalanche/[slug]` kept for direct links.
+- **Place Snow tab:** NWS AVG hour-by-hour tables on bound peaks (`#avalanche-weather-guidance`). `/weather/snow/avalanche/[slug]` kept for direct links.
 
 ## Done (2026-12-21, WPC WSSI PNG maps)
 - **Winter storm impact graphics:** WPC live-updated `WSSI_OVERALL_*.png` maps (NERFC + BTV/ALY/GYX/CAR via office dropdown) are in the official maps panel on `/?tab=radar`, same as other NWS/WPC forecast graphics. No custom MapLibre components.

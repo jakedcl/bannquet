@@ -7,15 +7,18 @@ export type { HomePlaceTab };
 
 const DIRECTORY_HUB_TABS = new Set(['stations', 'places', 'webcams', 'radar', 'alerts', 'snow']);
 
-const PLACE_TABS = new Set(['forecast', 'now', 'radar', 'more']);
+const PLACE_TABS = new Set(['forecast', 'now', 'snow', 'radar', 'more']);
 
 export function isConditionsDirectoryTab(raw?: string | null): boolean {
   if (!raw) return false;
+  if (raw === 'snow') return false;
   return DIRECTORY_HUB_TABS.has(raw);
 }
 
 export function parseHomePlaceTab(raw?: string | string[] | null): HomePlaceTab {
   const value = Array.isArray(raw) ? raw[0] : raw;
+  if (value === 'live' || value === 'measured') return 'now';
+  if (value === 'maps') return 'radar';
   if (value && PLACE_TABS.has(value)) return value as HomePlaceTab;
   return 'forecast';
 }
