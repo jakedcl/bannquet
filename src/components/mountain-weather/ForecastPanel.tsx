@@ -52,12 +52,3 @@ export function ForecastOpenPanel({ title, meta, children }: { title: string; me
     </section>
   );
 }
-
-/** One line above forecast tab content on a place page. */
-export function ForecastTabIntro() {
-  return (
-    <p className="panel px-3.5 py-2.5 text-meta text-ink-2">
-      Everything on this tab is a forecast or forecaster discussion — not a live station reading.
-    </p>
-  );
-}

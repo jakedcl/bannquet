@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Spotlight paired-peak dedupe).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place page helper caption cleanup).
+
+## Done (2026-12-21, Place page helper captions)
+- **Mountain place tabs** (plus shared Radar on freshwater/saltwater): removed the twelve over-explanatory intro lines and disclaimer callouts (Forecast, Now, Snow, Radar, More sources list, place facts, About these sources). Station distance/elevation on cards, source rows, and link subtitles unchanged.
 
 ## Done (2026-12-21, Place-scoped NWS alert strip)
 - **Mountain place pages (`/` with a place, `/places/[slug]`):** Tab switcher is full width again (side `PlaceNwsAlertChip` removed). A place-scoped alerts strip above the forecast card shows only NWS hazards for that grid point; hidden when none. Regional strip on `/?tab=…` directory hub unchanged.

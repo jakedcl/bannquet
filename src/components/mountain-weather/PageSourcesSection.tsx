@@ -38,10 +38,7 @@ export function PageSourcesSection({ sources, tabHref }: { sources: PageSources;
 
   return (
     <CollapsibleSection title="Sources for this page" subtitle={summary || 'Every source this page reads'}>
-      <p className="text-meta text-ink-2">
-        Everything on this page comes from these sources. The dot shows whether each one is working right now. Tap a row to see the original.
-      </p>
-      <div className="mt-3 space-y-4">
+      <div className="space-y-4">
         {tabs.map((tab) => (
           <section key={tab}>
             <h3 className="flex items-baseline justify-between text-tag font-bold uppercase tracking-label text-ink-2">

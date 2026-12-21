@@ -150,11 +150,7 @@ export function OfficialMapsPanel({
       {grouped.snow.length ? (
         <SourceSectionBlock
           heading={SNOW_MAPS_SECTION_HEADING}
-          subtitle={
-            snowSubset
-              ? 'From several NOAA and NWS sources · source on each card'
-              : 'Forecasts and analyses from several offices, grouped here so you can compare snow products in one place.'
-          }
+          subtitle={snowSubset ? 'From several NOAA and NWS sources · source on each card' : undefined}
           cards={grouped.snow}
           emphasizeSourceOnCards
         />
