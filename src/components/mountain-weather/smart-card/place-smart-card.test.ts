@@ -26,3 +26,9 @@ test('snow dashboard has no verbose tab intro', () => {
   const snow = readFileSync(new URL('./SnowDashboardCard.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(snow, /Snow measured near this/);
 });
+
+test('snow dashboard caps storm reports and avoids doubled ET labels', () => {
+  const snow = readFileSync(new URL('./SnowDashboardCard.tsx', import.meta.url), 'utf8');
+  assert.match(snow, /STORM_REPORT_CAP = 5/);
+  assert.doesNotMatch(snow, /formatEt\(e\.valid\)\} ET/);
+});

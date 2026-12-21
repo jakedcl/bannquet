@@ -1,16 +1,20 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Tag } from '@/components/hub/Button';
 import { Notice } from '@/components/hub/Notice';
-import { ReadingGrid, ReadingTile } from '@/components/mountain-weather/kit';
 import { SnowAvalancheBlock } from '@/components/mountain-weather/SnowAvalancheBlock';
 import { AvgForecastSection } from '@/components/mountain-weather/AvgForecastSection';
 import { SnowDashboardViews } from '@/components/mountain-weather/smart-card/SnowDashboardViews';
 import { MansfieldPackSection } from '@/components/mountain-weather/MansfieldPackSection';
-import { ObservationAgeText } from '@/components/mountain-weather/ObservationAgeLine';
+import { DANGER_COLORS } from '@/components/mountain-weather/kit';
 import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
-import type { PlaceSnowData, SnowGroundReading } from '@/lib/mountain-weather/snow-types';
-import { groupSnowGround, snowPlacementLine } from '@/lib/mountain-weather/snow-place-ground';
+import type { PlaceSnowData } from '@/lib/mountain-weather/snow-types';
+import {
+  bestSnowGroundForHeader,
+  formatSnowAgeAgo,
+  groupSnowGround,
+  snowGroundReadingLine,
+  snowRowCompactMeta,
+  sortedSnowGroundReporting,
+} from '@/lib/mountain-weather/snow-place-ground';
 import {
   avalancheSnowHeaderBadge,
   placeHasAvalancheForecastTab,
@@ -24,6 +28,7 @@ import { iemLsrSnowSourceDef } from '@/lib/mountain-weather/readers/iem-lsr-snow
 import { nwsPnsSourceDef } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { stationPagePath } from '@/lib/mountain-weather/station-links';
 
 const COCORAHS_MAPS_URL = 'https://maps.cocorahs.org/';
 import { NOHRSC_NE_INDEX_DEF } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
@@ -32,23 +37,76 @@ import { WPC_SNOW_PAGE_URL } from '@/lib/mountain-weather/readers/wpc-pwpf-snow'
 
 type AvgRows = Awaited<ReturnType<typeof readAvgForPlace>>;
 type Mansfield = Awaited<ReturnType<typeof readMansfieldPack>>;
+type LsrSnowEvent = PlaceSnowData['lsrSnow'][number];
 
-function topSnowNumbers(rows: SnowGroundReading[]): { depth?: string; recent?: string; age?: string } {
-  const active = rows.find((r) => !r.stale && r.fields.length);
-  if (!active) return {};
-  const depth = active.fields.find((f) => /depth/i.test(f.label));
-  const recent = active.fields.find((f) => /snow|new/i.test(f.label) && !/depth/i.test(f.label));
-  const age = active.ageMinutes != null ? `${active.ageMinutes}m` : active.observedAtEt ?? undefined;
-  return {
-    depth: depth?.value,
-    recent: recent?.value,
-    age,
-  };
+/** Default storm-report list length on place Snow tabs. */
+const STORM_REPORT_CAP = 5;
+
+function StormReportRow({ e }: { e: LsrSnowEvent }) {
+  return (
+    <li className="py-2 first:pt-0">
+      <span className="font-bold">
+        {e.magnitude ?? '—'} {e.unit ?? ''}
+      </span>{' '}
+      · {e.city ?? '—'}
+      <span className="block text-caption text-ink-2">
+        {e.distanceMi?.toFixed(1) ?? '—'} mi · {formatEt(e.valid)}
+      </span>
+    </li>
+  );
 }
 
-function MeasuredRows({ data, place }: { data: PlaceSnowData; place: { isBase: boolean } }) {
-  const groups = groupSnowGround(data.onTheGround);
-  const rows = [...groups.measured, ...groups.manual];
+function StormReportsList({ reports }: { reports: PlaceSnowData['lsrSnow'] }) {
+  const preview = reports.slice(0, STORM_REPORT_CAP);
+  const rest = reports.slice(STORM_REPORT_CAP);
+  return (
+    <>
+      <ul className="divide-y divide-hairline text-sm">
+        {preview.map((e) => (
+          <StormReportRow key={e.id} e={e} />
+        ))}
+      </ul>
+      {rest.length > 0 ? (
+        <details className="mt-2 text-sm">
+          <summary className="cursor-pointer text-caption font-bold text-ink-2">Show all ({reports.length})</summary>
+          <ul className="mt-2 divide-y divide-hairline border-t border-hairline pt-2">
+            {rest.map((e) => (
+              <StormReportRow key={e.id} e={e} />
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </>
+  );
+}
+
+function SnowAvalancheHeaderLine({ avy }: { avy: NonNullable<ReturnType<typeof avalancheSnowHeaderBadge>> }) {
+  const inner =
+    avy.dangerLevel != null && avy.dangerLevel >= 1 && avy.dangerLevel <= 5 ? (
+      <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+        <span
+          className="h-2 w-2 shrink-0 rounded-full border border-ink/20"
+          style={{ backgroundColor: DANGER_COLORS[avy.dangerLevel] }}
+          aria-hidden
+        />
+        <span className={avy.dangerLevel >= 4 ? 'text-danger' : 'text-ink'}>{avy.label}</span>
+      </span>
+    ) : (
+      <span className="text-sm font-bold text-ink-2">{avy.label}</span>
+    );
+
+  if (avy.href) {
+    return (
+      <a href={avy.href} className="no-underline hover:underline" target="_blank" rel="noopener noreferrer">
+        {inner}
+      </a>
+    );
+  }
+  return inner;
+}
+
+function MeasuredRows({ data }: { data: PlaceSnowData }) {
+  const rows = sortedSnowGroundReporting(data.onTheGround);
   if (!rows.length) {
     return (
       <Notice>
@@ -61,24 +119,21 @@ function MeasuredRows({ data, place }: { data: PlaceSnowData; place: { isBase: b
   }
   return (
     <ul className="divide-y divide-hairline">
-      {rows.map((row) => (
-        <li key={row.dedupeKey} className="py-3 first:pt-0">
-          <p className="font-bold">{row.name}</p>
-          <p className="text-caption text-ink-2">
-            {snowPlacementLine(row, place)} · {row.kind === 'manual' ? 'Manual' : 'Measured'}
-          </p>
-          <div className={`mt-2 ${row.stale ? 'opacity-60' : ''}`}>
-            <ReadingGrid>
-              {row.fields.map((f) => (
-                <ReadingTile key={f.label} label={f.label} value={f.value} sub={f.sub} />
-              ))}
-            </ReadingGrid>
-          </div>
-          <p className="mt-1 text-caption text-ink-2">
-            <ObservationAgeText reading={{ ageMinutes: row.ageMinutes, stale: row.stale, source: row.source, manual: row.kind === 'manual' }} />
-          </p>
-        </li>
-      ))}
+      {rows.map((row) => {
+        const age = formatSnowAgeAgo(row.ageMinutes);
+        const faded = row.stale ? 'opacity-60' : '';
+        const titleHref = row.href ?? stationPagePath(row.stationId);
+        return (
+          <li key={row.dedupeKey} className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
+            <a href={titleHref} className="text-sm font-bold leading-tight underline">
+              {row.name}
+            </a>
+            <p className="mt-0.5 text-caption leading-tight text-ink-2">{snowRowCompactMeta(row)}</p>
+            <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>{snowGroundReadingLine(row)}</p>
+            {age ? <p className="mt-1 text-caption text-ink-2">{age}</p> : null}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -113,19 +168,7 @@ function StormReportsCompact({ data }: { data: PlaceSnowData }) {
     <div className="mt-4 space-y-3">
       {data.lsrSnow.length ? (
         <CollapsibleSection title={`Storm reports (${data.lsrSnow.length})`} subtitle={`Within ${LOCAL_SNOW_RADIUS_MI} mi`} defaultOpen={false}>
-          <ul className="divide-y divide-hairline text-sm">
-            {data.lsrSnow.slice(0, 15).map((e) => (
-              <li key={e.id} className="py-2">
-                <span className="font-bold">
-                  {e.magnitude ?? '—'} {e.unit ?? ''}
-                </span>{' '}
-                · {e.city ?? '—'}
-                <span className="block text-caption text-ink-2">
-                  {e.distanceMi?.toFixed(1) ?? '—'} mi · {formatEt(e.valid)} ET
-                </span>
-              </li>
-            ))}
-          </ul>
+          <StormReportsList reports={data.lsrSnow} />
           <SourceReceipt org={lsrDef.org} product="Local Storm Reports" href={lsrDef.url} />
         </CollapsibleSection>
       ) : null}
@@ -160,14 +203,17 @@ export function SnowDashboardCard({
   mansfieldPack: Mansfield | null | undefined;
 }) {
   const groups = groupSnowGround(data.onTheGround);
-  const nums = topSnowNumbers([...groups.measured, ...groups.manual]);
+  const headerStation = bestSnowGroundForHeader([...groups.measured, ...groups.manual, ...groups.quiet]);
+  const depthField = headerStation?.fields.find((f) => /depth/i.test(f.label));
+  const recentField = headerStation?.fields.find((f) => /snow|new/i.test(f.label) && !/depth/i.test(f.label));
+  const headerAge = formatSnowAgeAgo(headerStation?.ageMinutes ?? null);
   const avy = avalancheSnowHeaderBadge(avalanche);
   const hasMansfield = place.id === 'mount-mansfield' && mansfieldPack;
   const showAvalanche = placeHasAvalancheForecastTab(avalanche) && avalanche;
 
   const measured = (
     <>
-      <MeasuredRows data={data} place={place} />
+      <MeasuredRows data={data} />
       <StormReportsCompact data={data} />
     </>
   );
@@ -185,28 +231,26 @@ export function SnowDashboardCard({
 
   return (
     <section id="snow" className="panel scroll-mt-20">
-      <div className="flex flex-wrap items-center gap-3 border-b border-hairline p-3 sm:p-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-hairline p-3 sm:p-4">
         <h2 className="font-heading text-meta font-bold uppercase tracking-wide">Snow</h2>
-        {avy ? (
-          avy.href ? (
-            <Link href={avy.href} className="chip chip-on no-underline" target="_blank" rel="noopener noreferrer">
-              {avy.label}
-            </Link>
-          ) : (
-            <Tag kind="arrow">{avy.label}</Tag>
-          )
-        ) : null}
-        {nums.depth ? (
+        {avy ? <SnowAvalancheHeaderLine avy={avy} /> : null}
+        {depthField ? (
           <span className="text-sm">
-            Depth <span className="font-bold">{nums.depth}</span>
+            Depth <span className="font-bold">{depthField.value}</span>
+            {headerStation ? (
+              <span className="text-ink-2">
+                {' '}
+                · {headerStation.name}
+              </span>
+            ) : null}
           </span>
         ) : null}
-        {nums.recent ? (
+        {recentField ? (
           <span className="text-sm">
-            Recent <span className="font-bold">{nums.recent}</span>
+            Recent <span className="font-bold">{recentField.value}</span>
           </span>
         ) : null}
-        {nums.age ? <span className="text-caption text-ink-2">{nums.age}</span> : null}
+        {headerAge ? <span className="text-caption text-ink-2">{headerAge}</span> : null}
       </div>
       {views.length > 1 ? (
         <SnowDashboardViews views={views} measured={measured} avalanche={avalancheView} snowpack={snowpack} />
