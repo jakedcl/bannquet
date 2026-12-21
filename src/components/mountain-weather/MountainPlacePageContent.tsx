@@ -4,7 +4,7 @@ import { PlaceConditionsAlertsStrip } from '@/components/mountain-weather/PlaceC
 import { ForecastDashboardCard } from '@/components/mountain-weather/smart-card/ForecastDashboardCard';
 import { MountainPlaceForecastStrip } from '@/components/mountain-weather/smart-card/MountainPlaceForecastStrip';
 import { SnowDashboardCard } from '@/components/mountain-weather/smart-card/SnowDashboardCard';
-import { RadarUnifiedViewer } from '@/components/mountain-weather/smart-card/RadarViewerPanels';
+import { MapsSection } from '@/components/mountain-weather/MapsSection';
 import { MoreTabBento } from '@/components/mountain-weather/smart-card/MoreTabBento';
 import { Suspense, type ReactNode } from 'react';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
@@ -199,7 +199,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
       {activeTab === 'radar' ? (
         <Stream label="Radar" data={maps}>
-          {(mapsData) => (mapsData ? <RadarUnifiedViewer data={mapsData} place={place} /> : null)}
+          {(mapsData) => (mapsData ? <MapsSection data={mapsData} place={place} /> : null)}
         </Stream>
       ) : null}
 

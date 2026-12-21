@@ -59,7 +59,27 @@ export const CATALOG_HONESTY: Record<string, CatalogHonesty> = {
   },
   'wpc-wssi-ne': {
     officialProductName: 'Winter Storm Severity Index',
-    description: 'WPC winter storm severity index for the NERFC river basin area, a forecast impact index, not measured snowfall.',
+    description: 'WPC winter storm severity index for the Northeast, a forecast impact index, not measured snowfall.',
+  },
+  'ndfd-ne-iceaccum': {
+    officialProductName: 'NDFD Ice Accumulation',
+    description: 'Northeast sector NDFD ice accumulation forecast for the chosen period, not measured ice.',
+  },
+  'goes19-ne-goes-wv08': {
+    officialProductName: 'GOES-19 Band 8',
+    description: 'Current GOES-19 upper-level water vapor for the Northeast, a satellite depiction, not model QPF.',
+  },
+  'wpc-ne-surface': {
+    officialProductName: 'WPC Surface Analysis',
+    description: 'Weather Prediction Center Northeast surface analysis, not radar reflectivity.',
+  },
+  'opc-atlantic-surface': {
+    officialProductName: 'OPC Atlantic Surface Analysis',
+    description: 'Ocean Prediction Center west Atlantic surface analysis, not inland snowfall.',
+  },
+  'coastwatch-ne-sst': {
+    officialProductName: 'Sea Surface Temperature',
+    description: 'NOAA CoastWatch blended sea surface temperature near the Northeast coast, not air temperature.',
   },
   'wpc-wssi-wfo': {
     officialProductName: 'Winter Storm Severity Index',

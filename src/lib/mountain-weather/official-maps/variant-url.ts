@@ -15,7 +15,7 @@ const SINGLE_URLS: Record<string, string> = {
   'nws-car-storm-bangor': 'https://www.weather.gov/images/car/winter/StormTotalSnow_BangorArea.png',
   'nws-car-min-wind-chill': 'https://www.weather.gov/images/car/winter/MinWindChill.png',
   'nws-btv-winter-hazards': 'https://www.weather.gov/images/btv/winter/Hazards.jpg',
-  'wpc-wssi-ne': 'https://www.wpc.ncep.noaa.gov/wwd/wssi/images/WSSI_OVERALL_NERFC.png',
+  'wpc-wssi-ne': 'https://www.wpc.ncep.noaa.gov/wwd/wssi/images/WSSI_OVERALL_NE.png',
   'wpc-wssi-conus': 'https://www.wpc.ncep.noaa.gov/wwd/wssi/images/WSSI_OVERALL_CONUS.png',
   'wpc-wso-snow': 'https://www.wpc.ncep.noaa.gov/wwd/wso/images/WSO_snow_day_1to4.png',
   'wpc-wso-ice': 'https://www.wpc.ncep.noaa.gov/wwd/wso/images/WSO_ice_day_1to4.png',
@@ -34,8 +34,10 @@ const SINGLE_URLS: Record<string, string> = {
   'nerfc-melt-total': 'https://www.weather.gov/images/nerfc/ops/melt_total.png',
   'goes19-ne-goes-sandwich': 'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/Sandwich/latest.jpg',
   'goes19-ne-goes-ir13': 'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/13/latest.jpg',
-  'goes19-ne-goes-airmass': 'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/AirMass/latest.jpg',
-  'goes19-ne-goes-fire': 'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/FireTemperature/latest.jpg',
+  'goes19-ne-goes-wv08': 'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/08/latest.jpg',
+  'wpc-ne-surface': 'https://www.wpc.ncep.noaa.gov/sfc/namnesfcwbg.gif',
+  'opc-atlantic-surface': 'https://ocean.weather.gov/shtml/A_west_00hrsfc.gif',
+  'coastwatch-ne-sst': 'https://coastwatch.noaa.gov/erddap/griddap/noaacwBLENDEDsstDaily.png',
   'car-rec-baxter_wind1': 'https://www.weather.gov/images/car/recsrf/Baxter_Wind1.png',
   'car-rec-baxter_sky1': 'https://www.weather.gov/images/car/recsrf/Baxter_Sky1.png',
   'car-rec-baxter_pop1': 'https://www.weather.gov/images/car/recsrf/Baxter_PoP1.png',
@@ -59,6 +61,7 @@ const NDFD_EL: Record<string, string> = {
   'ndfd-ne-mint': 'MinT',
   'ndfd-ne-maxt': 'MaxT',
   'ndfd-ne-wx': 'Wx',
+  'ndfd-ne-iceaccum': 'IceAccum',
 };
 
 function officeVariant(product: MapProductDef, office: ErhWfo): VariantSpec {
@@ -105,7 +108,7 @@ function officeVariant(product: MapProductDef, office: ErhWfo): VariantSpec {
       };
     case 'ndfd-office-snowamt':
       return {
-        imageUrl: `https://graphical.weather.gov/images/conus/SnowAmt1_${low}.png`,
+        imageUrl: `https://graphical.weather.gov/images/northeast/SnowAmt1_ne.png`,
         pageUrl: `https://graphical.weather.gov/sectors/northeast.php?element=SnowAmt`,
         operator: nwsOfficeOrg(office),
         label: `${product.title} · WFO ${office}`,
@@ -134,7 +137,7 @@ export function variantSpecForProduct(product: MapProductDef, variantKey: string
     const el = NDFD_EL[product.id];
     if (!el) return null;
     return {
-      imageUrl: `https://graphical.weather.gov/images/conus/${el}${period}_ne.png`,
+      imageUrl: `https://graphical.weather.gov/images/northeast/${el}${period}_ne.png`,
       pageUrl: product.pageUrl,
       operator: product.operator,
       label: `${product.title} · period ${period}`,

@@ -10,7 +10,7 @@ const page = readFileSync(
 test('place page uses smart-card dashboards and drops forecast intro', () => {
   assert.match(page, /ForecastDashboardCard/);
   assert.match(page, /SnowDashboardCard/);
-  assert.match(page, /RadarUnifiedViewer/);
+  assert.match(page, /MapsSection/);
   assert.match(page, /MoreTabBento/);
   assert.match(page, /MountainPlaceForecastStrip/);
   assert.doesNotMatch(page, /ForecastTabIntro/);

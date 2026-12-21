@@ -23,11 +23,13 @@ export function OfficialMapDropdownCard({
   card,
   wholeUsTag,
   emphasizeSource,
+  compactHonestPrint,
 }: {
   card: OfficialMapCard;
   wholeUsTag?: boolean;
   /** Snow section: make issuing office obvious at a glance. */
   emphasizeSource?: boolean;
+  compactHonestPrint?: boolean;
 }) {
   const [variant, setVariant] = useState(card.selectedVariant);
   const [resolved, setResolved] = useState<ResolvedMapVariant>(card.resolved);
@@ -78,7 +80,7 @@ export function OfficialMapDropdownCard({
             </select>
           </label>
         ) : null}
-        <MapProductHonestPrint resolved={resolved} />
+        <MapProductHonestPrint resolved={resolved} compact={compactHonestPrint} />
       </figcaption>
       <a href={resolved.pageUrl} className="block min-h-12" target="_blank" rel="noopener noreferrer">
         <MapRemoteImage src={resolved.imageUrl} alt={card.product.title} expectedOk={resolved.httpOk} />

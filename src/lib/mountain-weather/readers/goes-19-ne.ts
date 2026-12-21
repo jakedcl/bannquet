@@ -12,12 +12,15 @@ export const GOES19_NE_GEOCOLOR_DEF: SourceDef = {
   expectedEveryHours: 1,
 };
 
+export const GOES19_NE_GEOCOLOR_LOOP_URL =
+  'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/GEOCOLOR/GOES19-NE-GEOCOLOR-600x600.gif';
+
 export const GOES19_NE_GLM_DEF: SourceDef = {
   id: 'goes19-ne-glm',
   org: 'NOAA STAR',
   kind: 'official',
   terms: 'reuse-ok',
-  url: 'https://cdn.star.nesdis.noaa.gov/GOES19/GLM/SECTOR/ne/EXTENT3/latest.jpg',
+  url: 'https://cdn.star.nesdis.noaa.gov/GOES19/GLM/SECTOR/ne/EXTENT3/600x600.jpg',
   ttlSeconds: 300,
   expectedEveryHours: 1,
 };

@@ -3,12 +3,24 @@ import type { MountainPlace } from '@/lib/mountain-weather/places';
 import { hubGlanceFromBaseline } from '@/lib/mountain-weather/hub-glance';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { readNwsRidgeNeMosaic, readNwsRidgeSiteLoop } from '@/lib/mountain-weather/readers/nws-ridge-radar';
-import { readGoes19NeGeocolor, readGoes19NeGlm } from '@/lib/mountain-weather/readers/goes-19-ne';
+import {
+  GOES19_NE_GEOCOLOR_LOOP_URL,
+  readGoes19NeGeocolor,
+  readGoes19NeGlm,
+} from '@/lib/mountain-weather/readers/goes-19-ne';
+import { readNohrscNortheastImages } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
 import { readNwsAlertsActiveNe } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { readSpcConvectiveOutlookImages } from '@/lib/mountain-weather/readers/spc-convective-outlook';
 import { readOfficialMaps } from '@/lib/mountain-weather/official-maps/read-official-maps';
 import { defaultOfficeForPlace } from '@/lib/mountain-weather/official-maps/wfo';
-import type { MapsHubData, OutlookLink, PlaceMapPin, PlaceMapsData } from '@/lib/mountain-weather/map-types';
+import type {
+  MapImageAsset,
+  MapsHubData,
+  OutlookLink,
+  PlaceMapPin,
+  PlaceMapsData,
+  SpcOutlookImage,
+} from '@/lib/mountain-weather/map-types';
 import { mountainWeatherPath, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { radarSiteForOffice } from '@/lib/mountain-weather/radar-sites';
 
@@ -57,6 +69,26 @@ function assetFromResult(result: Awaited<ReturnType<typeof readNwsRidgeNeMosaic>
   return result.status === 'ok' && result.data ? result.data : null;
 }
 
+function geocolorLoopAsset(): MapImageAsset {
+  return {
+    id: 'goes19-ne-geocolor-loop',
+    label: 'Satellite: clouds in true color (GOES-19 GeoColor loop)',
+    url: GOES19_NE_GEOCOLOR_LOOP_URL,
+    org: 'NOAA STAR',
+    validTimeLabel: 'Animated Northeast loop · frames about every 5 minutes',
+  };
+}
+
+async function loadNohrscSnowDepth(): Promise<MapImageAsset | null> {
+  const result = await readNohrscNortheastImages();
+  if (result.status !== 'ok' || !result.data?.length) return null;
+  return result.data.find((row) => row.id === 'nohrsc-depth') ?? null;
+}
+
+function spcDay1Only(images: SpcOutlookImage[]): SpcOutlookImage[] {
+  return images.filter((row) => row.id === 'spc-day1');
+}
+
 async function loadPlacePin(
   place: MountainPlace & { state: Awaited<ReturnType<typeof allMountainPlaces>>[number]['state']; sectionId: string },
   now: Date,
@@ -77,11 +109,12 @@ async function loadSharedLayers(
   stateCode?: string,
 ): Promise<Omit<PlaceMapsData, 'pins'>> {
   const siteId = place ? radarSiteForOffice(place.office) : null;
-  const [mosaic, site, goes, glm, alerts, spc, officialMaps] = await Promise.all([
+  const [mosaic, site, goes, glm, nohrscDepth, alerts, spc, officialMaps] = await Promise.all([
     readNwsRidgeNeMosaic(),
     siteId ? readNwsRidgeSiteLoop(siteId) : Promise.resolve(null),
     readGoes19NeGeocolor(),
     readGoes19NeGlm(),
+    loadNohrscSnowDepth(),
     readNwsAlertsActiveNe(),
     readSpcConvectiveOutlookImages(),
     readOfficialMaps(
@@ -108,10 +141,12 @@ async function loadSharedLayers(
     radarSite: site && site.status === 'ok' && site.data ? site.data : null,
     radarSiteId: siteId,
     goesColor: assetFromResult(goes),
+    goesGeocolorLoop: geocolorLoopAsset(),
     goesGlm: assetFromResult(glm),
+    nohrscSnowDepth: nohrscDepth,
     alerts,
-    outlooks: MAP_OUTLOOK_LINKS,
-    spcImages: spc.status === 'ok' && spc.data ? spc.data : [],
+    outlooks: MAP_OUTLOOK_LINKS.filter((link) => link.org === 'SPC'),
+    spcImages: spcDay1Only(spc.status === 'ok' && spc.data ? spc.data : []),
     officialMaps,
   };
 }

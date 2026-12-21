@@ -52,7 +52,9 @@ export type PlaceMapsData = {
   radarSite: MapImageAsset | null;
   radarSiteId: string | null;
   goesColor: MapImageAsset | null;
+  goesGeocolorLoop: MapImageAsset | null;
   goesGlm: MapImageAsset | null;
+  nohrscSnowDepth: MapImageAsset | null;
   alerts: SourceResult<NwsAlertsBundle>;
   outlooks: OutlookLink[];
   spcImages: SpcOutlookImage[];

@@ -2,9 +2,6 @@ import { Suspense } from 'react';
 import { CameraThumbPlaceholder, CameraThumbStill } from '@/components/weather/CameraThumbStill';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
-import { StationTypeTag } from '@/components/mountain-weather/StationTypeTag';
-import { Tag } from '@/components/hub/Button';
-import { FIELD_GROUPS, type StationField } from '@/lib/mountain-weather/station-fields/types';
 import { staleAfterMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
 import { elapsedText, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
@@ -18,6 +15,9 @@ import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
 import { stationCameraGroups } from '@/lib/mountain-weather/webcams.server';
 import { webcamPagePath, webcamStillImageUrls, type WebcamDef } from '@/lib/mountain-weather/webcams';
+import { buildStationHeadline } from '@/lib/mountain-weather/station-page-headline';
+import { StationReadingsPanel } from '@/components/weather/StationReadingsPanel';
+import type { StationSource } from '@/lib/mountain-weather/stations';
 
 function CameraThumb({ webcam, imageUrl }: { webcam: WebcamDef; imageUrl: string | null }) {
   return (
@@ -45,11 +45,6 @@ async function StationCameraThumbs({ webcams }: { webcams: WebcamDef[] }) {
   return <CameraThumbRow webcams={webcams} stills={stills} />;
 }
 
-function formatValue(field: StationField): string {
-  const value = typeof field.value === 'number' ? field.value.toLocaleString('en-US') : field.value;
-  return field.unit ? `${value}${field.unit === '°F' || field.unit === '°' || field.unit === '%' ? '' : ' '}${field.unit}` : String(value);
-}
-
 const ASRC_NOTE =
   "UAlbany's Whiteface summit feed has been down since we first looked (November 30, 2026), and we do not know when or whether it will return. This page will fill in by itself if it does.";
 
@@ -69,6 +64,19 @@ function readable(text: string): string {
   }
 }
 
+function freshnessLabel(source: StationSource, stale: boolean): string {
+  if (stale) return 'Stale';
+  if (source === 'OBSERVER') return 'Report';
+  if (source === 'RESORT') return 'Reading';
+  return 'Live';
+}
+
+function freshnessDotClass(stale: boolean, aging: boolean): string {
+  if (stale) return 'bg-stale';
+  if (aging) return 'bg-yellow-deep';
+  return 'bg-ok';
+}
+
 /** The station's last saved reading: its own numbers and time, greyed and labelled so it never reads as live. */
 function StoredReadingCard({ stored }: { stored: MeasuredStation }) {
   const rows: Array<{ label: string; value: string }> = [];
@@ -84,7 +92,7 @@ function StoredReadingCard({ stored }: { stored: MeasuredStation }) {
     if (value != null) rows.push({ label: column.header, value: formatColumnValue(column.id, value) });
   }
   return (
-    <Card title="Last saved reading">
+    <Card title="Last saved reading" tight>
       <p className="text-sm font-bold">
         {stored.ageMinutes != null ? storedReadingLine(elapsedText(stored.ageMinutes), stored.fromStoreReason) : 'Last saved reading'}
       </p>
@@ -105,6 +113,86 @@ function StoredReadingCard({ stored }: { stored: MeasuredStation }) {
   );
 }
 
+function StationSummaryHero({
+  entry,
+  parsed,
+  age,
+  stale,
+  staleLimit,
+  link,
+  location,
+  noLocation,
+  notReportingReason,
+}: {
+  entry: StationPageData['entry'];
+  parsed: StationPageData['parsed'];
+  age: number | null;
+  stale: boolean;
+  staleLimit: number | null;
+  link: { href: string; full: string };
+  location: Awaited<ReturnType<typeof stationLocation>>;
+  noLocation: string | null;
+  notReportingReason: string | null;
+}) {
+  const headline = parsed ? buildStationHeadline(parsed.fields) : { parts: [] as string[], feelsLike: null };
+  const aging = !stale && age !== null && staleLimit !== null && age > staleLimit / 2;
+  const freshness = freshnessLabel(entry.source, stale);
+
+  return (
+    <section className="panel">
+      <div className="p-3 sm:p-4">
+        {headline.parts.length > 0 ? (
+          <p className="text-display font-bold leading-tight tabular-nums text-ink [overflow-wrap:anywhere]">{headline.parts.join(' · ')}</p>
+        ) : parsed ? (
+          <p className="text-body font-bold text-ink-2">No temperature, wind, or snow in the latest report.</p>
+        ) : null}
+        {headline.feelsLike ? <p className="mt-1 text-body font-bold tabular-nums text-ink-2">{headline.feelsLike}</p> : null}
+
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-2">
+          <span className="inline-flex items-center gap-1.5 font-bold text-ink">
+            <span className={`h-2 w-2 rounded-full ${freshnessDotClass(stale, aging)}`} aria-hidden="true" />
+            {freshness}
+            {age !== null ? ` · ${elapsedText(age)} ago` : ''}
+          </span>
+          <span aria-hidden="true">·</span>
+          <a href={link.href} target="_blank" rel="noopener noreferrer" className="font-bold underline">
+            {link.full}
+          </a>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">
+            {entry.id} · {entry.state}
+            {entry.elevationFt !== null ? ` · ${entry.elevationFt.toLocaleString('en-US')} ft` : ''}
+          </span>
+          {location ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">
+                {location.lat.toFixed(4)}, {location.lon.toFixed(4)}
+              </span>
+              <MapSpotLink map={spotMapFor(stationWhere(entry))} lat={location.lat} lng={location.lon} label={entry.name} className="ml-0.5" />
+            </>
+          ) : (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>No published coordinates ({noLocation})</span>
+            </>
+          )}
+        </p>
+
+        {parsed?.observedAt ? (
+          <p className="mt-1 text-caption text-ink-3">
+            Last report {formatTime(parsed.observedAt)}
+            {location ? ` · ${location.approximate ? 'approximate: ' : ''}${location.basis}` : ''}
+          </p>
+        ) : null}
+
+        {notReportingReason ? <p className="mt-2 text-sm font-bold">Not in the live list: {notReportingReason}.</p> : null}
+        {stale ? <p className="mt-2 text-sm font-bold">This report is old. It is shown for reference and is not current.</p> : null}
+      </div>
+    </section>
+  );
+}
+
 /** Everything a source sends about one station, grouped, with the raw response underneath. */
 export async function StationView({ data, notReportingReason = null, stored = null }: { data: StationPageData; notReportingReason?: string | null; stored?: MeasuredStation | null }) {
   const { entry, parsed, raw, error, ageMinutes: age } = data;
@@ -117,61 +205,27 @@ export async function StationView({ data, notReportingReason = null, stored = nu
   const link = stationSourceLink({ source: entry.source, stationId: entry.id, sourceUrl, state: entry.state });
   const location = await stationLocation(entry.id);
   const noLocation = location ? null : await stationWithoutLocationReason(entry.id);
-  // How old is too old depends on the source: freshness-cutoffs.ts (a mesonet report is old at 20 minutes, an observer's at 36 hours).
   const staleLimit = staleAfterMinutes(entry.source);
   const stale = age !== null && staleLimit !== null && age > staleLimit;
 
   return (
-    <div className="space-y-5">
-      <Card title="This station">
-        <p className="flex flex-wrap items-center gap-2 text-sm">
-          <StationTypeTag tag={entry.tag} />
-          <span>{entry.state}</span>
-          {entry.elevationFt !== null ? <span>· {entry.elevationFt.toLocaleString('en-US')} ft</span> : null}
-          <span>· {entry.id}</span>
-          {location ? (
-            <MapSpotLink map={spotMapFor(stationWhere(entry))} lat={location.lat} lng={location.lon} label={entry.name} className="ml-1" />
-          ) : null}
-        </p>
-        <p className="mt-2 text-sm">
-          Source:{' '}
-          <a href={link.href} target="_blank" rel="noopener noreferrer" className="font-bold underline">
-            {link.full}
-          </a>
-          {parsed?.observedAt ? (
-            <>
-              {' '}
-              · last report {formatTime(parsed.observedAt)}
-              {age !== null ? ` (${elapsedText(age)} ago)` : ''}
-            </>
-          ) : null}
-        </p>
-        <p className="mt-2 text-sm">
-          Location:{' '}
-          {location ? (
-            <>
-              <span className="tabular-nums">
-                {location.lat.toFixed(5)}, {location.lon.toFixed(5)}
-              </span>{' '}
-              <span className="text-ink-2">
-                ({location.approximate ? 'approximate: ' : ''}
-                {location.basis})
-              </span>
-            </>
-          ) : (
-            <span className="text-ink-2">none published. {noLocation}</span>
-          )}
-        </p>
-        {notReportingReason ? <p className="mt-2 text-sm font-bold">Not in the live list: {notReportingReason}.</p> : null}
-        {stale ? (
-          <p className="mt-2 text-sm font-bold">This report is old. It is shown for reference and is not current.</p>
-        ) : null}
-      </Card>
+    <div className="space-y-4">
+      <StationSummaryHero
+        entry={entry}
+        parsed={parsed}
+        age={age}
+        stale={stale}
+        staleLimit={staleLimit}
+        link={link}
+        location={location}
+        noLocation={noLocation}
+        notReportingReason={notReportingReason}
+      />
 
       {entry.source === 'ASRC' && error ? <Notice>{ASRC_NOTE}</Notice> : null}
 
       {cameraGroups.map((group) => (
-        <Card key={group.title} title={group.title}>
+        <Card key={group.title} title={group.title} tight>
           <Suspense fallback={<CameraThumbRow webcams={group.webcams} />}>
             <StationCameraThumbs webcams={group.webcams} />
           </Suspense>
@@ -208,39 +262,15 @@ export async function StationView({ data, notReportingReason = null, stored = nu
 
       {stored ? <StoredReadingCard stored={stored} /> : null}
 
-      {parsed
-        ? FIELD_GROUPS.map((group) => {
-            const fields = parsed.fields.filter((field) => field.group === group.id);
-            if (fields.length === 0) return null;
-            return (
-              <Card key={group.id} title={group.title}>
-                <dl className="divide-y divide-hairline text-sm">
-                  {fields.map((field, index) => (
-                    <div key={`${field.sourceKey}-${index}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0">
-                      <dt>
-                        <span className={field.primary ? 'font-bold' : ''}>{field.label}</span>
-                        {field.sensor ? <span className="block text-xs text-ink-2">{field.sensor}</span> : null}
-                        {field.observedAt ? <span className="block text-xs text-ink-2">at {formatTime(field.observedAt)}</span> : null}
-                      </dt>
-                      <dd className="text-right tabular-nums">
-                        <span className={field.qc === 'failed' ? 'text-ink-3 line-through' : ''}>{formatValue(field)}</span>
-                        {field.qc === 'failed' ? <span className="block text-xs">failed the source&apos;s quality check</span> : null}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </Card>
-            );
-          })
-        : null}
+      {parsed && parsed.fields.length > 0 ? <StationReadingsPanel fields={parsed.fields} /> : null}
 
       {parsed && parsed.details.length > 0 ? (
-        <Card title="About this station">
+        <Card title="About this station" tight>
           <dl className="divide-y divide-hairline text-sm">
             {parsed.details.map((detail, index) => (
-              <div key={`${detail.sourceKey}-${index}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0">
+              <div key={`${detail.sourceKey}-${index}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-1.5 first:pt-0 last:pb-0">
                 <dt className="text-ink-2">{detail.label}</dt>
-                <dd className="text-right [overflow-wrap:anywhere]">{detail.value}</dd>
+                <dd className="text-right text-meta [overflow-wrap:anywhere]">{detail.value}</dd>
               </div>
             ))}
           </dl>
@@ -248,7 +278,7 @@ export async function StationView({ data, notReportingReason = null, stored = nu
       ) : null}
 
       {raw.length > 0 || (parsed && parsed.ignored.length > 0) ? (
-        <Card title="Everything the source sent">
+        <Card title="Everything the source sent" tight>
           <p className="text-xs text-ink-2">The unedited responses, so nothing the source offers is hidden.</p>
           <div className="mt-3 space-y-3">
             {raw.map((item) => (
