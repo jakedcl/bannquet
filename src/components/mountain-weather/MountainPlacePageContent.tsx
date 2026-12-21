@@ -63,8 +63,6 @@ import { weatherPreviewPins } from '@/lib/maps/page-preview.server';
 import { getViewer } from '@/app/sign-in/actions';
 import { isDatabaseConfigured } from '@/db';
 import { loadMapDataNear } from '@/lib/posts';
-import { NearestStationLink } from '@/components/nearest/NearestStationLink';
-import { nearestCatalogStation } from '@/lib/nearest-catalog-station';
 import { peaksNearPoint } from '@/lib/pin-derived-near';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
 
@@ -148,9 +146,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
       }
     }
   }
-  const nearestStation = hasChallengePeak
-    ? await nearestCatalogStation('weather', place.lat, place.lng)
-    : null;
 
   return (
     <>
@@ -174,7 +169,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           href: tabHref(t.id),
         }))}
       />
-      {hasChallengePeak ? <NearestStationLink match={nearestStation} /> : null}
       {tab === 'more' ? <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} /> : null}
       <Stream label="Weather alerts" data={baseline}>
         {(baseline) =>
