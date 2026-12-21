@@ -7,7 +7,6 @@ import { ConditionsHubSwitcher } from '@/components/conditions/ConditionsHubSwit
 import { ConditionsAlertsStrip } from '@/components/conditions/ConditionsAlertsStrip';
 import { ConditionsHubStripAndViewRow } from '@/components/conditions/ConditionsHubStripAndViewRow';
 import { AlertsTabPanel } from '@/components/conditions/tabs/AlertsTabPanel';
-import { SnowTabPanel } from '@/components/conditions/tabs/SnowTabPanel';
 import { RadarTabPanel } from '@/components/conditions/tabs/RadarTabPanel';
 import { PlacesTabPanel } from '@/components/conditions/tabs/PlacesTabPanel';
 import { StationsTabPanel } from '@/components/conditions/tabs/StationsTabPanel';
@@ -28,15 +27,27 @@ export async function ConditionsHubPage({
   const params = await searchParams;
   const rawTab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
   const legacyNow = Array.isArray(params.now) ? params.now[0] : params.now;
-  if (legacyNow === 'alerts' || legacyNow === 'radar' || legacyNow === 'snow' || rawTab === 'now') {
+
+  if (rawTab === 'snow' || legacyNow === 'snow') {
+    const q = new URLSearchParams();
+    q.set('tab', 'alerts');
+    q.set('category', 'avalanche');
+    for (const key of ['display', 'where', 'q'] as const) {
+      const value = params[key];
+      const first = Array.isArray(value) ? value[0] : value;
+      if (first != null && first !== '' && first !== 'all') q.set(key, first);
+    }
+    redirect(`/?${q.toString()}`);
+  }
+
+  if (legacyNow === 'alerts' || legacyNow === 'radar' || rawTab === 'now') {
     const q = new URLSearchParams();
     if (legacyNow === 'alerts') q.set('tab', 'alerts');
     else if (legacyNow === 'radar') q.set('tab', 'radar');
-  else if (rawTab === 'now') {
+    else if (rawTab === 'now') {
       /* stations default */
-    }     else if (legacyNow === 'snow') q.set('tab', 'snow');
-    else if (rawTab && rawTab !== 'stations') q.set('tab', rawTab === 'now' ? 'stations' : rawTab);
-    for (const key of ['type', 'kind', 'state', 'region', 'view', 'display', 'where', 'q'] as const) {
+    } else if (rawTab && rawTab !== 'stations') q.set('tab', rawTab === 'now' ? 'stations' : rawTab);
+    for (const key of ['type', 'kind', 'state', 'region', 'view', 'display', 'where', 'category', 'q'] as const) {
       const value = params[key];
       const first = Array.isArray(value) ? value[0] : value;
       if (first != null && first !== '' && first !== 'all') q.set(key, first);
@@ -68,9 +79,7 @@ export async function ConditionsHubPage({
           ? 'Live mountain and town cameras.'
           : tab === 'radar'
             ? 'Radar, satellite, lightning, and forecast graphics.'
-            : tab === 'snow'
-              ? 'Regional snow maps, stations, and avalanche center links.'
-              : 'Active weather alerts from the National Weather Service.';
+            : 'Weather alerts from the National Weather Service and regional avalanche centers.';
 
   return (
     <PageWrapper>
@@ -123,15 +132,9 @@ export async function ConditionsHubPage({
           </Suspense>
         ) : null}
 
-        {tab === 'snow' ? (
-          <Suspense fallback={<DirectoryAsyncFallback label="Snow" />}>
-            <SnowTabPanel />
-          </Suspense>
-        ) : null}
-
         {tab === 'alerts' ? (
           <Suspense fallback={<DirectoryAsyncFallback label="Alerts" />}>
-            <AlertsTabPanel display={params.display} />
+            <AlertsTabPanel display={params.display} category={params.category} />
           </Suspense>
         ) : null}
       </HubPage>

@@ -6,7 +6,7 @@ import { HubPage } from '@/components/hub/Page';
 import { ConditionsCategorySwitcher } from '@/components/conditions/ConditionsCategorySwitcher';
 import { MountainsDirectoryMap } from '@/components/mountains/MountainsDirectoryMapLazy';
 import { MountainsTable, type MountainTableRow } from '@/components/mountains/MountainsTable';
-import { conditionsTabHref } from '@/lib/conditions/hub-paths';
+import { ALERTS_AVALANCHE_HREF } from '@/lib/conditions/hub-paths';
 import { PEAK_FINDER_LINK } from '@/lib/sections';
 import type { MountainsCategoryView } from '@/lib/conditions/category-view';
 import type { MountainsListFilterOption } from '@/components/mountains/MountainsTable';
@@ -76,8 +76,8 @@ function MountainsBrowseShellInner({
         items={switcherItems}
       />
       <p className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-bold uppercase tracking-wide text-on-dark/85">
-        <Link href={conditionsTabHref('snow')} className="underline">
-          Snow &amp; avalanche
+        <Link href={ALERTS_AVALANCHE_HREF} className="underline">
+          Avalanche
         </Link>
         <Link href={PEAK_FINDER_LINK.href} className="underline">
           {PEAK_FINDER_LINK.label}

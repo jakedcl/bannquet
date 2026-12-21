@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   avalancheProductIsExpired,
   avalancheProductSourceStatus,
+  avalancheStripWorthy,
 } from '@/lib/mountain-weather/avalanche-display';
 import type { AvalancheMapLayerFeature, AvalancheProductBundle } from '@/lib/mountain-weather/avalanche-types';
 
@@ -46,10 +47,27 @@ function bundle(overrides: Partial<AvalancheProductBundle>): AvalancheProductBun
     extraTopLevel: [],
     forecastZone: null,
     link: null,
+    warningProduct: null,
     mapLayer: MAP,
     ...overrides,
   };
 }
+
+test('strip ignores routine summary bulletins', () => {
+  assert.equal(avalancheStripWorthy('ok', bundle({})), false);
+});
+
+test('strip surfaces warnings and high danger', () => {
+  assert.equal(avalancheStripWorthy('ok', bundle({ warningProduct: { id: 1 } })), true);
+  assert.equal(
+    avalancheStripWorthy(
+      'ok',
+      bundle({ dangerLevel: 4, dangerBands: [{ name: 'Alpine', lowerFt: 0, upperFt: 6000, danger: 'high', dangerLevel: 4, color: null, validDay: null }] }),
+    ),
+    true,
+  );
+  assert.equal(avalancheStripWorthy('ok', bundle({ dangerLevel: 2 })), false);
+});
 
 test('multi-day summary stays ok while expires_time is in the future', () => {
   const now = Date.parse('2026-12-20T18:00:00+00:00');

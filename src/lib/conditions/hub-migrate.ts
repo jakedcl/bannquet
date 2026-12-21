@@ -16,12 +16,14 @@ export function migrateConditionsHubSearch(
   const now = first('now');
   if (now === 'alerts') tab = 'alerts';
   else if (now === 'radar') tab = 'radar';
-  else if (now === 'snow') tab = 'snow';
-  else if (tab === 'now') tab = undefined;
+  else if (now === 'snow' || tab === 'snow') {
+    tab = 'alerts';
+    params.set('category', 'avalanche');
+  } else if (tab === 'now') tab = undefined;
 
   if (tab && tab !== 'stations') params.set('tab', tab);
 
-  for (const key of ['type', 'kind', 'state', 'region', 'view', 'display', 'where', 'q'] as const) {
+  for (const key of ['type', 'kind', 'state', 'region', 'view', 'display', 'where', 'category', 'q'] as const) {
     const value = first(key);
     if (value != null && value !== '' && value !== 'all') params.set(key, value);
   }
