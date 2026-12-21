@@ -40,6 +40,13 @@ function convertScalar(value: number, uom: string | undefined, kind: GridScalarK
   return value;
 }
 
+/** Grid values arrive with float noise: whole numbers from 100 up, one decimal below. */
+export function gridNumber(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return '—';
+  if (Math.abs(value) >= 100) return Math.round(value).toLocaleString('en-US');
+  return String(Math.round(value * 10) / 10);
+}
+
 export function normalizeGridScalar(
   series: GridSeries | undefined,
   kind: GridScalarKind,

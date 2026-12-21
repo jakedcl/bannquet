@@ -150,6 +150,8 @@ export async function getWeather(lat: number, lon: number): Promise<WeatherData>
     skyCover: gridSeriesSamplesForKind(gridProps.skyCover, 'percent'),
     quantitativePrecipitation: gridSeriesSamplesForKind(gridProps.quantitativePrecipitation, 'precipInches'),
     probabilityOfThunderstorm: gridSeriesSamplesForKind(gridProps.probabilityOfThunderstorm, 'percent'),
+    windChill: gridSeriesSamplesForKind(gridProps.windChill, 'temperature'),
+    apparentTemperature: gridSeriesSamplesForKind(gridProps.apparentTemperature, 'temperature'),
   };
 
   const precipRaw = currentPeriod?.probabilityOfPrecipitation?.value;

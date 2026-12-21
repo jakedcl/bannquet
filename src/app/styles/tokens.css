@@ -75,6 +75,20 @@
   --color-avy-5: #231f20;
   --color-stale: #999999;
 
+  /* Forecast matrix bands (wind / temp / chill cells) */
+  --color-fx-wind-calm: #e8ecd8;
+  --color-fx-wind-moderate: #fff0d6;
+  --color-fx-wind-strong: #ffe0b8;
+  --color-fx-wind-severe: #f8d0d0;
+  --color-fx-temp-polar: #d8cfe8;
+  --color-fx-temp-freeze: #c8daf0;
+  --color-fx-temp-cool: #d0e8e4;
+  --color-fx-temp-mild: #fff0d6;
+  --color-fx-chill-extreme: #e8c8e0;
+  --color-fx-chill-cold: #c8daf0;
+  --color-fx-chill-cool: #d0e8e4;
+  --color-fx-chill-mild: #faf6ee;
+
   /* ---- Radius (always paired with the squircle utility) --------- */
   --radius-tag: 6px;
   --radius-control: 14px;

@@ -10,6 +10,12 @@ import { PlaceWebcamsGrid } from '@/components/mountain-weather/smart-card/Place
 import { formatColumnValue } from '@/lib/mountain-weather/station-columns';
 import { ObservationAgeText } from '@/components/mountain-weather/ObservationAgeLine';
 import { stationCompactTag } from '@/lib/mountain-weather/place-station-compact';
+import {
+  stationCardDistanceTag,
+  stationCardHero,
+  stationCardMoreTiles,
+  stationCardShowTypeTag,
+} from '@/lib/mountain-weather/station-smart-card';
 import { elapsedText, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
 import { storedReadingLine } from '@/lib/mountain-weather/station-store-merge';
 
@@ -35,23 +41,14 @@ function SmartStationCard({
     state: link.station.state,
   });
   const badge = summitBadge(link, place);
-  const { level, ago } = reading?.observedAt
-    ? freshnessOf(reading.observedAt)
-    : { level: 'unknown' as const, ago: null };
+  const { level } = reading?.observedAt ? freshnessOf(reading.observedAt) : { level: 'unknown' as const };
   const dot =
     level === 'fresh' ? 'bg-ok' : level === 'aging' ? 'bg-yellow-deep' : level === 'stale' ? 'bg-stale' : 'bg-stale';
 
-  const tiles: Array<{ label: string; value: string; sub?: string }> = [];
-  if (reading?.columns) {
-    if (reading.columns.humidity !== undefined)
-      tiles.push({ label: 'Humidity', value: formatColumnValue('humidity', reading.columns.humidity) });
-    if (reading.columns.pressure !== undefined)
-      tiles.push({ label: 'Pressure', value: formatColumnValue('pressure', reading.columns.pressure) });
-  }
-  if (reading && reading.windChill !== null) tiles.push({ label: 'Feels like', value: `${reading.windChill}°F` });
-
-  const temp = reading?.temperature;
-  const wind = reading?.windSpeed;
+  const hero = stationCardHero(reading);
+  const distanceTag = stationCardDistanceTag(link, badge);
+  const showTypeTag = stationCardShowTypeTag(link, badge);
+  const moreTiles = stationCardMoreTiles(reading);
 
   return (
     <article className="panel flex h-full flex-col p-3 sm:p-4">
@@ -66,48 +63,75 @@ function SmartStationCard({
                 {badge}
               </Tag>
             ) : null}
-            <Tag kind="outline" className="normal-case tracking-normal">
-              {stationCompactTag(link)}
-            </Tag>
-            <StationTypeTag tag={link.station.tag} />
+            {distanceTag ? (
+              <Tag kind="outline" className="normal-case tracking-normal">
+                {distanceTag}
+              </Tag>
+            ) : null}
+            {showTypeTag ? <StationTypeTag tag={link.station.tag} /> : null}
             <Tag kind="outline" className="normal-case tracking-normal">
               {source.label}
             </Tag>
           </div>
         </div>
-        {reading && !reading.fromStore ? (
-          <span className="flex shrink-0 items-center gap-1 text-caption text-ink-2">
-            <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
-            {ago ?? 'Live'}
-          </span>
-        ) : null}
       </div>
-      <div className={`mt-3 flex flex-wrap items-baseline gap-3 ${reading?.stale ? 'opacity-60' : ''}`}>
-        <p className="text-display font-bold tabular-nums">{temp != null ? `${temp}°` : '—'}</p>
-        <p className="text-stat font-bold tabular-nums">
-          {wind != null ? `${wind} mph` : '—'}
-          {reading?.windGust != null ? <span className="text-caption font-normal text-ink-2"> gust {reading.windGust}</span> : null}
-        </p>
-      </div>
+      {hero.kind === 'weather' ? (
+        <div className={`mt-3 space-y-2 ${reading?.stale ? 'opacity-60' : ''}`}>
+          <div className="flex flex-wrap items-baseline gap-3">
+            <p className="text-display font-bold tabular-nums">{hero.temp != null ? `${hero.temp}°` : '—'}</p>
+            <p className="text-stat font-bold tabular-nums">
+              {hero.wind != null ? `${hero.wind} mph` : '—'}
+              {hero.gust != null ? (
+                <span className="text-caption font-normal text-ink-2"> gust {hero.gust}</span>
+              ) : null}
+            </p>
+          </div>
+          {hero.extras.length > 0 ? (
+            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-meta text-ink-2">
+              {hero.extras.slice(0, 4).map((row) => (
+                <li key={row.label}>
+                  <span className="text-ink-3">{row.label}: </span>
+                  <span className="font-bold tabular-nums text-ink">{row.value}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+      {hero.kind === 'readings' ? (
+        <div className={`mt-3 ${reading?.stale ? 'opacity-60' : ''}`}>
+          <p className="text-display font-bold tabular-nums">{hero.primary.value}</p>
+          <p className="text-meta font-bold text-ink-2">{hero.primary.label}</p>
+          {hero.secondary ? (
+            <p className="mt-1 text-meta text-ink-2">
+              <span className="text-ink-3">{hero.secondary.label}: </span>
+              <span className="font-bold tabular-nums text-ink">{hero.secondary.value}</span>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {hero.kind === 'empty' && reading ? (
+        <p className={`mt-3 text-display font-bold tabular-nums ${reading.stale ? 'opacity-60' : ''}`}>—</p>
+      ) : null}
       {reading?.fromStore && reading.ageMinutes != null ? (
         <p className="mt-2 text-caption text-ink-2">
           <span className="font-bold text-ink">{storedReadingLine(elapsedText(reading.ageMinutes), reading.fromStoreReason)}.</span>{' '}
           Not current.
         </p>
       ) : reading ? (
-        <p className="mt-2 text-caption text-ink-2">
-          {reading.stale ? <span className="font-bold text-ink">Old report. </span> : null}
+        <p className="mt-2 flex flex-wrap items-center gap-1.5 text-caption text-ink-2">
+          {!reading.fromStore ? <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden /> : null}
           <ObservationAgeText reading={reading} />
         </p>
       ) : (
         <p className="mt-2 text-sm">Not reporting right now.</p>
       )}
-      {tiles.length > 0 ? (
+      {moreTiles.length > 0 ? (
         <details className="mt-3 group">
           <summary className="btn btn-sm list-none [&::-webkit-details-marker]:hidden">More readings</summary>
           <div className="mt-2">
             <ReadingGrid>
-              {tiles.map((tile) => (
+              {moreTiles.map((tile) => (
                 <ReadingTile key={tile.label} label={tile.label} value={tile.value} sub={tile.sub} />
               ))}
             </ReadingGrid>

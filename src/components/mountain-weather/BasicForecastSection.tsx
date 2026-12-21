@@ -7,7 +7,10 @@ import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 import type { ForecastSnippet, GridValueSample } from '@/types/weather';
+import { gridNumber } from '@/lib/mountain-weather/grid-display-units';
 import { NWS_GRID_BASELINE_DEF } from '@/lib/mountain-weather/registry';
+
+export { gridNumber };
 import { isMountainWfo, mountainWfoOrgLabel, type MountainWfo } from '@/lib/mountain-weather/nws-office';
 
 /*
@@ -255,13 +258,6 @@ export function GridDetailsPanel({
       <GridReceipt result={result} product="Gridpoint data" office={office} />
     </ForecastCollapsibleSection>
   );
-}
-
-/** Grid values arrive with float noise (ceiling 100.0000032 ft): whole numbers from 100 up, one decimal below. */
-export function gridNumber(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return '—';
-  if (Math.abs(value) >= 100) return Math.round(value).toLocaleString('en-US');
-  return String(Math.round(value * 10) / 10);
 }
 
 function SeriesRow({
