@@ -1,18 +1,41 @@
 import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { Card } from '@/components/hub/Card';
 import { WindArrow } from '@/components/mountain-weather/kit';
-import { gridElevationNote } from '@/lib/mountain-weather/format-display';
 import { PlaceSunTimes } from '@/components/place/PlaceSunBar';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
 
-function timeEt(iso: string | null | undefined): string | null {
+function forecastIssuedEt(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
+  const clock = d.toLocaleString('en-US', {
+    timeZone: 'America/New_York',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  const tz =
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', timeZoneName: 'short' })
+      .formatToParts(d)
+      .find((part) => part.type === 'timeZoneName')?.value ?? 'ET';
+  return `${clock} ${tz}`;
+}
+
+/** Short grid vs summit elevations for the hero metadata line. */
+function compactGridElevationMeta(
+  gridFt: number | null | undefined,
+  placeFt: number | null | undefined,
+  isBase: boolean,
+): string | null {
+  if (gridFt == null || !Number.isFinite(gridFt)) return null;
+  const grid = `${Math.round(gridFt).toLocaleString('en-US')} ft grid`;
+  if (placeFt == null || !Number.isFinite(placeFt)) return grid;
+  if (Math.abs(Math.round(placeFt - gridFt)) < 300) return grid;
+  const placeLabel = isBase ? 'spot' : 'summit';
+  const place = `${Math.round(placeFt).toLocaleString('en-US')} ft ${placeLabel}`;
+  return `${grid} · ${place}`;
 }
 
 /** NWS grid “right now” summary for the mountain hero stack (forecast, not measured). */
@@ -29,11 +52,23 @@ export function MountainPlaceForecastCard({
 }) {
   const now = baseline.data;
   const temp = now?.temperature != null ? Math.round(now.temperature) : null;
-  const at = timeEt(now?.timestamp);
-  const elevationNote = gridElevationNote(now?.gridExtras?.elevationFt, place.elevationFt, place.isBase);
+  const issued = forecastIssuedEt(now?.timestamp);
+  const elevationMeta = compactGridElevationMeta(now?.gridExtras?.elevationFt, place.elevationFt, place.isBase);
+  const metaLine = [issued, elevationMeta].filter(Boolean).join(' · ');
+
+  const mapAction = (
+    <MapSpotLink
+      map="weather"
+      lat={place.lat}
+      lng={place.lng}
+      label={place.name}
+      zoom={11}
+      className="text-on-dark hover:opacity-90"
+    />
+  );
 
   return (
-    <Card title="Forecast for right now" icon="forecast">
+    <Card title="Forecast for right now" icon="forecast" action={mapAction}>
       {now ? (
         <>
           <div className="flex items-center gap-4">
@@ -54,19 +89,13 @@ export function MountainPlaceForecastCard({
               {temp !== null && temp <= 32 ? <p className="font-bold">Below freezing</p> : null}
             </div>
           </div>
-          <p className="mt-3 text-caption text-ink-2">
-            Forecast{at ? ` for ${at}` : ''}, not a live reading. Live readings are on the Now tab.
-            {elevationNote ? ` ${elevationNote}` : ''}
-          </p>
+          {metaLine ? <p className="mt-3 text-caption text-ink-2">{metaLine}</p> : null}
         </>
       ) : (
         <p className="text-sm text-ink-2">
           The NWS forecast did not load. The tabs below still show what did.
         </p>
       )}
-      <p className="mt-3 text-sm">
-        <MapSpotLink map="weather" lat={place.lat} lng={place.lng} label={place.name} zoom={11} className="font-bold underline" />
-      </p>
     </Card>
   );
 }
