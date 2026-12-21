@@ -555,6 +555,12 @@
     color: var(--color-on-dark);
   }
 
+  /* Home hero place picker: popover hangs below the band but must sit above .directory-stack. */
+  .page-hero.page-hero--place-picker-open {
+    position: relative;
+    z-index: 45;
+  }
+
   /* Photo hero (Home, Weather): green-tinted mountain photo,
      rounded bottom, faint scan lines. */
   .page-hero-photo {
