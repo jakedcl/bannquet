@@ -18,7 +18,7 @@ const RETIRED_WEATHER_DIRECTORY = new Set([
 function hubDestinationsFromNextConfig(): string[] {
   const file = fs.readFileSync(path.join(process.cwd(), 'next.config.ts'), 'utf8');
   const destinations: string[] = [];
-  const re = /source:\s*["'](\/weather(?:\/conditions|\/extremes|\/maps|\/radar|\/alerts|\/stations|\/webcams)?|\/conditions|\/stations|\/webcams|\/alerts)["'][^}]*destination:\s*["']([^"']+)["']/g;
+  const re = /source:\s*["'](\/weather(?:\/conditions|\/extremes|\/maps|\/radar|\/snow|\/alerts|\/stations|\/webcams)?|\/conditions|\/stations|\/webcams|\/alerts)["'][^}]*destination:\s*["']([^"']+)["']/g;
   for (const match of file.matchAll(re)) {
     destinations.push(match[2].split('#')[0]);
   }

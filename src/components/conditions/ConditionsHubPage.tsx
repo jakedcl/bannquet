@@ -5,8 +5,8 @@ import { HubPage } from '@/components/hub/Page';
 import { DirectoryAsyncFallback } from '@/components/hub/DirectoryAsync';
 import { ConditionsHubSwitcher } from '@/components/conditions/ConditionsHubSwitcher';
 import { ConditionsAlertsStrip } from '@/components/conditions/ConditionsAlertsStrip';
-import { WinterConditionsNote } from '@/components/conditions/WinterConditionsNote';
 import { AlertsTabPanel } from '@/components/conditions/tabs/AlertsTabPanel';
+import { SnowTabPanel } from '@/components/conditions/tabs/SnowTabPanel';
 import { RadarTabPanel } from '@/components/conditions/tabs/RadarTabPanel';
 import { PlacesTabPanel } from '@/components/conditions/tabs/PlacesTabPanel';
 import { StationsTabPanel } from '@/components/conditions/tabs/StationsTabPanel';
@@ -33,9 +33,8 @@ export async function ConditionsHubPage({
     else if (legacyNow === 'radar') q.set('tab', 'radar');
   else if (rawTab === 'now') {
       /* stations default */
-    } else if (legacyNow === 'snow') {
-      /* stations default */
-    } else if (rawTab && rawTab !== 'stations') q.set('tab', rawTab === 'now' ? 'stations' : rawTab);
+    }     else if (legacyNow === 'snow') q.set('tab', 'snow');
+    else if (rawTab && rawTab !== 'stations') q.set('tab', rawTab === 'now' ? 'stations' : rawTab);
     for (const key of ['type', 'kind', 'state', 'region', 'view', 'display', 'where', 'q'] as const) {
       const value = params[key];
       const first = Array.isArray(value) ? value[0] : value;
@@ -68,7 +67,9 @@ export async function ConditionsHubPage({
           ? 'Live mountain and town cameras.'
           : tab === 'radar'
             ? 'Radar, satellite, lightning, and forecast graphics.'
-            : 'Land and water alerts from the National Weather Service.';
+            : tab === 'snow'
+              ? 'Regional snow maps, stations, and avalanche center links.'
+              : 'Active weather alerts from the National Weather Service.';
 
   return (
     <PageWrapper>
@@ -91,8 +92,6 @@ export async function ConditionsHubPage({
         <div className="hidden md:block mb-4">
           <ConditionsHubSwitcher value={tab} />
         </div>
-        <WinterConditionsNote />
-
         {tab === 'stations' ? (
           <Suspense fallback={<DirectoryAsyncFallback label="Stations" />}>
             <StationsTabPanel kind={params.kind} display={params.display} />
@@ -117,9 +116,15 @@ export async function ConditionsHubPage({
           </Suspense>
         ) : null}
 
+        {tab === 'snow' ? (
+          <Suspense fallback={<DirectoryAsyncFallback label="Snow" />}>
+            <SnowTabPanel />
+          </Suspense>
+        ) : null}
+
         {tab === 'alerts' ? (
           <Suspense fallback={<DirectoryAsyncFallback label="Alerts" />}>
-            <AlertsTabPanel where={params.where} display={params.display} />
+            <AlertsTabPanel display={params.display} />
           </Suspense>
         ) : null}
       </HubPage>

@@ -136,7 +136,7 @@ export async function loadWeatherMapLazyLayer(layer: WeatherLazyLayerId): Promis
                 [event.city, event.county, event.state].filter(Boolean).join(', ') || 'Snow report',
                 event.lon,
                 event.lat,
-                `/weather/snow`,
+                '/?tab=snow',
                 'IEM LSR',
                 event.magnitude != null ? `${event.magnitude} ${event.unit ?? 'in'}` : 'Snow',
               ),

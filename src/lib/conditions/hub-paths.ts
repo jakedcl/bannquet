@@ -36,7 +36,7 @@ export function conditionsTabHref(tab: ConditionsTab, extra: Record<string, stri
 /** @deprecated Use {@link conditionsTabHref} with `tab: 'alerts' | 'radar'`. */
 export function nowSubTabHref(sub: 'overview' | 'alerts' | 'radar' | 'snow', extra: Record<string, string | undefined> = {}): string {
   if (sub === 'overview') return conditionsTabHref('stations', extra);
-  if (sub === 'snow') return conditionsTabHref('stations', extra);
+  if (sub === 'snow') return conditionsTabHref('snow', extra);
   return conditionsTabHref(sub === 'alerts' ? 'alerts' : 'radar', extra);
 }
 

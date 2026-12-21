@@ -44,6 +44,7 @@ export const CONDITIONS_DROPDOWN_LINKS: NavLink[] = [
   { href: conditionsTabHref('places'), label: 'Places' },
   { href: conditionsTabHref('webcams'), label: 'Webcams' },
   { href: conditionsTabHref('radar'), label: WEATHER_RADAR_LABEL },
+  { href: conditionsTabHref('snow'), label: 'Snow' },
 ];
 
 /** One Sources page for the whole site, with a tab per part of it. */
@@ -323,7 +324,7 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
   const placesMountainsHub = conditionsTabHref('places', { type: 'mountains' });
   const stationsHub = conditionsTabHref('stations');
   const webcamsHub = conditionsTabHref('webcams');
-  const snowHub = '/weather/snow';
+  const snowHub = conditionsTabHref('snow');
   const conditionsHome = CONDITIONS_HUB_HREF;
 
   if (pathname === MOUNTAINS_INDEX_HREF) {

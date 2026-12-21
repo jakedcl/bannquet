@@ -1,7 +1,6 @@
 import { isDatabaseConfigured } from '@/db';
 import { listCommunityPins, listCommunityRoutes } from '@/lib/community-lists';
 import { listApprovedMembers } from '@/lib/members-directory';
-import { alertWhere } from '@/lib/mountain-weather/alert-where';
 import { readNwsAlertsActiveNeSummaries } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { pinMapHref } from '@/lib/pin-derived-near';
 import type { MapHubSearchItem } from '@/lib/maps/map-hub-search';
@@ -81,7 +80,7 @@ async function loadAlertCommandItems(): Promise<CommandSearchItem[]> {
     title: alert.event,
     subtitle: alert.headline ?? alert.areaDesc,
     category: 'alerts' as const,
-    href: `/?tab=alerts&where=${alertWhere(alert.event) === 'Water' ? 'water' : 'land'}`,
+    href: '/?tab=alerts',
     mapHref: '/map?preset=weather',
     severity: alert.severity,
   }));
