@@ -1,5 +1,7 @@
+import { challengeListShortsForPlaceId } from '@/lib/maps/challenge-peaks-place-labels';
 import { relatedLinks } from '@/lib/maps/related-links';
 import type { MapPopupModel, PopupReading } from '@/lib/maps/popup-model';
+import { placeIdFromPlaceHref } from '@/lib/mountain-weather/mtn-point-catalog';
 import { webcamIdFromPagePath } from '@/lib/mountain-weather/webcams';
 
 /** What a tapped weather-map point is called in the popup. Source names stay in the credit line, not here. */
@@ -138,6 +140,12 @@ export function weatherPopupModel(input: WeatherPopupInput): MapPopupModel {
   const readingDetail =
     input.type === 'weather-station' && input.liveDetail ? input.liveDetail : input.detail;
   const parsed = parseDetail(readingType, readingDetail);
+  const placeId = own ? placeIdFromPlaceHref(own) : null;
+  const challengeLists =
+    input.type === 'weather-place' && placeId ? challengeListShortsForPlaceId(placeId) : [];
+  const challengeDetail = challengeLists.length > 0 ? challengeLists.join(' · ') : null;
+  const details =
+    challengeDetail != null ? [challengeDetail, ...parsed.details] : parsed.details;
   const kindLabel =
     input.type === 'weather-station' && stationKind && STATION_KIND_LABELS[stationKind]
       ? STATION_KIND_LABELS[stationKind]!
@@ -151,7 +159,7 @@ export function weatherPopupModel(input: WeatherPopupInput): MapPopupModel {
     title: input.name,
     kindLabel,
     reading: parsed.reading,
-    details: parsed.details,
+    details,
     source: input.source ? { name: SOURCE_NAMES[input.source] ?? input.source } : undefined,
     links,
     at: { lat: input.lat, lng: input.lng },

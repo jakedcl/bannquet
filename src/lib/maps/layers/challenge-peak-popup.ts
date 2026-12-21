@@ -31,10 +31,11 @@ export function challengePeakPopupModel({ properties, lng, lat }: ChallengePeakP
     listShort || listName || null,
   ].filter((line): line is string => Boolean(line));
 
+  const placeId = (properties.placeId ?? '').trim();
   const links: PopupLink[] = [];
   const mountainHref = slug ? challengePeakHref(slug) : '';
   if (mountainHref) {
-    links.push({ kind: 'page', label: 'Mountain page', href: mountainHref });
+    links.push({ kind: 'page', label: placeId ? 'Mountain place' : 'Mountain page', href: mountainHref });
   }
   let forecastHref = (properties.forecastHref ?? '').trim();
   if (!forecastHref) {
