@@ -8,7 +8,7 @@ import { tidyLabel } from '@/lib/mountain-weather/format-display';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import type { AvgCell, AvgDateGrid, AvgPlaceSlice } from '@/lib/mountain-weather/avg-types';
 import { defaultResumeHint } from '@/lib/mountain-weather/parse/seasonal-off';
-import { NWS_AVG_BTV_DEF, NWS_AVG_GYX_DEF } from '@/lib/mountain-weather/registry';
+import { NWS_AVG_BTV_DEF, NWS_AVG_GYX_DEF } from '@/lib/mountain-weather/avg-source-defs';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 
 const OFFICE_DEF = {

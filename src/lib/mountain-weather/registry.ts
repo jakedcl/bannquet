@@ -21,6 +21,9 @@ import { USNO_RSTT_ONEDAY_DEF } from '@/lib/mountain-weather/readers/usno-rstt-o
 import { USDM_COUNTY_DROUGHT_DEF } from '@/lib/mountain-weather/readers/usdm-county-drought';
 import { COMPASS_NE_ESS_DEF } from '@/lib/mountain-weather/readers/compass-ne-ess';
 import { AIRNOW_AQI_DEF } from '@/lib/mountain-weather/readers/airnow-aqi';
+import { NWS_AVG_BTV_DEF, NWS_AVG_GYX_DEF } from '@/lib/mountain-weather/avg-source-defs';
+
+export { NWS_AVG_BTV_DEF, NWS_AVG_GYX_DEF };
 
 export const NWS_GRID_BASELINE_DEF: SourceDef = {
   id: 'nws-grid-baseline',
@@ -100,28 +103,6 @@ export const NWS_REC_CAR_DEF: SourceDef = {
   url: 'https://api.weather.gov/products/types/REC/locations/CAR',
   ttlSeconds: 1800,
   expectedEveryHours: 12,
-};
-
-export const NWS_AVG_BTV_DEF: SourceDef = {
-  id: 'nws-btv-avg',
-  org: 'National Weather Service Burlington',
-  kind: 'forecast',
-  terms: 'reuse-ok',
-  url: 'https://api.weather.gov/products/types/AVG/locations/BTV',
-  ttlSeconds: 1800,
-  expectedEveryHours: 12,
-  season: 'winter',
-};
-
-export const NWS_AVG_GYX_DEF: SourceDef = {
-  id: 'nws-gyx-avg',
-  org: 'National Weather Service Gray',
-  kind: 'forecast',
-  terms: 'reuse-ok',
-  url: 'https://api.weather.gov/products/types/AVG/locations/GYX',
-  ttlSeconds: 1800,
-  expectedEveryHours: 12,
-  season: 'winter',
 };
 
 export const NWS_FZL_ALY_DEF: SourceDef = {
