@@ -5,12 +5,15 @@ import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions
 import { RULES, type PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
 import { PlaceWebcamsGrid } from '@/components/mountain-weather/smart-card/PlaceWebcamsGrid';
-import { formatColumnValue } from '@/lib/mountain-weather/station-columns';
 import { ObservationAgeText } from '@/components/mountain-weather/ObservationAgeLine';
 import { stationCompactTag } from '@/lib/mountain-weather/place-station-compact';
 import {
+  observerPlaceCardHeadline,
+  observerPlaceCardMoreTiles,
+  observerPlaceCardReadings,
   stationCardHero,
   stationCardInlineMeta,
+  stationCardInlineReadings,
   stationCardMoreTiles,
 } from '@/lib/mountain-weather/station-smart-card';
 import { elapsedText, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
@@ -33,6 +36,28 @@ function weatherPrimaryLine(hero: Extract<ReturnType<typeof stationCardHero>, { 
   return bits.join(' · ');
 }
 
+function stationFreshnessDot(reading: MeasuredStation | undefined): string {
+  if (!reading || reading.stale) return 'bg-stale';
+  const { level } = reading.observedAt ? freshnessOf(reading.observedAt) : { level: 'unknown' as const };
+  if (level === 'fresh') return 'bg-ok';
+  if (level === 'aging') return 'bg-yellow-deep';
+  return 'bg-stale';
+}
+
+function metricGrid(rows: { label: string; value: string }[]) {
+  if (rows.length === 0) return null;
+  return (
+    <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-caption leading-tight text-ink-2">
+      {rows.map((row) => (
+        <li key={row.label}>
+          <span className="text-ink-3">{row.label}</span>{' '}
+          <span className="font-bold tabular-nums text-ink">{row.value}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function StationLiveRow({
   link,
   reading,
@@ -48,26 +73,20 @@ function StationLiveRow({
     state: link.station.state,
   });
   const badge = summitBadge(link, place);
-  const { level } = reading?.observedAt ? freshnessOf(reading.observedAt) : { level: 'unknown' as const };
-  const dot =
-    level === 'fresh' ? 'bg-ok' : level === 'aging' ? 'bg-yellow-deep' : level === 'stale' ? 'bg-stale' : 'bg-stale';
+  const dot = stationFreshnessDot(reading);
 
   const hero = stationCardHero(reading);
   const metaParts = stationCardInlineMeta(link, badge, source.label);
   const moreTiles = stationCardMoreTiles(reading);
   const faded = reading?.stale ? 'opacity-60' : '';
 
-  const statGrid =
-    hero.kind === 'weather' && hero.extras.length > 0 ? (
-      <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-caption leading-tight text-ink-2">
-        {hero.extras.slice(0, 6).map((row) => (
-          <li key={row.label}>
-            <span className="text-ink-3">{row.label}</span>{' '}
-            <span className="font-bold tabular-nums text-ink">{row.value}</span>
-          </li>
-        ))}
-      </ul>
-    ) : null;
+  const inlineMetrics =
+    hero.kind === 'weather'
+      ? hero.extras
+      : hero.kind === 'readings' && reading
+        ? stationCardInlineReadings(reading).filter((row) => row.label !== hero.primary.label)
+        : [];
+  const statGrid = inlineMetrics.length > 0 ? metricGrid(inlineMetrics) : null;
 
   return (
     <li className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
@@ -87,11 +106,6 @@ function StationLiveRow({
         <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>
           {hero.primary.value}
           <span className="ml-1.5 text-caption font-bold text-ink-2">{hero.primary.label}</span>
-          {hero.secondary ? (
-            <span className="ml-2 text-caption font-normal text-ink-2">
-              {hero.secondary.label} {hero.secondary.value}
-            </span>
-          ) : null}
         </p>
       ) : null}
       {hero.kind === 'empty' && reading ? (
@@ -145,47 +159,86 @@ function ObserverLiveRow({
   link: PlaceStationLink;
   reading: MeasuredStation | undefined;
 }) {
-  const bits: string[] = [];
-  if (reading?.snowDepthIn != null) bits.push(`snow depth ${reading.snowDepthIn} in`);
-  if (reading?.columns?.snowfallDay !== undefined)
-    bits.push(`new snow ${formatColumnValue('snowfallDay', reading.columns.snowfallDay)} in`);
-  if (reading?.columns?.precipDay !== undefined)
-    bits.push(`precip ${formatColumnValue('precipDay', reading.columns.precipDay)} in`);
-  const when =
-    reading && reading.ageMinutes !== null
-      ? `${reading.stale ? 'old, ' : ''}${elapsedText(reading.ageMinutes)} ago`
-      : null;
+  const dot = stationFreshnessDot(reading);
+  const faded = reading?.stale ? 'opacity-60' : '';
+  const metrics = reading ? observerPlaceCardReadings(reading) : [];
+  const moreTiles = reading ? observerPlaceCardMoreTiles(reading) : [];
+  const headline = reading ? observerPlaceCardHeadline(reading) : '';
+  const hasReport = reading && (headline.length > 0 || metrics.length > 0);
 
   return (
     <li className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
-      <a href={stationPagePath(link.station.id)} className="text-sm font-bold underline">
-        {link.station.name}
-      </a>
-      <p className="mt-0.5 text-caption text-ink-2">
-        {stationCompactTag(link)} · Observer
-      </p>
-      <p className="mt-1 text-caption leading-snug text-ink">
-        {when ? `${bits.length ? bits.join(', ') : 'No snow or precip in report'} (${when})` : 'No report lately.'}
-      </p>
+      <div className="min-w-0">
+        <a href={stationPagePath(link.station.id)} className="text-sm font-bold leading-tight underline">
+          {link.station.name}
+        </a>
+        <p className="mt-0.5 text-caption leading-tight text-ink-2">
+          {stationCompactTag(link)} · Observer
+        </p>
+      </div>
+
+      {hasReport ? (
+        <>
+          {headline ? (
+            <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>{headline}</p>
+          ) : null}
+          {metricGrid(metrics)}
+        </>
+      ) : (
+        <p className={`mt-1 text-base font-bold tabular-nums leading-tight text-ink-2 ${faded}`}>No report lately.</p>
+      )}
+
+      <footer className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption leading-tight text-ink-2">
+        {reading ? (
+          <>
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden />
+            <ObservationAgeText reading={reading} />
+          </>
+        ) : (
+          <span>No report lately.</span>
+        )}
+        {moreTiles.length > 0 ? (
+          <details className="inline [&_summary]:list-none [&_summary::-webkit-details-marker]:hidden">
+            <summary className="cursor-pointer font-bold text-ink-2 underline">More readings</summary>
+            <ul className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-caption">
+              {moreTiles.map((tile) => (
+                <li key={tile.label}>
+                  <span className="text-ink-3">{tile.label}</span>{' '}
+                  <span className="font-bold tabular-nums text-ink">{tile.value}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+        <a href={stationPagePath(link.station.id)} className="font-bold text-ink underline">
+          Station ›
+        </a>
+      </footer>
     </li>
   );
 }
 
 function FlatStationList({
-  rows,
+  liveRows,
+  observerRows,
   place,
   readings,
 }: {
-  rows: PlaceStationLink[];
+  liveRows: PlaceStationLink[];
+  observerRows: PlaceStationLink[];
   place: PlaceInfo;
   readings: PlaceLiveData['readings'];
 }) {
-  if (rows.length === 0) return null;
+  if (liveRows.length === 0 && observerRows.length === 0) return null;
+  const sortedObservers = [...observerRows].sort((a, b) => a.distanceMi - b.distanceMi);
   return (
     <div className="panel overflow-hidden">
       <ul className="divide-y divide-hairline">
-        {rows.map((link) => (
+        {liveRows.map((link) => (
           <StationLiveRow key={link.station.id} link={link} reading={readings[link.station.id]} place={place} />
+        ))}
+        {sortedObservers.map((link) => (
+          <ObserverLiveRow key={link.station.id} link={link} reading={readings[link.station.id]} />
         ))}
       </ul>
     </div>
@@ -235,19 +288,7 @@ export function LiveStationsSection({ data, place }: { data: PlaceLiveData; plac
       {atPlaceSilent && fallbackPicks.length > 0 ? (
         <Notice>Summit station quiet — showing nearest alternatives.</Notice>
       ) : null}
-      <FlatStationList rows={primaryCards} place={place} readings={data.readings} />
-      {observers.length > 0 ? (
-        <section>
-          <h3 className="mb-1.5 font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Observer reports</h3>
-          <div className="panel overflow-hidden">
-            <ul className="divide-y divide-hairline">
-              {observers.map((link) => (
-                <ObserverLiveRow key={link.station.id} link={link} reading={data.readings[link.station.id]} />
-              ))}
-            </ul>
-          </div>
-        </section>
-      ) : null}
+      <FlatStationList liveRows={primaryCards} observerRows={observers} place={place} readings={data.readings} />
       {allOthers.length > 0 ? (
         <CollapsibleSection
           title={`More stations within 10 mi (${allOthers.length})`}
