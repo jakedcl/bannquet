@@ -6,10 +6,7 @@ import { BaselineError } from '@/components/mountain-weather/BasicForecastSectio
 import { ForecastDashboardViews } from '@/components/mountain-weather/smart-card/ForecastDashboardViews';
 import { ForecastMatrix } from '@/components/mountain-weather/smart-card/ForecastMatrix';
 import { ForecastKeyMessagesStrip } from '@/components/mountain-weather/smart-card/ForecastKeyMessagesStrip';
-import { AllLocationsSection } from '@/components/mountain-weather/AllLocationsSection';
-import { RecForecastSection } from '@/components/mountain-weather/RecForecastSection';
-import { MansfieldPackSection } from '@/components/mountain-weather/MansfieldPackSection';
-import { MountainForecastSection } from '@/components/mountain-weather/MountainForecastSection';
+import { ForecastSummitSection } from '@/components/mountain-weather/smart-card/ForecastSummitSection';
 import { nwsForecastSourceTag } from '@/lib/mountain-weather/forecast-source-tag';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
@@ -24,21 +21,6 @@ type RecList = Awaited<ReturnType<typeof readRecForPlace>>;
 type AllLocs = Awaited<ReturnType<typeof readAllLocationsForPlace>>;
 type MtnPoint = Awaited<ReturnType<typeof readMtnPointForPlace>>;
 type Mansfield = Awaited<ReturnType<typeof readMansfieldPack>>;
-function hasRecData(rec: RecList | null | undefined): boolean {
-  return Boolean(rec?.some((r) => r.data && r.status !== 'error'));
-}
-
-function summitPillAvailable(
-  rec: RecList | null | undefined,
-  allLocations: AllLocs | null | undefined,
-  mtnPoint: MtnPoint | null | undefined,
-  mansfield: Mansfield | null | undefined,
-): boolean {
-  const mansfieldForecast =
-    mansfield?.profile != null && mansfield.profile.status !== 'error' && Boolean(mansfield.profile.data);
-  const mtnHourly = Boolean(mtnPoint?.data && mtnPoint.status === 'ok');
-  return hasRecData(rec) || Boolean(allLocations?.length) || mansfieldForecast || mtnHourly;
-}
 
 function Header({
   place,
@@ -129,16 +111,6 @@ export function ForecastDashboardCard({
   allLocationsFiltered: AllLocs | null | undefined;
 }) {
   const data = baseline.data;
-  const showSummit = summitPillAvailable(rec, allLocations, mtnPoint, mansfieldPack);
-
-  const summit = (
-    <div className="space-y-4">
-      <RecForecastSection results={rec ?? []} />
-      <AllLocationsSection results={allLocationsFiltered ?? []} />
-      <MansfieldPackSection pack={mansfieldPack ?? null} part="forecast" />
-      {mtnPoint ? <MountainForecastSection result={mtnPoint} placeName={place.name} /> : null}
-    </div>
-  );
 
   const matrix = data ? (
     <>
@@ -156,12 +128,14 @@ export function ForecastDashboardCard({
       {!baseline.data && baseline.status === 'error' ? null : (
         <>
           <Header place={place} baseline={baseline} sky={sky} sunMoreHref={sunMoreHref} />
-          <ForecastDashboardViews
-            showSummit={showSummit}
-            keyMessagesStrip={<ForecastKeyMessagesStrip bulletins={bulletins} />}
-            sixDay={matrix}
-            fortyEight={matrix48}
-            summit={summit}
+          <ForecastKeyMessagesStrip bulletins={bulletins} />
+          <ForecastDashboardViews sixDay={matrix} fortyEight={matrix48} />
+          <ForecastSummitSection
+            placeName={place.name}
+            rec={rec}
+            allLocationsFiltered={allLocationsFiltered}
+            mtnPoint={mtnPoint}
+            mansfieldPack={mansfieldPack ?? null}
           />
         </>
       )}

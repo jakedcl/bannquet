@@ -119,3 +119,37 @@ export function AllLocationsSection({ results }: { results: SourceResult<AllLoca
     </>
   );
 }
+
+/** Narratives only — for compact forecast-dashboard drawers. */
+export function AllLocationsNarrativeList({ results }: { results: SourceResult<AllLocationsPlaceSlice>[] | null }) {
+  if (!results?.length) return null;
+  const ok = results.filter(
+    (r) => r.data && r.status !== 'error' && r.status !== 'not-in-issuance' && r.status !== 'seasonal-off',
+  );
+  if (!ok.length) return null;
+
+  return (
+    <div className="space-y-4 text-sm">
+      {ok.map((result, idx) => {
+        const def = result.data ? OFFICE_DEF[result.data.office] : null;
+        const { marker, loc, bandLabel } = result.data!;
+        const detail = [tidyLabel(loc), bandLabel].filter(Boolean).join(' · ');
+        return (
+          <div key={`${loc ?? 'loc'}-${idx}`} className="space-y-2">
+            {detail ? <p className="text-xs font-bold text-ink-2">{detail}</p> : null}
+            <p className="whitespace-pre-wrap text-ink">{marker.narrative || '—'}</p>
+            <SourceReceipt
+              org={def?.org ?? 'National Weather Service'}
+              product={`allLocations map file${marker.lat !== null && marker.lon !== null ? ` · point ${marker.lat}, ${marker.lon}` : ''}`}
+              at={result.issuedAt}
+              verb="updated"
+              status={result.status}
+              expectedEveryHours={def?.expectedEveryHours}
+              href={result.sourceUrl ?? def?.url ?? 'https://www.weather.gov/'}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}

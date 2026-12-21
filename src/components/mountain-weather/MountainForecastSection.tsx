@@ -74,6 +74,71 @@ function HourlyRows({ rows, meta }: { rows: ReturnType<typeof buildMtnDisplay>['
   );
 }
 
+export function MountainForecastTables({
+  result,
+  placeName,
+}: {
+  result: SourceResult<MtnPointBundle>;
+  placeName: string;
+}) {
+  if (result.status === 'error' || !result.data) {
+    return (
+      <SourceErrorNote label="Mountain forecast" href={result.sourceUrl ?? NWS_MTN_BTV_STANDARD_DEF.url} />
+    );
+  }
+
+  const data = result.data;
+  const display = buildMtnDisplay(data);
+  const { meta, hourly, snowIce } = display;
+
+  return (
+    <div className="space-y-4 text-sm">
+      {meta.issuedLine ? <p className="text-xs font-bold text-ink">{meta.issuedLine}</p> : null}
+      {data.standard?.narratives?.length ? (
+        <NarrativeList narratives={data.standard.narratives} placeName={placeName} />
+      ) : null}
+      <HourlyRows rows={hourly.slice(0, FIRST_ROWS)} meta={meta} />
+      {hourly.length > FIRST_ROWS ? (
+        <CollapsibleSection title={`Rest of the table (${hourly.length - FIRST_ROWS} more rows)`} defaultOpen={false}>
+          <HourlyRows rows={hourly.slice(FIRST_ROWS)} meta={meta} />
+        </CollapsibleSection>
+      ) : null}
+      {meta.showSnowBlocks && snowIce.length > 0 ? (
+        <div className="overflow-x-auto">
+          <p className="text-xs font-bold uppercase text-ink-2">6-hour snow and ice totals</p>
+          <table className="mt-1 min-w-full border border-hairline text-xs">
+            <thead className="bg-surface-gray text-tag uppercase tracking-label">
+              <tr className="text-left uppercase tracking-wide">
+                <th className="px-2 py-1">Block start</th>
+                <th className="px-2 py-1">Snow</th>
+                {meta.showIce ? <th className="px-2 py-1">Ice</th> : null}
+              </tr>
+            </thead>
+            <tbody>
+              {snowIce.map((block) => (
+                <tr key={block.label} className="border-t border-hairline">
+                  <td className="whitespace-nowrap px-2 py-1 font-bold">{block.label}</td>
+                  <td className="px-2 py-1 tabular-nums">{fmtMtnAmount(block.snowIn)}</td>
+                  {meta.showIce ? <td className="px-2 py-1 tabular-nums">{fmtMtnAmount(block.iceIn)}</td> : null}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+      <SourceReceipt
+        org={data.office === 'BTV' ? NWS_MTN_BTV_ENHANCED_DEF.org : NWS_MTN_ALY_ENHANCED_DEF.org}
+        product={`Mountain Point Forecast (${data.enhanced ? 'enhanced' : 'standard'})`}
+        at={result.issuedAt}
+        verb="updated"
+        status={result.status}
+        expectedEveryHours={NWS_MTN_BTV_ENHANCED_DEF.expectedEveryHours}
+        href={result.sourceUrl}
+      />
+    </div>
+  );
+}
+
 export function MountainForecastSection({
   result,
   placeName,
@@ -115,7 +180,7 @@ export function MountainForecastSection({
 
   const data = result.data;
   const display = buildMtnDisplay(data);
-  const { meta, hourly, snowIce } = display;
+  const { meta } = display;
   const elev =
     meta.nwsElevationFt !== null ? `${meta.nwsElevationFt.toLocaleString('en-US')} ft` : null;
   const locationDetail = [tidyLabel(data.loc), elev].filter(Boolean).join(' · ');
@@ -126,50 +191,7 @@ export function MountainForecastSection({
       meta={mtnPanelMeta(locationDetail || undefined)}
       defaultOpen
     >
-      <div className="space-y-4 text-sm">
-        {meta.issuedLine ? <p className="text-xs font-bold text-ink">{meta.issuedLine}</p> : null}
-        {data.standard?.narratives?.length ? (
-          <NarrativeList narratives={data.standard.narratives} placeName={placeName} />
-        ) : null}
-        <HourlyRows rows={hourly.slice(0, FIRST_ROWS)} meta={meta} />
-        {hourly.length > FIRST_ROWS ? (
-          <CollapsibleSection title={`Rest of the table (${hourly.length - FIRST_ROWS} more rows)`} defaultOpen={false}>
-            <HourlyRows rows={hourly.slice(FIRST_ROWS)} meta={meta} />
-          </CollapsibleSection>
-        ) : null}
-        {meta.showSnowBlocks && snowIce.length > 0 ? (
-          <div className="overflow-x-auto">
-            <p className="text-xs font-bold uppercase text-ink-2">6-hour snow and ice totals</p>
-            <table className="mt-1 min-w-full border border-hairline text-xs">
-              <thead className="bg-surface-gray text-tag uppercase tracking-label">
-                <tr className="text-left uppercase tracking-wide">
-                  <th className="px-2 py-1">Block start</th>
-                  <th className="px-2 py-1">Snow</th>
-                  {meta.showIce ? <th className="px-2 py-1">Ice</th> : null}
-                </tr>
-              </thead>
-              <tbody>
-                {snowIce.map((block) => (
-                  <tr key={block.label} className="border-t border-hairline">
-                    <td className="whitespace-nowrap px-2 py-1 font-bold">{block.label}</td>
-                    <td className="px-2 py-1 tabular-nums">{fmtMtnAmount(block.snowIn)}</td>
-                    {meta.showIce ? <td className="px-2 py-1 tabular-nums">{fmtMtnAmount(block.iceIn)}</td> : null}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-        <SourceReceipt
-          org={data.office === 'BTV' ? NWS_MTN_BTV_ENHANCED_DEF.org : NWS_MTN_ALY_ENHANCED_DEF.org}
-          product={`Mountain Point Forecast (${data.enhanced ? 'enhanced' : 'standard'})`}
-          at={result.issuedAt}
-          verb="updated"
-          status={result.status}
-          expectedEveryHours={NWS_MTN_BTV_ENHANCED_DEF.expectedEveryHours}
-          href={result.sourceUrl}
-        />
-      </div>
+      <MountainForecastTables result={result} placeName={placeName} />
     </ForecastCollapsibleSection>
   );
 }
