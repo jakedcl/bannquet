@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { COOPS_NE_TIDE_CATALOG } from '@/lib/fishing/coops-tide-catalog';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
-import { allMountainPlaces, type MountainPlace } from '@/lib/mountain-weather/places';
+import placesFile from '../../../config/mountain-weather/places.json';
+import type { MountainWfo } from '@/lib/mountain-weather/nws-office';
+import type { MountainPlace } from '@/lib/mountain-weather/places';
 import type { PlacePoint } from '@/lib/mountain-weather/place-stations';
-import { mergeWebcamsForPlace, webcamPosition } from '@/lib/mountain-weather/place-webcams';
+import { dynamicWebcamsForPlace, explicitWebcamsForPlace, webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
 import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 
@@ -41,7 +43,7 @@ function kmFromMi(mi: number): number {
 }
 
 export async function nearestPlaceToWebcam(webcam: WebcamDef, places?: MountainPlace[]): Promise<WebcamNearestPlace | null> {
-  const list = places ?? (await allMountainPlaces());
+  const list = places ?? mountainPlacesFromConfig();
   const pos = await webcamPosition(webcam);
   if (!pos) return null;
   let best: WebcamNearestPlace | null = null;
@@ -75,10 +77,27 @@ function riverGaugeAuditPlaces(): WebcamAuditPlace[] {
     });
 }
 
+function mountainPlacesFromConfig(): MountainPlace[] {
+  return placesFile.states.flatMap((state) =>
+    state.sections.flatMap((section) =>
+      section.places.map((place) => ({
+        id: place.id,
+        name: place.name,
+        lat: place.lat,
+        lng: place.lon,
+        elevationFt: place.elevationFt,
+        office: place.office as MountainWfo,
+        gridId: place.gridId,
+        isBase: place.isBase,
+      })),
+    ),
+  );
+}
+
 /** Mountain catalog places plus freshwater gauges and saltwater tide stations that have coordinates. */
 export async function allWebcamAuditPlaces(): Promise<WebcamAuditPlace[]> {
   const rows: WebcamAuditPlace[] = [];
-  for (const place of await allMountainPlaces()) {
+  for (const place of mountainPlacesFromConfig()) {
     rows.push({
       id: place.id,
       label: place.name,
@@ -104,9 +123,12 @@ export async function allWebcamAuditPlaces(): Promise<WebcamAuditPlace[]> {
 /** Whether this webcam appears on any place Live tab (explicit or dynamic). */
 export async function linkedPlaceIdsForWebcam(webcamId: string): Promise<string[]> {
   const ids: string[] = [];
+  const all = webcamsFromFiles();
   for (const place of await allWebcamAuditPlaces()) {
-    const final = await mergeWebcamsForPlace(place.id, place.point);
-    if (final.some((w) => w.id === webcamId)) ids.push(place.id);
+    const explicit = explicitWebcamsForPlace(place.id, all);
+    const taken = new Set(explicit.map((w) => w.id));
+    const dynamic = (await dynamicWebcamsForPlace(place.id, place.point, all)).filter((w) => !taken.has(w.id));
+    if ([...explicit, ...dynamic].some((w) => w.id === webcamId)) ids.push(place.id);
   }
   return ids.sort();
 }
@@ -115,13 +137,16 @@ export async function auditWebcamPlaces(all: WebcamDef[] = webcamsFromFiles()): 
   const places = await allWebcamAuditPlaces();
   const placesByCamera = new Map<string, string[]>();
   for (const place of places) {
-    for (const webcam of await mergeWebcamsForPlace(place.id, place.point, all)) {
+    const explicit = explicitWebcamsForPlace(place.id, all);
+    const taken = new Set(explicit.map((w) => w.id));
+  const dynamic = (await dynamicWebcamsForPlace(place.id, place.point, all)).filter((w) => !taken.has(w.id));
+    for (const webcam of [...explicit, ...dynamic]) {
       const ids = placesByCamera.get(webcam.id) ?? [];
       ids.push(place.id);
       placesByCamera.set(webcam.id, ids);
     }
   }
-  const mountainOnly = (await allMountainPlaces()) as MountainPlace[];
+  const mountainOnly = mountainPlacesFromConfig();
   return Promise.all(
     all.map(async (webcam) => {
       const linkedPlaceIds = (placesByCamera.get(webcam.id) ?? []).sort();
