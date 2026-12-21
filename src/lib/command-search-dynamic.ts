@@ -81,7 +81,7 @@ async function loadAlertCommandItems(): Promise<CommandSearchItem[]> {
     title: alert.event,
     subtitle: alert.headline ?? alert.areaDesc,
     category: 'alerts' as const,
-    href: `/weather/alerts?where=${alertWhere(alert.event) === 'Water' ? 'water' : 'land'}`,
+    href: `/?tab=alerts&where=${alertWhere(alert.event) === 'Water' ? 'water' : 'land'}`,
     mapHref: '/map?preset=weather',
     severity: alert.severity,
   }));

@@ -11,6 +11,7 @@ const PAGE_ICONS: Record<string, IconName> = {
   '/places': 'mountain',
   '/weather': 'mountain',
   '/weather?tab=places': 'mountain',
+  '/?tab=stations': 'station',
   '/weather?tab=stations': 'station',
   '/weather?tab=webcams': 'webcam',
   '/weather?now=alerts': 'alert',

@@ -1,10 +1,10 @@
 import type { StationsDisplayMode } from '@/lib/mountain-weather/stations-display';
 import type { StationsView } from '@/lib/mountain-weather/water-stations';
-import { placesKindToType, type ConditionsTab, type NowSubTab } from '@/lib/conditions/hub-query';
+import { placesKindToType, type ConditionsTab } from '@/lib/conditions/hub-query';
 
-export const CONDITIONS_HUB_HREF = '/weather';
+export const CONDITIONS_HUB_HREF = '/';
 
-const HUB_QUERY_ORDER = ['tab', 'now', 'type', 'kind', 'state', 'region', 'view', 'display', 'where', 'q'] as const;
+const HUB_QUERY_ORDER = ['tab', 'type', 'kind', 'state', 'region', 'view', 'display', 'where', 'q'] as const;
 
 export function conditionsHubSearch(extra: Record<string, string | undefined>): string {
   const params = new URLSearchParams();
@@ -25,7 +25,7 @@ export function conditionsHubSearch(extra: Record<string, string | undefined>): 
 
 export function conditionsTabHref(tab: ConditionsTab, extra: Record<string, string | undefined> = {}): string {
   const merged: Record<string, string | undefined> = { ...extra };
-  if (tab === 'now') {
+  if (tab === 'stations') {
     delete merged.tab;
   } else {
     merged.tab = tab;
@@ -33,17 +33,15 @@ export function conditionsTabHref(tab: ConditionsTab, extra: Record<string, stri
   return `${CONDITIONS_HUB_HREF}${conditionsHubSearch(merged)}`;
 }
 
-export function nowSubTabHref(sub: NowSubTab, extra: Record<string, string | undefined> = {}): string {
-  const merged = { ...extra };
-  if (sub === 'overview') {
-    delete merged.now;
-    return conditionsTabHref('now', merged);
-  }
-  return conditionsTabHref('now', { ...merged, now: sub });
+/** @deprecated Use {@link conditionsTabHref} with `tab: 'alerts' | 'radar'`. */
+export function nowSubTabHref(sub: 'overview' | 'alerts' | 'radar' | 'snow', extra: Record<string, string | undefined> = {}): string {
+  if (sub === 'overview') return conditionsTabHref('stations', extra);
+  if (sub === 'snow') return conditionsTabHref('stations', extra);
+  return conditionsTabHref(sub === 'alerts' ? 'alerts' : 'radar', extra);
 }
 
-export function alertsViewHref(view: 'land' | 'water'): string {
-  return nowSubTabHref('alerts', { where: view });
+export function alertsViewHref(view: 'all' | 'land' | 'water'): string {
+  return conditionsTabHref('alerts', view === 'all' ? {} : { where: view });
 }
 
 export function placesHubFilterHref(

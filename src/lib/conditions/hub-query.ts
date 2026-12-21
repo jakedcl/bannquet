@@ -1,14 +1,15 @@
 import { readPoiKind, readPoiState } from '@/lib/poi-filter-helpers';
 import type { PlaceKind } from '@/lib/places-directory';
 
-export type ConditionsTab = 'now' | 'places' | 'stations' | 'webcams';
-export type NowSubTab = 'overview' | 'alerts' | 'radar' | 'snow';
+/** Primary tabs on the home conditions hub (`/`). */
+export type ConditionsTab = 'stations' | 'places' | 'webcams' | 'radar' | 'alerts';
 
 const CONDITIONS_HUB_TITLES: Record<ConditionsTab, string> = {
-  now: 'Now',
-  places: 'Places',
   stations: 'Stations',
+  places: 'Places',
   webcams: 'Webcams',
+  radar: 'Radar',
+  alerts: 'Alerts',
 };
 
 export function conditionsHubTitle(tab: ConditionsTab): string {
@@ -17,14 +18,8 @@ export function conditionsHubTitle(tab: ConditionsTab): string {
 
 export function parseConditionsTab(raw?: string | string[]): ConditionsTab {
   const value = Array.isArray(raw) ? raw[0] : raw;
-  if (value === 'places' || value === 'stations' || value === 'webcams') return value;
-  return 'now';
-}
-
-export function parseNowSubTab(raw?: string | string[]): NowSubTab {
-  const value = Array.isArray(raw) ? raw[0] : raw;
-  if (value === 'alerts' || value === 'radar' || value === 'snow') return value;
-  return 'overview';
+  if (value === 'places' || value === 'webcams' || value === 'radar' || value === 'alerts') return value;
+  return 'stations';
 }
 
 /** Public `type=` on the Places tab (`mountains` plural) maps to POI `kind`. */

@@ -207,7 +207,7 @@ export function weatherAlertPopupModel(input: WeatherAlertPopupInput): MapPopupM
     links: relatedLinks({
       lat: input.lat,
       lng: input.lng,
-      self: { label: 'All active alerts', href: '/weather/alerts' },
+      self: { label: 'All active alerts', href: '/?tab=alerts' },
     }),
     at: { lat: input.lat, lng: input.lng },
   };

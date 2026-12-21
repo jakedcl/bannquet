@@ -34,7 +34,7 @@ const sample: CommandSearchItem[] = [
     title: 'Winter Storm Warning',
     subtitle: 'Northern NY',
     category: 'alerts',
-    href: '/weather/alerts',
+    href: '/?tab=alerts',
     mapHref: '/map?preset=weather',
     severity: 'Moderate',
   },
