@@ -6,7 +6,7 @@ test('stripHtmlToPlainText removes tags and decodes entities', () => {
   const raw = '<p>Welcome to the Department&rsquo;s forecast &ndash; check&nbsp;terrain.</p>';
   assert.equal(
     stripHtmlToPlainText(raw),
-    "Welcome to the Department's forecast – check terrain.",
+    'Welcome to the Department\u2019s forecast \u2013 check terrain.',
   );
 });
 
