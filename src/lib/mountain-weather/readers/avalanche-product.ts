@@ -1,8 +1,8 @@
 import { cachedSourceRead, buildSourceResult, fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
-import { freshnessFromIssued, mergeFreshness } from '@/lib/mountain-weather/freshness';
 import {
   avalancheHasProse,
   avalancheProductQueryUrl,
+  avalancheProductSourceStatus,
   hasRatedDanger,
 } from '@/lib/mountain-weather/avalanche-display';
 import type { AvalancheMapLayerFeature, AvalancheProductBundle } from '@/lib/mountain-weather/avalanche-types';
@@ -73,26 +73,18 @@ async function loadProduct(mapLayer: AvalancheMapLayerFeature): Promise<SourceRe
       sourceUrl: url,
     };
   }
-  const expires = parsed.expiresTime ? Date.parse(parsed.expiresTime) : NaN;
-  if (Number.isFinite(expires) && expires < Date.now()) {
-    return {
-      status: 'stale',
-      data: parsed,
-      issuedAt: parsed.publishedTime,
-      validFrom: parsed.publishedTime,
-      validTo: parsed.expiresTime,
-      sourceUrl: url,
-      error: 'Forecast expired',
-    };
-  }
-  return mergeFreshness(freshnessFromIssued(parsed.publishedTime, def.expectedEveryHours), {
+  const status = avalancheProductSourceStatus(parsed, def.expectedEveryHours ?? 12);
+  const expired = status === 'stale';
+  return {
     ...base,
+    status,
     data: parsed,
     issuedAt: parsed.publishedTime,
     validFrom: parsed.publishedTime,
     validTo: parsed.expiresTime,
     sourceUrl: url,
-  });
+    ...(expired ? { error: 'Forecast expired' } : {}),
+  };
 }
 
 export function readAvalancheProduct(

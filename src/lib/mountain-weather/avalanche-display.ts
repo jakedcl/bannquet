@@ -26,6 +26,38 @@ export function hasRatedDanger(bundle: AvalancheProductBundle): boolean {
   return bundle.dangerBands.some((b) => typeof b.dangerLevel === 'number' && b.dangerLevel > 0);
 }
 
+/** True when the bulletin’s `expires_time` (or map-layer `end_date`) is in the past. */
+export function avalancheProductIsExpired(
+  bundle: AvalancheProductBundle,
+  now = Date.now(),
+): boolean {
+  const expires = bundle.expiresTime ? Date.parse(bundle.expiresTime) : NaN;
+  if (Number.isFinite(expires)) return expires < now;
+  const end = bundle.mapLayer.endDate ? Date.parse(bundle.mapLayer.endDate) : NaN;
+  if (Number.isFinite(end)) return end < now;
+  return false;
+}
+
+/**
+ * Reader status for a fetched product: active until `expires_time`, then stale.
+ * Without an expiry, fall back to issued-time cadence (2× expected interval).
+ */
+export function avalancheProductSourceStatus(
+  bundle: AvalancheProductBundle,
+  expectedEveryHours: number,
+  now = Date.now(),
+): 'ok' | 'stale' {
+  const expires = bundle.expiresTime ? Date.parse(bundle.expiresTime) : NaN;
+  if (Number.isFinite(expires)) {
+    return expires < now ? 'stale' : 'ok';
+  }
+  if (!bundle.publishedTime) return 'ok';
+  const issued = new Date(bundle.publishedTime).getTime();
+  if (Number.isNaN(issued)) return 'ok';
+  const ageHours = (now - issued) / (1000 * 60 * 60);
+  return ageHours > expectedEveryHours * 2 ? 'stale' : 'ok';
+}
+
 export function avalancheCenterHeadline(
   status: SourceResult<AvalancheProductBundle>['status'],
   bundle: AvalancheProductBundle | null,
@@ -44,7 +76,9 @@ export function avalancheBulletinIsLive(
   bundle: AvalancheProductBundle | null,
 ): boolean {
   if (!bundle || status === 'error') return false;
-  if (status === 'ok' || status === 'stale') {
+  if (status === 'stale') return false;
+  if (status === 'ok') {
+    if (avalancheProductIsExpired(bundle)) return false;
     if (isGeneralAvalancheInformation(bundle)) return avalancheHasProse(bundle);
     return !bundle.offSeason && (hasRatedDanger(bundle) || avalancheHasProse(bundle));
   }

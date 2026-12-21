@@ -7,6 +7,7 @@ import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avala
 import {
   avalancheBulletinIsLive,
   avalancheCenterHeadline,
+  avalancheProductIsExpired,
   isGeneralAvalancheInformation,
 } from '@/lib/mountain-weather/avalanche-display';
 import { sanitizeAvalancheHtml } from '@/lib/mountain-weather/avalanche-html';
@@ -177,7 +178,7 @@ function CenterBlock({
               {data.travelAdvice ? ` ${data.travelAdvice}` : ''}
             </p>
           ) : null}
-          {result.status === 'stale' ? (
+          {result.status === 'stale' && data && avalancheProductIsExpired(data) ? (
             <p className="text-xs font-bold text-ink">Forecast expired — showing last issued product only.</p>
           ) : null}
           {data.bottomLine ? (
@@ -233,7 +234,8 @@ function CenterBlock({
         }
         at={data?.publishedTime ?? result.issuedAt}
         verb="issued"
-        status={result.status}
+        status={data && !avalancheProductIsExpired(data) ? 'ok' : result.status}
+        expectedEveryHours={data?.expiresTime ? undefined : productDef.expectedEveryHours}
         href={result.sourceUrl}
         extra={
           data?.expiresTime ? (
