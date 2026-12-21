@@ -1,6 +1,21 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place Now tab observer rows).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place page stations + footer polish).
+
+## Done (2026-12-21, Forecast briefing in card)
+- **Forecaster’s briefing:** Collapsed **Read more** row at the bottom of the forecast dashboard card (`#briefing`); key messages, REC, peak hourly, more REC, and Mansfield profile in one flat divided stack (no cream key-messages band). Webcams follow the forecast card directly.
+
+## Done (2026-12-21, Place page stations + footer polish)
+- **Unified Stations card:** One **Stations** section merges live weather, snow-depth, and observer rows (deduped, richest readings), shared row layout, type icons (`station` / `snow` / `observer`), single **See more stations (N)** sorted with active reporters first.
+- **Nearby peaks:** Flat rows with mountain icon, name, and distance in mi (no subsection header).
+- **Map preview gap:** Stacked place page uses `layoutReserve={false}` on `PageMapPreview` so the fixed mini-map no longer leaves a tall in-flow spacer above nearby peaks; site footer pads for the floating preview on `:has(.page-map-preview)` pages.
+- **Site footer:** Cream surface, `max-w-3xl` with page content, Bannquet tagline, wrapped nav links, Sign in / account — no grey band or bottom dead space.
+- **Adirondack avalanche note:** Snow & Avalanche on Adirondack place sections links [ADK Avy Observations](https://adkavy.org) with clear copy that there is no official danger forecast for the Adirondacks (community field reports only).
+- **Live readings timeout fix:** `readPlaceLiveSection` loads live + snow ground + maps in parallel with `Promise.allSettled`; React `cache` on snow/maps/live dedupes the Snow stream; webcam embeds are isolated; `PlaceLiveSection` error boundary keeps failures off the page shell.
+- **Snow card cleanup:** One general-bulletin status (header only for DECAF), single forecast link on the receipt, flat **Snow resources** link row, unified `divide-y` sections.
+
+## Done (2026-12-21, Unified zero-tab place page)
+- **Mountain place pages (`/` + `?place=`, `/places/[slug]`):** Single vertical page (no tab switcher, no `?tab=more`, no hero **⋮**). Stack: alerts → forecast matrix (**Sun** and **Moon** rows, collapsed **Forecaster’s briefing** at card bottom) → webcams → radar/snowfall strip → stations → snow & avalanche (AVG in one flat collapsed section with elevation pills) → map preview (coords in caption) → nearby peaks → land & access → sources footer. Legacy tab aliases scroll; `?tab=more` opens the same page.
 
 ## Done (2026-12-21, Place Now tab observer rows)
 - **Now tab observers:** Dropped the separate **Observer reports** heading; cooperative observers sit in the same flat station list as live picks. Observer rows use the same typography as live stations (bold headline, label/value metrics, footer age line + **Station ›**). Stale reports use a gray status dot, not green.

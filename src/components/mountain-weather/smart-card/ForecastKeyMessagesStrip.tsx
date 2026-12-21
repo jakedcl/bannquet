@@ -27,7 +27,7 @@ export function ForecastKeyMessagesStrip({
   const issued = ago ? `issued ${ago}` : afd.issuedAt ? 'issued recently' : null;
 
   return (
-    <div className="border-b border-hairline bg-surface-cream px-2.5 py-1.5 sm:px-3">
+    <div className="px-2.5 py-2 sm:px-3 sm:py-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
         <p className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Key messages</p>
         <p className="text-caption leading-tight text-ink-3">

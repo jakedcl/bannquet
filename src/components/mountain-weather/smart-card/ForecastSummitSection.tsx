@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
+import { FlatCollapsible } from '@/components/mountain-weather/FlatCollapsible';
 import { AllLocationsNarrativeList } from '@/components/mountain-weather/AllLocationsSection';
 import { MansfieldElevationProfileContent } from '@/components/mountain-weather/MansfieldPackSection';
 import { MountainForecastTables } from '@/components/mountain-weather/MountainForecastSection';
@@ -51,7 +51,7 @@ export function ForecastSummitSection({
   }
 
   return (
-    <div className="border-t border-hairline">
+    <div className="divide-y divide-hairline">
       {recFlat.length > 0 ? <RecWrittenForecastFlat results={recFlat} /> : null}
       {mtnOk && mtnPoint ? (
         <SummitDrawer title={`Peak hourly forecast · ${placeName}`} subtitle={mtnSubtitle}>
@@ -85,10 +85,8 @@ function SummitDrawer({
   children: ReactNode;
 }) {
   return (
-    <div className="border-t border-hairline px-2.5 py-1.5 sm:px-3">
-      <CollapsibleSection title={title} subtitle={subtitle} defaultOpen={false}>
-        {children}
-      </CollapsibleSection>
-    </div>
+    <FlatCollapsible title={title} subtitle={subtitle} defaultOpen={false}>
+      <div className="-mx-0.5 max-w-full overflow-x-auto">{children}</div>
+    </FlatCollapsible>
   );
 }

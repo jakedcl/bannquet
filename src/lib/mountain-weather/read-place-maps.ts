@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import { hubGlanceFromBaseline } from '@/lib/mountain-weather/hub-glance';
@@ -151,7 +152,7 @@ async function loadSharedLayers(
   };
 }
 
-export async function readPlaceMaps(
+export const readPlaceMaps = cache(async function readPlaceMaps(
   place: MountainPlace,
   meta?: { state: MountainStateCode; sectionId: string },
 ): Promise<PlaceMapsData> {
@@ -159,7 +160,7 @@ export async function readPlaceMaps(
   if (!meta) return { ...shared };
   const pin = await loadPlacePin({ ...place, state: meta.state, sectionId: meta.sectionId }, new Date());
   return { ...shared, pins: [pin] };
-}
+});
 
 export async function readMapsHub(now = new Date()): Promise<MapsHubData> {
   const places = await allMountainPlaces();

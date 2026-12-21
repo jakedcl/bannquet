@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  buildUnifiedPlaceStations,
+  observerHasRecentReport,
+  unifiedStationIcon,
+  type UnifiedPlaceStation,
+} from '@/lib/mountain-weather/place-unified-stations';
+import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
+import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
+import type { SnowGroundReading } from '@/lib/mountain-weather/snow-types';
+
+function link(id: string, distanceMi: number): PlaceStationLink {
+  return {
+    station: { id, name: id, source: 'NWS', state: 'NH', tag: 'Weather station', elevationFt: 4000 },
+    distanceMi,
+    stationElevationFt: 4000,
+    atPlace: false,
+    stationLowerByFt: null,
+    approximate: false,
+  };
+}
+
+function liveData(overrides: Partial<PlaceLiveData['stations']> = {}, readings: PlaceLiveData['readings'] = {}): PlaceLiveData {
+  return {
+    readings,
+    unavailable: [],
+    webcams: [],
+    stations: {
+      atPlace: [],
+      closestInElevation: null,
+      nearest: link('near', 1),
+      observers: [],
+      snowDepthNear: [],
+      others: [],
+      fallback: null,
+      ...overrides,
+    },
+  };
+}
+
+function snowRow(stationId: string, fields: SnowGroundReading['fields']): SnowGroundReading {
+  return {
+    stationId,
+    name: stationId,
+    operator: 'NOHRSC',
+    relay: null,
+    kind: 'measured',
+    distanceMi: 2,
+    elevationFt: 2000,
+    elevationDiffFt: -500,
+    observedAt: '2026-01-01T12:00:00Z',
+    observedAtEt: null,
+    ageMinutes: 30,
+    stale: false,
+    fields,
+    href: `/weather/stations/${stationId}`,
+    sourceHref: null,
+    dedupeKey: stationId,
+  };
+}
+
+test('buildUnifiedPlaceStations merges snow into existing live station', () => {
+  const data = liveData({ nearest: link('pinkham', 0.5) }, {});
+  const snow = [snowRow('pinkham', [{ label: 'Snow depth', value: '12 in', element: 'snowdepth' }])];
+  const { preview } = buildUnifiedPlaceStations(data, snow);
+  assert.equal(preview.length, 1);
+  assert.equal(preview[0]!.stationId, 'pinkham');
+  assert.equal(preview[0]!.snow?.fields[0]?.value, '12 in');
+});
+
+test('quiet observers sort after reporting stations', () => {
+  const data = liveData({
+    nearest: link('active', 1),
+    observers: [link('quiet-obs', 0.3)],
+  });
+  const { preview } = buildUnifiedPlaceStations(data, null);
+  assert.ok(preview[0]!.stationId === 'active' || preview[0]!.stationId === 'quiet-obs');
+  const ranks = preview.map((r) => r.stationId);
+  const activeIdx = ranks.indexOf('active');
+  const quietIdx = ranks.indexOf('quiet-obs');
+  if (activeIdx >= 0 && quietIdx >= 0) assert.ok(activeIdx < quietIdx);
+});
+
+test('unifiedStationIcon picks snow for snow-only rows', () => {
+  const row: UnifiedPlaceStation = {
+    stationId: 'cocorahs-1',
+    link: null,
+    snow: snowRow('cocorahs-1', [{ label: 'Snow depth', value: '5 in', element: 'snowdepth' }]),
+    reading: undefined,
+    isObserver: false,
+  };
+  assert.equal(unifiedStationIcon(row), 'snow');
+});
+
+test('observerHasRecentReport is false without readings', () => {
+  assert.equal(observerHasRecentReport(undefined), false);
+});

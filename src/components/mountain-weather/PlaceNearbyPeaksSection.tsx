@@ -1,0 +1,33 @@
+import Link from 'next/link';
+import { Icon } from '@/components/icons/Icon';
+import type { DerivedCatalogLink } from '@/lib/pin-derived-near';
+
+const M_PER_MI = 1609.344;
+
+function milesLabel(distanceM: number): string {
+  const mi = distanceM / M_PER_MI;
+  if (mi < 0.1) return '0 mi';
+  return `${mi % 1 === 0 ? mi : mi.toFixed(1)} mi`;
+}
+
+export function PlaceNearbyPeaksSection({ peaks }: { peaks: DerivedCatalogLink[] }) {
+  if (peaks.length === 0) return null;
+  return (
+    <section className="panel scroll-mt-20">
+      <ul className="divide-y divide-hairline">
+        {peaks.map((peak) => (
+          <li key={peak.href}>
+            <Link
+              href={peak.href}
+              className="ui-press flex items-center gap-2 px-2.5 py-2.5 text-sm leading-snug text-ink no-underline sm:px-3"
+            >
+              <Icon name="mountain" className="h-4 w-4 shrink-0 text-ink-3" />
+              <span className="min-w-0 flex-1 font-bold underline">{peak.name}</span>
+              <span className="shrink-0 text-caption font-bold tabular-nums text-ink-2">{milesLabel(peak.distanceM)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

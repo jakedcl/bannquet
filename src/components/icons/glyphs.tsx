@@ -113,6 +113,15 @@ export const GLYPHS = {
       <path d="M12 9v7.5" />
     </>
   ),
+  observer: (
+    <>
+      <circle cx="8.2" cy="7.8" r="3.2" />
+      <path d="M2.6 20.2c.6-3.2 2.8-5.2 5.6-5.2s5 2 5.6 5.2" />
+      <path d="M15.4 8.4h6.4l-1.2 2.8h-4Z" />
+      <path d="M16.2 11.2h4.4v9.2h-4.4Z" />
+      <path d="M16.2 14.6h1.8M16.2 17.4h1.8" />
+    </>
+  ),
 
   // Fishing pages
   freshwater: (

@@ -1,8 +1,5 @@
 import type { ReactNode } from 'react';
-import { Notice } from '@/components/hub/Notice';
-import { SnowAvalancheBlock } from '@/components/mountain-weather/SnowAvalancheBlock';
 import { AvgForecastSection } from '@/components/mountain-weather/AvgForecastSection';
-import { SnowDashboardViews } from '@/components/mountain-weather/smart-card/SnowDashboardViews';
 import { MansfieldPackSection } from '@/components/mountain-weather/MansfieldPackSection';
 import { DANGER_COLORS } from '@/components/mountain-weather/kit';
 import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
@@ -11,9 +8,6 @@ import {
   bestSnowGroundForHeader,
   formatSnowAgeAgo,
   groupSnowGround,
-  snowGroundReadingLine,
-  snowRowCompactMeta,
-  sortedSnowGroundReporting,
 } from '@/lib/mountain-weather/snow-place-ground';
 import {
   avalancheSnowHeaderBadge,
@@ -27,10 +21,11 @@ import { formatEt } from '@/lib/mountain-weather/format-display';
 import { iemLsrSnowSourceDef } from '@/lib/mountain-weather/readers/iem-lsr-snow';
 import { nwsPnsSourceDef } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import { SourceReceipt } from '@/components/mountain-weather/kit';
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
-import { stationPagePath } from '@/lib/mountain-weather/station-links';
-
-const COCORAHS_MAPS_URL = 'https://maps.cocorahs.org/';
+import { FlatCollapsible } from '@/components/mountain-weather/FlatCollapsible';
+import { AdirondackAvalancheCommunityNote } from '@/components/mountain-weather/AdirondackAvalancheCommunityNote';
+import { PlaceSnowGroundStationList } from '@/components/mountain-weather/PlaceSnowGroundStationList';
+import { placeIsInAdirondacks } from '@/lib/mountain-weather/adirondack-place';
+import { SnowAvalanchePlacePanel } from '@/components/mountain-weather/SnowAvalanchePlacePanel';
 import { NOHRSC_NE_INDEX_DEF } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
 import { NERFC_SNOW_OPS_DEF } from '@/lib/mountain-weather/readers/nerfc-snow-ops';
 import { WPC_SNOW_PAGE_URL } from '@/lib/mountain-weather/readers/wpc-pwpf-snow';
@@ -105,41 +100,10 @@ function SnowAvalancheHeaderLine({ avy }: { avy: NonNullable<ReturnType<typeof a
   return inner;
 }
 
-function MeasuredRows({ data }: { data: PlaceSnowData }) {
-  const rows = sortedSnowGroundReporting(data.onTheGround);
-  if (!rows.length) {
-    return (
-      <Notice>
-        No recent snow reports near here.{' '}
-        <a href={data.nohrscTableUrl ?? NOHRSC_STATION_SNOWDEPTH_DEF.url} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-          NOHRSC table ›
-        </a>
-      </Notice>
-    );
-  }
-  return (
-    <ul className="divide-y divide-hairline">
-      {rows.map((row) => {
-        const age = formatSnowAgeAgo(row.ageMinutes);
-        const faded = row.stale ? 'opacity-60' : '';
-        const titleHref = row.href ?? stationPagePath(row.stationId);
-        return (
-          <li key={row.dedupeKey} className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
-            <a href={titleHref} className="text-sm font-bold leading-tight underline">
-              {row.name}
-            </a>
-            <p className="mt-0.5 text-caption leading-tight text-ink-2">{snowRowCompactMeta(row)}</p>
-            <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>{snowGroundReadingLine(row)}</p>
-            {age ? <p className="mt-1 text-caption text-ink-2">{age}</p> : null}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
+const COCORAHS_MAPS_URL = 'https://maps.cocorahs.org/';
 
-function SnowLinksChips({ data }: { data: PlaceSnowData }) {
-  const chips = [
+function SnowResourceLinks({ data }: { data: PlaceSnowData }) {
+  const links = [
     ...data.stakes.map((stake) => ({ key: stake.id, label: stake.title, href: stake.href })),
     { key: 'winter', label: `Winter (${data.office})`, href: data.winterPageUrl },
     { key: 'wssi', label: 'Storm impact', href: data.wssiUrl },
@@ -150,12 +114,17 @@ function SnowLinksChips({ data }: { data: PlaceSnowData }) {
     { key: 'wpc', label: 'WPC snow', href: WPC_SNOW_PAGE_URL },
   ];
   return (
-    <div className="flex flex-wrap gap-2 border-t border-hairline p-3 sm:p-4">
-      {chips.map((c) => (
-        <a key={c.key} href={c.href} className="chip no-underline" target="_blank" rel="noopener noreferrer">
-          {c.label}
-        </a>
-      ))}
+    <div className="px-2.5 py-2 sm:px-3 sm:py-2.5">
+      <p className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Snow resources</p>
+      <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-caption">
+        {links.map((link) => (
+          <li key={link.key}>
+            <a href={link.href} className="font-bold text-ink underline" target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -165,15 +134,15 @@ function StormReportsCompact({ data }: { data: PlaceSnowData }) {
   const pnsDef = nwsPnsSourceDef(data.office);
   if (!data.lsrSnow.length && !data.pns) return null;
   return (
-    <div className="mt-4 space-y-3">
+    <div className="space-y-0">
       {data.lsrSnow.length ? (
-        <CollapsibleSection title={`Storm reports (${data.lsrSnow.length})`} subtitle={`Within ${LOCAL_SNOW_RADIUS_MI} mi`} defaultOpen={false}>
+        <FlatCollapsible title={`Storm reports (${data.lsrSnow.length})`} subtitle={`Within ${LOCAL_SNOW_RADIUS_MI} mi`} defaultOpen={false}>
           <StormReportsList reports={data.lsrSnow} />
           <SourceReceipt org={lsrDef.org} product="Local Storm Reports" href={lsrDef.url} />
-        </CollapsibleSection>
+        </FlatCollapsible>
       ) : null}
       {data.pns ? (
-        <CollapsibleSection title="Office snowfall bulletin" defaultOpen={false}>
+        <FlatCollapsible title="Office snowfall bulletin" defaultOpen={false}>
           <ul className="divide-y divide-hairline text-sm">
             {data.pns.parsedLines.slice(0, 20).map((line, i) => (
               <li key={i} className="py-1.5">
@@ -182,7 +151,7 @@ function StormReportsCompact({ data }: { data: PlaceSnowData }) {
             ))}
           </ul>
           <SourceReceipt org={pnsDef.org} product="PNS" at={data.pns.issuanceTime} href={pnsDef.url} />
-        </CollapsibleSection>
+        </FlatCollapsible>
       ) : null}
     </div>
   );
@@ -192,15 +161,20 @@ function StormReportsCompact({ data }: { data: PlaceSnowData }) {
 export function SnowDashboardCard({
   data,
   place,
+  sectionId,
   avalanche,
   avgRows,
   mansfieldPack,
+  hideStationList = false,
 }: {
   data: PlaceSnowData;
   place: { isBase: boolean; id: string };
+  sectionId?: string;
   avalanche: PlaceAvalancheData | null;
   avgRows: AvgRows | null | undefined;
   mansfieldPack: Mansfield | null | undefined;
+  /** Unified place page: snow depth gauges live under #live; keep storm reports and avalanche here. */
+  hideStationList?: boolean;
 }) {
   const groups = groupSnowGround(data.onTheGround);
   const headerStation = bestSnowGroundForHeader([...groups.measured, ...groups.manual, ...groups.quiet]);
@@ -210,29 +184,22 @@ export function SnowDashboardCard({
   const avy = avalancheSnowHeaderBadge(avalanche);
   const hasMansfield = place.id === 'mount-mansfield' && mansfieldPack;
   const showAvalanche = placeHasAvalancheForecastTab(avalanche) && avalanche;
+  const showAdirondackAvyNote = sectionId ? placeIsInAdirondacks(sectionId) : false;
 
-  const measured = (
+  const measured = hideStationList ? (
+    <StormReportsCompact data={data} />
+  ) : (
     <>
-      <MeasuredRows data={data} />
+      <PlaceSnowGroundStationList rows={data.onTheGround} nohrscTableUrl={data.nohrscTableUrl} />
       <StormReportsCompact data={data} />
     </>
   );
-  const avalancheView = showAvalanche ? (
-    <>
-      <SnowAvalancheBlock data={avalanche} />
-      {avgRows ? <AvgForecastSection results={avgRows} sectionId="avalanche-weather-guidance" /> : null}
-    </>
-  ) : null;
   const snowpack: ReactNode = hasMansfield ? <MansfieldPackSection pack={mansfieldPack} part="snow" /> : null;
-
-  const views: { id: string; label: string }[] = [{ id: 'measured', label: 'Measured' }];
-  if (showAvalanche) views.push({ id: 'avalanche', label: 'Avalanche' });
-  if (hasMansfield) views.push({ id: 'snowpack', label: 'Snowpack' });
 
   return (
     <section id="snow" className="panel scroll-mt-20">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-hairline p-3 sm:p-4">
-        <h2 className="font-heading text-meta font-bold uppercase tracking-wide">Snow</h2>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-hairline px-2.5 py-2 sm:px-3 sm:py-2.5">
+        <h2 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Snow &amp; avalanche</h2>
         {avy ? <SnowAvalancheHeaderLine avy={avy} /> : null}
         {depthField ? (
           <span className="text-sm">
@@ -252,12 +219,18 @@ export function SnowDashboardCard({
         ) : null}
         {headerAge ? <span className="text-caption text-ink-2">{headerAge}</span> : null}
       </div>
-      {views.length > 1 ? (
-        <SnowDashboardViews views={views} measured={measured} avalanche={avalancheView} snowpack={snowpack} />
-      ) : (
-        <div className="space-y-3 p-3 sm:p-4">{measured}</div>
-      )}
-      <SnowLinksChips data={data} />
+      <div className="divide-y divide-hairline">
+        {measured ? <div className="px-2.5 py-2 sm:px-3">{measured}</div> : null}
+        {showAdirondackAvyNote ? <AdirondackAvalancheCommunityNote /> : null}
+        {showAvalanche ? <SnowAvalanchePlacePanel data={avalanche} /> : null}
+        {avgRows ? (
+          <div className="px-2.5 py-2 sm:px-3">
+            <AvgForecastSection results={avgRows} variant="flat" sectionId="avalanche-weather-guidance" />
+          </div>
+        ) : null}
+        {snowpack ? <div>{snowpack}</div> : null}
+        <SnowResourceLinks data={data} />
+      </div>
     </section>
   );
 }

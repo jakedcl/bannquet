@@ -7,7 +7,7 @@ const TAB_LABEL: Record<PageSourceTab, string> = {
   live: 'Now tab · stations',
   snow: 'Snow tab',
   radar: 'Radar tab',
-  more: 'More tab',
+  more: 'Page footer',
 };
 
 type RowState = ReceiptState | 'empty';

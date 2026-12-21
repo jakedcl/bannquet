@@ -1,10 +1,11 @@
+import { AvgForecastGuidanceFlat } from '@/components/mountain-weather/AvgForecastGuidanceFlat';
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
 import { SourceReceipt, shortOrg } from '@/components/mountain-weather/kit';
 import { tidyLabel } from '@/lib/mountain-weather/format-display';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import type { AvgCell, AvgDateGrid, AvgPlaceSlice } from '@/lib/mountain-weather/avg-types';
 import { defaultResumeHint } from '@/lib/mountain-weather/parse/seasonal-off';
-import { NWS_AVG_BTV_DEF, NWS_AVG_GYX_DEF } from '@/lib/mountain-weather/registry';
+import { NWS_AVG_BTV_DEF, NWS_AVG_GYX_DEF } from '@/lib/mountain-weather/avg-source-defs';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 
 const OFFICE_DEF = {
@@ -154,13 +155,19 @@ export function AvgForecastSection({
   results,
   collapsed = false,
   sectionId,
+  variant = 'legacy',
 }: {
   results: SourceResult<AvgPlaceSlice>[] | null;
   /** Start closed (legacy Snow tab placement). */
   collapsed?: boolean;
   sectionId?: string;
+  /** `flat` — one collapsed FlatCollapsible with area pills (unified place page). */
+  variant?: 'legacy' | 'flat';
 }) {
   if (!results || results.length === 0) return null;
+  if (variant === 'flat') {
+    return <AvgForecastGuidanceFlat results={results} anchorId={sectionId} />;
+  }
   const inner = (
     <>
       {collapsed ? (
