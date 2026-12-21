@@ -19,7 +19,6 @@ export function MoreTabBento({
   landAccess,
   sources,
   sourcesTabHref,
-  sourceNotes,
 }: {
   sunMoon: ReactNode;
   facts: ReactNode;
@@ -28,7 +27,6 @@ export function MoreTabBento({
   landAccess: ReactNode;
   sources: PageSources;
   sourcesTabHref: (tab: PageSourceTab) => string;
-  sourceNotes: string[];
 }) {
   const activeRows = sources.rows.filter((r) => r.status !== 'empty').length;
 
@@ -47,13 +45,6 @@ export function MoreTabBento({
         defaultOpen={false}
       >
         <PageSourcesSection sources={sources} tabHref={sourcesTabHref} compact />
-        {sourceNotes.length ? (
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-caption text-ink-2">
-            {sourceNotes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-        ) : null}
       </CollapsibleSection>
     </div>
   );

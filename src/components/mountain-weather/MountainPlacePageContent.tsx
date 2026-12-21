@@ -10,11 +10,7 @@ import { Suspense, type ReactNode } from 'react';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import { LiveStationsSection } from '@/components/mountain-weather/LiveStationsSection';
 import { SkySection } from '@/components/mountain-weather/SkySection';
-import {
-  AirQualitySection,
-  LandAccessSection,
-  groundSourceNotes,
-} from '@/components/mountain-weather/GroundAccessSection';
+import { AirQualitySection, LandAccessSection } from '@/components/mountain-weather/GroundAccessSection';
 import { getMountainSection, getMountainState, type MountainPlace } from '@/lib/mountain-weather/places';
 import { readPageSources, type PageSourceTab } from '@/lib/mountain-weather/page-sources';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
@@ -32,7 +28,6 @@ import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-bas
 import { readPlaceMaps } from '@/lib/mountain-weather/read-place-maps';
 import { readPlaceSky } from '@/lib/mountain-weather/read-place-sky';
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
-import { USNO_API_TWILIGHT_NOTE } from '@/lib/mountain-weather/read-place-sky';
 import { DerivedPeakLinksCard } from '@/components/cross-links/DerivedNearbyCard';
 import { mountainForPlaceId } from '@/lib/mountains';
 import type { MountainPageCatalog } from '@/lib/mountains/mountain-page-catalog';
@@ -276,8 +271,6 @@ async function MoreResolved({
     if (t === 'radar') return tabHref('radar');
     return tabHref('more');
   };
-  const notes = [...(groundData ? groundSourceNotes(groundData) : []), USNO_API_TWILIGHT_NOTE];
-
   return (
     <MoreTabBento
       sunMoon={<SkySection data={skyData} />}
@@ -290,7 +283,6 @@ async function MoreResolved({
         links: sources.links.filter((l) => !landHrefs.has(l.href)),
       }}
       sourcesTabHref={sourcesTabHref}
-      sourceNotes={notes}
     />
   );
 }

@@ -15,7 +15,7 @@ export function MapImageGrid({
 }) {
   if (!images.length) return null;
   return (
-    <CollapsibleSection title={title} subtitle={refreshNote}>
+    <CollapsibleSection title={title}>
       <div className="grid gap-3 sm:grid-cols-2">
         {images.map((img) => (
           <figure key={img.id} className="space-y-1">

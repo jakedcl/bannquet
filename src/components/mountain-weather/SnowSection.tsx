@@ -154,10 +154,7 @@ function OnTheGround({ data, place }: { data: PlaceSnowData; place: PlaceInfo })
   const tableUrl = data.nohrscTableUrl ?? NOHRSC_STATION_SNOWDEPTH_DEF.url;
   return (
     <>
-      <SectionHeader
-        title="On the ground"
-        subtitle="What stations and observers near here reported. Each one is named, with how far away and how much higher or lower it is."
-      />
+      <SectionHeader title="On the ground" />
       {nohrscDown ? (
         <Notice tone="warn">
           The NOHRSC station snow table is not answering right now, so its stations and CoCoRaHS volunteers are missing
@@ -281,7 +278,7 @@ function Forecasts({
 }) {
   return (
     <>
-      <SectionHeader title="Forecasts" subtitle="From the National Weather Service. Forecasts, not measurements." />
+      <SectionHeader title="Forecasts" />
       <SnowImageGrid
         title="Chance of snow"
         product="Probabilistic Snowfall (PWPF)"
@@ -327,7 +324,7 @@ export function SnowLinksSection({ data }: { data: PlaceSnowData }) {
   ];
   return (
     <>
-      <SectionHeader title="Links" subtitle="Other sites. Each says what kind of data it has." />
+      <SectionHeader title="Links" />
       <Card padded={false}>
         <ListGroup bare>
           {items.map((item) => (
@@ -410,10 +407,6 @@ export function SnowSection({
   if (isHub) return <SnowHubMaps data={data} />;
   return (
     <>
-      <p className="text-meta text-ink-2">
-        Snow measured near this {place.isBase ? 'place' : 'summit'} comes first, with how old each report is. Forecasts
-        come after it, then links.
-      </p>
       <OnTheGround data={data} place={place} />
       {mansfield}
       <StormReports data={data} />
