@@ -1,6 +1,10 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Avalanche on Alerts tab; Snow hub tab removed).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place-first home; avalanche on Alerts).
+
+## Done (2026-12-21, Place-first home)
+- **Home (`/`):** Default view is a full live mountain **Place** (Mount Washington when no cookie/`?place=`). `/?place=<slug>` plus `bannquet_home_place` cookie for SSR; shared loader/UI with `/places/[slug]`. Location selector (search, kind filters, pins/recents, map + directory footer links) and NWS alerts strip stay on top. All place tabs (`Forecast`, `Now`, `Radar`, `More`) unchanged.
+- **Directory hub:** `/?tab=stations|places|webcams|radar|alerts` unchanged (`/?tab=snow` redirects into alerts). Hamburger **Conditions** accordion lists All Places, Stations, Webcams, Radar & Snow Maps, Alerts & Avalanche. Desktop three-pill nav unchanged.
 
 ## Done (2026-12-21, Avalanche on Alerts)
 - **`/?tab=alerts`:** All · Weather · Fishing · Avalanche category pills. MWAC + NYSAC region overview (from the old Snow tab) under All and Avalanche. Slim alerts strip counts NWS products only; routine summary / Low–Moderate avalanche bulletins stay off the strip unless there is an avalanche warning product or High/Extreme danger.
@@ -21,19 +25,9 @@ The one place for what is done, in progress, next and later. Any session or agen
 
 ## Done (2026-12-20, 3-pillar collapse PR)
 - **Header:** three pills — **Conditions** (`/`), **Map**, **Community**; mobile hamburger matches (no accordions).
-- **Home (`/`):** conditions hub (Stations default · Places · Webcams · Radar); compact alerts strip; `?tab=alerts` unified land/water list and map with NWS polygons; `/weather` and legacy paths redirect with query preservation.
+- **Home (`/`):** was conditions hub (Stations default · Places · Webcams · Radar); superseded by place-first home above; compact alerts strip; `?tab=alerts` unified land/water list and map with NWS polygons; `/weather` and legacy paths redirect with query preservation.
 - **Community (`/community`):** Feed (filter pills) · Map (community layer on `/map`) · Members · Peak Finder; profile/upload/settings header when signed in.
-- **Map:** NWS alert layer remains on unified `/map` (`?layers=alerts`). Prior: 2026-12-19 (#318 on #313: 228-camera repo JSON syncs to `catalog_webcams`; merges #322 verified previews/LINK ONLY with availability + Stations List/Cards/Map). Prior: 2026-12-18 (#313 unified catalog DB, fingerprint `catalog:sync-webcams`). Prior: 2026-12-18 (Saltwater spot classification; unified peaks/map `style.load`). Prior: 2026-12-18 (webcam up/down; map sidebar embed; Now tab hides down cams). Prior: 2026-12-18 (Radar grouped by source). Prior: 2026-12-18 (catalog browse search debounced `?q=`). Prior: 2026-12-17 uniformity pass Step 3; unified `/map` sidebar.
-
-## Decisions Jake has made (do not re-ask)
-- **One home dashboard.** Home (`/`) holds the live panels: Live across the Northeast, Summit forecast, Fishing, a Maps picker, and Recent photos (about five panels, compact). Same look for everyone; nearly all data is public (only `/settings`, `/account`, `/admin`, `/upload` need sign-in).
-- **Section pages become menus.** `/weather`, `/map`, `/community`, `/fishing` each become a list of rows with subtitles linking to everything in that section, the way `/weather` already does. No live panels on them.
-- **Saltwater revamp (preview PR).** `/fishing/saltwater` is a Fishing spots table plus a collapsed All tide stations table. Spot and station pages label every value Measured, Predicted, Forecast, Curated or Calculated, with the source station and miles (15-mile cutoff). `/fishing` drops River flows, Stocking and the state chips. Curated regs past NY, DB tables and live numbers on the landing are not done.
-- **Fishing split.** `/fishing` becomes a menu. The freshwater and saltwater tables get their own pages (`/fishing/freshwater`, `/fishing/saltwater`). Old links must redirect.
-- **Community on home is photos only.** No posts, pins or routes on home.
-- **State pages stay** (they feel professional), even if little links to them.
-- **Sources** live only at `/sources` (tabs for weather, fishing, maps, Peak Finder), reached from the menu and footer. No "Sources" buttons inside other pages. Each page's own "Sources for this page" list stays.
-- **Free tier only.** Neon is on the free plan and December compute is near the 100 CU-hour cap. Keep database reads off hot paths, cache public reads, no frequent writes. No new API keys. See `docs/environments.md`.
+- **Map:** NWS alert layer remains on unified `/map` (`?layers=alerts`). Prior: 2026-12-19 (#318 on #313: 228-camera repo JSON syncs to `catalog_webcams`; merges #322 verified previews/LINK ONLY with availability + Stations List/Cards/Map). Prior: 2026-12-18 (#313 unified catalog DB, fingerprint `catalog:sync-webcams`). Prior: 2026-12-18 (Saltwater spot classification; unified peaks/map `style.load`). Prior: 2026-12-18 (webcam up/down; map sidebar embed; Now tab hides down cams). Prior: 2026-12-18 (Radar grouped by source). Prior: 2026-12-18 (catalog browse search debounced `?q=`). Prior: 2026-12-17 uniformity pass Step 3; unified `/map` sidebar.- **Free tier only.** Neon is on the free plan and December compute is near the 100 CU-hour cap. Keep database reads off hot paths, cache public reads, no frequent writes. No new API keys. See `docs/environments.md`.
 - **Data honesty** (HANDOFF.md): name the physical station, never infer or calculate, label measured vs manual vs forecast, show each reading's age.
 - No leaderboards or comparisons between members. Fishing may label values Calculated or Estimated; weather never calculates.
 - **Radar stays on one page (Jake, 2026-12-10).** All radar maps live together on `/weather/radar`, each labelled; any link elsewhere names the map it opens.

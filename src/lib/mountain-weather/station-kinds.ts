@@ -16,6 +16,11 @@ export function stationKind(row: { tag: StationTag; observer?: boolean; source?:
   return row.observer ? 'Observer' : row.tag;
 }
 
+/** Green outline pill: `Station · Summit` (uppercased by `.tag` styles). */
+export function stationTypeBadgeLabel(tag: StationTag): string {
+  return `Station · ${tag}`;
+}
+
 /**
  * Where a weather station applies. Airports sit beside lakes, bays and coasts and anglers read them too, so they carry Both;
  * every other weather station here is on the land side. River and tide gauges will carry Water when they join the table.

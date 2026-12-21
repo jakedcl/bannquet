@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { stationKind, stationWhere } from './station-kinds';
+import { stationKind, stationTypeBadgeLabel, stationWhere } from './station-kinds';
+
+test('station type badge prefixes Station with a middle dot', () => {
+  assert.equal(stationTypeBadgeLabel('Summit'), 'Station · Summit');
+  assert.equal(stationTypeBadgeLabel('Weather station'), 'Station · Weather station');
+});
 
 test('observers are their own kind; others keep their tag', () => {
   assert.equal(stationKind({ tag: 'Summit' }), 'Summit');

@@ -1,6 +1,6 @@
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
-import { Tag } from '@/components/hub/Button';
+import { StationTypeTag } from '@/components/mountain-weather/StationTypeTag';
 import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
 import { ReadingGrid, ReadingTile } from '@/components/mountain-weather/kit';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
@@ -22,7 +22,7 @@ function StationName({ link }: { link: PlaceStationLink }) {
       <a href={stationPagePath(link.station.id)} className="font-bold underline">
         {link.station.name}
       </a>
-      <Tag kind="outline">{link.station.tag}</Tag>
+      <StationTypeTag tag={link.station.tag} />
       <span className="text-caption text-ink-2">{source.label}</span>
     </p>
   );

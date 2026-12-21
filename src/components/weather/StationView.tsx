@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { CameraThumbPlaceholder, CameraThumbStill } from '@/components/weather/CameraThumbStill';
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
+import { StationTypeTag } from '@/components/mountain-weather/StationTypeTag';
 import { Tag } from '@/components/hub/Button';
 import { FIELD_GROUPS, type StationField } from '@/lib/mountain-weather/station-fields/types';
 import { staleAfterMinutes } from '@/lib/mountain-weather/freshness-cutoffs';
@@ -124,7 +125,7 @@ export async function StationView({ data, notReportingReason = null, stored = nu
     <div className="space-y-5">
       <Card title="This station">
         <p className="flex flex-wrap items-center gap-2 text-sm">
-          <Tag kind="outline">{entry.tag}</Tag>
+          <StationTypeTag tag={entry.tag} />
           <span>{entry.state}</span>
           {entry.elevationFt !== null ? <span>· {entry.elevationFt.toLocaleString('en-US')} ft</span> : null}
           <span>· {entry.id}</span>
