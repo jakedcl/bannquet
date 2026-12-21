@@ -1,7 +1,7 @@
-import { allPeaks, loadChallenges, type ChallengePeak } from '@/lib/challenges';
-import { pairedPlaceId } from '@/lib/mountains';
-import { allMountainPlaces } from '@/lib/mountain-weather/places';
-import { derivedNearestWeatherPlace } from '@/lib/pin-derived-near';
+import { allPeaksFromFiles, loadChallengesFromFiles } from '@/lib/catalog/import/challenges-from-files';
+import { pairedPlaceIdFromFiles } from '@/lib/catalog/import/mountains-from-files';
+import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
+import { derivedNearestWeatherPlaceFromFiles } from '@/lib/maps/related-links';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 
@@ -15,54 +15,56 @@ const LIST_STATE: Record<string, MountainStateCode> = {
   me4000: 'me',
 };
 
-async function forecastHrefForPeak(
-  peak: ChallengePeak & { listId: string },
-  placesById: Map<string, Awaited<ReturnType<typeof allMountainPlaces>>[number]>,
-): Promise<string> {
-  const paired = await pairedPlaceId(peak.slug);
+function forecastHrefForPeak(
+  peak: { slug: string; lat: number; lng: number; listId: string },
+  placesById: Map<string, ReturnType<typeof allMountainPlacesFromFiles>[number]>,
+): string {
+  const paired = pairedPlaceIdFromFiles(peak.slug);
   if (paired) {
     const place = placesById.get(paired);
     if (place) return mountainWeatherPath(place.state, place.sectionId, place.id);
   }
-  const near = await derivedNearestWeatherPlace(peak.lat, peak.lng);
+  const near = derivedNearestWeatherPlaceFromFiles(peak.lat, peak.lng);
   return near?.href ?? '';
 }
 
-export async function challengePeakMapCount(): Promise<number> {
-  return (await allPeaks()).length;
-}
-
-/** Static GeoJSON for the 148 challenge-list summits (no duplicate catalog). */
-export async function challengePeaksGeoJson(): Promise<GeoJSON.FeatureCollection> {
-  const [challenges, peaks, places] = await Promise.all([loadChallenges(), allPeaks(), allMountainPlaces()]);
+/** Static GeoJSON for the 148 challenge-list summits (list config + list-pairs; no Postgres). */
+export function challengePeaksGeoJson(): GeoJSON.FeatureCollection {
+  const challenges = loadChallengesFromFiles();
+  const peaks = allPeaksFromFiles();
+  const places = allMountainPlacesFromFiles();
   const placesById = new Map(places.map((place) => [place.id, place]));
   const listShort = new Map(challenges.map((challenge) => [challenge.id, challenge.short]));
   const listName = new Map(challenges.map((challenge) => [challenge.id, challenge.name]));
-  const features = await Promise.all(
-    peaks.map(async (peak, index) => {
-      const state = LIST_STATE[peak.listId] ?? '';
-      const forecastHref = await forecastHrefForPeak(peak, placesById);
-      return {
-        type: 'Feature' as const,
-        id: peak.slug,
-        geometry: { type: 'Point' as const, coordinates: [peak.lng, peak.lat] },
-        properties: {
-          kind: 'challenge_peak',
-          name: peak.name,
-          slug: peak.slug,
-          elevationFt: peak.elevationFt,
-          listId: peak.listId,
-          listShort: listShort.get(peak.listId) ?? '',
-          listName: listName.get(peak.listId) ?? '',
-          state,
-          sortKey: index,
-          forecastHref,
-        },
-      };
-    }),
-  );
+  const features = peaks.map((peak, index) => {
+    const state = LIST_STATE[peak.listId] ?? '';
+    const placeId = pairedPlaceIdFromFiles(peak.slug) ?? '';
+    const forecastHref = forecastHrefForPeak(peak, placesById);
+    return {
+      type: 'Feature' as const,
+      id: peak.slug,
+      geometry: { type: 'Point' as const, coordinates: [peak.lng, peak.lat] },
+      properties: {
+        kind: 'challenge_peak',
+        name: peak.name,
+        slug: peak.slug,
+        elevationFt: peak.elevationFt,
+        listId: peak.listId,
+        listShort: listShort.get(peak.listId) ?? '',
+        listName: listName.get(peak.listId) ?? '',
+        state,
+        placeId,
+        sortKey: index,
+        forecastHref,
+      },
+    };
+  });
   return {
     type: 'FeatureCollection',
     features,
   };
+}
+
+export function challengePeakMapCount(): number {
+  return allPeaksFromFiles().length;
 }

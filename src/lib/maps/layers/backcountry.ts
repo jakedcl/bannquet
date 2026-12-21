@@ -33,6 +33,7 @@ import {
   challengePeaksInteractiveLayerIds,
   ensureChallengePeaksLayers,
   removeChallengePeaksLayers,
+  setChallengePeaksLayerSync,
   syncChallengePeaksVisibility,
 } from './challenge-peaks-layer';
 import {
@@ -87,6 +88,7 @@ type FetchState = {
   pointerOn: () => void;
   pointerOff: () => void;
   onLegendCounts?: (counts: Record<string, number>) => void;
+  hidePeaksAtMountainPlaces?: boolean;
 };
 
 const stateByMap = new WeakMap<MlMap, FetchState>();
@@ -402,6 +404,7 @@ function syncBackcountryCommunityWithPmtiles(
   origin: string,
   options?: {
     legendEnabled?: ReadonlySet<MapLegendGroupId>
+    hidePeaksAtMountainPlaces?: boolean
     onLegendCounts?: (counts: Record<string, number>) => void
     delegatePopupClicks?: boolean
   },
@@ -470,12 +473,23 @@ function publishLegendCounts(map: MlMap, viewportCounts: Record<string, number>)
 }
 
 /** Applies the legend: layer visibility for trails and land, and the site kinds that show. */
-function applyLegend(map: MlMap, enabled: ReadonlySet<MapLegendGroupId>): void {
+function applyLegend(
+  map: MlMap,
+  enabled: ReadonlySet<MapLegendGroupId>,
+  hidePeaksAtMountainPlaces?: boolean,
+): void {
   applyBackcountryLegendVisibility(map, enabled);
-  syncChallengePeaksVisibility(map, enabled);
   const hooks = stateByMap.get(map);
-  if (!hooks) return;
-  hooks.enabled = enabled;
+  if (hooks && hidePeaksAtMountainPlaces != null) {
+    hooks.hidePeaksAtMountainPlaces = hidePeaksAtMountainPlaces;
+  }
+  setChallengePeaksLayerSync(map, {
+    legendEnabled: enabled,
+    hidePeaksAtMountainPlaces: hidePeaksAtMountainPlaces ?? hooks?.hidePeaksAtMountainPlaces ?? false,
+  });
+  const state = stateByMap.get(map);
+  if (!state) return;
+  state.enabled = enabled;
   showSitePoints(map);
 }
 
@@ -592,6 +606,7 @@ export function addBackcountryMapLayer(
   origin: string,
   options?: {
     legendEnabled?: ReadonlySet<MapLegendGroupId>
+    hidePeaksAtMountainPlaces?: boolean
     onLegendCounts?: (counts: Record<string, number>) => void
     delegatePopupClicks?: boolean
   },
@@ -603,7 +618,7 @@ export function addBackcountryMapLayer(
     hooks.onLegendCounts = options?.onLegendCounts;
     hooks.onLegendCounts?.(backcountryLegendCountsFromLoad({}));
   }
-  if (options?.legendEnabled) applyLegend(map, options.legendEnabled);
+  if (options?.legendEnabled) applyLegend(map, options.legendEnabled, options.hidePeaksAtMountainPlaces);
   void fetchCommunityPins(map, origin);
   void fetchViewport(map, origin);
 }
@@ -653,6 +668,7 @@ export function syncBackcountryMapLayer(
   origin: string,
   options?: {
     legendEnabled?: ReadonlySet<MapLegendGroupId>
+    hidePeaksAtMountainPlaces?: boolean
     onLegendCounts?: (counts: Record<string, number>) => void
     delegatePopupClicks?: boolean
   },
@@ -687,7 +703,8 @@ export function syncBackcountryMapLayer(
   } else {
     const hooks = stateByMap.get(map)!;
     hooks.onLegendCounts = options?.onLegendCounts;
-    if (options?.legendEnabled) applyLegend(map, options.legendEnabled);
+    ensureChallengePeaksLayers(map);
+    if (options?.legendEnabled) applyLegend(map, options.legendEnabled, options.hidePeaksAtMountainPlaces);
   }
   if (!m.__bcMove) {
     m.__bcOrigin = origin;

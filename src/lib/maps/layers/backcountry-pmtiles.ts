@@ -33,7 +33,7 @@ import {
   challengePeaksInteractiveLayerIds,
   ensureChallengePeaksLayers,
   removeChallengePeaksLayers,
-  syncChallengePeaksVisibility,
+  setChallengePeaksLayerSync,
 } from './challenge-peaks-layer';
 import {
   BACKCOUNTRY_AT_TRAIL_LAYER,
@@ -340,6 +340,7 @@ export function syncBackcountryPmtilesLayer(
   active: boolean,
   options?: {
     legendEnabled?: ReadonlySet<MapLegendGroupId>
+    hidePeaksAtMountainPlaces?: boolean
     onLegendCounts?: (counts: Record<string, number>) => void
     delegatePopupClicks?: boolean
   },
@@ -361,7 +362,10 @@ export function syncBackcountryPmtilesLayer(
     if (options?.legendEnabled) {
       hooks.enabled = options.legendEnabled;
       applyBackcountryLegendVisibility(map, options.legendEnabled);
-      syncChallengePeaksVisibility(map, options.legendEnabled);
+      setChallengePeaksLayerSync(map, {
+        legendEnabled: options.legendEnabled,
+        hidePeaksAtMountainPlaces: options.hidePeaksAtMountainPlaces ?? false,
+      });
       applySiteKindFilter(map, options.legendEnabled);
     }
     if (!hooks.countsLoaded) {

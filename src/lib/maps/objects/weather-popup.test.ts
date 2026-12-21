@@ -95,6 +95,19 @@ test('mountain forecast popup does not duplicate Open and Forecast links', () =>
   assert.ok(!model.links.some((link) => link.label.startsWith('Forecast ·')));
 });
 
+test('paired challenge lists show on the mountain place popup', () => {
+  const model = weatherPopupModel({
+    type: 'weather-place',
+    name: 'Mount Marcy',
+    href: '/places/mount-marcy',
+    detail: 'Summit',
+    source: 'places',
+    lat: 44.112_778,
+    lng: -73.923_889,
+  });
+  assert.ok(model.details?.some((line) => line.includes('ADK 46')));
+});
+
 test('avalanche zone popups name the center and keep the layer marker out of the text', () => {
   const model = weatherPopupModel({
     ...base, type: 'weather-avalanche', name: 'Presidential Range', href: '/weather/snow/avalanche', detail: 'avalanche', source: 'MWAC',

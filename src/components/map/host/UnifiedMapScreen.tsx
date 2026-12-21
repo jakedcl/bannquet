@@ -292,9 +292,10 @@ export function UnifiedMapScreen({
     if (!map || !ready) return;
     syncBackcountryMapLayer(map, true, window.location.origin, {
       legendEnabled: derived.backcountryEnabled,
+      hidePeaksAtMountainPlaces: derived.weatherControls.points.has('places'),
       delegatePopupClicks: true,
     });
-  }, [map, ready, derived.backcountryEnabled, lookEpoch]);
+  }, [map, ready, derived.backcountryEnabled, derived.weatherControls.points, lookEpoch]);
 
   useEffect(() => {
     if (!map || !ready) return;
