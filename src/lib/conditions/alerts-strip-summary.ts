@@ -24,30 +24,43 @@ export function alertEventCounts(alerts: Pick<NwsAlertSummary, 'event'>[]): Arra
 
 const MID = ' · ';
 
-/** Desktop: top types with counts; mobile: one line when many types. */
-export function alertsStripMiddleCopy(alerts: NwsAlertSummary[]): { mobile: string; desktop: string } {
-  if (alerts.length === 0) return { mobile: '', desktop: '' };
+function summaryLine(
+  grouped: Array<{ event: string; count: number }>,
+  maxTypes: number,
+): string {
+  const shown = grouped.slice(0, maxTypes);
+  const moreTypes = grouped.length - shown.length;
+  const parts = shown.map((r) => `${r.event} (${r.count})`);
+  if (moreTypes > 0) parts.push(`+${moreTypes} more`);
+  return parts.join(MID);
+}
+
+/** Responsive middle copy for the hub alerts strip. */
+export function alertsStripMiddleCopy(alerts: NwsAlertSummary[]): {
+  mobile: string;
+  desktopMd: string;
+  desktopLg: string;
+} {
+  if (alerts.length === 0) return { mobile: '', desktopMd: '', desktopLg: '' };
 
   if (alerts.length === 1) {
     const a = alerts[0];
     const area = a.areaDesc?.trim();
     const bit = area ? `${a.event} — ${area}` : a.event;
-    return { mobile: bit, desktop: bit };
+    return { mobile: bit, desktopMd: bit, desktopLg: bit };
   }
 
   if (alerts.length === 2) {
     const line = alerts.map((a) => a.event).join(MID);
-    return { mobile: line, desktop: line };
+    return { mobile: line, desktopMd: line, desktopLg: line };
   }
 
   const grouped = alertEventCounts(alerts);
   const mobileTop = grouped[0];
   const mobile = mobileTop ? `${mobileTop.event} (${mobileTop.count})` : '';
-
-  const desktopMax = 3;
-  const shown = grouped.slice(0, desktopMax);
-  const moreTypes = grouped.length - shown.length;
-  const parts = shown.map((r) => `${r.event} (${r.count})`);
-  if (moreTypes > 0) parts.push(`+${moreTypes} more`);
-  return { mobile, desktop: parts.join(MID) };
+  return {
+    mobile,
+    desktopMd: summaryLine(grouped, 2),
+    desktopLg: summaryLine(grouped, 3),
+  };
 }

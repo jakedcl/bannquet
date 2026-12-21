@@ -27,13 +27,13 @@ test('alertsStripMiddleCopy shows top types on desktop and one line on mobile', 
   ];
   const copy = alertsStripMiddleCopy(alerts as Parameters<typeof alertsStripMiddleCopy>[0]);
   assert.equal(copy.mobile, 'Gale Warning (2)');
-  assert.match(copy.desktop, /Gale Warning \(2\)/);
-  assert.match(copy.desktop, /Winter Weather Advisory \(2\)/);
+  assert.match(copy.desktopMd, /Gale Warning \(2\)/);
+  assert.match(copy.desktopLg, /Winter Weather Advisory \(2\)/);
 });
 
 test('alertsStripMiddleCopy uses area for a single alert', () => {
   const copy = alertsStripMiddleCopy([
     { event: 'Wind Advisory', areaDesc: 'Northern Berkshire' },
   ] as Parameters<typeof alertsStripMiddleCopy>[0]);
-  assert.equal(copy.desktop, 'Wind Advisory — Northern Berkshire');
+  assert.equal(copy.desktopLg, 'Wind Advisory — Northern Berkshire');
 });

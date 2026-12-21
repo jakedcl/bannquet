@@ -11,12 +11,12 @@ export async function ConditionsAlertsStrip() {
   if (alerts.length === 0) return null;
 
   const severe = alerts.some((a) => /warning/i.test(a.event) || a.severity === 'Severe' || a.severity === 'Extreme');
-  const { mobile, desktop } = alertsStripMiddleCopy(alerts);
+  const { mobile, desktopMd, desktopLg } = alertsStripMiddleCopy(alerts);
   return (
     <Link
       href={conditionsTabHref('alerts')}
       aria-live="polite"
-      className={`flex min-h-10 items-center gap-2 rounded-panel border border-hairline px-3 py-2 text-sm no-underline sm:gap-3 ${
+      className={`flex w-full min-h-10 items-center gap-2 rounded-panel border border-hairline px-3 py-2 text-sm no-underline sm:gap-3 ${
         severe ? 'bg-danger/5' : 'bg-warn-soft/40'
       }`}
     >
@@ -30,8 +30,11 @@ export async function ConditionsAlertsStrip() {
       <span className="min-w-0 flex-1 truncate text-xs normal-case text-ink sm:hidden" title={mobile}>
         {mobile}
       </span>
-      <span className="hidden min-w-0 flex-1 truncate text-xs normal-case text-ink sm:block" title={desktop}>
-        {desktop}
+      <span className="hidden min-w-0 flex-1 truncate text-xs normal-case text-ink sm:block lg:hidden" title={desktopMd}>
+        {desktopMd}
+      </span>
+      <span className="hidden min-w-0 flex-1 truncate text-xs normal-case text-ink lg:block" title={desktopLg}>
+        {desktopLg}
       </span>
       <span className="shrink-0 text-xs font-bold text-ink underline decoration-danger/40 underline-offset-2">
         View alerts →

@@ -43,9 +43,6 @@ export function StationsBrowseShell({
   );
   const body = (
     <>
-      {embedded ? (
-        <div className="mb-4 flex flex-wrap items-center justify-end gap-2">{layoutSwitcher}</div>
-      ) : null}
       {kindSwitcher}
       {display === 'map' ? mapPanel : display === 'cards' ? cardsPanel : listPanel}
     </>
