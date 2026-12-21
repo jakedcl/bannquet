@@ -45,11 +45,17 @@ export async function HomePlacePage({
 
   return (
     <PageWrapper leaf={place.name}>
-      <HubPage title={place.name} eyebrow={eyebrow} width="3xl">
-        <HomePlaceSelector
-          current={{ slug: canonicalId, name: place.name, badge: eyebrow }}
-          places={selectorPlaces}
-        />
+      <HubPage
+        title={place.name}
+        width="3xl"
+        titleBlock={
+          <HomePlaceSelector
+            variant="hero"
+            current={{ slug: canonicalId, name: place.name, badge: eyebrow }}
+            places={selectorPlaces}
+          />
+        }
+      >
         <MountainPlacePageContent catalog={catalog} tab={tab} path={path} tabHref={tabHref} />
       </HubPage>
     </PageWrapper>
