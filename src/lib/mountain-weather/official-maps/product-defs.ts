@@ -95,7 +95,6 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
     picker: OFFICE_PICKER,
     scope: 'always',
     snowHub: true,
-    snowTab: true,
     mapsHub: true,
   }),
   main({
@@ -111,7 +110,6 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
     scope: 'always',
     snowHub: true,
     snowTab: true,
-    mapsHub: true,
   }),
   main({
     id: 'wpc-wssi-wfo',
@@ -126,11 +124,10 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
     scope: 'always',
     snowHub: true,
     snowTab: true,
-    mapsHub: true,
   }),
   main({
     id: 'wpc-wssi-ne',
-    title: 'Winter storm impact · NERFC',
+    title: 'Winter storm impact · Northeast',
     questionSection: 'coming',
     coverage: 'nerfc',
     mainOrder: 26,
@@ -154,7 +151,6 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
     picker: OFFICE_PICKER,
     scope: 'always',
     snowHub: true,
-    snowTab: true,
     mapsHub: true,
   }),
   main({
@@ -169,7 +165,6 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
     picker: OFFICE_PICKER,
     scope: 'always',
     snowHub: true,
-    snowTab: true,
     mapsHub: true,
   }),
   main({
@@ -184,8 +179,6 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
     picker: OFFICE_PICKER,
     scope: 'always',
     snowHub: true,
-    snowTab: true,
-    mapsHub: true,
   }),
   main({
     id: 'erh-gis-qpf',
@@ -212,7 +205,6 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
     picker: PERIOD_PICKER,
     scope: 'always',
     snowHub: true,
-    snowTab: true,
     mapsHub: true,
   }),
   main({
@@ -239,7 +231,6 @@ const MAIN_DROPDOWNS: MapProductDef[] = [
     pageUrl: NDFD_NE,
     picker: PERIOD_PICKER,
     scope: 'always',
-    mapsHub: true,
   }),
   main({
     id: 'ndfd-ne-qpf',
@@ -364,7 +355,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     kind: 'official-forecast-graphic',
     pageUrl: CAR_FG,
     scope: 'maine',
-    mapsHub: true,
   }),
   more({
     id: 'car-rec-acadia_sky1',
@@ -375,6 +365,47 @@ const MORE_PRODUCTS: MapProductDef[] = [
     kind: 'official-forecast-graphic',
     pageUrl: CAR_FG,
     scope: 'maine',
+  }),
+  more({
+    id: 'ndfd-ne-iceaccum',
+    title: 'Forecast ice accumulation · Northeast',
+    questionSection: 'coming',
+    coverage: 'ndfd-northeast',
+    mainOrder: 45,
+    operator: 'National Digital Forecast Database (NWS)',
+    kind: 'official-forecast-graphic',
+    pageUrl: NDFD_NE,
+    picker: PERIOD_PICKER,
+    mapsHub: true,
+  }),
+  more({
+    id: 'wpc-ne-surface',
+    title: 'Surface analysis · Northeast',
+    questionSection: 'sky',
+    coverage: 'wpc-ne',
+    operator: 'Weather Prediction Center',
+    kind: 'official-forecast-graphic',
+    pageUrl: 'https://www.wpc.ncep.noaa.gov/html/sfc2.shtml',
+    mapsHub: true,
+  }),
+  more({
+    id: 'opc-atlantic-surface',
+    title: 'West Atlantic surface analysis',
+    questionSection: 'sky',
+    coverage: 'ndfd-northeast',
+    operator: 'Ocean Prediction Center',
+    kind: 'official-forecast-graphic',
+    pageUrl: 'https://ocean.weather.gov/UA/',
+    mapsHub: true,
+  }),
+  more({
+    id: 'coastwatch-ne-sst',
+    title: 'Northeast sea surface temperature',
+    questionSection: 'ground',
+    coverage: 'ndfd-northeast',
+    operator: 'NOAA CoastWatch',
+    kind: 'observed-analysis',
+    pageUrl: 'https://coastwatch.noaa.gov/cw/html/cwHome.html',
     mapsHub: true,
   }),
   more({
@@ -398,18 +429,8 @@ const MORE_PRODUCTS: MapProductDef[] = [
     mapsHub: true,
   }),
   more({
-    id: 'goes19-ne-goes-airmass',
-    title: 'Satellite · Northeast · air mass',
-    questionSection: 'sky',
-    coverage: 'goes-ne',
-    operator: 'NOAA STAR (GOES-19)',
-    kind: 'satellite-imagery',
-    pageUrl: GOES_NE,
-    mapsHub: true,
-  }),
-  more({
-    id: 'goes19-ne-goes-fire',
-    title: 'Satellite · Northeast · fire heat',
+    id: 'goes19-ne-goes-wv08',
+    title: 'Satellite · Northeast · water vapor',
     questionSection: 'sky',
     coverage: 'goes-ne',
     operator: 'NOAA STAR (GOES-19)',
@@ -437,7 +458,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     pageUrl: NERFC,
     snowHub: true,
     snowTab: true,
-    mapsHub: true,
   }),
   more({
     id: 'nerfc-nohrsc-swe',
@@ -449,7 +469,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     pageUrl: NERFC,
     snowHub: true,
     snowTab: true,
-    mapsHub: true,
   }),
   more({
     id: 'nerfc-melt-total',
@@ -461,7 +480,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     pageUrl: NERFC,
     snowHub: true,
     snowTab: true,
-    mapsHub: true,
   }),
   more({
     id: 'car-rec-acadia_waveheight1',
@@ -472,7 +490,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     kind: 'official-forecast-graphic',
     pageUrl: CAR_FG,
     scope: 'maine',
-    mapsHub: true,
   }),
   more({
     id: 'wpc-wssi-conus',
@@ -484,7 +501,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     kind: 'official-forecast-graphic',
     pageUrl: WPC_WSSI,
     snowHub: true,
-    mapsHub: true,
   }),
   more({
     id: 'wpc-wso-snow',
@@ -497,7 +513,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     pageUrl: WPC_WSO,
     snowHub: true,
     snowTab: true,
-    mapsHub: true,
   }),
   more({
     id: 'wpc-wso-ice',
@@ -510,7 +525,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     pageUrl: WPC_WSO,
     snowHub: true,
     snowTab: true,
-    mapsHub: true,
   }),
   more({
     id: 'wpc-qpf-day1',
@@ -521,7 +535,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     operator: 'Weather Prediction Center',
     kind: 'official-forecast-graphic',
     pageUrl: WPC_QPF,
-    mapsHub: true,
   }),
   more({
     id: 'wpc-qpf-day2',
@@ -532,7 +545,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     operator: 'Weather Prediction Center',
     kind: 'official-forecast-graphic',
     pageUrl: WPC_QPF,
-    mapsHub: true,
   }),
   more({
     id: 'wpc-qpf-day3',
@@ -543,7 +555,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     operator: 'Weather Prediction Center',
     kind: 'official-forecast-graphic',
     pageUrl: WPC_QPF,
-    mapsHub: true,
   }),
   more({
     id: 'cpc-610-temp',
@@ -554,7 +565,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     operator: 'Climate Prediction Center',
     kind: 'outlook',
     pageUrl: CPC_610,
-    mapsHub: true,
   }),
   more({
     id: 'cpc-610-prcp',
@@ -565,7 +575,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     operator: 'Climate Prediction Center',
     kind: 'outlook',
     pageUrl: CPC_610,
-    mapsHub: true,
   }),
   more({
     id: 'cpc-814-temp',
@@ -576,7 +585,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     operator: 'Climate Prediction Center',
     kind: 'outlook',
     pageUrl: CPC_814,
-    mapsHub: true,
   }),
   more({
     id: 'cpc-814-prcp',
@@ -587,7 +595,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     operator: 'Climate Prediction Center',
     kind: 'outlook',
     pageUrl: CPC_814,
-    mapsHub: true,
   }),
   more({
     id: 'usdm-current',
@@ -598,7 +605,6 @@ const MORE_PRODUCTS: MapProductDef[] = [
     operator: 'U.S. Drought Monitor (USDA/NOAA/UNL)',
     kind: 'observed-analysis',
     pageUrl: USDM,
-    mapsHub: true,
   }),
   more({
     id: 'swpc-aurora',

@@ -15,6 +15,7 @@ export const NDFD_NE_PERIOD_PRODUCT_IDS = new Set([
   'ndfd-ne-mint',
   'ndfd-ne-maxt',
   'ndfd-ne-wx',
+  'ndfd-ne-iceaccum',
 ]);
 
 type NdfdElementKind = 'six_hour' | 'three_hour' | 'max_temp' | 'min_temp';
@@ -27,6 +28,7 @@ const KIND_BY_PRODUCT: Record<string, NdfdElementKind> = {
   'ndfd-ne-wx': 'three_hour',
   'ndfd-ne-maxt': 'max_temp',
   'ndfd-ne-mint': 'min_temp',
+  'ndfd-ne-iceaccum': 'six_hour',
 };
 
 export function isNdfdNePeriodProduct(productId: string): boolean {

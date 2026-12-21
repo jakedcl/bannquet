@@ -113,7 +113,6 @@ function sfav2Products(horizons: string[]): MapProductDef[] {
       scope: 'always',
       snowHub: true,
       snowTab: true,
-      mapsHub: true,
       coverage: 'conus',
     }),
   );
@@ -214,7 +213,7 @@ async function loadOfficialMapsUncached(query: OfficialMapsQuery): Promise<Offic
 
 function cacheKey(query: OfficialMapsQuery): string[] {
   return [
-    'official-maps-v5',
+    'official-maps-v6',
     query.mapsHub ? 'hub' : '',
     query.snowHub ? 'snow-hub' : '',
     query.snowTab ? 'snow-tab' : '',
