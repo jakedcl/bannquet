@@ -83,7 +83,7 @@ export function MountainPlaceForecastCard({
               {now.conditions[0] || sky ? (
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   {now.conditions[0] ? <p className="font-bold">{now.conditions[0]}</p> : <span />}
-                  <PlaceSunTimes sky={sky} moreHref={sunMoreHref} className="sm:text-meta" />
+                  <PlaceSunTimes sky={sky} className="sm:text-meta" />
                 </div>
               ) : null}
               {temp !== null && temp <= 32 ? <p className="font-bold">Below freezing</p> : null}

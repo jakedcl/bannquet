@@ -171,7 +171,7 @@ export function PageMapPreview({
             </svg>
           </span>
           <span className="page-map-preview__credit" title={ESRI_USA_TOPO_ATTRIBUTION}>
-            Topo: Esri, USGS
+            {lat.toFixed(4)}, {lng.toFixed(4)} · Topo: Esri, USGS
           </span>
         </span>
       </Link>

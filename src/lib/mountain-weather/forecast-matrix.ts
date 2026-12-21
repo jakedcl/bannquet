@@ -418,12 +418,36 @@ export function buildMatrixCells(
   });
 }
 
+function timedEventDisplay(events: { phen: string; display: string }[] | undefined, phen: string): string | null {
+  return events?.find((e) => e.phen === phen)?.display ?? null;
+}
+
 export function sunEventsForDay(sky: PlaceSkyData | null | undefined, dayKey: string): { sunrise: string | null; sunset: string | null } {
   const day = sky?.days.find((d) => d.dateEt === dayKey);
   if (!day) return { sunrise: null, sunset: null };
-  const rise = day.sunEvents.find((e) => /rise/i.test(e.phen))?.display ?? null;
-  const set = day.sunEvents.find((e) => /set/i.test(e.phen) && !/rise/i.test(e.phen))?.display ?? null;
-  return { sunrise: rise, sunset: set };
+  return {
+    sunrise: timedEventDisplay(day.sunEvents, 'Rise'),
+    sunset: timedEventDisplay(day.sunEvents, 'Set'),
+  };
+}
+
+export function moonEventsForDay(
+  sky: PlaceSkyData | null | undefined,
+  dayKey: string,
+): { moonrise: string | null; moonset: string | null; phase: string | null } {
+  const day = sky?.days.find((d) => d.dateEt === dayKey);
+  if (!day) return { moonrise: null, moonset: null, phase: null };
+  let phase: string | null = null;
+  if (day.curphase) {
+    phase = day.fracillum ? `${day.curphase} (${day.fracillum})` : day.curphase;
+  } else if (day.fracillum) {
+    phase = day.fracillum;
+  }
+  return {
+    moonrise: timedEventDisplay(day.moonEvents, 'Rise'),
+    moonset: timedEventDisplay(day.moonEvents, 'Set'),
+    phase,
+  };
 }
 
 export function matrixCeilingRowVisible(extras: GridExtras | null | undefined, cells: ForecastMatrixCell[]): boolean {

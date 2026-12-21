@@ -142,8 +142,6 @@ export function HomePlaceSelector(props: {
   placeLinkMode?: PlaceHeroLinkMode;
   /** Tab preserved when switching mountains (default `forecast`). */
   activeTab?: MountainPlaceTabId;
-  /** Link to `?tab=more` on the current place (unified page More view). */
-  moreHref?: string;
 }) {
   const searchParams = useSearchParams();
   const searchKey = searchParams.toString();
@@ -154,7 +152,6 @@ export function HomePlaceSelector(props: {
       variant={props.variant ?? 'bar'}
       placeLinkMode={props.placeLinkMode ?? 'home'}
       activeTab={props.activeTab ?? 'forecast'}
-      moreHref={props.moreHref}
       placeFromUrl={searchParams.get('place')}
     />
   );
@@ -167,7 +164,6 @@ function HomePlaceSelectorBody({
   variant,
   placeLinkMode,
   activeTab,
-  moreHref,
 }: {
   current: HomePlaceSelectorCurrent;
   places: HomePlaceSelectorRow[];
@@ -175,7 +171,6 @@ function HomePlaceSelectorBody({
   variant: HomePlaceSelectorVariant;
   placeLinkMode: PlaceHeroLinkMode;
   activeTab: MountainPlaceTabId;
-  moreHref?: string;
 }) {
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -300,16 +295,6 @@ function HomePlaceSelectorBody({
                 />
               </button>
             </h1>
-            {moreHref ? (
-              <Link
-                href={moreHref}
-                className="ui-press -mr-1 mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-on-dark"
-                aria-label={`More info for ${current.name}`}
-                title={`More info for ${current.name}`}
-              >
-                <Icon name="more" className="h-5 w-5" strokeWidth={2} />
-              </Link>
-            ) : null}
           </div>
         </>
       ) : (

@@ -1,7 +1,6 @@
 import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { Tag } from '@/components/hub/Button';
 import { WindArrow, freshnessOf } from '@/components/mountain-weather/kit';
-import { PlaceSunTimes } from '@/components/place/PlaceSunBar';
 import { BaselineError } from '@/components/mountain-weather/BasicForecastSection';
 import { ForecastMatrix } from '@/components/mountain-weather/smart-card/ForecastMatrix';
 import { nwsForecastSourceTag } from '@/lib/mountain-weather/forecast-source-tag';
@@ -13,13 +12,9 @@ import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
 function Header({
   place,
   baseline,
-  sky,
-  sunMoreHref,
 }: {
   place: MountainPlace;
   baseline: SourceResult<BaselineForecast>;
-  sky?: PlaceSkyData | null;
-  sunMoreHref?: string | null;
 }) {
   const now = baseline.data;
   const temp = now?.temperature != null ? Math.round(now.temperature) : null;
@@ -66,7 +61,6 @@ function Header({
             ) : null}
             {now?.precipitation != null ? <span>Precip {Math.round(now.precipitation)}%</span> : null}
           </div>
-          <PlaceSunTimes sky={sky} moreHref={sunMoreHref} className="text-caption leading-tight" />
         </div>
         <MapSpotLink
           map="weather"
@@ -86,12 +80,10 @@ export function ForecastDashboardCard({
   place,
   baseline,
   sky,
-  sunMoreHref,
 }: {
   place: MountainPlace;
   baseline: SourceResult<BaselineForecast>;
   sky?: PlaceSkyData | null;
-  sunMoreHref?: string | null;
 }) {
   const data = baseline.data;
 
@@ -100,7 +92,7 @@ export function ForecastDashboardCard({
       <BaselineError result={baseline} office={place.office} />
       {!baseline.data && baseline.status === 'error' ? null : (
         <>
-          <Header place={place} baseline={baseline} sky={sky} sunMoreHref={sunMoreHref} />
+          <Header place={place} baseline={baseline} />
           <div className="space-y-2 px-2 py-2 sm:px-2.5 sm:py-2.5">
             {data ? (
               <ForecastMatrix baseline={data} sky={sky} />

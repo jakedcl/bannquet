@@ -3,7 +3,7 @@
 The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Unified zero-tab place page).
 
 ## Done (2026-12-21, Unified zero-tab place page)
-- **Mountain place pages (`/` + `?place=`, `/places/[slug]`):** Tab switcher removed. One vertical main stack: alerts strip → forecast header + matrix → **Forecaster’s briefing** → **Webcams** (horizontal thumbnail strip) → **Radar & snowfall maps** (`#radar`, same strip + click-to-modal + **⋮** to `/weather/radar`) → **Live stations** (`#live`, weather picks + snow depth gauges) → snow & avalanche when bound (`#snow`) → map preview. **⋮ More** in the hero opens `?tab=more`. Legacy `?tab=now|snow|radar` scrolls to `#live`, `#snow`, `#radar`. Flat collapsibles and **See more** on station lists unchanged.
+- **Mountain place pages (`/` + `?place=`, `/places/[slug]`):** Single vertical page (no tab switcher, no `?tab=more`, no hero **⋮**). Stack: alerts → forecast matrix (**Sun** and **Moon** rows at bottom) → forecaster’s briefing → webcams → radar/snowfall strip → live stations → snow & avalanche (AVG in one flat collapsed section with elevation pills) → map preview (coords in caption) → nearby peaks → land & access → sources footer. Legacy tab aliases scroll; `?tab=more` opens the same page.
 
 ## Done (2026-12-21, Place Now tab observer rows)
 - **Now tab observers:** Dropped the separate **Observer reports** heading; cooperative observers sit in the same flat station list as live picks. Observer rows use the same typography as live stations (bold headline, label/value metrics, footer age line + **Station ›**). Stale reports use a gray status dot, not green.

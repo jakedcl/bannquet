@@ -214,7 +214,7 @@ export function SnowDashboardCard({
         {showAvalanche ? <SnowAvalanchePlacePanel data={avalanche} /> : null}
         {avgRows ? (
           <div className="border-t border-hairline px-2.5 py-2 sm:px-3">
-            <AvgForecastSection results={avgRows} sectionId="avalanche-weather-guidance" />
+            <AvgForecastSection results={avgRows} variant="flat" sectionId="avalanche-weather-guidance" />
           </div>
         ) : null}
         {snowpack ? <div className="border-t border-hairline">{snowpack}</div> : null}

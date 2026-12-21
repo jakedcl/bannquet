@@ -7,10 +7,13 @@ import {
   chillTier,
   dayPartEt,
   etDateKey,
+  moonEventsForDay,
   shortConditionLabel,
+  sunEventsForDay,
   tempTier,
   windSpeedTier,
 } from '@/lib/mountain-weather/forecast-matrix';
+import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
 import type { ForecastSnippet } from '@/types/weather';
 
 test('AM / PM / Night bucketing in Eastern time', () => {
@@ -80,4 +83,51 @@ test('unified timeline uses 3-hour columns for first two days then day parts', (
   assert.ok(dayPartCols.length >= 3);
   assert.equal(dayPartCols[0].granularityBoundary, true);
   assert.ok(!day0Cols.some((c) => c.granularityBoundary));
+});
+
+test('moonEventsForDay exposes rise, set, and phase for matrix row', () => {
+  const sky: PlaceSkyData = {
+    coords: { lat: 44, lon: -71 },
+    days: [
+      {
+        dateEt: '2026-12-21',
+        dayOfWeek: 'Sun',
+        year: 2026,
+        month: 12,
+        day: 21,
+        tzLabel: 'EST',
+        isDst: false,
+        label: null,
+        curphase: 'Waning Gibbous',
+        fracillum: '92%',
+        closestPhase: null,
+        sunEvents: [
+          { phen: 'Rise', time: '07:18', display: '07:18', marker: null },
+          { phen: 'Set', time: '16:09', display: '16:09', marker: null },
+        ],
+        moonEvents: [
+          { phen: 'Rise', time: '18:40', display: '18:40', marker: null },
+          { phen: 'Set', time: '09:05', display: '09:05', marker: null },
+        ],
+        dayLength: '8h',
+        sourceUrl: 'https://example.com',
+      },
+    ],
+    bundle: {
+      status: 'ok',
+      data: null,
+      issuedAt: null,
+      validFrom: null,
+      validTo: null,
+      sourceUrl: 'https://example.com',
+    },
+    horizonNote: '',
+    apiNote: '',
+  };
+  assert.deepEqual(sunEventsForDay(sky, '2026-12-21'), { sunrise: '07:18', sunset: '16:09' });
+  assert.deepEqual(moonEventsForDay(sky, '2026-12-21'), {
+    moonrise: '18:40',
+    moonset: '09:05',
+    phase: 'Waning Gibbous (92%)',
+  });
 });

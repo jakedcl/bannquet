@@ -15,6 +15,7 @@ import {
   matrixRowHasRain,
   matrixRowHasSkyCover,
   matrixRowHasSnow,
+  moonEventsForDay,
   sunEventsForDay,
   tempTier,
   type ForecastMatrixCell,
@@ -191,6 +192,10 @@ export function ForecastMatrix({
     const sun = sunEventsForDay(sky, g.key);
     return Boolean(sun.sunrise || sun.sunset);
   });
+  const showMoonRow = groups.some((g) => {
+    const moon = moonEventsForDay(sky, g.key);
+    return Boolean(moon.moonrise || moon.moonset || moon.phase);
+  });
 
   return (
     <div className="fx-matrix-scroll -mx-1 px-1">
@@ -253,6 +258,40 @@ export function ForecastMatrix({
                       {sun.sunrise ? <span className="mr-2">↑ {sun.sunrise}</span> : null}
                       {sun.sunset ? <span>↓ {sun.sunset}</span> : null}
                     </span>
+                  </td>
+                );
+              })}
+            </tr>
+          ) : null}
+          {showMoonRow ? (
+            <tr
+              className={
+                (visibleRows.length + (showSunRow ? 1 : 0)) % 2 === 1 ? 'fx-matrix-row-stripe' : undefined
+              }
+            >
+              <th scope="row" className="fx-matrix-sticky-label">
+                Moon
+              </th>
+              {groups.map((g) => {
+                const moon = moonEventsForDay(sky, g.key);
+                if (!moon.moonrise && !moon.moonset && !moon.phase) {
+                  return (
+                    <td key={`moon-${g.key}`} colSpan={g.span} className="fx-matrix-cell text-ink-3">
+                      —
+                    </td>
+                  );
+                }
+                return (
+                  <td key={`moon-${g.key}`} colSpan={g.span} className="fx-matrix-cell">
+                    <div className="text-tag leading-tight">
+                      {moon.moonrise || moon.moonset ? (
+                        <div>
+                          {moon.moonrise ? <span className="mr-2">↑ {moon.moonrise}</span> : null}
+                          {moon.moonset ? <span>↓ {moon.moonset}</span> : null}
+                        </div>
+                      ) : null}
+                      {moon.phase ? <div className="text-ink-2">{moon.phase}</div> : null}
+                    </div>
                   </td>
                 );
               })}

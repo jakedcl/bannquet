@@ -59,7 +59,7 @@ export function MountainPlaceForecastStrip({
               {now.windGust != null ? ` · gusts ${Math.round(now.windGust)} mph` : ''}
             </span>
             {now.precipitation != null ? <span>Precip {Math.round(now.precipitation)}%</span> : null}
-            <PlaceSunTimes sky={sky} moreHref={sunMoreHref} className="text-caption" />
+            <PlaceSunTimes sky={sky} className="text-caption" />
             {ago ? <span className="text-ink-3">{ago}</span> : null}
           </p>
         ) : (

@@ -9,6 +9,12 @@ const webcams = readFileSync(new URL('./smart-card/PlaceWebcamsGrid.tsx', import
 const snow = readFileSync(new URL('./smart-card/SnowDashboardCard.tsx', import.meta.url), 'utf8');
 const snowGroundList = readFileSync(new URL('./PlaceSnowGroundStationList.tsx', import.meta.url), 'utf8');
 const radarStrip = readFileSync(new URL('./PlaceRadarSnowMapsStrip.tsx', import.meta.url), 'utf8');
+const forecastDash = readFileSync(new URL('./smart-card/ForecastDashboardCard.tsx', import.meta.url), 'utf8');
+const forecastMatrix = readFileSync(new URL('./smart-card/ForecastMatrix.tsx', import.meta.url), 'utf8');
+const snowCard = readFileSync(new URL('./smart-card/SnowDashboardCard.tsx', import.meta.url), 'utf8');
+const avgFlat = readFileSync(new URL('./AvgForecastGuidanceFlat.tsx', import.meta.url), 'utf8');
+const mapPreview = readFileSync(new URL('../map/PageMapPreview.tsx', import.meta.url), 'utf8');
+const tabs = readFileSync(new URL('../../lib/mountain-weather/mountain-place-tabs.ts', import.meta.url), 'utf8');
 
 test('unified place page drops tab switcher and stacks main sections', () => {
   assert.doesNotMatch(page, /<Switcher/);
@@ -16,17 +22,45 @@ test('unified place page drops tab switcher and stacks main sections', () => {
   assert.match(page, /ForecastBriefingSection/);
   assert.match(page, /PlaceLegacyTabScroll/);
   assert.doesNotMatch(page, /MapsSection/);
+  assert.doesNotMatch(page, /MoreTabBento/);
+  assert.doesNotMatch(page, /mountainPlaceIsMoreView/);
+  assert.doesNotMatch(page, /SkySection/);
+  assert.doesNotMatch(page, /AirQualitySection/);
+  assert.doesNotMatch(page, /PlaceFactsSection/);
 });
 
-test('more view uses back link and MoreTabBento', () => {
-  assert.match(page, /Back to/);
-  assert.match(page, /MoreTabBento/);
+test('no separate More view or hero more button', () => {
+  assert.doesNotMatch(page, /Back to/);
+  assert.doesNotMatch(page, /\?tab=more/);
+  assert.doesNotMatch(hero, /moreHref/);
+  assert.doesNotMatch(hero, /More info for/);
+  assert.match(tabs, /raw === 'more'\) return 'forecast'/);
 });
 
-test('hero more button links to tab=more', () => {
-  assert.match(hero, /More info for/);
-  assert.match(hero, /name="more"/);
-  assert.match(hero, /moreHref/);
+test('footer sections sit below map preview', () => {
+  const mapIdx = page.indexOf('<PageMapPreview');
+  const peaksIdx = page.indexOf('<PlaceNearbyPeaksSection');
+  const landIdx = page.indexOf('<PlaceLandAccessSection');
+  const sourcesIdx = page.indexOf('<PlacePageSourcesFooter');
+  assert.ok(mapIdx >= 0 && peaksIdx > mapIdx && landIdx > peaksIdx && sourcesIdx > landIdx);
+});
+
+test('sun and moon rows live on forecast matrix not header strip', () => {
+  assert.doesNotMatch(page, /sunMoreHref/);
+  assert.doesNotMatch(forecastDash, /PlaceSunTimes/);
+  assert.match(forecastMatrix, /moonEventsForDay/);
+  assert.match(forecastMatrix, />\s*Moon\s*</);
+});
+
+test('avg guidance uses flat collapsible with pills on snow card', () => {
+  assert.match(snowCard, /variant="flat"/);
+  assert.match(avgFlat, /FlatCollapsible/);
+  assert.match(avgFlat, /chipClass/);
+  assert.doesNotMatch(avgFlat, /CollapsibleSection/);
+});
+
+test('map preview shows coordinates in caption', () => {
+  assert.match(mapPreview, /toFixed\(4\)/);
 });
 
 test('live and snow use See more toggles', () => {
@@ -74,7 +108,5 @@ test('snow block follows live stream before map preview', () => {
 });
 
 test('legacy tab hash helpers exist in mountain-place-tabs', () => {
-  const tabs = readFileSync(new URL('../../lib/mountain-weather/mountain-place-tabs.ts', import.meta.url), 'utf8');
   assert.match(tabs, /mountainPlaceLegacyHash/);
-  assert.match(tabs, /mountainPlaceIsMoreView/);
 });

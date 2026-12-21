@@ -1,19 +1,16 @@
-import Link from 'next/link';
-import { PlaceFactsSection } from '@/components/mountain-weather/PlaceFactsSection';
 import { PlaceConditionsAlertsStrip } from '@/components/mountain-weather/PlaceConditionsAlertsStrip';
 import { ForecastDashboardCard } from '@/components/mountain-weather/smart-card/ForecastDashboardCard';
 import { ForecastBriefingSection } from '@/components/mountain-weather/smart-card/ForecastBriefingSection';
 import { SnowDashboardCard } from '@/components/mountain-weather/smart-card/SnowDashboardCard';
-import { MoreTabBento } from '@/components/mountain-weather/smart-card/MoreTabBento';
 import { PlaceLegacyTabScroll } from '@/components/mountain-weather/PlaceLegacyTabScroll';
+import { PlaceLandAccessSection } from '@/components/mountain-weather/PlaceLandAccessSection';
+import { PlaceNearbyPeaksSection } from '@/components/mountain-weather/PlaceNearbyPeaksSection';
+import { PlacePageSourcesFooter } from '@/components/mountain-weather/PlacePageSourcesFooter';
 import { Suspense, type ReactNode } from 'react';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import { LiveStationsSection } from '@/components/mountain-weather/LiveStationsSection';
-import { SkySection } from '@/components/mountain-weather/SkySection';
-import { AirQualitySection, LandAccessSection } from '@/components/mountain-weather/GroundAccessSection';
-import { getMountainSection, getMountainState, type MountainPlace } from '@/lib/mountain-weather/places';
+import { getMountainSection, getMountainState } from '@/lib/mountain-weather/places';
 import { readPageSources, type PageSourceTab } from '@/lib/mountain-weather/page-sources';
-import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { readAvgForPlace } from '@/lib/mountain-weather/read-place-avg';
 import { readAllLocationsForPlace, readRecForPlace } from '@/lib/mountain-weather/read-place-rec';
 import { bulletinOfficeForPlace } from '@/lib/mountain-weather/bulletin-bindings';
@@ -27,7 +24,6 @@ import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-bas
 import { readPlaceMaps } from '@/lib/mountain-weather/read-place-maps';
 import { readPlaceSky } from '@/lib/mountain-weather/read-place-sky';
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
-import { DerivedPeakLinksCard } from '@/components/cross-links/DerivedNearbyCard';
 import { mountainForPlaceId } from '@/lib/mountains';
 import type { MountainPageCatalog } from '@/lib/mountains/mountain-page-catalog';
 import {
@@ -42,10 +38,7 @@ import { isDatabaseConfigured } from '@/db';
 import { loadMapDataNear } from '@/lib/posts';
 import { peaksNearPoint } from '@/lib/pin-derived-near';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
-import {
-  mountainPlaceIsMoreView,
-  type MountainPlaceTabId,
-} from '@/lib/mountain-weather/mountain-place-tabs';
+import type { MountainPlaceTabId } from '@/lib/mountain-weather/mountain-place-tabs';
 import { placeShowsSnowTab } from '@/lib/mountain-weather/place-snow-tab';
 
 export type { MountainPlaceTabId } from '@/lib/mountain-weather/mountain-place-tabs';
@@ -58,46 +51,38 @@ type ContentProps = {
 };
 
 /**
- * Unified zero-tab mountain place page (main stack + optional More view).
+ * Unified single-page mountain place layout.
  * Shared by `/places/[slug]` and place-first home.
  */
 export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: ContentProps) {
-  const { state: stateCode, sectionId, sectionTitle, curated, ...place } = catalog;
+  const { state: stateCode, sectionId, curated, ...place } = catalog;
   const stateEntry = await getMountainState(stateCode);
   if (!stateEntry) return null;
-  const section = curated ? await getMountainSection(stateCode, sectionId) : null;
+  if (curated) await getMountainSection(stateCode, sectionId);
 
   const canonicalId = catalog.id;
-  const showMore = mountainPlaceIsMoreView(tab);
   const mainPath = tabHref('forecast');
-  const sunMoreHref = showMore ? null : tabHref('more');
   const showSnow = placeShowsSnowTab(canonicalId);
   const bulletinOffice = bulletinOfficeForPlace(place.id)?.office ?? null;
-  const skip = Promise.resolve(null);
 
   const baseline = readNwsGridBaseline(place);
   const sky = readPlaceSky(place);
   const avalanche = readPlaceAvalanche(place.id);
+  const ground = readPlaceGround(place, stateCode, sectionId);
 
-  const mtnPoint = showMore ? skip : readMtnPointForPlace(place.id);
-  const rec = showMore ? skip : readRecForPlace(place.id);
-  const allLocations = showMore ? skip : readAllLocationsForPlace(place.id);
-  const bulletins = showMore ? skip : bulletinOffice ? readOfficeBulletins(bulletinOffice) : skip;
-  const mansfieldPack = showMore ? skip : readMansfieldPack(place.id);
-  const live = showMore ? skip : readPlaceLive(place);
-  const snow = showMore || !showSnow ? skip : readPlaceSnow(place);
-  const avg =
-    showMore || !showSnow
-      ? skip
-      : avalanche.then((data) => data?.avg ?? readAvgForPlace(place.id));
-  const maps = showMore ? skip : readPlaceMaps(place, { state: stateCode, sectionId });
+  const mtnPoint = readMtnPointForPlace(place.id);
+  const rec = readRecForPlace(place.id);
+  const allLocations = readAllLocationsForPlace(place.id);
+  const bulletins = bulletinOffice ? readOfficeBulletins(bulletinOffice) : Promise.resolve(null);
+  const mansfieldPack = readMansfieldPack(place.id);
+  const live = readPlaceLive(place);
+  const snow = showSnow ? readPlaceSnow(place) : Promise.resolve(null);
+  const avg = showSnow ? avalanche.then((data) => data?.avg ?? readAvgForPlace(place.id)) : Promise.resolve(null);
+  const maps = readPlaceMaps(place, { state: stateCode, sectionId });
 
   const unifiedMountain = await mountainForPlaceId(canonicalId);
   const hasChallengePeak = Boolean(unifiedMountain?.peaks.length);
-  const nearbyPeaks =
-    showMore
-      ? (await peaksNearPoint(place.lat, place.lng)).filter((peak) => peak.href !== path)
-      : [];
+  const nearbyPeaks = (await peaksNearPoint(place.lat, place.lng)).filter((peak) => peak.href !== path);
 
   const viewer = await getViewer();
   const dbReady = isDatabaseConfigured();
@@ -120,34 +105,26 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
     }
   }
 
-  if (showMore) {
-    return (
-      <>
-        <p className="mb-2">
-          <Link href={mainPath} className="text-sm font-bold text-brand underline underline-offset-2">
-            ← Back to {place.name}
-          </Link>
-        </p>
-        <Suspense fallback={<WeatherLoading label="More" />}>
-          <MoreResolved
-            place={place}
-            stateCode={stateCode}
-            sectionId={sectionId}
-            mainPath={mainPath}
-            stateName={stateEntry.name}
-            sectionTitle={section?.title ?? sectionTitle}
-            nearbyPeaks={nearbyPeaks}
-            ground={readPlaceGround(place, stateCode, sectionId)}
-            sky={sky}
-          />
-        </Suspense>
-      </>
-    );
-  }
-
   const allLocationsPromise = Promise.all([allLocations, rec]).then(([allLocationsData, recData]) =>
     allLocationsNotInRec(allLocationsData, recData),
   );
+
+  const sourcesPromise = Promise.all([ground, readPageSources(place, stateCode, sectionId)]).then(
+    ([groundData, sources]) => {
+      const landHrefs = new Set(groundData?.landLinks.map((l) => l.href) ?? []);
+      return {
+        groundData,
+        sources: { ...sources, links: sources.links.filter((l) => !landHrefs.has(l.href)) },
+      };
+    },
+  );
+
+  const sourcesTabHref = (t: PageSourceTab) => {
+    if (t === 'live') return `${mainPath}#live`;
+    if (t === 'snow') return `${mainPath}#snow`;
+    if (t === 'radar') return `${mainPath}#radar`;
+    return mainPath;
+  };
 
   return (
     <>
@@ -163,7 +140,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
         <Stream label="Forecast dashboard" data={Promise.all([baseline, sky])}>
           {([baselineResult, skyData]) => (
-            <ForecastDashboardCard place={place} baseline={baselineResult} sky={skyData} sunMoreHref={sunMoreHref} />
+            <ForecastDashboardCard place={place} baseline={baselineResult} sky={skyData} />
           )}
         </Stream>
 
@@ -186,9 +163,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
         <Stream
           label="Live readings"
-          data={
-            showSnow ? Promise.all([live, snow, maps]) : Promise.all([live, Promise.resolve(null), maps])
-          }
+          data={showSnow ? Promise.all([live, snow, maps]) : Promise.all([live, Promise.resolve(null), maps])}
         >
           {([liveData, snowData, mapsData]) =>
             liveData && mapsData ? (
@@ -235,55 +210,19 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           pins={previewPins}
           lines={previewLines}
         />
+
+        <PlaceNearbyPeaksSection peaks={nearbyPeaks} />
+
+        <Stream label="Land and sources" data={sourcesPromise}>
+          {({ groundData, sources }) => (
+            <>
+              {groundData ? <PlaceLandAccessSection data={groundData} /> : null}
+              <PlacePageSourcesFooter sources={sources} tabHref={sourcesTabHref} />
+            </>
+          )}
+        </Stream>
       </div>
     </>
-  );
-}
-
-async function MoreResolved({
-  place,
-  stateCode,
-  sectionId,
-  mainPath,
-  stateName,
-  sectionTitle,
-  nearbyPeaks,
-  ground,
-  sky,
-}: {
-  place: MountainPlace;
-  stateCode: MountainStateCode;
-  sectionId: string;
-  mainPath: string;
-  stateName: string;
-  sectionTitle: string;
-  nearbyPeaks: Awaited<ReturnType<typeof peaksNearPoint>>;
-  ground: Promise<Awaited<ReturnType<typeof readPlaceGround>>>;
-  sky: ReturnType<typeof readPlaceSky>;
-}) {
-  const sources = await readPageSources(place, stateCode, sectionId);
-  const [groundData, skyData] = await Promise.all([ground, sky]);
-  const landHrefs = new Set(groundData?.landLinks.map((l) => l.href) ?? []);
-  const sourcesTabHref = (t: PageSourceTab) => {
-    if (t === 'forecast') return mainPath;
-    if (t === 'live') return `${mainPath}#live`;
-    if (t === 'snow') return `${mainPath}#snow`;
-    if (t === 'radar') return `${mainPath}#radar`;
-    return `${mainPath}?tab=more`;
-  };
-  return (
-    <MoreTabBento
-      sunMoon={<SkySection data={skyData} />}
-      facts={<PlaceFactsSection place={place} stateName={stateName} sectionTitle={sectionTitle} />}
-      nearbyPeaks={nearbyPeaks.length ? <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} /> : null}
-      airQuality={groundData ? <AirQualitySection data={groundData} /> : <p className="text-sm text-ink-2">—</p>}
-      landAccess={groundData ? <LandAccessSection data={groundData} /> : <p className="text-sm text-ink-2">—</p>}
-      sources={{
-        ...sources,
-        links: sources.links.filter((l) => !landHrefs.has(l.href)),
-      }}
-      sourcesTabHref={sourcesTabHref}
-    />
   );
 }
 
