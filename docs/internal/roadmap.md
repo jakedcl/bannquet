@@ -1,10 +1,17 @@
 # Bannquet roadmap
 
+<<<<<<< HEAD
 The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place Snow tab; compact NWS alert chip).
 
 ## Done (2026-12-21, Place Snow tab & alert chip)
 - **Mountain place tabs:** `Forecast · Now · Snow · Radar · More` when the place has snow/winter bindings (shared on `/` with `?place=` and `/places/[slug]`; `?tab=snow` and legacy `live`/`maps` aliases). All snow, avalanche, and AVG panels live on **Snow** only.
 - **NWS alerts on place pages:** Full-width advisory cards removed from every tab; a compact chip beside the tab bar links to `/?tab=alerts`. Conditions Alerts hub and category pills unchanged; directory `/?tab=snow` still redirects to avalanche alerts.
+=======
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Freshwater POI curation).
+
+## Done (2026-12-21, Freshwater POI curation)
+- **Curated freshwater places:** `src/lib/fishing/freshwater-place.ts` binds every catalog USGS gauge to an angler-friendly label and stable slug; premier rivers rank first in the home place selector and `/places` freshwater browse. POI/catalog seed and the file-backed selector no longer surface bare `USGS <site>` codes (gauge pages and map pins unchanged). Re-run `catalog:import` on preview/production so Postgres POI rows pick up the new display names.
+>>>>>>> ff6c9a64 (Note freshwater POI curation in roadmap)
 
 ## Done (2026-12-21, Spotlight unified index)
 - **`SearchIndexCard` engine:** Six honest types (`place`, `station`, `webcam`, `alert`, `map_image`, `community`) projected from existing catalog/command loaders plus static radar map rows and avalanche entry points (`src/lib/search-index/`).
