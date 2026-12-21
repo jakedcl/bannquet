@@ -49,13 +49,14 @@ async function readStationLocationMap(): Promise<Map<string, StationLocation>> {
 }
 
 const loadLocationMapCrossRequest = wrapCatalogRequestCache(
-  'catalog-station-locations-v1',
-  readStationLocationMap,
+  'catalog-station-locations-v2',
+  async () => [...(await readStationLocationMap()).entries()],
   { revalidate: 3600, tags: ['catalog'] },
 );
 
 /** Per-request dedupe on top of cross-request cache. */
-const loadLocationMapRequest = cache(loadLocationMapCrossRequest);
+// The Data Cache JSON round-trip would turn a Map into an empty object.
+const loadLocationMapRequest = cache(async () => new Map(await loadLocationMapCrossRequest()));
 
 /** Full station location map (~53 KB), cached across requests. */
 export async function loadStationLocationMap(): Promise<Map<string, StationLocation>> {

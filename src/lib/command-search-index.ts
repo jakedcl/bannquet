@@ -1,7 +1,5 @@
-import { unstable_cache } from 'next/cache';
 import type { CommandSearchItem } from '@/lib/command-search';
 import { loadCatalogCommandSearchItems } from '@/lib/command-search-catalog';
-import { assertUnderNextDataCacheLimit } from '@/lib/catalog/cache-limit';
 import { hubRowToCommand } from '@/lib/command-search-static';
 import { loadCommandSearchDynamicItems } from '@/lib/command-search-dynamic';
 import { loadBackcountryHubSearchItems } from '@/lib/maps/map-hub-backcountry-index';
@@ -33,17 +31,14 @@ async function buildCommandSearchIndex(): Promise<CommandSearchItem[]> {
         return [] as CommandSearchItem[];
       }),
   ]);
-  const merged = mergeCommandSearchItems(mergeCommandSearchItems(staticItems, dynamicItems), backcountry);
-  assertUnderNextDataCacheLimit(merged, 'command-search-index-v5');
-  return merged;
+  return mergeCommandSearchItems(mergeCommandSearchItems(staticItems, dynamicItems), backcountry);
 }
 
 export { buildCommandSearchIndex };
 
-export const loadCommandSearchIndex = unstable_cache(buildCommandSearchIndex, ['command-search-index-v5'], {
-  revalidate: 3600,
-  tags: ['site-search', 'map-hub-search'],
-});
+// The complete response may exceed the Data Cache limit. Cache the catalog shards,
+// not the aggregate assembled for the search API.
+export const loadCommandSearchIndex = buildCommandSearchIndex;
 
 export { buildCommandSearchStaticCatalog } from '@/lib/command-search-static';
 export { mergeCommandSearchItems };

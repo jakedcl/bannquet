@@ -2,10 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildCatalogMemory } from '@/lib/catalog/build-memory';
-import { FRESHWATER_BOARD_STATE_CODES } from '@/lib/catalog/load-chunks';
+import { catalogChunkIds, FRESHWATER_BOARD_STATE_CODES } from '@/lib/catalog/load-chunks';
 import { NEXT_DATA_CACHE_MAX_BYTES, jsonUtf8Bytes } from '@/lib/catalog/cache-limit';
 import { catalogEntrySelect } from '@/lib/catalog/entry-select';
-import { catalogToCommandItemsDeduped } from '@/lib/catalog/tide-command';
 import type { CatalogItem, CatalogKind } from '@/lib/catalog/types';
 
 const STATIC_KINDS: CatalogKind[] = [
@@ -16,7 +15,6 @@ const STATIC_KINDS: CatalogKind[] = [
   'webcam',
   'river_gauge',
   'tide_station',
-  'saltwater_spot',
   'place',
   'menu_page',
 ];
@@ -57,10 +55,13 @@ test('sharded catalog chunks stay under Next data cache limit (seed data)', () =
   }
 });
 
-test('catalog command static index stays under cache limit (seed data)', () => {
-  const items = catalogToCommandItemsDeduped(buildCatalogMemory());
-  const bytes = jsonUtf8Bytes(items);
-  assert.ok(bytes < NEXT_DATA_CACHE_MAX_BYTES, `command catalog static is ${bytes} bytes`);
+test('saltwater uses 16 distinct shards, never one whole-kind cache entry', () => {
+  const chunks = catalogChunkIds();
+  assert.equal(chunks.some((chunk) => chunk.type === 'kind' && chunk.kind === 'saltwater_spot'), false);
+  assert.deepEqual(
+    chunks.flatMap((chunk) => chunk.type === 'saltwater' ? [chunk.bucket] : []),
+    Array.from({ length: 16 }, (_, bucket) => bucket),
+  );
 });
 
 test('nearest station server path does not load full catalog', () => {
