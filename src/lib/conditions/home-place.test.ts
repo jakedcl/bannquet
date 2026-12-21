@@ -16,8 +16,18 @@ test('directory tabs are explicit', () => {
 
 test('home place tab parsing', () => {
   assert.equal(parseHomePlaceTab('now'), 'now');
+  assert.equal(parseHomePlaceTab('snow'), 'snow');
   assert.equal(parseHomePlaceTab('radar'), 'radar');
+  assert.equal(parseHomePlaceTab('live'), 'now');
   assert.equal(parseHomePlaceTab('stations'), 'forecast');
+});
+
+test('snow tab on home is a place tab, not the directory hub', () => {
+  assert.equal(isConditionsDirectoryTab('snow'), false);
+  assert.equal(
+    isConditionsDirectoryRequest({ place: 'mount-washington', tab: 'snow' }, null),
+    false,
+  );
 });
 
 test('directory request without place context', () => {
@@ -42,4 +52,5 @@ test('homePlaceHref keeps place param for tab switches', () => {
   assert.equal(homePlaceHref('mount-washington'), '/?place=mount-washington');
   assert.equal(homePlaceHref('mount-washington', 'now'), '/?place=mount-washington&tab=now');
   assert.equal(homePlaceHref('mount-washington', 'radar'), '/?place=mount-washington&tab=radar');
+  assert.equal(homePlaceHref('mount-washington', 'snow'), '/?place=mount-washington&tab=snow');
 });
