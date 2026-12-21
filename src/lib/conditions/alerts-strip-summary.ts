@@ -35,8 +35,10 @@ function summaryLine(
   return parts.join(MID);
 }
 
+type StripAlertLine = Pick<NwsAlertSummary, 'event' | 'areaDesc'>;
+
 /** Responsive middle copy for the hub alerts strip. */
-export function alertsStripMiddleCopy(alerts: NwsAlertSummary[]): {
+export function alertsStripMiddleCopy(alerts: StripAlertLine[]): {
   mobile: string;
   desktopMd: string;
   desktopLg: string;

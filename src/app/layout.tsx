@@ -1,4 +1,6 @@
 import { SiteChrome } from '@/components/layout/SiteChrome';
+import { ConditionsAlertsStripView } from '@/components/conditions/ConditionsAlertsStripView';
+import { readConditionsAlertsStripModel } from '@/lib/conditions/conditions-alerts-strip-data';
 import { getViewer } from '@/app/sign-in/actions';
 import { countPendingMembers } from '@/lib/auth/members';
 import './globals.css';
@@ -42,6 +44,7 @@ export default async function RootLayout({
     : null;
 
   const pending = viewer?.role === 'pending';
+  const menuAlertsModel = await readConditionsAlertsStripModel();
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -51,6 +54,7 @@ export default async function RootLayout({
             account={account}
             pending={pending}
             showHomeScreenTip={Boolean(viewer && !viewer.homeScreenTipSeenAt)}
+            menuAlerts={menuAlertsModel ? <ConditionsAlertsStripView model={menuAlertsModel} /> : undefined}
           >
             {children}
           </SiteChrome>

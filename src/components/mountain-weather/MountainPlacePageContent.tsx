@@ -15,7 +15,7 @@ import { AvgForecastSection } from '@/components/mountain-weather/AvgForecastSec
 import { RecForecastSection } from '@/components/mountain-weather/RecForecastSection';
 import { BalloonForecastSection } from '@/components/mountain-weather/BalloonForecastSection';
 import { MansfieldPackSection } from '@/components/mountain-weather/MansfieldPackSection';
-import { PlaceNwsAlertChip } from '@/components/mountain-weather/PlaceNwsAlertChip';
+import { PlaceConditionsAlertsStrip } from '@/components/mountain-weather/PlaceConditionsAlertsStrip';
 import { PageSourcesSection } from '@/components/mountain-weather/PageSourcesSection';
 import { Suspense, type ReactNode } from 'react';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
@@ -141,6 +141,13 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
   return (
     <>
+      <Stream label="Place alerts" data={baseline}>
+        {(baselineResult) =>
+          baselineResult.data?.hazards?.length ? (
+            <PlaceConditionsAlertsStrip hazards={baselineResult.data.hazards} />
+          ) : null
+        }
+      </Stream>
       <Stream label={`${place.name} forecast`} data={Promise.all([baseline, sky])}>
         {([baselineResult, skyData]) => (
           <MountainPlaceForecastCard
@@ -151,26 +158,16 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           />
         )}
       </Stream>
-      <div className="flex flex-wrap items-stretch justify-between gap-2">
-        <Switcher
-          label="Weather for this place"
-          value={activeTab}
-          className="min-w-0 flex-1"
-          items={placeTabs.map((t) => ({
-            id: t.id,
-            label: t.label,
-            icon: t.icon,
-            href: tabHref(t.id),
-          }))}
-        />
-        <Stream label="Weather alerts" data={baseline}>
-          {(baselineResult) =>
-            baselineResult.data?.hazards?.length ? (
-              <PlaceNwsAlertChip hazards={baselineResult.data.hazards} />
-            ) : null
-          }
-        </Stream>
-      </div>
+      <Switcher
+        label="Weather for this place"
+        value={activeTab}
+        items={placeTabs.map((t) => ({
+          id: t.id,
+          label: t.label,
+          icon: t.icon,
+          href: tabHref(t.id),
+        }))}
+      />
       {activeTab === 'more' ? <DerivedPeakLinksCard title="Nearby peaks" peaks={nearbyPeaks} /> : null}
       {activeTab === 'forecast' ? <ForecastTabIntro /> : null}
       {activeTab === 'forecast' ? (

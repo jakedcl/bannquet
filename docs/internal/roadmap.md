@@ -2,20 +2,24 @@
 
 The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Spotlight paired-peak dedupe).
 
+## Done (2026-12-21, Place-scoped NWS alert strip)
+- **Mountain place pages (`/` with a place, `/places/[slug]`):** Tab switcher is full width again (side `PlaceNwsAlertChip` removed). A place-scoped alerts strip above the forecast card shows only NWS hazards for that grid point; hidden when none. Regional strip on `/?tab=…` directory hub unchanged.
+- **Hamburger menu:** Regional `ConditionsAlertsStrip` when bulletins are active; search bar opens ⌘K and closes the drawer; Explore index link removed (still in spotlight footer).
+
 ## Done (2026-12-21, Place Snow tab & alert chip)
 - **Mountain place tabs:** `Forecast · Now · Snow · Radar · More` when the place has snow/winter bindings (shared on `/` with `?place=` and `/places/[slug]`; `?tab=snow` and legacy `live`/`maps` aliases). All snow, avalanche, and AVG panels live on **Snow** only.
-- **NWS alerts on place pages:** Full-width advisory cards removed from every tab; a compact chip beside the tab bar links to `/?tab=alerts`. Conditions Alerts hub and category pills unchanged; directory `/?tab=snow` still redirects to avalanche alerts.
+- **NWS alerts on place pages:** Full-width advisory cards removed from every tab; compact chip beside the tab bar (superseded by place-scoped strip above forecast).
 
 ## Done (2026-12-21, Freshwater POI curation)
 - **Curated freshwater places:** `src/lib/fishing/freshwater-place.ts` binds every catalog USGS gauge to an angler-friendly label and stable slug; premier rivers rank first in the home place selector and `/places` freshwater browse. POI/catalog seed and the file-backed selector no longer surface bare `USGS <site>` codes (gauge pages and map pins unchanged). Re-run `catalog:import` on preview/production so Postgres POI rows pick up the new display names.
 
 ## Done (2026-12-21, Spotlight unified index)
 - **`SearchIndexCard` engine:** Six honest types (`place`, `station`, `webcam`, `alert`, `map_image`, `community`) projected from existing catalog/command loaders plus static radar map rows and avalanche entry points (`src/lib/search-index/`).
-- **Surfaces:** `⌘K` / `Ctrl+K` spotlight (type pills, preview, recent searches, explore footer link), **`/explore`** index page with `?q=&type=&state=&domain=` (debounced `replaceState`), unified **`/map`** sidebar search (coords-only, flies the map; `⌘K` still opens global spotlight). Hamburger **Explore index** under Conditions.
+- **Surfaces:** `⌘K` / `Ctrl+K` spotlight (type pills, preview, recent searches, explore footer link), **`/explore`** index page with `?q=&type=&state=&domain=` (debounced `replaceState`), unified **`/map`** sidebar search (coords-only, flies the map; `⌘K` still opens global spotlight). Hamburger search opens spotlight; regional alerts pill when active.
 - **Paired peaks (2026-12-21):** `list-pairs.json` drops duplicate `catalog:peak:*` rows when a weather place is indexed; the canonical `/places/…` row carries challenge list subtitle and slug haystack (`src/lib/catalog/paired-peak-command.ts`). Recent searches collapse case- and prefix-duplicate chips and save result titles on open.
 
 ## Done (2026-12-21, Place-first home)
-- **Home (`/`):** Default view is a full live mountain **Place** (Mount Washington when no cookie/`?place=`). `/?place=<slug>` plus `bannquet_home_place` cookie for SSR; shared loader/UI with `/places/[slug]`. Location picker is the green hero title (search, kind filters, pins/recents, map + directory footer links); NWS alerts strip below. All place tabs (`Forecast`, `Now`, `Radar`, `More`) unchanged.
+- **Home (`/`):** Default view is a full live mountain **Place** (Mount Washington when no cookie/`?place=`). `/?place=<slug>` plus `bannquet_home_place` cookie for SSR; shared loader/UI with `/places/[slug]`. Location picker is the green hero title (search, kind filters, pins/recents, map + directory footer links); place-scoped NWS strip above forecast when active. All place tabs (`Forecast`, `Now`, `Radar`, `More`) unchanged.
 - **Directory hub:** `/?tab=stations|places|webcams|radar|alerts` unchanged (`/?tab=snow` redirects into alerts). Hamburger **Conditions** accordion lists All Places, Stations, Webcams, Radar & Snow Maps, Alerts & Avalanche. Desktop three-pill nav unchanged.
 
 ## Done (2026-12-21, Avalanche on Alerts)

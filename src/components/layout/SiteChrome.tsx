@@ -15,11 +15,13 @@ export function SiteChrome({
   account,
   pending,
   showHomeScreenTip,
+  menuAlerts,
   children,
 }: {
   account: AccountNav;
   pending: boolean;
   showHomeScreenTip: boolean;
+  menuAlerts?: ReactNode;
   children: ReactNode;
 }) {
   const pathname = usePathname() ?? '';
@@ -31,7 +33,7 @@ export function SiteChrome({
 
   return (
     <div className="min-h-screen flex flex-col">
-      <TopBar account={account} />
+      <TopBar account={account} menuAlerts={menuAlerts} />
       <HomeScreenTip show={showHomeScreenTip} />
       {pending ? (
         <p className="pending-banner panel rounded-none border-x-0 bg-surface-gray px-4 py-2 text-center text-sm font-bold text-ink">
