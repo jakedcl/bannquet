@@ -1,0 +1,13 @@
+{
+  "id": 187453,
+  "published_time": "2026-12-17T13:12:00+00:00",
+  "expires_time": "2026-12-25T10:00:00+00:00",
+  "author": "Jeff Fongemie",
+  "product_type": "summary",
+  "bottom_line": "<p>Despite significant snowfall, well-developed snowfields remain limited.</p>",
+  "hazard_discussion": "<p>Recent rain transitioned to snow Wednesday evening.</p>",
+  "danger": [],
+  "forecast_avalanche_problems": [],
+  "forecast_zone": { "name": "Presidential Range" },
+  "avalanche_center": { "id": "MWAC", "name": "Mount Washington Avalanche Center" }
+}

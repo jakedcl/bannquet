@@ -59,7 +59,11 @@ export const CATALOG_HONESTY: Record<string, CatalogHonesty> = {
   },
   'wpc-wssi-ne': {
     officialProductName: 'Winter Storm Severity Index',
-    description: 'WPC winter storm severity index for the Northeast, a forecast impact index, not measured snowfall.',
+    description: 'WPC winter storm severity index for the NERFC river basin area, a forecast impact index, not measured snowfall.',
+  },
+  'wpc-wssi-wfo': {
+    officialProductName: 'Winter Storm Severity Index',
+    description: 'WPC winter storm severity index for the selected NWS forecast office area, a forecast impact index, not measured snowfall.',
   },
   'nws-btv-winter-hazards': {
     officialProductName: 'Winter Hazards',

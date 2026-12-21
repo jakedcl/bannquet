@@ -105,7 +105,7 @@ function AvgBlock({ result, collapsed = false }: { result: SourceResult<AvgPlace
   if (result.status === 'error' || !result.data) {
     return (
       <CollapsibleSection
-        title="Avalanche weather, hour by hour"
+        title="Avalanche Weather Guidance"
         subtitle="Avalanche weather (could not load)"
       >
         <SourceErrorNote label="AVG recreation points" href={result.sourceUrl ?? def?.url ?? 'https://www.weather.gov/'} />
@@ -120,7 +120,7 @@ function AvgBlock({ result, collapsed = false }: { result: SourceResult<AvgPlace
 
   return (
     <CollapsibleSection
-      title="Avalanche weather, hour by hour"
+      title="Avalanche Weather Guidance"
       subtitle={`Avalanche weather guidance · ${shortOrg(def?.org ?? '')} · ${tidyLabel(data.point.title)}${elev && !/\bft\b/i.test(data.point.title) ? ` · ${elev}` : ''}${data.nearbyLabel ? ` · ${data.nearbyLabel}` : ''}${seasonal ? ' · off season' : ''}`}
       defaultOpen={!seasonal && !collapsed}
     >
@@ -153,13 +153,15 @@ function AvgBlock({ result, collapsed = false }: { result: SourceResult<AvgPlace
 export function AvgForecastSection({
   results,
   collapsed = false,
+  sectionId,
 }: {
   results: SourceResult<AvgPlaceSlice>[] | null;
-  /** Start closed (the place Snow tab puts it last, for experts). */
+  /** Start closed (legacy Snow tab placement). */
   collapsed?: boolean;
+  sectionId?: string;
 }) {
   if (!results || results.length === 0) return null;
-  return (
+  const inner = (
     <>
       {collapsed ? (
         <p className="text-xs text-ink-2">
@@ -170,5 +172,16 @@ export function AvgForecastSection({
         <AvgBlock key={`${result.data?.pointMatch ?? 'err'}-${idx}`} result={result} collapsed={collapsed} />
       ))}
     </>
+  );
+  if (!sectionId) return inner;
+  return (
+    <section id={sectionId} className="scroll-mt-24 space-y-3">
+      <h2 className="font-heading text-lg uppercase">Avalanche weather guidance</h2>
+      <p className="text-sm text-ink-2">
+        Hour-by-hour NWS Avalanche Weather Guidance (AVG) for this summit. Forecast weather only — not an avalanche danger
+        rating.
+      </p>
+      {inner}
+    </section>
   );
 }

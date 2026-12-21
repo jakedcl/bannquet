@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ChevronIcon } from '@/components/hub/Icons';
 import { DangerBox, DANGER_NAMES } from '@/components/mountain-weather/kit';
 import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
+import { avalancheBulletinIsLive, isGeneralAvalancheInformation } from '@/lib/mountain-weather/avalanche-display';
 
 /**
  * Avalanche center status for a place, one row per center, linking to the
@@ -18,19 +19,27 @@ export function AvalancheStatus({
   onlyIssued?: boolean;
 }) {
   if (!data) return null;
-  const centers = data.centers.filter(
-    (center) => center.data && (!onlyIssued || (center.status === 'ok' && !center.data.offSeason)),
-  );
+  const centers = data.centers.filter((center) => {
+    if (!center.data) return false;
+    if (!onlyIssued) return true;
+    return avalancheBulletinIsLive(center.status, center.data);
+  });
   if (!centers.length) return null;
   return (
     <section aria-label="Avalanche center status" className="space-y-2">
       {centers.map((center) => {
         const product = center.data!;
-        const active = center.status === 'ok' && !product.offSeason;
-        const level = active ? product.dangerLevel : null;
-        const color = active ? product.dangerBands.find((band) => band.dangerLevel === product.dangerLevel)?.color ?? null : null;
+        const active = avalancheBulletinIsLive(center.status, product);
+        const general = isGeneralAvalancheInformation(product);
+        const level = active && !general ? product.dangerLevel : null;
+        const color =
+          active && !general
+            ? product.dangerBands.find((band) => band.dangerLevel === product.dangerLevel)?.color ?? null
+            : null;
         const label = active
-          ? product.dangerLabel || (level ? DANGER_NAMES[level] : 'Active forecast')
+          ? general
+            ? 'General information'
+            : product.dangerLabel || (level && level > 0 ? DANGER_NAMES[level] : 'Active forecast')
           : 'No current forecast';
         return (
           <Link key={product.centerId} href={snowHref} className="panel flex items-center gap-3 px-3.5 py-2.5 no-underline">

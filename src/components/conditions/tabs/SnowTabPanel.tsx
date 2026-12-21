@@ -1,6 +1,6 @@
-import { OFFICE_DROPDOWN_LABELS, type ErhWfo } from '@/lib/mountain-weather/official-maps/wfo';
 import { Card } from '@/components/hub/Card';
 import { ListGroup, ListRow } from '@/components/hub/ListRow';
+import { SectionHeader } from '@/components/hub/SectionHeader';
 import { SnowSection } from '@/components/mountain-weather/SnowSection';
 import { AvalancheSection } from '@/components/mountain-weather/AvalancheSection';
 import { readSnowHub } from '@/lib/mountain-weather/read-place-snow';
@@ -41,10 +41,40 @@ export async function SnowTabPanel() {
   const points = avalancheAvgPoints();
 
   return (
-    <div className="space-y-4">
-      <div className="mb-2 flex justify-end">
+    <div className="space-y-6">
+      <div className="flex justify-end">
         <ViewOnMapLink mapId="weather" />
       </div>
+      <section id="avalanche-overview" className="scroll-mt-24 space-y-4">
+        <SectionHeader
+          title="Region-wide avalanche overview"
+          subtitle="Live bulletins from the Mount Washington and New York avalanche centers"
+        />
+        <AvalancheSection data={overview} showAvg={false} showHeading={false} hubOverview />
+      </section>
+
+      <Card title="Avalanche weather guidance" padded={false}>
+        <ListGroup bare>
+          {points.map((p) => {
+            const href = p.examplePlaceId
+              ? `${placeHref(p.examplePlaceId)}?tab=forecast#avalanche-weather-guidance`
+              : `/weather/snow/avalanche/${p.slug}`;
+            return (
+              <ListRow
+                key={p.slug}
+                href={href}
+                title={p.title}
+                subtitle={
+                  p.examplePlaceId
+                    ? `NWS ${p.office} · hour-by-hour on the place Forecast tab`
+                    : `NWS ${p.office} · dedicated AVG page`
+                }
+              />
+            );
+          })}
+        </ListGroup>
+      </Card>
+
       <Card padded={false}>
         <ListGroup bare>
           <ListRow
@@ -52,40 +82,10 @@ export async function SnowTabPanel() {
             title="Snow stations"
             subtitle="Stations that measure snow on the ground"
           />
-          <ListRow
-            href={`${placeHref('mount-marcy')}?tab=now#snow`}
-            title="Snow near a place"
-            subtitle="Measured snow on each place's Now tab"
-          />
         </ListGroup>
       </Card>
-      <Card title="Winter storm pages" padded={false}>
-        <ul className="ui-list">
-          {hub.winterLinks.map((row) => (
-            <li key={row.office} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5 text-meta">
-              <span className="min-w-28 font-bold">{OFFICE_DROPDOWN_LABELS[row.office as ErhWfo] ?? row.office}</span>
-              <a href={row.wssiUrl} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-                Winter storm impact map
-              </a>
-              <a href={row.winterPageUrl} className="font-bold underline" target="_blank" rel="noopener noreferrer">
-                Winter weather page (NWS)
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Card>
+
       <SnowSection data={hubSnow} isHub />
-      <section id="avalanche" className="scroll-mt-24 space-y-4">
-        <h2 className="font-heading text-lg uppercase">Avalanche</h2>
-        <AvalancheSection data={overview} showAvg={false} />
-        <Card title="Avalanche weather guidance" padded={false}>
-          <ListGroup bare>
-            {points.map((p) => (
-              <ListRow key={p.slug} href={`/weather/snow/avalanche/${p.slug}`} title={p.title} subtitle={`NWS ${p.office}`} />
-            ))}
-          </ListGroup>
-        </Card>
-      </section>
     </div>
   );
 }

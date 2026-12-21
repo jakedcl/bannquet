@@ -15,7 +15,7 @@ const SINGLE_URLS: Record<string, string> = {
   'nws-car-storm-bangor': 'https://www.weather.gov/images/car/winter/StormTotalSnow_BangorArea.png',
   'nws-car-min-wind-chill': 'https://www.weather.gov/images/car/winter/MinWindChill.png',
   'nws-btv-winter-hazards': 'https://www.weather.gov/images/btv/winter/Hazards.jpg',
-  'wpc-wssi-ne': 'https://www.wpc.ncep.noaa.gov/wwd/wssi/images/WSSI_OVERALL_NE.png',
+  'wpc-wssi-ne': 'https://www.wpc.ncep.noaa.gov/wwd/wssi/images/WSSI_OVERALL_NERFC.png',
   'wpc-wssi-conus': 'https://www.wpc.ncep.noaa.gov/wwd/wssi/images/WSSI_OVERALL_CONUS.png',
   'wpc-wso-snow': 'https://www.wpc.ncep.noaa.gov/wwd/wso/images/WSO_snow_day_1to4.png',
   'wpc-wso-ice': 'https://www.wpc.ncep.noaa.gov/wwd/wso/images/WSO_ice_day_1to4.png',
@@ -108,6 +108,13 @@ function officeVariant(product: MapProductDef, office: ErhWfo): VariantSpec {
         imageUrl: `https://graphical.weather.gov/images/conus/SnowAmt1_${low}.png`,
         pageUrl: `https://graphical.weather.gov/sectors/northeast.php?element=SnowAmt`,
         operator: nwsOfficeOrg(office),
+        label: `${product.title} · WFO ${office}`,
+      };
+    case 'wpc-wssi-wfo':
+      return {
+        imageUrl: `https://www.wpc.ncep.noaa.gov/wwd/wssi/images/WSSI_OVERALL_${office}.png`,
+        pageUrl: `https://www.wpc.ncep.noaa.gov/wwd/wssi/wssi.php?id=${low}`,
+        operator: 'Weather Prediction Center',
         label: `${product.title} · WFO ${office}`,
       };
     default:

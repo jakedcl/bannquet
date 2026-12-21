@@ -149,7 +149,10 @@ export default async function MountainPlacePage({
   const mansfieldPack = ['forecast', 'now'].includes(tab) ? readMansfieldPack(place.id) : skip;
   const live = tab === 'now' ? readPlaceLive(place) : skip;
   const ground = tab === 'more' ? readPlaceGround(place, stateCode, sectionId) : skip;
-  const avg = tab === 'now' ? avalanche.then((data) => (data ? data.avg : readAvgForPlace(place.id))) : skip;
+  const avg =
+    tab === 'forecast'
+      ? avalanche.then((data) => data?.avg ?? readAvgForPlace(place.id))
+      : skip;
   const snow = tab === 'now' ? readPlaceSnow(place) : skip;
   const maps = tab === 'radar' ? readPlaceMaps(place, { state: stateCode, sectionId }) : skip;
   const unifiedMountain = await mountainForPlaceId(canonicalId);
@@ -244,6 +247,9 @@ export default async function MountainPlacePage({
             <Stream label="Hourly mountain forecast" data={mtnPoint}>
               {(mtnPoint) => <MountainForecastSection result={mtnPoint} placeName={place.name} />}
             </Stream>
+            <Stream label="Avalanche weather guidance" data={avg}>
+              {(avgRows) => <AvgForecastSection results={avgRows} sectionId="avalanche-weather-guidance" />}
+            </Stream>
             <Stream label="Mansfield forecast" data={mansfieldPack}>
               {(mansfieldPack) => <MansfieldPackSection pack={mansfieldPack} part="forecast" />}
             </Stream>
@@ -298,9 +304,6 @@ export default async function MountainPlacePage({
                   <MansfieldPackSection pack={mansfieldPack} part="snow" />
                 )
               }
-            </Stream>
-            <Stream label="Avalanche weather guidance" data={avg}>
-              {(avg) => <AvgForecastSection results={avg ?? []} collapsed />}
             </Stream>
             <Stream label="Snow links" data={snow}>
               {(snow) => (snow ? <SnowLinksSection data={snow} /> : null)}
