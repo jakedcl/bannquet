@@ -73,12 +73,14 @@ test('header and footer link lists reach the main hubs', () => {
 
 test('Conditions dropdown export lists hub tabs', () => {
   assert.equal(CONDITIONS_DROPDOWN_LINKS.length, 5);
-  assert.deepEqual(headerDropdownLinks('/'), []);
+  assert.equal(headerDropdownLinks('/').length, 5);
+  assert.ok(CONDITIONS_DROPDOWN_LINKS.some((link) => link.href.includes('tab=stations')));
 });
 
-test('hamburger lists three direct top destinations, no accordions', () => {
+test('hamburger lists three sections; Conditions carries directory links', () => {
   assert.deepEqual(MENU_SECTIONS.map((section) => section.label), ['Conditions', 'Map', 'Community']);
-  assert.equal(MENU_SECTIONS.every((section) => section.links.length === 0), true);
+  assert.equal(MENU_SECTIONS[0]?.links.length, 5);
+  assert.equal(MENU_SECTIONS[1]?.links.length, 0);
 });
 
 test('headerTopPillId maps routes to the three pills', () => {
@@ -102,9 +104,11 @@ test('headerSectionFor maps pathnames to header pills', () => {
   for (const p of ['/sources', '/sign-in']) assert.equal(href(p), null, p);
 });
 
-test('the menu lists three hub rows only', () => {
+test('the menu lists hub rows plus explore links under Conditions', () => {
   const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
-  assert.deepEqual(hrefs, ['/', '/map', '/community']);
+  assert.ok(hrefs.includes('/'));
+  assert.ok(hrefs.includes(conditionsTabHref('stations')));
+  assert.deepEqual(hrefs.filter((href) => href === '/map' || href === '/community'), ['/map', '/community']);
 });
 
 test('menu pages are searchable', () => {
@@ -154,7 +158,8 @@ test('headerActiveHref marks the most specific subpage', () => {
   const tabs = CONDITIONS_DROPDOWN_LINKS;
   assert.equal(headerActiveHref('/weather/stations/KMWN', '', tabs), conditionsTabHref('stations'));
   assert.equal(headerActiveHref('/', '?tab=places', tabs), conditionsTabHref('places'));
-  assert.equal(headerActiveHref('/', '', tabs), '/');
+  assert.equal(headerActiveHref('/', '?tab=stations', tabs), conditionsTabHref('stations'));
+  assert.equal(headerActiveHref('/', '', tabs), null);
 });
 
 test('Sources is in the footer, not the menu', () => {

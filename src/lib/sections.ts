@@ -40,7 +40,7 @@ export const POI_INDEX_HREF = '/places';
 export const POI_INDEX_LABEL = 'Points of Interest';
 
 export const CONDITIONS_DROPDOWN_LINKS: NavLink[] = [
-  { href: CONDITIONS_HUB_HREF, label: 'Stations' },
+  { href: conditionsTabHref('stations'), label: 'Stations' },
   { href: conditionsTabHref('places'), label: 'Places' },
   { href: conditionsTabHref('webcams'), label: 'Webcams' },
   { href: conditionsTabHref('radar'), label: WEATHER_RADAR_LABEL },
@@ -167,8 +167,17 @@ export function menuAccordionLinks(section: MenuSection): NavLink[] {
  * The menu: six top rows on mobile (Home is the logo, Sources is in the footer, the signed-in part is
  * `menuAccountLinks`). Every row is a direct link (Community sub-pages live on `/community`).
  */
+/** Directory tabs reachable from the hamburger under Conditions (place-first home keeps them one tap away). */
+export const CONDITIONS_EXPLORE_LINKS: NavLink[] = [
+  { href: conditionsTabHref('places'), label: 'All Places' },
+  { href: conditionsTabHref('stations'), label: 'Stations' },
+  { href: conditionsTabHref('webcams'), label: 'Webcams' },
+  { href: conditionsTabHref('radar'), label: 'Radar & Snow Maps' },
+  { href: conditionsTabHref('alerts'), label: 'Alerts & Avalanche' },
+];
+
 export const MENU_SECTIONS: MenuSection[] = [
-  { href: CONDITIONS_HUB_HREF, label: WEATHER_SECTION_LABEL, links: [] },
+  { href: CONDITIONS_HUB_HREF, label: WEATHER_SECTION_LABEL, links: CONDITIONS_EXPLORE_LINKS },
   { href: MAP_HUB_HREF, label: 'Map', links: [] },
   { href: '/community', label: 'Community', links: [] },
 ];
@@ -233,9 +242,12 @@ export function linkOn(pathname: string, search: string, href: string): boolean 
       return true;
     }
     if (pathname !== CONDITIONS_HUB_HREF && pathname !== '/weather') return false;
-    const wantTab = want.get('tab') ?? 'stations';
-    const haveTab = have.get('tab') ?? 'stations';
-    if (wantTab !== haveTab) return false;
+    const wantTab = want.get('tab');
+    const haveTab = have.get('tab');
+    if (wantTab == null) {
+      return haveTab == null && !have.get('place');
+    }
+    if (haveTab !== wantTab) return false;
     for (const [key, value] of want) {
       if (key === 'tab' || key === 'now') continue;
       if (have.get(key) !== value) return false;

@@ -24,12 +24,7 @@ export function conditionsHubSearch(extra: Record<string, string | undefined>): 
 }
 
 export function conditionsTabHref(tab: ConditionsTab, extra: Record<string, string | undefined> = {}): string {
-  const merged: Record<string, string | undefined> = { ...extra };
-  if (tab === 'stations') {
-    delete merged.tab;
-  } else {
-    merged.tab = tab;
-  }
+  const merged: Record<string, string | undefined> = { ...extra, tab };
   return `${CONDITIONS_HUB_HREF}${conditionsHubSearch(merged)}`;
 }
 

@@ -32,16 +32,14 @@ export async function ConditionsHubPage({
     const q = new URLSearchParams();
     if (legacyNow === 'alerts') q.set('tab', 'alerts');
     else if (legacyNow === 'radar') q.set('tab', 'radar');
-  else if (rawTab === 'now') {
-      /* stations default */
-    }     else if (legacyNow === 'snow') q.set('tab', 'snow');
-    else if (rawTab && rawTab !== 'stations') q.set('tab', rawTab === 'now' ? 'stations' : rawTab);
+    else if (legacyNow === 'snow') q.set('tab', 'snow');
+    else q.set('tab', 'stations');
     for (const key of ['type', 'kind', 'state', 'region', 'view', 'display', 'where', 'q'] as const) {
       const value = params[key];
       const first = Array.isArray(value) ? value[0] : value;
       if (first != null && first !== '' && first !== 'all') q.set(key, first);
     }
-    redirect(q.size ? `/?${q.toString()}` : '/');
+    redirect(`/?${q.toString()}`);
   }
 
   const tab = parseConditionsTab(params.tab);

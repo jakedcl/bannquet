@@ -1,6 +1,10 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Snow & avalanche revamp + WPC WSSI PNG maps).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place-first home).
+
+## Done (2026-12-21, Place-first home)
+- **Home (`/`):** Default view is a full live mountain **Place** (Mount Washington when no cookie/`?place=`). `/?place=<slug>` plus `bannquet_home_place` cookie for SSR; shared loader/UI with `/places/[slug]`. Location selector (search, kind filters, pins/recents, map + directory footer links) and NWS alerts strip stay on top. All place tabs (`Forecast`, `Now`, `Radar`, `More`) unchanged.
+- **Directory hub:** `/?tab=stations|places|webcams|radar|snow|alerts` unchanged. Hamburger **Conditions** accordion lists All Places, Stations, Webcams, Radar & Snow Maps, Alerts & Avalanche. Desktop three-pill nav unchanged.
 
 ## Done (2026-12-21, Snow & avalanche revamp)
 - **NAC v2 product API:** Forecast bulletins load via `…/v2/public/product?type=forecast&center_id=…&zone_id=…` (zone id from map layer, not path `/product/<id>`). General-information / summary bulletins render bottom line and hazard discussion with correct issued vs expires in ET; rated forecasts unchanged.
@@ -18,7 +22,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 
 ## Done (2026-12-20, 3-pillar collapse PR)
 - **Header:** three pills — **Conditions** (`/`), **Map**, **Community**; mobile hamburger matches (no accordions).
-- **Home (`/`):** conditions hub (Stations default · Places · Webcams · Radar); compact alerts strip; `?tab=alerts` unified land/water list and map with NWS polygons; `/weather` and legacy paths redirect with query preservation.
+- **Home (`/`):** was conditions hub (Stations default · Places · Webcams · Radar); superseded by place-first home above; compact alerts strip; `?tab=alerts` unified land/water list and map with NWS polygons; `/weather` and legacy paths redirect with query preservation.
 - **Community (`/community`):** Feed (filter pills) · Map (community layer on `/map`) · Members · Peak Finder; profile/upload/settings header when signed in.
 - **Map:** NWS alert layer remains on unified `/map` (`?layers=alerts`). Prior: 2026-12-19 (#318 on #313: 228-camera repo JSON syncs to `catalog_webcams`; merges #322 verified previews/LINK ONLY with availability + Stations List/Cards/Map). Prior: 2026-12-18 (#313 unified catalog DB, fingerprint `catalog:sync-webcams`). Prior: 2026-12-18 (Saltwater spot classification; unified peaks/map `style.load`). Prior: 2026-12-18 (webcam up/down; map sidebar embed; Now tab hides down cams). Prior: 2026-12-18 (Radar grouped by source). Prior: 2026-12-18 (catalog browse search debounced `?q=`). Prior: 2026-12-17 uniformity pass Step 3; unified `/map` sidebar.
 
