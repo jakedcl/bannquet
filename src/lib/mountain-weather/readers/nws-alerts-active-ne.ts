@@ -138,31 +138,17 @@ function rawFeatures(text: string): GeoFeature[] {
   return (body.features ?? []).filter(featureInStates);
 }
 
-async function loadAlerts(): Promise<SourceResult<NwsAlertsBundle>> {
-  const parts = await Promise.all([
-    ...STATES.map((state) => fetchSourceBody(`https://api.weather.gov/alerts/active?area=${state}`)),
-    ...EXTRA_ALERT_FEEDS.map((url) => fetchSourceBody(url)),
-  ]);
-  const okParts = parts.filter((p): p is Extract<typeof p, { ok: true }> => p.ok);
-  if (okParts.length === 0) {
-    const err = parts.find((p) => !p.ok);
-    return {
-      status: 'error',
-      data: null,
-      issuedAt: null,
-      validFrom: null,
-      validTo: null,
-      sourceUrl: NWS_ALERTS_ACTIVE_NE_DEF.url,
-      error: err && !err.ok ? err.error : 'No alert feeds responded',
-    };
-  }
+type MergedNortheastAlerts = {
+  alerts: NwsAlertSummary[];
+  raw: GeoFeature[];
+};
 
+/** One merge/dedupe pass shared by the alerts tab, hub strip, and search. */
+export function mergeNortheastAlertFeeds(okParts: { text: string; issuedAt: string | null }[]): MergedNortheastAlerts {
   const mergedAlerts: NwsAlertSummary[] = [];
   const raw: GeoFeature[] = [];
   const seen = new Set<string>();
-  let issuedAt: string | null = null;
   for (const part of okParts) {
-    if (part.issuedAt && !issuedAt) issuedAt = part.issuedAt;
     for (const row of parseSummaries(part.text)) {
       if (seen.has(row.id)) continue;
       seen.add(row.id);
@@ -174,16 +160,82 @@ async function loadAlerts(): Promise<SourceResult<NwsAlertsBundle>> {
       raw.push(feature);
     }
   }
+  return { alerts: mergedAlerts, raw };
+}
 
+async function fetchNortheastAlertFeeds(): Promise<
+  | { ok: true; okParts: Extract<Awaited<ReturnType<typeof fetchSourceBody>>, { ok: true }>[]; issuedAt: string | null }
+  | { ok: false; error: string }
+> {
+  const parts = await Promise.all([
+    ...STATES.map((state) => fetchSourceBody(`https://api.weather.gov/alerts/active?area=${state}`)),
+    ...EXTRA_ALERT_FEEDS.map((url) => fetchSourceBody(url)),
+  ]);
+  const okParts = parts.filter((p): p is Extract<typeof p, { ok: true }> => p.ok);
+  if (okParts.length === 0) {
+    const err = parts.find((p) => !p.ok);
+    return { ok: false, error: err && !err.ok ? err.error : 'No alert feeds responded' };
+  }
+  let issuedAt: string | null = null;
+  for (const part of okParts) {
+    if (part.issuedAt && !issuedAt) issuedAt = part.issuedAt;
+  }
+  return { ok: true, okParts, issuedAt };
+}
+
+async function loadMergedNortheastAlerts(): Promise<SourceResult<MergedNortheastAlerts>> {
+  const feeds = await fetchNortheastAlertFeeds();
+  if (!feeds.ok) {
+    return {
+      status: 'error',
+      data: null,
+      issuedAt: null,
+      validFrom: null,
+      validTo: null,
+      sourceUrl: NWS_ALERTS_ACTIVE_NE_DEF.url,
+      error: feeds.error,
+    };
+  }
+  const merged = mergeNortheastAlertFeeds(feeds.okParts);
+  return {
+    status: 'ok',
+    data: merged,
+    issuedAt: feeds.issuedAt,
+    validFrom: null,
+    validTo: null,
+    sourceUrl: NWS_ALERTS_ACTIVE_NE_DEF.url,
+  };
+}
+
+const readMergedCached = cachedSourceRead({
+  cacheKey: [NWS_ALERTS_ACTIVE_NE_DEF.id, 'merged'],
+  def: NWS_ALERTS_ACTIVE_NE_DEF,
+  read: loadMergedNortheastAlerts,
+});
+
+async function loadAlerts(): Promise<SourceResult<NwsAlertsBundle>> {
+  const mergedResult = await readMergedCached();
+  if (mergedResult.status !== 'ok' || !mergedResult.data) {
+    return {
+      status: mergedResult.status,
+      data: null,
+      issuedAt: mergedResult.issuedAt,
+      validFrom: mergedResult.validFrom,
+      validTo: mergedResult.validTo,
+      sourceUrl: mergedResult.sourceUrl,
+      error: mergedResult.error,
+    };
+  }
+  const { alerts, raw } = mergedResult.data;
   const mapGeoJson = await enrichFeatures(raw);
   return {
     status: 'ok',
     data: {
-      alerts: mergedAlerts,
+      alerts,
       mapGeoJson,
       legend: legendFromFeatures(mapGeoJson.features),
     },
-    issuedAt,
+    issuedAt: mergedResult.issuedAt,
     validFrom: null,
     validTo: null,
     sourceUrl: NWS_ALERTS_ACTIVE_NE_DEF.url,
@@ -191,7 +243,7 @@ async function loadAlerts(): Promise<SourceResult<NwsAlertsBundle>> {
 }
 
 const readCached = cachedSourceRead({
-  cacheKey: [NWS_ALERTS_ACTIVE_NE_DEF.id],
+  cacheKey: [NWS_ALERTS_ACTIVE_NE_DEF.id, 'bundle'],
   def: NWS_ALERTS_ACTIVE_NE_DEF,
   read: loadAlerts,
 });
@@ -200,54 +252,26 @@ export async function readNwsAlertsActiveNe(): Promise<SourceResult<NwsAlertsBun
   return readCached();
 }
 
-/** List-only alert read for site search — no zone geometry fetches. */
-async function loadAlertSummariesOnly(): Promise<SourceResult<{ alerts: NwsAlertSummary[] }>> {
-  const parts = await Promise.all([
-    ...STATES.map((state) => fetchSourceBody(`https://api.weather.gov/alerts/active?area=${state}`)),
-    ...EXTRA_ALERT_FEEDS.map((url) => fetchSourceBody(url)),
-  ]);
-  const okParts = parts.filter((p): p is Extract<typeof p, { ok: true }> => p.ok);
-  if (okParts.length === 0) {
-    const err = parts.find((p) => !p.ok);
+/** List-only alert read for the hub strip and site search — no zone geometry fetches. */
+export async function readNwsAlertsActiveNeSummaries(): Promise<SourceResult<{ alerts: NwsAlertSummary[] }>> {
+  const mergedResult = await readMergedCached();
+  if (mergedResult.status !== 'ok' || !mergedResult.data) {
     return {
-      status: 'error',
+      status: mergedResult.status,
       data: null,
-      issuedAt: null,
-      validFrom: null,
-      validTo: null,
-      sourceUrl: NWS_ALERTS_ACTIVE_NE_DEF.url,
-      error: err && !err.ok ? err.error : 'No alert feeds responded',
+      issuedAt: mergedResult.issuedAt,
+      validFrom: mergedResult.validFrom,
+      validTo: mergedResult.validTo,
+      sourceUrl: mergedResult.sourceUrl,
+      error: mergedResult.error,
     };
   }
-
-  const mergedAlerts: NwsAlertSummary[] = [];
-  const seen = new Set<string>();
-  let issuedAt: string | null = null;
-  for (const part of okParts) {
-    if (part.issuedAt && !issuedAt) issuedAt = part.issuedAt;
-    for (const row of parseSummaries(part.text)) {
-      if (seen.has(row.id)) continue;
-      seen.add(row.id);
-      mergedAlerts.push(row);
-    }
-  }
-
   return {
     status: 'ok',
-    data: { alerts: mergedAlerts },
-    issuedAt,
+    data: { alerts: mergedResult.data.alerts },
+    issuedAt: mergedResult.issuedAt,
     validFrom: null,
     validTo: null,
     sourceUrl: NWS_ALERTS_ACTIVE_NE_DEF.url,
   };
-}
-
-const readSummariesCached = cachedSourceRead({
-  cacheKey: [NWS_ALERTS_ACTIVE_NE_DEF.id, 'summaries'],
-  def: NWS_ALERTS_ACTIVE_NE_DEF,
-  read: loadAlertSummariesOnly,
-});
-
-export async function readNwsAlertsActiveNeSummaries(): Promise<SourceResult<{ alerts: NwsAlertSummary[] }>> {
-  return readSummariesCached();
 }

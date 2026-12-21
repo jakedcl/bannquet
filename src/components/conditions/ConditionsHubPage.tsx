@@ -5,6 +5,7 @@ import { HubPage } from '@/components/hub/Page';
 import { DirectoryAsyncFallback } from '@/components/hub/DirectoryAsync';
 import { ConditionsHubSwitcher } from '@/components/conditions/ConditionsHubSwitcher';
 import { ConditionsAlertsStrip } from '@/components/conditions/ConditionsAlertsStrip';
+import { ConditionsHubStripAndViewRow } from '@/components/conditions/ConditionsHubStripAndViewRow';
 import { AlertsTabPanel } from '@/components/conditions/tabs/AlertsTabPanel';
 import { SnowTabPanel } from '@/components/conditions/tabs/SnowTabPanel';
 import { RadarTabPanel } from '@/components/conditions/tabs/RadarTabPanel';
@@ -73,11 +74,6 @@ export async function ConditionsHubPage({
 
   return (
     <PageWrapper>
-      <div className="mx-auto max-w-5xl space-y-3 px-4 pt-3">
-        <Suspense fallback={null}>
-          <ConditionsAlertsStrip />
-        </Suspense>
-      </div>
       <HubPage
         title={tab === 'stations' ? 'Conditions' : conditionsHubTitle(tab)}
         subtitle={subtitle}
@@ -92,6 +88,17 @@ export async function ConditionsHubPage({
         <div className="hidden md:block mb-4">
           <ConditionsHubSwitcher value={tab} />
         </div>
+        {tab !== 'alerts' ? (
+          <ConditionsHubStripAndViewRow
+            tab={tab}
+            search={params}
+            strip={
+              <Suspense fallback={null}>
+                <ConditionsAlertsStrip />
+              </Suspense>
+            }
+          />
+        ) : null}
         {tab === 'stations' ? (
           <Suspense fallback={<DirectoryAsyncFallback label="Stations" />}>
             <StationsTabPanel kind={params.kind} display={params.display} />

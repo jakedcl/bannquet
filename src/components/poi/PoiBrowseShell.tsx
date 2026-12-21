@@ -89,12 +89,7 @@ function PoiBrowseShellInner({
   );
 
   if (embedded) {
-    return (
-      <>
-        <div className="mb-4 flex flex-wrap items-center justify-end gap-2">{viewSwitcher}</div>
-        {directory}
-      </>
-    );
+    return directory;
   }
 
   return (

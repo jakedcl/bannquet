@@ -47,19 +47,17 @@ export function AlertsTabPanel({ display: displayRaw }: { display?: string | str
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-          <Switcher
-            label="Alerts view"
-            value={display}
-            items={[
-              { id: 'list', label: 'List', href: alertsLayoutHref('list'), icon: 'list' },
-              { id: 'map', label: 'Map', href: alertsLayoutHref('map'), icon: 'map' },
-            ]}
-          />
-          <Link href={`${MAP_HUB_HREF}?layers=alerts`} className="text-sm font-bold underline">
-            Overlay on site map
-          </Link>
-        </div>
+        <Switcher
+          label="Alerts view"
+          value={display}
+          items={[
+            { id: 'list', label: 'List', href: alertsLayoutHref('list'), icon: 'list' },
+            { id: 'map', label: 'Map', href: alertsLayoutHref('map'), icon: 'map' },
+          ]}
+        />
+        <Link href={`${MAP_HUB_HREF}?layers=alerts`} className="text-sm font-bold underline">
+          Overlay on site map
+        </Link>
       </div>
       <Suspense fallback={<DirectoryAsyncFallback label="Alerts" />}>
         <ActiveAlerts display={display} />
