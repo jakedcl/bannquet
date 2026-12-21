@@ -17,12 +17,17 @@ export type StationCardHero =
       gust: number | null;
       extras: StationCardReading[];
     }
-  | { kind: 'readings'; primary: StationCardReading; secondary?: StationCardReading }
+  | { kind: 'readings'; primary: StationCardReading }
   | { kind: 'empty' };
 
-const PROMOTED_COLUMN: Array<{ id: ColumnId; label: string; suffix?: string }> = [
+/** Shown inline on place Now-tab station rows (hiking essentials only). */
+const INLINE_COLUMNS: Array<{ id: ColumnId; label: string; suffix?: string }> = [
   { id: 'snowfallDay', label: 'New snow', suffix: ' in' },
   { id: 'precipDay', label: '24h precip', suffix: ' in' },
+];
+
+/** Everything else goes under More readings on the place Now tab. */
+const MORE_COLUMNS: Array<{ id: ColumnId; label: string; suffix?: string }> = [
   { id: 'precipHour', label: 'Precip, last hour', suffix: ' in' },
   { id: 'humidity', label: 'Humidity', suffix: '%' },
   { id: 'pressure', label: 'Pressure', suffix: ' inHg' },
@@ -66,15 +71,36 @@ function roadReadings(road: MeasuredStation['road']): StationCardReading[] {
   return out;
 }
 
-/** All measurements on the station, in display priority (excluding temp/wind/gust/chill handled in weather hero). */
+function appendColumnRows(
+  out: StationCardReading[],
+  cols: Array<{ id: ColumnId; label: string; suffix?: string }>,
+  reading: MeasuredStation,
+) {
+  for (const col of cols) {
+    const row = columnReading(col.id, reading.columns?.[col.id], col.label, col.suffix);
+    if (row) out.push(row);
+  }
+}
+
+/** Hiking essentials inline under the temp/wind headline on place Now-tab rows. */
+export function stationCardInlineReadings(reading: MeasuredStation): StationCardReading[] {
+  const out: StationCardReading[] = [];
+  const snow = snowDepthReading(reading.snowDepthIn);
+  if (snow) out.push(snow);
+  appendColumnRows(out, INLINE_COLUMNS, reading);
+  if (reading.windChill != null) {
+    out.push({ label: 'Feels like', value: `${reading.windChill}°F` });
+  }
+  return out;
+}
+
+/** All measurements on the station, in display priority (excluding temp/wind/gust handled in weather hero). */
 export function stationCardAllReadings(reading: MeasuredStation): StationCardReading[] {
   const out: StationCardReading[] = [];
   const snow = snowDepthReading(reading.snowDepthIn);
   if (snow) out.push(snow);
-  for (const col of PROMOTED_COLUMN) {
-    const row = columnReading(col.id, reading.columns?.[col.id], col.label, col.suffix);
-    if (row) out.push(row);
-  }
+  appendColumnRows(out, INLINE_COLUMNS, reading);
+  appendColumnRows(out, MORE_COLUMNS, reading);
   out.push(...roadReadings(reading.road));
   if (reading.windChill != null) {
     out.push({ label: 'Feels like', value: `${reading.windChill}°F` });
@@ -101,26 +127,28 @@ export function stationCardHero(reading: MeasuredStation | undefined): StationCa
       temp: reading.temperature,
       wind: reading.windSpeed,
       gust: reading.windGust,
-      extras: all,
+      extras: stationCardInlineReadings(reading),
     };
   }
 
   if (all.length === 0) return { kind: 'empty' };
 
-  const [primary, ...rest] = all;
-  return { kind: 'readings', primary, secondary: rest[0] };
+  const [primary] = all;
+  return { kind: 'readings', primary };
+}
+
+function readingsShownOnPlaceRow(reading: MeasuredStation, hero: StationCardHero): Set<string> {
+  const shown = new Set(stationCardInlineReadings(reading).map((r) => r.label));
+  if (hero.kind === 'readings') shown.add(hero.primary.label);
+  return shown;
 }
 
 /** Extra tiles for the "More readings" section (not already shown in the hero). */
 export function stationCardMoreTiles(reading: MeasuredStation | undefined): StationCardReading[] {
   if (!reading) return [];
   const hero = stationCardHero(reading);
-  if (hero.kind === 'weather') return hero.extras;
-  if (hero.kind === 'readings') {
-    const skip = new Set([hero.primary.label, hero.secondary?.label].filter(Boolean) as string[]);
-    return stationCardAllReadings(reading).filter((r) => !skip.has(r.label));
-  }
-  return [];
+  const skip = readingsShownOnPlaceRow(reading, hero);
+  return stationCardAllReadings(reading).filter((r) => !skip.has(r.label));
 }
 
 /** Distance / elevation chip; trims redundant `0 mi` when the summit badge is shown. */
@@ -148,9 +176,12 @@ export function stationCardInlineMeta(
   return parts;
 }
 
-const OBSERVER_GRID: Array<{ id: ColumnId; label: string; suffix?: string }> = [
+const OBSERVER_INLINE: Array<{ id: ColumnId; label: string; suffix?: string }> = [
   { id: 'snowfallDay', label: 'New snow', suffix: ' in' },
   { id: 'precipDay', label: 'Precip', suffix: ' in' },
+];
+
+const OBSERVER_MORE: Array<{ id: ColumnId; label: string; suffix?: string }> = [
   { id: 'highDay', label: 'High', suffix: '°F' },
   { id: 'lowDay', label: 'Low', suffix: '°F' },
 ];
@@ -161,34 +192,38 @@ function observerSnowDepth(reading: MeasuredStation): StationCardReading | null 
   return { label: 'Snow depth', value: `${rounded} in` };
 }
 
-/** Structured metrics for an observer row on the place Now tab (every reported field). */
+function observerWeatherHeadline(reading: MeasuredStation): string {
+  const bits: string[] = [];
+  if (reading.temperature != null && Number.isFinite(reading.temperature)) bits.push(`${reading.temperature}°F`);
+  if (reading.windSpeed != null && Number.isFinite(reading.windSpeed)) {
+    bits.push(`${reading.windSpeed} mph`);
+    if (reading.windGust != null && reading.windGust > reading.windSpeed) bits.push(`gust ${reading.windGust}`);
+  }
+  return bits.join(' · ');
+}
+
+/** Inline snow/precip metrics for observer rows on the place Now tab. */
 export function observerPlaceCardReadings(reading: MeasuredStation): StationCardReading[] {
   const out: StationCardReading[] = [];
   const depth = observerSnowDepth(reading);
   if (depth) out.push(depth);
-  if (reading.temperature != null && Number.isFinite(reading.temperature)) {
-    out.push({ label: 'Temperature', value: `${reading.temperature}°F` });
-  }
-  for (const col of OBSERVER_GRID) {
-    const row = columnReading(col.id, reading.columns?.[col.id], col.label, col.suffix);
-    if (row) out.push(row);
-  }
+  appendColumnRows(out, OBSERVER_INLINE, reading);
   return out;
 }
 
-/** Bold primary line for observer reports: temp and/or snow readings, never hiding what they sent. */
+/** High/low and other observer fields behind More readings. */
+export function observerPlaceCardMoreTiles(reading: MeasuredStation): StationCardReading[] {
+  const out: StationCardReading[] = [];
+  appendColumnRows(out, OBSERVER_MORE, reading);
+  return out;
+}
+
+/** Bold primary line: temp/wind when present, otherwise the main snow summary. */
 export function observerPlaceCardHeadline(reading: MeasuredStation): string {
+  const weather = observerWeatherHeadline(reading);
+  if (weather) return weather;
+
   const bits: string[] = [];
-  if (reading.temperature != null && Number.isFinite(reading.temperature)) bits.push(`${reading.temperature}°F`);
-  const high = reading.columns?.highDay;
-  const low = reading.columns?.lowDay;
-  if (high !== undefined && low !== undefined && Number.isFinite(high) && Number.isFinite(low)) {
-    bits.push(`high ${formatColumnValue('highDay', high)}° · low ${formatColumnValue('lowDay', low)}°`);
-  } else if (high !== undefined && Number.isFinite(high)) {
-    bits.push(`high ${formatColumnValue('highDay', high)}°`);
-  } else if (low !== undefined && Number.isFinite(low)) {
-    bits.push(`low ${formatColumnValue('lowDay', low)}°`);
-  }
   if (reading.snowDepthIn != null && Number.isFinite(reading.snowDepthIn)) {
     const rounded = Math.round(reading.snowDepthIn * 10) / 10;
     bits.push(`${rounded} in snow depth`);

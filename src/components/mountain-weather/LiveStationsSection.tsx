@@ -9,9 +9,11 @@ import { ObservationAgeText } from '@/components/mountain-weather/ObservationAge
 import { stationCompactTag } from '@/lib/mountain-weather/place-station-compact';
 import {
   observerPlaceCardHeadline,
+  observerPlaceCardMoreTiles,
   observerPlaceCardReadings,
   stationCardHero,
   stationCardInlineMeta,
+  stationCardInlineReadings,
   stationCardMoreTiles,
 } from '@/lib/mountain-weather/station-smart-card';
 import { elapsedText, stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
@@ -78,8 +80,13 @@ function StationLiveRow({
   const moreTiles = stationCardMoreTiles(reading);
   const faded = reading?.stale ? 'opacity-60' : '';
 
-  const statGrid =
-    hero.kind === 'weather' && hero.extras.length > 0 ? metricGrid(hero.extras.slice(0, 6)) : null;
+  const inlineMetrics =
+    hero.kind === 'weather'
+      ? hero.extras
+      : hero.kind === 'readings' && reading
+        ? stationCardInlineReadings(reading).filter((row) => row.label !== hero.primary.label)
+        : [];
+  const statGrid = inlineMetrics.length > 0 ? metricGrid(inlineMetrics) : null;
 
   return (
     <li className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
@@ -99,11 +106,6 @@ function StationLiveRow({
         <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>
           {hero.primary.value}
           <span className="ml-1.5 text-caption font-bold text-ink-2">{hero.primary.label}</span>
-          {hero.secondary ? (
-            <span className="ml-2 text-caption font-normal text-ink-2">
-              {hero.secondary.label} {hero.secondary.value}
-            </span>
-          ) : null}
         </p>
       ) : null}
       {hero.kind === 'empty' && reading ? (
@@ -160,6 +162,7 @@ function ObserverLiveRow({
   const dot = stationFreshnessDot(reading);
   const faded = reading?.stale ? 'opacity-60' : '';
   const metrics = reading ? observerPlaceCardReadings(reading) : [];
+  const moreTiles = reading ? observerPlaceCardMoreTiles(reading) : [];
   const headline = reading ? observerPlaceCardHeadline(reading) : '';
   const hasReport = reading && (headline.length > 0 || metrics.length > 0);
 
@@ -194,6 +197,19 @@ function ObserverLiveRow({
         ) : (
           <span>No report lately.</span>
         )}
+        {moreTiles.length > 0 ? (
+          <details className="inline [&_summary]:list-none [&_summary::-webkit-details-marker]:hidden">
+            <summary className="cursor-pointer font-bold text-ink-2 underline">More readings</summary>
+            <ul className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-caption">
+              {moreTiles.map((tile) => (
+                <li key={tile.label}>
+                  <span className="text-ink-3">{tile.label}</span>{' '}
+                  <span className="font-bold tabular-nums text-ink">{tile.value}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
         <a href={stationPagePath(link.station.id)} className="font-bold text-ink underline">
           Station ›
         </a>
