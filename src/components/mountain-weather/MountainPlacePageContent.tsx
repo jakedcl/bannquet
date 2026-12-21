@@ -4,7 +4,6 @@ import { PlaceConditionsAlertsStrip } from '@/components/mountain-weather/PlaceC
 import { ForecastDashboardCard } from '@/components/mountain-weather/smart-card/ForecastDashboardCard';
 import { ForecastBriefingSection } from '@/components/mountain-weather/smart-card/ForecastBriefingSection';
 import { SnowDashboardCard } from '@/components/mountain-weather/smart-card/SnowDashboardCard';
-import { MapsSection } from '@/components/mountain-weather/MapsSection';
 import { MoreTabBento } from '@/components/mountain-weather/smart-card/MoreTabBento';
 import { PlaceLegacyTabScroll } from '@/components/mountain-weather/PlaceLegacyTabScroll';
 import { Suspense, type ReactNode } from 'react';
@@ -168,28 +167,42 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           )}
         </Stream>
 
-        <section id="live" className="panel scroll-mt-20">
-          <header className="border-b border-hairline px-2.5 py-2 sm:px-3 sm:py-2.5">
-            <h2 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Live stations &amp; webcams</h2>
-          </header>
-          <div className="px-0 py-0 sm:px-0">
-            <Stream
-              label="Live readings"
-              data={showSnow ? Promise.all([live, snow]) : Promise.all([live, Promise.resolve(null)])}
-            >
-              {([liveData, snowData]) =>
-                liveData ? (
-                  <LiveStationsSection
-                    data={liveData}
-                    place={place}
-                    snowGroundRows={snowData?.onTheGround}
-                    nohrscTableUrl={snowData?.nohrscTableUrl}
-                  />
-                ) : null
-              }
-            </Stream>
-          </div>
-        </section>
+        <Stream
+          label="Forecaster briefing"
+          data={Promise.all([bulletins, rec, allLocationsPromise, mtnPoint, mansfieldPack])}
+        >
+          {([bulletinsData, recData, allFiltered, mtnPointData, mansfieldData]) => (
+            <ForecastBriefingSection
+              placeName={place.name}
+              placeElevationFt={place.elevationFt}
+              bulletins={bulletinsData}
+              rec={recData}
+              allLocationsFiltered={allFiltered}
+              mtnPoint={mtnPointData}
+              mansfieldPack={mansfieldData}
+            />
+          )}
+        </Stream>
+
+        <Stream
+          label="Live readings"
+          data={
+            showSnow ? Promise.all([live, snow, maps]) : Promise.all([live, Promise.resolve(null), maps])
+          }
+        >
+          {([liveData, snowData, mapsData]) =>
+            liveData && mapsData ? (
+              <LiveStationsSection
+                data={liveData}
+                place={place}
+                mapPlace={place}
+                mapsData={mapsData}
+                snowGroundRows={snowData?.onTheGround}
+                nohrscTableUrl={snowData?.nohrscTableUrl}
+              />
+            ) : null
+          }
+        </Stream>
 
         {showSnow ? (
           <Stream label="Snow" data={Promise.all([snow, mansfieldPack, avalanche, avg])}>
@@ -207,29 +220,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
             }
           </Stream>
         ) : null}
-
-        <section id="radar" className="panel scroll-mt-20">
-          <Stream label="Radar" data={maps}>
-            {(mapsData) => (mapsData ? <MapsSection data={mapsData} place={place} flatLayout /> : null)}
-          </Stream>
-        </section>
-
-        <Stream
-          label="Forecaster briefing"
-          data={Promise.all([bulletins, rec, allLocationsPromise, mtnPoint, mansfieldPack])}
-        >
-          {([bulletinsData, recData, allFiltered, mtnPointData, mansfieldData]) => (
-            <ForecastBriefingSection
-              placeName={place.name}
-              placeElevationFt={place.elevationFt}
-              bulletins={bulletinsData}
-              rec={recData}
-              allLocationsFiltered={allFiltered}
-              mtnPoint={mtnPointData}
-              mansfieldPack={mansfieldData}
-            />
-          )}
-        </Stream>
 
         <PageMapPreview
           mapId={previewMapId}

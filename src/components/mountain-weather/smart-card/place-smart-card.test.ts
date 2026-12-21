@@ -10,7 +10,8 @@ const page = readFileSync(
 test('place page uses smart-card dashboards and drops forecast intro', () => {
   assert.match(page, /ForecastDashboardCard/);
   assert.match(page, /SnowDashboardCard/);
-  assert.match(page, /MapsSection/);
+  const live = readFileSync(new URL('../LiveStationsSection.tsx', import.meta.url), 'utf8');
+  assert.match(live, /PlaceRadarSnowMapsStrip/);
   assert.match(page, /MoreTabBento/);
   assert.doesNotMatch(page, /MountainPlaceForecastStrip/);
   assert.match(page, /ForecastBriefingSection/);

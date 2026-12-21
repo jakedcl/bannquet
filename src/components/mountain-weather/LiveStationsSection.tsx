@@ -23,6 +23,9 @@ import {
   snowGroundRowsExcludingLivePicks,
 } from '@/components/mountain-weather/PlaceSnowGroundStationList';
 import type { SnowGroundReading } from '@/lib/mountain-weather/snow-types';
+import { PlaceRadarSnowMapsStrip } from '@/components/mountain-weather/PlaceRadarSnowMapsStrip';
+import type { PlaceMapsData } from '@/lib/mountain-weather/map-types';
+import type { MountainPlace } from '@/lib/mountain-weather/places';
 
 type PlaceInfo = { isBase: boolean };
 
@@ -256,12 +259,15 @@ function FlatStationList({
 export function LiveStationsSection({
   data,
   place,
+  mapPlace,
+  mapsData,
   snowGroundRows,
   nohrscTableUrl,
 }: {
   data: PlaceLiveData;
   place: PlaceInfo;
-  /** On-the-ground snow rows (from place snow read); daily depth gauges render above webcams. */
+  mapPlace: MountainPlace;
+  mapsData: PlaceMapsData;
   snowGroundRows?: SnowGroundReading[] | null;
   nohrscTableUrl?: string | null;
 }) {
@@ -302,7 +308,14 @@ export function LiveStationsSection({
   );
 
   return (
-    <div className="space-y-3 px-0 py-2 sm:py-2.5">
+    <div className="space-y-0 px-0 py-0">
+      <PlaceWebcamsGrid webcams={data.webcams} />
+      <PlaceRadarSnowMapsStrip data={mapsData} place={mapPlace} />
+      <section id="live" className="panel scroll-mt-20">
+        <header className="border-b border-hairline px-2.5 py-2 sm:px-3 sm:py-2.5">
+          <h2 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Live stations</h2>
+        </header>
+        <div className="space-y-3 px-0 py-2 sm:py-2.5">
       {noStation ? (
         <Notice>
           No live station within {RULES.nearestMaxMiles} miles. Use the forecast above for modeled conditions.
@@ -349,7 +362,8 @@ export function LiveStationsSection({
           ) : null}
         </section>
       ) : null}
-      <PlaceWebcamsGrid webcams={data.webcams} />
+        </div>
+      </section>
     </div>
   );
 }
