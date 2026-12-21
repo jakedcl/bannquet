@@ -1,9 +1,9 @@
 import { cookies } from 'next/headers';
 import { canonicalPlaceId } from '@/lib/mountain-weather/slugs';
-import { HOME_PLACE_COOKIE } from '@/lib/conditions/home-place-paths';
+import { HOME_PLACE_COOKIE, type HomePlaceTab } from '@/lib/conditions/home-place-paths';
 
 export { DEFAULT_HOME_PLACE_SLUG, HOME_PLACE_COOKIE } from '@/lib/conditions/home-place-paths';
-export type { HomePlaceTab } from '@/lib/conditions/home-place-paths';
+export type { HomePlaceTab };
 
 const DIRECTORY_HUB_TABS = new Set(['stations', 'places', 'webcams', 'radar', 'alerts', 'snow']);
 
