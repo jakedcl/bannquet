@@ -3,8 +3,10 @@ import test from 'node:test';
 import {
   build48hrColumns,
   build6DayColumns,
+  buildUnifiedTimelineColumns,
   chillTier,
   dayPartEt,
+  etDateKey,
   shortConditionLabel,
   tempTier,
   windSpeedTier,
@@ -58,4 +60,24 @@ test('wind, temp and chill color tiers', () => {
 
 test('short condition labels trim NWS phrases', () => {
   assert.equal(shortConditionLabel('Chance Rain Showers'), 'Rain shwrs');
+});
+
+test('unified timeline uses 3-hour columns for first two days then day parts', () => {
+  const periods: ForecastSnippet[] = Array.from({ length: 8 * 24 }, (_, i) => ({
+    name: `H${i}`,
+    startTime: new Date(Date.parse('2026-12-21T06:00:00-05:00') + i * 3600_000).toISOString(),
+    temperature: 32,
+  }));
+  const now = Date.parse('2026-12-21T10:00:00-05:00');
+  const cols = buildUnifiedTimelineColumns(periods, now, 6);
+  const day0 = etDateKey(periods[4].startTime);
+  const day1 = etDateKey(periods[4 + 24].startTime);
+  const day0Cols = cols.filter((c) => c.dayKey === day0);
+  const day1Cols = cols.filter((c) => c.dayKey === day1);
+  assert.ok(day0Cols.every((c) => c.granularity === '3hr'));
+  assert.ok(day1Cols.every((c) => c.granularity === '3hr'));
+  const dayPartCols = cols.filter((c) => c.granularity === 'daypart');
+  assert.ok(dayPartCols.length >= 3);
+  assert.equal(dayPartCols[0].granularityBoundary, true);
+  assert.ok(!day0Cols.some((c) => c.granularityBoundary));
 });

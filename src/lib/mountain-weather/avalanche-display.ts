@@ -1,5 +1,8 @@
 import type { AvalancheProductBundle } from '@/lib/mountain-weather/avalanche-types';
+import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
+
+const DANGER_RATING_NAMES = ['', 'Low', 'Moderate', 'Considerable', 'High', 'Extreme'] as const;
 
 /** Official NAC v2 query URL (zone_id is the map-layer feature id, not the bulletin product id). */
 export function avalancheProductQueryUrl(centerId: string, zoneId: number): string {
@@ -91,6 +94,37 @@ export function avalancheStripWorthy(
   if (avalancheProductIsExpired(bundle)) return false;
   if (bundle.warningProduct != null) return true;
   return avalancheMaxDangerLevel(bundle) >= 4;
+}
+
+/** Snow tab header chip: rated danger, “General bulletin”, or nothing — never long prose. */
+export function avalancheSnowHeaderBadge(
+  data: PlaceAvalancheData | null,
+): { label: string; href: string | null } | null {
+  if (!data) return null;
+  let topRated: { level: number; href: string | null } | null = null;
+  let generalHref: string | null = null;
+  for (const center of data.centers) {
+    if (center.status === 'error' || !center.data) continue;
+    const bundle = center.data;
+    const max = avalancheMaxDangerLevel(bundle);
+    if (max > 0) {
+      const href = center.sourceUrl ?? bundle.link ?? null;
+      if (!topRated || max > topRated.level) topRated = { level: max, href };
+    } else if (isGeneralAvalancheInformation(bundle)) {
+      generalHref = center.sourceUrl ?? bundle.link ?? null;
+    }
+  }
+  if (topRated && topRated.level > 0 && topRated.level < DANGER_RATING_NAMES.length) {
+    return { label: DANGER_RATING_NAMES[topRated.level], href: topRated.href };
+  }
+  if (generalHref) return { label: 'General bulletin', href: generalHref };
+  return null;
+}
+
+/** True when this place is bound to an official NAC avalanche forecast center (MWAC or NY DEC / NYSAC). */
+export function placeHasAvalancheForecastTab(data: PlaceAvalancheData | null): boolean {
+  if (!data?.binding.centers.length) return false;
+  return data.binding.centers.some((id) => id === 'MWAC' || id === 'NYSAC');
 }
 
 export function avalancheBulletinIsLive(

@@ -44,7 +44,9 @@ export type GridExtras = {
   quantitativePrecipitation: GridValueSample[];
   probabilityOfThunderstorm: GridValueSample[];
   windChill: GridValueSample[];
+  heatIndex: GridValueSample[];
   apparentTemperature: GridValueSample[];
+  relativeHumidity: GridValueSample[];
 };
 
 export interface WeatherData {

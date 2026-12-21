@@ -191,7 +191,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
                 avalanche={avalancheData}
                 avgRows={avgRows}
                 mansfieldPack={mansfieldPackData}
-                adirondackPlace={sectionId === 'adirondack-high-peaks'}
               />
             ) : null
           }

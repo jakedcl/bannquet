@@ -862,6 +862,22 @@
     min-width: 2.85rem;
   }
 
+  .fx-matrix-granularity-boundary {
+    border-left: 2px solid color-mix(in srgb, var(--color-brown-light) 55%, var(--color-hairline));
+  }
+
+  .fx-matrix-granularity-cue {
+    display: block;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+    opacity: 0.85;
+    line-height: 1;
+    margin-bottom: 0.1rem;
+  }
+
   .fx-matrix-cell {
     text-align: center;
     vertical-align: middle;

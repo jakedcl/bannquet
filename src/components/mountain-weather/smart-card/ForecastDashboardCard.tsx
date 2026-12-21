@@ -3,7 +3,6 @@ import { Tag } from '@/components/hub/Button';
 import { WindArrow, freshnessOf } from '@/components/mountain-weather/kit';
 import { PlaceSunTimes } from '@/components/place/PlaceSunBar';
 import { BaselineError } from '@/components/mountain-weather/BasicForecastSection';
-import { ForecastDashboardViews } from '@/components/mountain-weather/smart-card/ForecastDashboardViews';
 import { ForecastMatrix } from '@/components/mountain-weather/smart-card/ForecastMatrix';
 import { ForecastKeyMessagesStrip } from '@/components/mountain-weather/smart-card/ForecastKeyMessagesStrip';
 import { ForecastSummitSection } from '@/components/mountain-weather/smart-card/ForecastSummitSection';
@@ -119,24 +118,20 @@ export function ForecastDashboardCard({
 }) {
   const data = baseline.data;
 
-  const matrix = data ? (
-    <>
-      <ForecastMatrix baseline={data} sky={sky} mode="6day" />
-    </>
-  ) : (
-    <p className="text-sm text-ink-2">Forecast not available.</p>
-  );
-
-  const matrix48 = data ? <ForecastMatrix baseline={data} sky={sky} mode="48hr" /> : null;
-
   return (
     <section id="forecast-dashboard" className="panel scroll-mt-20">
       <BaselineError result={baseline} office={place.office} />
       {!baseline.data && baseline.status === 'error' ? null : (
         <>
           <Header place={place} baseline={baseline} sky={sky} sunMoreHref={sunMoreHref} />
+          <div className="space-y-2 px-2 py-2 sm:px-2.5 sm:py-2.5">
+            {data ? (
+              <ForecastMatrix baseline={data} sky={sky} />
+            ) : (
+              <p className="text-sm text-ink-2">Forecast not available.</p>
+            )}
+          </div>
           <ForecastKeyMessagesStrip bulletins={bulletins} />
-          <ForecastDashboardViews sixDay={matrix} fortyEight={matrix48} />
           <ForecastSummitSection
             placeName={place.name}
             placeElevationFt={place.elevationFt}

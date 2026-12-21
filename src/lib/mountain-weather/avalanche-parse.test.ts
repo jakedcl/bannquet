@@ -36,6 +36,28 @@ test('MWAC map-layer off-season feature parses without implying low danger', () 
   assert.equal(bundle.lastKnownIssued, '2026-04-09T06:00:00-04:00');
 });
 
+test('summary bulletin strips HTML from bottom line and discussion', () => {
+  const mapLayer = {
+    productId: 3017,
+    zoneName: 'Adirondack High Peaks Complex',
+    centerId: 'NYSAC' as const,
+    centerName: 'DECAF',
+    offSeason: false,
+    travelAdvice: null,
+    dangerLabel: null,
+    dangerLevel: -1,
+    link: 'https://example.com',
+    startDate: null,
+    endDate: null,
+    state: 'NY',
+  };
+  const text = readFileSync(path.join(FIX, 'avalanche-summary-sample.json'), 'utf8');
+  const bundle = parseAvalancheProduct(text, mapLayer);
+  assert.equal(bundle.bottomLine, 'Despite significant snowfall, well-developed snowfields remain limited.');
+  assert.equal(bundle.hazardDiscussion, 'Recent rain transitioned to snow Wednesday evening.');
+  assert.ok(!bundle.bottomLine?.includes('<'));
+});
+
 test('MWAC in-season product fixture parses bands and problems', () => {
   const mapLayer = {
     productId: 2355,

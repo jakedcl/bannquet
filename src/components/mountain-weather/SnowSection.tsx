@@ -20,6 +20,7 @@ import { formatEt } from '@/lib/mountain-weather/format-display';
 import { SnowRemoteImage } from '@/components/mountain-weather/SnowRemoteImage';
 import { ImageCaption, ReadingGrid, ReadingTile, SourceReceipt, shortOrg } from '@/components/mountain-weather/kit';
 import { SnowAvalancheBlock } from '@/components/mountain-weather/SnowAvalancheBlock';
+import { placeHasAvalancheForecastTab } from '@/lib/mountain-weather/avalanche-display';
 import { OfficialMapsPanel } from '@/components/mountain-weather/OfficialMapsPanel';
 
 type PlaceInfo = { isBase: boolean };
@@ -270,11 +271,9 @@ function StormReports({ data }: { data: PlaceSnowData }) {
 function Forecasts({
   data,
   avalanche,
-  adirondackPlace,
 }: {
   data: PlaceSnowData;
   avalanche?: PlaceAvalancheData | null;
-  adirondackPlace: boolean;
 }) {
   return (
     <>
@@ -297,7 +296,7 @@ function Forecasts({
           <OfficialMapsPanel bundle={data.officialForecastMaps} snowSubset />
         </div>
       </CollapsibleSection>
-      {avalanche !== undefined ? <SnowAvalancheBlock data={avalanche} adirondackPlace={adirondackPlace} /> : null}
+      {avalanche && placeHasAvalancheForecastTab(avalanche) ? <SnowAvalancheBlock data={avalanche} /> : null}
     </>
   );
 }
@@ -393,14 +392,12 @@ export function SnowSection({
   place = { isBase: false },
   isHub = false,
   avalanche,
-  adirondackPlace = false,
   mansfield,
 }: {
   data: PlaceSnowData;
   place?: PlaceInfo;
   isHub?: boolean;
   avalanche?: PlaceAvalancheData | null;
-  adirondackPlace?: boolean;
   /** Mansfield HYD stake + climatology (snow part only), shown after the observers. */
   mansfield?: ReactNode;
 }) {
@@ -410,7 +407,7 @@ export function SnowSection({
       <OnTheGround data={data} place={place} />
       {mansfield}
       <StormReports data={data} />
-      <Forecasts data={data} avalanche={avalanche} adirondackPlace={adirondackPlace} />
+      <Forecasts data={data} avalanche={avalanche} />
     </>
   );
 }

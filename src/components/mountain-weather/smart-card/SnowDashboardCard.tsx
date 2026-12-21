@@ -11,9 +11,10 @@ import { ObservationAgeText } from '@/components/mountain-weather/ObservationAge
 import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
 import type { PlaceSnowData, SnowGroundReading } from '@/lib/mountain-weather/snow-types';
 import { groupSnowGround, snowPlacementLine } from '@/lib/mountain-weather/snow-place-ground';
-import { avalancheMaxDangerLevel } from '@/lib/mountain-weather/avalanche-display';
-
-const DANGER_NAMES = ['', 'Low', 'Moderate', 'Considerable', 'High', 'Extreme'] as const;
+import {
+  avalancheSnowHeaderBadge,
+  placeHasAvalancheForecastTab,
+} from '@/lib/mountain-weather/avalanche-display';
 import type { readAvgForPlace } from '@/lib/mountain-weather/read-place-avg';
 import type { readMansfieldPack } from '@/lib/mountain-weather/read-mansfield-pack';
 import { NOHRSC_STATION_SNOWDEPTH_DEF } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
@@ -43,20 +44,6 @@ function topSnowNumbers(rows: SnowGroundReading[]): { depth?: string; recent?: s
     recent: recent?.value,
     age,
   };
-}
-
-function avalancheTopStrip(avalanche: PlaceAvalancheData | null): { label: string; href: string | null } | null {
-  if (!avalanche) return null;
-  const rated = avalanche.centers.find((c) => c.data && c.data.dangerLevel != null && c.data.dangerLevel > 0);
-  const center = rated ?? avalanche.centers.find((c) => c.data);
-  const bundle = center?.data;
-  if (!bundle) return null;
-  const max = avalancheMaxDangerLevel(bundle);
-  const label =
-    max > 0 && max < DANGER_NAMES.length
-      ? `${DANGER_NAMES[max]} danger`
-      : bundle.bottomLine?.slice(0, 48) ?? 'Avalanche';
-  return { label, href: center?.sourceUrl ?? null };
 }
 
 function MeasuredRows({ data, place }: { data: PlaceSnowData; place: { isBase: boolean } }) {
@@ -165,22 +152,18 @@ export function SnowDashboardCard({
   avalanche,
   avgRows,
   mansfieldPack,
-  adirondackPlace,
 }: {
   data: PlaceSnowData;
   place: { isBase: boolean; id: string };
   avalanche: PlaceAvalancheData | null;
   avgRows: AvgRows | null | undefined;
   mansfieldPack: Mansfield | null | undefined;
-  adirondackPlace: boolean;
 }) {
   const groups = groupSnowGround(data.onTheGround);
   const nums = topSnowNumbers([...groups.measured, ...groups.manual]);
-  const avy = avalancheTopStrip(avalanche);
+  const avy = avalancheSnowHeaderBadge(avalanche);
   const hasMansfield = place.id === 'mount-mansfield' && mansfieldPack;
-  const views = [{ id: 'measured', label: 'Measured' }];
-  if (avalanche !== undefined) views.push({ id: 'avalanche', label: 'Avalanche' });
-  if (hasMansfield) views.push({ id: 'snowpack', label: 'Snowpack' });
+  const showAvalanche = placeHasAvalancheForecastTab(avalanche) && avalanche;
 
   const measured = (
     <>
@@ -188,13 +171,17 @@ export function SnowDashboardCard({
       <StormReportsCompact data={data} />
     </>
   );
-  const avalancheView = (
+  const avalancheView = showAvalanche ? (
     <>
-      <SnowAvalancheBlock data={avalanche} adirondackPlace={adirondackPlace} />
+      <SnowAvalancheBlock data={avalanche} />
       {avgRows ? <AvgForecastSection results={avgRows} sectionId="avalanche-weather-guidance" /> : null}
     </>
-  );
+  ) : null;
   const snowpack: ReactNode = hasMansfield ? <MansfieldPackSection pack={mansfieldPack} part="snow" /> : null;
+
+  const views: { id: string; label: string }[] = [{ id: 'measured', label: 'Measured' }];
+  if (showAvalanche) views.push({ id: 'avalanche', label: 'Avalanche' });
+  if (hasMansfield) views.push({ id: 'snowpack', label: 'Snowpack' });
 
   return (
     <section id="snow" className="panel scroll-mt-20">
@@ -221,7 +208,11 @@ export function SnowDashboardCard({
         ) : null}
         {nums.age ? <span className="text-caption text-ink-2">{nums.age}</span> : null}
       </div>
-      <SnowDashboardViews views={views} measured={measured} avalanche={avalancheView} snowpack={snowpack} />
+      {views.length > 1 ? (
+        <SnowDashboardViews views={views} measured={measured} avalanche={avalancheView} snowpack={snowpack} />
+      ) : (
+        <div className="space-y-3 p-3 sm:p-4">{measured}</div>
+      )}
       <SnowLinksChips data={data} />
     </section>
   );
