@@ -192,7 +192,7 @@ function observerSnowDepth(reading: MeasuredStation): StationCardReading | null 
   return { label: 'Snow depth', value: `${rounded} in` };
 }
 
-function observerWeatherHeadline(reading: MeasuredStation): string {
+export function observerWeatherHeadline(reading: MeasuredStation): string {
   const bits: string[] = [];
   if (reading.temperature != null && Number.isFinite(reading.temperature)) bits.push(`${reading.temperature}°F`);
   if (reading.windSpeed != null && Number.isFinite(reading.windSpeed)) {

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { mapLegacyRedirects } from "./src/lib/maps/legacy-redirects";
+import { COOP_NOHRSC_COOP_IDS, mergedCoopStationId } from "./src/lib/mountain-weather/coop-nohrsc-merge";
 import { securityHeaderRules } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
@@ -30,6 +31,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...mapLegacyRedirects(),
+      ...COOP_NOHRSC_COOP_IDS.map((id) => ({
+        source: `/weather/stations/${id}`,
+        destination: `/weather/stations/${mergedCoopStationId(id)}`,
+        permanent: true,
+      })),
       { source: "/studio", destination: "/admin", permanent: false },
       { source: "/studio/:path*", destination: "/admin", permanent: false },
       { source: "/hikers/:username", destination: "/user/:username", permanent: false },

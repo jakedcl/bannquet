@@ -216,3 +216,12 @@ test('Observer: a field nobody planned for still appears', () => {
   const parsed = parseStationResponse('OBSERVER', JSON.stringify(row));
   assert.equal(parsed.fields.find((f) => f.sourceKey === 'ice_thickness')?.group, 'other');
 });
+
+
+test('Observer: identical daily precipitation fields appear once, with distinct values preserved', () => {
+  const precipKeys = (row: Record<string, unknown>) =>
+    parseStationResponse('OBSERVER', JSON.stringify(row)).fields.map((f) => f.sourceKey);
+  assert.deepEqual(precipKeys({ ob_pday: 0.24, pday: 0.24 }), ['pday']);
+  assert.deepEqual(precipKeys({ ob_pday: 0.24, pday: 0.27 }), ['ob_pday', 'pday']);
+  assert.deepEqual(precipKeys({ ob_pday: 0.24 }), ['ob_pday']);
+});

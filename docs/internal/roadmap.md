@@ -2,6 +2,10 @@
 
 The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-22 (Place page small fixes).
 
+## Done (Nearby station duplicates)
+- Nearby Stations groups confirmed COOP and NOHRSC aliases into one observer row and uses the observer’s location. Legacy station URLs redirect to the observer page.
+- Show snow depth once per station row, and show one daily precipitation value when the observer feed sends it twice.
+
 ## Done (2026-12-22, CI without live servers)
 - CI imports the catalog with `catalog:import -- --offline` (repo data only), so a slow USGS or state GIS server can't time out a PR. The step went from as much as 15+ minutes to about 2 seconds. See `docs/ci-and-migrations.md`.
 

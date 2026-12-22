@@ -81,6 +81,8 @@ export type MeasuredStation = {
   stale: boolean;
   /** Snow depth on the ground in inches, from a snow sensor. Null when the station has none. */
   snowDepthIn?: number | null;
+  /** Source and observation time when NOAA's snow table supplied an observer's missing depth. */
+  snowDepthFallback?: { observedAt: string; href: string; stale: boolean };
   /** Road weather stations only: what the sensors in and under the pavement say. */
   road?: RoadReading;
   /** Null when the station sends no temperature. */
@@ -146,6 +148,9 @@ export async function loadMountainConditionsReport(
   const wantMmnv1Rr2 = !only || only.has('MMNV1');
   const roadNetworks = [...new Set(roadConfigs.map((c) => c.network))] as CompassNetwork[];
   const observerNetworks = [...new Set(observerConfigs.map((c) => c.network))];
+  const wantsNohrsc =
+    snowDepthConfigs.some((c) => c.source === 'NOHRSC' || c.source === 'COCORAHS') ||
+    observerConfigs.some((c) => isCoopNohrscMergedCoopId(c.coopId));
   // Every outside read below goes through one shared limit (see LOAD_LIMIT), and lists also through a per-source pool.
   const slot = createLoadLimit(LOAD_LIMIT);
   const each = <T, R>(items: T[], read: (item: T) => Promise<R>) =>
@@ -173,9 +178,7 @@ export async function loadMountainConditionsReport(
     each(weatherLinkConfigs, (config) => readWeatherLinkLatest(config.shareId)),
     each(ambientConfigs, (config) => readAmbientPublicLatest(config.slug)),
     wantMmnv1Rr2 ? slot(() => readRr2BtvMansfieldSummit()) : Promise.resolve(null),
-    snowDepthConfigs.some((c) => c.source === 'NOHRSC' || c.source === 'COCORAHS')
-      ? slot(() => readNohrscStationSnowdepth())
-      : Promise.resolve(null),
+    wantsNohrsc ? slot(() => readNohrscStationSnowdepth()) : Promise.resolve(null),
     snowDepthConfigs.some((c) => c.source === 'NRCS') ? slot(() => readNrcsScanSnowDepth()) : Promise.resolve(null),
     snowDepthConfigs.some((c) => c.stationId === 'MANSFIELD-HYD') ? slot(() => readMansfieldHyd()) : Promise.resolve(null),
     each(roadNetworks, (network) => readCompassNeEss(network)),
@@ -465,7 +468,8 @@ export async function loadMountainConditionsReport(
     const nDropped = isDroppedFor('NOHRSC', nAge);
     const nohrscSnow = nDropped || nohrscRow?.amountIn == null ? null : nohrscRow.amountIn;
     const coopSnow = blank ? null : (report?.snowDepthIn ?? null);
-    const snowDepthIn = blank ? (nDropped ? null : nohrscSnow) : (coopSnow ?? nohrscSnow);
+    const snowDepthIn = coopSnow ?? nohrscSnow;
+    const fallbackAt = coopSnow === null && nohrscSnow !== null ? nohrscRow?.reportTimeUtc : null;
     const rowTmp = report?.row?.tmpf;
     const tempF = blank
       ? null
@@ -473,7 +477,10 @@ export async function loadMountainConditionsReport(
     stations.push({
       source: 'OBSERVER',
       sourceUrl: coopPageUrl(config.network, config.coopId),
-      ...(nohrscRow ? { sourceAlso: { label: 'NOHRSC', href: nohrscUrl } } : {}),
+      ...(fallbackAt ? {
+        sourceAlso: { label: 'NOHRSC', href: nohrscUrl },
+        snowDepthFallback: { observedAt: fallbackAt, href: nohrscUrl, stale: isStaleFor('NOHRSC', nAge) },
+      } : {}),
       stationId: config.stationId,
       name: config.name,
       tag: config.tag,

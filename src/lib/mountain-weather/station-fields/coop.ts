@@ -60,6 +60,10 @@ export function parseCoopStation(rowText: string): ParsedStation {
     }
     const known = KNOWN[key];
     const n = numberOrNull(raw);
+    if (key === 'ob_pday' && n !== null && n === numberOrNull(row.pday)) {
+      ignored.push({ sourceKey: key, reason: 'same daily precipitation as pday' });
+      continue;
+    }
     fields.push({
       sourceKey: key,
       label: known?.label ?? humanize(key),

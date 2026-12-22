@@ -14,6 +14,11 @@ export const COOP_NOHRSC_COOP_IDS: readonly string[] = [
   'BRLN3',
 ] as const;
 
+/** Use the observer's station ID for either feed of a confirmed pair. */
+export function canonicalStationId(stationId: string): string {
+  return isCoopNohrscMergedNohrscStationId(stationId) ? mergedCoopStationId(stationId) : stationId;
+}
+
 const BY_COOP = new Set(COOP_NOHRSC_COOP_IDS);
 
 export function isCoopNohrscMergedCoopId(coopId: string): boolean {
