@@ -5,7 +5,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 ## Done (2026-12-22, Place page small fixes)
 - **Forecaster’s mountain forecast:** one source credit, top right, with age and **Original ›** (`SourceHeaderCredit`, shared with Key messages; the status dot shows only when the source is behind schedule). The repeated line under the text is gone.
 - **Peak hourly forecast:** the rest of the hours open in the same table from a small **See more hours (N)** link instead of a green section bar. Its source credit is top right too, replacing the bottom line and the separate "Last Updated" line.
-- **Webcams and Radar & snowfall maps:** equal-height cards in a wrapping grid (`ThumbGrid`), as many columns as fit, no sideways scrolling. Webcam cards show the picture, name, age and operator; the full credit and on-demand players are on the webcam's own page.
+- **Webcams and Radar & snowfall maps:** small-text cards in a wrapping grid (`ThumbGrid`), as many columns as fit, each row only as tall as its own tallest card, no sideways scrolling. Radar cards are titled just "Burlington, VT radar" and "Northeast radar". Webcam cards show the picture, name, age and operator; the full credit and on-demand players are on the webcam's own page.
 - **Mountain forecast text:** areas in the Burlington bulletin stay separate when the office leaves out the `&&` between them (Marcy was also showing the Green Mountains forecast).
 - **Stations:** titled **Nearby stations** when none is on the summit (the notice block is gone); a station on the summit gets a green **Summit** tag.
 - **Snow header depth:** says where it was measured, e.g. "5 in on the ground at Lake Placid (9.4 mi away, 2,018 ft)".

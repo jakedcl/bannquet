@@ -1,6 +1,6 @@
 import { CameraIcon } from '@/components/hub/Icons';
 import { RECEIPT_DOT, RECEIPT_WORD, freshnessOf, receiptState } from '@/components/mountain-weather/kit';
-import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
 import { WebcamRefreshingStill } from '@/components/weather/WebcamRefreshingStill';
 import type { PlaceWebcamLive } from '@/lib/mountain-weather/read-place-live';
 import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
@@ -70,13 +70,13 @@ function WebcamCard({ row }: { row: PlaceWebcamLive }) {
       <div className={THUMB_MEDIA_CLASS}>
         <WebcamThumbMedia row={row} />
       </div>
-      <a href={webcamPagePath(webcam.id)} className="block flex-1 px-2 py-2 no-underline">
-        <span className="block text-sm font-bold leading-snug text-ink">{webcam.name}</span>
-        <span className="mt-0.5 block text-caption leading-tight text-ink-2">
+      <a href={webcamPagePath(webcam.id)} className="block flex-1 px-2 py-1.5 no-underline">
+        <span className={`block ${THUMB_TITLE_CLASS}`}>{webcam.name}</span>
+        <span className="mt-0.5 block text-tag leading-tight text-ink-2">
           {state ? (
             <>
               <span
-                className={`mr-1 inline-block h-2 w-2 rounded-full ${RECEIPT_DOT[state]}`}
+                className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${RECEIPT_DOT[state]}`}
                 title={RECEIPT_WORD[state]}
                 aria-hidden="true"
               />
