@@ -1,5 +1,5 @@
 import { assembleSaltwaterRows } from '@/lib/fishing/saltwater-rows';
-import { fetchSaltwaterGis } from '@/lib/fishing/saltwater-waters-gis';
+import { fetchSaltwaterGis, type SaltwaterGisFeature } from '@/lib/fishing/saltwater-waters-gis';
 import { saltwaterSpotHref } from '@/lib/fishing/saltwater-spot-href';
 import { saltwaterSearchHaystack, slimSaltwaterRow, type SaltwaterWireRow } from '@/lib/fishing/saltwater-board-query';
 import { mapOpenHref } from '@/lib/maps/map-hub-search';
@@ -12,9 +12,11 @@ function haystack(...parts: (string | null | undefined)[]): string {
     .toLowerCase();
 }
 
-export async function buildSaltwaterCatalogSeed(): Promise<{ places: CatalogSeedPlace[]; entries: CatalogSeedEntry[] }> {
-  const gis = await fetchSaltwaterGis();
-  const { rows } = assembleSaltwaterRows('all', gis.features);
+/** Pass `features` to skip the live state GIS servers (CI passes an empty list). */
+export async function buildSaltwaterCatalogSeed(
+  features?: SaltwaterGisFeature[],
+): Promise<{ places: CatalogSeedPlace[]; entries: CatalogSeedEntry[] }> {
+  const { rows } = assembleSaltwaterRows('all', features ?? (await fetchSaltwaterGis()).features);
   const places: CatalogSeedPlace[] = [];
   const entries: CatalogSeedEntry[] = [];
 
