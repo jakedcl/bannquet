@@ -31,7 +31,9 @@ Check `db:status` first: use the number of the last migration that is really app
 - `drizzle/meta/0034_snapshot.json` is the current schema, so `db:generate` only produces the next change instead of a diff from 0005.
 
 ## CI (`.github/workflows/ci.yml`)
-Four jobs run in parallel on every PR and on pushes to `main`: typecheck, lint and tests (PostGIS service, `db:migrate` + `catalog:import`, then tests with `BANNQUET_CATALOG_DIRECT=1` so catalog reads hit Postgres without Next cache); build (with a `.next/cache` cache); migrations on a clean PostGIS database; and a final `CI passed` job. npm is cached by `package-lock.json`. `npm test` runs every `src/**/*.test.ts` and `scripts/**/*.test.ts`, so a new test file never has to be registered.
+Four jobs run in parallel on every PR and on pushes to `main`: typecheck, lint and tests (PostGIS service, `db:migrate` + `catalog:import -- --offline`, then tests with `BANNQUET_CATALOG_DIRECT=1` so catalog reads hit Postgres without Next cache); build (with a `.next/cache` cache); migrations on a clean PostGIS database; and a final `CI passed` job. npm is cached by `package-lock.json`. `npm test` runs every `src/**/*.test.ts` and `scripts/**/*.test.ts`, so a new test file never has to be registered.
+
+CI imports the catalog with `--offline`: only data in the repo, no calls to USGS or state GIS servers, so a slow government server can't time out a PR. The CI database therefore has no `freshwater_spot` rows and only the built-in saltwater rows; don't write a test that expects the live ones. `--offline` refuses to run on anything but a localhost database.
 
 **Required checks (Jake, repo settings):** Settings → Branches → rule for `main` → require status checks → select **CI passed** (a single check that covers all jobs).
 

@@ -2,6 +2,9 @@
 
 The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-22 (Place page small fixes).
 
+## Done (2026-12-22, CI without live servers)
+- CI imports the catalog with `catalog:import -- --offline` (repo data only), so a slow USGS or state GIS server can't time out a PR. The step went from as much as 15+ minutes to about 2 seconds. See `docs/ci-and-migrations.md`.
+
 ## Done (2026-12-22, Place page small fixes)
 - **Forecaster’s mountain forecast:** one source credit, top right, with age and **Original ›** (`SourceHeaderCredit`, shared with Key messages; the status dot shows only when the source is behind schedule). The repeated line under the text is gone.
 - **Peak hourly forecast:** the rest of the hours open in the same table from a small **See more hours (N)** link instead of a green section bar. Its source credit is top right too, replacing the bottom line and the separate "Last Updated" line.

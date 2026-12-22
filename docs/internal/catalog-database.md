@@ -51,7 +51,7 @@ No redeploy is required for pure catalog text/href changes; cache tags `catalog`
 
 **Search:** `loadCommandSearchIndex` reads `catalog_entries` (+ community DB slices and backcountry map features). `/api/map/hub-search` and `loadSiteSearchIndex` slice the same index. Tide stations dedupe to one NOAA id per station at index build (`catalog/tide-command.ts`); re-import after `build-seed` tide changes drops legacy geojson tide duplicate rows.
 
-**CI tests:** the `check` job migrates an empty PostGIS DB, runs `catalog:import` once, then unit tests with `BANNQUET_CATALOG_DIRECT=1` (direct Postgres reads, no `unstable_cache`). Runtime and previews always use the database when `DATABASE_URL` is set; there is no JSON catalog fallback in app code.
+**CI tests:** the `check` job migrates an empty PostGIS DB, runs `catalog:import -- --offline` once (repo data only, no live fishing servers), then unit tests with `BANNQUET_CATALOG_DIRECT=1` (direct Postgres reads, no `unstable_cache`). Runtime and previews always use the database when `DATABASE_URL` is set; there is no JSON catalog fallback in app code.
 
 ## Blobs vs rows (what overlaps)
 

@@ -4,6 +4,9 @@ process.env.CATALOG_IMPORT = '1';
  * One-time import: copies the legacy file-based catalog into Postgres.
  * Refuses to run when catalog_entries already has rows (so file edits cannot clobber DB edits).
  * Use ALLOW_CATALOG_REIMPORT=1 only on a throwaway database.
+ *
+ * `--offline` (CI) uses only data in the repo: no freshwater rows and no saltwater rows from state GIS servers.
+ * It is refused on any database that is not on this machine, because a real catalog needs those rows.
  */
 import 'dotenv/config';
 import { sql } from 'drizzle-orm';
@@ -82,9 +85,21 @@ function freshwaterToSeed(row: FreshwaterRow): { place: CatalogSeedPlace; entry:
   };
 }
 
+/** Same URL order as getDb(): the unpooled URL wins. */
+function isLocalDatabase(): boolean {
+  const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+  return Boolean(url) && ['localhost', '127.0.0.1'].includes(new URL(url!).hostname);
+}
+
 async function main() {
   if (!isDatabaseConfigured()) {
     console.error('DATABASE_URL or DATABASE_URL_UNPOOLED is not set.');
+    process.exit(1);
+  }
+
+  const offline = process.argv.includes('--offline');
+  if (offline && !isLocalDatabase()) {
+    console.error('--offline leaves out the live fishing rows, so it only runs on a localhost database.');
     process.exit(1);
   }
 
@@ -112,8 +127,8 @@ async function main() {
 
   const bundle = buildCatalogSeed();
   const blobSeeds = buildCatalogBlobSeeds();
-  const saltwaterSeed = await buildSaltwaterCatalogSeed();
-  const freshwaterRows = await loadFreshwaterCatalogRowsForImport();
+  const saltwaterSeed = await buildSaltwaterCatalogSeed(offline ? [] : undefined);
+  const freshwaterRows = offline ? [] : await loadFreshwaterCatalogRowsForImport();
   const seenFresh = new Set<string>();
   for (const row of freshwaterRows) {
     const key = `${row.stateCode ?? 'all'}:${row.kind}:${row.name}`;
