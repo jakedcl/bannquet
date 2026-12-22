@@ -8,7 +8,7 @@ import { buttonClass } from '@/components/hub/Button';
 import { ImageCaption } from '@/components/mountain-weather/kit';
 import { MapRemoteImage } from '@/components/mountain-weather/MapRemoteImage';
 import { OfficialMapDropdownCard } from '@/components/mountain-weather/OfficialMapDropdownCard';
-import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
 import type { MapsSectionProps } from '@/lib/mountain-weather/map-types';
 import {
   placeRadarSnowStripTiles,
@@ -27,7 +27,7 @@ function StripThumb({ tile, onOpen }: { tile: PlaceRadarSnowStripTile; onOpen: (
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={tile.imageUrl} alt="" className="h-full w-full object-cover object-center" />
         </div>
-        <p className="px-2 py-2 text-sm font-bold leading-snug text-ink">{tile.title}</p>
+        <p className={`px-2 py-1.5 ${THUMB_TITLE_CLASS}`}>{tile.title}</p>
       </button>
     </li>
   );
