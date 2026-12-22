@@ -27,6 +27,11 @@ export function radarSiteLabel(siteId: string): string {
   return RADAR_LABELS[siteId] ?? siteId;
 }
 
+/** The site's town without its code, for short titles: "Burlington, VT". */
+export function radarSiteTown(siteId: string): string {
+  return radarSiteLabel(siteId).replace(/ \([A-Z]{4}\)$/, '');
+}
+
 export function nwsRidgeLoopUrl(siteId: string): string {
   return `https://radar.weather.gov/ridge/standard/${siteId}_loop.gif`;
 }

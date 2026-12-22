@@ -1,7 +1,7 @@
 import { cachedSourceRead, buildSourceResult, fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
 import type { MapImageAsset } from '@/lib/mountain-weather/map-types';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
-import { NWS_RIDGE_NE_MOSAIC_URL, nwsRidgeLoopUrl, radarSiteLabel } from '@/lib/mountain-weather/radar-sites';
+import { NWS_RIDGE_NE_MOSAIC_URL, nwsRidgeLoopUrl, radarSiteTown } from '@/lib/mountain-weather/radar-sites';
 
 export const NWS_RIDGE_NE_MOSAIC_DEF: SourceDef = {
   id: 'nws-ridge-ne-mosaic',
@@ -43,7 +43,7 @@ async function loadImage(def: SourceDef, label: string): Promise<SourceResult<Ma
 const readNeMosaicCached = cachedSourceRead({
   cacheKey: [NWS_RIDGE_NE_MOSAIC_DEF.id],
   def: NWS_RIDGE_NE_MOSAIC_DEF,
-  read: () => loadImage(NWS_RIDGE_NE_MOSAIC_DEF, 'Radar loop: whole Northeast (mosaic)'),
+  read: () => loadImage(NWS_RIDGE_NE_MOSAIC_DEF, 'Northeast radar'),
 });
 
 const siteReaders = new Map<string, () => Promise<SourceResult<MapImageAsset>>>();
@@ -55,7 +55,7 @@ function readerForSite(siteId: string) {
     reader = cachedSourceRead({
       cacheKey: [def.id],
       def,
-      read: () => loadImage(def, `Radar loop: nearest radar, ${radarSiteLabel(siteId)} (base reflectivity)`),
+      read: () => loadImage(def, `${radarSiteTown(siteId)} radar`),
     });
     siteReaders.set(siteId, reader);
   }
