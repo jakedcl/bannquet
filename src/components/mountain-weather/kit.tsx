@@ -179,6 +179,55 @@ export function SourceReceipt({
   );
 }
 
+/**
+ * The same credit as SourceReceipt, for the right end of a flat section's title row:
+ * "National Weather Service Burlington · issued 2 hr ago · Original ›". Use one or the other,
+ * never both. The status dot shows only when the source is not on schedule.
+ */
+export function SourceHeaderCredit({
+  org,
+  at,
+  verb = 'issued',
+  status,
+  expectedEveryHours,
+  href,
+}: {
+  org: string;
+  at?: string | null;
+  verb?: string;
+  status?: string | null;
+  expectedEveryHours?: number;
+  href?: string | null;
+}) {
+  const state = receiptState({ status, at, expectedEveryHours });
+  const time = at ? receiptTime(at) : null;
+  const { ago } = freshnessOf(at);
+  return (
+    <p className="text-caption leading-tight text-ink-3">
+      {state !== 'ok' ? (
+        <>
+          <span
+            className={`mr-1.5 inline-block h-2 w-2 rounded-full ${RECEIPT_DOT[state]}`}
+            title={RECEIPT_WORD[state]}
+            aria-hidden="true"
+          />
+          <span className="sr-only">{RECEIPT_WORD[state]}. </span>
+        </>
+      ) : null}
+      <span>{org}</span>
+      {time ? <span title={`${time} ET`}> · {verb} {ago ?? 'recently'}</span> : null}
+      {href ? (
+        <span>
+          {' · '}
+          <a href={href} className="font-bold underline text-ink-2" target="_blank" rel="noopener noreferrer">
+            Original ›
+          </a>
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
 /** Parse the time labels image sources publish ("Fri, 20 Nov 2026 01:55:03 GMT", "2026-11-19 05 UTC"). */
 export function imageTimeIso(label: string | null | undefined): string | null {
   if (!label) return null;

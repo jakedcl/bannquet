@@ -22,7 +22,7 @@ const DOT: Record<RowState, string> = { ...RECEIPT_DOT, empty: RECEIPT_DOT.off }
 
 /**
  * Every source this place page reads, once, grouped by the tab that shows it, with a dot
- * for whether it is working right now; then the useful pages the site only links to.
+ * for whether it is working right now. Pages the site only links to are under More resources.
  */
 export function PageSourcesSection({
   sources,
@@ -86,29 +86,6 @@ export function PageSourcesSection({
             </ul>
           </section>
         ))}
-        {sources.links.length ? (
-          <section>
-            <h3 className="text-tag font-bold uppercase tracking-label text-ink-2">Other useful links (not read by this page)</h3>
-            <ul className="ui-list mt-1">
-              {sources.links.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ui-row-press flex min-h-12 items-center gap-2.5 py-2 no-underline"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-meta font-bold [overflow-wrap:anywhere]">{link.label}</span>
-                      <span className="block text-caption text-ink-2">{link.org}</span>
-                    </span>
-                    <span aria-hidden="true" className="text-brown-light">›</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
       </div>
     </>
   );

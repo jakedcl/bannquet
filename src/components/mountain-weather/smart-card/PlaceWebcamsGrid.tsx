@@ -1,8 +1,97 @@
-import { WebcamEmbedContent } from '@/components/weather/WebcamEmbedContent';
+import { CameraIcon } from '@/components/hub/Icons';
+import { RECEIPT_DOT, RECEIPT_WORD, freshnessOf, receiptState } from '@/components/mountain-weather/kit';
+import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { WebcamRefreshingStill } from '@/components/weather/WebcamRefreshingStill';
 import type { PlaceWebcamLive } from '@/lib/mountain-weather/read-place-live';
+import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
 import { webcamPagePath } from '@/lib/mountain-weather/webcams';
 
-/** Compact horizontal strip of place webcams for the unified Live block. */
+const FILL = 'block h-full w-full';
+
+/** The picture only, always filling the 16:9 box. Credits, notes and on-demand players live on the webcam's own page. */
+function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
+  const { webcam, media } = row;
+  const href = webcamPagePath(webcam.id);
+  const data = media && media.status !== 'error' ? media.data : null;
+
+  if (data && 'mp4Url' in data) {
+    return (
+      <video className={`${FILL} bg-black object-cover`} controls playsInline preload="metadata" src={data.mp4Url}>
+        {webcam.name}
+      </video>
+    );
+  }
+
+  if (webcam.presentation === 'embed-iframe' && webcam.embedUrl && !webcam.onDemand) {
+    return (
+      <iframe
+        title={webcam.name}
+        src={webcam.embedUrl}
+        className={`${FILL} bg-black`}
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+        allowFullScreen
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+      />
+    );
+  }
+
+  let picture = null;
+  if (data && 'imageUrl' in data) {
+    picture = (
+      // eslint-disable-next-line @next/next/no-img-element -- operator-hosted still, not Blob/NWS
+      <img src={data.imageUrl} alt="" loading="lazy" className={`${FILL} object-cover`} />
+    );
+  } else if (webcam.stillUrl && webcam.presentation !== 'link') {
+    picture = <WebcamRefreshingStill src={webcam.stillUrl} alt="" className={`${FILL} object-cover`} />;
+  }
+
+  return (
+    // The card's name is the link people tab to; this makes the picture clickable too.
+    <a href={href} tabIndex={-1} aria-hidden="true" className={FILL}>
+      {picture ?? (
+        <span className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-ink-2">
+          <CameraIcon className="h-5 w-5" />
+          <span className="text-caption font-bold">{media?.status === 'error' ? 'No image right now' : 'Open camera'}</span>
+        </span>
+      )}
+    </a>
+  );
+}
+
+function WebcamCard({ row }: { row: PlaceWebcamLive }) {
+  const { webcam, media } = row;
+  const { ago } = freshnessOf(media?.issuedAt);
+  // The timelapse is built on its own schedule; the stills refresh at least hourly.
+  const expectedEveryHours = webcam.presentation === 'embed-mp4' ? ASRC_WHITEFACE_TIMELAPSE_DEF.expectedEveryHours : 1;
+  const state = media ? receiptState({ status: media.status, at: media.issuedAt, expectedEveryHours }) : null;
+  return (
+    <div className={THUMB_CARD_CLASS}>
+      <div className={THUMB_MEDIA_CLASS}>
+        <WebcamThumbMedia row={row} />
+      </div>
+      <a href={webcamPagePath(webcam.id)} className="block flex-1 px-2 py-2 no-underline">
+        <span className="block text-sm font-bold leading-snug text-ink">{webcam.name}</span>
+        <span className="mt-0.5 block text-caption leading-tight text-ink-2">
+          {state ? (
+            <>
+              <span
+                className={`mr-1 inline-block h-2 w-2 rounded-full ${RECEIPT_DOT[state]}`}
+                title={RECEIPT_WORD[state]}
+                aria-hidden="true"
+              />
+              <span className="sr-only">{RECEIPT_WORD[state]}. </span>
+            </>
+          ) : null}
+          {ago ? `${ago} · ` : ''}
+          {webcam.operator}
+        </span>
+      </a>
+    </div>
+  );
+}
+
+/** Place webcams as equal-height cards that wrap onto as many rows as they need. */
 export function PlaceWebcamsGrid({ webcams }: { webcams: PlaceWebcamLive[] }) {
   if (webcams.length === 0) return null;
   return (
@@ -10,20 +99,13 @@ export function PlaceWebcamsGrid({ webcams }: { webcams: PlaceWebcamLive[] }) {
       <h3 className="px-2.5 py-2 font-heading text-tag font-bold uppercase tracking-wide text-ink-2 sm:px-3">
         Webcams
       </h3>
-      <div className="overflow-x-auto px-2.5 sm:px-3">
-        <ul className="flex flex-nowrap gap-3 pb-1">
-          {webcams.map((row) => (
-            <li key={row.webcam.id} className="w-[min(44vw,11.5rem)] shrink-0">
-              <a href={webcamPagePath(row.webcam.id)} className="block overflow-hidden rounded-control border border-hairline bg-page no-underline">
-                <div className="aspect-video w-full bg-surface-gray">
-                  <WebcamEmbedContent webcam={row.webcam} media={row.media} />
-                </div>
-                <p className="px-2 py-2 text-sm font-bold leading-snug text-ink">{row.webcam.name}</p>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <ThumbGrid>
+        {webcams.map((row) => (
+          <li key={row.webcam.id}>
+            <WebcamCard row={row} />
+          </li>
+        ))}
+      </ThumbGrid>
     </section>
   );
 }

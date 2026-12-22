@@ -3,7 +3,7 @@ import { AvgForecastSection } from '@/components/mountain-weather/AvgForecastSec
 import { MansfieldPackSection } from '@/components/mountain-weather/MansfieldPackSection';
 import { DANGER_COLORS } from '@/components/mountain-weather/kit';
 import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
-import type { PlaceSnowData } from '@/lib/mountain-weather/snow-types';
+import type { PlaceSnowData, SnowGroundReading } from '@/lib/mountain-weather/snow-types';
 import {
   bestSnowGroundForHeader,
   formatSnowAgeAgo,
@@ -73,6 +73,12 @@ function StormReportsList({ reports }: { reports: PlaceSnowData['lsrSnow'] }) {
       ) : null}
     </>
   );
+}
+
+/** Where the header depth was measured, e.g. `9.4 mi away, 2,018 ft`, so a valley gauge never reads as the peak's. */
+function snowStationWhere(station: Pick<SnowGroundReading, 'distanceMi' | 'elevationFt'>): string {
+  const mi = station.distanceMi < 0.1 ? 'here' : `${Number(station.distanceMi.toFixed(1))} mi away`;
+  return station.elevationFt == null ? mi : `${mi}, ${Math.round(station.elevationFt).toLocaleString('en-US')} ft`;
 }
 
 function SnowAvalancheHeaderLine({ avy }: { avy: NonNullable<ReturnType<typeof avalancheSnowHeaderBadge>> }) {
@@ -203,11 +209,11 @@ export function SnowDashboardCard({
         {avy ? <SnowAvalancheHeaderLine avy={avy} /> : null}
         {depthField ? (
           <span className="text-sm">
-            Depth <span className="font-bold">{depthField.value}</span>
+            <span className="font-bold">{depthField.value}</span> on the ground
             {headerStation ? (
               <span className="text-ink-2">
                 {' '}
-                · {headerStation.name}
+                at {headerStation.name} ({snowStationWhere(headerStation)})
               </span>
             ) : null}
           </span>

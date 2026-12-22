@@ -1,6 +1,15 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-21 (Place page stations + footer polish).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-22 (Place page small fixes).
+
+## Done (2026-12-22, Place page small fixes)
+- **Forecaster’s mountain forecast:** one source credit, top right, with age and **Original ›** (`SourceHeaderCredit`, shared with Key messages; the status dot shows only when the source is behind schedule). The repeated line under the text is gone.
+- **Peak hourly forecast:** the rest of the hours open in the same table from a small **See more hours (N)** link instead of a green section bar. Its source credit is top right too, replacing the bottom line and the separate "Last Updated" line.
+- **Webcams and Radar & snowfall maps:** equal-height cards in a wrapping grid (`ThumbGrid`), as many columns as fit, no sideways scrolling. Webcam cards show the picture, name, age and operator; the full credit and on-demand players are on the webcam's own page.
+- **Stations:** titled **Nearby stations** when none is on the summit (the notice block is gone); a station on the summit gets a green **Summit** tag.
+- **Snow header depth:** says where it was measured, e.g. "5 in on the ground at Lake Placid (9.4 mi away, 2,018 ft)".
+- **More resources:** Land and access renamed, and now also holds the "Other useful links" that were at the bottom of Sources.
+- **Nearby peaks:** collapsed dropdown between More resources and Sources.
 
 ## Done (2026-12-21, Forecast briefing in card)
 - **Forecaster’s briefing:** Collapsed **Read more** row at the bottom of the forecast dashboard card (`#briefing`); key messages, REC, peak hourly, more REC, and Mansfield profile in one flat divided stack (no cream key-messages band). Webcams follow the forecast card directly.
