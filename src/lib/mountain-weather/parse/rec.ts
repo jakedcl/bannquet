@@ -55,7 +55,9 @@ function splitRecBlocks(productText: string): string[] {
   const chunks = productText.split(/\n\$\$\s*\n/);
   const blocks: string[] = [];
   for (const chunk of chunks) {
-    const parts = chunk.split(/\n&&\n/).map((p) => p.trim()).filter(Boolean);
+    // Burlington usually puts && between areas but sometimes leaves it out, so a ".The ..." title line
+    // also starts a new area. Otherwise one mountain range shows the next one's forecast too.
+    const parts = chunk.split(/\n&&[ \t]*\n|\n(?=\.The )/).map((p) => p.trim()).filter(Boolean);
     blocks.push(...parts);
   }
   return blocks;
