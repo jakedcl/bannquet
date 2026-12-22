@@ -2,7 +2,7 @@ import { ForecastCollapsibleSection } from '@/components/mountain-weather/Foreca
 import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
 import { NotInIssuanceNote } from '@/components/mountain-weather/NotInIssuanceNote';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
-import { SourceReceipt } from '@/components/mountain-weather/kit';
+import { SourceHeaderCredit, SourceReceipt } from '@/components/mountain-weather/kit';
 import { tidyLabel } from '@/lib/mountain-weather/format-display';
 import type { RecPlaceSlice } from '@/lib/mountain-weather/rec-types';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
@@ -174,8 +174,21 @@ function RecBlock({ result, inGroup = false }: { result: SourceResult<RecPlaceSl
   );
 }
 
+function RecHeaderCredit({ result }: { result: SourceResult<RecPlaceSlice> }) {
+  if (!result.data) return null;
+  const def = recSourceDef(result.data.office);
+  return (
+    <SourceHeaderCredit
+      org={def.org}
+      at={result.issuedAt}
+      status={result.status}
+      expectedEveryHours={def.expectedEveryHours}
+      href={result.sourceUrl}
+    />
+  );
+}
+
 function RecWrittenBody({ result }: { result: SourceResult<RecPlaceSlice> }) {
-  const def = result.data ? recSourceDef(result.data.office) : null;
   if (!result.data) return null;
   const data = result.data;
   const section = data.section;
@@ -227,14 +240,6 @@ function RecWrittenBody({ result }: { result: SourceResult<RecPlaceSlice> }) {
             </table>
           </div>
         ) : null}
-        <SourceReceipt
-          org={def?.org ?? `National Weather Service ${data.office}`}
-          product="Recreation Forecast (REC)"
-          at={result.issuedAt}
-          status={result.status}
-          expectedEveryHours={def?.expectedEveryHours}
-          href={result.sourceUrl}
-        />
       </div>
     </>
   );
@@ -249,18 +254,20 @@ export function RecWrittenForecastFlat({ results }: { results: SourceResult<RecP
   if (ok.length === 0) return null;
 
   const anchor = ok[0];
-  const def = anchor.data ? recSourceDef(anchor.data.office) : null;
+  // Bands normally come from one bulletin and share one credit; if they don't, each band shows its own.
+  const sharedCredit = ok.every(
+    (r) =>
+      r.data?.office === anchor.data?.office &&
+      r.issuedAt === anchor.issuedAt &&
+      r.sourceUrl === anchor.sourceUrl &&
+      r.status === anchor.status,
+  );
 
   return (
     <div className="space-y-2 px-2.5 py-2 sm:px-3 sm:py-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
         <h3 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">{PANEL_TITLE}</h3>
-        {def ? (
-          <p className="text-caption text-ink-2">
-            {def.org}
-            {anchor.issuedAt ? ` · ${formatEt(anchor.issuedAt)} ET` : ''}
-          </p>
-        ) : null}
+        {sharedCredit ? <RecHeaderCredit result={anchor} /> : null}
       </div>
       {ok.length === 1 ? (
         <RecWrittenBody result={ok[0]} />
@@ -275,7 +282,10 @@ export function RecWrittenForecastFlat({ results }: { results: SourceResult<RecP
               result.data?.sectionMatch;
             return (
               <div key={`${result.data?.sectionMatch ?? 'band'}-${idx}`}>
-                <h4 className="text-sm font-bold">{recArea(title)}</h4>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                  <h4 className="text-sm font-bold">{recArea(title)}</h4>
+                  {sharedCredit ? null : <RecHeaderCredit result={result} />}
+                </div>
                 <div className="mt-2">
                   <RecWrittenBody result={result} />
                 </div>

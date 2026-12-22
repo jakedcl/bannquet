@@ -198,12 +198,11 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           layoutReserve={false}
         />
 
-        <PlaceNearbyPeaksSection peaks={nearbyPeaks} />
-
         <Stream label="Land and sources" data={sourcesPromise}>
           {({ groundData, sources }) => (
             <>
-              {groundData ? <PlaceLandAccessSection data={groundData} /> : null}
+              <PlaceLandAccessSection data={groundData} usefulLinks={sources.links} />
+              <PlaceNearbyPeaksSection peaks={nearbyPeaks} />
               <PlacePageSourcesFooter sources={sources} tabHref={sourcesTabHref} />
             </>
           )}

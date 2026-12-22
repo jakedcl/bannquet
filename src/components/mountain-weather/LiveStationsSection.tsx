@@ -1,10 +1,10 @@
+import { Tag } from '@/components/hub/Button';
 import { Notice } from '@/components/hub/Notice';
 import { Icon } from '@/components/icons/Icon';
 import { SeeMoreToggle } from '@/components/mountain-weather/SeeMoreToggle';
 import { freshnessOf } from '@/components/mountain-weather/kit';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import { RULES } from '@/lib/mountain-weather/place-stations';
-import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
 import { PlaceWebcamsGrid } from '@/components/mountain-weather/smart-card/PlaceWebcamsGrid';
 import { ObservationAgeText } from '@/components/mountain-weather/ObservationAgeLine';
@@ -41,9 +41,26 @@ import type { MountainPlace } from '@/lib/mountain-weather/places';
 
 type PlaceInfo = { isBase: boolean };
 
-function summitBadge(link: PlaceStationLink, place: PlaceInfo): string | null {
-  if (!link.atPlace) return null;
-  return place.isBase ? 'At this place' : 'On summit';
+/** Same distance and height limits for weather stations (matched already) and snow-only rows. */
+function rowIsAtPlace({ link, snow }: UnifiedPlaceStation): boolean {
+  if (link) return link.atPlace;
+  return (
+    snow != null &&
+    snow.distanceMi <= RULES.atPlace.miles &&
+    snow.elevationDiffFt !== null &&
+    Math.abs(snow.elevationDiffFt) <= RULES.atPlace.feet
+  );
+}
+
+function StationName({ name, href, onSummit }: { name: string; href: string; onSummit: boolean }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <a href={href} className="text-sm font-bold leading-tight underline">
+        {name}
+      </a>
+      {onSummit ? <Tag kind="green">Summit</Tag> : null}
+    </div>
+  );
 }
 
 function weatherPrimaryLine(hero: Extract<ReturnType<typeof stationCardHero>, { kind: 'weather' }>): string {
@@ -159,6 +176,7 @@ function UnifiedStationRow({ row, place }: { row: UnifiedPlaceStation; place: Pl
   const snow = row.snow;
   const name = link?.station.name ?? snow?.name ?? row.stationId;
   const pagePath = link ? stationPagePath(link.station.id) : (snow?.href ?? stationPagePath(row.stationId));
+  const onSummit = !place.isBase && rowIsAtPlace(row);
   const faded = reading?.stale || snow?.stale ? 'opacity-60' : '';
 
   if (row.isObserver) {
@@ -171,9 +189,7 @@ function UnifiedStationRow({ row, place }: { row: UnifiedPlaceStation; place: Pl
     return (
       <li className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
         <div className="min-w-0">
-          <a href={pagePath} className="text-sm font-bold leading-tight underline">
-            {name}
-          </a>
+          <StationName name={name} href={pagePath} onSummit={onSummit} />
           <MetaWithIcon icon={icon} text={meta} />
         </div>
         {hasReport ? (
@@ -199,7 +215,7 @@ function UnifiedStationRow({ row, place }: { row: UnifiedPlaceStation; place: Pl
         state: link.station.state,
       })
     : null;
-  const badge = link ? summitBadge(link, place) : null;
+  const badge = link?.atPlace && place.isBase ? 'At this place' : null;
   const metaParts = link && source ? stationCardInlineMeta(link, badge, source.label) : [];
   const metaText =
     metaParts.length > 0
@@ -239,9 +255,7 @@ function UnifiedStationRow({ row, place }: { row: UnifiedPlaceStation; place: Pl
   return (
     <li className="px-2.5 py-2.5 first:pt-3 last:pb-3 sm:px-3">
       <div className="min-w-0">
-        <a href={pagePath} className="text-sm font-bold leading-tight underline">
-          {name}
-        </a>
+        <StationName name={name} href={pagePath} onSummit={onSummit} />
         {metaText ? <MetaWithIcon icon={icon} text={metaText} /> : null}
       </div>
 
@@ -301,6 +315,7 @@ export function LiveStationsSection({
   const collected = collectPlaceStationLinks(data);
   const { preview, rest } = buildUnifiedPlaceStations(data, snowGroundRows);
   const totalHidden = rest.length;
+  const hasStationHere = atPlace.length > 0 || [...preview, ...rest].some(rowIsAtPlace);
 
   return (
     <div className="space-y-0 px-0 py-0">
@@ -310,7 +325,7 @@ export function LiveStationsSection({
         <header className="border-b border-hairline px-2.5 py-2 sm:px-3 sm:py-2.5">
           <h2 className="flex items-center gap-1.5 font-heading text-tag font-bold uppercase tracking-wide text-ink-2">
             <Icon name="station" className="h-4 w-4 shrink-0 text-ink-3" label="Weather stations" />
-            Stations
+            {hasStationHere ? 'Stations' : 'Nearby stations'}
           </h2>
         </header>
         <div className="space-y-3 px-0 py-2 sm:py-2.5">
@@ -318,9 +333,6 @@ export function LiveStationsSection({
             <Notice>
               No live station within {RULES.nearestMaxMiles} miles. Use the forecast above for modeled conditions.
             </Notice>
-          ) : null}
-          {!collected.noStation && !place.isBase && atPlace.length === 0 ? (
-            <Notice>No station on this summit — picks below are nearby, not on the peak.</Notice>
           ) : null}
           {data.unavailable.length > 0 ? (
             <Notice tone="warn">Not answering right now: {data.unavailable.join(', ')}.</Notice>

@@ -8,6 +8,7 @@ import { buttonClass } from '@/components/hub/Button';
 import { ImageCaption } from '@/components/mountain-weather/kit';
 import { MapRemoteImage } from '@/components/mountain-weather/MapRemoteImage';
 import { OfficialMapDropdownCard } from '@/components/mountain-weather/OfficialMapDropdownCard';
+import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
 import type { MapsSectionProps } from '@/lib/mountain-weather/map-types';
 import {
   placeRadarSnowStripTiles,
@@ -16,13 +17,13 @@ import {
 
 function StripThumb({ tile, onOpen }: { tile: PlaceRadarSnowStripTile; onOpen: () => void }) {
   return (
-    <li className="w-[min(44vw,11.5rem)] shrink-0">
+    <li>
       <button
         type="button"
         onClick={onOpen}
-        className="block w-full overflow-hidden rounded-control border border-hairline bg-page text-left no-underline"
+        className={THUMB_CARD_CLASS}
       >
-        <div className="aspect-video w-full overflow-hidden bg-surface-gray">
+        <div className={THUMB_MEDIA_CLASS}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={tile.imageUrl} alt="" className="h-full w-full object-cover object-center" />
         </div>
@@ -96,13 +97,11 @@ export function PlaceRadarSnowMapsStrip({ data, place }: MapsSectionProps) {
             <Icon name="more" className="h-5 w-5" />
           </Link>
         </div>
-        <div className="overflow-x-auto px-2.5 sm:px-3">
-          <ul className="flex flex-nowrap gap-3 pb-1">
-            {tiles.map((tile) => (
-              <StripThumb key={tile.id} tile={tile} onOpen={() => open(tile)} />
-            ))}
-          </ul>
-        </div>
+        <ThumbGrid>
+          {tiles.map((tile) => (
+            <StripThumb key={tile.id} tile={tile} onOpen={() => open(tile)} />
+          ))}
+        </ThumbGrid>
       </section>
 
       <dialog

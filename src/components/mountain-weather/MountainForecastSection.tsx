@@ -1,8 +1,8 @@
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
 import { ForecastCollapsibleSection } from '@/components/mountain-weather/ForecastPanel';
 import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
+import { SeeMoreTable } from '@/components/mountain-weather/SeeMoreToggle';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
-import { SourceReceipt } from '@/components/mountain-weather/kit';
+import { SourceHeaderCredit } from '@/components/mountain-weather/kit';
 import { tidyLabel } from '@/lib/mountain-weather/format-display';
 import { buildMtnDisplay, fmtMtnAmount, fmtMtnLightning } from '@/lib/mountain-weather/mtn-display';
 import type { MtnPointBundle } from '@/lib/mountain-weather/mtn-point-types';
@@ -34,43 +34,49 @@ function fmtWind(row: {
   return [compass, mph !== '—' ? mph : null].filter(Boolean).join(' ');
 }
 
-/** Rows shown before "Rest of the table": about the next day. */
+/** Rows shown before "See more": about the next day. */
 const FIRST_ROWS = 24;
 
-function HourlyRows({ rows, meta }: { rows: ReturnType<typeof buildMtnDisplay>['hourly']; meta: ReturnType<typeof buildMtnDisplay>['meta'] }) {
+type MtnDisplay = ReturnType<typeof buildMtnDisplay>;
+
+function HourlyTable({ rows, meta }: { rows: MtnDisplay['hourly']; meta: MtnDisplay['meta'] }) {
+  const renderRow = (row: MtnDisplay['hourly'][number]) => (
+    <tr key={`${row.label}-${row.tempF}-${row.windMph}`} className="border-t border-hairline">
+      <td className="whitespace-nowrap px-2 py-1 font-bold">{row.label}</td>
+      <td className="px-2 py-1 tabular-nums">{fmtNum(row.tempF, '°')}</td>
+      <td className="px-2 py-1">{fmtWind(row)}</td>
+      {meta.showGust ? <td className="px-2 py-1 tabular-nums">{fmtNum(row.gustMph, ' mph')}</td> : null}
+      <td className="px-2 py-1 tabular-nums">{fmtNum(row.windChillF, '°')}</td>
+      <td className="px-2 py-1 tabular-nums">{fmtNum(row.precipPct, '%')}</td>
+      <td className="min-w-[9rem] max-w-[14rem] whitespace-normal px-2 py-1 [overflow-wrap:anywhere]">{row.sky ?? '—'}</td>
+      {meta.showLightning ? (
+        <td className="px-2 py-1">{fmtMtnLightning(row.lightning)}</td>
+      ) : null}
+    </tr>
+  );
+  const hiddenCount = rows.length - FIRST_ROWS;
+
   return (
-          <div className="overflow-x-auto">
-            <table className="w-max min-w-full text-caption">
-              <thead className="bg-surface-gray text-tag uppercase tracking-label">
-                <tr className="text-left uppercase tracking-wide">
-                  <th className="px-2 py-1">Period</th>
-                  <th className="px-2 py-1">Temp</th>
-                  <th className="px-2 py-1">Wind</th>
-                  {meta.showGust ? <th className="px-2 py-1">Gust</th> : null}
-                  <th className="px-2 py-1">Wind chill</th>
-                  <th className="px-2 py-1">Precip</th>
-                  <th className="px-2 py-1">Sky</th>
-                  {meta.showLightning ? <th className="px-2 py-1">Lightning</th> : null}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={`${row.label}-${row.tempF}-${row.windMph}`} className="border-t border-hairline">
-                    <td className="whitespace-nowrap px-2 py-1 font-bold">{row.label}</td>
-                    <td className="px-2 py-1 tabular-nums">{fmtNum(row.tempF, '°')}</td>
-                    <td className="px-2 py-1">{fmtWind(row)}</td>
-                    {meta.showGust ? <td className="px-2 py-1 tabular-nums">{fmtNum(row.gustMph, ' mph')}</td> : null}
-                    <td className="px-2 py-1 tabular-nums">{fmtNum(row.windChillF, '°')}</td>
-                    <td className="px-2 py-1 tabular-nums">{fmtNum(row.precipPct, '%')}</td>
-                    <td className="min-w-[9rem] max-w-[14rem] whitespace-normal px-2 py-1 [overflow-wrap:anywhere]">{row.sky ?? '—'}</td>
-                    {meta.showLightning ? (
-                      <td className="px-2 py-1">{fmtMtnLightning(row.lightning)}</td>
-                    ) : null}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+    <SeeMoreTable
+      className="w-max min-w-full text-caption"
+      head={
+        <thead className="bg-surface-gray text-tag uppercase tracking-label">
+          <tr className="text-left uppercase tracking-wide">
+            <th className="px-2 py-1">Period</th>
+            <th className="px-2 py-1">Temp</th>
+            <th className="px-2 py-1">Wind</th>
+            {meta.showGust ? <th className="px-2 py-1">Gust</th> : null}
+            <th className="px-2 py-1">Wind chill</th>
+            <th className="px-2 py-1">Precip</th>
+            <th className="px-2 py-1">Sky</th>
+            {meta.showLightning ? <th className="px-2 py-1">Lightning</th> : null}
+          </tr>
+        </thead>
+      }
+      rows={rows.slice(0, FIRST_ROWS).map(renderRow)}
+      hiddenRows={hiddenCount > 0 ? rows.slice(FIRST_ROWS).map(renderRow) : null}
+      moreLabel={`See more hours (${hiddenCount})`}
+    />
   );
 }
 
@@ -90,19 +96,31 @@ export function MountainForecastTables({
   const data = result.data;
   const display = buildMtnDisplay(data);
   const { meta, hourly, snowIce } = display;
+  const narratives = data.standard?.narratives ?? [];
 
   return (
     <div className="space-y-4 text-sm">
-      {meta.issuedLine ? <p className="text-xs font-bold text-ink">{meta.issuedLine}</p> : null}
-      {data.standard?.narratives?.length ? (
-        <NarrativeList narratives={data.standard.narratives} placeName={placeName} />
-      ) : null}
-      <HourlyRows rows={hourly.slice(0, FIRST_ROWS)} meta={meta} />
-      {hourly.length > FIRST_ROWS ? (
-        <CollapsibleSection title={`Rest of the table (${hourly.length - FIRST_ROWS} more rows)`} defaultOpen={false}>
-          <HourlyRows rows={hourly.slice(FIRST_ROWS)} meta={meta} />
-        </CollapsibleSection>
-      ) : null}
+      <div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+          {narratives.length > 0 ? (
+            <p className="text-xs font-bold uppercase text-ink-2">Forecaster&rsquo;s words · {placeName}</p>
+          ) : null}
+          <div className="ml-auto">
+            <SourceHeaderCredit
+              org={data.office === 'BTV' ? NWS_MTN_BTV_ENHANCED_DEF.org : NWS_MTN_ALY_ENHANCED_DEF.org}
+              at={result.issuedAt}
+              verb="updated"
+              status={result.status}
+              expectedEveryHours={NWS_MTN_BTV_ENHANCED_DEF.expectedEveryHours}
+              href={result.sourceUrl}
+            />
+          </div>
+        </div>
+        {/* The bulletin's own time line, only when the credit has no time to show. */}
+        {!result.issuedAt && meta.issuedLine ? <p className="text-xs font-bold text-ink">{meta.issuedLine}</p> : null}
+        {narratives.length > 0 ? <NarrativeList narratives={narratives} /> : null}
+      </div>
+      <HourlyTable rows={hourly} meta={meta} />
       {meta.showSnowBlocks && snowIce.length > 0 ? (
         <div className="overflow-x-auto">
           <p className="text-xs font-bold uppercase text-ink-2">6-hour snow and ice totals</p>
@@ -126,15 +144,6 @@ export function MountainForecastTables({
           </table>
         </div>
       ) : null}
-      <SourceReceipt
-        org={data.office === 'BTV' ? NWS_MTN_BTV_ENHANCED_DEF.org : NWS_MTN_ALY_ENHANCED_DEF.org}
-        product={`Mountain Point Forecast (${data.enhanced ? 'enhanced' : 'standard'})`}
-        at={result.issuedAt}
-        verb="updated"
-        status={result.status}
-        expectedEveryHours={NWS_MTN_BTV_ENHANCED_DEF.expectedEveryHours}
-        href={result.sourceUrl}
-      />
     </div>
   );
 }
@@ -196,24 +205,15 @@ export function MountainForecastSection({
   );
 }
 
-function NarrativeList({
-  narratives,
-  placeName,
-}: {
-  narratives: { name: string; text: string }[];
-  placeName: string;
-}) {
+function NarrativeList({ narratives }: { narratives: { name: string; text: string }[] }) {
   return (
-    <div>
-      <p className="text-xs font-bold uppercase text-ink-2">Forecaster&rsquo;s words · {placeName}</p>
-      <ul className="mt-1 space-y-2">
-        {narratives.map((block) => (
-          <li key={block.name}>
-            <p className="font-bold">{block.name}</p>
-            <p className="text-ink">{block.text}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="mt-1 space-y-2">
+      {narratives.map((block) => (
+        <li key={block.name}>
+          <p className="font-bold">{block.name}</p>
+          <p className="text-ink">{block.text}</p>
+        </li>
+      ))}
+    </ul>
   );
 }

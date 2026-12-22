@@ -43,7 +43,7 @@ test('footer sections sit below map preview', () => {
   const peaksIdx = page.indexOf('<PlaceNearbyPeaksSection');
   const landIdx = page.indexOf('<PlaceLandAccessSection');
   const sourcesIdx = page.indexOf('<PlacePageSourcesFooter');
-  assert.ok(mapIdx >= 0 && peaksIdx > mapIdx && landIdx > peaksIdx && sourcesIdx > landIdx);
+  assert.ok(mapIdx >= 0 && landIdx > mapIdx && peaksIdx > landIdx && sourcesIdx > peaksIdx);
 });
 
 test('sun and moon rows live on forecast matrix not header strip', () => {
@@ -67,15 +67,17 @@ test('map preview shows coordinates in caption', () => {
 test('live stations unified list with one See more toggle', () => {
   assert.match(live, /See more stations/);
   assert.match(live, /buildUnifiedPlaceStations|readPlaceLiveSection/);
-  assert.match(live, />\s*Stations\s*</);
+  assert.match(live, /hasStationHere \? 'Stations' : 'Nearby stations'/);
+  assert.doesNotMatch(live, /No station on this summit/);
   assert.doesNotMatch(live, /Snow depth stations/);
   assert.doesNotMatch(live, /PlaceSnowGroundStationList/);
   assert.match(snowGroundList, /See more snow stations/);
 });
 
-test('nearby peaks rows show distance without section header', () => {
+test('nearby peaks are a collapsed dropdown with distances', () => {
   const peaks = readFileSync(new URL('./PlaceNearbyPeaksSection.tsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(peaks, /Nearby peaks/);
+  assert.match(peaks, /FlatCollapsible/);
+  assert.match(peaks, /title="Nearby peaks"/);
   assert.match(peaks, /mountain/);
   assert.match(peaks, /distanceM/);
 });
@@ -114,13 +116,13 @@ test('webcams and radar strip sit above #live stations panel', () => {
   const liveIdIdx = live.indexOf('id="live"');
   const stationsIdx = live.indexOf('See more stations');
   assert.ok(webcamsIdx >= 0 && radarIdx > webcamsIdx && liveIdIdx > radarIdx && stationsIdx > liveIdIdx);
-  assert.match(webcams, /overflow-x-auto/);
-  assert.match(webcams, /flex-nowrap/);
+  assert.match(webcams, /<ThumbGrid>/);
+  assert.doesNotMatch(webcams, /overflow-x-auto|flex-nowrap/);
   assert.match(radarStrip, /id="radar"/);
   assert.match(radarStrip, /aria-label="All radars"/);
   assert.match(radarStrip, /\/weather\/radar/);
-  assert.match(radarStrip, /overflow-x-auto/);
-  assert.match(radarStrip, /flex-nowrap/);
+  assert.match(radarStrip, /<ThumbGrid>/);
+  assert.doesNotMatch(radarStrip, /overflow-x-auto|flex-nowrap/);
   assert.match(radarStrip, /<dialog/);
 });
 

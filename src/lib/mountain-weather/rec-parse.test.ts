@@ -34,6 +34,43 @@ test('REC parser finds BTV Northern Adirondacks section', () => {
   assert.ok(section.periods.some((p) => p.name.includes('TONIGHT')));
 });
 
+test('REC areas stay separate when the bulletin leaves out the && between them', () => {
+  // From the Burlington bulletin of Dec 22 2026, shortened.
+  const text = `
+&&
+
+.The Higher Summits Forecast for the Northern Adirondacks of New York...
+
+...HIGH WIND WARNING IN EFFECT FROM 7 PM WEDNESDAY TO 4 PM EST
+THURSDAY...
+
+.TONIGHT...Mostly cloudy. Lows around 20.
+.THURSDAY...Summits obscured in clouds. Gusts up to 80 mph.
+
+.The Higher Summits Forecast for the Green Mountains of Vermont...
+
+...FLOOD WATCH IN EFFECT FROM THURSDAY MORNING THROUGH LATE
+FRIDAY NIGHT...
+
+.TONIGHT...Partly cloudy. Lows around 18.
+.THURSDAY...Summits obscured in clouds. Gusts up to 75 mph.
+
+$$
+`;
+  const bulletin = parseRecBulletin(text, null, null);
+  const adirondacks = pickRecSection(bulletin, 'Northern Adirondacks of New York');
+  assert.deepEqual(adirondacks?.periods, [
+    { name: 'TONIGHT', text: 'Mostly cloudy. Lows around 20.' },
+    { name: 'THURSDAY', text: 'Summits obscured in clouds. Gusts up to 80 mph.' },
+  ]);
+  const greens = pickRecSection(bulletin, 'Green Mountains of Vermont');
+  assert.match(greens?.theTitle ?? '', /Green Mountains of Vermont/);
+  assert.deepEqual(greens?.periods.map((p) => p.text), [
+    'Partly cloudy. Lows around 18.',
+    'Summits obscured in clouds. Gusts up to 75 mph.',
+  ]);
+});
+
 test('REC parser finds BTV Northern Green and Southern Green bands in split bulletin', () => {
   const text = readFileSync(path.join(FIX, 'rec-btv-sample.txt'), 'utf8');
   const bulletin = parseRecBulletin(text, '2026-11-13T18:23:00+00:00', 'test');

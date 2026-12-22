@@ -1,4 +1,4 @@
-import { freshnessOf } from '@/components/mountain-weather/kit';
+import { SourceHeaderCredit } from '@/components/mountain-weather/kit';
 import { afdKeyMessagesBody, afdKeyMessagesDisplayLines } from '@/lib/mountain-weather/afd-key-messages';
 import type { OfficeBulletinBundle } from '@/lib/mountain-weather/read-office-bulletins';
 import { afdSourceDef, mountainWfoOrgLabel } from '@/lib/mountain-weather/nws-office';
@@ -23,23 +23,11 @@ export function ForecastKeyMessagesStrip({
   const lines = afdKeyMessagesDisplayLines(raw);
   if (lines.length === 0) return null;
 
-  const { ago } = freshnessOf(afd.issuedAt);
-  const issued = ago ? `issued ${ago}` : afd.issuedAt ? 'issued recently' : null;
-
   return (
     <div className="px-2.5 py-2 sm:px-3 sm:py-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
         <p className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Key messages</p>
-        <p className="text-caption leading-tight text-ink-3">
-          <span>{org}</span>
-          {issued ? <span> · {issued}</span> : null}
-          <span>
-            {' · '}
-            <a href={href} className="font-bold underline text-ink-2" target="_blank" rel="noopener noreferrer">
-              Original ›
-            </a>
-          </span>
-        </p>
+        <SourceHeaderCredit org={org} at={afd.issuedAt} href={href} />
       </div>
       <ul className="mt-1 list-none space-y-0.5 text-caption leading-tight text-ink">
         {lines.map((line, i) => (
