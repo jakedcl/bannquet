@@ -67,7 +67,8 @@ export function readRecBulletinHistory(
   let reader = historyReaders.get(office);
   if (!reader) {
     reader = cachedSourceRead({
-      cacheKey: [def.id, office, 'history'],
+      // Holds parsed text and outlives a deploy: bump the version when parseRecBulletin changes.
+      cacheKey: [def.id, office, 'history-v2'],
       def,
       read: async () => {
         try {
