@@ -11,7 +11,7 @@ This page explains what the tab shows, how it picks stations, where the code liv
 3. **Snow depth nearby.** Up to 3 snow-table stations within 10 mi (NOHRSC, CoCoRaHS, NRCS SCAN, Mansfield HYD). They have station pages and appear on the Snow tab too; they never take the elevation or nearest weather pick.
 4. **Observer reports near here.** Up to 3 NWS cooperative observers within 10 mi: snow depth, new snow, precipitation and when they reported. Observers report once a day, so they are never one of the picks.
 5. **All other stations within 10 mi**, collapsed. Links only (no readings are fetched for these). Snow-table stations are omitted here so the list is not flooded.
-6. **Place webcams** — explicit links in `webcams.json` plus optional distance matches from `place-webcams.ts` (see `docs/internal/webcams.md`).
+6. **Place webcams** — explicit `placeIds` on cameras from `catalog_webcams` plus optional distance matches from `place-webcams.ts` (see `docs/internal/webcams.md`). Availability checks still read `webcams.json`.
 7. **Road weather** is not a separate block. State road weather stations are ordinary stations of type **Road** and can be a pick like any other (labeled "Road", with a note that they sit beside a highway). Their cards add the pavement temperature and the road surface. See `docs/internal/road-stations.md`.
 
 **Mansfield:** MMNV1 is the summit pick; when the NWS observation has no temperature, the MMNV1 card fills it from the latest RR2 (second route). The snow stake is station `MANSFIELD-HYD` (same approximate pin as MMNV1; exact stake coordinates unverified). SCAN #2041 replaces NOHRSC `MMSV1` on the Snow tab.
@@ -20,7 +20,7 @@ Air quality (AirNow) moved to the **More** tab: EPA monitors in towns, often far
 
 ## How stations are picked
 
-All matching is in `src/lib/mountain-weather/place-stations.ts`. It runs on each page load from saved files only (the station list, `config/mountain-weather/station-locations*.json` and `config/mountain-weather/places.json`). It fetches nothing and calculates no score: each pick is a plain sort on one measure. The numbers are in `RULES` at the top of that file.
+All matching is in `src/lib/mountain-weather/place-stations.ts`. It runs on each page load from the Postgres catalog: the station list (`catalog_station_feeds`, blob fallback), station pins (`catalog_station_locations`, blob fallback), and the place coordinates already loaded for the page from the `mountain_weather_places` blob (`src/lib/mountain-weather/places.ts`). It fetches nothing and calculates no score: each pick is a plain sort on one measure. The numbers are in `RULES` at the top of that file.
 
 For every station with a location (cameras left out), it works out the distance to the place and the elevation gap (place minus station). Then:
 
@@ -64,7 +64,7 @@ npx tsx scripts/mountain-weather/report-place-stations.ts > docs/internal/live-t
 
 ## Station distance on cards
 
-Straight-line distance is from the place coordinates in `places.json` to the station pin in `station-locations*.json` (great-circle, shown as km and mi). Cards say **distant — not a local reading** when that distance is over **15 km** (~9.3 mi). They say **large elevation gap** when the station is not at the place and the vertical gap is over **1,500 ft**. These flags do not remove stations from the list. Elevation picks within **50 ft** of each other break ties by distance (`place-stations.ts`).
+Straight-line distance is from the place coordinates in the `mountain_weather_places` blob to the station pin in `catalog_station_locations` (great-circle, shown as km and mi). Cards say **distant — not a local reading** when that distance is over **15 km** (~9.3 mi). They say **large elevation gap** when the station is not at the place and the vertical gap is over **1,500 ft**. These flags do not remove stations from the list. Elevation picks within **50 ft** of each other break ties by distance (`place-stations.ts`).
 
 ## Files
 
@@ -73,7 +73,7 @@ Straight-line distance is from the place coordinates in `places.json` to the sta
 - `src/lib/mountain-weather/read-place-live.ts`: reads the picked station reports and webcam embeds.
 - `src/lib/mountain-weather/place-webcams.ts`: webcam distance rules (`place-webcams.test.ts`, `npm run report:place-webcams`).
 - `src/components/mountain-weather/LiveStationsSection.tsx`: the cards.
-- `src/lib/mountain-weather/station-locations.ts`, `config/mountain-weather/station-locations.json` (generated) and `station-locations-hand.json` (owner-placed pins): where each station is.
+- `src/lib/mountain-weather/station-locations.ts`: where each station is at runtime (`catalog_station_locations`, with the `station_locations` blob as fallback). Git `config/mountain-weather/station-locations.json` (generated) and `station-locations-hand.json` (owner-placed pins) are the authoring files; deploy sync copies them into `catalog_station_locations`.
 - `config/mountain-weather/station-bindings.json`: the old NWS-only bindings. No longer used to pick stations for the tab, but still used for three things: which NWS stations exist at all (the station list is built from it), which places show the Whiteface timelapse, and the Snow tab's snow bindings script. Do not delete it.
 
 ## Snow-depth station directory
@@ -96,6 +96,6 @@ Decided with the owner on 2026-12-01:
 
 - A station is never said to measure a place unless it is on it (within 1 mi and 500 ft). Everything else says how far away and how much higher or lower it is.
 - No calculated "best station" score: two plain picks, closest in elevation and nearest. The 1,500 ft threshold and the 10 and 15 mi distances are simple cut-offs, written down here.
-- Worked out on every load (not a saved file), because it is cheap and uses only saved files.
+- Worked out on every load (not a saved match file), because it is cheap and uses only the catalog already stored for stations, pins, and the place.
 - Observers report once a day, so they do not take a pick; they get their own line.
 - The tab is named Live. Air quality is not a weather reading near the mountain, so it went to More.
