@@ -125,6 +125,9 @@ test('avalancheBottomLineTeaser splits paragraphs and sentences', () => {
   );
   assert.match(discussion ?? '', /More detail/);
   assert.match(discussion ?? '', /Hazard notes/);
+  const welcome = avalancheBottomLineTeaser('Welcome to DECAF. Snowfields remain limited.');
+  assert.equal(welcome.teaser, 'Snowfields remain limited.');
+  assert.match(welcome.remainder ?? '', /Welcome to DECAF/);
 });
 
 test('placeHasAvalancheForecastTab requires MWAC or NYSAC binding', () => {

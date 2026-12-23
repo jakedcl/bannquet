@@ -18,6 +18,12 @@ export function avalancheHasProse(bundle: AvalancheProductBundle): boolean {
   return Boolean(bundle.bottomLine?.trim() || bundle.hazardDiscussion?.trim());
 }
 
+const TEASER_MAX_CHARS = 180;
+
+function isWelcomeTeaserSentence(sentence: string): boolean {
+  return /^welcome\b/i.test(sentence.trim());
+}
+
 /** First paragraph or sentence for the snow card; remainder belongs under Forecast discussion. */
 export function avalancheBottomLineTeaser(text: string | null | undefined): {
   teaser: string | null;
@@ -27,22 +33,35 @@ export function avalancheBottomLineTeaser(text: string | null | undefined): {
   const normalized = text.trim();
   const paragraphs = normalized.split(/\n\s*\n+/);
   if (paragraphs.length > 1) {
-    const teaser = paragraphs[0]!.trim();
+    const firstPara = paragraphs[0]!.trim();
+    if (isWelcomeTeaserSentence(firstPara) || firstPara.length > TEASER_MAX_CHARS) {
+      return { teaser: null, remainder: normalized };
+    }
     const remainder = paragraphs.slice(1).join('\n\n').trim();
-    return { teaser, remainder: remainder || null };
+    return { teaser: firstPara, remainder: remainder || null };
   }
   const sentences = normalized.match(/[^.!?]+[.!?]+(?:\s+|$)/g);
   if (sentences && sentences.length > 1) {
-    const teaser = sentences[0]!.trim();
-    const remainder = sentences.slice(1).join(' ').trim();
-    return { teaser, remainder: remainder || null };
-  }
-  if (normalized.length > 280) {
-    const sentence = normalized.match(/^[\s\S]*?[.!?](?:\s+|$)/)?.[0]?.trim();
-    if (sentence && sentence.length < normalized.length) {
-      const rest = normalized.slice(sentence.length).trim();
-      return { teaser: sentence, remainder: rest || null };
+    const discussion: string[] = [];
+    let teaser: string | null = null;
+    for (const raw of sentences) {
+      const sentence = raw.trim();
+      if (
+        !teaser &&
+        !isWelcomeTeaserSentence(sentence) &&
+        sentence.length <= TEASER_MAX_CHARS
+      ) {
+        teaser = sentence;
+      } else {
+        discussion.push(sentence);
+      }
     }
+    if (teaser || discussion.length > 0) {
+      return { teaser, remainder: discussion.join(' ').trim() || null };
+    }
+  }
+  if (normalized.length > TEASER_MAX_CHARS || isWelcomeTeaserSentence(normalized)) {
+    return { teaser: null, remainder: normalized };
   }
   return { teaser: normalized, remainder: null };
 }
