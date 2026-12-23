@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-22 (Place page small fixes).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-23 (Conditions alerts freshness).
+
+## Done (2026-12-23, Conditions alerts freshness)
+- **`/?tab=alerts`:** The list and map read alert summaries from the fast merged NWS cache (same as the hub strip). Zone geometry for the map is cached separately with a fingerprint so a slow or timed-out map refresh cannot freeze the list on an old bundle. Parallel zone enrichment; expired alerts are dropped when served even if a cache entry is old.
 
 ## Done (Place forecast layout)
 - Mountain place pages use more desktop width for the forecast and webcams. On phones the same scrollable timeline starts with temperature, wind, and precipitation, with cloud, ceiling, sun, and moon available under More forecast details.
