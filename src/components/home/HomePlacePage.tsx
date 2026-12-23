@@ -47,7 +47,7 @@ export async function HomePlacePage({
     <PageWrapper leaf={place.name}>
       <HubPage
         title={place.name}
-        width="3xl"
+        width="6xl"
         titleBlock={
           <HomePlaceSelector
             variant="hero"
