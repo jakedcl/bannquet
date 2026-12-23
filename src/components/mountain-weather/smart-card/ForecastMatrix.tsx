@@ -358,23 +358,25 @@ export function ForecastMatrix({
             {hasDetails ? (
               <tr className={toggleStripe ? 'fx-matrix-row-stripe' : ''}>
                 <td colSpan={columns.length + 1} className="fx-matrix-toggle-cell">
-                  <button
-                    type="button"
-                    className="fx-matrix-toggle-btn"
-                    aria-expanded={showDetails}
-                    aria-controls={tableId}
-                    onClick={() => setShowDetails((open) => !open)}
-                  >
-                    {showDetails ? (
-                      <>
-                        Less <span aria-hidden="true">▴</span>
-                      </>
-                    ) : (
-                      <>
-                        More <span aria-hidden="true">▾</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="fx-matrix-toggle-inner">
+                    <button
+                      type="button"
+                      className="fx-matrix-toggle-btn"
+                      aria-expanded={showDetails}
+                      aria-controls={tableId}
+                      onClick={() => setShowDetails((open) => !open)}
+                    >
+                      {showDetails ? (
+                        <>
+                          Less <span aria-hidden="true">▴</span>
+                        </>
+                      ) : (
+                        <>
+                          More <span aria-hidden="true">▾</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </td>
               </tr>
             ) : null}
