@@ -187,7 +187,7 @@ export function ForecastMatrix({
       visible: matrixRowHasRain,
     },
     {
-      label: 'Precip %',
+      label: 'Precip',
       render: (cell) => <span className="tabular-nums">{fmtPct(cell.precipPct)}</span>,
       visible: matrixRowHasPrecipPct,
     },
