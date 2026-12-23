@@ -66,18 +66,67 @@ export function avalancheBottomLineTeaser(text: string | null | undefined): {
   return { teaser: normalized, remainder: null };
 }
 
-/** Collapsed forecast discussion body (extra bottom-line paragraphs + hazard discussion). */
+function avalancheProseSentences(text: string): string[] {
+  const normalized = text.trim();
+  if (!normalized) return [];
+  const paragraphs = normalized.split(/\n\s*\n+/);
+  const out: string[] = [];
+  for (const para of paragraphs) {
+    const sents = para.match(/[^.!?]+[.!?]+(?:\s+|$)/g);
+    if (sents) out.push(...sents.map((s) => s.trim()));
+    else out.push(para.trim());
+  }
+  return out;
+}
+
+function removeTeaserOnce(text: string, teaser: string): string {
+  const idx = text.indexOf(teaser);
+  if (idx < 0) return text.trim();
+  const before = text.slice(0, idx).trim();
+  const after = text.slice(idx + teaser.length).trim();
+  return [before, after].filter(Boolean).join('\n\n').trim();
+}
+
+/** Snow card teaser vs collapsed forecast discussion (bottom line, then hazard discussion). */
+export function avalancheSnowProseSplit(bundle: AvalancheProductBundle): {
+  teaser: string | null;
+  discussion: string | null;
+} {
+  const bl = bundle.bottomLine?.trim() ?? '';
+  const hd = bundle.hazardDiscussion?.trim() ?? '';
+  const ordered = [...avalancheProseSentences(bl), ...avalancheProseSentences(hd)];
+
+  let teaser: string | null = null;
+  for (const sentence of ordered) {
+    if (!isWelcomeTeaserSentence(sentence) && sentence.length <= TEASER_MAX_CHARS) {
+      teaser = sentence;
+      break;
+    }
+  }
+
+  const parts: string[] = [];
+  if (bl) {
+    const trimmed = teaser ? removeTeaserOnce(bl, teaser) : bl;
+    if (trimmed) parts.push(trimmed);
+  }
+  if (hd) {
+    const trimmed = teaser ? removeTeaserOnce(hd, teaser) : hd;
+    if (trimmed) parts.push(trimmed);
+  }
+  const discussion = parts.length > 0 ? parts.join('\n\n') : null;
+  return { teaser, discussion };
+}
+
+/** Collapsed forecast discussion body (welcome copy and prose not shown in the teaser). */
 export function avalancheForecastDiscussionText(bundle: AvalancheProductBundle): string | null {
-  const { remainder } = avalancheBottomLineTeaser(bundle.bottomLine);
-  const chunks = [remainder, bundle.hazardDiscussion?.trim()].filter((s): s is string => Boolean(s));
-  return chunks.length > 0 ? chunks.join('\n\n') : null;
+  return avalancheSnowProseSplit(bundle).discussion;
 }
 
 export function avalancheSnowTeaserLine(data: PlaceAvalancheData | null): string | null {
   if (!data) return null;
   for (const center of data.centers) {
     if (center.status === 'error' || !center.data) continue;
-    const { teaser } = avalancheBottomLineTeaser(center.data.bottomLine);
+    const { teaser } = avalancheSnowProseSplit(center.data);
     if (teaser) return teaser;
   }
   return null;

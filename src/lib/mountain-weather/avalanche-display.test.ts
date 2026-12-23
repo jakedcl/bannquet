@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   avalancheBottomLineTeaser,
   avalancheForecastDiscussionText,
+  avalancheSnowProseSplit,
   avalancheProductIsExpired,
   avalancheProductSourceStatus,
   avalancheSnowHeaderBadge,
@@ -128,6 +129,17 @@ test('avalancheBottomLineTeaser splits paragraphs and sentences', () => {
   const welcome = avalancheBottomLineTeaser('Welcome to DECAF. Snowfields remain limited.');
   assert.equal(welcome.teaser, 'Snowfields remain limited.');
   assert.match(welcome.remainder ?? '', /Welcome to DECAF/);
+  const decaf = avalancheSnowProseSplit(
+    bundle({
+      bottomLine: 'Welcome to DECAF for the winter season.',
+      hazardDiscussion:
+        'There is snow in the high country, and more in the forecast. But there isn\'t enough on the ground yet to warrant an avalanche forecast.',
+    }),
+  );
+  assert.match(decaf.teaser ?? '', /snow in the high country/);
+  assert.doesNotMatch(decaf.discussion ?? '', /snow in the high country/);
+  assert.match(decaf.discussion ?? '', /Welcome to DECAF/);
+  assert.match(decaf.discussion ?? '', /isn.t enough on the ground/);
 });
 
 test('placeHasAvalancheForecastTab requires MWAC or NYSAC binding', () => {

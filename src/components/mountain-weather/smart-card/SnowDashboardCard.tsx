@@ -198,9 +198,15 @@ export function SnowDashboardCard({
 
   return (
     <section id="snow" className="panel scroll-mt-20">
-      <div className="flex flex-nowrap items-center gap-x-2 overflow-x-auto border-b border-hairline px-2.5 py-2 text-sm sm:gap-x-3 sm:px-3 sm:py-2.5">
-        <h2 className="shrink-0 font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Snow &amp; avalanche</h2>
-        {avy ? <SnowAvalancheHeaderLine avy={avy} /> : null}
+      <div className="flex flex-nowrap items-center gap-x-2 overflow-x-auto border-b border-hairline px-2.5 py-2 text-sm [-webkit-overflow-scrolling:touch] sm:gap-x-3 sm:px-3 sm:py-2.5">
+        <h2 className="shrink-0 whitespace-nowrap font-heading text-tag font-bold uppercase tracking-wide text-ink-2">
+          Snow &amp; avalanche
+        </h2>
+        {avy ? (
+          <span className="shrink-0 whitespace-nowrap">
+            <SnowAvalancheHeaderLine avy={avy} />
+          </span>
+        ) : null}
         {depthField ? (
           <span className="shrink-0 whitespace-nowrap">
             <span className="font-bold">{depthField.value}</span> on the ground
@@ -217,7 +223,7 @@ export function SnowDashboardCard({
             Recent <span className="font-bold">{recentField.value}</span>
           </span>
         ) : null}
-        {headerAge ? <span className="shrink-0 text-caption text-ink-2">{headerAge}</span> : null}
+        {headerAge ? <span className="shrink-0 whitespace-nowrap text-caption text-ink-2">{headerAge}</span> : null}
       </div>
       <div className="divide-y divide-hairline">
         {avyTeaser ? (
