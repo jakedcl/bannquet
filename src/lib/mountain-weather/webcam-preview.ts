@@ -30,6 +30,23 @@ export function webcamCardStillUrl(webcam: WebcamDef, foundUrl: string | null = 
   return videoId ? youtubeStillUrl(videoId) : foundUrl;
 }
 
+type WebcamCardRow = {
+  webcam: WebcamDef;
+  media: { status: string; data: object | null } | null;
+  availability: { previewUrl?: string | null } | null;
+};
+
+/** Cameras with something to show (still, video or live player) get a card; the rest are listed as links. */
+export function splitWebcamsByPicture<T extends WebcamCardRow>(rows: T[]): { cards: T[]; links: T[] } {
+  const hasPicture = ({ webcam, media, availability }: T) => {
+    const data = media && media.status !== 'error' ? media.data : null;
+    if (data && ('mp4Url' in data || 'imageUrl' in data)) return true;
+    if (webcam.presentation === 'embed-iframe' && webcam.embedUrl && !webcam.onDemand) return true;
+    return webcamCardStillUrl(webcam, availability?.previewUrl) != null;
+  };
+  return { cards: rows.filter(hasPicture), links: rows.filter((row) => !hasPicture(row)) };
+}
+
 const UA = 'Bannquet-Weather-App (admin@bannquet.com)';
 
 async function imageHeadLooksReal(url: string, maxBytes = MIN_REAL_JPEG_BYTES): Promise<boolean> {

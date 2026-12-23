@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { syncWebcamPreviewImageUrl, webcamCardStillUrl, youtubeThumbnailCandidates } from '@/lib/mountain-weather/webcam-preview';
+import { splitWebcamsByPicture, syncWebcamPreviewImageUrl, webcamCardStillUrl, youtubeThumbnailCandidates } from '@/lib/mountain-weather/webcam-preview';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
 
 test('youtubeThumbnailCandidates prefers maxres before hqdefault', () => {
@@ -27,4 +27,21 @@ test('webcamCardStillUrl shows the YouTube still for a click-to-play camera', ()
   const other = { ...cam, embedUrl: 'https://player.example.com/1' };
   assert.equal(webcamCardStillUrl(other), null);
   assert.equal(webcamCardStillUrl(other, 'https://example.com/found.jpg'), 'https://example.com/found.jpg');
+});
+
+test('splitWebcamsByPicture lists cameras with nothing to show as links', () => {
+  const row = (id: string, webcam: Partial<WebcamDef>, media: { status: string; data: object | null } | null = null) => ({
+    webcam: { id, presentation: 'link', embedUrl: null, stillUrl: null, ...webcam } as WebcamDef,
+    media,
+    availability: null,
+  });
+  const { cards, links } = splitWebcamsByPicture([
+    row('mesonet', { presentation: 'embed-image' }, { status: 'ok', data: { imageUrl: 'https://example.com/a.jpg' } }),
+    row('link-only', {}),
+    row('player', { presentation: 'embed-iframe', embedUrl: 'https://player.example.com/1' }),
+    row('failed', { presentation: 'embed-image' }, { status: 'error', data: null }),
+    row('link-with-still', { stillUrl: 'https://example.com/b.jpg' }),
+  ]);
+  assert.deepEqual(cards.map((r) => r.webcam.id), ['mesonet', 'player', 'link-with-still']);
+  assert.deepEqual(links.map((r) => r.webcam.id), ['link-only', 'failed']);
 });

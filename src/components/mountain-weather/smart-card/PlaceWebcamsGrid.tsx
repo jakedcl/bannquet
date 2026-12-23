@@ -1,11 +1,10 @@
-import { CameraIcon } from '@/components/hub/Icons';
 import { RECEIPT_DOT, RECEIPT_WORD, freshnessOf, receiptState } from '@/components/mountain-weather/kit';
 import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
 import { WebcamRefreshingStill } from '@/components/weather/WebcamRefreshingStill';
 import type { PlaceWebcamLive } from '@/lib/mountain-weather/read-place-live';
 import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
 import { webcamUsesStillInsteadOfIframe } from '@/lib/mountain-weather/webcam-availability';
-import { webcamCardStillUrl } from '@/lib/mountain-weather/webcam-preview';
+import { splitWebcamsByPicture, webcamCardStillUrl } from '@/lib/mountain-weather/webcam-preview';
 import { webcamPagePath } from '@/lib/mountain-weather/webcams';
 
 const FILL = 'block h-full w-full';
@@ -53,12 +52,7 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
   return (
     // The card's name is the link people tab to; this makes the picture clickable too.
     <a href={href} tabIndex={-1} aria-hidden="true" className={FILL}>
-      {picture ?? (
-        <span className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-ink-2">
-          <CameraIcon className="h-5 w-5" />
-          <span className="text-caption font-bold">{media?.status === 'error' ? 'No image right now' : 'Open camera'}</span>
-        </span>
-      )}
+      {picture}
     </a>
   );
 }
@@ -95,21 +89,35 @@ function WebcamCard({ row }: { row: PlaceWebcamLive }) {
   );
 }
 
-/** Place webcams as equal-height cards that wrap onto as many rows as they need. */
+/** Place webcams as equal-height cards that wrap; cameras with no picture are a row of text links underneath. */
 export function PlaceWebcamsGrid({ webcams }: { webcams: PlaceWebcamLive[] }) {
   if (webcams.length === 0) return null;
+  const { cards, links } = splitWebcamsByPicture(webcams);
   return (
     <section className="border-b border-hairline pb-2.5">
       <h3 className="px-2.5 py-2 font-heading text-tag font-bold uppercase tracking-wide text-ink-2 sm:px-3">
         Webcams
       </h3>
-      <ThumbGrid>
-        {webcams.map((row) => (
-          <li key={row.webcam.id}>
-            <WebcamCard row={row} />
-          </li>
-        ))}
-      </ThumbGrid>
+      {cards.length > 0 ? (
+        <ThumbGrid>
+          {cards.map((row) => (
+            <li key={row.webcam.id}>
+              <WebcamCard row={row} />
+            </li>
+          ))}
+        </ThumbGrid>
+      ) : null}
+      {links.length > 0 ? (
+        <ul className={`flex flex-wrap gap-x-4 px-2.5 text-meta sm:px-3 ${cards.length > 0 ? 'mt-1.5' : ''}`}>
+          {links.map(({ webcam }) => (
+            <li key={webcam.id}>
+              <a href={webcamPagePath(webcam.id)} className="inline-block py-1.5 font-bold text-ink underline">
+                {webcam.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }
