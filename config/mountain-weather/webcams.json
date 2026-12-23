@@ -999,7 +999,9 @@
       "kind": "measured",
       "state": "NY",
       "about": "PTZ summit camera published by McCauley Mountain. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "pillsbury-mountain"
+      ],
       "stationIds": [],
       "onDemand": false,
       "dynamic": false,
@@ -2076,7 +2078,9 @@
       "kind": "measured",
       "state": "NH",
       "about": "Summit camera published by Mount Sunapee. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "mount-ascutney"
+      ],
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2743,
@@ -2097,7 +2101,9 @@
       "kind": "measured",
       "state": "NH",
       "about": "Spruce Lodge camera published by Mount Sunapee. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "mount-ascutney"
+      ],
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2000,
@@ -2118,7 +2124,9 @@
       "kind": "measured",
       "state": "NH",
       "about": "Express lift camera published by Mount Sunapee. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "mount-ascutney"
+      ],
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1500,
@@ -2139,7 +2147,9 @@
       "kind": "measured",
       "state": "NH",
       "about": "Elmwood Lodge camera published by Ragged Mountain Resort. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "rumney-crag"
+      ],
       "stationIds": [],
       "onDemand": false,
       "stillUrl": "https://ftp.resortcams.com/ragged-mountain-resort/image.jpg",
@@ -2160,7 +2170,9 @@
       "kind": "measured",
       "state": "NH",
       "about": "Meetinghouse Lodge camera published by Ragged Mountain Resort. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "rumney-crag"
+      ],
       "stationIds": [],
       "onDemand": false,
       "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=b47fa511081fea3b5fd4d43a34075633",
@@ -2277,7 +2289,9 @@
       "kind": "measured",
       "state": "ME",
       "about": "Golf Club camera published by Sunday River. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "baldface-mountain"
+      ],
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 500,
@@ -2296,7 +2310,9 @@
       "kind": "measured",
       "state": "ME",
       "about": "Jordan 8 camera published by Sunday River. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "baldface-mountain"
+      ],
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2800,
@@ -2332,7 +2348,9 @@
       "kind": "measured",
       "state": "ME",
       "about": "Barker 6 camera published by Sunday River. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "baldface-mountain"
+      ],
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 800,
@@ -2351,7 +2369,9 @@
       "kind": "measured",
       "state": "ME",
       "about": "Main base area camera published by Pleasant Mountain. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "baldface-mountain"
+      ],
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 380,
@@ -3290,7 +3310,9 @@
       "kind": "measured",
       "state": "NY",
       "about": "McCauley Mountain base camera published by Old Forge webcam network. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "pillsbury-mountain"
+      ],
       "stationIds": [],
       "onDemand": false,
       "stillUrl": "https://www.oldforge.net/mccauley/webcam.jpg",
@@ -3310,7 +3332,9 @@
       "kind": "measured",
       "state": "NY",
       "about": "McCauley Mountain summit camera published by Old Forge webcam network. Camera availability and image time depend on the operator.",
-      "placeIds": [],
+      "placeIds": [
+        "pillsbury-mountain"
+      ],
       "stationIds": [],
       "onDemand": false,
       "stillUrl": "https://www.oldforge.net/mcwebcamtop.jpg",
@@ -3370,7 +3394,9 @@
       "state": "ME",
       "about": "Katahdin region camera published by New England Outdoor Center. Camera availability and image time depend on the operator.",
       "placeIds": [
-        "millinocket"
+        "millinocket",
+        "katahdin",
+        "katahdin-woods-and-waters"
       ],
       "stationIds": [],
       "onDemand": false,
@@ -3390,7 +3416,9 @@
       "state": "ME",
       "about": "Dark sky and aurora camera published by New England Outdoor Center. The operator’s still image was unavailable; this is its published video player. Availability depends on the operator.",
       "placeIds": [
-        "millinocket"
+        "millinocket",
+        "katahdin",
+        "katahdin-woods-and-waters"
       ],
       "stationIds": [],
       "onDemand": true,
@@ -4014,7 +4042,11 @@
       "kind": "measured",
       "state": "NH",
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. The camera looks toward Mount Washington from Kennett Middle School in Conway; the pin marks the camera site, not the summit.",
-      "placeIds": [],
+      "placeIds": [
+        "mount-washington",
+        "crawford-notch",
+        "kancamagus-pass"
+      ],
       "stationIds": [],
       "dynamic": false,
       "catalogOnly": true,
