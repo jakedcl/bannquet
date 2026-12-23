@@ -5,6 +5,7 @@ import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
 import { SourceHeaderCredit } from '@/components/mountain-weather/kit';
 import { tidyLabel } from '@/lib/mountain-weather/format-display';
 import { buildMtnDisplay, fmtMtnAmount, fmtMtnLightning } from '@/lib/mountain-weather/mtn-display';
+import { hasPositiveAccumulation } from '@/lib/mountain-weather/mtn-matrix-overlay';
 import type { MtnPointBundle } from '@/lib/mountain-weather/mtn-point-types';
 import { windDirFromDegrees } from '@/lib/mountain-weather/parse/mtn-sky';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
@@ -80,6 +81,45 @@ function HourlyTable({ rows, meta }: { rows: MtnDisplay['hourly']; meta: MtnDisp
   );
 }
 
+/** Peak-specific forecaster narratives without the duplicate hourly or snow/ice tables. */
+export function MountainForecastNarratives({
+  result,
+  placeName,
+}: {
+  result: SourceResult<MtnPointBundle>;
+  placeName: string;
+}) {
+  if (result.status === 'error' || !result.data) return null;
+  const data = result.data;
+  const narratives = data.standard?.narratives ?? [];
+  if (narratives.length === 0) return null;
+  const { meta } = buildMtnDisplay(data);
+  const elev = meta.nwsElevationFt !== null ? `${meta.nwsElevationFt.toLocaleString('en-US')} ft` : null;
+
+  return (
+    <div className="px-2.5 py-2 text-sm sm:px-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+        <p className="text-xs font-bold uppercase text-ink-2">
+          Forecaster&rsquo;s forecast · {placeName}
+          {elev ? ` · ${elev}` : ''}
+        </p>
+        <div className="ml-auto">
+          <SourceHeaderCredit
+            org={data.office === 'BTV' ? NWS_MTN_BTV_ENHANCED_DEF.org : NWS_MTN_ALY_ENHANCED_DEF.org}
+            at={result.issuedAt}
+            verb="updated"
+            status={result.status}
+            expectedEveryHours={NWS_MTN_BTV_ENHANCED_DEF.expectedEveryHours}
+            href={result.sourceUrl}
+          />
+        </div>
+      </div>
+      {!result.issuedAt && meta.issuedLine ? <p className="text-xs font-bold text-ink">{meta.issuedLine}</p> : null}
+      <NarrativeList narratives={narratives} />
+    </div>
+  );
+}
+
 export function MountainForecastTables({
   result,
   placeName,
@@ -97,6 +137,7 @@ export function MountainForecastTables({
   const display = buildMtnDisplay(data);
   const { meta, hourly, snowIce } = display;
   const narratives = data.standard?.narratives ?? [];
+  const showSnowIce = meta.showSnowBlocks && snowIce.length > 0 && hasPositiveAccumulation(snowIce);
 
   return (
     <div className="space-y-4 text-sm">
@@ -121,7 +162,7 @@ export function MountainForecastTables({
         {narratives.length > 0 ? <NarrativeList narratives={narratives} /> : null}
       </div>
       <HourlyTable rows={hourly} meta={meta} />
-      {meta.showSnowBlocks && snowIce.length > 0 ? (
+      {showSnowIce ? (
         <div className="overflow-x-auto">
           <p className="text-xs font-bold uppercase text-ink-2">6-hour snow and ice totals</p>
           <table className="mt-1 min-w-full border border-hairline text-xs">
