@@ -97,9 +97,9 @@ export function MountainForecastNarratives({
   const elev = meta.nwsElevationFt !== null ? `${meta.nwsElevationFt.toLocaleString('en-US')} ft` : null;
 
   return (
-    <div className="px-2.5 py-2 text-sm sm:px-3">
+    <div className="px-2.5 py-2 sm:px-3 sm:py-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-        <p className="text-xs font-bold uppercase text-ink-2">
+        <p className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">
           Forecaster&rsquo;s forecast · {placeName}
           {elev ? ` · ${elev}` : ''}
         </p>
@@ -248,11 +248,11 @@ export function MountainForecastSection({
 
 function NarrativeList({ narratives }: { narratives: { name: string; text: string }[] }) {
   return (
-    <ul className="mt-1 space-y-2">
+    <ul className="mt-1 list-none space-y-2 text-caption leading-tight text-ink">
       {narratives.map((block) => (
-        <li key={block.name}>
+        <li key={block.name} className="[overflow-wrap:anywhere]">
           <p className="font-bold">{block.name}</p>
-          <p className="text-ink">{block.text}</p>
+          <p>{block.text}</p>
         </li>
       ))}
     </ul>

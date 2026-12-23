@@ -147,3 +147,45 @@ export function fmtMtnLightning(value: string | null): string {
   if (!value || value === 'NR') return '—';
   return value;
 }
+
+/** NWS mountain point lightning risk codes (NR = no risk; see weather.gov/aly/mountain legend). */
+export function mtnLightningShowsRisk(value: string | null | undefined): boolean {
+  if (!value) return false;
+  const code = value.trim().toUpperCase();
+  return code.length > 0 && code !== 'NR' && code !== '—';
+}
+
+/** Plain wording when {@link mtnLightningShowsRisk} is true. */
+export function fmtMtnLightningRisk(value: string | null): string {
+  if (!value) return '—';
+  const code = value.trim().toUpperCase();
+  const map: Record<string, string> = {
+    LO: 'Low',
+    MD: 'Moderate',
+    HI: 'High',
+  };
+  if (map[code]) return map[code];
+  return value.trim();
+}
+
+/** Summit "in clouds" row for the place forecast matrix. */
+export function fmtMtnInClouds(sky: string | null | undefined): string {
+  if (!sky || !sky.trim()) return '—';
+  const raw = sky.trim();
+  const key = raw.toUpperCase();
+  if (key === 'IO' || /in and out of clouds/i.test(raw)) return 'Partly';
+  if (key === 'OB' || /^obscured$/i.test(raw)) return 'Yes';
+  if (key === 'AB' || /^above(\s+the\s+clouds)?$/i.test(raw)) return 'No';
+  const pct = raw.match(/^(\d+)\s*%\s*sky cover$/i);
+  if (pct) {
+    const n = Number(pct[1]);
+    if (!Number.isFinite(n)) return '—';
+    if (n >= 90) return 'Yes';
+    if (n <= 25) return 'No';
+    return 'Partly';
+  }
+  if (/obscured/i.test(raw)) return 'Yes';
+  if (/above/i.test(raw) && !/in and out/i.test(raw)) return 'No';
+  if (/in and out/i.test(raw)) return 'Partly';
+  return '—';
+}

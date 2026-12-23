@@ -1,10 +1,12 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-22 (Place page small fixes).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-23 (Place forecast matrix polish).
+
+## Done (2026-12-23, Place forecast matrix polish)
+- Place forecast chart: gust footnote removed; **More ▾** / **Less ▴** is the last table row; detail rows use plain **In clouds** (Yes/No/Partly), compass **Bearing**, and **Lightning** only when NWS risk is not NR; forecaster briefing **Key messages** and **Forecaster's forecast** share heading and body typography.
 
 ## Done (Place forecast layout)
-- Mountain place pages use more desktop width for the forecast and webcams. On phones the same scrollable timeline starts with temperature, wind, and precipitation, with cloud, ceiling, sun, and moon available under More forecast details.
-- The timeline explains that wind is the highest sustained speed in each period and labels gusts separately.
+- Mountain place pages use more desktop width for the forecast and webcams. On phones the same scrollable timeline starts with temperature, wind, and precipitation, with cloud, ceiling, sun, and moon under **More ▾** on the chart.
 
 ## Done (Nearby station duplicates)
 - Nearby Stations groups confirmed COOP and NOHRSC aliases into one observer row and uses the observer’s location. Legacy station URLs redirect to the observer page.
