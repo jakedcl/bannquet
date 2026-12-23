@@ -144,8 +144,8 @@
       "presentation": "embed-iframe",
       "viewUrl": "https://mountwashington.org/weather-cams/observation-deck-weather-camera/",
       "embedUrl": "https://www.youtube.com/embed/XLP41GH-amE",
-      "stillUrl": "https://i.ytimg.com/vi/XLP41GH-amE/maxresdefault.jpg",
-      "stillCredit": "YouTube",
+      "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=61d49b9c05650",
+      "stillCredit": "IPCamLive",
       "kind": "measured",
       "state": "NH",
       "elevationFt": 6288,
@@ -163,8 +163,8 @@
       "terms": "reuse-ok",
       "presentation": "embed-iframe",
       "viewUrl": "https://mountwashington.org/weather-cams/tower-weather-camera/",
-      "embedUrl": "https://www.youtube.com/embed/WBif_Ysrjw8",
-      "stillUrl": "https://s44.ipcamlive.com/streams/2ccwr6lfj7ph2ntml/snapshot.jpg",
+      "embedUrl": "https://www.youtube.com/embed/qFuFV3qrVho",
+      "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=628b62b9f11a0",
       "stillCredit": "IPCamLive",
       "kind": "measured",
       "state": "NH",
@@ -193,7 +193,9 @@
       ],
       "stationIds": [
         "SUMT"
-      ]
+      ],
+      "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=67d0385cda262",
+      "stillCredit": "IPCamLive"
     },
     "mwo-north-view": {
       "name": "North View Webcam",
@@ -202,7 +204,7 @@
       "presentation": "embed-iframe",
       "viewUrl": "https://mountwashington.org/weather-cams/north-view/",
       "embedUrl": "https://g1.ipcamlive.com/player/player.php?alias=665f45bb4d20f",
-      "stillUrl": "https://s155.ipcamlive.com/streams/9bpo90rjhmgena7ys/snapshot.jpg",
+      "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=665f45bb4d20f",
       "stillCredit": "IPCamLive",
       "kind": "measured",
       "state": "NH",
@@ -233,7 +235,9 @@
       ],
       "stationIds": [
         "WILD"
-      ]
+      ],
+      "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=61d4a061950d6",
+      "stillCredit": "IPCamLive"
     },
     "mwo-cannon-mountain": {
       "name": "Cannon Mountain Webcam",
@@ -242,7 +246,7 @@
       "terms": "reuse-ok",
       "presentation": "embed-iframe",
       "viewUrl": "https://mountwashington.org/weather-cams/cannon-mountain-weather-cam/",
-      "embedUrl": "https://www.youtube.com/embed/Al8DjPO4gbU",
+      "embedUrl": "https://www.youtube.com/embed/TDbfUwQ0b_w",
       "kind": "measured",
       "state": "NH",
       "elevationFt": null,
@@ -261,7 +265,7 @@
       "terms": "reuse-ok",
       "presentation": "embed-iframe",
       "viewUrl": "https://mountwashington.org/weather-cams/cranmore-mountain-mesiter-cam/",
-      "embedUrl": "https://www.youtube.com/embed/j80QDMVrWXQ",
+      "embedUrl": "https://www.youtube.com/embed/bt-MB6GF7e8",
       "kind": "measured",
       "state": "NH",
       "elevationFt": null,
@@ -280,8 +284,8 @@
       "terms": "reuse-ok",
       "presentation": "embed-iframe",
       "viewUrl": "https://mountwashington.org/weather-cams/view-from-bretton-woods/",
-      "embedUrl": "https://www.youtube.com/embed/kI754xml6aM",
-      "stillUrl": "https://i.ytimg.com/vi/kI754xml6aM/maxresdefault.jpg",
+      "embedUrl": "https://www.youtube.com/embed/lszYWqVLg9w",
+      "stillUrl": "https://i.ytimg.com/vi/lszYWqVLg9w/hqdefault.jpg",
       "stillCredit": "YouTube",
       "kind": "measured",
       "state": "NH",
@@ -301,7 +305,7 @@
       "terms": "reuse-ok",
       "presentation": "embed-iframe",
       "viewUrl": "https://mountwashington.org/weather-cams/waumbek-station-cam/",
-      "embedUrl": "https://www.youtube.com/embed/JerpN2VbLrU",
+      "embedUrl": "https://www.youtube.com/embed/EKyk-hS9Pd4",
       "kind": "measured",
       "state": "NH",
       "elevationFt": 3806,
@@ -320,7 +324,7 @@
       "terms": "reuse-ok",
       "presentation": "embed-iframe",
       "viewUrl": "https://mountwashington.org/weather-cams/cog-waumbek-station-upthetracks/",
-      "embedUrl": "https://www.youtube.com/embed/xPzlvIT8tM8",
+      "embedUrl": "https://www.youtube.com/embed/1jiuJY7McAU",
       "kind": "measured",
       "state": "NH",
       "elevationFt": 3806,
@@ -1005,7 +1009,6 @@
       "stationIds": [],
       "onDemand": false,
       "dynamic": false,
-      "catalogOnly": true,
       "stillUrl": "https://www.thesnowcam.com/webcam.jpg",
       "elevationFt": 2280,
       "lat": 43.6926,
@@ -1044,7 +1047,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 550,
-      "stillUrl": "https://s162.ipcamlive.com/streams/a2ekpxvjo46inlmkr/snapshot.jpg",
+      "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=6187f45a88bc4",
       "stillCredit": "IPCamLive",
       "lat": 42.9806,
       "lon": -74.4189,
@@ -1065,7 +1068,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1800,
-      "stillUrl": "https://s165.ipcamlive.com/streams/a5uj8edvkclp032qo/snapshot.jpg",
+      "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=6b15a87d16eac",
       "stillCredit": "IPCamLive",
       "lat": 43.005,
       "lon": -74.432,
@@ -1086,7 +1089,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 600,
-      "stillUrl": "https://s157.ipcamlive.com/streams/9dfkbpr6wzsypntml/snapshot.jpg",
+      "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=63cb127a0a4f9",
       "stillCredit": "IPCamLive",
       "lat": 42.982,
       "lon": -74.421,
@@ -1109,7 +1112,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1600,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/hunter1.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/hunter1",
       "stillCredit": "Brownrice Internet",
       "lat": 42.2042,
       "lon": -74.2186
@@ -1130,7 +1133,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2800,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/huntermidstation.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/huntermidstation",
       "stillCredit": "Brownrice Internet",
       "lat": 42.1915,
       "lon": -74.2245
@@ -1151,7 +1154,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2200,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/hunternorthside.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/hunternorthside",
       "stillCredit": "Brownrice Internet",
       "lat": 42.198,
       "lon": -74.215
@@ -1172,7 +1175,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 4040,
-      "stillUrl": "https://live7.brownrice.com/cam-images/huntersummit.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/huntersummit",
       "stillCredit": "Brownrice Internet",
       "lat": 42.1777,
       "lon": -74.2303
@@ -1345,7 +1348,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 720,
-      "stillUrl": "https://live4.brownrice.com/cam-images/stowevillage2.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/stowevillage2",
       "stillCredit": "Brownrice Internet",
       "lat": 44.468,
       "lon": -72.686
@@ -1367,7 +1370,9 @@
       "onDemand": true,
       "elevationFt": 4393,
       "lat": 44.5437,
-      "lon": -72.8143
+      "lon": -72.8143,
+      "stillUrl": "https://player.brownrice.com/snapshot/stowesnowstake",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-stowe-spruce-peak-village": {
       "name": "Stowe Mountain Resort — Spruce Peak Village",
@@ -1385,7 +1390,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1550,
-      "stillUrl": "https://streamer8.brownrice.com/cam-images/stowevillage.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/stowevillage",
       "stillCredit": "Brownrice Internet",
       "lat": 44.4653,
       "lon": -72.6874
@@ -1406,7 +1411,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1550,
-      "stillUrl": "https://streamer8.brownrice.com/cam-images/stowemidwaybasestation.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/stowemidwaybasestation",
       "stillCredit": "Brownrice Internet",
       "lat": 44.5274,
       "lon": -72.7815
@@ -1541,7 +1546,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2400,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/mountsnowsnowstake.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/mountsnowsnowstake",
       "stillCredit": "Brownrice Internet",
       "lat": 42.962,
       "lon": -72.908
@@ -1562,7 +1567,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 3636,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/mountsnowsummit.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/mountsnowsummit",
       "stillCredit": "Brownrice Internet",
       "lat": 42.9608,
       "lon": -72.9201
@@ -1583,7 +1588,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1800,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/mountsnowcarinthia.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/mountsnowcarinthia",
       "stillCredit": "Brownrice Internet",
       "lat": 42.955,
       "lon": -72.91
@@ -1604,7 +1609,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1901,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/mountsnowbase.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/mountsnowbase",
       "stillCredit": "Brownrice Internet",
       "lat": 42.9675,
       "lon": -72.8944
@@ -1625,7 +1630,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 3336,
-      "stillUrl": "https://live6.brownrice.com/cam-images/okemosummit.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/okemosummit",
       "stillCredit": "Brownrice Internet",
       "lat": 43.4041,
       "lon": -72.7515
@@ -1646,7 +1651,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 3200,
-      "stillUrl": "https://live9.brownrice.com/cam-images/okemosnowstake.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/okemosnowstake",
       "stillCredit": "Brownrice Internet",
       "lat": 43.402,
       "lon": -72.75
@@ -1667,7 +1672,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2400,
-      "stillUrl": "https://live9.brownrice.com/cam-images/okemosugarhouse.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/okemosugarhouse",
       "stillCredit": "Brownrice Internet",
       "lat": 43.399,
       "lon": -72.74
@@ -1688,7 +1693,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 3330,
-      "stillUrl": "https://live9.brownrice.com/cam-images/okemoroundhouse.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/okemoroundhouse",
       "stillCredit": "Brownrice Internet",
       "lat": 43.404,
       "lon": -72.751
@@ -1804,7 +1809,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1008,
-      "stillUrl": "https://live9.brownrice.com/cam-images/wildcat2.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/wildcat2",
       "stillCredit": "Brownrice Internet",
       "lat": 44.2362,
       "lon": -71.2114
@@ -1825,7 +1830,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 3900,
-      "stillUrl": "https://live9.brownrice.com/cam-images/wildcat3.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/wildcat3",
       "stillCredit": "Brownrice Internet",
       "lat": 44.247,
       "lon": -71.224
@@ -1846,7 +1851,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1050,
-      "stillUrl": "https://live9.brownrice.com/cam-images/wildcat1.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/wildcat1",
       "stillCredit": "Brownrice Internet",
       "lat": 44.237,
       "lon": -71.212
@@ -1867,7 +1872,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 4042,
-      "stillUrl": "https://s33.ipcamlive.com/streams/21mfwzfuga3j1vno5/snapshot.jpg",
+      "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=6894a26492e8d",
       "stillCredit": "IPCamLive",
       "lat": 44.1578,
       "lon": -71.6993
@@ -1964,7 +1969,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 600,
-      "stillUrl": "https://live5.brownrice.com/cam-images/attitash3.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/attitash3",
       "stillCredit": "Brownrice Internet",
       "lat": 44.0828,
       "lon": -71.2533
@@ -1985,7 +1990,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 650,
-      "stillUrl": "https://streamer6.brownrice.com/cam-images/attitash1.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/attitash1",
       "stillCredit": "Brownrice Internet",
       "lat": 44.081,
       "lon": -71.255
@@ -2006,7 +2011,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2200,
-      "stillUrl": "https://streamer6.brownrice.com/cam-images/attitash4.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/attitash4",
       "stillCredit": "Brownrice Internet",
       "lat": 44.084,
       "lon": -71.272
@@ -2028,7 +2033,9 @@
       "lat": 43.5475,
       "lon": -71.3903,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&ruc=196-01-01",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-gunstock-historic-lodge": {
       "name": "Gunstock Mountain Resort — Historic Lodge",
@@ -2047,7 +2054,9 @@
       "lat": 43.545,
       "lon": -71.368,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&ruc=196-03-01",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-gunstock-base-area": {
       "name": "Gunstock Mountain Resort — Base area",
@@ -2066,7 +2075,9 @@
       "lat": 43.5428,
       "lon": -71.3647,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&ruc=196-02-01",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-sunapee-summit": {
       "name": "Mount Sunapee — Summit",
@@ -2084,11 +2095,10 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2743,
-      "stillUrl": "https://streamer2.brownrice.com/cam-images/sunapeesummit.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/sunapeesummit",
       "stillCredit": "Brownrice Internet",
       "lat": 43.3522,
       "lon": -72.0828,
-      "catalogOnly": true,
       "dynamic": false
     },
     "ne-webcam-sunapee-spruce-lodge": {
@@ -2107,11 +2117,10 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2000,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/sunapeesprucelodge.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/sunapeesprucelodge",
       "stillCredit": "Brownrice Internet",
       "lat": 43.346,
       "lon": -72.079,
-      "catalogOnly": true,
       "dynamic": false
     },
     "ne-webcam-sunapee-express-lift": {
@@ -2130,11 +2139,10 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1500,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/sunapeeexpresslift.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/sunapeeexpresslift",
       "stillCredit": "Brownrice Internet",
       "lat": 43.344,
       "lon": -72.078,
-      "catalogOnly": true,
       "dynamic": false
     },
     "ne-webcam-ragged-elmwood-lodge": {
@@ -2157,7 +2165,6 @@
       "elevationFt": 1160,
       "lat": 43.4835,
       "lon": -71.879,
-      "catalogOnly": true,
       "dynamic": false
     },
     "ne-webcam-ragged-meetinghouse-lodge": {
@@ -2180,7 +2187,6 @@
       "elevationFt": 1400,
       "lat": 43.485,
       "lon": -71.877,
-      "catalogOnly": true,
       "dynamic": false
     },
     "ne-webcam-sugarloaf-beach": {
@@ -2297,7 +2303,6 @@
       "elevationFt": 500,
       "lat": 44.456,
       "lon": -70.845,
-      "catalogOnly": true,
       "dynamic": false
     },
     "ne-webcam-sunday-river-jordan-8": {
@@ -2318,7 +2323,6 @@
       "elevationFt": 2800,
       "lat": 44.472,
       "lon": -70.865,
-      "catalogOnly": true,
       "dynamic": false
     },
     "ne-webcam-sunday-river-peak-lodge": {
@@ -2356,7 +2360,6 @@
       "elevationFt": 800,
       "lat": 44.468,
       "lon": -70.857,
-      "catalogOnly": true,
       "dynamic": false
     },
     "ne-webcam-pleasant-main-base-area": {
@@ -2377,7 +2380,6 @@
       "elevationFt": 380,
       "lat": 43.992,
       "lon": -70.936,
-      "catalogOnly": true,
       "dynamic": false
     },
     "ne-webcam-butternut-camera-1": {
@@ -2473,7 +2475,9 @@
       "lat": 40.8226,
       "lon": -75.5144,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=16ee112acfcc449f5e097c22af965163",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-blue-mountain-camera-2": {
       "name": "Blue Mountain Resort — Camera 2",
@@ -2492,7 +2496,9 @@
       "lat": 40.818,
       "lon": -75.518,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=ed5ae5ffcef534b690816a53009376fc",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-blue-mountain-camera-3": {
       "name": "Blue Mountain Resort — Camera 3",
@@ -2511,7 +2517,9 @@
       "lat": 40.816,
       "lon": -75.52,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=b265e71e704e012963a5ad7cf195cd03",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-blue-mountain-camera-4": {
       "name": "Blue Mountain Resort — Camera 4",
@@ -2530,7 +2538,9 @@
       "lat": 40.8107,
       "lon": -75.5215,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=15aa166cd0d87987273ff64e61c6f171",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-blue-mountain-camera-5": {
       "name": "Blue Mountain Resort — Camera 5",
@@ -2549,7 +2559,9 @@
       "lat": 40.821,
       "lon": -75.513,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=62b711dce0ee6668452c09f091873c1c",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-blue-mountain-camera-6": {
       "name": "Blue Mountain Resort — Camera 6",
@@ -2568,7 +2580,9 @@
       "lat": 40.819,
       "lon": -75.516,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=bacce80b6195453ced2fbbb10b077f77",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-jfbb-jack-frost-discovery": {
       "name": "Jack Frost Big Boulder — Jack Frost Discovery",
@@ -2584,7 +2598,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2000,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/jackfrost2.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/jackfrost2",
       "stillCredit": "Brownrice Internet",
       "lat": 41.099,
       "lon": -75.649
@@ -2603,7 +2617,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1350,
-      "stillUrl": "https://streamer2.brownrice.com/cam-images/bigboulderlpark.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/bigboulderlpark",
       "stillCredit": "Brownrice Internet",
       "lat": 41.084,
       "lon": -75.545,
@@ -2624,7 +2638,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1100,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/bigboulder1.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/bigboulder1",
       "stillCredit": "Brownrice Internet",
       "lat": 41.086,
       "lon": -75.547,
@@ -2648,7 +2662,9 @@
       "lat": 41.372,
       "lon": -75.662,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=1be3c2fdc8d6aea9d2e859c11bb1bf3a",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-montage-camera-2": {
       "name": "Montage Mountain Resorts — Camera 2",
@@ -2667,7 +2683,9 @@
       "lat": 41.375,
       "lon": -75.665,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=fbf2223feb7cda6252608936eb0ff889",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-montage-camera-3": {
       "name": "Montage Mountain Resorts — Camera 3",
@@ -2686,7 +2704,9 @@
       "lat": 41.373,
       "lon": -75.663,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=026a38d400bd6c3ff4d40fa08e6fb3d5",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-shawnee-mountain-view": {
       "name": "Shawnee Mountain Ski Area — Mountain view",
@@ -2703,7 +2723,9 @@
       "onDemand": true,
       "elevationFt": 550,
       "lat": 41.021,
-      "lon": -75.089
+      "lon": -75.089,
+      "stillUrl": "https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=a9903d42c1dd09ac0e15d476fb39f09f",
+      "stillCredit": "WMVision"
     },
     "ne-webcam-seven-springs-stowe-and-wagner-slopes": {
       "name": "Seven Springs Mountain Resort — Stowe and Wagner slopes",
@@ -2720,7 +2742,9 @@
       "lat": 40.023,
       "lon": -79.298,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://player.brownrice.com/snapshot/sevensprings",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-seven-springs-north-face-summit": {
       "name": "Seven Springs Mountain Resort — North Face Summit",
@@ -2737,7 +2761,9 @@
       "lat": 40.03,
       "lon": -79.295,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://player.brownrice.com/snapshot/sevenspringstahoe",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-seven-springs-north-face-base": {
       "name": "Seven Springs Mountain Resort — North Face Base",
@@ -2754,7 +2780,9 @@
       "lat": 40.027,
       "lon": -79.297,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://player.brownrice.com/snapshot/sevenspringsnorthface",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-seven-springs-tubing-park": {
       "name": "Seven Springs Mountain Resort — Tubing park",
@@ -2771,7 +2799,9 @@
       "lat": 40.025,
       "lon": -79.3,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://player.brownrice.com/snapshot/sevenspringstubing",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-hidden-valley-front-face": {
       "name": "Hidden Valley Resort — Front Face",
@@ -2787,7 +2817,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2100,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/hiddenvalleyfrontface1.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/hiddenvalleyfrontface1",
       "stillCredit": "Brownrice Internet",
       "lat": 40.106,
       "lon": -79.236,
@@ -2808,7 +2838,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 2400,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/hiddenvalleyavalanchelodge.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/hiddenvalleyavalanchelodge",
       "stillCredit": "Brownrice Internet",
       "lat": 40.108,
       "lon": -79.234,
@@ -2830,7 +2860,9 @@
       "lat": 40.525,
       "lon": -75.597,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://player.brownrice.com/snapshot/bearbase",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-bear-creek-snowsports": {
       "name": "Bear Creek Mountain Resort — Snowsports",
@@ -2847,7 +2879,9 @@
       "lat": 40.526,
       "lon": -75.598,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://player.brownrice.com/snapshot/bearsnowsports",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-bear-creek-timberline": {
       "name": "Bear Creek Mountain Resort — Timberline",
@@ -2864,7 +2898,9 @@
       "lat": 40.528,
       "lon": -75.6,
       "catalogOnly": true,
-      "dynamic": false
+      "dynamic": false,
+      "stillUrl": "https://player.brownrice.com/snapshot/beartimberline",
+      "stillCredit": "Brownrice Internet"
     },
     "ne-webcam-roundtop-mountain-view": {
       "name": "Roundtop Mountain Resort — Mountain view",
@@ -2880,7 +2916,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 650,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/roundtop1.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/roundtop1",
       "stillCredit": "Brownrice Internet",
       "lat": 40.111,
       "lon": -76.927,
@@ -2901,7 +2937,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1100,
-      "stillUrl": "https://live9.brownrice.com/cam-images/roundtopdisco.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/roundtopdisco",
       "stillCredit": "Brownrice Internet",
       "lat": 40.112,
       "lon": -76.929,
@@ -2922,7 +2958,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1400,
-      "stillUrl": "https://live9.brownrice.com/cam-images/roundtopjbar.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/roundtopjbar",
       "stillCredit": "Brownrice Internet",
       "lat": 40.113,
       "lon": -76.928,
@@ -2943,7 +2979,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 570,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/libertyiceskate1.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/libertyiceskate1",
       "stillCredit": "Brownrice Internet",
       "lat": 39.831,
       "lon": -77.378,
@@ -2964,7 +3000,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 600,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/libertymountaintlc.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/libertymountaintlc",
       "stillCredit": "Brownrice Internet",
       "lat": 39.832,
       "lon": -77.379,
@@ -2985,7 +3021,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 650,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/libertyalpinebase.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/libertyalpinebase",
       "stillCredit": "Brownrice Internet",
       "lat": 39.833,
       "lon": -77.377,
@@ -3006,7 +3042,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1520,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/libertysummit.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/libertysummit",
       "stillCredit": "Brownrice Internet",
       "lat": 39.836,
       "lon": -77.382,
@@ -3027,7 +3063,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1200,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/libertybackside.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/libertybackside",
       "stillCredit": "Brownrice Internet",
       "lat": 39.835,
       "lon": -77.385,
@@ -3048,7 +3084,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 620,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/libertytubing.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/libertytubing",
       "stillCredit": "Brownrice Internet",
       "lat": 39.83,
       "lon": -77.38,
@@ -3069,7 +3105,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1200,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/whitetail2.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/whitetail2",
       "stillCredit": "Brownrice Internet",
       "lat": 39.741,
       "lon": -77.932,
@@ -3090,7 +3126,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1100,
-      "stillUrl": "https://streamer8.brownrice.com/cam-images/whitetaillearning.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/whitetaillearning",
       "stillCredit": "Brownrice Internet",
       "lat": 39.742,
       "lon": -77.931,
@@ -3111,7 +3147,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1800,
-      "stillUrl": "https://live9.brownrice.com/cam-images/whitetailsummit.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/whitetailsummit",
       "stillCredit": "Brownrice Internet",
       "lat": 39.744,
       "lon": -77.935,
@@ -3132,7 +3168,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 900,
-      "stillUrl": "https://live8p.brownrice.com/cam-images/whitetail1.jpg",
+      "stillUrl": "https://player.brownrice.com/snapshot/whitetail1",
       "stillCredit": "Brownrice Internet",
       "lat": 39.74,
       "lon": -77.933,
@@ -3153,7 +3189,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 700,
-      "stillUrl": "https://s162.ipcamlive.com/streams/a2wxl0hip2iz5jray/snapshot.jpg",
+      "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=63d32f5f4c035",
       "stillCredit": "IPCamLive",
       "lat": 41.098,
       "lon": -76.758,
@@ -3174,7 +3210,7 @@
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1100,
-      "stillUrl": "https://s54.ipcamlive.com/streams/36cnwogqygjpkhk8y/snapshot.jpg",
+      "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=63bed846050c4",
       "stillCredit": "IPCamLive",
       "lat": 41.1,
       "lon": -76.76,
@@ -3319,7 +3355,6 @@
       "elevationFt": 1690,
       "lat": 43.691,
       "lon": -74.963,
-      "catalogOnly": true,
       "dynamic": false
     },
     "ne-webcam-old-forge-mccauley-mountain-summit": {
@@ -3341,7 +3376,6 @@
       "elevationFt": 2280,
       "lat": 43.6926,
       "lon": -74.9613,
-      "catalogOnly": true,
       "dynamic": false
     },
     "ne-webcam-old-forge-moose-river": {
@@ -3550,7 +3584,9 @@
       "stationIds": [],
       "elevationFt": 850,
       "lat": 42.898,
-      "lon": -71.755
+      "lon": -71.755,
+      "stillUrl": "https://www.franklinpierce.edu/webcam_monadnock/thumbnail1.jpg",
+      "stillCredit": "Franklin Pierce University"
     },
     "ne-webcam-echo-link": {
       "name": "Lake Champlain",
@@ -3650,7 +3686,9 @@
       "stationIds": [],
       "elevationFt": 1900,
       "lat": 44.258,
-      "lon": -71.441
+      "lon": -71.441,
+      "stillUrl": "https://static-cdn.jtvnw.net/previews-ttv/live_user_brettonwoodsvacations-640x360.jpg",
+      "stillCredit": "Twitch"
     },
     "ne-webcam-northernchateau-102": {
       "name": "Worth snow board",
@@ -4049,7 +4087,6 @@
       ],
       "stationIds": [],
       "dynamic": false,
-      "catalogOnly": true,
       "elevationFt": null,
       "embedUrl": "https://origin.hazecam.net/images/main/mtwash.jpg",
       "stillUrl": "https://origin.hazecam.net/images/main/mtwash.jpg",

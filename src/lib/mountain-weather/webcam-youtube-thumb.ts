@@ -11,9 +11,9 @@ export function youtubeThumbnailCandidates(videoId: string): string[] {
   ];
 }
 
-/** True when YouTube serves a real thumbnail (not the tiny 120×90 placeholder). */
-export async function youtubeHasPublicThumbnail(videoId: string): Promise<boolean> {
-  return (await firstWorkingYouTubeThumb(videoId)) != null;
+/** YouTube makes this size for every video; it is 4:3 with black bars that a 16:9 `object-cover` box crops off. */
+export function youtubeStillUrl(videoId: string): string {
+  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 }
 
 export async function firstWorkingYouTubeThumb(videoId: string): Promise<string | null> {

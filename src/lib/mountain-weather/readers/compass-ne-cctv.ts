@@ -21,6 +21,9 @@ export const COMPASS_NE_CCTV_DEF: SourceDef = {
   expectedEveryHours: 1,
 };
 
+/** The feed loaded but does not list this camera. */
+export const COMPASS_CAMERA_NOT_LISTED = 'Camera not in Compass snapshot feed';
+
 const SNAPSHOT_TTL_MS = 5 * 60 * 1000;
 
 type SnapshotEntry = {
@@ -157,7 +160,7 @@ async function readCompassCctv(network: CompassCctvNetwork, cameraId: string): P
         validFrom: null,
         validTo: null,
         sourceUrl,
-        error: `Camera not in Compass snapshot feed (${cameraId})`,
+        error: `${COMPASS_CAMERA_NOT_LISTED} (${cameraId})`,
       };
     }
     const imageUrl = compassCctvImageApiUrl(network, cameraId);

@@ -3,11 +3,15 @@ import test from 'node:test';
 import {
   cameraDisplayRank,
   iframeBlockedByFrameAncestors,
+  paccsaStillFromHtml,
   partitionCamerasForList,
+  stillAvailabilityFromMedia,
   webcamUsesStillInsteadOfIframe,
   youtubeAvailabilityFromPlayability,
   youtubePlayabilityFromHtml,
   youtubeLiveChannelIdFromUrl,
+  youtubeLiveVideoIdFromStreamsHtml,
+  youtubeStateFromOembedStatus,
   youtubeVideoIdFromUrl,
 } from '@/lib/mountain-weather/webcam-availability';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
@@ -44,7 +48,6 @@ test('youtubeAvailabilityFromPlayability maps private and bot blocks', () => {
     youtubeAvailabilityFromPlayability({ status: 'LOGIN_REQUIRED', reason: 'Sign in to confirm you’re not a bot' }),
     'unknown',
   );
-  // checkYoutubeEmbed may promote bot-blocked public streams to up when a real thumbnail exists (integration).
   assert.equal(
     youtubeAvailabilityFromPlayability({ status: 'UNPLAYABLE', reason: 'This live stream recording is not available.' }),
     'down',
@@ -131,4 +134,37 @@ test('partitionCamerasForList ranks preview, embed without preview, link-only, t
     unavailable.map((r) => r.id),
     ['down'],
   );
+});
+
+test('stillAvailabilityFromMedia hides a camera only when its source says it is off', () => {
+  const failed = (error: string) => stillAvailabilityFromMedia({ status: 'error', data: null, error });
+  assert.equal(stillAvailabilityFromMedia({ status: 'ok', data: { imageUrl: 'https://example.com/a.jpg' } }), 'up');
+  assert.equal(failed('No recent camera images in the list'), 'down');
+  assert.equal(failed('Camera not in Compass snapshot feed (VT-108 Stowe)'), 'down');
+  assert.equal(failed('Mesonet camera image HEAD HTTP 404'), 'down');
+  assert.equal(failed('The operation was aborted due to timeout'), 'unknown');
+  assert.equal(failed('fetch failed'), 'unknown');
+  assert.equal(failed('Mesonet camera list HTTP 503'), 'unknown');
+  assert.equal(failed('Mesonet camera list HTTP 429'), 'unknown');
+});
+
+test('youtubeLiveVideoIdFromStreamsHtml finds only a running stream', () => {
+  const live = '"badgeStyle":"THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE","animationActivationTargetId":"5GXgBTTPq-U"';
+  assert.equal(youtubeLiveVideoIdFromStreamsHtml(`"videoId":"7OCzY9F9ts8" ${live}`), '5GXgBTTPq-U');
+  assert.equal(youtubeLiveVideoIdFromStreamsHtml('"videoId":"7OCzY9F9ts8"'), null);
+});
+
+test('youtubeStateFromOembedStatus separates private videos from failed checks', () => {
+  assert.equal(youtubeStateFromOembedStatus(200), 'up');
+  assert.equal(youtubeStateFromOembedStatus(403), 'down');
+  assert.equal(youtubeStateFromOembedStatus(429), 'unknown');
+  assert.equal(youtubeStateFromOembedStatus(null), 'unknown');
+});
+
+test('paccsaStillFromHtml reads the latest hourly picture', () => {
+  assert.equal(
+    paccsaStillFromHtml('<img src="/sites/default/files/webcamlr/image-2026-1223-160002.jpg" />'),
+    'https://www.paccsa.org/sites/default/files/webcamlr/image-2026-1223-160002.jpg',
+  );
+  assert.equal(paccsaStillFromHtml('<p>No picture</p>'), null);
 });

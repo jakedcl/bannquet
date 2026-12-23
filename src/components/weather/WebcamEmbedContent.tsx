@@ -98,9 +98,14 @@ export function WebcamEmbedContent({
   availabilityDetail?: WebcamAvailability | null;
 }) {
   if (webcam.presentation === 'link') {
+    const linkStill = webcam.stillUrl ?? availabilityDetail?.previewUrl;
     return (
       <a href={webcam.viewUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${webcam.name} on the operator site (link only)`}>
-        <CameraThumbPlaceholder linkOnly large />
+        {linkStill ? (
+          <WebcamRefreshingStill src={linkStill} alt={webcam.name} />
+        ) : (
+          <CameraThumbPlaceholder linkOnly large />
+        )}
       </a>
     );
   }

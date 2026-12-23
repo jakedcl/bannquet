@@ -1,3 +1,4 @@
+import type { WebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
 import { webcamCatalog } from '@/lib/catalog/load-webcams.server';
 import { loadWebcamAvailabilityMap } from '@/lib/mountain-weather/webcam-availability';
 import {
@@ -15,6 +16,7 @@ export type { WebcamEmbedMedia };
 export type PointWebcamLive = {
   webcam: WebcamDef;
   media: WebcamEmbedMedia;
+  availability: WebcamAvailability | null;
 };
 
 async function webcamsForPlaceAliases(placeId: string, place: PlacePoint | null): Promise<WebcamDef[]> {
@@ -49,7 +51,7 @@ export async function readPointWebcams(
   return placeWebcams
     .map((webcam) => {
       const media = webcamNeedsIngestMedia(webcam) ? mediaResults[mediaIndex++] ?? null : null;
-      return { webcam, media };
+      return { webcam, media, availability: availabilityMap.get(webcam.id) ?? null };
     })
     .filter((row) => availabilityMap.get(row.webcam.id)?.state !== 'down');
 }

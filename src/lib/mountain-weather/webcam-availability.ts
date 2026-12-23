@@ -1,9 +1,12 @@
+import { mapPool } from '@/lib/map-pool';
+import { nwsApiFetch } from '@/lib/nws-api-fetch';
 import { fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
 import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
-import { parseCompassCctvRef, readCompassCctvUncached } from '@/lib/mountain-weather/readers/compass-ne-cctv';
-import { nysmCamFromSourceId, readNysmCamUncached } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
+import { COMPASS_CAMERA_NOT_LISTED, parseCompassCctvRef, readCompassCctvUncached } from '@/lib/mountain-weather/readers/compass-ne-cctv';
+import { NYSM_NO_RECENT_IMAGES, nysmCamFromSourceId, readNysmCamUncached } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
+import { judgeStillResponse, type StillCheck } from '@/lib/mountain-weather/webcam-still-check';
 import { imageUrlLooksLikeRealStill } from '@/lib/mountain-weather/webcam-still-probe';
-import { youtubeHasPublicThumbnail } from '@/lib/mountain-weather/webcam-youtube-thumb';
+import { youtubeStillUrl } from '@/lib/mountain-weather/webcam-youtube-thumb';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
 import { unstable_cache } from 'next/cache';
 
@@ -18,9 +21,13 @@ export type WebcamAvailability = {
   /** Short machine-oriented reason (tests, debugging). */
   reason: string | null;
   checkedAt: string;
+  /** Picture found while checking, for cameras whose image address changes (CamStreamer, YouTube channels, PACCSA). */
+  previewUrl?: string | null;
 };
 
 const CACHE_SECONDS = 15 * 60;
+/** Checking the whole catalog at once made our own requests time out. */
+const CHECK_CONCURRENCY = 24;
 
 export function youtubeVideoIdFromUrl(url: string): string | null {
   try {
@@ -50,11 +57,6 @@ export function youtubeLiveChannelIdFromUrl(url: string): string | null {
     return null;
   }
   return null;
-}
-
-function youtubeCanonicalVideoIdFromHtml(html: string): string | null {
-  const match = /<link\s+rel="canonical"\s+href="([^"]+)"/i.exec(html);
-  return match?.[1] ? youtubeVideoIdFromUrl(match[1]) : null;
 }
 
 /** Parse the `playabilityStatus` object from a YouTube watch page HTML blob. */
@@ -98,64 +100,92 @@ export function youtubeAvailabilityFromPlayability(playability: { status: string
   return 'unknown';
 }
 
-function isYoutubeBotBlock(playability: { status: string; reason: string }): boolean {
-  const lower = playability.reason.toLowerCase();
-  return (
-    playability.status === 'LOGIN_REQUIRED' &&
-    (lower.includes('not a bot') || lower.includes('confirm you'))
-  );
+/** The running video on a channel's Streams page: YouTube puts its id right after the LIVE badge. */
+export function youtubeLiveVideoIdFromStreamsHtml(html: string): string | null {
+  return /BADGE_STYLE_LIVE","animationActivationTargetId":"([\w-]{11})"/.exec(html)?.[1] ?? null;
+}
+
+/** YouTube often bot-blocks the watch page from servers. oEmbed still says if a video is public and embeddable. */
+export function youtubeStateFromOembedStatus(status: number | null | undefined): WebcamAvailabilityState {
+  if (status === 200) return 'up';
+  return status === 401 || status === 403 || status === 404 ? 'down' : 'unknown';
+}
+
+async function checkYoutubeVideo(videoId: string): Promise<WebcamAvailability> {
+  const checkedAt = new Date().toISOString();
+  const previewUrl = youtubeStillUrl(videoId);
+  const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  const fetched = await fetchSourceBody(watchUrl, 12_000, { accept: 'text/html' });
+  const playability = fetched.ok ? youtubePlayabilityFromHtml(fetched.text) : null;
+  const state = playability ? youtubeAvailabilityFromPlayability(playability) : 'unknown';
+  if (playability && state !== 'unknown') {
+    return { state, reason: `${playability.status}:${playability.reason}`.slice(0, 200), checkedAt, previewUrl };
+  }
+  const oembed = await fetchSourceBody(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(watchUrl)}`);
+  const status = oembed.httpStatus;
+  return { state: youtubeStateFromOembedStatus(status), reason: `youtube-oembed:${status ?? 'failed'}`, checkedAt, previewUrl };
 }
 
 async function checkYoutubeEmbed(embedUrl: string): Promise<WebcamAvailability> {
   const checkedAt = new Date().toISOString();
   const liveChannelId = youtubeLiveChannelIdFromUrl(embedUrl);
   if (liveChannelId) {
-    const liveUrl = `https://www.youtube.com/channel/${liveChannelId}/live`;
-    const fetched = await fetchSourceBody(liveUrl, 12_000, { accept: 'text/html' });
-    if (!fetched.ok) {
-      const transient = fetched.httpStatus == null || fetched.httpStatus >= 500;
-      return { state: transient ? 'unknown' : 'down', reason: fetched.error, checkedAt };
-    }
-    const playability = youtubePlayabilityFromHtml(fetched.text);
-    if (!playability) return { state: 'unknown', reason: 'no-live-playability', checkedAt };
-    const reasonText = `${playability.status}:${playability.reason}`.slice(0, 200);
-    let state = youtubeAvailabilityFromPlayability(playability);
-    if (state === 'unknown' && isYoutubeBotBlock(playability)) {
-      const canonicalVideoId = youtubeCanonicalVideoIdFromHtml(fetched.text);
-      if (canonicalVideoId && (await youtubeHasPublicThumbnail(canonicalVideoId))) {
-        state = 'up';
-        return { state, reason: `youtube-bot-check;thumb-ok`, checkedAt };
-      }
-    }
-    return { state, reason: reasonText, checkedAt };
+    const fetched = await fetchSourceBody(`https://www.youtube.com/channel/${liveChannelId}/streams`, 12_000, {
+      accept: 'text/html',
+    });
+    if (!fetched.ok) return { state: 'unknown', reason: fetched.error, checkedAt };
+    const videoId = youtubeLiveVideoIdFromStreamsHtml(fetched.text);
+    if (videoId) return { state: 'up', reason: 'youtube-live-now', checkedAt, previewUrl: youtubeStillUrl(videoId) };
+    // Past streams listed but none running means off air; an empty page only means YouTube did not answer us.
+    const listed = fetched.text.includes('"videoId"');
+    return { state: listed ? 'down' : 'unknown', reason: listed ? 'youtube-not-live' : 'youtube-no-streams', checkedAt };
   }
 
-  let videoId = youtubeVideoIdFromUrl(embedUrl);
-  if (!videoId) {
-    const head = await fetchSourceBody(embedUrl, 8_000);
-    if (!head.ok) {
-      const transient = head.httpStatus == null || head.httpStatus >= 500;
-      return { state: transient ? 'unknown' : 'down', reason: head.error, checkedAt };
-    }
-    if (head.sourceUrl) videoId = youtubeVideoIdFromUrl(head.sourceUrl);
-  }
+  const videoId = youtubeVideoIdFromUrl(embedUrl);
   if (!videoId) return { state: 'unknown', reason: 'no-youtube-id', checkedAt };
+  return checkYoutubeVideo(videoId);
+}
 
-  const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
-  const fetched = await fetchSourceBody(watchUrl, 12_000, { accept: 'text/html' });
-  if (!fetched.ok) {
-    const transient = fetched.httpStatus == null || fetched.httpStatus >= 500;
-    return { state: transient ? 'unknown' : 'down', reason: fetched.error, checkedAt };
+async function checkStill(url: string): Promise<StillCheck> {
+  try {
+    const request = (method: 'HEAD' | 'GET') =>
+      nwsApiFetch(url, { method, headers: { 'User-Agent': BROWSER_UA }, cache: 'no-store' }, 8_000);
+    let res = await request('HEAD');
+    // Some hosts (HazeCam, HDRelay) refuse HEAD but serve the picture; only the headers are read.
+    if (!res.ok && res.status !== 404 && res.status !== 410) {
+      res = await request('GET');
+      await res.body?.cancel();
+    }
+    return judgeStillResponse({
+      status: res.status,
+      url: res.url || url,
+      contentType: res.headers.get('content-type'),
+      lastModified: res.headers.get('last-modified'),
+    });
+  } catch (err) {
+    return { state: 'unknown', reason: err instanceof Error ? err.message : String(err) };
   }
-  const playability = youtubePlayabilityFromHtml(fetched.text);
-  if (!playability) return { state: 'unknown', reason: 'no-playability', checkedAt };
-  const reasonText = `${playability.status}:${playability.reason}`.slice(0, 200);
-  let state = youtubeAvailabilityFromPlayability(playability);
-  if (state === 'unknown' && isYoutubeBotBlock(playability) && (await youtubeHasPublicThumbnail(videoId))) {
-    state = 'up';
-    return { state, reason: `youtube-bot-check;thumb-ok`, checkedAt };
+}
+
+/** PACCSA saves each hourly picture under a new name, so the page is the only place to find the latest. */
+export function paccsaStillFromHtml(html: string): string | null {
+  const path = /\/sites\/default\/files\/webcam\w+\/image-[\w-]+\.jpg/.exec(html)?.[0];
+  return path ? `https://www.paccsa.org${path}` : null;
+}
+
+async function checkLinkCamera(webcam: WebcamDef): Promise<WebcamAvailability> {
+  const checkedAt = new Date().toISOString();
+  const up: WebcamAvailability = { state: 'up', reason: 'link-only', checkedAt };
+  let previewUrl: string | null = webcam.stillUrl;
+  if (/\/\/www\.paccsa\.org\//.test(webcam.viewUrl)) {
+    const page = await fetchSourceBody(webcam.viewUrl, 8_000, { accept: 'text/html' });
+    previewUrl = page.ok ? paccsaStillFromHtml(page.text) : null;
   }
-  return { state, reason: reasonText, checkedAt };
+  if (!previewUrl) return up;
+  const still = await checkStill(previewUrl);
+  // A missing picture does not mean the operator's page is down; an offline card or months-old picture does.
+  if (still.reason === 'camera-offline' || still.reason === 'stale-image') return { ...still, checkedAt };
+  return { ...up, previewUrl };
 }
 
 /** True when another site's CSP allows only listed ancestors and Bannquet is not one of them. */
@@ -223,11 +253,26 @@ async function checkIframeEmbed(embedUrl: string, stillUrl: string | null): Prom
   }
 }
 
+/**
+ * State for a still-image camera. "Down" hides it from place pages, so it needs a real answer from the
+ * source (no recent photos, camera not listed, HTTP 4xx). Timeouts, network errors, 5xx, 408 and 429 only
+ * mean our check failed, so the camera stays visible as "unknown".
+ */
+export function stillAvailabilityFromMedia(media: {
+  status: string;
+  data: { imageUrl: string } | null;
+  error?: string | null;
+}): WebcamAvailabilityState {
+  if (media.status === 'ok' && media.data?.imageUrl) return 'up';
+  const error = media.error ?? '';
+  if (error === NYSM_NO_RECENT_IMAGES || error.startsWith(COMPASS_CAMERA_NOT_LISTED)) return 'down';
+  const http = /HTTP (4\d\d)$/.exec(error)?.[1];
+  return http && http !== '408' && http !== '429' ? 'down' : 'unknown';
+}
+
 async function checkWebcamEmbedAvailability(webcam: WebcamDef): Promise<WebcamAvailability> {
   const checkedAt = new Date().toISOString();
-  if (webcam.presentation === 'link') {
-    return { state: 'up', reason: 'link-only', checkedAt };
-  }
+  if (webcam.presentation === 'link') return checkLinkCamera(webcam);
   if (webcam.presentation === 'embed-mp4') {
     const url = ASRC_WHITEFACE_TIMELAPSE_DEF.url;
     const fetched = await fetchSourceBody(url, 8_000);
@@ -242,7 +287,7 @@ async function checkWebcamEmbedAvailability(webcam: WebcamDef): Promise<WebcamAv
     if (cam) {
       const media = await readNysmCamUncached(cam.stid, cam.network);
       return {
-        state: media.status === 'ok' && media.data?.imageUrl ? 'up' : media.status === 'error' ? 'down' : 'unknown',
+        state: stillAvailabilityFromMedia(media),
         reason: media.error ?? null,
         checkedAt,
       };
@@ -251,14 +296,20 @@ async function checkWebcamEmbedAvailability(webcam: WebcamDef): Promise<WebcamAv
     if (compass) {
       const media = await readCompassCctvUncached(compass.network, compass.cameraId);
       return {
-        state: media.status === 'ok' && media.data?.imageUrl ? 'up' : media.status === 'error' ? 'down' : 'unknown',
+        state: stillAvailabilityFromMedia(media),
         reason: media.error ?? null,
         checkedAt,
       };
     }
+    if (webcam.stillUrl) return { ...(await checkStill(webcam.stillUrl)), checkedAt };
     return { state: 'unknown', reason: 'no-ingest-source', checkedAt };
   }
   if (webcam.presentation === 'embed-iframe' && webcam.embedUrl) {
+    // These players answer 200 even with no video, so ask their snapshot first.
+    if (webcam.stillUrl && /brownrice\.com|wetmet\.net|ipcamlive\.com/.test(webcam.stillUrl)) {
+      const still = await checkStill(webcam.stillUrl);
+      if (still.state === 'down') return { ...still, checkedAt };
+    }
     return checkIframeEmbed(webcam.embedUrl, webcam.stillUrl);
   }
   return { state: 'unknown', reason: 'no-embed', checkedAt };
@@ -271,15 +322,17 @@ export async function checkWebcamAvailability(webcam: WebcamDef): Promise<Webcam
 async function loadAllWebcamAvailabilityUncached(): Promise<Record<string, WebcamAvailability>> {
   const { webcamsFromFiles } = await import('@/lib/mountain-weather/webcams-from-files');
   const defs = webcamsFromFiles();
-  const pairs = await Promise.all(
-    defs.map(async (webcam) => [webcam.id, await checkWebcamEmbedAvailability(webcam)] as const),
+  const pairs = await mapPool(
+    defs,
+    CHECK_CONCURRENCY,
+    async (webcam) => [webcam.id, await checkWebcamEmbedAvailability(webcam)] as const,
   );
   return Object.fromEntries(pairs);
 }
 
 const loadAllWebcamAvailabilityCached = unstable_cache(
   loadAllWebcamAvailabilityUncached,
-  ['webcam-availability-v4'],
+  ['webcam-availability-v5'],
   { revalidate: CACHE_SECONDS, tags: ['webcam-availability'] },
 );
 

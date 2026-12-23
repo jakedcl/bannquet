@@ -10,6 +10,9 @@ export type NysmCamStill = {
 
 type PhotoRow = { timestamp: number; url: string; direction?: number };
 
+/** The list answered but had no photos: the camera itself is off, not our request. */
+export const NYSM_NO_RECENT_IMAGES = 'No recent camera images in the list';
+
 const ORG = 'New York State Mesonet';
 const LIST_API = 'https://api.nysmesonet.org/cam/index.php';
 /** Same two-hour window as the Mesonet camera looper default. */
@@ -86,7 +89,7 @@ async function load(network: NysmCamNetwork, stid: string): Promise<SourceResult
         validFrom: null,
         validTo: null,
         sourceUrl: listUrl,
-        error: 'No recent camera images in the list',
+        error: NYSM_NO_RECENT_IMAGES,
       };
     }
     const head = await outsideFetch(latest.url, {
