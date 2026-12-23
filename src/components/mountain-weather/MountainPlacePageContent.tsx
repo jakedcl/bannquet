@@ -18,6 +18,7 @@ import { readOfficeBulletins } from '@/lib/mountain-weather/read-office-bulletin
 import { readMansfieldPack } from '@/lib/mountain-weather/read-mansfield-pack';
 import { readPlaceAvalanche } from '@/lib/mountain-weather/read-place-avalanche';
 import { readPlaceSnow } from '@/lib/mountain-weather/read-place-snow';
+import { placeSnowMoreResourceLinks } from '@/lib/mountain-weather/snow-more-resource-links';
 import { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { readPlaceSky } from '@/lib/mountain-weather/read-place-sky';
@@ -198,10 +199,28 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           layoutReserve={false}
         />
 
-        <Stream label="Land and sources" data={sourcesPromise}>
-          {({ groundData, sources }) => (
+        <Stream
+          label="Land and sources"
+          data={Promise.all([sourcesPromise, showSnow ? snow : Promise.resolve(null)]).then(
+            ([{ groundData, sources }, snowData]) => {
+              const seen = new Set([
+                ...(groundData?.landLinks.map((l) => l.href) ?? []),
+                ...sources.links.map((l) => l.href),
+              ]);
+              const snowLinks = snowData
+                ? placeSnowMoreResourceLinks(snowData).filter((link) => {
+                    if (seen.has(link.href)) return false;
+                    seen.add(link.href);
+                    return true;
+                  })
+                : [];
+              return { groundData, sources, snowLinks };
+            },
+          )}
+        >
+          {({ groundData, sources, snowLinks }) => (
             <>
-              <PlaceLandAccessSection data={groundData} usefulLinks={sources.links} />
+              <PlaceLandAccessSection data={groundData} usefulLinks={sources.links} snowLinks={snowLinks} />
               <PlaceNearbyPeaksSection peaks={nearbyPeaks} />
               <PlacePageSourcesFooter sources={sources} tabHref={sourcesTabHref} />
             </>

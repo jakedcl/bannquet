@@ -27,6 +27,12 @@ import {
   alignMtnOverlayToColumns,
   type MtnMatrixOverlay,
 } from '@/lib/mountain-weather/mtn-matrix-overlay';
+import {
+  fmtMtnInClouds,
+  fmtMtnLightningRisk,
+  mtnLightningShowsRisk,
+} from '@/lib/mountain-weather/mtn-display';
+import { windDirFromDegrees } from '@/lib/mountain-weather/parse/mtn-sky';
 
 function fmtInches(v: number | null): string {
   if (v == null || v <= 0) return '—';
@@ -102,7 +108,6 @@ export function ForecastMatrix({
   const [nowMs] = useState(() => Date.now());
   const [showDetails, setShowDetails] = useState(false);
   const tableId = useId();
-  const windNoteId = useId();
   const columns = useMemo(() => buildUnifiedTimelineColumns(hourly, nowMs, 6), [hourly, nowMs]);
   const cells = useMemo(
     () => buildMatrixCells(columns, hourly, extras ?? null),
@@ -182,7 +187,7 @@ export function ForecastMatrix({
       visible: matrixRowHasRain,
     },
     {
-      label: 'Precip %',
+      label: 'Precip',
       render: (cell) => <span className="tabular-nums">{fmtPct(cell.precipPct)}</span>,
       visible: matrixRowHasPrecipPct,
     },
@@ -202,12 +207,10 @@ export function ForecastMatrix({
   }
   if (mtnDetails.some((d) => d.sky)) {
     bodyRows.push({
-      label: 'Summit sky',
+      label: 'In clouds',
       detail: true,
       render: (_cell, index) => (
-        <span className="max-w-[5rem] text-tag leading-tight text-ink-2">
-          {mtnDetails[index]?.sky ?? '—'}
-        </span>
+        <span className="text-tag leading-tight">{fmtMtnInClouds(mtnDetails[index]?.sky)}</span>
       ),
     });
   }
@@ -217,15 +220,18 @@ export function ForecastMatrix({
       detail: true,
       render: (_cell, index) => {
         const deg = mtnDetails[index]?.windDirDeg;
-        return <span className="tabular-nums text-tag">{deg !== null && deg !== undefined ? `${deg}°` : '—'}</span>;
+        const dir = windDirFromDegrees(deg ?? null);
+        return <span className="tabular-nums text-tag font-bold">{dir ?? '—'}</span>;
       },
     });
   }
-  if (mtnDetails.some((d) => d.lightning)) {
+  if (mtnDetails.some((d) => mtnLightningShowsRisk(d.lightning))) {
     bodyRows.push({
       label: 'Lightning',
       detail: true,
-      render: (_cell, index) => <span className="text-tag">{mtnDetails[index]?.lightning ?? '—'}</span>,
+      render: (_cell, index) => (
+        <span className="text-tag">{fmtMtnLightningRisk(mtnDetails[index]?.lightning ?? null)}</span>
+      ),
     });
   }
 
@@ -243,6 +249,9 @@ export function ForecastMatrix({
   const hasDetails =
     showSunRow || showMoonRow || iceBlocks.length > 0 || visibleRows.some((row) => row.detail);
   const detailClass = showDetails ? '' : 'hidden';
+  const bodyRowCountBeforeToggle =
+    visibleRows.length + (showSunRow ? 1 : 0) + (showMoonRow ? 1 : 0);
+  const toggleStripe = bodyRowCountBeforeToggle % 2 === 1;
 
   return (
     <>
@@ -250,7 +259,7 @@ export function ForecastMatrix({
         Swipe for later forecasts <span aria-hidden="true">→</span>
       </p>
       <div className="fx-matrix-scroll -mx-1 px-1" role="region" aria-label="Scrollable forecast" tabIndex={0}>
-        <table id={tableId} className="fx-matrix-table" aria-label="Six-day forecast timeline" aria-describedby={windNoteId}>
+        <table id={tableId} className="fx-matrix-table" aria-label="Six-day forecast timeline">
           <thead>
             <tr>
               <th className="fx-matrix-sticky-label bg-surface" aria-hidden />
@@ -346,12 +355,34 @@ export function ForecastMatrix({
                 })}
               </tr>
             ) : null}
+            {hasDetails ? (
+              <tr className={toggleStripe ? 'fx-matrix-row-stripe' : ''}>
+                <td colSpan={columns.length + 1} className="fx-matrix-toggle-cell">
+                  <div className="fx-matrix-toggle-inner">
+                    <button
+                      type="button"
+                      className="fx-matrix-toggle-btn"
+                      aria-expanded={showDetails}
+                      aria-controls={tableId}
+                      onClick={() => setShowDetails((open) => !open)}
+                    >
+                      {showDetails ? (
+                        <>
+                          Less <span aria-hidden="true">▴</span>
+                        </>
+                      ) : (
+                        <>
+                          More <span aria-hidden="true">▾</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ) : null}
           </tbody>
         </table>
       </div>
-      <p id={windNoteId} className="mt-2 text-tag text-ink-2">
-        Wind is the strongest sustained speed in each period. G marks gusts.
-      </p>
       {showDetails && iceBlocks.length > 0 ? (
         <p className="mt-2 text-tag text-ink-2">
           <span className="font-bold text-ink">Ice (6-hr): </span>
@@ -362,17 +393,6 @@ export function ForecastMatrix({
             </span>
           ))}
         </p>
-      ) : null}
-      {hasDetails ? (
-        <button
-          type="button"
-          className="min-h-11 text-caption font-bold text-ink underline"
-          aria-expanded={showDetails}
-          aria-controls={tableId}
-          onClick={() => setShowDetails((open) => !open)}
-        >
-          {showDetails ? 'Fewer forecast details' : 'More forecast details'}
-        </button>
       ) : null}
     </>
   );

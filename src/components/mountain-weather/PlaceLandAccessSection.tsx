@@ -43,26 +43,34 @@ function LinkList({ links }: { links: { href: string; label: string; org: string
 export function PlaceLandAccessSection({
   data,
   usefulLinks,
+  snowLinks = [],
 }: {
   data: PlaceGroundData | null;
   usefulLinks: PageSources['links'];
+  snowLinks?: { href: string; label: string; org: string }[];
 }) {
   const landLinks = data?.landLinks ?? [];
   const drought = data?.drought ?? null;
   const hasDrought = drought != null && (drought.data != null || drought.status !== 'error');
-  if (landLinks.length === 0 && usefulLinks.length === 0 && !hasDrought) return null;
+  if (landLinks.length === 0 && usefulLinks.length === 0 && snowLinks.length === 0 && !hasDrought) return null;
 
   return (
     <section className="panel scroll-mt-20">
       <FlatCollapsible
         title="More resources"
-        subtitle="Land managers · trail resources · useful links · county drought"
+        subtitle="Land managers · trail resources · snow links · useful links · county drought"
         defaultOpen={false}
         className="[&>button]:border-t-0"
       >
         {landLinks.length > 0 ? (
           <SubBlock title="Land and trail resources">
             <LinkList links={landLinks} />
+          </SubBlock>
+        ) : null}
+
+        {snowLinks.length > 0 ? (
+          <SubBlock title="Snow and winter links">
+            <LinkList links={snowLinks} />
           </SubBlock>
         ) : null}
 

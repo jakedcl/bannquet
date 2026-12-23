@@ -18,6 +18,140 @@ export function avalancheHasProse(bundle: AvalancheProductBundle): boolean {
   return Boolean(bundle.bottomLine?.trim() || bundle.hazardDiscussion?.trim());
 }
 
+const TEASER_MAX_CHARS = 180;
+
+function isWelcomeTeaserSentence(sentence: string): boolean {
+  return /^welcome\b/i.test(sentence.trim());
+}
+
+/** Program intros and web pointers — not the current conditions teaser. */
+function isBoilerplateTeaserSentence(sentence: string): boolean {
+  const s = sentence.trim().toLowerCase();
+  if (/\bpilot(ing)?\b/.test(s)) return true;
+  if (/\bdecaf center\b/.test(s)) return true;
+  if (/\bvisit (our |the )?website\b/.test(s)) return true;
+  if (/\bcome back often\b/.test(s)) return true;
+  if (/\bparticipat(e|ing) in the process\b/.test(s)) return true;
+  if (/\bsubmitting your snow and avalanche observations\b/.test(s)) return true;
+  return false;
+}
+
+function isSkippedTeaserSentence(sentence: string): boolean {
+  return (
+    isWelcomeTeaserSentence(sentence) ||
+    isBoilerplateTeaserSentence(sentence) ||
+    sentence.length > TEASER_MAX_CHARS
+  );
+}
+
+/** First paragraph or sentence for the snow card; remainder belongs under Forecast discussion. */
+export function avalancheBottomLineTeaser(text: string | null | undefined): {
+  teaser: string | null;
+  remainder: string | null;
+} {
+  if (!text?.trim()) return { teaser: null, remainder: null };
+  const normalized = text.trim();
+  const paragraphs = normalized.split(/\n\s*\n+/);
+  if (paragraphs.length > 1) {
+    const firstPara = paragraphs[0]!.trim();
+    if (isWelcomeTeaserSentence(firstPara) || firstPara.length > TEASER_MAX_CHARS) {
+      return { teaser: null, remainder: normalized };
+    }
+    const remainder = paragraphs.slice(1).join('\n\n').trim();
+    return { teaser: firstPara, remainder: remainder || null };
+  }
+  const sentences = normalized.match(/[^.!?]+[.!?]+(?:\s+|$)/g);
+  if (sentences && sentences.length > 1) {
+    const discussion: string[] = [];
+    let teaser: string | null = null;
+    for (const raw of sentences) {
+      const sentence = raw.trim();
+      if (!teaser && !isSkippedTeaserSentence(sentence)) {
+        teaser = sentence;
+      } else {
+        discussion.push(sentence);
+      }
+    }
+    if (teaser || discussion.length > 0) {
+      return { teaser, remainder: discussion.join(' ').trim() || null };
+    }
+  }
+  if (normalized.length > TEASER_MAX_CHARS || isWelcomeTeaserSentence(normalized)) {
+    return { teaser: null, remainder: normalized };
+  }
+  return { teaser: normalized, remainder: null };
+}
+
+function avalancheProseSentences(text: string): string[] {
+  const normalized = text.trim();
+  if (!normalized) return [];
+  const paragraphs = normalized.split(/\n\s*\n+/);
+  const out: string[] = [];
+  for (const para of paragraphs) {
+    const sents = para.match(/[^.!?]+[.!?]+(?:\s+|$)/g);
+    if (sents) out.push(...sents.map((s) => s.trim()));
+    else out.push(para.trim());
+  }
+  return out;
+}
+
+function removeTeaserOnce(text: string, teaser: string): string {
+  const idx = text.indexOf(teaser);
+  if (idx < 0) return text.trim();
+  const before = text.slice(0, idx).trim();
+  const after = text.slice(idx + teaser.length).trim();
+  return [before, after].filter(Boolean).join('\n\n').trim();
+}
+
+/** Snow card teaser vs collapsed forecast discussion (bottom line, then hazard discussion). */
+export function avalancheSnowProseSplit(bundle: AvalancheProductBundle): {
+  teaser: string | null;
+  discussion: string | null;
+} {
+  const bl = bundle.bottomLine?.trim() ?? '';
+  const hd = bundle.hazardDiscussion?.trim() ?? '';
+  const blSents = avalancheProseSentences(bl);
+  const hdSents = avalancheProseSentences(hd);
+  const ordered = isGeneralAvalancheInformation(bundle)
+    ? [...hdSents, ...blSents]
+    : [...blSents, ...hdSents];
+
+  let teaser: string | null = null;
+  for (const sentence of ordered) {
+    if (!isSkippedTeaserSentence(sentence)) {
+      teaser = sentence;
+      break;
+    }
+  }
+
+  const parts: string[] = [];
+  if (bl) {
+    const trimmed = teaser ? removeTeaserOnce(bl, teaser) : bl;
+    if (trimmed) parts.push(trimmed);
+  }
+  if (hd) {
+    const trimmed = teaser ? removeTeaserOnce(hd, teaser) : hd;
+    if (trimmed) parts.push(trimmed);
+  }
+  const discussion = parts.length > 0 ? parts.join('\n\n') : null;
+  return { teaser, discussion };
+}
+
+/** Collapsed forecast discussion body (welcome copy and prose not shown in the teaser). */
+export function avalancheForecastDiscussionText(bundle: AvalancheProductBundle): string | null {
+  return avalancheSnowProseSplit(bundle).discussion;
+}
+
+export function avalancheSnowTeaserLine(data: PlaceAvalancheData | null): string | null {
+  if (!data) return null;
+  for (const center of data.centers) {
+    if (center.status === 'error' || !center.data) continue;
+    const { teaser } = avalancheSnowProseSplit(center.data);
+    if (teaser) return teaser;
+  }
+  return null;
+}
+
 /** Summary bulletins and other “no rating” products with forecaster text. */
 export function isGeneralAvalancheInformation(bundle: AvalancheProductBundle): boolean {
   if (bundle.productType === 'summary') return avalancheHasProse(bundle);

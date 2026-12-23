@@ -6,6 +6,7 @@ import { FlatCollapsible } from '@/components/mountain-weather/FlatCollapsible';
 import { SourceReceipt, shortOrg } from '@/components/mountain-weather/kit';
 import { tidyLabel } from '@/lib/mountain-weather/format-display';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
+import { mergeAvgDateGrids } from '@/lib/mountain-weather/avg-matrix';
 import type { AvgCell, AvgDateGrid, AvgPlaceSlice } from '@/lib/mountain-weather/avg-types';
 import { defaultResumeHint } from '@/lib/mountain-weather/parse/seasonal-off';
 import { NWS_AVG_BTV_DEF, NWS_AVG_GYX_DEF } from '@/lib/mountain-weather/avg-source-defs';
@@ -46,45 +47,65 @@ function avgTabLabel(result: SourceResult<AvgPlaceSlice>): string {
   return title;
 }
 
-function AvgGridTable({ grid, gridIndex }: { grid: AvgDateGrid; gridIndex: number }) {
-  const columnLabels =
-    grid.timeLabels.length > 0
-      ? grid.timeLabels
-      : grid.rows[0]?.values.map((_, i) => String(i + 1)) ?? [];
+function avgHeaderGroups(columns: ReturnType<typeof mergeAvgDateGrids>['columns']) {
+  const groups: { label: string; span: number }[] = [];
+  for (const col of columns) {
+    const last = groups[groups.length - 1];
+    if (!last || last.label !== col.groupLabel) groups.push({ label: col.groupLabel, span: 1 });
+    else last.span += 1;
+  }
+  return groups;
+}
+
+function avgColumnBoundary(columns: ReturnType<typeof mergeAvgDateGrids>['columns'], index: number): string {
+  if (index <= 0) return '';
+  return columns[index - 1]?.groupLabel !== columns[index]?.groupLabel ? 'fx-matrix-granularity-boundary' : '';
+}
+
+function AvgMergedMatrix({ grids }: { grids: AvgDateGrid[] }) {
+  const { columns, rows } = useMemo(() => mergeAvgDateGrids(grids), [grids]);
+  const groups = useMemo(() => avgHeaderGroups(columns), [columns]);
 
   return (
-    <div className="space-y-1">
-      {grid.dateHeading ? (
-        <p className="text-xs font-bold text-ink">{tidyLabel(grid.dateHeading.replace(/^DATE\s+/i, ''))}</p>
-      ) : (
-        <p className="text-xs font-bold text-ink">Period {gridIndex + 1}</p>
-      )}
-      <div className="overflow-x-auto">
-        <table className="min-w-full border border-hairline text-[11px]">
-          <thead className="bg-surface">
-            <tr>
-              <th className="sticky left-0 bg-white/90 px-2 py-1 text-left">Field</th>
-              {columnLabels.map((label, idx) => (
-                <th key={`${label}-${idx}`} className="whitespace-nowrap px-1 py-1 text-center font-bold">
-                  {label}
-                </th>
+    <div className="fx-matrix-scroll">
+      <table className="fx-matrix-table">
+        <thead>
+          <tr>
+            <th className="fx-matrix-sticky-label" rowSpan={2}>
+              Field
+            </th>
+            {groups.map((group, idx) => (
+              <th key={`${group.label}-${idx}`} colSpan={group.span} className="fx-matrix-head-day">
+                {group.label}
+              </th>
+            ))}
+          </tr>
+          <tr>
+            {columns.map((col, idx) => (
+              <th
+                key={col.key}
+                className={`fx-matrix-head-slot ${avgColumnBoundary(columns, idx)}`}
+              >
+                {col.slotLabel}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rowIndex) => (
+            <tr key={row.key} className={rowIndex % 2 === 1 ? 'fx-matrix-row-stripe' : undefined}>
+              <th scope="row" className="fx-matrix-sticky-label">
+                {tidyLabel(row.label)}
+              </th>
+              {row.values.map((cell, idx) => (
+                <td key={idx} className={`fx-matrix-cell ${avgColumnBoundary(columns, idx)}`}>
+                  {formatCell(cell)}
+                </td>
               ))}
             </tr>
-          </thead>
-          <tbody>
-            {grid.rows.map((row) => (
-              <tr key={`${gridIndex}-${row.key}-${row.label}`} className="border-t border-hairline">
-                <td className="sticky left-0 bg-white/95 px-2 py-1 font-bold whitespace-nowrap">{tidyLabel(row.label)}</td>
-                {row.values.map((cell, idx) => (
-                  <td key={idx} className="px-1 py-1 text-center">
-                    {formatCell(cell)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -133,9 +154,7 @@ function AvgSliceBody({ result }: { result: SourceResult<AvgPlaceSlice> }) {
         </p>
       ) : (
         <>
-          {data.point.grids.map((grid, idx) => (
-            <AvgGridTable key={idx} grid={grid} gridIndex={idx} />
-          ))}
+          <AvgMergedMatrix grids={data.point.grids} />
           <AvgLegend />
         </>
       )}
