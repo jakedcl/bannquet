@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  avalancheBottomLineTeaser,
+  avalancheForecastDiscussionText,
   avalancheProductIsExpired,
   avalancheProductSourceStatus,
   avalancheSnowHeaderBadge,
@@ -109,6 +111,20 @@ test('snow header badge uses danger name not bottom line prose', () => {
     })?.label,
     'General bulletin',
   );
+});
+
+test('avalancheBottomLineTeaser splits paragraphs and sentences', () => {
+  const multi = avalancheBottomLineTeaser('First para.\n\nWelcome back for season two.');
+  assert.equal(multi.teaser, 'First para.');
+  assert.match(multi.remainder ?? '', /Welcome back/);
+  const sentences = avalancheBottomLineTeaser('Line one. Line two is longer.');
+  assert.equal(sentences.teaser, 'Line one.');
+  assert.equal(sentences.remainder, 'Line two is longer.');
+  const discussion = avalancheForecastDiscussionText(
+    bundle({ bottomLine: 'Today is windy. More detail here.', hazardDiscussion: 'Hazard notes.' }),
+  );
+  assert.match(discussion ?? '', /More detail/);
+  assert.match(discussion ?? '', /Hazard notes/);
 });
 
 test('placeHasAvalancheForecastTab requires MWAC or NYSAC binding', () => {

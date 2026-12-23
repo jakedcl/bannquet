@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { AvgForecastSection } from '@/components/mountain-weather/AvgForecastSection';
 import { MansfieldPackSection } from '@/components/mountain-weather/MansfieldPackSection';
 import { DANGER_COLORS } from '@/components/mountain-weather/kit';
 import type { PlaceAvalancheData } from '@/lib/mountain-weather/read-place-avalanche';
@@ -11,8 +10,10 @@ import {
 } from '@/lib/mountain-weather/snow-place-ground';
 import {
   avalancheSnowHeaderBadge,
+  avalancheSnowTeaserLine,
   placeHasAvalancheForecastTab,
 } from '@/lib/mountain-weather/avalanche-display';
+import { AvgForecastGuidanceFlat } from '@/components/mountain-weather/AvgForecastGuidanceFlat';
 import type { readAvgForPlace } from '@/lib/mountain-weather/read-place-avg';
 import type { readMansfieldPack } from '@/lib/mountain-weather/read-mansfield-pack';
 import { NOHRSC_STATION_SNOWDEPTH_DEF } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
@@ -120,12 +121,12 @@ function SnowResourceLinks({ data }: { data: PlaceSnowData }) {
     { key: 'wpc', label: 'WPC snow', href: WPC_SNOW_PAGE_URL },
   ];
   return (
-    <div className="px-2.5 py-2 sm:px-3 sm:py-2.5">
-      <p className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Snow resources</p>
-      <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-caption">
+    <div className="px-2.5 py-2 sm:px-3">
+      <p className="text-tag font-bold uppercase tracking-wide text-ink-3">Snow resources</p>
+      <ul className="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-tag text-ink-3">
         {links.map((link) => (
           <li key={link.key}>
-            <a href={link.href} className="font-bold text-ink underline" target="_blank" rel="noopener noreferrer">
+            <a href={link.href} className="text-ink-2 underline underline-offset-2" target="_blank" rel="noopener noreferrer">
               {link.label}
             </a>
           </li>
@@ -190,25 +191,18 @@ export function SnowDashboardCard({
   const avy = avalancheSnowHeaderBadge(avalanche);
   const hasMansfield = place.id === 'mount-mansfield' && mansfieldPack;
   const showAvalanche = placeHasAvalancheForecastTab(avalanche) && avalanche;
+  const avyTeaser = avalancheSnowTeaserLine(showAvalanche ? avalanche : null);
   const showAdirondackAvyNote = sectionId ? placeIsInAdirondacks(sectionId) : false;
 
-  const measured = hideStationList ? (
-    <StormReportsCompact data={data} />
-  ) : (
-    <>
-      <PlaceSnowGroundStationList rows={data.onTheGround} nohrscTableUrl={data.nohrscTableUrl} />
-      <StormReportsCompact data={data} />
-    </>
-  );
   const snowpack: ReactNode = hasMansfield ? <MansfieldPackSection pack={mansfieldPack} part="snow" /> : null;
 
   return (
     <section id="snow" className="panel scroll-mt-20">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-hairline px-2.5 py-2 sm:px-3 sm:py-2.5">
-        <h2 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Snow &amp; avalanche</h2>
+      <div className="flex flex-nowrap items-center gap-x-2 overflow-x-auto border-b border-hairline px-2.5 py-2 text-sm sm:gap-x-3 sm:px-3 sm:py-2.5">
+        <h2 className="shrink-0 font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Snow &amp; avalanche</h2>
         {avy ? <SnowAvalancheHeaderLine avy={avy} /> : null}
         {depthField ? (
-          <span className="text-sm">
+          <span className="shrink-0 whitespace-nowrap">
             <span className="font-bold">{depthField.value}</span> on the ground
             {headerStation ? (
               <span className="text-ink-2">
@@ -219,21 +213,29 @@ export function SnowDashboardCard({
           </span>
         ) : null}
         {recentField ? (
-          <span className="text-sm">
+          <span className="shrink-0 whitespace-nowrap">
             Recent <span className="font-bold">{recentField.value}</span>
           </span>
         ) : null}
-        {headerAge ? <span className="text-caption text-ink-2">{headerAge}</span> : null}
+        {headerAge ? <span className="shrink-0 text-caption text-ink-2">{headerAge}</span> : null}
       </div>
       <div className="divide-y divide-hairline">
-        {measured ? <div className="px-2.5 py-2 sm:px-3">{measured}</div> : null}
+        {avyTeaser ? (
+          <p className="px-2.5 py-2 text-caption leading-snug text-ink sm:px-3">{avyTeaser}</p>
+        ) : null}
         {showAdirondackAvyNote ? <AdirondackAvalancheCommunityNote /> : null}
-        {showAvalanche ? <SnowAvalanchePlacePanel data={avalanche} /> : null}
-        {avgRows ? (
+        {!hideStationList ? (
           <div className="px-2.5 py-2 sm:px-3">
-            <AvgForecastSection results={avgRows} variant="flat" sectionId="avalanche-weather-guidance" />
+            <PlaceSnowGroundStationList rows={data.onTheGround} nohrscTableUrl={data.nohrscTableUrl} />
           </div>
         ) : null}
+        <div>
+          <StormReportsCompact data={data} />
+          {showAvalanche ? <SnowAvalanchePlacePanel data={avalanche} /> : null}
+          {avgRows ? (
+            <AvgForecastGuidanceFlat results={avgRows} anchorId="avalanche-weather-guidance" />
+          ) : null}
+        </div>
         {snowpack ? <div>{snowpack}</div> : null}
         <SnowResourceLinks data={data} />
       </div>

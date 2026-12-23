@@ -1,9 +1,15 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-23 (Place forecast matrix polish).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-23 (Place snow & avalanche layout).
+
+## Done (2026-12-23, Conditions alerts freshness)
+- **`/?tab=alerts`:** The list and map read alert summaries from the fast merged NWS cache (same as the hub strip). Zone geometry for the map is cached separately with a fingerprint so a slow or timed-out map refresh cannot freeze the list on an old bundle. Parallel zone enrichment; expired alerts are dropped when served even if a cache entry is old.
 
 ## Done (2026-12-23, Place forecast matrix polish)
-- Place forecast chart: gust footnote removed; **More ▾** / **Less ▴** is the last table row; detail rows use plain **In clouds** (Yes/No/Partly), compass **Bearing**, and **Lightning** only when NWS risk is not NR; forecaster briefing **Key messages** and **Forecaster's forecast** share heading and body typography.
+- Place forecast chart: gust footnote removed; **More ▾** / **Less ▴** is the last table row; detail rows use plain **In clouds** (Yes/No/Partly), compass **Bearing**, and **Precip** row label; forecaster briefing **Key messages** and **Forecaster's forecast** share heading and body typography.
+
+## Done (2026-12-23, Place snow & avalanche layout)
+- **Snow & avalanche card:** header line keeps danger or **General bulletin** plus nearby depth; short **bottom line** teaser; one collapsed row list (**Storm reports**, **Forecast discussion** with long DECAF welcome tucked inside, **Avalanche weather guidance**); Adirondack no-forecast note shortened to one line; quieter **Snow resources** links at the bottom.
 
 ## Done (Place forecast layout)
 - Mountain place pages use more desktop width for the forecast and webcams. On phones the same scrollable timeline starts with temperature, wind, and precipitation, with cloud, ceiling, sun, and moon under **More ▾** on the chart.

@@ -18,6 +18,52 @@ export function avalancheHasProse(bundle: AvalancheProductBundle): boolean {
   return Boolean(bundle.bottomLine?.trim() || bundle.hazardDiscussion?.trim());
 }
 
+/** First paragraph or sentence for the snow card; remainder belongs under Forecast discussion. */
+export function avalancheBottomLineTeaser(text: string | null | undefined): {
+  teaser: string | null;
+  remainder: string | null;
+} {
+  if (!text?.trim()) return { teaser: null, remainder: null };
+  const normalized = text.trim();
+  const paragraphs = normalized.split(/\n\s*\n+/);
+  if (paragraphs.length > 1) {
+    const teaser = paragraphs[0]!.trim();
+    const remainder = paragraphs.slice(1).join('\n\n').trim();
+    return { teaser, remainder: remainder || null };
+  }
+  const sentences = normalized.match(/[^.!?]+[.!?]+(?:\s+|$)/g);
+  if (sentences && sentences.length > 1) {
+    const teaser = sentences[0]!.trim();
+    const remainder = sentences.slice(1).join(' ').trim();
+    return { teaser, remainder: remainder || null };
+  }
+  if (normalized.length > 280) {
+    const sentence = normalized.match(/^[\s\S]*?[.!?](?:\s+|$)/)?.[0]?.trim();
+    if (sentence && sentence.length < normalized.length) {
+      const rest = normalized.slice(sentence.length).trim();
+      return { teaser: sentence, remainder: rest || null };
+    }
+  }
+  return { teaser: normalized, remainder: null };
+}
+
+/** Collapsed forecast discussion body (extra bottom-line paragraphs + hazard discussion). */
+export function avalancheForecastDiscussionText(bundle: AvalancheProductBundle): string | null {
+  const { remainder } = avalancheBottomLineTeaser(bundle.bottomLine);
+  const chunks = [remainder, bundle.hazardDiscussion?.trim()].filter((s): s is string => Boolean(s));
+  return chunks.length > 0 ? chunks.join('\n\n') : null;
+}
+
+export function avalancheSnowTeaserLine(data: PlaceAvalancheData | null): string | null {
+  if (!data) return null;
+  for (const center of data.centers) {
+    if (center.status === 'error' || !center.data) continue;
+    const { teaser } = avalancheBottomLineTeaser(center.data.bottomLine);
+    if (teaser) return teaser;
+  }
+  return null;
+}
+
 /** Summary bulletins and other “no rating” products with forecaster text. */
 export function isGeneralAvalancheInformation(bundle: AvalancheProductBundle): boolean {
   if (bundle.productType === 'summary') return avalancheHasProse(bundle);

@@ -1,9 +1,13 @@
 import { cachedSourceRead, fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
+import { mapPool } from '@/lib/mountain-weather/load-pool';
 import type { NwsAlertsBundle, NwsAlertSummary } from '@/lib/mountain-weather/map-types';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
 import { colorForAlertEvent } from '@/lib/mountain-weather/alert-map-colors';
 import { isDrawableNwsZoneId, isNortheastAlertUgc, NWS_ALERT_LAND_STATES } from '@/lib/mountain-weather/nws-alert-zones';
 import { polygonsFromGeometry, readNwsZoneGeometry } from '@/lib/mountain-weather/readers/nws-zone-geometry';
+
+const ENRICH_POOL = 8;
+const ZONE_GEOMETRY_POOL = 4;
 
 export const NWS_ALERTS_ACTIVE_NE_DEF: SourceDef = {
   id: 'nws-alerts-active-ne',
@@ -43,6 +47,23 @@ function featureInStates(feature: GeoFeature): boolean {
   return ugc.some((code) => isNortheastAlertUgc(code));
 }
 
+function alertExpiryMs(summary: Pick<NwsAlertSummary, 'expires' | 'ends'>): number | null {
+  const raw = summary.expires ?? summary.ends;
+  if (!raw) return null;
+  const ms = Date.parse(raw);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+/** Drop alerts whose published end time has passed (stale cache safety net). */
+export function isNwsAlertActive(summary: Pick<NwsAlertSummary, 'expires' | 'ends'>, nowMs = Date.now()): boolean {
+  const exp = alertExpiryMs(summary);
+  return exp === null || exp > nowMs;
+}
+
+export function alertsFingerprint(alerts: Pick<NwsAlertSummary, 'id'>[]): string {
+  return [...alerts].map((row) => row.id).sort().join('\n');
+}
+
 function summaryFromFeature(feature: GeoFeature): NwsAlertSummary {
   const props = feature.properties ?? {};
   return {
@@ -79,9 +100,9 @@ async function geometryForFeature(feature: GeoFeature): Promise<GeoJSON.Polygon 
   const zones = [...new Set(feature.properties?.geocode?.UGC ?? [])].filter((z) => isDrawableNwsZoneId(z));
   if (zones.length === 0) return null;
 
+  const zoneReads = await mapPool(zones, ZONE_GEOMETRY_POOL, (zoneId) => readNwsZoneGeometry(zoneId));
   const polygons: GeoJSON.Polygon[] = [];
-  for (const zoneId of zones) {
-    const res = await readNwsZoneGeometry(zoneId);
+  for (const res of zoneReads) {
     if (res.status === 'ok' && res.data) polygons.push(...polygonsFromGeometry(res.data));
   }
   if (polygons.length === 0) return null;
@@ -90,12 +111,11 @@ async function geometryForFeature(feature: GeoFeature): Promise<GeoJSON.Polygon 
 }
 
 async function enrichFeatures(features: GeoFeature[]): Promise<GeoJSON.FeatureCollection> {
-  const out: GeoJSON.Feature[] = [];
-  for (const feature of features) {
+  const built = await mapPool(features, ENRICH_POOL, async (feature) => {
     const summary = summaryFromFeature(feature);
     const geometry = await geometryForFeature(feature);
-    if (!geometry) continue;
-    out.push({
+    if (!geometry) return null;
+    const row: GeoJSON.Feature = {
       type: 'Feature',
       id: summary.id,
       properties: {
@@ -104,7 +124,12 @@ async function enrichFeatures(features: GeoFeature[]): Promise<GeoJSON.FeatureCo
         validLabel: validLabel(summary),
       },
       geometry,
-    });
+    };
+    return row;
+  });
+  const out: GeoJSON.Feature[] = [];
+  for (const row of built) {
+    if (row) out.push(row);
   }
   return { type: 'FeatureCollection', features: out };
 }
@@ -213,7 +238,22 @@ const readMergedCached = cachedSourceRead({
   read: loadMergedNortheastAlerts,
 });
 
-async function loadAlerts(): Promise<SourceResult<NwsAlertsBundle>> {
+type ActiveMerged = { alerts: NwsAlertSummary[]; raw: GeoFeature[] };
+
+function activeMerged(merged: MergedNortheastAlerts, nowMs = Date.now()): ActiveMerged {
+  const alerts = merged.alerts.filter((row) => isNwsAlertActive(row, nowMs));
+  const keep = new Set(alerts.map((row) => row.id));
+  const raw = merged.raw.filter((feature) => keep.has(summaryFromFeature(feature).id));
+  return { alerts, raw };
+}
+
+type CachedAlertMapGeo = {
+  fingerprint: string;
+  mapGeoJson: GeoJSON.FeatureCollection;
+  legend: NwsAlertsBundle['legend'];
+};
+
+async function loadCachedAlertMapGeo(): Promise<SourceResult<CachedAlertMapGeo>> {
   const mergedResult = await readMergedCached();
   if (mergedResult.status !== 'ok' || !mergedResult.data) {
     return {
@@ -226,14 +266,20 @@ async function loadAlerts(): Promise<SourceResult<NwsAlertsBundle>> {
       error: mergedResult.error,
     };
   }
-  const { alerts, raw } = mergedResult.data;
+  const { alerts, raw } = activeMerged(mergedResult.data);
+  const fingerprint = alertsFingerprint(alerts);
   const mapGeoJson = await enrichFeatures(raw);
+  const activeFeatures = mapGeoJson.features.filter((feature) => {
+    const props = feature.properties as NwsAlertSummary | null;
+    return props ? isNwsAlertActive(props) : true;
+  });
+  const pruned = { ...mapGeoJson, features: activeFeatures };
   return {
     status: 'ok',
     data: {
-      alerts,
-      mapGeoJson,
-      legend: legendFromFeatures(mapGeoJson.features),
+      fingerprint,
+      mapGeoJson: pruned,
+      legend: legendFromFeatures(activeFeatures),
     },
     issuedAt: mergedResult.issuedAt,
     validFrom: null,
@@ -242,14 +288,67 @@ async function loadAlerts(): Promise<SourceResult<NwsAlertsBundle>> {
   };
 }
 
-const readCached = cachedSourceRead({
-  cacheKey: [NWS_ALERTS_ACTIVE_NE_DEF.id, 'bundle'],
+const readMapGeoCached = cachedSourceRead({
+  cacheKey: [NWS_ALERTS_ACTIVE_NE_DEF.id, 'map-geo'],
   def: NWS_ALERTS_ACTIVE_NE_DEF,
-  read: loadAlerts,
+  read: loadCachedAlertMapGeo,
 });
 
+function mapGeoMatchesFingerprint(
+  mapResult: SourceResult<CachedAlertMapGeo>,
+  fingerprint: string,
+): mapResult is SourceResult<CachedAlertMapGeo> & { status: 'ok'; data: CachedAlertMapGeo } {
+  return mapResult.status === 'ok' && mapResult.data?.fingerprint === fingerprint;
+}
+
+async function resolveAlertMapGeo(
+  raw: GeoFeature[],
+  fingerprint: string,
+): Promise<{ mapGeoJson: GeoJSON.FeatureCollection; legend: NwsAlertsBundle['legend'] }> {
+  const cached = await readMapGeoCached();
+  if (mapGeoMatchesFingerprint(cached, fingerprint)) {
+    return { mapGeoJson: cached.data.mapGeoJson, legend: cached.data.legend };
+  }
+  try {
+    const mapGeoJson = await enrichFeatures(raw);
+    const activeFeatures = mapGeoJson.features.filter((feature) => {
+      const props = feature.properties as NwsAlertSummary | null;
+      return props ? isNwsAlertActive(props) : true;
+    });
+    const pruned = { ...mapGeoJson, features: activeFeatures };
+    return { mapGeoJson: pruned, legend: legendFromFeatures(activeFeatures) };
+  } catch {
+    if (mapGeoMatchesFingerprint(cached, fingerprint)) {
+      return { mapGeoJson: cached.data.mapGeoJson, legend: cached.data.legend };
+    }
+    return { mapGeoJson: { type: 'FeatureCollection', features: [] }, legend: [] };
+  }
+}
+
 export async function readNwsAlertsActiveNe(): Promise<SourceResult<NwsAlertsBundle>> {
-  return readCached();
+  const mergedResult = await readMergedCached();
+  if (mergedResult.status !== 'ok' || !mergedResult.data) {
+    return {
+      status: mergedResult.status,
+      data: null,
+      issuedAt: mergedResult.issuedAt,
+      validFrom: mergedResult.validFrom,
+      validTo: mergedResult.validTo,
+      sourceUrl: mergedResult.sourceUrl,
+      error: mergedResult.error,
+    };
+  }
+  const { alerts, raw } = activeMerged(mergedResult.data);
+  const fingerprint = alertsFingerprint(alerts);
+  const { mapGeoJson, legend } = await resolveAlertMapGeo(raw, fingerprint);
+  return {
+    status: 'ok',
+    data: { alerts, mapGeoJson, legend },
+    issuedAt: mergedResult.issuedAt,
+    validFrom: null,
+    validTo: null,
+    sourceUrl: NWS_ALERTS_ACTIVE_NE_DEF.url,
+  };
 }
 
 /** List-only alert read for the hub strip and site search — no zone geometry fetches. */
@@ -266,9 +365,10 @@ export async function readNwsAlertsActiveNeSummaries(): Promise<SourceResult<{ a
       error: mergedResult.error,
     };
   }
+  const alerts = mergedResult.data.alerts.filter((row) => isNwsAlertActive(row));
   return {
     status: 'ok',
-    data: { alerts: mergedResult.data.alerts },
+    data: { alerts },
     issuedAt: mergedResult.issuedAt,
     validFrom: null,
     validTo: null,
