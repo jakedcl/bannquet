@@ -122,7 +122,12 @@ test('avalancheBottomLineTeaser splits paragraphs and sentences', () => {
   assert.equal(sentences.teaser, 'Line one.');
   assert.equal(sentences.remainder, 'Line two is longer.');
   const discussion = avalancheForecastDiscussionText(
-    bundle({ bottomLine: 'Today is windy. More detail here.', hazardDiscussion: 'Hazard notes.' }),
+    bundle({
+      bottomLine: 'Today is windy. More detail here.',
+      hazardDiscussion: 'Hazard notes.',
+      dangerLevel: 2,
+      productType: 'forecast',
+    }),
   );
   assert.match(discussion ?? '', /More detail/);
   assert.match(discussion ?? '', /Hazard notes/);

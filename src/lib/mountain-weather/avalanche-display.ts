@@ -30,6 +30,9 @@ function isBoilerplateTeaserSentence(sentence: string): boolean {
   if (/\bpilot(ing)?\b/.test(s)) return true;
   if (/\bdecaf center\b/.test(s)) return true;
   if (/\bvisit (our |the )?website\b/.test(s)) return true;
+  if (/\bcome back often\b/.test(s)) return true;
+  if (/\bparticipat(e|ing) in the process\b/.test(s)) return true;
+  if (/\bsubmitting your snow and avalanche observations\b/.test(s)) return true;
   return false;
 }
 
@@ -107,7 +110,11 @@ export function avalancheSnowProseSplit(bundle: AvalancheProductBundle): {
 } {
   const bl = bundle.bottomLine?.trim() ?? '';
   const hd = bundle.hazardDiscussion?.trim() ?? '';
-  const ordered = [...avalancheProseSentences(bl), ...avalancheProseSentences(hd)];
+  const blSents = avalancheProseSentences(bl);
+  const hdSents = avalancheProseSentences(hd);
+  const ordered = isGeneralAvalancheInformation(bundle)
+    ? [...hdSents, ...blSents]
+    : [...blSents, ...hdSents];
 
   let teaser: string | null = null;
   for (const sentence of ordered) {
