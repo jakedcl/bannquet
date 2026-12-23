@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { ConditionIcon } from '@/components/icons/ConditionIcon';
 import { WindArrow } from '@/components/mountain-weather/kit';
 import { gridNumber } from '@/lib/mountain-weather/grid-display-units';
@@ -94,6 +94,9 @@ export function ForecastMatrix({
   const hourly = baseline.hourlyForecast ?? [];
   const extras = baseline.gridExtras;
   const [nowMs] = useState(() => Date.now());
+  const [showDetails, setShowDetails] = useState(false);
+  const tableId = useId();
+  const windNoteId = useId();
   const columns = useMemo(() => buildUnifiedTimelineColumns(hourly, nowMs, 6), [hourly, nowMs]);
   const cells = useMemo(
     () => buildMatrixCells(columns, hourly, extras ?? null),
@@ -108,6 +111,7 @@ export function ForecastMatrix({
 
   type BodyRow = {
     label: string;
+    detail?: boolean;
     render: (cell: ForecastMatrixCell, index: number) => ReactNode;
     visible?: (cells: ForecastMatrixCell[]) => boolean;
   };
@@ -120,43 +124,6 @@ export function ForecastMatrix({
           <span className="max-w-[4.25rem] text-tag leading-tight text-ink-2">{cell.conditionLabel}</span>
         </div>
       ),
-    },
-    {
-      label: 'Cloud %',
-      render: (cell) => (cell.skyCover != null ? `${Math.round(cell.skyCover)}%` : '—'),
-      visible: matrixRowHasSkyCover,
-    },
-  ];
-  if (showCeiling) {
-    bodyRows.push({
-      label: 'Ceiling ft',
-      render: (cell) => (cell.ceilingFt != null ? gridNumber(cell.ceilingFt) : '—'),
-    });
-  }
-  bodyRows.push(
-    { label: 'Wind mph', render: (cell) => <WindCell cell={cell} /> },
-    {
-      label: 'Snow in',
-      render: (cell) => (
-        <span className={cell.snowIn != null && cell.snowIn > 0 ? 'fx-matrix-snow-hit tabular-nums' : 'tabular-nums'}>
-          {fmtInches(cell.snowIn)}
-        </span>
-      ),
-      visible: matrixRowHasSnow,
-    },
-    {
-      label: 'Rain in',
-      render: (cell) => (
-        <span className={cell.rainIn != null && cell.rainIn > 0 ? 'fx-matrix-precip-hit tabular-nums' : 'tabular-nums'}>
-          {fmtInches(cell.rainIn)}
-        </span>
-      ),
-      visible: matrixRowHasRain,
-    },
-    {
-      label: 'Precip %',
-      render: (cell) => <span className="tabular-nums">{fmtPct(cell.precipPct)}</span>,
-      visible: matrixRowHasPrecipPct,
     },
     {
       label: 'Temp °F',
@@ -185,7 +152,44 @@ export function ForecastMatrix({
       },
       visible: matrixRowHasFeels,
     },
-  );
+    { label: 'Wind mph', render: (cell) => <WindCell cell={cell} /> },
+    {
+      label: 'Snow in',
+      render: (cell) => (
+        <span className={cell.snowIn != null && cell.snowIn > 0 ? 'fx-matrix-snow-hit tabular-nums' : 'tabular-nums'}>
+          {fmtInches(cell.snowIn)}
+        </span>
+      ),
+      visible: matrixRowHasSnow,
+    },
+    {
+      label: 'Rain in',
+      render: (cell) => (
+        <span className={cell.rainIn != null && cell.rainIn > 0 ? 'fx-matrix-precip-hit tabular-nums' : 'tabular-nums'}>
+          {fmtInches(cell.rainIn)}
+        </span>
+      ),
+      visible: matrixRowHasRain,
+    },
+    {
+      label: 'Precip %',
+      render: (cell) => <span className="tabular-nums">{fmtPct(cell.precipPct)}</span>,
+      visible: matrixRowHasPrecipPct,
+    },
+    {
+      label: 'Cloud %',
+      detail: true,
+      render: (cell) => (cell.skyCover != null ? `${Math.round(cell.skyCover)}%` : '—'),
+      visible: matrixRowHasSkyCover,
+    },
+  ];
+  if (showCeiling) {
+    bodyRows.push({
+      label: 'Ceiling ft',
+      detail: true,
+      render: (cell) => (cell.ceilingFt != null ? gridNumber(cell.ceilingFt) : '—'),
+    });
+  }
 
   const visibleRows = bodyRows.filter((row) => (row.visible ? row.visible(cells) : true));
   const showSunRow = groups.some((g) => {
@@ -197,108 +201,128 @@ export function ForecastMatrix({
     return Boolean(moon.moonrise || moon.moonset || moon.phase);
   });
 
+  const hasDetails = showSunRow || showMoonRow || visibleRows.some((row) => row.detail);
+  const detailClass = showDetails ? '' : 'hidden sm:table-row';
+
   return (
-    <div className="fx-matrix-scroll -mx-1 px-1">
-      <table className="fx-matrix-table" aria-label="Six-day forecast timeline">
-        <thead>
-          <tr>
-            <th className="fx-matrix-sticky-label bg-surface" aria-hidden />
-            {groups.map((g) => (
-              <th key={g.key} colSpan={g.span} className="fx-matrix-head-day">
-                {g.label}
-              </th>
-            ))}
-          </tr>
-          <tr>
-            <th className="fx-matrix-sticky-label bg-surface" aria-hidden />
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                className={`fx-matrix-head-slot ${boundaryClass(col)}`}
-                title={col.granularityBoundary ? '3-hour columns · then AM / PM / Night' : undefined}
-              >
-                {col.granularityBoundary ? (
-                  <span className="fx-matrix-granularity-cue">AM/PM</span>
-                ) : null}
-                {slotLabel(col)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {visibleRows.map((bodyRow, rowIndex) => (
-            <tr key={bodyRow.label} className={rowIndex % 2 === 1 ? 'fx-matrix-row-stripe' : undefined}>
-              <th scope="row" className="fx-matrix-sticky-label">
-                {bodyRow.label}
-              </th>
-              {cells.map((cell, index) => (
-                <td key={columns[index].key} className={`fx-matrix-cell ${boundaryClass(columns[index])}`}>
-                  {bodyRow.render(cell, index)}
-                </td>
+    <>
+      <p className="mb-2 text-tag text-ink-2 sm:hidden" aria-hidden="true">
+        Swipe for later forecasts <span aria-hidden="true">→</span>
+      </p>
+      <div className="fx-matrix-scroll -mx-1 px-1" role="region" aria-label="Scrollable forecast" tabIndex={0}>
+        <table id={tableId} className="fx-matrix-table" aria-label="Six-day forecast timeline" aria-describedby={windNoteId}>
+          <thead>
+            <tr>
+              <th className="fx-matrix-sticky-label bg-surface" aria-hidden />
+              {groups.map((g) => (
+                <th key={g.key} colSpan={g.span} className="fx-matrix-head-day">
+                  {g.label}
+                </th>
               ))}
             </tr>
-          ))}
-          {showSunRow ? (
-            <tr className={visibleRows.length % 2 === 1 ? 'fx-matrix-row-stripe' : undefined}>
-              <th scope="row" className="fx-matrix-sticky-label">
-                Sun
-              </th>
-              {groups.map((g) => {
-                const sun = sunEventsForDay(sky, g.key);
-                if (!sun.sunrise && !sun.sunset) {
+            <tr>
+              <th className="fx-matrix-sticky-label bg-surface" aria-hidden />
+              {columns.map((col) => (
+                <th
+                  key={col.key}
+                  className={`fx-matrix-head-slot ${boundaryClass(col)}`}
+                  title={col.granularityBoundary ? '3-hour columns · then AM / PM / Night' : undefined}
+                >
+                  {col.granularityBoundary ? (
+                    <span className="fx-matrix-granularity-cue">AM/PM</span>
+                  ) : null}
+                  {slotLabel(col)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {visibleRows.map((bodyRow, rowIndex) => (
+              <tr key={bodyRow.label} className={[rowIndex % 2 === 1 ? 'fx-matrix-row-stripe' : '', bodyRow.detail ? detailClass : ''].join(' ')}>
+                <th scope="row" className="fx-matrix-sticky-label">
+                  {bodyRow.label}
+                </th>
+                {cells.map((cell, index) => (
+                  <td key={columns[index].key} className={`fx-matrix-cell ${boundaryClass(columns[index])}`}>
+                    {bodyRow.render(cell, index)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            {showSunRow ? (
+              <tr className={`${detailClass} ${visibleRows.length % 2 === 1 ? 'fx-matrix-row-stripe' : ''}`}>
+                <th scope="row" className="fx-matrix-sticky-label">
+                  Sun
+                </th>
+                {groups.map((g) => {
+                  const sun = sunEventsForDay(sky, g.key);
+                  if (!sun.sunrise && !sun.sunset) {
+                    return (
+                      <td key={`sun-${g.key}`} colSpan={g.span} className="fx-matrix-cell text-ink-3">
+                        —
+                      </td>
+                    );
+                  }
                   return (
-                    <td key={`sun-${g.key}`} colSpan={g.span} className="fx-matrix-cell text-ink-3">
-                      —
+                    <td key={`sun-${g.key}`} colSpan={g.span} className="fx-matrix-cell">
+                      <span className="text-tag leading-tight">
+                        {sun.sunrise ? <span className="mr-2">↑ {sun.sunrise}</span> : null}
+                        {sun.sunset ? <span>↓ {sun.sunset}</span> : null}
+                      </span>
                     </td>
                   );
-                }
-                return (
-                  <td key={`sun-${g.key}`} colSpan={g.span} className="fx-matrix-cell">
-                    <span className="text-tag leading-tight">
-                      {sun.sunrise ? <span className="mr-2">↑ {sun.sunrise}</span> : null}
-                      {sun.sunset ? <span>↓ {sun.sunset}</span> : null}
-                    </span>
-                  </td>
-                );
-              })}
-            </tr>
-          ) : null}
-          {showMoonRow ? (
-            <tr
-              className={
-                (visibleRows.length + (showSunRow ? 1 : 0)) % 2 === 1 ? 'fx-matrix-row-stripe' : undefined
-              }
-            >
-              <th scope="row" className="fx-matrix-sticky-label">
-                Moon
-              </th>
-              {groups.map((g) => {
-                const moon = moonEventsForDay(sky, g.key);
-                if (!moon.moonrise && !moon.moonset && !moon.phase) {
+                })}
+              </tr>
+            ) : null}
+            {showMoonRow ? (
+              <tr
+                className={`${detailClass} ${(visibleRows.length + (showSunRow ? 1 : 0)) % 2 === 1 ? 'fx-matrix-row-stripe' : ''}`}
+              >
+                <th scope="row" className="fx-matrix-sticky-label">
+                  Moon
+                </th>
+                {groups.map((g) => {
+                  const moon = moonEventsForDay(sky, g.key);
+                  if (!moon.moonrise && !moon.moonset && !moon.phase) {
+                    return (
+                      <td key={`moon-${g.key}`} colSpan={g.span} className="fx-matrix-cell text-ink-3">
+                        —
+                      </td>
+                    );
+                  }
                   return (
-                    <td key={`moon-${g.key}`} colSpan={g.span} className="fx-matrix-cell text-ink-3">
-                      —
+                    <td key={`moon-${g.key}`} colSpan={g.span} className="fx-matrix-cell">
+                      <div className="text-tag leading-tight">
+                        {moon.moonrise || moon.moonset ? (
+                          <div>
+                            {moon.moonrise ? <span className="mr-2">↑ {moon.moonrise}</span> : null}
+                            {moon.moonset ? <span>↓ {moon.moonset}</span> : null}
+                          </div>
+                        ) : null}
+                        {moon.phase ? <div className="text-ink-2">{moon.phase}</div> : null}
+                      </div>
                     </td>
                   );
-                }
-                return (
-                  <td key={`moon-${g.key}`} colSpan={g.span} className="fx-matrix-cell">
-                    <div className="text-tag leading-tight">
-                      {moon.moonrise || moon.moonset ? (
-                        <div>
-                          {moon.moonrise ? <span className="mr-2">↑ {moon.moonrise}</span> : null}
-                          {moon.moonset ? <span>↓ {moon.moonset}</span> : null}
-                        </div>
-                      ) : null}
-                      {moon.phase ? <div className="text-ink-2">{moon.phase}</div> : null}
-                    </div>
-                  </td>
-                );
-              })}
-            </tr>
-          ) : null}
-        </tbody>
-      </table>
-    </div>
+                })}
+              </tr>
+            ) : null}
+          </tbody>
+        </table>
+      </div>
+      <p id={windNoteId} className="mt-2 text-tag text-ink-2">
+        Wind is the strongest sustained speed in each period. G marks gusts.
+      </p>
+      {hasDetails ? (
+        <button
+          type="button"
+          className="min-h-11 text-caption font-bold text-ink underline sm:hidden"
+          aria-expanded={showDetails}
+          aria-controls={tableId}
+          onClick={() => setShowDetails((open) => !open)}
+        >
+          {showDetails ? 'Fewer forecast details' : 'More forecast details'}
+        </button>
+      ) : null}
+    </>
   );
 }
