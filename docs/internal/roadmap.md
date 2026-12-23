@@ -10,6 +10,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 
 ## Done (2026-12-23, Place webcams showing again)
 - Webcam checks run at most 24 at a time, and a timeout or server error no longer hides a Mesonet or 511 camera from place pages. Click-to-play YouTube cameras (Mirror Lake and others) show their YouTube still on place cards instead of a grey **Open camera** box.
+- Place pages only show a card for a camera with a picture or player. Cameras without one (Whiteface from Lake Placid and others) are a row of text links under the cards.
 - **Pass over all 228 cameras:** permanent still addresses for IPCamLive, Brownrice and WetMet; pictures for CamStreamer and YouTube-channel cameras, Bear Creek, Seven Springs, Monadnock, Laurel and Moose Lodge; six Mount Washington Observatory streams moved to their new YouTube ids. Cameras that answer with a months-old picture or an "offline" card now count as unavailable. Not fixable from here: see "Permanent still addresses" in `docs/internal/webcams.md`.
 
 ## Done (2026-12-23, Place snow & avalanche layout)
