@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  additionalSnowMetrics,
   buildUnifiedPlaceStations,
   observerHasRecentReport,
   unifiedStationIcon,
   type UnifiedPlaceStation,
 } from '@/lib/mountain-weather/place-unified-stations';
+import { COOP_NOHRSC_COOP_IDS, mergedCoopStationId } from './coop-nohrsc-merge';
 import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
 import type { SnowGroundReading } from '@/lib/mountain-weather/snow-types';
@@ -95,4 +97,36 @@ test('unifiedStationIcon picks snow for snow-only rows', () => {
 
 test('observerHasRecentReport is false without readings', () => {
   assert.equal(observerHasRecentReport(undefined), false);
+});
+
+test('every confirmed NOAA snow alias groups under its observer ID with one station location', () => {
+  const depth: SnowGroundReading['fields'] = [{ label: 'Snow depth', value: '10 in', element: 'snowdepth' }];
+  for (const id of COOP_NOHRSC_COOP_IDS) {
+    const observerId = mergedCoopStationId(id);
+    const observer = link(observerId, 9.6);
+    const mesonet = link('LKPL', 9.4);
+    const data = liveData({ nearest: mesonet, observers: [observer], snowDepthNear: [link(id, 13.6)] });
+    const { preview } = buildUnifiedPlaceStations(data, [snowRow(id, depth)]);
+    assert.deepEqual(new Set(preview.map((row) => row.stationId)), new Set(['LKPL', observerId]));
+    const row = preview.find((row) => row.stationId === observerId);
+    assert.equal(row?.link, observer);
+    assert.equal(row?.isObserver, true);
+    assert.deepEqual(row?.snow?.fields, depth);
+
+    const onlySnow = buildUnifiedPlaceStations(liveData({ nearest: null }), [snowRow(id, depth)]);
+    assert.equal(onlySnow.preview[0]?.stationId, observerId);
+    assert.equal(onlySnow.preview[0]?.isObserver, true);
+    assert.deepEqual(onlySnow.preview[0]?.snow?.fields, depth);
+  }
+});
+
+test('snow depth appears once while snowfall for different periods remains visible', () => {
+  const snow = snowRow('LKPL', [
+    { label: 'Snow depth', value: '5 in', element: 'snowdepth' },
+    { label: 'New snow', value: '3 in', element: 'snowfall' },
+    { label: 'Season snowfall', value: '30 in', element: 'snowfall' },
+  ]);
+  const shown = [{ label: 'Snow on the ground' }, { label: 'New snow' }];
+  assert.deepEqual(additionalSnowMetrics(snow, shown, true), [{ label: 'Season snowfall', value: '30 in' }]);
+  assert.deepEqual(additionalSnowMetrics(snow, shown, false).map((m) => m.label), ['Snow depth', 'Season snowfall']);
 });

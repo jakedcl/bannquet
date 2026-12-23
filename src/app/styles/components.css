@@ -855,6 +855,14 @@
     line-height: 1.2;
   }
 
+  @media (width < 40rem) {
+    .fx-matrix-sticky-label {
+      min-width: 3.9rem;
+      max-width: 3.9rem;
+      padding-inline: 0.25rem;
+    }
+  }
+
   .fx-matrix-table tbody tr.fx-matrix-row-stripe .fx-matrix-sticky-label,
   .fx-matrix-table tbody tr.fx-matrix-row-stripe .fx-matrix-cell {
     background-color: var(--color-fx-matrix-stripe);
@@ -925,7 +933,8 @@
     align-items: center;
     justify-content: center;
     width: 2.15rem;
-    height: 2.15rem;
+    min-height: 2.15rem;
+    padding-block: 0.12rem;
     border-radius: 999px;
     font-weight: 700;
     font-size: var(--text-tag);

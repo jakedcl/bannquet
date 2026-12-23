@@ -1,3 +1,4 @@
+import { LiveAge } from '@/components/weather/LiveAge';
 import { Tag } from '@/components/hub/Button';
 import { Notice } from '@/components/hub/Notice';
 import { Icon } from '@/components/icons/Icon';
@@ -13,13 +14,13 @@ import {
   buildUnifiedPlaceStations,
   collectPlaceStationLinks,
   observerHasRecentReport,
-  snowFieldsAsMetrics,
+  additionalSnowMetrics,
   unifiedStationIcon,
   type UnifiedPlaceStation,
   type UnifiedStationIcon,
 } from '@/lib/mountain-weather/place-unified-stations';
 import {
-  observerPlaceCardHeadline,
+  observerWeatherHeadline,
   observerPlaceCardMoreTiles,
   observerPlaceCardReadings,
   stationCardHero,
@@ -113,11 +114,13 @@ function StationFooter({
   snow,
   moreTiles,
   pagePath,
+  hasSnowFallback = false,
 }: {
   reading: MeasuredStation | undefined;
   snow: SnowGroundReading | null;
   moreTiles: { label: string; value: string }[];
   pagePath: string;
+  hasSnowFallback?: boolean;
 }) {
   const snowAge = snow ? formatSnowAgeAgo(snow.ageMinutes) : null;
 
@@ -145,10 +148,9 @@ function StationFooter({
         <>
           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${snowFreshnessDot(snow)}`} aria-hidden />
           <span>{snowAge ?? 'No report lately'}</span>
+          <span>{snow.sourceHref ? <a className="underline" href={snow.sourceHref}>{snow.operator}</a> : snow.operator}</span>
         </>
-      ) : (
-        <span>Not reporting</span>
-      )}
+      ) : hasSnowFallback ? null : <span>Not reporting</span>}
       {moreTiles.length > 0 ? (
         <details className="inline [&_summary]:list-none [&_summary::-webkit-details-marker]:hidden">
           <summary className="cursor-pointer font-bold text-ink-2 underline">More readings</summary>
@@ -175,15 +177,20 @@ function UnifiedStationRow({ row, place }: { row: UnifiedPlaceStation; place: Pl
   const link = row.link;
   const snow = row.snow;
   const name = link?.station.name ?? snow?.name ?? row.stationId;
-  const pagePath = link ? stationPagePath(link.station.id) : (snow?.href ?? stationPagePath(row.stationId));
+  const pagePath = link || snow?.stationId !== row.stationId
+    ? stationPagePath(row.stationId)
+    : (snow.href ?? stationPagePath(row.stationId));
   const onSummit = !place.isBase && rowIsAtPlace(row);
   const faded = reading?.stale || snow?.stale ? 'opacity-60' : '';
 
   if (row.isObserver) {
-    const metrics = reading ? observerPlaceCardReadings(reading) : [];
+    const fallback = reading?.snowDepthFallback;
+    const observerReading = reading && fallback ? { ...reading, snowDepthIn: null } : reading;
+    const metrics = observerReading ? observerPlaceCardReadings(observerReading) : [];
     const moreTiles = reading ? observerPlaceCardMoreTiles(reading) : [];
-    const headline = reading ? observerPlaceCardHeadline(reading) : '';
-    const hasReport = observerHasRecentReport(reading);
+    const headline = reading ? observerWeatherHeadline(reading) : '';
+    const hasReport = observerHasRecentReport(observerReading);
+    const snowReport = !hasReport && !fallback && snow?.fields.length ? snow : null;
     const meta = link ? `${stationCompactTag(link)} · Observer` : snow ? snowRowCompactMeta(snow) : 'Observer';
 
     return (
@@ -199,10 +206,18 @@ function UnifiedStationRow({ row, place }: { row: UnifiedPlaceStation; place: Pl
             ) : null}
             {metricGrid(metrics)}
           </>
-        ) : (
+        ) : snowReport ? (
+          <p className={`mt-1 text-base font-bold tabular-nums leading-tight ${faded}`}>{snowGroundReadingLine(snowReport)}</p>
+        ) : !fallback ? (
           <p className={`mt-1 text-base font-bold tabular-nums leading-tight text-ink-2 ${faded}`}>No report lately.</p>
-        )}
-        <StationFooter reading={reading} snow={snow} moreTiles={moreTiles} pagePath={pagePath} />
+        ) : null}
+        {fallback && reading?.snowDepthIn != null ? (
+          <p className={`mt-1 text-caption ${fallback.stale ? 'opacity-60' : ''}`}>
+            Snow depth <strong>{reading.snowDepthIn} in</strong> · <a className="underline" href={fallback.href}>NOHRSC</a>
+            {' · '}<LiveAge observedAt={fallback.observedAt} />
+          </p>
+        ) : null}
+        <StationFooter reading={hasReport ? reading : undefined} snow={fallback ? null : snow} moreTiles={moreTiles} pagePath={pagePath} hasSnowFallback={Boolean(fallback)} />
       </li>
     );
   }
@@ -233,17 +248,9 @@ function UnifiedStationRow({ row, place }: { row: UnifiedPlaceStation; place: Pl
         : hero.kind === 'readings' && reading
           ? stationCardInlineReadings(reading).filter((r) => r.label !== hero.primary.label)
           : [];
-    if (!snow) return base;
-    const seen = new Set(base.map((m) => m.label.toLowerCase()));
-    const merged = [...base];
-    for (const m of snowFieldsAsMetrics(snow)) {
-      const key = m.label.toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        merged.push(m);
-      }
-    }
-    return merged;
+    if (!snow || hero.kind === 'empty') return base;
+    const shown = hero.kind === 'readings' ? [hero.primary, ...base] : base;
+    return [...base, ...additionalSnowMetrics(snow, shown, reading?.snowDepthIn != null)];
   })();
 
   const moreTiles = reading ? stationCardMoreTiles(reading) : [];

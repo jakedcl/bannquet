@@ -45,7 +45,7 @@ export default async function MountainPlacePage({
     <PageWrapper leaf={place.name}>
       <HubPage
         title={place.name}
-        width="3xl"
+        width="6xl"
         titleBlock={
           <HomePlaceSelector
             variant="hero"

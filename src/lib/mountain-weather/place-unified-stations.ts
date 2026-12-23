@@ -1,3 +1,4 @@
+import { canonicalStationId } from '@/lib/mountain-weather/coop-nohrsc-merge';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
@@ -95,7 +96,9 @@ export function observerHasRecentReport(reading: MeasuredStation | undefined): b
 
 function activityRank(row: UnifiedPlaceStation): number {
   if (row.isObserver) {
-    return observerHasRecentReport(row.reading) ? (row.reading?.stale ? 15 : 0) : 100;
+    if (observerHasRecentReport(row.reading)) return row.reading?.stale ? 15 : 0;
+    if (row.snow?.fields.length) return row.snow.stale ? 30 : 10;
+    return 100;
   }
   const { reading, snow } = row;
   if (reading?.fromStore) return 55;
@@ -124,24 +127,27 @@ export function buildUnifiedPlaceStations(
   snowGroundRows: SnowGroundReading[] | null | undefined,
 ): { preview: UnifiedPlaceStation[]; rest: UnifiedPlaceStation[] } {
   const collected = collectPlaceStationLinks(data);
-  const observerIds = new Set(collected.observers.map((o) => o.station.id));
+  const observerIds = new Set(collected.observers.map((o) => canonicalStationId(o.station.id)));
   const byId = new Map<string, UnifiedPlaceStation>();
 
-  const ensureLink = (link: PlaceStationLink) => {
-    const existing = byId.get(link.station.id);
-    if (existing) {
-      if (!existing.link) existing.link = link;
-      return existing;
-    }
+  const ensureRow = (id: string): UnifiedPlaceStation => {
+    const stationId = canonicalStationId(id);
+    const existing = byId.get(stationId);
+    if (existing) return existing;
     const row: UnifiedPlaceStation = {
-      stationId: link.station.id,
-      link,
+      stationId,
+      link: null,
       snow: null,
-      reading: data.readings[link.station.id],
-      isObserver: observerIds.has(link.station.id),
+      reading: data.readings[stationId],
+      isObserver: observerIds.has(stationId),
     };
-    byId.set(link.station.id, row);
+    byId.set(stationId, row);
     return row;
+  };
+
+  const ensureLink = (link: PlaceStationLink) => {
+    const row = ensureRow(link.station.id);
+    if (!row.link || (row.link.station.id !== row.stationId && link.station.id === row.stationId)) row.link = link;
   };
 
   for (const link of collected.primaryCards) ensureLink(link);
@@ -149,22 +155,11 @@ export function buildUnifiedPlaceStations(
   for (const link of collected.observers) ensureLink(link);
   for (const link of data.stations.snowDepthNear) ensureLink(link);
 
-  if (snowGroundRows?.length) {
-    for (const snow of snowGroundRows) {
-      const existing = byId.get(snow.stationId);
-      if (existing) {
-        existing.snow = richerSnow(existing.snow, snow);
-        if (snow.kind === 'manual' && observerIds.has(snow.stationId)) existing.isObserver = true;
-      } else {
-        byId.set(snow.stationId, {
-          stationId: snow.stationId,
-          link: null,
-          snow,
-          reading: data.readings[snow.stationId],
-          isObserver: snow.kind === 'manual',
-        });
-      }
-    }
+  for (const snow of snowGroundRows ?? []) {
+    const row = ensureRow(snow.stationId);
+    row.snow = richerSnow(row.snow, snow);
+    if (snow.stationId !== row.stationId) row.isObserver = true;
+    if (snow.kind === 'manual') row.isObserver = true;
   }
 
   const sorted = [...byId.values()].sort((a, b) => {
@@ -179,6 +174,18 @@ export function buildUnifiedPlaceStations(
   };
 }
 
-export function snowFieldsAsMetrics(snow: SnowGroundReading): { label: string; value: string }[] {
-  return snow.fields.map((f) => ({ label: f.label, value: f.value }));
+/** Snow depth can come through both the live station and the snow listing. */
+export function additionalSnowMetrics(
+  snow: SnowGroundReading,
+  shown: { label: string }[],
+  hasSnowDepth: boolean,
+): { label: string; value: string }[] {
+  const seen = new Set(shown.map((m) => m.label.toLowerCase()));
+  return snow.fields.filter((field) => {
+    if (field.element === 'snowdepth' && hasSnowDepth) return false;
+    const key = field.label.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map(({ label, value }) => ({ label, value }));
 }
