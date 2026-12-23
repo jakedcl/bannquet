@@ -131,14 +131,15 @@ test('avalancheBottomLineTeaser splits paragraphs and sentences', () => {
   assert.match(welcome.remainder ?? '', /Welcome to DECAF/);
   const decaf = avalancheSnowProseSplit(
     bundle({
-      bottomLine: 'Welcome to DECAF for the winter season.',
+      bottomLine:
+        'DEC is piloting its first avalanche forecast for the Adirondack High Peaks Complex for the 2026 – 2027 winter season.',
       hazardDiscussion:
         'There is snow in the high country, and more in the forecast. But there isn\'t enough on the ground yet to warrant an avalanche forecast.',
     }),
   );
   assert.match(decaf.teaser ?? '', /snow in the high country/);
   assert.doesNotMatch(decaf.discussion ?? '', /snow in the high country/);
-  assert.match(decaf.discussion ?? '', /Welcome to DECAF/);
+  assert.match(decaf.discussion ?? '', /piloting its first avalanche forecast/);
   assert.match(decaf.discussion ?? '', /isn.t enough on the ground/);
 });
 
