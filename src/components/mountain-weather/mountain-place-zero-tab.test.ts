@@ -54,9 +54,10 @@ test('sun and moon rows live on forecast matrix not header strip', () => {
 });
 
 test('avg guidance uses flat collapsible with pills on snow card', () => {
-  assert.match(snowCard, /variant="flat"/);
+  assert.match(snowCard, /AvgForecastGuidanceFlat/);
   assert.match(avgFlat, /FlatCollapsible/);
   assert.match(avgFlat, /chipClass/);
+  assert.match(avgFlat, /mergeAvgDateGrids/);
   assert.doesNotMatch(avgFlat, /CollapsibleSection/);
 });
 
@@ -95,8 +96,9 @@ test('site footer has brand and hub nav', () => {
 
 test('Adirondack snow card links ADK Avy Observations', () => {
   assert.match(page, /sectionId=\{sectionId\}/);
+  assert.match(page, /placeSnowMoreResourceLinks/);
   assert.match(snow, /AdirondackAvalancheCommunityNote/);
-  assert.match(snow, /SnowResourceLinks/);
+  assert.doesNotMatch(snow, /SnowResourceLinks/);
   assert.doesNotMatch(snow, /SnowLinksChips/);
   const adkNote = readFileSync(new URL('./AdirondackAvalancheCommunityNote.tsx', import.meta.url), 'utf8');
   assert.match(adkNote, /ADK_AVY_OBSERVATIONS_URL/);

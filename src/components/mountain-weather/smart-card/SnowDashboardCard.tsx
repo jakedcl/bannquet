@@ -16,7 +16,6 @@ import {
 import { AvgForecastGuidanceFlat } from '@/components/mountain-weather/AvgForecastGuidanceFlat';
 import type { readAvgForPlace } from '@/lib/mountain-weather/read-place-avg';
 import type { readMansfieldPack } from '@/lib/mountain-weather/read-mansfield-pack';
-import { NOHRSC_STATION_SNOWDEPTH_DEF } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
 import { LOCAL_SNOW_RADIUS_MI } from '@/lib/mountain-weather/local-snow-reports';
 import { formatEt } from '@/lib/mountain-weather/format-display';
 import { iemLsrSnowSourceDef } from '@/lib/mountain-weather/readers/iem-lsr-snow';
@@ -27,10 +26,6 @@ import { AdirondackAvalancheCommunityNote } from '@/components/mountain-weather/
 import { PlaceSnowGroundStationList } from '@/components/mountain-weather/PlaceSnowGroundStationList';
 import { placeIsInAdirondacks } from '@/lib/mountain-weather/adirondack-place';
 import { SnowAvalanchePlacePanel } from '@/components/mountain-weather/SnowAvalanchePlacePanel';
-import { NOHRSC_NE_INDEX_DEF } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
-import { NERFC_SNOW_OPS_DEF } from '@/lib/mountain-weather/readers/nerfc-snow-ops';
-import { WPC_SNOW_PAGE_URL } from '@/lib/mountain-weather/readers/wpc-pwpf-snow';
-
 type AvgRows = Awaited<ReturnType<typeof readAvgForPlace>>;
 type Mansfield = Awaited<ReturnType<typeof readMansfieldPack>>;
 type LsrSnowEvent = PlaceSnowData['lsrSnow'][number];
@@ -105,35 +100,6 @@ function SnowAvalancheHeaderLine({ avy }: { avy: NonNullable<ReturnType<typeof a
     );
   }
   return inner;
-}
-
-const COCORAHS_MAPS_URL = 'https://maps.cocorahs.org/';
-
-function SnowResourceLinks({ data }: { data: PlaceSnowData }) {
-  const links = [
-    ...data.stakes.map((stake) => ({ key: stake.id, label: stake.title, href: stake.href })),
-    { key: 'winter', label: `Winter (${data.office})`, href: data.winterPageUrl },
-    { key: 'wssi', label: 'Storm impact', href: data.wssiUrl },
-    { key: 'nohrsc', label: 'Snow depth table', href: data.nohrscTableUrl ?? NOHRSC_STATION_SNOWDEPTH_DEF.url },
-    { key: 'cocorahs', label: 'CoCoRaHS', href: COCORAHS_MAPS_URL },
-    { key: 'nohrsc-model', label: 'NOHRSC maps', href: NOHRSC_NE_INDEX_DEF.url },
-    { key: 'nerfc', label: 'NERFC snow', href: NERFC_SNOW_OPS_DEF.url },
-    { key: 'wpc', label: 'WPC snow', href: WPC_SNOW_PAGE_URL },
-  ];
-  return (
-    <div className="px-2.5 py-2 sm:px-3">
-      <p className="text-tag font-bold uppercase tracking-wide text-ink-3">Snow resources</p>
-      <ul className="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-tag text-ink-3">
-        {links.map((link) => (
-          <li key={link.key}>
-            <a href={link.href} className="text-ink-2 underline underline-offset-2" target="_blank" rel="noopener noreferrer">
-              {link.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
 }
 
 function StormReportsCompact({ data }: { data: PlaceSnowData }) {
@@ -243,7 +209,6 @@ export function SnowDashboardCard({
           ) : null}
         </div>
         {snowpack ? <div>{snowpack}</div> : null}
-        <SnowResourceLinks data={data} />
       </div>
     </section>
   );

@@ -44,22 +44,20 @@ function CenterRows({ result }: { result: SourceResult<AvalancheProductBundle> }
   if (!data) return null;
 
   return (
-    <>
+    <FlatCollapsible
+      title="Forecast discussion"
+      subtitle={regionSubtitle(centerId, data.zoneName)}
+      defaultOpen={false}
+    >
       {discussion ? (
-        <FlatCollapsible
-          title="Forecast discussion"
-          subtitle={regionSubtitle(centerId, data.zoneName)}
-          defaultOpen={false}
-        >
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">{discussion}</p>
-        </FlatCollapsible>
+        <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">{discussion}</p>
       ) : null}
       {!live && !general ? (
-        <p className="px-2.5 py-1.5 text-caption text-ink-2 sm:px-3">
+        <p className={discussion ? 'mt-3 text-caption text-ink-2' : 'text-caption text-ink-2'}>
           {data.travelAdvice ?? 'No forecast issued right now.'}
         </p>
       ) : null}
-      <div className="px-2.5 py-1.5 sm:px-3">
+      <div className={discussion || (!live && !general) ? 'mt-3' : undefined}>
         <SourceReceipt
           org={layerDef.org}
           product={general ? 'General avalanche information' : 'Avalanche forecast'}
@@ -69,7 +67,7 @@ function CenterRows({ result }: { result: SourceResult<AvalancheProductBundle> }
           linkLabel="Center forecast page"
         />
       </div>
-    </>
+    </FlatCollapsible>
   );
 }
 

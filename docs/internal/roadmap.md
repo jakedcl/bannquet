@@ -9,7 +9,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Place forecast chart: gust footnote removed; **More ▾** / **Less ▴** is the last table row; detail rows use plain **In clouds** (Yes/No/Partly), compass **Bearing**, and **Precip** row label; forecaster briefing **Key messages** and **Forecaster's forecast** share heading and body typography.
 
 ## Done (2026-12-23, Place snow & avalanche layout)
-- **Snow & avalanche card:** header line keeps danger or **General bulletin** plus nearby depth; short **bottom line** teaser; one collapsed row list (**Storm reports**, **Forecast discussion** with long DECAF welcome tucked inside, **Avalanche weather guidance**); Adirondack no-forecast note shortened to one line; quieter **Snow resources** links at the bottom.
+- **Snow & avalanche card:** header line keeps danger or **General bulletin** plus nearby depth; short **bottom line** teaser; one collapsed row list (**Storm reports**, **Forecast discussion** with NY DEC source receipt inside, **Avalanche weather guidance**); Adirondack no-forecast note shortened to one line; AVG tables merged into one horizontal scroll matrix (forecast-matrix styling); live snow links live under **More resources** (dead DEC backcountry and Lake Colden stake URLs dropped).
 
 ## Done (Place forecast layout)
 - Mountain place pages use more desktop width for the forecast and webcams. On phones the same scrollable timeline starts with temperature, wind, and precipitation, with cloud, ceiling, sun, and moon under **More ▾** on the chart.
