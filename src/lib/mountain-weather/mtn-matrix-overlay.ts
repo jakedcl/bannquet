@@ -1,5 +1,5 @@
 import type { ForecastMatrixColumn } from '@/lib/mountain-weather/forecast-matrix';
-import { buildMtnDisplay } from '@/lib/mountain-weather/mtn-display';
+import { buildMtnDisplay, fmtMtnAmount } from '@/lib/mountain-weather/mtn-display';
 import type { MtnAmount, MtnPointBundle } from '@/lib/mountain-weather/mtn-point-types';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 
@@ -28,25 +28,13 @@ const ET = 'America/New_York';
 
 function isPositiveAmount(amount: MtnAmount): boolean {
   if (amount == null) return false;
-  if (typeof amount === 'number') return Number.isFinite(amount) && amount > 0;
-  if (typeof amount === 'object' && amount !== null) {
-    if ('max' in amount && typeof amount.max === 'number' && amount.max > 0) return true;
-    if ('min' in amount && typeof amount.min === 'number' && amount.min > 0) return true;
-  }
-  return false;
+  if (amount === 'T') return true;
+  return Number.isFinite(amount) && amount > 0;
 }
 
 function fmtIceAmount(amount: MtnAmount): string {
-  if (amount == null) return '—';
-  if (typeof amount === 'number') return amount > 0 ? `${amount}"` : '—';
-  if (typeof amount === 'object' && amount !== null) {
-    const min = 'min' in amount ? amount.min : null;
-    const max = 'max' in amount ? amount.max : null;
-    if (min != null && max != null && max > 0) return min === max ? `${min}"` : `${min}–${max}"`;
-    if (max != null && max > 0) return `${max}"`;
-    if (min != null && min > 0) return `${min}"`;
-  }
-  return '—';
+  if (!isPositiveAmount(amount)) return '—';
+  return fmtMtnAmount(amount);
 }
 
 export function extractMtnMatrixOverlay(
