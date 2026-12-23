@@ -357,10 +357,10 @@ export function ForecastMatrix({
             ) : null}
             {hasDetails ? (
               <tr className={toggleStripe ? 'fx-matrix-row-stripe' : ''}>
-                <th scope="row" className="fx-matrix-sticky-label">
+                <td colSpan={columns.length + 1} className="fx-matrix-toggle-cell">
                   <button
                     type="button"
-                    className="min-h-11 w-full text-left text-tag font-bold text-ink"
+                    className="fx-matrix-toggle-btn"
                     aria-expanded={showDetails}
                     aria-controls={tableId}
                     onClick={() => setShowDetails((open) => !open)}
@@ -375,14 +375,7 @@ export function ForecastMatrix({
                       </>
                     )}
                   </button>
-                </th>
-                {columns.map((col) => (
-                  <td
-                    key={`toggle-${col.key}`}
-                    className={`fx-matrix-cell ${boundaryClass(col)}`}
-                    aria-hidden="true"
-                  />
-                ))}
+                </td>
               </tr>
             ) : null}
           </tbody>

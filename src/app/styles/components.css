@@ -912,6 +912,28 @@
     line-height: 1.2;
   }
 
+  .fx-matrix-toggle-cell {
+    text-align: center;
+    vertical-align: middle;
+    padding: 0.12rem 0.35rem;
+    border-bottom: 1px solid var(--color-hairline);
+    background-color: var(--color-surface);
+    line-height: 1.2;
+  }
+
+  .fx-matrix-table tbody tr.fx-matrix-row-stripe .fx-matrix-toggle-cell {
+    background-color: var(--color-fx-matrix-stripe);
+  }
+
+  .fx-matrix-toggle-btn {
+    display: inline-block;
+    font-size: var(--text-tag);
+    font-weight: 700;
+    color: var(--color-ink);
+    padding: 0.15rem 0.5rem;
+    line-height: 1.2;
+  }
+
   .fx-wind-calm { background-color: var(--color-fx-wind-calm); color: var(--color-brand); }
   .fx-wind-moderate { background-color: var(--color-fx-wind-moderate); color: var(--color-brown); }
   .fx-wind-strong { background-color: var(--color-fx-wind-strong); color: var(--color-warn); }
