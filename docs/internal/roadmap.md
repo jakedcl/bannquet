@@ -8,6 +8,10 @@ The one place for what is done, in progress, next and later. Any session or agen
 ## Done (2026-12-23, Place forecast matrix polish)
 - Place forecast chart: gust footnote removed; **More ▾** / **Less ▴** is the last table row; detail rows use plain **In clouds** (Yes/No/Partly), compass **Bearing**, and **Precip** row label; forecaster briefing **Key messages** and **Forecaster's forecast** share heading and body typography.
 
+## Done (2026-12-23, Place webcams showing again)
+- Webcam checks run at most 24 at a time, and a timeout or server error no longer hides a Mesonet or 511 camera from place pages. Click-to-play YouTube cameras (Mirror Lake and others) show their YouTube still on place cards instead of a grey **Open camera** box.
+- **Pass over all 228 cameras:** permanent still addresses for IPCamLive, Brownrice and WetMet; pictures for CamStreamer and YouTube-channel cameras, Bear Creek, Seven Springs, Monadnock, Laurel and Moose Lodge; six Mount Washington Observatory streams moved to their new YouTube ids. Cameras that answer with a months-old picture or an "offline" card now count as unavailable. Not fixable from here: see "Permanent still addresses" in `docs/internal/webcams.md`.
+
 ## Done (2026-12-23, Place snow & avalanche layout)
 - **Snow & avalanche card:** header line keeps danger or **General bulletin** plus nearby depth; short **bottom line** teaser; one collapsed row list (**Storm reports**, **Forecast discussion** with NY DEC source receipt inside, **Avalanche weather guidance**); Adirondack no-forecast note shortened to one line; AVG tables merged into one horizontal scroll matrix (forecast-matrix styling); live snow links live under **More resources** (dead DEC backcountry and Lake Colden stake URLs dropped).
 

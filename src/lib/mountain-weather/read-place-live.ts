@@ -1,3 +1,4 @@
+import type { WebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
 import { cache } from 'react';
 import { loadMountainConditionsReport, type MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import { stationsForPlace, stationIdsToRead, type PlacePoint, type PlaceStations } from '@/lib/mountain-weather/place-stations';
@@ -15,6 +16,7 @@ export type { WebcamEmbedMedia };
 export type PlaceWebcamLive = {
   webcam: WebcamDef;
   media: WebcamEmbedMedia;
+  availability: WebcamAvailability | null;
 };
 
 export type PlaceLiveData = {
@@ -57,7 +59,7 @@ export const readPlaceLive = cache(async function readPlaceLive(
       const settled = embedSettled[index];
       const media =
         settled?.status === 'fulfilled' ? settled.value : null;
-      return { webcam, media };
+      return { webcam, media, availability: availabilityMap.get(webcam.id) ?? null };
     })
     // Hide verified-down embeds on the Now tab; unknown stays visible.
     .filter((row) => availabilityMap.get(row.webcam.id)?.state !== 'down');

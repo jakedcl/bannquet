@@ -4,6 +4,8 @@ import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, THUMB_TITLE_CLASS, ThumbGrid } fro
 import { WebcamRefreshingStill } from '@/components/weather/WebcamRefreshingStill';
 import type { PlaceWebcamLive } from '@/lib/mountain-weather/read-place-live';
 import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
+import { webcamUsesStillInsteadOfIframe } from '@/lib/mountain-weather/webcam-availability';
+import { webcamCardStillUrl } from '@/lib/mountain-weather/webcam-preview';
 import { webcamPagePath } from '@/lib/mountain-weather/webcams';
 
 const FILL = 'block h-full w-full';
@@ -22,7 +24,8 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
     );
   }
 
-  if (webcam.presentation === 'embed-iframe' && webcam.embedUrl && !webcam.onDemand) {
+  const lockedPlayer = row.availability != null && webcamUsesStillInsteadOfIframe(webcam, row.availability);
+  if (webcam.presentation === 'embed-iframe' && webcam.embedUrl && !webcam.onDemand && !lockedPlayer) {
     return (
       <iframe
         title={webcam.name}
@@ -36,14 +39,15 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
     );
   }
 
+  const stillUrl = webcamCardStillUrl(webcam, row.availability?.previewUrl);
   let picture = null;
   if (data && 'imageUrl' in data) {
     picture = (
       // eslint-disable-next-line @next/next/no-img-element -- operator-hosted still, not Blob/NWS
       <img src={data.imageUrl} alt="" loading="lazy" className={`${FILL} object-cover`} />
     );
-  } else if (webcam.stillUrl && webcam.presentation !== 'link') {
-    picture = <WebcamRefreshingStill src={webcam.stillUrl} alt="" className={`${FILL} object-cover`} />;
+  } else if (stillUrl) {
+    picture = <WebcamRefreshingStill src={stillUrl} alt="" className={`${FILL} object-cover`} />;
   }
 
   return (

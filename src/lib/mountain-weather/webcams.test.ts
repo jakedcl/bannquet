@@ -56,7 +56,7 @@ test('Mount Washington Observatory cams avoid the dead todays-summit-conditions 
   assert.equal(findWebcamInFiles('mwo-webcam-index'), null);
   assert.equal(webcamsFromFiles().filter((w) => w.id.startsWith('mwo-')).length, 10);
   const washCams = await webcamsForPlace('mount-washington');
-  assert.equal(washCams.length, 9);
+  assert.equal(washCams.length, 10);
   assert.ok(washCams.some((w) => w.id === 'mwo-cog-waumbek-down'));
   assert.ok(washCams.some((w) => w.id === 'mwo-cog-waumbek-up'));
   assert.ok(washCams.some((w) => w.id === 'mwo-bretton-woods'));
@@ -99,9 +99,20 @@ test('still thumbnails come from Mesonet readers or a verified config stillUrl',
     'mwo-north-view',
     'mwo-observation-deck',
     'mwo-observatory-tower',
+    'mwo-west-view',
+    'mwo-wildcat',
     'ne-webcam-attitash-base-area',
     'ne-webcam-attitash-bear-peak-base',
     'ne-webcam-attitash-snow-stake',
+    'ne-webcam-bear-creek-base',
+    'ne-webcam-bear-creek-snowsports',
+    'ne-webcam-bear-creek-timberline',
+    'ne-webcam-blue-mountain-camera-1',
+    'ne-webcam-blue-mountain-camera-2',
+    'ne-webcam-blue-mountain-camera-3',
+    'ne-webcam-blue-mountain-camera-4',
+    'ne-webcam-blue-mountain-camera-5',
+    'ne-webcam-blue-mountain-camera-6',
     'ne-webcam-camel-s-hump-camel-s-hump',
     'ne-webcam-camnet-acadia-left',
     'ne-webcam-camnet-acadia-right',
@@ -118,6 +129,9 @@ test('still thumbnails come from Mesonet readers or a verified config stillUrl',
     'ne-webcam-camnet-nyc-right',
     'ne-webcam-cannon-mountain-view',
     'ne-webcam-gore-bear-bear-mountain',
+    'ne-webcam-gunstock-base-area',
+    'ne-webcam-gunstock-historic-lodge',
+    'ne-webcam-gunstock-summit-toward-lake-winnipesaukee',
     'ne-webcam-hidden-valley-avalanche-lodge',
     'ne-webcam-hidden-valley-front-face',
     'ne-webcam-hunter-base-area',
@@ -134,6 +148,11 @@ test('still thumbnails come from Mesonet readers or a verified config stillUrl',
     'ne-webcam-liberty-learning-area',
     'ne-webcam-liberty-summit',
     'ne-webcam-mccauley-ptz-summit',
+    'ne-webcam-monadnock-link',
+    'ne-webcam-montage-camera-1',
+    'ne-webcam-montage-camera-2',
+    'ne-webcam-montage-camera-3',
+    'ne-webcam-moose-lodge-link',
     'ne-webcam-mount-snow-carinthia',
     'ne-webcam-mount-snow-main-base-area',
     'ne-webcam-mount-snow-snow-stake',
@@ -162,7 +181,13 @@ test('still thumbnails come from Mesonet readers or a verified config stillUrl',
     'ne-webcam-royal-summit',
     'ne-webcam-sawmill-camera-1',
     'ne-webcam-sawmill-camera-2',
+    'ne-webcam-seven-springs-north-face-base',
+    'ne-webcam-seven-springs-north-face-summit',
+    'ne-webcam-seven-springs-stowe-and-wagner-slopes',
+    'ne-webcam-seven-springs-tubing-park',
+    'ne-webcam-shawnee-mountain-view',
     'ne-webcam-stowe-gondola',
+    'ne-webcam-stowe-snow-stake',
     'ne-webcam-stowe-spruce-peak-village',
     'ne-webcam-stowe-stowe',
     'ne-webcam-sunapee-express-lift',
@@ -210,21 +235,19 @@ test('verified Mount Washington stills keep their source credit', async () => {
   const tower = await findWebcam('mwo-observatory-tower');
   const north = await findWebcam('mwo-north-view');
   const bretton = await findWebcam('mwo-bretton-woods');
-  assert.equal(deck?.stillUrl, 'https://i.ytimg.com/vi/XLP41GH-amE/maxresdefault.jpg');
-  assert.equal(deck?.stillCredit, 'YouTube');
+  assert.equal(deck?.stillUrl, 'https://g1.ipcamlive.com/player/snapshot.php?alias=61d49b9c05650');
+  assert.equal(deck?.stillCredit, 'IPCamLive');
   assert.equal(await webcamStillImageUrl(deck!), deck?.stillUrl);
-  assert.equal(tower?.stillUrl, 'https://s44.ipcamlive.com/streams/2ccwr6lfj7ph2ntml/snapshot.jpg');
+  assert.equal(tower?.stillUrl, 'https://g1.ipcamlive.com/player/snapshot.php?alias=628b62b9f11a0');
   assert.equal(tower?.stillCredit, 'IPCamLive');
-  assert.equal(north?.stillUrl, 'https://s155.ipcamlive.com/streams/9bpo90rjhmgena7ys/snapshot.jpg');
+  assert.equal(north?.stillUrl, 'https://g1.ipcamlive.com/player/snapshot.php?alias=665f45bb4d20f');
   assert.equal(north?.stillCredit, 'IPCamLive');
-  assert.equal(bretton?.stillUrl, 'https://i.ytimg.com/vi/kI754xml6aM/maxresdefault.jpg');
+  assert.equal(bretton?.stillUrl, 'https://i.ytimg.com/vi/lszYWqVLg9w/hqdefault.jpg');
   assert.equal(bretton?.stillCredit, 'YouTube');
 });
 
 test('iframe, link, and timelapse cameras without a verified still have no still URL', async () => {
   const samples = await Promise.all([
-    findWebcam('mwo-west-view'),
-    findWebcam('mwo-wildcat'),
     findWebcam('mwo-cannon-mountain'),
     findWebcam('mwo-cranmore-meister'),
     findWebcam('mwo-cog-waumbek-down'),

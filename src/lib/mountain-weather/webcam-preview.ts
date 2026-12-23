@@ -1,10 +1,11 @@
+import { mapPool } from '@/lib/map-pool';
 import { nwsApiFetch } from '@/lib/nws-api-fetch';
 import { parseCompassCctvRef, readCompassCctvFromSourceId } from '@/lib/mountain-weather/readers/compass-ne-cctv';
 import { nysmCamFromSourceId, readNysmCam } from '@/lib/mountain-weather/readers/nys-mesonet-cam';
 import type { WebcamAvailabilityState } from '@/lib/mountain-weather/webcam-availability';
 import { youtubeVideoIdFromUrl } from '@/lib/mountain-weather/webcam-availability';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
-import { firstWorkingYouTubeThumb, youtubeThumbnailCandidates } from '@/lib/mountain-weather/webcam-youtube-thumb';
+import { firstWorkingYouTubeThumb, youtubeStillUrl, youtubeThumbnailCandidates } from '@/lib/mountain-weather/webcam-youtube-thumb';
 
 export { youtubeThumbnailCandidates } from '@/lib/mountain-weather/webcam-youtube-thumb';
 
@@ -20,6 +21,13 @@ export function syncWebcamPreviewImageUrl(webcam: WebcamDef): string | null {
     return `/api/weather/compass-cctv/snapshot?network=${encodeURIComponent(compass.network)}&id=${encodeURIComponent(compass.cameraId)}`;
   }
   return null;
+}
+
+/** Picture for a small place-page card, with no server request of its own. */
+export function webcamCardStillUrl(webcam: WebcamDef, foundUrl: string | null = null): string | null {
+  if (webcam.stillUrl) return webcam.stillUrl;
+  const videoId = youtubeVideoIdFromUrl(webcam.embedUrl ?? '');
+  return videoId ? youtubeStillUrl(videoId) : foundUrl;
 }
 
 const UA = 'Bannquet-Weather-App (admin@bannquet.com)';
@@ -40,6 +48,7 @@ async function imageHeadLooksReal(url: string, maxBytes = MIN_REAL_JPEG_BYTES): 
 export async function resolveWebcamPreviewUrl(
   webcam: WebcamDef,
   availability: WebcamAvailabilityState | null = null,
+  foundUrl: string | null = null,
 ): Promise<string | null> {
   if (availability === 'down') return null;
 
@@ -67,19 +76,17 @@ export async function resolveWebcamPreviewUrl(
   const videoId = youtubeVideoIdFromUrl(webcam.embedUrl ?? '');
   if (videoId) return firstWorkingYouTubeThumb(videoId);
 
-  return null;
+  return foundUrl;
 }
 
 export async function loadWebcamPreviewUrlMap(
   webcams: WebcamDef[],
-  availability: ReadonlyMap<string, { state: WebcamAvailabilityState }>,
+  availability: ReadonlyMap<string, { state: WebcamAvailabilityState; previewUrl?: string | null }>,
 ): Promise<ReadonlyMap<string, string | null>> {
-  const pairs = await Promise.all(
-    webcams.map(async (cam) => {
-      const state = availability.get(cam.id)?.state ?? null;
-      const url = await resolveWebcamPreviewUrl(cam, state);
-      return [cam.id, url] as const;
-    }),
-  );
+  const pairs = await mapPool(webcams, 24, async (cam) => {
+    const found = availability.get(cam.id);
+    const url = await resolveWebcamPreviewUrl(cam, found?.state ?? null, found?.previewUrl ?? null);
+    return [cam.id, url] as const;
+  });
   return new Map(pairs);
 }

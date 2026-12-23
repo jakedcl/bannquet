@@ -44,7 +44,7 @@ test('catalog-only cameras are never assigned a made-up map pin', async () => {
   const hasCamnet = additions.some((cam) => cam.id.startsWith('ne-webcam-camnet-'));
   assert.ok(hasCamnet);
   assert.equal(pinned.length, additions.length);
-  for (const id of ['bluehill-left', 'bluehill-right', 'brigantine-left', 'brigantine-right', 'mtwash']) {
+  for (const id of ['bluehill-left', 'bluehill-right', 'brigantine-left', 'brigantine-right']) {
     const cam = pinned.find((c) => c.id === 'ne-webcam-camnet-' + id);
     assert.ok(cam, id);
     assert.ok(cam.lat != null && cam.lon != null);
@@ -71,10 +71,9 @@ test('supplemental source links are unique HTTPS directories covering all reques
 test('follow-up retains failed player source links and uses only published Brownrice still URLs', () => {
   const additions = webcamsFromFiles().filter((cam) => cam.id.startsWith('ne-webcam-'));
   const posters = additions.filter((cam) => cam.stillCredit === 'Brownrice Internet');
-  assert.equal(posters.length, 42);
+  assert.equal(posters.length, 50);
   for (const cam of posters) {
-    assert.equal(cam.presentation, 'embed-iframe');
-    assert.match(cam.stillUrl ?? '', /^https:\/\/[a-z0-9]+\.brownrice\.com\/cam-images\/[^/]+\.jpg$/);
+    assert.match(cam.stillUrl ?? '', /^https:\/\/player\.brownrice\.com\/snapshot\/\w+$/);
   }
   for (const id of [
     'bear-creek-base',

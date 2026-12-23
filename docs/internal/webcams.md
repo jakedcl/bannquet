@@ -47,13 +47,27 @@ Verified coordinates for cameras added in the Northeast expansion live in `confi
 - Config: `config/mountain-weather/webcams.json`
 - Library: `src/lib/mountain-weather/webcams.ts`, `src/lib/mountain-weather/place-webcams.ts`
 - Readers: `readers/asrc-whiteface-timelapse.ts`, `readers/nys-mesonet-cam.ts`, `readers/compass-ne-cctv.ts`
-- Card previews: `src/lib/mountain-weather/webcam-preview.ts` (Mesonet/Compass ingest URLs, validated YouTube thumbs, no placeholder hqdefault tiles)
+- Card previews: `src/lib/mountain-weather/webcam-preview.ts` (Mesonet/Compass ingest URLs, validated YouTube thumbs, no placeholder hqdefault tiles). Place-page cards use `webcamCardStillUrl`: the operator still, else the YouTube still, with no server request
 - Stations **Cameras** map: one pin per standalone camera row (`standaloneWebcams()`); Sugarbush lift pins use coordinates published on the resort webcams page plus small offsets where lifts share an area.
 - Pages: `/weather/webcams`, `/weather/webcams/<id>`
 - Live tab: `PlaceWebcamsSection` in `src/components/mountain-weather/PlaceWebcamsSection.tsx`
 - Embeds: `WebcamEmbedContent` in `src/components/weather/WebcamEmbedContent.tsx`
-- Availability: `src/lib/mountain-weather/webcam-availability.ts` (15-minute cache; YouTube watch-page playability, iframe CSP, CamStreamer redirects, NYS Mesonet stills, Whiteface timelapse HEAD)
+- Availability: `src/lib/mountain-weather/webcam-availability.ts` (15-minute cache; YouTube watch-page playability, iframe CSP, CamStreamer redirects, NYS Mesonet stills, Whiteface timelapse HEAD; YouTube oEmbed when the watch page is bot-blocked; a channel's Streams page for its running video). At most 24 checks run at once. A still camera is `down` (hidden on place pages) only when its source says so (no recent photos, not listed, HTTP 4xx); a timeout or server error is `unknown` and the camera stays. Pictures that answer 200 are also `down` when they are over 3 days old or are the host's "offline" card (`webcam-still-check.ts`). Run it on every camera with `npx tsx scripts/mountain-weather/check-webcam-availability.ts`
 - URL check: `npm run check:webcam-urls`
+
+## Permanent still addresses
+
+Save these in `stillUrl`, never the address the player loads (it changes when the stream restarts):
+
+| Host | Still |
+|---|---|
+| IPCamLive | `https://g1.ipcamlive.com/player/snapshot.php?alias=<alias>` |
+| Brownrice | `https://player.brownrice.com/snapshot/<embed name>` |
+| WetMet | `https://api.wetmet.net/widgets/image/frame.php?format=image.jpg&type=image&uid=<uid>` (or `ruc=<CAMERA>`) |
+| YouTube | none needed; built from the video id |
+| CamStreamer, YouTube channel embeds, PACCSA | none; the check finds the current picture (`previewUrl`) |
+
+No picture available (2026-12-23): Butternut (rtsp.me), NorthernChateau (blocks hotlinking), The Wild Center, ECHO, Tyrol, Squam, Outpost 40, Mountain Creek, McFarland Hill.
 
 ## Northeast expansion (2026-12-18)
 
