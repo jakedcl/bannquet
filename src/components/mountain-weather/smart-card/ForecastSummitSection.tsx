@@ -2,14 +2,12 @@ import type { ReactNode } from 'react';
 import { FlatCollapsible } from '@/components/mountain-weather/FlatCollapsible';
 import { AllLocationsNarrativeList } from '@/components/mountain-weather/AllLocationsSection';
 import { MansfieldElevationProfileContent } from '@/components/mountain-weather/MansfieldPackSection';
-import { MountainForecastTables } from '@/components/mountain-weather/MountainForecastSection';
+import { MountainForecastNarratives } from '@/components/mountain-weather/MountainForecastSection';
 import { RecWrittenForecastFlat } from '@/components/mountain-weather/RecForecastSection';
 import type { MansfieldPackData } from '@/lib/mountain-weather/read-mansfield-pack';
 import type { readAllLocationsForPlace, readRecForPlace } from '@/lib/mountain-weather/read-place-rec';
 import type { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
 import { placeHasSummitForecast, recSummitResults } from '@/lib/mountain-weather/forecast-summit-available';
-import { buildMtnDisplay } from '@/lib/mountain-weather/mtn-display';
-import { tidyLabel } from '@/lib/mountain-weather/format-display';
 
 type RecList = Awaited<ReturnType<typeof readRecForPlace>>;
 type AllLocs = Awaited<ReturnType<typeof readAllLocationsForPlace>>;
@@ -35,7 +33,8 @@ export function ForecastSummitSection({
   }
 
   const recFlat = recSummitResults(rec, placeElevationFt);
-  const mtnOk = mtnPoint?.data && mtnPoint.status !== 'error';
+  const mtnHasNarratives =
+    Boolean(mtnPoint?.data && mtnPoint.status !== 'error' && (mtnPoint.data.standard?.narratives?.length ?? 0) > 0);
   const allOk =
     allLocationsFiltered?.filter(
       (r) => r.data && r.status !== 'error' && r.status !== 'not-in-issuance' && r.status !== 'seasonal-off',
@@ -43,20 +42,12 @@ export function ForecastSummitSection({
   const mansfieldOk =
     mansfieldPack?.profile && mansfieldPack.profile.status !== 'error' && Boolean(mansfieldPack.profile.data);
 
-  let mtnSubtitle: string | undefined;
-  if (mtnOk && mtnPoint?.data) {
-    const { meta } = buildMtnDisplay(mtnPoint.data);
-    const elev = meta.nwsElevationFt !== null ? `${meta.nwsElevationFt.toLocaleString('en-US')} ft` : null;
-    mtnSubtitle = [tidyLabel(mtnPoint.data.loc), elev].filter(Boolean).join(' · ') || undefined;
-  }
-
   return (
     <div className="divide-y divide-hairline">
-      {recFlat.length > 0 ? <RecWrittenForecastFlat results={recFlat} /> : null}
-      {mtnOk && mtnPoint ? (
-        <SummitDrawer title={`Peak hourly forecast · ${placeName}`} subtitle={mtnSubtitle}>
-          <MountainForecastTables result={mtnPoint} placeName={placeName} />
-        </SummitDrawer>
+      {mtnHasNarratives && mtnPoint ? (
+        <MountainForecastNarratives result={mtnPoint} placeName={placeName} />
+      ) : recFlat.length > 0 ? (
+        <RecWrittenForecastFlat results={recFlat} />
       ) : null}
       {allOk.length > 0 ? (
         <SummitDrawer

@@ -23,6 +23,10 @@ import {
   windSpeedTier,
 } from '@/lib/mountain-weather/forecast-matrix';
 import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
+import {
+  alignMtnOverlayToColumns,
+  type MtnMatrixOverlay,
+} from '@/lib/mountain-weather/mtn-matrix-overlay';
 
 function fmtInches(v: number | null): string {
   if (v == null || v <= 0) return '—';
@@ -87,9 +91,11 @@ function boundaryClass(col: ForecastMatrixColumn): string {
 export function ForecastMatrix({
   baseline,
   sky,
+  mtnOverlay,
 }: {
   baseline: BaselineForecast;
   sky?: PlaceSkyData | null;
+  mtnOverlay?: MtnMatrixOverlay | null;
 }) {
   const hourly = baseline.hourlyForecast ?? [];
   const extras = baseline.gridExtras;
@@ -101,6 +107,10 @@ export function ForecastMatrix({
   const cells = useMemo(
     () => buildMatrixCells(columns, hourly, extras ?? null),
     [columns, extras, hourly],
+  );
+  const mtnDetails = useMemo(
+    () => alignMtnOverlayToColumns(columns, mtnOverlay),
+    [columns, mtnOverlay],
   );
   const showCeiling = matrixCeilingRowVisible(extras ?? null, cells);
   const groups = headerGroups(columns);
@@ -190,6 +200,34 @@ export function ForecastMatrix({
       render: (cell) => (cell.ceilingFt != null ? gridNumber(cell.ceilingFt) : '—'),
     });
   }
+  if (mtnDetails.some((d) => d.sky)) {
+    bodyRows.push({
+      label: 'Summit sky',
+      detail: true,
+      render: (_cell, index) => (
+        <span className="max-w-[5rem] text-tag leading-tight text-ink-2">
+          {mtnDetails[index]?.sky ?? '—'}
+        </span>
+      ),
+    });
+  }
+  if (mtnDetails.some((d) => d.windDirDeg !== null)) {
+    bodyRows.push({
+      label: 'Bearing',
+      detail: true,
+      render: (_cell, index) => {
+        const deg = mtnDetails[index]?.windDirDeg;
+        return <span className="tabular-nums text-tag">{deg !== null && deg !== undefined ? `${deg}°` : '—'}</span>;
+      },
+    });
+  }
+  if (mtnDetails.some((d) => d.lightning)) {
+    bodyRows.push({
+      label: 'Lightning',
+      detail: true,
+      render: (_cell, index) => <span className="text-tag">{mtnDetails[index]?.lightning ?? '—'}</span>,
+    });
+  }
 
   const visibleRows = bodyRows.filter((row) => (row.visible ? row.visible(cells) : true));
   const showSunRow = groups.some((g) => {
@@ -201,8 +239,10 @@ export function ForecastMatrix({
     return Boolean(moon.moonrise || moon.moonset || moon.phase);
   });
 
-  const hasDetails = showSunRow || showMoonRow || visibleRows.some((row) => row.detail);
-  const detailClass = showDetails ? '' : 'hidden sm:table-row';
+  const iceBlocks = mtnOverlay?.iceBlocks ?? [];
+  const hasDetails =
+    showSunRow || showMoonRow || iceBlocks.length > 0 || visibleRows.some((row) => row.detail);
+  const detailClass = showDetails ? '' : 'hidden';
 
   return (
     <>
@@ -312,10 +352,21 @@ export function ForecastMatrix({
       <p id={windNoteId} className="mt-2 text-tag text-ink-2">
         Wind is the strongest sustained speed in each period. G marks gusts.
       </p>
+      {showDetails && iceBlocks.length > 0 ? (
+        <p className="mt-2 text-tag text-ink-2">
+          <span className="font-bold text-ink">Ice (6-hr): </span>
+          {iceBlocks.map((b, i) => (
+            <span key={b.label}>
+              {i > 0 ? ' · ' : ''}
+              {b.label}: <span className="tabular-nums">{b.iceText}</span>
+            </span>
+          ))}
+        </p>
+      ) : null}
       {hasDetails ? (
         <button
           type="button"
-          className="min-h-11 text-caption font-bold text-ink underline sm:hidden"
+          className="min-h-11 text-caption font-bold text-ink underline"
           aria-expanded={showDetails}
           aria-controls={tableId}
           onClick={() => setShowDetails((open) => !open)}
