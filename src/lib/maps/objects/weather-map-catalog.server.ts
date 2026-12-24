@@ -1,5 +1,7 @@
 import { webcamCatalog } from '@/lib/catalog/load-webcams.server';
-import { stationLocation } from '@/lib/mountain-weather/station-locations';
+import { allMountainPlaces } from '@/lib/mountain-weather/places';
+import { stationDirectory } from '@/lib/mountain-weather/station-directory';
+import { loadStationLocationMap, stationLocation } from '@/lib/mountain-weather/station-locations';
 import { webcamPagePath } from '@/lib/mountain-weather/webcam-links';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
 import type { MapObject } from './types';
@@ -47,8 +49,19 @@ async function webcamObjects(all: WebcamDef[]): Promise<MapObject[]> {
   return rows.flat();
 }
 
-/** Weather map objects from catalog (places/stations/webcams in Postgres). */
+/** Weather map objects from catalog (places blob, station feeds/locations, webcams). */
 export async function weatherMapObjectsFromConfig(): Promise<MapObject[]> {
-  const cams = await webcamCatalog();
-  return [...placeObjects(), ...stationObjects(), ...(await webcamObjects(cams)), ...avalancheObjects(), ...avgPointObjects()];
+  const [places, directory, locations, cams] = await Promise.all([
+    allMountainPlaces(),
+    stationDirectory(),
+    loadStationLocationMap(),
+    webcamCatalog(),
+  ]);
+  return [
+    ...placeObjects(places),
+    ...stationObjects(directory, locations),
+    ...(await webcamObjects(cams)),
+    ...avalancheObjects(),
+    ...avgPointObjects(),
+  ];
 }
