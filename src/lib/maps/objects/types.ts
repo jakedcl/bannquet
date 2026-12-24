@@ -25,6 +25,8 @@ export type MapObject = {
   status: string | null;
   /** Live reading text for a station pin (from lazy observations); not used for legend matching. */
   liveDetail?: string | null;
+  /** Challenge list shorts for a paired mountain place popup (ADK 46, NH 48, …). */
+  challengeLists?: string[];
   linkOnly: boolean;
   updatedAt: string | null;
   owner?: MapObjectOwner;

@@ -102,6 +102,7 @@ test('paired challenge lists show on the mountain place popup', () => {
     href: '/places/mount-marcy',
     detail: 'Summit',
     source: 'places',
+    challengeLists: ['ADK 46'],
     lat: 44.112_778,
     lng: -73.923_889,
   });

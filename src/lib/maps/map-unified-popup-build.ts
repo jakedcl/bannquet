@@ -39,6 +39,7 @@ const buildWeatherPopup: BuildMapPopupModel = (hit, lngLat) => {
       liveDetail: props.liveDetail || null,
       source: props.source || null,
       objectId: props.id ?? null,
+      challengeLists: props.challengeLists ? String(props.challengeLists).split(' · ').filter(Boolean) : [],
       lat,
       lng,
     });

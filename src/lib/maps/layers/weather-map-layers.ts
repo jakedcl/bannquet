@@ -66,6 +66,7 @@ function featuresForObjects(objects: MapObject[], enabled: ReadonlySet<MapLegend
         stationKind: object.type === 'weather-station' && object.liveDetail ? (object.status ?? '') : '',
         liveDetail: object.liveDetail ?? '',
         source: object.source,
+        challengeLists: (object.challengeLists ?? []).join(' · '),
         color: WEATHER_MAP_PIN_COLORS[object.type] ?? NEUTRAL_PIN_COLOR,
         sortKey: WEATHER_PIN_SORT[object.type] ?? 50,
       },
@@ -172,6 +173,7 @@ export function mountWeatherLayers(map: MlMap, options: { delegatePopupClicks?: 
       liveDetail: props.liveDetail || null,
       source: props.source || null,
       objectId: props.id || null,
+      challengeLists: props.challengeLists ? props.challengeLists.split(' · ').filter(Boolean) : [],
       lat,
       lng,
     });
