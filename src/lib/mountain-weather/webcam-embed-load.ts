@@ -7,7 +7,7 @@ import type { NysmCamStill } from '@/lib/mountain-weather/readers/nys-mesonet-ca
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 import { findWebcamInCatalog } from '@/lib/catalog/load-webcams.server';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
-import { loadWebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
+import { loadWebcamAvailability } from '@/lib/mountain-weather/webcam-availability.server';
 import type { WebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
 
 export type WebcamEmbedMedia = SourceResult<AscrWhitefaceTimelapse | NysmCamStill | CompassCctvStill> | null;

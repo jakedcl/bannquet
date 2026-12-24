@@ -1,7 +1,8 @@
 export type { WebcamDef, WebcamKind, WebcamPresentation } from '@/lib/mountain-weather/webcam-def';
 /**
- * Repo `webcams.json` only (offline checks, availability probes, config tests).
- * Runtime pages and search use `webcamCatalog` from `@/lib/catalog/load-webcams.server`.
+ * Repo `webcams.json` only (import, deploy sync, offline URL checks, config tests).
+ * Runtime pages, availability checks, and camera coordinates use `webcamCatalog`
+ * and catalog station locations.
  */
 export {
   findWebcamInFiles,

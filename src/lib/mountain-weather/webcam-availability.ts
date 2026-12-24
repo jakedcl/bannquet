@@ -1,4 +1,3 @@
-import { mapPool } from '@/lib/map-pool';
 import { nwsApiFetch } from '@/lib/nws-api-fetch';
 import { fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
 import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
@@ -8,7 +7,6 @@ import { judgeStillResponse, type StillCheck } from '@/lib/mountain-weather/webc
 import { imageUrlLooksLikeRealStill } from '@/lib/mountain-weather/webcam-still-probe';
 import { youtubeStillUrl } from '@/lib/mountain-weather/webcam-youtube-thumb';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
-import { unstable_cache } from 'next/cache';
 
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -24,10 +22,6 @@ export type WebcamAvailability = {
   /** Picture found while checking, for cameras whose image address changes (CamStreamer, YouTube channels, PACCSA). */
   previewUrl?: string | null;
 };
-
-const CACHE_SECONDS = 15 * 60;
-/** Checking the whole catalog at once made our own requests time out. */
-const CHECK_CONCURRENCY = 24;
 
 export function youtubeVideoIdFromUrl(url: string): string | null {
   try {
@@ -270,7 +264,7 @@ export function stillAvailabilityFromMedia(media: {
   return http && http !== '408' && http !== '429' ? 'down' : 'unknown';
 }
 
-async function checkWebcamEmbedAvailability(webcam: WebcamDef): Promise<WebcamAvailability> {
+export async function checkWebcamAvailability(webcam: WebcamDef): Promise<WebcamAvailability> {
   const checkedAt = new Date().toISOString();
   if (webcam.presentation === 'link') return checkLinkCamera(webcam);
   if (webcam.presentation === 'embed-mp4') {
@@ -313,37 +307,6 @@ async function checkWebcamEmbedAvailability(webcam: WebcamDef): Promise<WebcamAv
     return checkIframeEmbed(webcam.embedUrl, webcam.stillUrl);
   }
   return { state: 'unknown', reason: 'no-embed', checkedAt };
-}
-
-export async function checkWebcamAvailability(webcam: WebcamDef): Promise<WebcamAvailability> {
-  return checkWebcamEmbedAvailability(webcam);
-}
-
-async function loadAllWebcamAvailabilityUncached(): Promise<Record<string, WebcamAvailability>> {
-  const { webcamsFromFiles } = await import('@/lib/mountain-weather/webcams-from-files');
-  const defs = webcamsFromFiles();
-  const pairs = await mapPool(
-    defs,
-    CHECK_CONCURRENCY,
-    async (webcam) => [webcam.id, await checkWebcamEmbedAvailability(webcam)] as const,
-  );
-  return Object.fromEntries(pairs);
-}
-
-const loadAllWebcamAvailabilityCached = unstable_cache(
-  loadAllWebcamAvailabilityUncached,
-  ['webcam-availability-v5'],
-  { revalidate: CACHE_SECONDS, tags: ['webcam-availability'] },
-);
-
-export async function loadWebcamAvailabilityMap(): Promise<ReadonlyMap<string, WebcamAvailability>> {
-  const record = await loadAllWebcamAvailabilityCached();
-  return new Map(Object.entries(record));
-}
-
-export async function loadWebcamAvailability(id: string): Promise<WebcamAvailability | null> {
-  const map = await loadWebcamAvailabilityMap();
-  return map.get(id) ?? null;
 }
 
 export type CameraListPartition<T extends { id: string; name: string }> = {

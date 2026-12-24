@@ -1,14 +1,13 @@
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import { resolveWebcamPlacePoint, webcamPlaceIdAliases } from '@/lib/place/resolve-webcam-place-point';
 import { RULES, stationsForPlace, type PlacePoint, type PlaceStationLink } from '@/lib/mountain-weather/place-stations';
-import { stationLocationFromFiles } from '@/lib/mountain-weather/place-stations-from-files';
 import { stationDirectory } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { webcamCatalog } from '@/lib/catalog/load-webcams.server';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-def';
 
 /**
- * Which webcams a place gets beyond explicit config `placeIds`. Worked out on each call from saved files.
+ * Which webcams a place gets beyond explicit catalog `placeIds`. Worked out on each call from `catalog_webcams`.
  * Full explanation: docs/internal/webcams.md.
  */
 export const WEBCAM_RULES = {
@@ -30,20 +29,10 @@ export type WebcamPlaceLink = {
   atPlace: boolean;
 };
 
-/** Pin from explicit lat/lon in config, else the first station id that has a location. */
+/** Pin from the camera's own catalog lat/lon, else the first linked station's catalog location. */
 export async function webcamPosition(webcam: WebcamDef): Promise<WebcamPosition | null> {
   if (webcam.lat != null && webcam.lon != null) {
     return { lat: webcam.lat, lon: webcam.lon, elevationFt: webcam.elevationFt };
-  }
-  for (const stationId of webcam.stationIds) {
-    const fromFiles = stationLocationFromFiles(stationId);
-    if (fromFiles) {
-      return {
-        lat: fromFiles.lat,
-        lon: fromFiles.lon,
-        elevationFt: webcam.elevationFt ?? fromFiles.elevationFt,
-      };
-    }
   }
   const directory = await stationDirectory();
   for (const stationId of webcam.stationIds) {

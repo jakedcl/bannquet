@@ -9,7 +9,7 @@ export function webcamIsStationSiteCamera(webcam: WebcamDef, stationId: string):
   return camStation != null && camStation.toUpperCase() === stationId.toUpperCase();
 }
 
-export { webcamIdFromPagePath, webcamOperatorUrls, webcamPagePath } from '@/lib/mountain-weather/webcam-links';
+export { webcamIdFromPagePath, webcamPagePath } from '@/lib/mountain-weather/webcam-links';
 
 export function webcamTermsLabel(terms: SourceTerms): string {
   switch (terms) {

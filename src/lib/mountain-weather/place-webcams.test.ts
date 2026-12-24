@@ -1,10 +1,29 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import test from 'node:test';
 import snapshot from '../../../config/mountain-weather/webcams-for-place.snapshot.json';
+import { webcamCatalog } from '@/lib/catalog/load-webcams.server';
 import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
-import { dynamicWebcamsForPlace, explicitWebcamsForPlace, mergeWebcamsForPlace } from '@/lib/mountain-weather/place-webcams';
+import { dynamicWebcamsForPlace, explicitWebcamsForPlace, mergeWebcamsForPlace, webcamPosition } from '@/lib/mountain-weather/place-webcams';
+import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { webcamsForPlace } from '@/lib/mountain-weather/webcams.server';
 import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
+
+test('camera pins read catalog station locations, not git station files', () => {
+  const source = readFileSync(resolve(import.meta.dirname, 'place-webcams.ts'), 'utf8');
+  assert.match(source, /stationLocation/);
+  assert.match(source, /webcamCatalog/);
+  assert.equal(source.includes('stationLocationFromFiles'), false);
+  assert.equal(source.includes('webcamsFromFiles'), false);
+  assert.equal(source.includes('loadCatalogItems'), false);
+});
+
+test('webcam page paths do not import webcams.json', () => {
+  const source = readFileSync(resolve(import.meta.dirname, 'webcam-links.ts'), 'utf8');
+  assert.equal(source.includes('webcamsFromFiles'), false);
+  assert.equal(source.includes('webcams-from-files'), false);
+});
 
 type SnapshotFile = {
   note?: string;
@@ -48,5 +67,41 @@ test('explicit links are listed before dynamic matches', async () => {
   assert.ok(explicit.length >= 1);
   for (let i = 0; i < explicit.length; i++) {
     assert.equal(final[i]?.id, explicit[i]?.id);
+  }
+});
+
+test('a camera with no lat/lon of its own uses the catalog station pin', async (t) => {
+  if (!process.env.DATABASE_URL && !process.env.DATABASE_URL_UNPOOLED) {
+    t.skip('no database');
+    return;
+  }
+  process.env.BANNQUET_CATALOG_DIRECT = '1';
+  const catalog = await webcamCatalog();
+  const cam = catalog.find((row) => row.id === 'whiteface-summit-timelapse');
+  assert.ok(cam);
+  assert.equal(cam?.lat, null);
+  assert.equal(cam?.lon, null);
+  assert.deepEqual(cam?.stationIds, ['WFMS']);
+  const station = await stationLocation('WFMS');
+  assert.ok(station);
+  const pos = await webcamPosition(cam!);
+  assert.ok(pos);
+  assert.equal(pos?.lat, station?.lat);
+  assert.equal(pos?.lon, station?.lon);
+});
+
+test('seeded catalog keeps every git camera and the same link-only presentation', async (t) => {
+  if (!process.env.DATABASE_URL && !process.env.DATABASE_URL_UNPOOLED) {
+    t.skip('no database');
+    return;
+  }
+  process.env.BANNQUET_CATALOG_DIRECT = '1';
+  const catalog = await webcamCatalog();
+  const files = webcamsFromFiles();
+  const catalogById = new Map(catalog.map((row) => [row.id, row]));
+  for (const file of files) {
+    const row = catalogById.get(file.id);
+    assert.ok(row, file.id);
+    assert.equal(row?.presentation, file.presentation, file.id);
   }
 });

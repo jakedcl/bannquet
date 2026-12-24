@@ -1,6 +1,6 @@
 # Catalog database
 
-The public catalog (search, Conditions Places tab, home and `/places/[slug]` place picker, `/peaks`, peak detail, station pages, freshwater/saltwater spot pages, map `?selected=`, weather-map place and station pins, map Peaks pins, popup related links, nearest-station links) is stored in Postgres. Legacy JSON and TypeScript lists were copied in **once** with `npm run catalog:import`. After that, **edit the database** for rows that deploy does not rewrite. The import does not run again on an already-seeded database. Deploy sync copies git webcam, places, challenge, and POI changes when the git fingerprint changes.
+The public catalog (search, Conditions Places tab, home and `/places/[slug]` place picker, `/peaks`, peak detail, station pages, freshwater/saltwater spot pages, map `?selected=`, weather-map place and station pins, map Peaks pins, popup related links, webcam availability checks, camera coordinates, nearest-station links) is stored in Postgres. Legacy JSON and TypeScript lists were copied in **once** with `npm run catalog:import`. After that, **edit the database** for rows that deploy does not rewrite. The import does not run again on an already-seeded database. Deploy sync copies git webcam, places, challenge, and POI changes when the git fingerprint changes.
 
 Deploy is not a full re-import. Vercel `prebuild` runs `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` when a database URL is set. Those jobs upsert webcams (when a camera’s git fingerprint changes), station feeds, station locations, and peak pairs, and they copy git changes into the `mountain_weather_places` blob, the challenge blobs, mountain and peak rows, and `catalog_poi` when the matching git fingerprint changes. A matching fingerprint leaves a hand edit in Postgres in place.
 
@@ -14,7 +14,7 @@ Several request handlers still read git files (or generated files built from the
 | `catalog_entries` | Search/map surfaces with stable ids (`mountain:marcy`, `saltwater_spot:nj-…`), href, tags, `meta` (e.g. slim saltwater wire row), search text. |
 | `catalog_poi` | The curated **Points of Interest** for the Conditions Places tab (`/?tab=places`). `/places` redirects there. |
 | `catalog_mountain_peaks` | Challenge-list peaks tied to each mountain (bagging + list filters). Map Peaks pins, weather-place popup badges, and Cmd+K mountain list shorts read this table. |
-| `catalog_webcams` | Full webcam config (embed URLs, terms, place/station links). Webcam pages, place/station camera lists, and weather-map webcam pins read this table. Availability checks and search still URLs still read `webcams.json` (see **Still reads git files at runtime**). Column `repo_fingerprint` tracks the last merged repo JSON snapshot per camera. |
+| `catalog_webcams` | Full webcam config (embed URLs, terms, place/station links). Webcam pages, place/station camera lists, weather-map webcam pins, availability checks, and camera coordinates read this table. Search still URLs still read `webcams.json` (see **Still reads git files at runtime**). Column `repo_fingerprint` tracks the last merged repo JSON snapshot per camera. |
 | `catalog_peak_pairs` | `list-pairs.json` peak slug → forecast place id. Place-page pairing (`pairedPlaceId` in `mountains.ts`) reads this table when it has rows. Map Peaks pairing and Cmd+K search pairing read this table. |
 | `catalog_station_feeds` | Per-station feed wiring (coop, road, resort, snow-depth-only, etc.) for live station pages — not just `catalog_entries` search rows. |
 | `catalog_station_locations` | Station map coordinates and hand-maintained “no pin” reasons. |
@@ -35,16 +35,16 @@ Preview import (Dec 18, 2026) after full seed: **22,277** `catalog_entries` — 
 
 ## Webcams after go-live
 
-- **Runtime pages, place/station camera lists, and weather-map webcam pins:** Postgres `catalog_webcams` (`webcamCatalog` in `src/lib/catalog/load-webcams.server.ts`). Search rows for cameras also live in `catalog_entries` (`kind = webcam`).
-- **Still on git at runtime:** `loadWebcamAvailabilityMap()` in `webcam-availability.ts` probes cameras from `webcamsFromFiles()`. `hubRowToCommand` fills webcam still URLs with `findWebcamInFiles`. `webcam-links.ts` imports `webcams-from-files.ts` (and therefore `webcams.json`) for `webcamPagePath`. `webcamPosition` in `place-webcams.ts` prefers `stationLocationFromFiles` before the Postgres station pin.
+- **Runtime pages, place/station camera lists, weather-map webcam pins, availability checks, and camera coordinates:** Postgres `catalog_webcams` (`webcamCatalog` in `src/lib/catalog/load-webcams.server.ts`). Search rows for cameras also live in `catalog_entries` (`kind = webcam`). A camera with no lat/lon of its own uses `catalog_station_locations`. If `catalog_webcams` is empty or the database is missing, those loaders throw `CatalogUnavailableError` (or `getDb()` throws). There is no JSON fallback.
+- **Still on git at runtime:** `hubRowToCommand` fills webcam still URLs with `findWebcamInFiles`.
 - **Authoring:** `config/mountain-weather/webcams.json` in git (Jake’s normal workflow). Merging to `main` and a Vercel deploy applies changed cameras to the database automatically.
 - **Deploy sync:** `prebuild` runs `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` when `DATABASE_URL` / `DATABASE_URL_UNPOOLED` is set (Vercel preview and production).
   - **Webcams:** each camera in the JSON gets a stable SHA-256 `repo_fingerprint`. When the fingerprint matches the database, deploy **skips** that camera (so edits made only in Postgres survive). When the JSON changes in git, the fingerprint changes and that camera is upserted into `catalog_webcams`, `catalog_places`, and `catalog_entries`. Rows with a null fingerprint and an existing DB row get the fingerprint backfilled from the current file **without** overwriting other columns (one-time bootstrap after migration 0040). **Never deletes** — cameras only in the database stay.
   - **Config rows:** peak pairs, station feeds, and station locations are upserted from repo configs on every deploy (feed wiring is not hand-edited in production today).
   - **Places, challenges, and POI:** `catalog:sync-git-catalog` copies git changes into the `mountain_weather_places` blob, the `challenge_lists` / `challenge_groups` blobs, mountain and peak `catalog_places` / `catalog_entries` / `catalog_mountain_peaks` rows, and `catalog_poi`. Each of those copies stores a SHA-256 `repo_fingerprint` of the git snapshot (migration `0041`). When the fingerprint still matches, deploy skips that blob or row so a hand edit in Postgres survives. When the matching git source changes, that copy is upserted. A null fingerprint is backfilled without overwrite when Postgres already matches git; if git and Postgres already differ, git is applied once so stale copies (for example curated POI names) catch up. **Never deletes** — rows only in the database stay. This is not a full `catalog:import`.
   - **Still not rewritten by deploy sync:** the `station_directory`, `station_locations`, `station_location_none`, and `peak_place_pairs` blobs. Those change only on `catalog:import` (or a direct SQL edit). The matching normalized tables are upserted by `catalog:sync-config-rows`.
-- **Git files and the database:** Git files remain versioned authoring input. Deploy applies some file **changes** into Postgres. Request handlers for several maps, pickers, webcam availability, and tide-station lists still read the git snapshot.
-- **Offline tools:** `webcamsFromFiles()`, `check:webcam-urls`, and `catalog:import` on empty databases still use the same JSON. Per-PR Neon branches get `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` after migrate in CI.
+- **Git files and the database:** Git files remain versioned authoring input. Deploy applies some file **changes** into Postgres. Request handlers for several maps, pickers, search still URLs, and tide-station lists still read the git snapshot.
+- **Offline tools:** `webcamsFromFiles()`, `webcamOperatorUrls()`, `check:webcam-urls`, and `catalog:import` on empty databases still use the same JSON. Per-PR Neon branches get `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` after migrate in CI.
 
 ## Changing the catalog after go-live
 
@@ -67,7 +67,7 @@ No redeploy is required for pure catalog text/href changes that the page actuall
 | --- | --- | --- |
 | `mountain_weather_places` | Yes — ~90 forecast places also have `catalog_entries` / `catalog_places` | **Place pages, `allMountainPlaces()`, and `/api/catalog/peak-labels`** read this blob through `src/lib/mountain-weather/places.ts`. Several other handlers still read `places.json` (see inventory). Deploy refreshes this blob when the git fingerprint of `places.json` changes. |
 | `station_directory` | Yes — ~367 `weather_station` entries | **Runtime:** `catalog_station_feeds` when populated (deploy sync). Blob is the empty-table fallback. Weather-map station pins read this directory. |
-| `station_locations` / `station_location_none` | Partial — same station ids | **Runtime:** `catalog_station_locations` when populated (deploy sync). Blobs are the empty-table fallback. Weather-map station pins read this table. `webcamPosition` still prefers `stationLocationFromFiles`. |
+| `station_locations` / `station_location_none` | Partial — same station ids | **Runtime:** `catalog_station_locations` when populated (deploy sync). Blobs are the empty-table fallback. Weather-map station pins and `webcamPosition` read this table. |
 | `challenge_lists` / `challenge_groups` | Yes — peaks in `catalog_mountain_peaks` and `peak` entries | **Challenge UI** (`src/lib/challenges.ts`) reads these blobs. Map Peaks GeoJSON uses the challenge-list blob only to keep the same summit order. Related-link nearest peaks read the challenge-list blob. Search extras read list shorts from that blob. Deploy refreshes these blobs when the git fingerprint of the challenge JSON changes. |
 | `peak_place_pairs` | Yes — paired peaks/places | **Runtime:** `catalog_peak_pairs` when populated (`mountains.ts`). Blob is the empty-table fallback. Map Peaks pairing and Cmd+K search pairing read `catalog_peak_pairs` with no file fallback. |
 
@@ -90,6 +90,8 @@ Webcams are **not** in blobs; pages read `catalog_webcams`. Remaining blobs are 
 | `src/lib/maps/related-links-catalog.server.ts` | Popup nearest mountain and peak links: `mountain_weather_places` blob and challenge-list peaks. Served to maps from `/api/catalog/related-links`. Does not call `loadCatalogItems()`. |
 | `src/lib/catalog/peak-pairing-catalog.server.ts` | Cmd+K peak pairing: `catalog_peak_pairs`, challenge-list shorts, and `catalog_mountain_peaks`. Does not call `loadCatalogItems()`. |
 | `src/lib/catalog/load-webcams.server.ts` | `catalog_webcams` |
+| `src/lib/mountain-weather/webcam-availability.server.ts` | Availability map for place, station, and webcam pages: `webcamCatalog()`. Does not call `loadCatalogItems()`. |
+| `src/lib/mountain-weather/place-webcams.ts` `webcamPosition` | Camera pin from the catalog webcam row, else `catalog_station_locations`. |
 | `src/lib/catalog/load-saltwater-spot.ts` | saltwater spot rows in `catalog_entries` |
 
 ## Still reads git files at runtime
@@ -102,9 +104,7 @@ These modules import repo JSON (or TypeScript generated from it) and run on requ
 | `src/lib/places-directory.ts` `buildHomePlaceSelectorRows()` | File-built picker list. Runtime home and `/places/[slug]` picker read `catalog_poi` first; this file list is the order template and the fallback when Postgres is unavailable. |
 | `src/lib/maps/objects/weather.ts` | Builds weather-map objects. Place and station pins are filled from the catalog in `weather-map-catalog.server.ts`. AVG example places still use `places-from-files`. |
 | `src/lib/mountains/challenge-peak-href.ts` | Challenge-peak popup page links still use `pairedPlaceIdFromFiles`. |
-| `src/lib/mountain-weather/webcam-availability.ts` | Availability map for place, station, and webcam pages: `webcamsFromFiles()`. |
 | `src/lib/command-search-static.ts` `hubRowToCommand` | Webcam still URL from `findWebcamInFiles` while building command/search rows. |
-| `src/lib/mountain-weather/place-webcams.ts` `webcamPosition` | Station pin from `stationLocationFromFiles` before Postgres. Webcam defs themselves come from `catalog_webcams`. |
 | `src/lib/mountain-weather/more-sources.ts` | Place More tab loads this module (`places-from-files` import). Sample-place link checks use `findMountainPlaceFromFiles`. Place More links themselves use the place object from the blob. |
 | `src/lib/fishing/coops-tide-catalog.ts` | `src/lib/fishing/fixtures/coops-ne-tide-catalog.json` for saltwater boards, nearest tide station, fishing-map stations, and search tide subtitles. |
 
@@ -117,10 +117,11 @@ These modules import repo JSON (or TypeScript generated from it) and run on requ
 | `src/lib/catalog/import/*`, `scripts/catalog/*` | One-time seed from legacy files + live GIS/board fetches; deploy sync scripts |
 | `src/lib/catalog/import/challenges-from-files.ts` | Challenge JSON. Import and tests use it. Runtime challenge pages read the `challenge_lists` blob. |
 | `config/challenges/*`, `config/mountains/list-pairs.json` | Import seed, **and** `challengePeakHref` / the offline command-search test helper |
-| `config/mountain-weather/station-locations*.json` | Import, deploy sync into `catalog_station_locations`, **and** `stationLocationFromFiles` on the webcam pin path |
+| `config/mountain-weather/station-locations*.json` | Import, deploy sync into `catalog_station_locations`, and offline matching tests |
 | `src/lib/mountain-weather/station-directory-build.ts` | Builds the directory at import and deploy sync |
 | `src/lib/maps/map-hub-weather-index.ts` `loadWeatherHubSearchItemsFromFiles` | File copy for tests. Runtime hub search uses `stationDirectory`, `stationLocation`, and `webcamCatalog`. |
 | `src/lib/mountain-weather/place-stations-from-files.ts` | Offline matching tests. Live tab matching uses `place-stations.ts` (Postgres directory and locations). |
+| `src/lib/mountain-weather/webcams-from-files.ts` | Import, deploy sync, offline URL checks, and config tests. Runtime availability and camera pins read `catalog_webcams`. |
 
 ## Still read at runtime but not catalog listings
 
