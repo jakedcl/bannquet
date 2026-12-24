@@ -344,7 +344,7 @@ function attachInteractions(map: MlMap, options: { delegatePopupClicks?: boolean
     const props = (hits[0]!.feature.properties ?? {}) as Record<string, string>;
     const enriched = await enrichLiveStationProperties(props, at.lng, at.lat);
     if (enriched !== props) Object.assign(props, enriched);
-    const popup = openMapPopupFromHits(map, at, hits, buildPopup, {
+    const popup = await openMapPopupFromHits(map, at, hits, buildPopup, {
       close: () => {
         hooks!.popup?.remove();
         hooks!.popup = null;

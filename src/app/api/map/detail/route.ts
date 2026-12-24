@@ -1,3 +1,4 @@
+import { primeRelatedLinksSlice } from '@/lib/maps/related-links-catalog.server';
 import { communityItemPopupModel } from '@/lib/maps/objects/community-popup';
 import { findItem, exploreData } from '@/lib/maps/map-explore';
 import { mapDetailFromCatalogSelection } from '@/lib/maps/map-detail-catalog';
@@ -21,6 +22,8 @@ export async function GET(request: Request) {
   if (!parsed) {
     return Response.json({ error: 'invalid selected' }, { status: 400 });
   }
+
+  await primeRelatedLinksSlice();
 
   if (parsed.scope === 'catalog') {
     const detail = await mapDetailFromCatalogSelection(selected);

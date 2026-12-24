@@ -1,8 +1,7 @@
-import { allPeaksFromFiles } from '@/lib/catalog/import/challenges-from-files';
-import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { mapSpotHref, type SpotMap } from '@/lib/maps/map-spot';
 import { MAP_TYPE_BY_ID } from '@/lib/maps/map-types';
 import type { PopupLink, RelatedLinkOptions } from '@/lib/maps/popup-model';
+import { getRelatedLinksSlice } from '@/lib/maps/related-links-slice';
 import { joinPopupLinkNotes, mtnForecastPopupLinkNote, placeIdFromPlaceHref } from '@/lib/mountain-weather/mtn-point-catalog';
 import { distanceM } from '@/lib/peak-finder/geo';
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
@@ -16,13 +15,15 @@ function away(distanceM: number): string {
   return `${miles < 10 ? miles.toFixed(1) : Math.round(miles)} mi away`;
 }
 
-export function derivedNearestWeatherPlaceFromFiles(
+export function derivedNearestWeatherPlace(
   lat: number,
   lng: number,
   maxM: number = DERIVED_CROSS_LINK_MAX_M,
 ) {
+  const slice = getRelatedLinksSlice();
+  if (!slice) return null;
   let best: { name: string; href: string; distanceM: number } | null = null;
-  for (const place of allMountainPlacesFromFiles()) {
+  for (const place of slice.places) {
     const d = distanceM(lat, lng, place.lat, place.lng);
     if (d > maxM) continue;
     const candidate = {
@@ -35,9 +36,11 @@ export function derivedNearestWeatherPlaceFromFiles(
   return best;
 }
 
-function derivedNearestPeakFromFiles(lat: number, lng: number, maxM: number = DERIVED_CROSS_LINK_MAX_M) {
+function derivedNearestPeak(lat: number, lng: number, maxM: number = DERIVED_CROSS_LINK_MAX_M) {
+  const slice = getRelatedLinksSlice();
+  if (!slice) return null;
   let best: { name: string; href: string; distanceM: number } | null = null;
-  for (const peak of allPeaksFromFiles()) {
+  for (const peak of slice.peaks) {
     const d = distanceM(lat, lng, peak.lat, peak.lng);
     if (d > maxM) continue;
     const candidate = {
@@ -52,9 +55,9 @@ function derivedNearestPeakFromFiles(lat: number, lng: number, maxM: number = DE
 
 /**
  * The links a popup offers beyond the thing's own page: its mountain's forecast, the nearest list peak, and the
- * other maps the point is on. Everything comes from config already in the app; there are no database reads, so a
- * popup never costs Neon transfer. Crew posts, pins and photos near a point need the cached `loadMapDataNear` read
- * and are added by the caller.
+ * other maps the point is on. Nearest mountain and peak come from the cached catalog slice. A missing slice
+ * skips those derived rows and does not read git files. Crew posts, pins and photos near a point need the cached
+ * `loadMapDataNear` read and are added by the caller.
  */
 export function relatedLinks(options: RelatedLinkOptions): PopupLink[] {
   const { lat, lng, self, alsoOn = [], exclude = [], radiusM = DERIVED_CROSS_LINK_MAX_M } = options;
@@ -69,7 +72,7 @@ export function relatedLinks(options: RelatedLinkOptions): PopupLink[] {
 
   if (self) add({ kind: 'page', label: self.label, href: self.href });
 
-  const place = derivedNearestWeatherPlaceFromFiles(lat, lng, radiusM);
+  const place = derivedNearestWeatherPlace(lat, lng, radiusM);
   if (place && !skipDerived.has(place.href)) {
     const mtnNote = mtnForecastPopupLinkNote(placeIdFromPlaceHref(place.href));
     add({
@@ -80,7 +83,7 @@ export function relatedLinks(options: RelatedLinkOptions): PopupLink[] {
     });
   }
 
-  const peak = derivedNearestPeakFromFiles(lat, lng, radiusM);
+  const peak = derivedNearestPeak(lat, lng, radiusM);
   if (peak && !skipDerived.has(peak.href)) {
     add({ kind: 'peak', label: `Peak · ${peak.name}`, href: peak.href, note: away(peak.distanceM) });
   }

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { before, test } from 'node:test';
 import { catalogToCommandItemsDeduped } from '@/lib/catalog/tide-command';
 import { commandItemsToSearchIndexCards } from '@/lib/search-index/project';
 import { searchIndexCards } from '@/lib/search-index/search';
@@ -8,7 +10,23 @@ import {
   buildMountainCatalogIndexes,
   catalogItemToMountainCommand,
 } from '@/lib/catalog/paired-peak-command';
+import { primePeakPairingCatalog } from '@/lib/catalog/peak-pairing-catalog.server';
 import type { CatalogItem } from '@/lib/catalog/types';
+
+before(async () => {
+  await primePeakPairingCatalog();
+});
+
+test('search peak pairing reads catalog tables, not git pair or challenge files', () => {
+  const pairing = readFileSync(resolve(import.meta.dirname, 'paired-peak-command.ts'), 'utf8');
+  const catalog = readFileSync(resolve(import.meta.dirname, 'peak-pairing-catalog.server.ts'), 'utf8');
+  const runtime = readFileSync(resolve(import.meta.dirname, '../command-search-catalog.ts'), 'utf8');
+  assert.equal(pairing.includes('list-pairs.json'), false);
+  assert.equal(pairing.includes('FromFiles'), false);
+  assert.equal(catalog.includes('loadCatalogItems('), false);
+  assert.match(catalog, /catalogPeakPairs/);
+  assert.match(runtime, /primePeakPairingCatalog/);
+});
 
 function mountainAlgonquin(): CatalogItem {
   return {

@@ -1,9 +1,12 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-24 (Map Peaks layer reads the catalog).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-24 (Popup related links and search peak pairing read the catalog).
+
+## Done (2026-12-24, Popup related links and search peak pairing read the catalog)
+- Map popup nearest mountain and peak links read a cached catalog slice (places blob + challenge-list peaks), not `places.json` or challenge JSON. Cmd+K peak pairing reads `catalog_peak_pairs`, challenge-list shorts, and `catalog_mountain_peaks`. Popup text and search titles stay the same. There is no JSON fallback: a missing related-links slice omits the derived Forecast and Peak rows; a failed pairing read makes `/api/search` return 503 with an empty list. `challengePeakHref` still reads `list-pairs.json`.
 
 ## Done (2026-12-24, Map Peaks layer reads the catalog)
-- `/map` Peaks pins read challenge peak entries, `catalog_mountain_peaks`, and `catalog_peak_pairs`. The 148 summit ids, names, catalog coordinates, pairing, and forecast links stay the same. Weather-place popup badges read those same `catalog_mountain_peaks` shorts. There is no JSON fallback if the catalog read fails. Search pairing, popup related links, `challengePeakHref`, and backcountry/community page previews still use their existing sources.
+- `/map` Peaks pins read challenge peak entries, `catalog_mountain_peaks`, and `catalog_peak_pairs`. The 148 summit ids, names, catalog coordinates, pairing, and forecast links stay the same. Weather-place popup badges read those same `catalog_mountain_peaks` shorts. There is no JSON fallback if the catalog read fails. `challengePeakHref` and backcountry/community page previews still use their existing sources.
 
 ## Done (2026-12-24, Weather-map pins read the catalog)
 - `/map` Mountain forecasts and Stations pins read the places blob, `catalog_station_feeds`, and `catalog_station_locations`. Page-preview weather pins reuse those same objects. Pin look, legend rows, and popups stay the same. Avalanche polygons, AVG example-place lookup, and live layers still use their existing sources.

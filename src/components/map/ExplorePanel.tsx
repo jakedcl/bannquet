@@ -10,6 +10,7 @@ import { formatTripDate } from '@/lib/utils';
 import type { CommunityPinChip } from '@/lib/maps/community-map-legend';
 import type { PopupLink } from '@/lib/maps/popup-model';
 import { relatedLinks } from '@/lib/maps/related-links';
+import { ensureRelatedLinksSlice, getRelatedLinksSlice, type RelatedLinksSlice } from '@/lib/maps/related-links-slice';
 import {
   activeFilterCount,
   emptyFilters,
@@ -435,12 +436,25 @@ export function DetailsPanel({ item, coords, linked = [], nearby = [], onOpenIte
   );
 }
 
-/** The forecast and peak links near an item (from config, no database read). Pins and routes can sit link-only with no spot. */
+/** The forecast and peak links near an item, from the cached catalog slice. Pins and routes can sit link-only with no spot. */
 function useRelatedLinks(item: MapItem): PopupLink[] {
   const { lat, lng, plottable, href } = item;
+  const [slice, setSlice] = useState<RelatedLinksSlice | null>(() => getRelatedLinksSlice());
+  useEffect(() => {
+    let cancelled = false;
+    void ensureRelatedLinksSlice().then((next) => {
+      if (!cancelled) setSlice(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   return useMemo(
-    () => (plottable && Number.isFinite(lat) && Number.isFinite(lng) ? relatedLinks({ lat, lng, exclude: [href] }) : []),
-    [lat, lng, plottable, href],
+    () =>
+      slice && plottable && Number.isFinite(lat) && Number.isFinite(lng)
+        ? relatedLinks({ lat, lng, exclude: [href] })
+        : [],
+    [lat, lng, plottable, href, slice],
   );
 }
 

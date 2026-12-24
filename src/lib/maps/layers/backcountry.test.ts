@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
+import { before, describe, test } from 'node:test';
+import { primeCatalogSlicesForTests } from '@/lib/maps/related-links-test-prime';
 import {
   BACKCOUNTRY_INTERACTIVE_LAYER_IDS,
   BACKCOUNTRY_LEGEND_ENTRIES,
@@ -14,6 +15,10 @@ import {
   toggleBackcountryLegend,
 } from './backcountry-legend-controls';
 import { backcountryPopupModel, backcountryPopupTitle } from './backcountry-popup';
+
+before(async () => {
+  await primeCatalogSlicesForTests();
+});
 
 describe('backcountry map layer meta', () => {
   test('layer ids are namespaced', () => {

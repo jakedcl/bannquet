@@ -250,21 +250,23 @@ function attachInteractions(map: MlMap, options: { delegatePopupClicks?: boolean
   };
 
   const onClick = (event: MapLayerMouseEvent) => {
-    const hits = queryMapPopupHits(map, event.point, interactiveLayerIds()).filter(
-      (hit) => hit.feature.properties?.kind,
-    );
-    if (hits.length === 0) return;
-    const at = popupLngLatFromFeature(hits[0]!.feature, event.lngLat);
-    const popup = openMapPopupFromHits(map, at, hits, buildPopup, {
-      close: () => {
-        hooks!.popup?.remove();
-        hooks!.popup = null;
-      },
-      onOpen: (opened) => {
-        hooks!.popup = opened;
-      },
-    });
-    if (popup) hooks!.popup = popup;
+    void (async () => {
+      const hits = queryMapPopupHits(map, event.point, interactiveLayerIds()).filter(
+        (hit) => hit.feature.properties?.kind,
+      );
+      if (hits.length === 0) return;
+      const at = popupLngLatFromFeature(hits[0]!.feature, event.lngLat);
+      const popup = await openMapPopupFromHits(map, at, hits, buildPopup, {
+        close: () => {
+          hooks!.popup?.remove();
+          hooks!.popup = null;
+        },
+        onOpen: (opened) => {
+          hooks!.popup = opened;
+        },
+      });
+      if (popup) hooks!.popup = popup;
+    })();
   };
   hooks.click = onClick;
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
+import { before, describe, test } from 'node:test';
+import { primeCatalogSlicesForTests } from '@/lib/maps/related-links-test-prime';
 import {
   FISHING_INTERACTIVE_LAYER_IDS,
   FISHING_LEGEND_ENTRIES,
@@ -15,6 +16,10 @@ import {
   safeFishingPopupModel,
   splitFishingDetail,
 } from './fishing-popup';
+
+before(async () => {
+  await primeCatalogSlicesForTests();
+});
 
 const NOW = Date.parse('2026-12-10T15:00:00Z');
 const NEAR_MARCY = { lat: 44.1127, lng: -73.9237 };

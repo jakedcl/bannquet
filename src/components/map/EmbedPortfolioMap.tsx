@@ -14,6 +14,7 @@ import {
 } from '@/lib/maps/embed-portfolio-map';
 import { syncFishingMapLayer } from '@/lib/maps/layers/fishing';
 import { fishingPlacePopupModel } from '@/lib/maps/layers/fishing-popup';
+import { ensureRelatedLinksSlice } from '@/lib/maps/related-links-slice';
 import {
   mountWeatherLayers,
   setWeatherData,
@@ -92,11 +93,13 @@ export function EmbedPortfolioMap({ payload }: { payload: EmbedPortfolioMapPaylo
         flow: featured.flow ?? undefined,
         flowAt: featured.flowAt ?? undefined,
       };
-      popupRef.current = openMapPopup(
-        map,
-        { lng: featured.lng, lat: featured.lat },
-        fishingPlacePopupModel(props, { lng: featured.lng, lat: featured.lat }),
-      );
+      void ensureRelatedLinksSlice().then(() => {
+        popupRef.current = openMapPopup(
+          map,
+          { lng: featured.lng, lat: featured.lat },
+          fishingPlacePopupModel(props, { lng: featured.lng, lat: featured.lat }),
+        );
+      });
     },
     [closePopup, payload],
   );

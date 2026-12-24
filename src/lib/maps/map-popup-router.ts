@@ -8,6 +8,7 @@ import {
   type MapPopupHit,
 } from '@/lib/maps/map-popup-types';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
+import { ensureRelatedLinksSlice } from '@/lib/maps/related-links-slice';
 
 export type { BuildMapPopupModel, MapPopupHit } from '@/lib/maps/map-popup-types';
 export { popupLngLatFromFeature } from '@/lib/maps/map-popup-types';
@@ -27,13 +28,14 @@ export function queryMapPopupHits(map: MlMap, point: PointLike, layerIds: readon
 /**
  * One popup for everything under the tap. A single hit uses the normal card; several hits list choices first.
  */
-export function openMapPopupFromHits(
+export async function openMapPopupFromHits(
   map: MlMap,
   lngLat: { lng: number; lat: number },
   hits: readonly MapPopupHit[],
   build: BuildMapPopupModel,
   options: { close?: () => void; onOpen?: (popup: Popup) => void } = {},
-): Popup | null {
+): Promise<Popup | null> {
+  await ensureRelatedLinksSlice();
   const models: MapPopupModel[] = [];
   for (const hit of dedupeMapPopupHits(hits)) {
     const model = build(hit, lngLat);

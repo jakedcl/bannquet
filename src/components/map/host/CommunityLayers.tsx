@@ -22,6 +22,7 @@ import { bindMapPopupWheelToMap, openMapPopup } from '../mount-popup';
 import { PhotoPopupCard } from '../ExplorePanel';
 import { openUnifiedMapPopupForItem } from '@/lib/maps/map-unified-popup-click';
 import { communityPinPopupModel } from '@/lib/maps/objects/community-popup';
+import { ensureRelatedLinksSlice } from '@/lib/maps/related-links-slice';
 import { useMapHost } from './MapHostProvider';
 import { addCommunityLayers, ROUTES } from '@/lib/maps/layers/community-layers';
 import {
@@ -531,14 +532,20 @@ export function CommunityLayers(props: Props) {
     if (!map || latest.current.delegatedPopupClicks || selection?.kind !== 'pin') return;
     const item = findItem(latest.current.data, selection);
     if (!item) return;
-    const popup = openMapPopup(
-      map,
-      { lng: item.lng, lat: item.lat },
-      communityPinPopupModel(item),
-      { onClose: () => latest.current.onSelect(null) },
-    );
+    let popup: Popup | null = null;
+    let cancelled = false;
+    void ensureRelatedLinksSlice().then(() => {
+      if (cancelled) return;
+      popup = openMapPopup(
+        map,
+        { lng: item.lng, lat: item.lat },
+        communityPinPopupModel(item),
+        { onClose: () => latest.current.onSelect(null) },
+      );
+    });
     return () => {
-      popup.remove();
+      cancelled = true;
+      popup?.remove();
     };
   }, [map, selection]);
 

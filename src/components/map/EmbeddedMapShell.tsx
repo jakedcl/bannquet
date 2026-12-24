@@ -8,6 +8,7 @@ import { MAP_CENTER, type BasemapId } from '@/lib/maps/map';
 import { loadEmbeddedBasemap } from '@/lib/maps/map-scene/embed';
 import type { LoadedBasemapStyle } from '@/lib/maps/map-basemap-style';
 import { canUseWebGl2 } from '@/lib/maps/map-webgl';
+import { ensureRelatedLinksSlice } from '@/lib/maps/related-links-slice';
 import { whenMapStyleReady } from '@/lib/maps/map-style-ready';
 
 export type EmbeddedMapShellProps = {
@@ -69,6 +70,10 @@ export function EmbeddedMapShell({
     onStyleReadyRef.current = onStyleReady;
     onMapLoadRef.current = onMapLoad;
   }, [onMap, onStyleReady, onMapLoad]);
+
+  useEffect(() => {
+    void ensureRelatedLinksSlice();
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;

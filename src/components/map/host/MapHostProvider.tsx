@@ -26,6 +26,7 @@ import { applyMapTerrain, terrainTileUrl } from '@/lib/maps/map-terrain';
 import { fitNortheastHomeView, jumpToMapView, type MapView } from '@/lib/maps/map-view';
 import { scheduleCompactAttributionCollapse } from '@/lib/maps/overlay-layout';
 import { applyBasemapOnMap } from '@/lib/maps/map-style';
+import { ensureRelatedLinksSlice } from '@/lib/maps/related-links-slice';
 import { usgsRasterTransformRequest } from '@/lib/usgs-raster-request';
 import type { StyleSpecification } from 'maplibre-gl';
 
@@ -255,6 +256,10 @@ export function MapHostProvider({ children }: { children: ReactNode }) {
     },
     [createMap],
   );
+
+  useEffect(() => {
+    void ensureRelatedLinksSlice();
+  }, []);
 
   // The host leaving (the person left every /map page) is the only time the map is destroyed.
   useEffect(
