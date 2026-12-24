@@ -373,6 +373,8 @@ export const catalogEntries = pgTable(
     searchVector: tsvector('search_vector').generatedAlwaysAs(
       sql`to_tsvector('english', coalesce("search_text", ''))`,
     ),
+    /** SHA-256 of the git seed row; deploy sync skips mountain/peak rows when this still matches. */
+    repoFingerprint: text('repo_fingerprint'),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
@@ -402,6 +404,8 @@ export const catalogPoi = pgTable(
     isBase: boolean('is_base').notNull().default(false),
     /** Optional label override (e.g. USGS gauge title from map geojson). */
     displayName: text('display_name'),
+    /** SHA-256 of the git POI seed row; deploy sync skips the row when this still matches. */
+    repoFingerprint: text('repo_fingerprint'),
   },
   (table) => [
     index('catalog_poi_kind_idx').on(table.kind),
@@ -413,6 +417,8 @@ export const catalogPoi = pgTable(
 export const catalogBlobs = pgTable('catalog_blobs', {
   key: text('key').primaryKey(),
   data: jsonb('data').$type<Record<string, unknown>>().notNull(),
+  /** SHA-256 of the git JSON snapshot; deploy sync skips the blob when this still matches. */
+  repoFingerprint: text('repo_fingerprint'),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
@@ -491,6 +497,8 @@ export const catalogMountainPeaks = pgTable(
     listId: text('list_id').notNull(),
     listShort: text('list_short').notNull(),
     listName: text('list_name').notNull(),
+    /** SHA-256 of the git mountain-peak seed row; deploy sync skips the row when this still matches. */
+    repoFingerprint: text('repo_fingerprint'),
   },
   (table) => [primaryKey({ columns: [table.mountainPlaceId, table.peakSlug] })],
 );

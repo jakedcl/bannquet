@@ -29,6 +29,13 @@ import {
 import { webcamRowFromDef } from '@/lib/catalog/load-webcams';
 import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 import { buildCatalogBlobSeeds } from '@/lib/catalog/import/file-blobs';
+import {
+  GIT_SYNC_BLOB_KEYS,
+  entryFingerprintPayload,
+  mountainPeakFingerprintPayload,
+  poiFingerprintPayload,
+} from '@/lib/catalog/git-catalog-sync-seed';
+import { gitRepoFingerprint } from '@/lib/catalog/git-repo-fingerprint';
 import { buildSaltwaterCatalogSeed } from '@/lib/catalog/import/saltwater-seed';
 import { getDb, closeDb, isDatabaseConfigured } from '@/db';
 import { buildCatalogSeed } from '@/lib/catalog/build-seed';
@@ -178,10 +185,12 @@ async function main() {
   }
 
   if (blobSeeds.length > 0) {
+    const gitSyncBlobKeys = new Set<string>(GIT_SYNC_BLOB_KEYS);
     await db.insert(catalogBlobs).values(
       blobSeeds.map((blob) => ({
         key: blob.key,
         data: blob.data as Record<string, unknown>,
+        repoFingerprint: gitSyncBlobKeys.has(blob.key) ? gitRepoFingerprint(blob.data) : null,
         updatedAt: now,
       })),
     );
@@ -189,20 +198,43 @@ async function main() {
   await chunkInsert('places', bundle.places, (slice) =>
     db.insert(catalogPlaces).values(slice.map((place) => ({ ...place, updatedAt: now }))),
   );
+  const placeByIdForEntries = new Map(bundle.places.map((place) => [place.id, place]));
   await chunkInsert('entries', bundle.entries, (slice) =>
     db.insert(catalogEntries).values(
       slice.map((entry) => {
         const { placeId, ...rest } = entry;
-        return { ...rest, placeId, updatedAt: now };
+        const repoFingerprint =
+          entry.kind === 'mountain' || entry.kind === 'peak'
+            ? gitRepoFingerprint(
+                entryFingerprintPayload(entry, entry.placeId ? placeByIdForEntries.get(entry.placeId) ?? null : null),
+              )
+            : null;
+        return { ...rest, placeId, repoFingerprint, updatedAt: now };
       }),
     ),
   );
   if (bundle.poi.length > 0) {
-    await db.insert(catalogPoi).values(bundle.poi);
+    const placeById = new Map(bundle.places.map((place) => [place.id, place]));
+    await db.insert(catalogPoi).values(
+      bundle.poi.map((row) => {
+        const place = placeById.get(row.placeId);
+        return {
+          ...row,
+          repoFingerprint: place ? gitRepoFingerprint(poiFingerprintPayload(row, place)) : null,
+        };
+      }),
+    );
     console.log(`catalog:import poi: ${bundle.poi.length}`);
   }
   if (bundle.mountainPeaks.length > 0) {
-    await chunkInsert('mountainPeaks', bundle.mountainPeaks, (slice) => db.insert(catalogMountainPeaks).values(slice));
+    await chunkInsert('mountainPeaks', bundle.mountainPeaks, (slice) =>
+      db.insert(catalogMountainPeaks).values(
+        slice.map((row) => ({
+          ...row,
+          repoFingerprint: gitRepoFingerprint(mountainPeakFingerprintPayload(row)),
+        })),
+      ),
+    );
   }
 
   console.log(

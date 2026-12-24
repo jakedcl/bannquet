@@ -7,7 +7,7 @@
     "postinstall": "node scripts/sync-maplibre-worker.mjs",
     "predev": "node scripts/sync-maplibre-worker.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/sync-maplibre-worker.mjs && tsx scripts/catalog/sync-webcams.ts && tsx scripts/catalog/sync-config-rows.ts",
+    "prebuild": "node scripts/sync-maplibre-worker.mjs && tsx scripts/catalog/sync-webcams.ts && tsx scripts/catalog/sync-config-rows.ts && tsx scripts/catalog/sync-git-catalog.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -29,7 +29,8 @@
     "maps:water-stations": "tsx scripts/maps/build-water-stations-geojson.ts",
     "catalog:import": "tsx scripts/catalog/import.ts",
     "catalog:sync-webcams": "tsx scripts/catalog/sync-webcams.ts",
-    "catalog:sync-config-rows": "tsx scripts/catalog/sync-config-rows.ts"
+    "catalog:sync-config-rows": "tsx scripts/catalog/sync-config-rows.ts",
+    "catalog:sync-git-catalog": "tsx scripts/catalog/sync-git-catalog.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.29",

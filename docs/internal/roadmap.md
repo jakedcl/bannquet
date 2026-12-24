@@ -2,6 +2,9 @@
 
 The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-23 (Place snow & avalanche layout).
 
+## Done (2026-12-23, Catalog git deploy sync)
+- Vercel `prebuild` now also runs `catalog:sync-git-catalog`. Git edits to `places.json`, challenge JSON, and the POI seed copy into the places blob, challenge blobs, mountain/peak rows, and `catalog_poi` when the git fingerprint changes. Hand edits in Postgres stay until that git source changes. Database-only catalog rows are left in place. Pages still read the same loaders as before.
+
 ## Done (2026-12-23, Conditions alerts freshness)
 - **`/?tab=alerts`:** The list and map read alert summaries from the fast merged NWS cache (same as the hub strip). Zone geometry for the map is cached separately with a fingerprint so a slow or timed-out map refresh cannot freeze the list on an old bundle. Parallel zone enrichment; expired alerts are dropped when served even if a cache entry is old.
 

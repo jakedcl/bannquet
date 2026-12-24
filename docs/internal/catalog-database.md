@@ -1,6 +1,6 @@
 # Catalog database
 
-The public catalog (search, `/places`, `/peaks`, peak detail, station pages, freshwater/saltwater spot pages, map `?selected=`, nearest-station links) is stored in Postgres. Legacy JSON and TypeScript lists were copied in **once** with `npm run catalog:import`. After that, **edit the database** — the import does not run again on an already-seeded database, so repo files cannot overwrite catalog rows on deploy or CI.
+The public catalog (search, `/places`, `/peaks`, peak detail, station pages, freshwater/saltwater spot pages, map `?selected=`, nearest-station links) is stored in Postgres. Legacy JSON and TypeScript lists were copied in **once** with `npm run catalog:import`. After that, the import does not run again on an already-seeded database. Deploy sync copies git webcam, places, challenge, and POI changes when the git fingerprint changes; other catalog rows are edited in the database.
 
 ## Tables
 
@@ -33,11 +33,12 @@ Preview import (Dec 18, 2026) after full seed: **22,277** `catalog_entries` — 
 
 - **Runtime** (pages, map, search): Postgres only — `catalog_webcams` and `catalog_entries` (`kind = webcam`). No JSON read on requests.
 - **Authoring:** `config/mountain-weather/webcams.json` in git (Jake’s normal workflow). Merging to `main` and a Vercel deploy applies it to the database automatically.
-- **Deploy sync:** `prebuild` runs `catalog:sync-webcams` and `catalog:sync-config-rows` when `DATABASE_URL` / `DATABASE_URL_UNPOOLED` is set (Vercel preview and production).
+- **Deploy sync:** `prebuild` runs `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` when `DATABASE_URL` / `DATABASE_URL_UNPOOLED` is set (Vercel preview and production).
   - **Webcams:** each camera in the JSON gets a stable SHA-256 `repo_fingerprint`. When the fingerprint matches the database, deploy **skips** that camera (so edits made only in Postgres survive). When the JSON changes in git, the fingerprint changes and that camera is upserted into `catalog_webcams`, `catalog_places`, and `catalog_entries`. Rows with a null fingerprint and an existing DB row get the fingerprint backfilled from the current file **without** overwriting other columns (one-time bootstrap after migration 0040). **Never deletes** — cameras only in the database stay.
   - **Config rows:** peak pairs, station feeds, and station locations are upserted from repo configs on every deploy (feed wiring is not hand-edited in production today).
+  - **Places, challenges, and POI:** `catalog:sync-git-catalog` copies git changes into the `mountain_weather_places` blob, the `challenge_lists` / `challenge_groups` blobs, mountain and peak `catalog_places` / `catalog_entries` / `catalog_mountain_peaks` rows, and `catalog_poi`. Each of those copies stores a SHA-256 `repo_fingerprint` of the git snapshot (migration `0041`). When the fingerprint still matches, deploy skips that blob or row so a hand edit in Postgres survives. When the matching git source changes, that copy is upserted. A null fingerprint is backfilled without overwrite when Postgres already matches git; if git and Postgres already differ, git is applied once so stale copies (for example curated POI names) catch up. **Never deletes** — rows only in the database stay. This is not a full `catalog:import`.
 - **Why this is not “two sources of truth”:** The database is the only runtime catalog. Git files are versioned authoring input. Deploy applies file **changes**; request handlers never read JSON.
-- **Offline tools:** `webcamsFromFiles()`, `check:webcam-urls`, and `catalog:import` on empty databases still use the same JSON. Per-PR Neon branches get `catalog:sync-webcams` after migrate in CI.
+- **Offline tools:** `webcamsFromFiles()`, `check:webcam-urls`, and `catalog:import` on empty databases still use the same JSON. Per-PR Neon branches get `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` after migrate in CI.
 
 ## Changing the catalog after go-live
 
