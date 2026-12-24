@@ -22,9 +22,9 @@ import {
   measuredFromScanRow,
 } from '@/lib/mountain-weather/snow-depth-readings';
 import { isCoopNohrscMergedCoopId, isCoopNohrscMergedNohrscStationId } from '@/lib/mountain-weather/coop-nohrsc-merge';
-import { snowDepthStationConfigs } from '@/lib/mountain-weather/snow-depth-stations';
 import { NOHRSC_STATION_SNOWDEPTH_DEF } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
-import { ambientStationConfigs, asrcStationConfigs, observerStationConfigs, roadStationConfigs, nwsStations, killingtonStationConfigs, mesonetStationConfigs, nysMesonetStationConfigs, weatherLinkStationConfigs, type NwsStation, type StationTag } from '@/lib/mountain-weather/stations';
+import { stationFetchList } from '@/lib/mountain-weather/station-fetch-list.server';
+import { type NwsStation, type StationTag } from '@/lib/mountain-weather/stations';
 import { notReportingReasonText, type NotReportingEntry } from '@/lib/mountain-weather/not-reporting';
 import {
   observationAgeMinutes,
@@ -135,16 +135,17 @@ export async function loadMountainConditionsReport(
 ): Promise<MountainConditionsReport> {
   const only = options.only;
   const keep = <T extends { stationId: string }>(configs: T[]): T[] => (only ? configs.filter((c) => only.has(c.stationId)) : configs);
-  const wanted = keep(nwsStations());
-  const nysConfigs = keep(nysMesonetStationConfigs());
-  const asrcConfigs = keep(asrcStationConfigs());
-  const weatherLinkConfigs = keep(weatherLinkStationConfigs());
-  const killingtonConfigs = keep(killingtonStationConfigs());
-  const ambientConfigs = keep(ambientStationConfigs());
-  const roadConfigs = keep(roadStationConfigs());
-  const mesonetConfigs = keep(mesonetStationConfigs());
-  const observerConfigs = keep(observerStationConfigs());
-  const snowDepthConfigs = keep(snowDepthStationConfigs());
+  const fetchList = await stationFetchList();
+  const wanted = keep(fetchList.nws);
+  const nysConfigs = keep(fetchList.nysMesonet);
+  const asrcConfigs = keep(fetchList.asrc);
+  const weatherLinkConfigs = keep(fetchList.weatherLink);
+  const killingtonConfigs = keep(fetchList.killington);
+  const ambientConfigs = keep(fetchList.ambient);
+  const roadConfigs = keep(fetchList.roads);
+  const mesonetConfigs = keep(fetchList.mesonet);
+  const observerConfigs = keep(fetchList.observers);
+  const snowDepthConfigs = keep(fetchList.snowDepth);
   const wantMmnv1Rr2 = !only || only.has('MMNV1');
   const roadNetworks = [...new Set(roadConfigs.map((c) => c.network))] as CompassNetwork[];
   const observerNetworks = [...new Set(observerConfigs.map((c) => c.network))];

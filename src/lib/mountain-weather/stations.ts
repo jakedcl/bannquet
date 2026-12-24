@@ -3,10 +3,10 @@ import configJson from '../../../config/mountain-weather/stations.json';
 import roadJson from '../../../config/mountain-weather/road-stations.json';
 
 /**
- * The weather stations the Stations and Extremes pages and the home ticker read, named
- * for where each one is. A reading is never attached to a peak it is only
- * the nearest station to. The names and exclusions are hand-kept in
- * config/mountain-weather/stations.json.
+ * File readers for station names, exclusions, and feed configs. Catalog import
+ * and tests still use these. The live Stations load reads catalog_station_feeds.
+ * A reading is never attached to a peak it is only the nearest station to.
+ * The names and exclusions are hand-kept in config/mountain-weather/stations.json.
  */
 
 /** Summit: on the summit. Mountainside: on a mountain, below the top. Airport and Weather station: towns, bases and valleys. Road: a state road weather station beside a highway. */

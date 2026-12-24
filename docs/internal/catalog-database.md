@@ -1,6 +1,6 @@
 # Catalog database
 
-The public catalog (search, Conditions Places tab, home and `/places/[slug]` place picker, `/peaks`, peak detail, station pages, freshwater/saltwater spot pages, map `?selected=`, weather-map place and station pins, map Peaks pins, popup related links, webcam availability checks, camera coordinates, nearest-station links) is stored in Postgres. Legacy JSON and TypeScript lists were copied in **once** with `npm run catalog:import`. After that, **edit the database** for rows that deploy does not rewrite. The import does not run again on an already-seeded database. Deploy sync copies git webcam, places, challenge, and POI changes when the git fingerprint changes.
+The public catalog (search, Conditions Places tab, home and `/places/[slug]` place picker, `/peaks`, peak detail, station pages, the live Stations fetch list, freshwater/saltwater spot pages, map `?selected=`, weather-map place and station pins, map Peaks pins, popup related links, webcam availability checks, camera coordinates, nearest-station links) is stored in Postgres. Legacy JSON and TypeScript lists were copied in **once** with `npm run catalog:import`. After that, **edit the database** for rows that deploy does not rewrite. The import does not run again on an already-seeded database. Deploy sync copies git webcam, places, challenge, and POI changes when the git fingerprint changes.
 
 Deploy is not a full re-import. Vercel `prebuild` runs `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` when a database URL is set. Those jobs upsert webcams (when a camera’s git fingerprint changes), station feeds, station locations, and peak pairs, and they copy git changes into the `mountain_weather_places` blob, the challenge blobs, mountain and peak rows, and `catalog_poi` when the matching git fingerprint changes. A matching fingerprint leaves a hand edit in Postgres in place.
 
@@ -16,7 +16,7 @@ Several request handlers still read git files (or generated files built from the
 | `catalog_mountain_peaks` | Challenge-list peaks tied to each mountain (bagging + list filters). Map Peaks pins, weather-place popup badges, and Cmd+K mountain list shorts read this table. |
 | `catalog_webcams` | Full webcam config (embed URLs, terms, place/station links). Webcam pages, place/station camera lists, weather-map webcam pins, availability checks, and camera coordinates read this table. Search still URLs still read `webcams.json` (see **Still reads git files at runtime**). Column `repo_fingerprint` tracks the last merged repo JSON snapshot per camera. |
 | `catalog_peak_pairs` | `list-pairs.json` peak slug → forecast place id. Place-page pairing (`pairedPlaceId` in `mountains.ts`) reads this table when it has rows. Map Peaks pairing and Cmd+K search pairing read this table. |
-| `catalog_station_feeds` | Per-station feed wiring (coop, road, resort, snow-depth-only, etc.) for live station pages — not just `catalog_entries` search rows. |
+| `catalog_station_feeds` | Per-station feed wiring (coop, road, resort, snow-depth-only, etc.) for live station pages and the live Stations fetch list — not just `catalog_entries` search rows. If this table is empty, the Stations load throws `CatalogUnavailableError`. There is no JSON fallback on that path. |
 | `catalog_station_locations` | Station map coordinates and hand-maintained “no pin” reasons. |
 | `catalog_blobs` | Seven imported JSON snapshots for config that does not fit one row per place (see **Blobs vs rows** below). Place pages, challenge lists, and peak-label GeoJSON read blobs through `getCatalogBlob()`. Station feeds, station locations, and peak pairs use blobs only when the matching normalized table is empty. |
 
@@ -84,6 +84,7 @@ Webcams are **not** in blobs; pages read `catalog_webcams`. Remaining blobs are 
 | `src/lib/challenges.ts` | `challenge_lists` / `challenge_groups` blobs |
 | `src/lib/mountains.ts` | places blob, challenge blobs, `catalog_peak_pairs` (blob fallback) |
 | `src/lib/mountain-weather/station-directory.ts` | `catalog_station_feeds` (blob fallback) |
+| `src/lib/mountain-weather/station-fetch-list.server.ts` | Live Stations fetch list: `catalog_station_feeds`. Does not call `loadCatalogItems()`. Empty table or missing database throws `CatalogUnavailableError`. No JSON or blob fallback. |
 | `src/lib/mountain-weather/station-locations.ts` | `catalog_station_locations` (blob fallback) |
 | `src/lib/maps/objects/weather-map-catalog.server.ts` | Places blob via `allMountainPlaces()`, `catalog_station_feeds`, `catalog_station_locations`, `catalog_webcams`, and `catalog_mountain_peaks` list shorts for weather-place popup badges. Does not call `loadCatalogItems()`. |
 | `src/lib/maps/challenge-peaks-catalog.server.ts` | `/api/maps/challenge-peaks`: `catalog_entries` kind `peak` joined to `catalog_places`, `catalog_mountain_peaks`, and `catalog_peak_pairs`. Does not call `loadCatalogItems()`. |
@@ -129,7 +130,7 @@ Live feed wiring, map geometry, and UI helpers:
 
 | Path | Why it remains |
 | --- | --- |
-| `src/lib/mountain-weather/stations.ts`, `snow-depth-stations.ts`, parsers | **How** to call each live station feed (NWS, coop, Compass, etc.) — not the station directory listing |
+| `src/lib/mountain-weather/stations.ts`, `snow-depth-stations.ts`, parsers | File readers for import, deploy sync, and tests. Live feed parsers still describe **how** to call NWS, coop, Compass, and the other sources. The live Stations fetch list reads `catalog_station_feeds`. |
 | `src/lib/mountain-weather/*-bindings*.json` (and bindings in code) | NWS grid/point keys, avalanche zones, sun paths for **live** forecast fetches on `/places/[slug]` |
 | `config/mountain-weather/main-places.json` | Home dashboard **picker** ids (`MAIN_PLACE_IDS`), not the catalog index |
 | `src/lib/maps/map-catalog-peaks.ts` | Hybrid map peak labels from the `mountain_weather_places` blob via `/api/catalog/peak-labels` |

@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-24 (Webcam checks and camera pins read the catalog).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-24 (Stations table fetch list reads catalog feeds).
+
+## Done (2026-12-24, Stations table fetch list reads catalog feeds)
+- The live Stations load asks `catalog_station_feeds` for the same stations that have catalog pages. Columns, freshness rules, and naming the physical station stay the same. File readers in `stations.ts` and `snow-depth-stations.ts` remain for import and tests. There is no JSON fallback: an empty `catalog_station_feeds` table throws `CatalogUnavailableError`. Deploy already syncs those feed rows.
 
 ## Done (2026-12-24, Webcam checks and camera pins read the catalog)
 - Availability checks read `catalog_webcams`, including any camera that exists only in the database. Camera coordinates use the catalog webcam row, then `catalog_station_locations`. Which cameras appear, card vs link-only behavior, and pins stay the same. There is no JSON fallback: an empty `catalog_webcams` table throws `CatalogUnavailableError`. Search still URLs still read `webcams.json`.
