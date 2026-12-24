@@ -12,6 +12,7 @@ test('weather map place and station pins come from the catalog loaders, not git 
   assert.match(catalog, /stationDirectory/);
   assert.match(catalog, /loadStationLocationMap/);
   assert.equal(catalog.includes('loadCatalogItems'), false);
+  assert.match(catalog, /loadChallengeListShortsByPlaceId/);
   assert.equal(weather.includes('loadPeaksGeoJson'), false);
   assert.equal(weather.includes('buildStationDirectoryFromConfigs'), false);
   assert.equal(weather.includes('stationLocationFromFiles'), false);
@@ -28,6 +29,7 @@ test('weather map catalog pins include Mount Marcy and keep station coordinates'
   assert.equal(marcy?.name, 'Mount Marcy');
   assert.equal(marcy?.link, '/places/mount-marcy');
   assert.equal(marcy?.status, 'Summit');
+  assert.deepEqual(marcy?.challengeLists, ['ADK 46']);
   assert.deepEqual(marcy?.geometry, { kind: 'point', lng: -73.9237, lat: 44.1128 });
   const located = stations.filter((object) => object.locationKind === 'point');
   assert.equal(located.length, 367);

@@ -1,7 +1,5 @@
-import { challengeListShortsForPlaceId } from '@/lib/maps/challenge-peaks-place-labels';
 import { relatedLinks } from '@/lib/maps/related-links';
 import type { MapPopupModel, PopupReading } from '@/lib/maps/popup-model';
-import { placeIdFromPlaceHref } from '@/lib/mountain-weather/mtn-point-catalog';
 import { webcamIdFromPagePath } from '@/lib/mountain-weather/webcams';
 
 /** What a tapped weather-map point is called in the popup. Source names stay in the credit line, not here. */
@@ -67,6 +65,8 @@ export type WeatherPopupInput = {
   lng: number;
   /** Map object id (for example a webcam id on `weather-webcam` pins). */
   objectId?: string | null;
+  /** Challenge list shorts for a paired mountain place (from `catalog_mountain_peaks`). */
+  challengeLists?: string[] | null;
 };
 
 type Parsed = { reading?: PopupReading; details: string[] };
@@ -140,9 +140,8 @@ export function weatherPopupModel(input: WeatherPopupInput): MapPopupModel {
   const readingDetail =
     input.type === 'weather-station' && input.liveDetail ? input.liveDetail : input.detail;
   const parsed = parseDetail(readingType, readingDetail);
-  const placeId = own ? placeIdFromPlaceHref(own) : null;
   const challengeLists =
-    input.type === 'weather-place' && placeId ? challengeListShortsForPlaceId(placeId) : [];
+    input.type === 'weather-place' ? (input.challengeLists ?? []).filter(Boolean) : [];
   const challengeDetail = challengeLists.length > 0 ? challengeLists.join(' · ') : null;
   const details =
     challengeDetail != null ? [challengeDetail, ...parsed.details] : parsed.details;

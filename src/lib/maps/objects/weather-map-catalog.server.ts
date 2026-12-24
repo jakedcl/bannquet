@@ -1,4 +1,5 @@
 import { webcamCatalog } from '@/lib/catalog/load-webcams.server';
+import { loadChallengeListShortsByPlaceId } from '@/lib/maps/challenge-peaks-catalog.server';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import { stationDirectory } from '@/lib/mountain-weather/station-directory';
 import { loadStationLocationMap, stationLocation } from '@/lib/mountain-weather/station-locations';
@@ -51,14 +52,18 @@ async function webcamObjects(all: WebcamDef[]): Promise<MapObject[]> {
 
 /** Weather map objects from catalog (places blob, station feeds/locations, webcams). */
 export async function weatherMapObjectsFromConfig(): Promise<MapObject[]> {
-  const [places, directory, locations, cams] = await Promise.all([
+  const [places, directory, locations, cams, challengeLists] = await Promise.all([
     allMountainPlaces(),
     stationDirectory(),
     loadStationLocationMap(),
     webcamCatalog(),
+    loadChallengeListShortsByPlaceId(),
   ]);
   return [
-    ...placeObjects(places),
+    ...placeObjects(places).map((object) => ({
+      ...object,
+      challengeLists: challengeLists[object.id] ?? [],
+    })),
     ...stationObjects(directory, locations),
     ...(await webcamObjects(cams)),
     ...avalancheObjects(),

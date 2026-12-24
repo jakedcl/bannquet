@@ -10,8 +10,8 @@ import {
 } from '@/lib/maps/challenge-peaks-map-sync';
 
 describe('challenge peaks map sync', () => {
-  test('geojson carries placeId for paired list summits', () => {
-    const collection = challengePeaksGeoJson();
+  test('geojson carries placeId for paired list summits', async () => {
+    const collection = await challengePeaksGeoJson();
     const peaks = allPeaksFromFiles();
     let pairedSlug: string | null = null;
     for (const peak of peaks) {
@@ -25,8 +25,8 @@ describe('challenge peaks map sync', () => {
     assert.ok(feature?.properties?.placeId);
   });
 
-  test('standalone filter hides paired summits when mountain places are on', () => {
-    const collection = challengePeaksGeoJson();
+  test('standalone filter hides paired summits when mountain places are on', async () => {
+    const collection = await challengePeaksGeoJson();
     const pairedCount = collection.features.filter((row) => {
       const placeId = row.properties?.placeId;
       return typeof placeId === 'string' && placeId.length > 0;
