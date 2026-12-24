@@ -45,3 +45,14 @@ export function webcamsFromFiles(): WebcamDef[] {
 export function findWebcamInFiles(id: string): WebcamDef | null {
   return BY_ID.get(id) ?? null;
 }
+
+/** Operator view and embed URLs from webcams.json (offline URL checks and config tests). */
+export function webcamOperatorUrls(): Array<{ id: string; role: 'view' | 'embed'; url: string }> {
+  return FROM_FILES.flatMap((webcam) => {
+    const rows: Array<{ id: string; role: 'view' | 'embed'; url: string }> = [
+      { id: webcam.id, role: 'view', url: webcam.viewUrl },
+    ];
+    if (webcam.embedUrl) rows.push({ id: webcam.id, role: 'embed', url: webcam.embedUrl });
+    return rows;
+  });
+}

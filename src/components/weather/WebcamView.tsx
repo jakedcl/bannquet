@@ -11,7 +11,7 @@ import type { WebcamDef } from '@/lib/mountain-weather/webcams';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import { webcamKindLabel } from '@/lib/mountain-weather/webcam-display';
-import { loadWebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
+import { loadWebcamAvailability } from '@/lib/mountain-weather/webcam-availability.server';
 
 async function loadMedia(webcam: WebcamDef) {
   if (!webcamNeedsIngestMedia(webcam)) return null;

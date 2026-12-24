@@ -11,7 +11,7 @@ This page explains what the tab shows, how it picks stations, where the code liv
 3. **Snow depth nearby.** Up to 3 snow-table stations within 10 mi (NOHRSC, CoCoRaHS, NRCS SCAN, Mansfield HYD). They have station pages and appear on the Snow tab too; they never take the elevation or nearest weather pick.
 4. **Observer reports near here.** Up to 3 NWS cooperative observers within 10 mi: snow depth, new snow, precipitation and when they reported. Observers report once a day, so they are never one of the picks.
 5. **All other stations within 10 mi**, collapsed. Links only (no readings are fetched for these). Snow-table stations are omitted here so the list is not flooded.
-6. **Place webcams** — explicit `placeIds` on cameras from `catalog_webcams` plus optional distance matches from `place-webcams.ts` (see `docs/internal/webcams.md`). Availability checks still read `webcams.json`.
+6. **Place webcams** — explicit `placeIds` on cameras from `catalog_webcams` plus optional distance matches from `place-webcams.ts` (see `docs/internal/webcams.md`). Availability checks read `catalog_webcams`.
 7. **Road weather** is not a separate block. State road weather stations are ordinary stations of type **Road** and can be a pick like any other (labeled "Road", with a note that they sit beside a highway). Their cards add the pavement temperature and the road surface. See `docs/internal/road-stations.md`.
 
 **Mansfield:** MMNV1 is the summit pick; when the NWS observation has no temperature, the MMNV1 card fills it from the latest RR2 (second route). The snow stake is station `MANSFIELD-HYD` (same approximate pin as MMNV1; exact stake coordinates unverified). SCAN #2041 replaces NOHRSC `MMSV1` on the Snow tab.

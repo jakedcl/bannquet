@@ -7,13 +7,12 @@ import {
   webcamsForStation,
 } from '@/lib/mountain-weather/webcams.server';
 import {
-  webcamOperatorUrls,
   webcamPagePath,
   webcamIdFromPagePath,
   webcamMayHaveStillImage,
   webcamStillImageUrl,
 } from '@/lib/mountain-weather/webcams';
-import { findWebcamInFiles, webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
+import { findWebcamInFiles, webcamOperatorUrls, webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 
 test('webcamIdFromPagePath reverses webcamPagePath', () => {
   assert.equal(webcamIdFromPagePath('/weather/webcams/mwo-wildcat'), 'mwo-wildcat');

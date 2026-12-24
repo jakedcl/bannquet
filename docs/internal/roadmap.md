@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-24 (Popup related links and search peak pairing read the catalog).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-24 (Webcam checks and camera pins read the catalog).
+
+## Done (2026-12-24, Webcam checks and camera pins read the catalog)
+- Availability checks read `catalog_webcams`, including any camera that exists only in the database. Camera coordinates use the catalog webcam row, then `catalog_station_locations`. Which cameras appear, card vs link-only behavior, and pins stay the same. There is no JSON fallback: an empty `catalog_webcams` table throws `CatalogUnavailableError`. Search still URLs still read `webcams.json`.
 
 ## Done (2026-12-24, Popup related links and search peak pairing read the catalog)
 - Map popup nearest mountain and peak links read a cached catalog slice (places blob + challenge-list peaks), not `places.json` or challenge JSON. Cmd+K peak pairing reads `catalog_peak_pairs`, challenge-list shorts, and `catalog_mountain_peaks`. Popup text and search titles stay the same. There is no JSON fallback: a missing related-links slice omits the derived Forecast and Peak rows; a failed pairing read makes `/api/search` return 503 with an empty list. `challengePeakHref` still reads `list-pairs.json`.

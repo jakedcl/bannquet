@@ -3,13 +3,13 @@
  * Usage: npx tsx scripts/mountain-weather/check-webcam-availability.ts
  */
 import { mapPool } from '@/lib/map-pool';
+import { webcamCatalog } from '@/lib/catalog/load-webcams.server';
 import { checkWebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
 import { resolveWebcamPreviewUrl } from '@/lib/mountain-weather/webcam-preview';
-import { webcamsFromFiles } from '@/lib/mountain-weather/webcams-from-files';
 
 async function main() {
   const counts = new Map<string, number>();
-  const rows = await mapPool(webcamsFromFiles(), 24, async (cam) => {
+  const rows = await mapPool(await webcamCatalog(), 24, async (cam) => {
     const found = await checkWebcamAvailability(cam);
     // Mesonet and 511 stills come from cached readers that only run inside Next.
     const ownReader = cam.sourceId != null;

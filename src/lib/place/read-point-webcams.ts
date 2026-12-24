@@ -1,6 +1,6 @@
 import type { WebcamAvailability } from '@/lib/mountain-weather/webcam-availability';
 import { webcamCatalog } from '@/lib/catalog/load-webcams.server';
-import { loadWebcamAvailabilityMap } from '@/lib/mountain-weather/webcam-availability';
+import { loadWebcamAvailabilityMap } from '@/lib/mountain-weather/webcam-availability.server';
 import {
   loadWebcamEmbedMedia,
   webcamNeedsIngestMedia,

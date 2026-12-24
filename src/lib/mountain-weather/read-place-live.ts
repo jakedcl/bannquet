@@ -2,7 +2,7 @@ import type { WebcamAvailability } from '@/lib/mountain-weather/webcam-availabil
 import { cache } from 'react';
 import { loadMountainConditionsReport, type MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 import { stationsForPlace, stationIdsToRead, type PlacePoint, type PlaceStations } from '@/lib/mountain-weather/place-stations';
-import { loadWebcamAvailabilityMap } from '@/lib/mountain-weather/webcam-availability';
+import { loadWebcamAvailabilityMap } from '@/lib/mountain-weather/webcam-availability.server';
 import {
   loadWebcamEmbedMedia,
   webcamNeedsIngestMedia,

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import test from 'node:test';
 import {
   cameraDisplayRank,
@@ -15,6 +17,17 @@ import {
   youtubeVideoIdFromUrl,
 } from '@/lib/mountain-weather/webcam-availability';
 import type { WebcamDef } from '@/lib/mountain-weather/webcam-registry';
+
+test('availability checks read catalog_webcams, not webcams.json', () => {
+  const helpers = readFileSync(resolve(import.meta.dirname, 'webcam-availability.ts'), 'utf8');
+  const source = readFileSync(resolve(import.meta.dirname, 'webcam-availability.server.ts'), 'utf8');
+  assert.match(source, /webcamCatalog/);
+  assert.equal(source.includes('webcamsFromFiles'), false);
+  assert.equal(source.includes('webcams-from-files'), false);
+  assert.equal(source.includes('loadCatalogItems'), false);
+  assert.equal(helpers.includes('webcamsFromFiles'), false);
+  assert.equal(helpers.includes('load-webcams.server'), false);
+});
 
 test('youtubeVideoIdFromUrl parses embed and watch URLs', () => {
   assert.equal(youtubeVideoIdFromUrl('https://www.youtube.com/embed/Al8DjPO4gbU'), 'Al8DjPO4gbU');
