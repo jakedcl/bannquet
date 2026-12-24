@@ -1,13 +1,17 @@
 import geometryJson from '../../../../config/mountain-weather/avalanche-map-layer-geometry.json';
 import { findMountainPlaceFromFiles } from '@/lib/mountain-weather/places-from-files';
-import { buildStationDirectoryFromConfigs } from '@/lib/mountain-weather/station-directory-build';
-import { stationLocationFromFiles } from '@/lib/mountain-weather/place-stations-from-files';
-import { loadPeaksGeoJson } from '@/lib/maps/static-map-features';
-import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
+import { mountainWeatherPath, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 import avgPointsJson from '../../../../config/mountain-weather/avalanche-avg-points.json';
+import type { MountainPlace } from '@/lib/mountain-weather/places';
 import type { StationEntry } from '@/lib/mountain-weather/station-directory';
+import type { StationLocation } from '@/lib/mountain-weather/station-location-types';
 import type { AvalancheCenterId } from '@/lib/mountain-weather/avalanche-types';
 import type { MapObject, MapObjectGeometry } from './types';
+
+export type WeatherPlacePinSource = MountainPlace & {
+  state: MountainStateCode;
+  sectionId: string;
+};
 
 export type WeatherLegendLayerId =
   | 'places'
@@ -64,32 +68,30 @@ function lonLatRings(geometry: { type: string; coordinates: unknown }): [number,
   return [];
 }
 
-export function placeObjects(): MapObject[] {
-  return loadPeaksGeoJson().features.map((feature) => {
-    const props = feature.properties;
-    const [lng, lat] = feature.geometry.coordinates;
-    const catalog = findMountainPlaceFromFiles(props.id);
-    return {
-      id: props.id,
-      type: 'weather-place',
-      name: props.name,
-      locationKind: 'point',
-      geometry: pointGeometry(lng, lat),
-      parentPlaceId: props.hasForecast ? props.id : null,
-      source: 'places',
-      link: props.href,
-      status: catalog?.isBase ? 'Base' : props.hasForecast ? 'Summit' : 'Peak',
-      linkOnly: false,
-      updatedAt: null,
-    };
-  });
+export function placeObjects(places: WeatherPlacePinSource[]): MapObject[] {
+  return places.map((place) => ({
+    id: place.id,
+    type: 'weather-place',
+    name: place.name,
+    locationKind: 'point',
+    geometry: pointGeometry(place.lng, place.lat),
+    parentPlaceId: place.id,
+    source: 'places',
+    link: mountainWeatherPath(place.state, place.sectionId, place.id),
+    status: place.isBase ? 'Base' : 'Summit',
+    linkOnly: false,
+    updatedAt: null,
+  }));
 }
 
-export function stationObjects(): MapObject[] {
+export function stationObjects(
+  directory: StationEntry[],
+  locations: ReadonlyMap<string, StationLocation>,
+): MapObject[] {
   const objects: MapObject[] = [];
-  for (const entry of buildStationDirectoryFromConfigs()) {
-    const loc = stationLocationFromFiles(entry.id);
-  const link = `/weather/stations/${encodeURIComponent(entry.id)}`;
+  for (const entry of directory) {
+    const loc = locations.get(entry.id) ?? null;
+    const link = `/weather/stations/${encodeURIComponent(entry.id)}`;
     if (!loc) {
       objects.push({
         id: entry.id,

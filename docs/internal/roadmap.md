@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-24 (Place picker reads catalog POI).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-24 (Weather-map pins read the catalog).
+
+## Done (2026-12-24, Weather-map pins read the catalog)
+- `/map` Mountain forecasts and Stations pins read the places blob, `catalog_station_feeds`, and `catalog_station_locations`. Page-preview weather pins reuse those same objects. Pin look, legend rows, and popups stay the same. Avalanche polygons, AVG example-place lookup, and live layers still use their existing sources.
 
 ## Done (2026-12-24, Place picker reads catalog POI)
 - The green place title list on `/` and `/places/[slug]` reads the same cached `catalog_poi` rows as `/?tab=places`. Order, kinds, labels, and links stay the same as the old file-built list. If the database is missing or unreachable, the picker falls back to that file list so the place page still opens.
