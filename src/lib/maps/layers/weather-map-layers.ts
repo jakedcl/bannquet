@@ -1,5 +1,6 @@
 import { openMapPopup } from '@/components/map/mount-popup';
 import { openMapPopupFromHits, type BuildMapPopupModel } from '@/lib/maps/map-popup-router';
+import { ensureRelatedLinksSlice } from '@/lib/maps/related-links-slice';
 import { weatherAlertPopupModel, weatherPopupModel } from '@/lib/maps/objects/weather-popup';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
 import { RADAR_LOOP, radarFrameTimes, weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
@@ -157,6 +158,14 @@ export function mountWeatherLayers(map: MlMap, options: { delegatePopupClicks?: 
     popup = openMapPopup(map, lngLat, model);
   };
 
+  const showWeatherModel = async (
+    lngLat: { lng: number; lat: number },
+    build: () => MapPopupModel,
+  ) => {
+    await ensureRelatedLinksSlice();
+    showModel(lngLat, build());
+  };
+
   const pointLayers = ['wm-point-hit', 'wm-point'];
   const buildWeatherPointPopup: BuildMapPopupModel = (hit, lngLat) => {
     const props = (hit.feature.properties ?? {}) as Record<string, string>;
@@ -189,13 +198,15 @@ export function mountWeatherLayers(map: MlMap, options: { delegatePopupClicks?: 
           ? [(hits[0]!.feature.geometry as GeoJSON.Point).coordinates[0]!, (hits[0]!.feature.geometry as GeoJSON.Point).coordinates[1]!]
           : [event.lngLat.lng, event.lngLat.lat];
       popup?.remove();
-      popup = openMapPopupFromHits(
+      void openMapPopupFromHits(
         map,
         { lng, lat },
         hits,
         buildWeatherPointPopup,
         { close: () => { popup?.remove(); popup = null; } },
-      );
+      ).then((opened) => {
+        popup = opened;
+      });
     });
 
     // Shaded areas open the same popup card. A pin on top of an area wins, so one tap opens one popup.
@@ -205,7 +216,7 @@ export function mountWeatherLayers(map: MlMap, options: { delegatePopupClicks?: 
         if (!feature) return;
         if (map.queryRenderedFeatures(event.point, { layers: pointLayers }).length > 0) return;
         const at = { lng: event.lngLat.lng, lat: event.lngLat.lat };
-        showModel(at, build((feature.properties ?? {}) as Record<string, string | null>, at));
+        void showWeatherModel(at, () => build((feature.properties ?? {}) as Record<string, string | null>, at));
       });
     };
     areaClick('wm-avalanche-fill', (props, at) =>

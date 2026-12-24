@@ -174,10 +174,12 @@ export function FishingScreen({
     const pin = params.get('pin');
     if (!pin) return;
     const timer = window.setTimeout(() => {
-      if (!tryOpenFishingPutInPopup(map, pin)) return;
-      params.delete('pin');
-      const query = params.toString();
-      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+      void tryOpenFishingPutInPopup(map, pin).then((opened) => {
+        if (!opened) return;
+        params.delete('pin');
+        const query = params.toString();
+        window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+      });
     }, 400);
     return () => window.clearTimeout(timer);
   }, [map, ready, putIns, counts]);

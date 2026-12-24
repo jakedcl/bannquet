@@ -24,6 +24,7 @@ import {
 import { communityItemPopupModel } from '@/lib/maps/objects/community-popup';
 import type { MapPopupModel } from '@/lib/maps/popup-model';
 import { withPopupAt } from '@/lib/maps/popup-grid-forecast-chip';
+import { ensureRelatedLinksSlice } from '@/lib/maps/related-links-slice';
 
 const ROUTE_HIT_LAYER = 'explore-route-hit';
 
@@ -137,6 +138,7 @@ export async function resolveUnifiedMapPopupModels(
   lngLat: { lng: number; lat: number },
   ctx: UnifiedMapPopupContext,
 ): Promise<MapPopupModel[]> {
+  await ensureRelatedLinksSlice();
   const hits = dedupeMapPopupHits(queryMapPopupHits(map, point, mapPopupHitLayerIds(map)));
   const primary =
     communityPrimaryFromHits(hits, ctx.data)

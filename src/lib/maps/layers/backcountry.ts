@@ -12,6 +12,7 @@ import {
   type Popup as MlPopup,
 } from 'maplibre-gl';
 import { openMapPopup } from '@/components/map/mount-popup';
+import { ensureRelatedLinksSlice } from '@/lib/maps/related-links-slice';
 import {
   openMapPopupFromHits,
   popupLngLatFromFeature,
@@ -353,21 +354,23 @@ function attachInteractions(
   };
 
   const onClick = (event: MapLayerMouseEvent) => {
-    const hits = queryMapPopupHits(map, event.point, interactiveLayerIds()).filter(
-      (hit) => hit.feature.properties?.kind,
-    );
-    if (hits.length === 0) return;
-    const at = popupLngLatFromFeature(hits[0]!.feature, event.lngLat);
-    const popup = openMapPopupFromHits(map, at, hits, buildPopup, {
-      close: () => {
-        hooks!.popup?.remove();
-        hooks!.popup = null;
-      },
-      onOpen: (opened) => {
-        hooks!.popup = opened;
-      },
-    });
-    if (popup) hooks!.popup = popup;
+    void (async () => {
+      const hits = queryMapPopupHits(map, event.point, interactiveLayerIds()).filter(
+        (hit) => hit.feature.properties?.kind,
+      );
+      if (hits.length === 0) return;
+      const at = popupLngLatFromFeature(hits[0]!.feature, event.lngLat);
+      const popup = await openMapPopupFromHits(map, at, hits, buildPopup, {
+        close: () => {
+          hooks!.popup?.remove();
+          hooks!.popup = null;
+        },
+        onOpen: (opened) => {
+          hooks!.popup = opened;
+        },
+      });
+      if (popup) hooks!.popup = popup;
+    })();
   };
   hooks.click = onClick;
 
@@ -644,11 +647,12 @@ export function backcountryPinDetailForId(
 }
 
 /** Opens the shared popup when a deep link names a crew pin id. */
-export function tryOpenBackcountryPinPopup(map: MlMap, pinId: string): boolean {
+export async function tryOpenBackcountryPinPopup(map: MlMap, pinId: string): Promise<boolean> {
   const row = backcountryPinDetailForId(map, pinId);
   if (!row) return false;
   const hooks = stateByMap.get(map);
   if (!hooks) return false;
+  await ensureRelatedLinksSlice();
   hooks.popup?.remove();
   hooks.popup = openMapPopup(
     map,

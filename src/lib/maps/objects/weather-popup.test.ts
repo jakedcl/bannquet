@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { before, test } from 'node:test';
+import { primeCatalogSlicesForTests } from '@/lib/maps/related-links-test-prime';
 import { alertTimeLabel, weatherAlertPopupModel, weatherPopupModel } from './weather-popup';
+
+before(async () => {
+  await primeCatalogSlicesForTests();
+});
 
 const base = { href: null, detail: null, source: null, lat: 44.3659, lng: -73.9031 };
 

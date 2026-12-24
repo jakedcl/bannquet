@@ -22,6 +22,7 @@ import {
 } from '@/lib/fishing/fishing-gis-types';
 import type { MapLegendGroupId } from '@/lib/maps/objects/types';
 import { openMapPopup } from '@/components/map/mount-popup';
+import { ensureRelatedLinksSlice } from '@/lib/maps/related-links-slice';
 import {
   openMapPopupFromHits,
   popupLngLatFromFeature,
@@ -641,7 +642,7 @@ export function addFishingMapLayer(
         point.lat,
       );
       if (enriched !== props) Object.assign(props, enriched);
-      const popup = openMapPopupFromHits(map, point, hits, buildFishingPopup, {
+      const popup = await openMapPopupFromHits(map, point, hits, buildFishingPopup, {
         close: closePopup,
         onOpen: (opened) => {
           current = opened;
@@ -745,11 +746,12 @@ export function addFishingMapLayer(
   if (!useGisTiles) void fetchGisViewport(map, options.origin);
 }
 
-export function tryOpenFishingPutInPopup(map: MlMap, pinId: string): boolean {
+export async function tryOpenFishingPutInPopup(map: MlMap, pinId: string): Promise<boolean> {
   const state = hooks.get(map);
   if (!state) return false;
   const row = state.putIns.find((putIn) => putIn.id === pinId);
   if (!row) return false;
+  await ensureRelatedLinksSlice();
   state.closePopup();
   const props = {
     name: row.title,

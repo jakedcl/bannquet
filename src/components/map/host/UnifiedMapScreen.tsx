@@ -38,6 +38,7 @@ import {
 import { weatherEnabledFromControls } from '@/lib/maps/objects/weather-controls';
 import { weatherLegendLayerIsLazy } from '@/lib/maps/objects/weather-legend';
 import { weatherRasterTiles } from '@/lib/maps/weather-raster-tiles';
+import { ensureRelatedLinksSlice } from '@/lib/maps/related-links-slice';
 import type { WeatherMapLazyResult } from '@/lib/mountain-weather/weather-map-lazy';
 import { prepareWeatherMapDisplayObjects } from '@/lib/maps/objects/weather-display-objects';
 import type { FishingMapPlace } from '@/lib/fishing/map-places';
@@ -415,7 +416,8 @@ export function UnifiedMapScreen({
   }, [map, ready, unifiedPopupCtx, mapDetail]);
 
   const openPinDeepLink = useCallback(
-    (pinId: string) => {
+    async (pinId: string) => {
+      await ensureRelatedLinksSlice();
       const putIn = putIns.find((row) => row.id === pinId);
       if (putIn) {
         const props = {
@@ -451,11 +453,12 @@ export function UnifiedMapScreen({
     const pin = params.get('pin');
     if (!pin) return;
     const timer = window.setTimeout(() => {
-      if (openPinDeepLink(pin)) {
+      void openPinDeepLink(pin).then((opened) => {
+        if (!opened) return;
         params.delete('pin');
         const query = params.toString();
         window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
-      }
+      });
     }, 400);
     return () => window.clearTimeout(timer);
   }, [map, ready, openPinDeepLink]);

@@ -133,10 +133,12 @@ export function BackcountryScreen({
     const pin = params.get('pin');
     if (!pin) return;
     const timer = window.setTimeout(() => {
-      if (!tryOpenBackcountryPinPopup(map, pin)) return;
-      params.delete('pin');
-      const query = params.toString();
-      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+      void tryOpenBackcountryPinPopup(map, pin).then((opened) => {
+        if (!opened) return;
+        params.delete('pin');
+        const query = params.toString();
+        window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+      });
     }, 400);
     return () => window.clearTimeout(timer);
   }, [map, ready, counts]);
