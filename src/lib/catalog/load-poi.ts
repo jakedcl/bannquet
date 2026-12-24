@@ -5,6 +5,7 @@ import { catalogPlaces, catalogPoi } from '@/db/schema';
 import type { PoiBrowseRow } from '@/lib/poi-browse-data';
 import type { PlaceKind } from '@/lib/places-directory';
 import { CatalogUnavailableError, catalogTablesReady } from '@/lib/catalog/load';
+import { catalogUsesDirectPostgresReads, memoCatalogDirectRead } from '@/lib/catalog/direct-postgres';
 import { isDatabaseConfigured } from '@/db';
 
 async function readPoiRows(): Promise<PoiBrowseRow[]> {
@@ -46,5 +47,8 @@ const loadPoiCached = unstable_cache(readPoiRows, ['catalog-poi-v1'], {
 });
 
 export async function loadPoiBrowseRows(): Promise<PoiBrowseRow[]> {
+  if (catalogUsesDirectPostgresReads()) {
+    return memoCatalogDirectRead('catalog-poi', readPoiRows);
+  }
   return loadPoiCached();
 }

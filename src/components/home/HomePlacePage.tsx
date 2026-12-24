@@ -3,7 +3,7 @@ import PageWrapper from '@/components/ui/PageWrapper';
 import { HubPage } from '@/components/hub/Page';
 import { MountainPlacePageContent } from '@/components/mountain-weather/MountainPlacePageContent';
 import { HomePlaceSelector } from '@/components/home/HomePlaceSelector';
-import { buildPlaceHeroSelectorRows } from '@/lib/places/place-hero-selector-rows';
+import { loadPlaceHeroSelectorRows } from '@/lib/places/place-hero-selector-rows';
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
 import { DEFAULT_HOME_PLACE_SLUG, homePlaceHref } from '@/lib/conditions/home-place-paths';
 import { readHomePlaceCookie, readHomePlaceParam } from '@/lib/conditions/home-place';
@@ -19,6 +19,7 @@ export async function HomePlacePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
+  const selectorPlacesPromise = loadPlaceHeroSelectorRows();
   const cookieSlug = await readHomePlaceCookie();
   const fromQuery = readHomePlaceParam(params.place);
   let slug = fromQuery ?? cookieSlug ?? DEFAULT_HOME_PLACE_SLUG;
@@ -41,7 +42,7 @@ export async function HomePlacePage({
   const { state: stateCode, sectionTitle, ...place } = catalog;
   const eyebrow = `Mountains · ${sectionTitle} · ${stateCode.toUpperCase()}${place.elevationFt != null ? ` · ${place.elevationFt.toLocaleString('en-US')} ft` : ''}`;
 
-  const selectorPlaces = buildPlaceHeroSelectorRows();
+  const selectorPlaces = await selectorPlacesPromise;
 
   return (
     <PageWrapper leaf={place.name}>

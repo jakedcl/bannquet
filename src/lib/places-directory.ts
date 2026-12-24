@@ -1,3 +1,6 @@
+import { cache } from 'react';
+import { isDatabaseConfigured } from '@/db';
+import { loadPoiBrowseRows } from '@/lib/catalog/load-poi';
 import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
 import {
   compareFreshwaterDirectory,
@@ -158,7 +161,61 @@ export function buildUnifiedPlaceDirectoryFromFiles(): UnifiedPlaceRow[] {
   return [...mountainRowsFrom(buildMountainsFromFiles()), ...freshwaterRows(), ...saltwaterRows()];
 }
 
+const SELECTOR_KIND_ORDER: PlaceKind[] = ['mountain', 'freshwater', 'saltwater'];
+
 /** Rows for the home place selector: mountains, then ranked freshwater, then saltwater. */
 export function buildHomePlaceSelectorRows(): UnifiedPlaceRow[] {
   return buildUnifiedPlaceDirectoryFromFiles();
 }
+
+/**
+ * Keep the picker in the same order as the file-built list. Catalog POI rows
+ * carry the labels and links; git order is only the template. Extra catalog
+ * rows that are not in the file list follow, grouped by kind then name.
+ */
+export function orderHomePlaceSelectorRows(
+  rows: UnifiedPlaceRow[],
+  template: UnifiedPlaceRow[] = buildHomePlaceSelectorRows(),
+): UnifiedPlaceRow[] {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const used = new Set<string>();
+  const ordered: UnifiedPlaceRow[] = [];
+  for (const item of template) {
+    const row = byId.get(item.id);
+    if (!row) continue;
+    ordered.push(row);
+    used.add(row.id);
+  }
+  const extras = rows
+    .filter((row) => !used.has(row.id))
+    .sort((a, b) => {
+      const kind = SELECTOR_KIND_ORDER.indexOf(a.kind) - SELECTOR_KIND_ORDER.indexOf(b.kind);
+      if (kind !== 0) return kind;
+      return a.name.localeCompare(b.name);
+    });
+  return [...ordered, ...extras];
+}
+
+/** Catalog rows when present; otherwise the file-built picker list. */
+export function homePlaceSelectorRowsFromCatalog(
+  poi: UnifiedPlaceRow[] | null | undefined,
+): UnifiedPlaceRow[] {
+  if (!poi || poi.length === 0) return buildHomePlaceSelectorRows();
+  return orderHomePlaceSelectorRows(poi);
+}
+
+async function readHomePlaceSelectorRows(): Promise<UnifiedPlaceRow[]> {
+  if (!isDatabaseConfigured()) return buildHomePlaceSelectorRows();
+  try {
+    return homePlaceSelectorRowsFromCatalog(await loadPoiBrowseRows());
+  } catch {
+    return buildHomePlaceSelectorRows();
+  }
+}
+
+/**
+ * Home and `/places/[slug]` picker rows from `catalog_poi` (same cached read as
+ * `/?tab=places`). Falls back to the file-built list when the database is
+ * missing, empty, or unreachable so the place page still opens.
+ */
+export const loadHomePlaceSelectorRows = cache(readHomePlaceSelectorRows);

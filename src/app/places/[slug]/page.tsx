@@ -3,7 +3,7 @@ import PageWrapper from '@/components/ui/PageWrapper';
 import { HubPage } from '@/components/hub/Page';
 import { HomePlaceSelector } from '@/components/home/HomePlaceSelector';
 import { MountainPlacePageContent } from '@/components/mountain-weather/MountainPlacePageContent';
-import { buildPlaceHeroSelectorRows } from '@/lib/places/place-hero-selector-rows';
+import { loadPlaceHeroSelectorRows } from '@/lib/places/place-hero-selector-rows';
 import { mountainPlaceTabOf } from '@/lib/mountain-weather/mountain-place-tabs';
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
 import {
@@ -30,6 +30,7 @@ export default async function MountainPlacePage({
   searchParams: Promise<{ tab?: string | string[] }>;
 }) {
   const { slug } = await params;
+  const selectorPlacesPromise = loadPlaceHeroSelectorRows();
   const catalog = await resolveMountainPageCatalog(slug);
   if (!catalog) notFound();
   const canonicalId = mountainPageCanonicalId(catalog);
@@ -50,7 +51,7 @@ export default async function MountainPlacePage({
           <HomePlaceSelector
             variant="hero"
             current={{ slug: canonicalId, name: place.name, badge: eyebrow }}
-            places={buildPlaceHeroSelectorRows()}
+            places={await selectorPlacesPromise}
             placeLinkMode="place"
             activeTab={tab}
           />
