@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-23 (Place snow & avalanche layout).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-24 (Place picker reads catalog POI).
+
+## Done (2026-12-24, Place picker reads catalog POI)
+- The green place title list on `/` and `/places/[slug]` reads the same cached `catalog_poi` rows as `/?tab=places`. Order, kinds, labels, and links stay the same as the old file-built list. If the database is missing or unreachable, the picker falls back to that file list so the place page still opens.
 
 ## Done (2026-12-23, Catalog git deploy sync)
 - Vercel `prebuild` now also runs `catalog:sync-git-catalog`. Git edits to `places.json`, challenge JSON, and the POI seed copy into the places blob, challenge blobs, mountain/peak rows, and `catalog_poi` when the git fingerprint changes. Hand edits in Postgres stay until that git source changes. Database-only catalog rows are left in place. Pages still read the same loaders as before.

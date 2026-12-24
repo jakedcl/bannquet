@@ -1,8 +1,12 @@
 import type { HomePlaceSelectorRow } from '@/components/home/HomePlaceSelector';
-import { buildHomePlaceSelectorRows } from '@/lib/places-directory';
+import {
+  buildHomePlaceSelectorRows,
+  loadHomePlaceSelectorRows,
+  type UnifiedPlaceRow,
+} from '@/lib/places-directory';
 
-export function buildPlaceHeroSelectorRows(): HomePlaceSelectorRow[] {
-  return buildHomePlaceSelectorRows().map((row) => {
+export function heroSelectorRowsFromUnified(rows: UnifiedPlaceRow[]): HomePlaceSelectorRow[] {
+  return rows.map((row) => {
     const mountainSlug =
       row.kind === 'mountain' && row.href.startsWith('/places/')
         ? row.href.slice('/places/'.length)
@@ -17,4 +21,14 @@ export function buildPlaceHeroSelectorRows(): HomePlaceSelectorRow[] {
       mountainSlug,
     };
   });
+}
+
+/** File-built picker rows. Used by tests and as the catalog fallback. */
+export function buildPlaceHeroSelectorRows(): HomePlaceSelectorRow[] {
+  return heroSelectorRowsFromUnified(buildHomePlaceSelectorRows());
+}
+
+/** Runtime picker rows from `catalog_poi`, with the file list as fallback. */
+export async function loadPlaceHeroSelectorRows(): Promise<HomePlaceSelectorRow[]> {
+  return heroSelectorRowsFromUnified(await loadHomePlaceSelectorRows());
 }
