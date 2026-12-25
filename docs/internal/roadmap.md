@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-25 (Tide station pages, Tides tab, and nearest-tide links read catalog rows).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-25 (Saltwater spot pages read catalog wire and stored salinity).
+
+## Done (2026-12-25, Saltwater spot pages read catalog rows)
+- `/fishing/saltwater/place/[id]` opens from `catalog_entries.meta.wire`. GIS and shore ids stay closed unless `meta.salinityClass` is `saltwater`, so a stale inland catalog row cannot open a saltwater page. The live GIS classification list is stored on the catalog row and refreshed with `catalog:refresh-saltwater-classification`; a spot page does not rebuild that list. Layout, live tides, and live sensors stay the same. There is no GIS or file fallback: a missing catalog throws `CatalogUnavailableError`. The saltwater board still classifies live GIS.
 
 ## Done (2026-12-25, Tide station pages read catalog rows)
 - Tide station pages, the Conditions Tides tab, and nearest-tide links read the 702 `tide_station:coops-*` catalog rows. NOAA predictions stay live. Live vs prediction-only labeling, prediction tables, and page look stay the same. The tide list stays a cached small-table read. There is no JSON fallback: an empty catalog or missing database throws `CatalogUnavailableError`. The fixture remains for import, tests, fishing-map stations, search tide subtitles, and popup enrich.

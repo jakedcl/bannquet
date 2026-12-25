@@ -18,3 +18,9 @@ test('isIdInClassifiedSaltwaterSet rejects inland ids dropped from classified GI
   assert.equal(isIdInClassifiedSaltwaterSet('mef-coastal_access-1', classified), true);
   assert.equal(isIdInClassifiedSaltwaterSet('coops-tide-1', classified), true);
 });
+
+test('classified id lookup accepts a real Set after JSON cache would have broken .has', () => {
+  const classified = new Set(['shore-great-kills']);
+  assert.equal(typeof classified.has, 'function');
+  assert.equal(isIdInClassifiedSaltwaterSet('shore-great-kills', classified), true);
+});

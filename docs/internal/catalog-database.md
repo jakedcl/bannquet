@@ -1,6 +1,6 @@
 # Catalog database
 
-The public catalog (search, Conditions Places tab, home and `/places/[slug]` place picker, `/peaks`, peak detail, station pages, the live Stations fetch list, tide station pages, the Conditions Tides tab, nearest-tide links, freshwater/saltwater spot pages, map `?selected=`, weather-map place and station pins, map Peaks pins, popup related links, webcam availability checks, camera coordinates, nearest-station links) is stored in Postgres. Legacy JSON and TypeScript lists were copied in **once** with `npm run catalog:import`. After that, **edit the database** for rows that deploy does not rewrite. The import does not run again on an already-seeded database. Deploy sync copies git webcam, places, challenge, and POI changes when the git fingerprint changes.
+The public catalog (search, Conditions Places tab, home and `/places/[slug]` place picker, `/peaks`, peak detail, station pages, the live Stations fetch list, tide station pages, the Conditions Tides tab, nearest-tide links, saltwater spot pages, freshwater/saltwater listings, map `?selected=`, weather-map place and station pins, map Peaks pins, popup related links, webcam availability checks, camera coordinates, nearest-station links) is stored in Postgres. Legacy JSON and TypeScript lists were copied in **once** with `npm run catalog:import`. After that, **edit the database** for rows that deploy does not rewrite. The import does not run again on an already-seeded database. Deploy sync copies git webcam, places, challenge, and POI changes when the git fingerprint changes.
 
 Deploy is not a full re-import. Vercel `prebuild` runs `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` when a database URL is set. Those jobs upsert webcams (when a camera’s git fingerprint changes), station feeds, station locations, and peak pairs, and they copy git changes into the `mountain_weather_places` blob, the challenge blobs, mountain and peak rows, and `catalog_poi` when the matching git fingerprint changes. A matching fingerprint leaves a hand edit in Postgres in place.
 
@@ -93,7 +93,7 @@ Webcams are **not** in blobs; pages read `catalog_webcams`. Remaining blobs are 
 | `src/lib/catalog/load-webcams.server.ts` | `catalog_webcams` |
 | `src/lib/mountain-weather/webcam-availability.server.ts` | Availability map for place, station, and webcam pages: `webcamCatalog()`. Does not call `loadCatalogItems()`. |
 | `src/lib/mountain-weather/place-webcams.ts` `webcamPosition` | Camera pin from the catalog webcam row, else `catalog_station_locations`. |
-| `src/lib/catalog/load-saltwater-spot.ts` | saltwater spot rows in `catalog_entries` |
+| `src/lib/catalog/load-saltwater-spot.ts` | Saltwater spot pages: one `catalog_entries` row, `meta.wire`, and stored `meta.salinityClass`. GIS and shore ids open only when `salinityClass` is `saltwater`. Empty catalog or a missing database throws `CatalogUnavailableError`. No GIS or file fallback. |
 | `src/lib/fishing/tide-station-catalog.server.ts` | NOAA CO-OPS tide stations: `catalog_entries` kind `tide_station` with ids `tide_station:coops-*`. Tide station pages, the Conditions Tides tab, nearest-tide links, and saltwater board tide links read this cached list. NOAA predictions stay live. Empty rows or a missing database throw `CatalogUnavailableError`. No JSON fallback. |
 
 ## Still reads git files at runtime
@@ -136,7 +136,7 @@ Live feed wiring, map geometry, and UI helpers:
 | `config/mountain-weather/main-places.json` | Home dashboard **picker** ids (`MAIN_PLACE_IDS`), not the catalog index |
 | `src/lib/maps/map-catalog-peaks.ts` | Hybrid map peak labels from the `mountain_weather_places` blob via `/api/catalog/peak-labels` |
 | Generated geojson / PMTiles (incl. R2 fishing & backcountry tiles) | Map shapes; not catalog rows |
-| `src/lib/fishing/saltwater-places-load.ts` | Saltwater **board** payload (live tide/sensor links); spot **pages** use `catalog_entries.meta.wire` |
+| `src/lib/fishing/saltwater-places-load.ts` | Saltwater **board** payload (live GIS classification, tide/sensor links). Spot **pages** read `catalog_entries.meta.wire` and `meta.salinityClass`. Refresh stored classification with `npm run catalog:refresh-saltwater-classification` (preview first; not a runtime GIS rebuild). |
 | Peak Finder `public/peak-finder/*` | Separate static product; not the site catalog |
 
 Live readings (NWS, USGS, NOAA) are never stored as catalog truth.
