@@ -5,8 +5,13 @@ import type { NohrscStationRow } from '@/lib/mountain-weather/parse/nohrsc-stati
 import type { NrcsScanReading } from '@/lib/mountain-weather/readers/nrcs-scan';
 import type { SnowDepthStationConfig } from '@/lib/mountain-weather/snow-depth-stations';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
-
 import { isDroppedFor, isStaleFor } from '@/lib/mountain-weather/freshness-cutoffs';
+
+/** Fields the live snow readers need. Catalog feeds supply these; lat/lon stay on the file configs. */
+export type SnowDepthReadingConfig = Pick<
+  SnowDepthStationConfig,
+  'source' | 'name' | 'state' | 'tag' | 'elevationFt' | 'manual' | 'siteUrl' | 'triplet'
+> & { stationId: string };
 
 // How old is too old (stale: greyed with its age; dropped: the depth goes blank) is one table: freshness-cutoffs.ts.
 
@@ -24,7 +29,7 @@ function parseHydTempF(raw: string | null): number | null {
   return Number.isFinite(n) ? Math.round(n) : null;
 }
 
-export function measuredFromNohrscRow(config: SnowDepthStationConfig & { stationId: string }, row: NohrscStationRow | undefined): MeasuredStation {
+export function measuredFromNohrscRow(config: SnowDepthReadingConfig, row: NohrscStationRow | undefined): MeasuredStation {
   const observedAt = row?.reportTimeUtc ?? null;
   const ageMinutes = observationAgeMinutes(observedAt);
   const manual = config.manual || config.source === 'COCORAHS';
@@ -52,7 +57,7 @@ export function measuredFromNohrscRow(config: SnowDepthStationConfig & { station
   };
 }
 
-export function measuredFromScanRow(config: SnowDepthStationConfig & { stationId: string }, hit: NrcsScanReading | undefined): MeasuredStation {
+export function measuredFromScanRow(config: SnowDepthReadingConfig, hit: NrcsScanReading | undefined): MeasuredStation {
   const observedAt = hit?.observedAt ?? null;
   const ageMinutes = observationAgeMinutes(observedAt);
   const stale = isStaleFor('NRCS', ageMinutes);
@@ -78,7 +83,7 @@ export function measuredFromScanRow(config: SnowDepthStationConfig & { stationId
 }
 
 export function measuredFromMansfieldHyd(
-  config: SnowDepthStationConfig & { stationId: string },
+  config: SnowDepthReadingConfig,
   result: SourceResult<MansfieldHyd>,
 ): MeasuredStation {
   const issuedAt = result.issuedAt;

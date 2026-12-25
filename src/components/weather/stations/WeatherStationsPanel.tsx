@@ -1,6 +1,7 @@
 import { Card } from '@/components/hub/Card';
 import { Notice } from '@/components/hub/Notice';
 import { StationsReport } from '@/components/weather/StationsReport';
+import { CatalogUnavailableError } from '@/lib/catalog/load';
 import { loadFailed } from '@/lib/load-error';
 import { loadWeatherExtremes } from '@/lib/weather-extremes';
 
@@ -10,7 +11,10 @@ export async function WeatherStationsPanel({ initialKind }: { initialKind?: stri
   try {
     report = await loadWeatherExtremes();
   } catch (err) {
-    error = loadFailed('stations', err, 'The stations did not load. Try again in a minute.');
+    error =
+      err instanceof CatalogUnavailableError
+        ? err.message
+        : loadFailed('stations', err, 'The stations did not load. Try again in a minute.');
   }
 
   if (error || !report) {

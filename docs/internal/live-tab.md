@@ -51,7 +51,7 @@ npx tsx scripts/mountain-weather/report-place-stations.ts > docs/internal/live-t
 
 ## Where the readings come from
 
-`src/lib/mountain-weather/read-place-live.ts` asks the Stations table's own loader (`loadMountainConditionsReport({ only })` in `measured-conditions.ts`) for just the picked stations and observers. So a station reads exactly the same on the Live tab, the Stations table and Extremes, with the same stale and "not reporting" rules. A source with no wanted station is not fetched at all.
+`src/lib/mountain-weather/read-place-live.ts` asks the Stations table's own loader (`loadMountainConditionsReport({ only })` in `measured-conditions.ts`) for just the picked stations and observers. That loader reads which stations to fetch from `catalog_station_feeds`. So a station reads exactly the same on the Live tab, the Stations table and Extremes, with the same stale and "not reporting" rules. A source with no wanted station is not fetched at all. If `catalog_station_feeds` is empty, the load throws `CatalogUnavailableError`.
 
 ## Changing things
 
