@@ -59,20 +59,25 @@ function bundle(overrides: Partial<AvalancheProductBundle>): AvalancheProductBun
   };
 }
 
+const STRIP_NOW = Date.parse('2026-12-20T18:00:00+00:00');
+const STRIP_EXPIRED = Date.parse('2026-12-26T00:00:00+00:00');
+
 test('strip ignores routine summary bulletins', () => {
-  assert.equal(avalancheStripWorthy('ok', bundle({})), false);
+  assert.equal(avalancheStripWorthy('ok', bundle({}), STRIP_NOW), false);
 });
 
 test('strip surfaces warnings and high danger', () => {
-  assert.equal(avalancheStripWorthy('ok', bundle({ warningProduct: { id: 1 } })), true);
+  assert.equal(avalancheStripWorthy('ok', bundle({ warningProduct: { id: 1 } }), STRIP_NOW), true);
   assert.equal(
     avalancheStripWorthy(
       'ok',
       bundle({ dangerLevel: 4, dangerBands: [{ name: 'Alpine', lowerFt: 0, upperFt: 6000, danger: 'high', dangerLevel: 4, color: null, validDay: null }] }),
+      STRIP_NOW,
     ),
     true,
   );
-  assert.equal(avalancheStripWorthy('ok', bundle({ dangerLevel: 2 })), false);
+  assert.equal(avalancheStripWorthy('ok', bundle({ dangerLevel: 2 }), STRIP_NOW), false);
+  assert.equal(avalancheStripWorthy('ok', bundle({ warningProduct: { id: 1 } }), STRIP_EXPIRED), false);
 });
 
 test('multi-day summary stays ok while expires_time is in the future', () => {
