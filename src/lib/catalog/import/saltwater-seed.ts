@@ -50,7 +50,7 @@ export async function buildSaltwaterCatalogSeed(
       mapHref: mapOpenHref('fishing', wire.lat, wire.lon, `saltwater_spot:${wire.id}`),
       sourceId: wire.id,
       where: 'water',
-      meta: { wire },
+      meta: { wire, salinityClass: 'saltwater' },
       searchText: haystack(wire.name, wire.stateLabel, wire.kind, wire.county, wire.town, saltwaterSearchHaystack(wire), 'saltwater', 'spot'),
     });
   }

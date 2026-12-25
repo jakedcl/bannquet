@@ -223,9 +223,10 @@ export function avalancheMaxDangerLevel(bundle: AvalancheProductBundle): number 
 export function avalancheStripWorthy(
   status: SourceResult<AvalancheProductBundle>['status'],
   bundle: AvalancheProductBundle | null,
+  now = Date.now(),
 ): boolean {
   if (!bundle || status === 'error' || status === 'stale') return false;
-  if (avalancheProductIsExpired(bundle)) return false;
+  if (avalancheProductIsExpired(bundle, now)) return false;
   if (bundle.warningProduct != null) return true;
   return avalancheMaxDangerLevel(bundle) >= 4;
 }
