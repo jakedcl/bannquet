@@ -1,4 +1,4 @@
-import { COOPS_NE_TIDE_CATALOG, coopsStationHref, type CoopsLiveProduct } from '@/lib/fishing/coops-tide-catalog';
+import { COOPS_NE_TIDE_CATALOG, coopsStationHref, type CoopsLiveProduct, type CoopsTideStation } from '@/lib/fishing/coops-tide-catalog';
 import { plainWaterName, type GaugeView } from '@/lib/fishing/readings';
 import type { StationWhere } from './station-kinds';
 
@@ -77,7 +77,11 @@ function titleCase(name: string): string {
 }
 
 export function tideStationRows(): TideStationRow[] {
-  return COOPS_NE_TIDE_CATALOG.filter((station) => station.live.length > 0)
+  return tideStationRowsFrom(COOPS_NE_TIDE_CATALOG);
+}
+
+export function tideStationRowsFrom(stations: readonly CoopsTideStation[]): TideStationRow[] {
+  return stations.filter((station) => station.live.length > 0)
     .map((station) => ({
       stationId: station.id,
       name: titleCase(station.name),

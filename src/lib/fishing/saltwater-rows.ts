@@ -6,9 +6,10 @@ import {
   type FishingWaterType,
 } from '@/lib/fishing/fishing-waters'
 import type { SaltwaterGisFeature } from '@/lib/fishing/saltwater-waters-gis'
+import { COOPS_NE_TIDE_CATALOG, type CoopsTideStation } from '@/lib/fishing/coops-tide-catalog'
 import {
-  nearestSensorWithin,
-  nearestTideWithin,
+  nearestSensorWithinFrom,
+  nearestTideWithinFrom,
   type SaltwaterSensorLink,
   type SaltwaterTideLink,
 } from '@/lib/fishing/saltwater-tide-link'
@@ -93,10 +94,10 @@ function stateMatches(filter: SaltwaterStateFilter, label: string): boolean {
   return label.toLowerCase() === filter
 }
 
-function fromWater(row: FishingWaterRow): SaltwaterRow | null {
+function fromWater(row: FishingWaterRow, stations: readonly CoopsTideStation[]): SaltwaterRow | null {
   if (row.lat == null || row.lon == null) return null
-  const tide = nearestTideWithin(row.lat, row.lon)
-  const sensor = nearestSensorWithin(row.lat, row.lon)
+  const tide = nearestTideWithinFrom(stations, row.lat, row.lon)
+  const sensor = nearestSensorWithinFrom(stations, row.lat, row.lon)
   return {
     id: row.id,
     name: row.name,
@@ -132,13 +133,14 @@ function dedupeRows(rows: FishingWaterRow[]): FishingWaterRow[] {
 export function assembleSaltwaterRows(
   state: SaltwaterStateFilter,
   features: SaltwaterGisFeature[],
+  stations: readonly CoopsTideStation[] = COOPS_NE_TIDE_CATALOG,
 ): { rows: SaltwaterRow[] } {
   const waters = dedupeRows([
     ...buildSaltwaterGisRows(features).filter((row) => SALTWATER_SPOT_TYPES.has(row.type)),
     ...buildShoreSpotRows(SHORE_SPOTS),
   ])
   const rows = waters
-    .map(fromWater)
+    .map((row) => fromWater(row, stations))
     .filter((row): row is SaltwaterRow => row != null && stateMatches(state, row.stateLabel))
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
   return { rows }

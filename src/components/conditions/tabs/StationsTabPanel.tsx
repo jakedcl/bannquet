@@ -17,11 +17,11 @@ import { stationPagePath, stationSourceLink } from '@/lib/mountain-weather/stati
 import {
   parseStationsView,
   riverToAll,
-  tideStationRows,
   tideToAll,
   type AllStationRow,
   type StationsView,
 } from '@/lib/mountain-weather/water-stations';
+import { tideStationRowsCatalog } from '@/lib/mountain-weather/water-stations.server';
 import { loadWeatherExtremes } from '@/lib/weather-extremes';
 import { loadFailed } from '@/lib/load-error';
 import { conditionsTabHref, webcamsHubHref } from '@/lib/conditions/hub-paths';
@@ -112,7 +112,7 @@ async function AllStations() {
     loadFailed('stations', err, 'The weather stations did not load.');
   }
   const { rows: rivers } = await loadRiverStationPanelRows();
-  const all = [...weather, ...rivers.map(riverToAll), ...tideStationRows().map(tideToAll)];
+  const all = [...weather, ...rivers.map(riverToAll), ...(await tideStationRowsCatalog()).map(tideToAll)];
   return (
     <Card title={`All stations (${all.length})`}>
       <p className="text-xs text-ink-2">

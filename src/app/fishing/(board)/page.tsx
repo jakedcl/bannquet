@@ -1,5 +1,6 @@
 import { permanentRedirect, redirect } from 'next/navigation';
-import { saltwaterConditionsHref, stationFromParam } from '@/lib/fishing/saltwater-place';
+import { saltwaterConditionsHref } from '@/lib/fishing/saltwater-place';
+import { stationFromParamCatalog } from '@/lib/fishing/saltwater-place.server';
 
 export const metadata = { title: 'Fishing' };
 
@@ -13,7 +14,7 @@ export default async function FishingPage({
   if (query.site && /^\d+$/.test(query.site)) {
     redirect(`/fishing/${query.site}`);
   }
-  const station = stationFromParam(query.station);
+  const station = await stationFromParamCatalog(query.station);
   if (station) redirect(saltwaterConditionsHref(station));
 
   permanentRedirect('/fishing/freshwater');

@@ -2,12 +2,13 @@ import { notFound } from 'next/navigation';
 import { SaltwaterSpotPage } from '@/components/fishing/SaltwaterSpotPage';
 import { coopsStationHref } from '@/lib/fishing/coops-tide-catalog';
 import { instrumentKind, instrumentSubtitle } from '@/lib/fishing/saltwater-instruments';
-import { stationFromParam, stationQueryParam, titleCaseName } from '@/lib/fishing/saltwater-place';
+import { stationQueryParam, titleCaseName } from '@/lib/fishing/saltwater-place';
+import { stationFromParamCatalog } from '@/lib/fishing/saltwater-place.server';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
-  const station = stationFromParam((await params).id);
+  const station = await stationFromParamCatalog((await params).id);
   return { title: station ? `Tide station: ${titleCaseName(station.officialName)}` : 'Tide station' };
 }
 
@@ -18,7 +19,7 @@ export default async function TideStationPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tab?: string | string[] }>;
 }) {
-  const station = stationFromParam(decodeURIComponent((await params).id));
+  const station = await stationFromParamCatalog(decodeURIComponent((await params).id));
   if (!station) notFound();
   const name = titleCaseName(station.officialName);
   const kind = instrumentKind(station.live);

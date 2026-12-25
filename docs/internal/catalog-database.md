@@ -1,6 +1,6 @@
 # Catalog database
 
-The public catalog (search, Conditions Places tab, home and `/places/[slug]` place picker, `/peaks`, peak detail, station pages, the live Stations fetch list, freshwater/saltwater spot pages, map `?selected=`, weather-map place and station pins, map Peaks pins, popup related links, webcam availability checks, camera coordinates, nearest-station links) is stored in Postgres. Legacy JSON and TypeScript lists were copied in **once** with `npm run catalog:import`. After that, **edit the database** for rows that deploy does not rewrite. The import does not run again on an already-seeded database. Deploy sync copies git webcam, places, challenge, and POI changes when the git fingerprint changes.
+The public catalog (search, Conditions Places tab, home and `/places/[slug]` place picker, `/peaks`, peak detail, station pages, the live Stations fetch list, tide station pages, the Conditions Tides tab, nearest-tide links, freshwater/saltwater spot pages, map `?selected=`, weather-map place and station pins, map Peaks pins, popup related links, webcam availability checks, camera coordinates, nearest-station links) is stored in Postgres. Legacy JSON and TypeScript lists were copied in **once** with `npm run catalog:import`. After that, **edit the database** for rows that deploy does not rewrite. The import does not run again on an already-seeded database. Deploy sync copies git webcam, places, challenge, and POI changes when the git fingerprint changes.
 
 Deploy is not a full re-import. Vercel `prebuild` runs `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` when a database URL is set. Those jobs upsert webcams (when a camera’s git fingerprint changes), station feeds, station locations, and peak pairs, and they copy git changes into the `mountain_weather_places` blob, the challenge blobs, mountain and peak rows, and `catalog_poi` when the matching git fingerprint changes. A matching fingerprint leaves a hand edit in Postgres in place.
 
@@ -94,6 +94,7 @@ Webcams are **not** in blobs; pages read `catalog_webcams`. Remaining blobs are 
 | `src/lib/mountain-weather/webcam-availability.server.ts` | Availability map for place, station, and webcam pages: `webcamCatalog()`. Does not call `loadCatalogItems()`. |
 | `src/lib/mountain-weather/place-webcams.ts` `webcamPosition` | Camera pin from the catalog webcam row, else `catalog_station_locations`. |
 | `src/lib/catalog/load-saltwater-spot.ts` | saltwater spot rows in `catalog_entries` |
+| `src/lib/fishing/tide-station-catalog.server.ts` | NOAA CO-OPS tide stations: `catalog_entries` kind `tide_station` with ids `tide_station:coops-*`. Tide station pages, the Conditions Tides tab, nearest-tide links, and saltwater board tide links read this cached list. NOAA predictions stay live. Empty rows or a missing database throw `CatalogUnavailableError`. No JSON fallback. |
 
 ## Still reads git files at runtime
 
@@ -107,7 +108,7 @@ These modules import repo JSON (or TypeScript generated from it) and run on requ
 | `src/lib/mountains/challenge-peak-href.ts` | Challenge-peak popup page links still use `pairedPlaceIdFromFiles`. |
 | `src/lib/command-search-static.ts` `hubRowToCommand` | Webcam still URL from `findWebcamInFiles` while building command/search rows. |
 | `src/lib/mountain-weather/more-sources.ts` | Place More tab loads this module (`places-from-files` import). Sample-place link checks use `findMountainPlaceFromFiles`. Place More links themselves use the place object from the blob. |
-| `src/lib/fishing/coops-tide-catalog.ts` | `src/lib/fishing/fixtures/coops-ne-tide-catalog.json` for saltwater boards, nearest tide station, fishing-map stations, and search tide subtitles. |
+| `src/lib/fishing/coops-tide-catalog.ts` | `src/lib/fishing/fixtures/coops-ne-tide-catalog.json` for import, tests, fishing-map stations, search tide subtitles, popup enrich, and shore-spot helpers. Tide station pages, the Tides tab, and nearest-tide links read catalog rows. |
 
 `src/lib/maps/generated/peaks-geojson.ts` is a git snapshot built from `places.json` (`npm run maps:peaks`). Backcountry and community page previews still read that snapshot of weather places, not the 148 challenge-list Peaks pins. Weather-map place pins read the places blob. Map Peaks pins read the catalog.
 

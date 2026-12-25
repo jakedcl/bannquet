@@ -1,9 +1,9 @@
 import { Card } from '@/components/hub/Card';
 import { TideStationsTable } from '@/components/weather/WaterStationsTable';
-import { tideStationRows } from '@/lib/mountain-weather/water-stations';
+import { tideStationRowsCatalog } from '@/lib/mountain-weather/water-stations.server';
 
-export function TideStationsPanel({ intro = true }: { intro?: boolean }) {
-  const rows = tideStationRows();
+export async function TideStationsPanel({ intro = true }: { intro?: boolean }) {
+  const rows = await tideStationRowsCatalog();
   return (
     <Card title={`Tide stations (${rows.length})`}>
       {intro ? (

@@ -1,5 +1,5 @@
 import { loadGaugeSite } from '@/lib/fishing/usgs';
-import { stationFromParam } from '@/lib/fishing/saltwater-place';
+import { stationFromParamCatalog } from '@/lib/fishing/saltwater-place.server';
 import { loadSaltwaterPlaceById } from '@/lib/fishing/saltwater-places-load';
 import { findMountainPlaceCatalogEntry } from '@/lib/mountain-weather/places';
 import type { PlacePoint } from '@/lib/mountain-weather/place-stations';
@@ -50,14 +50,14 @@ export async function resolveWebcamPlacePoint(
 
   const swMatch = placeId.match(/^sw-(\d+)$/);
   if (swMatch) {
-    const station = stationFromParam(swMatch[1]);
+    const station = await stationFromParamCatalog(swMatch[1]);
     if (station) {
       return { lat: station.lat, lng: station.lon, elevationFt: null, isBase: true };
     }
   }
 
   if (/^\d{7,8}$/.test(placeId)) {
-    const station = stationFromParam(placeId);
+    const station = await stationFromParamCatalog(placeId);
     if (station) {
       return { lat: station.lat, lng: station.lon, elevationFt: null, isBase: true };
     }

@@ -26,28 +26,52 @@ export type SensorStation = {
 const CATALOG_BY_ID = new Map(COOPS_NE_TIDE_CATALOG.map((station) => [station.id, station]));
 
 const FLAGSHIP_PLACES = [
-  { id: '8510560', slug: 'montauk', label: 'Montauk' },
-  { id: '8518750', slug: 'the-battery', label: 'The Battery' },
-  { id: '8516945', slug: 'kings-point', label: 'Kings Point' },
-  { id: '8519436', slug: 'great-kills', label: 'Great Kills' },
-  { id: '8519112', slug: 'st-george', label: 'St. George' },
-  { id: '8531680', slug: 'sandy-hook', label: 'Sandy Hook' },
-  { id: '8534720', slug: 'atlantic-city', label: 'Atlantic City' },
-  { id: '8536110', slug: 'cape-may', label: 'Cape May' },
-  { id: '8461490', slug: 'new-london', label: 'New London' },
-  { id: '8467150', slug: 'bridgeport', label: 'Bridgeport' },
-  { id: '8465705', slug: 'new-haven', label: 'New Haven' },
-  { id: '8452660', slug: 'newport', label: 'Newport' },
-  { id: '8454000', slug: 'providence', label: 'Providence' },
-  { id: '8443970', slug: 'boston', label: 'Boston' },
-  { id: '8447930', slug: 'woods-hole', label: 'Woods Hole' },
-  { id: '8449130', slug: 'nantucket', label: 'Nantucket' },
-  { id: '8447435', slug: 'chatham', label: 'Chatham' },
-  { id: '8419870', slug: 'seavey-island', label: 'Seavey Island' },
-  { id: '8418150', slug: 'portland', label: 'Portland' },
-  { id: '8413320', slug: 'bar-harbor', label: 'Bar Harbor' },
-  { id: '8410140', slug: 'eastport', label: 'Eastport' },
+  { id: '8510560', slug: 'montauk', label: 'Montauk', officialName: 'Montauk, Fort Pond Bay' },
+  { id: '8518750', slug: 'the-battery', label: 'The Battery', officialName: 'NEW YORK (The Battery)' },
+  { id: '8516945', slug: 'kings-point', label: 'Kings Point', officialName: 'Kings Point' },
+  { id: '8519436', slug: 'great-kills', label: 'Great Kills', officialName: 'Great Kills Harbor' },
+  { id: '8519112', slug: 'st-george', label: 'St. George', officialName: 'St. George, Staten Island' },
+  { id: '8531680', slug: 'sandy-hook', label: 'Sandy Hook', officialName: 'Sandy Hook, Fort Hancock' },
+  { id: '8534720', slug: 'atlantic-city', label: 'Atlantic City', officialName: 'Atlantic City (Ocean)' },
+  { id: '8536110', slug: 'cape-may', label: 'Cape May', officialName: 'Cape May, ferry terminal' },
+  { id: '8461490', slug: 'new-london', label: 'New London', officialName: 'NEW LONDON, State Pier' },
+  { id: '8467150', slug: 'bridgeport', label: 'Bridgeport', officialName: 'BRIDGEPORT' },
+  { id: '8465705', slug: 'new-haven', label: 'New Haven', officialName: 'New Haven Harbor, New Haven Reach' },
+  { id: '8452660', slug: 'newport', label: 'Newport', officialName: 'NEWPORT' },
+  { id: '8454000', slug: 'providence', label: 'Providence', officialName: 'Providence, State Pier no.1' },
+  { id: '8443970', slug: 'boston', label: 'Boston', officialName: 'BOSTON' },
+  { id: '8447930', slug: 'woods-hole', label: 'Woods Hole', officialName: 'OCEANOGRAPHIC INSTITUTION' },
+  { id: '8449130', slug: 'nantucket', label: 'Nantucket', officialName: 'NANTUCKET' },
+  { id: '8447435', slug: 'chatham', label: 'Chatham', officialName: 'Chatham Harbor, Aunt Lydias Cove' },
+  { id: '8419870', slug: 'seavey-island', label: 'Seavey Island', officialName: 'Seavey Island' },
+  { id: '8418150', slug: 'portland', label: 'Portland', officialName: 'PORTLAND' },
+  { id: '8413320', slug: 'bar-harbor', label: 'Bar Harbor', officialName: 'BAR HARBOR' },
+  { id: '8410140', slug: 'eastport', label: 'Eastport', officialName: 'EASTPORT' },
 ] as const;
+
+const FLAGSHIP_BY_ID = new Map<string, (typeof FLAGSHIP_PLACES)[number]>(
+  FLAGSHIP_PLACES.map((row) => [row.id, row]),
+);
+
+/**
+ * Catalog seed stores `titleCaseName` of these NOAA names, which drops the original ALL-CAPS casing
+ * that station pages still print on the predicted-tides line.
+ */
+export const COOPS_OFFICIAL_NAME_CASE: Readonly<Record<string, string>> = {
+  '8448157': 'VINEYARD HAVEN, VINEYARD HVN HBR',
+  '8455137': 'KICKAMUIT RIVER',
+  '8460751': 'WEST MYSTIC, MYSTIC RIVER',
+  '8468191': 'SAUGATUCK, SAUGATUCK RIVER',
+  '8518962': 'TURKEY POINT, HUDSON RIVER',
+  '8518995': 'ALBANY',
+  '8551910': 'REEDY POINT',
+  '8557380': 'LEWES (BREAKWATER HARBOR)',
+};
+
+/** NOAA station name for a catalog tide row. Flagship catalog names are short labels. */
+export function officialTideStationName(id: string, catalogName: string): string {
+  return FLAGSHIP_BY_ID.get(id)?.officialName ?? COOPS_OFFICIAL_NAME_CASE[id] ?? catalogName;
+}
 
 type LegacyRow = {
   id: string;
@@ -67,7 +91,7 @@ const LEGACY_BY_ID = new Map<string, LegacyRow>(
         id: row.id,
         slug: row.slug,
         label: row.label,
-        officialName: catalog?.name ?? row.label,
+        officialName: catalog?.name ?? row.officialName,
         lat: catalog?.lat ?? 0,
         lon: catalog?.lon ?? 0,
       },
@@ -131,22 +155,62 @@ function fallbackPlace(): SaltwaterPlace {
   };
 }
 
+export function placeFromStation(station: {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  state: string;
+  waterTemp: boolean;
+  live: readonly CoopsLiveProduct[];
+}): SaltwaterPlace {
+  const legacy = LEGACY_BY_ID.get(station.id);
+  const name = titleCaseName(station.name);
+  return {
+    id: station.id,
+    slug: legacy?.slug ?? null,
+    label: legacy?.label ?? name,
+    officialName: station.name,
+    lat: station.lat,
+    lon: station.lon,
+    state: station.state,
+    waterTemp: station.waterTemp,
+    live: station.live ?? [],
+  };
+}
+
 export function placeFromCatalog(id: string): SaltwaterPlace | null {
   const catalog = CATALOG_BY_ID.get(id);
   const legacy = LEGACY_BY_ID.get(id);
   if (!catalog && !legacy) return null;
-  const name = titleCaseName(catalog?.name ?? legacy!.officialName);
+  if (catalog) return placeFromStation(catalog);
   return {
     id,
-    slug: legacy?.slug ?? null,
-    label: legacy?.label ?? name,
-    officialName: catalog?.name ?? legacy!.officialName,
-    lat: catalog?.lat ?? legacy!.lat,
-    lon: catalog?.lon ?? legacy!.lon,
-    state: catalog?.state ?? 'NY',
-    waterTemp: catalog?.waterTemp ?? false,
-    live: catalog?.live ?? [],
+    slug: legacy!.slug,
+    label: legacy!.label,
+    officialName: legacy!.officialName,
+    lat: legacy!.lat,
+    lon: legacy!.lon,
+    state: 'NY',
+    waterTemp: false,
+    live: [],
   };
+}
+
+export function placeFromStations(
+  stations: readonly {
+    id: string;
+    name: string;
+    lat: number;
+    lon: number;
+    state: string;
+    waterTemp: boolean;
+    live: readonly CoopsLiveProduct[];
+  }[],
+  id: string,
+): SaltwaterPlace | null {
+  const station = stations.find((row) => row.id === id);
+  return station ? placeFromStation(station) : null;
 }
 
 export const DEFAULT_TIDE_STATION: SaltwaterPlace = placeFromCatalog(DEFAULT_PLACE_ID) ?? fallbackPlace();
@@ -174,11 +238,26 @@ export function saltwaterConditionsHref(place: SaltwaterPlace): string {
 
 /** A station from a URL part (CO-OPS id or legacy slug), or null. No silent fallback to a default. */
 export function stationFromParam(raw: string | undefined): SaltwaterPlace | null {
+  return stationFromParamIn(COOPS_NE_TIDE_CATALOG, raw);
+}
+
+export function stationFromParamIn(
+  stations: readonly {
+    id: string;
+    name: string;
+    lat: number;
+    lon: number;
+    state: string;
+    waterTemp: boolean;
+    live: readonly CoopsLiveProduct[];
+  }[],
+  raw: string | undefined,
+): SaltwaterPlace | null {
   const key = raw?.trim();
   if (!key) return null;
-  if (/^\d{6,8}$/.test(key)) return placeFromCatalog(key);
+  if (/^\d{6,8}$/.test(key)) return placeFromStations(stations, key);
   const legacy = LEGACY_BY_SLUG.get(key.toLowerCase());
-  return legacy ? placeFromCatalog(legacy.id) : null;
+  return legacy ? placeFromStations(stations, legacy.id) : null;
 }
 
 /** @deprecated */
@@ -210,8 +289,24 @@ const FALLBACK_SENSORS: SensorStation[] = [
 ];
 
 export function nearestSensor(lat: number, lon: number, placeId?: string): SensorStation[] {
+  return nearestSensorFrom(COOPS_NE_TIDE_CATALOG, lat, lon, placeId);
+}
+
+export function nearestSensorFrom(
+  stations: readonly {
+    id: string;
+    name: string;
+    lat: number;
+    lon: number;
+    waterTemp: boolean;
+  }[],
+  lat: number,
+  lon: number,
+  placeId?: string,
+): SensorStation[] {
   const seen = new Set<string>();
   const out: SensorStation[] = [];
+  const byId = new Map(stations.map((station) => [station.id, station]));
 
   const push = (id: string, name: string, stationLat: number, stationLon: number) => {
     if (seen.has(id)) return;
@@ -220,11 +315,11 @@ export function nearestSensor(lat: number, lon: number, placeId?: string): Senso
   };
 
   if (placeId) {
-    const own = CATALOG_BY_ID.get(placeId);
+    const own = byId.get(placeId);
     if (own?.waterTemp) push(own.id, own.name, own.lat, own.lon);
   }
 
-  const withTemp = [...COOPS_NE_TIDE_CATALOG]
+  const withTemp = [...stations]
     .filter((station) => station.waterTemp)
     .sort((a, b) => milesBetween(lat, lon, a) - milesBetween(lat, lon, b));
   for (const station of withTemp) {

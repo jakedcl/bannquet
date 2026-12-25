@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import { milesBetween, nearestSensor, type SensorStation } from '@/lib/fishing/tide-stations'
+import { nearestSensorCatalog } from '@/lib/fishing/saltwater-place.server'
 import { outsideFetch } from '@/lib/outside-fetch'
 
 const USER_AGENT = 'Bannquet (admin@bannquet.com)'
@@ -77,7 +78,7 @@ function milesLabel(miles: number | null): number | null {
 }
 
 async function readWater(lat: number, lon: number, placeId?: string): Promise<WaterReading | null> {
-  for (const sensor of nearestSensor(lat, lon, placeId)) {
+  for (const sensor of await nearestSensorCatalog(lat, lon, placeId)) {
     const latest = await coopsLatest(sensor.id, 'water_temperature')
     const row = latest?.rows.at(-1)
     const fahrenheit = row ? Number(row.v) : Number.NaN
@@ -104,7 +105,7 @@ function windText(row: Observation): string | null {
 }
 
 async function readWind(lat: number, lon: number, placeId?: string): Promise<WindReading | null> {
-  for (const sensor of nearestSensor(lat, lon, placeId)) {
+  for (const sensor of await nearestSensorCatalog(lat, lon, placeId)) {
     const latest = await coopsLatest(sensor.id, 'wind')
     const row = latest?.rows.at(-1)
     const text = row ? windText(row) : null
