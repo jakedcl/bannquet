@@ -15,8 +15,10 @@ import { SkySection } from '@/components/mountain-weather/SkySection';
 import { addCalendarDays, easternDate } from '@/lib/fishing/clock';
 import { loadHarborMet, loadHarborWaterLevel } from '@/lib/fishing/coops-ny-harbor-measured';
 import { loadMarine, loadWater, loadWind } from '@/lib/fishing/marine';
-import { stationFromParam, type SaltwaterPlace } from '@/lib/fishing/saltwater-place';
-import { nearestTideWithin, readingWithinCutoff } from '@/lib/fishing/saltwater-tide-link';
+import { type SaltwaterPlace } from '@/lib/fishing/saltwater-place';
+import { stationFromParamCatalog } from '@/lib/fishing/saltwater-place.server';
+import { readingWithinCutoff } from '@/lib/fishing/saltwater-tide-link';
+import { nearestTideWithinCatalog } from '@/lib/fishing/saltwater-tide-link.server';
 import { skyFor } from '@/lib/fishing/sky';
 import { loadTides } from '@/lib/fishing/tides';
 import { fishingPreviewPins } from '@/lib/maps/page-preview';
@@ -72,8 +74,8 @@ export async function SaltwaterSpotPage({
   const now = Date.now();
   const begin = easternDate(now);
   const end = addCalendarDays(begin, 3);
-  const tideLink = tideStationOverride ? null : nearestTideWithin(spot.lat, spot.lon);
-  const tideStation = tideStationOverride ?? (tideLink ? stationFromParam(tideLink.station) : null);
+  const tideLink = tideStationOverride ? null : await nearestTideWithinCatalog(spot.lat, spot.lon);
+  const tideStation = tideStationOverride ?? (tideLink ? await stationFromParamCatalog(tideLink.station) : null);
   const placeId = `salt-${spot.path.replace(/\//g, '-')}`;
 
   const needConditions = tab === 'now';

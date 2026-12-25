@@ -17,7 +17,8 @@ import {
 } from '@/lib/fishing/data-provenance';
 import type { HarborMetBundle, HarborWaterLevelBundle } from '@/lib/fishing/coops-ny-harbor-measured';
 import type { MarineForecast, WaterReading, WindReading } from '@/lib/fishing/marine';
-import { placeFromCatalog, saltwaterConditionsHref, SALTWATER_NEAR_MI } from '@/lib/fishing/saltwater-place';
+import { saltwaterConditionsHref, SALTWATER_NEAR_MI } from '@/lib/fishing/saltwater-place';
+import { placeFromCatalogRows } from '@/lib/fishing/saltwater-place.server';
 import type { SkyDay } from '@/lib/fishing/sky';
 import type { SaltwaterPlace } from '@/lib/fishing/tide-stations';
 import { nextExtreme, type TideSet } from '@/lib/fishing/tides';
@@ -52,8 +53,8 @@ function Kind({ children }: { children: string }) {
   return <span className="font-bold uppercase text-ink">{children}</span>;
 }
 
-function stationLink(id: string, name: string): ReactNode {
-  const place = placeFromCatalog(id);
+async function stationLink(id: string, name: string): Promise<ReactNode> {
+  const place = await placeFromCatalogRows(id);
   if (!place) return name;
   return <Link href={saltwaterConditionsHref(place)} className="font-bold underline">{name}</Link>;
 }
@@ -67,7 +68,7 @@ function miles(value: number | null): string {
  * Predicted (NOAA tide predictions), Measured (a live instrument, with station and time),
  * Forecast (NWS marine), Calculated (sun and moon math).
  */
-export function SaltwaterConditions({
+export async function SaltwaterConditions({
   subject,
   tideStation,
   tideMiles,
@@ -104,7 +105,7 @@ export function SaltwaterConditions({
             <Kind>Predicted</Kind> tides:{' '}
             {tideStation ? (
               subject === 'spot'
-                ? <>{stationLink(tideStation.id, tideStation.officialName)}{miles(tideMiles)}</>
+                ? <>{await stationLink(tideStation.id, tideStation.officialName)}{miles(tideMiles)}</>
                 : 'this station'
             ) : (
               <>— no NOAA tide station within {SALTWATER_NEAR_MI} mi. <a href={NOAA_HOME} target="_blank" rel="noopener noreferrer" className="underline">NOAA Tides &amp; Currents</a></>
@@ -112,11 +113,11 @@ export function SaltwaterConditions({
           </li>
           <li>
             <Kind>Measured</Kind> water temp:{' '}
-            {water ? <>{stationLink(water.stationId, water.stationName)}{miles(water.milesAway)}</> : `— ${NO_SENSOR}`}
+            {water ? <>{await stationLink(water.stationId, water.stationName)}{miles(water.milesAway)}</> : `— ${NO_SENSOR}`}
           </li>
           <li>
             <Kind>Measured</Kind> wind:{' '}
-            {wind ? <>{stationLink(wind.stationId, wind.stationName)}{miles(wind.milesAway)}</> : `— ${NO_SENSOR}`}
+            {wind ? <>{await stationLink(wind.stationId, wind.stationName)}{miles(wind.milesAway)}</> : `— ${NO_SENSOR}`}
           </li>
           <li>
             <Kind>Forecast</Kind> marine: {marine ? `NWS ${marine.zoneName} zone` : '— NWS marine forecast unavailable'}

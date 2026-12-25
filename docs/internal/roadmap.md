@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-24 (Stations table fetch list reads catalog feeds).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-25 (Tide station pages, Tides tab, and nearest-tide links read catalog rows).
+
+## Done (2026-12-25, Tide station pages read catalog rows)
+- Tide station pages, the Conditions Tides tab, and nearest-tide links read the 702 `tide_station:coops-*` catalog rows. NOAA predictions stay live. Live vs prediction-only labeling, prediction tables, and page look stay the same. The tide list stays a cached small-table read. There is no JSON fallback: an empty catalog or missing database throws `CatalogUnavailableError`. The fixture remains for import, tests, fishing-map stations, search tide subtitles, and popup enrich.
 
 ## Done (2026-12-24, Stations table fetch list reads catalog feeds)
 - The live Stations load asks `catalog_station_feeds` for the same stations that have catalog pages. Columns, freshness rules, and naming the physical station stay the same. File readers in `stations.ts` and `snow-depth-stations.ts` remain for import and tests. There is no JSON fallback: an empty `catalog_station_feeds` table throws `CatalogUnavailableError`. Deploy already syncs those feed rows.

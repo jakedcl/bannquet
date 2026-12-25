@@ -1,6 +1,7 @@
 import { permanentRedirect, redirect } from 'next/navigation';
 import { fishingBoardRedirect } from '@/lib/conditions/legacy-directory-redirect';
-import { stationFromParam, stationQueryParam } from '@/lib/fishing/saltwater-place';
+import { stationQueryParam } from '@/lib/fishing/saltwater-place';
+import { stationFromParamCatalog } from '@/lib/fishing/saltwater-place.server';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +12,7 @@ export default async function SaltwaterIndexRedirect({
   searchParams: Promise<{ station?: string; state?: string; view?: string }>;
 }) {
   const query = await searchParams;
-  const station = stationFromParam(query.station);
+  const station = await stationFromParamCatalog(query.station);
   if (station) redirect(`/fishing/saltwater/station/${encodeURIComponent(stationQueryParam(station))}`);
   permanentRedirect(fishingBoardRedirect('saltwater', query));
 }

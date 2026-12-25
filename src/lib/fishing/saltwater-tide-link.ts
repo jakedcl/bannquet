@@ -1,7 +1,7 @@
 import { COOPS_NE_TIDE_CATALOG, type CoopsTideStation } from '@/lib/fishing/coops-tide-catalog'
 import {
   milesBetween,
-  placeFromCatalog,
+  placeFromStation,
   saltwaterConditionsHref,
   SALTWATER_NEAR_MI,
   stationQueryParam,
@@ -53,34 +53,50 @@ function linkForPlace(place: SaltwaterPlace, miles: number): SaltwaterTideLink {
 }
 
 function placeForStation(coops: CoopsTideStation): SaltwaterPlace {
-  return placeFromCatalog(coops.id) ?? {
-    id: coops.id,
-    slug: null,
-    label: coops.name,
-    officialName: coops.name,
-    lat: coops.lat,
-    lon: coops.lon,
-    state: coops.state,
-    waterTemp: coops.waterTemp,
-    live: coops.live ?? [],
-  }
+  return placeFromStation(coops)
 }
 
 /** The nearest tide station, however far. Use `nearestTideWithin` for display. */
 export function nearestTideLink(lat: number, lon: number): SaltwaterTideLink {
-  const found = nearestOf(lat, lon, COOPS_NE_TIDE_CATALOG)!
+  return nearestTideLinkFrom(COOPS_NE_TIDE_CATALOG, lat, lon)
+}
+
+export function nearestTideLinkFrom(
+  stations: readonly CoopsTideStation[],
+  lat: number,
+  lon: number,
+): SaltwaterTideLink {
+  const found = nearestOf(lat, lon, stations)!
   return linkForPlace(placeForStation(found.station), found.miles)
 }
 
 /** The nearest tide station, or null past the cutoff. */
 export function nearestTideWithin(lat: number, lon: number, cutoffMi = SALTWATER_NEAR_MI): SaltwaterTideLink | null {
-  const link = nearestTideLink(lat, lon)
+  return nearestTideWithinFrom(COOPS_NE_TIDE_CATALOG, lat, lon, cutoffMi)
+}
+
+export function nearestTideWithinFrom(
+  stations: readonly CoopsTideStation[],
+  lat: number,
+  lon: number,
+  cutoffMi = SALTWATER_NEAR_MI,
+): SaltwaterTideLink | null {
+  const link = nearestTideLinkFrom(stations, lat, lon)
   return link.miles <= cutoffMi ? link : null
 }
 
 /** The nearest station with a live water-temperature sensor, or null past the cutoff. */
 export function nearestSensorWithin(lat: number, lon: number, cutoffMi = SALTWATER_NEAR_MI): SaltwaterSensorLink | null {
-  const found = nearestOf(lat, lon, COOPS_NE_TIDE_CATALOG.filter((station) => station.waterTemp))
+  return nearestSensorWithinFrom(COOPS_NE_TIDE_CATALOG, lat, lon, cutoffMi)
+}
+
+export function nearestSensorWithinFrom(
+  stations: readonly CoopsTideStation[],
+  lat: number,
+  lon: number,
+  cutoffMi = SALTWATER_NEAR_MI,
+): SaltwaterSensorLink | null {
+  const found = nearestOf(lat, lon, stations.filter((station) => station.waterTemp))
   if (!found || found.miles > cutoffMi) return null
   const place = placeForStation(found.station)
   return {
@@ -101,7 +117,14 @@ export function readingWithinCutoff<T extends { milesAway: number | null }>(
 }
 
 export function tideBoardLink(stationId: string): SaltwaterTideLink | null {
-  const place = placeFromCatalog(stationId)
-  if (!place) return null
-  return linkForPlace(place, 0)
+  return tideBoardLinkFrom(COOPS_NE_TIDE_CATALOG, stationId)
+}
+
+export function tideBoardLinkFrom(
+  stations: readonly CoopsTideStation[],
+  stationId: string,
+): SaltwaterTideLink | null {
+  const station = stations.find((row) => row.id === stationId)
+  if (!station) return null
+  return linkForPlace(placeFromStation(station), 0)
 }

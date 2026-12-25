@@ -7,6 +7,7 @@ import {
 } from '@/lib/fishing/saltwater-rows';
 import { saltwaterSpotIdStateFilter } from '@/lib/fishing/saltwater-spot-id';
 import { loadSaltwaterGisFeatures } from '@/lib/fishing/saltwater-waters-gis';
+import { tideStationCatalog } from '@/lib/fishing/tide-station-catalog.server';
 import {
   hydrateSaltwaterWireRows,
   slimSaltwaterRow,
@@ -35,7 +36,7 @@ export type SaltwaterPlacesPayload = {
 
 async function buildPlacesPayload(state: SaltwaterStateFilter): Promise<SaltwaterPlacesPayload> {
   const gis = await loadSaltwaterGisFeatures();
-  const { rows } = assembleSaltwaterRows(state, gis.features);
+  const { rows } = assembleSaltwaterRows(state, gis.features, await tideStationCatalog());
   return {
     state,
     rows: rows.map(slimSaltwaterRow),
@@ -45,7 +46,7 @@ async function buildPlacesPayload(state: SaltwaterStateFilter): Promise<Saltwate
 
 const loadCachedPlaces = unstable_cache(
   async (state: SaltwaterStateFilter) => buildPlacesPayload(state),
-  ['saltwater-places-wire-v5'],
+  ['saltwater-places-wire-v6'],
   { revalidate: PLACES_CACHE_SECONDS, tags: ['saltwater-places'] },
 );
 

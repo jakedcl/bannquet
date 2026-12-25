@@ -9,7 +9,8 @@ import {
 } from '@/lib/mountain-weather/stations-directory-map';
 import { weatherStationPins } from '@/lib/mountain-weather/stations-directory-map-pins.server';
 import { loadRiverStationPanelRows, standaloneCameraDefs } from '@/lib/mountain-weather/stations-panel-data';
-import { cameraStationRows, tideStationRows } from '@/lib/mountain-weather/water-stations';
+import { cameraStationRows } from '@/lib/mountain-weather/water-stations';
+import { tideStationRowsCatalog } from '@/lib/mountain-weather/water-stations.server';
 import { loadWeatherExtremes } from '@/lib/weather-extremes';
 import { webcamPagePath } from '@/lib/mountain-weather/webcams';
 import { loadFailed } from '@/lib/load-error';
@@ -62,8 +63,8 @@ async function RiverMap() {
   );
 }
 
-function TideMap() {
-  const pins = tideStationPins(tideStationRows());
+async function TideMap() {
+  const pins = tideStationPins(await tideStationRowsCatalog());
   return (
     <Suspense fallback={null}>
       <StationsDirectoryMap view="tides" pins={pins} placeholder="Tide station, town or ID" />
@@ -82,7 +83,7 @@ async function CameraMap() {
 
 async function AllMap() {
   const cameraRows = cameraStationRows(await standaloneCameraDefs(), webcamPagePath);
-  let pins = [...tideStationPins(tideStationRows()), ...cameraStationPins(cameraRows)];
+  let pins = [...tideStationPins(await tideStationRowsCatalog()), ...cameraStationPins(cameraRows)];
   let error: string | null = null;
   try {
     const [report, rivers] = await Promise.all([loadWeatherExtremes(), loadRiverStationPanelRows()]);
