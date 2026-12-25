@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { slimFreshwaterRow } from '@/lib/fishing/freshwater-board-query';
-import { assembleFreshwaterRows, freshwaterLayout } from '@/lib/fishing/freshwater-rows';
+import { assembleFreshwaterRows } from '@/lib/fishing/freshwater-rows';
 import { readFreshwaterState, readFreshwaterTab } from '@/lib/fishing/freshwater-states';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -69,9 +69,13 @@ test('merged all-states payload is JSON-sized, not flight-sized', () => {
   assert.ok(slimBytes < fullBytes * 0.6, 'slim rows should materially shrink JSON');
 });
 
-test('board loader fan-out uses Promise.all and avoids oversized board data cache', () => {
+test('board loader reads catalog wire and overlays live USGS, with no GIS fan-out', () => {
   const src = readFileSync(join(repoRoot, 'src/lib/fishing/freshwater-page-data.ts'), 'utf8');
-  assert.match(src, /Promise\.all/);
+  assert.match(src, /loadFreshwaterSpotRowsFromCatalog/);
+  assert.match(src, /overlayLiveFreshwaterGauges/);
+  assert.match(src, /loadMountainGauges/);
+  assert.doesNotMatch(src, /loadNyDecDashboardRows/);
+  assert.doesNotMatch(src, /loadFishingLakes/);
   assert.doesNotMatch(src, /loadCachedAllBoard/);
   assert.doesNotMatch(src, /unstable_cache/);
   assert.match(src, /rowsForBoardCache/);

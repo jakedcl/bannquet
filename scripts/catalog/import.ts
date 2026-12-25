@@ -39,58 +39,8 @@ import { gitRepoFingerprint } from '@/lib/catalog/git-repo-fingerprint';
 import { buildSaltwaterCatalogSeed } from '@/lib/catalog/import/saltwater-seed';
 import { getDb, closeDb, isDatabaseConfigured } from '@/db';
 import { buildCatalogSeed } from '@/lib/catalog/build-seed';
-import { loadFreshwaterCatalogRowsForImport } from './freshwater-import';
-import { mapOpenHref } from '@/lib/maps/map-hub-search';
-import type { CatalogSeedEntry, CatalogSeedPlace } from '@/lib/catalog/seed-types';
-import type { FreshwaterRow } from '@/lib/fishing/freshwater-rows';
-
-function catalogHref(row: FreshwaterRow): string {
-  if (row.href?.startsWith('/')) return row.href;
-  const params = new URLSearchParams();
-  if (row.stateCode) params.set('state', row.stateCode);
-  params.set('q', row.name);
-  return `/fishing/freshwater?${params.toString()}`;
-}
-
-function freshwaterToSeed(row: FreshwaterRow): { place: CatalogSeedPlace; entry: CatalogSeedEntry } {
-  const lat = row.lat;
-  const lng = row.lon;
-  const placeId = `freshwater:${row.id}`;
-  return {
-    place: {
-      id: placeId,
-      name: row.name,
-      lat: typeof lat === 'number' && Number.isFinite(lat) ? lat : null,
-      lng: typeof lng === 'number' && Number.isFinite(lng) ? lng : null,
-      elevationFt: null,
-      state: row.stateCode ?? null,
-      region: `${row.stateLabel} · ${row.kind}`,
-      terrain: 'water',
-    },
-    entry: {
-      id: `freshwater:${row.id}`,
-      placeId,
-      slug: row.site ?? null,
-      kind: 'freshwater_spot',
-      name: row.name,
-      region: `${row.stateLabel} · ${row.kind}`,
-      state: row.stateCode ?? null,
-      lat: typeof lat === 'number' && Number.isFinite(lat) ? lat : null,
-      lng: typeof lng === 'number' && Number.isFinite(lng) ? lng : null,
-      elevationFt: null,
-      tags: [row.kind],
-      href: catalogHref(row),
-      mapHref:
-        typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)
-          ? mapOpenHref('fishing', lat, lng, `freshwater:${row.id}`)
-          : null,
-      sourceId: row.site,
-      where: 'water',
-      meta: { freshwaterKind: row.kind },
-      searchText: row.search,
-    },
-  };
-}
+import { loadFreshwaterCatalogRowsForImport, loadFreshwaterStockingYearForImport } from './freshwater-import';
+import { freshwaterToSeed } from '@/lib/catalog/freshwater-seed';
 
 /** Same URL order as getDb(): the unpooled URL wins. */
 function isLocalDatabase(): boolean {
@@ -136,12 +86,12 @@ async function main() {
   const blobSeeds = buildCatalogBlobSeeds();
   const saltwaterSeed = await buildSaltwaterCatalogSeed(offline ? [] : undefined);
   const freshwaterRows = offline ? [] : await loadFreshwaterCatalogRowsForImport();
+  const stockingYear = offline ? null : await loadFreshwaterStockingYearForImport();
   const seenFresh = new Set<string>();
   for (const row of freshwaterRows) {
-    const key = `${row.stateCode ?? 'all'}:${row.kind}:${row.name}`;
-    if (seenFresh.has(key)) continue;
-    seenFresh.add(key);
-    const { place, entry } = freshwaterToSeed(row);
+    if (seenFresh.has(row.id)) continue;
+    seenFresh.add(row.id);
+    const { place, entry } = freshwaterToSeed(row, stockingYear);
     bundle.places.push(place);
     bundle.entries.push(entry);
   }

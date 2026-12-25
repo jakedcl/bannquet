@@ -1,44 +1,37 @@
 import { unstable_cache } from 'next/cache';
 import type { FishingGisLoadResult, FishingGisProperties } from '@/lib/fishing/fishing-gis-types';
-import { FRESHWATER_BOARD_MAX_LIMIT } from '@/lib/fishing/freshwater-board-query';
-import { loadFreshwaterBoard } from '@/lib/fishing/freshwater-page-data';
-import { hydrateSaltwaterWireRows } from '@/lib/fishing/saltwater-board-query';
-import { loadSaltwaterPlacesPayload } from '@/lib/fishing/saltwater-places-load';
+import { loadFreshwaterSpotRowsFromCatalog } from '@/lib/catalog/load-freshwater-spots.server';
+import { loadSaltwaterBoardRowsFromCatalog } from '@/lib/catalog/load-saltwater-spots.server';
 import { fishingGisBannquetLink } from '@/lib/fishing/fishing-gis-bannquet-link';
 
 async function loadInternalHrefByFeatureId(): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
   try {
-    const board = await loadFreshwaterBoard('all', 'all', 0, {
-      q: '',
-      kind: 'all',
-      offset: 0,
-      limit: FRESHWATER_BOARD_MAX_LIMIT,
-    });
-    for (const row of board.rows) {
+    const freshwater = await loadFreshwaterSpotRowsFromCatalog();
+    for (const row of freshwater) {
       if (row.href && !row.external && row.href.startsWith('/')) {
         out[row.id] = row.href;
       }
     }
   } catch (error) {
-    console.error('Freshwater row href index did not load for GIS enrich', error);
+    console.error('Freshwater catalog href index did not load for GIS enrich', error);
   }
   try {
-    const salt = await loadSaltwaterPlacesPayload('all');
-    for (const row of hydrateSaltwaterWireRows(salt.rows)) {
+    const salt = await loadSaltwaterBoardRowsFromCatalog();
+    for (const row of salt) {
       if (row.href && !row.external && row.href.startsWith('/')) {
         out[row.id] = row.href;
       }
     }
   } catch (error) {
-    console.error('Saltwater row href index did not load for GIS enrich', error);
+    console.error('Saltwater catalog href index did not load for GIS enrich', error);
   }
   return out;
 }
 
-const cachedHrefById = unstable_cache(loadInternalHrefByFeatureId, ['fishing-gis-href-by-id-v1'], {
+const cachedHrefById = unstable_cache(loadInternalHrefByFeatureId, ['fishing-gis-href-by-id-v2'], {
   revalidate: 3600,
-  tags: ['fishing-gis-href'],
+  tags: ['fishing-gis-href', 'catalog'],
 });
 
 function enrichProperties(

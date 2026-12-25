@@ -31,7 +31,8 @@
     "catalog:sync-webcams": "tsx scripts/catalog/sync-webcams.ts",
     "catalog:sync-config-rows": "tsx scripts/catalog/sync-config-rows.ts",
     "catalog:sync-git-catalog": "tsx scripts/catalog/sync-git-catalog.ts",
-    "catalog:refresh-saltwater-classification": "tsx scripts/catalog/refresh-saltwater-classification.ts"
+    "catalog:refresh-saltwater-classification": "tsx scripts/catalog/refresh-saltwater-classification.ts",
+    "catalog:refresh-fishing-catalog": "tsx scripts/catalog/refresh-fishing-catalog.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.29",

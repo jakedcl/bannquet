@@ -28,6 +28,8 @@ test('saltwater place loader opens catalog wire and stored salinityClass (#313)'
   const loadPath = path.join(process.cwd(), 'src/lib/fishing/saltwater-places-load.ts');
   const source = readFileSync(loadPath, 'utf8');
   assert.match(source, /loadSaltwaterSpotFromCatalog/);
+  assert.match(source, /loadSaltwaterBoardRowsFromCatalog/);
+  assert.doesNotMatch(source, /loadSaltwaterGisFeatures/);
   assert.doesNotMatch(source, /isCurrentClassifiedSaltwaterSpot/);
   assert.doesNotMatch(source, /loadSaltwaterPlaceFromGis/);
   const catalogPath = path.join(process.cwd(), 'src/lib/catalog/load-saltwater-spot.ts');

@@ -29,7 +29,7 @@ psql … -f drizzle/0038_catalog_blobs.sql
 npm run catalog:import
 ```
 
-`ALLOW_CATALOG_REIMPORT=1` clears and re-imports on a **throwaway** database only. Import pulls full saltwater GIS spot rows (`fetchSaltwaterGis`) and full freshwater board rows (direct fetch helpers in `scripts/catalog/freshwater-import.ts`, no Next `unstable_cache`).
+`ALLOW_CATALOG_REIMPORT=1` clears and re-imports on a **throwaway** database only. Import pulls full saltwater GIS spot rows (`fetchSaltwaterGis`) and full freshwater board rows (direct fetch helpers in `scripts/catalog/freshwater-import.ts`, no Next `unstable_cache`). Freshwater import stores `meta.wire` with the static board fields, one catalog row per board id. Existing databases refresh that wire with `npm run catalog:refresh-fishing-catalog` (preview / localhost only). That job does not rewrite saltwater `salinityClass`.
 
 Preview import (Dec 18, 2026) after full seed: **22,277** `catalog_entries` — **3,523** `saltwater_spot`, **17,151** `freshwater_spot`, plus mountains, peaks, stations, tide stations, etc. **`catalog_blobs`**: 7 keys.
 
@@ -94,6 +94,8 @@ Webcams are **not** in blobs; pages read `catalog_webcams`. Remaining blobs are 
 | `src/lib/mountain-weather/webcam-availability.server.ts` | Availability map for place, station, and webcam pages: `webcamCatalog()`. Does not call `loadCatalogItems()`. |
 | `src/lib/mountain-weather/place-webcams.ts` `webcamPosition` | Camera pin from the catalog webcam row, else `catalog_station_locations`. |
 | `src/lib/catalog/load-saltwater-spot.ts` | Saltwater spot pages: one `catalog_entries` row, `meta.wire`, and stored `meta.salinityClass`. GIS and shore ids open only when `salinityClass` is `saltwater`. Empty catalog or a missing database throws `CatalogUnavailableError`. No GIS or file fallback. |
+| `src/lib/catalog/load-saltwater-spots.server.ts` | Saltwater board and `/api/fishing/saltwater-places`: catalog `saltwater_spot` rows with `meta.wire` and `salinityClass: saltwater`. Empty wire throws `CatalogUnavailableError`. No GIS fallback. |
+| `src/lib/catalog/load-freshwater-spots.server.ts` | Freshwater board, GIS href enrich, and fishing-map identity pins: catalog `freshwater_spot` rows with `meta.wire`. Live USGS flow is overlaid at read time. Empty wire throws `CatalogUnavailableError`. No GIS or file fallback. Search chunks omit `meta.wire` so each freshwater shard stays under the 2 MB cache limit. |
 | `src/lib/fishing/tide-station-catalog.server.ts` | NOAA CO-OPS tide stations: `catalog_entries` kind `tide_station` with ids `tide_station:coops-*`. Tide station pages, the Conditions Tides tab, nearest-tide links, and saltwater board tide links read this cached list. NOAA predictions stay live. Empty rows or a missing database throw `CatalogUnavailableError`. No JSON fallback. |
 
 ## Still reads git files at runtime
@@ -136,7 +138,7 @@ Live feed wiring, map geometry, and UI helpers:
 | `config/mountain-weather/main-places.json` | Home dashboard **picker** ids (`MAIN_PLACE_IDS`), not the catalog index |
 | `src/lib/maps/map-catalog-peaks.ts` | Hybrid map peak labels from the `mountain_weather_places` blob via `/api/catalog/peak-labels` |
 | Generated geojson / PMTiles (incl. R2 fishing & backcountry tiles) | Map shapes; not catalog rows |
-| `src/lib/fishing/saltwater-places-load.ts` | Saltwater **board** payload (live GIS classification, tide/sensor links). Spot **pages** read `catalog_entries.meta.wire` and `meta.salinityClass`. Refresh stored classification with `npm run catalog:refresh-saltwater-classification` (preview first; not a runtime GIS rebuild). |
+| `src/lib/fishing/*-waters.ts`, lakes, stocking, PFR parking | Import and `catalog:refresh-fishing-catalog` still fetch live GIS and board services. Runtime board lists read catalog wire. Map shapes stay PMTiles or viewport GIS. NY angler parking on the fishing map stays a live PFR read. |
 | Peak Finder `public/peak-finder/*` | Separate static product; not the site catalog |
 
 Live readings (NWS, USGS, NOAA) are never stored as catalog truth.
