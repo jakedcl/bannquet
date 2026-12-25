@@ -1,12 +1,9 @@
 /**
  * Freshwater board rows for catalog import — calls fetch helpers directly (no Next unstable_cache).
  */
-import { easternDate } from '@/lib/fishing/clock';
 import { easternMonthDay, fetchDailyMedians } from '@/lib/fishing/daily-stats';
 import { withVerdicts } from '@/lib/fishing/flow-verdict';
-import { rowsForBoardCache } from '@/lib/fishing/freshwater-board-cache';
-import { hydrateWireRows } from '@/lib/fishing/freshwater-page-data';
-import { assembleFreshwaterRows, freshwaterLayout, type FreshwaterRow } from '@/lib/fishing/freshwater-rows';
+import { assembleFreshwaterRows, type FreshwaterRow } from '@/lib/fishing/freshwater-rows';
 import { fetchCtDashboardRows } from '@/lib/fishing/ct-waters-deep';
 import { fetchFishingLakes } from '@/lib/fishing/lakes';
 import { fetchMaineStocking } from '@/lib/fishing/stocking';
@@ -103,6 +100,10 @@ export async function loadFreshwaterCatalogRowsForImport(): Promise<FreshwaterRo
 
   if (problems.length) console.warn('Freshwater import:', problems.join('; '));
 
-  const layout = freshwaterLayout(state, tab);
-  return hydrateWireRows(rowsForBoardCache(layout, listing.rows));
+  return listing.rows;
+}
+
+export async function loadFreshwaterStockingYearForImport(): Promise<string | null> {
+  const nyStock = await readOrNull(fetchActualStocking());
+  return nyStock?.year ?? null;
 }

@@ -1,12 +1,15 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-25 (Avalanche strip tests pin bulletin expiry).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-25 (Fishing GIS and board lists read catalog rows).
 
 ## Done (2026-12-25, Avalanche strip tests pin bulletin expiry)
 - `avalancheStripWorthy` takes the same optional `now` as the expiry helpers. Strip tests pin that clock, so a fixture `expiresTime` of `2026-12-25T10:00:00+00:00` no longer fails the suite after that instant. Warnings and High/Extreme danger still surface only while the bulletin is current.
 
+## Done (2026-12-25, Fishing GIS and board lists read catalog rows)
+- Freshwater board rows store static GIS and board detail on `catalog_entries.meta.wire`. `/api/fishing/freshwater-board`, `/api/fishing/saltwater-places`, fishing GIS href enrich, and fishing-map identity pins read that catalog. USGS flow on river rows and gauge popups stays live. NOAA tides stay live on station pages. Map shapes stay PMTiles or viewport GIS. GIS spots stay searchable and openable. There is no GIS or file fallback on the moved board paths: a missing catalog wire throws `CatalogUnavailableError`. Existing databases pick up freshwater wire with `catalog:refresh-fishing-catalog` (preview first). Saltwater `salinityClass` marks are left as stored.
+
 ## Done (2026-12-25, Saltwater spot pages read catalog rows)
-- `/fishing/saltwater/place/[id]` opens from `catalog_entries.meta.wire`. GIS and shore ids stay closed unless `meta.salinityClass` is `saltwater`, so a stale inland catalog row cannot open a saltwater page. The live GIS classification list is stored on the catalog row and refreshed with `catalog:refresh-saltwater-classification`; a spot page does not rebuild that list. Layout, live tides, and live sensors stay the same. There is no GIS or file fallback: a missing catalog throws `CatalogUnavailableError`. The saltwater board still classifies live GIS.
+- `/fishing/saltwater/place/[id]` opens from `catalog_entries.meta.wire`. GIS and shore ids stay closed unless `meta.salinityClass` is `saltwater`, so a stale inland catalog row cannot open a saltwater page. The live GIS classification list is stored on the catalog row and refreshed with `catalog:refresh-saltwater-classification`; a spot page does not rebuild that list. Layout, live tides, and live sensors stay the same. There is no GIS or file fallback: a missing catalog throws `CatalogUnavailableError`. The saltwater board now reads catalog wire and stored `salinityClass`.
 
 ## Done (2026-12-25, Tide station pages read catalog rows)
 - Tide station pages, the Conditions Tides tab, and nearest-tide links read the 702 `tide_station:coops-*` catalog rows. NOAA predictions stay live. Live vs prediction-only labeling, prediction tables, and page look stay the same. The tide list stays a cached small-table read. There is no JSON fallback: an empty catalog or missing database throws `CatalogUnavailableError`. The fixture remains for import, tests, fishing-map stations, search tide subtitles, and popup enrich.

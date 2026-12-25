@@ -1,11 +1,11 @@
 import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats'
 import { withVerdicts } from '@/lib/fishing/flow-verdict'
-import { assembleFreshwaterRows, type FreshwaterRow, type MapFreshwaterKind } from '@/lib/fishing/freshwater-rows'
-import { loadFishingLakes } from '@/lib/fishing/lakes'
+import { isFreshwaterMapIdentityRow, overlayLiveFreshwaterGauges } from '@/lib/fishing/freshwater-catalog-wire'
+import type { FreshwaterRow, MapFreshwaterKind } from '@/lib/fishing/freshwater-rows'
 import { loadParkingAreas, type ParkingArea } from '@/lib/fishing/pfr'
 import type { GaugeView } from '@/lib/fishing/readings'
-import { loadActualStocking, loadMaineStocking } from '@/lib/fishing/stocking'
 import { loadMountainGauges } from '@/lib/fishing/usgs'
+import { loadFreshwaterSpotRowsFromCatalog } from '@/lib/catalog/load-freshwater-spots.server'
 
 export type FishingMapPlace = Pick<FreshwaterRow, 'id' | 'kind' | 'name' | 'status' | 'href' | 'external' | 'site'> & {
   lat: number
@@ -52,9 +52,10 @@ export async function loadFishingMapLayerData(): Promise<FishingMapLayerData> {
     }
   }
 
-  const lakes = (await readOrNull(loadFishingLakes())) ?? []
-  const nyStock = await readOrNull(loadActualStocking())
-  const maine = await readOrNull(loadMaineStocking())
+  const catalogRows = overlayLiveFreshwaterGauges(
+    (await loadFreshwaterSpotRowsFromCatalog()).filter(isFreshwaterMapIdentityRow),
+    gauges,
+  )
 
   let parking: ParkingArea[] = []
   try {
@@ -63,26 +64,8 @@ export async function loadFishingMapLayerData(): Promise<FishingMapLayerData> {
     console.error('NY angler parking did not load for fishing map', error)
   }
 
-  const { rows } = assembleFreshwaterRows('all', 'all', {
-    gauges,
-    lakes,
-    nyStocking: nyStock?.rows ?? [],
-    meStocking: maine?.rows ?? [],
-    nyDec: [],
-    njWaters: [],
-    meDashboard: [],
-    nhWaters: [],
-    ctDeep: [],
-    ma: [],
-    paPfbc: [],
-    riDem: [],
-    parking,
-    vt: [],
-    stockingYear: nyStock?.year ?? null,
-  })
-
   const flowAtBySite = new Map(gauges.map((gauge) => [gauge.site, gauge.flowAt ?? gauge.updatedAt]))
-  const places = rows.filter(hasPoint).map((row) => ({
+  const places = catalogRows.filter(hasPoint).map((row) => ({
     id: row.id,
     kind: row.kind,
     name: row.name,

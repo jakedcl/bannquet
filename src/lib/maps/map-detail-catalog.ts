@@ -25,7 +25,11 @@ const KIND_LABEL: Partial<Record<CatalogKind, string>> = {
 };
 
 function catalogSubtitle(item: CatalogItem): string | undefined {
-  const parts = [item.region, item.state?.toUpperCase()].filter(Boolean);
+  const state = item.state?.toUpperCase();
+  const region = item.region;
+  const regionParts = region?.split(/\s*·\s*/).map((part) => part.toUpperCase()) ?? [];
+  if (region && state && regionParts.includes(state)) return region;
+  const parts = [region, state].filter(Boolean);
   return parts.length ? parts.join(' · ') : undefined;
 }
 

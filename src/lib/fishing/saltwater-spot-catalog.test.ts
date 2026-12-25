@@ -35,10 +35,11 @@ test('saltwater spot pages read catalog wire and stored salinity, not live GIS',
     'src/app/fishing/saltwater/place/[id]/page.tsx',
     'src/lib/fishing/saltwater-places-load.ts',
     'src/lib/catalog/load-saltwater-spot.ts',
+    'src/lib/catalog/load-saltwater-spots.server.ts',
   ];
   for (const file of files) {
     const source = readFileSync(resolve(file), 'utf8');
-    assert.equal(source.includes('loadSaltwaterGisFeatures'), file.endsWith('saltwater-places-load.ts'), file);
+    assert.equal(source.includes('loadSaltwaterGisFeatures'), false, file);
     assert.equal(source.includes('loadClassifiedSaltwaterSpotIds'), false, file);
     assert.equal(source.includes('loadSaltwaterPlaceFromGis'), false, file);
   }
@@ -48,6 +49,7 @@ test('saltwater spot pages read catalog wire and stored salinity, not live GIS',
   assert.match(loader, /meta\.wire/);
   const pageLoader = readFileSync(resolve('src/lib/fishing/saltwater-places-load.ts'), 'utf8');
   assert.match(pageLoader, /loadSaltwaterSpotFromCatalog/);
+  assert.match(pageLoader, /loadSaltwaterBoardRowsFromCatalog/);
   assert.equal(pageLoader.includes('saltwaterCatalogSpotPagesActive'), false);
 });
 
