@@ -2,13 +2,15 @@ import { mapOpenHref } from '@/lib/maps/map-hub-search';
 import type { CatalogSeedEntry, CatalogSeedPlace } from '@/lib/catalog/seed-types';
 import type { FreshwaterRow } from '@/lib/fishing/freshwater-rows';
 import { freshwaterRowToCatalogWire } from '@/lib/fishing/freshwater-catalog-wire';
+import {
+  freshwaterSpotMapHref,
+  isFreshwaterGaugePageHref,
+} from '@/lib/catalog/freshwater-spot-href';
 
 export function freshwaterCatalogHref(row: FreshwaterRow): string {
-  if (row.href?.startsWith('/')) return row.href;
-  const params = new URLSearchParams();
-  if (row.stateCode) params.set('state', row.stateCode);
-  params.set('q', row.name);
-  return `/fishing/freshwater?${params.toString()}`;
+  if (row.href && isFreshwaterGaugePageHref(row.href)) return row.href;
+  if (row.site && /^\d+$/.test(row.site)) return `/fishing/${row.site}`;
+  return freshwaterSpotMapHref(`freshwater:${row.id}`, row.lat, row.lon);
 }
 
 export function freshwaterToSeed(

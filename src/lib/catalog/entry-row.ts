@@ -1,4 +1,5 @@
 import type { catalogEntries, catalogPlaces } from '@/db/schema';
+import { freshwaterSpotOpenHref } from '@/lib/catalog/freshwater-spot-href';
 import type { CatalogItem, CatalogKind, CatalogWhere } from '@/lib/catalog/types';
 
 type EntryRow = typeof catalogEntries.$inferSelect;
@@ -26,7 +27,16 @@ export function catalogRowToItem(entry: CatalogEntrySlice, place: CatalogPlaceSl
     lng: place?.lng ?? null,
     elevationFt: place?.elevationFt ?? null,
     tags: entry.tags ?? [],
-    href: entry.href,
+    href:
+      entry.kind === 'freshwater_spot'
+        ? freshwaterSpotOpenHref({
+            id: entry.id,
+            href: entry.href,
+            mapHref: entry.mapHref,
+            lat: place?.lat ?? null,
+            lng: place?.lng ?? null,
+          })
+        : entry.href,
     mapHref: entry.mapHref,
     sourceId: entry.sourceId,
     where: (place?.terrain as CatalogWhere | null) ?? null,

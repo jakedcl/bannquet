@@ -20,7 +20,7 @@ test('queryCatalog filters by kind and free text', () => {
   assert.ok(mountains.every((row) => row.kind === 'mountain'));
 });
 
-test('freshwater_spot catalog rows map for gauge pages and freshwater board links', () => {
+test('freshwater_spot catalog rows map for gauge pages and fishing-map links', () => {
   const base: CatalogItem = {
     id: 'freshwater:test',
     slug: null,
@@ -32,8 +32,8 @@ test('freshwater_spot catalog rows map for gauge pages and freshwater board link
     lng: -74.05,
     elevationFt: null,
     tags: ['lake'],
-    href: '/fishing/freshwater?state=ny&q=Silvermine%20Lake',
-    mapHref: '/map/fishing?lat=41.29&lng=-74.05',
+    href: '/map?lat=41.29&lng=-74.05&zoom=12&preset=fish&selected=freshwater%3Atest',
+    mapHref: '/map?lat=41.29&lng=-74.05&zoom=12&preset=fish&selected=freshwater%3Atest',
     sourceId: null,
     where: 'water',
     meta: {},
@@ -41,6 +41,7 @@ test('freshwater_spot catalog rows map for gauge pages and freshwater board link
   };
   assert.ok(catalogItemToCommand({ ...base, href: '/fishing/01374500' }));
   assert.ok(catalogItemToCommand(base));
+  assert.equal(catalogItemToCommand({ ...base, href: '/fishing/freshwater?state=ny&q=Silvermine%20Lake' }), null);
   assert.equal(catalogItemToCommand({ ...base, href: 'https://example.com' }), null);
 });
 

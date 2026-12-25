@@ -58,7 +58,7 @@ export function catalogChunkIds(): CatalogChunkId[] {
 function chunkCacheKey(chunk: CatalogChunkId): string {
   if (chunk.type === 'kind') return `catalog-chunk-v5-${chunk.kind}`;
   if (chunk.type === 'saltwater') return `catalog-chunk-v6-saltwater_spot-${chunk.bucket}`;
-  return `catalog-chunk-v7-freshwater_spot-${chunk.bucket}`;
+  return `catalog-chunk-v8-freshwater_spot-${chunk.bucket}`;
 }
 
 async function readCatalogChunk(chunk: CatalogChunkId): Promise<CatalogItem[]> {

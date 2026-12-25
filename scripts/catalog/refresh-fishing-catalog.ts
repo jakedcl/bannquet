@@ -78,6 +78,8 @@ async function main() {
           name: entry.name,
           sourceId: entry.sourceId,
           tags: entry.tags,
+          href: entry.href,
+          mapHref: entry.mapHref,
           meta: entry.meta,
           searchText: entry.searchText,
           updatedAt: now,

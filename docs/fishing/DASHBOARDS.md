@@ -4,13 +4,13 @@ Shared row model: `FishingWaterRow` in `src/lib/fishing/fishing-waters.ts`.
 
 ## Hub (`/fishing`)
 
-The section home summarizes cached loaders already used on the sub-pages (`loadTides`, `loadWater`, `loadWind`, `loadMountainGauges`, `loadDailyMedians`, `loadActualStocking`, `skyFor`). It offers entry rows to saltwater, freshwater, and the fishing map; freshwater state chips; saltwater conditions at the default tide station; solunar periods (labeled for fun); river-flow and in-season teasers; NY stocking headlines (`src/lib/fishing/fishing-hub.ts`); rules links with last-checked dates; and a short shore-spot list.
+`/fishing` redirects to `/fishing/freshwater`. `/fishing/freshwater` and `/fishing/saltwater` redirect into Conditions → Places. Gauge pages stay at `/fishing/[site]`. Saltwater spots stay at `/fishing/saltwater/place/[id]`. GIS freshwater search hits open `/map` with the fishing preset and `selected=` set to the catalog id.
 
 ## Freshwater (`/fishing/freshwater`)
 
-Per-state tables use map GIS loaders in `*-waters.ts` files; `assembleFreshwaterRows` in `freshwater-rows.ts` merges them with USGS gauges and honest link-only fallbacks.
+The retired board index redirects to Places. Per-state GIS and board rows still live in `*-waters.ts` files for import and `catalog:refresh-fishing-catalog`; `assembleFreshwaterRows` in `freshwater-rows.ts` merges them with USGS gauges and honest link-only fallbacks. Runtime lists read catalog `meta.wire`.
 
-The merged **All states / All types** list can serialize to many megabytes. Rows load from `GET /api/fishing/freshwater-board` (`FreshwaterBoardLoader` on the page), not the React Server Components Flight stream. That API builds **per-state cached slices in parallel**, returns **summary wire rows** (table columns only), and **paginates** (default 400 rows; server-side `q` and `kind` filters). Partial source failures surface in `problems` while other rows still render.
+`GET /api/fishing/freshwater-board` still builds **per-state cached slices in parallel**, returns **summary wire rows** (table columns only), and **paginates** (default 400 rows; server-side `q` and `kind` filters). Partial source failures surface in `problems` while other rows still render. The unused board UI (`FreshwaterBoardLoader` and the retired browse shells) is gone.
 
 ### Rules
 
@@ -46,13 +46,13 @@ Same sources as the fishing map `ma` loader (CFR trout streams, OFBA access, tro
 
 ### Connecticut, Rhode Island, Maine, New Hampshire, New Jersey
 
-State-specific `*-waters*.ts` loaders; see each state's test file and `freshwater/page.tsx` wiring.
+State-specific `*-waters*.ts` loaders; see each state's test file. Import still assembles those rows in `scripts/catalog/freshwater-import.ts`.
 
 ## Saltwater (`/fishing/saltwater`)
 
 Table-first. See `docs/fishing-data-provenance.md` ("Saltwater revamp") for labels and the 15-mile cutoff.
 
-- **Fishing spots** — client-loaded JSON from `/api/fishing/saltwater-places`. Places you fish from: NJ/CT/RI/ME/MA coastal access, piers and launches, plus the 13 Staten Island shore spots. Filters: state, type, Staten Island area. Columns show the nearest tide station and nearest temp/wind sensor with miles, or a dash past 15 miles. No live values on the landing.
+- **Fishing spots** — `/api/fishing/saltwater-places` still serves the catalog wire rows (NJ/CT/RI/ME/MA coastal access, piers and launches, plus the 13 Staten Island shore spots). Spot pages stay at `/fishing/saltwater/place/[id]`. The unused `SaltwaterBoard` landing is gone.
 - **Spot pages** (`/fishing/saltwater/place/[id]`; legacy `/fishing/saltwater/[slug]` redirects) — one component. Predicted tides, Measured water temp and wind (named sensor, miles), Forecast NWS marine, Curated NY regs, and Curated NYS DOH eat-safe only when the spot has a DOH `waterId`. Other states link to official regulations and consumption pages.
 - **Tide station pages** (`/fishing/saltwater/station/[id-or-slug]`) — "Tide station: {name}", says whether the station is a prediction point, live sensors, or a live gauge (from NOAA's instrument lists).
 - **All tide stations** — collapsed table of all 702 stations at the bottom of the landing, so none is hidden.

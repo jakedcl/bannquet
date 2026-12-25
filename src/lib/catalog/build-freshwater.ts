@@ -3,14 +3,7 @@ import { loadFreshwaterCatalogRows } from '@/lib/fishing/freshwater-page-data';
 import type { FreshwaterRow } from '@/lib/fishing/freshwater-rows';
 import { mapOpenHref } from '@/lib/maps/map-hub-search';
 import type { CatalogItem } from '@/lib/catalog/types';
-
-function catalogHref(row: FreshwaterRow): string {
-  if (row.href?.startsWith('/')) return row.href;
-  const params = new URLSearchParams();
-  if (row.stateCode) params.set('state', row.stateCode);
-  params.set('q', row.name);
-  return `/fishing/freshwater?${params.toString()}`;
-}
+import { freshwaterCatalogHref } from '@/lib/catalog/freshwater-seed';
 
 function rowToCatalogItem(row: FreshwaterRow): CatalogItem {
   const lat = row.lat;
@@ -26,7 +19,7 @@ function rowToCatalogItem(row: FreshwaterRow): CatalogItem {
     lng: typeof lng === 'number' && Number.isFinite(lng) ? lng : null,
     elevationFt: null,
     tags: [row.kind],
-    href: catalogHref(row),
+    href: freshwaterCatalogHref(row),
     mapHref:
       typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)
         ? mapOpenHref('fishing', lat, lng, `freshwater:${row.id}`)
