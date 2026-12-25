@@ -1,13 +1,12 @@
 import { isDatabaseConfigured } from '@/db';
 import { listCommunityPins, listCommunityRoutes } from '@/lib/community-lists';
-import { listApprovedMembers } from '@/lib/members-directory';
 import { readNwsAlertsActiveNeSummaries } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { pinMapHref } from '@/lib/pin-derived-near';
 import type { MapHubSearchItem } from '@/lib/maps/map-hub-search';
 import type { CommandSearchItem } from '@/lib/command-search';
 import { hubRowToCommand } from '@/lib/command-search-static';
 import { withCommandSearchTimeout } from '@/lib/command-search-timeout';
-import { listPhotosForCommandSearch } from '@/lib/gallery';
+import { listMembersCached, listPhotosForCommandSearchCached } from '@/lib/public-reads';
 
 function haystack(...parts: (string | null | undefined)[]): string {
   return parts
@@ -55,7 +54,7 @@ async function loadCommunityHubRows(): Promise<MapHubSearchItem[]> {
     });
   }
 
-  const members = await listApprovedMembers();
+  const members = await listMembersCached();
   for (const row of members) {
     if (!row.handle) continue;
     items.push({
@@ -88,7 +87,7 @@ async function loadAlertCommandItems(): Promise<CommandSearchItem[]> {
 
 async function loadPhotoCommandItems(): Promise<CommandSearchItem[]> {
   if (!isDatabaseConfigured()) return [];
-  const photos = await listPhotosForCommandSearch();
+  const photos = await listPhotosForCommandSearchCached();
   return photos.map((photo) => ({
     id: `photo:${photo.id}`,
     title: photo.title,
@@ -100,7 +99,11 @@ async function loadPhotoCommandItems(): Promise<CommandSearchItem[]> {
   }));
 }
 
-/** Community DB rows and live alert summaries — each slice is time-capped. */
+/**
+ * Community DB rows and live alert summaries — each slice is time-capped.
+ * Pins, routes, members, and photos are the same public lists for every visitor.
+ * Posts stay out of this shared index; `/api/search` merges them only for a signed-in viewer.
+ */
 export async function loadCommandSearchDynamicItems(): Promise<CommandSearchItem[]> {
   const [community, alerts, photos] = await Promise.all([
     withCommandSearchTimeout('community', loadCommunityHubRows().then(hubRowsToCommands), []),
