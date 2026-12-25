@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-25 (Fishing GIS and board lists read catalog rows).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-25 (GIS search hits open the fishing map).
+
+## Done (2026-12-25, GIS search hits open the fishing map)
+- Freshwater GIS and stocking catalog hrefs open `/map` with the fishing preset and the catalog id selected. USGS gauge search hits still open `/fishing/[site]`. Saltwater GIS search hits still open `/fishing/saltwater/place/[id]`. Leftover `/fishing/freshwater?…` hrefs rewrite to the map when catalog rows load, so a search hit no longer follows the retired board redirect into an empty Places list. Unused freshwater and saltwater board UI is removed. Board, viewport, station-popup, and saltwater-places APIs stay. Existing databases pick up stored hrefs with `catalog:refresh-freshwater-hrefs` (preview first). Wire and saltwater `salinityClass` marks are left as stored.
 
 ## Done (2026-12-25, Avalanche strip tests pin bulletin expiry)
 - `avalancheStripWorthy` takes the same optional `now` as the expiry helpers. Strip tests pin that clock, so a fixture `expiresTime` of `2026-12-25T10:00:00+00:00` no longer fails the suite after that instant. Warnings and High/Extreme danger still surface only while the bulletin is current.

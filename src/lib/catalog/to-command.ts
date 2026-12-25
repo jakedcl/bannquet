@@ -21,7 +21,8 @@ export function catalogItemToCommand(item: CatalogItem): CommandSearchItem | nul
   if (!item.href.startsWith('/')) return null;
   if (
     item.kind === 'freshwater_spot'
-    && !/^\/fishing\/(\d+|freshwater(?:\?|$))/.test(item.href)
+    && !/^\/fishing\/\d+$/.test(item.href)
+    && !item.href.startsWith('/map')
   ) {
     return null;
   }
