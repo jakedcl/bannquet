@@ -1,5 +1,5 @@
 import { unstable_cache } from 'next/cache';
-import { listPhotoMembers, listGalleryPhotos } from '@/lib/gallery';
+import { listPhotoMembers, listGalleryPhotos, listPhotosForCommandSearch } from '@/lib/gallery';
 import { listPosts } from '@/lib/feed-posts';
 import { loadPhoto, loadRoute } from '@/lib/library';
 import { listApprovedMembers } from '@/lib/members-directory';
@@ -43,6 +43,12 @@ export const listMembersCached = unstable_cache(listApprovedMembers, ['public-me
 export const listGalleryCached = unstable_cache(listGalleryPhotos, ['public-gallery-v1'], listOptions);
 export const listPhotoMembersCached = unstable_cache(listPhotoMembers, ['public-photo-members-v1'], listOptions);
 export const listPostsCached = unstable_cache(listPosts, ['public-posts-v1'], listOptions);
+/** Public photo titles for Cmd+K. Same rows for every visitor; photo writes call bumpMapCache(). */
+export const listPhotosForCommandSearchCached = unstable_cache(
+  listPhotosForCommandSearch,
+  ['public-command-photos-v1'],
+  listOptions,
+);
 
 export const loadPinFor = (id: string, viewerId: string | null) => (viewerId ? loadPin(id) : cachedPin(id));
 export const loadRouteFor = (id: string, viewerId: string | null) => (viewerId ? loadRoute(id, viewerId) : cachedRoute(id));

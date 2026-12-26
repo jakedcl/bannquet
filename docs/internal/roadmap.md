@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-25 (GIS search hits open the fishing map).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-25 (Community stays on its own tables).
+
+## Done (2026-12-25, Community stays on its own tables)
+- Posts, photos, pins, routes, and members already have shared loaders (`community-lists.ts`, `public-reads.ts`, `feed-stream.ts`, `loadMapData`). They stay on community tables and are not copied into the catalog. Cmd+K photo and member slices now read the same public caches as the gallery and Members list. Those slices are the same for every visitor. Posts stay member-only: `/api/search` merges them only for a signed-in viewer, and signed-in search responses stay private. Pages and look stay the same.
 
 ## Done (2026-12-25, GIS search hits open the fishing map)
 - Freshwater GIS and stocking catalog hrefs open `/map` with the fishing preset and the catalog id selected. USGS gauge search hits still open `/fishing/[site]`. Saltwater GIS search hits still open `/fishing/saltwater/place/[id]`. Leftover `/fishing/freshwater?…` hrefs rewrite to the map when catalog rows load, so a search hit no longer follows the retired board redirect into an empty Places list. Unused freshwater and saltwater board UI is removed. Board, viewport, station-popup, and saltwater-places APIs stay. Existing databases pick up stored hrefs with `catalog:refresh-freshwater-hrefs` (preview first). Wire and saltwater `salinityClass` marks are left as stored.
