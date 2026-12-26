@@ -5,8 +5,9 @@ import { buildMountainsFromFiles } from '@/lib/catalog/import/mountains-from-fil
 import { setPeakPairingCatalog } from '@/lib/catalog/paired-peak-command';
 import { catalogToCommandItemsDeduped } from '@/lib/catalog/tide-command';
 import { findWebcamInFiles } from '@/lib/mountain-weather/webcams-from-files';
+import type { CommandSearchItem } from '@/lib/command-search';
+import { hubRowToCommand as hubRowToCommandCatalog } from '@/lib/command-search-hub';
 import type { MapHubSearchItem } from '@/lib/maps/map-hub-search';
-import { hubGroupToCommandCategory, type CommandSearchItem } from '@/lib/command-search';
 
 type PairsFile = { pairs: Array<{ peak: string; place: string }> };
 
@@ -26,29 +27,12 @@ function pairingFromFiles() {
   };
 }
 
-const GAUGE_HREF = /^\/fishing\/\d+$/;
-
+/** Offline test helper: fill a webcam still from `webcams.json` when the hub row has none. */
 export function hubRowToCommand(row: MapHubSearchItem): CommandSearchItem | null {
-  const category = hubGroupToCommandCategory(row.group);
-  if (!category) return null;
-  if (row.group === 'freshwater' && row.href && !GAUGE_HREF.test(row.href)) return null;
-  const href = row.href?.startsWith('/') ? row.href : null;
-  if (!href && category !== 'community') return null;
-
-  let imageUrl: string | null = null;
-  if (row.group === 'weather_webcam') {
-    imageUrl = findWebcamInFiles(row.id)?.stillUrl ?? null;
+  if (row.group === 'weather_webcam' && row.stillUrl == null) {
+    return hubRowToCommandCatalog({ ...row, stillUrl: findWebcamInFiles(row.id)?.stillUrl ?? null });
   }
-
-  return {
-    id: `hub:${row.group}:${row.id}`,
-    title: row.title,
-    subtitle: row.subtitle,
-    category,
-    href: href ?? row.mapHref ?? '/map',
-    mapHref: row.mapHref,
-    imageUrl,
-  };
+  return hubRowToCommandCatalog(row);
 }
 
 /** Local catalogs only — no network, database, or live USGS/NWS geometry work. */

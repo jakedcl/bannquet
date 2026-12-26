@@ -1,7 +1,7 @@
 import { allPeaks } from '@/lib/challenges';
-import { challengePeakHref } from '@/lib/mountains';
+import { pairedPlaceId } from '@/lib/mountains';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
-import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
+import { mountainWeatherPath, placeHref } from '@/lib/mountain-weather/slugs';
 import { distanceM } from '@/lib/peak-finder/geo';
 
 import { DERIVED_CROSS_LINK_MAX_M, DERIVED_NEAR_MAX_MI } from '@/lib/pin-derived-near-constants';
@@ -67,7 +67,7 @@ export async function derivedCatalogLink(
     const candidate: DerivedCatalogLink = {
       kind: 'peak',
       name: peak.name,
-      href: challengePeakHref(peak.slug),
+      href: placeHref((await pairedPlaceId(peak.slug)) ?? peak.slug),
       distanceM: d,
     };
     if (!best || d < best.distanceM) best = candidate;
@@ -118,7 +118,7 @@ export async function derivedNearestPeak(
     const candidate = {
       kind: 'peak' as const,
       name: peak.name,
-      href: challengePeakHref(peak.slug),
+      href: placeHref((await pairedPlaceId(peak.slug)) ?? peak.slug),
       distanceM: d,
     };
     if (!best || d < best.distanceM) best = candidate;
@@ -139,7 +139,7 @@ export async function peaksNearPoint(
     out.push({
       kind: 'peak',
       name: peak.name,
-      href: challengePeakHref(peak.slug),
+      href: placeHref((await pairedPlaceId(peak.slug)) ?? peak.slug),
       distanceM: d,
     });
   }

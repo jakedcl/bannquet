@@ -1,6 +1,5 @@
 import sourceBindings from '../../../config/mountain-weather/source-bindings.json';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
-import { findMountainPlaceFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { countyFipsForPlace } from '@/lib/mountain-weather/place-county-fips';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 
@@ -543,6 +542,73 @@ export function moreSourcesHasAny(groups: MoreSourceGroups): boolean {
   return Object.values(groups).some((list) => list.length > 0);
 }
 
+/**
+ * Sample places for the outbound link check. Same four ids the file lookup used.
+ * Place pages pass the catalog place object into `moreSourcesForPlace`.
+ */
+const LINK_CHECK_SAMPLE_PLACES: Array<{
+  stateCode: MountainStateCode;
+  sectionId: string;
+  place: MountainPlace;
+}> = [
+  {
+    stateCode: 'ny',
+    sectionId: 'adirondack-high-peaks',
+    place: {
+      id: 'mount-marcy',
+      name: 'Mount Marcy',
+      lat: 44.1128,
+      lng: -73.9237,
+      elevationFt: 5344,
+      office: 'BTV',
+      gridId: 'BTV',
+      isBase: false,
+    },
+  },
+  {
+    stateCode: 'nh',
+    sectionId: 'presidential-range',
+    place: {
+      id: 'mount-washington',
+      name: 'Mount Washington',
+      lat: 44.2706,
+      lng: -71.3033,
+      elevationFt: 6288,
+      office: 'GYX',
+      gridId: 'GYX',
+      isBase: false,
+    },
+  },
+  {
+    stateCode: 'vt',
+    sectionId: 'northern-greens',
+    place: {
+      id: 'stowe-town',
+      name: 'Stowe',
+      lat: 44.4653,
+      lng: -72.6846,
+      elevationFt: 1040,
+      office: 'BTV',
+      gridId: 'BTV',
+      isBase: true,
+    },
+  },
+  {
+    stateCode: 'me',
+    sectionId: 'baxter-state-park',
+    place: {
+      id: 'katahdin',
+      name: 'Katahdin',
+      lat: 45.9043,
+      lng: -68.9214,
+      elevationFt: 5268,
+      office: 'CAR',
+      gridId: 'CAR',
+      isBase: false,
+    },
+  },
+];
+
 /** All outbound hrefs from the catalog (for link health checks). */
 export function allOutboundMoreSourceLinks(): string[] {
   const states: MountainStateCode[] = ['ny', 'vt', 'nh', 'me'];
@@ -552,16 +618,8 @@ export function allOutboundMoreSourceLinks(): string[] {
       for (const link of g) hrefs.add(link.href);
     }
   }
-  const samplePlaces: Array<{ stateCode: MountainStateCode; sectionId: string; placeId: string }> = [
-    { stateCode: 'ny', sectionId: 'adirondack-high-peaks', placeId: 'mount-marcy' },
-    { stateCode: 'nh', sectionId: 'presidential-range', placeId: 'mount-washington' },
-    { stateCode: 'vt', sectionId: 'northern-greens', placeId: 'stowe-town' },
-    { stateCode: 'me', sectionId: 'baxter-state-park', placeId: 'katahdin' },
-  ];
-  for (const row of samplePlaces) {
-    const found = findMountainPlaceFromFiles(row.placeId);
-    if (!found) continue;
-    for (const g of Object.values(moreSourcesForPlace(found.state, found.sectionId, found))) {
+  for (const row of LINK_CHECK_SAMPLE_PLACES) {
+    for (const g of Object.values(moreSourcesForPlace(row.stateCode, row.sectionId, row.place))) {
       for (const link of g) hrefs.add(link.href);
     }
   }

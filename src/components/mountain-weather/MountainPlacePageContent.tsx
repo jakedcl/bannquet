@@ -26,12 +26,11 @@ import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { mountainForPlaceId } from '@/lib/mountains';
 import type { MountainPageCatalog } from '@/lib/mountains/mountain-page-catalog';
 import {
-  backcountryPreviewPins,
   marksFromMapData,
   pagePreviewHref,
   type PagePreviewMapId,
 } from '@/lib/maps/page-preview';
-import { weatherPreviewPins } from '@/lib/maps/page-preview.server';
+import { backcountryPreviewPins, weatherPreviewPins } from '@/lib/maps/page-preview.server';
 import { getViewer } from '@/app/sign-in/actions';
 import { isDatabaseConfigured } from '@/db';
 import { loadMapDataNear } from '@/lib/posts';
@@ -88,7 +87,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
   let previewLines: ReturnType<typeof marksFromMapData>['lines'] = [];
   if (hasChallengePeak) {
     previewMapId = 'backcountry';
-    previewPins = backcountryPreviewPins(place.lat, place.lng);
+    previewPins = await backcountryPreviewPins(place.lat, place.lng);
     if (dbReady) {
       try {
         const nearMarks = marksFromMapData(

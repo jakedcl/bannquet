@@ -4,7 +4,7 @@ import { readNwsAlertsActiveNeSummaries } from '@/lib/mountain-weather/readers/n
 import { pinMapHref } from '@/lib/pin-derived-near';
 import type { MapHubSearchItem } from '@/lib/maps/map-hub-search';
 import type { CommandSearchItem } from '@/lib/command-search';
-import { hubRowToCommand } from '@/lib/command-search-static';
+import { hubRowToCommand } from '@/lib/command-search-hub';
 import { withCommandSearchTimeout } from '@/lib/command-search-timeout';
 import { listMembersCached, listPhotosForCommandSearchCached } from '@/lib/public-reads';
 

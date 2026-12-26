@@ -1,7 +1,6 @@
-import { challengePeakHref } from '@/lib/mountains/challenge-peak-href';
 import { derivedNearestWeatherPlace } from '@/lib/maps/related-links';
 import type { MapPopupModel, PopupLink } from '@/lib/maps/popup-model';
-import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
+import { placeHref, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 
 const STATE_LABEL: Record<MountainStateCode, string> = {
   ny: 'New York',
@@ -33,7 +32,7 @@ export function challengePeakPopupModel({ properties, lng, lat }: ChallengePeakP
 
   const placeId = (properties.placeId ?? '').trim();
   const links: PopupLink[] = [];
-  const mountainHref = slug ? challengePeakHref(slug) : '';
+  const mountainHref = slug ? placeHref(placeId || slug) : '';
   if (mountainHref) {
     links.push({ kind: 'page', label: placeId ? 'Mountain place' : 'Mountain page', href: mountainHref });
   }

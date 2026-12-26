@@ -10,7 +10,7 @@ import {
 import { flagshipBySlug, placeFromCatalog, CURATED_SALTWATER_SLUGS, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place';
 import { saltwaterSpotHref } from '@/lib/fishing/saltwater-spot-href';
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
-import { buildMountains, challengePeakHref, type Mountain } from '@/lib/mountains';
+import { buildMountains, type Mountain } from '@/lib/mountains';
 import { buildMountainsFromFiles } from '@/lib/catalog/import/mountains-from-files';
 import { placeHref } from '@/lib/mountain-weather/slugs';
 import type { PlaceBrowseRow } from '@/lib/mountain-weather/places-browser';
@@ -55,7 +55,7 @@ function mountainRowsFrom(mountains: Mountain[]): UnifiedPlaceRow[] {
         peakHref:
           m.peaks.length > 0 && m.peaks[0]
             ? (() => {
-                const peakPage = challengePeakHref(m.peaks[0].slug);
+                const peakPage = placeHref(m.place?.id ?? m.peaks[0].slug);
                 return peakPage !== href ? peakPage : null;
               })()
             : null,

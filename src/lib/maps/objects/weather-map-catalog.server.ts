@@ -67,6 +67,6 @@ export async function weatherMapObjectsFromConfig(): Promise<MapObject[]> {
     ...stationObjects(directory, locations),
     ...(await webcamObjects(cams)),
     ...avalancheObjects(),
-    ...avgPointObjects(),
+    ...avgPointObjects(places),
   ];
 }

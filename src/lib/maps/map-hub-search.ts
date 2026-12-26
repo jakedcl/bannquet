@@ -58,6 +58,8 @@ export type MapHubSearchItem = {
   href: string | null;
   mapHref: string | null;
   search: string;
+  /** Catalog webcam still, when the hub row is a camera. */
+  stillUrl?: string | null;
 };
 
 export type MapHubSearchGroupResult = {

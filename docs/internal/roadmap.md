@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-25 (Community stays on its own tables).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-26 (Page and map runtime paths stop importing file readers).
+
+## Done (2026-12-26, Page and map runtime paths stop importing file readers)
+- Place More links, weather-map AVG example places, backcountry and community page-preview pins, challenge-peak page links, and Cmd+K hub-row conversion no longer import `places-from-files`, the generated peaks GeoJSON snapshot, or file pairing. Those helpers stay for import, tests, and scripts. The home/place picker still uses the file list as the order template and as the fallback when Postgres is unavailable. Fishing gauge and saltwater preview pins still use the generated water-stations snapshot. Pages and look stay the same.
 
 ## Done (2026-12-25, Community stays on its own tables)
 - Posts, photos, pins, routes, and members already have shared loaders (`community-lists.ts`, `public-reads.ts`, `feed-stream.ts`, `loadMapData`). They stay on community tables and are not copied into the catalog. Cmd+K photo and member slices now read the same public caches as the gallery and Members list. Those slices are the same for every visitor. Posts stay member-only: `/api/search` merges them only for a signed-in viewer, and signed-in search responses stay private. Pages and look stay the same.
