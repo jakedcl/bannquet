@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { getCatalogBlob } from '@/lib/catalog/blobs';
 import { CATALOG_BLOB_KEYS } from '@/lib/catalog/blob-keys';
 import {
@@ -10,7 +11,7 @@ import { getDb } from '@/db';
 import type { Challenge } from '@/lib/challenges/validate';
 import { loadChallenges } from '@/lib/challenges';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
-import { canonicalPlaceId, type MountainStateCode } from '@/lib/mountain-weather/slugs';
+import { canonicalPlaceId, placeHref, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { challengePeakHref } from '@/lib/mountains/challenge-peak-href';
 
 export type { Mountain, MountainPeakEntry };
@@ -19,7 +20,7 @@ type PairsFile = { pairs: Array<{ peak: string; place: string }> };
 
 const LIST_STATE: Record<string, MountainStateCode> = { adk46: 'ny', cat3500: 'ny', nh48: 'nh', vt4000: 'vt', me4000: 'me' };
 
-async function peakPlacePairMap(): Promise<Map<string, string>> {
+const peakPlacePairMap = cache(async (): Promise<Map<string, string>> => {
   try {
     const rows = await getDb().select().from(catalogPeakPairs);
     if (rows.length > 0) {
@@ -30,7 +31,7 @@ async function peakPlacePairMap(): Promise<Map<string, string>> {
   }
   const pairsFile = await getCatalogBlob<PairsFile>(CATALOG_BLOB_KEYS.peakPlacePairs);
   return new Map(pairsFile.pairs.map((p) => [p.peak, p.place]));
-}
+});
 
 export async function buildMountains(challenges?: Challenge[]): Promise<Mountain[]> {
   const lists = challenges ?? (await loadChallenges());
@@ -99,7 +100,19 @@ export async function pairedPlaceId(peakSlug: string): Promise<string | null> {
   return pairs.get(peakSlug) ?? null;
 }
 
+/** File pairing for tests and import. Runtime pages use `challengePeakHrefFromCatalog`. */
 export { challengePeakHref };
+
+/** Challenge-peak page link from `catalog_peak_pairs` (blob fallback). */
+export async function challengePeakHrefFromCatalog(peakSlug: string): Promise<string> {
+  const place = await pairedPlaceId(peakSlug);
+  return placeHref(place ?? peakSlug);
+}
+
+export async function challengePeakHrefsFromCatalog(peakSlugs: string[]): Promise<Record<string, string>> {
+  const pairs = await peakPlacePairMap();
+  return Object.fromEntries(peakSlugs.map((slug) => [slug, placeHref(pairs.get(slug) ?? slug)]));
+}
 
 /** Unified mountain row for a place or peak slug used on `/places/[slug]`. */
 export async function mountainForPlaceId(placeId: string): Promise<Mountain | null> {

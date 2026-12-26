@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { PageMapPreview } from '@/components/map/PageMapPreview';
-import { backcountryPreviewPins, marksFromMapData } from '@/lib/maps/page-preview';
+import { marksFromMapData } from '@/lib/maps/page-preview';
+import { backcountryPreviewPins } from '@/lib/maps/page-preview.server';
 import { DeletePinButton, PinForm } from '@/components/pins/PinForm';
 import { Tag } from '@/components/hub/Button';
 import { Button } from '@/components/hub/Button';
@@ -85,6 +86,7 @@ export default async function PinPage({
   ]);
   const activity = pin.activity && isActivity(pin.activity) ? ACTIVITY_META[pin.activity].label : null;
   const category = isPinKind(pin.kind) ? PIN_KIND_LABELS[pin.kind] : 'Other';
+  const placePreviewPins = pin.kind === 'put_in' ? [] : await backcountryPreviewPins(pin.lat, pin.lng);
 
   return (
     <PageWrapper leaf={pin.title}>
@@ -135,7 +137,7 @@ export default async function PinPage({
           label={pin.title}
           pins={[
             ...marksFromMapData(data).pins,
-            ...(pin.kind === 'put_in' ? [] : backcountryPreviewPins(pin.lat, pin.lng)),
+            ...placePreviewPins,
           ]}
           lines={marksFromMapData(data).lines}
         />

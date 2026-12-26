@@ -1,6 +1,6 @@
 import type { CommandSearchItem } from '@/lib/command-search';
 import { loadCatalogCommandSearchItems } from '@/lib/command-search-catalog';
-import { hubRowToCommand } from '@/lib/command-search-static';
+import { hubRowToCommand } from '@/lib/command-search-hub';
 import { loadCommandSearchDynamicItems } from '@/lib/command-search-dynamic';
 import { loadBackcountryHubSearchItems } from '@/lib/maps/map-hub-backcountry-index';
 
@@ -40,5 +40,4 @@ export { buildCommandSearchIndex };
 // not the aggregate assembled for the search API.
 export const loadCommandSearchIndex = buildCommandSearchIndex;
 
-export { buildCommandSearchStaticCatalog } from '@/lib/command-search-static';
 export { mergeCommandSearchItems };

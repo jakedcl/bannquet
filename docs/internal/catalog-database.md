@@ -4,7 +4,7 @@ The public catalog (search, Conditions Places tab, home and `/places/[slug]` pla
 
 Deploy is not a full re-import. Vercel `prebuild` runs `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` when a database URL is set. Those jobs upsert webcams (when a camera’s git fingerprint changes), station feeds, station locations, and peak pairs, and they copy git changes into the `mountain_weather_places` blob, the challenge blobs, mountain and peak rows, and `catalog_poi` when the matching git fingerprint changes. A matching fingerprint leaves a hand edit in Postgres in place.
 
-Several request handlers still read git files (or generated files built from them). The database is the catalog for the loaders listed under **Reads Postgres at runtime**. It is not yet the only runtime catalog.
+The database is the catalog for the loaders listed under **Reads Postgres at runtime**. Page and map runtime paths no longer import `places-from-files`, the generated peaks GeoJSON snapshot, or the other leftover file readers those pages used. A few git files remain for import, tests, scripts, live feed wiring, and the cases listed under **Still reads git files at runtime**.
 
 ## Tables
 
@@ -14,7 +14,7 @@ Several request handlers still read git files (or generated files built from the
 | `catalog_entries` | Search/map surfaces with stable ids (`mountain:marcy`, `saltwater_spot:nj-…`), href, tags, `meta` (e.g. slim saltwater wire row), search text. |
 | `catalog_poi` | The curated **Points of Interest** for the Conditions Places tab (`/?tab=places`). `/places` redirects there. |
 | `catalog_mountain_peaks` | Challenge-list peaks tied to each mountain (bagging + list filters). Map Peaks pins, weather-place popup badges, and Cmd+K mountain list shorts read this table. |
-| `catalog_webcams` | Full webcam config (embed URLs, terms, place/station links). Webcam pages, place/station camera lists, weather-map webcam pins, availability checks, and camera coordinates read this table. Search still URLs still read `webcams.json` (see **Still reads git files at runtime**). Column `repo_fingerprint` tracks the last merged repo JSON snapshot per camera. |
+| `catalog_webcams` | Full webcam config (embed URLs, terms, place/station links). Webcam pages, place/station camera lists, weather-map webcam pins, availability checks, camera coordinates, and Cmd+K webcam stills read this table. Column `repo_fingerprint` tracks the last merged repo JSON snapshot per camera. |
 | `catalog_peak_pairs` | `list-pairs.json` peak slug → forecast place id. Place-page pairing (`pairedPlaceId` in `mountains.ts`) reads this table when it has rows. Map Peaks pairing and Cmd+K search pairing read this table. |
 | `catalog_station_feeds` | Per-station feed wiring (coop, road, resort, snow-depth-only, etc.) for live station pages and the live Stations fetch list — not just `catalog_entries` search rows. If this table is empty, the Stations load throws `CatalogUnavailableError`. There is no JSON fallback on that path. |
 | `catalog_station_locations` | Station map coordinates and hand-maintained “no pin” reasons. |
@@ -36,14 +36,14 @@ Preview import (Dec 18, 2026) after full seed: **22,277** `catalog_entries` — 
 ## Webcams after go-live
 
 - **Runtime pages, place/station camera lists, weather-map webcam pins, availability checks, and camera coordinates:** Postgres `catalog_webcams` (`webcamCatalog` in `src/lib/catalog/load-webcams.server.ts`). Search rows for cameras also live in `catalog_entries` (`kind = webcam`). A camera with no lat/lon of its own uses `catalog_station_locations`. If `catalog_webcams` is empty or the database is missing, those loaders throw `CatalogUnavailableError` (or `getDb()` throws). There is no JSON fallback.
-- **Still on git at runtime:** `hubRowToCommand` fills webcam still URLs with `findWebcamInFiles`.
+- **Still on git for tests:** the offline command-search helper fills webcam still URLs with `findWebcamInFiles`. Runtime Cmd+K uses catalog still URLs.
 - **Authoring:** `config/mountain-weather/webcams.json` in git (Jake’s normal workflow). Merging to `main` and a Vercel deploy applies changed cameras to the database automatically.
 - **Deploy sync:** `prebuild` runs `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` when `DATABASE_URL` / `DATABASE_URL_UNPOOLED` is set (Vercel preview and production).
   - **Webcams:** each camera in the JSON gets a stable SHA-256 `repo_fingerprint`. When the fingerprint matches the database, deploy **skips** that camera (so edits made only in Postgres survive). When the JSON changes in git, the fingerprint changes and that camera is upserted into `catalog_webcams`, `catalog_places`, and `catalog_entries`. Rows with a null fingerprint and an existing DB row get the fingerprint backfilled from the current file **without** overwriting other columns (one-time bootstrap after migration 0040). **Never deletes** — cameras only in the database stay.
   - **Config rows:** peak pairs, station feeds, and station locations are upserted from repo configs on every deploy (feed wiring is not hand-edited in production today).
   - **Places, challenges, and POI:** `catalog:sync-git-catalog` copies git changes into the `mountain_weather_places` blob, the `challenge_lists` / `challenge_groups` blobs, mountain and peak `catalog_places` / `catalog_entries` / `catalog_mountain_peaks` rows, and `catalog_poi`. Each of those copies stores a SHA-256 `repo_fingerprint` of the git snapshot (migration `0041`). When the fingerprint still matches, deploy skips that blob or row so a hand edit in Postgres survives. When the matching git source changes, that copy is upserted. A null fingerprint is backfilled without overwrite when Postgres already matches git; if git and Postgres already differ, git is applied once so stale copies (for example curated POI names) catch up. **Never deletes** — rows only in the database stay. This is not a full `catalog:import`.
   - **Still not rewritten by deploy sync:** the `station_directory`, `station_locations`, `station_location_none`, and `peak_place_pairs` blobs. Those change only on `catalog:import` (or a direct SQL edit). The matching normalized tables are upserted by `catalog:sync-config-rows`.
-- **Git files and the database:** Git files remain versioned authoring input. Deploy applies some file **changes** into Postgres. Request handlers for several maps, pickers, search still URLs, and tide-station lists still read the git snapshot.
+- **Git files and the database:** Git files remain versioned authoring input. Deploy applies some file **changes** into Postgres. Page and map loaders listed under **Reads Postgres at runtime** read the database. Remaining git reads are listed under **Still reads git files at runtime**.
 - **Offline tools:** `webcamsFromFiles()`, `webcamOperatorUrls()`, `check:webcam-urls`, and `catalog:import` on empty databases still use the same JSON. Per-PR Neon branches get `catalog:sync-webcams`, `catalog:sync-config-rows`, and `catalog:sync-git-catalog` after migrate in CI.
 
 ## Changing the catalog after go-live
@@ -53,19 +53,19 @@ Use SQL or an admin tool against `catalog_places`, `catalog_entries`, `catalog_p
 - Rename a POI label: update `catalog_places.name` and/or `catalog_poi.display_name`, and `catalog_entries.name` for the relevant entry ids.
 - Add a menu page to search: insert a `catalog_entries` row (`kind = menu_page`, `place_id` null).
 - Adjust challenge list copy: update `catalog_blobs` key `challenge_lists` (or edit peaks via `catalog_entries` / `catalog_mountain_peaks`). Challenge UI reads those blobs. `/api/maps/challenge-peaks` reads peak entries, `catalog_mountain_peaks`, and `catalog_peak_pairs`. Related-link peak lookup reads the same challenge-list blob.
-- Change a forecast place’s coordinates or copy: update the `mountain_weather_places` blob. Place pages, weather-map place pins, and popup related links read that blob. The home/place picker reads `catalog_poi` (same rows as `/?tab=places`). Challenge-peak forecast links use that blob for paired and nearest places. `more-sources.ts` and weather-map AVG example places still read `config/mountain-weather/places.json`.
+- Change a forecast place’s coordinates or copy: update the `mountain_weather_places` blob. Place pages, weather-map place pins, weather-map AVG example places, backcountry/community page-preview pins, and popup related links read that blob. The home/place picker reads `catalog_poi` (same rows as `/?tab=places`). Challenge-peak forecast links use that blob for paired and nearest places.
 
 No redeploy is required for pure catalog text/href changes that the page actually reads from Postgres; cache tags `catalog` / `site-search` revalidate within an hour, or bump via deploy. A git edit to `places.json` or challenge JSON updates the matching blobs on the next deploy when the git fingerprint changes. A blob-only edit does not update the handlers that still import the git files. A hand edit in Postgres survives until that git source changes.
 
 **Search:** `loadCommandSearchIndex` reads `catalog_entries` (+ community DB slices and backcountry map features). `/api/map/hub-search` and `loadSiteSearchIndex` slice the same index. Freshwater GIS and stocking hits open the fishing map (`/map?…&selected=`). USGS gauge hits open `/fishing/[site]`. After the catalog rows load, `catalog/tide-command.ts` uses `paired-peak-command.ts` with `catalog_peak_pairs`, challenge-list shorts, and `catalog_mountain_peaks`, plus `coops-tide-catalog.ts` (the CO-OPS fixture) to drop paired peaks and fill tide-station subtitles. Tide stations dedupe to one NOAA id per station at index build; re-import after `build-seed` tide changes drops legacy geojson tide duplicate rows. If the pairing catalog read fails, `/api/search` returns 503 with an empty list. Existing databases pick up stored GIS hrefs with `catalog:refresh-freshwater-hrefs`. Community search slices read the shared loaders in **Community stays on its own tables**, not `catalog_entries`.
 
-**CI tests:** the `check` job migrates an empty PostGIS DB, runs `catalog:import -- --offline` once (repo data only, no live fishing servers), then unit tests with `BANNQUET_CATALOG_DIRECT=1` (direct Postgres reads, no `unstable_cache`). Runtime and previews use the database when `DATABASE_URL` is set for the loaders in **Reads Postgres at runtime**. There is no automatic JSON fallback inside those loaders. Separate modules still import git files on the request path.
+**CI tests:** the `check` job migrates an empty PostGIS DB, runs `catalog:import -- --offline` once (repo data only, no live fishing servers), then unit tests with `BANNQUET_CATALOG_DIRECT=1` (direct Postgres reads, no `unstable_cache`). Runtime and previews use the database when `DATABASE_URL` is set for the loaders in **Reads Postgres at runtime**. There is no automatic JSON fallback inside those loaders. Remaining git reads are listed under **Still reads git files at runtime**.
 
 ## Blobs vs rows (what overlaps)
 
 | Blob key | Overlaps table rows? | Runtime today |
 | --- | --- | --- |
-| `mountain_weather_places` | Yes — ~90 forecast places also have `catalog_entries` / `catalog_places` | **Place pages, `allMountainPlaces()`, and `/api/catalog/peak-labels`** read this blob through `src/lib/mountain-weather/places.ts`. Several other handlers still read `places.json` (see inventory). Deploy refreshes this blob when the git fingerprint of `places.json` changes. |
+| `mountain_weather_places` | Yes — ~90 forecast places also have `catalog_entries` / `catalog_places` | **Place pages, `allMountainPlaces()`, weather-map AVG example places, backcountry/community page-preview pins, and `/api/catalog/peak-labels`** read this blob through `src/lib/mountain-weather/places.ts`. Deploy refreshes this blob when the git fingerprint of `places.json` changes. |
 | `station_directory` | Yes — ~367 `weather_station` entries | **Runtime:** `catalog_station_feeds` when populated (deploy sync). Blob is the empty-table fallback. Weather-map station pins read this directory. |
 | `station_locations` / `station_location_none` | Partial — same station ids | **Runtime:** `catalog_station_locations` when populated (deploy sync). Blobs are the empty-table fallback. Weather-map station pins and `webcamPosition` read this table. |
 | `challenge_lists` / `challenge_groups` | Yes — peaks in `catalog_mountain_peaks` and `peak` entries | **Challenge UI** (`src/lib/challenges.ts`) reads these blobs. Map Peaks GeoJSON uses the challenge-list blob only to keep the same summit order. Related-link nearest peaks read the challenge-list blob. Search extras read list shorts from that blob. Deploy refreshes these blobs when the git fingerprint of the challenge JSON changes. |
@@ -116,19 +116,17 @@ Cmd+K photo and member slices are safe to cache because those reads do not depen
 
 ## Still reads git files at runtime
 
-These modules import repo JSON (or TypeScript generated from it) and run on requests, not only during import or tests.
+These modules import repo JSON (or TypeScript generated from it) and still run on some requests, or they sit on a module that runtime pages also import.
 
 | Path | Runtime use |
 | --- | --- |
-| `src/lib/mountain-weather/places-from-files.ts` | Bundled `places.json`. Used by `more-sources.ts` and weather-map AVG example-place lookup. |
-| `src/lib/places-directory.ts` `buildHomePlaceSelectorRows()` | File-built picker list. Runtime home and `/places/[slug]` picker read `catalog_poi` first; this file list is the order template and the fallback when Postgres is unavailable. |
-| `src/lib/maps/objects/weather.ts` | Builds weather-map objects. Place and station pins are filled from the catalog in `weather-map-catalog.server.ts`. AVG example places still use `places-from-files`. |
-| `src/lib/mountains/challenge-peak-href.ts` | Challenge-peak popup page links still use `pairedPlaceIdFromFiles`. |
-| `src/lib/command-search-static.ts` `hubRowToCommand` | Webcam still URL from `findWebcamInFiles` while building command/search rows. |
-| `src/lib/mountain-weather/more-sources.ts` | Place More tab loads this module (`places-from-files` import). Sample-place link checks use `findMountainPlaceFromFiles`. Place More links themselves use the place object from the blob. |
+| `src/lib/places-directory.ts` `buildHomePlaceSelectorRows()` | File-built picker list. Runtime home and `/places/[slug]` picker read `catalog_poi` first; this file list is the order template and the fallback when Postgres is unavailable. Tests lock that order and fallback. |
+| `src/lib/mountains.ts` | Runtime mountain loaders read the places blob and `catalog_peak_pairs`. The module still re-exports `buildMountainsFromFiles` and file-based `challengePeakHref` because tests import those names from here. Page and map code call `challengePeakHrefFromCatalog` or `pairedPlaceId`. |
+| `src/lib/maps/map-hub-weather-index.ts` | Runtime hub search uses `stationDirectory`, `stationLocation`, and `webcamCatalog`. The same module still holds `loadWeatherHubSearchItemsFromFiles` for tests. |
 | `src/lib/fishing/coops-tide-catalog.ts` | `src/lib/fishing/fixtures/coops-ne-tide-catalog.json` for import, tests, fishing-map stations, search tide subtitles, popup enrich, and shore-spot helpers. Tide station pages, the Tides tab, and nearest-tide links read catalog rows. |
+| `src/lib/maps/generated/water-stations-geojson.ts` | Fishing gauge and saltwater page-preview pins, plus fishing-map tide/harbor station pins. Gauge pages and saltwater spot pages were left on this snapshot so the preview pins stay the same. |
 
-`src/lib/maps/generated/peaks-geojson.ts` is a git snapshot built from `places.json` (`npm run maps:peaks`). Backcountry and community page previews still read that snapshot of weather places, not the 148 challenge-list Peaks pins. Weather-map place pins read the places blob. Map Peaks pins read the catalog.
+`src/lib/mountain-weather/places-from-files.ts` and `src/lib/maps/generated/peaks-geojson.ts` stay for import, tests, and `npm run maps:peaks`. Page and map runtime paths no longer import them.
 
 ## Import, tests, and offline tools only
 
@@ -136,7 +134,11 @@ These modules import repo JSON (or TypeScript generated from it) and run on requ
 | --- | --- |
 | `src/lib/catalog/import/*`, `scripts/catalog/*` | One-time seed from legacy files + live GIS/board fetches; deploy sync scripts |
 | `src/lib/catalog/import/challenges-from-files.ts` | Challenge JSON. Import and tests use it. Runtime challenge pages read the `challenge_lists` blob. |
-| `config/challenges/*`, `config/mountains/list-pairs.json` | Import seed, **and** `challengePeakHref` / the offline command-search test helper |
+| `config/challenges/*`, `config/mountains/list-pairs.json` | Import seed, file-based `challengePeakHref` for tests, and the offline command-search test helper |
+| `src/lib/mountain-weather/places-from-files.ts` | Bundled `places.json` for import, tests, and scripts |
+| `src/lib/maps/generated/peaks-geojson.ts` | Git snapshot from `npm run maps:peaks`. Tests read feature counts. Page previews read the places blob. |
+| `src/lib/command-search-static.ts` | Offline command-search test helper. Runtime Cmd+K uses catalog rows and `command-search-hub.ts`. |
+| `src/lib/mountains/challenge-peak-href.ts` | File pairing for tests. Runtime peak links read `catalog_peak_pairs`. |
 | `config/mountain-weather/station-locations*.json` | Import, deploy sync into `catalog_station_locations`, and offline matching tests |
 | `src/lib/mountain-weather/station-directory-build.ts` | Builds the directory at import and deploy sync |
 | `src/lib/maps/map-hub-weather-index.ts` `loadWeatherHubSearchItemsFromFiles` | File copy for tests. Runtime hub search uses `stationDirectory`, `stationLocation`, and `webcamCatalog`. |

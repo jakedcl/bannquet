@@ -2,7 +2,7 @@ import { USA_TOPO_TILE_MAX_ZOOM, USA_TOPO_TILES } from '@/lib/maps/map';
 import { PLACE_DEEP_LINK_ZOOM } from '@/lib/maps/map-view';
 import { communityMarksFromMapData } from '@/lib/maps/map-scene/community-marks';
 import { unifiedMapDeepLink } from '@/lib/maps/map-scene/deep-link';
-import { backcountryScenePins, fishingScenePins } from '@/lib/maps/map-scene/static-marks';
+import { fishingScenePins } from '@/lib/maps/map-scene/static-marks';
 import type { SceneLine, ScenePin } from '@/lib/maps/map-scene/types';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import type { MapData } from '@/lib/posts';
@@ -70,11 +70,6 @@ export function pointsNear<T extends { id: string; lat: number; lng: number }>(
 /** Nearby fishing station points and shore spots (no vector tiles in the preview). */
 export function fishingPreviewPins(lat: number, lng: number): ScenePin[] {
   return fishingScenePins(lat, lng);
-}
-
-/** Catalog peaks near a mountain or trail preview. */
-export function backcountryPreviewPins(lat: number, lng: number): ScenePin[] {
-  return backcountryScenePins(lat, lng);
 }
 
 /** Community map marks already loaded with `loadMapDataNear` (viewer-aware, route ends cut). */

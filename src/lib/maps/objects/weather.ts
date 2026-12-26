@@ -1,5 +1,4 @@
 import geometryJson from '../../../../config/mountain-weather/avalanche-map-layer-geometry.json';
-import { findMountainPlaceFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { mountainWeatherPath, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 import avgPointsJson from '../../../../config/mountain-weather/avalanche-avg-points.json';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
@@ -169,7 +168,7 @@ export function avalancheObjects(): MapObject[] {
   });
 }
 
-export function avgPointObjects(): MapObject[] {
+export function avgPointObjects(places: WeatherPlacePinSource[]): MapObject[] {
   const file = avgPointsJson as {
     points: Array<{
       slug: string;
@@ -179,8 +178,9 @@ export function avgPointObjects(): MapObject[] {
       elevationNote: string | null;
     }>;
   };
+  const placesById = new Map(places.map((place) => [place.id, place]));
   return file.points.map((point) => {
-    const place = point.examplePlaceId ? findMountainPlaceFromFiles(point.examplePlaceId) : null;
+    const place = point.examplePlaceId ? placesById.get(point.examplePlaceId) ?? null : null;
     const link = place
       ? mountainWeatherPath(place.state, place.sectionId, place.id)
       : `/weather/snow/avalanche/${encodeURIComponent(point.slug)}`;

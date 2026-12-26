@@ -19,6 +19,7 @@ import { allPeaks, challengeProgress, loadChallenges } from '@/lib/challenges';
 import { canDeleteOwned } from '@/lib/membership';
 import { PROFILE_PREVIEW } from '@/lib/list-page';
 import { listMemberPeakRows, summitCountsForUser } from '@/lib/summits';
+import { challengePeakHrefsFromCatalog } from '@/lib/mountains';
 import { listPostsByOwner } from '@/lib/feed-posts';
 import { loadFailed } from '@/lib/load-error';
 
@@ -65,7 +66,11 @@ export default async function UserPage({ params }: { params: Promise<{ username:
     if (climbed < 1) return [];
     return [{ challenge, progress: challengeProgress(challenge.peaks.length, climbed) }];
   });
-  const ownPeaks = [...peakRows].reverse();
+  const peakHrefs = await challengePeakHrefsFromCatalog(peakRows.map((row) => row.peakSlug));
+  const ownPeaks = [...peakRows].reverse().map((row) => ({
+    ...row,
+    href: peakHrefs[row.peakSlug] ?? `/places/${row.peakSlug}`,
+  }));
   const profilePath = `/user/${member.handle ?? username}`;
 
   const name = member.displayName || member.handle || 'Friend';

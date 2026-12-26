@@ -92,6 +92,7 @@ export async function loadWeatherHubSearchItems(): Promise<MapHubSearchItem[]> {
       href,
       mapHref: mapOpenHref('weather', pos.lat, pos.lon),
       search: haystack(cam.name, cam.id, cam.state, cam.operator, 'webcam', 'weather'),
+      stillUrl: cam.stillUrl,
     });
   }
 

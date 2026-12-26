@@ -1,7 +1,5 @@
 import { SHORE_SPOTS } from '@/lib/fishing/shore-spots';
-import { loadPeaksGeoJson, loadWaterStationsGeoJson } from '@/lib/maps/static-map-features';
-import { WEATHER_MAP_PIN_COLORS } from '@/lib/maps/objects/weather-map-paint';
-import { PIN_DOT_FILL } from '@/lib/maps/map-pin-dot';
+import { loadWaterStationsGeoJson } from '@/lib/maps/static-map-features';
 import { WATER_PIN_COLOR } from '@/lib/fishing/water-places';
 import { PAGE_PREVIEW_NEAR_CAP, PAGE_PREVIEW_RADIUS_M, pointsNear } from '@/lib/maps/page-preview';
 import type { ScenePin } from '@/lib/maps/map-scene/types';
@@ -34,18 +32,4 @@ export function fishingScenePins(lat: number, lng: number): ScenePin[] {
   }));
   const merged = [...stations, ...shore];
   return pointsNear({ lat, lng }, merged, PAGE_PREVIEW_RADIUS_M, PAGE_PREVIEW_NEAR_CAP);
-}
-
-/** Catalog peaks (weather places) near a backcountry/community preview. */
-export function backcountryScenePins(lat: number, lng: number): ScenePin[] {
-  const peaks: ScenePin[] = loadPeaksGeoJson().features.map((feature) => {
-    const [lng, lat] = feature.geometry.coordinates;
-    return {
-      id: feature.properties.id,
-      lat,
-      lng,
-      color: WEATHER_MAP_PIN_COLORS['weather-place'] ?? PIN_DOT_FILL,
-    };
-  });
-  return pointsNear({ lat, lng }, peaks, PAGE_PREVIEW_RADIUS_M, PAGE_PREVIEW_NEAR_CAP);
 }
