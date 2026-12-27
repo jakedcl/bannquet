@@ -1,88 +1,108 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  build48hrColumns,
-  build6DayColumns,
-  buildUnifiedTimelineColumns,
-  chillTier,
+  buildForecastColumns,
+  buildMatrixCells,
   dayPartEt,
-  etDateKey,
+  forecastDayKey,
+  heatBand,
   moonEventsForDay,
   shortConditionLabel,
   sunEventsForDay,
-  tempTier,
   windSpeedTier,
 } from '@/lib/mountain-weather/forecast-matrix';
 import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
-import type { ForecastSnippet } from '@/types/weather';
+import type { ForecastSnippet, ForecastSpans } from '@/types/weather';
+
+const H = 3_600_000;
+const T0 = Date.parse('2026-12-27T15:00:00-05:00');
+const hours = (from: number, count: number, temp = (i: number) => 30 - (i % 24)): ForecastSnippet[] =>
+  Array.from({ length: count }, (_, i) => ({
+    name: '',
+    startTime: new Date(from + i * H).toISOString(),
+    temperature: temp(i),
+    windSpeed: `${i % 10} mph`,
+    precipChance: 0,
+    shortForecast: 'Cloudy',
+  }));
+const noSpans: ForecastSpans = {
+  snowIn: [], waterIn: [], skyCoverPct: [], ceilingFt: [], gustMph: [], windChillF: [], heatIndexF: [], apparentF: [], humidityPct: [],
+};
 
 test('AM / PM / Night bucketing in Eastern time', () => {
   assert.equal(dayPartEt('2026-12-21T11:00:00-05:00'), 'am');
   assert.equal(dayPartEt('2026-12-21T14:00:00-05:00'), 'pm');
   assert.equal(dayPartEt('2026-12-21T20:00:00-05:00'), 'night');
-  assert.equal(dayPartEt('2026-12-21T03:00:00-05:00'), 'night');
+  assert.equal(dayPartEt('2026-12-22T00:00:00-05:00'), 'night');
 });
 
-test('48hr columns skip past hours and use ~3hr steps', () => {
-  const periods: ForecastSnippet[] = [
-    { name: 'Past', startTime: '2026-12-21T04:00:00-05:00', temperature: 10 },
-    { name: 'Now', startTime: '2026-12-21T09:00:00-05:00', temperature: 20 },
-    { name: '+3', startTime: '2026-12-21T12:00:00-05:00', temperature: 25 },
-    { name: '+6', startTime: '2026-12-21T15:00:00-05:00', temperature: 28 },
-  ];
-  const now = Date.parse('2026-12-21T08:30:00-05:00');
-  const cols = build48hrColumns(periods, now);
-  assert.equal(cols.length, 3);
-  assert.ok(!cols.some((c) => c.key.includes('T04:00')));
-  assert.ok(cols[0].key.includes('T09:00'));
+test('a night belongs to the day it starts on', () => {
+  assert.equal(forecastDayKey('2026-12-21T20:00:00-05:00'), '2026-12-21');
+  assert.equal(forecastDayKey('2026-12-22T00:00:00-05:00'), '2026-12-21');
+  assert.equal(forecastDayKey('2026-12-22T05:00:00-05:00'), '2026-12-21');
+  assert.equal(forecastDayKey('2026-12-22T06:00:00-05:00'), '2026-12-22');
 });
 
-test('6-day columns group three parts per day', () => {
-  const periods: ForecastSnippet[] = Array.from({ length: 48 }, (_, i) => ({
-    name: `H${i}`,
-    startTime: new Date(Date.parse('2026-12-21T06:00:00-05:00') + i * 3600_000).toISOString(),
-    temperature: 32,
-  }));
-  const cols = build6DayColumns(periods, Date.parse('2026-12-21T08:00:00-05:00'), 3);
-  assert.equal(cols.length, 9);
-  assert.deepEqual(cols.slice(0, 3).map((c) => c.part), ['am', 'pm', 'night']);
+test('every day is AM / PM / Night, starting now, without a cut-short last column', () => {
+  const cols = buildForecastColumns(hours(T0, 156), T0 + 20 * 60_000);
+  assert.deepEqual(cols.slice(0, 5).map((c) => c.key), [
+    '2026-12-27-pm', '2026-12-27-night', '2026-12-28-am', '2026-12-28-pm', '2026-12-28-night',
+  ]);
+  // 156 hours from Sunday 3 PM end Sunday 3 AM, partway through Saturday night.
+  assert.equal(cols[cols.length - 1].key, '2027-01-02-pm');
+  assert.equal(cols[0].weekday, 'Sunday');
+  assert.equal(cols[0].dayOfMonth, '27');
 });
 
-test('wind, temp and chill color tiers', () => {
+test('a 6-hour snow total is counted once, and no NWS amount stays empty', () => {
+  const periods = hours(T0, 72);
+  const cols = buildForecastColumns(periods, T0);
+  const at = (iso: string) => Date.parse(iso);
+  const cells = buildMatrixCells(cols, periods, {
+    ...noSpans,
+    snowIn: [
+      [at('2026-12-28T12:00:00Z'), 6, 0.3],
+      [at('2026-12-28T18:00:00Z'), 6, 2.5],
+      [at('2026-12-29T00:00:00Z'), 6, 7.2],
+      [at('2026-12-29T06:00:00Z'), 6, 3.3],
+    ],
+  });
+  const snow = Object.fromEntries(cols.map((c, i) => [c.key, cells[i].snowIn]));
+  assert.equal(snow['2026-12-28-am'], 0.3);
+  assert.equal(snow['2026-12-28-pm'], 2.5);
+  assert.equal(snow['2026-12-28-night'], 10.5);
+  assert.equal(snow['2026-12-29-am'], null);
+});
+
+test('max, min, gust and feels come from the hours in the column', () => {
+  const periods = hours(T0, 72);
+  const cols = buildForecastColumns(periods, T0);
+  const [first, night] = buildMatrixCells(cols, periods, {
+    ...noSpans,
+    gustMph: [[T0, 2, 12], [T0 + 2 * H, 6, 38]],
+    windChillF: [[T0, 24, -4]],
+  });
+  assert.deepEqual([first.maxF, first.minF], [30, 28]);
+  assert.deepEqual([night.maxF, night.minF], [27, 16]);
+  assert.equal(first.gustMph, 38);
+  assert.equal(first.feelsF, -4);
+});
+
+test('wind and heat color bands', () => {
   assert.equal(windSpeedTier(10), 'calm');
   assert.equal(windSpeedTier(25), 'moderate');
   assert.equal(windSpeedTier(45), 'strong');
   assert.equal(windSpeedTier(70), 'severe');
-  assert.equal(tempTier(5), 'polar');
-  assert.equal(tempTier(20), 'freeze');
-  assert.equal(tempTier(40), 'cool');
-  assert.equal(tempTier(60), 'mild');
-  assert.equal(chillTier(-20), 'extreme');
-  assert.equal(chillTier(0), 'cold');
+  assert.equal(heatBand(33), 'chilly');
+  assert.equal(heatBand(32), 'freeze');
+  assert.equal(heatBand(0), 'frigid');
+  assert.equal(heatBand(-1), 'bitter');
+  assert.equal(heatBand(-30), 'extreme');
+  assert.equal(heatBand(null), null);
 });
 
 test('short condition labels trim NWS phrases', () => {
   assert.equal(shortConditionLabel('Chance Rain Showers'), 'Rain shwrs');
-});
-
-test('unified timeline uses 3-hour columns for first two days then day parts', () => {
-  const periods: ForecastSnippet[] = Array.from({ length: 8 * 24 }, (_, i) => ({
-    name: `H${i}`,
-    startTime: new Date(Date.parse('2026-12-21T06:00:00-05:00') + i * 3600_000).toISOString(),
-    temperature: 32,
-  }));
-  const now = Date.parse('2026-12-21T10:00:00-05:00');
-  const cols = buildUnifiedTimelineColumns(periods, now, 6);
-  const day0 = etDateKey(periods[4].startTime);
-  const day1 = etDateKey(periods[4 + 24].startTime);
-  const day0Cols = cols.filter((c) => c.dayKey === day0);
-  const day1Cols = cols.filter((c) => c.dayKey === day1);
-  assert.ok(day0Cols.every((c) => c.granularity === '3hr'));
-  assert.ok(day1Cols.every((c) => c.granularity === '3hr'));
-  const dayPartCols = cols.filter((c) => c.granularity === 'daypart');
-  assert.ok(dayPartCols.length >= 3);
-  assert.equal(dayPartCols[0].granularityBoundary, true);
-  assert.ok(!day0Cols.some((c) => c.granularityBoundary));
 });
 
 test('moonEventsForDay exposes rise, set, and phase for matrix row', () => {

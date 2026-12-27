@@ -49,6 +49,23 @@ export type GridExtras = {
   relativeHumidity: GridValueSample[];
 };
 
+/** One NWS grid interval: start (ms), length in hours, value in US units. */
+export type GridSpan = [startMs: number, hours: number, value: number];
+
+/** Whole-week NWS grid series the place forecast chart reads. */
+export type ForecastSpans = {
+  snowIn: GridSpan[];
+  /** NWS quantitative precipitation: rain plus melted snow. */
+  waterIn: GridSpan[];
+  skyCoverPct: GridSpan[];
+  ceilingFt: GridSpan[];
+  gustMph: GridSpan[];
+  windChillF: GridSpan[];
+  heatIndexF: GridSpan[];
+  apparentF: GridSpan[];
+  humidityPct: GridSpan[];
+};
+
 export interface WeatherData {
   temperature: number | null;
   apparentTemperature?: number | null;
@@ -73,6 +90,7 @@ export interface WeatherData {
   probabilityOfThunderstorm?: number | null;
   ceilingHeight?: number | null;
   gridExtras?: GridExtras | null;
+  forecastSpans?: ForecastSpans | null;
   hazards: WeatherHazard[];
   /** Start time of the current hourly period; null when the API sends none. */
   timestamp: string | null;

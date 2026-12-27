@@ -1,4 +1,4 @@
-import { ForecastPeriod, ForecastSnippet, WeatherData, WeatherHazard } from '@/types/weather';
+import { ForecastPeriod, ForecastSnippet, ForecastSpans, WeatherData, WeatherHazard } from '@/types/weather';
 import { nwsApiFetch } from '@/lib/nws-api-fetch';
 import { logMountainWeatherSourceError } from '@/lib/mountain-weather/log-source-error';
 import { forecastFeelsLikeF } from '@/lib/feels-like';
@@ -12,6 +12,7 @@ import {
 } from '@/lib/grid-series';
 import {
   gridSeriesSamplesForKind,
+  gridSeriesSpans,
   normalizeGridScalar,
   type GridScalarKind,
 } from '@/lib/mountain-weather/grid-display-units';
@@ -156,6 +157,18 @@ export async function getWeather(lat: number, lon: number): Promise<WeatherData>
     relativeHumidity: gridSeriesSamplesForKind(gridProps.relativeHumidity, 'percent'),
   };
 
+  const forecastSpans: ForecastSpans = {
+    snowIn: gridSeriesSpans(gridProps.snowfallAmount, 'precipInches'),
+    waterIn: gridSeriesSpans(gridProps.quantitativePrecipitation, 'precipInches'),
+    skyCoverPct: gridSeriesSpans(gridProps.skyCover, 'percent'),
+    ceilingFt: gridSeriesSpans(gridProps.ceilingHeight, 'ceilingHeight'),
+    gustMph: gridSeriesSpans(gridProps.windGust, 'windSpeed'),
+    windChillF: gridSeriesSpans(gridProps.windChill, 'temperature'),
+    heatIndexF: gridSeriesSpans(gridProps.heatIndex, 'temperature'),
+    apparentF: gridSeriesSpans(gridProps.apparentTemperature, 'temperature'),
+    humidityPct: gridSeriesSpans(gridProps.relativeHumidity, 'percent'),
+  };
+
   const precipRaw = currentPeriod?.probabilityOfPrecipitation?.value;
   const precipitation = precipRaw === null || precipRaw === undefined ? null : precipRaw;
 
@@ -192,6 +205,7 @@ export async function getWeather(lat: number, lon: number): Promise<WeatherData>
     probabilityOfThunderstorm,
     ceilingHeight,
     gridExtras,
+    forecastSpans,
     hazards,
     timestamp: currentPeriod?.startTime ?? null,
     forecastIssuedAt: typeof dailyData?.properties?.updateTime === 'string' ? dailyData.properties.updateTime : null,
