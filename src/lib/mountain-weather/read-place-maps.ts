@@ -1,8 +1,5 @@
 import { cache } from 'react';
-import { allMountainPlaces } from '@/lib/mountain-weather/places';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
-import { hubGlanceFromBaseline } from '@/lib/mountain-weather/hub-glance';
-import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { readNwsRidgeNeMosaic, readNwsRidgeSiteLoop } from '@/lib/mountain-weather/readers/nws-ridge-radar';
 import {
   GOES19_NE_GEOCOLOR_LOOP_URL,
@@ -10,38 +7,17 @@ import {
   readGoes19NeGlm,
 } from '@/lib/mountain-weather/readers/goes-19-ne';
 import { readNohrscNortheastImages } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
-import { readNwsAlertsActiveNe } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { readSpcConvectiveOutlookImages } from '@/lib/mountain-weather/readers/spc-convective-outlook';
 import { readOfficialMaps } from '@/lib/mountain-weather/official-maps/read-official-maps';
 import { defaultOfficeForPlace } from '@/lib/mountain-weather/official-maps/wfo';
 import type {
   MapImageAsset,
-  MapsHubData,
   OutlookLink,
-  PlaceMapPin,
   PlaceMapsData,
   SpcOutlookImage,
 } from '@/lib/mountain-weather/map-types';
-import { mountainWeatherPath, type MountainStateCode } from '@/lib/mountain-weather/slugs';
+import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 import { radarSiteForOffice } from '@/lib/mountain-weather/radar-sites';
-
-const POOL = 4;
-
-async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
-  async function worker() {
-    while (next < items.length) {
-      const index = next;
-      next += 1;
-      results[index] = await fn(items[index]);
-    }
-  }
-  const workers = Math.min(limit, items.length);
-  if (workers === 0) return results;
-  await Promise.all(Array.from({ length: workers }, () => worker()));
-  return results;
-}
 
 export const MAP_OUTLOOK_LINKS: OutlookLink[] = [
   {
@@ -90,33 +66,17 @@ function spcDay1Only(images: SpcOutlookImage[]): SpcOutlookImage[] {
   return images.filter((row) => row.id === 'spc-day1');
 }
 
-async function loadPlacePin(
-  place: MountainPlace & { state: Awaited<ReturnType<typeof allMountainPlaces>>[number]['state']; sectionId: string },
-  now: Date,
-): Promise<PlaceMapPin> {
-  const href = mountainWeatherPath(place.state, place.sectionId, place.id);
-  const baseline = await readNwsGridBaseline(place);
-  const glance = hubGlanceFromBaseline(baseline, { title: place.name, href }, now);
-  return {
-    ...glance,
-    placeId: place.id,
-    lat: place.lat,
-    lng: place.lng,
-  };
-}
-
 async function loadSharedLayers(
   place?: MountainPlace | null,
   stateCode?: string,
-): Promise<Omit<PlaceMapsData, 'pins'>> {
+): Promise<PlaceMapsData> {
   const siteId = place ? radarSiteForOffice(place.office) : null;
-  const [mosaic, site, goes, glm, nohrscDepth, alerts, spc, officialMaps] = await Promise.all([
+  const [mosaic, site, goes, glm, nohrscDepth, spc, officialMaps] = await Promise.all([
     readNwsRidgeNeMosaic(),
     siteId ? readNwsRidgeSiteLoop(siteId) : Promise.resolve(null),
     readGoes19NeGeocolor(),
     readGoes19NeGlm(),
     loadNohrscSnowDepth(),
-    readNwsAlertsActiveNe(),
     readSpcConvectiveOutlookImages(),
     readOfficialMaps(
       place && stateCode
@@ -145,7 +105,6 @@ async function loadSharedLayers(
     goesGeocolorLoop: geocolorLoopAsset(),
     goesGlm: assetFromResult(glm),
     nohrscSnowDepth: nohrscDepth,
-    alerts,
     outlooks: MAP_OUTLOOK_LINKS.filter((link) => link.org === 'SPC'),
     spcImages: spcDay1Only(spc.status === 'ok' && spc.data ? spc.data : []),
     officialMaps,
@@ -156,17 +115,9 @@ export const readPlaceMaps = cache(async function readPlaceMaps(
   place: MountainPlace,
   meta?: { state: MountainStateCode; sectionId: string },
 ): Promise<PlaceMapsData> {
-  const shared = await loadSharedLayers(place, meta?.state);
-  if (!meta) return { ...shared };
-  const pin = await loadPlacePin({ ...place, state: meta.state, sectionId: meta.sectionId }, new Date());
-  return { ...shared, pins: [pin] };
+  return loadSharedLayers(place, meta?.state);
 });
 
-export async function readMapsHub(now = new Date()): Promise<MapsHubData> {
-  const places = await allMountainPlaces();
-  const [shared, pins] = await Promise.all([
-    loadSharedLayers(null),
-    mapPool(places, POOL, (place) => loadPlacePin(place, now)),
-  ]);
-  return { ...shared, pins };
+export async function readMapsHub(): Promise<PlaceMapsData> {
+  return loadSharedLayers(null);
 }

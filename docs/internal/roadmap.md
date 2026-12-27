@@ -1,6 +1,11 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-27 (Place forecast chart by day part).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-27 (Mountain pages load in full).
+
+## Done (2026-12-27, Mountain pages load in full)
+- Mountain pages ran into the 15 s server limit and were cut off before Snow and Land. They built a 13 MB outline of every Northeast alert that no section showed any more. Mountain and fishing pages and the Radar tab no longer read it; the Radar tab also no longer fetches 90 forecasts for pins it doesn't draw. The unused radar viewer and its map are deleted.
+- The alert map layer and the Alerts tab draw simplified zone outlines (about 200 m, under a pixel at those zooms), so the layer went from 13 MB to 1.2 MB and fits the cache (`zone-outline.ts`).
+- Recreation forecast bulletins and official map images are fetched six at a time instead of one by one, and the observer feed waits 8 s like other sources, not 15. Mountain, fishing and Conditions pages may stream for up to 60 s, so a slow source can't cut a page off.
 
 ## Done (2026-12-27, Place forecast chart by day part)
 - Jake asked for the mountain forecast chart to follow the Mountain-Forecast.com layout. Every day is now AM / PM / Night (the 3-hour columns are gone), a night runs 6 PM to 6 AM and belongs to the day it starts on, and the rows are weather pictures on a day or night sky, round wind badges, gusts, snow, water, precip, then Max / Min / Feels as full-cell colors. The NWS's own text for the next three periods sits above it. Cloud %, cloud base, sun, moon and summit details stay under More.

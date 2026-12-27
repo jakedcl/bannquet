@@ -92,7 +92,10 @@ function geometryIsDrawable(geometry: GeoJSON.Geometry | null | undefined): geom
   return geometry?.type === 'Polygon' || geometry?.type === 'MultiPolygon';
 }
 
-async function geometryForFeature(feature: GeoFeature): Promise<GeoJSON.Polygon | GeoJSON.MultiPolygon | GeoJSON.Point | null> {
+async function geometryForFeature(
+  feature: GeoFeature,
+  failedZones: Set<string>,
+): Promise<GeoJSON.Polygon | GeoJSON.MultiPolygon | GeoJSON.Point | null> {
   const geometry = feature.geometry ?? null;
   if (geometryIsDrawable(geometry)) return geometry;
   if (geometry?.type === 'Point') return geometry;
@@ -102,18 +105,22 @@ async function geometryForFeature(feature: GeoFeature): Promise<GeoJSON.Polygon 
 
   const zoneReads = await mapPool(zones, ZONE_GEOMETRY_POOL, (zoneId) => readNwsZoneGeometry(zoneId));
   const polygons: GeoJSON.Polygon[] = [];
-  for (const res of zoneReads) {
-    if (res.status === 'ok' && res.data) polygons.push(...polygonsFromGeometry(res.data));
-  }
+  zoneReads.forEach((res, index) => {
+    if (res.status === 'error') failedZones.add(zones[index]);
+    else if (res.data) polygons.push(...polygonsFromGeometry(res.data));
+  });
   if (polygons.length === 0) return null;
   if (polygons.length === 1) return polygons[0];
   return { type: 'MultiPolygon', coordinates: polygons.map((p) => p.coordinates) };
 }
 
-async function enrichFeatures(features: GeoFeature[]): Promise<GeoJSON.FeatureCollection> {
+async function enrichFeatures(
+  features: GeoFeature[],
+  failedZones = new Set<string>(),
+): Promise<GeoJSON.FeatureCollection> {
   const built = await mapPool(features, ENRICH_POOL, async (feature) => {
     const summary = summaryFromFeature(feature);
-    const geometry = await geometryForFeature(feature);
+    const geometry = await geometryForFeature(feature, failedZones);
     if (!geometry) return null;
     const row: GeoJSON.Feature = {
       type: 'Feature',
@@ -268,7 +275,20 @@ async function loadCachedAlertMapGeo(): Promise<SourceResult<CachedAlertMapGeo>>
   }
   const { alerts, raw } = activeMerged(mergedResult.data);
   const fingerprint = alertsFingerprint(alerts);
-  const mapGeoJson = await enrichFeatures(raw);
+  const failedZones = new Set<string>();
+  const mapGeoJson = await enrichFeatures(raw, failedZones);
+  if (failedZones.size > 0) {
+    // Never cache a map with a hole in it: resolveAlertMapGeo tries the failed zones again.
+    return {
+      status: 'error',
+      data: null,
+      issuedAt: mergedResult.issuedAt,
+      validFrom: null,
+      validTo: null,
+      sourceUrl: NWS_ALERTS_ACTIVE_NE_DEF.url,
+      error: `Zone outlines missing: ${[...failedZones].join(', ')}`,
+    };
+  }
   const activeFeatures = mapGeoJson.features.filter((feature) => {
     const props = feature.properties as NwsAlertSummary | null;
     return props ? isNwsAlertActive(props) : true;

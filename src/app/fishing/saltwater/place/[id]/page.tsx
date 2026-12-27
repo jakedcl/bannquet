@@ -6,6 +6,8 @@ import { loadSaltwaterPlaceById } from '@/lib/fishing/saltwater-places-load';
 import { shoreSpot, SHORE_SPOTS } from '@/lib/fishing/shore-spots';
 
 export const dynamic = 'force-dynamic';
+/** Sections stream in as sources answer; the project's 15 s default cut the page off mid-stream. */
+export const maxDuration = 60;
 
 export default async function FishingSpotRoute({
   params,

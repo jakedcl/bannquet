@@ -9,7 +9,6 @@ import {
   readGoes19NeGlm,
 } from '@/lib/mountain-weather/readers/goes-19-ne';
 import { readNohrscNortheastImages } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
-import { readNwsAlertsActiveNe } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { readSpcConvectiveOutlookImages } from '@/lib/mountain-weather/readers/spc-convective-outlook';
 import { readOfficialMaps } from '@/lib/mountain-weather/official-maps/read-official-maps';
 import { MAP_OUTLOOK_LINKS } from '@/lib/mountain-weather/read-place-maps';
@@ -24,7 +23,7 @@ function assetFromResult(result: Awaited<ReturnType<typeof readNwsRidgeNeMosaic>
 export async function readPointMaps(point: PlaceMapPoint): Promise<PlaceMapsData> {
   const office: MountainWfo | null = point.office ?? (await readNwsOfficeAt(point.lat, point.lng));
   const siteId = office ? radarSiteForOffice(office) : null;
-  const [mosaic, site, goes, glm, nohrscDepth, alerts, spc, officialMaps] = await Promise.all([
+  const [mosaic, site, goes, glm, nohrscDepth, spc, officialMaps] = await Promise.all([
     readNwsRidgeNeMosaic(),
     siteId ? readNwsRidgeSiteLoop(siteId) : Promise.resolve(null),
     readGoes19NeGeocolor(),
@@ -32,7 +31,6 @@ export async function readPointMaps(point: PlaceMapPoint): Promise<PlaceMapsData
     readNohrscNortheastImages().then((r) =>
       r.status === 'ok' && r.data ? (r.data.find((row) => row.id === 'nohrsc-depth') ?? null) : null,
     ),
-    readNwsAlertsActiveNe(),
     readSpcConvectiveOutlookImages(),
     readOfficialMaps({
       mapsHub: true,
@@ -63,7 +61,6 @@ export async function readPointMaps(point: PlaceMapPoint): Promise<PlaceMapsData
     },
     goesGlm: assetFromResult(glm),
     nohrscSnowDepth: nohrscDepth,
-    alerts,
     outlooks: MAP_OUTLOOK_LINKS.filter((link) => link.org === 'SPC'),
     spcImages: (spc.status === 'ok' && spc.data ? spc.data : []).filter((row) => row.id === 'spc-day1'),
     officialMaps,

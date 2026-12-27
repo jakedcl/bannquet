@@ -50,7 +50,7 @@ import { nwsPnsSourceDef } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import { iemLsrSnowSourceDef } from '@/lib/mountain-weather/readers/iem-lsr-snow';
 import { NWS_RIDGE_NE_MOSAIC_DEF } from '@/lib/mountain-weather/readers/nws-ridge-radar';
 import { GOES19_NE_GEOCOLOR_DEF } from '@/lib/mountain-weather/readers/goes-19-ne';
-import { NWS_ALERTS_ACTIVE_NE_DEF } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
+import { NWS_ALERTS_ACTIVE_NE_DEF, readNwsAlertsActiveNeSummaries } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { SPC_CONVECTIVE_OUTLOOK_DEF } from '@/lib/mountain-weather/readers/spc-convective-outlook';
 
 /*
@@ -152,7 +152,7 @@ export async function readPageSources(
   sectionId: string,
 ): Promise<PageSources> {
   const office = bulletinOfficeForPlace(place.id)?.office ?? null;
-  const [baseline, avalanche, sky, mtnPoint, rec, allLocations, balloon, bulletins, pack, live, ground, snow, maps] =
+  const [baseline, avalanche, sky, mtnPoint, rec, allLocations, balloon, bulletins, pack, live, ground, snow, maps, alerts] =
     await Promise.all([
       readNwsGridBaseline(place),
       readPlaceAvalanche(place.id),
@@ -167,6 +167,7 @@ export async function readPageSources(
       readPlaceGround(place, stateCode, sectionId),
       readPlaceSnow(place),
       readPlaceMaps(place, { state: stateCode, sectionId }),
+      readNwsAlertsActiveNeSummaries(),
     ]);
   const avg = avalanche?.avg ?? (await readAvgForPlace(place.id));
 
@@ -277,7 +278,7 @@ export async function readPageSources(
     fixed('radar', 'radar', 'Radar', 'NWS RIDGE loops', NWS_RIDGE_NE_MOSAIC_DEF.org, Boolean(maps.radarMosaic || maps.radarSite), NWS_RIDGE_NE_MOSAIC_DEF.url),
     fixed('radar', 'satellite', 'Satellite and lightning', 'GOES-19 GeoColor and GLM', GOES19_NE_GEOCOLOR_DEF.org, Boolean(maps.goesColor || maps.goesGlm), GOES19_NE_GEOCOLOR_DEF.url),
   );
-  rows.push(fromResult('radar', 'alerts', 'Weather alerts', 'Active alerts', NWS_ALERTS_ACTIVE_NE_DEF.org, maps.alerts, NWS_ALERTS_ACTIVE_NE_DEF.url));
+  rows.push(fromResult('radar', 'alerts', 'Weather alerts', 'Active alerts', NWS_ALERTS_ACTIVE_NE_DEF.org, alerts, NWS_ALERTS_ACTIVE_NE_DEF.url));
   rows.push(fixed('radar', 'spc', 'Thunderstorm outlooks', 'SPC convective outlooks', SPC_CONVECTIVE_OUTLOOK_DEF.org, maps.spcImages.length > 0, SPC_CONVECTIVE_OUTLOOK_DEF.url));
 
   // More tab
