@@ -55,15 +55,9 @@ export type PlaceMapsData = {
   goesGeocolorLoop: MapImageAsset | null;
   goesGlm: MapImageAsset | null;
   nohrscSnowDepth: MapImageAsset | null;
-  alerts: SourceResult<NwsAlertsBundle>;
   outlooks: OutlookLink[];
   spcImages: SpcOutlookImage[];
   officialMaps: OfficialMapsBundle;
-  pins?: PlaceMapPin[];
-};
-
-export type MapsHubData = PlaceMapsData & {
-  pins: PlaceMapPin[];
 };
 
 export type MapsSectionCenter = {

@@ -24,6 +24,8 @@ import { readPointWebcams } from '@/lib/place/read-point-webcams';
 import { PlaceWebcamsSection } from '@/components/mountain-weather/PlaceWebcamsSection';
 
 export const dynamic = 'force-dynamic';
+/** Sections stream in as sources answer; the project's 15 s default cut the page off mid-stream. */
+export const maxDuration = 60;
 
 const SITE = /^\d+$/;
 

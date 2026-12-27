@@ -3,8 +3,12 @@ import { parseRecBulletin } from '@/lib/mountain-weather/parse/rec';
 import type { RecBulletin, RecOffice } from '@/lib/mountain-weather/rec-types';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 import { nwsApiFetch } from '@/lib/nws-api-fetch';
+import { mapPool } from '@/lib/mountain-weather/load-pool';
 
 const USER_AGENT = 'Bannquet-Weather-App (admin@bannquet.com)';
+
+/** Bulletins fetched at once: one at a time took up to 19 s and held the whole place page. */
+const PRODUCT_POOL = 6;
 
 export type RecBulletinEntry = {
   bulletin: RecBulletin;
@@ -29,31 +33,31 @@ async function fetchRecProductList(office: RecOffice): Promise<{ id: string; iss
 
 async function fetchRecProducts(office: RecOffice, limit = 20): Promise<RecBulletinEntry[]> {
   const products = (await fetchRecProductList(office)).slice(0, limit);
-  const out: RecBulletinEntry[] = [];
-  for (const meta of products) {
+  const entries = await mapPool(products, PRODUCT_POOL, async (meta): Promise<RecBulletinEntry | null> => {
     const productUrl = `https://api.weather.gov/products/${meta.id}`;
     const productRes = await nwsApiFetch(productUrl, {
       headers: { 'User-Agent': USER_AGENT, Accept: 'application/ld+json' },
       next: { revalidate: 0 },
     });
-    if (!productRes.ok) continue;
+    if (!productRes.ok) return null;
     const product = (await productRes.json()) as ProductDoc;
     const text = product.productText ?? '';
-    if (!text.trim()) continue;
+    if (!text.trim()) return null;
     const issuanceTime = product.issuanceTime ?? meta.issuanceTime ?? null;
     const parsed = buildSourceResult({
       fetched: { ok: true, text, issuedAt: issuanceTime, sourceUrl: productUrl },
       parse: (body) => parseRecBulletin(body, issuanceTime, meta.id),
       issuedAt: issuanceTime,
     });
-    if (parsed.status === 'error' || !parsed.data) continue;
-    out.push({
+    if (parsed.status === 'error' || !parsed.data) return null;
+    return {
       bulletin: parsed.data,
       issuanceTime,
       productId: meta.id,
       sourceUrl: productUrl,
-    });
-  }
+    };
+  });
+  const out = entries.filter((entry): entry is RecBulletinEntry => entry !== null);
   if (out.length === 0) throw new Error(`No REC products with parseable text for ${office}`);
   return out;
 }

@@ -24,14 +24,6 @@ function emptyMaps(): PlaceMapsData {
     goesGeocolorLoop: null,
     goesGlm: null,
     nohrscSnowDepth: null,
-    alerts: {
-      status: 'ok',
-      data: { alerts: [], mapGeoJson: { type: 'FeatureCollection', features: [] }, legend: [] },
-      issuedAt: null,
-      validFrom: null,
-      validTo: null,
-      sourceUrl: 'https://example/alerts',
-    },
     outlooks: [],
     spcImages: [],
     officialMaps: {

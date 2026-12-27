@@ -20,15 +20,6 @@ function emptyPlaceMapsData(): PlaceMapsData {
     goesGeocolorLoop: null,
     goesGlm: null,
     nohrscSnowDepth: null,
-    alerts: {
-      status: 'error',
-      data: null,
-      issuedAt: null,
-      validFrom: null,
-      validTo: null,
-      sourceUrl: '',
-      error: 'unavailable',
-    },
     outlooks: [],
     spcImages: [],
     officialMaps: {

@@ -96,7 +96,7 @@ export function readCoopNetwork(network: string): Promise<SourceResult<CoopRepor
     read = cachedSourceRead({
       cacheKey: [def.id, 'currents-v1'],
       def,
-      read: async () => buildSourceResult({ fetched: await fetchSourceBody(def.url, 15_000, { accept: 'application/json' }), parse: parseCoopCurrents }),
+      read: async () => buildSourceResult({ fetched: await fetchSourceBody(def.url, 8_000, { accept: 'application/json' }), parse: parseCoopCurrents }),
     });
     readers.set(network, read);
   }

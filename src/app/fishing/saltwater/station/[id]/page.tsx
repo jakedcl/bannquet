@@ -6,6 +6,8 @@ import { stationQueryParam, titleCaseName } from '@/lib/fishing/saltwater-place'
 import { stationFromParamCatalog } from '@/lib/fishing/saltwater-place.server';
 
 export const dynamic = 'force-dynamic';
+/** Sections stream in as sources answer; the project's 15 s default cut the page off mid-stream. */
+export const maxDuration = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const station = await stationFromParamCatalog((await params).id);

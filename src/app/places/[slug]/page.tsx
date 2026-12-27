@@ -12,6 +12,8 @@ import {
 } from '@/lib/mountains/mountain-page-catalog';
 
 export const dynamic = 'force-dynamic';
+/** Sections stream in as sources answer; the project's 15 s default cut the page off mid-stream. */
+export const maxDuration = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const catalog = await resolveMountainPageCatalog((await params).slug);

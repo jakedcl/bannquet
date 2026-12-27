@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache';
 import { attachHonesty } from '@/lib/mountain-weather/official-maps/catalog-honesty';
 import { formatEt } from '@/lib/mountain-weather/format-display';
 import { fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
+import { mapPool } from '@/lib/mountain-weather/load-pool';
 import { headImageMeta, pickNewestImageUrl } from '@/lib/mountain-weather/official-maps/head-image';
 import { MAP_PRODUCTS, type MapProductDef, type QuestionSection } from '@/lib/mountain-weather/official-maps/product-defs';
 import type { OfficialMapCard, OfficialMapsBundle, ResolvedMapVariant } from '@/lib/mountain-weather/official-maps/types';
@@ -24,6 +25,9 @@ import {
 } from '@/lib/mountain-weather/official-maps/map-product-coverage';
 import type { ErhWfo } from '@/lib/mountain-weather/official-maps/wfo';
 import { isMountainWfo } from '@/lib/mountain-weather/nws-office';
+
+/** Map images checked at once; one at a time took up to 9 s. */
+const RESOLVE_POOL = 6;
 
 async function resolveSpec(
   product: MapProductDef,
@@ -167,16 +171,17 @@ async function loadOfficialMapsUncached(query: OfficialMapsQuery): Promise<Offic
 
   const products: MapProductDef[] = [...MAP_PRODUCTS, ...sfav2Products(sfav2Keys)];
 
-  for (const product of products) {
-    if (!matchesProduct(product, query)) continue;
-    if (query.place) {
-      if (!placeProductVisible(product, query.place)) continue;
-    } else if (product.scope === 'maine' && !query.showMaineRegional) {
-      continue;
-    }
-
+  const wanted = products.filter((product) => {
+    if (!matchesProduct(product, query)) return false;
+    if (query.place) return placeProductVisible(product, query.place);
+    return product.scope !== 'maine' || Boolean(query.showMaineRegional);
+  });
+  const checked = await mapPool(wanted, RESOLVE_POOL, async (product) => {
     const selected = defaultVariantKey(product, office);
-    const resolved = await resolveSpec(product, selected);
+    return { product, selected, resolved: await resolveSpec(product, selected) };
+  });
+
+  for (const { product, selected, resolved } of checked) {
     if (!resolved) {
       failedProductIds.push(product.id);
       continue;

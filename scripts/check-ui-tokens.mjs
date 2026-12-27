@@ -19,8 +19,6 @@ const list = process.argv.includes('--list') || strict;
 
 /** Files allowed to use literal colors (canvas drawing, map styles). */
 const ALLOW = [
-  // MapLibre paint properties need literal colors.
-  'src/components/mountain-weather/MountainWeatherPlacesMap.tsx',
   // The theme-color meta tag needs a literal color.
   'src/app/layout.tsx',
   // Canvas drawing and map marker colors.
