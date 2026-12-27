@@ -75,19 +75,33 @@
   --color-avy-5: #231f20;
   --color-stale: #999999;
 
-  /* Forecast matrix bands (wind / temp / chill cells) */
-  --color-fx-wind-calm: #e8ecd8;
-  --color-fx-wind-moderate: #fff0d6;
-  --color-fx-wind-strong: #ffe0b8;
-  --color-fx-wind-severe: #f8d0d0;
-  --color-fx-temp-polar: #d8cfe8;
-  --color-fx-temp-freeze: #c8daf0;
-  --color-fx-temp-cool: #d0e8e4;
-  --color-fx-temp-mild: #fff0d6;
-  --color-fx-chill-extreme: #e8c8e0;
-  --color-fx-chill-cold: #c8daf0;
-  --color-fx-chill-cool: #d0e8e4;
-  --color-fx-chill-mild: #faf6ee;
+  /* Place forecast chart: full-cell temperature scale, warm to very cold */
+  --color-heat-hot: #f26b3a;
+  --color-heat-warm: #f9a13c;
+  --color-heat-mild: #fbd24e;
+  --color-heat-cool: #c3e06a;
+  --color-heat-chilly: #7fd6a0;
+  --color-heat-freeze: #6cc5f0;
+  --color-heat-cold: #5a9fe8;
+  --color-heat-frigid: #2f5fc4;
+  --color-heat-bitter: #5b3bb0;
+  --color-heat-extreme: #a02a9c;
+  /* Place forecast chart: weather pictures, wind badges, snow and water bars */
+  --color-sky-day: #5fb0e6;
+  --color-sky-day-deep: #2f7fc0;
+  --color-sky-night: #33456e;
+  --color-sky-night-deep: #18223f;
+  --color-sky-sun: #ffd23f;
+  --color-sky-moon: #f4ecc8;
+  --color-sky-cloud: #ffffff;
+  --color-sky-cloud-dark: #c3ccd6;
+  --color-sky-rain: #bfe4ff;
+  --color-gust-calm: #b8e08a;
+  --color-gust-moderate: #ffe066;
+  --color-gust-strong: #ffae42;
+  --color-gust-severe: #ff8f8f;
+  --color-snow-bar: #c4dcf8;
+  --color-water-bar: #bde5df;
   /* Forecast matrix zebra (warm neutral, barely there) */
   --color-fx-matrix-stripe: #f6f3ec;
 

@@ -1,4 +1,4 @@
-import type { ForecastMatrixColumn } from '@/lib/mountain-weather/forecast-matrix';
+import { dayPartEt, forecastDayKey, type ForecastMatrixColumn } from '@/lib/mountain-weather/forecast-matrix';
 import { buildMtnDisplay, fmtMtnAmount } from '@/lib/mountain-weather/mtn-display';
 import type { MtnAmount, MtnPointBundle } from '@/lib/mountain-weather/mtn-point-types';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
@@ -23,8 +23,6 @@ export type MtnMatrixOverlay = {
   rows: MtnMatrixRowInput[];
   iceBlocks: MtnMatrixIceBlock[];
 };
-
-const ET = 'America/New_York';
 
 function isPositiveAmount(amount: MtnAmount): boolean {
   if (amount == null) return false;
@@ -68,43 +66,6 @@ export function extractMtnMatrixOverlay(
   return { rows, iceBlocks };
 }
 
-function etDayKey(iso: string): string {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: ET,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date(iso));
-  const y = parts.find((p) => p.type === 'year')?.value ?? '';
-  const m = parts.find((p) => p.type === 'month')?.value ?? '';
-  const d = parts.find((p) => p.type === 'day')?.value ?? '';
-  return `${y}-${m}-${d}`;
-}
-
-function etHour(iso: string): number {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: ET,
-    hour: 'numeric',
-    hour12: false,
-  }).formatToParts(new Date(iso));
-  return Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 24;
-}
-
-function dayPartOfHour(hour: number): 'am' | 'pm' | 'night' {
-  if (hour >= 6 && hour < 12) return 'am';
-  if (hour >= 12 && hour < 18) return 'pm';
-  return 'night';
-}
-
-function parseSlotStartHour(timeLabel?: string): number | null {
-  if (!timeLabel) return null;
-  const m = timeLabel.trim().match(/^(\d{1,2})\s*([AP])$/i);
-  if (!m) return null;
-  let h = Number(m[1]) % 12;
-  if (m[2].toUpperCase() === 'P') h += 12;
-  return h;
-}
-
 export type MtnMatrixColumnDetail = {
   windDirDeg: number | null;
   sky: string | null;
@@ -120,21 +81,12 @@ export function alignMtnOverlayToColumns(
     return columns.map(() => ({ windDirDeg: null, sky: null, lightning: null }));
   }
 
-  const parsed = overlay.rows
-    .filter((r): r is MtnMatrixRowInput & { timeIso: string } => Boolean(r.timeIso))
-    .map((r) => ({ ...r, dayKey: etDayKey(r.timeIso), hour: etHour(r.timeIso) }));
+  const timed = overlay.rows.filter((r): r is MtnMatrixRowInput & { timeIso: string } => Boolean(r.timeIso));
 
   return columns.map((col) => {
-    const matches = parsed.filter((r) => {
-      if (r.dayKey !== col.dayKey) return false;
-      if (col.granularity === 'daypart' && col.part) {
-        return dayPartOfHour(r.hour) === col.part;
-      }
-      const start = parseSlotStartHour(col.timeLabel);
-      if (start === null) return false;
-      const diff = (r.hour - start + 24) % 24;
-      return diff >= 0 && diff < 3;
-    });
+    const matches = timed.filter(
+      (r) => forecastDayKey(r.timeIso) === col.dayKey && dayPartEt(r.timeIso) === col.part,
+    );
 
     if (matches.length === 0) {
       return { windDirDeg: null, sky: null, lightning: null };

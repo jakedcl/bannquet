@@ -5,7 +5,7 @@
  */
 type GridEntry = { validTime?: string; value?: number | null };
 
-function hoursIn(duration: string): number {
+export function hoursIn(duration: string): number {
   const match = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/.exec(duration);
   if (!match) return 0;
   return Number(match[1] ?? 0) * 24 + Number(match[2] ?? 0) + Number(match[3] ?? 0) / 60;

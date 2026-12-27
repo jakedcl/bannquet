@@ -892,18 +892,6 @@
     border-left: 2px solid color-mix(in srgb, var(--color-brown-light) 55%, var(--color-hairline));
   }
 
-  .fx-matrix-granularity-cue {
-    display: block;
-    font-size: 0.55rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-ink-3);
-    opacity: 0.85;
-    line-height: 1;
-    margin-bottom: 0.1rem;
-  }
-
   .fx-matrix-cell {
     text-align: center;
     vertical-align: middle;
@@ -911,45 +899,6 @@
     padding: 0.2rem 0.15rem;
     min-width: 2.85rem;
     line-height: 1.2;
-  }
-
-  .fx-matrix-toggle-cell {
-    padding: 0;
-    vertical-align: middle;
-    border-bottom: 1px solid var(--color-hairline);
-    background-color: var(--color-surface);
-    line-height: 1.2;
-  }
-
-  .fx-matrix-table tbody tr.fx-matrix-row-stripe .fx-matrix-toggle-cell {
-    background-color: var(--color-fx-matrix-stripe);
-  }
-
-  .fx-matrix-toggle-inner {
-    display: flex;
-    justify-content: center;
-    padding: 0.12rem 0.35rem;
-  }
-
-  .fx-matrix-table tbody tr.fx-matrix-row-stripe .fx-matrix-toggle-inner {
-    background-color: var(--color-fx-matrix-stripe);
-  }
-
-  /* Keep More/Less centered in the visible chart on phones (table is wider than the viewport). */
-  @media (width < 40rem) {
-    .fx-matrix-toggle-inner {
-      position: sticky;
-      left: 0;
-      z-index: 9;
-      width: 100cqw;
-      max-width: 100cqw;
-      box-sizing: border-box;
-      background-color: var(--color-surface);
-    }
-
-    .fx-matrix-table tbody tr.fx-matrix-row-stripe .fx-matrix-toggle-inner {
-      background-color: var(--color-fx-matrix-stripe);
-    }
   }
 
   .fx-matrix-toggle-btn {
@@ -961,41 +910,134 @@
     line-height: 1.2;
   }
 
-  .fx-wind-calm { background-color: var(--color-fx-wind-calm); color: var(--color-brand); }
-  .fx-wind-moderate { background-color: var(--color-fx-wind-moderate); color: var(--color-brown); }
-  .fx-wind-strong { background-color: var(--color-fx-wind-strong); color: var(--color-warn); }
-  .fx-wind-severe { background-color: var(--color-fx-wind-severe); color: var(--color-danger); }
+  /* Place forecast chart: AM / PM / Night columns with full-cell colors. */
+  .fc-table {
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+  }
 
-  .fx-temp-polar { background-color: var(--color-fx-temp-polar); }
-  .fx-temp-freeze { background-color: var(--color-fx-temp-freeze); }
-  .fx-temp-cool { background-color: var(--color-fx-temp-cool); }
-  .fx-temp-mild { background-color: var(--color-fx-temp-mild); }
+  .fc-table th,
+  .fc-table td {
+    text-align: center;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-surface);
+    line-height: 1.15;
+  }
 
-  .fx-chill-extreme { background-color: var(--color-fx-chill-extreme); }
-  .fx-chill-cold { background-color: var(--color-fx-chill-cold); }
-  .fx-chill-cool { background-color: var(--color-fx-chill-cool); }
-  .fx-chill-mild { background-color: var(--color-fx-chill-mild); }
+  .fc-table td {
+    height: 1.75rem;
+    min-width: 3.25rem;
+    padding: 0.1rem;
+    background-color: var(--color-surface-cream);
+    border-left: 1px solid var(--color-surface);
+  }
 
-  .fx-matrix-wind-badge {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 2.15rem;
-    min-height: 2.15rem;
-    padding-block: 0.12rem;
-    border-radius: 999px;
-    font-weight: 700;
+  .fc-table .fc-day-start {
+    border-left: 2px solid var(--color-ink-3);
+  }
+
+  .fc-table .fc-label {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    min-width: 4.4rem;
+    max-width: 4.4rem;
+    padding: 0.2rem 0.35rem;
+    background-color: var(--color-surface);
+    border-bottom-color: var(--color-hairline);
+    text-align: left;
     font-size: var(--text-tag);
-    line-height: 1.05;
+    font-weight: 700;
   }
 
-  .fx-matrix-precip-hit {
+  .fc-table .fc-day {
+    padding: 0.2rem;
+    font-size: var(--text-caption);
     font-weight: 700;
-    color: var(--color-brand-light);
   }
 
-  .fx-matrix-snow-hit {
+  .fc-table .fc-part {
+    padding: 0.1rem;
+    font-size: var(--text-tag);
     font-weight: 700;
+    color: var(--color-ink-2);
+  }
+
+  .fc-table td.fc-weather {
+    height: auto;
+    padding: 0;
+    vertical-align: top;
+  }
+
+  .fc-sky {
+    display: flex;
+    justify-content: center;
+    padding: 0.2rem 0;
+    background-image: linear-gradient(to bottom, var(--color-sky-day-deep), var(--color-sky-day));
+  }
+
+  .fc-sky-night {
+    background-image: linear-gradient(to bottom, var(--color-sky-night-deep), var(--color-sky-night));
+  }
+
+  .fc-heat-hot { --fc-heat: var(--color-heat-hot); }
+  .fc-heat-warm { --fc-heat: var(--color-heat-warm); }
+  .fc-heat-mild { --fc-heat: var(--color-heat-mild); }
+  .fc-heat-cool { --fc-heat: var(--color-heat-cool); }
+  .fc-heat-chilly { --fc-heat: var(--color-heat-chilly); }
+  .fc-heat-freeze { --fc-heat: var(--color-heat-freeze); }
+  .fc-heat-cold { --fc-heat: var(--color-heat-cold); }
+  .fc-heat-frigid { --fc-heat: var(--color-heat-frigid); }
+  .fc-heat-bitter { --fc-heat: var(--color-heat-bitter); }
+  .fc-heat-extreme { --fc-heat: var(--color-heat-extreme); }
+
+  .fc-table td.fc-heat {
+    background-color: var(--fc-heat);
+    border-left-color: var(--fc-heat);
+    border-bottom-color: var(--fc-heat);
+    font-size: var(--text-meta);
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
+  .fc-table td.fc-heat.fc-day-start {
+    border-left-color: var(--color-ink-3);
+  }
+
+  .fc-table td.fc-heat-frigid,
+  .fc-table td.fc-heat-bitter,
+  .fc-table td.fc-heat-extreme {
+    color: var(--color-surface);
+  }
+
+  .fc-table td.fc-bar {
+    font-weight: 700;
+    background-image: linear-gradient(to top, var(--fc-bar) var(--fc-fill), transparent var(--fc-fill));
+  }
+
+  .fc-bar-snow { --fc-bar: var(--color-snow-bar); }
+  .fc-bar-water { --fc-bar: var(--color-water-bar); }
+
+  .fc-wind { display: block; margin-inline: auto; width: 2.5rem; height: 2.5rem; }
+  .fc-wind-calm { fill: var(--color-gust-calm); }
+  .fc-wind-moderate { fill: var(--color-gust-moderate); }
+  .fc-wind-strong { fill: var(--color-gust-strong); }
+  .fc-wind-severe { fill: var(--color-gust-severe); }
+
+  .fc-next {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 11;
+    width: 2.25rem;
+    height: 2.75rem;
+    background-image: linear-gradient(to right, transparent, var(--color-surface) 45%);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-ink);
   }
 }

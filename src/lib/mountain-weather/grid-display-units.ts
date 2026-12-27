@@ -1,5 +1,6 @@
-import { gridValueAt } from '@/lib/feels-like';
+import { gridValueAt, hoursIn } from '@/lib/feels-like';
 import type { GridSeries } from '@/lib/grid-series';
+import type { GridSpan } from '@/types/weather';
 
 export type GridScalarKind =
   | 'temperature'
@@ -82,6 +83,20 @@ export function gridSeriesSamplesForKind(
       label,
     });
     if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** Every numbered interval of a grid series with its length, so a 6-hour total is counted once. */
+export function gridSeriesSpans(series: GridSeries | undefined, kind: GridScalarKind): GridSpan[] {
+  const out: GridSpan[] = [];
+  for (const entry of series?.values ?? []) {
+    if (typeof entry.value !== 'number' || !Number.isFinite(entry.value)) continue;
+    const [start, duration] = entry.validTime.split('/');
+    const startMs = Date.parse(start ?? '');
+    const hours = hoursIn(duration ?? '');
+    if (!Number.isFinite(startMs) || hours <= 0) continue;
+    out.push([startMs, hours, Math.round(convertScalar(entry.value, series?.uom, kind) * 100) / 100]);
   }
   return out;
 }

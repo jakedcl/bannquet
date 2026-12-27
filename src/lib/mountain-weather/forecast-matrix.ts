@@ -1,42 +1,38 @@
-import type { ForecastSnippet, GridExtras, GridValueSample } from '@/types/weather';
+import type { ForecastSnippet, ForecastSpans, GridSpan } from '@/types/weather';
 import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
 import { nwsApparentTemperatureF } from '@/lib/nws-apparent-temperature';
 
 export type DayPart = 'am' | 'pm' | 'night';
 
-export type ColumnGranularity = '3hr' | 'daypart';
-
+/** One AM, PM or Night column. A night belongs to the day it starts on (6 PM to 6 AM). */
 export type ForecastMatrixColumn = {
   key: string;
   dayKey: string;
-  dayLabel: string;
-  granularity: ColumnGranularity;
-  part?: DayPart;
-  timeLabel?: string;
-  headerGroupKey: string;
-  /** First day-part column after the 3-hour region (visual granularity cue). */
-  granularityBoundary?: boolean;
+  weekday: string;
+  dayOfMonth: string;
+  part: DayPart;
 };
 
 export type ForecastMatrixCell = {
   shortForecast: string | null;
   conditionLabel: string;
-  isDaytime: boolean | null;
   skyCover: number | null;
   ceilingFt: number | null;
   windMph: number | null;
   windDir: string | null;
   gustMph: number | null;
   snowIn: number | null;
-  rainIn: number | null;
+  /** Rain plus melted snow. */
+  waterIn: number | null;
   precipPct: number | null;
-  tempF: number | null;
+  maxF: number | null;
+  minF: number | null;
   feelsF: number | null;
-  sunrise: string | null;
-  sunset: string | null;
 };
 
 const ET = 'America/New_York';
+const HOUR_MS = 3_600_000;
+const PART_HOURS: Record<DayPart, number> = { am: 6, pm: 6, night: 12 };
 
 function mphOf(text: string | null | undefined): number | null {
   if (!text) return null;
@@ -45,45 +41,27 @@ function mphOf(text: string | null | undefined): number | null {
   return Math.max(...numbers.map(Number));
 }
 
-export function hourEt(iso: string): number {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: ET, hour: 'numeric', hour12: false }).formatToParts(
-    new Date(iso),
-  );
-  return Number(parts.find((p) => p.type === 'hour')?.value ?? 0);
+function hourEt(ms: number): number {
+  const text = new Intl.DateTimeFormat('en-US', { timeZone: ET, hour: 'numeric', hourCycle: 'h23' }).format(ms);
+  return Number(text) % 24;
 }
 
-export function etDateKey(iso: string): string {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: ET,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date(iso));
-  const y = parts.find((p) => p.type === 'year')?.value ?? '';
-  const m = parts.find((p) => p.type === 'month')?.value ?? '';
-  const day = parts.find((p) => p.type === 'day')?.value ?? '';
-  return `${y}-${m}-${day}`;
-}
-
-export function dayPartEt(iso: string): DayPart {
-  const h = hourEt(iso);
+export function dayPartEt(iso: string | number): DayPart {
+  const h = hourEt(new Date(iso).getTime());
   if (h >= 6 && h < 12) return 'am';
   if (h >= 12 && h < 18) return 'pm';
   return 'night';
 }
 
-export function dayHeaderLabel(iso: string): string {
-  const d = new Date(iso);
-  const wd = d.toLocaleDateString('en-US', { timeZone: ET, weekday: 'short' });
-  const day = d.toLocaleDateString('en-US', { timeZone: ET, day: 'numeric' });
-  return `${wd} ${day}`;
+/** The forecast day an hour belongs to: the small hours count with the evening before. */
+export function forecastDayKey(iso: string | number): string {
+  const ms = new Date(iso).getTime();
+  const shifted = hourEt(ms) < 6 ? ms - 6 * HOUR_MS : ms;
+  return new Intl.DateTimeFormat('en-CA', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' }).format(shifted);
 }
 
-export function threeHourTimeLabel(iso: string): string {
-  return new Date(iso)
-    .toLocaleString('en-US', { timeZone: ET, hour: 'numeric' })
-    .replace(' AM', 'A')
-    .replace(' PM', 'P');
+function bucketKey(iso: string | number): string {
+  return `${forecastDayKey(iso)}-${dayPartEt(iso)}`;
 }
 
 export function windSpeedTier(mph: number | null): 'calm' | 'moderate' | 'strong' | 'severe' | null {
@@ -94,20 +72,25 @@ export function windSpeedTier(mph: number | null): 'calm' | 'moderate' | 'strong
   return 'severe';
 }
 
-export function tempTier(f: number | null): 'polar' | 'freeze' | 'cool' | 'mild' | null {
-  if (f == null || !Number.isFinite(f)) return null;
-  if (f < 10) return 'polar';
-  if (f < 33) return 'freeze';
-  if (f < 56) return 'cool';
-  return 'mild';
-}
+const HEAT_BANDS = [
+  [80, 'hot'],
+  [65, 'warm'],
+  [50, 'mild'],
+  [40, 'cool'],
+  [33, 'chilly'],
+  [20, 'freeze'],
+  [10, 'cold'],
+  [0, 'frigid'],
+  [-15, 'bitter'],
+] as const;
 
-export function chillTier(f: number | null): 'extreme' | 'cold' | 'cool' | 'mild' | null {
+export type HeatBand = (typeof HEAT_BANDS)[number][1] | 'extreme';
+
+/** Color band for a temperature; the freeze band starts at 32. */
+export function heatBand(f: number | null): HeatBand | null {
   if (f == null || !Number.isFinite(f)) return null;
-  if (f < -15) return 'extreme';
-  if (f < 10) return 'cold';
-  if (f < 33) return 'cool';
-  return 'mild';
+  const rounded = Math.round(f);
+  return HEAT_BANDS.find(([floor]) => rounded >= floor)?.[1] ?? 'extreme';
 }
 
 export function shortConditionLabel(text: string | null | undefined): string {
@@ -121,300 +104,108 @@ export function shortConditionLabel(text: string | null | undefined): string {
   return s;
 }
 
-function valueAtSamples(samples: GridValueSample[] | undefined, iso: string): number | null {
-  if (!samples?.length) return null;
-  const t = Date.parse(iso);
-  if (Number.isNaN(t)) return null;
-  let best: GridValueSample | null = null;
-  let bestDiff = Infinity;
-  for (const s of samples) {
-    const st = Date.parse(s.validTime);
-    if (Number.isNaN(st)) continue;
-    const diff = Math.abs(st - t);
-    if (diff < bestDiff && diff <= 90 * 60 * 1000) {
-      bestDiff = diff;
-      best = s;
-    }
-  }
-  return best?.value ?? null;
+function overlappingValues(spans: GridSpan[] | undefined, starts: number[]): number[] {
+  if (!spans?.length) return [];
+  return spans
+    .filter(([start, hours]) => starts.some((t) => t >= start && t < start + hours * HOUR_MS))
+    .map(([, , value]) => value);
 }
 
-function sumSamplesInRange(samples: GridValueSample[] | undefined, starts: string[]): number | null {
-  if (!starts.length) return null;
-  let sum = 0;
-  let any = false;
-  for (const iso of starts) {
-    const v = valueAtSamples(samples, iso);
-    if (v != null && v > 0) {
-      sum += v;
-      any = true;
-    }
-  }
-  return any ? sum : null;
+/**
+ * Total of the NWS amounts for one column. NWS gives one amount per block of up to 6 hours; each
+ * block is counted once, in the column that holds its middle. Null when NWS gives no amount.
+ */
+function totalForColumn(spans: GridSpan[] | undefined, columnKey: string): number | null {
+  const mine = (spans ?? []).filter(([start, hours]) => bucketKey(start + (hours / 2) * HOUR_MS) === columnKey);
+  return mine.length ? mine.reduce((sum, [, , value]) => sum + value, 0) : null;
 }
 
-function avgSamples(samples: GridValueSample[] | undefined, starts: string[]): number | null {
-  const vals: number[] = [];
-  for (const iso of starts) {
-    const v = valueAtSamples(samples, iso);
-    if (v != null) vals.push(v);
-  }
-  if (vals.length === 0) return null;
-  return vals.reduce((a, b) => a + b, 0) / vals.length;
-}
+const maxOf = (values: number[]) => (values.length ? Math.max(...values) : null);
+const minOf = (values: number[]) => (values.length ? Math.min(...values) : null);
 
-function minSample(samples: GridValueSample[] | undefined, starts: string[]): number | null {
-  const vals: number[] = [];
-  for (const iso of starts) {
-    const v = valueAtSamples(samples, iso);
-    if (v != null && v > 0) vals.push(v);
-  }
-  if (vals.length === 0) return null;
-  return Math.min(...vals);
+function spanValueAt(spans: GridSpan[] | undefined, t: number): number | null {
+  return spans?.find(([start, hours]) => t >= start && t < start + hours * HOUR_MS)?.[2] ?? null;
 }
 
 /**
  * NWS grid wind chill, heat index, or apparent temperature when present; otherwise
  * official NWS wind-chill / heat-index formulas (see `nws-apparent-temperature.ts`).
  */
-function feelsAt(
-  extras: GridExtras | null | undefined,
-  period: ForecastSnippet,
-): number | null {
-  const iso = period.startTime;
-  const chill = valueAtSamples(extras?.windChill, iso);
-  if (chill != null) return Math.round(chill);
-  const hi = valueAtSamples(extras?.heatIndex, iso);
-  if (hi != null) return Math.round(hi);
-  const apparent = valueAtSamples(extras?.apparentTemperature, iso);
-  if (apparent != null) return Math.round(apparent);
-  const rh = valueAtSamples(extras?.relativeHumidity, iso);
-  return nwsApparentTemperatureF(period.temperature, mphOf(period.windSpeed), rh);
+function feelsAt(spans: ForecastSpans | null | undefined, period: ForecastSnippet): number | null {
+  const t = Date.parse(period.startTime);
+  const given =
+    spanValueAt(spans?.windChillF, t) ?? spanValueAt(spans?.heatIndexF, t) ?? spanValueAt(spans?.apparentF, t);
+  if (given != null) return Math.round(given);
+  return nwsApparentTemperatureF(period.temperature, mphOf(period.windSpeed), spanValueAt(spans?.humidityPct, t));
 }
 
-function aggregateBucket(
-  periods: ForecastSnippet[],
-  part: DayPart | null,
-  extras: GridExtras | null | undefined,
-): ForecastMatrixCell {
-  if (periods.length === 0) {
-    return emptyCell();
-  }
-  const starts = periods.map((p) => p.startTime);
-  const precipLeader = periods.reduce(
-    (best, p) => ((p.precipChance ?? 0) > (best.precipChance ?? 0) ? p : best),
-    periods[0],
-  );
-  const winds = periods.map((p) => ({ p, mph: mphOf(p.windSpeed) }));
-  const windLeader = winds.reduce(
-    (best, cur) => ((cur.mph ?? 0) > (best.mph ?? 0) ? cur : best),
-    winds[0],
-  );
-  const temps = periods.map((p) => p.temperature);
-  const tempF =
-    part === 'night' ? Math.min(...temps) : Math.max(...temps);
-  const feelsVals = periods.map((p) => feelsAt(extras, p)).filter((v): v is number => v != null);
-  const feelsF = feelsVals.length ? Math.min(...feelsVals) : null;
-  const snow = sumSamplesInRange(extras?.snowfallAmount, starts);
-  const rain = sumSamplesInRange(extras?.quantitativePrecipitation, starts);
-  const precipPct = Math.max(...periods.map((p) => p.precipChance ?? 0).filter((n) => n != null));
-  const sky = avgSamples(extras?.skyCover, starts);
-  const ceiling = minSample(extras?.ceilingHeight, starts);
-  const gusts = periods.map((p) => mphOf(p.windGust)).filter((v): v is number => v != null);
-
-  return {
-    shortForecast: precipLeader.shortForecast ?? null,
-    conditionLabel: shortConditionLabel(precipLeader.shortForecast),
-    isDaytime: precipLeader.isDaytime ?? null,
-    skyCover: sky,
-    ceilingFt: ceiling,
-    windMph: windLeader.mph,
-    windDir: windLeader.p.windDirection ?? null,
-    gustMph: gusts.length ? Math.max(...gusts) : null,
-    snowIn: snow,
-    rainIn: rain,
-    precipPct: precipPct > 0 ? precipPct : periods.some((p) => p.precipChance != null) ? precipPct : null,
-    tempF,
-    feelsF,
-    sunrise: null,
-    sunset: null,
-  };
-}
-
-function emptyCell(): ForecastMatrixCell {
-  return {
-    shortForecast: null,
-    conditionLabel: '—',
-    isDaytime: null,
-    skyCover: null,
-    ceilingFt: null,
-    windMph: null,
-    windDir: null,
-    gustMph: null,
-    snowIn: null,
-    rainIn: null,
-    precipPct: null,
-    tempF: null,
-    feelsF: null,
-    sunrise: null,
-    sunset: null,
-  };
-}
-
-function collectDayKeys(periods: ForecastSnippet[], nowMs: number, dayCount: number): string[] {
-  const dayKeys: string[] = [];
-  const seen = new Set<string>();
+/** AM / PM / Night for every day the hourly forecast covers, starting with the part of day it is now. */
+export function buildForecastColumns(periods: ForecastSnippet[], nowMs = Date.now(), dayCount = 7): ForecastMatrixColumn[] {
+  const counts = new Map<string, { startMs: number; count: number }>();
   for (const p of periods) {
-    if (Date.parse(p.startTime) < nowMs - 3600_000) continue;
-    const dk = etDateKey(p.startTime);
-    if (!seen.has(dk)) {
-      seen.add(dk);
-      dayKeys.push(dk);
-      if (dayKeys.length >= dayCount) break;
-    }
+    const startMs = Date.parse(p.startTime);
+    if (Number.isNaN(startMs) || startMs + HOUR_MS <= nowMs) continue;
+    const key = bucketKey(startMs);
+    const seen = counts.get(key);
+    if (seen) seen.count += 1;
+    else counts.set(key, { startMs, count: 1 });
   }
-  return dayKeys;
-}
-
-function threeHourColumnsForDay(
-  periods: ForecastSnippet[],
-  dayKey: string,
-  dayLabel: string,
-  nowMs: number,
-  skipPast: boolean,
-): ForecastMatrixColumn[] {
-  const cols: ForecastMatrixColumn[] = [];
-  let lastPick = -Infinity;
-  for (const p of periods) {
-    if (etDateKey(p.startTime) !== dayKey) continue;
-    const t = Date.parse(p.startTime);
-    if (Number.isNaN(t)) continue;
-    if (skipPast && t < nowMs) continue;
-    if (cols.length === 0 || t - lastPick >= 3 * 3600 * 1000 - 60_000) {
-      cols.push({
-        key: p.startTime,
-        dayKey,
-        dayLabel,
-        timeLabel: threeHourTimeLabel(p.startTime),
-        headerGroupKey: dayKey,
-        granularity: '3hr',
-      });
-      lastPick = t;
-    }
-  }
-  return cols;
-}
-
-/** @deprecated Use `buildUnifiedTimelineColumns`; kept for tests. */
-export function build48hrColumns(periods: ForecastSnippet[], nowMs = Date.now()): ForecastMatrixColumn[] {
-  const cols: ForecastMatrixColumn[] = [];
-  let lastPick = -Infinity;
-  for (const p of periods) {
-    const t = Date.parse(p.startTime);
-    if (Number.isNaN(t) || t < nowMs) continue;
-    if (cols.length === 0 || t - lastPick >= 3 * 3600 * 1000 - 60_000) {
-      const dayKey = etDateKey(p.startTime);
-      cols.push({
-        key: p.startTime,
-        dayKey,
-        dayLabel: dayHeaderLabel(p.startTime),
-        timeLabel: threeHourTimeLabel(p.startTime),
-        headerGroupKey: dayKey,
-        granularity: '3hr',
-      });
-      lastPick = t;
-      if (cols.length >= 16) break;
-    }
-  }
-  return cols;
-}
-
-/** @deprecated Use `buildUnifiedTimelineColumns`; kept for tests. */
-export function build6DayColumns(periods: ForecastSnippet[], nowMs = Date.now(), dayCount = 6): ForecastMatrixColumn[] {
-  const dayKeys = collectDayKeys(periods, nowMs, dayCount);
-  const cols: ForecastMatrixColumn[] = [];
-  for (const dk of dayKeys) {
-    const sample = periods.find((p) => etDateKey(p.startTime) === dk);
-    const dayLabel = sample ? dayHeaderLabel(sample.startTime) : dk;
-    for (const part of ['am', 'pm', 'night'] as DayPart[]) {
-      cols.push({
-        key: `${dk}-${part}`,
-        dayKey: dk,
-        dayLabel,
-        part,
-        headerGroupKey: dk,
-        granularity: 'daypart',
-      });
-    }
-  }
-  return cols;
-}
-
-/**
- * Six-day timeline: today and tomorrow as 3-hour columns, then days 3–6 as AM / PM / Night.
- */
-export function buildUnifiedTimelineColumns(
-  periods: ForecastSnippet[],
-  nowMs = Date.now(),
-  dayCount = 6,
-): ForecastMatrixColumn[] {
-  const dayKeys = collectDayKeys(periods, nowMs, dayCount);
-  const cols: ForecastMatrixColumn[] = [];
-  let markedBoundary = false;
-
-  for (let i = 0; i < dayKeys.length; i++) {
-    const dk = dayKeys[i];
-    const sample = periods.find((p) => etDateKey(p.startTime) === dk);
-    const dayLabel = sample ? dayHeaderLabel(sample.startTime) : dk;
-
-    if (i < 2) {
-      cols.push(...threeHourColumnsForDay(periods, dk, dayLabel, nowMs, i === 0));
-    } else {
-      for (const part of ['am', 'pm', 'night'] as DayPart[]) {
-        const boundary = !markedBoundary && part === 'am';
-        if (boundary) markedBoundary = true;
-        cols.push({
-          key: `${dk}-${part}`,
-          dayKey: dk,
-          dayLabel,
-          part,
-          headerGroupKey: dk,
-          granularity: 'daypart',
-          granularityBoundary: boundary,
-        });
-      }
-    }
-  }
-  return cols;
-}
-
-function periodsFor6DayBucket(periods: ForecastSnippet[], dayKey: string, part: DayPart): ForecastSnippet[] {
-  return periods.filter((p) => etDateKey(p.startTime) === dayKey && dayPartEt(p.startTime) === part);
-}
-
-function periodsFor3hrColumn(periods: ForecastSnippet[], colStart: string, nextStart: string | null): ForecastSnippet[] {
-  const start = Date.parse(colStart);
-  const end = nextStart ? Date.parse(nextStart) : start + 3 * 3600_000;
-  return periods.filter((p) => {
-    const t = Date.parse(p.startTime);
-    return t >= start && t < end;
+  const columns: ForecastMatrixColumn[] = [];
+  const entries = [...counts];
+  entries.forEach(([key, { startMs, count }], index) => {
+    const part = dayPartEt(startMs);
+    // The hourly forecast stops mid-column; a cut-short last column would show a wrong high or low.
+    if (index > 0 && index === entries.length - 1 && count < PART_HOURS[part] - 1) return;
+    const dayKey = forecastDayKey(startMs);
+    const noon = new Date(`${dayKey}T12:00:00Z`);
+    columns.push({
+      key,
+      dayKey,
+      part,
+      weekday: noon.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long' }),
+      dayOfMonth: String(noon.getUTCDate()),
+    });
   });
+  const days = [...new Set(columns.map((c) => c.dayKey))].slice(0, dayCount);
+  return columns.filter((c) => days.includes(c.dayKey));
 }
 
 export function buildMatrixCells(
   columns: ForecastMatrixColumn[],
   periods: ForecastSnippet[],
-  extras: GridExtras | null | undefined,
+  spans: ForecastSpans | null | undefined,
+  nowMs = 0,
 ): ForecastMatrixCell[] {
-  return columns.map((col, index) => {
-    if (col.granularity === 'daypart' && col.part) {
-      return aggregateBucket(periodsFor6DayBucket(periods, col.dayKey, col.part), col.part, extras);
-    }
-    let nextStart: string | null = null;
-    const nextCol = columns[index + 1];
-    if (nextCol?.granularity === '3hr') nextStart = nextCol.key;
-    const bucket = periodsFor3hrColumn(periods, col.key, nextStart);
-    return aggregateBucket(bucket, null, extras);
+  return columns.map((col) => {
+    const bucket = periods.filter(
+      (p) => Date.parse(p.startTime) + HOUR_MS > nowMs && bucketKey(p.startTime) === col.key,
+    );
+    const starts = bucket.map((p) => Date.parse(p.startTime));
+    const wettest = bucket.reduce<ForecastSnippet | null>(
+      (best, p) => (!best || (p.precipChance ?? 0) > (best.precipChance ?? 0) ? p : best),
+      null,
+    );
+    const windiest = bucket.reduce<ForecastSnippet | null>(
+      (best, p) => (!best || (mphOf(p.windSpeed) ?? 0) > (mphOf(best.windSpeed) ?? 0) ? p : best),
+      null,
+    );
+    const temps = bucket.map((p) => p.temperature);
+    const sky = starts.map((t) => spanValueAt(spans?.skyCoverPct, t)).filter((v): v is number => v != null);
+    return {
+      shortForecast: wettest?.shortForecast ?? null,
+      conditionLabel: shortConditionLabel(wettest?.shortForecast),
+      skyCover: sky.length ? sky.reduce((a, b) => a + b, 0) / sky.length : null,
+      ceilingFt: minOf(overlappingValues(spans?.ceilingFt, starts)),
+      windMph: mphOf(windiest?.windSpeed),
+      windDir: windiest?.windDirection ?? null,
+      gustMph: maxOf(overlappingValues(spans?.gustMph, starts)),
+      snowIn: totalForColumn(spans?.snowIn, col.key),
+      waterIn: totalForColumn(spans?.waterIn, col.key),
+      precipPct: maxOf(bucket.map((p) => p.precipChance).filter((v): v is number => v != null)),
+      maxF: maxOf(temps),
+      minF: minOf(temps),
+      feelsF: minOf(bucket.map((p) => feelsAt(spans, p)).filter((v): v is number => v != null)),
+    };
   });
 }
 
@@ -450,27 +241,7 @@ export function moonEventsForDay(
   };
 }
 
-export function matrixCeilingRowVisible(extras: GridExtras | null | undefined, cells: ForecastMatrixCell[]): boolean {
-  if (!extras?.ceilingHeight?.length) return false;
-  return cells.some((c) => c.ceilingFt != null);
-}
-
-export function matrixRowHasSkyCover(cells: ForecastMatrixCell[]): boolean {
-  return cells.some((c) => c.skyCover != null);
-}
-
-export function matrixRowHasFeels(cells: ForecastMatrixCell[]): boolean {
-  return cells.some((c) => c.feelsF != null);
-}
-
-export function matrixRowHasSnow(cells: ForecastMatrixCell[]): boolean {
-  return cells.some((c) => c.snowIn != null && c.snowIn > 0);
-}
-
-export function matrixRowHasRain(cells: ForecastMatrixCell[]): boolean {
-  return cells.some((c) => c.rainIn != null && c.rainIn > 0);
-}
-
-export function matrixRowHasPrecipPct(cells: ForecastMatrixCell[]): boolean {
-  return cells.some((c) => c.precipPct != null && c.precipPct > 0);
+/** Whether any column has a number for this row; rows without one are left out. */
+export function matrixRowHas(cells: ForecastMatrixCell[], field: keyof ForecastMatrixCell): boolean {
+  return cells.some((c) => c[field] != null);
 }

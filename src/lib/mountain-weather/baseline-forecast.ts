@@ -1,4 +1,4 @@
-import type { GridExtras, WeatherData } from '@/types/weather';
+import type { ForecastSpans, GridExtras, WeatherData } from '@/types/weather';
 
 /** Parsed NWS grid + hourly forecast for the Basic forecast block (no raw gridpoint blob). */
 export type BaselineForecast = {
@@ -27,6 +27,7 @@ export type BaselineForecast = {
   forecastPeriods: WeatherData['forecastPeriods'];
   hazards: WeatherData['hazards'];
   gridExtras: GridExtras | null;
+  forecastSpans: ForecastSpans | null;
   mapUrl: string;
 };
 
@@ -56,6 +57,7 @@ export function baselineFromWeather(data: WeatherData, lat: number, lon: number)
     forecastPeriods: data.forecastPeriods,
     hazards: data.hazards,
     gridExtras: data.gridExtras ?? null,
+    forecastSpans: data.forecastSpans ?? null,
     mapUrl: `https://forecast.weather.gov/MapClick.php?lat=${lat}&lon=${lon}`,
   };
 }

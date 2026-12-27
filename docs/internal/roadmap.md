@@ -1,6 +1,11 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-26 (Page and map runtime paths stop importing file readers).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-27 (Place forecast chart by day part).
+
+## Done (2026-12-27, Place forecast chart by day part)
+- Jake asked for the mountain forecast chart to follow the Mountain-Forecast.com layout. Every day is now AM / PM / Night (the 3-hour columns are gone), a night runs 6 PM to 6 AM and belongs to the day it starts on, and the rows are weather pictures on a day or night sky, round wind badges, gusts, snow, water, precip, then Max / Min / Feels as full-cell colors. The NWS's own text for the next three periods sits above it. Cloud %, cloud base, sun, moon and summit details stay under More.
+- Fixed: a 6-hour NWS snow or water amount was added up to three times, and grid rows stopped after 12 values. The chart now reads whole-week intervals (`forecastSpans`) and counts each amount once. "Water in" is rain plus melted snow.
+- Not in the chart because NWS doesn't publish it for our places: freezing level, a separate base-elevation forecast, small maps per period, and days past the seventh.
 
 ## Done (2026-12-26, Page and map runtime paths stop importing file readers)
 - Place More links, weather-map AVG example places, backcountry and community page-preview pins, challenge-peak page links, and Cmd+K hub-row conversion no longer import `places-from-files`, the generated peaks GeoJSON snapshot, or file pairing. Those helpers stay for import, tests, and scripts. The home/place picker still uses the file list as the order template and as the fallback when Postgres is unavailable. Fishing gauge and saltwater preview pins still use the generated water-stations snapshot. Pages and look stay the same.
