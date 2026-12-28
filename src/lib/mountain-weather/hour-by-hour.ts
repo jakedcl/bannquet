@@ -35,12 +35,17 @@ export type ForecastHour = {
 
 const HOUR_MS = 3_600_000;
 
+function hourLabel(timeMs: number): string {
+  const h = hourEt(timeMs);
+  return `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
 function hourBase(timeMs: number) {
   const h = hourEt(timeMs);
   return {
     timeMs,
     dayKey: forecastDayKey(timeMs),
-    label: `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`,
+    label: hourLabel(timeMs),
     night: h < 6 || h >= 18,
   };
 }
@@ -106,6 +111,8 @@ export type HourAmountSpan = {
   span: number;
   /** The amount is counted in the day before or after, so the cell stays blank here. */
   elsewhere: boolean;
+  /** Set when the amount began before the first hour shown: "7 AM". */
+  since?: string;
 };
 
 export type ForecastHourColumn = { hour: ForecastHour; cell: ForecastMatrixCell; snow: HourAmountSpan; water: HourAmountSpan };
@@ -118,7 +125,8 @@ function placeAmounts(hours: ForecastHour[], blocks: AmountBlock[]): { at: HourA
     if (i > 0 && blockAt(hours[i - 1]) === block) return { at: { span: 0, elsewhere: false }, block: null };
     const elsewhere = block.dayKey !== hour.dayKey;
     const span = hours.slice(i).filter((h) => blockAt(h) === block).length;
-    return { at: { span, elsewhere }, block: elsewhere ? null : block };
+    const since = !elsewhere && block.startMs < hour.timeMs ? hourLabel(block.startMs) : undefined;
+    return { at: { span, elsewhere, ...(since ? { since } : {}) }, block: elsewhere ? null : block };
   });
 }
 
