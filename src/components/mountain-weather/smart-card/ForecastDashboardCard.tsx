@@ -4,7 +4,6 @@ import { Tag } from '@/components/hub/Button';
 import { WindArrow, freshnessOf } from '@/components/mountain-weather/kit';
 import { BaselineError } from '@/components/mountain-weather/BasicForecastSection';
 import { ForecastMatrix } from '@/components/mountain-weather/smart-card/ForecastMatrix';
-import { HourByHour } from '@/components/mountain-weather/smart-card/HourByHour';
 import { ForecastBriefing } from '@/components/mountain-weather/smart-card/ForecastBriefing';
 import { forecastSummitExtras } from '@/components/mountain-weather/smart-card/ForecastSummitExtras';
 import { buildForecastWords } from '@/lib/mountain-weather/forecast-words';
@@ -130,16 +129,13 @@ export function ForecastDashboardCard({
           </Header>
           <div className="space-y-2 px-2 py-2 sm:px-2.5 sm:py-2.5">
             {data ? (
-              <>
-                <ForecastMatrix
-                  baseline={data}
-                  sky={sky}
-                  mtnOverlay={mtnOverlay}
-                  modelAmounts={modelAmounts}
-                  extras={forecastSummitExtras(allLocationsFiltered, mansfieldPack)}
-                />
-                <HourByHour baseline={data} mtnOverlay={mtnOverlay} />
-              </>
+              <ForecastMatrix
+                baseline={data}
+                sky={sky}
+                mtnOverlay={mtnOverlay}
+                modelAmounts={modelAmounts}
+                extras={forecastSummitExtras(allLocationsFiltered, mansfieldPack)}
+              />
             ) : (
               <p className="text-sm text-ink-2">Forecast not available.</p>
             )}

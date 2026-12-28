@@ -1001,16 +1001,17 @@
     font-weight: 700;
   }
 
-  .fc-table .fc-day-left {
-    text-align: left;
+  /* A day in the chart opens its hours below. */
+  .fc-day-btn {
+    width: 100%;
+    min-height: 2.75rem;
+    border-bottom: 2px solid transparent;
+    font-weight: 700;
+    cursor: pointer;
   }
 
-  /* The day name stays in view while its hours scroll past. */
-  .fc-day-stick {
-    position: sticky;
-    left: 5rem;
-    display: inline-block;
-    padding-inline: 0.35rem;
+  .fc-day-btn[aria-expanded="true"] {
+    border-bottom-color: var(--color-yellow-deep);
   }
 
   .fc-table .fc-part {

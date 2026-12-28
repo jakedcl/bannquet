@@ -3,7 +3,7 @@
 The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Live data check against official sources).
 
 ## Done (2026-12-28, Hourly forecast back, snow card always open)
-- Hour by hour is back under the AM / PM / Night chart, always shown (`HourByHour.tsx`, `hour-by-hour.ts`). #377 had dropped it. Peaks with an NWS hourly mountain forecast use it (up to 48 hours from Burlington, about 23 from Albany); the rest show 48 hours of the NWS grid.
+- Hourly is back (#377 had dropped it): tap a day in the chart and its hours open below, one day at a time, today's open to start (`DayHours.tsx`, `hour-by-hour.ts`). Peaks with an NWS hourly mountain forecast use it as long as it runs, then the NWS grid, with a line where it changes. A saved mountain forecast older than 2 hours is fetched again before it is shown.
 - Albany's evening mountain file is dated a day ahead; its hours are moved back (`fixDayAheadCycle`), so "In clouds" is on the right day.
 - The Snow & Avalanche card has no toggle; a bulletin from an earlier day says when it was written. The forecast chart's chance row reads "Precip" with a % on each number.
 - A peak paired in the database with a place the running build does not have no longer breaks every place page (`mountainsFrom`). It happened on previews when another PR added places, and could have happened live during a deploy.

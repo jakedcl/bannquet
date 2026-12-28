@@ -40,6 +40,7 @@ function cachedMtnFile<T>(
   return cachedSourceRead({
     cacheKey: [def.id, def.url],
     def,
+    maxAgeSeconds: 2 * 3600,
     read: () => loadFile(def.id as keyof typeof TTL_DEFS, def.url, parse),
   });
 }
