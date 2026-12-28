@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ForecastWeatherPicture } from '@/components/mountain-weather/smart-card/ForecastWeatherPicture';
-import { DayHours } from '@/components/mountain-weather/smart-card/DayHours';
+import { freshnessOf } from '@/components/mountain-weather/kit';
 import { WindBadge } from '@/components/mountain-weather/smart-card/WindBadge';
 import { gridNumber } from '@/lib/mountain-weather/grid-display-units';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
@@ -16,11 +16,14 @@ import {
   type ForecastMatrixCell,
   type ForecastMatrixColumn,
 } from '@/lib/mountain-weather/forecast-matrix';
+import { buildForecastHours, buildHourColumns, type HourAmountSpan } from '@/lib/mountain-weather/hour-by-hour';
 import type { ModelAmounts } from '@/types/weather';
 import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
-import { alignMtnOverlayToColumns, type MtnMatrixOverlay } from '@/lib/mountain-weather/mtn-matrix-overlay';
+import { alignMtnOverlayToColumns, type MtnMatrixColumnDetail, type MtnMatrixOverlay } from '@/lib/mountain-weather/mtn-matrix-overlay';
 import { fmtMtnInClouds, fmtMtnLightningRisk, mtnLightningShowsRisk } from '@/lib/mountain-weather/mtn-display';
 import { windDirFromDegrees } from '@/lib/mountain-weather/parse/mtn-sky';
+
+const OFFICE_CITY: Record<string, string> = { BTV: 'Burlington', ALY: 'Albany' };
 
 const PART_LABEL = { am: 'AM', pm: 'PM', night: 'Night' } as const;
 
@@ -36,9 +39,21 @@ function modelRunLabel(iso: string): string {
   return new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric' });
 }
 
+/** A column on screen: a part of the day, or one hour of the open day. */
+type ChartColumn = Pick<ForecastMatrixColumn, 'key' | 'dayKey' | 'weekday' | 'dayOfMonth'> & {
+  label: string;
+  night: boolean;
+  cell: ForecastMatrixCell;
+  bearing: string | null;
+  clouds: MtnMatrixColumnDetail['sky'];
+  lightning: MtnMatrixColumnDetail['lightning'];
+  snow?: HourAmountSpan;
+  water?: HourAmountSpan;
+};
+
 type Day = { key: string; weekday: string; dayOfMonth: string; span: number };
 
-function daysOf(columns: ForecastMatrixColumn[]): Day[] {
+function daysOf(columns: Pick<ForecastMatrixColumn, 'dayKey' | 'weekday' | 'dayOfMonth'>[]): Day[] {
   const days: Day[] = [];
   for (const col of columns) {
     const last = days[days.length - 1];
@@ -53,7 +68,9 @@ type Row = {
   title?: string;
   /** Kept under More. */
   detail?: boolean;
-  render: (cell: ForecastMatrixCell, index: number) => ReactNode;
+  render: (cell: ForecastMatrixCell, column: ChartColumn) => ReactNode;
+  /** Which amount this row shows, for hour columns where one amount covers several hours. */
+  amount?: 'snow' | 'water';
   cellClass?: (cell: ForecastMatrixCell) => string;
   cellStyle?: (cell: ForecastMatrixCell) => CSSProperties | undefined;
 };
@@ -78,6 +95,7 @@ function amountRow(label: string, field: 'snowIn' | 'waterIn', fullAt: number, t
   return {
     label,
     title,
+    amount: field === 'snowIn' ? 'snow' : 'water',
     render: (cell) => fmtInches(cell[field]),
     cellClass: (cell) => `${hit(cell) ? `fc-bar ${kind}` : 'text-ink-3'} ${fromModel(cell) ? 'fc-model' : ''}`,
     cellStyle: (cell) =>
@@ -85,6 +103,15 @@ function amountRow(label: string, field: 'snowIn' | 'waterIn', fullAt: number, t
         ? ({ '--fc-fill': `${Math.min(100, Math.max(12, ((cell[field] ?? 0) / fullAt) * 100))}%` } as CSSProperties)
         : undefined,
   };
+}
+
+/** Two arrows pointing apart to open a day, together to close it. */
+function OpenIcon({ open }: { open: boolean }) {
+  return (
+    <svg viewBox="0 0 12 12" className="inline-block h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+      <path d={open ? 'M7 5l4-4M7 2v3h3M5 7l-4 4M5 10V7H2' : 'M7 5l4-4M8 1h3v3M5 7l-4 4M4 11H1V8'} />
+    </svg>
+  );
 }
 
 export function ForecastMatrix({
@@ -107,15 +134,54 @@ export function ForecastMatrix({
   const [nowMs] = useState(() => Date.now());
   const columns = useMemo(() => buildForecastColumns(hourly, nowMs), [hourly, nowMs]);
   const [showDetails, setShowDetails] = useState(false);
-  // One day's hours are open at a time, today's to start; null when the open day is tapped again.
-  const [openDay, setOpenDay] = useState<string | null>(columns[0]?.dayKey ?? null);
+  // One day at a time shows its hours in place of AM / PM / Night; null shows the whole week.
+  const [openDay, setOpenDay] = useState<string | null>(null);
   const [canScroll, setCanScroll] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const tableId = useId();
-  const hoursId = useId();
   const cells = useMemo(() => buildMatrixCells(columns, hourly, spans, nowMs, modelAmounts), [columns, spans, hourly, nowMs, modelAmounts]);
   const mtnDetails = useMemo(() => alignMtnOverlayToColumns(columns, mtnOverlay), [columns, mtnOverlay]);
-  const days = daysOf(columns);
+  const hours = useMemo(() => buildForecastHours(hourly, spans, mtnOverlay, nowMs), [hourly, spans, mtnOverlay, nowMs]);
+  const openHours = useMemo(
+    () => buildHourColumns(openDay ? hours.filter((h) => h.dayKey === openDay) : [], spans, modelAmounts),
+    [hours, openDay, spans, modelAmounts],
+  );
+  const view = columns.flatMap((col, i): ChartColumn[] => {
+    const { key, dayKey, weekday, dayOfMonth } = col;
+    if (dayKey !== openDay || openHours.length === 0) {
+      const detail = mtnDetails[i];
+      return [
+        {
+          key,
+          dayKey,
+          weekday,
+          dayOfMonth,
+          label: PART_LABEL[col.part],
+          night: col.part === 'night',
+          cell: cells[i],
+          bearing: windDirFromDegrees(detail?.windDirDeg ?? null),
+          clouds: detail?.sky ?? null,
+          lightning: detail?.lightning ?? null,
+        },
+      ];
+    }
+    if (columns[i - 1]?.dayKey === openDay) return [];
+    return openHours.map(({ hour, cell, snow, water }) => ({
+      key: String(hour.timeMs),
+      dayKey,
+      weekday,
+      dayOfMonth,
+      label: hour.label,
+      night: hour.night,
+      cell,
+      bearing: hour.from === 'summit' ? hour.windDir : null,
+      clouds: hour.sky,
+      lightning: hour.lightning,
+      snow,
+      water,
+    }));
+  });
+  const days = daysOf(view);
 
   useEffect(() => {
     const el = scroller.current;
@@ -123,6 +189,7 @@ export function ForecastMatrix({
     const update = () => setCanScroll(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
     const observer = new ResizeObserver(update);
     observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
     el.addEventListener('scroll', update, { passive: true });
     return () => {
       observer.disconnect();
@@ -130,11 +197,18 @@ export function ForecastMatrix({
     };
   }, []);
 
+  // Bring the opened day next to the row labels.
+  useEffect(() => {
+    const el = scroller.current;
+    const head = openDay ? el?.querySelector<HTMLElement>(`[data-day="${openDay}"]`) : null;
+    if (el && head) el.scrollTo({ left: head.offsetLeft - (el.querySelector<HTMLElement>('.fc-label')?.offsetWidth ?? 0) });
+  }, [openDay]);
+
   if (columns.length === 0) {
     return <p className="text-sm text-ink-2">Hourly forecast not available.</p>;
   }
 
-  const dayStart = (index: number) => (index > 0 && columns[index].dayKey !== columns[index - 1].dayKey ? 'fc-day-start' : '');
+  const dayStart = (index: number) => (index > 0 && view[index].dayKey !== view[index - 1].dayKey ? 'fc-day-start' : '');
 
   const rows: Row[] = [];
   if (matrixRowHas(cells, 'windMph')) rows.push({ label: 'Wind mph', render: (cell) => <WindBadge cell={cell} /> });
@@ -161,13 +235,13 @@ export function ForecastMatrix({
     });
   }
   if (mtnDetails.some((d) => d.sky)) {
-    rows.push({ label: 'In clouds', detail: true, render: (_cell, i) => fmtMtnInClouds(mtnDetails[i]?.sky) });
+    rows.push({ label: 'In clouds', detail: true, render: (_cell, col) => fmtMtnInClouds(col.clouds) });
   }
   if (mtnDetails.some((d) => d.windDirDeg !== null)) {
-    rows.push({ label: 'Bearing', detail: true, render: (_cell, i) => windDirFromDegrees(mtnDetails[i]?.windDirDeg ?? null) ?? '—' });
+    rows.push({ label: 'Bearing', detail: true, render: (_cell, col) => col.bearing ?? '—' });
   }
   if (mtnDetails.some((d) => mtnLightningShowsRisk(d.lightning))) {
-    rows.push({ label: 'Lightning', detail: true, render: (_cell, i) => fmtMtnLightningRisk(mtnDetails[i]?.lightning ?? null) });
+    rows.push({ label: 'Lightning', detail: true, render: (_cell, col) => fmtMtnLightningRisk(col.lightning) });
   }
 
   const suns = days.map((d) => sunEventsForDay(sky, d.key));
@@ -180,6 +254,9 @@ export function ForecastMatrix({
   const showsModel = cells.some((cell) => cell.snowFromModel || cell.waterFromModel);
   const showsDash = cells.some((cell) => cell.snowIn == null || cell.waterIn == null);
   const elevationFt = baseline.gridExtras?.elevationFt;
+  const summitHours = openHours.filter(({ hour }) => hour.from === 'summit');
+  const gridAfter = summitHours.length > 0 ? openHours.find(({ hour }) => hour.from === 'grid') : undefined;
+  const summitAgo = freshnessOf(mtnOverlay?.issuedAt ?? null).ago;
 
   return (
     <>
@@ -190,18 +267,26 @@ export function ForecastMatrix({
               <tr>
                 <td className="fc-label" />
                 {days.map((d, i) => (
-                  <th key={d.key} scope="colgroup" colSpan={d.span} className={`fc-day ${i > 0 ? 'fc-day-start' : ''}`}>
+                  <th
+                    key={d.key}
+                    data-day={d.key}
+                    scope="colgroup"
+                    colSpan={d.span}
+                    className={`fc-day ${i > 0 ? 'fc-day-start' : ''} ${openDay === d.key ? 'fc-day-open' : ''}`}
+                  >
                     <button
                       type="button"
                       className="fc-day-btn"
                       aria-expanded={openDay === d.key}
-                      aria-controls={hoursId}
+                      aria-controls={tableId}
                       aria-label={`${d.weekday} ${d.dayOfMonth}, hour by hour`}
                       onClick={() => setOpenDay((open) => (open === d.key ? null : d.key))}
                     >
-                      {d.span === 1 ? d.weekday.slice(0, 3) : d.weekday}
-                      <span className="block text-base leading-none">
-                        {d.dayOfMonth} <span className="text-tag">{openDay === d.key ? '▴' : '▾'}</span>
+                      <span className="fc-day-name">
+                        {d.span === 1 ? d.weekday.slice(0, 3) : d.weekday}
+                        <span className="flex items-center justify-center gap-1 text-base leading-none">
+                          {d.dayOfMonth} <OpenIcon open={openDay === d.key} />
+                        </span>
                       </span>
                     </button>
                   </th>
@@ -209,9 +294,9 @@ export function ForecastMatrix({
               </tr>
               <tr>
                 <td className="fc-label" />
-                {columns.map((col, i) => (
+                {view.map((col, i) => (
                   <th key={col.key} scope="col" className={`fc-part ${dayStart(i)}`}>
-                    {PART_LABEL[col.part]}
+                    {col.label}
                   </th>
                 ))}
               </tr>
@@ -221,9 +306,9 @@ export function ForecastMatrix({
                 <th scope="row" className="fc-label">
                   Weather
                 </th>
-                {cells.map((cell, i) => (
-                  <td key={columns[i].key} className={`fc-weather ${dayStart(i)}`}>
-                    <ForecastWeatherPicture text={cell.shortForecast} night={columns[i].part === 'night'} />
+                {view.map(({ key, cell, night }, i) => (
+                  <td key={key} className={`fc-weather ${dayStart(i)}`}>
+                    <ForecastWeatherPicture text={cell.shortForecast} night={night} />
                     <span className="block px-0.5 py-1 text-tag leading-tight">{cell.conditionLabel}</span>
                   </td>
                 ))}
@@ -233,11 +318,23 @@ export function ForecastMatrix({
                   <th scope="row" className="fc-label" title={row.title}>
                     {row.label}
                   </th>
-                  {cells.map((cell, i) => (
-                    <td key={columns[i].key} className={`${row.cellClass?.(cell) ?? ''} ${dayStart(i)}`} style={row.cellStyle?.(cell)}>
-                      {row.render(cell, i)}
-                    </td>
-                  ))}
+                  {view.map((col, i) => {
+                    const at = row.amount ? col[row.amount] : undefined;
+                    if (at?.span === 0) return null;
+                    if (at?.elsewhere) {
+                      return <td key={col.key} colSpan={at.span} className={dayStart(i)} title="Counted in the day next to this one" />;
+                    }
+                    return (
+                      <td
+                        key={col.key}
+                        colSpan={at?.span}
+                        className={`${row.cellClass?.(col.cell) ?? ''} ${dayStart(i)}`}
+                        style={row.cellStyle?.(col.cell)}
+                      >
+                        {row.render(col.cell, col)}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
               {showSunRow ? (
@@ -283,9 +380,6 @@ export function ForecastMatrix({
           </button>
         ) : null}
       </div>
-      <div id={hoursId}>
-        {openDay ? <DayHours key={openDay} dayKey={openDay} baseline={baseline} mtnOverlay={mtnOverlay} nowMs={nowMs} /> : null}
-      </div>
       {hasDetails ? (
         <div className="text-center">
           <button
@@ -313,6 +407,15 @@ export function ForecastMatrix({
       {extras ? <div className={`-mx-2 sm:-mx-2.5 ${detailClass}`}>{extras}</div> : null}
       <p className="px-1 text-tag text-ink-2">
         {elevationFt ? `Forecast for the NWS grid square at ${elevationFt.toLocaleString('en-US')} ft. ` : null}
+        {summitHours.length > 0 && mtnOverlay ? (
+          <>
+            Hours{gridAfter ? ` before ${gridAfter.hour.label}` : ''} on {days.find((d) => d.key === openDay)?.weekday} use the NWS{' '}
+            {OFFICE_CITY[mtnOverlay.office] ?? ''} mountain forecast
+            {mtnOverlay.elevationFt ? ` at ${mtnOverlay.elevationFt.toLocaleString('en-US')} ft` : ''}
+            {summitAgo ? ` (updated ${summitAgo})` : ''} for temperature, wind and precip chance.{' '}
+          </>
+        ) : null}
+        {openDay ? 'NWS gives snow and water for up to 6 hours at a time, so one amount covers several hours. ' : null}
         Water is rain plus melted snow.
         {showsModel && modelAmounts ? (
           <>

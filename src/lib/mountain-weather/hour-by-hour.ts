@@ -1,7 +1,17 @@
-import { feelsAt, forecastDayKey, hourEt, mphOf, spanValueAt } from '@/lib/mountain-weather/forecast-matrix';
+import {
+  amountBlocks,
+  feelsAt,
+  forecastDayKey,
+  hourEt,
+  mphOf,
+  shortConditionLabel,
+  spanValueAt,
+  type AmountBlock,
+  type ForecastMatrixCell,
+} from '@/lib/mountain-weather/forecast-matrix';
 import type { MtnMatrixOverlay } from '@/lib/mountain-weather/mtn-matrix-overlay';
 import { windDirFromDegrees } from '@/lib/mountain-weather/parse/mtn-sky';
-import type { ForecastSnippet, ForecastSpans } from '@/types/weather';
+import type { ForecastSnippet, ForecastSpans, ModelAmounts } from '@/types/weather';
 
 export type ForecastHour = {
   timeMs: number;
@@ -88,4 +98,58 @@ export function buildForecastHours(
       }),
     );
   return [...summit, ...grid].sort((a, b) => a.timeMs - b.timeMs);
+}
+
+/** How a snow or water amount sits in the hour columns. NWS gives one amount for up to 6 hours, so its cell covers them all. */
+export type HourAmountSpan = {
+  /** Columns the cell covers; 0 when an earlier cell already covers this hour. */
+  span: number;
+  /** The amount is counted in the day before or after, so the cell stays blank here. */
+  elsewhere: boolean;
+};
+
+export type ForecastHourColumn = { hour: ForecastHour; cell: ForecastMatrixCell; snow: HourAmountSpan; water: HourAmountSpan };
+
+function placeAmounts(hours: ForecastHour[], blocks: AmountBlock[]): { at: HourAmountSpan; block: AmountBlock | null }[] {
+  const blockAt = (h: ForecastHour) => blocks.find((b) => h.timeMs >= b.startMs && h.timeMs < b.endMs) ?? null;
+  return hours.map((hour, i) => {
+    const block = blockAt(hour);
+    if (!block) return { at: { span: 1, elsewhere: false }, block: null };
+    if (i > 0 && blockAt(hours[i - 1]) === block) return { at: { span: 0, elsewhere: false }, block: null };
+    const elsewhere = block.dayKey !== hour.dayKey;
+    const span = hours.slice(i).filter((h) => blockAt(h) === block).length;
+    return { at: { span, elsewhere }, block: elsewhere ? null : block };
+  });
+}
+
+/** One day of the chart as hour columns, with the same rows as its AM / PM / Night columns. */
+export function buildHourColumns(
+  hours: ForecastHour[],
+  spans: ForecastSpans | null | undefined,
+  model: ModelAmounts | null | undefined,
+): ForecastHourColumn[] {
+  const snow = placeAmounts(hours, amountBlocks(spans?.snowIn, model?.snowIn));
+  const water = placeAmounts(hours, amountBlocks(spans?.waterIn, model?.waterIn));
+  return hours.map((hour, i) => ({
+    hour,
+    snow: snow[i].at,
+    water: water[i].at,
+    cell: {
+      shortForecast: hour.shortForecast,
+      conditionLabel: shortConditionLabel(hour.shortForecast),
+      skyCover: spanValueAt(spans?.skyCoverPct, hour.timeMs),
+      ceilingFt: spanValueAt(spans?.ceilingFt, hour.timeMs),
+      windMph: hour.windMph,
+      windDir: hour.windDir,
+      gustMph: hour.gustMph,
+      snowIn: snow[i].block?.value ?? null,
+      waterIn: water[i].block?.value ?? null,
+      snowFromModel: snow[i].block?.fromModel ?? false,
+      waterFromModel: water[i].block?.fromModel ?? false,
+      precipPct: hour.precipPct,
+      maxF: hour.tempF,
+      minF: hour.tempF,
+      feelsF: hour.feelsF,
+    },
+  }));
 }

@@ -138,6 +138,22 @@ function blocksAfter(nws: GridSpan[] | undefined, model: GridSpan[] | undefined)
   return (model ?? []).filter(([start]) => start >= nwsEnd);
 }
 
+export type AmountBlock = { startMs: number; endMs: number; value: number; fromModel: boolean; dayKey: string };
+
+/** Snow or water amounts as published, up to 6 hours each, with the chart day each one is counted in. */
+export function amountBlocks(nws: GridSpan[] | undefined, model: GridSpan[] | undefined): AmountBlock[] {
+  const block =
+    (fromModel: boolean) =>
+    ([start, hours, value]: GridSpan): AmountBlock => ({
+      startMs: start,
+      endMs: start + hours * HOUR_MS,
+      value,
+      fromModel,
+      dayKey: forecastDayKey(start + (hours / 2) * HOUR_MS),
+    });
+  return [...(nws ?? []).map(block(false)), ...blocksAfter(nws, model).map(block(true))];
+}
+
 const maxOf = (values: number[]) => (values.length ? Math.max(...values) : null);
 const minOf = (values: number[]) => (values.length ? Math.min(...values) : null);
 
