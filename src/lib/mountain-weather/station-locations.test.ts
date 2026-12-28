@@ -32,7 +32,7 @@ test('locations are in the Northeast and say where they came from', () => {
   for (const entry of stationDirectoryFromFiles()) {
     const loc = stationLocationFromFiles(entry.id);
     if (!loc) continue;
-    assert.ok(loc.lat > 41 && loc.lat < 47.6 && loc.lon > -75.5 && loc.lon < -66.5, `${entry.id} is outside the Northeast: ${loc.lat}, ${loc.lon}`);
+    assert.ok(loc.lat > 40.9 && loc.lat < 47.6 && loc.lon > -75.5 && loc.lon < -66.5, `${entry.id} is outside the Northeast: ${loc.lat}, ${loc.lon}`);
     assert.ok(loc.basis.length > 10, `${entry.id} has no basis`);
     if (loc.elevationFt !== null && entry.elevationFt !== null) {
       assert.ok(Math.abs(loc.elevationFt - entry.elevationFt) <= 300, `${entry.id}: location elevation ${loc.elevationFt} vs vetted ${entry.elevationFt}`);

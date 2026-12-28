@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { GaugeSpot } from '@/components/fishing/GaugeSpot';
 import { FreshwaterRulesSection } from '@/components/fishing/FreshwaterRulesSection';
+import { RiverGauges } from '@/components/fishing/RiverGauges';
 import { Card } from '@/components/hub/Card';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { Switcher } from '@/components/hub/Switcher';
@@ -13,7 +14,8 @@ import { PlaceTabStream } from '@/components/place/PlaceTabStream';
 import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats';
 import { withVerdicts } from '@/lib/fishing/flow-verdict';
 import { plainWaterName, type GaugeView } from '@/lib/fishing/readings';
-import { loadGaugeSite } from '@/lib/fishing/usgs';
+import { riverPlaceForSite } from '@/lib/fishing/freshwater-place';
+import { loadGaugeSite, loadMountainGauges } from '@/lib/fishing/usgs';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { readNwsOfficeAt } from '@/lib/mountain-weather/nws-point-meta';
 import { readSkyAt } from '@/lib/mountain-weather/read-place-sky';
@@ -85,10 +87,12 @@ export default async function FishingSpotPage({
   const tabHref = (id: TabId) => (id === 'now' ? path : `${path}?tab=${id}`);
   const stateCode = freshwaterStateCode(shown.state)?.toUpperCase() ?? shown.state ?? '';
   const placeId = `gauge-${site}`;
+  const river = riverPlaceForSite(site);
+  const title = river?.lead === site ? river.name : plainWaterName(shown.name);
 
   return (
-    <PageWrapper leaf={plainWaterName(shown.name)}>
-      <HubPage title={plainWaterName(shown.name)} eyebrow={`Freshwater · ${stateCode}`} width="3xl">
+    <PageWrapper leaf={title}>
+      <HubPage title={title} eyebrow={`Freshwater · ${stateCode}`} width="3xl">
         <div className="space-y-4">
           <Switcher
             label="Freshwater place"
@@ -109,6 +113,11 @@ export default async function FishingSpotPage({
           {tab === 'now' ? (
             <>
               <GaugeSpot gauge={shown} now={now} forecast={null} />
+              {river ? (
+                <PlaceTabStream label="River gauges" data={loadMountainGauges()}>
+                  {(gauges) => <RiverGauges river={river} current={site} gauges={gauges} />}
+                </PlaceTabStream>
+              ) : null}
               {shown.lat != null && shown.lon != null ? (
                 <PlaceTabStream
                   label="Webcams"

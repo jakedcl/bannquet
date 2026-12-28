@@ -38,7 +38,7 @@ function readExploreState(): ExploreUrlState {
   };
 }
 
-const STATE_OPTIONS = ['all', 'NY', 'VT', 'NH', 'ME', 'CT', 'MA', 'PA'] as const;
+const STATE_OPTIONS = ['all', 'NY', 'VT', 'NH', 'ME', 'CT', 'MA', 'NJ', 'PA'] as const;
 const DOMAIN_OPTIONS: Array<'all' | IndexItemDomain> = [
   'all',
   'mountain',

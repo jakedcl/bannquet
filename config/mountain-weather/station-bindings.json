@@ -688,25 +688,6 @@
         }
       ]
     },
-    "mount-colvin": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KSLK",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Saranac Lake, Adirondack Regional Airport",
-          "stationElevationFt": 1663,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 1663,
-          "epqsElevationFt": 1657,
-          "distanceMi": 27.551,
-          "elevationDiffFt": 2417,
-          "bindReason": "ASOS/AWOS airport KSLK at 1663 ft (NWS metadata), 27.551 mi, WFO BTV/NY; station 2,417 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
     "giant-mountain": {
       "asrcTimelapse": false,
       "observations": [
@@ -901,25 +882,6 @@
         }
       ]
     },
-    "debar-mountain": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KSLK",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Saranac Lake, Adirondack Regional Airport",
-          "stationElevationFt": 1663,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 1663,
-          "epqsElevationFt": 1657,
-          "distanceMi": 14.552,
-          "elevationDiffFt": 1654,
-          "bindReason": "ASOS/AWOS airport KSLK at 1663 ft (NWS metadata), 14.552 mi, WFO BTV/NY; station 1,654 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
     "st-regis-mountain": {
       "asrcTimelapse": false,
       "observations": [
@@ -973,44 +935,6 @@
           "distanceMi": 31.756,
           "elevationDiffFt": 3235,
           "bindReason": "ASOS/AWOS airport KGFL at 328 ft (NWS metadata), 31.756 mi, WFO ALY/NY; station 3,235 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
-    "blue-ridge-mountain": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KSLK",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Saranac Lake, Adirondack Regional Airport",
-          "stationElevationFt": 1663,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 1663,
-          "epqsElevationFt": 1657,
-          "distanceMi": 37.642,
-          "elevationDiffFt": 1802,
-          "bindReason": "ASOS/AWOS airport KSLK at 1663 ft (NWS metadata), 37.642 mi, WFO BTV/NY; station 1,802 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
-    "fishing-brook-range": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KSLK",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Saranac Lake, Adirondack Regional Airport",
-          "stationElevationFt": 1663,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 1663,
-          "epqsElevationFt": 1657,
-          "distanceMi": 33.314,
-          "elevationDiffFt": 1737,
-          "bindReason": "ASOS/AWOS airport KSLK at 1663 ft (NWS metadata), 33.314 mi, WFO BTV/NY; station 1,737 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
           "hideFromObservationsSection": false
         }
       ]
@@ -1395,25 +1319,6 @@
         }
       ]
     },
-    "jay-village": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KEFK",
-          "kind": "base",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Northeast Kingdom International Airport",
-          "stationElevationFt": 934,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 934,
-          "epqsElevationFt": 935,
-          "distanceMi": 10.657,
-          "elevationDiffFt": 166,
-          "bindReason": "ASOS/AWOS airport KEFK at 934 ft (NWS metadata), 10.657 mi, WFO BTV/VT; station 166 ft below catalog. base. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
     "mount-mansfield": {
       "asrcTimelapse": false,
       "observations": [
@@ -1542,39 +1447,6 @@
         }
       ]
     },
-    "mount-worcester": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "MMNV1",
-          "kind": "nearby-higher",
-          "network": "NWS mesonet (NEPP)",
-          "stationName": "NEPP SITE AT MOUNT MANSFIELD NEAR STOWE 8WNW",
-          "stationElevationFt": 3891,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 3891,
-          "epqsElevationFt": 3920,
-          "distanceMi": 12.377,
-          "elevationDiffFt": -598,
-          "bindReason": "NWS mesonet (NEPP) MMNV1 at 3891 ft (NWS metadata), 12.377 mi, WFO BTV/VT; station 598 ft above catalog. nearby-higher. Nearby higher station: Mount Mansfield.",
-          "hideFromObservationsSection": false
-        },
-        {
-          "stationId": "KMVL",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Morrisville-Stowe State Airport",
-          "stationElevationFt": 709,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 709,
-          "epqsElevationFt": 738,
-          "distanceMi": 6.518,
-          "elevationDiffFt": 2584,
-          "bindReason": "ASOS/AWOS airport KMVL at 709 ft (NWS metadata), 6.518 mi, WFO BTV/VT; station 2,584 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
     "waterbury": {
       "asrcTimelapse": false,
       "observations": [
@@ -1594,25 +1466,6 @@
         }
       ]
     },
-    "signal-mountain": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KMPV",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Barre / Montpelier, Knapp State Airport",
-          "stationElevationFt": 1165,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 1165,
-          "epqsElevationFt": 1104,
-          "distanceMi": 11.928,
-          "elevationDiffFt": 2205,
-          "bindReason": "ASOS/AWOS airport KMPV at 1165 ft (NWS metadata), 11.928 mi, WFO BTV/VT; station 2,205 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
     "burke-mountain": {
       "asrcTimelapse": false,
       "observations": [
@@ -1628,25 +1481,6 @@
           "distanceMi": 6.157,
           "elevationDiffFt": 2079,
           "bindReason": "ASOS/AWOS airport KCDA at 1188 ft (NWS metadata), 6.157 mi, WFO BTV/VT; station 2,079 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
-    "monadnock-mountain": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KCDA",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Caledonia County Airport",
-          "stationElevationFt": 1188,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 1188,
-          "epqsElevationFt": 1167,
-          "distanceMi": 32.474,
-          "elevationDiffFt": 1960,
-          "bindReason": "ASOS/AWOS airport KCDA at 1188 ft (NWS metadata), 32.474 mi, WFO BTV/VT; station 1,960 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
           "hideFromObservationsSection": false
         }
       ]
@@ -1708,44 +1542,6 @@
         }
       ]
     },
-    "dorset-mountain": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KRUT",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Rutland-Southern Vermont Regional Airport",
-          "stationElevationFt": 787,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 787,
-          "epqsElevationFt": 783,
-          "distanceMi": 15.975,
-          "elevationDiffFt": 2973,
-          "bindReason": "ASOS/AWOS airport KRUT at 787 ft (NWS metadata), 15.975 mi, WFO BTV/VT; station 2,973 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
-    "haystack-mountain": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KDDH",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Bennington Morse State Airport",
-          "stationElevationFt": 827,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 827,
-          "epqsElevationFt": 790,
-          "distanceMi": 16.735,
-          "elevationDiffFt": 2618,
-          "bindReason": "ASOS/AWOS airport KDDH at 827 ft (NWS metadata), 16.735 mi, WFO ALY/VT; station 2,618 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
     "ludlow-mountain": {
       "asrcTimelapse": false,
       "observations": [
@@ -1799,25 +1595,6 @@
           "distanceMi": 7.761,
           "elevationDiffFt": 2566,
           "bindReason": "ASOS/AWOS airport KVSF at 574 ft (NWS metadata), 7.761 mi, WFO BTV/VT; station 2,566 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
-    "bald-mountain": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KDDH",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Bennington Morse State Airport",
-          "stationElevationFt": 827,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 827,
-          "epqsElevationFt": 790,
-          "distanceMi": 5.663,
-          "elevationDiffFt": 2030,
-          "bindReason": "ASOS/AWOS airport KDDH at 827 ft (NWS metadata), 5.663 mi, WFO ALY/VT; station 2,030 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
           "hideFromObservationsSection": false
         }
       ]
@@ -2073,25 +1850,6 @@
         }
       ]
     },
-    "franconia-notch": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KHIE",
-          "kind": "base",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Whitefield - Mount Washington Regional Airport",
-          "stationElevationFt": 1047,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 1047,
-          "epqsElevationFt": 1048,
-          "distanceMi": 16.031,
-          "elevationDiffFt": 893,
-          "bindReason": "ASOS/AWOS airport KHIE at 1047 ft (NWS metadata), 16.031 mi, WFO GYX/NH; station 893 ft below catalog. base. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
     "rumney-crag": {
       "asrcTimelapse": false,
       "observations": [
@@ -2164,25 +1922,6 @@
           "distanceMi": 20.89,
           "elevationDiffFt": 4861,
           "bindReason": "ASOS/AWOS airport KMLT at 407 ft (NWS metadata), 20.89 mi, WFO CAR/ME; station 4,861 ft below catalog. valley. Pinned valley/base METAR.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
-    "katahdin-woods-and-waters": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KMLT",
-          "kind": "base",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Millinocket, Millinocket Municipal Airport",
-          "stationElevationFt": 407,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 407,
-          "epqsElevationFt": 399,
-          "distanceMi": 18.593,
-          "elevationDiffFt": 793,
-          "bindReason": "ASOS/AWOS airport KMLT at 407 ft (NWS metadata), 18.593 mi, WFO CAR/ME; station 793 ft below catalog. base. Auto: nearest qualifying station with weather in 24 h.",
           "hideFromObservationsSection": false
         }
       ]
@@ -2263,44 +2002,6 @@
         }
       ]
     },
-    "deboullie-mountain": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KFVE",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Frenchville, Northern Aroostook Regional Airport",
-          "stationElevationFt": 988,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 988,
-          "epqsElevationFt": 986,
-          "distanceMi": 34.469,
-          "elevationDiffFt": 993,
-          "bindReason": "ASOS/AWOS airport KFVE at 988 ft (NWS metadata), 34.469 mi, WFO CAR/ME; station 993 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
-    "mars-hill-mountain": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KPQI",
-          "kind": "valley",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Presque Isle",
-          "stationElevationFt": 535,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 535,
-          "epqsElevationFt": 466,
-          "distanceMi": 15.855,
-          "elevationDiffFt": 1214,
-          "bindReason": "ASOS/AWOS airport KPQI at 535 ft (NWS metadata), 15.855 mi, WFO CAR/ME; station 1,214 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
     "cadillac-mountain": {
       "asrcTimelapse": false,
       "observations": [
@@ -2316,25 +2017,6 @@
           "distanceMi": 9.715,
           "elevationDiffFt": 1448,
           "bindReason": "ASOS/AWOS airport KBHB at 82 ft (NWS metadata), 9.715 mi, WFO CAR/ME; station 1,448 ft below catalog. valley. Auto: nearest qualifying station with weather in 24 h.",
-          "hideFromObservationsSection": false
-        }
-      ]
-    },
-    "bar-harbor": {
-      "asrcTimelapse": false,
-      "observations": [
-        {
-          "stationId": "KBHB",
-          "kind": "base",
-          "network": "ASOS/AWOS airport",
-          "stationName": "Bar Harbor, Hancock County-Bar Harbor Airport",
-          "stationElevationFt": 82,
-          "elevationSource": "NWS metadata",
-          "nwsElevationFt": 82,
-          "epqsElevationFt": 90,
-          "distanceMi": 9.117,
-          "elevationDiffFt": 68,
-          "bindReason": "ASOS/AWOS airport KBHB at 82 ft (NWS metadata), 9.117 mi, WFO CAR/ME; station 68 ft below catalog. base. Auto: nearest qualifying station with weather in 24 h.",
           "hideFromObservationsSection": false
         }
       ]
@@ -2388,14 +2070,6 @@
       "kind": "valley",
       "distanceMi": 21.963,
       "elevationDiffFt": 3052
-    },
-    {
-      "place": "mount-colvin",
-      "station": "KSLK",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 27.551,
-      "elevationDiffFt": 2417
     },
     {
       "place": "giant-mountain",
@@ -2486,14 +2160,6 @@
       "elevationDiffFt": 1689
     },
     {
-      "place": "debar-mountain",
-      "station": "KSLK",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 14.552,
-      "elevationDiffFt": 1654
-    },
-    {
       "place": "st-regis-mountain",
       "station": "KSLK",
       "network": "ASOS/AWOS airport",
@@ -2516,22 +2182,6 @@
       "kind": "valley",
       "distanceMi": 31.756,
       "elevationDiffFt": 3235
-    },
-    {
-      "place": "blue-ridge-mountain",
-      "station": "KSLK",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 37.642,
-      "elevationDiffFt": 1802
-    },
-    {
-      "place": "fishing-brook-range",
-      "station": "KSLK",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 33.314,
-      "elevationDiffFt": 1737
     },
     {
       "place": "vanderwhacker-mountain",
@@ -2694,14 +2344,6 @@
       "elevationDiffFt": 2631
     },
     {
-      "place": "jay-village",
-      "station": "KEFK",
-      "network": "ASOS/AWOS airport",
-      "kind": "base",
-      "distanceMi": 10.657,
-      "elevationDiffFt": 166
-    },
-    {
       "place": "mount-mansfield",
       "station": "KMPV",
       "network": "ASOS/AWOS airport",
@@ -2750,22 +2392,6 @@
       "elevationDiffFt": 3346
     },
     {
-      "place": "mount-worcester",
-      "station": "MMNV1",
-      "network": "NWS mesonet (NEPP)",
-      "kind": "nearby-higher",
-      "distanceMi": 12.377,
-      "elevationDiffFt": -598
-    },
-    {
-      "place": "mount-worcester",
-      "station": "KMVL",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 6.518,
-      "elevationDiffFt": 2584
-    },
-    {
       "place": "waterbury",
       "station": "WRSV1",
       "network": "NWS/other station",
@@ -2774,28 +2400,12 @@
       "elevationDiffFt": 30
     },
     {
-      "place": "signal-mountain",
-      "station": "KMPV",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 11.928,
-      "elevationDiffFt": 2205
-    },
-    {
       "place": "burke-mountain",
       "station": "KCDA",
       "network": "ASOS/AWOS airport",
       "kind": "valley",
       "distanceMi": 6.157,
       "elevationDiffFt": 2079
-    },
-    {
-      "place": "monadnock-mountain",
-      "station": "KCDA",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 32.474,
-      "elevationDiffFt": 1960
     },
     {
       "place": "killington-peak",
@@ -2822,22 +2432,6 @@
       "elevationDiffFt": 3013
     },
     {
-      "place": "dorset-mountain",
-      "station": "KRUT",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 15.975,
-      "elevationDiffFt": 2973
-    },
-    {
-      "place": "haystack-mountain",
-      "station": "KDDH",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 16.735,
-      "elevationDiffFt": 2618
-    },
-    {
       "place": "ludlow-mountain",
       "station": "KVSF",
       "network": "ASOS/AWOS airport",
@@ -2860,14 +2454,6 @@
       "kind": "valley",
       "distanceMi": 7.761,
       "elevationDiffFt": 2566
-    },
-    {
-      "place": "bald-mountain",
-      "station": "KDDH",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 5.663,
-      "elevationDiffFt": 2030
     },
     {
       "place": "manchester-vt",
@@ -2982,14 +2568,6 @@
       "elevationDiffFt": 1410
     },
     {
-      "place": "franconia-notch",
-      "station": "KHIE",
-      "network": "ASOS/AWOS airport",
-      "kind": "base",
-      "distanceMi": 16.031,
-      "elevationDiffFt": 893
-    },
-    {
       "place": "rumney-crag",
       "station": "K1P1",
       "network": "ASOS/AWOS airport",
@@ -3020,14 +2598,6 @@
       "kind": "valley",
       "distanceMi": 20.89,
       "elevationDiffFt": 4861
-    },
-    {
-      "place": "katahdin-woods-and-waters",
-      "station": "KMLT",
-      "network": "ASOS/AWOS airport",
-      "kind": "base",
-      "distanceMi": 18.593,
-      "elevationDiffFt": 793
     },
     {
       "place": "millinocket",
@@ -3062,36 +2632,12 @@
       "elevationDiffFt": 23
     },
     {
-      "place": "deboullie-mountain",
-      "station": "KFVE",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 34.469,
-      "elevationDiffFt": 993
-    },
-    {
-      "place": "mars-hill-mountain",
-      "station": "KPQI",
-      "network": "ASOS/AWOS airport",
-      "kind": "valley",
-      "distanceMi": 15.855,
-      "elevationDiffFt": 1214
-    },
-    {
       "place": "cadillac-mountain",
       "station": "KBHB",
       "network": "ASOS/AWOS airport",
       "kind": "valley",
       "distanceMi": 9.715,
       "elevationDiffFt": 1448
-    },
-    {
-      "place": "bar-harbor",
-      "station": "KBHB",
-      "network": "ASOS/AWOS airport",
-      "kind": "base",
-      "distanceMi": 9.117,
-      "elevationDiffFt": 68
     }
   ]
 }

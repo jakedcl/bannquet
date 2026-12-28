@@ -1,8 +1,11 @@
+import pairsFile from '../../../config/mountains/list-pairs.json';
 import { CATALOG_BLOB_KEYS } from '@/lib/catalog/blob-keys';
 import { buildCatalogSeed } from '@/lib/catalog/build-seed';
 import { gitRepoFingerprint } from '@/lib/catalog/git-repo-fingerprint';
 import { buildCatalogBlobSeeds } from '@/lib/catalog/import/file-blobs';
 import { buildMountainsFromFiles } from '@/lib/catalog/import/mountains-from-files';
+import { CURATED_FRESHWATER_PLACES, isFreshwaterPlaceSite } from '@/lib/fishing/freshwater-place';
+import { RETIRED_PLACE_IDS } from '@/lib/mountain-weather/slugs';
 import type {
   CatalogSeedEntry,
   CatalogSeedMountainPeak,
@@ -26,6 +29,7 @@ export type GitSyncBlob = {
 
 export type GitSyncPlace = CatalogSeedPlace & { fingerprint: string };
 export type GitSyncEntry = CatalogSeedEntry & { fingerprint: string };
+export type GitSyncEntryWithPlace = GitSyncEntry & { place: CatalogSeedPlace | null };
 export type GitSyncPoi = CatalogSeedPoi & { fingerprint: string; place: CatalogSeedPlace };
 export type GitSyncMountainPeak = CatalogSeedMountainPeak & { fingerprint: string };
 
@@ -34,6 +38,10 @@ export type GitCatalogSyncSeed = {
   mountainPlaces: GitSyncPlace[];
   mountainEntries: GitSyncEntry[];
   peakEntries: GitSyncEntry[];
+  /** River place search rows: written when git changes, like the POI rows. */
+  riverEntries: GitSyncEntryWithPlace[];
+  /** Station and gauge search rows: added when missing, never rewritten here. */
+  stationEntries: GitSyncEntryWithPlace[];
   mountainPeaks: GitSyncMountainPeak[];
   poi: GitSyncPoi[];
 };
@@ -127,6 +135,19 @@ export function buildGitCatalogSyncSeed(): GitCatalogSyncSeed {
       fingerprint: gitRepoFingerprint(entryFingerprintPayload(entry, entry.placeId ? placeById.get(entry.placeId) ?? null : null)),
     }));
 
+  const withFingerprint = (entry: CatalogSeedEntry): GitSyncEntryWithPlace => ({
+    ...entry,
+    place: entry.placeId ? placeById.get(entry.placeId) ?? null : null,
+    fingerprint: gitRepoFingerprint(entryFingerprintPayload(entry, null)),
+  });
+  const riverEntries = bundle.entries.filter((entry) => entry.id.startsWith('place:fw-')).map(withFingerprint);
+  const stationEntries = bundle.entries
+    .filter(
+      (entry) =>
+        entry.kind === 'weather_station' || entry.kind === 'river_gauge' || entry.id.startsWith('freshwater_spot:'),
+    )
+    .map(withFingerprint);
+
   const mountainPeaks: GitSyncMountainPeak[] = bundle.mountainPeaks.map((row) => ({
     ...row,
     fingerprint: gitRepoFingerprint(mountainPeakFingerprintPayload(row)),
@@ -142,5 +163,27 @@ export function buildGitCatalogSyncSeed(): GitCatalogSyncSeed {
     };
   });
 
-  return { blobs, mountainPlaces, mountainEntries, peakEntries, mountainPeaks, poi };
+  return { blobs, mountainPlaces, mountainEntries, peakEntries, riverEntries, stationEntries, mountainPeaks, poi };
+}
+
+/**
+ * Rows a retired place, or a river gauge that no longer stands for a place, leaves behind. Sync removes only
+ * these ids, so rows that exist only in Postgres stay. `catalog_places` rows stay too: deleting one cascades.
+ */
+export function retiredCatalogRows(): { poiIds: string[]; entryIds: string[]; mountainIds: string[] } {
+  const mountainIds = Object.keys(RETIRED_PLACE_IDS);
+  const riverIds = CURATED_FRESHWATER_PLACES.filter((row) => !isFreshwaterPlaceSite(row.site)).map(
+    (row) => `fw-${row.site}`,
+  );
+  // A peak that gained a place page used to have its own mountain row.
+  const pairedPeaks = pairsFile.pairs.map((pair) => pair.peak);
+  return {
+    poiIds: [...mountainIds, ...riverIds],
+    entryIds: [
+      ...mountainIds.map((id) => `mountain:${id}`),
+      ...riverIds.map((id) => `place:${id}`),
+      ...pairedPeaks.map((slug) => `mountain:${slug}`),
+    ],
+    mountainIds: [...mountainIds, ...pairedPeaks],
+  };
 }

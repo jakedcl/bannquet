@@ -18,7 +18,7 @@ import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import type { MapObject } from '@/lib/maps/objects/types';
 import type { WeatherLazyLayerId } from '@/lib/maps/objects/weather-legend';
 const POOL = 4;
-const OFFICES: MountainWfo[] = ['BTV', 'ALY', 'GYX', 'CAR'];
+const OFFICES: MountainWfo[] = ['BTV', 'ALY', 'GYX', 'CAR', 'OKX', 'PHI'];
 
 async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);

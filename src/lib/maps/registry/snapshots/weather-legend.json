@@ -32,7 +32,7 @@
     "label": "Weather",
     "checked": false,
     "more": false,
-    "count": 367
+    "count": 403
   },
   {
     "id": "observations",
@@ -46,14 +46,14 @@
     "label": "Snow",
     "checked": false,
     "more": false,
-    "count": 106
+    "count": 124
   },
   {
     "id": "webcams",
     "label": "Cameras",
     "checked": false,
     "more": true,
-    "count": 228
+    "count": 231
   },
   {
     "id": "station:summit",
@@ -74,21 +74,21 @@
     "label": "Road",
     "checked": true,
     "more": false,
-    "count": 110
+    "count": 111
   },
   {
     "id": "station:airport",
     "label": "Airport",
     "checked": true,
     "more": false,
-    "count": 22
+    "count": 29
   },
   {
     "id": "station:weather",
     "label": "Valley / town",
     "checked": true,
     "more": false,
-    "count": 155
+    "count": 183
   },
   {
     "id": "station:observer",

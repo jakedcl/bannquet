@@ -64,7 +64,7 @@ export function StationsDirectoryMap({
     const found = new Set(pins.map((pin) => pin.state?.toUpperCase()).filter(Boolean));
     return [
       { id: 'all', label: 'All states' },
-      ...['ME', 'NH', 'NY', 'VT'].filter((code) => found.has(code)).map((code) => ({ id: code, label: code })),
+      ...['MA', 'ME', 'NH', 'NJ', 'NY', 'VT'].filter((code) => found.has(code)).map((code) => ({ id: code, label: code })),
     ];
   }, [pins]);
 

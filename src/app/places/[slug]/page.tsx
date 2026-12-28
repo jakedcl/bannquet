@@ -5,7 +5,7 @@ import { HomePlaceSelector } from '@/components/home/HomePlaceSelector';
 import { MountainPlacePageContent } from '@/components/mountain-weather/MountainPlacePageContent';
 import { loadPlaceHeroSelectorRows } from '@/lib/places/place-hero-selector-rows';
 import { mountainPlaceTabOf } from '@/lib/mountain-weather/mountain-place-tabs';
-import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
+import { placeHref } from '@/lib/mountain-weather/slugs';
 import {
   mountainPageCanonicalId,
   resolveMountainPageCatalog,
@@ -37,7 +37,7 @@ export default async function MountainPlacePage({
   if (!catalog) notFound();
   const canonicalId = mountainPageCanonicalId(catalog);
   const tab = mountainPlaceTabOf((await searchParams).tab, canonicalId);
-  if (canonicalPlaceId(slug) !== canonicalId) {
+  if (slug !== canonicalId) {
     redirect(placeHref(canonicalId));
   }
   const { state: stateCode, sectionTitle, ...place } = catalog;

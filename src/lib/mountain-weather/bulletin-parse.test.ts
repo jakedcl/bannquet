@@ -36,7 +36,9 @@ test('gunks and thacher bulletin office is ALY; NY and VT states have no whole-a
 });
 
 test('mixed states and sections enumerate every covering WFO', async () => {
-  assert.deepEqual(await bulletinOfficesForState('ny'), ['BTV', 'ALY']);
+  assert.deepEqual(await bulletinOfficesForState('ny'), ['BTV', 'ALY', 'OKX']);
+  assert.deepEqual(await bulletinOfficesForState('ma'), ['ALY']);
+  assert.deepEqual(await bulletinOfficesForState('nj'), ['PHI']);
   assert.deepEqual(await bulletinOfficesForState('vt'), ['BTV', 'ALY']);
   assert.deepEqual(await bulletinOfficesForState('me'), ['GYX', 'CAR']);
   assert.deepEqual(await bulletinOfficesForState('nh'), ['GYX']);

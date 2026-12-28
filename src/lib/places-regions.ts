@@ -1,6 +1,6 @@
 import type { FishingRegion } from '@/lib/fishing/gauges';
 
-/** State codes used on `/places` (broader than the four-state weather hub). */
+/** State codes used on `/places` (broader than the mountain weather states). */
 export const PLACE_STATE_CODES = ['ny', 'vt', 'nh', 'me', 'ma', 'ct', 'ri', 'nj', 'pa'] as const;
 export type PlaceStateCode = (typeof PLACE_STATE_CODES)[number];
 
@@ -42,6 +42,7 @@ export function placeStateName(code: string): string {
 const FISHING_REGION_STATE: Record<FishingRegion, PlaceStateCode> = {
   Catskills: 'ny',
   Adirondacks: 'ny',
+  'New York': 'ny',
   Greens: 'vt',
   Whites: 'nh',
   Maine: 'me',
@@ -77,6 +78,7 @@ const MOUNTAIN_SECTION_CANONICAL: Record<string, { id: string; title: string }> 
   'central-southern-adirondacks': { id: 'adirondacks', title: 'Adirondacks' },
   'catskill-mountains': { id: 'catskills', title: 'Catskills' },
   shawangunks: { id: 'shawangunks', title: 'Shawangunks' },
+  'hudson-highlands': { id: 'hudson-highlands', title: 'Hudson Highlands' },
   'thacher-park': { id: 'capital-region', title: 'Capital Region' },
   'jay-peak': { id: 'greens', title: 'Greens' },
   'northern-greens': { id: 'greens', title: 'Greens' },
@@ -84,14 +86,18 @@ const MOUNTAIN_SECTION_CANONICAL: Record<string, { id: string; title: string }> 
   'southern-greens': { id: 'greens', title: 'Greens' },
   'northeast-kingdom': { id: 'greens', title: 'Greens' },
   'presidential-range': { id: 'whites', title: 'Whites' },
+  'mount-washington-valley': { id: 'whites', title: 'Whites' },
   'franconia-pemi': { id: 'whites', title: 'Whites' },
   'rumney-climbing': { id: 'whites', title: 'Whites' },
   'monadnock-region': { id: 'monadnock', title: 'Monadnock' },
-  'baxter-state-park': { id: 'western-maine', title: 'Western Maine' },
+  'baxter-state-park': { id: 'katahdin', title: 'Katahdin' },
   'mahoosucs-bigelow': { id: 'western-maine', title: 'Western Maine' },
   'western-maine': { id: 'western-maine', title: 'Western Maine' },
   'northern-maine': { id: 'northern-maine', title: 'Northern Maine' },
   acadia: { id: 'acadia', title: 'Acadia' },
+  'midcoast-maine': { id: 'midcoast-maine', title: 'Midcoast Maine' },
+  berkshires: { id: 'berkshires', title: 'Berkshires' },
+  'delaware-water-gap': { id: 'delaware-water-gap', title: 'Delaware Water Gap' },
 };
 
 export function normalizeMountainPlaceRegion(sectionId: string, sectionTitle: string): { sectionId: string; sectionTitle: string } {

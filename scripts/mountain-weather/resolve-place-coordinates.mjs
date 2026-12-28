@@ -12,7 +12,7 @@ const placesPath = path.join(ROOT, 'config/mountain-weather/places.json');
 const mtnPointsPath = path.join(ROOT, 'config/mountain-weather/mtn-points.json');
 const outPath = path.join(ROOT, 'config/mountain-weather/place-coordinates.json');
 
-const STATE_ALPHA = { ny: 'NY', vt: 'VT', nh: 'NH', me: 'ME' };
+const STATE_ALPHA = { ny: 'NY', vt: 'VT', nh: 'NH', me: 'ME', ma: 'MA', nj: 'NJ' };
 
 /** Counties that fit each catalog section (GNIS county_name must match one). */
 const SECTION_COUNTIES = {
@@ -22,6 +22,7 @@ const SECTION_COUNTIES = {
   'catskill-mountains': ['Greene', 'Ulster', 'Sullivan', 'Delaware', 'Schoharie'],
   'shawangunks': ['Ulster'],
   'thacher-park': ['Albany'],
+  'hudson-highlands': ['Rockland', 'Orange', 'Putnam', 'Dutchess'],
   'jay-peak': ['Orleans', 'Franklin', 'Caledonia'],
   'northern-greens': ['Lamoille', 'Orleans', 'Washington', 'Chittenden'],
   'central-greens': ['Washington', 'Orange', 'Addison', 'Lamoille', 'Caledonia'],
@@ -29,12 +30,16 @@ const SECTION_COUNTIES = {
   'southern-greens': ['Windsor', 'Rutland', 'Bennington', 'Windham'],
   'presidential-range': ['Coos', 'Carroll'],
   'franconia-pemi': ['Grafton', 'Coos', 'Carroll'],
+  'mount-washington-valley': ['Carroll'],
   'rumney-climbing': ['Grafton'],
   'monadnock-region': ['Cheshire', 'Hillsborough', 'Sullivan'],
   'baxter-state-park': ['Piscataquis', 'Penobscot'],
   'western-maine': ['Franklin', 'Oxford'],
   'northern-maine': ['Aroostook', 'Piscataquis', 'Somerset'],
   'acadia': ['Hancock'],
+  'midcoast-maine': ['Knox', 'Waldo'],
+  berkshires: ['Berkshire'],
+  'delaware-water-gap': ['Warren'],
 };
 
 /** Per-place GNIS query name when it differs from catalog display name. */
@@ -55,16 +60,15 @@ const GNIS_NAME = {
   'mckenzie-mountain': 'McKenzie Mountain',
   'mount-equinox': 'Equinox Mountain',
   'mount-monadnock': 'Monadnock Mountain',
-  'mars-hill-mountain': 'Mars Hill',
   waterbury: 'Waterbury',
-  'jay-village': 'Jay',
+  'ludlow-mountain': 'Ludlow Mountain',
+  'mount-ellen': 'Mount Ellen',
 };
 
 /** Narrow county when section allowlist is too wide or peak is homonymous. */
 const COUNTY_ONLY = {
   'lyon-mountain': ['Clinton'],
   'blue-mountain': ['Hamilton'],
-  'pillsbury-mountain': ['Hamilton'],
   'crane-mountain': ['Warren'],
   'prospect-mountain': ['Warren'],
   'gore-mountain': ['Warren'],
@@ -73,39 +77,48 @@ const COUNTY_ONLY = {
   'red-hill': ['Ulster'],
   'bread-loaf-mountain': ['Addison'],
   'stratton-mountain': ['Windham'],
-  'haystack-mountain': ['Windham'],
-  'bald-mountain': ['Bennington'],
   'mount-tremper': ['Ulster'],
   'mount-equinox': ['Bennington'],
-  'signal-mountain': ['Caledonia'],
   'baldface-mountain': ['Coos', 'Carroll'],
   'sugarloaf-mountain': ['Franklin'],
   'mckenzie-mountain': ['Essex'],
-  'debar-mountain': ['Franklin'],
   'mount-arab': ['St. Lawrence'],
-  'blue-ridge-mountain': ['Hamilton', 'Essex'],
-  'mars-hill-mountain': ['Aroostook'],
   waterbury: ['Washington'],
-  'jay-village': ['Orleans'],
+  'bear-mountain': ['Rockland'],
+  'breakneck-ridge': ['Putnam'],
 };
 
 /** Hard-pinned GNIS feature ids when automated match is unreliable. */
 const GNIS_FEATURE_ID = {
   'pinkham-notch': 872508,
   'crawford-notch': 871738,
-  'franconia-notch': 871907,
   'kancamagus-pass': 872120,
   'smugglers-notch': 1459550,
   'mount-monadnock': 868516,
   'mount-equinox': 1461816,
-  'mars-hill-mountain': 570798,
   waterbury: 1460075,
-  'jay-village': 1457991,
+  gothics: 973349,
+  'lake-placid': 954931,
+  'poke-o-moonshine': 960845,
+  'black-dome': 973342,
+  'indian-head-mountain': 953655,
+  'bear-mountain': 969851,
+  'breakneck-ridge': 969911,
+  'mount-hunger': 1458577,
+  'mount-pisgah': 1458988,
+  'mount-snow': 1461417,
+  'mount-chocorua': 871679,
+  'north-conway': 872395,
+  'old-speck': 572729,
+  'saddleback-mountain': 574668,
+  'mount-megunticook': 571131,
+  'mount-greylock': 607448,
+  'delaware-water-gap': 881083,
   'black-mountain': 944147,
 };
 
 /** No reliable GNIS summit — keep catalog coords from places.json. */
-const GNIS_SKIP_PLACE_IDS = new Set(['gunks-ridge', 'thacher-park', 'katahdin-woods-and-waters']);
+const GNIS_SKIP_PLACE_IDS = new Set(['gunks-ridge', 'thacher-park']);
 
 const USER_AGENT = 'Bannquet-Mountain-Weather/1.0 (GNIS coordinate audit)';
 

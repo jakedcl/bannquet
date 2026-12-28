@@ -133,15 +133,15 @@ test('ALY enhanced without GUST merges gusts from standard tabular', () => {
   assert.equal(display.hourly[0].gustMph, standard.tabular[0].gustMph);
 });
 
-test('mtn-points maps 53 places', () => {
+test('mtn-points maps 46 places', () => {
   const plan = readFileSync(
     path.resolve(process.cwd(), 'config/mountain-weather/mtn-points.json'),
     'utf8',
   );
   const entries = JSON.parse(plan).points;
-  assert.equal(entries.length, 53);
-  assert.deepEqual(mtnPointRefForPlace('mount-marcy'), { office: 'BTV', loc: 'MOUNT MARCY', product: undefined });
-  assert.deepEqual(mtnPointRefForPlace('hunter-mountain'), { office: 'ALY', loc: 'HUNTER MOUNTAIN', product: undefined });
+  assert.equal(entries.length, 46);
+  assert.deepEqual(mtnPointRefForPlace('mount-marcy'), { office: 'BTV', loc: 'MOUNT MARCY', product: undefined, pointName: undefined });
+  assert.deepEqual(mtnPointRefForPlace('hunter-mountain'), { office: 'ALY', loc: 'HUNTER MOUNTAIN', product: undefined, pointName: undefined });
   assert.equal(mtnPointRefForPlace('bread-loaf-mountain')?.product, 'standard');
   assert.equal(mtnPointRefForPlace('mount-washington'), null);
 });

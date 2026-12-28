@@ -364,41 +364,24 @@
         }
       ]
     },
-    "mount-colvin": {
+    "gothics": {
       "measured": [
         {
-          "stationId": "LPLN6",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "LAKE PLACID 2 S",
-          "lat": 44.3042,
-          "lon": -73.9839,
-          "stationElevationFt": 1877,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1877,
-          "epqsElevationFt": null,
-          "distanceMi": 16.3,
-          "elevationDiffFt": -2203,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 16.3 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "NY-ES-18",
+          "stationId": "NY-ES-9",
           "source": "COCORAHS",
           "network": "CoCoRaHS",
-          "stationName": "MORIAH 1.9 ESE, NY",
-          "lat": 44.0327,
-          "lon": -73.4723,
-          "stationElevationFt": 423,
-          "elevationSource": "NOHRSC table (EPQS agrees)",
-          "nohrscElevationFt": 423,
-          "epqsElevationFt": 408,
-          "distanceMi": 18.5,
-          "elevationDiffFt": -3657,
+          "stationName": "KEENE VALLEY 2.5 NE, NY",
+          "lat": 44.21543,
+          "lon": -73.75098,
+          "stationElevationFt": 1939,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1939,
+          "epqsElevationFt": null,
+          "distanceMi": 8,
+          "elevationDiffFt": -2797,
           "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 18.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "CoCoRaHS · 8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         },
         {
           "stationId": "NY-FK-7",
@@ -411,28 +394,45 @@
           "elevationSource": "NOHRSC table",
           "nohrscElevationFt": 1722,
           "epqsElevationFt": null,
-          "distanceMi": 27.1,
-          "elevationDiffFt": -2358,
+          "distanceMi": 24.6,
+          "elevationDiffFt": -3014,
           "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 27.1 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "CoCoRaHS · 24.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         },
         {
-          "stationId": "NY-WR-21",
+          "stationId": "NY-HM-8",
           "source": "COCORAHS",
           "network": "CoCoRaHS",
-          "stationName": "BRANT LAKE 1.7 ENE, NY",
-          "lat": 43.68223,
-          "lon": -73.71838,
-          "stationElevationFt": 1257,
+          "stationName": "LONG LAKE 1.2 N, NY",
+          "lat": 43.9907,
+          "lon": -74.4188,
+          "stationElevationFt": 1821,
           "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1257,
+          "nohrscElevationFt": 1821,
           "epqsElevationFt": null,
-          "distanceMi": 29,
-          "elevationDiffFt": -2823,
+          "distanceMi": 29.4,
+          "elevationDiffFt": -2915,
           "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 29 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "CoCoRaHS · 29.4 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "VRGV1",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "VERGENNES",
+          "lat": 44.1719,
+          "lon": -73.2472,
+          "stationElevationFt": 200,
+          "elevationSource": "NOHRSC table (EPQS agrees)",
+          "nohrscElevationFt": 200,
+          "epqsElevationFt": 195,
+          "distanceMi": 30.4,
+          "elevationDiffFt": -4536,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 30.4 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     },
@@ -868,6 +868,78 @@
         }
       ]
     },
+    "lake-placid": {
+      "measured": [
+        {
+          "stationId": "NY-ES-9",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "KEENE VALLEY 2.5 NE, NY",
+          "lat": 44.21543,
+          "lon": -73.75098,
+          "stationElevationFt": 1939,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1939,
+          "epqsElevationFt": null,
+          "distanceMi": 12.2,
+          "elevationDiffFt": 139,
+          "kind": "base",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 12.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-FK-7",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "SARANAC LAKE 6.2 N, NY",
+          "lat": 44.41359,
+          "lon": -74.15211,
+          "stationElevationFt": 1722,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1722,
+          "epqsElevationFt": null,
+          "distanceMi": 12.6,
+          "elevationDiffFt": -78,
+          "kind": "base",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 12.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-CL-12",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "SARANAC 0.8 SSE, NY",
+          "lat": 44.6398,
+          "lon": -73.73848,
+          "stationElevationFt": 827,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 827,
+          "epqsElevationFt": null,
+          "distanceMi": 27.6,
+          "elevationDiffFt": -973,
+          "kind": "base",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 27.6 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-HM-8",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "LONG LAKE 1.2 N, NY",
+          "lat": 43.9907,
+          "lon": -74.4188,
+          "stationElevationFt": 1821,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1821,
+          "epqsElevationFt": null,
+          "distanceMi": 29.5,
+          "elevationDiffFt": 21,
+          "kind": "base",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 29.5 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        }
+      ]
+    },
     "lyon-mountain": {
       "measured": [
         {
@@ -1009,61 +1081,6 @@
           "kind": "valley",
           "element": "snowdepth",
           "bindReason": "NOHRSC · 33.3 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
-    "debar-mountain": {
-      "measured": [
-        {
-          "stationId": "NY-FK-7",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "SARANAC LAKE 6.2 N, NY",
-          "lat": 44.41359,
-          "lon": -74.15211,
-          "stationElevationFt": 1722,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1722,
-          "epqsElevationFt": null,
-          "distanceMi": 13.5,
-          "elevationDiffFt": -1595,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 13.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "MALN6",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "MALONE",
-          "lat": 44.8418,
-          "lon": -74.306,
-          "stationElevationFt": 876,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 876,
-          "epqsElevationFt": null,
-          "distanceMi": 17,
-          "elevationDiffFt": -2441,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 17 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "LPLN6",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "LAKE PLACID 2 S",
-          "lat": 44.3042,
-          "lon": -73.9839,
-          "stationElevationFt": 1877,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1877,
-          "epqsElevationFt": null,
-          "distanceMi": 23.7,
-          "elevationDiffFt": -1440,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 23.7 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     },
@@ -1211,6 +1228,78 @@
         }
       ]
     },
+    "poke-o-moonshine": {
+      "measured": [
+        {
+          "stationId": "VT-CH-50",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "SHELBURNE 0.5 ENE, VT",
+          "lat": 44.38259,
+          "lon": -73.21765,
+          "stationElevationFt": 226,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 226,
+          "epqsElevationFt": null,
+          "distanceMi": 14.7,
+          "elevationDiffFt": -1954,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 14.7 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "VT-CH-47",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "SOUTH BURLINGTON 2.6 SSW, VT",
+          "lat": 44.4221,
+          "lon": -73.19114,
+          "stationElevationFt": 364,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 364,
+          "epqsElevationFt": null,
+          "distanceMi": 16,
+          "elevationDiffFt": -1816,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 16 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "BTV",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "BURLINGTON, VT",
+          "lat": 44.4719,
+          "lon": -73.1533,
+          "stationElevationFt": 312,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 312,
+          "epqsElevationFt": null,
+          "distanceMi": 18.4,
+          "elevationDiffFt": -1868,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 18.4 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-CL-12",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "SARANAC 0.8 SSE, NY",
+          "lat": 44.6398,
+          "lon": -73.73848,
+          "stationElevationFt": 827,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 827,
+          "epqsElevationFt": null,
+          "distanceMi": 19.8,
+          "elevationDiffFt": -1353,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 19.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        }
+      ]
+    },
     "snowy-mountain": {
       "measured": [
         {
@@ -1355,78 +1444,6 @@
         }
       ]
     },
-    "pillsbury-mountain": {
-      "measured": [
-        {
-          "stationId": "NY-HM-10",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "LAKE PLEASANT 2.3 WSW, NY",
-          "lat": 43.4549,
-          "lon": -74.45287,
-          "stationElevationFt": 1759,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1759,
-          "epqsElevationFt": null,
-          "distanceMi": 9.2,
-          "elevationDiffFt": -1838,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 9.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "INDN6",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "INDIAN LAKE",
-          "lat": 43.755,
-          "lon": -74.2756,
-          "stationElevationFt": 1650,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1650,
-          "epqsElevationFt": null,
-          "distanceMi": 16.8,
-          "elevationDiffFt": -1947,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 16.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "NY-HM-8",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "LONG LAKE 1.2 N, NY",
-          "lat": 43.9907,
-          "lon": -74.4188,
-          "stationElevationFt": 1821,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1821,
-          "epqsElevationFt": null,
-          "distanceMi": 28.6,
-          "elevationDiffFt": -1776,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 28.6 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "NVLN6",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "NORTHVILLE",
-          "lat": 43.2333,
-          "lon": -74.1667,
-          "stationElevationFt": 869,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 869,
-          "epqsElevationFt": null,
-          "distanceMi": 29.6,
-          "elevationDiffFt": -2728,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 29.6 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
     "gore-mountain": {
       "measured": [
         {
@@ -1496,150 +1513,6 @@
           "kind": "valley",
           "element": "snowdepth",
           "bindReason": "CoCoRaHS · 16.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
-    "blue-ridge-mountain": {
-      "measured": [
-        {
-          "stationId": "NY-WR-21",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "BRANT LAKE 1.7 ENE, NY",
-          "lat": 43.68223,
-          "lon": -73.71838,
-          "stationElevationFt": 1257,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1257,
-          "epqsElevationFt": null,
-          "distanceMi": 17.4,
-          "elevationDiffFt": -2208,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 17.4 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "NY-ES-18",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "MORIAH 1.9 ESE, NY",
-          "lat": 44.0327,
-          "lon": -73.4723,
-          "stationElevationFt": 423,
-          "elevationSource": "NOHRSC table (EPQS agrees)",
-          "nohrscElevationFt": 423,
-          "epqsElevationFt": 408,
-          "distanceMi": 18.6,
-          "elevationDiffFt": -3042,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 18.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "NCKN6",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "NORTH CREEK 5 SE",
-          "lat": 43.6611,
-          "lon": -73.8969,
-          "stationElevationFt": 879,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 879,
-          "epqsElevationFt": null,
-          "distanceMi": 18.7,
-          "elevationDiffFt": -2586,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 18.7 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "INDN6",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "INDIAN LAKE",
-          "lat": 43.755,
-          "lon": -74.2756,
-          "stationElevationFt": 1650,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1650,
-          "epqsElevationFt": null,
-          "distanceMi": 25.8,
-          "elevationDiffFt": -1815,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 25.8 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
-    "fishing-brook-range": {
-      "measured": [
-        {
-          "stationId": "NY-HM-8",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "LONG LAKE 1.2 N, NY",
-          "lat": 43.9907,
-          "lon": -74.4188,
-          "stationElevationFt": 1821,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1821,
-          "epqsElevationFt": null,
-          "distanceMi": 7,
-          "elevationDiffFt": -1579,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 7 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "INDN6",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "INDIAN LAKE",
-          "lat": 43.755,
-          "lon": -74.2756,
-          "stationElevationFt": 1650,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1650,
-          "epqsElevationFt": null,
-          "distanceMi": 11.5,
-          "elevationDiffFt": -1750,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 11.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "NCKN6",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "NORTH CREEK 5 SE",
-          "lat": 43.6611,
-          "lon": -73.8969,
-          "stationElevationFt": 879,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 879,
-          "epqsElevationFt": null,
-          "distanceMi": 27.6,
-          "elevationDiffFt": -2521,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 27.6 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "LPLN6",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "LAKE PLACID 2 S",
-          "lat": 44.3042,
-          "lon": -73.9839,
-          "stationElevationFt": 1877,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1877,
-          "epqsElevationFt": null,
-          "distanceMi": 31.5,
-          "elevationDiffFt": -1523,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 31.5 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     },
@@ -2291,6 +2164,78 @@
         }
       ]
     },
+    "black-dome": {
+      "measured": [
+        {
+          "stationId": "NY-GR-15",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "ATHENS 0.3 WNW, NY",
+          "lat": 42.26804,
+          "lon": -73.81804,
+          "stationElevationFt": 112,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 112,
+          "epqsElevationFt": null,
+          "distanceMi": 15.6,
+          "elevationDiffFt": -3868,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 15.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-UL-19",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "WOODSTOCK 0.8 ENE, NY",
+          "lat": 42.04097,
+          "lon": -74.09588,
+          "stationElevationFt": 499,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 499,
+          "epqsElevationFt": null,
+          "distanceMi": 15.9,
+          "elevationDiffFt": -3481,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 15.9 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-DT-24",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "RED HOOK 1.2 NNE, NY",
+          "lat": 42.00967,
+          "lon": -73.86419,
+          "stationElevationFt": 217,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 217,
+          "epqsElevationFt": null,
+          "distanceMi": 22.4,
+          "elevationDiffFt": -3763,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 22.4 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-DL-25",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "HOBART 4.8 ESE, NY",
+          "lat": 42.3523,
+          "lon": -74.5783,
+          "stationElevationFt": 2205,
+          "elevationSource": "NOHRSC table (EPQS agrees)",
+          "nohrscElevationFt": 2205,
+          "epqsElevationFt": 2206,
+          "distanceMi": 24,
+          "elevationDiffFt": -1775,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 24 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        }
+      ]
+    },
     "balsam-lake-mountain": {
       "measured": [
         {
@@ -2504,6 +2449,78 @@
           "kind": "valley",
           "element": "snowdepth",
           "bindReason": "CoCoRaHS · 14.9 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        }
+      ]
+    },
+    "indian-head-mountain": {
+      "measured": [
+        {
+          "stationId": "NY-UL-19",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "WOODSTOCK 0.8 ENE, NY",
+          "lat": 42.04097,
+          "lon": -74.09588,
+          "stationElevationFt": 499,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 499,
+          "epqsElevationFt": null,
+          "distanceMi": 5.3,
+          "elevationDiffFt": -3074,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 5.3 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-DT-24",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "RED HOOK 1.2 NNE, NY",
+          "lat": 42.00967,
+          "lon": -73.86419,
+          "stationElevationFt": 217,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 217,
+          "epqsElevationFt": null,
+          "distanceMi": 14.8,
+          "elevationDiffFt": -3356,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 14.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-GR-15",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "ATHENS 0.3 WNW, NY",
+          "lat": 42.26804,
+          "lon": -73.81804,
+          "stationElevationFt": 112,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 112,
+          "epqsElevationFt": null,
+          "distanceMi": 18.4,
+          "elevationDiffFt": -3461,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 18.4 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-UL-53",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "TILLSON 2.2 ENE, NY",
+          "lat": 41.84135,
+          "lon": -74.02804,
+          "stationElevationFt": 318,
+          "elevationSource": "NOHRSC table (EPQS agrees)",
+          "nohrscElevationFt": 318,
+          "epqsElevationFt": 325,
+          "distanceMi": 19.5,
+          "elevationDiffFt": -3255,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 19.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     },
@@ -2939,6 +2956,150 @@
         }
       ]
     },
+    "bear-mountain": {
+      "measured": [
+        {
+          "stationId": "NY-RL-8",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "STONY POINT 0.7 NW, NY",
+          "lat": 41.2349,
+          "lon": -74.0079,
+          "stationElevationFt": 148,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 148,
+          "epqsElevationFt": null,
+          "distanceMi": 5.5,
+          "elevationDiffFt": -1136,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 5.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "OAKN6",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "SHRUB OAK",
+          "lat": 41.3329,
+          "lon": -73.837,
+          "stationElevationFt": 453,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 453,
+          "epqsElevationFt": null,
+          "distanceMi": 8.8,
+          "elevationDiffFt": -831,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 8.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-WC-18",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "ARMONK 0.3 SE, NY",
+          "lat": 41.12996,
+          "lon": -73.70816,
+          "stationElevationFt": 407,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 407,
+          "epqsElevationFt": null,
+          "distanceMi": 20,
+          "elevationDiffFt": -877,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 20 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "CARN6",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "CARMEL 4N",
+          "lat": 41.4725,
+          "lon": -73.655,
+          "stationElevationFt": 692,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 692,
+          "epqsElevationFt": null,
+          "distanceMi": 21.2,
+          "elevationDiffFt": -592,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 21.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        }
+      ]
+    },
+    "breakneck-ridge": {
+      "measured": [
+        {
+          "stationId": "OAKN6",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "SHRUB OAK",
+          "lat": 41.3329,
+          "lon": -73.837,
+          "stationElevationFt": 453,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 453,
+          "epqsElevationFt": null,
+          "distanceMi": 10.8,
+          "elevationDiffFt": -842,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 10.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-DT-34",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "HOPEWELL JUNCTION 2.8 NE, NY",
+          "lat": 41.61016,
+          "lon": -73.75855,
+          "stationElevationFt": 338,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 338,
+          "epqsElevationFt": null,
+          "distanceMi": 14.7,
+          "elevationDiffFt": -957,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 14.7 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NY-RL-8",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "STONY POINT 0.7 NW, NY",
+          "lat": 41.2349,
+          "lon": -74.0079,
+          "stationElevationFt": 148,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 148,
+          "epqsElevationFt": null,
+          "distanceMi": 15.8,
+          "elevationDiffFt": -1147,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 15.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "CARN6",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "CARMEL 4N",
+          "lat": 41.4725,
+          "lon": -73.655,
+          "stationElevationFt": 692,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 692,
+          "epqsElevationFt": null,
+          "distanceMi": 15.8,
+          "elevationDiffFt": -603,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 15.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        }
+      ]
+    },
     "jay-peak": {
       "measured": [
         {
@@ -3080,78 +3241,6 @@
           "kind": "valley",
           "element": "snowdepth",
           "bindReason": "NOHRSC · 21.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
-    "jay-village": {
-      "measured": [
-        {
-          "stationId": "ENFV1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "ENOSBURG FALLS 2",
-          "lat": 44.9096,
-          "lon": -72.8137,
-          "stationElevationFt": 423,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 423,
-          "epqsElevationFt": null,
-          "distanceMi": 18.6,
-          "elevationDiffFt": -677,
-          "kind": "base",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 18.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "VT-OL-26",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "CRAFTSBURY COMMON 0.8 NW, VT",
-          "lat": 44.66338,
-          "lon": -72.39245,
-          "stationElevationFt": 912,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 912,
-          "epqsElevationFt": null,
-          "distanceMi": 19.8,
-          "elevationDiffFt": -188,
-          "kind": "base",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 19.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "VT-CH-11",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "UNDERHILL 5.1 NNE, VT",
-          "lat": 44.59811,
-          "lon": -72.9188,
-          "stationElevationFt": 925,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 925,
-          "epqsElevationFt": null,
-          "distanceMi": 33.8,
-          "elevationDiffFt": -175,
-          "kind": "base",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 33.8 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "VT-CH-4",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "UNDERHILL 4.4 NNE, VT",
-          "lat": 44.58774,
-          "lon": -72.9225,
-          "stationElevationFt": 955,
-          "elevationSource": "NOHRSC table (EPQS agrees)",
-          "nohrscElevationFt": 955,
-          "epqsElevationFt": 932,
-          "distanceMi": 34.4,
-          "elevationDiffFt": -145,
-          "kind": "base",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 34.4 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     },
@@ -3587,7 +3676,7 @@
         }
       ]
     },
-    "mount-worcester": {
+    "mount-hunger": {
       "measured": [
         {
           "stationId": "MMNV1",
@@ -3600,62 +3689,62 @@
           "elevationSource": "NWS metadata",
           "nohrscElevationFt": 3904,
           "epqsElevationFt": 3920,
-          "distanceMi": 12.4,
-          "elevationDiffFt": 598,
+          "distanceMi": 12.3,
+          "elevationDiffFt": 352,
           "kind": "nearby-higher",
           "element": "snowdepth",
-          "bindReason": "NWS mesonet (NEPP) · 12.4 mi. Aligned with M10 observation binding (MMNV1)."
+          "bindReason": "NWS mesonet (NEPP) · 12.3 mi. Nearby higher: Mount Mansfield."
         },
         {
-          "stationId": "MMSV1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "MOUNT MANSFIELD",
-          "lat": 44.5333,
-          "lon": -72.8333,
-          "stationElevationFt": 2287,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 2287,
-          "epqsElevationFt": null,
-          "distanceMi": 13.4,
-          "elevationDiffFt": -1006,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 13.4 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "PLFV1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "PLAINFIELD",
-          "lat": 44.2761,
-          "lon": -72.415,
-          "stationElevationFt": 846,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 846,
-          "epqsElevationFt": null,
-          "distanceMi": 14.5,
-          "elevationDiffFt": -2447,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 14.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "VT-CH-57",
+          "stationId": "VT-LM-1",
           "source": "COCORAHS",
           "network": "CoCoRaHS",
-          "stationName": "UNDERHILL 3.6 ESE, VT",
-          "lat": 44.50112,
-          "lon": -72.88108,
-          "stationElevationFt": 1102,
+          "stationName": "STOWE 0.2 SW, VT",
+          "lat": 44.46399,
+          "lon": -72.6907,
+          "stationElevationFt": 738,
           "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1102,
+          "nohrscElevationFt": 738,
           "epqsElevationFt": null,
-          "distanceMi": 14.8,
-          "elevationDiffFt": -2191,
+          "distanceMi": 5.2,
+          "elevationDiffFt": -2801,
           "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 14.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "CoCoRaHS · 5.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "VT-WS-19",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "WATERBURY 3.0 NW, VT",
+          "lat": 44.3606,
+          "lon": -72.8077,
+          "stationElevationFt": 482,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 482,
+          "epqsElevationFt": null,
+          "distanceMi": 8.4,
+          "elevationDiffFt": -3057,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 8.4 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "VT-LM-38",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "MORRISVILLE 0.6 WSW, VT",
+          "lat": 44.55638,
+          "lon": -72.60755,
+          "stationElevationFt": 676,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 676,
+          "epqsElevationFt": null,
+          "distanceMi": 11.3,
+          "elevationDiffFt": -2863,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 11.3 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     },
@@ -3731,78 +3820,6 @@
         }
       ]
     },
-    "signal-mountain": {
-      "measured": [
-        {
-          "stationId": "PLFV1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "PLAINFIELD",
-          "lat": 44.2761,
-          "lon": -72.415,
-          "stationElevationFt": 846,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 846,
-          "epqsElevationFt": null,
-          "distanceMi": 6.6,
-          "elevationDiffFt": -2524,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 6.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "WTPV1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "WEST TOPSHAM 2SW",
-          "lat": 44.0935,
-          "lon": -72.3497,
-          "stationElevationFt": 1302,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1302,
-          "epqsElevationFt": null,
-          "distanceMi": 7.9,
-          "elevationDiffFt": -2068,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 7.9 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "VT-CL-23",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "RYEGATE 1.5 N, VT",
-          "lat": 44.23024,
-          "lon": -72.10523,
-          "stationElevationFt": 1207,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1207,
-          "epqsElevationFt": null,
-          "distanceMi": 11,
-          "elevationDiffFt": -2163,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 11 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "CORV1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "CORINTH",
-          "lat": 44.0069,
-          "lon": -72.3194,
-          "stationElevationFt": 1201,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1201,
-          "epqsElevationFt": null,
-          "distanceMi": 13.8,
-          "elevationDiffFt": -2169,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 13.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
     "burke-mountain": {
       "measured": [
         {
@@ -3875,59 +3892,8 @@
         }
       ]
     },
-    "monadnock-mountain": {
+    "mount-pisgah": {
       "measured": [
-        {
-          "stationId": "AVLV1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "AVERILL",
-          "lat": 44.9988,
-          "lon": -71.7098,
-          "stationElevationFt": 1703,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1703,
-          "epqsElevationFt": null,
-          "distanceMi": 10.7,
-          "elevationDiffFt": -1445,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 10.7 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "PTBN3",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "PITTSBURG RESERVOIR",
-          "lat": 45.0469,
-          "lon": -71.383,
-          "stationElevationFt": 1329,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1329,
-          "epqsElevationFt": null,
-          "distanceMi": 13,
-          "elevationDiffFt": -1819,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 13 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "NUMN3",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "NORTHUMBERLAND",
-          "lat": 44.5283,
-          "lon": -71.5044,
-          "stationElevationFt": 1089,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1089,
-          "epqsElevationFt": null,
-          "distanceMi": 25.6,
-          "elevationDiffFt": -2059,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 25.6 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
         {
           "stationId": "VT-OL-37",
           "source": "COCORAHS",
@@ -3939,11 +3905,62 @@
           "elevationSource": "NOHRSC table (EPQS agrees)",
           "nohrscElevationFt": 1467,
           "epqsElevationFt": 1459,
-          "distanceMi": 27.1,
-          "elevationDiffFt": -1681,
+          "distanceMi": 5.8,
+          "elevationDiffFt": -1284,
           "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 27.1 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "CoCoRaHS · 5.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "ISLV1",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "ISLAND POND",
+          "lat": 44.8128,
+          "lon": -71.8902,
+          "stationElevationFt": 1178,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1178,
+          "epqsElevationFt": null,
+          "distanceMi": 9,
+          "elevationDiffFt": -1573,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 9 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "VT-OL-36",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "GLOVER 5.7 SW, VT",
+          "lat": 44.65454,
+          "lon": -72.27713,
+          "stationElevationFt": 1791,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1791,
+          "epqsElevationFt": null,
+          "distanceMi": 13.2,
+          "elevationDiffFt": -960,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 13.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "VT-OL-12",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "GREENSBORO 3.9 NNE, VT",
+          "lat": 44.631,
+          "lon": -72.28,
+          "stationElevationFt": 2080,
+          "elevationSource": "NOHRSC table (EPQS agrees)",
+          "nohrscElevationFt": 2080,
+          "epqsElevationFt": 2056,
+          "distanceMi": 14,
+          "elevationDiffFt": -671,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 14 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     },
@@ -4163,97 +4180,8 @@
         }
       ]
     },
-    "dorset-mountain": {
+    "mount-snow": {
       "measured": [
-        {
-          "stationId": "PERV1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "PERU",
-          "lat": 43.2667,
-          "lon": -72.9,
-          "stationElevationFt": 1827,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1827,
-          "epqsElevationFt": null,
-          "distanceMi": 7.1,
-          "elevationDiffFt": -1933,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 7.1 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "VT-RT-25",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "WALLINGFORD 2.7 SSW, VT",
-          "lat": 43.43371,
-          "lon": -72.99031,
-          "stationElevationFt": 617,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 617,
-          "epqsElevationFt": null,
-          "distanceMi": 8.8,
-          "elevationDiffFt": -3143,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 8.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "VT-BN-3",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "LANDGROVE 1.1 NNE, VT",
-          "lat": 43.29092,
-          "lon": -72.8326,
-          "stationElevationFt": 1818,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1818,
-          "epqsElevationFt": null,
-          "distanceMi": 9.9,
-          "elevationDiffFt": -1942,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 9.9 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "VT-BN-24",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "BONDVILLE 2.4 WNW, VT",
-          "lat": 43.16211,
-          "lon": -72.91708,
-          "stationElevationFt": 1722,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1722,
-          "epqsElevationFt": null,
-          "distanceMi": 11.6,
-          "elevationDiffFt": -2038,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 11.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
-    "haystack-mountain": {
-      "measured": [
-        {
-          "stationId": "VT-BN-12",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "STAMFORD 5.0 NNE, VT",
-          "lat": 42.82,
-          "lon": -73.02,
-          "stationElevationFt": 2260,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 2260,
-          "epqsElevationFt": null,
-          "distanceMi": 8.3,
-          "elevationDiffFt": -1185,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 8.3 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
         {
           "stationId": "LBKV1",
           "source": "NOHRSC",
@@ -4265,45 +4193,62 @@
           "elevationSource": "NWS metadata",
           "nohrscElevationFt": 2375,
           "epqsElevationFt": 2356,
-          "distanceMi": 11,
-          "elevationDiffFt": -1010,
+          "distanceMi": 8.4,
+          "elevationDiffFt": -1151,
           "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "NOHRSC · 11 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "NOHRSC · 8.4 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         },
         {
-          "stationId": "VT-BN-24",
+          "stationId": "VT-BN-12",
           "source": "COCORAHS",
           "network": "CoCoRaHS",
-          "stationName": "BONDVILLE 2.4 WNW, VT",
-          "lat": 43.16211,
-          "lon": -72.91708,
-          "stationElevationFt": 1722,
+          "stationName": "STAMFORD 5.0 NNE, VT",
+          "lat": 42.82,
+          "lon": -73.02,
+          "stationElevationFt": 2260,
           "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1722,
+          "nohrscElevationFt": 2260,
           "epqsElevationFt": null,
-          "distanceMi": 17.2,
-          "elevationDiffFt": -1723,
+          "distanceMi": 10.8,
+          "elevationDiffFt": -1326,
           "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 17.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "CoCoRaHS · 10.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         },
         {
-          "stationId": "MA-FR-31",
+          "stationId": "VT-WH-30",
           "source": "COCORAHS",
           "network": "CoCoRaHS",
-          "stationName": "COLRAIN 3.7 WNW, MA",
-          "lat": 42.68716,
-          "lon": -72.75112,
-          "stationElevationFt": 787,
+          "stationName": "MARLBORO 2.0 NNE, VT",
+          "lat": 42.88484,
+          "lon": -72.70935,
+          "stationElevationFt": 1503,
           "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 787,
+          "nohrscElevationFt": 1503,
           "epqsElevationFt": null,
-          "distanceMi": 17.8,
-          "elevationDiffFt": -2658,
+          "distanceMi": 12,
+          "elevationDiffFt": -2083,
           "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 17.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "CoCoRaHS · 12 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "MRLV1",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "MARLBORO",
+          "lat": 42.8846,
+          "lon": -72.7093,
+          "stationElevationFt": 1506,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1506,
+          "epqsElevationFt": null,
+          "distanceMi": 12,
+          "elevationDiffFt": -2080,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 12 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     },
@@ -4520,78 +4465,6 @@
           "kind": "valley",
           "element": "snowdepth",
           "bindReason": "CoCoRaHS · 12.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
-    "bald-mountain": {
-      "measured": [
-        {
-          "stationId": "VT-BN-12",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "STAMFORD 5.0 NNE, VT",
-          "lat": 42.82,
-          "lon": -73.02,
-          "stationElevationFt": 2260,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 2260,
-          "epqsElevationFt": null,
-          "distanceMi": 9.4,
-          "elevationDiffFt": -597,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 9.4 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "LBKV1",
-          "source": "NOHRSC",
-          "network": "NWS/other station",
-          "stationName": "LYE BROOK",
-          "lat": 43.05,
-          "lon": -73.03333,
-          "stationElevationFt": 2435,
-          "elevationSource": "NWS metadata",
-          "nohrscElevationFt": 2375,
-          "epqsElevationFt": 2356,
-          "distanceMi": 10.5,
-          "elevationDiffFt": -422,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 10.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "BSKN6",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "BUSKIRK",
-          "lat": 42.9361,
-          "lon": -73.4325,
-          "stationElevationFt": 505,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 505,
-          "epqsElevationFt": null,
-          "distanceMi": 14.6,
-          "elevationDiffFt": -2352,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 14.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "NY-WS-15",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "CAMBRIDGE 4.2 SW, NY",
-          "lat": 42.99079,
-          "lon": -73.44839,
-          "stationElevationFt": 702,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 702,
-          "epqsElevationFt": null,
-          "distanceMi": 16.1,
-          "elevationDiffFt": -2155,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 16.1 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     },
@@ -5387,75 +5260,147 @@
         }
       ]
     },
-    "franconia-notch": {
+    "mount-chocorua": {
       "measured": [
         {
-          "stationId": "NH-CS-19",
+          "stationId": "NH-CR-27",
           "source": "COCORAHS",
           "network": "CoCoRaHS",
-          "stationName": "CARROLL 4.6 NE, NH",
-          "lat": 44.33765,
-          "lon": -71.46461,
-          "stationElevationFt": 1722,
+          "stationName": "TAMWORTH 0.4 NNW, NH",
+          "lat": 43.86449,
+          "lon": -71.2661,
+          "stationElevationFt": 538,
           "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1722,
+          "nohrscElevationFt": 538,
           "epqsElevationFt": null,
-          "distanceMi": 16.6,
-          "elevationDiffFt": -218,
-          "kind": "base",
+          "distanceMi": 6.2,
+          "elevationDiffFt": -2937,
+          "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 16.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "CoCoRaHS · 6.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         },
         {
-          "stationId": "WENN3",
+          "stationId": "TMWN3",
           "source": "NOHRSC",
           "network": "NOHRSC",
-          "stationName": "P.O. BOX 197 WENTWORTH, NH",
-          "lat": 43.9519,
-          "lon": -71.9156,
-          "stationElevationFt": 935,
+          "stationName": "TAMWORTH 4",
+          "lat": 43.8639,
+          "lon": -71.2661,
+          "stationElevationFt": 538,
           "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 935,
+          "nohrscElevationFt": 538,
           "epqsElevationFt": null,
-          "distanceMi": 18.2,
-          "elevationDiffFt": -1005,
-          "kind": "base",
+          "distanceMi": 6.2,
+          "elevationDiffFt": -2937,
+          "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "NOHRSC · 18.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "NOHRSC · 6.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         },
         {
-          "stationId": "VT-CL-23",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "RYEGATE 1.5 N, VT",
-          "lat": 44.23024,
-          "lon": -72.10523,
-          "stationElevationFt": 1207,
+          "stationId": "NCON3",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "NORTH CONWAY",
+          "lat": 44.0562,
+          "lon": -71.1297,
+          "stationElevationFt": 535,
           "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1207,
+          "nohrscElevationFt": 535,
           "epqsElevationFt": null,
-          "distanceMi": 21.8,
-          "elevationDiffFt": -733,
-          "kind": "base",
+          "distanceMi": 10,
+          "elevationDiffFt": -2940,
+          "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 21.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "NOHRSC · 10 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         },
         {
-          "stationId": "VT-ES-3",
+          "stationId": "NH-CR-26",
           "source": "COCORAHS",
           "network": "CoCoRaHS",
-          "stationName": "LUNENBURG 2.3 NNW, VT",
-          "lat": 44.49324,
-          "lon": -71.70446,
-          "stationElevationFt": 1473,
+          "stationName": "CENTER SANDWICH 4.9 E, NH",
+          "lat": 43.80976,
+          "lon": -71.3415,
+          "stationElevationFt": 751,
           "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 1473,
+          "nohrscElevationFt": 751,
           "epqsElevationFt": null,
-          "distanceMi": 23.6,
-          "elevationDiffFt": -467,
+          "distanceMi": 10.5,
+          "elevationDiffFt": -2724,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 10.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        }
+      ]
+    },
+    "north-conway": {
+      "measured": [
+        {
+          "stationId": "NCON3",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "NORTH CONWAY",
+          "lat": 44.0562,
+          "lon": -71.1297,
+          "stationElevationFt": 535,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 535,
+          "epqsElevationFt": null,
+          "distanceMi": 0.2,
+          "elevationDiffFt": 10,
           "kind": "base",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 23.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "NOHRSC · 0.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "NH-CR-27",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "TAMWORTH 0.4 NNW, NH",
+          "lat": 43.86449,
+          "lon": -71.2661,
+          "stationElevationFt": 538,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 538,
+          "epqsElevationFt": null,
+          "distanceMi": 14.8,
+          "elevationDiffFt": 13,
+          "kind": "base",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 14.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "TMWN3",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "TAMWORTH 4",
+          "lat": 43.8639,
+          "lon": -71.2661,
+          "stationElevationFt": 538,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 538,
+          "epqsElevationFt": null,
+          "distanceMi": 14.8,
+          "elevationDiffFt": 13,
+          "kind": "base",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 14.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "ME-OX-46",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "LOVELL 5.2 N, ME",
+          "lat": 44.19985,
+          "lon": -70.90239,
+          "stationElevationFt": 436,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 436,
+          "epqsElevationFt": null,
+          "distanceMi": 15.1,
+          "elevationDiffFt": -89,
+          "kind": "base",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 15.1 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     },
@@ -5696,61 +5641,6 @@
         }
       ]
     },
-    "katahdin-woods-and-waters": {
-      "measured": [
-        {
-          "stationId": "MWTM1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "MILLINOCKET WWTP",
-          "lat": 45.6404,
-          "lon": -68.6747,
-          "stationElevationFt": 358,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 358,
-          "epqsElevationFt": null,
-          "distanceMi": 18.8,
-          "elevationDiffFt": -842,
-          "kind": "base",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 18.8 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "LNKM1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "LINCOLN SANITARY DISTRICT/WTP",
-          "lat": 45.3752,
-          "lon": -68.5082,
-          "stationElevationFt": 180,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 180,
-          "epqsElevationFt": null,
-          "distanceMi": 36.2,
-          "elevationDiffFt": -1020,
-          "kind": "base",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 36.2 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "LNCM1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "LINCOLN WATER DISTRICT",
-          "lat": 45.3241,
-          "lon": -68.583,
-          "stationElevationFt": 200,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 200,
-          "epqsElevationFt": null,
-          "distanceMi": 39.7,
-          "elevationDiffFt": -1000,
-          "kind": "base",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 39.7 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
     "millinocket": {
       "measured": [
         {
@@ -5967,6 +5857,150 @@
         }
       ]
     },
+    "old-speck": {
+      "measured": [
+        {
+          "stationId": "BRLN3",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "BERLIN",
+          "lat": 44.4535,
+          "lon": -71.1854,
+          "stationElevationFt": 932,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 932,
+          "epqsElevationFt": null,
+          "distanceMi": 14,
+          "elevationDiffFt": -3238,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 14 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "BETM1",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "BETHEL 6 SSE",
+          "lat": 44.32,
+          "lon": -70.7568,
+          "stationElevationFt": 797,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 797,
+          "epqsElevationFt": null,
+          "distanceMi": 19.9,
+          "elevationDiffFt": -3373,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 19.9 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "ME-OX-48",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "WOODSTOCK 3.4 SE, ME",
+          "lat": 44.34845,
+          "lon": -70.59131,
+          "stationElevationFt": 1381,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1381,
+          "epqsElevationFt": null,
+          "distanceMi": 23.6,
+          "elevationDiffFt": -2789,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 23.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "ME-OX-46",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "LOVELL 5.2 N, ME",
+          "lat": 44.19985,
+          "lon": -70.90239,
+          "stationElevationFt": 436,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 436,
+          "epqsElevationFt": null,
+          "distanceMi": 25.8,
+          "elevationDiffFt": -3734,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 25.8 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        }
+      ]
+    },
+    "saddleback-mountain": {
+      "measured": [
+        {
+          "stationId": "RANM1",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "RANGELEY",
+          "lat": 44.9891,
+          "lon": -70.6719,
+          "stationElevationFt": 1772,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1772,
+          "epqsElevationFt": null,
+          "distanceMi": 9,
+          "elevationDiffFt": -2348,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 9 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "RGNM1",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "RANGELEY 2NW",
+          "lat": 44.9894,
+          "lon": -70.6722,
+          "stationElevationFt": 1772,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1772,
+          "epqsElevationFt": null,
+          "distanceMi": 9,
+          "elevationDiffFt": -2348,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 9 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "PPSM1",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "PHILLIPS 3",
+          "lat": 44.8187,
+          "lon": -70.3866,
+          "stationElevationFt": 1152,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1152,
+          "epqsElevationFt": null,
+          "distanceMi": 10,
+          "elevationDiffFt": -2968,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 10 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "KINM1",
+          "source": "NOHRSC",
+          "network": "NOHRSC",
+          "stationName": "KINGFIELD",
+          "lat": 44.9595,
+          "lon": -70.1753,
+          "stationElevationFt": 597,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 597,
+          "epqsElevationFt": null,
+          "distanceMi": 16.2,
+          "elevationDiffFt": -3523,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "NOHRSC · 16.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        }
+      ]
+    },
     "rangeley": {
       "measured": [
         {
@@ -6036,116 +6070,6 @@
           "kind": "base",
           "element": "snowdepth",
           "bindReason": "NOHRSC · 36.6 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
-    "deboullie-mountain": {
-      "measured": [
-        {
-          "stationId": "FISM1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "FORT KENT COOP",
-          "lat": 47.2386,
-          "lon": -68.6119,
-          "stationElevationFt": 659,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 659,
-          "epqsElevationFt": null,
-          "distanceMi": 22.3,
-          "elevationDiffFt": -1322,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 22.3 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "ME-AR-18",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "NEW SWEDEN 4.9 NNW, ME",
-          "lat": 47.0108,
-          "lon": -68.1439,
-          "stationElevationFt": 840,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 840,
-          "epqsElevationFt": null,
-          "distanceMi": 34.6,
-          "elevationDiffFt": -1141,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 34.6 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        }
-      ]
-    },
-    "mars-hill-mountain": {
-      "measured": [
-        {
-          "stationId": "ME-AR-46",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "PRESQUE ISLE 1.1 W, ME",
-          "lat": 46.68529,
-          "lon": -68.01025,
-          "stationElevationFt": 463,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 463,
-          "epqsElevationFt": null,
-          "distanceMi": 14.7,
-          "elevationDiffFt": -1286,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 14.7 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "ME-AR-15",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "PRESQUE ISLE 1.3 WSW, ME",
-          "lat": 46.68172,
-          "lon": -68.02802,
-          "stationElevationFt": 463,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 463,
-          "epqsElevationFt": null,
-          "distanceMi": 15.1,
-          "elevationDiffFt": -1286,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 15.1 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "CARM1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "CARIBOU WFO",
-          "lat": 46.8681,
-          "lon": -68.0125,
-          "stationElevationFt": 627,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 627,
-          "epqsElevationFt": null,
-          "distanceMi": 25.8,
-          "elevationDiffFt": -1122,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 25.8 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "ME-AR-18",
-          "source": "COCORAHS",
-          "network": "CoCoRaHS",
-          "stationName": "NEW SWEDEN 4.9 NNW, ME",
-          "lat": 47.0108,
-          "lon": -68.1439,
-          "stationElevationFt": 840,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 840,
-          "epqsElevationFt": null,
-          "distanceMi": 37.3,
-          "elevationDiffFt": -909,
-          "kind": "valley",
-          "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 37.3 mi (distant). Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     },
@@ -6221,75 +6145,147 @@
         }
       ]
     },
-    "bar-harbor": {
+    "mount-megunticook": {
       "measured": [
         {
-          "stationId": "ME-HN-68",
+          "stationId": "ME-WL-35",
           "source": "COCORAHS",
           "network": "CoCoRaHS",
-          "stationName": "SOUTHWEST HARBOR 2.2 SE, ME",
-          "lat": 44.25436,
-          "lon": -68.29771,
-          "stationElevationFt": 49,
+          "stationName": "NORTHPORT 0.7 NE, ME",
+          "lat": 44.34772,
+          "lon": -68.95601,
+          "stationElevationFt": 164,
           "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 49,
+          "nohrscElevationFt": 164,
           "epqsElevationFt": null,
-          "distanceMi": 10.3,
-          "elevationDiffFt": -101,
-          "kind": "base",
+          "distanceMi": 9.2,
+          "elevationDiffFt": -1221,
+          "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 10.3 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "CoCoRaHS · 9.2 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         },
         {
-          "stationId": "ME-HN-2",
+          "stationId": "ME-KX-10",
           "source": "COCORAHS",
           "network": "CoCoRaHS",
-          "stationName": "EAST SURRY, ME",
-          "lat": 44.49367,
-          "lon": -68.45775,
-          "stationElevationFt": 112,
+          "stationName": "UNION 2.1 NNE, ME",
+          "lat": 44.23693,
+          "lon": -69.2717,
+          "stationElevationFt": 177,
           "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 112,
+          "nohrscElevationFt": 177,
           "epqsElevationFt": null,
-          "distanceMi": 14.5,
-          "elevationDiffFt": -38,
-          "kind": "base",
+          "distanceMi": 10.1,
+          "elevationDiffFt": -1208,
+          "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 14.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "CoCoRaHS · 10.1 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         },
         {
-          "stationId": "ESUM1",
-          "source": "NOHRSC",
-          "network": "NOHRSC",
-          "stationName": "EAST SURRY",
-          "lat": 44.4934,
-          "lon": -68.4582,
-          "stationElevationFt": 102,
-          "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 102,
-          "epqsElevationFt": null,
-          "distanceMi": 14.5,
-          "elevationDiffFt": -48,
-          "kind": "base",
-          "element": "snowdepth",
-          "bindReason": "NOHRSC · 14.5 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
-        },
-        {
-          "stationId": "ME-HN-4",
+          "stationId": "ME-KX-6",
           "source": "COCORAHS",
           "network": "CoCoRaHS",
-          "stationName": "MARIAVILLE 1.4 ESE, ME",
-          "lat": 44.7181,
-          "lon": -68.3881,
-          "stationElevationFt": 121,
+          "stationName": "UNION 3.0 NW, ME",
+          "lat": 44.24435,
+          "lon": -69.3154,
+          "stationElevationFt": 551,
           "elevationSource": "NOHRSC table",
-          "nohrscElevationFt": 121,
+          "nohrscElevationFt": 551,
           "epqsElevationFt": null,
-          "distanceMi": 24.6,
-          "elevationDiffFt": -29,
-          "kind": "base",
+          "distanceMi": 12.3,
+          "elevationDiffFt": -834,
+          "kind": "valley",
           "element": "snowdepth",
-          "bindReason": "CoCoRaHS · 24.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+          "bindReason": "CoCoRaHS · 12.3 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "ME-WL-12",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "SEARSMONT 3.5 WNW, ME",
+          "lat": 44.3768,
+          "lon": -69.2616,
+          "stationElevationFt": 384,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 384,
+          "epqsElevationFt": null,
+          "distanceMi": 13.4,
+          "elevationDiffFt": -1001,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 13.4 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        }
+      ]
+    },
+    "mount-greylock": {
+      "measured": [
+        {
+          "stationId": "MA-BE-36",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "CHESHIRE 2.6 N, MA",
+          "lat": 42.5939,
+          "lon": -73.1506,
+          "stationElevationFt": 1142,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1142,
+          "epqsElevationFt": null,
+          "distanceMi": 3.1,
+          "elevationDiffFt": -2349,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 3.1 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "MA-BE-21",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "CHESHIRE 0.5 NNW, MA",
+          "lat": 42.56315,
+          "lon": -73.15701,
+          "stationElevationFt": 988,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 988,
+          "epqsElevationFt": null,
+          "distanceMi": 5.1,
+          "elevationDiffFt": -2503,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 5.1 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "VT-BN-12",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "STAMFORD 5.0 NNE, VT",
+          "lat": 42.82,
+          "lon": -73.02,
+          "stationElevationFt": 2260,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 2260,
+          "epqsElevationFt": null,
+          "distanceMi": 14.6,
+          "elevationDiffFt": -1231,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 14.6 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
+        },
+        {
+          "stationId": "MA-HS-7",
+          "source": "COCORAHS",
+          "network": "CoCoRaHS",
+          "stationName": "PLAINFIELD 2.2 SW, MA",
+          "lat": 42.49272,
+          "lon": -72.9454,
+          "stationElevationFt": 1404,
+          "elevationSource": "NOHRSC table",
+          "nohrscElevationFt": 1404,
+          "epqsElevationFt": null,
+          "distanceMi": 15,
+          "elevationDiffFt": -2087,
+          "kind": "valley",
+          "element": "snowdepth",
+          "bindReason": "CoCoRaHS · 15 mi. Auto: nearest qualifying NOHRSC/CoCoRaHS snowdepth in catalog."
         }
       ]
     }
@@ -6456,36 +6452,36 @@
       "elevationDiffFt": -4292
     },
     {
-      "placeId": "mount-colvin",
-      "stationId": "LPLN6",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 16.3,
-      "elevationDiffFt": -2203
-    },
-    {
-      "placeId": "mount-colvin",
-      "stationId": "NY-ES-18",
+      "placeId": "gothics",
+      "stationId": "NY-ES-9",
       "network": "CoCoRaHS",
       "kind": "valley",
-      "distanceMi": 18.5,
-      "elevationDiffFt": -3657
+      "distanceMi": 8,
+      "elevationDiffFt": -2797
     },
     {
-      "placeId": "mount-colvin",
+      "placeId": "gothics",
       "stationId": "NY-FK-7",
       "network": "CoCoRaHS",
       "kind": "valley",
-      "distanceMi": 27.1,
-      "elevationDiffFt": -2358
+      "distanceMi": 24.6,
+      "elevationDiffFt": -3014
     },
     {
-      "placeId": "mount-colvin",
-      "stationId": "NY-WR-21",
+      "placeId": "gothics",
+      "stationId": "NY-HM-8",
       "network": "CoCoRaHS",
       "kind": "valley",
-      "distanceMi": 29,
-      "elevationDiffFt": -2823
+      "distanceMi": 29.4,
+      "elevationDiffFt": -2915
+    },
+    {
+      "placeId": "gothics",
+      "stationId": "VRGV1",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 30.4,
+      "elevationDiffFt": -4536
     },
     {
       "placeId": "giant-mountain",
@@ -6680,6 +6676,38 @@
       "elevationDiffFt": -653
     },
     {
+      "placeId": "lake-placid",
+      "stationId": "NY-ES-9",
+      "network": "CoCoRaHS",
+      "kind": "base",
+      "distanceMi": 12.2,
+      "elevationDiffFt": 139
+    },
+    {
+      "placeId": "lake-placid",
+      "stationId": "NY-FK-7",
+      "network": "CoCoRaHS",
+      "kind": "base",
+      "distanceMi": 12.6,
+      "elevationDiffFt": -78
+    },
+    {
+      "placeId": "lake-placid",
+      "stationId": "NY-CL-12",
+      "network": "CoCoRaHS",
+      "kind": "base",
+      "distanceMi": 27.6,
+      "elevationDiffFt": -973
+    },
+    {
+      "placeId": "lake-placid",
+      "stationId": "NY-HM-8",
+      "network": "CoCoRaHS",
+      "kind": "base",
+      "distanceMi": 29.5,
+      "elevationDiffFt": 21
+    },
+    {
       "placeId": "lyon-mountain",
       "stationId": "MALN6",
       "network": "NOHRSC",
@@ -6742,30 +6770,6 @@
       "kind": "valley",
       "distanceMi": 33.3,
       "elevationDiffFt": -1702
-    },
-    {
-      "placeId": "debar-mountain",
-      "stationId": "NY-FK-7",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 13.5,
-      "elevationDiffFt": -1595
-    },
-    {
-      "placeId": "debar-mountain",
-      "stationId": "MALN6",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 17,
-      "elevationDiffFt": -2441
-    },
-    {
-      "placeId": "debar-mountain",
-      "stationId": "LPLN6",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 23.7,
-      "elevationDiffFt": -1440
     },
     {
       "placeId": "st-regis-mountain",
@@ -6832,6 +6836,38 @@
       "elevationDiffFt": -883
     },
     {
+      "placeId": "poke-o-moonshine",
+      "stationId": "VT-CH-50",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 14.7,
+      "elevationDiffFt": -1954
+    },
+    {
+      "placeId": "poke-o-moonshine",
+      "stationId": "VT-CH-47",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 16,
+      "elevationDiffFt": -1816
+    },
+    {
+      "placeId": "poke-o-moonshine",
+      "stationId": "BTV",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 18.4,
+      "elevationDiffFt": -1868
+    },
+    {
+      "placeId": "poke-o-moonshine",
+      "stationId": "NY-CL-12",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 19.8,
+      "elevationDiffFt": -1353
+    },
+    {
       "placeId": "snowy-mountain",
       "stationId": "INDN6",
       "network": "NOHRSC",
@@ -6896,38 +6932,6 @@
       "elevationDiffFt": -2871
     },
     {
-      "placeId": "pillsbury-mountain",
-      "stationId": "NY-HM-10",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 9.2,
-      "elevationDiffFt": -1838
-    },
-    {
-      "placeId": "pillsbury-mountain",
-      "stationId": "INDN6",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 16.8,
-      "elevationDiffFt": -1947
-    },
-    {
-      "placeId": "pillsbury-mountain",
-      "stationId": "NY-HM-8",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 28.6,
-      "elevationDiffFt": -1776
-    },
-    {
-      "placeId": "pillsbury-mountain",
-      "stationId": "NVLN6",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 29.6,
-      "elevationDiffFt": -2728
-    },
-    {
       "placeId": "gore-mountain",
       "stationId": "NCKN6",
       "network": "NOHRSC",
@@ -6958,70 +6962,6 @@
       "kind": "valley",
       "distanceMi": 16.5,
       "elevationDiffFt": -2306
-    },
-    {
-      "placeId": "blue-ridge-mountain",
-      "stationId": "NY-WR-21",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 17.4,
-      "elevationDiffFt": -2208
-    },
-    {
-      "placeId": "blue-ridge-mountain",
-      "stationId": "NY-ES-18",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 18.6,
-      "elevationDiffFt": -3042
-    },
-    {
-      "placeId": "blue-ridge-mountain",
-      "stationId": "NCKN6",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 18.7,
-      "elevationDiffFt": -2586
-    },
-    {
-      "placeId": "blue-ridge-mountain",
-      "stationId": "INDN6",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 25.8,
-      "elevationDiffFt": -1815
-    },
-    {
-      "placeId": "fishing-brook-range",
-      "stationId": "NY-HM-8",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 7,
-      "elevationDiffFt": -1579
-    },
-    {
-      "placeId": "fishing-brook-range",
-      "stationId": "INDN6",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 11.5,
-      "elevationDiffFt": -1750
-    },
-    {
-      "placeId": "fishing-brook-range",
-      "stationId": "NCKN6",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 27.6,
-      "elevationDiffFt": -2521
-    },
-    {
-      "placeId": "fishing-brook-range",
-      "stationId": "LPLN6",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 31.5,
-      "elevationDiffFt": -1523
     },
     {
       "placeId": "vanderwhacker-mountain",
@@ -7312,6 +7252,38 @@
       "elevationDiffFt": -3525
     },
     {
+      "placeId": "black-dome",
+      "stationId": "NY-GR-15",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 15.6,
+      "elevationDiffFt": -3868
+    },
+    {
+      "placeId": "black-dome",
+      "stationId": "NY-UL-19",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 15.9,
+      "elevationDiffFt": -3481
+    },
+    {
+      "placeId": "black-dome",
+      "stationId": "NY-DT-24",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 22.4,
+      "elevationDiffFt": -3763
+    },
+    {
+      "placeId": "black-dome",
+      "stationId": "NY-DL-25",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 24,
+      "elevationDiffFt": -1775
+    },
+    {
       "placeId": "balsam-lake-mountain",
       "stationId": "NY-GR-14",
       "network": "CoCoRaHS",
@@ -7406,6 +7378,38 @@
       "kind": "valley",
       "distanceMi": 14.9,
       "elevationDiffFt": -3150
+    },
+    {
+      "placeId": "indian-head-mountain",
+      "stationId": "NY-UL-19",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 5.3,
+      "elevationDiffFt": -3074
+    },
+    {
+      "placeId": "indian-head-mountain",
+      "stationId": "NY-DT-24",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 14.8,
+      "elevationDiffFt": -3356
+    },
+    {
+      "placeId": "indian-head-mountain",
+      "stationId": "NY-GR-15",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 18.4,
+      "elevationDiffFt": -3461
+    },
+    {
+      "placeId": "indian-head-mountain",
+      "stationId": "NY-UL-53",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 19.5,
+      "elevationDiffFt": -3255
     },
     {
       "placeId": "overlook-mountain",
@@ -7600,6 +7604,70 @@
       "elevationDiffFt": -1047
     },
     {
+      "placeId": "bear-mountain",
+      "stationId": "NY-RL-8",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 5.5,
+      "elevationDiffFt": -1136
+    },
+    {
+      "placeId": "bear-mountain",
+      "stationId": "OAKN6",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 8.8,
+      "elevationDiffFt": -831
+    },
+    {
+      "placeId": "bear-mountain",
+      "stationId": "NY-WC-18",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 20,
+      "elevationDiffFt": -877
+    },
+    {
+      "placeId": "bear-mountain",
+      "stationId": "CARN6",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 21.2,
+      "elevationDiffFt": -592
+    },
+    {
+      "placeId": "breakneck-ridge",
+      "stationId": "OAKN6",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 10.8,
+      "elevationDiffFt": -842
+    },
+    {
+      "placeId": "breakneck-ridge",
+      "stationId": "NY-DT-34",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 14.7,
+      "elevationDiffFt": -957
+    },
+    {
+      "placeId": "breakneck-ridge",
+      "stationId": "NY-RL-8",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 15.8,
+      "elevationDiffFt": -1147
+    },
+    {
+      "placeId": "breakneck-ridge",
+      "stationId": "CARN6",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 15.8,
+      "elevationDiffFt": -603
+    },
+    {
       "placeId": "jay-peak",
       "stationId": "ENFV1",
       "network": "NOHRSC",
@@ -7662,38 +7730,6 @@
       "kind": "valley",
       "distanceMi": 21.6,
       "elevationDiffFt": -1053
-    },
-    {
-      "placeId": "jay-village",
-      "stationId": "ENFV1",
-      "network": "NOHRSC",
-      "kind": "base",
-      "distanceMi": 18.6,
-      "elevationDiffFt": -677
-    },
-    {
-      "placeId": "jay-village",
-      "stationId": "VT-OL-26",
-      "network": "CoCoRaHS",
-      "kind": "base",
-      "distanceMi": 19.8,
-      "elevationDiffFt": -188
-    },
-    {
-      "placeId": "jay-village",
-      "stationId": "VT-CH-11",
-      "network": "CoCoRaHS",
-      "kind": "base",
-      "distanceMi": 33.8,
-      "elevationDiffFt": -175
-    },
-    {
-      "placeId": "jay-village",
-      "stationId": "VT-CH-4",
-      "network": "CoCoRaHS",
-      "kind": "base",
-      "distanceMi": 34.4,
-      "elevationDiffFt": -145
     },
     {
       "placeId": "mount-mansfield",
@@ -7888,36 +7924,36 @@
       "elevationDiffFt": -3458
     },
     {
-      "placeId": "mount-worcester",
+      "placeId": "mount-hunger",
       "stationId": "MMNV1",
       "network": "NWS mesonet (NEPP)",
       "kind": "nearby-higher",
-      "distanceMi": 12.4,
-      "elevationDiffFt": 598
+      "distanceMi": 12.3,
+      "elevationDiffFt": 352
     },
     {
-      "placeId": "mount-worcester",
-      "stationId": "MMSV1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 13.4,
-      "elevationDiffFt": -1006
-    },
-    {
-      "placeId": "mount-worcester",
-      "stationId": "PLFV1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 14.5,
-      "elevationDiffFt": -2447
-    },
-    {
-      "placeId": "mount-worcester",
-      "stationId": "VT-CH-57",
+      "placeId": "mount-hunger",
+      "stationId": "VT-LM-1",
       "network": "CoCoRaHS",
       "kind": "valley",
-      "distanceMi": 14.8,
-      "elevationDiffFt": -2191
+      "distanceMi": 5.2,
+      "elevationDiffFt": -2801
+    },
+    {
+      "placeId": "mount-hunger",
+      "stationId": "VT-WS-19",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 8.4,
+      "elevationDiffFt": -3057
+    },
+    {
+      "placeId": "mount-hunger",
+      "stationId": "VT-LM-38",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 11.3,
+      "elevationDiffFt": -2863
     },
     {
       "placeId": "waterbury",
@@ -7952,38 +7988,6 @@
       "elevationDiffFt": 246
     },
     {
-      "placeId": "signal-mountain",
-      "stationId": "PLFV1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 6.6,
-      "elevationDiffFt": -2524
-    },
-    {
-      "placeId": "signal-mountain",
-      "stationId": "WTPV1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 7.9,
-      "elevationDiffFt": -2068
-    },
-    {
-      "placeId": "signal-mountain",
-      "stationId": "VT-CL-23",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 11,
-      "elevationDiffFt": -2163
-    },
-    {
-      "placeId": "signal-mountain",
-      "stationId": "CORV1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 13.8,
-      "elevationDiffFt": -2169
-    },
-    {
       "placeId": "burke-mountain",
       "stationId": "LUNV1",
       "network": "NOHRSC",
@@ -8016,36 +8020,36 @@
       "elevationDiffFt": -2562
     },
     {
-      "placeId": "monadnock-mountain",
-      "stationId": "AVLV1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 10.7,
-      "elevationDiffFt": -1445
-    },
-    {
-      "placeId": "monadnock-mountain",
-      "stationId": "PTBN3",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 13,
-      "elevationDiffFt": -1819
-    },
-    {
-      "placeId": "monadnock-mountain",
-      "stationId": "NUMN3",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 25.6,
-      "elevationDiffFt": -2059
-    },
-    {
-      "placeId": "monadnock-mountain",
+      "placeId": "mount-pisgah",
       "stationId": "VT-OL-37",
       "network": "CoCoRaHS",
       "kind": "valley",
-      "distanceMi": 27.1,
-      "elevationDiffFt": -1681
+      "distanceMi": 5.8,
+      "elevationDiffFt": -1284
+    },
+    {
+      "placeId": "mount-pisgah",
+      "stationId": "ISLV1",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 9,
+      "elevationDiffFt": -1573
+    },
+    {
+      "placeId": "mount-pisgah",
+      "stationId": "VT-OL-36",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 13.2,
+      "elevationDiffFt": -960
+    },
+    {
+      "placeId": "mount-pisgah",
+      "stationId": "VT-OL-12",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 14,
+      "elevationDiffFt": -671
     },
     {
       "placeId": "killington-peak",
@@ -8144,68 +8148,36 @@
       "elevationDiffFt": -2013
     },
     {
-      "placeId": "dorset-mountain",
-      "stationId": "PERV1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 7.1,
-      "elevationDiffFt": -1933
-    },
-    {
-      "placeId": "dorset-mountain",
-      "stationId": "VT-RT-25",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 8.8,
-      "elevationDiffFt": -3143
-    },
-    {
-      "placeId": "dorset-mountain",
-      "stationId": "VT-BN-3",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 9.9,
-      "elevationDiffFt": -1942
-    },
-    {
-      "placeId": "dorset-mountain",
-      "stationId": "VT-BN-24",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 11.6,
-      "elevationDiffFt": -2038
-    },
-    {
-      "placeId": "haystack-mountain",
-      "stationId": "VT-BN-12",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 8.3,
-      "elevationDiffFt": -1185
-    },
-    {
-      "placeId": "haystack-mountain",
+      "placeId": "mount-snow",
       "stationId": "LBKV1",
       "network": "NWS/other station",
       "kind": "valley",
-      "distanceMi": 11,
-      "elevationDiffFt": -1010
+      "distanceMi": 8.4,
+      "elevationDiffFt": -1151
     },
     {
-      "placeId": "haystack-mountain",
-      "stationId": "VT-BN-24",
+      "placeId": "mount-snow",
+      "stationId": "VT-BN-12",
       "network": "CoCoRaHS",
       "kind": "valley",
-      "distanceMi": 17.2,
-      "elevationDiffFt": -1723
+      "distanceMi": 10.8,
+      "elevationDiffFt": -1326
     },
     {
-      "placeId": "haystack-mountain",
-      "stationId": "MA-FR-31",
+      "placeId": "mount-snow",
+      "stationId": "VT-WH-30",
       "network": "CoCoRaHS",
       "kind": "valley",
-      "distanceMi": 17.8,
-      "elevationDiffFt": -2658
+      "distanceMi": 12,
+      "elevationDiffFt": -2083
+    },
+    {
+      "placeId": "mount-snow",
+      "stationId": "MRLV1",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 12,
+      "elevationDiffFt": -2080
     },
     {
       "placeId": "ludlow-mountain",
@@ -8302,38 +8274,6 @@
       "kind": "valley",
       "distanceMi": 12.5,
       "elevationDiffFt": -2221
-    },
-    {
-      "placeId": "bald-mountain",
-      "stationId": "VT-BN-12",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 9.4,
-      "elevationDiffFt": -597
-    },
-    {
-      "placeId": "bald-mountain",
-      "stationId": "LBKV1",
-      "network": "NWS/other station",
-      "kind": "valley",
-      "distanceMi": 10.5,
-      "elevationDiffFt": -422
-    },
-    {
-      "placeId": "bald-mountain",
-      "stationId": "BSKN6",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 14.6,
-      "elevationDiffFt": -2352
-    },
-    {
-      "placeId": "bald-mountain",
-      "stationId": "NY-WS-15",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 16.1,
-      "elevationDiffFt": -2155
     },
     {
       "placeId": "manchester-vt",
@@ -8688,36 +8628,68 @@
       "elevationDiffFt": -2317
     },
     {
-      "placeId": "franconia-notch",
-      "stationId": "NH-CS-19",
+      "placeId": "mount-chocorua",
+      "stationId": "NH-CR-27",
       "network": "CoCoRaHS",
-      "kind": "base",
-      "distanceMi": 16.6,
-      "elevationDiffFt": -218
+      "kind": "valley",
+      "distanceMi": 6.2,
+      "elevationDiffFt": -2937
     },
     {
-      "placeId": "franconia-notch",
-      "stationId": "WENN3",
+      "placeId": "mount-chocorua",
+      "stationId": "TMWN3",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 6.2,
+      "elevationDiffFt": -2937
+    },
+    {
+      "placeId": "mount-chocorua",
+      "stationId": "NCON3",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 10,
+      "elevationDiffFt": -2940
+    },
+    {
+      "placeId": "mount-chocorua",
+      "stationId": "NH-CR-26",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 10.5,
+      "elevationDiffFt": -2724
+    },
+    {
+      "placeId": "north-conway",
+      "stationId": "NCON3",
       "network": "NOHRSC",
       "kind": "base",
-      "distanceMi": 18.2,
-      "elevationDiffFt": -1005
+      "distanceMi": 0.2,
+      "elevationDiffFt": 10
     },
     {
-      "placeId": "franconia-notch",
-      "stationId": "VT-CL-23",
+      "placeId": "north-conway",
+      "stationId": "NH-CR-27",
       "network": "CoCoRaHS",
       "kind": "base",
-      "distanceMi": 21.8,
-      "elevationDiffFt": -733
+      "distanceMi": 14.8,
+      "elevationDiffFt": 13
     },
     {
-      "placeId": "franconia-notch",
-      "stationId": "VT-ES-3",
+      "placeId": "north-conway",
+      "stationId": "TMWN3",
+      "network": "NOHRSC",
+      "kind": "base",
+      "distanceMi": 14.8,
+      "elevationDiffFt": 13
+    },
+    {
+      "placeId": "north-conway",
+      "stationId": "ME-OX-46",
       "network": "CoCoRaHS",
       "kind": "base",
-      "distanceMi": 23.6,
-      "elevationDiffFt": -467
+      "distanceMi": 15.1,
+      "elevationDiffFt": -89
     },
     {
       "placeId": "rumney-crag",
@@ -8824,30 +8796,6 @@
       "elevationDiffFt": -4910
     },
     {
-      "placeId": "katahdin-woods-and-waters",
-      "stationId": "MWTM1",
-      "network": "NOHRSC",
-      "kind": "base",
-      "distanceMi": 18.8,
-      "elevationDiffFt": -842
-    },
-    {
-      "placeId": "katahdin-woods-and-waters",
-      "stationId": "LNKM1",
-      "network": "NOHRSC",
-      "kind": "base",
-      "distanceMi": 36.2,
-      "elevationDiffFt": -1020
-    },
-    {
-      "placeId": "katahdin-woods-and-waters",
-      "stationId": "LNCM1",
-      "network": "NOHRSC",
-      "kind": "base",
-      "distanceMi": 39.7,
-      "elevationDiffFt": -1000
-    },
-    {
       "placeId": "millinocket",
       "stationId": "MWTM1",
       "network": "NOHRSC",
@@ -8944,6 +8892,70 @@
       "elevationDiffFt": -2465
     },
     {
+      "placeId": "old-speck",
+      "stationId": "BRLN3",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 14,
+      "elevationDiffFt": -3238
+    },
+    {
+      "placeId": "old-speck",
+      "stationId": "BETM1",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 19.9,
+      "elevationDiffFt": -3373
+    },
+    {
+      "placeId": "old-speck",
+      "stationId": "ME-OX-48",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 23.6,
+      "elevationDiffFt": -2789
+    },
+    {
+      "placeId": "old-speck",
+      "stationId": "ME-OX-46",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 25.8,
+      "elevationDiffFt": -3734
+    },
+    {
+      "placeId": "saddleback-mountain",
+      "stationId": "RANM1",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 9,
+      "elevationDiffFt": -2348
+    },
+    {
+      "placeId": "saddleback-mountain",
+      "stationId": "RGNM1",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 9,
+      "elevationDiffFt": -2348
+    },
+    {
+      "placeId": "saddleback-mountain",
+      "stationId": "PPSM1",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 10,
+      "elevationDiffFt": -2968
+    },
+    {
+      "placeId": "saddleback-mountain",
+      "stationId": "KINM1",
+      "network": "NOHRSC",
+      "kind": "valley",
+      "distanceMi": 16.2,
+      "elevationDiffFt": -3523
+    },
+    {
       "placeId": "rangeley",
       "stationId": "PPSM1",
       "network": "NOHRSC",
@@ -8974,54 +8986,6 @@
       "kind": "base",
       "distanceMi": 36.6,
       "elevationDiffFt": -189
-    },
-    {
-      "placeId": "deboullie-mountain",
-      "stationId": "FISM1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 22.3,
-      "elevationDiffFt": -1322
-    },
-    {
-      "placeId": "deboullie-mountain",
-      "stationId": "ME-AR-18",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 34.6,
-      "elevationDiffFt": -1141
-    },
-    {
-      "placeId": "mars-hill-mountain",
-      "stationId": "ME-AR-46",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 14.7,
-      "elevationDiffFt": -1286
-    },
-    {
-      "placeId": "mars-hill-mountain",
-      "stationId": "ME-AR-15",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 15.1,
-      "elevationDiffFt": -1286
-    },
-    {
-      "placeId": "mars-hill-mountain",
-      "stationId": "CARM1",
-      "network": "NOHRSC",
-      "kind": "valley",
-      "distanceMi": 25.8,
-      "elevationDiffFt": -1122
-    },
-    {
-      "placeId": "mars-hill-mountain",
-      "stationId": "ME-AR-18",
-      "network": "CoCoRaHS",
-      "kind": "valley",
-      "distanceMi": 37.3,
-      "elevationDiffFt": -909
     },
     {
       "placeId": "cadillac-mountain",
@@ -9056,36 +9020,68 @@
       "elevationDiffFt": -1409
     },
     {
-      "placeId": "bar-harbor",
-      "stationId": "ME-HN-68",
+      "placeId": "mount-megunticook",
+      "stationId": "ME-WL-35",
       "network": "CoCoRaHS",
-      "kind": "base",
-      "distanceMi": 10.3,
-      "elevationDiffFt": -101
+      "kind": "valley",
+      "distanceMi": 9.2,
+      "elevationDiffFt": -1221
     },
     {
-      "placeId": "bar-harbor",
-      "stationId": "ME-HN-2",
+      "placeId": "mount-megunticook",
+      "stationId": "ME-KX-10",
       "network": "CoCoRaHS",
-      "kind": "base",
-      "distanceMi": 14.5,
-      "elevationDiffFt": -38
+      "kind": "valley",
+      "distanceMi": 10.1,
+      "elevationDiffFt": -1208
     },
     {
-      "placeId": "bar-harbor",
-      "stationId": "ESUM1",
-      "network": "NOHRSC",
-      "kind": "base",
-      "distanceMi": 14.5,
-      "elevationDiffFt": -48
+      "placeId": "mount-megunticook",
+      "stationId": "ME-KX-6",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 12.3,
+      "elevationDiffFt": -834
     },
     {
-      "placeId": "bar-harbor",
-      "stationId": "ME-HN-4",
+      "placeId": "mount-megunticook",
+      "stationId": "ME-WL-12",
       "network": "CoCoRaHS",
-      "kind": "base",
-      "distanceMi": 24.6,
-      "elevationDiffFt": -29
+      "kind": "valley",
+      "distanceMi": 13.4,
+      "elevationDiffFt": -1001
+    },
+    {
+      "placeId": "mount-greylock",
+      "stationId": "MA-BE-36",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 3.1,
+      "elevationDiffFt": -2349
+    },
+    {
+      "placeId": "mount-greylock",
+      "stationId": "MA-BE-21",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 5.1,
+      "elevationDiffFt": -2503
+    },
+    {
+      "placeId": "mount-greylock",
+      "stationId": "VT-BN-12",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 14.6,
+      "elevationDiffFt": -1231
+    },
+    {
+      "placeId": "mount-greylock",
+      "stationId": "MA-HS-7",
+      "network": "CoCoRaHS",
+      "kind": "valley",
+      "distanceMi": 15,
+      "elevationDiffFt": -2087
     }
   ]
 }

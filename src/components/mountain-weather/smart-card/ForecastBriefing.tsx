@@ -5,7 +5,7 @@ import type { ForecastWords } from '@/lib/mountain-weather/forecast-words';
 import { afdSourceDef, mountainWfoOrgLabel, type MountainWfo } from '@/lib/mountain-weather/nws-office';
 import type { OfficeBulletinBundle } from '@/lib/mountain-weather/read-office-bulletins';
 
-const OFFICE_CITY: Record<string, string> = { BTV: 'Burlington', ALY: 'Albany', GYX: 'Gray', CAR: 'Caribou', BOX: 'Boston', OKX: 'New York' };
+const OFFICE_CITY: Record<string, string> = { BTV: 'Burlington', ALY: 'Albany', GYX: 'Gray', CAR: 'Caribou', BOX: 'Boston', OKX: 'New York', PHI: 'Mount Holly' };
 
 /** "Monday Night" -> "Mon night", so a week of tabs fits. */
 function shortDay(name: string): string {

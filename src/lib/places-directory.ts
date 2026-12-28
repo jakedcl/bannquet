@@ -4,7 +4,8 @@ import { loadPoiBrowseRows } from '@/lib/catalog/load-poi';
 import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
 import {
   compareFreshwaterDirectory,
-  freshwaterPlaceDisplayName,
+  freshwaterPlaceName,
+  isFreshwaterPlaceSite,
   riverGaugeGeo,
 } from '@/lib/fishing/freshwater-place';
 import { flagshipBySlug, placeFromCatalog, CURATED_SALTWATER_SLUGS, saltwaterConditionsHref } from '@/lib/fishing/saltwater-place';
@@ -67,14 +68,15 @@ function mountainRowsFrom(mountains: Mountain[]): UnifiedPlaceRow[] {
 }
 
 function freshwaterRows(): UnifiedPlaceRow[] {
-  return [...MOUNTAIN_GAUGES].sort(compareFreshwaterDirectory).map((gauge) => {
+  const places = MOUNTAIN_GAUGES.filter((gauge) => isFreshwaterPlaceSite(gauge.site));
+  return places.sort(compareFreshwaterDirectory).map((gauge) => {
     const code = stateCodeForFishingRegion(gauge.region);
     const region = freshwaterPlaceRegion(gauge.region);
     const geo = riverGaugeGeo(gauge.site);
     return {
       id: `fw-${gauge.site}`,
       kind: 'freshwater' as const,
-      name: freshwaterPlaceDisplayName(gauge.site),
+      name: freshwaterPlaceName(gauge.site),
       href: `/fishing/${gauge.site}`,
       state: code,
       stateName: placeStateName(code),

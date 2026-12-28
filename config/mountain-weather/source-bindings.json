@@ -106,7 +106,7 @@
         "bindReason": "Lake Placid bulletin city (Essex Co. NY, BTV WFO)."
       }
     },
-    "mount-colvin": {
+    "gothics": {
       "rec": {
         "office": "BTV",
         "sectionMatch": "Northern Adirondacks of New York",
@@ -120,7 +120,8 @@
       },
       "avg": {
         "office": "BTV",
-        "pointMatch": "Mount Colvin"
+        "pointMatch": "Mount Colvin",
+        "nearbyLabel": "Mount Colvin forecast (nearby)"
       },
       "balloon": {
         "regionMatch": "the Northern Adirondacks of New York",
@@ -229,6 +230,23 @@
         "bindReason": "Lake Placid bulletin city (Keene, Essex Co. NY, BTV WFO)."
       }
     },
+    "lake-placid": {
+      "rec": {
+        "office": "BTV",
+        "sectionMatch": "Northern Adirondacks of New York",
+        "sectionMatches": [
+          "Northern Adirondacks of New York",
+          "Northern Adirondacks of New York and the Northern Green Mountains of Vermont",
+          "Vermont and Northern New York",
+          "Higher Summits Forecast for Vermont and Northern New York",
+          "Higher Summits Forecast for the Northern Adirondacks of New York"
+        ]
+      },
+      "balloon": {
+        "regionMatch": "the Northern Adirondacks of New York",
+        "bindReason": "Lake Placid bulletin city (Essex Co. NY, BTV WFO)."
+      }
+    },
     "lyon-mountain": {
       "rec": {
         "office": "BTV",
@@ -261,23 +279,6 @@
       "balloon": {
         "regionMatch": "the Northern Adirondacks of New York",
         "bindReason": "Saranac Lake bulletin city (Franklin/Essex Co. NY, BTV WFO)."
-      }
-    },
-    "debar-mountain": {
-      "rec": {
-        "office": "BTV",
-        "sectionMatch": "Northern Adirondacks of New York",
-        "sectionMatches": [
-          "Northern Adirondacks of New York",
-          "Northern Adirondacks of New York and the Northern Green Mountains of Vermont",
-          "Vermont and Northern New York",
-          "Higher Summits Forecast for Vermont and Northern New York",
-          "Higher Summits Forecast for the Northern Adirondacks of New York"
-        ]
-      },
-      "balloon": {
-        "regionMatch": "the Northern Adirondacks of New York",
-        "bindReason": "Saranac Lake bulletin city (Franklin Co. NY, BTV WFO)."
       }
     },
     "st-regis-mountain": {
@@ -314,6 +315,19 @@
         "bindReason": "Tupper Lake bulletin city (Franklin/St. Lawrence Co. NY, BTV WFO)."
       }
     },
+    "poke-o-moonshine": {
+      "rec": {
+        "office": "BTV",
+        "sectionMatch": "Northern Adirondacks of New York",
+        "sectionMatches": [
+          "Northern Adirondacks of New York",
+          "Northern Adirondacks of New York and the Northern Green Mountains of Vermont",
+          "Vermont and Northern New York",
+          "Higher Summits Forecast for Vermont and Northern New York",
+          "Higher Summits Forecast for the Northern Adirondacks of New York"
+        ]
+      }
+    },
     "snowy-mountain": {
       "rec": {
         "office": "ALY",
@@ -334,16 +348,6 @@
         ]
       }
     },
-    "pillsbury-mountain": {
-      "rec": {
-        "office": "ALY",
-        "sectionMatch": "Southern Adirondacks",
-        "sectionMatches": [
-          "Southern Adirondacks",
-          "Southern Adirondacks Recreational Forecast"
-        ]
-      }
-    },
     "gore-mountain": {
       "rec": {
         "office": "ALY",
@@ -351,32 +355,6 @@
         "sectionMatches": [
           "Southern Adirondacks",
           "Southern Adirondacks Recreational Forecast"
-        ]
-      }
-    },
-    "blue-ridge-mountain": {
-      "rec": {
-        "office": "BTV",
-        "sectionMatch": "Northern Adirondacks of New York",
-        "sectionMatches": [
-          "Northern Adirondacks of New York",
-          "Northern Adirondacks of New York and the Northern Green Mountains of Vermont",
-          "Vermont and Northern New York",
-          "Higher Summits Forecast for Vermont and Northern New York",
-          "Higher Summits Forecast for the Northern Adirondacks of New York"
-        ]
-      }
-    },
-    "fishing-brook-range": {
-      "rec": {
-        "office": "BTV",
-        "sectionMatch": "Northern Adirondacks of New York",
-        "sectionMatches": [
-          "Northern Adirondacks of New York",
-          "Northern Adirondacks of New York and the Northern Green Mountains of Vermont",
-          "Vermont and Northern New York",
-          "Higher Summits Forecast for Vermont and Northern New York",
-          "Higher Summits Forecast for the Northern Adirondacks of New York"
         ]
       }
     },
@@ -476,6 +454,16 @@
         ]
       }
     },
+    "black-dome": {
+      "rec": {
+        "office": "ALY",
+        "sectionMatch": "Eastern Catskills",
+        "sectionMatches": [
+          "Eastern Catskills",
+          "Eastern Catskills Recreational Forecast"
+        ]
+      }
+    },
     "balsam-lake-mountain": {
       "rec": {
         "office": "ALY",
@@ -497,6 +485,16 @@
       }
     },
     "windham-high-peak": {
+      "rec": {
+        "office": "ALY",
+        "sectionMatch": "Eastern Catskills",
+        "sectionMatches": [
+          "Eastern Catskills",
+          "Eastern Catskills Recreational Forecast"
+        ]
+      }
+    },
+    "indian-head-mountain": {
       "rec": {
         "office": "ALY",
         "sectionMatch": "Eastern Catskills",
@@ -602,24 +600,6 @@
       "balloon": {
         "regionMatch": "Central and Northeast Vermont",
         "bindReason": "Newport bulletin city (Orleans Co. VT, BTV WFO)."
-      }
-    },
-    "jay-village": {
-      "rec": {
-        "office": "BTV",
-        "sectionMatch": "Northern Green Mountains of Vermont",
-        "sectionMatches": [
-          "Northern Green Mountains of Vermont",
-          "Higher Summits Forecast for the Northern Green Mountains of Vermont",
-          "Vermont and Northern New York",
-          "Higher Summits Forecast for Vermont and Northern New York",
-          "Green Mountains of Vermont",
-          "Higher Summits Forecast for the Green Mountains of Vermont"
-        ]
-      },
-      "balloon": {
-        "regionMatch": "Central and Northeast Vermont",
-        "bindReason": "Derby bulletin city (Orleans Co. VT, BTV WFO)."
       }
     },
     "mount-mansfield": {
@@ -739,7 +719,7 @@
         "bindReason": "Middlebury/Ripton bulletin cities (Addison Co. VT, BTV WFO)."
       }
     },
-    "mount-worcester": {
+    "mount-hunger": {
       "rec": {
         "office": "BTV",
         "sectionMatch": "Green Mountains of Vermont",
@@ -754,7 +734,7 @@
       },
       "balloon": {
         "regionMatch": "Central and Northeast Vermont",
-        "bindReason": "Montpelier bulletin city (Worcester, Washington Co. VT, BTV WFO)."
+        "bindReason": "Montpelier bulletin city (Washington Co. VT, BTV WFO)."
       }
     },
     "waterbury": {
@@ -775,24 +755,6 @@
         "bindReason": "Montpelier bulletin city (Waterbury, Washington Co. VT, BTV WFO)."
       }
     },
-    "signal-mountain": {
-      "rec": {
-        "office": "BTV",
-        "sectionMatch": "Northern Green Mountains of Vermont",
-        "sectionMatches": [
-          "Northern Green Mountains of Vermont",
-          "Higher Summits Forecast for the Northern Green Mountains of Vermont",
-          "Vermont and Northern New York",
-          "Higher Summits Forecast for Vermont and Northern New York",
-          "Green Mountains of Vermont",
-          "Higher Summits Forecast for the Green Mountains of Vermont"
-        ]
-      },
-      "balloon": {
-        "regionMatch": "Central and Northeast Vermont",
-        "bindReason": "Island Pond bulletin city (Essex Co. VT, BTV WFO)."
-      }
-    },
     "burke-mountain": {
       "rec": {
         "office": "BTV",
@@ -811,7 +773,7 @@
         "bindReason": "Newport bulletin city (Orleans Co. VT, BTV WFO)."
       }
     },
-    "monadnock-mountain": {
+    "mount-pisgah": {
       "rec": {
         "office": "BTV",
         "sectionMatch": "Northern Green Mountains of Vermont",
@@ -826,8 +788,7 @@
       },
       "balloon": {
         "regionMatch": "Central and Northeast Vermont",
-        "bindReason": "Bradford bulletin city (Essex Co. VT, BTV WFO).",
-        "nearbyLabel": "Essex County VT Monadnock only — NH Mount Monadnock is GYX, not this balloon product."
+        "bindReason": "Newport bulletin city (Orleans Co. VT, BTV WFO)."
       }
     },
     "killington-peak": {
@@ -864,17 +825,7 @@
         ]
       }
     },
-    "dorset-mountain": {
-      "rec": {
-        "office": "BTV",
-        "sectionMatch": "Southern Green Mountains of Vermont",
-        "sectionMatches": [
-          "Southern Green Mountains of Vermont",
-          "Higher Summits Forecast for the Southern Green Mountains of Vermont"
-        ]
-      }
-    },
-    "haystack-mountain": {
+    "mount-snow": {
       "rec": {
         "office": "ALY",
         "sectionMatch": "Southern Green Mountains",
@@ -920,16 +871,6 @@
       "balloon": {
         "regionMatch": "Southern Vermont",
         "bindReason": "Springfield bulletin city (Windsor Co. VT, BTV WFO)."
-      }
-    },
-    "bald-mountain": {
-      "rec": {
-        "office": "ALY",
-        "sectionMatch": "Southern Green Mountains",
-        "sectionMatches": [
-          "Southern Green Mountains",
-          "Southern Green Mountains Recreational Forecast"
-        ]
       }
     },
     "manchester-vt": {
@@ -1080,7 +1021,8 @@
             "2500 Feet to 4000 Feet",
             "elevations between 2500 and 4000 feet",
             "2500 feet to 4000 feet"
-          ]
+          ],
+          "nearbyLabel": "Mid-elevation band (2,500–4,000 ft; GYX labels this Mount Adams)"
         }
       ],
       "avg": {
@@ -1164,20 +1106,26 @@
         "pointMatch": "KANCAMAGUS HIGHWAY PASS"
       }
     },
-    "franconia-notch": {
+    "mount-chocorua": {
       "rec": {
         "office": "GYX",
-        "sectionMatch": "Summits Above 4000 Feet",
+        "sectionMatch": "2500 Feet to 4000 Feet",
         "sectionMatches": [
-          "Summits Above 4000 Feet",
-          "summits above 4000 feet",
-          "Summits above 4000 feet in Northern New Hampshire"
+          "2500 Feet to 4000 Feet",
+          "elevations between 2500 and 4000 feet",
+          "2500 feet to 4000 feet"
         ]
-      },
-      "avg": {
+      }
+    },
+    "north-conway": {
+      "rec": {
         "office": "GYX",
-        "pointMatch": "FRANCONIA NOTCH/MOUNT LAFAYETTE",
-        "elevationNote": "4,000 ft (Franconia Notch / Lafayette AVG point)"
+        "sectionMatch": "2500 Feet to 4000 Feet",
+        "sectionMatches": [
+          "2500 Feet to 4000 Feet",
+          "elevations between 2500 and 4000 feet",
+          "2500 feet to 4000 feet"
+        ]
       }
     },
     "rumney-crag": {
@@ -1232,20 +1180,6 @@
         "loc": "MOUNT KATAHDIN"
       }
     },
-    "katahdin-woods-and-waters": {
-      "rec": {
-        "office": "CAR",
-        "sectionMatch": "KATAHDIN WOODS AND WATERS",
-        "sectionMatches": [
-          "KATAHDIN WOODS AND WATERS",
-          "KATAHDIN WOODS AND WATERS NATIONAL MONUMENT"
-        ]
-      },
-      "allLocations": {
-        "office": "CAR",
-        "loc": "KATAHDIN WOODS AND WATERS"
-      }
-    },
     "millinocket": {
       "rec": {
         "office": "CAR",
@@ -1287,13 +1221,60 @@
             "2500 Feet to 4000 Feet",
             "elevations between 2500 and 4000 feet",
             "2500 feet to 4000 feet"
-          ]
+          ],
+          "nearbyLabel": "Mid-elevation band (2,500–4,000 ft; GYX labels this Mount Adams)"
         }
       ],
       "allLocations": {
         "office": "GYX",
         "loc": "SUGARLOAF MOUNTAIN"
       }
+    },
+    "old-speck": {
+      "rec": [
+        {
+          "office": "GYX",
+          "sectionMatch": "Summits Above 4000 Feet",
+          "sectionMatches": [
+            "Summits Above 4000 Feet",
+            "summits above 4000 feet",
+            "Summits above 4000 feet in Northern New Hampshire"
+          ]
+        },
+        {
+          "office": "GYX",
+          "sectionMatch": "2500 Feet to 4000 Feet",
+          "sectionMatches": [
+            "2500 Feet to 4000 Feet",
+            "elevations between 2500 and 4000 feet",
+            "2500 feet to 4000 feet"
+          ],
+          "nearbyLabel": "Mid-elevation band (2,500–4,000 ft; GYX labels this Mount Adams)"
+        }
+      ]
+    },
+    "saddleback-mountain": {
+      "rec": [
+        {
+          "office": "GYX",
+          "sectionMatch": "Summits Above 4000 Feet",
+          "sectionMatches": [
+            "Summits Above 4000 Feet",
+            "summits above 4000 feet",
+            "Summits above 4000 feet in Northern New Hampshire"
+          ]
+        },
+        {
+          "office": "GYX",
+          "sectionMatch": "2500 Feet to 4000 Feet",
+          "sectionMatches": [
+            "2500 Feet to 4000 Feet",
+            "elevations between 2500 and 4000 feet",
+            "2500 feet to 4000 feet"
+          ],
+          "nearbyLabel": "Mid-elevation band (2,500–4,000 ft; GYX labels this Mount Adams)"
+        }
+      ]
     },
     "rangeley": {
       "rec": {
@@ -1304,32 +1285,6 @@
           "elevations between 2500 and 4000 feet",
           "2500 feet to 4000 feet"
         ]
-      }
-    },
-    "deboullie-mountain": {
-      "rec": {
-        "office": "CAR",
-        "sectionMatch": "TOP OF DEBOULLIE MOUNTAIN",
-        "sectionMatches": [
-          "TOP OF DEBOULLIE MOUNTAIN"
-        ]
-      },
-      "allLocations": {
-        "office": "CAR",
-        "loc": "TOP OF DEBOULLIE MOUNTAIN"
-      }
-    },
-    "mars-hill-mountain": {
-      "rec": {
-        "office": "CAR",
-        "sectionMatch": "TOP OF MARS HILL MOUNTAIN",
-        "sectionMatches": [
-          "TOP OF MARS HILL MOUNTAIN"
-        ]
-      },
-      "allLocations": {
-        "office": "CAR",
-        "loc": "TOP OF MARS HILL MOUNTAIN"
       }
     },
     "cadillac-mountain": {
@@ -1343,16 +1298,6 @@
       "allLocations": {
         "office": "CAR",
         "loc": "TOP OF CADILLAC MOUNTAIN"
-      }
-    },
-    "bar-harbor": {
-      "rec": {
-        "office": "CAR",
-        "sectionMatch": "TOP OF CADILLAC MOUNTAIN",
-        "sectionMatches": [
-          "TOP OF CADILLAC MOUNTAIN"
-        ],
-        "nearbyLabel": "Cadillac summit REC (nearby)"
       }
     }
   }

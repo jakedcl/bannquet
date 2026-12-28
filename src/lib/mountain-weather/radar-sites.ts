@@ -8,6 +8,7 @@ const RADAR_BY_OFFICE: Record<MountainPlace['office'], string> = {
   CAR: 'KCBW',
   BOX: 'KBOX',
   OKX: 'KOKX',
+  PHI: 'KDIX',
 };
 
 const RADAR_LABELS: Record<string, string> = {
@@ -17,6 +18,7 @@ const RADAR_LABELS: Record<string, string> = {
   KCBW: 'Caribou, ME (KCBW)',
   KBOX: 'Boston, MA (KBOX)',
   KOKX: 'New York City, NY (KOKX)',
+  KDIX: 'Philadelphia, PA (KDIX)',
 };
 
 export function radarSiteForOffice(office: MountainPlace['office']): string {

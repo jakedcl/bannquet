@@ -155,7 +155,7 @@ function matchesProduct(product: MapProductDef, q: OfficialMapsQuery): boolean {
 function defaultOfficeForQuery(q: OfficialMapsQuery): ErhWfo {
   if (q.place) return defaultOfficeForPlaceContext(q.place);
   const raw = q.defaultOffice?.toUpperCase() ?? 'BTV';
-  if (raw === 'BGM' || raw === 'BUF' || raw === 'PHI') return raw;
+  if (raw === 'BGM' || raw === 'BUF') return raw;
   if (isMountainWfo(raw)) return raw;
   return 'BTV';
 }

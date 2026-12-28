@@ -25,6 +25,9 @@ function inferState(id, name, lon) {
   if (id.startsWith('ME-') || name.includes(', ME')) return 'ME';
   if (id.startsWith('MA-') || name.includes(', MA')) return 'MA';
   if (id.startsWith('CT-') || name.includes(', CT')) return 'CT';
+  // NWS location ids end in a state code: RANM1 is Maine, PTBN3 is New Hampshire.
+  const byId = { N6: 'NY', V1: 'VT', N3: 'NH', M1: 'ME', M3: 'MA', C3: 'CT', N4: 'NJ', P1: 'PA' }[id.length === 5 ? id.slice(3) : ''];
+  if (byId) return byId;
   if (lon > -74.5) return 'NY';
   if (lon > -72.5) return 'VT';
   return 'NH';

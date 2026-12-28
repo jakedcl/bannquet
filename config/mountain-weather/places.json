@@ -60,11 +60,11 @@
               "gridId": "BTV"
             },
             {
-              "id": "mount-colvin",
-              "name": "Mount Colvin",
-              "lat": 44.094,
-              "lon": -73.8346,
-              "elevationFt": 4080,
+              "id": "gothics",
+              "name": "Gothics",
+              "lat": 44.1277,
+              "lon": -73.8574,
+              "elevationFt": 4736,
               "office": "BTV",
               "isBase": false,
               "gridId": "BTV"
@@ -128,6 +128,16 @@
               "office": "BTV",
               "isBase": true,
               "gridId": "BTV"
+            },
+            {
+              "id": "lake-placid",
+              "name": "Lake Placid",
+              "lat": 44.2795,
+              "lon": -73.9799,
+              "elevationFt": 1800,
+              "office": "BTV",
+              "isBase": true,
+              "gridId": "BTV"
             }
           ]
         },
@@ -156,16 +166,6 @@
               "gridId": "BTV"
             },
             {
-              "id": "debar-mountain",
-              "name": "Debar Mountain",
-              "lat": 44.6033,
-              "lon": -74.2202,
-              "elevationFt": 3317,
-              "office": "BTV",
-              "isBase": false,
-              "gridId": "BTV"
-            },
-            {
               "id": "st-regis-mountain",
               "name": "St. Regis Mountain",
               "lat": 44.4086,
@@ -181,6 +181,16 @@
               "lat": 44.2039,
               "lon": -74.5843,
               "elevationFt": 2533,
+              "office": "BTV",
+              "isBase": false,
+              "gridId": "BTV"
+            },
+            {
+              "id": "poke-o-moonshine",
+              "name": "Poke-O-Moonshine",
+              "lat": 44.4017,
+              "lon": -73.5132,
+              "elevationFt": 2180,
               "office": "BTV",
               "isBase": false,
               "gridId": "BTV"
@@ -212,16 +222,6 @@
               "gridId": "ALY"
             },
             {
-              "id": "pillsbury-mountain",
-              "name": "Pillsbury Mountain",
-              "lat": 43.5815,
-              "lon": -74.5109,
-              "elevationFt": 3597,
-              "office": "ALY",
-              "isBase": false,
-              "gridId": "ALY"
-            },
-            {
               "id": "gore-mountain",
               "name": "Gore Mountain",
               "lat": 43.6733,
@@ -230,26 +230,6 @@
               "office": "ALY",
               "isBase": false,
               "gridId": "ALY"
-            },
-            {
-              "id": "blue-ridge-mountain",
-              "name": "Blue Ridge Mountain",
-              "lat": 43.9246,
-              "lon": -73.8151,
-              "elevationFt": 3465,
-              "office": "BTV",
-              "isBase": false,
-              "gridId": "BTV"
-            },
-            {
-              "id": "fishing-brook-range",
-              "name": "Fishing Brook Range",
-              "lat": 43.9183,
-              "lon": -74.3201,
-              "elevationFt": 3400,
-              "office": "BTV",
-              "isBase": false,
-              "gridId": "BTV"
             },
             {
               "id": "vanderwhacker-mountain",
@@ -348,6 +328,16 @@
               "gridId": "ALY"
             },
             {
+              "id": "black-dome",
+              "name": "Black Dome",
+              "lat": 42.2702,
+              "lon": -74.1229,
+              "elevationFt": 3980,
+              "office": "ALY",
+              "isBase": false,
+              "gridId": "ALY"
+            },
+            {
               "id": "balsam-lake-mountain",
               "name": "Balsam Lake Mountain",
               "lat": 42.0455,
@@ -360,8 +350,8 @@
             {
               "id": "panther-mountain",
               "name": "Panther Mountain",
-              "lat": 42.0565,
-              "lon": -74.3946,
+              "lat": 42.0563,
+              "lon": -74.3941,
               "elevationFt": 3720,
               "office": "ALY",
               "isBase": false,
@@ -378,10 +368,20 @@
               "gridId": "ALY"
             },
             {
+              "id": "indian-head-mountain",
+              "name": "Indian Head (Devil's Path)",
+              "lat": 42.1164,
+              "lon": -74.1146,
+              "elevationFt": 3573,
+              "office": "ALY",
+              "isBase": false,
+              "gridId": "ALY"
+            },
+            {
               "id": "overlook-mountain",
               "name": "Overlook Mountain",
-              "lat": 42.0851,
-              "lon": -74.0932,
+              "lat": 42.085,
+              "lon": -74.0931,
               "elevationFt": 3136,
               "office": "ALY",
               "isBase": false,
@@ -428,7 +428,7 @@
               "name": "Gunks Ridge",
               "lat": 41.7361,
               "lon": -74.2361,
-              "elevationFt": 2240,
+              "elevationFt": 1355,
               "office": "ALY",
               "isBase": true,
               "gridId": "ALY"
@@ -448,6 +448,32 @@
               "office": "ALY",
               "isBase": true,
               "gridId": "ALY"
+            }
+          ]
+        },
+        {
+          "id": "hudson-highlands",
+          "title": "Hudson Highlands",
+          "places": [
+            {
+              "id": "bear-mountain",
+              "name": "Bear Mountain / Harriman",
+              "lat": 41.3138,
+              "lon": -74.0049,
+              "elevationFt": 1284,
+              "office": "OKX",
+              "isBase": false,
+              "gridId": "OKX"
+            },
+            {
+              "id": "breakneck-ridge",
+              "name": "Breakneck Ridge",
+              "lat": 41.4599,
+              "lon": -73.959,
+              "elevationFt": 1295,
+              "office": "OKX",
+              "isBase": false,
+              "gridId": "OKX"
             }
           ]
         }
@@ -480,16 +506,6 @@
               "office": "BTV",
               "isBase": false,
               "gridId": "BTV"
-            },
-            {
-              "id": "jay-village",
-              "name": "Jay Village",
-              "lat": 44.9476,
-              "lon": -72.4371,
-              "elevationFt": 1100,
-              "office": "BTV",
-              "isBase": true,
-              "gridId": "BTV"
             }
           ]
         },
@@ -512,7 +528,7 @@
               "name": "Smugglers Notch",
               "lat": 44.5553,
               "lon": -72.7957,
-              "elevationFt": 3370,
+              "elevationFt": 2160,
               "office": "BTV",
               "isBase": true,
               "gridId": "BTV"
@@ -545,7 +561,7 @@
             },
             {
               "id": "mount-ellen",
-              "name": "Mount Ellen",
+              "name": "Sugarbush / Mount Ellen",
               "lat": 44.1601,
               "lon": -72.9288,
               "elevationFt": 4083,
@@ -564,11 +580,11 @@
               "gridId": "BTV"
             },
             {
-              "id": "mount-worcester",
-              "name": "Mount Worcester",
-              "lat": 44.4432,
-              "lon": -72.5917,
-              "elevationFt": 3293,
+              "id": "mount-hunger",
+              "name": "Mount Hunger",
+              "lat": 44.3957,
+              "lon": -72.6451,
+              "elevationFt": 3539,
               "office": "BTV",
               "isBase": false,
               "gridId": "BTV"
@@ -590,16 +606,6 @@
           "title": "Northeast Kingdom",
           "places": [
             {
-              "id": "signal-mountain",
-              "name": "Signal Mountain",
-              "lat": 44.2062,
-              "lon": -72.3253,
-              "elevationFt": 3370,
-              "office": "BTV",
-              "isBase": false,
-              "gridId": "BTV"
-            },
-            {
               "id": "burke-mountain",
               "name": "Burke Mountain",
               "lat": 44.5706,
@@ -610,11 +616,11 @@
               "gridId": "BTV"
             },
             {
-              "id": "monadnock-mountain",
-              "name": "Monadnock Mountain",
-              "lat": 44.8974,
-              "lon": -71.5445,
-              "elevationFt": 3148,
+              "id": "mount-pisgah",
+              "name": "Mount Pisgah (Lake Willoughby)",
+              "lat": 44.73,
+              "lon": -72.0308,
+              "elevationFt": 2751,
               "office": "BTV",
               "isBase": false,
               "gridId": "BTV"
@@ -656,28 +662,18 @@
               "gridId": "ALY"
             },
             {
-              "id": "dorset-mountain",
-              "name": "Dorset Mountain",
-              "lat": 43.3092,
-              "lon": -73.0282,
-              "elevationFt": 3760,
-              "office": "BTV",
-              "isBase": false,
-              "gridId": "BTV"
-            },
-            {
-              "id": "haystack-mountain",
-              "name": "Haystack Mountain",
-              "lat": 42.9138,
-              "lon": -72.9191,
-              "elevationFt": 3445,
+              "id": "mount-snow",
+              "name": "Mount Snow",
+              "lat": 42.9593,
+              "lon": -72.923,
+              "elevationFt": 3586,
               "office": "ALY",
               "isBase": false,
               "gridId": "ALY"
             },
             {
               "id": "ludlow-mountain",
-              "name": "Ludlow Mountain",
+              "name": "Okemo",
               "lat": 43.4041,
               "lon": -72.7515,
               "elevationFt": 3320,
@@ -704,16 +700,6 @@
               "office": "BTV",
               "isBase": false,
               "gridId": "BTV"
-            },
-            {
-              "id": "bald-mountain",
-              "name": "Bald Mountain",
-              "lat": 42.9221,
-              "lon": -73.1437,
-              "elevationFt": 2857,
-              "office": "ALY",
-              "isBase": false,
-              "gridId": "ALY"
             },
             {
               "id": "manchester-vt",
@@ -842,13 +828,29 @@
               "office": "GYX",
               "isBase": true,
               "gridId": "GYX"
+            }
+          ]
+        },
+        {
+          "id": "mount-washington-valley",
+          "title": "Mount Washington Valley",
+          "places": [
+            {
+              "id": "mount-chocorua",
+              "name": "Mount Chocorua",
+              "lat": 43.9542,
+              "lon": -71.2734,
+              "elevationFt": 3475,
+              "office": "GYX",
+              "isBase": false,
+              "gridId": "GYX"
             },
             {
-              "id": "franconia-notch",
-              "name": "Franconia Notch",
-              "lat": 44.1526,
-              "lon": -71.6795,
-              "elevationFt": 1940,
+              "id": "north-conway",
+              "name": "North Conway",
+              "lat": 44.0537,
+              "lon": -71.1284,
+              "elevationFt": 525,
               "office": "GYX",
               "isBase": true,
               "gridId": "GYX"
@@ -918,16 +920,6 @@
               "gridId": "CAR"
             },
             {
-              "id": "katahdin-woods-and-waters",
-              "name": "Katahdin Woods and Waters",
-              "lat": 45.898,
-              "lon": -68.55,
-              "elevationFt": 1200,
-              "office": "CAR",
-              "isBase": true,
-              "gridId": "CAR"
-            },
-            {
               "id": "millinocket",
               "name": "Millinocket",
               "lat": 45.6573,
@@ -964,6 +956,26 @@
               "gridId": "GYX"
             },
             {
+              "id": "old-speck",
+              "name": "Grafton Notch / Old Speck",
+              "lat": 44.5709,
+              "lon": -70.9538,
+              "elevationFt": 4170,
+              "office": "GYX",
+              "isBase": false,
+              "gridId": "GYX"
+            },
+            {
+              "id": "saddleback-mountain",
+              "name": "Saddleback",
+              "lat": 44.9364,
+              "lon": -70.5046,
+              "elevationFt": 4120,
+              "office": "GYX",
+              "isBase": false,
+              "gridId": "GYX"
+            },
+            {
               "id": "rangeley",
               "name": "Rangeley",
               "lat": 44.9665,
@@ -972,32 +984,6 @@
               "office": "GYX",
               "isBase": true,
               "gridId": "GYX"
-            }
-          ]
-        },
-        {
-          "id": "northern-maine",
-          "title": "Northern Maine",
-          "places": [
-            {
-              "id": "deboullie-mountain",
-              "name": "Deboullie Mountain",
-              "lat": 46.9704,
-              "lon": -68.8763,
-              "elevationFt": 1981,
-              "office": "CAR",
-              "isBase": false,
-              "gridId": "CAR"
-            },
-            {
-              "id": "mars-hill-mountain",
-              "name": "Mars Hill Mountain",
-              "lat": 46.5211,
-              "lon": -67.8138,
-              "elevationFt": 1749,
-              "office": "CAR",
-              "isBase": false,
-              "gridId": "CAR"
             }
           ]
         },
@@ -1014,16 +1000,66 @@
               "office": "CAR",
               "isBase": false,
               "gridId": "CAR"
-            },
+            }
+          ]
+        },
+        {
+          "id": "midcoast-maine",
+          "title": "Midcoast Maine",
+          "places": [
             {
-              "id": "bar-harbor",
-              "name": "Bar Harbor",
-              "lat": 44.3876,
-              "lon": -68.2039,
-              "elevationFt": 150,
-              "office": "CAR",
-              "isBase": true,
-              "gridId": "CAR"
+              "id": "mount-megunticook",
+              "name": "Camden Hills / Mount Megunticook",
+              "lat": 44.2411,
+              "lon": -69.0673,
+              "elevationFt": 1385,
+              "office": "GYX",
+              "isBase": false,
+              "gridId": "GYX"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "ma",
+      "name": "Massachusetts",
+      "sections": [
+        {
+          "id": "berkshires",
+          "title": "Berkshires",
+          "places": [
+            {
+              "id": "mount-greylock",
+              "name": "Mount Greylock",
+              "lat": 42.6372,
+              "lon": -73.1659,
+              "elevationFt": 3491,
+              "office": "ALY",
+              "isBase": false,
+              "gridId": "ALY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "nj",
+      "name": "New Jersey",
+      "sections": [
+        {
+          "id": "delaware-water-gap",
+          "title": "Delaware Water Gap",
+          "places": [
+            {
+              "id": "delaware-water-gap",
+              "name": "Delaware Water Gap / Mount Tammany",
+              "lat": 40.9696,
+              "lon": -75.1105,
+              "elevationFt": 1526,
+              "office": "PHI",
+              "isBase": false,
+              "gridId": "PHI"
             }
           ]
         }

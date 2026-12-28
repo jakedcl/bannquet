@@ -27,7 +27,7 @@ test('a list peak or weather place is never counted twice', () => {
 
 test('totals: weather places plus list peaks minus the paired ones', () => {
   assert.equal(mountains.length, allMountainPlacesFromFiles().length + allPeaksFromFiles().length - pairsFile.pairs.length);
-  assert.equal(mountains.filter((m) => !m.isBase).length, 192);
+  assert.equal(mountains.filter((m) => !m.isBase).length, 190);
 });
 
 test('a paired mountain uses the official list elevation', () => {

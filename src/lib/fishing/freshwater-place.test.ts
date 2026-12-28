@@ -7,6 +7,9 @@ import {
   FRESHWATER_DIRECTORY_RANK,
   freshwaterPlaceDisplayName,
   freshwaterDirectoryRank,
+  GAUGE_ONLY_SITES,
+  isFreshwaterPlaceSite,
+  RIVER_PLACES,
 } from '@/lib/fishing/freshwater-place';
 import { buildHomePlaceSelectorRows } from '@/lib/places-directory';
 
@@ -33,4 +36,17 @@ test('home place selector lists premier rivers before alphabetical tail', () => 
     assert.ok(freshwaterDirectoryRank(site) < 1000);
   }
   assert.ok(!/^USGS /.test(first.name));
+});
+
+test('a river with several gauges is one place, and every gauge is in the catalog', () => {
+  const catalog = new Set(MOUNTAIN_GAUGES.map((gauge) => gauge.site));
+  const grouped = RIVER_PLACES.flatMap((river) => river.sites);
+  assert.equal(new Set(grouped).size, grouped.length);
+  for (const site of [...grouped, ...GAUGE_ONLY_SITES]) assert.ok(catalog.has(site), site);
+  for (const river of RIVER_PLACES) {
+    assert.deepEqual(river.sites.filter(isFreshwaterPlaceSite), [river.lead], river.name);
+  }
+  const names = buildHomePlaceSelectorRows().filter((row) => row.kind === 'freshwater');
+  assert.equal(names.filter((row) => row.name.startsWith('Esopus Creek')).length, 1);
+  for (const site of FRESHWATER_DIRECTORY_RANK) assert.ok(isFreshwaterPlaceSite(site), site);
 });

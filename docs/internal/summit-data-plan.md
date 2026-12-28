@@ -189,7 +189,7 @@ How it maps to code that exists:
 | 9 | Fishing: show local weather near a river gauge from the nearest real station | **Not started.** |
 | 10 | NYS Mesonet | **Done** (21 stations). Snow, profiler and flux networks not looked at. |
 | 11 | Station pages (`/weather/stations/<id>`) | **Done** (PR #107, #109). History graphs and "places near this station" not built. |
-| 12 | Add Massachusetts (Berkshires) | **Parked** (owner, 2026-11-30). Site covers NY, VT, NH, ME for now. |
+| 12 | Add Massachusetts (Berkshires) | **Done 2026-12-28** with Mount Greylock (owner approved MA and NJ). |
 
 ## 8. Discovery pipeline (the GIS idea, done honestly)
 

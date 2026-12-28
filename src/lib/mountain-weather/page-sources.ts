@@ -91,6 +91,7 @@ const OFFICE_ORG: Record<string, string> = {
   CAR: 'National Weather Service Caribou',
   BOX: 'National Weather Service Boston',
   OKX: 'National Weather Service New York',
+  PHI: 'National Weather Service Mount Holly',
 };
 
 const REC_DEF = { BTV: NWS_REC_BTV_DEF, ALY: NWS_REC_ALY_DEF, GYX: NWS_REC_GYX_DEF, CAR: NWS_REC_CAR_DEF } as const;

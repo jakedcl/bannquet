@@ -7,6 +7,8 @@ const STATE_LABEL: Record<MountainStateCode, string> = {
   vt: 'Vermont',
   nh: 'New Hampshire',
   me: 'Maine',
+  ma: 'Massachusetts',
+  nj: 'New Jersey',
 };
 
 export type ChallengePeakPopupInput = {
