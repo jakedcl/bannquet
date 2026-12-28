@@ -332,6 +332,7 @@ export function ForecastMatrix({
                         style={row.cellStyle?.(col.cell)}
                       >
                         {row.render(col.cell, col)}
+                        {at?.since ? <span className="text-tag font-normal"> since {at.since.replace(' ', '\u00a0')}</span> : null}
                       </td>
                     );
                   })}

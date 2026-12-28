@@ -67,3 +67,13 @@ test('an NWS amount is shown once across its hours, in the day the chart counts 
   assert.deepEqual([monday[7].snow, monday[7].cell.snowIn], [{ span: 1, elsewhere: false }, null]);
   assert.equal(monday[0].cell.maxF, monday[0].cell.minF);
 });
+
+test('an amount that began before the first hour shown says since when', () => {
+  const late = Date.parse('2026-12-28T16:20:00Z'); // 11:20 AM ET
+  const spans = {
+    snowIn: [[Date.parse('2026-12-28T12:00:00Z'), 6, 2.4], [Date.parse('2026-12-28T18:00:00Z'), 6, 6.3]],
+  } as unknown as ForecastSpans;
+  const columns = buildHourColumns(buildForecastHours(grid, spans, null, late).filter((h) => h.dayKey === '2026-12-28'), spans, null);
+  assert.deepEqual([columns[0].hour.label, columns[0].cell.snowIn, columns[0].snow], ['11 AM', 2.4, { span: 2, elsewhere: false, since: '7 AM' }]);
+  assert.deepEqual([columns[2].hour.label, columns[2].snow], ['1 PM', { span: 6, elsewhere: false }]);
+});
