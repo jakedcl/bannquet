@@ -1,4 +1,5 @@
 import { and, eq } from 'drizzle-orm';
+import { CATALOG_CACHE_VERSION } from '@/lib/catalog/wrap-request-cache';
 import { unstable_cache } from 'next/cache';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { catalogEntries, catalogPlaces } from '@/db/schema';
@@ -38,7 +39,7 @@ async function readPeakBySlug(slug: string): Promise<CatalogPeak | null> {
 
 const loadPeakCached = unstable_cache(
   async (slug: string) => readPeakBySlug(slug),
-  ['catalog-peak-by-slug-v1'],
+  ['catalog-peak-by-slug-v1', CATALOG_CACHE_VERSION],
   { revalidate: 3600, tags: ['catalog'] },
 );
 

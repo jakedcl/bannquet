@@ -1,3 +1,4 @@
+import { snowInchesText } from '@/lib/mountain-weather/snow-amount-text';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
@@ -30,7 +31,7 @@ test('a snow-only station shows its depth, distance and height gap', () => {
 });
 
 test('a trace depth is not shown as thousandths, and one precipitation report shows once', () => {
-  assert.equal(stationCardView(row({ snow: snow([{ label: 'Snow depth', value: '0.001 in', element: 'snowdepth' }]) }))?.value, '<0.1 in');
+  assert.equal(stationCardView(row({ snow: snow([{ label: 'Snow depth', value: snowInchesText(0.001), element: 'snowdepth' }]) }))?.value, 'Trace');
   const view = stationCardView(
     row({
       isObserver: true,

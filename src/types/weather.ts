@@ -39,6 +39,7 @@ export type GridExtras = {
   snowfallAmount: GridValueSample[];
   iceAccumulation: GridValueSample[];
   ceilingHeight: GridValueSample[];
+  visibility?: GridValueSample[];
   dewpoint: GridValueSample[];
   skyCover: GridValueSample[];
   quantitativePrecipitation: GridValueSample[];

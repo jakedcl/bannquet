@@ -112,11 +112,14 @@ export function isCurrentReading(iso: string, now: number): boolean {
 }
 
 export function chooseSeries(rows: SeriesMeta[], locationId: string, parameterCode: string): SeriesMeta | null {
-  let candidates = rows.filter((row) => {
+  const usable = rows.filter((row) => {
     if (row.monitoringLocationId !== locationId || row.parameterCode !== parameterCode) return false
-    if (row.statisticId !== '00011' || row.primary !== 'Primary') return false
+    if (row.statisticId !== '00011') return false
     return !SENSOR_NOISE.test(`${row.webDescription ?? ''} ${row.sublocation ?? ''}`)
   })
+  // Some gauges have a live series USGS never marked Primary; use it only when nothing else is marked.
+  let candidates = usable.filter((row) => row.primary === 'Primary')
+  if (candidates.length === 0) candidates = usable
   if (candidates.length === 0) return null
 
   const ends = candidates

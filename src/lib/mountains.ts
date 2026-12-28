@@ -65,10 +65,10 @@ export async function buildMountains(challenges?: Challenge[]): Promise<Mountain
         listShort: challenge.short,
         listName: challenge.name,
       };
-      const target = pairs.get(peak.slug);
-      if (target) {
-        const mountain = byPlace.get(target);
-        if (!mountain) throw new Error(`${peak.slug} is paired with ${target}, which is not a weather place.`);
+      // Pairs and places are read separately, so a pair can name a place this list does not have yet.
+      // The peak then stands on its own; `mountains.test.ts` checks the config itself.
+      const mountain = byPlace.get(pairs.get(peak.slug) ?? '');
+      if (mountain) {
         mountain.peaks.push(entry);
         mountain.elevationFt = peak.elevationFt;
         mountain.lat = peak.lat;

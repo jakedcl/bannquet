@@ -20,7 +20,7 @@
     { "office": "BTV", "loc": "MOUNT MANSFIELD", "placeId": "mount-mansfield" },
     { "office": "BTV", "loc": "CAMELS HUMP", "placeId": "camels-hump" },
     { "office": "BTV", "loc": "MOUNT ELLEN", "placeId": "mount-ellen" },
-    { "office": "ALY", "loc": "BREAD LOAF MOUNTAIN", "placeId": "bread-loaf-mountain", "product": "standard" },
+    { "office": "BTV", "loc": "BREAD LOAF MOUNTAIN", "placeId": "bread-loaf-mountain" },
     { "office": "BTV", "loc": "MOUNT WORCESTER", "placeId": "mount-hunger", "pointName": "Mount Worcester" },
     { "office": "BTV", "loc": "KILLINGTON PEAK", "placeId": "killington-peak" },
     { "office": "BTV", "loc": "LUDLOW MOUNTAIN", "placeId": "ludlow-mountain" },

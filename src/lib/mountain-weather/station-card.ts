@@ -1,3 +1,4 @@
+import { snowInchesText } from '@/lib/mountain-weather/snow-amount-text';
 import { observationAgeLine } from '@/lib/mountain-weather/observation-age';
 import { additionalSnowMetrics, type UnifiedPlaceStation } from '@/lib/mountain-weather/place-unified-stations';
 import {
@@ -47,18 +48,12 @@ export function stationWhere({ link, snow }: Pick<UnifiedPlaceStation, 'link' | 
   return diff === null || Math.abs(diff) < 100 ? mi : `${mi} · ${diff > 0 ? '+' : '-'}${Math.round(Math.abs(diff)).toLocaleString('en-US')} ft`;
 }
 
-/** A trace of snow is sent as 0.001 in. */
-function depthText(value: string): string {
-  const inches = Number.parseFloat(value);
-  return inches > 0 && inches < 0.1 ? '<0.1 in' : value;
-}
-
 /** What a station's small card shows, or null when it has nothing to show (it is then a text link). */
 export function stationCardView({ link, snow, reading, isObserver }: UnifiedPlaceStation): StationCardView | null {
   const fallback = reading?.snowDepthFallback;
   // The borrowed snow depth has its own time, so it never sits under the station's own age.
   const own = reading && fallback ? { ...reading, snowDepthIn: null } : reading;
-  const fallbackDepth = fallback && reading?.snowDepthIn != null ? { value: `${reading.snowDepthIn} in`, observedAt: fallback.observedAt } : null;
+  const fallbackDepth = fallback && reading?.snowDepthIn != null ? { value: snowInchesText(reading.snowDepthIn), observedAt: fallback.observedAt } : null;
   const source = isObserver
     ? 'Observer'
     : link
@@ -105,7 +100,7 @@ export function stationCardView({ link, snow, reading, isObserver }: UnifiedPlac
   if (snow && snow.fields.length > 0) {
     const [first, ...rest] = snow.fields;
     return {
-      value: first.element === 'snowdepth' ? depthText(first.value) : first.value, label: first.label, wind: null, metrics: rest.map(({ label, value }) => ({ label, value })),
+      value: first.value, label: first.label, wind: null, metrics: rest.map(({ label, value }) => ({ label, value })),
       observedAt: snow.observedAt, ageMinutes: snow.ageMinutes, stale: snow.stale, source: snow.operator, notCurrent: false, otherDepth: null,
     };
   }

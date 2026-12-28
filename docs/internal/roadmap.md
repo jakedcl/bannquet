@@ -6,9 +6,19 @@ The one place for what is done, in progress, next and later. Any session or agen
 - 156 places, down from 170: 89 mountain, 44 river, 23 saltwater. Off the list: little-used or far-north spots and near-duplicates. On it: Gothics, Lake Placid, Poke-O-Moonshine, Black Dome, Indian Head, Bear Mountain, Breakneck Ridge, Mount Hunger, Mount Pisgah, Mount Snow, Mount Chocorua, North Conway, Old Speck, Saddleback, Camden Hills, Mount Greylock (MA) and Delaware Water Gap (NJ). Old links redirect (`RETIRED_PLACE_IDS`).
 - One place per river: Esopus, both Delaware branches, Neversink, upper Connecticut and upper Hudson list their gauges on one page (`RIVER_PLACES`). Added Batten Kill, Salmon River (NY), Kennebec and the main Ausable. Five research brooks are gauge pages only.
 - 18 more stations with coordinates (airports, fire-weather and NY Mesonet) and three Mesonet cameras, so every place has a live station within 15 mi except Hadley and White Cap. Katahdin's is Ripogenus Dam, a valley station 12.4 mi away.
-- Fixed: Gunks Ridge is 1,355 ft (was 2,240) and Smugglers Notch 2,160 ft (was 3,370); 36 snow stations in VT, NH and ME were labeled NY.
+- Fixed: Gunks Ridge is 1,355 ft (was 2,240) and Smugglers Notch 2,160 ft (was 3,370).
 - `catalog:sync-git-catalog` now adds missing station and river search rows and removes the rows of retired places, and only those.
 - Not possible yet: West Branch Ausable (its gauge stopped in January 2023).
+
+## Done (2026-12-28, Live data check against official sources)
+Every live number was compared with its official source. Most matched; these were wrong and are fixed:
+- "Right now" on place pages came from the hour the forecast was saved, up to a few hours back. It now uses the current hour (`current-forecast.ts`). A saved forecast older than 6 hours is fetched again, not shown.
+- Alerts on place pages are read on their own every 5 minutes instead of with the 2-hour forecast copy, and a failed read is no longer saved as "no alerts".
+- Coastal winds were knots labelled mph (about 13% low). Coastal readings more than an hour old are fetched again (`bounded-cache.ts`).
+- Snow: a trace says "Trace", not "0.001 in"; the header uses the nearest recent sensor (Tuckerman Headwall for Mount Washington, not a valley town); the daily headline counts the Mansfield stake and NOHRSC; 41 snow stations in VT, NH and ME were filed under NY.
+- Observers' daily high no longer shows as the current temperature. Road camera times were 5 hours off.
+- Bread Loaf and Signal get their mountain forecast from Burlington, whose file has them, not Albany's.
+- Maine stocking is pinned only when the county agrees (one pond was pinned about 80 miles away); the rest are listed without a pin. River height shows for gauges whose only series USGS never marked Primary.
 
 ## Done (2026-12-28, Forecaster's briefing in the forecast header)
 - The written forecast is one quiet line under the current temperature. Tapping it opens text tabs: the office's key messages (Big picture), then each day and night from the mountain forecast (`#briefing` opens it). The text blocks above the chart and the collapsed section at the bottom are gone.

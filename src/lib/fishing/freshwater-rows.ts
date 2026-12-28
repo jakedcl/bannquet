@@ -364,9 +364,7 @@ export function assembleFreshwaterRows(
   const meStocked = sources.meStocking.length > 0 && (state === 'all' || state === 'me')
   if (meStocked && (tab === 'all' || tab === 'stocking')) {
     waters.push(
-      ...buildMeStockingRows(sources.meStocking, (name, county) => locate(name, county, 'me')).filter(
-        (row) => row.lat != null && row.lon != null,
-      ),
+      ...buildMeStockingRows(sources.meStocking, (name, county) => locate(name, county, 'me')),
     )
     sourceLinks.push(...(STOCKING_LINKS.me ?? []))
   }

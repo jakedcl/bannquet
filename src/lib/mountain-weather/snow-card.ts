@@ -1,3 +1,4 @@
+import { snowInchesText } from '@/lib/mountain-weather/snow-amount-text';
 import { calendarDayEt } from '@/lib/mountain-weather/forecast-matrix';
 
 /** "2 NE Keene Valley" (how spotters write it) -> "2 mi NE of Keene Valley". */
@@ -9,7 +10,8 @@ export function reportPlace(city: string | null | undefined): string {
 /** "4.2 in", from a report's number and unit; plain when the unit is missing. */
 export function reportAmount(magnitude: number | null, unit: string | null | undefined): string {
   if (magnitude === null) return 'No amount';
-  return `${magnitude} ${/^inch(es)?$/i.test(unit ?? '') ? 'in' : (unit ?? '')}`.trim();
+  if (/^inch(es)?$/i.test(unit ?? '')) return snowInchesText(magnitude);
+  return `${magnitude} ${unit ?? ''}`.trim();
 }
 
 /** "Dec 25" when text was written before today, so "unlikely today" is never read as today's. */

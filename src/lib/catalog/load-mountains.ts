@@ -1,4 +1,5 @@
 import { unstable_cache } from 'next/cache';
+import { CATALOG_CACHE_VERSION } from '@/lib/catalog/wrap-request-cache';
 import { asc, eq } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { catalogEntries, catalogMountainPeaks, catalogPlaces } from '@/db/schema';
@@ -57,7 +58,7 @@ async function readMountainBrowseRows(): Promise<MountainBrowseRow[]> {
   return out;
 }
 
-const loadMountainsCached = unstable_cache(readMountainBrowseRows, ['catalog-mountains-v1'], {
+const loadMountainsCached = unstable_cache(readMountainBrowseRows, ['catalog-mountains-v1', CATALOG_CACHE_VERSION], {
   revalidate: 3600,
   tags: ['catalog', 'mountains-directory'],
 });

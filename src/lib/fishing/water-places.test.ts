@@ -50,3 +50,8 @@ test('another state and two different points are not a match', () => {
   assert.deepEqual(locateWater('Round Pond', 'Ulster', 'ny', index), { lat: 43.5, lon: -74.1 })
   assert.equal(locateWater('No Such Pond', 'Ulster', 'ny', index), null)
 })
+
+test('a catalog pond with no county never stands in for one in a named county', () => {
+  const index = indexWaterPlaces([place({ name: 'Wilson P (little)', state: 'me', county: null, lat: 45.376, lon: -69.49 })])
+  assert.equal(locateWater('Wilson P (little)', 'Androscoggin', 'me', index), null)
+})

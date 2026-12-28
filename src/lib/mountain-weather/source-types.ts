@@ -24,4 +24,6 @@ export type SourceResult<T> = {
   validTo: string | null;
   sourceUrl: string;
   error?: string;
+  /** When this copy was fetched and saved, set by `cachedSourceRead`. */
+  savedAtMs?: number;
 };

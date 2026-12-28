@@ -156,3 +156,11 @@ test('snowGroundReadingLine joins fields inline', () => {
     '10 in snow depth · 0.0 in new · 0.00 in precip',
   );
 });
+
+test('a close sensor read half an hour ago beats a far daily report from this morning', () => {
+  const depth = (value: string) => [{ label: 'Snow depth', value, element: 'snowdepth' as const }];
+  const daily = row({ stationId: 'carroll', distanceMi: 9.2, stale: false, ageMinutes: 840, kind: 'manual', fields: depth('1 in') });
+  const sensor = row({ stationId: 'HEAD', distanceMi: 0.7, stale: true, ageMinutes: 34, fields: depth('2.6 in') });
+  assert.equal(bestSnowGroundForHeader([daily, sensor])?.stationId, 'HEAD');
+  assert.equal(bestSnowGroundForHeader([daily, { ...sensor, ageMinutes: 2000 }])?.stationId, 'carroll');
+});

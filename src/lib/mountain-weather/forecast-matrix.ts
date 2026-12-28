@@ -141,7 +141,7 @@ function blocksAfter(nws: GridSpan[] | undefined, model: GridSpan[] | undefined)
 const maxOf = (values: number[]) => (values.length ? Math.max(...values) : null);
 const minOf = (values: number[]) => (values.length ? Math.min(...values) : null);
 
-function spanValueAt(spans: GridSpan[] | undefined, t: number): number | null {
+export function spanValueAt(spans: GridSpan[] | undefined, t: number): number | null {
   return spans?.find(([start, hours]) => t >= start && t < start + hours * HOUR_MS)?.[2] ?? null;
 }
 

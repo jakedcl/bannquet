@@ -1,3 +1,4 @@
+import { countyMatchKey } from '@/lib/fishing/water-places';
 import type { FreshwaterRow, FreshwaterTableKind } from '@/lib/fishing/freshwater-rows';
 import {
   FRESHWATER_STATES,
@@ -108,6 +109,25 @@ export function overlayLiveFreshwaterGauges(rows: FreshwaterRow[], gauges: Gauge
       status: verdict ?? row.status,
     };
   });
+}
+
+/**
+ * Maine stocking rows have no coordinates of their own; the stored copy was pinned by name, and pond names repeat
+ * across the state. Keep such a pin only when the water it was taken from names the same county.
+ */
+export function dropUnconfirmedMaineStockingPins(rows: FreshwaterRow[]): FreshwaterRow[] {
+  const key = (row: FreshwaterRow, county: string | null) => `${row.lat?.toFixed(4)},${row.lon?.toFixed(4)},${county}`;
+  const isStocking = (row: FreshwaterRow) => row.id.startsWith('me-stock-');
+  const known = new Set(
+    rows
+      .filter((row) => row.stateCode === 'me' && !isStocking(row) && row.lat != null && countyMatchKey(row.county))
+      .map((row) => key(row, countyMatchKey(row.county))),
+  );
+  return rows.map((row) =>
+    isStocking(row) && row.lat != null && row.county && !known.has(key(row, countyMatchKey(row.county)))
+      ? { ...row, lat: null, lon: null }
+      : row,
+  );
 }
 
 /** Map identity pins today are USGS rivers, NY lakes, and NY/ME stocking rows. GIS shapes stay on tiles. */

@@ -258,12 +258,12 @@ export function extremeStatsFromStations(all: ExtremeStation[]): ExtremeStat[] {
     }
   }
 
-  // Observers (people, once a day): their own line, so a morning report is never ranked against a live sensor.
-  const observed = all.filter((s): s is ExtremeStation & { snowDepthIn: number } => Boolean(s.observer) && !s.stale && s.snowDepthIn != null && s.snowDepthIn > 0);
+  // Once-a-day reports (observers, the Mansfield stake, NOHRSC): their own line, so a morning report is never ranked against a live sensor.
+  const observed = all.filter((s): s is ExtremeStation & { snowDepthIn: number } => (Boolean(s.observer) || headlineWindowMinutes(s.source) === 0) && !s.stale && s.snowDepthIn != null && s.snowDepthIn > 0);
   if (observed.length > 0) {
     const deepest = observed.reduce((max, curr) => (beats(curr.snowDepthIn, max.snowDepthIn, curr, max) ? curr : max), observed[0]);
     const depth = `${Math.round(deepest.snowDepthIn * 10) / 10} in`;
-    out.push({ label: 'DEEPEST SNOW, OBSERVER REPORT', value: depth, valueMain: depth, sensorSnow, ...at(deepest) });
+    out.push({ label: 'DEEPEST SNOW, DAILY REPORT', value: depth, valueMain: depth, sensorSnow, ...at(deepest) });
   }
   return out;
 }

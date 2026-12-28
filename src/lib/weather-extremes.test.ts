@@ -225,7 +225,7 @@ test('the observer snow report carries the deepest live sensor reading with its 
     stationId: 'COOP1', name: 'Mansfield', tag: 'Summit', state: 'VT', elevationFt: 3944,
     temperature: null, windChill: null, windSpeed: null, windGust: null, snowDepthIn: 8, observer: true, ageMinutes: 1080,
   };
-  const stat = byLabel([...sensors, observer])['DEEPEST SNOW, OBSERVER REPORT'];
+  const stat = byLabel([...sensors, observer])['DEEPEST SNOW, DAILY REPORT'];
   assert.equal(stat.valueMain, '8 in');
   assert.deepEqual(stat.sensorSnow, { value: '3 in', stationName: 'Sensor 0', stationId: 'S0', ageMinutes: 5 });
 });
@@ -267,4 +267,15 @@ test('the lowest wind chill still leaves the humidity line on the lowest temp ca
   const low = byLabel([saranac, cold])['LOWEST TEMP'];
   assert.deepEqual(low.extras, ['Humidity 71%']);
   assert.equal(low.lowestWindChill?.value, '-2°F');
+});
+
+test('the Mansfield stake counts as a once-a-day snow report, and an old one does not', () => {
+  const observer: ExtremeStation = {
+    stationId: 'COOP1', name: 'Gray Knob', tag: 'Mountainside', state: 'NH', elevationFt: 4370,
+    temperature: null, windChill: null, windSpeed: null, windGust: null, snowDepthIn: 2, observer: true, ageMinutes: 700,
+  };
+  const stake: ExtremeStation = { ...observer, stationId: 'MANSFIELD-HYD', name: 'Mount Mansfield snow stake', source: 'NWS_HYD', observer: undefined, snowDepthIn: 8 };
+  // A live station is needed before any headline is made.
+  assert.equal(byLabel([washington, observer, stake])['DEEPEST SNOW, DAILY REPORT'].valueMain, '8 in');
+  assert.equal(byLabel([washington, observer, { ...stake, stale: true }])['DEEPEST SNOW, DAILY REPORT'].valueMain, '2 in');
 });

@@ -91,7 +91,9 @@ test('all states and all types share one list, with links where a state has no t
   assert.ok(kinds.includes('NY:River:Beaver Kill at Cooks Falls'))
   assert.ok(kinds.includes('NY:Lake:Ashokan Reservoir'))
   assert.ok(kinds.includes('NY:Stocking:Esopus Creek'))
-  assert.equal(kinds.includes('ME:Stocking:Abol P'), false)
+  // Listed without a pin when no catalog water in its county matches, like New York.
+  assert.ok(kinds.includes('ME:Stocking:Abol P'))
+  assert.equal(listing.rows.find((row) => row.name === 'Abol P')?.lat, null)
   assert.ok(listing.rows.some((row) => row.stateCode === 'vt' && row.kind === 'Lake' && row.external && row.href))
   assert.ok(listing.rows.some((row) => row.stateCode === 'nj' && row.kind === 'Stocking' && row.external))
   assert.equal(listing.rows.some((row) => row.stateCode === 'ny' && row.kind === 'Stocking' && row.external), false)
@@ -337,7 +339,7 @@ test('map points come from the water itself or one same-state name match', () =>
   assert.equal(listing.rows.find((row) => row.id === 'ny-stock-long-w')?.lat, 43.68)
   assert.equal(listing.rows.find((row) => row.id === 'ny-stock-long-open')?.lat, null)
   assert.equal(listing.rows.find((row) => row.name === 'No Such Pond')?.lat, null)
-  assert.equal(listing.rows.some((row) => row.stateCode === 'me' && row.name === 'Ashokan Reservoir'), false)
+  assert.equal(listing.rows.find((row) => row.stateCode === 'me' && row.name === 'Ashokan Reservoir')?.lat, null)
   assert.equal(listing.rows.find((row) => row.name === 'Mirror Lake')?.lat, 44.2)
   assert.equal(listing.rows.find((row) => row.name === 'Hidden Pond')?.lat, null)
 

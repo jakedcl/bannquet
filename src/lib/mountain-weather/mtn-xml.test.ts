@@ -142,6 +142,7 @@ test('mtn-points maps 46 places', () => {
   assert.equal(entries.length, 46);
   assert.deepEqual(mtnPointRefForPlace('mount-marcy'), { office: 'BTV', loc: 'MOUNT MARCY', product: undefined, pointName: undefined });
   assert.deepEqual(mtnPointRefForPlace('hunter-mountain'), { office: 'ALY', loc: 'HUNTER MOUNTAIN', product: undefined, pointName: undefined });
-  assert.equal(mtnPointRefForPlace('bread-loaf-mountain')?.product, 'standard');
+  // Burlington's file has it; Albany's does not.
+  assert.equal(mtnPointRefForPlace('bread-loaf-mountain')?.office, 'BTV');
   assert.equal(mtnPointRefForPlace('mount-washington'), null);
 });

@@ -1,4 +1,5 @@
 import { unstable_cache } from 'next/cache';
+import { CATALOG_CACHE_VERSION } from '@/lib/catalog/wrap-request-cache';
 import { eq } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { catalogEntries, catalogMountainPeaks, catalogPeakPairs, catalogPlaces } from '@/db/schema';
@@ -123,14 +124,14 @@ async function readChallengeListShortsByPlaceId(): Promise<Record<string, string
   return Object.fromEntries(byPlace);
 }
 
-const loadChallengePeakRowsCached = unstable_cache(readChallengePeakRows, ['catalog-challenge-peaks-v1'], {
+const loadChallengePeakRowsCached = unstable_cache(readChallengePeakRows, ['catalog-challenge-peaks-v1', CATALOG_CACHE_VERSION], {
   revalidate: 3600,
   tags: ['catalog'],
 });
 
 const loadChallengeListShortsCached = unstable_cache(
   readChallengeListShortsByPlaceId,
-  ['catalog-challenge-peak-shorts-v1'],
+  ['catalog-challenge-peak-shorts-v1', CATALOG_CACHE_VERSION],
   { revalidate: 3600, tags: ['catalog'] },
 );
 
