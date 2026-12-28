@@ -19,7 +19,7 @@ Every live number was compared with its official source. Most matched; these wer
 - Maine stocking is pinned only when the county agrees (one pond was pinned about 80 miles away); the rest are listed without a pin. River height shows for gauges whose only series USGS never marked Primary.
 
 ## Done (2026-12-28, Forecaster's briefing in the forecast header)
-- The written forecast is one quiet line under the current temperature. Tapping it opens text tabs: the office's key messages (Big picture), then each day and night from the mountain forecast (`#briefing` opens it). The text blocks above the chart and the collapsed section at the bottom are gone.
+- The written forecast sits under the current temperature as text tabs that always show (no toggle, Jake's choice): the office's key messages (Big picture), then each day and night from the mountain forecast (`#briefing` jumps to it). The text blocks above the chart and the collapsed section at the bottom are gone.
 - `forecast-words.ts` gives every written period a date, drops periods that are over, and fills days the mountain forecast skips with the general forecast, marked "(general forecast)". No mountain forecast, or one that has run out, means general text only.
 - Towns and notches show their own forecast, with the summits above them as "Up high". Jay, southern Vermont, Lyon, Pillsbury, Baldface and Sugarloaf now point at the right mountain area.
 - Fixed mountain pages that froze: the chart made about 16,000 date formatters per page, which used gigabytes of server memory. It now reuses two.
@@ -30,7 +30,7 @@ Every live number was compared with its official source. Most matched; these wer
 - Stations with no recent report are one line of text links. A nearby station that is a little late now comes before a fresh one much farther away.
 
 ## Done (2026-12-28, Snow & avalanche card)
-- The card leads with the depth on the ground, then tabs that always show (no toggle, Jake's choice): Avalanche, Snow reports, Snowfall totals, Mountain weather table, Usual depth. Same `CardBriefing` as the forecast card, without a teaser line; `#snow-details` and `#avalanche-weather-guidance` jump to it.
+- The card leads with the depth on the ground, then tabs that always show (no toggle, Jake's choice): Avalanche, Snow reports, Snowfall totals, Mountain weather table, Usual depth. Same `CardBriefing` as the forecast card; `#snow-details` and `#avalanche-weather-guidance` jump to it.
 - Avalanche text from an earlier day is dated on the line ("From Dec 25: ..."), and a rating from an expired forecast says so.
 - Fixed the Avalanche Weather Guidance table: rows with blank hours (gusts, 6-hour snow, highs and lows) were pushed to earlier hours. They now sit under the hours in the bulletin, and each day has its own heading.
 - Snow reports are one line each, newest first, with spotter shorthand written out ("2 mi NE of Keene Valley").

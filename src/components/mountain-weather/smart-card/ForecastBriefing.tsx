@@ -63,6 +63,5 @@ export function ForecastBriefing({ words, bulletins }: { words: ForecastWords; b
     });
   }
 
-  const teaser = messages[0] ?? (periods[0] ? `${periods[0].name}: ${periods[0].text}` : '');
-  return <CardBriefing id="briefing" title="Forecaster’s briefing" teaser={teaser} tabs={tabs} />;
+  return <CardBriefing id="briefing" title="Forecaster’s briefing" tabs={tabs} />;
 }
