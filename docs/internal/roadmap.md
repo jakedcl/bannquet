@@ -24,7 +24,7 @@ Every live number was compared with its official source. Most matched; these wer
 - Stations with no recent report are one line of text links. A nearby station that is a little late now comes before a fresh one much farther away.
 
 ## Done (2026-12-28, Snow & avalanche card)
-- The card leads with the depth on the ground, then one quiet line that opens tabs: Avalanche, Snow reports, Snowfall totals, Mountain weather table, Usual depth. Same `CardBriefing` as the forecast card; `#snow-details` and `#avalanche-weather-guidance` open it.
+- The card leads with the depth on the ground, then tabs that always show (no toggle, Jake's choice): Avalanche, Snow reports, Snowfall totals, Mountain weather table, Usual depth. Same `CardBriefing` as the forecast card, without a teaser line; `#snow-details` and `#avalanche-weather-guidance` jump to it.
 - Avalanche text from an earlier day is dated on the line ("From Dec 25: ..."), and a rating from an expired forecast says so.
 - Fixed the Avalanche Weather Guidance table: rows with blank hours (gusts, 6-hour snow, highs and lows) were pushed to earlier hours. They now sit under the hours in the bulletin, and each day has its own heading.
 - Snow reports are one line each, newest first, with spotter shorthand written out ("2 mi NE of Keene Valley").

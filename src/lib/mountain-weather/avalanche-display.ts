@@ -142,16 +142,6 @@ export function avalancheForecastDiscussionText(bundle: AvalancheProductBundle):
   return avalancheSnowProseSplit(bundle).discussion;
 }
 
-export function avalancheSnowTeaserLine(data: PlaceAvalancheData | null): string | null {
-  if (!data) return null;
-  for (const center of data.centers) {
-    if (center.status === 'error' || !center.data) continue;
-    const { teaser } = avalancheSnowProseSplit(center.data);
-    if (teaser) return teaser;
-  }
-  return null;
-}
-
 /** Summary bulletins and other “no rating” products with forecaster text. */
 export function isGeneralAvalancheInformation(bundle: AvalancheProductBundle): boolean {
   if (bundle.productType === 'summary') return avalancheHasProse(bundle);
