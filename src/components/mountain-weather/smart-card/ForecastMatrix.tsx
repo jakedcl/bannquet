@@ -36,7 +36,7 @@ function modelRunLabel(iso: string): string {
   return new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric' });
 }
 
-function WindBadge({ cell }: { cell: ForecastMatrixCell }) {
+export function WindBadge({ cell }: { cell: Pick<ForecastMatrixCell, 'windMph' | 'windDir'> }) {
   if (cell.windMph == null) return <span>—</span>;
   const from = windFromDegrees(cell.windDir);
   return (
@@ -157,7 +157,7 @@ export function ForecastMatrix({
   if (matrixRowHas(cells, 'snowIn')) rows.push(amountRow('Snow in', 'snowIn', 12, 'New snow, inches'));
   if (matrixRowHas(cells, 'waterIn')) rows.push(amountRow('Water in', 'waterIn', 1.5, 'Rain plus melted snow, inches'));
   if (matrixRowHas(cells, 'precipPct')) {
-    rows.push({ label: 'Precip %', render: (cell) => (cell.precipPct == null ? '—' : Math.round(cell.precipPct)) });
+    rows.push({ label: 'Precip', title: 'Chance of rain or snow', render: (cell) => (cell.precipPct == null ? '—' : `${Math.round(cell.precipPct)}%`) });
   }
   rows.push(heatRow('Max °F', 'maxF', 'Highest hourly temperature'));
   rows.push(heatRow('Min °F', 'minF', 'Lowest hourly temperature'));

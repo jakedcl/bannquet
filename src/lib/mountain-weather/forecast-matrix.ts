@@ -37,7 +37,7 @@ const ET = 'America/New_York';
 const HOUR_MS = 3_600_000;
 const PART_HOURS: Record<DayPart, number> = { am: 6, pm: 6, night: 12 };
 
-function mphOf(text: string | null | undefined): number | null {
+export function mphOf(text: string | null | undefined): number | null {
   if (!text) return null;
   const numbers = text.match(/\d+(\.\d+)?/g);
   if (!numbers) return null;
@@ -49,7 +49,7 @@ function mphOf(text: string | null | undefined): number | null {
 const HOUR_ET = new Intl.DateTimeFormat('en-US', { timeZone: ET, hour: 'numeric', hourCycle: 'h23' });
 const DATE_ET = new Intl.DateTimeFormat('en-CA', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' });
 
-function hourEt(ms: number): number {
+export function hourEt(ms: number): number {
   return Number(HOUR_ET.format(ms)) % 24;
 }
 
@@ -149,7 +149,7 @@ export function spanValueAt(spans: GridSpan[] | undefined, t: number): number | 
  * NWS grid wind chill, heat index, or apparent temperature when present; otherwise
  * official NWS wind-chill / heat-index formulas (see `nws-apparent-temperature.ts`).
  */
-function feelsAt(spans: ForecastSpans | null | undefined, period: ForecastSnippet): number | null {
+export function feelsAt(spans: ForecastSpans | null | undefined, period: ForecastSnippet): number | null {
   const t = Date.parse(period.startTime);
   const given =
     spanValueAt(spans?.windChillF, t) ?? spanValueAt(spans?.heatIndexF, t) ?? spanValueAt(spans?.apparentF, t);

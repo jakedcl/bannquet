@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import pairsFile from '../../config/mountains/list-pairs.json';
-import { allPeaksFromFiles } from '@/lib/catalog/import/challenges-from-files';
+import { allPeaksFromFiles, loadChallengesFromFiles } from '@/lib/catalog/import/challenges-from-files';
 import { allMountainPlacesFromFiles } from '@/lib/mountain-weather/places-from-files';
 import { buildMountainsFromFiles } from '@/lib/catalog/import/mountains-from-files';
-import { challengePeakHref } from './mountains';
+import { challengePeakHref, mountainsFrom } from './mountains';
 import { placeHref } from '@/lib/mountain-weather/slugs';
 
 const mountains = buildMountainsFromFiles();
@@ -48,4 +48,12 @@ test('neighbors that are separate mountains stay separate', () => {
   assert.ok(gray && gray.place === null);
   const marcy = mountains.find((m) => m.id === 'mount-marcy');
   assert.equal(marcy?.peaks.length, 1);
+});
+test('a pair from a newer deploy, to a place this build does not have, leaves the peak on its own', () => {
+  const pairs = new Map(pairsFile.pairs.map((p) => [p.peak, p.place]));
+  pairs.set('cat3500_black_dome', 'not-a-place-yet');
+  const built = mountainsFrom(allMountainPlacesFromFiles(), loadChallengesFromFiles(), pairs);
+  // The Black Dome place and its peak are now two rows instead of one.
+  assert.equal(built.length, mountains.length + 1);
+  assert.equal(built.find((m) => m.id === 'cat3500_black_dome')?.place, null);
 });

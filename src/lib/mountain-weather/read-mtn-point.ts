@@ -1,5 +1,6 @@
 import type { MtnPointBundle } from '@/lib/mountain-weather/mtn-point-types';
 import { mtnPointRefForPlace, type MtnPointRef } from '@/lib/mountain-weather/mtn-point-map';
+import { fixDayAheadCycle } from '@/lib/mountain-weather/parse/mtn-time';
 import { readMtnEnhancedIndex, readMtnStandardIndex } from '@/lib/mountain-weather/readers/nws-mtn-xml';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
 
@@ -21,7 +22,8 @@ function assembleBundle(
   enhancedFile: Awaited<ReturnType<typeof readMtnEnhancedIndex>>,
 ): SourceResult<MtnPointBundle> {
   const standardPoint = standardFile.data?.[ref.loc] ?? null;
-  const enhancedPoint = enhancedFile.data?.[ref.loc] ?? null;
+  const enhancedRaw = enhancedFile.data?.[ref.loc] ?? null;
+  const enhancedPoint = enhancedRaw && fixDayAheadCycle(enhancedRaw, enhancedFile.issuedAt);
 
   if (standardFile.status === 'error' && enhancedFile.status === 'error') {
     return {

@@ -11,8 +11,6 @@ import {
 import {
   avalancheBulletinIsLive,
   avalancheSnowHeaderBadge,
-  avalancheSnowProseSplit,
-  avalancheSnowTeaserLine,
   placeHasAvalancheForecastTab,
 } from '@/lib/mountain-weather/avalanche-display';
 import { AvgForecastGuidanceFlat } from '@/components/mountain-weather/AvgForecastGuidanceFlat';
@@ -25,7 +23,7 @@ import { nwsPnsSourceDef } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import { SourceHeaderCredit } from '@/components/mountain-weather/kit';
 import { CardBriefing, type CardBriefingTab } from '@/components/mountain-weather/smart-card/CardBriefing';
 import { stationDisplayName } from '@/lib/mountain-weather/station-card';
-import { reportAmount, reportPlace, writtenBeforeToday } from '@/lib/mountain-weather/snow-card';
+import { reportAmount, reportPlace } from '@/lib/mountain-weather/snow-card';
 import { AdirondackAvalancheCommunityNote } from '@/components/mountain-weather/AdirondackAvalancheCommunityNote';
 import { PlaceSnowGroundStationList } from '@/components/mountain-weather/PlaceSnowGroundStationList';
 import { placeIsInAdirondacks } from '@/lib/mountain-weather/adirondack-place';
@@ -172,19 +170,6 @@ function snowTabs({
   return tabs;
 }
 
-/** The closed line: the avalanche center's main point, dated when it is not from today, else the newest report. */
-function snowTeaser(avalanche: PlaceAvalancheData | null, reports: LsrSnowEvent[]): string {
-  const point = avalancheSnowTeaserLine(avalanche);
-  if (point) {
-    const from = avalanche?.centers.find((c) => c.status !== 'error' && c.data && avalancheSnowProseSplit(c.data).teaser);
-    const day = writtenBeforeToday(from?.data?.publishedTime ?? from?.issuedAt);
-    return day ? `From ${day}: ${point}` : point;
-  }
-  const newest = [...reports].sort((a, b) => Date.parse(b.valid) - Date.parse(a.valid))[0];
-  if (newest) return `${reportAmount(newest.magnitude, newest.unit)} reported ${reportPlace(newest.city)}, ${formatEt(newest.valid)}`;
-  return 'Avalanche and snow details';
-}
-
 /** Unified snow dashboard for the Snow tab. */
 export function SnowDashboardCard({
   data,
@@ -239,9 +224,7 @@ export function SnowDashboardCard({
             </span>
           </p>
         ) : null}
-        {tabs.length > 0 ? (
-          <CardBriefing id="snow-details" title="Snow details" teaser={snowTeaser(showAvalanche || null, data.lsrSnow)} tabs={tabs} />
-        ) : null}
+        {tabs.length > 0 ? <CardBriefing id="snow-details" title="Snow details" tabs={tabs} /> : null}
       </div>
       {!hideStationList ? (
         <div className="border-t border-hairline px-2.5 py-2 sm:px-3">
