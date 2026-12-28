@@ -26,6 +26,8 @@ export type ForecastWords = {
     sourceUrl: string;
   } | null;
   periods: ForecastWordsPeriod[];
+  /** For a town or notch: the forecast for the summits above it, kept behind Full briefing. */
+  summitsAbove: ForecastWordsPeriod[];
 };
 
 /** Periods shown side by side above the chart. */
@@ -96,10 +98,15 @@ function recArea(title: string): string {
   return rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 
+/** "Summits above 4000 feet", "Top of Mount Katahdin": not what a town below them gets. */
+const SUMMIT_AREA = /summit|\btop of\b|elevations? (above|between)/i;
+
+type Place = { name: string; elevationFt?: number | null; isBase?: boolean };
+
 type Mountain = NonNullable<ForecastWords['mountain']> & { periods: { name: string; text: string }[] };
 
 function mountainForecast(
-  place: { name: string; elevationFt?: number | null },
+  place: Place,
   mtnPoint: SourceResult<MtnPointBundle> | null | undefined,
   rec: SourceResult<RecPlaceSlice>[] | null | undefined,
 ): Mountain | null {
@@ -133,7 +140,7 @@ function mountainForecast(
  * an old bulletin never shows yesterday's "Tonight".
  */
 export function buildForecastWords(input: {
-  place: { name: string; elevationFt?: number | null };
+  place: Place;
   baseline: BaselineForecast | null;
   mtnPoint?: SourceResult<MtnPointBundle> | null;
   rec?: SourceResult<RecPlaceSlice>[] | null;
@@ -151,15 +158,28 @@ export function buildForecastWords(input: {
     .map((p, i) => ({ slot: slots[i], name: tidyLabel(p.name) ?? p.name, text: p.text, general: false }))
     .filter((p) => slotOrder(p.slot) >= now);
 
+  const strip = ({ slot, ...p }: (typeof general)[number]) => ({ key: slotKey(slot), ...p });
+
+  const mountainCredit = source && {
+    label: source.label,
+    office: source.office,
+    issuedAt: source.issuedAt,
+    status: source.status,
+    sourceUrl: source.sourceUrl,
+  };
+
+  if (input.place.isBase && source && mountain.length > 0 && SUMMIT_AREA.test(source.label)) {
+    return { mountain: mountainCredit, periods: general.slice(0, WORDS_COLUMNS).map(strip), summitsAbove: mountain.map(strip) };
+  }
+
   const covered = new Set(mountain.map((p) => slotKey(p.slot)));
   const all = [...mountain, ...general.filter((p) => !covered.has(slotKey(p.slot)))].sort((a, b) =>
     slotOrder(a.slot).localeCompare(slotOrder(b.slot)),
   );
   const periods = all
     .filter((p, i) => i < WORDS_COLUMNS || !p.general)
-    .map(({ slot, ...p }) => ({ key: slotKey(slot), ...p }));
+    .map(strip);
 
-  if (!source || !periods.some((p) => !p.general)) return { mountain: null, periods };
-  const { label, office, issuedAt, status, sourceUrl } = source;
-  return { mountain: { label, office, issuedAt, status, sourceUrl }, periods };
+  if (!mountainCredit || !periods.some((p) => !p.general)) return { mountain: null, periods, summitsAbove: [] };
+  return { mountain: mountainCredit, periods, summitsAbove: [] };
 }

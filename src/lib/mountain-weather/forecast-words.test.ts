@@ -6,6 +6,8 @@ import { buildForecastWords, datePeriods } from '@/lib/mountain-weather/forecast
 import type { MtnPointBundle } from '@/lib/mountain-weather/mtn-point-types';
 import type { RecPlaceSlice, RecSection } from '@/lib/mountain-weather/rec-types';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
+import bindings from '../../../config/mountain-weather/source-bindings.json';
+import places from '../../../config/mountain-weather/places.json';
 
 const place = { name: 'Dix Mountain', elevationFt: 4857 };
 const issued = '2026-12-27T19:15:00Z'; // Sunday 2:15 PM ET
@@ -101,4 +103,23 @@ test('period names get dates, including holidays and after midnight', () => {
 
 test('key messages numbered "1)" split like "1."', () => {
   assert.equal(afdKeyMessagesDisplayLines('1) Snow above\n1500 feet.\n\n2) Rain in valleys.').length, 2);
+});
+
+test('a town keeps its own forecast, with the summits above it separate', () => {
+  const nowMs = at('2026-12-27T20:00:00-05:00');
+  const [band] = rec({ periods: [{ name: 'MONDAY', text: 'Summits obscured.' }] });
+  const summits = [{ ...band, data: { ...band.data!, matchedSectionTitle: 'Top Of Mount Katahdin' } }];
+  const town = { name: 'Millinocket', elevationFt: 400, isBase: true };
+  const words = buildForecastWords({ place: town, baseline, rec: summits, nowMs });
+  assert.deepEqual(shown(words), ['General Tonight.', 'General Monday.', 'General Monday Night.']);
+  assert.deepEqual(words.summitsAbove.map((p) => p.text), ['Summits obscured.']);
+  // An area forecast that covers the place itself still leads.
+  assert.equal(shown(buildForecastWords({ place: town, baseline, rec: [band], nowMs }))[1], 'Summits obscured.');
+});
+
+test('no Vermont place is tied to an Adirondack forecast', () => {
+  const vermont = places.states.find((s) => s.code === 'vt')!.sections.flatMap((s) => s.places.map((p) => p.id));
+  const bound = bindings.places as Record<string, { rec?: unknown }>;
+  // The combined "Northern Adirondacks ... and the Northern Green Mountains" title is a fair match.
+  for (const id of vermont) assert.doesNotMatch(JSON.stringify(bound[id]?.rec), /"sectionMatch":"[^"]*Adirondacks/, id);
 });

@@ -5,6 +5,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 ## Done (2026-12-28, Forecaster's briefing above the chart)
 - The forecast card opens with the office's first key message, then the forecasters' mountain forecast in three columns where the general NWS blurbs were, then the chart. **Full briefing** opens the other messages and later days (`#briefing` still opens it). The collapsed section at the bottom is gone.
 - `forecast-words.ts` gives every written period a date, drops periods that are over, and fills days the mountain forecast skips with the general forecast, marked "(general forecast)". No mountain forecast, or one that has run out, means general text only.
+- Towns and notches keep their own forecast on top; the summits above them are behind Full briefing. Jay, southern Vermont, Lyon, Pillsbury, Baldface and Sugarloaf now point at the right mountain area.
 - More mountain forecasts and the Mansfield elevation profile moved under the chart's More button.
 
 ## Done (2026-12-28, Snow and water amounts for every forecast day)

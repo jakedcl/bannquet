@@ -18,12 +18,15 @@ export function ForecastWordsPanel({
   title,
   credit,
   periods,
+  summitsAbove,
 }: {
   messages: string[];
   messagesCredit?: ReactNode;
   title: string | null;
   credit?: ReactNode;
   periods: ForecastWordsPeriod[];
+  /** When set, title and credit belong to these, and the periods are the place's own forecast. */
+  summitsAbove: ForecastWordsPeriod[];
 }) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
@@ -41,10 +44,11 @@ export function ForecastWordsPanel({
 
   const longMessages = messages.length > 1 || (messages[0]?.length ?? 0) > LONG_MESSAGE;
   const morePeriods = periods.length > WORDS_COLUMNS;
+  const nearby = summitsAbove.length > 0;
   const longPeriods = periods.slice(0, WORDS_COLUMNS).some((p) => p.text.length > LONG_PERIOD);
   // A phone shows two periods until opened, so it can need the button when a wide screen does not.
-  const phoneOnly = !longMessages && !longPeriods && !morePeriods;
-  const hasMore = longMessages || longPeriods || periods.length > 2;
+  const phoneOnly = !longMessages && !longPeriods && !morePeriods && !nearby;
+  const hasMore = longMessages || longPeriods || nearby || periods.length > 2;
 
   return (
     <div id="briefing" className="scroll-mt-20 space-y-2 px-1 text-caption leading-snug">
@@ -63,14 +67,26 @@ export function ForecastWordsPanel({
         ) : null}
         {periods.length > 0 ? (
           <div>
-            {title ? <WordsHeading title={title} credit={credit} /> : null}
+            {title && !nearby ? <WordsHeading title={title} credit={credit} /> : null}
             <div className="grid gap-x-4 gap-y-1.5 sm:grid-cols-3">
               {periods.map((p, i) => (
                 <div key={p.key} className={open || i < 2 ? '' : i < WORDS_COLUMNS ? 'hidden sm:block' : 'hidden'}>
                   <p className={`[overflow-wrap:anywhere] ${!open && p.text.length > LONG_PERIOD ? 'line-clamp-7' : ''}`}>
-                  <b>{p.name}{title && p.general ? ' (general forecast)' : ''}:</b> <span className="text-ink-2">{p.text}</span>
+                    <b>{p.name}{title && p.general && !nearby ? ' (general forecast)' : ''}:</b> <span className="text-ink-2">{p.text}</span>
                   </p>
                 </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        {open && nearby && title ? (
+          <div className="border-t border-hairline pt-2">
+            <WordsHeading title={title} credit={credit} />
+            <div className="grid gap-x-4 gap-y-1.5 sm:grid-cols-3">
+              {summitsAbove.map((p) => (
+                <p key={p.key} className="[overflow-wrap:anywhere]">
+                  <b>{p.name}:</b> <span className="text-ink-2">{p.text}</span>
+                </p>
               ))}
             </div>
           </div>

@@ -13,7 +13,7 @@ export function ForecastBriefing({ words, bulletins }: { words: ForecastWords; b
   const body = afd && afd.status !== 'error' ? afdKeyMessagesBody(afd.data) : null;
   const messages = body ? afdKeyMessagesDisplayLines(body) : [];
   const office = bulletins?.office as MountainWfo | undefined;
-  const { mountain, periods } = words;
+  const { mountain, periods, summitsAbove } = words;
 
   return (
     <ForecastWordsPanel
@@ -23,7 +23,7 @@ export function ForecastBriefing({ words, bulletins }: { words: ForecastWords; b
           <SourceHeaderCredit org={mountainWfoOrgLabel(office)} at={afd.issuedAt} href={afd.sourceUrl ?? afdSourceDef(office).url} />
         ) : null
       }
-      title={mountain ? `Mountain forecast · ${mountain.label}` : null}
+      title={mountain ? `${summitsAbove.length > 0 ? 'Mountain forecast nearby' : 'Mountain forecast'} · ${mountain.label}` : null}
       credit={
         mountain ? (
           <SourceHeaderCredit
@@ -36,6 +36,7 @@ export function ForecastBriefing({ words, bulletins }: { words: ForecastWords; b
         ) : null
       }
       periods={periods}
+      summitsAbove={summitsAbove}
     />
   );
 }
