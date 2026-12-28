@@ -1,5 +1,5 @@
 import { SourceHeaderCredit } from '@/components/mountain-weather/kit';
-import { ForecastWordsPanel, type ForecastWordsTab } from '@/components/mountain-weather/smart-card/ForecastWordsPanel';
+import { CardBriefing, type CardBriefingTab } from '@/components/mountain-weather/smart-card/CardBriefing';
 import { afdKeyMessagesBody, afdKeyMessagesDisplayLines } from '@/lib/mountain-weather/afd-key-messages';
 import type { ForecastWords } from '@/lib/mountain-weather/forecast-words';
 import { afdSourceDef, mountainWfoOrgLabel, type MountainWfo } from '@/lib/mountain-weather/nws-office';
@@ -30,7 +30,7 @@ export function ForecastBriefing({ words, bulletins }: { words: ForecastWords; b
     />
   ) : null;
 
-  const tabs: ForecastWordsTab[] = periods.map((p) => ({
+  const tabs: CardBriefingTab[] = periods.map((p) => ({
     id: p.key,
     label: shortDay(p.name),
     body: (
@@ -64,5 +64,5 @@ export function ForecastBriefing({ words, bulletins }: { words: ForecastWords; b
   }
 
   const teaser = messages[0] ?? (periods[0] ? `${periods[0].name}: ${periods[0].text}` : '');
-  return <ForecastWordsPanel teaser={teaser} tabs={tabs} />;
+  return <CardBriefing id="briefing" title="Forecaster’s briefing" teaser={teaser} tabs={tabs} />;
 }

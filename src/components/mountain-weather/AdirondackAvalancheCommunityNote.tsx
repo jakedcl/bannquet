@@ -3,7 +3,7 @@ import { ADK_AVY_OBSERVATIONS_URL } from '@/lib/mountain-weather/adirondack-plac
 /** Honest context for Adirondack peaks: no official danger forecast; link community observations. */
 export function AdirondackAvalancheCommunityNote() {
   return (
-    <p className="px-2.5 py-1.5 text-caption leading-snug text-ink-2 sm:px-3">
+    <p className="text-ink-2">
       No official avalanche danger forecast for the Adirondacks.{' '}
       <a
         href={ADK_AVY_OBSERVATIONS_URL}

@@ -1,4 +1,4 @@
-import type { AvgBulletin, AvgDateGrid, AvgPoint, AvgTableRow } from '@/lib/mountain-weather/avg-types';
+import type { AvgBulletin, AvgCell, AvgDateGrid, AvgPoint, AvgTableRow } from '@/lib/mountain-weather/avg-types';
 import { normalizeAvgSearchKey, parseAvgToken } from '@/lib/mountain-weather/parse/avg-values';
 import { detectSeasonalOffMessage } from '@/lib/mountain-weather/parse/seasonal-off';
 
@@ -34,14 +34,70 @@ function splitPointBlocks(text: string): string[] {
 }
 
 function rowLabelKey(label: string): string {
+  // "Cloud Cover" and "Cloud Cover (%)" are two rows.
   return label
+    .replace(/^(cloud cover) \(%\)$/i, '$1 pct')
     .toLowerCase()
     .replace(/\([^)]*\)/g, '')
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_|_$/g, '');
 }
 
-function parseDataLine(line: string): AvgTableRow | null {
+type Token = { text: string; end: number };
+
+function tokensOf(line: string, from = 0): Token[] {
+  return [...line.slice(from).matchAll(/\S+/g)].map((m) => ({ text: m[0], end: from + m.index + m[0].length }));
+}
+
+/** Where each time column ends, from the "Time (LT)   19   22 ..." line. */
+function timeColumns(segmentLines: string[]): Token[] {
+  const line = segmentLines.find((l) => /^\s*Time \(LT\)/i.test(l));
+  return line ? tokensOf(line, line.indexOf(')') + 1) : [];
+}
+
+/**
+ * A row's numbers put under the hours they were printed under. Gusts, 6-hour snow and highs are only
+ * given for some hours, so counting from the left would move them to earlier hours.
+ */
+function valuesByColumn(tokens: Token[], columns: Token[]): AvgCell[] {
+  const plain = () => tokens.map((t) => parseAvgToken(t.text));
+  if (columns.length === 0 || tokens.length === 0 || tokens.length === columns.length) return plain();
+  const values: AvgCell[] = Array(columns.length).fill(null);
+  const taken = new Set<number>();
+  for (const token of tokens) {
+    const at = columns.findIndex((c) => Math.abs(c.end - token.end) <= 2);
+    // A number under no hour, or two under one: the row cannot be read safely.
+    if (at < 0 || taken.has(at)) return [];
+    taken.add(at);
+    values[at] = parseAvgToken(token.text);
+  }
+  return values;
+}
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function dayLabel(date: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${DAY_NAMES[date.getUTCDay()]} ${two(date.getUTCMonth() + 1)}/${two(date.getUTCDate())}/${two(date.getUTCFullYear() % 100)}`;
+}
+
+/** The date of each column: a new day starts where the hour drops, and one printed date anchors the rest. */
+export function avgDayLabels(headingLine: string, columns: Token[]): string[] {
+  let day = 0;
+  const days = columns.map((c, i) => {
+    if (i > 0 && Number(c.text) < Number(columns[i - 1].text)) day += 1;
+    return day;
+  });
+  const date = headingLine.match(/[A-Za-z]+\s+(\d{2})\/(\d{2})\/(\d{2})/);
+  if (!date || columns.length === 0) return [];
+  const center = date.index! + date[0].length / 2;
+  // The first printed date sits over its own columns.
+  const under = columns.reduce((best, c, i) => (Math.abs(c.end - center) < Math.abs(columns[best].end - center) ? i : best), 0);
+  const anchor = Date.UTC(2000 + Number(date[3]), Number(date[1]) - 1, Number(date[2]));
+  return days.map((d) => dayLabel(new Date(anchor + (d - days[under]) * 86_400_000)));
+}
+
+function parseDataLine(line: string, columns: Token[]): AvgTableRow | null {
   const trimmed = line.trim();
   if (!trimmed || trimmed.startsWith('Date ') || trimmed.startsWith('DATE ')) return null;
   // The source prints a second clock row (7P, 10P...) beneath TIME (LT).
@@ -52,13 +108,7 @@ function parseDataLine(line: string): AvgTableRow | null {
   const label = (match?.[1] ?? labelOnly?.[1])?.trim();
   if (!label) return null;
   if (label === 'Time (LT)' || label === 'TIME (LT)') return null;
-  const values = match
-    ? match[2]
-        .trim()
-        .split(/\s+/)
-        .filter((t) => t.length > 0)
-        .map(parseAvgToken)
-    : [];
+  const values = match ? valuesByColumn(tokensOf(line, line.indexOf(match[1]) + match[1].length), columns) : [];
   if (values.length === 0 && !labelOnly && !match) return null;
   return { key: rowLabelKey(label), label, values };
 }
@@ -92,14 +142,16 @@ function parseDateGrids(block: string): AvgDateGrid[] {
       i += 1;
     }
     const rows: AvgTableRow[] = [];
+    const columns = timeColumns(segmentLines);
     for (const segLine of segmentLines) {
-      const row = parseDataLine(segLine);
+      const row = parseDataLine(segLine, columns);
       if (row) rows.push(row);
     }
     if (rows.length > 0) {
       grids.push({
         dateHeading,
         timeLabels: parseTimeLabels(segmentLines.map((l) => l.trim())),
+        dayLabels: avgDayLabels(line, columns),
         rows,
       });
     }

@@ -7,7 +7,7 @@ const panel = readFileSync(new URL('./SnowAvalanchePlacePanel.tsx', import.meta.
 test('avalanche place panel avoids duplicate general lines and receipt time', () => {
   assert.doesNotMatch(panel, /General avalanche information \(no danger rating\)/);
   assert.doesNotMatch(panel, /subtitle="Forecaster discussion"/);
-  assert.match(panel, /linkLabel="Center forecast page"/);
+  assert.match(panel, /<SourceHeaderCredit/);
   assert.doesNotMatch(panel, /Original ›/);
   assert.doesNotMatch(panel, /\bextra=/);
 });

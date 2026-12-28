@@ -34,7 +34,7 @@ export function mergeAvgDateGrids(grids: AvgDateGrid[]): {
     for (let slotIndex = 0; slotIndex < timeLabels.length; slotIndex++) {
       columns.push({
         key: `${gridIndex}-${slotIndex}`,
-        groupLabel,
+        groupLabel: (grid.dayLabels?.length === timeLabels.length && grid.dayLabels[slotIndex]) || groupLabel,
         slotLabel: timeLabels[slotIndex] ?? '',
       });
     }

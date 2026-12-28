@@ -9,6 +9,12 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Fixed mountain pages that froze: the chart made about 16,000 date formatters per page, which used gigabytes of server memory. It now reuses two.
 - More mountain forecasts and the Mansfield elevation profile moved under the chart's More button.
 
+## Done (2026-12-28, Snow & avalanche card)
+- The card leads with the depth on the ground, then one quiet line that opens tabs: Avalanche, Snow reports, Snowfall totals, Mountain weather table, Usual depth. Same `CardBriefing` as the forecast card; `#snow-details` and `#avalanche-weather-guidance` open it.
+- Avalanche text from an earlier day is dated on the line ("From Dec 25: ..."), and a rating from an expired forecast says so.
+- Fixed the Avalanche Weather Guidance table: rows with blank hours (gusts, 6-hour snow, highs and lows) were pushed to earlier hours. They now sit under the hours in the bulletin, and each day has its own heading.
+- Snow reports are one line each, newest first, with spotter shorthand written out ("2 mi NE of Keene Valley").
+
 ## Done (2026-12-28, Snow and water amounts for every forecast day)
 - NWS gives snow and water inches only about three days out, so the forecast chart showed dashes after that. Later days now use the National Blend of Models (free, no key), in italics with a note that they are model amounts, the run time and that they are less certain. NWS amounts are never replaced.
 - `readers/nbm-amounts.ts` reads the newest 6-hourly run for all mountain places at once with a small decoder (`grib2.ts`), and caches only the few numbers needed for three hours. A page waits at most 2.5 s for it; a slower read finishes after the response.
