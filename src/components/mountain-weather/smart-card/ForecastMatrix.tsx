@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { windFromDegrees } from '@/components/mountain-weather/kit';
 import { ForecastWeatherPicture } from '@/components/mountain-weather/smart-card/ForecastWeatherPicture';
+import { DayHours } from '@/components/mountain-weather/smart-card/DayHours';
+import { WindBadge } from '@/components/mountain-weather/smart-card/WindBadge';
 import { gridNumber } from '@/lib/mountain-weather/grid-display-units';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import {
@@ -12,7 +13,6 @@ import {
   matrixRowHas,
   moonEventsForDay,
   sunEventsForDay,
-  windSpeedTier,
   type ForecastMatrixCell,
   type ForecastMatrixColumn,
 } from '@/lib/mountain-weather/forecast-matrix';
@@ -34,22 +34,6 @@ function fmtInches(v: number | null): string {
 
 function modelRunLabel(iso: string): string {
   return new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric' });
-}
-
-export function WindBadge({ cell }: { cell: Pick<ForecastMatrixCell, 'windMph' | 'windDir'> }) {
-  if (cell.windMph == null) return <span>—</span>;
-  const from = windFromDegrees(cell.windDir);
-  return (
-    <svg viewBox="0 0 40 40" className="fc-wind" role="img" aria-label={`${cell.windMph} mph${cell.windDir ? ` from ${cell.windDir}` : ''}`}>
-      {from !== null ? (
-        <path d="M20 0.5 L26 9.5 L14 9.5 Z" className="fill-ink" transform={`rotate(${from + 180} 20 20)`} />
-      ) : null}
-      <circle cx="20" cy="20" r="13" className="fill-ink" />
-      <text x="20" y="24.6" textAnchor="middle" fontSize="13" fontWeight="700" className={`fc-wind-${windSpeedTier(cell.windMph)}`}>
-        {Math.round(cell.windMph)}
-      </text>
-    </svg>
-  );
 }
 
 type Day = { key: string; weekday: string; dayOfMonth: string; span: number };
@@ -121,11 +105,14 @@ export function ForecastMatrix({
   const hourly = useMemo(() => baseline.hourlyForecast ?? [], [baseline.hourlyForecast]);
   const spans = baseline.forecastSpans;
   const [nowMs] = useState(() => Date.now());
+  const columns = useMemo(() => buildForecastColumns(hourly, nowMs), [hourly, nowMs]);
   const [showDetails, setShowDetails] = useState(false);
+  // One day's hours are open at a time, today's to start; null when the open day is tapped again.
+  const [openDay, setOpenDay] = useState<string | null>(columns[0]?.dayKey ?? null);
   const [canScroll, setCanScroll] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const tableId = useId();
-  const columns = useMemo(() => buildForecastColumns(hourly, nowMs), [hourly, nowMs]);
+  const hoursId = useId();
   const cells = useMemo(() => buildMatrixCells(columns, hourly, spans, nowMs, modelAmounts), [columns, spans, hourly, nowMs, modelAmounts]);
   const mtnDetails = useMemo(() => alignMtnOverlayToColumns(columns, mtnOverlay), [columns, mtnOverlay]);
   const days = daysOf(columns);
@@ -204,8 +191,19 @@ export function ForecastMatrix({
                 <td className="fc-label" />
                 {days.map((d, i) => (
                   <th key={d.key} scope="colgroup" colSpan={d.span} className={`fc-day ${i > 0 ? 'fc-day-start' : ''}`}>
-                    {d.span === 1 ? d.weekday.slice(0, 3) : d.weekday}
-                    <span className="block text-base leading-none">{d.dayOfMonth}</span>
+                    <button
+                      type="button"
+                      className="fc-day-btn"
+                      aria-expanded={openDay === d.key}
+                      aria-controls={hoursId}
+                      aria-label={`${d.weekday} ${d.dayOfMonth}, hour by hour`}
+                      onClick={() => setOpenDay((open) => (open === d.key ? null : d.key))}
+                    >
+                      {d.span === 1 ? d.weekday.slice(0, 3) : d.weekday}
+                      <span className="block text-base leading-none">
+                        {d.dayOfMonth} <span className="text-tag">{openDay === d.key ? '▴' : '▾'}</span>
+                      </span>
+                    </button>
                   </th>
                 ))}
               </tr>
@@ -284,6 +282,9 @@ export function ForecastMatrix({
             ›
           </button>
         ) : null}
+      </div>
+      <div id={hoursId}>
+        {openDay ? <DayHours key={openDay} dayKey={openDay} baseline={baseline} mtnOverlay={mtnOverlay} nowMs={nowMs} /> : null}
       </div>
       {hasDetails ? (
         <div className="text-center">

@@ -36,20 +36,18 @@ const overlay = (count: number): MtnMatrixOverlay => ({
   })),
 });
 
-test('a peak with a summit forecast shows every hour left in it, from now', () => {
-  const { source, hours } = buildForecastHours(grid, null, overlay(48), now);
-  assert.equal(source, 'summit');
-  assert.equal(hours.length, 45);
-  assert.deepEqual([hours[0].label, hours[0].dayKey, hours[0].night], ['9 PM', '2026-12-27', true]);
-  assert.deepEqual([hours[0].tempF, hours[0].windMph, hours[0].windDir, hours[0].shortForecast], [20, 41, 'E', 'Snow']);
-  assert.equal(hours[3].dayKey, '2026-12-28');
+test('a peak uses its summit forecast as long as it runs, then the grid, with no hour twice', () => {
+  const hours = buildForecastHours(grid, null, overlay(24), now);
+  assert.equal(hours.filter((h) => h.from === 'summit').length, 21);
+  assert.equal(new Set(hours.map((h) => h.timeMs)).size, hours.length);
+  assert.deepEqual(hours.slice(19, 23).map((h) => h.from), ['summit', 'summit', 'grid', 'grid']);
+  assert.deepEqual([hours[0].label, hours[0].tempF, hours[0].windDir, hours[0].shortForecast], ['9 PM', 20, 'E', 'Snow']);
 });
 
-test('other places, and a nearly used-up summit forecast, show 48 grid hours', () => {
-  for (const mtn of [null, overlay(6)]) {
-    const { source, hours } = buildForecastHours(grid, null, mtn, now);
-    assert.equal(source, 'grid');
-    assert.equal(hours.length, 48);
-    assert.equal(hours[0].tempF, 30);
-  }
+test('the small hours belong to the evening before, as in the chart', () => {
+  const hours = buildForecastHours(grid, null, null, now);
+  assert.ok(hours.every((h) => h.from === 'grid'));
+  const sunday = hours.filter((h) => h.dayKey === '2026-12-27');
+  assert.deepEqual([sunday.length, sunday[0].label, sunday[8].label], [9, '9 PM', '5 AM']);
+  assert.equal(hours.filter((h) => h.dayKey === '2026-12-28').length, 24);
 });

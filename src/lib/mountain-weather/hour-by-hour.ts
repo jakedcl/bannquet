@@ -1,11 +1,14 @@
-import { calendarDayEt, feelsAt, hourEt, mphOf, spanValueAt } from '@/lib/mountain-weather/forecast-matrix';
+import { feelsAt, forecastDayKey, hourEt, mphOf, spanValueAt } from '@/lib/mountain-weather/forecast-matrix';
 import type { MtnMatrixOverlay } from '@/lib/mountain-weather/mtn-matrix-overlay';
 import { windDirFromDegrees } from '@/lib/mountain-weather/parse/mtn-sky';
 import type { ForecastSnippet, ForecastSpans } from '@/types/weather';
 
 export type ForecastHour = {
   timeMs: number;
+  /** Forecast day, 6 AM to 6 AM, the same as the chart's columns. */
   dayKey: string;
+  /** The peak's own NWS mountain forecast, or the NWS grid square. */
+  from: 'summit' | 'grid';
   /** "9 PM" */
   label: string;
   night: boolean;
@@ -21,30 +24,27 @@ export type ForecastHour = {
 };
 
 const HOUR_MS = 3_600_000;
-const GRID_HOURS = 48;
-/** With fewer summit hours left than this, the grid forecast is the more useful table. */
-const MIN_SUMMIT_HOURS = 6;
 
 function hourBase(timeMs: number) {
   const h = hourEt(timeMs);
   return {
     timeMs,
-    dayKey: calendarDayEt(new Date(timeMs).toISOString()),
+    dayKey: forecastDayKey(timeMs),
     label: `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`,
     night: h < 6 || h >= 18,
   };
 }
 
 /**
- * The next hours, one by one. Peaks with an NWS hourly mountain forecast use it, all from that one source; the rest use
- * the NWS grid forecast for the next 48 hours.
+ * Every hour from now to the end of the forecast. Peaks with an NWS hourly mountain forecast use it for as long as it
+ * runs (a day or two), then the NWS grid forecast.
  */
 export function buildForecastHours(
   periods: ForecastSnippet[],
   spans: ForecastSpans | null | undefined,
   overlay: MtnMatrixOverlay | null | undefined,
   nowMs: number,
-): { source: 'summit' | 'grid'; hours: ForecastHour[] } {
+): ForecastHour[] {
   const ahead = periods
     .map((p) => ({ p, t: Date.parse(p.startTime) }))
     .filter(({ t }) => t + HOUR_MS > nowMs);
@@ -56,6 +56,7 @@ export function buildForecastHours(
     return [
       {
         ...hourBase(t),
+        from: 'summit',
         shortForecast: words.get(t) ?? null,
         tempF: row.tempF,
         feelsF: row.windChillF,
@@ -68,21 +69,23 @@ export function buildForecastHours(
       },
     ];
   });
-  if (summit.length >= MIN_SUMMIT_HOURS) return { source: 'summit', hours: summit };
-
-  return {
-    source: 'grid',
-    hours: ahead.slice(0, GRID_HOURS).map(({ p, t }) => ({
-      ...hourBase(t),
-      shortForecast: p.shortForecast ?? null,
-      tempF: p.temperature,
-      feelsF: feelsAt(spans, p),
-      windMph: mphOf(p.windSpeed),
-      windDir: p.windDirection ?? null,
-      gustMph: spanValueAt(spans?.gustMph, t),
-      precipPct: p.precipChance ?? null,
-      sky: null,
-      lightning: null,
-    })),
-  };
+  const summitTimes = new Set(summit.map((h) => h.timeMs));
+  const grid = ahead
+    .filter(({ t }) => !summitTimes.has(t))
+    .map(
+      ({ p, t }): ForecastHour => ({
+        ...hourBase(t),
+        from: 'grid',
+        shortForecast: p.shortForecast ?? null,
+        tempF: p.temperature,
+        feelsF: feelsAt(spans, p),
+        windMph: mphOf(p.windSpeed),
+        windDir: p.windDirection ?? null,
+        gustMph: spanValueAt(spans?.gustMph, t),
+        precipPct: p.precipChance ?? null,
+        sky: null,
+        lightning: null,
+      }),
+    );
+  return [...summit, ...grid].sort((a, b) => a.timeMs - b.timeMs);
 }
