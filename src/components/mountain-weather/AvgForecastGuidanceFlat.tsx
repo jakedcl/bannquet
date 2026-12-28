@@ -174,9 +174,12 @@ function AvgSliceBody({ result }: { result: SourceResult<AvgPlaceSlice> }) {
 export function AvgForecastGuidanceFlat({
   results,
   anchorId,
+  bare = false,
 }: {
   results: SourceResult<AvgPlaceSlice>[];
   anchorId?: string;
+  /** Without its own fold, for a tab that already has one. */
+  bare?: boolean;
 }) {
   const labels = useMemo(() => results.map((r) => avgTabLabel(r)), [results]);
   const [selected, setSelected] = useState(0);
@@ -184,14 +187,8 @@ export function AvgForecastGuidanceFlat({
   const active = results[safeIndex];
   const multi = results.length > 1;
 
-  return (
-    <FlatCollapsible
-      anchorId={anchorId}
-      title="Avalanche Weather Guidance"
-      subtitle="Forecast weather only — not an avalanche danger rating"
-      defaultOpen={false}
-      className="[&>button]:border-t-0"
-    >
+  const body = (
+    <>
       <p className="mb-3 text-xs text-ink-2">
         Hour-by-hour NWS Avalanche Weather Guidance (AVG). Tables are forecast weather, not a danger rating.
       </p>
@@ -210,6 +207,19 @@ export function AvgForecastGuidanceFlat({
         </div>
       ) : null}
       {active ? <AvgSliceBody result={active} /> : null}
+    </>
+  );
+  if (bare) return body;
+
+  return (
+    <FlatCollapsible
+      anchorId={anchorId}
+      title="Avalanche Weather Guidance"
+      subtitle="Forecast weather only — not an avalanche danger rating"
+      defaultOpen={false}
+      className="[&>button]:border-t-0"
+    >
+      {body}
     </FlatCollapsible>
   );
 }

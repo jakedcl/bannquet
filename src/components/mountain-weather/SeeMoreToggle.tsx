@@ -2,9 +2,9 @@
 
 import { useState, type ReactNode } from 'react';
 
-function SeeMoreButton({ label, onClick }: { label: string; onClick: () => void }) {
+function SeeMoreButton({ label, onClick, flat }: { label: string; onClick: () => void; flat?: boolean }) {
   return (
-    <div className="border-t border-hairline px-2.5 py-2 sm:px-3">
+    <div className={`px-2.5 sm:px-3 ${flat ? '' : 'border-t border-hairline py-2'}`}>
       <button
         type="button"
         className="text-caption font-bold text-brand underline underline-offset-2"
@@ -21,9 +21,12 @@ export function SeeMoreToggle({
   moreLabel,
   children,
   hidden,
+  flat = false,
 }: {
   moreLabel: string;
   hidden: ReactNode;
+  /** Without the rule above the button, under a row of cards. */
+  flat?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -32,7 +35,7 @@ export function SeeMoreToggle({
     <>
       {children}
       {hasHidden && !open ? (
-        <SeeMoreButton label={moreLabel} onClick={() => setOpen(true)} />
+        <SeeMoreButton label={moreLabel} onClick={() => setOpen(true)} flat={flat} />
       ) : null}
       {hasHidden && open ? hidden : null}
     </>

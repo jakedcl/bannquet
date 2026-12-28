@@ -1,7 +1,5 @@
 import { formatColumnValue, type ColumnId } from '@/lib/mountain-weather/station-columns';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
-import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
-import { stationCompactTag } from '@/lib/mountain-weather/place-station-compact';
 
 export type StationCardReading = {
   label: string;
@@ -137,53 +135,9 @@ export function stationCardHero(reading: MeasuredStation | undefined): StationCa
   return { kind: 'readings', primary };
 }
 
-function readingsShownOnPlaceRow(reading: MeasuredStation, hero: StationCardHero): Set<string> {
-  const shown = new Set(stationCardInlineReadings(reading).map((r) => r.label));
-  if (hero.kind === 'readings') shown.add(hero.primary.label);
-  return shown;
-}
-
-/** Extra tiles for the "More readings" section (not already shown in the hero). */
-export function stationCardMoreTiles(reading: MeasuredStation | undefined): StationCardReading[] {
-  if (!reading) return [];
-  const hero = stationCardHero(reading);
-  const skip = readingsShownOnPlaceRow(reading, hero);
-  return stationCardAllReadings(reading).filter((r) => !skip.has(r.label));
-}
-
-/** Distance / elevation chip; trims redundant `0 mi` when the summit badge is shown. */
-export function stationCardDistanceTag(link: PlaceStationLink, summitBadge: string | null): string | null {
-  const full = stationCompactTag(link);
-  if (!summitBadge || !link.atPlace) return full;
-  if (full === '0 mi') return null;
-  if (full.startsWith('0 mi · ')) return full.slice('0 mi · '.length);
-  return full;
-}
-
-/** Inline meta chips for compact Now-tab station cards (distance/elevation · source). */
-export function stationCardInlineMeta(
-  link: PlaceStationLink,
-  summitBadge: string | null,
-  sourceLabel: string,
-): string[] {
-  const parts: string[] = [];
-  if (summitBadge) parts.push(summitBadge);
-  else {
-    const distance = stationCardDistanceTag(link, summitBadge);
-    if (distance) parts.push(distance);
-  }
-  if (sourceLabel) parts.push(sourceLabel);
-  return parts;
-}
-
 const OBSERVER_INLINE: Array<{ id: ColumnId; label: string; suffix?: string }> = [
   { id: 'snowfallDay', label: 'New snow', suffix: ' in' },
   { id: 'precipDay', label: 'Precip', suffix: ' in' },
-];
-
-const OBSERVER_MORE: Array<{ id: ColumnId; label: string; suffix?: string }> = [
-  { id: 'highDay', label: 'High', suffix: '°F' },
-  { id: 'lowDay', label: 'Low', suffix: '°F' },
 ];
 
 function observerSnowDepth(reading: MeasuredStation): StationCardReading | null {
@@ -208,13 +162,6 @@ export function observerPlaceCardReadings(reading: MeasuredStation): StationCard
   const depth = observerSnowDepth(reading);
   if (depth) out.push(depth);
   appendColumnRows(out, OBSERVER_INLINE, reading);
-  return out;
-}
-
-/** High/low and other observer fields behind More readings. */
-export function observerPlaceCardMoreTiles(reading: MeasuredStation): StationCardReading[] {
-  const out: StationCardReading[] = [];
-  appendColumnRows(out, OBSERVER_MORE, reading);
   return out;
 }
 

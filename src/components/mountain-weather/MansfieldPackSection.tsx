@@ -1,28 +1,12 @@
-import { CollapsibleSection } from '@/components/mountain-weather/CollapsibleSection';
-import { ForecastCollapsibleSection } from '@/components/mountain-weather/ForecastPanel';
-import type { ForecastPanelMeta } from '@/lib/mountain-weather/forecast-panel';
-import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
+import type { ReactNode } from 'react';
+import { calendarDayEt } from '@/lib/mountain-weather/forecast-matrix';
 import type { MansfieldPackData } from '@/lib/mountain-weather/read-mansfield-pack';
 import { mansfieldPackSourceDefs } from '@/lib/mountain-weather/read-mansfield-pack';
-import { SourceReceipt } from '@/components/mountain-weather/kit';
+import { SourceHeaderCredit, SourceReceipt } from '@/components/mountain-weather/kit';
 import type { MmnDepthPoint } from '@/lib/mountain-weather/mansfield-types';
-import type { SourceResult } from '@/lib/mountain-weather/source-types';
 import type { SourceDef } from '@/lib/mountain-weather/source-types';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
-
-function formatEt(value: string | null): string {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleString('en-US', {
-    timeZone: 'America/New_York',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-}
 
 function Footer({
   def,
@@ -71,73 +55,6 @@ function mergeClimatology(pack: MansfieldPackData['climatology']) {
     map.set(depthKey(row), e);
   }
   return [...map.values()].sort((a, b) => a.monthIndex - b.monthIndex || a.day - b.day);
-}
-
-function PackBlock<T>({
-  title,
-  subtitleName,
-  def,
-  result,
-  forecastMeta,
-  children,
-}: {
-  title: string;
-  /** Official product name, shown under the plain title. */
-  subtitleName?: string;
-  def: SourceDef;
-  result: SourceResult<T>;
-  /** When set, use the standard forecast panel header (Prediction tag and issuance line). */
-  forecastMeta?: Omit<ForecastPanelMeta, 'org' | 'issuedAt'>;
-  children: React.ReactNode;
-}) {
-  const stale = result.status === 'stale' ? ' · stale' : '';
-  const seasonal = result.status === 'seasonal-off';
-  const body = (
-    <>
-      <div className="space-y-2 text-sm">{children}</div>
-      <Footer def={def} product={subtitleName} issuedAt={result.issuedAt} status={result.status} sourceUrl={result.sourceUrl} />
-    </>
-  );
-
-  if (forecastMeta) {
-    const meta: ForecastPanelMeta = {
-      ...forecastMeta,
-      org: def.org,
-      issuedAt: result.issuedAt,
-    };
-    if (result.status === 'error' || !result.data) {
-      return (
-        <ForecastCollapsibleSection title={title} meta={meta} subtitleExtra="unavailable">
-          <SourceErrorNote label={title} href={result.sourceUrl ?? def.url} />
-          <Footer def={def} product={subtitleName} issuedAt={result.issuedAt} status={result.status} sourceUrl={result.sourceUrl} />
-        </ForecastCollapsibleSection>
-      );
-    }
-    return (
-      <ForecastCollapsibleSection title={title} meta={{ ...meta, detail: [forecastMeta.detail, seasonal ? 'off season' : null].filter(Boolean).join(' · ') || forecastMeta.detail }} defaultOpen={!seasonal}>
-        {body}
-      </ForecastCollapsibleSection>
-    );
-  }
-
-  if (result.status === 'error' || !result.data) {
-    return (
-      <CollapsibleSection title={title} subtitle={`${subtitleName ? `${subtitleName} · ` : ''}${def.org} (unavailable)${stale}`}>
-        <SourceErrorNote label={title} href={result.sourceUrl ?? def.url} />
-        <Footer def={def} product={subtitleName} issuedAt={result.issuedAt} status={result.status} sourceUrl={result.sourceUrl} />
-      </CollapsibleSection>
-    );
-  }
-
-  return (
-    <CollapsibleSection
-      title={title}
-      subtitle={`${subtitleName ? `${subtitleName} · ` : ''}${def.org}${seasonal ? ' · off season' : ''}${stale}`}
-      defaultOpen={!seasonal}
-    >
-      {body}
-    </CollapsibleSection>
-  );
 }
 
 /** Elevation profile table only — for compact forecast-dashboard drawers. */
@@ -201,110 +118,49 @@ export function MansfieldElevationProfileContent({ pack }: { pack: MansfieldPack
   );
 }
 
-/** Mount Mansfield forecast-only products: elevation profile (Forecast tab) and snow depth climatology (Snow tab). Live stake and summit readings are stations MANSFIELD-HYD and MMNV1. */
-export function MansfieldPackSection({ pack, part }: { pack: MansfieldPackData | null; part?: 'forecast' | 'snow' }) {
-  if (!pack) return null;
-  const show = {
-    forecast: !part || part === 'forecast',
-    snow: !part || part === 'snow',
-  };
-
-  const defs = Object.fromEntries(mansfieldPackSourceDefs().map((s) => [s.key, s.def])) as Record<
-    keyof MansfieldPackData,
-    SourceDef
-  >;
-
+/** What the summit stake usually reads today, with the whole record behind one more tap. */
+export function mansfieldSnowpackContent(pack: MansfieldPackData | null): ReactNode {
+  const rows = pack ? mergeClimatology(pack.climatology) : [];
+  const def = mansfieldPackSourceDefs().find((s) => s.key === 'climatology')?.def;
+  if (!pack || rows.length === 0 || !def) return null;
+  const [, month, day] = calendarDayEt(new Date().toISOString()).split('-').map(Number);
+  const today = rows.find((r) => r.monthIndex === month - 1 && r.day === day);
   return (
-  <>
-      {show.forecast ? (
-      <PackBlock
-        title="Elevation profile"
-        subtitleName="Mount Mansfield elevation profile"
-        def={defs.profile}
-        result={pack.profile}
-        forecastMeta={{
-          product: 'Mount Mansfield elevation profile',
-          description: 'Temperature and wind by elevation, derived from the Mountain Point Forecast',
-          verb: 'issued',
-        }}
-      >
-        {pack.profile.data ? (
-          <>
-            <div className="overflow-x-auto">
-              <table className="min-w-full border border-hairline text-xs">
-                <thead className="bg-surface">
-                  <tr className="text-left">
-                    <th className="px-2 py-1">Site</th>
-                    <th className="px-2 py-1">Elev (ft)</th>
-                    <th className="px-2 py-1">Temp</th>
-                    <th className="px-2 py-1">Wind dir</th>
-                    <th className="px-2 py-1">Wind</th>
-                    <th className="px-2 py-1">Gust</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pack.profile.data.stations.map((row) => (
-                    <tr key={row.id} className="border-t border-hairline">
-                      <td className="px-2 py-1 font-bold">{row.id}</td>
-                      <td className="px-2 py-1">{row.elevationFt ?? '—'}</td>
-                      <td className="px-2 py-1">{row.temperature ?? '—'}</td>
-                      <td className="px-2 py-1">{row.windDir ?? '—'}</td>
-                      <td className="px-2 py-1">{row.wind ?? '—'}</td>
-                      <td className="px-2 py-1">{row.gust ?? '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <ul className="text-xs">
-              <li>
-                <span className="font-bold">Lapse:</span> {pack.profile.data.lapse ?? '—'}
-              </li>
-              <li>
-                <span className="font-bold">Shear:</span> {pack.profile.data.shear ?? '—'}
-              </li>
-              <li>
-                <span className="font-bold">Froude:</span> {pack.profile.data.froude ?? '—'}
-              </li>
-              <li>
-                <span className="font-bold">LCL (ft):</span> {pack.profile.data.lclFt ?? '—'}
-              </li>
-            </ul>
-          </>
-        ) : null}
-      </PackBlock>
+    <div className="space-y-1.5">
+      {today && today.avg !== null ? (
+        <p>
+          The summit stake averages <b>{today.avg} in</b> on {MONTHS[month - 1]} {day}.
+          {today.max !== null && today.min !== null ? ` The most on record is ${today.max} in, the least ${today.min} in.` : ''}
+        </p>
       ) : null}
-
-      {show.snow ? (
-      <PackBlock title="Snow depth climatology (in)" subtitleName="Mount Mansfield snow depth record" def={defs.climatology} result={pack.climatology}>
-        {pack.climatology.data ? (
-          <div className="max-h-96 overflow-auto">
-            <table className="min-w-full border border-hairline text-[11px]">
-              <thead className="sticky top-0 bg-white/90">
-                <tr>
-                  <th className="px-2 py-1 text-left">Date</th>
-                  <th className="px-2 py-1 text-right">Avg</th>
-                  <th className="px-2 py-1 text-right">Max</th>
-                  <th className="px-2 py-1 text-right">Min</th>
+      <details>
+        <summary className="cursor-pointer py-1 font-bold text-ink-2">Every day of the year</summary>
+        <div className="max-h-96 max-w-md overflow-auto">
+          <table className="w-full">
+            <thead className="sticky top-0 bg-surface">
+              <tr>
+                <th className="px-2 py-1 text-left">Date</th>
+                <th className="px-2 py-1 text-right">Average in</th>
+                <th className="px-2 py-1 text-right">Most</th>
+                <th className="px-2 py-1 text-right">Least</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={`${row.monthIndex}-${row.day}`} className="border-t border-hairline">
+                  <td className="px-2 py-0.5">
+                    {MONTHS[row.monthIndex] ?? row.monthIndex} {row.day}
+                  </td>
+                  <td className="px-2 py-0.5 text-right">{row.avg ?? '—'}</td>
+                  <td className="px-2 py-0.5 text-right">{row.max ?? '—'}</td>
+                  <td className="px-2 py-0.5 text-right">{row.min ?? '—'}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {mergeClimatology(pack.climatology).map((row) => (
-                  <tr key={`${row.monthIndex}-${row.day}`} className="border-t border-hairline">
-                    <td className="px-2 py-0.5">
-                      {MONTHS[row.monthIndex] ?? row.monthIndex} {row.day}
-                    </td>
-                    <td className="px-2 py-0.5 text-right">{row.avg ?? '—'}</td>
-                    <td className="px-2 py-0.5 text-right">{row.max ?? '—'}</td>
-                    <td className="px-2 py-0.5 text-right">{row.min ?? '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-      </PackBlock>
-      ) : null}
-    </>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <SourceHeaderCredit org={`Mount Mansfield snow depth record · ${def.org}`} href={pack.climatology.sourceUrl ?? def.url} />
+    </div>
   );
 }

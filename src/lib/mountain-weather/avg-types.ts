@@ -11,6 +11,8 @@ export type AvgTableRow = {
 export type AvgDateGrid = {
   dateHeading: string | null;
   timeLabels: string[];
+  /** The date each column falls on ("Mon 12/28/26"); empty when the heading could not be lined up. */
+  dayLabels?: string[];
   rows: AvgTableRow[];
 };
 

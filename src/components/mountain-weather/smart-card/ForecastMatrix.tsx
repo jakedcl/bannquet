@@ -103,32 +103,20 @@ function amountRow(label: string, field: 'snowIn' | 'waterIn', fullAt: number, t
   };
 }
 
-/** The forecaster's own words for the next three NWS periods. */
-function ForecastWords({ baseline }: { baseline: BaselineForecast }) {
-  const periods = (baseline.forecastPeriods ?? []).filter((p) => p.detailedForecast).slice(0, 3);
-  if (periods.length === 0) return null;
-  return (
-    <div className="grid gap-x-4 gap-y-1.5 px-1 pb-1 text-caption leading-snug sm:grid-cols-3">
-      {periods.map((p) => (
-        <p key={p.startTime}>
-          <b>{p.name}:</b> <span className="text-ink-2">{p.detailedForecast}</span>
-        </p>
-      ))}
-    </div>
-  );
-}
-
 export function ForecastMatrix({
   baseline,
   sky,
   mtnOverlay,
   modelAmounts,
+  extras,
 }: {
   baseline: BaselineForecast;
   sky?: PlaceSkyData | null;
   mtnOverlay?: MtnMatrixOverlay | null;
   /** Snow and water amounts for the days past the NWS amounts. */
   modelAmounts?: ModelAmounts | null;
+  /** More forecasts for this mountain, kept under More. */
+  extras?: ReactNode;
 }) {
   const hourly = useMemo(() => baseline.hourlyForecast ?? [], [baseline.hourlyForecast]);
   const spans = baseline.forecastSpans;
@@ -200,7 +188,7 @@ export function ForecastMatrix({
   const showSunRow = suns.some((s) => s.sunrise || s.sunset);
   const showMoonRow = moons.some((m) => m.moonrise || m.moonset || m.phase);
   const iceBlocks = mtnOverlay?.iceBlocks ?? [];
-  const hasDetails = showSunRow || showMoonRow || iceBlocks.length > 0 || rows.some((row) => row.detail);
+  const hasDetails = Boolean(extras) || showSunRow || showMoonRow || iceBlocks.length > 0 || rows.some((row) => row.detail);
   const detailClass = showDetails ? '' : 'hidden';
   const showsModel = cells.some((cell) => cell.snowFromModel || cell.waterFromModel);
   const showsDash = cells.some((cell) => cell.snowIn == null || cell.waterIn == null);
@@ -208,7 +196,6 @@ export function ForecastMatrix({
 
   return (
     <>
-      <ForecastWords baseline={baseline} />
       <div className="relative">
         <div ref={scroller} className="fx-matrix-scroll" role="region" aria-label="Scrollable forecast" tabIndex={0}>
           <table id={tableId} className="fc-table" aria-label="Forecast by day: morning, afternoon and night">
@@ -322,6 +309,7 @@ export function ForecastMatrix({
           ))}
         </p>
       ) : null}
+      {extras ? <div className={`-mx-2 sm:-mx-2.5 ${detailClass}`}>{extras}</div> : null}
       <p className="px-1 text-tag text-ink-2">
         {elevationFt ? `Forecast for the NWS grid square at ${elevationFt.toLocaleString('en-US')} ft. ` : null}
         Water is rain plus melted snow.

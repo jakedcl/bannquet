@@ -1,6 +1,23 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Snow and water amounts for every forecast day).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Forecaster's briefing in the forecast header).
+
+## Done (2026-12-28, Forecaster's briefing in the forecast header)
+- The written forecast is one quiet line under the current temperature. Tapping it opens text tabs: the office's key messages (Big picture), then each day and night from the mountain forecast (`#briefing` opens it). The text blocks above the chart and the collapsed section at the bottom are gone.
+- `forecast-words.ts` gives every written period a date, drops periods that are over, and fills days the mountain forecast skips with the general forecast, marked "(general forecast)". No mountain forecast, or one that has run out, means general text only.
+- Towns and notches show their own forecast, with the summits above them as "Up high". Jay, southern Vermont, Lyon, Pillsbury, Baldface and Sugarloaf now point at the right mountain area.
+- Fixed mountain pages that froze: the chart made about 16,000 date formatters per page, which used gigabytes of server memory. It now reuses two.
+- More mountain forecasts and the Mansfield elevation profile moved under the chart's More button.
+
+## Done (2026-12-28, Station cards)
+- Stations on a place page are small cards in the same grid as webcams and radar: name, distance and height gap, main reading, age and source. The whole card opens the station page, which has every other reading.
+- Stations with no recent report are one line of text links. A nearby station that is a little late now comes before a fresh one much farther away.
+
+## Done (2026-12-28, Snow & avalanche card)
+- The card leads with the depth on the ground, then one quiet line that opens tabs: Avalanche, Snow reports, Snowfall totals, Mountain weather table, Usual depth. Same `CardBriefing` as the forecast card; `#snow-details` and `#avalanche-weather-guidance` open it.
+- Avalanche text from an earlier day is dated on the line ("From Dec 25: ..."), and a rating from an expired forecast says so.
+- Fixed the Avalanche Weather Guidance table: rows with blank hours (gusts, 6-hour snow, highs and lows) were pushed to earlier hours. They now sit under the hours in the bulletin, and each day has its own heading.
+- Snow reports are one line each, newest first, with spotter shorthand written out ("2 mi NE of Keene Valley").
 
 ## Done (2026-12-28, Snow and water amounts for every forecast day)
 - NWS gives snow and water inches only about three days out, so the forecast chart showed dashes after that. Later days now use the National Blend of Models (free, no key), in italics with a note that they are model amounts, the run time and that they are less certain. NWS amounts are never replaced.
@@ -93,7 +110,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Nearby peaks:** collapsed dropdown between More resources and Sources.
 
 ## Done (2026-12-21, Forecast briefing in card)
-- **Forecaster’s briefing:** Collapsed **Read more** row at the bottom of the forecast dashboard card (`#briefing`); key messages, REC, peak hourly, more REC, and Mansfield profile in one flat divided stack (no cream key-messages band). Webcams follow the forecast card directly.
+- **Forecaster’s briefing:** One line in the forecast card header (`#briefing`) that opens day tabs. Webcams follow the forecast card directly.
 
 ## Done (2026-12-21, Place page stations + footer polish)
 - **Unified Stations card:** One **Stations** section merges live weather, snow-depth, and observer rows (deduped, richest readings), shared row layout, type icons (`station` / `snow` / `observer`), single **See more stations (N)** sorted with active reporters first.

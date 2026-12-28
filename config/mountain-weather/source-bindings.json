@@ -231,13 +231,15 @@
     },
     "lyon-mountain": {
       "rec": {
-        "office": "ALY",
-        "sectionMatch": "Southern Adirondacks",
+        "office": "BTV",
+        "sectionMatch": "Northern Adirondacks of New York",
         "sectionMatches": [
-          "Southern Adirondacks",
-          "Southern Adirondacks Recreational Forecast"
-        ],
-        "nearbyLabel": "KALY REC (Clinton Co. under Albany CWA)"
+          "Northern Adirondacks of New York",
+          "Northern Adirondacks of New York and the Northern Green Mountains of Vermont",
+          "Vermont and Northern New York",
+          "Higher Summits Forecast for Vermont and Northern New York",
+          "Higher Summits Forecast for the Northern Adirondacks of New York"
+        ]
       },
       "balloon": {
         "regionMatch": "the Northern Adirondacks of New York",
@@ -334,14 +336,12 @@
     },
     "pillsbury-mountain": {
       "rec": {
-        "office": "GYX",
-        "sectionMatch": "2500 Feet to 4000 Feet",
+        "office": "ALY",
+        "sectionMatch": "Southern Adirondacks",
         "sectionMatches": [
-          "2500 Feet to 4000 Feet",
-          "elevations between 2500 and 4000 feet",
-          "2500 feet to 4000 feet"
-        ],
-        "nearbyLabel": "KGYX mid-elevation REC (Pillsbury under Gray CWA)"
+          "Southern Adirondacks",
+          "Southern Adirondacks Recreational Forecast"
+        ]
       }
     },
     "gore-mountain": {
@@ -571,13 +571,14 @@
     "jay-peak": {
       "rec": {
         "office": "BTV",
-        "sectionMatch": "Northern Adirondacks of New York",
+        "sectionMatch": "Northern Green Mountains of Vermont",
         "sectionMatches": [
-          "Northern Adirondacks of New York",
-          "Northern Adirondacks of New York and the Northern Green Mountains of Vermont",
+          "Northern Green Mountains of Vermont",
+          "Higher Summits Forecast for the Northern Green Mountains of Vermont",
           "Vermont and Northern New York",
           "Higher Summits Forecast for Vermont and Northern New York",
-          "Higher Summits Forecast for the Northern Adirondacks of New York"
+          "Green Mountains of Vermont",
+          "Higher Summits Forecast for the Green Mountains of Vermont"
         ]
       },
       "balloon": {
@@ -588,13 +589,14 @@
     "belvidere-mountain": {
       "rec": {
         "office": "BTV",
-        "sectionMatch": "Northern Adirondacks of New York",
+        "sectionMatch": "Northern Green Mountains of Vermont",
         "sectionMatches": [
-          "Northern Adirondacks of New York",
-          "Northern Adirondacks of New York and the Northern Green Mountains of Vermont",
+          "Northern Green Mountains of Vermont",
+          "Higher Summits Forecast for the Northern Green Mountains of Vermont",
           "Vermont and Northern New York",
           "Higher Summits Forecast for Vermont and Northern New York",
-          "Higher Summits Forecast for the Northern Adirondacks of New York"
+          "Green Mountains of Vermont",
+          "Higher Summits Forecast for the Green Mountains of Vermont"
         ]
       },
       "balloon": {
@@ -605,13 +607,14 @@
     "jay-village": {
       "rec": {
         "office": "BTV",
-        "sectionMatch": "Northern Adirondacks of New York",
+        "sectionMatch": "Northern Green Mountains of Vermont",
         "sectionMatches": [
-          "Northern Adirondacks of New York",
-          "Northern Adirondacks of New York and the Northern Green Mountains of Vermont",
+          "Northern Green Mountains of Vermont",
+          "Higher Summits Forecast for the Northern Green Mountains of Vermont",
           "Vermont and Northern New York",
           "Higher Summits Forecast for Vermont and Northern New York",
-          "Higher Summits Forecast for the Northern Adirondacks of New York"
+          "Green Mountains of Vermont",
+          "Higher Summits Forecast for the Green Mountains of Vermont"
         ]
       },
       "balloon": {
@@ -844,23 +847,21 @@
     "stratton-mountain": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Adirondacks",
+        "sectionMatch": "Southern Green Mountains",
         "sectionMatches": [
-          "Southern Adirondacks",
-          "Southern Adirondacks Recreational Forecast"
-        ],
-        "nearbyLabel": "KALY recreation band nearest southern Green peak"
+          "Southern Green Mountains",
+          "Southern Green Mountains Recreational Forecast"
+        ]
       }
     },
     "mount-equinox": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Adirondacks",
+        "sectionMatch": "Southern Green Mountains",
         "sectionMatches": [
-          "Southern Adirondacks",
-          "Southern Adirondacks Recreational Forecast"
-        ],
-        "nearbyLabel": "KALY recreation band nearest southern Green peak"
+          "Southern Green Mountains",
+          "Southern Green Mountains Recreational Forecast"
+        ]
       }
     },
     "dorset-mountain": {
@@ -876,12 +877,11 @@
     "haystack-mountain": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Adirondacks",
+        "sectionMatch": "Southern Green Mountains",
         "sectionMatches": [
-          "Southern Adirondacks",
-          "Southern Adirondacks Recreational Forecast"
-        ],
-        "nearbyLabel": "KALY recreation band nearest southern Green peak"
+          "Southern Green Mountains",
+          "Southern Green Mountains Recreational Forecast"
+        ]
       }
     },
     "ludlow-mountain": {
@@ -901,12 +901,11 @@
     "bromley-mountain": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Adirondacks",
+        "sectionMatch": "Southern Green Mountains",
         "sectionMatches": [
-          "Southern Adirondacks",
-          "Southern Adirondacks Recreational Forecast"
-        ],
-        "nearbyLabel": "KALY recreation band nearest southern Green peak"
+          "Southern Green Mountains",
+          "Southern Green Mountains Recreational Forecast"
+        ]
       }
     },
     "mount-ascutney": {
@@ -926,23 +925,21 @@
     "bald-mountain": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Adirondacks",
+        "sectionMatch": "Southern Green Mountains",
         "sectionMatches": [
-          "Southern Adirondacks",
-          "Southern Adirondacks Recreational Forecast"
-        ],
-        "nearbyLabel": "KALY recreation band nearest southern Green peak"
+          "Southern Green Mountains",
+          "Southern Green Mountains Recreational Forecast"
+        ]
       }
     },
     "manchester-vt": {
       "rec": {
         "office": "ALY",
-        "sectionMatch": "Southern Adirondacks",
+        "sectionMatch": "Southern Green Mountains",
         "sectionMatches": [
-          "Southern Adirondacks",
-          "Southern Adirondacks Recreational Forecast"
-        ],
-        "nearbyLabel": "KALY recreation band nearest southern Green peak"
+          "Southern Green Mountains",
+          "Southern Green Mountains Recreational Forecast"
+        ]
       }
     },
     "mount-washington": {
@@ -1066,15 +1063,26 @@
       }
     },
     "baldface-mountain": {
-      "rec": {
-        "office": "GYX",
-        "sectionMatch": "Summits Above 4000 Feet",
-        "sectionMatches": [
-          "Summits Above 4000 Feet",
-          "summits above 4000 feet",
-          "Summits above 4000 feet in Northern New Hampshire"
-        ]
-      },
+      "rec": [
+        {
+          "office": "GYX",
+          "sectionMatch": "Summits Above 4000 Feet",
+          "sectionMatches": [
+            "Summits Above 4000 Feet",
+            "summits above 4000 feet",
+            "Summits above 4000 feet in Northern New Hampshire"
+          ]
+        },
+        {
+          "office": "GYX",
+          "sectionMatch": "2500 Feet to 4000 Feet",
+          "sectionMatches": [
+            "2500 Feet to 4000 Feet",
+            "elevations between 2500 and 4000 feet",
+            "2500 feet to 4000 feet"
+          ]
+        }
+      ],
       "avg": {
         "office": "GYX",
         "pointMatch": "BALDFACE MOUNTAIN"
@@ -1262,15 +1270,26 @@
       }
     },
     "sugarloaf-mountain": {
-      "rec": {
-        "office": "GYX",
-        "sectionMatch": "2500 Feet to 4000 Feet",
-        "sectionMatches": [
-          "2500 Feet to 4000 Feet",
-          "elevations between 2500 and 4000 feet",
-          "2500 feet to 4000 feet"
-        ]
-      },
+      "rec": [
+        {
+          "office": "GYX",
+          "sectionMatch": "Summits Above 4000 Feet",
+          "sectionMatches": [
+            "Summits Above 4000 Feet",
+            "summits above 4000 feet",
+            "Summits above 4000 feet in Northern New Hampshire"
+          ]
+        },
+        {
+          "office": "GYX",
+          "sectionMatch": "2500 Feet to 4000 Feet",
+          "sectionMatches": [
+            "2500 Feet to 4000 Feet",
+            "elevations between 2500 and 4000 feet",
+            "2500 feet to 4000 feet"
+          ]
+        }
+      ],
       "allLocations": {
         "office": "GYX",
         "loc": "SUGARLOAF MOUNTAIN"

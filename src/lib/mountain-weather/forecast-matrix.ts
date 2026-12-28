@@ -44,9 +44,13 @@ function mphOf(text: string | null | undefined): number | null {
   return Math.max(...numbers.map(Number));
 }
 
+// Made once: these run for every hour of every row, and each new formatter takes native memory the server
+// is slow to give back. Building them per call used gigabytes and froze pages.
+const HOUR_ET = new Intl.DateTimeFormat('en-US', { timeZone: ET, hour: 'numeric', hourCycle: 'h23' });
+const DATE_ET = new Intl.DateTimeFormat('en-CA', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' });
+
 function hourEt(ms: number): number {
-  const text = new Intl.DateTimeFormat('en-US', { timeZone: ET, hour: 'numeric', hourCycle: 'h23' }).format(ms);
-  return Number(text) % 24;
+  return Number(HOUR_ET.format(ms)) % 24;
 }
 
 export function dayPartEt(iso: string | number): DayPart {
@@ -60,7 +64,12 @@ export function dayPartEt(iso: string | number): DayPart {
 export function forecastDayKey(iso: string | number): string {
   const ms = new Date(iso).getTime();
   const shifted = hourEt(ms) < 6 ? ms - 6 * HOUR_MS : ms;
-  return new Intl.DateTimeFormat('en-CA', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' }).format(shifted);
+  return DATE_ET.format(shifted);
+}
+
+/** The plain calendar date in Eastern time. */
+export function calendarDayEt(iso: string): string {
+  return DATE_ET.format(new Date(iso));
 }
 
 function bucketKey(iso: string | number): string {

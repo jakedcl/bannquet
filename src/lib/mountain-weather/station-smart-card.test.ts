@@ -1,15 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
-import type { PlaceStationLink } from '@/lib/mountain-weather/place-stations';
 import {
   observerPlaceCardHeadline,
-  observerPlaceCardMoreTiles,
   observerPlaceCardReadings,
-  stationCardDistanceTag,
   stationCardHero,
-  stationCardInlineMeta,
-  stationCardMoreTiles,
+  stationCardAllReadings,
 } from '@/lib/mountain-weather/station-smart-card';
 
 function baseReading(overrides: Partial<MeasuredStation>): MeasuredStation {
@@ -27,24 +23,6 @@ function baseReading(overrides: Partial<MeasuredStation>): MeasuredStation {
     windChill: null,
     windSpeed: null,
     windGust: null,
-    ...overrides,
-  };
-}
-
-function summitLink(overrides: Partial<PlaceStationLink> = {}): PlaceStationLink {
-  return {
-    atPlace: true,
-    distanceMi: 0,
-    stationLowerByFt: 0,
-    stationElevationFt: 5000,
-    approximate: false,
-    station: {
-      id: 'test',
-      name: 'Summit Sta',
-      source: 'NWS',
-      state: 'NH',
-      tag: 'Summit',
-    } as PlaceStationLink['station'],
     ...overrides,
   };
 }
@@ -79,7 +57,7 @@ test('weather station keeps temp and wind in the hero with snow in extras', () =
   assert.ok(hero.extras.some((e) => e.label === 'Snow on the ground' && e.value === '11 in'));
 });
 
-test('inline Now tab rows show snow essentials only; humidity and soil sit in more readings', () => {
+test('inline Now tab rows show snow essentials only; humidity and soil stay off the card', () => {
   const reading = baseReading({
     source: 'NYSM',
     temperature: 29,
@@ -93,17 +71,10 @@ test('inline Now tab rows show snow essentials only; humidity and soil sit in mo
   if (hero.kind !== 'weather') return;
   assert.ok(!hero.extras.some((e) => e.label === 'Humidity'));
   assert.ok(!hero.extras.some((e) => e.label === 'Soil temp'));
-  const more = stationCardMoreTiles(reading);
+  const more = stationCardAllReadings(reading);
   assert.ok(more.some((e) => e.label === 'Humidity' && e.value === '85%'));
   assert.ok(more.some((e) => e.label === 'Soil temp'));
   assert.ok(more.some((e) => e.label === 'Solar'));
-});
-
-test('summit badge hides redundant 0 mi distance and uses inline meta', () => {
-  const onSummit = summitLink();
-  assert.equal(stationCardDistanceTag(onSummit, 'On summit'), null);
-  assert.deepEqual(stationCardInlineMeta(onSummit, 'On summit', 'NWS'), ['On summit', 'NWS']);
-  assert.equal(stationCardDistanceTag(summitLink({ stationLowerByFt: 180 }), 'On summit'), '-180 ft');
 });
 
 test('observer Now tab rows headline snow and list structured metrics', () => {
@@ -118,7 +89,4 @@ test('observer Now tab rows headline snow and list structured metrics', () => {
   assert.ok(metrics.some((m) => m.label === 'Snow depth' && m.value === '9 in'));
   assert.ok(metrics.some((m) => m.label === 'New snow' && m.value === '4.0 in'));
   assert.ok(metrics.some((m) => m.label === 'Precip' && m.value === '0.33 in'));
-  const more = observerPlaceCardMoreTiles(reading);
-  assert.ok(more.some((m) => m.label === 'High'));
-  assert.ok(more.some((m) => m.label === 'Low'));
 });

@@ -6,6 +6,7 @@ import bindingsJson from '../../../config/mountain-weather/source-bindings.json'
 import type { PlaceSourceBinding } from '@/lib/mountain-weather/source-bindings';
 
 const bindings = bindingsJson as { places: Record<string, PlaceSourceBinding> };
+import { mergeAvgDateGrids } from '@/lib/mountain-weather/avg-matrix';
 import { parseAvgBulletin, pickAvgPoint } from '@/lib/mountain-weather/parse/avg';
 import { parseAvgToken } from '@/lib/mountain-weather/parse/avg-values';
 import { defaultResumeHint } from '@/lib/mountain-weather/parse/seasonal-off';
@@ -99,4 +100,47 @@ test('Washington and Adams pages bind both elevation REC and allLocations bands'
   assert.ok(adams.allLocations && Array.isArray(adams.allLocations) && adams.allLocations.length === 2);
   assert.ok(wash.allLocations.some((a) => a.loc === 'MOUNT ADAMS' && a.bandLabel?.includes('Mid-elevation')));
   assert.ok(adams.allLocations.some((a) => a.loc === 'MOUNT WASHINGTON'));
+});
+
+test('sparse rows stay under the hours they were printed under', () => {
+  const text = `
+...PRESIDENTIAL RANGE FORECAST AREA/MOUNT WASHINGTON (6,288 FT)...
+
+DATE                                   MONDAY 12/28/26                         TUESDAY 12/29/26
+TIME (LT)          19   22   01   04   07   10   13   16   19   22   01   04   07   10   13   16   19
+                   7P   10P  1A   4A   7A   10A  1P   4P   7P   10P  1A   4A   7A   10A  1P   4P   7P   
+
+CLOUD COVER        OV   OV   OV   OV   OV   OV   OV   OV   OV   OV   OV   OV   OV   OV   OV   OV   OV
+CLOUD COVER (%)    95   95   95   95   90   95   95  100   95  100  100  100  100  100   90   90   80
+MIN/MAX TEMP                           21                  28                  25                  29
+WIND GUST (MPH)                                  66   90  124  124  113   96   79                    
+6 HOUR SNOW                 0.0       0.0       0.8       6.5       6.4       1.5       0.7       0.3
+`;
+  const point = pickAvgPoint(parseAvgBulletin(text, null, null), 'MOUNT WASHINGTON');
+  assert.ok(point);
+  const { columns, rows } = mergeAvgDateGrids(point.grids);
+  const at = (label: string) =>
+    Object.fromEntries(
+      rows.find((r) => r.label.toUpperCase() === label)!.values.flatMap((v, i) => (v === null ? [] : [[`${columns[i].groupLabel} ${columns[i].slotLabel}`, v]])),
+    );
+  assert.deepEqual(at('WIND GUST (MPH)'), {
+    'Mon 12/28/26 1P': 66, 'Mon 12/28/26 4P': 90, 'Mon 12/28/26 7P': 124, 'Mon 12/28/26 10P': 124,
+    'Tue 12/29/26 1A': 113, 'Tue 12/29/26 4A': 96, 'Tue 12/29/26 7A': 79,
+  });
+  assert.equal(at('6 HOUR SNOW')['Mon 12/28/26 4P'], undefined);
+  assert.equal(at('6 HOUR SNOW')['Mon 12/28/26 7P'], 6.5);
+  assert.equal(at('MIN/MAX TEMP')['Mon 12/28/26 7P'], 28);
+  assert.equal(columns[0].groupLabel, 'Sun 12/27/26');
+  assert.ok(rows.every((r) => r.values.length === columns.length));
+});
+
+test('every row in the saved bulletins lines up with its hours', () => {
+  for (const name of ['avg-btv-winter-sample.txt', 'avg-gyx-winter-sample.txt', 'avg-btv-iem-2026-02-10.txt']) {
+    for (const point of parseAvgBulletin(readFileSync(path.join(FIX, name), 'utf8'), null, null).points) {
+      for (const grid of point.grids) {
+        for (const row of grid.rows) assert.ok([0, grid.timeLabels.length].includes(row.values.length), `${name} ${point.title} ${row.label}`);
+        assert.equal(grid.dayLabels?.length, grid.timeLabels.length, `${name} ${point.title}`);
+      }
+    }
+  }
 });

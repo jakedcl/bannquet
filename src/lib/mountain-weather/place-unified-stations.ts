@@ -9,7 +9,11 @@ import {
   stationCardHero,
 } from '@/lib/mountain-weather/station-smart-card';
 
-export const UNIFIED_STATIONS_PREVIEW = 5;
+/** One full row of cards on a wide screen, three rows of two on a phone. */
+export const UNIFIED_STATIONS_PREVIEW = 6;
+
+/** A late report this recent still says more about the place than a fresh one from much farther away. */
+const RECENT_MINUTES = 3 * 60;
 
 export type UnifiedStationIcon = 'station' | 'snow' | 'observer';
 
@@ -103,6 +107,7 @@ function activityRank(row: UnifiedPlaceStation): number {
   const { reading, snow } = row;
   if (reading?.fromStore) return 55;
   if (reading && reading.observedAt && !reading.stale) return 0;
+  if (reading?.stale && reading.ageMinutes != null && reading.ageMinutes <= RECENT_MINUTES) return 5;
   if (reading?.stale) return 25;
   if (snow?.fields.length && !snow.stale) return 10;
   if (snow?.fields.length) return 30;
@@ -125,7 +130,7 @@ export function unifiedStationIcon(row: UnifiedPlaceStation): UnifiedStationIcon
 export function buildUnifiedPlaceStations(
   data: PlaceLiveData,
   snowGroundRows: SnowGroundReading[] | null | undefined,
-): { preview: UnifiedPlaceStation[]; rest: UnifiedPlaceStation[] } {
+): UnifiedPlaceStation[] {
   const collected = collectPlaceStationLinks(data);
   const observerIds = new Set(collected.observers.map((o) => canonicalStationId(o.station.id)));
   const byId = new Map<string, UnifiedPlaceStation>();
@@ -162,16 +167,11 @@ export function buildUnifiedPlaceStations(
     if (snow.kind === 'manual') row.isObserver = true;
   }
 
-  const sorted = [...byId.values()].sort((a, b) => {
+  return [...byId.values()].sort((a, b) => {
     const diff = activityRank(a) - activityRank(b);
     if (diff !== 0) return diff;
     return distanceMi(a) - distanceMi(b) || a.stationId.localeCompare(b.stationId);
   });
-
-  return {
-    preview: sorted.slice(0, UNIFIED_STATIONS_PREVIEW),
-    rest: sorted.slice(UNIFIED_STATIONS_PREVIEW),
-  };
 }
 
 /** Snow depth can come through both the live station and the snow listing. */

@@ -78,7 +78,8 @@ function readerForOffice(office: AvgOffice) {
   if (!reader) {
     const def = DEFS[office];
     reader = cachedSourceRead({
-      cacheKey: [def.id, office],
+      // Holds the parsed table: bump the version when the parsing changes.
+      cacheKey: [def.id, office, 'columns-v2'],
       def,
       read: () => loadAvgOffice(office),
     });
