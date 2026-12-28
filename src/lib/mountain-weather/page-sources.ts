@@ -36,6 +36,8 @@ import { stationPagePath, stationSourceLink } from '@/lib/mountain-weather/stati
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { readAvgForPlace } from '@/lib/mountain-weather/read-place-avg';
 import { readPlaceSnow } from '@/lib/mountain-weather/read-place-snow';
+import { readPlaceModelAmounts } from '@/lib/mountain-weather/read-place-model-amounts';
+import { NBM_AMOUNTS_DEF, NBM_PAGE_URL } from '@/lib/mountain-weather/readers/nbm-amounts';
 import { readPlaceMaps } from '@/lib/mountain-weather/read-place-maps';
 import { AVALANCHE_MAP_LAYER_MWAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-mwac';
 import { AVALANCHE_MAP_LAYER_NYSAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-nysac';
@@ -152,7 +154,7 @@ export async function readPageSources(
   sectionId: string,
 ): Promise<PageSources> {
   const office = bulletinOfficeForPlace(place.id)?.office ?? null;
-  const [baseline, avalanche, sky, mtnPoint, rec, allLocations, balloon, bulletins, pack, live, ground, snow, maps, alerts] =
+  const [baseline, avalanche, sky, mtnPoint, rec, allLocations, balloon, bulletins, pack, live, ground, snow, maps, alerts, modelAmounts] =
     await Promise.all([
       readNwsGridBaseline(place),
       readPlaceAvalanche(place.id),
@@ -168,6 +170,7 @@ export async function readPageSources(
       readPlaceSnow(place),
       readPlaceMaps(place, { state: stateCode, sectionId }),
       readNwsAlertsActiveNeSummaries(),
+      readPlaceModelAmounts(place.id),
     ]);
   const avg = avalanche?.avg ?? (await readAvgForPlace(place.id));
 
@@ -176,6 +179,7 @@ export async function readPageSources(
   // Forecast tab
   rows.push(
     fromResult('forecast', 'grid', 'Forecast for this spot: now, 48 hours, 7 days', 'Gridpoint forecast', NWS_GRID_BASELINE_DEF.org, baseline, NWS_GRID_BASELINE_DEF.url, NWS_GRID_BASELINE_DEF.expectedEveryHours),
+    fromResult('forecast', 'nbm', 'Snow and water amounts for later days (model)', 'National Blend of Models', NBM_AMOUNTS_DEF.org, modelAmounts, NBM_PAGE_URL, NBM_AMOUNTS_DEF.expectedEveryHours),
   );
   if (mtnPoint) {
     const org = mtnPoint.data?.office === 'ALY' ? NWS_MTN_ALY_ENHANCED_DEF.org : NWS_MTN_BTV_ENHANCED_DEF.org;

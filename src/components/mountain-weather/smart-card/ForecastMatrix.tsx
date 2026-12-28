@@ -16,6 +16,7 @@ import {
   type ForecastMatrixCell,
   type ForecastMatrixColumn,
 } from '@/lib/mountain-weather/forecast-matrix';
+import type { ModelAmounts } from '@/types/weather';
 import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
 import { alignMtnOverlayToColumns, type MtnMatrixOverlay } from '@/lib/mountain-weather/mtn-matrix-overlay';
 import { fmtMtnInClouds, fmtMtnLightningRisk, mtnLightningShowsRisk } from '@/lib/mountain-weather/mtn-display';
@@ -23,12 +24,16 @@ import { windDirFromDegrees } from '@/lib/mountain-weather/parse/mtn-sky';
 
 const PART_LABEL = { am: 'AM', pm: 'PM', night: 'Night' } as const;
 
-/** NWS amounts: "0" is a forecast of none, a dash means NWS gives no amount that far out. */
+/** "0" is a forecast of none, a dash means there is no amount for that time. */
 function fmtInches(v: number | null): string {
   if (v == null) return '—';
   if (v <= 0) return '0';
   if (v < 0.1) return v.toFixed(2);
   return String(Math.round(v * 10) / 10);
+}
+
+function modelRunLabel(iso: string): string {
+  return new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric' });
 }
 
 function WindBadge({ cell }: { cell: ForecastMatrixCell }) {
@@ -84,12 +89,13 @@ function heatRow(label: string, field: 'maxF' | 'minF' | 'feelsF', title: string
 /** Amount with a bar behind it; the bar is full at `fullAt` inches. */
 function amountRow(label: string, field: 'snowIn' | 'waterIn', fullAt: number, title: string): Row {
   const kind = field === 'snowIn' ? 'fc-bar-snow' : 'fc-bar-water';
+  const fromModel = (cell: ForecastMatrixCell) => (field === 'snowIn' ? cell.snowFromModel : cell.waterFromModel);
   const hit = (cell: ForecastMatrixCell) => (cell[field] ?? 0) > 0;
   return {
     label,
     title,
     render: (cell) => fmtInches(cell[field]),
-    cellClass: (cell) => (hit(cell) ? `fc-bar ${kind}` : 'text-ink-3'),
+    cellClass: (cell) => `${hit(cell) ? `fc-bar ${kind}` : 'text-ink-3'} ${fromModel(cell) ? 'fc-model' : ''}`,
     cellStyle: (cell) =>
       hit(cell)
         ? ({ '--fc-fill': `${Math.min(100, Math.max(12, ((cell[field] ?? 0) / fullAt) * 100))}%` } as CSSProperties)
@@ -116,10 +122,13 @@ export function ForecastMatrix({
   baseline,
   sky,
   mtnOverlay,
+  modelAmounts,
 }: {
   baseline: BaselineForecast;
   sky?: PlaceSkyData | null;
   mtnOverlay?: MtnMatrixOverlay | null;
+  /** Snow and water amounts for the days past the NWS amounts. */
+  modelAmounts?: ModelAmounts | null;
 }) {
   const hourly = useMemo(() => baseline.hourlyForecast ?? [], [baseline.hourlyForecast]);
   const spans = baseline.forecastSpans;
@@ -129,7 +138,7 @@ export function ForecastMatrix({
   const scroller = useRef<HTMLDivElement>(null);
   const tableId = useId();
   const columns = useMemo(() => buildForecastColumns(hourly, nowMs), [hourly, nowMs]);
-  const cells = useMemo(() => buildMatrixCells(columns, hourly, spans, nowMs), [columns, spans, hourly, nowMs]);
+  const cells = useMemo(() => buildMatrixCells(columns, hourly, spans, nowMs, modelAmounts), [columns, spans, hourly, nowMs, modelAmounts]);
   const mtnDetails = useMemo(() => alignMtnOverlayToColumns(columns, mtnOverlay), [columns, mtnOverlay]);
   const days = daysOf(columns);
 
@@ -193,6 +202,8 @@ export function ForecastMatrix({
   const iceBlocks = mtnOverlay?.iceBlocks ?? [];
   const hasDetails = showSunRow || showMoonRow || iceBlocks.length > 0 || rows.some((row) => row.detail);
   const detailClass = showDetails ? '' : 'hidden';
+  const showsModel = cells.some((cell) => cell.snowFromModel || cell.waterFromModel);
+  const showsDash = cells.some((cell) => cell.snowIn == null || cell.waterIn == null);
   const elevationFt = baseline.gridExtras?.elevationFt;
 
   return (
@@ -313,7 +324,15 @@ export function ForecastMatrix({
       ) : null}
       <p className="px-1 text-tag text-ink-2">
         {elevationFt ? `Forecast for the NWS grid square at ${elevationFt.toLocaleString('en-US')} ft. ` : null}
-        Water is rain plus melted snow. A dash means NWS gives no number that far out.
+        Water is rain plus melted snow.
+        {showsModel && modelAmounts ? (
+          <>
+            {' '}
+            <span className="fc-model">Italic amounts</span> are from the National Blend computer model ({modelRunLabel(modelAmounts.runAt)} run), because the NWS
+            forecast has no amounts that far out. They are less certain.
+          </>
+        ) : null}
+        {showsDash ? ' A dash means there is no amount that far out.' : null}
       </p>
     </>
   );

@@ -21,6 +21,7 @@ import { readPlaceSnow } from '@/lib/mountain-weather/read-place-snow';
 import { placeSnowMoreResourceLinks } from '@/lib/mountain-weather/snow-more-resource-links';
 import { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
+import { readPlaceModelAmounts } from '@/lib/mountain-weather/read-place-model-amounts';
 import { readPlaceSky } from '@/lib/mountain-weather/read-place-sky';
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { mountainForPlaceId } from '@/lib/mountains';
@@ -65,6 +66,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
   const baseline = readNwsGridBaseline(place);
   const sky = readPlaceSky(place);
+  const modelAmounts = readPlaceModelAmounts(place.id);
   const avalanche = readPlaceAvalanche(place.id);
   const ground = readPlaceGround(place, stateCode, sectionId);
 
@@ -136,9 +138,9 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
         <Stream
           label="Forecast dashboard"
-          data={Promise.all([baseline, sky, bulletins, rec, allLocationsPromise, mtnPoint, mansfieldPack])}
+          data={Promise.all([baseline, sky, bulletins, rec, allLocationsPromise, mtnPoint, mansfieldPack, modelAmounts])}
         >
-          {([baselineResult, skyData, bulletinsData, recData, allFiltered, mtnPointData, mansfieldData]) => (
+          {([baselineResult, skyData, bulletinsData, recData, allFiltered, mtnPointData, mansfieldData, modelAmountsData]) => (
             <ForecastDashboardCard
               place={place}
               baseline={baselineResult}
@@ -148,6 +150,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
               allLocationsFiltered={allFiltered}
               mtnPoint={mtnPointData}
               mansfieldPack={mansfieldData}
+              modelAmounts={modelAmountsData?.data ?? null}
             />
           )}
         </Stream>

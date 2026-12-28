@@ -7,7 +7,7 @@ What is done, in progress, next and later, plus the decisions already made: see 
 ## Stack
 - Next.js 16.3 (App Router), React 19.2, TypeScript, Tailwind CSS 4, MapLibre GL 6. Motion is CSS only.
 - Neon Postgres + Drizzle ORM 0.45 (PostGIS). Self-hosted Better Auth (`better-auth` + `neon_auth` schema). Vercel Blob for photos.
-- Weather is the NWS API. Fishing uses USGS Water Data. Map tiles are free (OpenFreeMap, USGS, AWS Terrarium); no paid map APIs.
+- Weather is the NWS API; snow and water amounts past its ~3 days come from the National Blend of Models (`readers/nbm-amounts.ts`), always marked as model. Fishing uses USGS Water Data. Map tiles are free (OpenFreeMap, USGS, AWS Terrarium); no paid map APIs.
 - Vercel (builds on push). Local checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Layout

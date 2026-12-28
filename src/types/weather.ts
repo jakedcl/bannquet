@@ -52,6 +52,14 @@ export type GridExtras = {
 /** One NWS grid interval: start (ms), length in hours, value in US units. */
 export type GridSpan = [startMs: number, hours: number, value: number];
 
+/** Model snow and water amounts for one place, used past the end of the NWS amounts. */
+export type ModelAmounts = {
+  /** ISO time the model run started. */
+  runAt: string;
+  snowIn: GridSpan[];
+  waterIn: GridSpan[];
+};
+
 /** Whole-week NWS grid series the place forecast chart reads. */
 export type ForecastSpans = {
   snowIn: GridSpan[];
