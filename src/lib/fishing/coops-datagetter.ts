@@ -41,19 +41,22 @@ export type CoopsWindReading = {
 
 const STALE_MS = 3 * 60 * 60 * 1000;
 
-export function coopsWindText(row: ObservationRow): string | null {
-  const speed = round(row.s);
+/** CO-OPS sends wind in knots when asked for `units=english`; the site shows mph. */
+const MPH_PER_KNOT = 1.15078;
+
+export function coopsWindText(row: Pick<ObservationRow, 's' | 'g' | 'dr'>): string | null {
+  const speed = knotsToMph(row.s);
   if (speed == null) return null;
-  const gust = round(row.g);
+  const gust = knotsToMph(row.g);
   const direction = row.dr?.trim();
   const head = direction ? `${direction} ${speed}` : String(speed);
   return gust != null && gust > speed ? `${head} mph, gust ${gust}` : `${head} mph`;
 }
 
-function round(value: string | undefined): number | null {
+function knotsToMph(value: string | undefined): number | null {
   if (!value) return null;
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? Math.round(parsed * 10) / 10 : null;
+  return Number.isFinite(parsed) ? Math.round(parsed * MPH_PER_KNOT) : null;
 }
 
 function staleAt(atMs: number, now: number): boolean {

@@ -203,7 +203,7 @@ const OWN: Record<string, DataColumn<ExtremeStation>> = {
     ...right,
     hint: 'Snow on the ground. Sensor stations read it live; observers measure by hand once a day (see Age).',
     sortValue: (row) => row.snowDepthIn ?? null,
-    cell: (row) => plain(row, row.snowDepthIn),
+    cell: (row) => (row.snowDepthIn != null && row.snowDepthIn > 0 && row.snowDepthIn < 0.1 ? dim(row, 'Trace') : plain(row, row.snowDepthIn)),
   },
   chill: {
     id: 'chill',

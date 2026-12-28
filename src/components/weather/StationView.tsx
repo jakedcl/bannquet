@@ -1,3 +1,4 @@
+import { snowInchesText } from '@/lib/mountain-weather/snow-amount-text';
 import { Suspense } from 'react';
 import { CameraThumbPlaceholder, CameraThumbStill } from '@/components/weather/CameraThumbStill';
 import { Card } from '@/components/hub/Card';
@@ -84,7 +85,7 @@ function StoredReadingCard({ stored }: { stored: MeasuredStation }) {
   if (stored.windSpeed != null) rows.push({ label: 'Wind', value: `${stored.windSpeed} mph` });
   if (stored.windGust != null) rows.push({ label: 'Gust', value: `${stored.windGust} mph` });
   if (stored.windChill != null) rows.push({ label: 'Feels like (reported by the station)', value: `${stored.windChill}°F` });
-  if (stored.snowDepthIn != null) rows.push({ label: 'Snow on the ground', value: `${stored.snowDepthIn} in` });
+  if (stored.snowDepthIn != null) rows.push({ label: 'Snow on the ground', value: snowInchesText(stored.snowDepthIn) });
   if (stored.road?.pavementTempF != null) rows.push({ label: 'Pavement', value: `${Math.round(stored.road.pavementTempF)}°F` });
   if (stored.road?.condition) rows.push({ label: 'Road surface', value: stored.road.condition });
   for (const column of EXTRA_COLUMNS) {

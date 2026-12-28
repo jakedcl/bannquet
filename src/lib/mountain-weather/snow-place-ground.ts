@@ -13,6 +13,7 @@ import type {
   SnowGroundReading,
 } from '@/lib/mountain-weather/snow-types';
 import { formatColumnValue } from '@/lib/mountain-weather/station-columns';
+import { snowInchesText } from '@/lib/mountain-weather/snow-amount-text';
 import { findStation } from '@/lib/mountain-weather/station-directory';
 import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import { observationAgeMinutes } from '@/lib/mountain-weather/station-scalars';
@@ -108,11 +109,11 @@ async function linkMeta(
 export function fieldsFromMeasured(reading: MeasuredStation, mesonet?: MesonetStation): SnowGroundField[] {
   const fields: SnowGroundField[] = [];
   if (reading.snowDepthIn != null) {
-    fields.push({ label: 'Snow depth', value: `${reading.snowDepthIn} in`, element: 'snowdepth' });
+    fields.push({ label: 'Snow depth', value: snowInchesText(reading.snowDepthIn), element: 'snowdepth' });
   }
   const dayCol = reading.columns?.snowfallDay;
   if (dayCol !== undefined && dayCol !== null) {
-    fields.push({ label: 'New snow', value: `${formatColumnValue('snowfallDay', dayCol)} in`, element: 'snowfall', sub: SOURCE_DAY });
+    fields.push({ label: 'New snow', value: dayCol > 0 && dayCol < 0.1 ? 'Trace' : `${formatColumnValue('snowfallDay', dayCol)} in`, element: 'snowfall', sub: SOURCE_DAY });
   }
   if (mesonet?.snowfallDayIn != null && !fields.some((f) => f.element === 'snowfall')) {
     fields.push({ label: 'New snow', value: `${mesonet.snowfallDayIn} in`, element: 'snowfall', sub: SOURCE_DAY });
@@ -158,6 +159,13 @@ async function rowFromReading(
   };
 }
 
+const SNOW_SENSOR_SOURCES = new Set(['MWO', 'NYSM']);
+
+/** Mesonet stations within the list distance that the Live tab only links to: they may be the closest snow sensor. */
+export function nearbySnowSensorIds(stations: PlaceStations): string[] {
+  return stations.others.filter((link) => SNOW_SENSOR_SOURCES.has(link.station.source)).map((link) => link.station.id);
+}
+
 /**
  * Rows for the stations the Live tab already matches to this place: stations at it, the two picks, snow-table
  * stations within 10 mi, and observers. Sensor stations appear only when they report snow; observers always
@@ -174,6 +182,7 @@ export async function snowGroundFromLive(
     ...stations.snowDepthNear.map((s) => s.station.id),
     ...(stations.closestInElevation ? [stations.closestInElevation.station.id] : []),
     ...(stations.nearest ? [stations.nearest.station.id] : []),
+    ...nearbySnowSensorIds(stations),
   ]);
   const out: SnowGroundReading[] = [];
   for (const stationId of ids) {
@@ -250,7 +259,7 @@ export async function snowGroundFromNohrsc(measured: MeasuredSnowReport[], now =
     const stale = isStaleFor(cocorahs ? 'COCORAHS' : 'NOHRSC', age);
     const value = isDroppedFor(cocorahs ? 'COCORAHS' : 'NOHRSC', age) ? null : row.value;
     const fields: SnowGroundField[] =
-      value === null ? [] : [{ label: 'Snow depth', value: `${row.valueDisplay} in`, element: row.element }];
+      value === null ? [] : [{ label: 'Snow depth', value: row.element === 'snowdepth' ? snowInchesText(value) : `${row.valueDisplay} in`, element: row.element }];
     return {
       stationId: b.stationId,
       name: b.stationName,
@@ -282,7 +291,7 @@ export async function snowGroundFromScan(place: MountainPlace, scan: NrcsScanRea
     const fields: SnowGroundField[] =
       row.snowDepthIn === null || isDroppedFor('NRCS', age)
         ? []
-        : [{ label: 'Snow depth', value: `${row.snowDepthIn} in`, element: 'snowdepth' }];
+        : [{ label: 'Snow depth', value: snowInchesText(row.snowDepthIn), element: 'snowdepth' }];
     const id = `SCAN-${row.config.sitenum}`;
     return {
       stationId: id,
@@ -340,10 +349,17 @@ export function sortedSnowGroundReporting(rows: SnowGroundReading[]): SnowGround
   return rows.filter((r) => r.fields.length > 0).sort(compareSnowGroundRelevance);
 }
 
-/** Top station for the Snow tab header depth readout. */
+/** Snow on the ground changes slowly: a sensor read this recently still counts, though it is old for wind or temperature. */
+const HEADER_DEPTH_MAX_AGE_MIN = 180;
+
+/**
+ * Top station for the Snow tab header depth readout: the nearest with a usable report. "Stale" is per source (30 minutes
+ * for a mesonet, over a day for an observer), so on its own it would pass over a close sensor for a far daily report.
+ */
 export function bestSnowGroundForHeader(rows: SnowGroundReading[]): SnowGroundReading | null {
   const reporting = sortedSnowGroundReporting(rows);
-  return reporting.find((r) => !r.stale) ?? reporting[0] ?? null;
+  const usable = (r: SnowGroundReading) => !r.stale || (r.ageMinutes != null && r.ageMinutes <= HEADER_DEPTH_MAX_AGE_MIN);
+  return reporting.find(usable) ?? reporting[0] ?? null;
 }
 
 /** Crisp ages for the Snow tab (`25m ago`, `8h ago`, `1d ago`) — never bare `492m` next to inches. */

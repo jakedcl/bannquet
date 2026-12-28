@@ -1,4 +1,6 @@
 import { unstable_cache } from 'next/cache'
+import { boundedCache } from '@/lib/bounded-cache'
+import { coopsWindText } from '@/lib/fishing/coops-datagetter'
 import { milesBetween, nearestSensor, type SensorStation } from '@/lib/fishing/tide-stations'
 import { nearestSensorCatalog } from '@/lib/fishing/saltwater-place.server'
 import { outsideFetch } from '@/lib/outside-fetch'
@@ -66,12 +68,6 @@ async function coopsLatest(stationId: string, product: string): Promise<{ name: 
   return { name: body.metadata?.name || stationId, rows: body.data }
 }
 
-function round(value: string | undefined): number | null {
-  if (!value) return null
-  const parsed = Number(value)
-  return Number.isFinite(parsed) ? Math.round(parsed) : null
-}
-
 function milesLabel(miles: number | null): number | null {
   if (miles == null || miles < 0.5) return null
   return Math.round(miles * 10) / 10
@@ -95,20 +91,11 @@ async function readWater(lat: number, lon: number, placeId?: string): Promise<Wa
   return null
 }
 
-function windText(row: Observation): string | null {
-  const speed = round(row.s)
-  if (speed == null) return null
-  const gust = round(row.g)
-  const direction = row.dr?.trim()
-  const head = direction ? `${direction} ${speed}` : String(speed)
-  return gust != null && gust > speed ? `${head} mph, gust ${gust}` : `${head} mph`
-}
-
 async function readWind(lat: number, lon: number, placeId?: string): Promise<WindReading | null> {
   for (const sensor of await nearestSensorCatalog(lat, lon, placeId)) {
     const latest = await coopsLatest(sensor.id, 'wind')
     const row = latest?.rows.at(-1)
-    const text = row ? windText(row) : null
+    const text = row ? coopsWindText(row) : null
     if (!row?.t || !text) continue
     const miles = milesBetween(lat, lon, sensor)
     return {
@@ -196,16 +183,19 @@ async function readMarine(lat: number, lon: number): Promise<MarineForecast> {
   }
 }
 
-export const loadWater = unstable_cache(
-  async (lat: number, lon: number, placeId = '') => readWater(lat, lon, placeId || undefined),
-  ['noaa-water-temp-v2'],
-  { revalidate: 900 },
+// A saved reading older than an hour is fetched again before it is shown.
+const SENSOR_CACHE = { revalidate: 900, maxAgeSeconds: 3600 }
+
+export const loadWater = boundedCache(
+  async (lat: number, lon: number) => readWater(lat, lon),
+  ['noaa-water-temp-v3'],
+  SENSOR_CACHE,
 )
 
-export const loadWind = unstable_cache(
-  async (lat: number, lon: number, placeId = '') => readWind(lat, lon, placeId || undefined),
-  ['noaa-wind-v2'],
-  { revalidate: 900 },
+export const loadWind = boundedCache(
+  async (lat: number, lon: number) => readWind(lat, lon),
+  ['noaa-wind-v3-mph'],
+  SENSOR_CACHE,
 )
 
 export const loadMarine = unstable_cache(readMarine, ['nws-marine-zone-v2'], { revalidate: 900 })

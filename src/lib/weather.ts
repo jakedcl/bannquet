@@ -50,23 +50,28 @@ type AlertFeature = {
   };
 };
 
+/** Active NWS alerts at a point. Throws when NWS does not answer, so "no alerts" is never a failed read. */
+export async function fetchPointAlerts(lat: number, lon: number): Promise<WeatherHazard[]> {
+  const alertResponse = await fetchWeather<{ features?: AlertFeature[] }>(
+    `https://api.weather.gov/alerts/active?point=${lat},${lon}`
+  );
+
+  if (!alertResponse?.features) return [];
+
+  return alertResponse.features.map((feature) => ({
+    id: feature.id,
+    event: feature.properties?.event ?? '',
+    headline: feature.properties?.headline,
+    description: feature.properties?.description,
+    severity: feature.properties?.severity,
+    instruction: feature.properties?.instruction,
+    areaDesc: feature.properties?.areaDesc,
+  }));
+}
+
 async function fetchAlerts(lat: number, lon: number): Promise<WeatherHazard[]> {
   try {
-    const alertResponse = await fetchWeather<{ features?: AlertFeature[] }>(
-      `https://api.weather.gov/alerts/active?point=${lat},${lon}`
-    );
-
-    if (!alertResponse?.features) return [];
-
-    return alertResponse.features.map((feature) => ({
-      id: feature.id,
-      event: feature.properties?.event ?? '',
-      headline: feature.properties?.headline,
-      description: feature.properties?.description,
-      severity: feature.properties?.severity,
-      instruction: feature.properties?.instruction,
-      areaDesc: feature.properties?.areaDesc,
-    }));
+    return await fetchPointAlerts(lat, lon);
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     logMountainWeatherSourceError('nws-alerts', `https://api.weather.gov/alerts/active?point=${lat},${lon}`, msg);
@@ -147,6 +152,7 @@ export async function getWeather(lat: number, lon: number): Promise<WeatherData>
     snowfallAmount: gridSeriesSamplesForKind(gridProps.snowfallAmount, 'precipInches'),
     iceAccumulation: gridSeriesSamplesForKind(gridProps.iceAccumulation, 'precipInches'),
     ceilingHeight: gridSeriesSamplesForKind(gridProps.ceilingHeight, 'ceilingHeight'),
+    visibility: gridSeriesSamplesForKind(gridProps.visibility, 'visibility'),
     dewpoint: gridSeriesSamplesForKind(gridProps.dewpoint, 'temperature'),
     skyCover: gridSeriesSamplesForKind(gridProps.skyCover, 'percent'),
     quantitativePrecipitation: gridSeriesSamplesForKind(gridProps.quantitativePrecipitation, 'precipInches'),

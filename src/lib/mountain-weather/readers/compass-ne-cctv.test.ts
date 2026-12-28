@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseCompassCctvRef } from '@/lib/mountain-weather/readers/compass-ne-cctv';
+import { compassTimestampToIso, parseCompassCctvRef } from '@/lib/mountain-weather/readers/compass-ne-cctv';
 
 test('parseCompassCctvRef reads network and camera id with spaces', () => {
   assert.deepEqual(parseCompassCctvRef('compass-cctv:Vermont:VT-108 Stowe'), {
@@ -20,4 +20,8 @@ test('parseCompassCctvRef accepts NewHampshire and Maine', () => {
     network: 'Maine',
     cameraId: 'RT 26 Mile 51 NB (Paris)',
   });
+});
+test('a camera time is a Northeast clock time, winter and summer', () => {
+  assert.equal(compassTimestampToIso('2026:12:27:21:49:05'), '2026-12-28T02:49:05.000Z');
+  assert.equal(compassTimestampToIso('2026:07:01:08:00:00'), '2026-07-01T12:00:00.000Z');
 });

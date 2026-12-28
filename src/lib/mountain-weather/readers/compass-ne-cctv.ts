@@ -1,3 +1,4 @@
+import { zonedStamp } from '@/lib/fishing/clock';
 import { fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
 
@@ -189,12 +190,12 @@ async function readCompassCctv(network: CompassCctvNetwork, cameraId: string): P
   }
 }
 
-/** Compass `2026:12:18:14:22:12` → ISO-ish string for receipts. */
-function compassTimestampToIso(raw: string): string {
+/** Compass `2026:12:18:14:22:12`, a clock time in the Northeast → ISO UTC. */
+export function compassTimestampToIso(raw: string): string {
   const parts = raw.split(':').map((p) => Number(p));
   if (parts.length < 6 || parts.some((n) => Number.isNaN(n))) return raw;
   const [y, mo, d, h, mi, s] = parts;
-  return new Date(Date.UTC(y, mo - 1, d, h, mi, s)).toISOString();
+  return new Date(zonedStamp(`${y}-${mo}-${d} ${h}:${mi}`) + s * 1000).toISOString();
 }
 
 export function readCompassCctvUncached(

@@ -23,6 +23,7 @@ import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-co
 import { stationIdsToRead } from '@/lib/mountain-weather/place-stations';
 import {
   dedupeSnowGround,
+  nearbySnowSensorIds,
   snowGroundFromBindings,
   snowGroundFromLive,
   snowGroundFromNohrsc,
@@ -103,7 +104,7 @@ export const readPlaceSnow = cache(async function readPlaceSnow(place: MountainP
   const snowBindingIds = bindings
     .map((b) => b.stationId)
     .filter((id) => findSnowDepthStationConfig(id) && !skipNohrsc.has(id));
-  const liveIds = new Set([...stationIdsToRead(stationLayout), ...snowBindingIds]);
+  const liveIds = new Set([...stationIdsToRead(stationLayout), ...nearbySnowSensorIds(stationLayout), ...snowBindingIds]);
 
   const [
     wpc,

@@ -18,16 +18,14 @@ for (const place of Object.values(bindings.places)) {
   }
 }
 
-function inferState(id, name, lon) {
-  if (id.startsWith('NY-') || name.includes(', NY')) return 'NY';
-  if (id.startsWith('NH-') || name.includes(', NH')) return 'NH';
-  if (id.startsWith('VT-') || name.includes(', VT')) return 'VT';
-  if (id.startsWith('ME-') || name.includes(', ME')) return 'ME';
-  if (id.startsWith('MA-') || name.includes(', MA')) return 'MA';
-  if (id.startsWith('CT-') || name.includes(', CT')) return 'CT';
-  if (lon > -74.5) return 'NY';
-  if (lon > -72.5) return 'VT';
-  return 'NH';
+const STATE_BY_PREFIX = /^(NY|NH|VT|ME|MA|CT)-/;
+/** NWS five-character ids end in a state code. */
+const STATE_BY_NWS_SUFFIX = { N6: 'NY', N3: 'NH', V1: 'VT', M1: 'ME', M3: 'MA', C3: 'CT' };
+
+function stateFor(id) {
+  const state = STATE_BY_PREFIX.exec(id)?.[1] ?? (/^[A-Z]{3}[A-Z]\d$/.test(id) ? STATE_BY_NWS_SUFFIX[id.slice(3)] : undefined);
+  if (!state) throw new Error(`No state for ${id}: add it by hand, do not guess from longitude`);
+  return state;
 }
 
 const stations = {};
@@ -39,7 +37,7 @@ for (const [id, m] of meta) {
   stations[id] = {
     source: c.source,
     name,
-    state: inferState(id, name, c.lon),
+    state: stateFor(id),
     tag: m.kind === 'summit' ? 'Summit' : 'Weather station',
     elevationFt: c.elevationFt ?? m.stationElevationFt ?? null,
     lat: c.lat,

@@ -1,3 +1,4 @@
+import { snowInchesText } from '@/lib/mountain-weather/snow-amount-text';
 import { formatColumnValue, type ColumnId } from '@/lib/mountain-weather/station-columns';
 import type { MeasuredStation } from '@/lib/mountain-weather/measured-conditions';
 
@@ -21,7 +22,7 @@ export type StationCardHero =
 /** Shown inline on place Now-tab station rows (hiking essentials only). */
 const INLINE_COLUMNS: Array<{ id: ColumnId; label: string; suffix?: string }> = [
   { id: 'snowfallDay', label: 'New snow', suffix: ' in' },
-  { id: 'precipDay', label: '24h precip', suffix: ' in' },
+  { id: 'precipDay', label: 'Precip, source’s day', suffix: ' in' },
 ];
 
 /** Everything else goes under More readings on the place Now tab. */
@@ -50,8 +51,7 @@ function columnReading(id: ColumnId, value: number | undefined, label: string, s
 
 function snowDepthReading(depth: number | null | undefined): StationCardReading | null {
   if (depth == null || !Number.isFinite(depth)) return null;
-  const rounded = Math.round(depth * 10) / 10;
-  return { label: 'Snow on the ground', value: `${rounded} in` };
+  return { label: 'Snow on the ground', value: snowInchesText(depth) };
 }
 
 function roadReadings(road: MeasuredStation['road']): StationCardReading[] {

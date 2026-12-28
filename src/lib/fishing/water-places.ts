@@ -41,8 +41,9 @@ export function indexWaterPlaces(places: readonly WaterPlace[]): Map<string, Wat
 
 /**
  * Point for a water that has no coordinates of its own.
- * The name must match one catalog water in the same state. When both sides
- * name a county, those counties must match too. Two different points is no match.
+ * The name must match one catalog water in the same state. When the water names a
+ * county, the catalog water must name the same one: pond names repeat across a state,
+ * so a catalog point with no county is no match. Two different points is no match.
  */
 export function locateWater(
   name: string,
@@ -58,7 +59,7 @@ export function locateWater(
   const matches = bucket.filter((place) => {
     if (state && place.state !== state) return false
     const placeCounty = countyMatchKey(place.county)
-    if (wantedCounty && placeCounty && wantedCounty !== placeCounty) return false
+    if (wantedCounty && wantedCounty !== placeCounty) return false
     return true
   })
   const byCoord = new Map<string, { lat: number; lon: number }>()

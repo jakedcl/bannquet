@@ -104,7 +104,7 @@ test('an observer report never joins the live headline numbers; it gets its own 
   const live: ExtremeStation = { stationId: 'KSLK', name: 'Saranac Lake', tag: 'Airport', state: 'NY', elevationFt: 1663, temperature: 30, windChill: 25, windSpeed: 5, windGust: null, ageMinutes: 10 };
   const stats = extremeStatsFromStations([live, obs]);
   assert.equal(stats.filter((s) => /Mansfield/.test(s.location)).length, 1);
-  assert.equal(stats.find((s) => /Mansfield/.test(s.location))?.label, 'DEEPEST SNOW, OBSERVER REPORT');
+  assert.equal(stats.find((s) => /Mansfield/.test(s.location))?.label, 'DEEPEST SNOW, DAILY REPORT');
   assert.equal(stats.find((s) => s.label === 'HIGHEST WIND')?.stationId, 'KSLK');
   // No snow reported, or an old report: no observer line at all.
   assert.equal(extremeStatsFromStations([live, { ...obs, snowDepthIn: 0 }]).some((s) => /OBSERVER/.test(s.label)), false);

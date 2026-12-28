@@ -6,6 +6,7 @@ import { assertUnderNextDataCacheLimit } from '@/lib/catalog/cache-limit';
 import { wrapCatalogRequestCache } from '@/lib/catalog/wrap-request-cache';
 import {
   catalogWireFromFreshwaterMeta,
+  dropUnconfirmedMaineStockingPins,
   freshwaterRowFromCatalogWire,
 } from '@/lib/fishing/freshwater-catalog-wire';
 import type { FreshwaterRow } from '@/lib/fishing/freshwater-rows';
@@ -71,7 +72,7 @@ async function readFreshwaterSpotRowsFromPostgres(): Promise<FreshwaterRow[]> {
       'catalog freshwater_spot rows have no board wire. Run catalog:refresh-fishing-catalog on this database.',
     );
   }
-  return out;
+  return dropUnconfirmedMaineStockingPins(out);
 }
 
 /** Freshwater board rows from catalog wire. No GIS or file fallback. */
