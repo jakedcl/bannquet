@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildForecastHours } from '@/lib/mountain-weather/hour-by-hour';
+import { buildForecastHours, buildHourColumns } from '@/lib/mountain-weather/hour-by-hour';
 import type { MtnMatrixOverlay } from '@/lib/mountain-weather/mtn-matrix-overlay';
-import type { ForecastSnippet } from '@/types/weather';
+import type { ForecastSnippet, ForecastSpans } from '@/types/weather';
 
 const HOUR = 3_600_000;
 const start = Date.parse('2026-12-28T02:00:00Z'); // 9 PM ET
@@ -36,20 +36,34 @@ const overlay = (count: number): MtnMatrixOverlay => ({
   })),
 });
 
-test('a peak with a summit forecast shows every hour left in it, from now', () => {
-  const { source, hours } = buildForecastHours(grid, null, overlay(48), now);
-  assert.equal(source, 'summit');
-  assert.equal(hours.length, 45);
-  assert.deepEqual([hours[0].label, hours[0].dayKey, hours[0].night], ['9 PM', '2026-12-27', true]);
-  assert.deepEqual([hours[0].tempF, hours[0].windMph, hours[0].windDir, hours[0].shortForecast], [20, 41, 'E', 'Snow']);
-  assert.equal(hours[3].dayKey, '2026-12-28');
+test('a peak uses its summit forecast as long as it runs, then the grid, with no hour twice', () => {
+  const hours = buildForecastHours(grid, null, overlay(24), now);
+  assert.equal(hours.filter((h) => h.from === 'summit').length, 21);
+  assert.equal(new Set(hours.map((h) => h.timeMs)).size, hours.length);
+  assert.deepEqual(hours.slice(19, 23).map((h) => h.from), ['summit', 'summit', 'grid', 'grid']);
+  assert.deepEqual([hours[0].label, hours[0].tempF, hours[0].windDir, hours[0].shortForecast], ['9 PM', 20, 'E', 'Snow']);
 });
 
-test('other places, and a nearly used-up summit forecast, show 48 grid hours', () => {
-  for (const mtn of [null, overlay(6)]) {
-    const { source, hours } = buildForecastHours(grid, null, mtn, now);
-    assert.equal(source, 'grid');
-    assert.equal(hours.length, 48);
-    assert.equal(hours[0].tempF, 30);
-  }
+test('the small hours belong to the evening before, as in the chart', () => {
+  const hours = buildForecastHours(grid, null, null, now);
+  assert.ok(hours.every((h) => h.from === 'grid'));
+  const sunday = hours.filter((h) => h.dayKey === '2026-12-27');
+  assert.deepEqual([sunday.length, sunday[0].label, sunday[8].label], [9, '9 PM', '5 AM']);
+  assert.equal(hours.filter((h) => h.dayKey === '2026-12-28').length, 24);
+});
+
+test('an NWS amount is shown once across its hours, in the day the chart counts it in', () => {
+  const block = (iso: string, value: number): [number, number, number] => [Date.parse(iso), 6, value];
+  const spans = {
+    // 7 PM to 1 AM, 1 to 7 AM (counted Sunday night), 7 AM to 1 PM ET
+    snowIn: [block('2026-12-28T00:00:00Z', 1), block('2026-12-28T06:00:00Z', 2), block('2026-12-28T12:00:00Z', 4)],
+  } as unknown as ForecastSpans;
+  const hours = buildForecastHours(grid, spans, null, now);
+  const sunday = buildHourColumns(hours.filter((h) => h.dayKey === '2026-12-27'), spans, null);
+  assert.deepEqual(sunday.filter((c) => c.snow.span > 0).map((c) => [c.hour.label, c.snow.span, c.cell.snowIn]), [['9 PM', 4, 1], ['1 AM', 5, 2]]);
+  const monday = buildHourColumns(hours.filter((h) => h.dayKey === '2026-12-28'), spans, null);
+  assert.deepEqual([monday[0].hour.label, monday[0].snow, monday[0].cell.snowIn], ['6 AM', { span: 1, elsewhere: true }, null]);
+  assert.deepEqual([monday[1].snow.span, monday[1].cell.snowIn, monday[2].snow.span], [6, 4, 0]);
+  assert.deepEqual([monday[7].snow, monday[7].cell.snowIn], [{ span: 1, elsewhere: false }, null]);
+  assert.equal(monday[0].cell.maxF, monday[0].cell.minF);
 });

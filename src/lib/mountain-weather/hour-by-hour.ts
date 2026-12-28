@@ -1,11 +1,24 @@
-import { calendarDayEt, feelsAt, hourEt, mphOf, spanValueAt } from '@/lib/mountain-weather/forecast-matrix';
+import {
+  amountBlocks,
+  feelsAt,
+  forecastDayKey,
+  hourEt,
+  mphOf,
+  shortConditionLabel,
+  spanValueAt,
+  type AmountBlock,
+  type ForecastMatrixCell,
+} from '@/lib/mountain-weather/forecast-matrix';
 import type { MtnMatrixOverlay } from '@/lib/mountain-weather/mtn-matrix-overlay';
 import { windDirFromDegrees } from '@/lib/mountain-weather/parse/mtn-sky';
-import type { ForecastSnippet, ForecastSpans } from '@/types/weather';
+import type { ForecastSnippet, ForecastSpans, ModelAmounts } from '@/types/weather';
 
 export type ForecastHour = {
   timeMs: number;
+  /** Forecast day, 6 AM to 6 AM, the same as the chart's columns. */
   dayKey: string;
+  /** The peak's own NWS mountain forecast, or the NWS grid square. */
+  from: 'summit' | 'grid';
   /** "9 PM" */
   label: string;
   night: boolean;
@@ -21,30 +34,27 @@ export type ForecastHour = {
 };
 
 const HOUR_MS = 3_600_000;
-const GRID_HOURS = 48;
-/** With fewer summit hours left than this, the grid forecast is the more useful table. */
-const MIN_SUMMIT_HOURS = 6;
 
 function hourBase(timeMs: number) {
   const h = hourEt(timeMs);
   return {
     timeMs,
-    dayKey: calendarDayEt(new Date(timeMs).toISOString()),
+    dayKey: forecastDayKey(timeMs),
     label: `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`,
     night: h < 6 || h >= 18,
   };
 }
 
 /**
- * The next hours, one by one. Peaks with an NWS hourly mountain forecast use it, all from that one source; the rest use
- * the NWS grid forecast for the next 48 hours.
+ * Every hour from now to the end of the forecast. Peaks with an NWS hourly mountain forecast use it for as long as it
+ * runs (a day or two), then the NWS grid forecast.
  */
 export function buildForecastHours(
   periods: ForecastSnippet[],
   spans: ForecastSpans | null | undefined,
   overlay: MtnMatrixOverlay | null | undefined,
   nowMs: number,
-): { source: 'summit' | 'grid'; hours: ForecastHour[] } {
+): ForecastHour[] {
   const ahead = periods
     .map((p) => ({ p, t: Date.parse(p.startTime) }))
     .filter(({ t }) => t + HOUR_MS > nowMs);
@@ -56,6 +66,7 @@ export function buildForecastHours(
     return [
       {
         ...hourBase(t),
+        from: 'summit',
         shortForecast: words.get(t) ?? null,
         tempF: row.tempF,
         feelsF: row.windChillF,
@@ -68,21 +79,77 @@ export function buildForecastHours(
       },
     ];
   });
-  if (summit.length >= MIN_SUMMIT_HOURS) return { source: 'summit', hours: summit };
+  const summitTimes = new Set(summit.map((h) => h.timeMs));
+  const grid = ahead
+    .filter(({ t }) => !summitTimes.has(t))
+    .map(
+      ({ p, t }): ForecastHour => ({
+        ...hourBase(t),
+        from: 'grid',
+        shortForecast: p.shortForecast ?? null,
+        tempF: p.temperature,
+        feelsF: feelsAt(spans, p),
+        windMph: mphOf(p.windSpeed),
+        windDir: p.windDirection ?? null,
+        gustMph: spanValueAt(spans?.gustMph, t),
+        precipPct: p.precipChance ?? null,
+        sky: null,
+        lightning: null,
+      }),
+    );
+  return [...summit, ...grid].sort((a, b) => a.timeMs - b.timeMs);
+}
 
-  return {
-    source: 'grid',
-    hours: ahead.slice(0, GRID_HOURS).map(({ p, t }) => ({
-      ...hourBase(t),
-      shortForecast: p.shortForecast ?? null,
-      tempF: p.temperature,
-      feelsF: feelsAt(spans, p),
-      windMph: mphOf(p.windSpeed),
-      windDir: p.windDirection ?? null,
-      gustMph: spanValueAt(spans?.gustMph, t),
-      precipPct: p.precipChance ?? null,
-      sky: null,
-      lightning: null,
-    })),
-  };
+/** How a snow or water amount sits in the hour columns. NWS gives one amount for up to 6 hours, so its cell covers them all. */
+export type HourAmountSpan = {
+  /** Columns the cell covers; 0 when an earlier cell already covers this hour. */
+  span: number;
+  /** The amount is counted in the day before or after, so the cell stays blank here. */
+  elsewhere: boolean;
+};
+
+export type ForecastHourColumn = { hour: ForecastHour; cell: ForecastMatrixCell; snow: HourAmountSpan; water: HourAmountSpan };
+
+function placeAmounts(hours: ForecastHour[], blocks: AmountBlock[]): { at: HourAmountSpan; block: AmountBlock | null }[] {
+  const blockAt = (h: ForecastHour) => blocks.find((b) => h.timeMs >= b.startMs && h.timeMs < b.endMs) ?? null;
+  return hours.map((hour, i) => {
+    const block = blockAt(hour);
+    if (!block) return { at: { span: 1, elsewhere: false }, block: null };
+    if (i > 0 && blockAt(hours[i - 1]) === block) return { at: { span: 0, elsewhere: false }, block: null };
+    const elsewhere = block.dayKey !== hour.dayKey;
+    const span = hours.slice(i).filter((h) => blockAt(h) === block).length;
+    return { at: { span, elsewhere }, block: elsewhere ? null : block };
+  });
+}
+
+/** One day of the chart as hour columns, with the same rows as its AM / PM / Night columns. */
+export function buildHourColumns(
+  hours: ForecastHour[],
+  spans: ForecastSpans | null | undefined,
+  model: ModelAmounts | null | undefined,
+): ForecastHourColumn[] {
+  const snow = placeAmounts(hours, amountBlocks(spans?.snowIn, model?.snowIn));
+  const water = placeAmounts(hours, amountBlocks(spans?.waterIn, model?.waterIn));
+  return hours.map((hour, i) => ({
+    hour,
+    snow: snow[i].at,
+    water: water[i].at,
+    cell: {
+      shortForecast: hour.shortForecast,
+      conditionLabel: shortConditionLabel(hour.shortForecast),
+      skyCover: spanValueAt(spans?.skyCoverPct, hour.timeMs),
+      ceilingFt: spanValueAt(spans?.ceilingFt, hour.timeMs),
+      windMph: hour.windMph,
+      windDir: hour.windDir,
+      gustMph: hour.gustMph,
+      snowIn: snow[i].block?.value ?? null,
+      waterIn: water[i].block?.value ?? null,
+      snowFromModel: snow[i].block?.fromModel ?? false,
+      waterFromModel: water[i].block?.fromModel ?? false,
+      precipPct: hour.precipPct,
+      maxF: hour.tempF,
+      minF: hour.tempF,
+      feelsF: hour.feelsF,
+    },
+  }));
 }

@@ -1001,16 +1001,30 @@
     font-weight: 700;
   }
 
-  .fc-table .fc-day-left {
-    text-align: left;
+  /* Tapping a day swaps its AM / PM / Night columns for hours; the open day has a dark header. */
+  .fc-table .fc-day:has(.fc-day-btn) {
+    padding: 0;
   }
 
-  /* The day name stays in view while its hours scroll past. */
-  .fc-day-stick {
+  .fc-day-btn {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.2rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .fc-table .fc-day-open {
+    background-color: var(--color-ink);
+    color: var(--color-surface);
+  }
+
+  /* The name stays in view while the open day's hours scroll past. */
+  .fc-day-open .fc-day-name {
     position: sticky;
-    left: 5rem;
+    left: 5.5rem;
+    right: 3rem;
     display: inline-block;
-    padding-inline: 0.35rem;
   }
 
   .fc-table .fc-part {
