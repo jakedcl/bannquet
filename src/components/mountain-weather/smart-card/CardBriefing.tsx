@@ -14,10 +14,10 @@ export type CardBriefingTab = {
 
 /**
  * One quiet line in a card's header. Opened, it shows the detail behind the card one tab at a time.
- * A link to `#id` opens it; a link to `#<tab id>` opens it on that tab.
+ * With no teaser there is no line to tap: the tabs always show. A link to `#id` opens it; a link to `#<tab id>` opens it on that tab.
  */
-export function CardBriefing({ id, title, teaser, tabs }: { id: string; title: string; teaser: string; tabs: CardBriefingTab[] }) {
-  const [open, setOpen] = useState(false);
+export function CardBriefing({ id, title, teaser, tabs }: { id: string; title: string; teaser?: string; tabs: CardBriefingTab[] }) {
+  const [open, setOpen] = useState(teaser == null);
   const [picked, setPicked] = useState(tabs[0]?.id);
   const panelId = useId();
   const tabIds = tabs.map((t) => t.id).join(' ');
@@ -41,12 +41,14 @@ export function CardBriefing({ id, title, teaser, tabs }: { id: string; title: s
 
   return (
     <div id={id} className="scroll-mt-20">
-      <button type="button" className="fx-words-line" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)}>
-        <span className="min-w-0 truncate">{open ? title : teaser}</span>
-        <span aria-hidden="true" className="shrink-0">
-          {open ? '▴' : '▾'}
-        </span>
-      </button>
+      {teaser != null ? (
+        <button type="button" className="fx-words-line" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)}>
+          <span className="min-w-0 truncate">{open ? title : teaser}</span>
+          <span aria-hidden="true" className="shrink-0">
+            {open ? '▴' : '▾'}
+          </span>
+        </button>
+      ) : null}
       <div id={panelId} hidden={!open} className="pb-1">
         <div className="fx-words-tabs" role="group" aria-label={title}>
           {tabs.map((t) => (

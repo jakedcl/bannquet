@@ -1001,6 +1001,18 @@
     font-weight: 700;
   }
 
+  .fc-table .fc-day-left {
+    text-align: left;
+  }
+
+  /* The day name stays in view while its hours scroll past. */
+  .fc-day-stick {
+    position: sticky;
+    left: 5rem;
+    display: inline-block;
+    padding-inline: 0.35rem;
+  }
+
   .fc-table .fc-part {
     padding: 0.1rem;
     font-size: var(--text-tag);
