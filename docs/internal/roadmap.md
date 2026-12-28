@@ -1,6 +1,11 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Snow and water amounts for every forecast day).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Forecaster's briefing above the chart).
+
+## Done (2026-12-28, Forecaster's briefing above the chart)
+- The forecast card opens with the office's first key message, then the forecasters' mountain forecast in three columns where the general NWS blurbs were, then the chart. **Full briefing** opens the other messages and later days (`#briefing` still opens it). The collapsed section at the bottom is gone.
+- `forecast-words.ts` gives every written period a date, drops periods that are over, and fills days the mountain forecast skips with the general forecast, marked "(general forecast)". No mountain forecast, or one that has run out, means general text only.
+- More mountain forecasts and the Mansfield elevation profile moved under the chart's More button.
 
 ## Done (2026-12-28, Snow and water amounts for every forecast day)
 - NWS gives snow and water inches only about three days out, so the forecast chart showed dashes after that. Later days now use the National Blend of Models (free, no key), in italics with a note that they are model amounts, the run time and that they are less certain. NWS amounts are never replaced.
@@ -93,7 +98,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Nearby peaks:** collapsed dropdown between More resources and Sources.
 
 ## Done (2026-12-21, Forecast briefing in card)
-- **Forecaster’s briefing:** Collapsed **Read more** row at the bottom of the forecast dashboard card (`#briefing`); key messages, REC, peak hourly, more REC, and Mansfield profile in one flat divided stack (no cream key-messages band). Webcams follow the forecast card directly.
+- **Forecaster’s briefing:** Above the chart in the forecast card (`#briefing`): first key message, then the mountain forecast; **Full briefing** opens the rest. Webcams follow the forecast card directly.
 
 ## Done (2026-12-21, Place page stations + footer polish)
 - **Unified Stations card:** One **Stations** section merges live weather, snow-depth, and observer rows (deduped, richest readings), shared row layout, type icons (`station` / `snow` / `observer`), single **See more stations (N)** sorted with active reporters first.

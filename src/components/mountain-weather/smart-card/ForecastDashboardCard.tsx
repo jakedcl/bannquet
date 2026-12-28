@@ -3,10 +3,10 @@ import { Tag } from '@/components/hub/Button';
 import { WindArrow, freshnessOf } from '@/components/mountain-weather/kit';
 import { BaselineError } from '@/components/mountain-weather/BasicForecastSection';
 import { ForecastMatrix } from '@/components/mountain-weather/smart-card/ForecastMatrix';
-import { ForecastBriefingBody } from '@/components/mountain-weather/smart-card/ForecastBriefingBody';
-import { ForecastBriefingCollapsible } from '@/components/mountain-weather/smart-card/ForecastBriefingCollapsible';
+import { ForecastBriefing } from '@/components/mountain-weather/smart-card/ForecastBriefing';
+import { forecastSummitExtras } from '@/components/mountain-weather/smart-card/ForecastSummitExtras';
+import { buildForecastWords } from '@/lib/mountain-weather/forecast-words';
 import { nwsForecastSourceTag } from '@/lib/mountain-weather/forecast-source-tag';
-import { placeHasForecastBriefing } from '@/lib/mountain-weather/forecast-briefing-available';
 import { extractMtnMatrixOverlay } from '@/lib/mountain-weather/mtn-matrix-overlay';
 import type { ModelAmounts } from '@/types/weather';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
@@ -89,7 +89,7 @@ function Header({
   );
 }
 
-/** Forecast header, matrix, and collapsed forecaster briefing on the unified place page. */
+/** Forecast header, forecaster briefing and matrix on the unified place page. */
 export function ForecastDashboardCard({
   place,
   baseline,
@@ -113,14 +113,7 @@ export function ForecastDashboardCard({
 }) {
   const data = baseline.data;
   const mtnOverlay = extractMtnMatrixOverlay(mtnPoint);
-  const showBriefing = placeHasForecastBriefing({
-    bulletins,
-    rec,
-    allLocationsFiltered,
-    mtnPoint,
-    mansfieldPack,
-    placeElevationFt: place.elevationFt,
-  });
+  const words = buildForecastWords({ place, baseline: data, mtnPoint, rec });
 
   return (
     <section id="forecast-dashboard" className="panel scroll-mt-20">
@@ -129,25 +122,19 @@ export function ForecastDashboardCard({
         <>
           <Header place={place} baseline={baseline} />
           <div className="space-y-2 px-2 py-2 sm:px-2.5 sm:py-2.5">
+            <ForecastBriefing words={words} bulletins={bulletins} />
             {data ? (
-              <ForecastMatrix baseline={data} sky={sky} mtnOverlay={mtnOverlay} modelAmounts={modelAmounts} />
+              <ForecastMatrix
+                baseline={data}
+                sky={sky}
+                mtnOverlay={mtnOverlay}
+                modelAmounts={modelAmounts}
+                extras={forecastSummitExtras(allLocationsFiltered, mansfieldPack)}
+              />
             ) : (
               <p className="text-sm text-ink-2">Forecast not available.</p>
             )}
           </div>
-          {showBriefing ? (
-            <ForecastBriefingCollapsible>
-              <ForecastBriefingBody
-                placeName={place.name}
-                placeElevationFt={place.elevationFt}
-                bulletins={bulletins}
-                rec={rec}
-                allLocationsFiltered={allLocationsFiltered}
-                mtnPoint={mtnPoint}
-                mansfieldPack={mansfieldPack}
-              />
-            </ForecastBriefingCollapsible>
-          ) : null}
         </>
       )}
     </section>

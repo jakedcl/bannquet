@@ -28,7 +28,7 @@ export function stripAfdKeyMessagesDateline(body: string): string {
 /** Scannable bullets/paragraphs for the heads-up strip. */
 export function afdKeyMessagesDisplayLines(body: string): string[] {
   const cleaned = stripAfdKeyMessagesDateline(body).replace(/\r\n/g, '\n');
-  const numbered = cleaned.split(/\n(?=\d+\.\s)/).map((c) => c.trim()).filter(Boolean);
+  const numbered = cleaned.split(/\n(?=\d+[.)]\s)/).map((c) => c.trim()).filter(Boolean);
   if (numbered.length > 1) {
     return numbered.map((block) => reflowProductText(block).join(' ').trim()).filter(Boolean);
   }

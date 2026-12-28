@@ -19,7 +19,6 @@ const tabs = readFileSync(new URL('../../lib/mountain-weather/mountain-place-tab
 test('unified place page drops tab switcher and stacks main sections', () => {
   assert.doesNotMatch(page, /<Switcher/);
   assert.match(page, /ForecastDashboardCard/);
-  assert.match(forecastDash, /ForecastBriefingCollapsible/);
   assert.doesNotMatch(page, /ForecastBriefingSection/);
   assert.match(page, /PlaceLegacyTabScroll/);
   assert.doesNotMatch(page, /MapsSection/);
@@ -109,7 +108,8 @@ test('main stack order: forecast card then live strip (briefing inside forecast)
   const liveIdx = page.indexOf('PlaceLiveSection');
   const forecastCard = readFileSync(new URL('./smart-card/ForecastDashboardCard.tsx', import.meta.url), 'utf8');
   assert.ok(forecastIdx >= 0 && liveIdx > forecastIdx);
-  assert.match(forecastCard, /ForecastBriefingCollapsible/);
+  const briefingIdx = forecastCard.indexOf('<ForecastBriefing');
+  assert.ok(briefingIdx >= 0 && forecastCard.indexOf('<ForecastMatrix') > briefingIdx, 'briefing sits above the chart');
 });
 
 test('webcams and radar strip sit above #live stations panel', () => {
