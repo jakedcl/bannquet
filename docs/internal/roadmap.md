@@ -1,6 +1,10 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-27 (Mountain pages load in full).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Snow and water amounts for every forecast day).
+
+## Done (2026-12-28, Snow and water amounts for every forecast day)
+- NWS gives snow and water inches only about three days out, so the forecast chart showed dashes after that. Later days now use the National Blend of Models (free, no key), in italics with a note that they are model amounts, the run time and that they are less certain. NWS amounts are never replaced.
+- `readers/nbm-amounts.ts` reads the newest 6-hourly run for all mountain places at once with a small decoder (`grib2.ts`), and caches only the few numbers needed for three hours. A page waits at most 2.5 s for it; a slower read finishes after the response.
 
 ## Done (2026-12-27, Mountain pages load in full)
 - Mountain pages ran into the 15 s server limit and were cut off before Snow and Land. They built a 13 MB outline of every Northeast alert that no section showed any more. Mountain and fishing pages and the Radar tab no longer read it; the Radar tab also no longer fetches 90 forecasts for pins it doesn't draw. The unused radar viewer and its map are deleted.

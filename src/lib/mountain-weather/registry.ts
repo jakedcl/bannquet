@@ -9,6 +9,7 @@ import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asr
 import { AVALANCHE_MAP_LAYER_MWAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-mwac';
 import { AVALANCHE_MAP_LAYER_NYSAC_DEF } from '@/lib/mountain-weather/readers/avalanche-map-layer-nysac';
 import { WPC_PWPF_SNOW_DEF } from '@/lib/mountain-weather/readers/wpc-pwpf-snow';
+import { NBM_AMOUNTS_DEF } from '@/lib/mountain-weather/readers/nbm-amounts';
 import { NERFC_SNOW_OPS_DEF } from '@/lib/mountain-weather/readers/nerfc-snow-ops';
 import { NOHRSC_NE_INDEX_DEF } from '@/lib/mountain-weather/readers/nohrsc-northeast-images';
 import { NOHRSC_STATION_SNOWDEPTH_DEF } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
@@ -302,6 +303,7 @@ export const SOURCE_REGISTRY: Record<string, SourceDef> = {
   [ASRC_WHITEFACE_TIMELAPSE_DEF.id]: ASRC_WHITEFACE_TIMELAPSE_DEF,
   [AVALANCHE_MAP_LAYER_MWAC_DEF.id]: AVALANCHE_MAP_LAYER_MWAC_DEF,
   [AVALANCHE_MAP_LAYER_NYSAC_DEF.id]: AVALANCHE_MAP_LAYER_NYSAC_DEF,
+  [NBM_AMOUNTS_DEF.id]: NBM_AMOUNTS_DEF,
   [WPC_PWPF_SNOW_DEF.id]: WPC_PWPF_SNOW_DEF,
   [NERFC_SNOW_OPS_DEF.id]: NERFC_SNOW_OPS_DEF,
   [NOHRSC_NE_INDEX_DEF.id]: NOHRSC_NE_INDEX_DEF,

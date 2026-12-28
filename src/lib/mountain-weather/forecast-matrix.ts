@@ -1,4 +1,4 @@
-import type { ForecastSnippet, ForecastSpans, GridSpan } from '@/types/weather';
+import type { ForecastSnippet, ForecastSpans, GridSpan, ModelAmounts } from '@/types/weather';
 import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
 import { nwsApparentTemperatureF } from '@/lib/nws-apparent-temperature';
 
@@ -24,6 +24,9 @@ export type ForecastMatrixCell = {
   snowIn: number | null;
   /** Rain plus melted snow. */
   waterIn: number | null;
+  /** The snow or water amount is partly or all from the model, not the NWS forecast. */
+  snowFromModel: boolean;
+  waterFromModel: boolean;
   precipPct: number | null;
   maxF: number | null;
   minF: number | null;
@@ -120,6 +123,12 @@ function totalForColumn(spans: GridSpan[] | undefined, columnKey: string): numbe
   return mine.length ? mine.reduce((sum, [, , value]) => sum + value, 0) : null;
 }
 
+/** The model's blocks that start once the NWS amounts have ended. */
+function blocksAfter(nws: GridSpan[] | undefined, model: GridSpan[] | undefined): GridSpan[] {
+  const nwsEnd = Math.max(0, ...(nws ?? []).map(([start, hours]) => start + hours * HOUR_MS));
+  return (model ?? []).filter(([start]) => start >= nwsEnd);
+}
+
 const maxOf = (values: number[]) => (values.length ? Math.max(...values) : null);
 const minOf = (values: number[]) => (values.length ? Math.min(...values) : null);
 
@@ -175,7 +184,12 @@ export function buildMatrixCells(
   periods: ForecastSnippet[],
   spans: ForecastSpans | null | undefined,
   nowMs = 0,
+  model?: ModelAmounts | null,
 ): ForecastMatrixCell[] {
+  const modelSnow = blocksAfter(spans?.snowIn, model?.snowIn);
+  const modelWater = blocksAfter(spans?.waterIn, model?.waterIn);
+  const snow = [...(spans?.snowIn ?? []), ...modelSnow];
+  const water = [...(spans?.waterIn ?? []), ...modelWater];
   return columns.map((col) => {
     const bucket = periods.filter(
       (p) => Date.parse(p.startTime) + HOUR_MS > nowMs && bucketKey(p.startTime) === col.key,
@@ -199,8 +213,10 @@ export function buildMatrixCells(
       windMph: mphOf(windiest?.windSpeed),
       windDir: windiest?.windDirection ?? null,
       gustMph: maxOf(overlappingValues(spans?.gustMph, starts)),
-      snowIn: totalForColumn(spans?.snowIn, col.key),
-      waterIn: totalForColumn(spans?.waterIn, col.key),
+      snowIn: totalForColumn(snow, col.key),
+      waterIn: totalForColumn(water, col.key),
+      snowFromModel: totalForColumn(modelSnow, col.key) !== null,
+      waterFromModel: totalForColumn(modelWater, col.key) !== null,
       precipPct: maxOf(bucket.map((p) => p.precipChance).filter((v): v is number => v != null)),
       maxF: maxOf(temps),
       minF: minOf(temps),

@@ -74,6 +74,36 @@ test('a 6-hour snow total is counted once, and no NWS amount stays empty', () =>
   assert.equal(snow['2026-12-29-am'], null);
 });
 
+test('model amounts fill only the time after the NWS amounts end', () => {
+  const periods = hours(T0, 72);
+  const cols = buildForecastColumns(periods, T0);
+  const at = (iso: string) => Date.parse(iso);
+  const cells = buildMatrixCells(
+    cols,
+    periods,
+    { ...noSpans, snowIn: [[at('2026-12-28T18:00:00-05:00'), 6, 2]], waterIn: [] },
+    T0,
+    {
+      runAt: '2026-12-27T18:00:00Z',
+      snowIn: [
+        [at('2026-12-28T18:00:00-05:00'), 6, 9],
+        [at('2026-12-29T00:00:00-05:00'), 6, 1],
+        [at('2026-12-29T06:00:00-05:00'), 6, 0.5],
+      ],
+      waterIn: [],
+    },
+  );
+  const cell = (key: string) => cells[cols.findIndex((c) => c.key === key)];
+  assert.equal(cell('2026-12-28-pm').snowIn, null);
+  // Half NWS, half model: the whole night is counted, and marked as model.
+  assert.equal(cell('2026-12-28-night').snowIn, 3);
+  assert.equal(cell('2026-12-28-night').snowFromModel, true);
+  assert.equal(cell('2026-12-29-am').snowIn, 0.5);
+  assert.equal(cell('2026-12-29-am').snowFromModel, true);
+  assert.equal(cell('2026-12-29-pm').snowIn, null);
+  assert.equal(cell('2026-12-29-am').waterFromModel, false);
+});
+
 test('max, min, gust and feels come from the hours in the column', () => {
   const periods = hours(T0, 72);
   const cols = buildForecastColumns(periods, T0);

@@ -8,6 +8,7 @@ import { ForecastBriefingCollapsible } from '@/components/mountain-weather/smart
 import { nwsForecastSourceTag } from '@/lib/mountain-weather/forecast-source-tag';
 import { placeHasForecastBriefing } from '@/lib/mountain-weather/forecast-briefing-available';
 import { extractMtnMatrixOverlay } from '@/lib/mountain-weather/mtn-matrix-overlay';
+import type { ModelAmounts } from '@/types/weather';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
@@ -98,6 +99,7 @@ export function ForecastDashboardCard({
   allLocationsFiltered,
   mtnPoint,
   mansfieldPack,
+  modelAmounts,
 }: {
   place: MountainPlace;
   baseline: SourceResult<BaselineForecast>;
@@ -107,6 +109,7 @@ export function ForecastDashboardCard({
   allLocationsFiltered?: AllLocs | null;
   mtnPoint?: MtnPoint | null;
   mansfieldPack?: Mansfield | null;
+  modelAmounts?: ModelAmounts | null;
 }) {
   const data = baseline.data;
   const mtnOverlay = extractMtnMatrixOverlay(mtnPoint);
@@ -127,7 +130,7 @@ export function ForecastDashboardCard({
           <Header place={place} baseline={baseline} />
           <div className="space-y-2 px-2 py-2 sm:px-2.5 sm:py-2.5">
             {data ? (
-              <ForecastMatrix baseline={data} sky={sky} mtnOverlay={mtnOverlay} />
+              <ForecastMatrix baseline={data} sky={sky} mtnOverlay={mtnOverlay} modelAmounts={modelAmounts} />
             ) : (
               <p className="text-sm text-ink-2">Forecast not available.</p>
             )}

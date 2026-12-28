@@ -1018,6 +1018,10 @@
     background-image: linear-gradient(to top, var(--fc-bar) var(--fc-fill), transparent var(--fc-fill));
   }
 
+  /** Amounts from a model rather than the NWS forecast. */
+  .fc-model { font-style: italic; }
+  .fc-table td.fc-model { font-weight: 400; color: var(--color-ink-2); }
+
   .fc-bar-snow { --fc-bar: var(--color-snow-bar); }
   .fc-bar-water { --fc-bar: var(--color-water-bar); }
 

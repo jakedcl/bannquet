@@ -28,6 +28,7 @@ const PLAIN: Record<string, { name: string; tab: string }> = {
   'nws-gyx-avg': { name: 'Avalanche weather, hour by hour (Gray)', tab: 'Snow' },
   'avalanche-map-layer-mwac': { name: 'Avalanche forecast: Mount Washington', tab: 'Snow' },
   'avalanche-map-layer-nysac': { name: 'Avalanche forecast: Adirondacks', tab: 'Snow' },
+  'nbm-amounts': { name: 'Snow and water amounts for later days (model)', tab: 'Forecast' },
   'wpc-pwpf-prob-snow': { name: 'Chance of snow maps', tab: 'Snow' },
   'nohrsc-northeast-index': { name: 'Snow cover maps (model)', tab: 'Snow' },
   'nerfc-snow-ops-images': { name: 'Snow cover maps (river forecast center)', tab: 'Snow' },
