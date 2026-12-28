@@ -12,6 +12,11 @@ export type MtnMatrixRowInput = {
   windDirDeg: number | null;
   sky: string | null;
   lightning: string | null;
+  tempF: number | null;
+  windMph: number | null;
+  gustMph: number | null;
+  windChillF: number | null;
+  precipPct: number | null;
 };
 
 export type MtnMatrixIceBlock = {
@@ -22,6 +27,9 @@ export type MtnMatrixIceBlock = {
 export type MtnMatrixOverlay = {
   rows: MtnMatrixRowInput[];
   iceBlocks: MtnMatrixIceBlock[];
+  office: string;
+  elevationFt: number | null;
+  issuedAt: string | null;
 };
 
 function isPositiveAmount(amount: MtnAmount): boolean {
@@ -52,6 +60,11 @@ export function extractMtnMatrixOverlay(
           : null,
       sky: row.sky ? row.sky.trim() : null,
       lightning: row.lightning && row.lightning.trim() && row.lightning.trim() !== '—' ? row.lightning.trim() : null,
+      tempF: row.tempF,
+      windMph: row.windMph,
+      gustMph: row.gustMph,
+      windChillF: row.windChillF,
+      precipPct: row.precipPct,
     };
   });
 
@@ -63,7 +76,7 @@ export function extractMtnMatrixOverlay(
     : [];
 
   if (rows.length === 0 && iceBlocks.length === 0) return null;
-  return { rows, iceBlocks };
+  return { rows, iceBlocks, office: result.data.office, elevationFt: display.meta.nwsElevationFt, issuedAt: result.issuedAt ?? null };
 }
 
 export type MtnMatrixColumnDetail = {

@@ -36,7 +36,18 @@ const peakPlacePairMap = cache(async (): Promise<Map<string, string>> => {
 export async function buildMountains(challenges?: Challenge[]): Promise<Mountain[]> {
   const lists = challenges ?? (await loadChallenges());
   const places = await allMountainPlaces();
-  const pairs = await peakPlacePairMap();
+  return mountainsFrom(places, lists, await peakPlacePairMap());
+}
+
+/**
+ * Pairs come from the shared database, which a newer deploy can update before this build is replaced. A pair to a place
+ * this build does not have leaves the peak on its own, so pages keep loading. The file version still throws (tests, import).
+ */
+export function mountainsFrom(
+  places: Awaited<ReturnType<typeof allMountainPlaces>>,
+  lists: Challenge[],
+  pairs: Map<string, string>,
+): Mountain[] {
   const byPlace = new Map<string, Mountain>();
   const mountains: Mountain[] = [];
 
@@ -65,10 +76,8 @@ export async function buildMountains(challenges?: Challenge[]): Promise<Mountain
         listShort: challenge.short,
         listName: challenge.name,
       };
-      const target = pairs.get(peak.slug);
-      if (target) {
-        const mountain = byPlace.get(target);
-        if (!mountain) throw new Error(`${peak.slug} is paired with ${target}, which is not a weather place.`);
+      const mountain = byPlace.get(pairs.get(peak.slug) ?? '');
+      if (mountain) {
         mountain.peaks.push(entry);
         mountain.elevationFt = peak.elevationFt;
         mountain.lat = peak.lat;

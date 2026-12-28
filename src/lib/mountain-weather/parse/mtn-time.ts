@@ -1,3 +1,5 @@
+import type { MtnEnhancedPoint } from '@/lib/mountain-weather/mtn-point-types';
+
 /** Wall-clock fields from NWS mountain DATE tags (America/New_York). */
 export function parseCycleStartNy(raw: string): Date | null {
   const parts = raw.split(',').map((p) => Number(p.trim()));
@@ -92,4 +94,24 @@ export function addHoursUtc(start: Date | string | number, hours: number): Date 
   const ms = coerceEpochMs(start);
   if (!Number.isFinite(ms)) return new Date(NaN);
   return new Date(ms + hours * 3600_000);
+}
+
+const HOUR_MS = 3_600_000;
+
+/**
+ * Albany's evening files carry the UTC date with the local hour, so their first hour reads as tomorrow evening. A
+ * forecast never starts that long after it was written: when it does, every time in it is one day too late.
+ */
+export function fixDayAheadCycle(point: MtnEnhancedPoint, issuedAt: string | null): MtnEnhancedPoint {
+  if (!point.cycleStart || !issuedAt) return point;
+  const start = coerceEpochMs(point.cycleStart);
+  if (!(start - Date.parse(issuedAt) > 12 * HOUR_MS)) return point;
+  return {
+    ...point,
+    cycleStart: addHoursUtc(start, -24),
+    hourly: point.hourly.map((hour) => {
+      const time = addHoursUtc(hour.time, -24);
+      return { ...hour, time, label: formatMtnHourEt(time) };
+    }),
+  };
 }
