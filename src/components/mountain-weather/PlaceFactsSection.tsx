@@ -8,6 +8,7 @@ const OFFICE_NAME: Record<string, string> = {
   CAR: 'Caribou, ME',
   BOX: 'Boston, MA',
   OKX: 'New York, NY',
+  PHI: 'Mount Holly, NJ',
 };
 
 /** Plain facts about the place: where it is and which NWS office covers it. */

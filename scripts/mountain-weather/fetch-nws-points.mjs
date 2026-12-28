@@ -11,7 +11,7 @@ const placesPath = path.join(ROOT, 'config/mountain-weather/places.json');
 const outPath = path.join(ROOT, 'config/mountain-weather/nws-points.json');
 
 
-const SUPPORTED_PRODUCT_OFFICES = new Set(['BTV', 'ALY', 'GYX', 'CAR']);
+const SUPPORTED_PRODUCT_OFFICES = new Set(['BTV', 'ALY', 'GYX', 'CAR', 'OKX', 'PHI']);
 
 const USER_AGENT = 'Bannquet-Weather-App (admin@bannquet.com)';
 
@@ -85,7 +85,7 @@ async function main() {
 
   const out = {
     version: 1,
-    generatedNote: 'cwa and gridId from api.weather.gov/points; productOffice is cwa when in BTV/ALY/GYX/CAR.',
+    generatedNote: 'cwa and gridId from api.weather.gov/points; productOffice is cwa when in BTV/ALY/GYX/CAR/OKX/PHI.',
     skipped,
     points,
   };

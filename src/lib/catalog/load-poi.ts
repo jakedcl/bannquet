@@ -1,4 +1,5 @@
 import { unstable_cache } from 'next/cache';
+import { CATALOG_CACHE_VERSION } from '@/lib/catalog/wrap-request-cache';
 import { asc, eq } from 'drizzle-orm';
 import { getDb } from '@/db';
 import { catalogPlaces, catalogPoi } from '@/db/schema';
@@ -41,7 +42,7 @@ async function readPoiRows(): Promise<PoiBrowseRow[]> {
   }));
 }
 
-const loadPoiCached = unstable_cache(readPoiRows, ['catalog-poi-v1'], {
+const loadPoiCached = unstable_cache(readPoiRows, ['catalog-poi-v1', CATALOG_CACHE_VERSION], {
   revalidate: 3600,
   tags: ['catalog', 'poi-directory'],
 });

@@ -108,6 +108,6 @@ test('CAMNET and Acadia use individual source images or explicit source links', 
   assert.equal(all.find((c) => c.id === 'ne-webcam-nps-mcfarland-hill')?.presentation, 'link');
 });
 
-test('repo webcam JSON has 228 cameras for catalog sync', () => {
-  assert.equal(webcamsFromFiles().length, 228);
+test('repo webcam JSON has 231 cameras for catalog sync', () => {
+  assert.equal(webcamsFromFiles().length, 231);
 });

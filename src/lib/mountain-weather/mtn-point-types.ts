@@ -58,6 +58,8 @@ export type MtnEnhancedPoint = {
 
 export type MtnPointBundle = {
   loc: string;
+  /** The point's own name, when it is a neighbor of the place it is shown on. */
+  pointName?: string;
   office: MtnOffice;
   standard: MtnStandardPoint | null;
   enhanced: MtnEnhancedPoint | null;

@@ -144,7 +144,7 @@ test('fishing lives under Conditions, outside community', () => {
 });
 
 test('state links stay on the Conditions hub page, not in the menu', () => {
-  assert.equal(WEATHER_STATE_LINKS.length, 4);
+  assert.equal(WEATHER_STATE_LINKS.length, 6);
   const menu = MENU_SECTIONS.flatMap((section) => section.links.map((link) => link.href));
   for (const link of WEATHER_STATE_LINKS) assert.equal(menu.includes(link.href), false);
 });

@@ -4,6 +4,7 @@ import { getDb, isDatabaseConfigured } from '@/db';
 import { catalogBlobs } from '@/db/schema';
 import type { CatalogBlobKey } from '@/lib/catalog/blob-keys';
 import { catalogUsesDirectPostgresReads, memoCatalogDirectRead } from '@/lib/catalog/direct-postgres';
+import { CATALOG_CACHE_VERSION } from '@/lib/catalog/wrap-request-cache';
 import { CatalogUnavailableError } from '@/lib/catalog/load';
 
 async function readCatalogBlobRaw(key: CatalogBlobKey): Promise<unknown> {
@@ -18,7 +19,7 @@ async function readCatalogBlobRaw(key: CatalogBlobKey): Promise<unknown> {
 }
 
 function cachedCatalogBlob<T>(key: CatalogBlobKey): () => Promise<T> {
-  return unstable_cache(async () => readCatalogBlobRaw(key) as Promise<T>, [`catalog-blob-${key}-v1`], {
+  return unstable_cache(async () => readCatalogBlobRaw(key) as Promise<T>, [`catalog-blob-${key}-v1`, CATALOG_CACHE_VERSION], {
     revalidate: 3600,
     tags: ['catalog'],
   });

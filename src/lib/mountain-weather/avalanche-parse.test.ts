@@ -86,5 +86,5 @@ test('avalanche bindings JSON lists polygon-bound places plus pinkham exception'
   const bindings = (await import('../../../config/mountain-weather/avalanche-bindings.json')).default as {
     places: Record<string, unknown>;
   };
-  assert.equal(Object.keys(bindings.places).length, 17);
+  assert.equal(Object.keys(bindings.places).length, 18);
 });

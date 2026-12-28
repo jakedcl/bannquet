@@ -10,7 +10,7 @@ type NwsPointsFile = {
 
 const nws = nwsJson as NwsPointsFile;
 const SKIP = new Set(Object.keys(nws.skipped ?? {}));
-const STATE_BY_CODE: Record<string, string> = { ny: 'NY', vt: 'VT', nh: 'NH', me: 'ME' };
+const STATE_BY_CODE: Record<string, string> = { ny: 'NY', vt: 'VT', nh: 'NH', me: 'ME', ma: 'MA', nj: 'NJ' };
 
 function countyState(countyUrl: string | undefined): string | null {
   if (!countyUrl) return null;

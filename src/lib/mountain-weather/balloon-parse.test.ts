@@ -16,9 +16,6 @@ const NO_BALLOON_BLOCK = [
   'thacher-park',
   'prospect-mountain',
   'black-mountain',
-  'pillsbury-mountain',
-  'blue-ridge-mountain',
-  'fishing-brook-range',
   'vanderwhacker-mountain',
   'crane-mountain',
   'hadley-mountain',
@@ -26,11 +23,13 @@ const NO_BALLOON_BLOCK = [
   'gore-mountain',
   'stratton-mountain',
   'mount-equinox',
-  'dorset-mountain',
   'bromley-mountain',
   'manchester-vt',
-  'haystack-mountain',
-  'bald-mountain',
+  'mount-snow',
+  'mount-greylock',
+  'black-dome',
+  'bear-mountain',
+  'delaware-water-gap',
 ];
 
 test('balloon Champlain fixture parses wind rows and hours', () => {
@@ -57,6 +56,6 @@ test('balloon bindings are explicit (no ALY-area or unlisted central ADK guesses
     .flatMap((s) => s.sections.flatMap((sec) => sec.places))
     .filter((p) => p.office === 'BTV').length;
   const bound = Object.values(bindings.places).filter((p) => p.balloon).length;
-  assert.equal(btvCount, 39);
+  assert.equal(btvCount, 35);
   assert.ok(bound <= btvCount);
 });

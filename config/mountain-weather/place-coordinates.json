@@ -1,9 +1,7 @@
 {
   "version": 1,
   "generatedNote": "Summit coordinates from USGS GNIS (carto.nationalmap.gov geonames MapServer). BTV/ALY mtnFcst XML used to disambiguate homonyms.",
-  "flaggedIds": [
-    "katahdin-woods-and-waters"
-  ],
+  "flaggedIds": [],
   "places": {
     "mount-marcy": {
       "lat": 44.1128,
@@ -103,19 +101,19 @@
       },
       "flagged": false
     },
-    "mount-colvin": {
-      "lat": 44.094,
-      "lon": -73.8346,
-      "gnisId": 947211,
-      "gnisName": "Mount Colvin",
+    "gothics": {
+      "lat": 44.1277,
+      "lon": -73.8574,
+      "gnisId": 973349,
+      "gnisName": "Gothics",
       "gnisFeatureClass": "Summit",
       "county": "Essex",
       "source": "usgs-gnis-national-map",
       "matchReason": "single-after-filter",
       "mtnFcstCheck": null,
       "previous": {
-        "lat": 44.094,
-        "lon": -73.8346
+        "lat": 44.1277,
+        "lon": -73.8574
       },
       "flagged": false
     },
@@ -245,6 +243,22 @@
       },
       "flagged": false
     },
+    "lake-placid": {
+      "lat": 44.2795,
+      "lon": -73.9799,
+      "gnisId": 954931,
+      "gnisName": "Lake Placid",
+      "gnisFeatureClass": "Populated Place",
+      "county": "Essex",
+      "source": "usgs-gnis-national-map",
+      "matchReason": "single-after-filter",
+      "mtnFcstCheck": null,
+      "previous": {
+        "lat": 44.2795,
+        "lon": -73.9799
+      },
+      "flagged": false
+    },
     "lyon-mountain": {
       "lat": 44.7037,
       "lon": -73.8646,
@@ -286,28 +300,6 @@
       "previous": {
         "lat": 44.2345,
         "lon": -74.2023
-      },
-      "flagged": false
-    },
-    "debar-mountain": {
-      "lat": 44.6033,
-      "lon": -74.2202,
-      "gnisId": 948153,
-      "gnisName": "Debar Mountain",
-      "gnisFeatureClass": "Summit",
-      "county": "Franklin",
-      "source": "usgs-gnis-national-map",
-      "matchReason": "single-after-filter",
-      "mtnFcstCheck": {
-        "office": "BTV",
-        "loc": "DEBAR MOUNTAIN",
-        "lat": 44.603363,
-        "lon": -74.220414,
-        "status": "mtnFcst-ok"
-      },
-      "previous": {
-        "lat": 44.6033,
-        "lon": -74.2202
       },
       "flagged": false
     },
@@ -355,6 +347,22 @@
       },
       "flagged": false
     },
+    "poke-o-moonshine": {
+      "lat": 44.4017,
+      "lon": -73.5132,
+      "gnisId": 960845,
+      "gnisName": "Pokamoonshine Mountain",
+      "gnisFeatureClass": "Summit",
+      "county": "Essex",
+      "source": "usgs-gnis-national-map",
+      "matchReason": "single-after-filter",
+      "mtnFcstCheck": null,
+      "previous": {
+        "lat": 44.4017,
+        "lon": -73.5132
+      },
+      "flagged": false
+    },
     "snowy-mountain": {
       "lat": 43.7002,
       "lon": -74.3868,
@@ -399,28 +407,6 @@
       },
       "flagged": false
     },
-    "pillsbury-mountain": {
-      "lat": 43.5815,
-      "lon": -74.5109,
-      "gnisId": 960405,
-      "gnisName": "Pillsbury Mountain",
-      "gnisFeatureClass": "Summit",
-      "county": "Hamilton",
-      "source": "usgs-gnis-national-map",
-      "matchReason": "single-after-filter",
-      "mtnFcstCheck": {
-        "office": "ALY",
-        "loc": "PILLSBURY MOUNTAIN",
-        "lat": 43.5815,
-        "lon": -74.5113,
-        "status": "mtnFcst-ok"
-      },
-      "previous": {
-        "lat": 43.5815,
-        "lon": -74.5109
-      },
-      "flagged": false
-    },
     "gore-mountain": {
       "lat": 43.6733,
       "lon": -74.0485,
@@ -440,50 +426,6 @@
       "previous": {
         "lat": 43.6733,
         "lon": -74.0485
-      },
-      "flagged": false
-    },
-    "blue-ridge-mountain": {
-      "lat": 43.9246,
-      "lon": -73.8151,
-      "gnisId": 944331,
-      "gnisName": "Blue Ridge Mountain",
-      "gnisFeatureClass": "Summit",
-      "county": "Essex",
-      "source": "usgs-gnis-national-map",
-      "matchReason": "mtnFcst-nearest",
-      "mtnFcstCheck": {
-        "office": "BTV",
-        "loc": "BLUE RIDGE MOUNTAIN",
-        "lat": 43.924635,
-        "lon": -73.815508,
-        "status": "mtnFcst-ok"
-      },
-      "previous": {
-        "lat": 43.9246,
-        "lon": -73.8151
-      },
-      "flagged": false
-    },
-    "fishing-brook-range": {
-      "lat": 43.9183,
-      "lon": -74.3201,
-      "gnisId": 950173,
-      "gnisName": "Fishing Brook Range",
-      "gnisFeatureClass": "Ridge",
-      "county": "Essex",
-      "source": "usgs-gnis-national-map",
-      "matchReason": "single-after-filter",
-      "mtnFcstCheck": {
-        "office": "BTV",
-        "loc": "FISHING BROOK RANGE",
-        "lat": 43.917928,
-        "lon": -74.31839,
-        "status": "mtnFcst-ok"
-      },
-      "previous": {
-        "lat": 43.9183,
-        "lon": -74.3201
       },
       "flagged": false
     },
@@ -570,8 +512,8 @@
         "status": "mtnFcst-ok"
       },
       "previous": {
-        "lat": 43.5729,
-        "lon": -74.1386
+        "lat": 43.6068,
+        "lon": -73.5311
       },
       "flagged": false
     },
@@ -685,6 +627,22 @@
       },
       "flagged": false
     },
+    "black-dome": {
+      "lat": 42.2702,
+      "lon": -74.1229,
+      "gnisId": 973342,
+      "gnisName": "Black Dome",
+      "gnisFeatureClass": "Summit",
+      "county": "Greene",
+      "source": "usgs-gnis-national-map",
+      "matchReason": "single-after-filter",
+      "mtnFcstCheck": null,
+      "previous": {
+        "lat": 42.2702,
+        "lon": -74.1229
+      },
+      "flagged": false
+    },
     "balsam-lake-mountain": {
       "lat": 42.0455,
       "lon": -74.5946,
@@ -708,8 +666,8 @@
       "flagged": false
     },
     "panther-mountain": {
-      "lat": 42.0565,
-      "lon": -74.3946,
+      "lat": 42.0563,
+      "lon": -74.3941,
       "gnisId": 959820,
       "gnisName": "Panther Mountain",
       "gnisFeatureClass": "Summit",
@@ -724,8 +682,8 @@
         "status": "mtnFcst-ok"
       },
       "previous": {
-        "lat": 42.0565,
-        "lon": -74.3946
+        "lat": 42.0563,
+        "lon": -74.3941
       },
       "flagged": false
     },
@@ -751,9 +709,25 @@
       },
       "flagged": false
     },
+    "indian-head-mountain": {
+      "lat": 42.1164,
+      "lon": -74.1146,
+      "gnisId": 953655,
+      "gnisName": "Indian Head Mountain",
+      "gnisFeatureClass": "Summit",
+      "county": "Greene",
+      "source": "usgs-gnis-national-map",
+      "matchReason": "single-after-filter",
+      "mtnFcstCheck": null,
+      "previous": {
+        "lat": 42.1164,
+        "lon": -74.1146
+      },
+      "flagged": false
+    },
     "overlook-mountain": {
-      "lat": 42.0851,
-      "lon": -74.0932,
+      "lat": 42.085,
+      "lon": -74.0931,
       "gnisId": 959659,
       "gnisName": "Overlook Mountain",
       "gnisFeatureClass": "Summit",
@@ -768,8 +742,8 @@
         "status": "mtnFcst-ok"
       },
       "previous": {
-        "lat": 42.0851,
-        "lon": -74.0932
+        "lat": 42.085,
+        "lon": -74.0931
       },
       "flagged": false
     },
@@ -839,7 +813,7 @@
       "source": "config/mountain-weather/places.json",
       "gnisId": null,
       "flagged": false,
-      "note": "No unambiguous GNIS feature; catalog coords from places.json.",
+      "note": "No unambiguous GNIS feature; keep catalog coords from places.json.",
       "previous": {
         "lat": 41.7361,
         "lon": -74.2361
@@ -851,11 +825,43 @@
       "source": "config/mountain-weather/places.json",
       "gnisId": null,
       "flagged": false,
-      "note": "No unambiguous GNIS feature; catalog coords from places.json.",
+      "note": "No unambiguous GNIS feature; keep catalog coords from places.json.",
       "previous": {
         "lat": 42.652,
         "lon": -74.0083
       }
+    },
+    "bear-mountain": {
+      "lat": 41.3138,
+      "lon": -74.0049,
+      "gnisId": 969851,
+      "gnisName": "Bear Mountain",
+      "gnisFeatureClass": "Summit",
+      "county": "Rockland",
+      "source": "usgs-gnis-national-map",
+      "matchReason": "single-after-filter",
+      "mtnFcstCheck": null,
+      "previous": {
+        "lat": 41.3138,
+        "lon": -74.0049
+      },
+      "flagged": false
+    },
+    "breakneck-ridge": {
+      "lat": 41.4599,
+      "lon": -73.959,
+      "gnisId": 969911,
+      "gnisName": "Breakneck Ridge",
+      "gnisFeatureClass": "Ridge",
+      "county": "Putnam",
+      "source": "usgs-gnis-national-map",
+      "matchReason": "single-after-filter",
+      "mtnFcstCheck": null,
+      "previous": {
+        "lat": 41.4599,
+        "lon": -73.959
+      },
+      "flagged": false
     },
     "jay-peak": {
       "lat": 44.9241,
@@ -898,22 +904,6 @@
       "previous": {
         "lat": 44.773,
         "lon": -72.5509
-      },
-      "flagged": false
-    },
-    "jay-village": {
-      "lat": 44.9476,
-      "lon": -72.4371,
-      "gnisId": 1457991,
-      "gnisName": "Jay",
-      "gnisFeatureClass": "Populated Place",
-      "county": "Orleans",
-      "source": "usgs-gnis-national-map",
-      "matchReason": "single-after-filter",
-      "mtnFcstCheck": null,
-      "previous": {
-        "lat": 44.9476,
-        "lon": -72.4371
       },
       "flagged": false
     },
@@ -1031,11 +1021,11 @@
       },
       "flagged": false
     },
-    "mount-worcester": {
-      "lat": 44.4432,
-      "lon": -72.5917,
-      "gnisId": 1458586,
-      "gnisName": "Mount Worcester",
+    "mount-hunger": {
+      "lat": 44.3957,
+      "lon": -72.6451,
+      "gnisId": 1458577,
+      "gnisName": "Mount Hunger",
       "gnisFeatureClass": "Summit",
       "county": "Washington",
       "source": "usgs-gnis-national-map",
@@ -1045,11 +1035,11 @@
         "loc": "MOUNT WORCESTER",
         "lat": 44.443555,
         "lon": -72.591734,
-        "status": "mtnFcst-ok"
+        "status": "mtnFcst-drift"
       },
       "previous": {
-        "lat": 44.4432,
-        "lon": -72.5917
+        "lat": 44.3957,
+        "lon": -72.6451
       },
       "flagged": false
     },
@@ -1066,22 +1056,6 @@
       "previous": {
         "lat": 44.3378,
         "lon": -72.7562
-      },
-      "flagged": false
-    },
-    "signal-mountain": {
-      "lat": 44.2062,
-      "lon": -72.3253,
-      "gnisId": 1459506,
-      "gnisName": "Signal Mountain",
-      "gnisFeatureClass": "Summit",
-      "county": "Caledonia",
-      "source": "usgs-gnis-national-map",
-      "matchReason": "single-after-filter",
-      "mtnFcstCheck": null,
-      "previous": {
-        "lat": 44.2062,
-        "lon": -72.3253
       },
       "flagged": false
     },
@@ -1107,25 +1081,19 @@
       },
       "flagged": false
     },
-    "monadnock-mountain": {
-      "lat": 44.8974,
-      "lon": -71.5445,
-      "gnisId": 1458515,
-      "gnisName": "Monadnock Mountain",
+    "mount-pisgah": {
+      "lat": 44.73,
+      "lon": -72.0308,
+      "gnisId": 1458988,
+      "gnisName": "Mount Pisgah",
       "gnisFeatureClass": "Summit",
-      "county": "Essex",
+      "county": "Orleans",
       "source": "usgs-gnis-national-map",
       "matchReason": "single-after-filter",
-      "mtnFcstCheck": {
-        "office": "BTV",
-        "loc": "MONADNOCK MOUNTAIN",
-        "lat": 44.8975,
-        "lon": -71.544444,
-        "status": "mtnFcst-ok"
-      },
+      "mtnFcstCheck": null,
       "previous": {
-        "lat": 44.8974,
-        "lon": -71.5445
+        "lat": 44.73,
+        "lon": -72.0308
       },
       "flagged": false
     },
@@ -1195,33 +1163,11 @@
       },
       "flagged": false
     },
-    "dorset-mountain": {
-      "lat": 43.3092,
-      "lon": -73.0282,
-      "gnisId": 1460797,
-      "gnisName": "Dorset Mountain",
-      "gnisFeatureClass": "Summit",
-      "county": "Rutland",
-      "source": "usgs-gnis-national-map",
-      "matchReason": "mtnFcst-nearest",
-      "mtnFcstCheck": {
-        "office": "BTV",
-        "loc": "DORSET MOUNTAIN",
-        "lat": 43.309333,
-        "lon": -73.028167,
-        "status": "mtnFcst-ok"
-      },
-      "previous": {
-        "lat": 43.3092,
-        "lon": -73.0282
-      },
-      "flagged": false
-    },
-    "haystack-mountain": {
-      "lat": 42.9138,
-      "lon": -72.9191,
-      "gnisId": 1460977,
-      "gnisName": "Haystack Mountain",
+    "mount-snow": {
+      "lat": 42.9593,
+      "lon": -72.923,
+      "gnisId": 1461417,
+      "gnisName": "Mount Snow",
       "gnisFeatureClass": "Summit",
       "county": "Windham",
       "source": "usgs-gnis-national-map",
@@ -1231,11 +1177,11 @@
         "loc": "HAYSTACK MOUNTAIN",
         "lat": 42.9137,
         "lon": -72.9193,
-        "status": "mtnFcst-ok"
+        "status": "mtnFcst-drift"
       },
       "previous": {
-        "lat": 42.9138,
-        "lon": -72.9191
+        "lat": 42.9593,
+        "lon": -72.923
       },
       "flagged": false
     },
@@ -1302,28 +1248,6 @@
       "previous": {
         "lat": 43.4437,
         "lon": -72.4546
-      },
-      "flagged": false
-    },
-    "bald-mountain": {
-      "lat": 42.9221,
-      "lon": -73.1437,
-      "gnisId": 1460546,
-      "gnisName": "Bald Mountain",
-      "gnisFeatureClass": "Summit",
-      "county": "Bennington",
-      "source": "usgs-gnis-national-map",
-      "matchReason": "mtnFcst-nearest",
-      "mtnFcstCheck": {
-        "office": "ALY",
-        "loc": "BALD MOUNTAIN",
-        "lat": 42.9219,
-        "lon": -73.1436,
-        "status": "mtnFcst-ok"
-      },
-      "previous": {
-        "lat": 42.9221,
-        "lon": -73.1437
       },
       "flagged": false
     },
@@ -1503,19 +1427,35 @@
       },
       "flagged": false
     },
-    "franconia-notch": {
-      "lat": 44.1526,
-      "lon": -71.6795,
-      "gnisId": 871907,
-      "gnisName": "Franconia Notch",
-      "gnisFeatureClass": "Gap",
-      "county": "Grafton",
+    "mount-chocorua": {
+      "lat": 43.9542,
+      "lon": -71.2734,
+      "gnisId": 871679,
+      "gnisName": "Mount Chocorua",
+      "gnisFeatureClass": "Summit",
+      "county": "Carroll",
       "source": "usgs-gnis-national-map",
       "matchReason": "single-after-filter",
       "mtnFcstCheck": null,
       "previous": {
-        "lat": 44.1526,
-        "lon": -71.6795
+        "lat": 43.9542,
+        "lon": -71.2734
+      },
+      "flagged": false
+    },
+    "north-conway": {
+      "lat": 44.0537,
+      "lon": -71.1284,
+      "gnisId": 872395,
+      "gnisName": "North Conway",
+      "gnisFeatureClass": "Populated Place",
+      "county": "Carroll",
+      "source": "usgs-gnis-national-map",
+      "matchReason": "single-after-filter",
+      "mtnFcstCheck": null,
+      "previous": {
+        "lat": 44.0537,
+        "lon": -71.1284
       },
       "flagged": false
     },
@@ -1583,14 +1523,6 @@
       },
       "flagged": false
     },
-    "katahdin-woods-and-waters": {
-      "lat": 45.898,
-      "lon": -68.55,
-      "source": "unchanged-flagged",
-      "flagged": true,
-      "gnisQueryName": "Katahdin Woods and Waters",
-      "candidates": []
-    },
     "millinocket": {
       "lat": 45.6573,
       "lon": -68.7098,
@@ -1639,6 +1571,38 @@
       },
       "flagged": false
     },
+    "old-speck": {
+      "lat": 44.5709,
+      "lon": -70.9538,
+      "gnisId": 572729,
+      "gnisName": "Old Speck Mountain",
+      "gnisFeatureClass": "Summit",
+      "county": "Oxford",
+      "source": "usgs-gnis-national-map",
+      "matchReason": "single-after-filter",
+      "mtnFcstCheck": null,
+      "previous": {
+        "lat": 44.5709,
+        "lon": -70.9538
+      },
+      "flagged": false
+    },
+    "saddleback-mountain": {
+      "lat": 44.9364,
+      "lon": -70.5046,
+      "gnisId": 574668,
+      "gnisName": "Saddleback Mountain",
+      "gnisFeatureClass": "Summit",
+      "county": "Franklin",
+      "source": "usgs-gnis-national-map",
+      "matchReason": "single-after-filter",
+      "mtnFcstCheck": null,
+      "previous": {
+        "lat": 44.9364,
+        "lon": -70.5046
+      },
+      "flagged": false
+    },
     "rangeley": {
       "lat": 44.9665,
       "lon": -70.6428,
@@ -1652,38 +1616,6 @@
       "previous": {
         "lat": 44.9665,
         "lon": -70.6428
-      },
-      "flagged": false
-    },
-    "deboullie-mountain": {
-      "lat": 46.9704,
-      "lon": -68.8763,
-      "gnisId": 564932,
-      "gnisName": "Deboullie Mountain",
-      "gnisFeatureClass": "Summit",
-      "county": "Aroostook",
-      "source": "usgs-gnis-national-map",
-      "matchReason": "single-after-filter",
-      "mtnFcstCheck": null,
-      "previous": {
-        "lat": 46.9704,
-        "lon": -68.8763
-      },
-      "flagged": false
-    },
-    "mars-hill-mountain": {
-      "lat": 46.5211,
-      "lon": -67.8138,
-      "gnisId": 570798,
-      "gnisName": "Mars Hill",
-      "gnisFeatureClass": "Summit",
-      "county": "Aroostook",
-      "source": "usgs-gnis-national-map",
-      "matchReason": "single-after-filter",
-      "mtnFcstCheck": null,
-      "previous": {
-        "lat": 46.5211,
-        "lon": -67.8138
       },
       "flagged": false
     },
@@ -1703,19 +1635,57 @@
       },
       "flagged": false
     },
-    "bar-harbor": {
-      "lat": 44.3876,
-      "lon": -68.2039,
-      "gnisId": 561569,
-      "gnisName": "Bar Harbor",
-      "gnisFeatureClass": "Populated Place",
-      "county": "Hancock",
+    "mount-megunticook": {
+      "lat": 44.2411,
+      "lon": -69.0673,
+      "gnisId": 571131,
+      "gnisName": "Mount Megunticook",
+      "gnisFeatureClass": "Summit",
+      "county": "Knox",
       "source": "usgs-gnis-national-map",
       "matchReason": "single-after-filter",
       "mtnFcstCheck": null,
       "previous": {
-        "lat": 44.3876,
-        "lon": -68.2039
+        "lat": 44.2411,
+        "lon": -69.0673
+      },
+      "flagged": false
+    },
+    "mount-greylock": {
+      "lat": 42.6372,
+      "lon": -73.1659,
+      "gnisId": 607448,
+      "gnisName": "Mount Greylock",
+      "gnisFeatureClass": "Summit",
+      "county": "Berkshire",
+      "source": "usgs-gnis-national-map",
+      "matchReason": "single-after-filter",
+      "mtnFcstCheck": {
+        "office": "ALY",
+        "loc": "MOUNT GREYLOCK",
+        "lat": 42.637,
+        "lon": -73.1659,
+        "status": "mtnFcst-ok"
+      },
+      "previous": {
+        "lat": 42.6372,
+        "lon": -73.1659
+      },
+      "flagged": false
+    },
+    "delaware-water-gap": {
+      "lat": 40.9696,
+      "lon": -75.1105,
+      "gnisId": 881083,
+      "gnisName": "Mount Tammany",
+      "gnisFeatureClass": "Summit",
+      "county": "Warren",
+      "source": "usgs-gnis-national-map",
+      "matchReason": "single-after-filter",
+      "mtnFcstCheck": null,
+      "previous": {
+        "lat": 40.9696,
+        "lon": -75.1105
       },
       "flagged": false
     }

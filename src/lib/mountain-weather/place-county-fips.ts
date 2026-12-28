@@ -14,5 +14,7 @@ export function countyFipsForPlace(placeId: string): string | null {
   if (code.startsWith('VT')) return `50${code.slice(3)}`;
   if (code.startsWith('NH')) return `33${code.slice(3)}`;
   if (code.startsWith('ME')) return `23${code.slice(3)}`;
+  if (code.startsWith('MA')) return `25${code.slice(3)}`;
+  if (code.startsWith('NJ')) return `34${code.slice(3)}`;
   return null;
 }

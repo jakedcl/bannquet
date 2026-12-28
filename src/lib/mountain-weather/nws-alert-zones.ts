@@ -1,5 +1,5 @@
 /** Land state prefixes in NWS UGC codes (NYZ125, VTC001, …). */
-export const NWS_ALERT_LAND_STATES = ['NY', 'VT', 'NH', 'ME'] as const;
+export const NWS_ALERT_LAND_STATES = ['NY', 'VT', 'NH', 'ME', 'MA', 'NJ'] as const;
 
 /**
  * Northeast marine forecast zones on alerts and the weather map.

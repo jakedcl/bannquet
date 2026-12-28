@@ -96,7 +96,7 @@ test('catalog feeds map to the same Stations fetch list as the JSON readers', as
   const catalog = await stationFetchList();
   const files = fileFetchList();
   assertSameFetchList(catalog, files);
-  assert.equal(stationFetchIds(catalog).length, 367);
+  assert.equal(stationFetchIds(catalog).length, 403);
   const feeds = await stationFeedCatalog();
   assert.equal(feeds.find((row) => row.id === 'KMWN')?.name, 'Mount Washington (NWS station)');
   assert.equal(feeds.find((row) => row.id === 'COOP-LPLN6')?.coop?.id, 'LPLN6');

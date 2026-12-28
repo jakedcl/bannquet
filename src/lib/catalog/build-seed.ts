@@ -450,7 +450,7 @@ export function buildCatalogSeed(): CatalogSeedBundle {
     let name = row.name;
     if (row.kind === 'freshwater') {
       const site = row.href.replace('/fishing/', '');
-      displayName = freshwaterPlaceDisplayName(site);
+      displayName = row.name;
       name = displayName;
       const gauge = gaugeCoords.get(site);
       if (gauge) {

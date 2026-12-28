@@ -92,11 +92,23 @@ test('snow-depth-only stations do not steal weather picks', async () => {
 });
 
 test('a place with no station within 15 mi has no picks, so the Live tab says so', async () => {
-  const s = await stationsForPlace(await place('katahdin'));
+  const s = await stationsForPlace(await place('white-cap-mountain'));
   assert.equal(s.atPlace.length, 0);
   assert.equal(s.closestInElevation, null);
   assert.equal(s.nearest, null);
   assert.ok((await stationsForPlace(await place('mount-lafayette'))).closestInElevation);
+});
+
+// A new place has to bring a station with it, or be added here on purpose.
+const NO_LIVE_STATION = ['hadley-mountain', 'white-cap-mountain'];
+
+test('every other place has at least one live weather station within 15 mi', async () => {
+  const without: string[] = [];
+  for (const p of await allMountainPlaces()) {
+    const s = await stationsForPlace(p);
+    if (s.atPlace.length === 0 && !s.closestInElevation && !s.nearest) without.push(p.id);
+  }
+  assert.deepEqual(without.sort(), NO_LIVE_STATION);
 });
 
 test('NY Mesonet stations fill the gaps at Thacher, Gunks Ridge and Prospect', async () => {

@@ -7,6 +7,7 @@
 export const FISHING_REGIONS = [
   'Catskills',
   'Adirondacks',
+  'New York',
   'Greens',
   'Whites',
   'Maine',

@@ -75,7 +75,7 @@ function PoiBrowseShellInner({
     </div>
   );
 
-  const summary = `${counts.mountain} mountains · ${counts.freshwater} gauges · ${counts.saltwater} coast`;
+  const summary = `${counts.mountain} mountains · ${counts.freshwater} rivers · ${counts.saltwater} coast`;
 
   const directory = (
     <Card title={embedded ? undefined : 'Directory'} bodyClassName="text-sm text-ink-2">

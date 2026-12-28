@@ -16,7 +16,7 @@ test('mountain browse types partition forecast rows', async () => {
   }
   assert.equal(summits + valleys + notches, rows.length);
   assert.equal(notches, 4);
-  assert.equal(valleys, 14);
+  assert.equal(valleys, 13);
   assert.equal(matchesMountainBrowseType(rows.find((r) => r.name === 'Pinkham Notch')!, 'notches'), true);
   assert.equal(matchesMountainBrowseType(rows.find((r) => r.isBase)!, 'valleys'), true);
 });

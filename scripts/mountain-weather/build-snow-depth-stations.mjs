@@ -21,9 +21,11 @@ for (const place of Object.values(bindings.places)) {
 const STATE_BY_PREFIX = /^(NY|NH|VT|ME|MA|CT)-/;
 /** NWS five-character ids end in a state code. */
 const STATE_BY_NWS_SUFFIX = { N6: 'NY', N3: 'NH', V1: 'VT', M1: 'ME', M3: 'MA', C3: 'CT' };
+/** Ids with no state in them. */
+const STATE_BY_ID = { BTV: 'VT' };
 
 function stateFor(id) {
-  const state = STATE_BY_PREFIX.exec(id)?.[1] ?? (/^[A-Z]{3}[A-Z]\d$/.test(id) ? STATE_BY_NWS_SUFFIX[id.slice(3)] : undefined);
+  const state = STATE_BY_ID[id] ?? STATE_BY_PREFIX.exec(id)?.[1] ?? (/^[A-Z]{3}[A-Z]\d$/.test(id) ? STATE_BY_NWS_SUFFIX[id.slice(3)] : undefined);
   if (!state) throw new Error(`No state for ${id}: add it by hand, do not guess from longitude`);
   return state;
 }

@@ -56,6 +56,7 @@ function assembleBundle(
     status,
     data: {
       loc: ref.loc,
+      pointName: ref.pointName,
       office: ref.office,
       standard: standardPoint,
       enhanced: enhancedPoint,

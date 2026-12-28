@@ -21,6 +21,6 @@ test('NH top shortcut is Mount Washington', async () => {
 test('hub shortcuts include every catalog state', async () => {
   assert.deepEqual(
     (await hubPlaceShortcutsByState()).map((row) => row.state),
-    ['ny', 'vt', 'nh', 'me'],
+    ['ny', 'vt', 'nh', 'me', 'ma', 'nj'],
   );
 });

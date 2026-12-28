@@ -21,7 +21,7 @@
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
-    "mount-colvin": {
+    "gothics": {
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
@@ -49,15 +49,15 @@
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
+    "lake-placid": {
+      "office": "BTV",
+      "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
+    },
     "lyon-mountain": {
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
     "ampersand-mountain": {
-      "office": "BTV",
-      "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
-    },
-    "debar-mountain": {
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
@@ -69,6 +69,10 @@
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
+    "poke-o-moonshine": {
+      "office": "BTV",
+      "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
+    },
     "snowy-mountain": {
       "office": "ALY",
       "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
@@ -77,21 +81,9 @@
       "office": "ALY",
       "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
     },
-    "pillsbury-mountain": {
-      "office": "ALY",
-      "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
-    },
     "gore-mountain": {
       "office": "ALY",
       "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
-    },
-    "blue-ridge-mountain": {
-      "office": "BTV",
-      "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
-    },
-    "fishing-brook-range": {
-      "office": "BTV",
-      "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
     "vanderwhacker-mountain": {
       "office": "BTV",
@@ -129,6 +121,10 @@
       "office": "ALY",
       "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
     },
+    "black-dome": {
+      "office": "ALY",
+      "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
+    },
     "balsam-lake-mountain": {
       "office": "ALY",
       "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
@@ -138,6 +134,10 @@
       "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
     },
     "windham-high-peak": {
+      "office": "ALY",
+      "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
+    },
+    "indian-head-mountain": {
       "office": "ALY",
       "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
     },
@@ -165,15 +165,19 @@
       "office": "ALY",
       "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
     },
+    "bear-mountain": {
+      "office": "OKX",
+      "bindReason": "api.weather.gov/points cwa=OKX gridId=OKX."
+    },
+    "breakneck-ridge": {
+      "office": "OKX",
+      "bindReason": "api.weather.gov/points cwa=OKX gridId=OKX."
+    },
     "jay-peak": {
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
     "belvidere-mountain": {
-      "office": "BTV",
-      "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
-    },
-    "jay-village": {
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
@@ -201,7 +205,7 @@
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
-    "mount-worcester": {
+    "mount-hunger": {
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
@@ -209,15 +213,11 @@
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
-    "signal-mountain": {
-      "office": "BTV",
-      "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
-    },
     "burke-mountain": {
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
-    "monadnock-mountain": {
+    "mount-pisgah": {
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
     },
@@ -233,11 +233,7 @@
       "office": "ALY",
       "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
     },
-    "dorset-mountain": {
-      "office": "BTV",
-      "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
-    },
-    "haystack-mountain": {
+    "mount-snow": {
       "office": "ALY",
       "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
     },
@@ -252,10 +248,6 @@
     "mount-ascutney": {
       "office": "BTV",
       "bindReason": "api.weather.gov/points cwa=BTV gridId=BTV."
-    },
-    "bald-mountain": {
-      "office": "ALY",
-      "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
     },
     "manchester-vt": {
       "office": "ALY",
@@ -301,7 +293,11 @@
       "office": "GYX",
       "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
     },
-    "franconia-notch": {
+    "mount-chocorua": {
+      "office": "GYX",
+      "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
+    },
+    "north-conway": {
       "office": "GYX",
       "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
     },
@@ -321,10 +317,6 @@
       "office": "CAR",
       "bindReason": "api.weather.gov/points cwa=CAR gridId=CAR."
     },
-    "katahdin-woods-and-waters": {
-      "office": "CAR",
-      "bindReason": "api.weather.gov/points cwa=CAR gridId=CAR."
-    },
     "millinocket": {
       "office": "CAR",
       "bindReason": "api.weather.gov/points cwa=CAR gridId=CAR."
@@ -337,25 +329,33 @@
       "office": "GYX",
       "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
     },
-    "rangeley": {
+    "old-speck": {
       "office": "GYX",
       "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
     },
-    "deboullie-mountain": {
-      "office": "CAR",
-      "bindReason": "api.weather.gov/points cwa=CAR gridId=CAR."
+    "saddleback-mountain": {
+      "office": "GYX",
+      "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
     },
-    "mars-hill-mountain": {
-      "office": "CAR",
-      "bindReason": "api.weather.gov/points cwa=CAR gridId=CAR."
+    "rangeley": {
+      "office": "GYX",
+      "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
     },
     "cadillac-mountain": {
       "office": "CAR",
       "bindReason": "api.weather.gov/points cwa=CAR gridId=CAR."
     },
-    "bar-harbor": {
-      "office": "CAR",
-      "bindReason": "api.weather.gov/points cwa=CAR gridId=CAR."
+    "mount-megunticook": {
+      "office": "GYX",
+      "bindReason": "api.weather.gov/points cwa=GYX gridId=GYX."
+    },
+    "mount-greylock": {
+      "office": "ALY",
+      "bindReason": "api.weather.gov/points cwa=ALY gridId=ALY."
+    },
+    "delaware-water-gap": {
+      "office": "PHI",
+      "bindReason": "api.weather.gov/points cwa=PHI gridId=PHI."
     }
   },
   "states": {
@@ -365,7 +365,15 @@
       "office": "GYX",
       "bindReason": "Every catalog New Hampshire place shares cwa GYX."
     },
-    "me": null
+    "me": null,
+    "ma": {
+      "office": "ALY",
+      "bindReason": "Every catalog Massachusetts place shares cwa ALY."
+    },
+    "nj": {
+      "office": "PHI",
+      "bindReason": "Every catalog New Jersey place shares cwa PHI."
+    }
   },
   "sections": {
     "adirondack-high-peaks": {
@@ -387,6 +395,10 @@
     "thacher-park": {
       "office": "ALY",
       "bindReason": "Every place in Thacher Park shares cwa ALY."
+    },
+    "hudson-highlands": {
+      "office": "OKX",
+      "bindReason": "Every place in Hudson Highlands shares cwa OKX."
     },
     "jay-peak": {
       "office": "BTV",
@@ -412,6 +424,10 @@
       "office": "GYX",
       "bindReason": "Every place in Franconia & Pemi shares cwa GYX."
     },
+    "mount-washington-valley": {
+      "office": "GYX",
+      "bindReason": "Every place in Mount Washington Valley shares cwa GYX."
+    },
     "rumney-climbing": {
       "office": "GYX",
       "bindReason": "Every place in Rumney Climbing shares cwa GYX."
@@ -428,13 +444,21 @@
       "office": "GYX",
       "bindReason": "Every place in Western Maine shares cwa GYX."
     },
-    "northern-maine": {
-      "office": "CAR",
-      "bindReason": "Every place in Northern Maine shares cwa CAR."
-    },
     "acadia": {
       "office": "CAR",
       "bindReason": "Every place in Acadia shares cwa CAR."
+    },
+    "midcoast-maine": {
+      "office": "GYX",
+      "bindReason": "Every place in Midcoast Maine shares cwa GYX."
+    },
+    "berkshires": {
+      "office": "ALY",
+      "bindReason": "Every place in Berkshires shares cwa ALY."
+    },
+    "delaware-water-gap": {
+      "office": "PHI",
+      "bindReason": "Every place in Delaware Water Gap shares cwa PHI."
     }
   },
   "unboundScopes": {

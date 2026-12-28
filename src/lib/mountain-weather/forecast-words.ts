@@ -128,8 +128,9 @@ function mountainForecast(
   const point = mtnPoint?.status !== 'error' ? mtnPoint?.data : null;
   if (mtnPoint?.issuedAt && point?.standard?.narratives.length) {
     const feet = point.standard.elevationFt ?? point.enhanced?.elevationFt ?? null;
+    const name = point.pointName ?? place.name;
     return {
-      label: feet === null ? place.name : `${place.name}, ${feet.toLocaleString('en-US')} ft`,
+      label: feet === null ? name : `${name}, ${feet.toLocaleString('en-US')} ft`,
       office: point.office,
       issuedAt: mtnPoint.issuedAt,
       status: mtnPoint.status,

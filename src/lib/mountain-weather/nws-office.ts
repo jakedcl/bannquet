@@ -1,5 +1,5 @@
 /** WFO ids from api.weather.gov/points properties.cwa for mountain-weather places. */
-export const MOUNTAIN_WFO_CODES = ['BTV', 'ALY', 'GYX', 'CAR', 'BOX', 'OKX'] as const;
+export const MOUNTAIN_WFO_CODES = ['BTV', 'ALY', 'GYX', 'CAR', 'BOX', 'OKX', 'PHI'] as const;
 
 export type MountainWfo = (typeof MOUNTAIN_WFO_CODES)[number];
 
@@ -20,6 +20,7 @@ export function afdSourceDef(office: MountainWfo) {
     CAR: 'National Weather Service Caribou',
     BOX: 'National Weather Service Boston',
     OKX: 'National Weather Service New York',
+    PHI: 'National Weather Service Mount Holly',
   };
   return {
     id: `nws-${office.toLowerCase()}-afd`,

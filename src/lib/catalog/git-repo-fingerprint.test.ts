@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { decideGitSync, gitRepoFingerprint } from '@/lib/catalog/git-repo-fingerprint';
-import { buildGitCatalogSyncSeed } from '@/lib/catalog/git-catalog-sync-seed';
+import { buildGitCatalogSyncSeed, retiredCatalogRows } from '@/lib/catalog/git-catalog-sync-seed';
 
 describe('gitRepoFingerprint', () => {
   it('is stable when object keys are reordered', () => {
@@ -56,11 +56,22 @@ describe('buildGitCatalogSyncSeed', () => {
   it('covers places, challenges, mountains, peaks, and POI from git', () => {
     const seed = buildGitCatalogSyncSeed();
     assert.equal(seed.blobs.length, 3);
-    assert.ok(seed.mountainPlaces.length >= 90);
+    assert.ok(seed.mountainPlaces.length >= 89);
     assert.ok(seed.mountainEntries.length >= 90);
     assert.ok(seed.peakEntries.length >= 140);
     assert.ok(seed.mountainPeaks.length >= 140);
-    assert.equal(seed.poi.length, 170);
+    assert.equal(seed.poi.length, 156);
     assert.ok(seed.poi.some((row) => row.kind === 'freshwater' && row.displayName === 'East Branch Penobscot'));
+  });
+
+  it('removes only rows of retired places, never a listed one', () => {
+    const seed = buildGitCatalogSyncSeed();
+    const retired = retiredCatalogRows();
+    const poi = new Set(seed.poi.map((row) => row.placeId));
+    for (const id of retired.poiIds) assert.equal(poi.has(id), false, id);
+    const entries = new Set([...seed.mountainEntries, ...seed.riverEntries, ...seed.stationEntries].map((row) => row.id));
+    for (const id of retired.entryIds) assert.equal(entries.has(id), false, id);
+    const mountains = new Set(seed.mountainPeaks.map((row) => row.mountainPlaceId));
+    for (const id of retired.mountainIds) assert.equal(mountains.has(id), false, id);
   });
 });

@@ -34,3 +34,16 @@ test('catalogToCommandItemsDeduped keeps one row per NOAA station with numeric h
   assert.equal(out.length, 1);
   assert.equal(out[0]?.href, '/fishing/saltwater/station/8410140');
 });
+
+test('search shows a river place by its river name, not its lead gauge', () => {
+  const row = (id: string, name: string, kind: CatalogItem['kind'], site: string): CatalogItem => ({
+    id, slug: site, kind, name, region: 'Catskills', state: 'ny', lat: 1, lng: 2, elevationFt: null, tags: [],
+    href: `/fishing/${site}`, mapHref: null, sourceId: site, where: 'water', meta: {}, searchText: 'esopus',
+  });
+  const out = catalogToCommandItemsDeduped([
+    row('river_gauge:01362500', 'Esopus Creek at Coldbrook', 'river_gauge', '01362500'),
+    row('river_gauge:01362200', 'Esopus Creek at Allaben', 'river_gauge', '01362200'),
+    row('place:fw-01362500', 'Esopus Creek', 'freshwater_spot', '01362500'),
+  ]);
+  assert.deepEqual(out.map((item) => item.title), ['Esopus Creek at Allaben', 'Esopus Creek']);
+});

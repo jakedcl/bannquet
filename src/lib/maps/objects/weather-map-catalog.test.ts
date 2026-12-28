@@ -23,7 +23,7 @@ test('weather map catalog pins include Mount Marcy and keep station coordinates'
   const places = objects.filter((object) => object.type === 'weather-place');
   const stations = objects.filter((object) => object.type === 'weather-station');
   assert.equal(places.length, 89);
-  assert.equal(stations.length, 367);
+  assert.equal(stations.length, 403);
   const marcy = places.find((object) => object.id === 'mount-marcy');
   assert.ok(marcy);
   assert.equal(marcy?.name, 'Mount Marcy');
@@ -32,7 +32,7 @@ test('weather map catalog pins include Mount Marcy and keep station coordinates'
   assert.deepEqual(marcy?.challengeLists, ['ADK 46']);
   assert.deepEqual(marcy?.geometry, { kind: 'point', lng: -73.9237, lat: 44.1128 });
   const located = stations.filter((object) => object.locationKind === 'point');
-  assert.equal(located.length, 367);
+  assert.equal(located.length, 403);
   const preview = await weatherPreviewPins(44.1128, -73.9237);
   assert.ok(preview.some((pin) => pin.id === 'mount-marcy'));
 });

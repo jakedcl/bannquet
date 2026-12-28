@@ -1,7 +1,7 @@
 import sourceBindings from '../../../config/mountain-weather/source-bindings.json';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import { countyFipsForPlace } from '@/lib/mountain-weather/place-county-fips';
-import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
+import { STATE_CODES, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 
 export type MoreSourceLink = {
   label: string;
@@ -30,6 +30,7 @@ const OFFICE_HUB: Record<MountainPlace['office'], string> = {
   CAR: 'https://www.weather.gov/car',
   BOX: 'https://www.weather.gov/box',
   OKX: 'https://www.weather.gov/okx',
+  PHI: 'https://www.weather.gov/phi',
 };
 
 /** Tabular State Forecast location codes (not always the WFO id). */
@@ -40,6 +41,7 @@ const SFT_LOCATION_FOR_OFFICE: Record<MountainPlace['office'], string> = {
   CAR: 'ME',
   BOX: 'MA',
   OKX: 'NY',
+  PHI: 'NJ',
 };
 
 /** From avalanche.org NYSAC map-layer `link` field (DEC, verified 200). */
@@ -51,6 +53,8 @@ const OFFICES_BY_STATE: Record<MountainStateCode, MountainPlace['office'][]> = {
   vt: ['BTV', 'ALY', 'BOX'],
   nh: ['GYX', 'ALY'],
   me: ['CAR', 'GYX'],
+  ma: ['ALY', 'BOX'],
+  nj: ['PHI', 'OKX'],
 };
 
 const SECTIONS_WITH_MOUNTAIN_VIEWER = new Set([
@@ -324,7 +328,7 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
         states: [stateCode],
       });
     }
-    if (office !== 'OKX' && office !== 'BOX') {
+    if (office !== 'OKX' && office !== 'BOX' && office !== 'PHI') {
       entries.push({
         id: `rec-${office}`,
         scope: 'state',
@@ -341,16 +345,16 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
   entries.push(
     { id: 'cocorahs', scope: 'state', org: 'CoCoRaHS', label: `Daily reports (${state})`, href: cocorahs, mode: 'link', states: [stateCode] },
     { id: 'iem-coop', scope: 'state', org: 'Iowa Environmental Mesonet', label: `COOP currents (${iem})`, href: `https://mesonet.agron.iastate.edu/api/1/currents.json?network=${iem}`, mode: 'link', states: [stateCode] },
-    { id: 'nohrsc-stations', scope: 'state', org: 'NOHRSC', label: 'Station snow depth reports (Northeast)', href: `https://www.nohrsc.noaa.gov/nsa/reports.html?region=Northeast&var=snowdepth&dy=${y}&dm=${m}&dd=${day}&units=e&sort=value&filter=0`, mode: 'link', states: ['ny', 'vt', 'nh', 'me'] },
-    { id: 'nohrsc-map', scope: 'state', org: 'NOHRSC', label: 'Northeast snow analysis map', href: 'https://www.nohrsc.noaa.gov/nsa/index.html?region=Northeast', mode: 'link', states: ['ny', 'vt', 'nh', 'me'] },
-    { id: 'nerfc-snow', scope: 'state', org: 'NERFC', label: 'NOHRSC modeled depth, SWE, melt', href: 'https://www.weather.gov/nerfc/snow', mode: 'link', states: ['ny', 'vt', 'nh', 'me'] },
-    { id: 'radar-ne', scope: 'state', org: 'NWS', label: 'Northeast radar mosaic loop', href: 'https://radar.weather.gov/ridge/standard/NORTHEAST_loop.gif', mode: 'link', states: ['ny', 'vt', 'nh', 'me'] },
-    { id: 'goes-color', scope: 'state', org: 'NOAA STAR', label: 'GOES-19 Northeast (GeoColor)', href: 'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/GEOCOLOR/600x600.jpg', mode: 'link', states: ['ny', 'vt', 'nh', 'me'] },
-    { id: 'goes-glm', scope: 'state', org: 'NOAA STAR', label: 'GOES-19 GLM lightning (Northeast)', href: 'https://cdn.star.nesdis.noaa.gov/GOES19/GLM/SECTOR/ne/EXTENT3/latest.jpg', mode: 'link', states: ['ny', 'vt', 'nh', 'me'] },
-    { id: 'wpc-wssi', scope: 'state', org: 'WPC', label: 'Winter Storm Severity Index', href: `https://www.wpc.ncep.noaa.gov/wwd/wssi/wssi.php?id=${offices[0]}`, mode: 'link', states: ['ny', 'vt', 'nh', 'me'] },
-    { id: 'wpc-snow-prob', scope: 'state', org: 'WPC', label: 'Probabilistic snowfall (days 1–3)', href: 'https://www.wpc.ncep.noaa.gov/pwpf/wwd_accum_probs.php', mode: 'link', states: ['ny', 'vt', 'nh', 'me'] },
-    { id: 'wpc-snow-prob-d47', scope: 'state', org: 'WPC', label: 'Probabilistic snow, days 4–7', href: 'https://www.wpc.ncep.noaa.gov/wwd/pwpf_d47/pwpf_medr.php', mode: 'link', states: ['ny', 'vt', 'nh', 'me'] },
-    { id: 'prob-snow-howto', scope: 'state', org: 'NWS', label: 'How to read probabilistic snow', href: 'https://www.weather.gov/prob-snow', mode: 'link', states: ['ny', 'vt', 'nh', 'me'] },
+    { id: 'nohrsc-stations', scope: 'state', org: 'NOHRSC', label: 'Station snow depth reports (Northeast)', href: `https://www.nohrsc.noaa.gov/nsa/reports.html?region=Northeast&var=snowdepth&dy=${y}&dm=${m}&dd=${day}&units=e&sort=value&filter=0`, mode: 'link', states: [...STATE_CODES] },
+    { id: 'nohrsc-map', scope: 'state', org: 'NOHRSC', label: 'Northeast snow analysis map', href: 'https://www.nohrsc.noaa.gov/nsa/index.html?region=Northeast', mode: 'link', states: [...STATE_CODES] },
+    { id: 'nerfc-snow', scope: 'state', org: 'NERFC', label: 'NOHRSC modeled depth, SWE, melt', href: 'https://www.weather.gov/nerfc/snow', mode: 'link', states: [...STATE_CODES] },
+    { id: 'radar-ne', scope: 'state', org: 'NWS', label: 'Northeast radar mosaic loop', href: 'https://radar.weather.gov/ridge/standard/NORTHEAST_loop.gif', mode: 'link', states: [...STATE_CODES] },
+    { id: 'goes-color', scope: 'state', org: 'NOAA STAR', label: 'GOES-19 Northeast (GeoColor)', href: 'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/SECTOR/ne/GEOCOLOR/600x600.jpg', mode: 'link', states: [...STATE_CODES] },
+    { id: 'goes-glm', scope: 'state', org: 'NOAA STAR', label: 'GOES-19 GLM lightning (Northeast)', href: 'https://cdn.star.nesdis.noaa.gov/GOES19/GLM/SECTOR/ne/EXTENT3/latest.jpg', mode: 'link', states: [...STATE_CODES] },
+    { id: 'wpc-wssi', scope: 'state', org: 'WPC', label: 'Winter Storm Severity Index', href: `https://www.wpc.ncep.noaa.gov/wwd/wssi/wssi.php?id=${offices[0]}`, mode: 'link', states: [...STATE_CODES] },
+    { id: 'wpc-snow-prob', scope: 'state', org: 'WPC', label: 'Probabilistic snowfall (days 1–3)', href: 'https://www.wpc.ncep.noaa.gov/pwpf/wwd_accum_probs.php', mode: 'link', states: [...STATE_CODES] },
+    { id: 'wpc-snow-prob-d47', scope: 'state', org: 'WPC', label: 'Probabilistic snow, days 4–7', href: 'https://www.wpc.ncep.noaa.gov/wwd/pwpf_d47/pwpf_medr.php', mode: 'link', states: [...STATE_CODES] },
+    { id: 'prob-snow-howto', scope: 'state', org: 'NWS', label: 'How to read probabilistic snow', href: 'https://www.weather.gov/prob-snow', mode: 'link', states: [...STATE_CODES] },
   );
 
   if (stateCode === 'ny') {
@@ -611,7 +615,7 @@ const LINK_CHECK_SAMPLE_PLACES: Array<{
 
 /** All outbound hrefs from the catalog (for link health checks). */
 export function allOutboundMoreSourceLinks(): string[] {
-  const states: MountainStateCode[] = ['ny', 'vt', 'nh', 'me'];
+  const states: readonly MountainStateCode[] = STATE_CODES;
   const hrefs = new Set<string>();
   for (const stateCode of states) {
     for (const g of Object.values(moreSourcesForState(stateCode))) {

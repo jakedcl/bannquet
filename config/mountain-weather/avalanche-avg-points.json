@@ -78,9 +78,9 @@
       "office": "BTV",
       "pointMatch": "Mount Colvin",
       "title": "Mount Colvin",
-      "nearbyLabel": null,
+      "nearbyLabel": "Mount Colvin forecast (nearby)",
       "elevationNote": null,
-      "examplePlaceId": "mount-colvin"
+      "examplePlaceId": "gothics"
     },
     {
       "slug": "btv-mount-marcy",

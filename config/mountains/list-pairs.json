@@ -18,12 +18,12 @@
       "place": "giant-mountain"
     },
     {
-      "peak": "adk46_colden",
-      "place": "mount-colden"
+      "peak": "adk46_gothics",
+      "place": "gothics"
     },
     {
-      "peak": "adk46_colvin",
-      "place": "mount-colvin"
+      "peak": "adk46_colden",
+      "place": "mount-colden"
     },
     {
       "peak": "adk46_marcy",
@@ -42,8 +42,16 @@
       "place": "balsam-lake-mountain"
     },
     {
+      "peak": "cat3500_black_dome",
+      "place": "black-dome"
+    },
+    {
       "peak": "cat3500_hunter",
       "place": "hunter-mountain"
+    },
+    {
+      "peak": "cat3500_indian_head",
+      "place": "indian-head-mountain"
     },
     {
       "peak": "cat3500_panther",
@@ -64,6 +72,14 @@
     {
       "peak": "me4000_katahdin_baxter",
       "place": "katahdin"
+    },
+    {
+      "peak": "me4000_old_speck",
+      "place": "old-speck"
+    },
+    {
+      "peak": "me4000_saddleback",
+      "place": "saddleback-mountain"
     },
     {
       "peak": "me4000_sugarloaf",

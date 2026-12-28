@@ -27,7 +27,7 @@ test('a list peak or weather place is never counted twice', () => {
 
 test('totals: weather places plus list peaks minus the paired ones', () => {
   assert.equal(mountains.length, allMountainPlacesFromFiles().length + allPeaksFromFiles().length - pairsFile.pairs.length);
-  assert.equal(mountains.filter((m) => !m.isBase).length, 192);
+  assert.equal(mountains.filter((m) => !m.isBase).length, 190);
 });
 
 test('a paired mountain uses the official list elevation', () => {
@@ -53,6 +53,7 @@ test('a pair from a newer deploy, to a place this build does not have, leaves th
   const pairs = new Map(pairsFile.pairs.map((p) => [p.peak, p.place]));
   pairs.set('cat3500_black_dome', 'not-a-place-yet');
   const built = mountainsFrom(allMountainPlacesFromFiles(), loadChallengesFromFiles(), pairs);
-  assert.equal(built.length, mountains.length);
+  // The Black Dome place and its peak are now two rows instead of one.
+  assert.equal(built.length, mountains.length + 1);
   assert.equal(built.find((m) => m.id === 'cat3500_black_dome')?.place, null);
 });

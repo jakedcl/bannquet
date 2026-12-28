@@ -2,10 +2,7 @@
   "version": 1,
   "points": [
     { "office": "BTV", "loc": "LYON MOUNTAIN", "placeId": "lyon-mountain" },
-    { "office": "BTV", "loc": "DEBAR MOUNTAIN", "placeId": "debar-mountain" },
     { "office": "BTV", "loc": "MOUNT MARCY", "placeId": "mount-marcy" },
-    { "office": "BTV", "loc": "BLUE RIDGE MOUNTAIN", "placeId": "blue-ridge-mountain" },
-    { "office": "BTV", "loc": "FISHING BROOK RANGE", "placeId": "fishing-brook-range" },
     { "office": "BTV", "loc": "WHITEFACE MOUNTAIN", "placeId": "whiteface-mountain" },
     { "office": "BTV", "loc": "DIX MOUNTAIN", "placeId": "dix-mountain" },
     { "office": "BTV", "loc": "GIANT MOUNTAIN", "placeId": "giant-mountain" },
@@ -24,17 +21,13 @@
     { "office": "BTV", "loc": "CAMELS HUMP", "placeId": "camels-hump" },
     { "office": "BTV", "loc": "MOUNT ELLEN", "placeId": "mount-ellen" },
     { "office": "BTV", "loc": "BREAD LOAF MOUNTAIN", "placeId": "bread-loaf-mountain" },
-    { "office": "BTV", "loc": "MOUNT WORCESTER", "placeId": "mount-worcester" },
-    { "office": "BTV", "loc": "SIGNAL MOUNTAIN", "placeId": "signal-mountain" },
+    { "office": "BTV", "loc": "MOUNT WORCESTER", "placeId": "mount-hunger", "pointName": "Mount Worcester" },
     { "office": "BTV", "loc": "KILLINGTON PEAK", "placeId": "killington-peak" },
     { "office": "BTV", "loc": "LUDLOW MOUNTAIN", "placeId": "ludlow-mountain" },
     { "office": "BTV", "loc": "MOUNT ASCUTNEY", "placeId": "mount-ascutney" },
-    { "office": "BTV", "loc": "DORSET MOUNTAIN", "placeId": "dorset-mountain" },
-    { "office": "BTV", "loc": "MONADNOCK MOUNTAIN", "placeId": "monadnock-mountain" },
     { "office": "BTV", "loc": "BURKE MOUNTAIN", "placeId": "burke-mountain" },
     { "office": "ALY", "loc": "SNOWY MOUNTAIN", "placeId": "snowy-mountain" },
     { "office": "ALY", "loc": "BLUE MOUNTAIN", "placeId": "blue-mountain" },
-    { "office": "ALY", "loc": "PILLSBURY MOUNTAIN", "placeId": "pillsbury-mountain" },
     { "office": "ALY", "loc": "PROSPECT MOUNTAIN", "placeId": "prospect-mountain" },
     { "office": "ALY", "loc": "CRANE MOUNTAIN", "placeId": "crane-mountain" },
     { "office": "ALY", "loc": "GORE MOUNTAIN", "placeId": "gore-mountain" },
@@ -52,7 +45,7 @@
     { "office": "ALY", "loc": "MOUNT EQUINOX", "placeId": "mount-equinox" },
     { "office": "ALY", "loc": "BROMLEY MOUNTAIN", "placeId": "bromley-mountain" },
     { "office": "ALY", "loc": "STRATTON MOUNTAIN", "placeId": "stratton-mountain" },
-    { "office": "ALY", "loc": "BALD MOUNTAIN", "placeId": "bald-mountain" },
-    { "office": "ALY", "loc": "HAYSTACK MOUNTAIN", "placeId": "haystack-mountain" }
+    { "office": "ALY", "loc": "HAYSTACK MOUNTAIN", "placeId": "mount-snow", "pointName": "Haystack Mountain" },
+    { "office": "ALY", "loc": "MOUNT GREYLOCK", "placeId": "mount-greylock" }
   ]
 }

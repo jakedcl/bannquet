@@ -643,10 +643,9 @@
       "lat": 43.53241,
       "lon": -75.1586,
       "about": "Automated camera at the Adirondack Park Mesonet site WGAT.",
-      "placeIds": [
-        "pillsbury-mountain"
-      ],
-      "stationIds": []
+      "placeIds": [],
+      "stationIds": [],
+      "catalogOnly": true
     },
     "nysm-essx-cam": {
       "name": "Essex Mesonet camera",
@@ -861,7 +860,7 @@
       "lon": -71.757609,
       "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Latest DOT snapshot from New England Compass CCTV feeds (refreshed on the map).",
       "placeIds": [
-        "franconia-notch"
+        "cannon-mountain"
       ],
       "stationIds": [],
       "sourceId": "compass-cctv:NewHampshire:93 S 117.6 CCTV AX 1"
@@ -1003,16 +1002,15 @@
       "kind": "measured",
       "state": "NY",
       "about": "PTZ summit camera published by McCauley Mountain. Camera availability and image time depend on the operator.",
-      "placeIds": [
-        "pillsbury-mountain"
-      ],
+      "placeIds": [],
       "stationIds": [],
       "onDemand": false,
       "dynamic": false,
       "stillUrl": "https://www.thesnowcam.com/webcam.jpg",
       "elevationFt": 2280,
       "lat": 43.6926,
-      "lon": -74.9613
+      "lon": -74.9613,
+      "catalogOnly": true
     },
     "ne-webcam-oak-mountain": {
       "name": "Oak Mountain — Mountain",
@@ -1024,9 +1022,7 @@
       "kind": "measured",
       "state": "NY",
       "about": "Mountain camera published by Oak Mountain. Camera availability and image time depend on the operator.",
-      "placeIds": [
-        "pillsbury-mountain"
-      ],
+      "placeIds": [],
       "stationIds": [],
       "onDemand": true,
       "elevationFt": 1980,
@@ -1541,7 +1537,7 @@
       "state": "VT",
       "about": "Snow stake camera published by Mount Snow. Camera availability and image time depend on the operator.",
       "placeIds": [
-        "haystack-mountain"
+        "mount-snow"
       ],
       "stationIds": [],
       "onDemand": true,
@@ -1562,7 +1558,7 @@
       "state": "VT",
       "about": "Summit camera published by Mount Snow. Camera availability and image time depend on the operator.",
       "placeIds": [
-        "haystack-mountain"
+        "mount-snow"
       ],
       "stationIds": [],
       "onDemand": true,
@@ -1583,7 +1579,7 @@
       "state": "VT",
       "about": "Carinthia camera published by Mount Snow. Camera availability and image time depend on the operator.",
       "placeIds": [
-        "haystack-mountain"
+        "mount-snow"
       ],
       "stationIds": [],
       "onDemand": true,
@@ -1604,7 +1600,7 @@
       "state": "VT",
       "about": "Main base area camera published by Mount Snow. Camera availability and image time depend on the operator.",
       "placeIds": [
-        "haystack-mountain"
+        "mount-snow"
       ],
       "stationIds": [],
       "onDemand": true,
@@ -3346,16 +3342,15 @@
       "kind": "measured",
       "state": "NY",
       "about": "McCauley Mountain base camera published by Old Forge webcam network. Camera availability and image time depend on the operator.",
-      "placeIds": [
-        "pillsbury-mountain"
-      ],
+      "placeIds": [],
       "stationIds": [],
       "onDemand": false,
       "stillUrl": "https://www.oldforge.net/mccauley/webcam.jpg",
       "elevationFt": 1690,
       "lat": 43.691,
       "lon": -74.963,
-      "dynamic": false
+      "dynamic": false,
+      "catalogOnly": true
     },
     "ne-webcam-old-forge-mccauley-mountain-summit": {
       "name": "Old Forge webcam network — McCauley Mountain summit",
@@ -3367,16 +3362,15 @@
       "kind": "measured",
       "state": "NY",
       "about": "McCauley Mountain summit camera published by Old Forge webcam network. Camera availability and image time depend on the operator.",
-      "placeIds": [
-        "pillsbury-mountain"
-      ],
+      "placeIds": [],
       "stationIds": [],
       "onDemand": false,
       "stillUrl": "https://www.oldforge.net/mcwebcamtop.jpg",
       "elevationFt": 2280,
       "lat": 43.6926,
       "lon": -74.9613,
-      "dynamic": false
+      "dynamic": false,
+      "catalogOnly": true
     },
     "ne-webcam-old-forge-moose-river": {
       "name": "Old Forge webcam network — Moose River",
@@ -3429,8 +3423,7 @@
       "about": "Katahdin region camera published by New England Outdoor Center. Camera availability and image time depend on the operator.",
       "placeIds": [
         "millinocket",
-        "katahdin",
-        "katahdin-woods-and-waters"
+        "katahdin"
       ],
       "stationIds": [],
       "onDemand": false,
@@ -3451,8 +3444,7 @@
       "about": "Dark sky and aurora camera published by New England Outdoor Center. The operator’s still image was unavailable; this is its published video player. Availability depends on the operator.",
       "placeIds": [
         "millinocket",
-        "katahdin",
-        "katahdin-woods-and-waters"
+        "katahdin"
       ],
       "stationIds": [],
       "onDemand": true,
@@ -3853,7 +3845,7 @@
       "state": "ME",
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. View across Frenchman Bay from the Schoodic Peninsula.",
       "placeIds": [
-        "bar-harbor"
+        "cadillac-mountain"
       ],
       "stationIds": [],
       "elevationFt": 45,
@@ -3872,7 +3864,7 @@
       "state": "ME",
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. View across Frenchman Bay from the Schoodic Peninsula.",
       "placeIds": [
-        "bar-harbor"
+        "cadillac-mountain"
       ],
       "stationIds": [],
       "elevationFt": 45,
@@ -4103,7 +4095,7 @@
       "state": "ME",
       "about": "Jordan Pond view published by NPS in partnership with Dawnland LLC. The NPS page refreshes the image about once a minute. Camera availability depends on the operator.",
       "placeIds": [
-        "bar-harbor"
+        "cadillac-mountain"
       ],
       "stationIds": [],
       "elevationFt": 190,
@@ -4123,7 +4115,7 @@
       "state": "ME",
       "about": "Northeast-facing air-quality view and archive. The NPS describes seasonal summer operation; consult the source for actual availability.",
       "placeIds": [
-        "bar-harbor"
+        "cadillac-mountain"
       ],
       "stationIds": [],
       "elevationFt": 518,
@@ -4376,6 +4368,60 @@
       "dynamic": false,
       "lat": 44.128,
       "lon": -72.918
+    },
+    "nysm-beac-cam": {
+      "name": "Beacon Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:BEAC",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": 296,
+      "about": "Automated camera at the Mesonet weather station in Beacon.",
+      "placeIds": [
+        "breakneck-ridge"
+      ],
+      "stationIds": [
+        "BEAC"
+      ]
+    },
+    "nysm-suff-cam": {
+      "name": "Suffern Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:SUFF",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": 584,
+      "about": "Automated camera at the Mesonet weather station in Suffern.",
+      "placeIds": [
+        "bear-mountain"
+      ],
+      "stationIds": [
+        "SUFF"
+      ]
+    },
+    "nysm-wall-cam": {
+      "name": "Wallkill Mesonet camera",
+      "operator": "New York State Mesonet",
+      "terms": "reuse-ok",
+      "presentation": "embed-image",
+      "viewUrl": "https://www.nysmesonet.org/",
+      "sourceId": "nysm-cam:WALL",
+      "kind": "measured",
+      "state": "NY",
+      "elevationFt": 354,
+      "about": "Automated camera at the Mesonet weather station in Wallkill.",
+      "placeIds": [
+        "gunks-ridge"
+      ],
+      "stationIds": [
+        "WALL"
+      ]
     }
   }
 }

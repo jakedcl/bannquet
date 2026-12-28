@@ -22,13 +22,14 @@
       "dix-mountain",
       "algonquin-peak",
       "mount-colden",
-      "mount-colvin",
+      "gothics",
       "giant-mountain",
       "santanoni-peak",
       "cascade-mountain",
       "mckenzie-mountain",
       "mount-van-hoevenberg",
       "keene-valley",
+      "lake-placid",
       "ampersand-mountain"
     ]
   },
@@ -37,14 +38,12 @@
       "id": "MWAC",
       "name": "Mount Washington Avalanche Center",
       "mapLayerUrl": "https://api.avalanche.org/v2/public/products/map-layer/MWAC",
-      "productQueryUrl": "https://api.avalanche.org/v2/public/product?type=forecast&center_id=MWAC&zone_id=2355",
       "org": "MWAC (USFS)"
     },
     "NYSAC": {
       "id": "NYSAC",
       "name": "NY DEC Adirondack avalanche guidance",
       "mapLayerUrl": "https://api.avalanche.org/v2/public/products/map-layer/NYSAC",
-      "productQueryUrl": "https://api.avalanche.org/v2/public/product?type=forecast&center_id=NYSAC&zone_id=3017",
       "org": "NY DEC"
     }
   },
@@ -79,7 +78,7 @@
       ],
       "bindReason": "Inside NYSAC map-layer polygon (point-in-polygon vs geometry cached 2026-11-14)."
     },
-    "mount-colvin": {
+    "gothics": {
       "centers": [
         "NYSAC"
       ],
@@ -116,6 +115,12 @@
       "bindReason": "Inside NYSAC map-layer polygon (point-in-polygon vs geometry cached 2026-11-14)."
     },
     "keene-valley": {
+      "centers": [
+        "NYSAC"
+      ],
+      "bindReason": "Inside NYSAC map-layer polygon (point-in-polygon vs geometry cached 2026-11-14)."
+    },
+    "lake-placid": {
       "centers": [
         "NYSAC"
       ],

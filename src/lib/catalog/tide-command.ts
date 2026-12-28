@@ -52,14 +52,21 @@ function preferTide(next: TidePick, current: TidePick): boolean {
   return false;
 }
 
+function isRiverPlace(item: CatalogItem): boolean {
+  return item.id.startsWith('place:fw-');
+}
+
 /** One Cmd+K row per NOAA tide station; subtitle distinguishes prediction vs live. */
 export function catalogToCommandItemsDeduped(items: readonly CatalogItem[]): CommandSearchItem[] {
   const { mountainsByPlaceId, mountainHrefSet } = buildMountainCatalogIndexes(items);
   const tides = new Map<string, TidePick>();
   const out: CommandSearchItem[] = [];
   const seen = new Set<string>();
+  // A river place shares its page with its lead gauge; search shows the river's name.
+  const riverPlaceHrefs = new Set(items.filter(isRiverPlace).map((item) => item.href));
 
   for (const item of items) {
+    if (riverPlaceHrefs.has(item.href) && !isRiverPlace(item)) continue;
     const stationCanon = tideStationCanonId(item.href, item.sourceId);
     if (stationCanon) {
       const command = catalogItemToCommand(item);

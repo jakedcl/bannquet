@@ -49,13 +49,13 @@
       "gnisId": 947091,
       "gnisFeatureClass": "Summit"
     },
-    "mount-colvin": {
-      "catalogElevationFt": 4080,
-      "sampledElevationFt": 4055,
-      "deltaFt": -25,
+    "gothics": {
+      "catalogElevationFt": 4736,
+      "sampledElevationFt": 4734,
+      "deltaFt": -2,
       "withinTolerance": true,
       "source": "usgs-epqs-at-coords",
-      "gnisId": 947211,
+      "gnisId": 973349,
       "gnisFeatureClass": "Summit"
     },
     "giant-mountain": {
@@ -110,6 +110,13 @@
       "gnisId": 954432,
       "gnisFeatureClass": "Populated Place"
     },
+    "lake-placid": {
+      "skipped": true,
+      "reason": "not a pinned GNIS summit",
+      "catalogElevationFt": 1800,
+      "gnisId": 954931,
+      "gnisFeatureClass": "Populated Place"
+    },
     "lyon-mountain": {
       "catalogElevationFt": 3829,
       "sampledElevationFt": 3827,
@@ -126,15 +133,6 @@
       "withinTolerance": true,
       "source": "usgs-epqs-at-coords",
       "gnisId": 942090,
-      "gnisFeatureClass": "Summit"
-    },
-    "debar-mountain": {
-      "catalogElevationFt": 3317,
-      "sampledElevationFt": 3293,
-      "deltaFt": -24,
-      "withinTolerance": true,
-      "source": "usgs-epqs-at-coords",
-      "gnisId": 948153,
       "gnisFeatureClass": "Summit"
     },
     "st-regis-mountain": {
@@ -155,6 +153,15 @@
       "gnisId": 975898,
       "gnisFeatureClass": "Summit"
     },
+    "poke-o-moonshine": {
+      "catalogElevationFt": 2180,
+      "sampledElevationFt": 2175,
+      "deltaFt": -5,
+      "withinTolerance": true,
+      "source": "usgs-epqs-at-coords",
+      "gnisId": 960845,
+      "gnisFeatureClass": "Summit"
+    },
     "snowy-mountain": {
       "catalogElevationFt": 3899,
       "sampledElevationFt": 3896,
@@ -173,15 +180,6 @@
       "gnisId": 944317,
       "gnisFeatureClass": "Summit"
     },
-    "pillsbury-mountain": {
-      "catalogElevationFt": 3597,
-      "sampledElevationFt": 3600,
-      "deltaFt": 3,
-      "withinTolerance": true,
-      "source": "usgs-epqs-at-coords",
-      "gnisId": 960405,
-      "gnisFeatureClass": "Summit"
-    },
     "gore-mountain": {
       "catalogElevationFt": 3563,
       "sampledElevationFt": 3582,
@@ -190,22 +188,6 @@
       "source": "usgs-epqs-at-coords",
       "gnisId": 951389,
       "gnisFeatureClass": "Summit"
-    },
-    "blue-ridge-mountain": {
-      "catalogElevationFt": 3465,
-      "sampledElevationFt": 3468,
-      "deltaFt": 3,
-      "withinTolerance": true,
-      "source": "usgs-epqs-at-coords",
-      "gnisId": 944331,
-      "gnisFeatureClass": "Summit"
-    },
-    "fishing-brook-range": {
-      "skipped": true,
-      "reason": "not a pinned GNIS summit",
-      "catalogElevationFt": 3400,
-      "gnisId": 950173,
-      "gnisFeatureClass": "Ridge"
     },
     "vanderwhacker-mountain": {
       "catalogElevationFt": 3389,
@@ -288,6 +270,15 @@
       "gnisId": 973358,
       "gnisFeatureClass": "Summit"
     },
+    "black-dome": {
+      "catalogElevationFt": 3980,
+      "sampledElevationFt": 3992,
+      "deltaFt": 12,
+      "withinTolerance": true,
+      "source": "usgs-epqs-at-coords",
+      "gnisId": 973342,
+      "gnisFeatureClass": "Summit"
+    },
     "balsam-lake-mountain": {
       "catalogElevationFt": 3730,
       "sampledElevationFt": 3729,
@@ -299,8 +290,8 @@
     },
     "panther-mountain": {
       "catalogElevationFt": 3720,
-      "sampledElevationFt": 3713,
-      "deltaFt": -7,
+      "sampledElevationFt": 3721,
+      "deltaFt": 1,
       "withinTolerance": true,
       "source": "usgs-epqs-at-coords",
       "gnisId": 959820,
@@ -315,10 +306,19 @@
       "gnisId": 971464,
       "gnisFeatureClass": "Summit"
     },
+    "indian-head-mountain": {
+      "catalogElevationFt": 3573,
+      "sampledElevationFt": 3572,
+      "deltaFt": -1,
+      "withinTolerance": true,
+      "source": "usgs-epqs-at-coords",
+      "gnisId": 953655,
+      "gnisFeatureClass": "Summit"
+    },
     "overlook-mountain": {
       "catalogElevationFt": 3136,
-      "sampledElevationFt": 3138,
-      "deltaFt": 2,
+      "sampledElevationFt": 3140,
+      "deltaFt": 4,
       "withinTolerance": true,
       "source": "usgs-epqs-at-coords",
       "gnisId": 959659,
@@ -352,7 +352,7 @@
     "gunks-ridge": {
       "skipped": true,
       "reason": "not a pinned GNIS summit",
-      "catalogElevationFt": 2240,
+      "catalogElevationFt": 1355,
       "gnisId": null,
       "gnisFeatureClass": null
     },
@@ -362,6 +362,22 @@
       "catalogElevationFt": 1300,
       "gnisId": null,
       "gnisFeatureClass": null
+    },
+    "bear-mountain": {
+      "catalogElevationFt": 1284,
+      "sampledElevationFt": 1284,
+      "deltaFt": 0,
+      "withinTolerance": true,
+      "source": "usgs-epqs-at-coords",
+      "gnisId": 969851,
+      "gnisFeatureClass": "Summit"
+    },
+    "breakneck-ridge": {
+      "skipped": true,
+      "reason": "not a pinned GNIS summit",
+      "catalogElevationFt": 1295,
+      "gnisId": 969911,
+      "gnisFeatureClass": "Ridge"
     },
     "jay-peak": {
       "catalogElevationFt": 3858,
@@ -381,13 +397,6 @@
       "gnisId": 1456387,
       "gnisFeatureClass": "Summit"
     },
-    "jay-village": {
-      "skipped": true,
-      "reason": "not a pinned GNIS summit",
-      "catalogElevationFt": 1100,
-      "gnisId": 1457991,
-      "gnisFeatureClass": "Populated Place"
-    },
     "mount-mansfield": {
       "catalogElevationFt": 4393,
       "sampledElevationFt": 4388,
@@ -400,7 +409,7 @@
     "smugglers-notch": {
       "skipped": true,
       "reason": "not a pinned GNIS summit",
-      "catalogElevationFt": 3370,
+      "catalogElevationFt": 2160,
       "gnisId": 1459550,
       "gnisFeatureClass": "Gap"
     },
@@ -438,13 +447,13 @@
       "gnisId": 1460656,
       "gnisFeatureClass": "Summit"
     },
-    "mount-worcester": {
-      "catalogElevationFt": 3293,
-      "sampledElevationFt": 3289,
-      "deltaFt": -4,
+    "mount-hunger": {
+      "catalogElevationFt": 3539,
+      "sampledElevationFt": 3534,
+      "deltaFt": -5,
       "withinTolerance": true,
       "source": "usgs-epqs-at-coords",
-      "gnisId": 1458586,
+      "gnisId": 1458577,
       "gnisFeatureClass": "Summit"
     },
     "waterbury": {
@@ -453,15 +462,6 @@
       "catalogElevationFt": 600,
       "gnisId": 1460075,
       "gnisFeatureClass": "Populated Place"
-    },
-    "signal-mountain": {
-      "catalogElevationFt": 3370,
-      "sampledElevationFt": 3355,
-      "deltaFt": -15,
-      "withinTolerance": true,
-      "source": "usgs-epqs-at-coords",
-      "gnisId": 1459506,
-      "gnisFeatureClass": "Summit"
     },
     "burke-mountain": {
       "catalogElevationFt": 3267,
@@ -472,13 +472,13 @@
       "gnisId": 1456661,
       "gnisFeatureClass": "Summit"
     },
-    "monadnock-mountain": {
-      "catalogElevationFt": 3148,
-      "sampledElevationFt": 3137,
-      "deltaFt": -11,
+    "mount-pisgah": {
+      "catalogElevationFt": 2751,
+      "sampledElevationFt": 2753,
+      "deltaFt": 2,
       "withinTolerance": true,
       "source": "usgs-epqs-at-coords",
-      "gnisId": 1458515,
+      "gnisId": 1458988,
       "gnisFeatureClass": "Summit"
     },
     "killington-peak": {
@@ -508,22 +508,13 @@
       "gnisId": 1461816,
       "gnisFeatureClass": "Summit"
     },
-    "dorset-mountain": {
-      "catalogElevationFt": 3760,
-      "sampledElevationFt": 3767,
-      "deltaFt": 7,
+    "mount-snow": {
+      "catalogElevationFt": 3586,
+      "sampledElevationFt": 3587,
+      "deltaFt": 1,
       "withinTolerance": true,
       "source": "usgs-epqs-at-coords",
-      "gnisId": 1460797,
-      "gnisFeatureClass": "Summit"
-    },
-    "haystack-mountain": {
-      "catalogElevationFt": 3445,
-      "sampledElevationFt": 3441,
-      "deltaFt": -4,
-      "withinTolerance": true,
-      "source": "usgs-epqs-at-coords",
-      "gnisId": 1460977,
+      "gnisId": 1461417,
       "gnisFeatureClass": "Summit"
     },
     "ludlow-mountain": {
@@ -551,15 +542,6 @@
       "withinTolerance": true,
       "source": "usgs-epqs-at-coords",
       "gnisId": 1461813,
-      "gnisFeatureClass": "Summit"
-    },
-    "bald-mountain": {
-      "catalogElevationFt": 2857,
-      "sampledElevationFt": 2848,
-      "deltaFt": -9,
-      "withinTolerance": true,
-      "source": "usgs-epqs-at-coords",
-      "gnisId": 1460546,
       "gnisFeatureClass": "Summit"
     },
     "manchester-vt": {
@@ -653,12 +635,21 @@
       "gnisId": 872120,
       "gnisFeatureClass": "Gap"
     },
-    "franconia-notch": {
+    "mount-chocorua": {
+      "catalogElevationFt": 3475,
+      "sampledElevationFt": 3463,
+      "deltaFt": -12,
+      "withinTolerance": true,
+      "source": "usgs-epqs-at-coords",
+      "gnisId": 871679,
+      "gnisFeatureClass": "Summit"
+    },
+    "north-conway": {
       "skipped": true,
       "reason": "not a pinned GNIS summit",
-      "catalogElevationFt": 1940,
-      "gnisId": 871907,
-      "gnisFeatureClass": "Gap"
+      "catalogElevationFt": 525,
+      "gnisId": 872395,
+      "gnisFeatureClass": "Populated Place"
     },
     "rumney-crag": {
       "skipped": true,
@@ -694,13 +685,6 @@
       "gnisId": 579940,
       "gnisFeatureClass": "Summit"
     },
-    "katahdin-woods-and-waters": {
-      "skipped": true,
-      "reason": "not a pinned GNIS summit",
-      "catalogElevationFt": 1200,
-      "gnisId": null,
-      "gnisFeatureClass": null
-    },
     "millinocket": {
       "skipped": true,
       "reason": "not a pinned GNIS summit",
@@ -726,30 +710,30 @@
       "gnisId": 576507,
       "gnisFeatureClass": "Summit"
     },
+    "old-speck": {
+      "catalogElevationFt": 4170,
+      "sampledElevationFt": 4185,
+      "deltaFt": 15,
+      "withinTolerance": true,
+      "source": "usgs-epqs-at-coords",
+      "gnisId": 572729,
+      "gnisFeatureClass": "Summit"
+    },
+    "saddleback-mountain": {
+      "catalogElevationFt": 4120,
+      "sampledElevationFt": 4119,
+      "deltaFt": -1,
+      "withinTolerance": true,
+      "source": "usgs-epqs-at-coords",
+      "gnisId": 574668,
+      "gnisFeatureClass": "Summit"
+    },
     "rangeley": {
       "skipped": true,
       "reason": "not a pinned GNIS summit",
       "catalogElevationFt": 1518,
       "gnisId": 574038,
       "gnisFeatureClass": "Populated Place"
-    },
-    "deboullie-mountain": {
-      "catalogElevationFt": 1981,
-      "sampledElevationFt": 1932,
-      "deltaFt": -49,
-      "withinTolerance": true,
-      "source": "usgs-epqs-at-coords",
-      "gnisId": 564932,
-      "gnisFeatureClass": "Summit"
-    },
-    "mars-hill-mountain": {
-      "catalogElevationFt": 1749,
-      "sampledElevationFt": 1738,
-      "deltaFt": -11,
-      "withinTolerance": true,
-      "source": "usgs-epqs-at-coords",
-      "gnisId": 570798,
-      "gnisFeatureClass": "Summit"
     },
     "cadillac-mountain": {
       "catalogElevationFt": 1530,
@@ -760,12 +744,32 @@
       "gnisId": 563337,
       "gnisFeatureClass": "Summit"
     },
-    "bar-harbor": {
-      "skipped": true,
-      "reason": "not a pinned GNIS summit",
-      "catalogElevationFt": 150,
-      "gnisId": 561569,
-      "gnisFeatureClass": "Populated Place"
+    "mount-megunticook": {
+      "catalogElevationFt": 1385,
+      "sampledElevationFt": 1374,
+      "deltaFt": -11,
+      "withinTolerance": true,
+      "source": "usgs-epqs-at-coords",
+      "gnisId": 571131,
+      "gnisFeatureClass": "Summit"
+    },
+    "mount-greylock": {
+      "catalogElevationFt": 3491,
+      "sampledElevationFt": 3491,
+      "deltaFt": 0,
+      "withinTolerance": true,
+      "source": "usgs-epqs-at-coords",
+      "gnisId": 607448,
+      "gnisFeatureClass": "Summit"
+    },
+    "delaware-water-gap": {
+      "catalogElevationFt": 1526,
+      "sampledElevationFt": 1521,
+      "deltaFt": -5,
+      "withinTolerance": true,
+      "source": "usgs-epqs-at-coords",
+      "gnisId": 881083,
+      "gnisFeatureClass": "Summit"
     }
   }
 }

@@ -31,8 +31,6 @@
     "KMLT": "Millinocket",
     "KGNR": "Greenville, ME",
     "K8B0": "Rangeley",
-    "KFVE": "Frenchville",
-    "KPQI": "Presque Isle",
     "KBHB": "Bar Harbor",
     "OQOM1": "Oquossoc",
     "K1P1": "Plymouth"
@@ -128,7 +126,22 @@
       "tag": "Weather station",
       "state": "ME",
       "elevationFt": 20
-    }
+    },
+    "KPQI": {"name": "Presque Isle", "tag": "Airport", "state": "ME", "elevationFt": 535},
+    "KFVE": {"name": "Frenchville", "tag": "Airport", "state": "ME", "elevationFt": 988},
+    "TS745": {"name": "West Point (fire-weather station)", "tag": "Weather station", "state": "NY", "elevationFt": 922},
+    "KSWF": {"name": "Newburgh", "tag": "Airport", "state": "NY", "elevationFt": 492},
+    "KPOU": {"name": "Poughkeepsie", "tag": "Airport", "state": "NY", "elevationFt": 164},
+    "1N79": {"name": "Blairstown", "tag": "Airport", "state": "NJ", "elevationFt": 372},
+    "TT602": {"name": "Camp William Penn (fire-weather station)", "tag": "Weather station", "state": "PA", "elevationFt": 1142},
+    "KAQW": {"name": "North Adams", "tag": "Airport", "state": "MA", "elevationFt": 640},
+    "KPSF": {"name": "Pittsfield", "tag": "Airport", "state": "MA", "elevationFt": 1148},
+    "MA032": {"name": "Cheshire (Route 8)", "tag": "Road", "state": "MA"},
+    "G1524": {"name": "New Ashford (unofficial automated station)", "tag": "Weather station", "state": "MA", "elevationFt": 1401},
+    "KBML": {"name": "Berlin", "tag": "Airport", "state": "NH", "elevationFt": 1158},
+    "KRKD": {"name": "Rockland", "tag": "Airport", "state": "ME", "elevationFt": 56},
+    "WRKM1": {"name": "West Rockport (NEPP site)", "tag": "Weather station", "state": "ME", "elevationFt": 380},
+    "RIPM1": {"name": "Ripogenus Dam (NEPP site)", "tag": "Weather station", "state": "ME", "elevationFt": 990}
   },
   "mesonet": {
     "note": "Mount Washington Observatory Regional Mesonet (nhmesonet.org). Tag: Summit = on the summit; Mountainside = on a mountain, below the summit; Weather station = a town, base or valley site. Stations not listed here are not shown.",
@@ -330,6 +343,11 @@
       "name": "High Falls",
       "tag": "Weather station"
     },
+    "ESSX": {"name": "Essex", "tag": "Weather station"},
+    "WARW": {"name": "Warwick", "tag": "Weather station"},
+    "SUFF": {"name": "Suffern", "tag": "Weather station"},
+    "BEAC": {"name": "Beacon", "tag": "Weather station"},
+    "WALL": {"name": "Wallkill", "tag": "Weather station"},
     "VOOR": {
       "name": "Voorheesville",
       "tag": "Weather station"

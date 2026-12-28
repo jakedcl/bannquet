@@ -7,13 +7,13 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 const places = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/mountain-weather/places.json'), 'utf8'));
 
 const AVG_BY_PLACE = {
+  gothics: { office: 'BTV', pointMatch: 'Mount Colvin', nearbyLabel: 'Mount Colvin forecast (nearby)' },
   'smugglers-notch': { office: 'BTV', pointMatch: 'Smugglers Notch' },
   'mount-marcy': { office: 'BTV', pointMatch: 'Mount Marcy' },
   'algonquin-peak': { office: 'BTV', pointMatch: 'Algonquin Peak' },
   'whiteface-mountain': { office: 'BTV', pointMatch: 'Whiteface Mountain' },
   'dix-mountain': { office: 'BTV', pointMatch: 'Dix Mountain' },
   'mount-colden': { office: 'BTV', pointMatch: 'Mount Colden' },
-  'mount-colvin': { office: 'BTV', pointMatch: 'Mount Colvin' },
   'mount-mansfield': {
     office: 'BTV',
     pointMatch: 'Smugglers Notch',
@@ -38,11 +38,6 @@ const AVG_BY_PLACE = {
     office: 'GYX',
     pointMatch: 'FRANCONIA NOTCH/MOUNT LAFAYETTE',
     elevationNote: '4,000 ft (AVG point elevation, not Lafayette summit)',
-  },
-  'franconia-notch': {
-    office: 'GYX',
-    pointMatch: 'FRANCONIA NOTCH/MOUNT LAFAYETTE',
-    elevationNote: '4,000 ft (Franconia Notch / Lafayette AVG point)',
   },
   'crawford-notch': { office: 'GYX', pointMatch: 'CRAWFORD NOTCH AMC HIGHLAND CENTER' },
   'kancamagus-pass': { office: 'GYX', pointMatch: 'KANCAMAGUS HIGHWAY PASS' },
@@ -72,10 +67,7 @@ const ALL_LOCATIONS_BY_PLACE = {
   'mount-monadnock': { office: 'GYX', loc: 'MOUNT MONADNOCK' },
   'north-pack-monadnock': { office: 'GYX', loc: 'NORTH PACK MONADNOCK' },
   katahdin: { office: 'CAR', loc: 'MOUNT KATAHDIN' },
-  'katahdin-woods-and-waters': { office: 'CAR', loc: 'KATAHDIN WOODS AND WATERS' },
   'cadillac-mountain': { office: 'CAR', loc: 'TOP OF CADILLAC MOUNTAIN' },
-  'deboullie-mountain': { office: 'CAR', loc: 'TOP OF DEBOULLIE MOUNTAIN' },
-  'mars-hill-mountain': { office: 'CAR', loc: 'TOP OF MARS HILL MOUNTAIN' },
   'white-cap-mountain': { office: 'CAR', loc: 'TOP OF WHITE CAP MOUNTAIN' },
 };
 
@@ -94,7 +86,8 @@ const BALLOON_BY_PLACE = {
   'dix-mountain': { regionMatch: BALLOON_N_ADK, bindReason: 'Lake Placid bulletin city (Essex Co. NY, BTV WFO).' },
   'algonquin-peak': { regionMatch: BALLOON_N_ADK, bindReason: 'Lake Placid bulletin city (Essex Co. NY, BTV WFO).' },
   'mount-colden': { regionMatch: BALLOON_N_ADK, bindReason: 'Lake Placid bulletin city (Essex Co. NY, BTV WFO).' },
-  'mount-colvin': { regionMatch: BALLOON_N_ADK, bindReason: 'Lake Placid bulletin city (Keene, Essex Co. NY, BTV WFO).' },
+  gothics: { regionMatch: BALLOON_N_ADK, bindReason: 'Lake Placid bulletin city (Keene, Essex Co. NY, BTV WFO).' },
+  'lake-placid': { regionMatch: BALLOON_N_ADK, bindReason: 'Lake Placid bulletin city (Essex Co. NY, BTV WFO).' },
   'giant-mountain': { regionMatch: BALLOON_N_ADK, bindReason: 'Lake Placid bulletin city (Keene, Essex Co. NY, BTV WFO).' },
   'santanoni-peak': { regionMatch: BALLOON_N_ADK, bindReason: 'Newcomb bulletin city (Essex Co. NY, BTV WFO).' },
   'cascade-mountain': { regionMatch: BALLOON_N_ADK, bindReason: 'Lake Placid bulletin city (Keene, Essex Co. NY, BTV WFO).' },
@@ -102,28 +95,21 @@ const BALLOON_BY_PLACE = {
   'mount-van-hoevenberg': { regionMatch: BALLOON_N_ADK, bindReason: 'Lake Placid bulletin city (Essex Co. NY, BTV WFO).' },
   'keene-valley': { regionMatch: BALLOON_N_ADK, bindReason: 'Lake Placid bulletin city (Keene, Essex Co. NY, BTV WFO).' },
   'ampersand-mountain': { regionMatch: BALLOON_N_ADK, bindReason: 'Saranac Lake bulletin city (Franklin/Essex Co. NY, BTV WFO).' },
-  'debar-mountain': { regionMatch: BALLOON_N_ADK, bindReason: 'Saranac Lake bulletin city (Franklin Co. NY, BTV WFO).' },
   'st-regis-mountain': { regionMatch: BALLOON_N_ADK, bindReason: 'Saranac Lake bulletin city (Franklin Co. NY, BTV WFO).' },
   'mount-arab': { regionMatch: BALLOON_N_ADK, bindReason: 'Tupper Lake bulletin city (Franklin/St. Lawrence Co. NY, BTV WFO).' },
   'lyon-mountain': { regionMatch: BALLOON_N_ADK, bindReason: 'Dannemora bulletin city (Clinton Co. NY, BTV WFO).' },
   'jay-peak': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Newport/Derby bulletin cities (Orleans Co. VT, BTV WFO).' },
   'belvidere-mountain': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Newport bulletin city (Orleans Co. VT, BTV WFO).' },
-  'jay-village': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Derby bulletin city (Orleans Co. VT, BTV WFO).' },
   'mount-mansfield': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Stowe bulletin city (Lamoille Co. VT, BTV WFO).' },
   'smugglers-notch': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Stowe bulletin city (Lamoille Co. VT, BTV WFO).' },
   'stowe-town': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Stowe bulletin city (Lamoille Co. VT, BTV WFO).' },
   'camels-hump': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Waitsfield bulletin city (Washington Co. VT, BTV WFO).' },
   'mount-ellen': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Waitsfield bulletin city (Washington Co. VT, BTV WFO).' },
-  'mount-worcester': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Montpelier bulletin city (Worcester, Washington Co. VT, BTV WFO).' },
+  'mount-hunger': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Montpelier bulletin city (Washington Co. VT, BTV WFO).' },
   'waterbury': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Montpelier bulletin city (Waterbury, Washington Co. VT, BTV WFO).' },
   'bread-loaf-mountain': { regionMatch: BALLOON_CHAMPLAIN, bindReason: 'Middlebury/Ripton bulletin cities (Addison Co. VT, BTV WFO).' },
   'burke-mountain': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Newport bulletin city (Orleans Co. VT, BTV WFO).' },
-  'signal-mountain': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Island Pond bulletin city (Essex Co. VT, BTV WFO).' },
-  'monadnock-mountain': {
-    regionMatch: BALLOON_CENTRAL_NE,
-    bindReason: 'Bradford bulletin city (Essex Co. VT, BTV WFO).',
-    nearbyLabel: 'Essex County VT Monadnock only — NH Mount Monadnock is GYX, not this balloon product.',
-  },
+  'mount-pisgah': { regionMatch: BALLOON_CENTRAL_NE, bindReason: 'Newport bulletin city (Orleans Co. VT, BTV WFO).' },
   'killington-peak': { regionMatch: BALLOON_SOUTHERN, bindReason: 'Killington bulletin city (Rutland Co. VT, BTV WFO).' },
   'ludlow-mountain': { regionMatch: BALLOON_SOUTHERN, bindReason: 'Ludlow bulletin city (Windsor Co. VT, BTV WFO).' },
   'mount-ascutney': { regionMatch: BALLOON_SOUTHERN, bindReason: 'Springfield bulletin city (Windsor Co. VT, BTV WFO).' },
@@ -208,14 +194,7 @@ const PRESIDENTIAL_REC_BANDS = [
   recBind('GYX', '2500 Feet to 4000 Feet', REC_MATCH.GYX_2500_4000, MID_ELEVATION_BAND_LABEL),
 ];
 
-const REC_PLACE_OVERRIDE = {
-  'pillsbury-mountain': recBind('GYX', '2500 Feet to 4000 Feet', REC_MATCH.GYX_2500_4000, 'KGYX mid-elevation REC (Pillsbury under Gray CWA)'),
-  'lyon-mountain': recBind('ALY', 'Southern Adirondacks', REC_MATCH.ALY_S_ADK, 'KALY REC (Clinton Co. under Albany CWA)'),
-};
-
 function recForPlace(place, sectionId, stateCode) {
-  if (REC_PLACE_OVERRIDE[place.id]) return REC_PLACE_OVERRIDE[place.id];
-
   const wfo = place.office;
 
   if (sectionId === 'southern-greens') {
@@ -223,9 +202,8 @@ function recForPlace(place, sectionId, stateCode) {
     if (wfo === 'ALY') {
       return recBind(
         'ALY',
-        'Southern Adirondacks',
-        REC_MATCH.ALY_S_ADK,
-        'KALY recreation band nearest southern Green peak',
+        'Southern Green Mountains',
+        REC_MATCH.ALY_S_GREENS,
       );
     }
     if (wfo === 'BOX') {
@@ -244,7 +222,7 @@ function recForPlace(place, sectionId, stateCode) {
   if (sectionId === 'monadnock-region') {
     return recBind('GYX', 'Summits of Mount Monadnock', REC_MATCH.GYX_MONADNOCK);
   }
-  if (sectionId === 'northern-greens' && wfo === 'BTV') {
+  if ((sectionId === 'northern-greens' || sectionId === 'jay-peak') && wfo === 'BTV') {
     return recBind('BTV', 'Northern Green Mountains of Vermont', REC_MATCH.BTV_N_GREENS);
   }
   if (sectionId === 'central-greens' && wfo === 'BTV') {
@@ -253,6 +231,9 @@ function recForPlace(place, sectionId, stateCode) {
   if (sectionId === 'northeast-kingdom' && wfo === 'BTV') {
     return recBind('BTV', 'Northern Green Mountains of Vermont', REC_MATCH.BTV_N_GREENS);
   }
+  // No summit forecast covers these: Hudson Highlands and Delaware Water Gap (the offices write none),
+  // the Berkshires (Greylock has its own mountain point forecast) and Camden (only island bulletins).
+  if (['hudson-highlands', 'delaware-water-gap', 'berkshires', 'midcoast-maine'].includes(sectionId)) return null;
   if (wfo === 'BTV') {
     return recBind('BTV', 'Northern Adirondacks of New York', REC_MATCH.BTV_N_ADK);
   }
@@ -278,20 +259,18 @@ function recForPlace(place, sectionId, stateCode) {
   if (sectionId === 'presidential-range' || sectionId === 'franconia-pemi' || sectionId === 'rumney-climbing') {
     return recBind('GYX', 'Summits Above 4000 Feet', REC_MATCH.GYX_4000);
   }
+  // Conway side of the Whites: the 2,500 to 4,000 ft band is the one that covers Chocorua.
+  if (sectionId === 'mount-washington-valley') {
+    return recBind('GYX', '2500 Feet to 4000 Feet', REC_MATCH.GYX_2500_4000);
+  }
   if (sectionId === 'western-maine') {
+    if (place.elevationFt >= 4000) return PRESIDENTIAL_REC_BANDS;
     return recBind('GYX', '2500 Feet to 4000 Feet', REC_MATCH.GYX_2500_4000);
   }
   if (sectionId === 'baxter-state-park') {
     if (place.id === 'katahdin') return carSummit('TOP OF MOUNT KATAHDIN');
-    if (place.id === 'katahdin-woods-and-waters') {
-      return recBind('CAR', 'KATAHDIN WOODS AND WATERS', ['KATAHDIN WOODS AND WATERS NATIONAL MONUMENT']);
-    }
     if (place.id === 'white-cap-mountain') return carSummit('TOP OF WHITE CAP MOUNTAIN');
     return carSummit('TOP OF MOUNT KATAHDIN', 'Katahdin summit REC (nearby)');
-  }
-  if (sectionId === 'northern-maine') {
-    if (place.id === 'deboullie-mountain') return carSummit('TOP OF DEBOULLIE MOUNTAIN');
-    if (place.id === 'mars-hill-mountain') return carSummit('TOP OF MARS HILL MOUNTAIN');
   }
   if (sectionId === 'acadia') {
     if (place.id === 'cadillac-mountain') return carSummit('TOP OF CADILLAC MOUNTAIN');
@@ -305,7 +284,7 @@ for (const state of places.states) {
   for (const section of state.sections) {
     for (const place of section.places) {
       let rec = recForPlace(place, section.id, state.code);
-      if (place.id === 'mount-washington' || place.id === 'mount-adams') {
+      if (['mount-washington', 'mount-adams', 'baldface-mountain'].includes(place.id)) {
         rec = PRESIDENTIAL_REC_BANDS;
       }
       const allLocations = ALL_LOCATIONS_BY_PLACE[place.id] ?? null;

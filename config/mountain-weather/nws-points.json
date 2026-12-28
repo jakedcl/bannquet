@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedNote": "cwa and gridId from api.weather.gov/points; productOffice is cwa when in BTV/ALY/GYX/CAR.",
+  "generatedNote": "cwa and gridId from api.weather.gov/points; productOffice is cwa when in BTV/ALY/GYX/CAR/OKX/PHI.",
   "skipped": {},
   "points": {
     "mount-marcy": {
@@ -58,15 +58,15 @@
       "relativeLocation": "Lake Placid",
       "productOffice": "BTV"
     },
-    "mount-colvin": {
-      "lat": 44.094,
-      "lon": -73.8346,
+    "gothics": {
+      "lat": 44.1277,
+      "lon": -73.8574,
       "cwa": "BTV",
       "gridId": "BTV",
       "forecastOffice": "BTV",
       "forecastZone": "https://api.weather.gov/zones/forecast/NYZ034",
       "county": "https://api.weather.gov/zones/county/NYC031",
-      "relativeLocation": "Elizabethtown",
+      "relativeLocation": "Lake Placid",
       "productOffice": "BTV"
     },
     "giant-mountain": {
@@ -135,6 +135,17 @@
       "relativeLocation": "Elizabethtown",
       "productOffice": "BTV"
     },
+    "lake-placid": {
+      "lat": 44.2795,
+      "lon": -73.9799,
+      "cwa": "BTV",
+      "gridId": "BTV",
+      "forecastOffice": "BTV",
+      "forecastZone": "https://api.weather.gov/zones/forecast/NYZ034",
+      "county": "https://api.weather.gov/zones/county/NYC031",
+      "relativeLocation": "Lake Placid",
+      "productOffice": "BTV"
+    },
     "lyon-mountain": {
       "lat": 44.7037,
       "lon": -73.8646,
@@ -155,17 +166,6 @@
       "forecastZone": "https://api.weather.gov/zones/forecast/NYZ030",
       "county": "https://api.weather.gov/zones/county/NYC033",
       "relativeLocation": "Saranac Lake",
-      "productOffice": "BTV"
-    },
-    "debar-mountain": {
-      "lat": 44.6033,
-      "lon": -74.2202,
-      "cwa": "BTV",
-      "gridId": "BTV",
-      "forecastOffice": "BTV",
-      "forecastZone": "https://api.weather.gov/zones/forecast/NYZ030",
-      "county": "https://api.weather.gov/zones/county/NYC033",
-      "relativeLocation": "Paul Smiths",
       "productOffice": "BTV"
     },
     "st-regis-mountain": {
@@ -190,6 +190,17 @@
       "relativeLocation": "Tupper Lake",
       "productOffice": "BTV"
     },
+    "poke-o-moonshine": {
+      "lat": 44.4017,
+      "lon": -73.5132,
+      "cwa": "BTV",
+      "gridId": "BTV",
+      "forecastOffice": "BTV",
+      "forecastZone": "https://api.weather.gov/zones/forecast/NYZ035",
+      "county": "https://api.weather.gov/zones/county/NYC031",
+      "relativeLocation": "Keeseville",
+      "productOffice": "BTV"
+    },
     "snowy-mountain": {
       "lat": 43.7002,
       "lon": -74.3868,
@@ -212,17 +223,6 @@
       "relativeLocation": "Long Lake",
       "productOffice": "ALY"
     },
-    "pillsbury-mountain": {
-      "lat": 43.5815,
-      "lon": -74.5109,
-      "cwa": "ALY",
-      "gridId": "ALY",
-      "forecastOffice": "ALY",
-      "forecastZone": "https://api.weather.gov/zones/forecast/NYZ033",
-      "county": "https://api.weather.gov/zones/county/NYC041",
-      "relativeLocation": "Speculator",
-      "productOffice": "ALY"
-    },
     "gore-mountain": {
       "lat": 43.6733,
       "lon": -74.0485,
@@ -233,28 +233,6 @@
       "county": "https://api.weather.gov/zones/county/NYC113",
       "relativeLocation": "North Creek",
       "productOffice": "ALY"
-    },
-    "blue-ridge-mountain": {
-      "lat": 43.9246,
-      "lon": -73.8151,
-      "cwa": "BTV",
-      "gridId": "BTV",
-      "forecastOffice": "BTV",
-      "forecastZone": "https://api.weather.gov/zones/forecast/NYZ034",
-      "county": "https://api.weather.gov/zones/county/NYC031",
-      "relativeLocation": "Schroon Lake",
-      "productOffice": "BTV"
-    },
-    "fishing-brook-range": {
-      "lat": 43.9183,
-      "lon": -74.3201,
-      "cwa": "BTV",
-      "gridId": "BTV",
-      "forecastOffice": "BTV",
-      "forecastZone": "https://api.weather.gov/zones/forecast/NYZ034",
-      "county": "https://api.weather.gov/zones/county/NYC031",
-      "relativeLocation": "Long Lake",
-      "productOffice": "BTV"
     },
     "vanderwhacker-mountain": {
       "lat": 43.8981,
@@ -355,6 +333,17 @@
       "relativeLocation": "Shokan",
       "productOffice": "ALY"
     },
+    "black-dome": {
+      "lat": 42.2702,
+      "lon": -74.1229,
+      "cwa": "ALY",
+      "gridId": "ALY",
+      "forecastOffice": "ALY",
+      "forecastZone": "https://api.weather.gov/zones/forecast/NYZ058",
+      "county": "https://api.weather.gov/zones/county/NYC039",
+      "relativeLocation": "Round Top",
+      "productOffice": "ALY"
+    },
     "balsam-lake-mountain": {
       "lat": 42.0455,
       "lon": -74.5946,
@@ -367,8 +356,8 @@
       "productOffice": "ALY"
     },
     "panther-mountain": {
-      "lat": 42.0565,
-      "lon": -74.3946,
+      "lat": 42.0563,
+      "lon": -74.3941,
       "cwa": "ALY",
       "gridId": "ALY",
       "forecastOffice": "ALY",
@@ -388,9 +377,20 @@
       "relativeLocation": "East Durham",
       "productOffice": "ALY"
     },
+    "indian-head-mountain": {
+      "lat": 42.1164,
+      "lon": -74.1146,
+      "cwa": "ALY",
+      "gridId": "ALY",
+      "forecastOffice": "ALY",
+      "forecastZone": "https://api.weather.gov/zones/forecast/NYZ058",
+      "county": "https://api.weather.gov/zones/county/NYC039",
+      "relativeLocation": "Woodstock",
+      "productOffice": "ALY"
+    },
     "overlook-mountain": {
-      "lat": 42.0851,
-      "lon": -74.0932,
+      "lat": 42.085,
+      "lon": -74.0931,
       "cwa": "ALY",
       "gridId": "ALY",
       "forecastOffice": "ALY",
@@ -454,6 +454,28 @@
       "relativeLocation": "Voorheesville",
       "productOffice": "ALY"
     },
+    "bear-mountain": {
+      "lat": 41.3138,
+      "lon": -74.0049,
+      "cwa": "OKX",
+      "gridId": "OKX",
+      "forecastOffice": "OKX",
+      "forecastZone": "https://api.weather.gov/zones/forecast/NYZ067",
+      "county": "https://api.weather.gov/zones/county/NYC071",
+      "relativeLocation": "West Point",
+      "productOffice": "OKX"
+    },
+    "breakneck-ridge": {
+      "lat": 41.4599,
+      "lon": -73.959,
+      "cwa": "OKX",
+      "gridId": "OKX",
+      "forecastOffice": "OKX",
+      "forecastZone": "https://api.weather.gov/zones/forecast/NYZ068",
+      "county": "https://api.weather.gov/zones/county/NYC079",
+      "relativeLocation": "Nelsonville",
+      "productOffice": "OKX"
+    },
     "jay-peak": {
       "lat": 44.9241,
       "lon": -72.5257,
@@ -474,17 +496,6 @@
       "forecastZone": "https://api.weather.gov/zones/forecast/VTZ003",
       "county": "https://api.weather.gov/zones/county/VTC019",
       "relativeLocation": "Lowell",
-      "productOffice": "BTV"
-    },
-    "jay-village": {
-      "lat": 44.9476,
-      "lon": -72.4371,
-      "cwa": "BTV",
-      "gridId": "BTV",
-      "forecastOffice": "BTV",
-      "forecastZone": "https://api.weather.gov/zones/forecast/VTZ003",
-      "county": "https://api.weather.gov/zones/county/VTC019",
-      "relativeLocation": "Troy",
       "productOffice": "BTV"
     },
     "mount-mansfield": {
@@ -553,15 +564,15 @@
       "relativeLocation": "South Lincoln",
       "productOffice": "BTV"
     },
-    "mount-worcester": {
-      "lat": 44.4432,
-      "lon": -72.5917,
+    "mount-hunger": {
+      "lat": 44.3957,
+      "lon": -72.6451,
       "cwa": "BTV",
       "gridId": "BTV",
       "forecastOffice": "BTV",
       "forecastZone": "https://api.weather.gov/zones/forecast/VTZ008",
       "county": "https://api.weather.gov/zones/county/VTC023",
-      "relativeLocation": "Stowe",
+      "relativeLocation": "Waterbury Center",
       "productOffice": "BTV"
     },
     "waterbury": {
@@ -575,17 +586,6 @@
       "relativeLocation": "Waterbury",
       "productOffice": "BTV"
     },
-    "signal-mountain": {
-      "lat": 44.2062,
-      "lon": -72.3253,
-      "cwa": "BTV",
-      "gridId": "BTV",
-      "forecastOffice": "BTV",
-      "forecastZone": "https://api.weather.gov/zones/forecast/VTZ007",
-      "county": "https://api.weather.gov/zones/county/VTC005",
-      "relativeLocation": "Groton",
-      "productOffice": "BTV"
-    },
     "burke-mountain": {
       "lat": 44.5706,
       "lon": -71.8929,
@@ -597,15 +597,15 @@
       "relativeLocation": "East Burke",
       "productOffice": "BTV"
     },
-    "monadnock-mountain": {
-      "lat": 44.8974,
-      "lon": -71.5445,
+    "mount-pisgah": {
+      "lat": 44.73,
+      "lon": -72.0308,
       "cwa": "BTV",
       "gridId": "BTV",
       "forecastOffice": "BTV",
-      "forecastZone": "https://api.weather.gov/zones/forecast/VTZ004",
-      "county": "https://api.weather.gov/zones/county/VTC009",
-      "relativeLocation": "Colebrook",
+      "forecastZone": "https://api.weather.gov/zones/forecast/VTZ003",
+      "county": "https://api.weather.gov/zones/county/VTC019",
+      "relativeLocation": "West Burke",
       "productOffice": "BTV"
     },
     "killington-peak": {
@@ -641,20 +641,9 @@
       "relativeLocation": "Manchester",
       "productOffice": "ALY"
     },
-    "dorset-mountain": {
-      "lat": 43.3092,
-      "lon": -73.0282,
-      "cwa": "BTV",
-      "gridId": "BTV",
-      "forecastOffice": "BTV",
-      "forecastZone": "https://api.weather.gov/zones/forecast/VTZ011",
-      "county": "https://api.weather.gov/zones/county/VTC021",
-      "relativeLocation": "Danby",
-      "productOffice": "BTV"
-    },
-    "haystack-mountain": {
-      "lat": 42.9138,
-      "lon": -72.9191,
+    "mount-snow": {
+      "lat": 42.9593,
+      "lon": -72.923,
       "cwa": "ALY",
       "gridId": "ALY",
       "forecastOffice": "ALY",
@@ -695,17 +684,6 @@
       "county": "https://api.weather.gov/zones/county/VTC027",
       "relativeLocation": "Ascutney",
       "productOffice": "BTV"
-    },
-    "bald-mountain": {
-      "lat": 42.9221,
-      "lon": -73.1437,
-      "cwa": "ALY",
-      "gridId": "ALY",
-      "forecastOffice": "ALY",
-      "forecastZone": "https://api.weather.gov/zones/forecast/VTZ013",
-      "county": "https://api.weather.gov/zones/county/VTC003",
-      "relativeLocation": "South Shaftsbury",
-      "productOffice": "ALY"
     },
     "manchester-vt": {
       "lat": 43.1637,
@@ -828,15 +806,26 @@
       "relativeLocation": "Lincoln",
       "productOffice": "GYX"
     },
-    "franconia-notch": {
-      "lat": 44.1526,
-      "lon": -71.6795,
+    "mount-chocorua": {
+      "lat": 43.9542,
+      "lon": -71.2734,
       "cwa": "GYX",
       "gridId": "GYX",
       "forecastOffice": "GYX",
-      "forecastZone": "https://api.weather.gov/zones/forecast/NHZ003",
-      "county": "https://api.weather.gov/zones/county/NHC009",
-      "relativeLocation": "Lincoln",
+      "forecastZone": "https://api.weather.gov/zones/forecast/NHZ004",
+      "county": "https://api.weather.gov/zones/county/NHC003",
+      "relativeLocation": "Conway",
+      "productOffice": "GYX"
+    },
+    "north-conway": {
+      "lat": 44.0537,
+      "lon": -71.1284,
+      "cwa": "GYX",
+      "gridId": "GYX",
+      "forecastOffice": "GYX",
+      "forecastZone": "https://api.weather.gov/zones/forecast/NHZ004",
+      "county": "https://api.weather.gov/zones/county/NHC003",
+      "relativeLocation": "North Conway",
       "productOffice": "GYX"
     },
     "rumney-crag": {
@@ -883,17 +872,6 @@
       "relativeLocation": "Millinocket",
       "productOffice": "CAR"
     },
-    "katahdin-woods-and-waters": {
-      "lat": 45.898,
-      "lon": -68.55,
-      "cwa": "CAR",
-      "gridId": "CAR",
-      "forecastOffice": "CAR",
-      "forecastZone": "https://api.weather.gov/zones/forecast/MEZ005",
-      "county": "https://api.weather.gov/zones/county/MEC019",
-      "relativeLocation": "Patten",
-      "productOffice": "CAR"
-    },
     "millinocket": {
       "lat": 45.6573,
       "lon": -68.7098,
@@ -927,6 +905,28 @@
       "relativeLocation": "Kingfield",
       "productOffice": "GYX"
     },
+    "old-speck": {
+      "lat": 44.5709,
+      "lon": -70.9538,
+      "cwa": "GYX",
+      "gridId": "GYX",
+      "forecastOffice": "GYX",
+      "forecastZone": "https://api.weather.gov/zones/forecast/MEZ007",
+      "county": "https://api.weather.gov/zones/county/MEC017",
+      "relativeLocation": "Berlin",
+      "productOffice": "GYX"
+    },
+    "saddleback-mountain": {
+      "lat": 44.9364,
+      "lon": -70.5046,
+      "cwa": "GYX",
+      "gridId": "GYX",
+      "forecastOffice": "GYX",
+      "forecastZone": "https://api.weather.gov/zones/forecast/MEZ008",
+      "county": "https://api.weather.gov/zones/county/MEC007",
+      "relativeLocation": "Rangeley",
+      "productOffice": "GYX"
+    },
     "rangeley": {
       "lat": 44.9665,
       "lon": -70.6428,
@@ -937,28 +937,6 @@
       "county": "https://api.weather.gov/zones/county/MEC007",
       "relativeLocation": "Rangeley",
       "productOffice": "GYX"
-    },
-    "deboullie-mountain": {
-      "lat": 46.9704,
-      "lon": -68.8763,
-      "cwa": "CAR",
-      "gridId": "CAR",
-      "forecastOffice": "CAR",
-      "forecastZone": "https://api.weather.gov/zones/forecast/MEZ001",
-      "county": "https://api.weather.gov/zones/county/MEC003",
-      "relativeLocation": "Eagle Lake",
-      "productOffice": "CAR"
-    },
-    "mars-hill-mountain": {
-      "lat": 46.5211,
-      "lon": -67.8138,
-      "cwa": "CAR",
-      "gridId": "CAR",
-      "forecastOffice": "CAR",
-      "forecastZone": "https://api.weather.gov/zones/forecast/MEZ002",
-      "county": "https://api.weather.gov/zones/county/MEC003",
-      "relativeLocation": "Mars Hill",
-      "productOffice": "CAR"
     },
     "cadillac-mountain": {
       "lat": 44.3513,
@@ -971,16 +949,38 @@
       "relativeLocation": "Bar Harbor",
       "productOffice": "CAR"
     },
-    "bar-harbor": {
-      "lat": 44.3876,
-      "lon": -68.2039,
-      "cwa": "CAR",
-      "gridId": "CAR",
-      "forecastOffice": "CAR",
-      "forecastZone": "https://api.weather.gov/zones/forecast/MEZ029",
-      "county": "https://api.weather.gov/zones/county/MEC009",
-      "relativeLocation": "Bar Harbor",
-      "productOffice": "CAR"
+    "mount-megunticook": {
+      "lat": 44.2411,
+      "lon": -69.0673,
+      "cwa": "GYX",
+      "gridId": "GYX",
+      "forecastOffice": "GYX",
+      "forecastZone": "https://api.weather.gov/zones/forecast/MEZ027",
+      "county": "https://api.weather.gov/zones/county/MEC013",
+      "relativeLocation": "Camden",
+      "productOffice": "GYX"
+    },
+    "mount-greylock": {
+      "lat": 42.6372,
+      "lon": -73.1659,
+      "cwa": "ALY",
+      "gridId": "ALY",
+      "forecastOffice": "ALY",
+      "forecastZone": "https://api.weather.gov/zones/forecast/MAZ001",
+      "county": "https://api.weather.gov/zones/county/MAC003",
+      "relativeLocation": "North Adams",
+      "productOffice": "ALY"
+    },
+    "delaware-water-gap": {
+      "lat": 40.9696,
+      "lon": -75.1105,
+      "cwa": "PHI",
+      "gridId": "PHI",
+      "forecastOffice": "PHI",
+      "forecastZone": "https://api.weather.gov/zones/forecast/NJZ007",
+      "county": "https://api.weather.gov/zones/county/NJC041",
+      "relativeLocation": "Delaware Water Gap",
+      "productOffice": "PHI"
     }
   }
 }

@@ -1,6 +1,6 @@
 /**
  * Copy git places, challenges, and POI into Postgres when the git fingerprint changes.
- * Never deletes rows — catalog rows that exist only in the database stay.
+ * Deletes only the rows of retired places (`retiredCatalogRows`) — other rows that exist only in the database stay.
  *
  * Skips a blob or row whose stored repo fingerprint still matches git, so a hand edit
  * in Postgres survives deploy until the matching git source changes.
@@ -12,6 +12,7 @@ import {
   catalogBlobs,
   catalogEntries,
   catalogMountainPeaks,
+  catalogPeakPairs,
   catalogPlaces,
   catalogPoi,
 } from '@/db/schema';
@@ -21,6 +22,7 @@ import {
   entryFingerprintPayload,
   mountainPeakFingerprintPayload,
   poiFingerprintPayload,
+  retiredCatalogRows,
 } from '@/lib/catalog/git-catalog-sync-seed';
 import { decideGitSync, gitRepoFingerprint } from '@/lib/catalog/git-repo-fingerprint';
 import type { CatalogSeedEntry, CatalogSeedPlace, CatalogSeedPoi } from '@/lib/catalog/seed-types';
@@ -134,6 +136,7 @@ async function main() {
   const peakCounts = emptyCounts();
   const mountainPeakCounts = emptyCounts();
   const poiCounts = emptyCounts();
+  const waterCounts = emptyCounts();
 
   const blobKeys = seed.blobs.map((blob) => blob.key);
   const existingBlobs =
@@ -345,6 +348,54 @@ async function main() {
     await upsertEntry(entry, entry.fingerprint, now);
   }
 
+  const addedIds = [...seed.riverEntries, ...seed.stationEntries].map((entry) => entry.id);
+  const storedAdded = await db
+    .select({
+      id: catalogEntries.id,
+      placeId: catalogEntries.placeId,
+      slug: catalogEntries.slug,
+      name: catalogEntries.name,
+      href: catalogEntries.href,
+      mapHref: catalogEntries.mapHref,
+      sourceId: catalogEntries.sourceId,
+      tags: catalogEntries.tags,
+      meta: catalogEntries.meta,
+      searchText: catalogEntries.searchText,
+      repoFingerprint: catalogEntries.repoFingerprint,
+    })
+    .from(catalogEntries)
+    .where(inArray(catalogEntries.id, addedIds));
+  const storedAddedById = new Map(storedAdded.map((row) => [row.id, row]));
+  const stationIds = new Set(seed.stationEntries.map((entry) => entry.id));
+
+  for (const { place, fingerprint, ...entry } of [...seed.riverEntries, ...seed.stationEntries]) {
+    const existing = storedAddedById.get(entry.id);
+    const decision =
+      existing && stationIds.has(entry.id)
+        ? 'skip'
+        : decideGitSync({
+            gitFingerprint: fingerprint,
+            storedFingerprint: existing?.repoFingerprint,
+            rowExists: Boolean(existing),
+            dbFingerprint: existing
+              ? gitRepoFingerprint(
+                  entryFingerprintPayload(
+                    { ...entry, ...existing, tags: existing.tags ?? [], meta: existing.meta ?? {} },
+                    null,
+                  ),
+                )
+              : null,
+          });
+    bump(waterCounts, decision);
+    if (decision === 'skip') continue;
+    if (decision === 'backfill') {
+      await db.update(catalogEntries).set({ repoFingerprint: fingerprint }).where(eq(catalogEntries.id, entry.id));
+      continue;
+    }
+    if (place) await db.insert(catalogPlaces).values({ ...place, updatedAt: now }).onConflictDoNothing();
+    await upsertEntry(entry, fingerprint, now);
+  }
+
   const existingMountainPeaks = await db
     .select({
       mountainPlaceId: catalogMountainPeaks.mountainPlaceId,
@@ -512,6 +563,23 @@ async function main() {
     );
   }
 
+  const retired = retiredCatalogRows();
+  const removed = {
+    poi: await db.delete(catalogPoi).where(inArray(catalogPoi.placeId, retired.poiIds)).returning({ id: catalogPoi.placeId }),
+    entries: await db
+      .delete(catalogEntries)
+      .where(inArray(catalogEntries.id, retired.entryIds))
+      .returning({ id: catalogEntries.id }),
+    peaks: await db
+      .delete(catalogMountainPeaks)
+      .where(inArray(catalogMountainPeaks.mountainPlaceId, retired.mountainIds))
+      .returning({ id: catalogMountainPeaks.peakSlug }),
+    pairs: await db
+      .delete(catalogPeakPairs)
+      .where(inArray(catalogPeakPairs.placeId, retired.mountainIds))
+      .returning({ id: catalogPeakPairs.peakSlug }),
+  };
+
   const dbOnlyPoi = await db.select({ placeId: catalogPoi.placeId }).from(catalogPoi);
   const gitPoi = new Set(poiIds);
   const poiOnly = dbOnlyPoi.filter((row) => !gitPoi.has(row.placeId)).length;
@@ -522,6 +590,8 @@ async function main() {
       `peaks upserted ${peakCounts.upserted} inserted ${peakCounts.inserted} fingerprint-only ${peakCounts.backfilled} skipped ${peakCounts.skipped}; ` +
       `mountain peaks upserted ${mountainPeakCounts.upserted} inserted ${mountainPeakCounts.inserted} fingerprint-only ${mountainPeakCounts.backfilled} skipped ${mountainPeakCounts.skipped}; ` +
       `poi upserted ${poiCounts.upserted} inserted ${poiCounts.inserted} fingerprint-only ${poiCounts.backfilled} skipped ${poiCounts.skipped}; ` +
+      `rivers and stations upserted ${waterCounts.upserted} inserted ${waterCounts.inserted} fingerprint-only ${waterCounts.backfilled} skipped ${waterCounts.skipped}; ` +
+      `retired rows removed: poi ${removed.poi.length} entries ${removed.entries.length} mountain peaks ${removed.peaks.length} peak pairs ${removed.pairs.length}; ` +
       `${poiOnly} POI row(s) in DB only (left unchanged)`,
   );
   await closeDb();

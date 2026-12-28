@@ -7,7 +7,7 @@ import { getMountainSection, getMountainState } from '@/lib/mountain-weather/pla
 import { readOfficeBulletins, type OfficeBulletinBundle } from '@/lib/mountain-weather/read-office-bulletins';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
 
-const OFFICE_ORDER: BulletinOffice[] = ['BTV', 'ALY', 'GYX', 'CAR', 'BOX', 'OKX'];
+const OFFICE_ORDER: BulletinOffice[] = ['BTV', 'ALY', 'GYX', 'CAR', 'BOX', 'OKX', 'PHI'];
 
 function sortOffices(offices: Iterable<BulletinOffice>): BulletinOffice[] {
   const set = new Set(offices);

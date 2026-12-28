@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { CATALOG_CACHE_VERSION } from '@/lib/catalog/wrap-request-cache';
 import { unstable_cache } from 'next/cache';
 import { asc } from 'drizzle-orm';
 import { catalogWebcams } from '@/db/schema';
@@ -47,7 +48,7 @@ async function readWebcamsFromPostgres(): Promise<WebcamDef[]> {
 
 const loadWebcamCatalogCrossRequest = unstable_cache(
   readWebcamsFromPostgres,
-  ['catalog-webcams-v1'],
+  ['catalog-webcams-v1', CATALOG_CACHE_VERSION],
   { revalidate: 3600, tags: ['catalog'] },
 );
 

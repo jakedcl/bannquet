@@ -1,4 +1,5 @@
 import { unstable_cache } from 'next/cache';
+import { CATALOG_CACHE_VERSION } from '@/lib/catalog/wrap-request-cache';
 import type { FeatureCollection, Point } from 'geojson';
 import { allMountainPlaces } from '@/lib/mountain-weather/places';
 
@@ -14,7 +15,7 @@ export async function catalogPeaksGeoJson(): Promise<FeatureCollection<Point>> {
       }));
       return { type: 'FeatureCollection' as const, features };
     },
-    ['catalog-peaks-geojson-v1'],
+    ['catalog-peaks-geojson-v1', CATALOG_CACHE_VERSION],
     { revalidate: 3600, tags: ['catalog'] },
   )();
 }

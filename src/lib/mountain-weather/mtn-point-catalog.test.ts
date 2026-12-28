@@ -6,13 +6,13 @@ import {
   mtnPointProductForPlace,
 } from '@/lib/mountain-weather/mtn-point-catalog';
 
-test('mtn-points drives catalog notes for 53 mountains', () => {
+test('mtn-points drives catalog notes for 46 mountains', () => {
   const ids = allMtnPointPlaceIds();
-  assert.equal(ids.length, 53);
+  assert.equal(ids.length, 46);
   assert.equal(mtnPointProductForPlace('mount-marcy'), 'enhanced');
   assert.equal(mtnPointProductForPlace('ampersand-mountain'), 'enhanced');
   assert.equal(mtnPointProductForPlace('bread-loaf-mountain'), 'enhanced');
-  assert.equal(mtnPointProductForPlace('signal-mountain'), 'enhanced');
+  assert.equal(mtnPointProductForPlace('mount-hunger'), 'enhanced');
   assert.equal(mtnPointProductForPlace('algonquin-peak'), null);
   assert.equal(mtnPointProductForPlace('mount-washington'), null);
 });

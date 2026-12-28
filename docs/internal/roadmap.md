@@ -1,6 +1,14 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Live data check against official sources).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Places cleanup, with MA and NJ).
+
+## Done (2026-12-28, Places cleanup, with Massachusetts and New Jersey)
+- 156 places, down from 170: 89 mountain, 44 river, 23 saltwater. Off the list: little-used or far-north spots and near-duplicates. On it: Gothics, Lake Placid, Poke-O-Moonshine, Black Dome, Indian Head, Bear Mountain, Breakneck Ridge, Mount Hunger, Mount Pisgah, Mount Snow, Mount Chocorua, North Conway, Old Speck, Saddleback, Camden Hills, Mount Greylock (MA) and Delaware Water Gap (NJ). Old links redirect (`RETIRED_PLACE_IDS`).
+- One place per river: Esopus, both Delaware branches, Neversink, upper Connecticut and upper Hudson list their gauges on one page (`RIVER_PLACES`). Added Batten Kill, Salmon River (NY), Kennebec and the main Ausable. Five research brooks are gauge pages only.
+- 18 more stations with coordinates (airports, fire-weather and NY Mesonet) and three Mesonet cameras, so every place has a live station within 15 mi except Hadley and White Cap. Katahdin's is Ripogenus Dam, a valley station 12.4 mi away.
+- Fixed: Gunks Ridge is 1,355 ft (was 2,240) and Smugglers Notch 2,160 ft (was 3,370).
+- `catalog:sync-git-catalog` now adds missing station and river search rows and removes the rows of retired places, and only those.
+- Not possible yet: West Branch Ausable (its gauge stopped in January 2023).
 
 ## Done (2026-12-28, Hourly forecast back, snow card always open)
 - Hourly is back (#377 had dropped it): tap a day in the chart and its AM / PM / Night columns become hours in the same rows, one day at a time, as on Mountain-Forecast.com (`ForecastMatrix.tsx`, `hour-by-hour.ts`). NWS snow and water amounts cover up to 6 hours, so one cell spans them; one that began before the first hour shown reads "2.4 since 7 AM". Peaks with an NWS hourly mountain forecast use it as long as it runs, then the NWS grid; the note under the chart says which hours. A saved mountain forecast older than 2 hours is fetched again before it is shown.
