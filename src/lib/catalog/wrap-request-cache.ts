@@ -5,7 +5,7 @@ import { catalogUsesDirectPostgresReads, memoCatalogDirectRead } from '@/lib/cat
  * Saved catalog reads outlive a deploy by up to an hour. Bump this when a change adds or retires places,
  * so the new build reads the list that `catalog:sync-git-catalog` just wrote.
  */
-export const CATALOG_CACHE_VERSION = 'places-2026-12-28';
+export const CATALOG_CACHE_VERSION = 'places-2026-12-28b';
 
 type CacheOptions = {
   revalidate: number;
