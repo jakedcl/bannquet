@@ -80,7 +80,7 @@ export async function loadWeatherMapLazyLayer(layer: WeatherLazyLayerId): Promis
         const places = await allMountainPlaces();
         const now = new Date();
         const pins = await mapPool(places, POOL, async (place) => {
-          const baseline = await readNwsGridBaseline(place);
+          const baseline = await readNwsGridBaseline(place, { alerts: false });
           const href = mountainWeatherPath(place.state, place.sectionId, place.id);
           const glance = hubGlanceFromBaseline(baseline, { title: place.name, href }, now);
           return pointObject(

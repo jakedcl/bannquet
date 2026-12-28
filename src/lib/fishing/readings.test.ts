@@ -149,3 +149,9 @@ test('age and eastern clock come from the observation time', () => {
   assert.match(clock, /11:15/)
   assert.match(clock, /EDT/)
 })
+
+test('a live series USGS never marked Primary is used only when none is marked', () => {
+  const unmarked = series({ id: 'unmarked', parameterCode: '00065', primary: null });
+  assert.equal(chooseSeries([unmarked], 'USGS-01435000', '00065')?.id, 'unmarked');
+  assert.equal(chooseSeries([unmarked, series({ id: 'main', parameterCode: '00065' })], 'USGS-01435000', '00065')?.id, 'main');
+});

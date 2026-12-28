@@ -1,6 +1,16 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Forecaster's briefing in the forecast header).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Live data check against official sources).
+
+## Done (2026-12-28, Live data check against official sources)
+Every live number was compared with its official source. Most matched; these were wrong and are fixed:
+- "Right now" on place pages came from the hour the forecast was saved, up to a few hours back. It now uses the current hour (`current-forecast.ts`). A saved forecast older than 6 hours is fetched again, not shown.
+- Alerts on place pages are read on their own every 5 minutes instead of with the 2-hour forecast copy, and a failed read is no longer saved as "no alerts".
+- Coastal winds were knots labelled mph (about 13% low). Coastal readings more than an hour old are fetched again (`bounded-cache.ts`).
+- Snow: a trace says "Trace", not "0.001 in"; the header uses the nearest recent sensor (Tuckerman Headwall for Mount Washington, not a valley town); the daily headline counts the Mansfield stake and NOHRSC; 41 snow stations in VT, NH and ME were filed under NY.
+- Observers' daily high no longer shows as the current temperature. Road camera times were 5 hours off.
+- Bread Loaf and Signal get their mountain forecast from Burlington, whose file has them, not Albany's.
+- Maine stocking is pinned only when the county agrees (one pond was pinned about 80 miles away); the rest are listed without a pin. River height shows for gauges whose only series USGS never marked Primary.
 
 ## Done (2026-12-28, Forecaster's briefing in the forecast header)
 - The written forecast is one quiet line under the current temperature. Tapping it opens text tabs: the office's key messages (Big picture), then each day and night from the mountain forecast (`#briefing` opens it). The text blocks above the chart and the collapsed section at the bottom are gone.

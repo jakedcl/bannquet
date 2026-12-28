@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache';
 import { nwsApiFetch } from '@/lib/nws-api-fetch';
+import { savedTooLongAgo } from '@/lib/bounded-cache';
 import { rememberTtl } from '@/lib/ttl-memo';
 import { logMountainWeatherSourceError } from '@/lib/mountain-weather/log-source-error';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
@@ -118,6 +119,8 @@ export function cachedSourceRead<T>(options: {
   def: Pick<SourceDef, 'id' | 'url' | 'ttlSeconds' | 'expectedEveryHours'>;
   resolveUrl?: () => string;
   read: () => Promise<SourceResult<T>>;
+  /** Fetch again in line when the saved copy is older than this, instead of showing it to the first visitor. */
+  maxAgeSeconds?: number;
 }): () => Promise<SourceResult<T>> {
   const cacheKey = ['mwx-ok-cache-v1', ...options.cacheKey];
   const compute = async (): Promise<SourceResult<T>> => {
@@ -125,7 +128,7 @@ export function cachedSourceRead<T>(options: {
     if (result.status === 'error' && result.error) {
       throw new SourceCacheSkip(result);
     }
-    return result;
+    return { ...result, savedAtMs: Date.now() };
   };
   const cached = unstable_cache(compute, cacheKey, {
     revalidate: options.def.ttlSeconds,
@@ -133,7 +136,11 @@ export function cachedSourceRead<T>(options: {
   });
   return async (): Promise<SourceResult<T>> => {
     try {
-      return await rememberTtl(cacheKey.join('\0'), options.def.ttlSeconds * 1000, cached);
+      const ttlMs = options.def.ttlSeconds * 1000;
+      const saved = await rememberTtl(cacheKey.join('\0'), ttlMs, cached);
+      if (options.maxAgeSeconds === undefined || !savedTooLongAgo(saved.savedAtMs, options.maxAgeSeconds)) return saved;
+      // A failed refresh keeps the saved copy; it carries its own time.
+      return await rememberTtl(['fresh', ...cacheKey].join('\0'), ttlMs, compute).catch(() => saved);
     } catch (err) {
       if (err instanceof SourceCacheSkip) return err.result;
       if (isNextDataCacheLimitError(err)) {

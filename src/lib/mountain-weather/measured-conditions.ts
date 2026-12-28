@@ -472,9 +472,8 @@ export async function loadMountainConditionsReport(
     const snowDepthIn = coopSnow ?? nohrscSnow;
     const fallbackAt = coopSnow === null && nohrscSnow !== null ? nohrscRow?.reportTimeUtc : null;
     const rowTmp = report?.row?.tmpf;
-    const tempF = blank
-      ? null
-      : (typeof rowTmp === 'number' && Number.isFinite(rowTmp) ? rowTmp : (report?.maxTempF ?? report?.minTempF ?? null));
+    // The day's high and low have their own columns; neither is the temperature now.
+    const tempF = !blank && typeof rowTmp === 'number' && Number.isFinite(rowTmp) ? rowTmp : null;
     stations.push({
       source: 'OBSERVER',
       sourceUrl: coopPageUrl(config.network, config.coopId),

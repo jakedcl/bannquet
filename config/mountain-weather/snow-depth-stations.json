@@ -51,7 +51,7 @@
     "CLTV1": {
       "source": "NOHRSC",
       "name": "CHARLOTTE",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 246,
       "lat": 44.3108,
@@ -61,7 +61,7 @@
     "VRGV1": {
       "source": "NOHRSC",
       "name": "VERGENNES",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 200,
       "lat": 44.1719,
@@ -331,7 +331,7 @@
     "ENFV1": {
       "source": "NOHRSC",
       "name": "ENOSBURG FALLS 2",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 423,
       "lat": 44.9096,
@@ -401,7 +401,7 @@
     "NVLV1": {
       "source": "NOHRSC",
       "name": "NASHVILLE",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 797,
       "lat": 44.4497,
@@ -431,7 +431,7 @@
     "SLNV1": {
       "source": "NOHRSC",
       "name": "SOUTH LINCOLN",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 1368,
       "lat": 44.0746,
@@ -441,7 +441,7 @@
     "BRIV1": {
       "source": "NOHRSC",
       "name": "BRISTOL",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 541,
       "lat": 44.1402,
@@ -481,7 +481,7 @@
     "PLFV1": {
       "source": "NOHRSC",
       "name": "PLAINFIELD",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 846,
       "lat": 44.2761,
@@ -491,7 +491,7 @@
     "WTPV1": {
       "source": "NOHRSC",
       "name": "WEST TOPSHAM 2SW",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 1302,
       "lat": 44.0935,
@@ -511,7 +511,7 @@
     "CORV1": {
       "source": "NOHRSC",
       "name": "CORINTH",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 1201,
       "lat": 44.0069,
@@ -521,7 +521,7 @@
     "LUNV1": {
       "source": "NOHRSC",
       "name": "LUNENBURG 2 NNW",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 1470,
       "lat": 44.4933,
@@ -551,7 +551,7 @@
     "SJBV1": {
       "source": "NOHRSC",
       "name": "SAINT JOHNSBURY",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 705,
       "lat": 44.42,
@@ -561,7 +561,7 @@
     "AVLV1": {
       "source": "NOHRSC",
       "name": "AVERILL",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 1703,
       "lat": 44.9988,
@@ -571,7 +571,7 @@
     "PTBN3": {
       "source": "NOHRSC",
       "name": "PITTSBURG RESERVOIR",
-      "state": "NY",
+      "state": "NH",
       "tag": "Weather station",
       "elevationFt": 1329,
       "lat": 45.0469,
@@ -581,7 +581,7 @@
     "NUMN3": {
       "source": "NOHRSC",
       "name": "NORTHUMBERLAND",
-      "state": "NY",
+      "state": "NH",
       "tag": "Weather station",
       "elevationFt": 1089,
       "lat": 44.5283,
@@ -611,7 +611,7 @@
     "RUTV1": {
       "source": "NOHRSC",
       "name": "RUTLAND",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 627,
       "lat": 43.6253,
@@ -651,7 +651,7 @@
     "PERV1": {
       "source": "NOHRSC",
       "name": "PERU",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 1827,
       "lat": 43.2667,
@@ -721,7 +721,7 @@
     "NOSV1": {
       "source": "NOHRSC",
       "name": "NORTH SPRINGFIELD LAKE",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 568,
       "lat": 43.3392,
@@ -731,7 +731,7 @@
     "NOHV1": {
       "source": "NOHRSC",
       "name": "NORTH HARTLAND LAKE",
-      "state": "NY",
+      "state": "VT",
       "tag": "Weather station",
       "elevationFt": 571,
       "lat": 43.6027,
@@ -781,7 +781,7 @@
     "BRLN3": {
       "source": "NOHRSC",
       "name": "BERLIN",
-      "state": "NY",
+      "state": "NH",
       "tag": "Weather station",
       "elevationFt": 932,
       "lat": 44.4535,
@@ -791,7 +791,7 @@
     "NCON3": {
       "source": "NOHRSC",
       "name": "NORTH CONWAY",
-      "state": "NY",
+      "state": "NH",
       "tag": "Weather station",
       "elevationFt": 535,
       "lat": 44.0562,
@@ -841,7 +841,7 @@
     "HDEN3": {
       "source": "NOHRSC",
       "name": "HOLDERNESS 4.6 NW",
-      "state": "NY",
+      "state": "NH",
       "tag": "Weather station",
       "elevationFt": 846,
       "lat": 43.7738,
@@ -851,7 +851,7 @@
     "MSRN3": {
       "source": "NOHRSC",
       "name": "MASCOMA RIVER",
-      "state": "NY",
+      "state": "NH",
       "tag": "Weather station",
       "elevationFt": 1404,
       "lat": 43.7833,
@@ -861,7 +861,7 @@
     "ESDN3": {
       "source": "NOHRSC",
       "name": "EAST SANDWICH",
-      "state": "NY",
+      "state": "NH",
       "tag": "Weather station",
       "elevationFt": 735,
       "lat": 43.8099,
@@ -881,7 +881,7 @@
     "TMWN3": {
       "source": "NOHRSC",
       "name": "TAMWORTH 4",
-      "state": "NY",
+      "state": "NH",
       "tag": "Weather station",
       "elevationFt": 538,
       "lat": 43.8639,
@@ -901,7 +901,7 @@
     "JAPN3": {
       "source": "NOHRSC",
       "name": "JAFFREY SILVER RANCH AIRPARK",
-      "state": "NY",
+      "state": "NH",
       "tag": "Weather station",
       "elevationFt": 1053,
       "lat": 42.8088,
@@ -911,7 +911,7 @@
     "MCDN3": {
       "source": "NOHRSC",
       "name": "EDWARD MACDOWELL LAKE",
-      "state": "NY",
+      "state": "NH",
       "tag": "Weather station",
       "elevationFt": 974,
       "lat": 42.8941,
@@ -921,7 +921,7 @@
     "OTTN3": {
       "source": "NOHRSC",
       "name": "OTTER BROOK LAKE",
-      "state": "NY",
+      "state": "NH",
       "tag": "Weather station",
       "elevationFt": 810,
       "lat": 42.95,
@@ -961,7 +961,7 @@
     "MWTM1": {
       "source": "NOHRSC",
       "name": "MILLINOCKET WWTP",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 358,
       "lat": 45.6404,
@@ -971,7 +971,7 @@
     "LNKM1": {
       "source": "NOHRSC",
       "name": "LINCOLN SANITARY DISTRICT/WTP",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 180,
       "lat": 45.3752,
@@ -981,7 +981,7 @@
     "LNCM1": {
       "source": "NOHRSC",
       "name": "LINCOLN WATER DISTRICT",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 200,
       "lat": 45.3241,
@@ -991,7 +991,7 @@
     "DFXM1": {
       "source": "NOHRSC",
       "name": "DOVER-FOXCROFT",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 325,
       "lat": 45.1872,
@@ -1001,7 +1001,7 @@
     "RKWM1": {
       "source": "NOHRSC",
       "name": "MOOSEHEAD LAKE",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 1033,
       "lat": 45.5833,
@@ -1011,7 +1011,7 @@
     "BRAM1": {
       "source": "NOHRSC",
       "name": "BRASSUA DAM",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 1043,
       "lat": 45.6602,
@@ -1021,7 +1021,7 @@
     "KINM1": {
       "source": "NOHRSC",
       "name": "KINGFIELD",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 597,
       "lat": 44.9595,
@@ -1031,7 +1031,7 @@
     "PPSM1": {
       "source": "NOHRSC",
       "name": "PHILLIPS 3",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 1152,
       "lat": 44.8187,
@@ -1041,7 +1041,7 @@
     "RANM1": {
       "source": "NOHRSC",
       "name": "RANGELEY",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 1772,
       "lat": 44.9891,
@@ -1051,7 +1051,7 @@
     "RGNM1": {
       "source": "NOHRSC",
       "name": "RANGELEY 2NW",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 1772,
       "lat": 44.9894,
@@ -1061,7 +1061,7 @@
     "NNNM1": {
       "source": "NOHRSC",
       "name": "NORTH ANSON",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 358,
       "lat": 44.8945,
@@ -1071,7 +1071,7 @@
     "FISM1": {
       "source": "NOHRSC",
       "name": "FORT KENT COOP",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 659,
       "lat": 47.2386,
@@ -1111,7 +1111,7 @@
     "CARM1": {
       "source": "NOHRSC",
       "name": "CARIBOU WFO",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 627,
       "lat": 46.8681,
@@ -1141,7 +1141,7 @@
     "ESUM1": {
       "source": "NOHRSC",
       "name": "EAST SURRY",
-      "state": "NY",
+      "state": "ME",
       "tag": "Weather station",
       "elevationFt": 102,
       "lat": 44.4934,

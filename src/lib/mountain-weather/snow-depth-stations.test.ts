@@ -16,3 +16,10 @@ test('snow depth directory includes SCAN Mansfield and skips MMNV1 duplicate', (
 test('snow depth station count matches bindings minus dupes', () => {
   assert.ok(snowDepthStationConfigs().length >= 103);
 });
+test('a station id that ends in a state code is filed under that state', () => {
+  const codes: Record<string, string> = { N6: 'NY', N3: 'NH', V1: 'VT', M1: 'ME', M3: 'MA', C3: 'CT' };
+  for (const c of snowDepthStationConfigs()) {
+    const want = /^[A-Z]{3}[A-Z]\d$/.test(c.stationId) ? codes[c.stationId.slice(3)] : undefined;
+    if (want) assert.equal(c.state, want, c.stationId);
+  }
+});
