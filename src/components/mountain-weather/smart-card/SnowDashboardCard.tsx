@@ -24,6 +24,7 @@ import { iemLsrSnowSourceDef } from '@/lib/mountain-weather/readers/iem-lsr-snow
 import { nwsPnsSourceDef } from '@/lib/mountain-weather/readers/nws-pns-latest';
 import { SourceHeaderCredit } from '@/components/mountain-weather/kit';
 import { CardBriefing, type CardBriefingTab } from '@/components/mountain-weather/smart-card/CardBriefing';
+import { stationDisplayName } from '@/lib/mountain-weather/station-card';
 import { reportAmount, reportPlace, writtenBeforeToday } from '@/lib/mountain-weather/snow-card';
 import { AdirondackAvalancheCommunityNote } from '@/components/mountain-weather/AdirondackAvalancheCommunityNote';
 import { PlaceSnowGroundStationList } from '@/components/mountain-weather/PlaceSnowGroundStationList';
@@ -233,7 +234,7 @@ export function SnowDashboardCard({
               </span>
             ) : null}
             <span className="text-caption text-ink-3">
-              {headerStation.name} · {snowStationWhere(headerStation)}
+              {stationDisplayName(headerStation.name)} · {snowStationWhere(headerStation)}
               {headerAge ? ` · ${headerAge}` : ''}
             </span>
           </p>

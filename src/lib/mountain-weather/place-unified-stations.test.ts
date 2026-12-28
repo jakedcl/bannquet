@@ -65,7 +65,7 @@ function snowRow(stationId: string, fields: SnowGroundReading['fields']): SnowGr
 test('buildUnifiedPlaceStations merges snow into existing live station', () => {
   const data = liveData({ nearest: link('pinkham', 0.5) }, {});
   const snow = [snowRow('pinkham', [{ label: 'Snow depth', value: '12 in', element: 'snowdepth' }])];
-  const { preview } = buildUnifiedPlaceStations(data, snow);
+  const preview = buildUnifiedPlaceStations(data, snow);
   assert.equal(preview.length, 1);
   assert.equal(preview[0]!.stationId, 'pinkham');
   assert.equal(preview[0]!.snow?.fields[0]?.value, '12 in');
@@ -76,7 +76,7 @@ test('quiet observers sort after reporting stations', () => {
     nearest: link('active', 1),
     observers: [link('quiet-obs', 0.3)],
   });
-  const { preview } = buildUnifiedPlaceStations(data, null);
+  const preview = buildUnifiedPlaceStations(data, null);
   assert.ok(preview[0]!.stationId === 'active' || preview[0]!.stationId === 'quiet-obs');
   const ranks = preview.map((r) => r.stationId);
   const activeIdx = ranks.indexOf('active');
@@ -106,7 +106,7 @@ test('every confirmed NOAA snow alias groups under its observer ID with one stat
     const observer = link(observerId, 9.6);
     const mesonet = link('LKPL', 9.4);
     const data = liveData({ nearest: mesonet, observers: [observer], snowDepthNear: [link(id, 13.6)] });
-    const { preview } = buildUnifiedPlaceStations(data, [snowRow(id, depth)]);
+    const preview = buildUnifiedPlaceStations(data, [snowRow(id, depth)]);
     assert.deepEqual(new Set(preview.map((row) => row.stationId)), new Set(['LKPL', observerId]));
     const row = preview.find((row) => row.stationId === observerId);
     assert.equal(row?.link, observer);
@@ -114,9 +114,9 @@ test('every confirmed NOAA snow alias groups under its observer ID with one stat
     assert.deepEqual(row?.snow?.fields, depth);
 
     const onlySnow = buildUnifiedPlaceStations(liveData({ nearest: null }), [snowRow(id, depth)]);
-    assert.equal(onlySnow.preview[0]?.stationId, observerId);
-    assert.equal(onlySnow.preview[0]?.isObserver, true);
-    assert.deepEqual(onlySnow.preview[0]?.snow?.fields, depth);
+    assert.equal(onlySnow[0]?.stationId, observerId);
+    assert.equal(onlySnow[0]?.isObserver, true);
+    assert.deepEqual(onlySnow[0]?.snow?.fields, depth);
   }
 });
 
@@ -129,4 +129,11 @@ test('snow depth appears once while snowfall for different periods remains visib
   const shown = [{ label: 'Snow on the ground' }, { label: 'New snow' }];
   assert.deepEqual(additionalSnowMetrics(snow, shown, true), [{ label: 'Season snowfall', value: '30 in' }]);
   assert.deepEqual(additionalSnowMetrics(snow, shown, false).map((m) => m.label), ['Snow depth', 'Season snowfall']);
+});
+
+test('a slightly late nearby station comes before a fresh far one', () => {
+  const late = { observedAt: '2026-01-01T12:00:00Z', ageMinutes: 23, stale: true, temperature: 26 } as PlaceLiveData['readings'][string];
+  const data = liveData({ nearest: link('LKPL', 10.4) }, { LKPL: late });
+  const rows = buildUnifiedPlaceStations(data, [{ ...snowRow('far', [{ label: 'Snow depth', value: '0 in', element: 'snowdepth' }]), distanceMi: 26.7 }]);
+  assert.deepEqual(rows.map((r) => r.stationId), ['LKPL', 'far']);
 });

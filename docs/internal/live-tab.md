@@ -59,7 +59,7 @@ npx tsx scripts/mountain-weather/report-place-stations.ts > docs/internal/live-t
 |---|---|
 | Change a distance or elevation rule | Edit `RULES` in `place-stations.ts`, run the tests and regenerate the report. The tests in `place-stations.test.ts` pin a few examples (Lafayette, Sugarloaf, Mansfield, Mount Washington); update them if a change is meant to alter those. |
 | Add a station | Add it to the station config as before, then rerun `npx tsx scripts/mountain-weather/build-station-locations.ts` so it has a location. A station with no location is never matched. Stations whose operator publishes no coordinates go in `station-locations-hand.json` with a stated basis, flagged approximate. |
-| Change what a card shows | `src/components/mountain-weather/LiveStationsSection.tsx` and distance copy in `place-station-display.ts`. |
+| Change what a card shows | `src/lib/mountain-weather/station-card.ts` (what goes on the card) and `src/components/mountain-weather/LiveStationsSection.tsx` (how it looks). Stations with nothing to show become text links under the cards. |
 | Move a block between tabs | The tab list and which block goes where is in `src/app/weather/[state]/[section]/[place]/page.tsx`. The More tab's source list is `page-sources.ts`. |
 
 ## Station distance on cards
