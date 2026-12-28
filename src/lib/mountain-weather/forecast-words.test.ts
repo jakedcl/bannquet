@@ -3,6 +3,7 @@ import test from 'node:test';
 import { afdKeyMessagesDisplayLines } from '@/lib/mountain-weather/afd-key-messages';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import { buildForecastWords, datePeriods } from '@/lib/mountain-weather/forecast-words';
+import { dayPartEt, forecastDayKey } from '@/lib/mountain-weather/forecast-matrix';
 import type { MtnPointBundle } from '@/lib/mountain-weather/mtn-point-types';
 import type { RecPlaceSlice, RecSection } from '@/lib/mountain-weather/rec-types';
 import type { SourceResult } from '@/lib/mountain-weather/source-types';
@@ -84,7 +85,7 @@ test('table-style bulletins read as sentences, in date order with later written 
   });
   assert.equal(words.mountain?.label, 'Mid Hudson River');
   assert.deepEqual(shown(words), [
-    'General Tonight.', 'Rain. Max Temperature: around 40. Wind: north 5 to 15 knots.', 'General Monday Night.', 'Mostly cloudy. Rain likely.',
+    'General Tonight.', 'Rain. High around 40. Wind north 5 to 15 knots.', 'General Monday Night.', 'Mostly cloudy. Rain likely.',
   ]);
 });
 
@@ -105,14 +106,14 @@ test('key messages numbered "1)" split like "1."', () => {
   assert.equal(afdKeyMessagesDisplayLines('1) Snow above\n1500 feet.\n\n2) Rain in valleys.').length, 2);
 });
 
-test('a town keeps its own forecast, with the summits above it separate', () => {
+test('a town keeps its own forecast, with the summits above it alongside', () => {
   const nowMs = at('2026-12-27T20:00:00-05:00');
   const [band] = rec({ periods: [{ name: 'MONDAY', text: 'Summits obscured.' }] });
   const summits = [{ ...band, data: { ...band.data!, matchedSectionTitle: 'Top Of Mount Katahdin' } }];
   const town = { name: 'Millinocket', elevationFt: 400, isBase: true };
   const words = buildForecastWords({ place: town, baseline, rec: summits, nowMs });
   assert.deepEqual(shown(words), ['General Tonight.', 'General Monday.', 'General Monday Night.']);
-  assert.deepEqual(words.summitsAbove.map((p) => p.text), ['Summits obscured.']);
+  assert.deepEqual(words.periods.map((p) => p.above), [undefined, 'Summits obscured.', undefined]);
   // An area forecast that covers the place itself still leads.
   assert.equal(shown(buildForecastWords({ place: town, baseline, rec: [band], nowMs }))[1], 'Summits obscured.');
 });
@@ -122,4 +123,20 @@ test('no Vermont place is tied to an Adirondack forecast', () => {
   const bound = bindings.places as Record<string, { rec?: unknown }>;
   // The combined "Northern Adirondacks ... and the Northern Green Mountains" title is a fair match.
   for (const id of vermont) assert.doesNotMatch(JSON.stringify(bound[id]?.rec), /"sectionMatch":"[^"]*Adirondacks/, id);
+});
+
+test('chart dates reuse their formatters', () => {
+  const Original = Intl.DateTimeFormat;
+  let made = 0;
+  Intl.DateTimeFormat = new Proxy(Original, { construct: (target, args) => ((made += 1), Reflect.construct(target, args)) });
+  try {
+    for (let hour = 0; hour < 168; hour++) {
+      const ms = at('2026-12-27T00:00:00-05:00') + hour * 3_600_000;
+      forecastDayKey(ms);
+      dayPartEt(ms);
+    }
+  } finally {
+    Intl.DateTimeFormat = Original;
+  }
+  assert.equal(made, 0);
 });

@@ -1,6 +1,6 @@
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import { tidyLabel } from '@/lib/mountain-weather/format-display';
-import { dayPartEt, forecastDayKey } from '@/lib/mountain-weather/forecast-matrix';
+import { calendarDayEt, dayPartEt, forecastDayKey } from '@/lib/mountain-weather/forecast-matrix';
 import type { MtnPointBundle } from '@/lib/mountain-weather/mtn-point-types';
 import { pickRecBandForPlace } from '@/lib/mountain-weather/rec-place-elevation-band';
 import type { RecOffice, RecPlaceSlice, RecSection } from '@/lib/mountain-weather/rec-types';
@@ -13,6 +13,8 @@ export type ForecastWordsPeriod = {
   text: string;
   /** From the general forecast for the grid square, not the mountain forecast. */
   general: boolean;
+  /** For a town or notch: the same period's forecast for the summits above it. */
+  above?: string;
 };
 
 export type ForecastWords = {
@@ -26,12 +28,10 @@ export type ForecastWords = {
     sourceUrl: string;
   } | null;
   periods: ForecastWordsPeriod[];
-  /** For a town or notch: the forecast for the summits above it, kept behind Full briefing. */
-  summitsAbove: ForecastWordsPeriod[];
 };
 
-/** Periods shown side by side above the chart. */
-export const WORDS_COLUMNS = 3;
+/** Periods always covered, by the general forecast where the mountain one skips them. */
+const MIN_PERIODS = 3;
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -41,12 +41,6 @@ function addDays(date: string, days: number): string {
   const d = new Date(`${date}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
-}
-
-function calendarDayEt(iso: string): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(
-    new Date(iso),
-  );
 }
 
 const slotKey = (slot: Slot) => `${slot.date}-${slot.night ? 'night' : 'day'}`;
@@ -79,10 +73,31 @@ export function datePeriods(names: string[], issuedAt: string): Slot[] {
 
 /** Table-style bulletins (Mohawk and Hudson valley) as one line per period, weather first. */
 function bandText(fields: Record<string, string | null>): string {
-  const entries = Object.entries(fields).filter((e): e is [string, string] => e[1] !== null);
-  const weather = entries.find(([key]) => /^weather$/i.test(key));
-  const rest = entries.filter((e) => e !== weather).map(([key, value]) => `${key}: ${value.charAt(0).toLowerCase()}${value.slice(1).replace(/\bTO\b/g, 'to')}.`);
-  return [weather ? `${weather[1]}.` : null, ...rest].filter(Boolean).join(' ');
+  const left = new Map(Object.entries(fields).filter((e): e is [string, string] => e[1] !== null));
+  const take = (key: string) => {
+    const value = left.get(key);
+    left.delete(key);
+    return value ? `${value.charAt(0).toLowerCase()}${value.slice(1).replace(/\bTO\b/g, 'to')}` : null;
+  };
+  const weather = left.get('Weather');
+  left.delete('Weather');
+  const high = take('Max Temperature');
+  const low = take('Min Temperature');
+  const wind = take('Wind');
+  // Detail the chart already has, or that says nothing is happening.
+  left.delete('Average Dew Points');
+  left.delete('Minimum Humidity');
+  if (/^no\b/i.test(left.get('Lightning') ?? '')) left.delete('Lightning');
+  return [
+    weather,
+    high && `High ${high}`,
+    low && `Low ${low}`,
+    wind && `Wind ${wind}`,
+    ...[...left.keys()].map((key) => `${key}: ${take(key)}`),
+  ]
+    .filter(Boolean)
+    .map((part) => `${part}.`)
+    .join(' ');
 }
 
 function recPeriods(section: RecSection): { name: string; text: string }[] {
@@ -135,7 +150,7 @@ function mountainForecast(
 }
 
 /**
- * The written forecast above the chart. The forecasters' mountain text comes first; the general
+ * The written forecast in the card's header. The forecasters' mountain text comes first; the general
  * forecast only fills days it leaves out of the first three. Periods already over are dropped, so
  * an old bulletin never shows yesterday's "Tonight".
  */
@@ -158,7 +173,7 @@ export function buildForecastWords(input: {
     .map((p, i) => ({ slot: slots[i], name: tidyLabel(p.name) ?? p.name, text: p.text, general: false }))
     .filter((p) => slotOrder(p.slot) >= now);
 
-  const strip = ({ slot, ...p }: (typeof general)[number]) => ({ key: slotKey(slot), ...p });
+  const strip = ({ slot, ...p }: (typeof general)[number]): ForecastWordsPeriod => ({ key: slotKey(slot), ...p });
 
   const mountainCredit = source && {
     label: source.label,
@@ -169,7 +184,11 @@ export function buildForecastWords(input: {
   };
 
   if (input.place.isBase && source && mountain.length > 0 && SUMMIT_AREA.test(source.label)) {
-    return { mountain: mountainCredit, periods: general.slice(0, WORDS_COLUMNS).map(strip), summitsAbove: mountain.map(strip) };
+    const above = new Map(mountain.map((p) => [slotKey(p.slot), p.text]));
+    const periods = general
+      .filter((p, i) => i < MIN_PERIODS || above.has(slotKey(p.slot)))
+      .map((p) => ({ ...strip(p), above: above.get(slotKey(p.slot)) }));
+    return { mountain: mountainCredit, periods };
   }
 
   const covered = new Set(mountain.map((p) => slotKey(p.slot)));
@@ -177,9 +196,9 @@ export function buildForecastWords(input: {
     slotOrder(a.slot).localeCompare(slotOrder(b.slot)),
   );
   const periods = all
-    .filter((p, i) => i < WORDS_COLUMNS || !p.general)
+    .filter((p, i) => i < MIN_PERIODS || !p.general)
     .map(strip);
 
-  if (!mountainCredit || !periods.some((p) => !p.general)) return { mountain: null, periods, summitsAbove: [] };
-  return { mountain: mountainCredit, periods, summitsAbove: [] };
+  if (!mountainCredit || !periods.some((p) => !p.general)) return { mountain: null, periods };
+  return { mountain: mountainCredit, periods };
 }

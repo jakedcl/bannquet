@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { Tag } from '@/components/hub/Button';
 import { WindArrow, freshnessOf } from '@/components/mountain-weather/kit';
@@ -26,9 +27,11 @@ type Mansfield = Awaited<ReturnType<typeof readMansfieldPack>>;
 function Header({
   place,
   baseline,
+  children,
 }: {
   place: MountainPlace;
   baseline: SourceResult<BaselineForecast>;
+  children?: ReactNode;
 }) {
   const now = baseline.data;
   const temp = now?.temperature != null ? Math.round(now.temperature) : null;
@@ -85,6 +88,7 @@ function Header({
           className="shrink-0 text-caption font-bold underline"
         />
       </div>
+      {children}
     </header>
   );
 }
@@ -120,9 +124,10 @@ export function ForecastDashboardCard({
       <BaselineError result={baseline} office={place.office} />
       {!baseline.data && baseline.status === 'error' ? null : (
         <>
-          <Header place={place} baseline={baseline} />
-          <div className="space-y-2 px-2 py-2 sm:px-2.5 sm:py-2.5">
+          <Header place={place} baseline={baseline}>
             <ForecastBriefing words={words} bulletins={bulletins} />
+          </Header>
+          <div className="space-y-2 px-2 py-2 sm:px-2.5 sm:py-2.5">
             {data ? (
               <ForecastMatrix
                 baseline={data}

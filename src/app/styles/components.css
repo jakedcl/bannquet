@@ -910,6 +910,48 @@
     line-height: 1.2;
   }
 
+  /* Forecaster's briefing: one quiet line in the forecast header, then text tabs when opened. */
+  .fx-words-line {
+    display: flex;
+    width: 100%;
+    max-width: 56rem;
+    min-height: 2rem;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--color-ink-2);
+    font-size: var(--text-caption);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .fx-words-line:hover {
+    color: var(--color-ink);
+  }
+
+  .fx-words-tabs {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-hairline);
+    scrollbar-width: none;
+  }
+
+  .fx-words-tab {
+    flex: 0 0 auto;
+    min-height: 2.25rem;
+    border-bottom: 2px solid transparent;
+    color: var(--color-ink-3);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .fx-words-tab[aria-pressed="true"] {
+    border-bottom-color: var(--color-yellow-deep);
+    color: var(--color-ink);
+  }
+
   /* Place forecast chart: AM / PM / Night columns with full-cell colors. */
   .fc-table {
     min-width: 100%;

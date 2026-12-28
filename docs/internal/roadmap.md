@@ -1,11 +1,12 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Forecaster's briefing above the chart).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Forecaster's briefing in the forecast header).
 
-## Done (2026-12-28, Forecaster's briefing above the chart)
-- The forecast card opens with the office's first key message, then the forecasters' mountain forecast in three columns where the general NWS blurbs were, then the chart. **Full briefing** opens the other messages and later days (`#briefing` still opens it). The collapsed section at the bottom is gone.
+## Done (2026-12-28, Forecaster's briefing in the forecast header)
+- The written forecast is one quiet line under the current temperature. Tapping it opens text tabs: the office's key messages (Big picture), then each day and night from the mountain forecast (`#briefing` opens it). The text blocks above the chart and the collapsed section at the bottom are gone.
 - `forecast-words.ts` gives every written period a date, drops periods that are over, and fills days the mountain forecast skips with the general forecast, marked "(general forecast)". No mountain forecast, or one that has run out, means general text only.
-- Towns and notches keep their own forecast on top; the summits above them are behind Full briefing. Jay, southern Vermont, Lyon, Pillsbury, Baldface and Sugarloaf now point at the right mountain area.
+- Towns and notches show their own forecast, with the summits above them as "Up high". Jay, southern Vermont, Lyon, Pillsbury, Baldface and Sugarloaf now point at the right mountain area.
+- Fixed mountain pages that froze: the chart made about 16,000 date formatters per page, which used gigabytes of server memory. It now reuses two.
 - More mountain forecasts and the Mansfield elevation profile moved under the chart's More button.
 
 ## Done (2026-12-28, Snow and water amounts for every forecast day)
@@ -99,7 +100,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **Nearby peaks:** collapsed dropdown between More resources and Sources.
 
 ## Done (2026-12-21, Forecast briefing in card)
-- **Forecaster’s briefing:** Above the chart in the forecast card (`#briefing`): first key message, then the mountain forecast; **Full briefing** opens the rest. Webcams follow the forecast card directly.
+- **Forecaster’s briefing:** One line in the forecast card header (`#briefing`) that opens day tabs. Webcams follow the forecast card directly.
 
 ## Done (2026-12-21, Place page stations + footer polish)
 - **Unified Stations card:** One **Stations** section merges live weather, snow-depth, and observer rows (deduped, richest readings), shared row layout, type icons (`station` / `snow` / `observer`), single **See more stations (N)** sorted with active reporters first.
