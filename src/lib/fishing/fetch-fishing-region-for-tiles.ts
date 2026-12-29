@@ -1,8 +1,10 @@
+import { withFetchRetry } from '@/lib/fetch-retry';
 import { tileBuildGridBboxes } from '@/lib/backcountry/tile-build-region';
 import { mergeFishingGisLoads } from '@/lib/fishing/fishing-gis-client';
 import type { FishingGisLoadResult, FishingGisSourceId } from '@/lib/fishing/fishing-gis-types';
 import { getFishingSource } from '@/lib/fishing/fishing-source-registry';
 import { fishingMapViewportSourcesForBbox } from '@/lib/fishing/fishing-map-viewport-sources';
+import { loadFishingViewport } from '@/lib/fishing/fishing-viewport-load';
 
 const TILE_FETCH_ZOOM = 14;
 
@@ -41,35 +43,62 @@ function featureKey(feature: GeoJSON.Feature): string {
 export async function fetchFishingRegionForTiles(options?: {
   gridStepDegrees?: number;
   concurrency?: number;
-}): Promise<{ merged: FishingGisLoadResult; featureCountByKind: Record<string, number> }> {
+  lastGood?: ReadonlyMap<string, FishingGisLoadResult>;
+}): Promise<{
+  merged: FishingGisLoadResult;
+  featureCountByKind: Record<string, number>;
+  skippedSources: FishingGisSourceId[];
+  sourcesForCache: Map<string, FishingGisLoadResult>;
+}> {
   const bboxes = tileBuildGridBboxes(options?.gridStepDegrees ?? 1);
   const concurrency = options?.concurrency ?? 4;
+  const lastGood = options?.lastGood ?? new Map<string, FishingGisLoadResult>();
   const byKey = new Map<string, GeoJSON.Feature>();
+  const skippedSources = new Set<FishingGisSourceId>();
+  const freshBySource = new Map<string, GeoJSON.Feature[]>();
 
   await mapPool(bboxes, concurrency, async (bbox) => {
     const sources: FishingGisSourceId[] = fishingMapViewportSourcesForBbox(bbox);
-    const loads = await Promise.all(
-      sources.map(async (sourceId) => {
+    const out = await loadFishingViewport(
+      sources,
+      async (sourceId) => {
         const def = getFishingSource(sourceId);
         if (!def) {
           throw new Error(`fishing tile fetch: unknown source ${sourceId}`);
         }
-        try {
-          return await def.loader({ bbox, zoom: TILE_FETCH_ZOOM });
-        } catch (error) {
-          const detail = error instanceof Error ? error.message : String(error);
-          throw new Error(`fishing tile fetch failed for ${sourceId} (bbox ${bbox}): ${detail}`, {
-            cause: error,
-          });
-        }
-      }),
+        return withFetchRetry(() => def.loader({ bbox, zoom: TILE_FETCH_ZOOM }), {
+          attempts: 3,
+          baseDelayMs: 1_500,
+        });
+      },
+      lastGood as ReadonlyMap<FishingGisSourceId, FishingGisLoadResult>,
     );
-    const merged = mergeFishingGisLoads(loads);
-    for (const feature of merged.features) {
+    for (const failed of out.failed) {
+      skippedSources.add(failed);
+      if (lastGood.has(failed)) {
+        console.warn(`fishing tile fetch: using last good data for ${failed} (bbox ${bbox})`);
+      } else {
+        console.warn(`fishing tile fetch: skipping ${failed} for bbox ${bbox} (no cache)`);
+      }
+    }
+    for (const [sourceId, body] of out.good) {
+      const bucket = freshBySource.get(sourceId) ?? [];
+      for (const feature of body.features) {
+        bucket.push(feature);
+      }
+      freshBySource.set(sourceId, bucket);
+    }
+    for (const feature of out.merged.features) {
       const key = featureKey(feature);
       if (!byKey.has(key)) byKey.set(key, feature);
     }
   });
+
+  if (skippedSources.size > 0) {
+    console.warn(
+      `fishing tile fetch skipped sources (used cache where available): ${[...skippedSources].sort().join(', ')}`,
+    );
+  }
 
   const features = [...byKey.values()] as FishingGisLoadResult['features'];
   const featureCountByKind: Record<string, number> = {};
@@ -78,8 +107,29 @@ export async function fetchFishingRegionForTiles(options?: {
     if (kind) featureCountByKind[kind] = (featureCountByKind[kind] ?? 0) + 1;
   }
 
+  const sourcesForCache = new Map<string, FishingGisLoadResult>();
+  for (const [source, layerFeatures] of freshBySource) {
+    const counts: Record<string, number> = {};
+    for (const feature of layerFeatures) {
+      const kind = feature.properties?.kind;
+      if (kind) counts[kind] = (counts[kind] ?? 0) + 1;
+    }
+    sourcesForCache.set(source, {
+      type: 'FeatureCollection',
+      features: layerFeatures as FishingGisLoadResult['features'],
+      counts,
+    });
+  }
+  for (const [source, body] of lastGood) {
+    if (!sourcesForCache.has(source) && body.features.length > 0) {
+      sourcesForCache.set(source, body);
+    }
+  }
+
   return {
     merged: { type: 'FeatureCollection', features, counts: featureCountByKind },
     featureCountByKind,
+    skippedSources: [...skippedSources].sort(),
+    sourcesForCache,
   };
 }

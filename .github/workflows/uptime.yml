@@ -44,6 +44,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          PREV_CONCLUSION=$(gh run list --workflow=uptime.yml --branch=main --limit 2 --json databaseId,conclusion --jq '.[1].conclusion // empty')
+          if [ "$PREV_CONCLUSION" != "failure" ]; then
+            echo "First consecutive production health failure (previous run: ${PREV_CONCLUSION:-none}); job fails but no issue yet."
+            exit 0
+          fi
           gh label create uptime --description "Production health or feed outage" --color B60205 2>/dev/null || true
           TITLE="Production health check failed"
           BODY="$(cat health-report.md)

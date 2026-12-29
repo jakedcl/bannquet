@@ -12,6 +12,7 @@ Requires network (ArcGIS upstream) and `tippecanoe` on `PATH`. Outputs under `di
 
 - `backcountry.pmtiles` — vector tiles (`bcpoints` with `-r1` so points are not dropped at low zoom; `bclines` / `bcpoly` may simplify)
 - `backcountry-counts.json` — `featureCountByKind` plus `legendCounts` for the map legend
+- `source-cache/` — per-upstream GeoJSON snapshots from the last good fetch (workflow artifact); used when an ArcGIS host flakes so the weekly build can still publish
 
 Optional env:
 

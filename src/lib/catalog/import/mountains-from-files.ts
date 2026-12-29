@@ -99,10 +99,8 @@ export function buildMountainsFromFiles(challenges: Challenge[] = loadChallenges
         listShort: challenge.short,
         listName: challenge.name,
       };
-      const target = pairs.get(peak.slug);
-      if (target) {
-        const mountain = byPlace.get(target);
-        if (!mountain) throw new Error(`${peak.slug} is paired with ${target}, which is not a weather place.`);
+      const mountain = byPlace.get(pairs.get(peak.slug) ?? '');
+      if (mountain) {
         mountain.peaks.push(entry);
         mountain.elevationFt = peak.elevationFt;
         mountain.lat = peak.lat;

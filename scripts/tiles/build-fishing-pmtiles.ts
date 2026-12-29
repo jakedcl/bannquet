@@ -20,9 +20,12 @@ import {
   mergeFishingGisKindCounts,
 } from '@/lib/maps/fishing-static-water-stations';
 import { assertPointsLayer, readTileStats } from './verify-points-layer';
+import { loadTileSourceCache, saveTileSourceCache } from '@/lib/tiles/tile-source-cache';
+import type { FishingGisLoadResult } from '@/lib/fishing/fishing-gis-types';
 
 const ROOT = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '../..');
 const OUT_DIR = path.join(ROOT, 'dist', 'fishing-tiles');
+const SOURCE_CACHE_DIR = path.join(OUT_DIR, 'source-cache');
 const PREVIEW_DIR = path.join(ROOT, 'public', 'fishing-tiles-preview');
 const PREVIEW_MAX_BYTES = 4 * 1024 * 1024;
 const MAX_ZOOM = 13;
@@ -121,10 +124,16 @@ async function main(): Promise<void> {
   const started = Date.now();
   mkdirSync(OUT_DIR, { recursive: true });
 
-  const { merged, featureCountByKind } = await fetchFishingRegionForTiles({
+  const lastGood = loadTileSourceCache<FishingGisLoadResult>(SOURCE_CACHE_DIR);
+  const { merged, featureCountByKind, skippedSources, sourcesForCache } = await fetchFishingRegionForTiles({
     gridStepDegrees: Number(process.env.FISHING_TILE_GRID_STEP ?? '1'),
     concurrency: Number(process.env.FISHING_TILE_FETCH_CONCURRENCY ?? '4'),
+    lastGood,
   });
+  saveTileSourceCache(SOURCE_CACHE_DIR, sourcesForCache);
+  if (skippedSources.length > 0) {
+    console.log(`  skipped upstream sources (kept last good where cached): ${skippedSources.join(', ')}`);
+  }
 
   const parkingFeatures = await loadFishingParkingForFishingTiles({
     gridStepDegrees: Number(process.env.FISHING_TILE_GRID_STEP ?? '1'),

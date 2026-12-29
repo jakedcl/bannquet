@@ -57,7 +57,7 @@ test('getHealthReport is not ok when a feed returns 503, and caches for a minute
   assert.equal(first.checks.nws.ok, false);
   assert.equal(first.checks.nws.status, 503);
   assert.equal(first.checks.usgs.ok, true);
-  assert.equal(fetches, 4);
+  assert.equal(fetches, 5);
 
   const cached = await getHealthReport({
     checkDatabase: async () => {
@@ -71,7 +71,7 @@ test('getHealthReport is not ok when a feed returns 503, and caches for a minute
   assert.equal(cached.cached, true);
   assert.equal(cached.ok, false);
   assert.equal(cached.checks.nws.status, 503);
-  assert.equal(fetches, 4);
+  assert.equal(fetches, 5);
 
   const refreshed = await getHealthReport({
     checkDatabase: async () => undefined,
@@ -94,6 +94,24 @@ test('a down database is reported even when feeds are up', async () => {
   assert.equal(report.ok, false);
   assert.equal(report.checks.database.ok, false);
   assert.equal(report.checks.database.error, 'DATABASE_URL is not set');
+  assert.equal(report.checks.nws.ok, true);
+});
+
+test('NWS is retried once before marking unhealthy', async () => {
+  resetHealthCache();
+  let nwsAttempts = 0;
+  const report = await getHealthReport({
+    checkDatabase: async () => undefined,
+    timeoutMs: 4_000,
+    fetchImpl: async (input) => {
+      if (String(input).includes('weather.gov')) {
+        nwsAttempts += 1;
+        if (nwsAttempts === 1) return jsonResponse(503);
+      }
+      return jsonResponse();
+    },
+  });
+  assert.equal(nwsAttempts, 2);
   assert.equal(report.checks.nws.ok, true);
 });
 

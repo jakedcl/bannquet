@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
@@ -43,6 +44,23 @@ jobs:
           sudo ./aws/install
         fi
     - run: npm ci
+    - name: Seed source cache from last successful build
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        RUN_ID=$(gh run list --workflow=backcountry-tiles.yml --branch=main --status=success --limit 1 --json databaseId --jq '.[0].databaseId')
+        if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ]; then
+          echo "No prior successful backcountry tiles run; starting with an empty source cache."
+          exit 0
+        fi
+        gh run download "$RUN_ID" -n backcountry-tiles -D /tmp/backcountry-tiles-seed
+        mkdir -p dist/backcountry-tiles/source-cache
+        if [ -d /tmp/backcountry-tiles-seed/source-cache ]; then
+          cp -r /tmp/backcountry-tiles-seed/source-cache/. dist/backcountry-tiles/source-cache/
+          echo "Seeded source-cache from run $RUN_ID"
+        fi
     - name: Build PMTiles
       run: npm run tiles:backcountry
     - uses: actions/upload-artifact@v4
@@ -51,6 +69,7 @@ jobs:
         path: |
           dist/backcountry-tiles/backcountry.pmtiles
           dist/backcountry-tiles/backcountry-counts.json
+          dist/backcountry-tiles/source-cache
         retention-days: 14
     - name: Upload to R2 (optional)
       if: env.R2_ACCOUNT_ID != '' && env.R2_BUCKET != '' && env.AWS_ACCESS_KEY_ID != ''

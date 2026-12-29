@@ -49,6 +49,15 @@ test('neighbors that are separate mountains stay separate', () => {
   const marcy = mountains.find((m) => m.id === 'mount-marcy');
   assert.equal(marcy?.peaks.length, 1);
 });
+test('buildMountainsFromFiles matches mountainsFrom for the shipped catalog', () => {
+  const places = allMountainPlacesFromFiles();
+  const challenges = loadChallengesFromFiles();
+  const pairs = new Map(pairsFile.pairs.map((p) => [p.peak, p.place]));
+  const fromFiles = buildMountainsFromFiles(challenges).map((m) => m.id).sort();
+  const fromCatalog = mountainsFrom(places, challenges, pairs).map((m) => m.id).sort();
+  assert.deepEqual(fromFiles, fromCatalog);
+});
+
 test('a pair from a newer deploy, to a place this build does not have, leaves the peak on its own', () => {
   const pairs = new Map(pairsFile.pairs.map((p) => [p.peak, p.place]));
   pairs.set('cat3500_black_dome', 'not-a-place-yet');
