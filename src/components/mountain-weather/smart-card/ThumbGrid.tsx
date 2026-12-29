@@ -10,12 +10,8 @@ export function ThumbGrid({ children }: { children: ReactNode }) {
   );
 }
 
-/** Card frame that fills its grid cell. Put a THUMB_MEDIA_CLASS box first, then the text. */
-export const THUMB_CARD_CLASS =
-  'flex h-full w-full flex-col overflow-hidden rounded-control border border-hairline bg-page text-left no-underline';
-
-/** For cards that are all text (stations): the same white beveled look as the page's other panels. */
-export const THUMB_TEXT_CARD_CLASS = 'panel flex h-full w-full flex-col text-left no-underline';
+/** White beveled card, like the page's other panels, that fills its grid cell. Picture cards put a THUMB_MEDIA_CLASS box first. */
+export const THUMB_CARD_CLASS = 'panel flex h-full w-full flex-col text-left no-underline';
 
 /** Small card title, so a long camera or map name stays at two or three lines. */
 export const THUMB_TITLE_CLASS = 'text-tag font-bold leading-tight text-ink';

@@ -7,7 +7,7 @@ import { canonicalStationId } from '@/lib/mountain-weather/coop-nohrsc-merge';
 import { RULES, stationIdsToRead } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
 import { PlaceWebcamsGrid } from '@/components/mountain-weather/smart-card/PlaceWebcamsGrid';
-import { THUMB_TEXT_CARD_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { THUMB_CARD_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
 import { stationCardView, stationDisplayName, stationWhere, type StationCardView } from '@/lib/mountain-weather/station-card';
 import {
   UNIFIED_STATIONS_PREVIEW,
@@ -60,7 +60,7 @@ function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: Sta
   const where = [badge, badge ? stationWhere(row).replace(/^0 mi( · )?/, '') : stationWhere(row)].filter(Boolean).join(' · ');
   const faded = view.stale || view.notCurrent ? 'opacity-60' : '';
   return (
-    <a href={stationHref(row)} className={`${THUMB_TEXT_CARD_CLASS} px-2 py-1.5`}>
+    <a href={stationHref(row)} className={`${THUMB_CARD_CLASS} px-2 py-1.5`}>
       <span className="flex items-start justify-between gap-1">
         <span className={`min-w-0 [overflow-wrap:anywhere] ${THUMB_TITLE_CLASS}`}>{stationName(row)}</span>
         <Icon name={unifiedStationIcon(row)} className="h-3.5 w-3.5 shrink-0 text-ink-3" strokeWidth={2} />

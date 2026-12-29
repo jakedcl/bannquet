@@ -50,7 +50,7 @@ Every live number was compared with its official source. Most matched; these wer
 - Link-only webcams on a place page are cards too, with a **LINK ONLY** tile where the picture would be. They are always the last cards.
 - The forecast card's **Also see** links sit under **More**, and the whole More row is the button.
 - Nearby peaks are inside **More links** on place pages. No place link opens raw data: NWS bulletins go to the readable NWS page (`nws-product-page.ts`), storm totals stay on the snow card, and API, XML and CSV links are gone. The county drought block's title is its source, linked to the state drought map.
-- Station cards are white panels, like the forecast and snow cards.
+- Station, webcam, radar and snowfall map cards are white panels, like the forecast and snow cards.
 - Stations with no recent report are one line of text links. A nearby station that is a little late now comes before a fresh one much farther away.
 
 ## Done (2026-12-28, Snow & avalanche card)
