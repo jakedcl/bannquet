@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Place alerts open the right alert).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Conditions icons in the title band).
+
+## Done (2026-12-29, Conditions icons in the title band)
+- The Conditions tab bar is gone. Stations, Places, Webcams, Radar and Alerts (back in the row) are five icons on the right of the green title band; on phones they sit in a full-width row under the title.
 
 ## Done (2026-12-29, Snow reports near a place)
 - Snow reports on place pages and the weather map were missing local reports: the feed was asked with `wfo=`, which it ignores, so it sent the whole country cut off at 10,000 rows. It is now one request with `wfos=` for all seven offices (`iem-lsr-snow.ts`), and its date window moves with the clock.

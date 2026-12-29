@@ -86,15 +86,8 @@ export async function ConditionsHubPage({
         subtitle={subtitle}
         width={tab === 'places' ? '5xl' : '4xl'}
         heroLayout="split"
-        trailing={
-          <div className="md:hidden">
-            <ConditionsHubSwitcher value={tab} />
-          </div>
-        }
+        trailing={<ConditionsHubSwitcher value={tab} />}
       >
-        <div className="hidden md:block mb-4">
-          <ConditionsHubSwitcher value={tab} />
-        </div>
         {tab !== 'alerts' ? (
           <ConditionsHubStripAndViewRow
             tab={tab}

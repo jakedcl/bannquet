@@ -12,6 +12,16 @@ function ItemIcon({ name, crowded }: { name?: IconName; crowded: boolean }) {
   return <Icon name={name} className={`h-4 w-4 shrink-0 ${crowded ? 'max-sm:hidden' : ''}`} strokeWidth={2} />;
 }
 
+function ItemContent({ item, iconOnly, crowded }: { item: SwitcherItem; iconOnly: boolean; crowded: boolean }) {
+  if (iconOnly && item.icon) return <Icon name={item.icon} className="h-5 w-5 shrink-0" strokeWidth={2} />;
+  return (
+    <>
+      <ItemIcon name={item.icon} crowded={crowded} />
+      {item.label}
+    </>
+  );
+}
+
 /**
  * Segmented control: one row of choices in a sunken track, the chosen one
  * yellow. With `href` on each item it is navigation (e.g. `?tab=` on a
@@ -27,12 +37,15 @@ export function Switcher({
   label,
   onSelect,
   className = '',
+  iconOnly = false,
 }: {
   items: SwitcherItem[];
   value: string;
   label: string;
   onSelect?: (id: string) => void;
   className?: string;
+  /** Show just the icons; each label becomes the tooltip and the screen-reader name. Every item needs an icon. */
+  iconOnly?: boolean;
 }) {
   // A pick only counts while the page is still on the value it was made from;
   // once the new page arrives, `value` changes and the pick lapses on its own.
@@ -41,7 +54,7 @@ export function Switcher({
   const shown = pending ?? value;
 
   return (
-    <nav aria-label={label} aria-busy={pending ? true : undefined} className={`switcher ${className}`}>
+    <nav aria-label={label} aria-busy={pending ? true : undefined} className={`switcher ${iconOnly ? 'switcher--icons' : ''} ${className}`}>
       {items.map((item) =>
         item.href ? (
           <Link
@@ -52,10 +65,11 @@ export function Switcher({
             data-no-motion=""
             onClick={() => setPicked({ from: value, id: item.id })}
             aria-current={item.id === shown ? 'page' : undefined}
+            aria-label={iconOnly ? item.label : undefined}
+            title={iconOnly ? item.label : undefined}
             className="switcher-item gap-1.5"
           >
-            <ItemIcon name={item.icon} crowded={items.length > 4} />
-            {item.label}
+            <ItemContent item={item} iconOnly={iconOnly} crowded={items.length > 4} />
           </Link>
         ) : (
           <button
@@ -63,10 +77,11 @@ export function Switcher({
             type="button"
             aria-pressed={item.id === value}
             onClick={() => onSelect?.(item.id)}
+            aria-label={iconOnly ? item.label : undefined}
+            title={iconOnly ? item.label : undefined}
             className="switcher-item gap-1.5"
           >
-            <ItemIcon name={item.icon} crowded={items.length > 4} />
-            {item.label}
+            <ItemContent item={item} iconOnly={iconOnly} crowded={items.length > 4} />
           </button>
         ),
       )}

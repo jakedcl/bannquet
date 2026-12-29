@@ -1,20 +1,23 @@
 'use client';
 
-import { ConditionsCategorySwitcher } from '@/components/conditions/ConditionsCategorySwitcher';
+import { Switcher } from '@/components/hub/Switcher';
 import type { ConditionsTab } from '@/lib/conditions/hub-query';
 import { conditionsTabHref } from '@/lib/conditions/hub-paths';
 
+/** The five Conditions pages as icons, on the right of the green title band (a full-width row under the title on phones). */
 export function ConditionsHubSwitcher({ value }: { value: ConditionsTab }) {
   return (
-    <ConditionsCategorySwitcher
+    <Switcher
       label="Conditions"
       value={value}
-      className="w-full min-w-0 max-w-full sm:w-auto"
+      iconOnly
+      className="switcher--banner"
       items={[
         { id: 'stations', label: 'Stations', href: conditionsTabHref('stations'), icon: 'station' },
         { id: 'places', label: 'Places', href: conditionsTabHref('places'), icon: 'mountain' },
         { id: 'webcams', label: 'Webcams', href: conditionsTabHref('webcams'), icon: 'webcam' },
         { id: 'radar', label: 'Radar', href: conditionsTabHref('radar'), icon: 'radar' },
+        { id: 'alerts', label: 'Alerts', href: conditionsTabHref('alerts'), icon: 'alert' },
       ]}
     />
   );
