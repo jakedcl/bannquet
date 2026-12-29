@@ -76,6 +76,9 @@ export const HEADER_NAV_LINKS: NavLink[] = TOP_PILL_NAV.map(({ id, ...link }) =>
   return link;
 });
 
+/** Ask Bannquet lives in the footer, not the main navbar. */
+export const ASK_LINK: NavLink = { href: '/ask', label: 'Ask' };
+
 /** Site footer: top hubs, Peak Finder, a few community pages, then Sources. */
 export const FOOTER_NAV_LINKS: NavLink[] = [
   ...HEADER_NAV_LINKS,
@@ -83,6 +86,7 @@ export const FOOTER_NAV_LINKS: NavLink[] = [
   { href: '/members', label: 'Members' },
   { href: '/photos', label: 'Photos' },
   SOURCES_LINK,
+  ASK_LINK,
 ];
 
 /** Desktop community menu: section home first, then sub-pages. */
@@ -427,6 +431,10 @@ export function pageTrail(pathname: string, search: string, account: NavAccount,
 
   if (pathname === '/sources') {
     return { parentHref: '/', crumbs: [{ href: SOURCES_LINK.href, label: SOURCES_LINK.label }] };
+  }
+
+  if (pathname === '/ask') {
+    return { parentHref: '/', crumbs: [{ href: ASK_LINK.href, label: ASK_LINK.label }] };
   }
 
   if (pathname === POI_INDEX_HREF) {

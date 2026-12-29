@@ -168,6 +168,12 @@ test('Sources is in the footer, not the menu', () => {
   assert.ok(FOOTER_NAV_LINKS.some((link) => link.href === '/sources'));
 });
 
+test('Ask is in the footer, not the menu', () => {
+  assert.equal(MENU_SECTIONS.some((section) => section.href === '/ask'), false);
+  assert.ok(FOOTER_NAV_LINKS.some((link) => link.href === '/ask'));
+  assert.equal(pageTrail('/ask', '', nobody).parentHref, '/');
+});
+
 test('section link lists include each section home first', () => {
   const community = matchSection('/posts', '', nobody);
   assert.deepEqual(community?.links[0], { href: '/community', label: 'Community' });

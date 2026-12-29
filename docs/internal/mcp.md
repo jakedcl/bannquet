@@ -2,7 +2,7 @@
 
 Read-only Model Context Protocol server for AI apps. Endpoint: `https://www.bannquet.com/api/mcp` (Streamable HTTP). No sign-in.
 
-Tool logic lives in `src/lib/mcp/` so a later chatbot can reuse it. The route is `src/app/api/mcp/route.ts`.
+Tool logic lives in `src/lib/mcp/` so a later chatbot can reuse it. The route is `src/app/api/mcp/route.ts`. Ask Bannquet (`/ask`) calls the same tool functions in-process; see `docs/internal/ask.md`.
 
 ## Tools
 
