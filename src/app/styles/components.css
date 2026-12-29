@@ -703,23 +703,6 @@
     text-transform: uppercase;
   }
 
-  /* Leave room for the fixed bottom-right map preview on pages that mount one. */
-  main.route-stage:has(.page-map-preview) + .site-footer .site-footer__inner {
-    padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
-  }
-
-  @media (max-width: 767px) {
-    main.route-stage:has(.page-map-preview) + .site-footer .site-footer__inner {
-      padding-bottom: max(4.5rem, calc(env(safe-area-inset-bottom, 0px) + 3.25rem));
-    }
-  }
-
-  @media (min-width: 768px) {
-    main.route-stage:has(.page-map-preview) + .site-footer .site-footer__inner {
-      padding-right: calc(11rem + 1.5rem);
-    }
-  }
-
   /* ---- Opening sections: height animates from 0fr to 1fr ---------- */
   .collapse-body {
     display: grid;
@@ -735,6 +718,11 @@
   .collapse-body > div {
     visibility: hidden;
     transition: visibility 0s linear var(--duration-toast);
+  }
+
+  /* Keeps absolute children (sr-only labels) clipped, or they add blank space below the footer. */
+  .collapse-body:not([data-open="true"]) > div {
+    position: relative;
   }
 
   .collapse-body[data-open="true"] > div {

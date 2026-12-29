@@ -101,7 +101,7 @@ test('site footer has brand and hub nav', () => {
   const footer = readFileSync(new URL('../hub/SiteFooter.tsx', import.meta.url), 'utf8');
   assert.match(footer, /Bannquet/);
   assert.match(footer, /FOOTER_NAV_LINKS/);
-  assert.match(footer, /max-w-3xl/);
+  assert.match(footer, /max-w-6xl/);
 });
 
 test('Adirondack snow card links ADK Avy Observations', () => {
