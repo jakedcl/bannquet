@@ -1,6 +1,11 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-28 (Places cleanup, with MA and NJ).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Place page sources consolidation).
+
+## Done (2026-12-29, Place page sources consolidation)
+- Mountain place pages show **inline source tags** (freshness dot, brief name, age) on the forecast chart, live/radar strip, and snow card instead of the footer “Sources · N active” list.
+- **Also see** rows hold tab-specific reference links (forecast, snow, nearby stations); one **More links** dropdown at the bottom holds DEC, drought monitor, NWS office home, land-manager links, and leftovers.
+- Dropped ZFP, SFT, HYD, Iowa Mesonet COOP currents, and NCEI Climate Data Online from the catalog. Cmd+K search remains in the hamburger menu only. Plattekill live stream added to webcams.
 
 ## Done (2026-12-28, Places cleanup, with Massachusetts and New Jersey)
 - 156 places, down from 170: 89 mountain, 44 river, 23 saltwater. Off the list: little-used or far-north spots and near-duplicates. On it: Gothics, Lake Placid, Poke-O-Moonshine, Black Dome, Indian Head, Bear Mountain, Breakneck Ridge, Mount Hunger, Mount Pisgah, Mount Snow, Mount Chocorua, North Conway, Old Speck, Saddleback, Camden Hills, Mount Greylock (MA) and Delaware Water Gap (NJ). Old links redirect (`RETIRED_PLACE_IDS`).

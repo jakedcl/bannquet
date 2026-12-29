@@ -406,6 +406,7 @@ export function ForecastMatrix({
         </p>
       ) : null}
       {extras ? <div className={`-mx-2 sm:-mx-2.5 ${detailClass}`}>{extras}</div> : null}
+      {showDetails || !hasDetails ? (
       <p className="px-1 text-tag text-ink-2">
         {elevationFt ? `Forecast for the NWS grid square at ${elevationFt.toLocaleString('en-US')} ft. ` : null}
         {summitHours.length > 0 && mtnOverlay ? (
@@ -427,6 +428,7 @@ export function ForecastMatrix({
         ) : null}
         {showsDash ? ' A dash means there is no amount that far out.' : null}
       </p>
+      ) : null}
     </>
   );
 }

@@ -40,9 +40,19 @@ test('no separate More view or hero more button', () => {
 test('footer sections sit below map preview', () => {
   const mapIdx = page.indexOf('<PageMapPreview');
   const peaksIdx = page.indexOf('<PlaceNearbyPeaksSection');
-  const landIdx = page.indexOf('<PlaceLandAccessSection');
-  const sourcesIdx = page.indexOf('<PlacePageSourcesFooter');
-  assert.ok(mapIdx >= 0 && landIdx > mapIdx && peaksIdx > landIdx && sourcesIdx > peaksIdx);
+  const moreIdx = page.indexOf('<PlaceMoreLinksSection');
+  assert.ok(mapIdx >= 0 && peaksIdx > mapIdx && moreIdx > peaksIdx);
+});
+
+test('place page inlines source tags and also-see rows', () => {
+  assert.match(page, /placeLinkBuckets/);
+  assert.match(page, /sourceRows=\{pageExtras\.sources\.rows\}/);
+  assert.match(forecastDash, /PlaceSectionSourceTags/);
+  assert.match(forecastDash, /PlaceAlsoSeeRow/);
+  assert.match(live, /PlaceSectionSourceTags/);
+  assert.match(snowCard, /PlaceAlsoSeeRow/);
+  assert.doesNotMatch(page, /PlacePageSourcesFooter/);
+  assert.doesNotMatch(page, /PlaceLandAccessSection/);
 });
 
 test('sun and moon rows live on forecast matrix not header strip', () => {
@@ -95,7 +105,7 @@ test('site footer has brand and hub nav', () => {
 
 test('Adirondack snow card links ADK Avy Observations', () => {
   assert.match(page, /sectionId=\{sectionId\}/);
-  assert.match(page, /placeSnowMoreResourceLinks/);
+  assert.match(page, /placeLinkBuckets/);
   assert.match(snow, /AdirondackAvalancheCommunityNote/);
   assert.doesNotMatch(snow, /SnowResourceLinks/);
   assert.doesNotMatch(snow, /SnowLinksChips/);

@@ -4422,6 +4422,23 @@
       "stationIds": [
         "WALL"
       ]
+    },
+    "ny-webcam-plattekill-twitch-link": {
+      "name": "Plattekill live stream",
+      "operator": "Plattekill Mountain",
+      "terms": "link-only",
+      "presentation": "link",
+      "viewUrl": "https://plattekill.com/on-the-trail/",
+      "kind": "measured",
+      "state": "NY",
+      "about": "Public live stream from Plattekill Mountain, shown on the resort's On the Trail page and on Twitch (twitch.tv/plattekill). Open the operator's page to watch.",
+      "placeIds": [],
+      "stationIds": [],
+      "elevationFt": 2400,
+      "lat": 42.290251,
+      "lon": -74.653678,
+      "stillUrl": "https://static-cdn.jtvnw.net/previews-ttv/live_user_plattekill-640x360.jpg",
+      "stillCredit": "Twitch"
     }
   }
 }

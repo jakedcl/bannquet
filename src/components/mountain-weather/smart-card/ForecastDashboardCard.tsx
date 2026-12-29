@@ -18,6 +18,10 @@ import type { OfficeBulletinBundle } from '@/lib/mountain-weather/read-office-bu
 import type { readAllLocationsForPlace, readRecForPlace } from '@/lib/mountain-weather/read-place-rec';
 import type { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
 import type { readMansfieldPack } from '@/lib/mountain-weather/read-mansfield-pack';
+import { PlaceAlsoSeeRow } from '@/components/mountain-weather/PlaceAlsoSeeRow';
+import { PlaceSectionSourceTags } from '@/components/mountain-weather/PlaceSectionSourceTags';
+import type { PageSourceRow } from '@/lib/mountain-weather/page-sources';
+import type { PlaceAlsoSeeLink } from '@/lib/mountain-weather/place-also-see';
 
 type RecList = Awaited<ReturnType<typeof readRecForPlace>>;
 type AllLocs = Awaited<ReturnType<typeof readAllLocationsForPlace>>;
@@ -104,6 +108,8 @@ export function ForecastDashboardCard({
   mtnPoint,
   mansfieldPack,
   modelAmounts,
+  sourceRows = [],
+  alsoSee = [],
 }: {
   place: MountainPlace;
   baseline: SourceResult<BaselineForecast>;
@@ -114,6 +120,8 @@ export function ForecastDashboardCard({
   mtnPoint?: MtnPoint | null;
   mansfieldPack?: Mansfield | null;
   modelAmounts?: ModelAmounts | null;
+  sourceRows?: PageSourceRow[];
+  alsoSee?: PlaceAlsoSeeLink[];
 }) {
   const data = baseline.data;
   const mtnOverlay = extractMtnMatrixOverlay(mtnPoint);
@@ -139,6 +147,10 @@ export function ForecastDashboardCard({
             ) : (
               <p className="text-sm text-ink-2">Forecast not available.</p>
             )}
+            {sourceRows.length > 0 ? (
+              <PlaceSectionSourceTags rows={sourceRows} variant="matrix" />
+            ) : null}
+            <PlaceAlsoSeeRow links={alsoSee} />
           </div>
         </>
       )}

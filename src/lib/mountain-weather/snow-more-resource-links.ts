@@ -6,7 +6,7 @@ import type { PlaceSnowData } from '@/lib/mountain-weather/snow-types';
 
 const COCORAHS_MAPS_URL = 'https://maps.cocorahs.org/';
 
-/** Useful snow/winter links for More resources (not shown on the snow card). */
+/** Snow/winter reference links shown in the snow section “Also see” row. */
 export function placeSnowMoreResourceLinks(
   data: PlaceSnowData,
 ): { href: string; label: string; org: string }[] {
