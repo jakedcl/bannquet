@@ -40,6 +40,7 @@ export function PlaceSectionSourceTags({
   } else {
     list = rows.filter((row) => (row.key === 'grid' || row.key === 'nbm' || row.key === 'mtn') && row.status !== 'empty');
   }
+  list = dedupePageSourceRowsForTags(list);
   if (list.length === 0) return null;
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-ink-2">

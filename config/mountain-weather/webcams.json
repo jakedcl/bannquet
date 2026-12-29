@@ -4432,7 +4432,9 @@
       "kind": "measured",
       "state": "NY",
       "about": "Public live stream from Plattekill Mountain, shown on the resort's On the Trail page and on Twitch (twitch.tv/plattekill). Open the operator's page to watch.",
-      "placeIds": [],
+      "placeIds": [
+        "balsam-lake-mountain"
+      ],
       "stationIds": [],
       "elevationFt": 2400,
       "lat": 42.290251,
