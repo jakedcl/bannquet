@@ -12,7 +12,7 @@ export type MoreSourceLink = {
 
 export type MoreSourceScope = 'place' | 'section' | 'state';
 
-type MoreSourceEntry = MoreSourceLink & {
+export type MoreSourceEntry = MoreSourceLink & {
   id: string;
   scope: MoreSourceScope;
   states?: MountainStateCode[];
@@ -31,17 +31,6 @@ const OFFICE_HUB: Record<MountainPlace['office'], string> = {
   BOX: 'https://www.weather.gov/box',
   OKX: 'https://www.weather.gov/okx',
   PHI: 'https://www.weather.gov/phi',
-};
-
-/** Tabular State Forecast location codes (not always the WFO id). */
-const SFT_LOCATION_FOR_OFFICE: Record<MountainPlace['office'], string> = {
-  BTV: 'VT',
-  ALY: 'NY',
-  GYX: 'NH',
-  CAR: 'ME',
-  BOX: 'MA',
-  OKX: 'NY',
-  PHI: 'NJ',
 };
 
 /** From avalanche.org NYSAC map-layer `link` field (DEC, verified 200). */
@@ -91,7 +80,6 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
   const lat = place?.lat ?? null;
   const lon = place?.lng ?? null;
   const cocorahs = `https://data.cocorahs.org/export/exportreports.aspx?ReportType=Daily&dtf=1&Format=CSV&State=${state}&ReportDateType=reportdate&Date=${m}/${day}/${y}&TimesInGMT=False`;
-  const iem = `${state}_COOP`;
 
   const entries: MoreSourceEntry[] = [];
 
@@ -298,13 +286,10 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
 
   for (const office of offices) {
     const low = office.toLowerCase();
-    const sftLoc = SFT_LOCATION_FOR_OFFICE[office];
     entries.push(
       { id: `office-home-${office}`, scope: 'state', org: `NWS ${office}`, label: 'Office homepage', href: OFFICE_HUB[office], mode: 'link', offices: [office], states: [stateCode] },
       { id: `afd-${office}`, scope: 'state', org: `NWS ${office}`, label: 'Area Forecast Discussion (AFD)', href: `https://api.weather.gov/products/types/AFD/locations/${office}/latest`, mode: 'link', offices: [office], states: [stateCode] },
       { id: `ghwo-${office}`, scope: 'state', org: `NWS ${office}`, label: 'Graphical Hazardous Weather Outlook', href: `https://www.weather.gov/erh/ghwo?wfo=${low}`, mode: 'link', offices: [office], states: [stateCode] },
-      { id: `zfp-${office}`, scope: 'state', org: `NWS ${office}`, label: 'Zone Forecast (ZFP)', href: `https://api.weather.gov/products/types/ZFP/locations/${office}/latest`, mode: 'link', offices: [office], states: [stateCode] },
-      { id: `sft-${office}`, scope: 'state', org: `NWS ${office}`, label: 'Tabular State Forecast (SFT)', href: `https://api.weather.gov/products/types/SFT/locations/${sftLoc}/latest`, mode: 'link', offices: [office], states: [stateCode] },
       {
         id: `winter-hub-${office}`,
         scope: 'state',
@@ -316,18 +301,6 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
         states: [stateCode],
       },
     );
-    if (office !== 'ALY') {
-      entries.push({
-        id: `hyd-${office}`,
-        scope: 'state',
-        org: `NWS ${office}`,
-        label: 'Hydrologic summary (HYD)',
-        href: `https://api.weather.gov/products/types/HYD/locations/${office}/latest`,
-        mode: 'link',
-        offices: [office],
-        states: [stateCode],
-      });
-    }
     if (office !== 'OKX' && office !== 'BOX' && office !== 'PHI') {
       entries.push({
         id: `rec-${office}`,
@@ -344,7 +317,6 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
 
   entries.push(
     { id: 'cocorahs', scope: 'state', org: 'CoCoRaHS', label: `Daily reports (${state})`, href: cocorahs, mode: 'link', states: [stateCode] },
-    { id: 'iem-coop', scope: 'state', org: 'Iowa Environmental Mesonet', label: `COOP currents (${iem})`, href: `https://mesonet.agron.iastate.edu/api/1/currents.json?network=${iem}`, mode: 'link', states: [stateCode] },
     { id: 'nohrsc-stations', scope: 'state', org: 'NOHRSC', label: 'Station snow depth reports (Northeast)', href: `https://www.nohrsc.noaa.gov/nsa/reports.html?region=Northeast&var=snowdepth&dy=${y}&dm=${m}&dd=${day}&units=e&sort=value&filter=0`, mode: 'link', states: [...STATE_CODES] },
     { id: 'nohrsc-map', scope: 'state', org: 'NOHRSC', label: 'Northeast snow analysis map', href: 'https://www.nohrsc.noaa.gov/nsa/index.html?region=Northeast', mode: 'link', states: [...STATE_CODES] },
     { id: 'nerfc-snow', scope: 'state', org: 'NERFC', label: 'NOHRSC modeled depth, SWE, melt', href: 'https://www.weather.gov/nerfc/snow', mode: 'link', states: [...STATE_CODES] },
@@ -372,7 +344,7 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
       { id: 'ny-dec-cats', scope: 'section', org: 'NY DEC', label: 'Catskill backcountry information', href: 'https://dec.ny.gov/things-to-do/hiking/catskill-backcountry-information', mode: 'link', states: ['ny'], sections: ['catskill-mountains'] },
       { id: 'nysac', scope: 'section', org: 'NY DEC', label: 'Adirondack avalanche (NYSAC)', href: NYSAC_DEC_HREF, mode: 'link', states: ['ny'], sections: ['adirondack-high-peaks', 'northern-adirondacks'] },
       { id: 'ny-fire', scope: 'state', org: 'NY DEC', label: 'Fire danger map', href: 'https://dec.ny.gov/environmental-protection/wildfires/fire-danger-map', mode: 'link', states: ['ny'] },
-      { id: 'nys-mesonet', scope: 'state', org: 'NYS Mesonet', label: 'Mesonet (personal use; link only)', href: 'https://www.nysmesonet.org/', mode: 'link', states: ['ny'] },
+      { id: 'nys-mesonet', scope: 'state', org: 'NYS Mesonet', label: 'NYS Mesonet', href: 'https://www.nysmesonet.org/', mode: 'link', states: ['ny'] },
     );
   }
   if (stateCode === 'vt') {
@@ -434,7 +406,6 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
         mode: 'link',
       },
       { id: 'wfas', scope: 'place', org: 'USFS', label: 'Wildland Fire Assessment System', href: 'https://www.wfas.net/', mode: 'link' },
-      { id: 'ncei', scope: 'place', org: 'NCEI', label: 'Climate Data Online', href: 'https://www.ncei.noaa.gov/cdo-web/', mode: 'link' },
     );
   }
 
@@ -523,6 +494,19 @@ function groupEntries(entries: MoreSourceEntry[]): MoreSourceGroups {
 function select(pageScope: MoreSourceScope, ctx: CatalogContext): MoreSourceGroups {
   const matched = baseCatalog(ctx).filter((entry) => matchesScope(entry, pageScope, ctx));
   return groupEntries(matched);
+}
+
+/** Matched catalog entries (with ids) for partitioning also-see / more links on place pages. */
+export function catalogLinksForPlace(
+  stateCode: MountainStateCode,
+  sectionId: string,
+  place: MountainPlace,
+): MoreSourceEntry[] {
+  const ctx = { stateCode, sectionId, place };
+  return applyIngestedModes(
+    baseCatalog(ctx).filter((entry) => matchesContext(entry, ctx)),
+    ctx,
+  );
 }
 
 export function moreSourcesForPlace(stateCode: MountainStateCode, sectionId: string, place: MountainPlace): MoreSourceGroups {

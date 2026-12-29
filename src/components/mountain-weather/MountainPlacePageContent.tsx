@@ -2,15 +2,15 @@ import { PlaceConditionsAlertsStrip } from '@/components/mountain-weather/PlaceC
 import { ForecastDashboardCard } from '@/components/mountain-weather/smart-card/ForecastDashboardCard';
 import { SnowDashboardCard } from '@/components/mountain-weather/smart-card/SnowDashboardCard';
 import { PlaceLegacyTabScroll } from '@/components/mountain-weather/PlaceLegacyTabScroll';
-import { PlaceLandAccessSection } from '@/components/mountain-weather/PlaceLandAccessSection';
+import { PlaceMoreLinksSection } from '@/components/mountain-weather/PlaceMoreLinksSection';
 import { PlaceNearbyPeaksSection } from '@/components/mountain-weather/PlaceNearbyPeaksSection';
-import { PlacePageSourcesFooter } from '@/components/mountain-weather/PlacePageSourcesFooter';
 import { Suspense, type ReactNode } from 'react';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import { PlaceLiveSection } from '@/components/mountain-weather/PlaceLiveSection';
 import { readPlaceLiveSection } from '@/lib/mountain-weather/read-place-live-section';
 import { getMountainSection, getMountainState } from '@/lib/mountain-weather/places';
-import { readPageSources, type PageSourceTab } from '@/lib/mountain-weather/page-sources';
+import { readPageSources } from '@/lib/mountain-weather/page-sources';
+import { placeLinkBuckets } from '@/lib/mountain-weather/place-also-see';
 import { readAvgForPlace } from '@/lib/mountain-weather/read-place-avg';
 import { readAllLocationsForPlace, readRecForPlace } from '@/lib/mountain-weather/read-place-rec';
 import { bulletinOfficeForPlace } from '@/lib/mountain-weather/bulletin-bindings';
@@ -18,7 +18,6 @@ import { readOfficeBulletins } from '@/lib/mountain-weather/read-office-bulletin
 import { readMansfieldPack } from '@/lib/mountain-weather/read-mansfield-pack';
 import { readPlaceAvalanche } from '@/lib/mountain-weather/read-place-avalanche';
 import { readPlaceSnow } from '@/lib/mountain-weather/read-place-snow';
-import { placeSnowMoreResourceLinks } from '@/lib/mountain-weather/snow-more-resource-links';
 import { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { readPlaceModelAmounts } from '@/lib/mountain-weather/read-place-model-amounts';
@@ -60,7 +59,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
   if (curated) await getMountainSection(stateCode, sectionId);
 
   const canonicalId = catalog.id;
-  const mainPath = tabHref('forecast');
   const showSnow = placeShowsSnowTab(canonicalId);
   const bulletinOffice = bulletinOfficeForPlace(place.id)?.office ?? null;
 
@@ -107,22 +105,13 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
     allLocationsNotInRec(allLocationsData, recData),
   );
 
-  const sourcesPromise = Promise.all([ground, readPageSources(place, stateCode, sectionId)]).then(
-    ([groundData, sources]) => {
-      const landHrefs = new Set(groundData?.landLinks.map((l) => l.href) ?? []);
-      return {
-        groundData,
-        sources: { ...sources, links: sources.links.filter((l) => !landHrefs.has(l.href)) },
-      };
+  const pageExtrasPromise = Promise.all([ground, readPageSources(place, stateCode, sectionId), showSnow ? snow : Promise.resolve(null)]).then(
+    ([groundData, sources, snowData]) => {
+      const landLinks = groundData?.landLinks.map((l) => ({ href: l.href, label: l.label })) ?? [];
+      const buckets = placeLinkBuckets(stateCode, sectionId, place, snowData, landLinks);
+      return { groundData, sources, buckets };
     },
   );
-
-  const sourcesTabHref = (t: PageSourceTab) => {
-    if (t === 'live') return `${mainPath}#live`;
-    if (t === 'snow') return `${mainPath}#snow`;
-    if (t === 'radar') return `${mainPath}#radar`;
-    return mainPath;
-  };
 
   return (
     <>
@@ -138,9 +127,29 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
         <Stream
           label="Forecast dashboard"
-          data={Promise.all([baseline, sky, bulletins, rec, allLocationsPromise, mtnPoint, mansfieldPack, modelAmounts])}
+          data={Promise.all([
+            baseline,
+            sky,
+            bulletins,
+            rec,
+            allLocationsPromise,
+            mtnPoint,
+            mansfieldPack,
+            modelAmounts,
+            pageExtrasPromise,
+          ])}
         >
-          {([baselineResult, skyData, bulletinsData, recData, allFiltered, mtnPointData, mansfieldData, modelAmountsData]) => (
+          {([
+            baselineResult,
+            skyData,
+            bulletinsData,
+            recData,
+            allFiltered,
+            mtnPointData,
+            mansfieldData,
+            modelAmountsData,
+            pageExtras,
+          ]) => (
             <ForecastDashboardCard
               place={place}
               baseline={baselineResult}
@@ -151,25 +160,37 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
               mtnPoint={mtnPointData}
               mansfieldPack={mansfieldData}
               modelAmounts={modelAmountsData?.data ?? null}
+              sourceRows={pageExtras.sources.rows}
+              alsoSee={pageExtras.buckets.forecastAlsoSee}
             />
           )}
         </Stream>
 
         <Stream
           label="Live readings"
-          data={readPlaceLiveSection({
-            place,
-            stateCode,
-            sectionId,
-            showSnow,
-          })}
+          data={Promise.all([
+            readPlaceLiveSection({
+              place,
+              stateCode,
+              sectionId,
+              showSnow,
+            }),
+            pageExtrasPromise,
+          ])}
         >
-          {(bundle) => <PlaceLiveSection bundle={bundle} place={place} mapPlace={place} />}
+          {([bundle, pageExtras]) => (
+            <PlaceLiveSection
+              bundle={bundle}
+              place={place}
+              mapPlace={place}
+              alsoSee={pageExtras.buckets.liveAlsoSee}
+            />
+          )}
         </Stream>
 
         {showSnow ? (
-          <Stream label="Snow" data={Promise.all([snow, mansfieldPack, avalanche, avg])}>
-            {([snowData, mansfieldPackData, avalancheData, avgRows]) =>
+          <Stream label="Snow" data={Promise.all([snow, mansfieldPack, avalanche, avg, pageExtrasPromise])}>
+            {([snowData, mansfieldPackData, avalancheData, avgRows, pageExtras]) =>
               snowData ? (
                 <SnowDashboardCard
                   data={snowData}
@@ -179,6 +200,8 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
                   avgRows={avgRows}
                   mansfieldPack={mansfieldPackData}
                   hideStationList
+                  sourceRows={pageExtras.sources.rows}
+                  alsoSee={pageExtras.buckets.snowAlsoSee}
                 />
               ) : null
             }
@@ -201,30 +224,11 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
           layoutReserve={false}
         />
 
-        <Stream
-          label="Land and sources"
-          data={Promise.all([sourcesPromise, showSnow ? snow : Promise.resolve(null)]).then(
-            ([{ groundData, sources }, snowData]) => {
-              const seen = new Set([
-                ...(groundData?.landLinks.map((l) => l.href) ?? []),
-                ...sources.links.map((l) => l.href),
-              ]);
-              const snowLinks = snowData
-                ? placeSnowMoreResourceLinks(snowData).filter((link) => {
-                    if (seen.has(link.href)) return false;
-                    seen.add(link.href);
-                    return true;
-                  })
-                : [];
-              return { groundData, sources, snowLinks };
-            },
-          )}
-        >
-          {({ groundData, sources, snowLinks }) => (
+        <Stream label="More links and peaks" data={pageExtrasPromise}>
+          {({ groundData, buckets }) => (
             <>
-              <PlaceLandAccessSection data={groundData} usefulLinks={sources.links} snowLinks={snowLinks} />
               <PlaceNearbyPeaksSection peaks={nearbyPeaks} />
-              <PlacePageSourcesFooter sources={sources} tabHref={sourcesTabHref} />
+              <PlaceMoreLinksSection links={buckets.moreLinks} data={groundData} />
             </>
           )}
         </Stream>

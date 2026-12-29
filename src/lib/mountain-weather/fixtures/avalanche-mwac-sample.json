@@ -5,22 +5,16 @@
   "bottom_line": "Avoid steep terrain near cliff bands.",
   "danger": [
     {
-      "lower": 3000,
-      "upper": 6288,
-      "danger_level": 2,
-      "danger": "moderate",
-      "color": "#f89406",
-      "valid_day": "current",
-      "name": "Presidential Range"
+      "lower": 2,
+      "upper": 3,
+      "middle": 2,
+      "valid_day": "current"
     },
     {
-      "lower": 0,
-      "upper": 3000,
-      "danger_level": 1,
-      "danger": "low",
-      "color": "#00ff00",
-      "valid_day": "current",
-      "name": "Below treeline"
+      "lower": 1,
+      "upper": 4,
+      "middle": 2,
+      "valid_day": "tomorrow"
     }
   ],
   "forecast_avalanche_problems": [
@@ -28,13 +22,20 @@
       "problem_type": "wind_slab",
       "name": "Wind Slab",
       "likelihood": "likely",
-      "size": "small",
+      "size": [
+        "1",
+        "2"
+      ],
       "location": [
-        { "aspect": "N", "elevation": "U" },
-        { "aspect": "NE", "elevation": "U" }
+        "north upper",
+        "northeast upper",
+        "north middle"
       ],
       "comment": "Recent wind transport on lee slopes.",
-      "roseData": { "north": 2, "northeast": 2 }
+      "roseData": {
+        "north": 2,
+        "northeast": 2
+      }
     }
   ],
   "weather_data": {

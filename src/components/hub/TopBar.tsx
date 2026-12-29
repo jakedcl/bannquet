@@ -16,7 +16,6 @@ import {
   type MenuSection,
   type NavAccount,
 } from '@/lib/sections';
-import { CommandSearchTrigger } from '@/components/search/CommandSearchTrigger';
 import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
 import { Icon, IconBadge } from '@/components/icons/Icon';
 import { iconForHref } from '@/lib/icons/page-icons';
@@ -64,11 +63,7 @@ export function TopBar({ account, menuAlerts }: { account: BarAccount; menuAlert
         <Suspense fallback={null}>
           <HeaderSectionNav account={account} />
         </Suspense>
-        <div className="flex min-w-0 flex-1 justify-end px-1 md:max-w-sm md:flex-none lg:max-w-md">
-          <CommandSearchTrigger />
-        </div>
         <div className="ml-auto flex shrink-0 items-center gap-2 max-[400px]:gap-0">
-          <CommandSearchTrigger compact />
           {account ? (
             <Link
               href={settingsHref(account)}

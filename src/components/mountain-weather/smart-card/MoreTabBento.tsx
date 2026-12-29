@@ -1,7 +1,4 @@
 import type { ReactNode } from 'react';
-import { FlatCollapsible } from '@/components/mountain-weather/FlatCollapsible';
-import { PageSourcesSection } from '@/components/mountain-weather/PageSourcesSection';
-import type { PageSourceTab, PageSources } from '@/lib/mountain-weather/page-sources';
 
 function BentoTile({ id, children, className = '' }: { id?: string; children: ReactNode; className?: string }) {
   return (
@@ -17,19 +14,13 @@ export function MoreTabBento({
   nearbyPeaks,
   airQuality,
   landAccess,
-  sources,
-  sourcesTabHref,
 }: {
   sunMoon: ReactNode;
   facts: ReactNode;
   nearbyPeaks: ReactNode;
   airQuality: ReactNode;
   landAccess: ReactNode;
-  sources: PageSources;
-  sourcesTabHref: (tab: PageSourceTab) => string;
 }) {
-  const activeRows = sources.rows.filter((r) => r.status !== 'empty').length;
-
   return (
     <div className="space-y-4">
       <div className="grid gap-3 md:grid-cols-2">
@@ -39,13 +30,6 @@ export function MoreTabBento({
         <BentoTile>{airQuality}</BentoTile>
         <BentoTile>{landAccess}</BentoTile>
       </div>
-      <FlatCollapsible
-        title={`Sources · ${activeRows} active`}
-        subtitle="Every feed this page reads"
-        defaultOpen={false}
-      >
-        <PageSourcesSection sources={sources} tabHref={sourcesTabHref} compact />
-      </FlatCollapsible>
     </div>
   );
 }

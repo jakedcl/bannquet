@@ -1,0 +1,108 @@
+import type { MountainPlace } from '@/lib/mountain-weather/places';
+import { catalogLinksForPlace, type MoreSourceEntry } from '@/lib/mountain-weather/more-sources';
+import { placeSnowMoreResourceLinks } from '@/lib/mountain-weather/snow-more-resource-links';
+import type { PlaceSnowData } from '@/lib/mountain-weather/snow-types';
+import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
+
+export type PlaceAlsoSeeLink = { href: string; label: string };
+
+export type PlaceLinkBuckets = {
+  forecastAlsoSee: PlaceAlsoSeeLink[];
+  snowAlsoSee: PlaceAlsoSeeLink[];
+  liveAlsoSee: PlaceAlsoSeeLink[];
+  moreLinks: PlaceAlsoSeeLink[];
+};
+
+const CUT_IDS = new Set(['iem-coop', 'ncei']);
+
+function isCut(entry: MoreSourceEntry): boolean {
+  if (CUT_IDS.has(entry.id)) return true;
+  if (/^zfp-/.test(entry.id)) return true;
+  if (/^sft-/.test(entry.id)) return true;
+  if (/^hyd-/.test(entry.id)) return true;
+  return false;
+}
+
+function isForecastAlsoSee(entry: MoreSourceEntry): boolean {
+  if (entry.id === 'mapclick') return true;
+  if (entry.id === 'pfm' || entry.id === 'fwf' || entry.id === 'cpc' || entry.id === 'spc') return true;
+  if (/^ghwo-/.test(entry.id)) return true;
+  if (/^winter-hub-/.test(entry.id)) return true;
+  if (/^mountain-viewer-/.test(entry.id)) return true;
+  return false;
+}
+
+function isSnowAlsoSee(entry: MoreSourceEntry): boolean {
+  if (entry.id === 'nohrsc-map' || entry.id === 'nohrsc-stations' || entry.id === 'nerfc-snow') return true;
+  if (entry.id === 'wpc-snow-prob' || entry.id === 'wpc-snow-prob-d47' || entry.id === 'wpc-wssi') return true;
+  if (entry.id === 'nysac' || entry.id === 'ny-dec-adk' || entry.id === 'ny-dec-cats') return true;
+  if (/^rec-/.test(entry.id) && entry.scope === 'place') return false;
+  return false;
+}
+
+function isLiveAlsoSee(entry: MoreSourceEntry): boolean {
+  if (entry.id === 'cocorahs') return true;
+  if (entry.id === 'nys-mesonet' || entry.id === 'mwobs-mesonet') return true;
+  return false;
+}
+
+function dedupe(links: PlaceAlsoSeeLink[]): PlaceAlsoSeeLink[] {
+  const seen = new Set<string>();
+  const out: PlaceAlsoSeeLink[] = [];
+  for (const link of links) {
+    if (seen.has(link.href)) continue;
+    seen.add(link.href);
+    out.push(link);
+  }
+  return out;
+}
+
+export function placeLinkBuckets(
+  stateCode: MountainStateCode,
+  sectionId: string,
+  place: MountainPlace,
+  snowData: PlaceSnowData | null,
+  landLinks: PlaceAlsoSeeLink[],
+): PlaceLinkBuckets {
+  const forecastAlsoSee: PlaceAlsoSeeLink[] = [];
+  const snowAlsoSee: PlaceAlsoSeeLink[] = [];
+  const liveAlsoSee: PlaceAlsoSeeLink[] = [];
+  const moreLinks: PlaceAlsoSeeLink[] = [...landLinks];
+
+  if (snowData) {
+    for (const link of placeSnowMoreResourceLinks(snowData)) {
+      if (link.label === 'CoCoRaHS') continue;
+      snowAlsoSee.push({ href: link.href, label: link.label });
+    }
+  }
+
+  const assignedHrefs = new Set<string>();
+
+  for (const entry of catalogLinksForPlace(stateCode, sectionId, place)) {
+    if (isCut(entry) || entry.mode === 'ui') continue;
+    const link = { href: entry.href, label: entry.label };
+    if (isForecastAlsoSee(entry)) {
+      forecastAlsoSee.push(link);
+      assignedHrefs.add(link.href);
+      continue;
+    }
+    if (isSnowAlsoSee(entry)) {
+      snowAlsoSee.push(link);
+      assignedHrefs.add(link.href);
+      continue;
+    }
+    if (isLiveAlsoSee(entry)) {
+      liveAlsoSee.push(link);
+      assignedHrefs.add(link.href);
+      continue;
+    }
+    if (!assignedHrefs.has(link.href)) moreLinks.push(link);
+  }
+
+  return {
+    forecastAlsoSee: dedupe(forecastAlsoSee),
+    snowAlsoSee: dedupe(snowAlsoSee),
+    liveAlsoSee: dedupe(liveAlsoSee),
+    moreLinks: dedupe(moreLinks),
+  };
+}

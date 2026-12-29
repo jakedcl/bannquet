@@ -28,6 +28,10 @@ import { AdirondackAvalancheCommunityNote } from '@/components/mountain-weather/
 import { PlaceSnowGroundStationList } from '@/components/mountain-weather/PlaceSnowGroundStationList';
 import { placeIsInAdirondacks } from '@/lib/mountain-weather/adirondack-place';
 import { SnowAvalanchePlacePanel } from '@/components/mountain-weather/SnowAvalanchePlacePanel';
+import { PlaceAlsoSeeRow } from '@/components/mountain-weather/PlaceAlsoSeeRow';
+import { PlaceSectionSourceTags } from '@/components/mountain-weather/PlaceSectionSourceTags';
+import type { PageSourceRow } from '@/lib/mountain-weather/page-sources';
+import type { PlaceAlsoSeeLink } from '@/lib/mountain-weather/place-also-see';
 type AvgRows = Awaited<ReturnType<typeof readAvgForPlace>>;
 type Mansfield = Awaited<ReturnType<typeof readMansfieldPack>>;
 type LsrSnowEvent = PlaceSnowData['lsrSnow'][number];
@@ -129,7 +133,14 @@ function snowTabs({
       body: (
         <>
           {avalanche ? <SnowAvalanchePlacePanel data={avalanche} /> : null}
-          {adirondacks ? <AdirondackAvalancheCommunityNote /> : null}
+          {adirondacks ? (
+            <AdirondackAvalancheCommunityNote
+              noCurrentForecast={
+                avalanche != null &&
+                !avalanche.centers.some((c) => c.status === 'error' || avalancheBulletinIsLive(c.status, c.data))
+              }
+            />
+          ) : null}
         </>
       ),
     });
@@ -179,6 +190,8 @@ export function SnowDashboardCard({
   avgRows,
   mansfieldPack,
   hideStationList = false,
+  sourceRows = [],
+  alsoSee = [],
 }: {
   data: PlaceSnowData;
   place: { isBase: boolean; id: string };
@@ -188,6 +201,8 @@ export function SnowDashboardCard({
   mansfieldPack: Mansfield | null | undefined;
   /** Unified place page: snow depth gauges live under #live; keep storm reports and avalanche here. */
   hideStationList?: boolean;
+  sourceRows?: PageSourceRow[];
+  alsoSee?: PlaceAlsoSeeLink[];
 }) {
   const groups = groupSnowGround(data.onTheGround);
   const headerStation = bestSnowGroundForHeader([...groups.measured, ...groups.manual, ...groups.quiet]);
@@ -229,6 +244,12 @@ export function SnowDashboardCard({
       {!hideStationList ? (
         <div className="border-t border-hairline px-2.5 py-2 sm:px-3">
           <PlaceSnowGroundStationList rows={data.onTheGround} nohrscTableUrl={data.nohrscTableUrl} />
+        </div>
+      ) : null}
+      {sourceRows.length > 0 || alsoSee.length > 0 ? (
+        <div className="space-y-1 border-t border-hairline px-2.5 py-2 sm:px-3">
+          <PlaceSectionSourceTags rows={sourceRows} variant="snow" />
+          <PlaceAlsoSeeRow links={alsoSee} />
         </div>
       ) : null}
     </section>

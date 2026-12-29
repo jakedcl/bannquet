@@ -13,7 +13,8 @@ test('place page uses smart-card dashboards and drops forecast intro', () => {
   const live = readFileSync(new URL('../LiveStationsSection.tsx', import.meta.url), 'utf8');
   assert.match(live, /PlaceRadarSnowMapsStrip/);
   assert.doesNotMatch(page, /MoreTabBento/);
-  assert.match(page, /PlacePageSourcesFooter/);
+  assert.match(readFileSync(new URL('./ForecastDashboardCard.tsx', import.meta.url), 'utf8'), /PlaceSectionSourceTags/);
+  assert.doesNotMatch(page, /PlacePageSourcesFooter/);
   assert.doesNotMatch(page, /MountainPlaceForecastStrip/);
   assert.doesNotMatch(page, /ForecastBriefingSection/);
   assert.doesNotMatch(page, /ForecastTabIntro/);

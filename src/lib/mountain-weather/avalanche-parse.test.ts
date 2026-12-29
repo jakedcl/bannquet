@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { avalancheCenterHeadline, avalancheMaxDangerLevel } from '@/lib/mountain-weather/avalanche-display';
 import {
   parseAvalancheMapLayer,
   parseAvalancheProduct,
@@ -76,8 +77,22 @@ test('MWAC in-season product fixture parses bands and problems', () => {
   const text = readFileSync(path.join(FIX, 'avalanche-mwac-sample.json'), 'utf8');
   const bundle = parseAvalancheProduct(text, mapLayer);
   assert.equal(bundle.offSeason, false);
-  assert.ok(bundle.dangerBands.length >= 2);
-  assert.ok(bundle.problems.length >= 1);
+  // upper / middle / lower are danger ratings, not feet. Tomorrow's 4 is not today's danger.
+  assert.deepEqual(bundle.dangerBands.map((b) => [b.validDay, b.name, b.dangerLevel]), [
+    ['current', 'Upper elevations', 3],
+    ['current', 'Middle elevations', 2],
+    ['current', 'Lower elevations', 2],
+    ['tomorrow', 'Upper elevations', 4],
+    ['tomorrow', 'Middle elevations', 2],
+    ['tomorrow', 'Lower elevations', 1],
+  ]);
+  assert.equal(bundle.dangerLevel, 3);
+  assert.equal(bundle.dangerLabel, 'Considerable');
+  assert.equal(avalancheMaxDangerLevel(bundle), 3);
+  assert.equal(avalancheCenterHeadline('ok', bundle), 'Considerable danger (3 of 5)');
+  assert.equal(bundle.problems[0].size, '1 to 2');
+  assert.deepEqual(bundle.problems[0].aspects, ['north', 'northeast']);
+  assert.deepEqual(bundle.problems[0].elevations, ['upper', 'middle']);
   assert.ok(bundle.bottomLine);
   assert.ok(bundle.weatherData);
 });

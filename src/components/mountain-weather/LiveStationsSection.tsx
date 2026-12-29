@@ -21,6 +21,8 @@ import type { SnowGroundReading } from '@/lib/mountain-weather/snow-types';
 import { PlaceRadarSnowMapsStrip } from '@/components/mountain-weather/PlaceRadarSnowMapsStrip';
 import type { PlaceMapsData } from '@/lib/mountain-weather/map-types';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
+import { PlaceAlsoSeeRow } from '@/components/mountain-weather/PlaceAlsoSeeRow';
+import type { PlaceAlsoSeeLink } from '@/lib/mountain-weather/place-also-see';
 
 type PlaceInfo = { isBase: boolean };
 
@@ -132,6 +134,7 @@ export function LiveStationsSection({
   mapPlace,
   mapsData,
   snowGroundRows,
+  alsoSee = [],
 }: {
   data: PlaceLiveData;
   place: PlaceInfo;
@@ -139,6 +142,7 @@ export function LiveStationsSection({
   mapsData: PlaceMapsData;
   snowGroundRows?: SnowGroundReading[] | null;
   nohrscTableUrl?: string | null;
+  alsoSee?: PlaceAlsoSeeLink[];
 }) {
   const { atPlace } = data.stations;
   const collected = collectPlaceStationLinks(data);
@@ -183,6 +187,11 @@ export function LiveStationsSection({
           ) : null}
           <StationLinks label="No recent report" rows={quiet.filter(wasAsked)} />
           <StationLinks label="More stations nearby" rows={quiet.filter((row) => !wasAsked(row))} />
+          {alsoSee.length > 0 ? (
+            <div className="px-2.5 sm:px-3">
+              <PlaceAlsoSeeRow links={alsoSee} />
+            </div>
+          ) : null}
         </div>
       </section>
     </div>

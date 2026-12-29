@@ -6,6 +6,7 @@ import type { MountainPlace } from '@/lib/mountain-weather/places';
 import type { PlaceMapsData } from '@/lib/mountain-weather/map-types';
 import type { QuestionSection } from '@/lib/mountain-weather/official-maps/product-defs';
 import type { OfficialMapCard } from '@/lib/mountain-weather/official-maps/types';
+import type { PlaceAlsoSeeLink } from '@/lib/mountain-weather/place-also-see';
 
 function emptyMapSections(): Record<QuestionSection, OfficialMapCard[]> {
   return { falling: [], coming: [], ground: [], sky: [], 'long-range': [] };
@@ -35,10 +36,12 @@ export function PlaceLiveSection({
   bundle,
   place,
   mapPlace,
+  alsoSee = [],
 }: {
   bundle: PlaceLiveSectionData;
   place: { isBase: boolean };
   mapPlace: MountainPlace;
+  alsoSee?: PlaceAlsoSeeLink[];
 }) {
   const partial = Boolean(bundle.liveError || bundle.snowError || bundle.mapsError);
 
@@ -65,6 +68,7 @@ export function PlaceLiveSection({
         mapPlace={mapPlace}
         mapsData={mapsData}
         snowGroundRows={bundle.snowGroundRows}
+        alsoSee={alsoSee}
       />
     </PlaceLiveSectionErrorBoundary>
   );

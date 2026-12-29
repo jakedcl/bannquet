@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  rankAvalancheCenters,
   avalancheBottomLineTeaser,
   avalancheForecastDiscussionText,
   avalancheSnowProseSplit,
@@ -71,7 +72,7 @@ test('strip surfaces warnings and high danger', () => {
   assert.equal(
     avalancheStripWorthy(
       'ok',
-      bundle({ dangerLevel: 4, dangerBands: [{ name: 'Alpine', lowerFt: 0, upperFt: 6000, danger: 'high', dangerLevel: 4, color: null, validDay: null }] }),
+      bundle({ dangerLevel: 4, dangerBands: [{ name: 'Alpine', danger: 'high', dangerLevel: 4, color: null, validDay: null }] }),
       STRIP_NOW,
     ),
     true,
@@ -163,4 +164,21 @@ test('placeHasAvalancheForecastTab requires MWAC or NYSAC binding', () => {
     true,
   );
   assert.equal(placeHasAvalancheForecastTab(null), false);
+});
+
+test('alerts tab puts avalanche first when a bulletin is current, worst danger on top', () => {
+  const at = new Date(Date.now() + 86_400_000).toISOString();
+  const center = (status: 'ok' | 'stale' | 'error' | 'seasonal-off', data: AvalancheProductBundle | null) => ({
+    status, data, issuedAt: null, validFrom: null, validTo: null, sourceUrl: null, error: null,
+  }) as unknown as PlaceAvalancheData['centers'][number];
+  const base = { expiresTime: at, offSeason: false, warningProduct: null, dangerBands: [], bottomLine: null, hazardDiscussion: null };
+  const general = center('ok', bundle({ ...base, productType: 'summary', dangerLevel: null, bottomLine: 'New snow will increase the hazard.' }));
+  const rated = center('ok', bundle({ ...base, productType: 'forecast', dangerLevel: 3, bottomLine: 'Dangerous conditions.' }));
+  const quiet = center('seasonal-off', bundle({ ...base, offSeason: true, dangerLevel: null }));
+  const failed = center('error', null);
+
+  assert.deepEqual(rankAvalancheCenters([general, rated]), { centers: [rated, general], leads: true });
+  assert.deepEqual(rankAvalancheCenters([quiet, general]), { centers: [general, quiet], leads: true });
+  assert.deepEqual(rankAvalancheCenters([quiet, failed]), { centers: [failed, quiet], leads: true });
+  assert.equal(rankAvalancheCenters([quiet, quiet]).leads, false);
 });

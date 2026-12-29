@@ -194,13 +194,15 @@ export function avalancheCenterHeadline(
   if (!bundle) return 'No data';
   if (isGeneralAvalancheInformation(bundle)) return 'General avalanche information';
   if (bundle.offSeason) return 'Not issued / off-season';
-  if (hasRatedDanger(bundle)) return 'Active forecast';
+  const level = avalancheMaxDangerLevel(bundle);
+  if (level > 0 && level < DANGER_RATING_NAMES.length) return `${DANGER_RATING_NAMES[level]} danger (${level} of 5)`;
   return 'Active forecast';
 }
 
 export function avalancheMaxDangerLevel(bundle: AvalancheProductBundle): number {
   let max = typeof bundle.dangerLevel === 'number' && bundle.dangerLevel > 0 ? bundle.dangerLevel : 0;
   for (const band of bundle.dangerBands) {
+    if (band.validDay === 'tomorrow') continue;
     if (typeof band.dangerLevel === 'number' && band.dangerLevel > max) max = band.dangerLevel;
   }
   return max;
@@ -264,4 +266,31 @@ export function avalancheBulletinIsLive(
     return !bundle.offSeason && (hasRatedDanger(bundle) || avalancheHasProse(bundle));
   }
   return false;
+}
+
+/** 2 current bulletin, 1 could not be read (so nobody can say it is quiet), 0 nothing issued or expired. */
+function avalancheUrgency(center: SourceResult<AvalancheProductBundle>): number {
+  if (avalancheBulletinIsLive(center.status, center.data)) return 2;
+  if (center.status === 'error' || !center.data) return 1;
+  return center.data.warningProduct != null && !avalancheProductIsExpired(center.data) ? 2 : 0;
+}
+
+/**
+ * Centers for the Alerts tab, most urgent first: current bulletins (warnings, then highest danger), centers that
+ * did not load, then quiet ones. `leads` puts the section above every weather alert; only a quiet region does not.
+ */
+export function rankAvalancheCenters(centers: SourceResult<AvalancheProductBundle>[]): {
+  centers: SourceResult<AvalancheProductBundle>[];
+  leads: boolean;
+} {
+  const rank = (center: SourceResult<AvalancheProductBundle>) => [
+    avalancheUrgency(center),
+    center.data?.warningProduct != null ? 1 : 0,
+    center.data ? avalancheMaxDangerLevel(center.data) : 0,
+  ];
+  const sorted = [...centers].sort((a, b) => {
+    const [ra, rb] = [rank(a), rank(b)];
+    return rb[0] - ra[0] || rb[1] - ra[1] || rb[2] - ra[2];
+  });
+  return { centers: sorted, leads: centers.some((center) => avalancheUrgency(center) > 0) };
 }

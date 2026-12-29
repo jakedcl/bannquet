@@ -40,9 +40,20 @@ test('no separate More view or hero more button', () => {
 test('footer sections sit below map preview', () => {
   const mapIdx = page.indexOf('<PageMapPreview');
   const peaksIdx = page.indexOf('<PlaceNearbyPeaksSection');
-  const landIdx = page.indexOf('<PlaceLandAccessSection');
-  const sourcesIdx = page.indexOf('<PlacePageSourcesFooter');
-  assert.ok(mapIdx >= 0 && landIdx > mapIdx && peaksIdx > landIdx && sourcesIdx > peaksIdx);
+  const moreIdx = page.indexOf('<PlaceMoreLinksSection');
+  assert.ok(mapIdx >= 0 && peaksIdx > mapIdx && moreIdx > peaksIdx);
+});
+
+test('place page inlines source tags and also-see rows', () => {
+  assert.match(page, /placeLinkBuckets/);
+  assert.match(page, /sourceRows=\{pageExtras\.sources\.rows\}/);
+  assert.match(forecastDash, /PlaceSectionSourceTags/);
+  assert.match(forecastDash, /PlaceAlsoSeeRow/);
+  // Every webcam, radar and station card there already credits its own source.
+  assert.doesNotMatch(live, /PlaceSectionSourceTags/);
+  assert.match(snowCard, /PlaceAlsoSeeRow/);
+  assert.doesNotMatch(page, /PlacePageSourcesFooter/);
+  assert.doesNotMatch(page, /PlaceLandAccessSection/);
 });
 
 test('sun and moon rows live on forecast matrix not header strip', () => {
@@ -95,12 +106,14 @@ test('site footer has brand and hub nav', () => {
 
 test('Adirondack snow card links ADK Avy Observations', () => {
   assert.match(page, /sectionId=\{sectionId\}/);
-  assert.match(page, /placeSnowMoreResourceLinks/);
+  assert.match(page, /placeLinkBuckets/);
   assert.match(snow, /AdirondackAvalancheCommunityNote/);
   assert.doesNotMatch(snow, /SnowResourceLinks/);
   assert.doesNotMatch(snow, /SnowLinksChips/);
   const adkNote = readFileSync(new URL('./AdirondackAvalancheCommunityNote.tsx', import.meta.url), 'utf8');
   assert.match(adkNote, /ADK_AVY_OBSERVATIONS_URL/);
+  // NY DEC does forecast the Adirondacks, so "none" is only said when its bulletin is not current.
+  assert.match(adkNote, /noCurrentForecast \? 'No current official avalanche forecast here/);
 });
 
 test('main stack order: forecast card then live strip (briefing inside forecast)', () => {
