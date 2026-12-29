@@ -1,6 +1,7 @@
 import sourceBindings from '../../../config/mountain-weather/source-bindings.json';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import { countyFipsForPlace } from '@/lib/mountain-weather/place-county-fips';
+import { nwsProductPage } from '@/lib/mountain-weather/nws-product-page';
 import { STATE_CODES, type MountainStateCode } from '@/lib/mountain-weather/slugs';
 
 export type MoreSourceLink = {
@@ -75,11 +76,9 @@ type CatalogContext = {
 function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
   const { stateCode, sectionId, place } = ctx;
   const { y, m, day, iso } = todayParts();
-  const state = stateCode.toUpperCase();
   const offices = place ? [place.office] : OFFICES_BY_STATE[stateCode];
   const lat = place?.lat ?? null;
   const lon = place?.lng ?? null;
-  const cocorahs = `https://data.cocorahs.org/export/exportreports.aspx?ReportType=Daily&dtf=1&Format=CSV&State=${state}&ReportDateType=reportdate&Date=${m}/${day}/${y}&TimesInGMT=False`;
 
   const entries: MoreSourceEntry[] = [];
 
@@ -140,7 +139,7 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
         scope: 'place',
         org: 'NWS Albany',
         label: 'Freezing level (FZL / RADAT)',
-        href: 'https://api.weather.gov/products/types/FZL/locations/ALY',
+        href: nwsProductPage('ALY', 'FZL'),
         mode: 'link',
         offices: ['ALY'],
         placeIds: [place.id],
@@ -152,7 +151,7 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
         scope: 'place',
         org: 'NWS Gray',
         label: 'Freezing level (FZL / RADAT)',
-        href: 'https://api.weather.gov/products/types/FZL/locations/GYX',
+        href: nwsProductPage('GYX', 'FZL'),
         mode: 'link',
         offices: ['GYX'],
         placeIds: [place.id],
@@ -248,7 +247,7 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
           scope: 'place',
           org: 'NWS Gray',
           label: 'REC (Summits above 4,000 ft)',
-          href: 'https://api.weather.gov/products/types/REC/locations/GYX/latest',
+          href: nwsProductPage('GYX', 'REC'),
           mode: 'link',
           states: ['nh'],
           sections: ['presidential-range'],
@@ -288,7 +287,7 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
     const low = office.toLowerCase();
     entries.push(
       { id: `office-home-${office}`, scope: 'state', org: `NWS ${office}`, label: 'Office homepage', href: OFFICE_HUB[office], mode: 'link', offices: [office], states: [stateCode] },
-      { id: `afd-${office}`, scope: 'state', org: `NWS ${office}`, label: 'Area Forecast Discussion (AFD)', href: `https://api.weather.gov/products/types/AFD/locations/${office}/latest`, mode: 'link', offices: [office], states: [stateCode] },
+      { id: `afd-${office}`, scope: 'state', org: `NWS ${office}`, label: 'Area Forecast Discussion (AFD)', href: nwsProductPage(office, 'AFD'), mode: 'link', offices: [office], states: [stateCode] },
       { id: `ghwo-${office}`, scope: 'state', org: `NWS ${office}`, label: 'Graphical Hazardous Weather Outlook', href: `https://www.weather.gov/erh/ghwo?wfo=${low}`, mode: 'link', offices: [office], states: [stateCode] },
       {
         id: `winter-hub-${office}`,
@@ -316,7 +315,7 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
   }
 
   entries.push(
-    { id: 'cocorahs', scope: 'state', org: 'CoCoRaHS', label: `Daily reports (${state})`, href: cocorahs, mode: 'link', states: [stateCode] },
+    { id: 'cocorahs', scope: 'state', org: 'CoCoRaHS', label: 'CoCoRaHS daily reports', href: 'https://www.cocorahs.org/ViewData/ListDailyPrecipReports.aspx', mode: 'link', states: [stateCode] },
     { id: 'nohrsc-stations', scope: 'state', org: 'NOHRSC', label: 'Station snow depth reports (Northeast)', href: `https://www.nohrsc.noaa.gov/nsa/reports.html?region=Northeast&var=snowdepth&dy=${y}&dm=${m}&dd=${day}&units=e&sort=value&filter=0`, mode: 'link', states: [...STATE_CODES] },
     { id: 'nohrsc-map', scope: 'state', org: 'NOHRSC', label: 'Northeast snow analysis map', href: 'https://www.nohrsc.noaa.gov/nsa/index.html?region=Northeast', mode: 'link', states: [...STATE_CODES] },
     { id: 'nerfc-snow', scope: 'state', org: 'NERFC', label: 'NOHRSC modeled depth, SWE, melt', href: 'https://www.weather.gov/nerfc/snow', mode: 'link', states: [...STATE_CODES] },
@@ -369,7 +368,7 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
     );
     if (sectionId === 'presidential-range') {
       entries.push(
-        { id: 'rec-presidential', scope: 'section', org: 'NWS Gray', label: 'REC (Summits above 4,000 ft)', href: 'https://api.weather.gov/products/types/REC/locations/GYX/latest', mode: 'link', states: ['nh'], sections: ['presidential-range'] },
+        { id: 'rec-presidential', scope: 'section', org: 'NWS Gray', label: 'REC (Summits above 4,000 ft)', href: nwsProductPage('GYX', 'REC'), mode: 'link', states: ['nh'], sections: ['presidential-range'] },
       );
     }
   }
@@ -384,9 +383,9 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
 
   if (place) {
     entries.push(
-      { id: 'pfm', scope: 'place', org: `NWS ${place.office}`, label: 'Point Forecast Matrix (PFM)', href: `https://api.weather.gov/products/types/PFM/locations/${place.office}/latest`, mode: 'link', offices: [place.office] },
-      { id: 'fwf', scope: 'place', org: `NWS ${place.office}`, label: 'Fire Weather (FWF)', href: `https://api.weather.gov/products/types/FWF/locations/${place.office}/latest`, mode: 'link', offices: [place.office] },
-      { id: 'pns', scope: 'place', org: `NWS ${place.office}`, label: 'Storm totals (PNS)', href: `https://api.weather.gov/products/types/PNS/locations/${place.office}/latest`, mode: 'link', offices: [place.office] },
+      { id: 'pfm', scope: 'place', org: `NWS ${place.office}`, label: 'Point Forecast Matrix (PFM)', href: nwsProductPage(place.office, 'PFM'), mode: 'link', offices: [place.office] },
+      { id: 'fwf', scope: 'place', org: `NWS ${place.office}`, label: 'Fire Weather (FWF)', href: nwsProductPage(place.office, 'FWF'), mode: 'link', offices: [place.office] },
+      { id: 'pns', scope: 'place', org: `NWS ${place.office}`, label: 'Storm totals (PNS)', href: nwsProductPage(place.office, 'PNS'), mode: 'link', offices: [place.office] },
       { id: 'cpc', scope: 'place', org: 'CPC', label: '6–10 and 8–14 day outlooks', href: 'https://www.cpc.ncep.noaa.gov/products/predictions/610day/', mode: 'link' },
       { id: 'spc', scope: 'place', org: 'SPC', label: 'Convective outlooks', href: 'https://www.spc.noaa.gov/products/outlook/', mode: 'link' },
       {

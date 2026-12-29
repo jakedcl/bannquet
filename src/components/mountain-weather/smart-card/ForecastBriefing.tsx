@@ -58,7 +58,7 @@ export function ForecastBriefing({ words, bulletins }: { words: ForecastWords; b
       ),
       credit:
         afd && office ? (
-          <SourceHeaderCredit org={mountainWfoOrgLabel(office)} at={afd.issuedAt} href={afd.sourceUrl ?? afdSourceDef(office).url} />
+          <SourceHeaderCredit org={mountainWfoOrgLabel(office)} at={afd.issuedAt} href={afdSourceDef(office).url} />
         ) : null,
     });
   }

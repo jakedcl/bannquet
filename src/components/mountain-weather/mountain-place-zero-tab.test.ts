@@ -39,16 +39,15 @@ test('no separate More view or hero more button', () => {
 
 test('footer sections sit below map preview', () => {
   const mapIdx = page.indexOf('<PageMapPreview');
-  const peaksIdx = page.indexOf('<PlaceNearbyPeaksSection');
   const moreIdx = page.indexOf('<PlaceMoreLinksSection');
-  assert.ok(mapIdx >= 0 && peaksIdx > mapIdx && moreIdx > peaksIdx);
+  assert.ok(mapIdx >= 0 && moreIdx > mapIdx);
 });
 
 test('place page inlines source tags and also-see rows', () => {
   assert.match(page, /placeLinkBuckets/);
   assert.match(page, /sourceRows=\{pageExtras\.sources\.rows\}/);
   assert.match(forecastDash, /PlaceSectionSourceTags/);
-  assert.match(forecastDash, /PlaceAlsoSeeRow/);
+  assert.match(forecastDash, /moreLinks=\{[^}]*<PlaceAlsoSeeRow/);
   // Every webcam, radar and station card there already credits its own source.
   assert.doesNotMatch(live, /PlaceSectionSourceTags/);
   assert.match(snowCard, /PlaceAlsoSeeRow/);
@@ -85,10 +84,11 @@ test('live stations unified list with one See more toggle', () => {
   assert.match(snowGroundList, /See more snow stations/);
 });
 
-test('nearby peaks are a collapsed dropdown with distances', () => {
-  const peaks = readFileSync(new URL('./PlaceNearbyPeaksSection.tsx', import.meta.url), 'utf8');
-  assert.match(peaks, /FlatCollapsible/);
-  assert.match(peaks, /title="Nearby peaks"/);
+test('nearby peaks sit inside the More links dropdown with distances', () => {
+  const peaks = readFileSync(new URL('./PlaceNearbyPeaksList.tsx', import.meta.url), 'utf8');
+  const more = readFileSync(new URL('./PlaceMoreLinksSection.tsx', import.meta.url), 'utf8');
+  assert.match(more, /<PlaceNearbyPeaksList/);
+  assert.match(peaks, /Nearby peaks/);
   assert.match(peaks, /mountain/);
   assert.match(peaks, /distanceM/);
 });

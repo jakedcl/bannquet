@@ -901,8 +901,13 @@
     line-height: 1.2;
   }
 
+  /* The whole row under the chart opens and closes the details. */
   .fx-matrix-toggle-btn {
-    display: inline-block;
+    display: block;
+    width: 100%;
+    min-height: 2.25rem;
+    text-align: center;
+    cursor: pointer;
     font-size: var(--text-tag);
     font-weight: 700;
     color: var(--color-ink);

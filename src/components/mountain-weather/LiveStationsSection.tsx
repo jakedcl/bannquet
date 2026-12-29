@@ -7,7 +7,7 @@ import { canonicalStationId } from '@/lib/mountain-weather/coop-nohrsc-merge';
 import { RULES, stationIdsToRead } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
 import { PlaceWebcamsGrid } from '@/components/mountain-weather/smart-card/PlaceWebcamsGrid';
-import { THUMB_CARD_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { THUMB_TEXT_CARD_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
 import { stationCardView, stationDisplayName, stationWhere, type StationCardView } from '@/lib/mountain-weather/station-card';
 import {
   UNIFIED_STATIONS_PREVIEW,
@@ -60,7 +60,7 @@ function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: Sta
   const where = [badge, badge ? stationWhere(row).replace(/^0 mi( · )?/, '') : stationWhere(row)].filter(Boolean).join(' · ');
   const faded = view.stale || view.notCurrent ? 'opacity-60' : '';
   return (
-    <a href={stationHref(row)} className={`${THUMB_CARD_CLASS} px-2 py-1.5`}>
+    <a href={stationHref(row)} className={`${THUMB_TEXT_CARD_CLASS} px-2 py-1.5`}>
       <span className="flex items-start justify-between gap-1">
         <span className={`min-w-0 [overflow-wrap:anywhere] ${THUMB_TITLE_CLASS}`}>{stationName(row)}</span>
         <Icon name={unifiedStationIcon(row)} className="h-3.5 w-3.5 shrink-0 text-ink-3" strokeWidth={2} />
@@ -72,17 +72,26 @@ function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: Sta
         <span className="text-lg font-bold tabular-nums text-ink">{view.value}</span>
         {view.label || view.wind ? <span className="ml-1.5 text-tag text-ink-2">{view.wind ?? view.label?.toLowerCase()}</span> : null}
       </span>
+      {view.snowDepth ? (
+        <span className={`mt-0.5 block leading-tight ${faded}`}>
+          <span className="text-lg font-bold tabular-nums text-ink">{view.snowDepth}</span>
+          <span className="ml-1.5 text-tag text-ink-2">snow depth</span>
+        </span>
+      ) : null}
+      {view.otherDepth ? (
+        <span className="mt-0.5 block leading-tight">
+          <span className="text-lg font-bold tabular-nums text-ink">{view.otherDepth.value}</span>
+          <span className="ml-1.5 text-tag text-ink-2">
+            snow depth, NOHRSC, <LiveAge observedAt={view.otherDepth.observedAt} />
+          </span>
+        </span>
+      ) : null}
       {view.metrics.map((m) => (
         <span key={m.label} className={`mt-0.5 flex justify-between gap-2 text-tag leading-tight text-ink-2 ${faded}`}>
           <span>{m.label}</span>
           <span className="shrink-0 font-bold tabular-nums text-ink">{m.value}</span>
         </span>
       ))}
-      {view.otherDepth ? (
-        <span className="mt-0.5 block text-tag leading-tight text-ink-2">
-          Snow depth <b className="text-ink">{view.otherDepth.value}</b>, NOHRSC, <LiveAge observedAt={view.otherDepth.observedAt} />
-        </span>
-      ) : null}
       <span className="mt-auto block pt-1.5 text-tag leading-tight text-ink-2">
         <span className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${freshnessDot(view)}`} aria-hidden="true" />
         {view.notCurrent ? 'Not live · ' : view.stale ? 'Late · ' : ''}

@@ -143,6 +143,7 @@ export function ForecastDashboardCard({
                 mtnOverlay={mtnOverlay}
                 modelAmounts={modelAmounts}
                 extras={forecastSummitExtras(allLocationsFiltered, mansfieldPack)}
+                moreLinks={alsoSee.length > 0 ? <PlaceAlsoSeeRow links={alsoSee} /> : null}
               />
             ) : (
               <p className="text-sm text-ink-2">Forecast not available.</p>
@@ -150,7 +151,7 @@ export function ForecastDashboardCard({
             {sourceRows.length > 0 ? (
               <PlaceSectionSourceTags rows={sourceRows} variant="matrix" />
             ) : null}
-            <PlaceAlsoSeeRow links={alsoSee} />
+            {data ? null : <PlaceAlsoSeeRow links={alsoSee} />}
           </div>
         </>
       )}

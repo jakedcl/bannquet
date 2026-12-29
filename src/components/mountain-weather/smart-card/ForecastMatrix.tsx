@@ -120,6 +120,7 @@ export function ForecastMatrix({
   mtnOverlay,
   modelAmounts,
   extras,
+  moreLinks,
 }: {
   baseline: BaselineForecast;
   sky?: PlaceSkyData | null;
@@ -128,6 +129,8 @@ export function ForecastMatrix({
   modelAmounts?: ModelAmounts | null;
   /** More forecasts for this mountain, kept under More. */
   extras?: ReactNode;
+  /** Related links, last thing under More. */
+  moreLinks?: ReactNode;
 }) {
   const hourly = useMemo(() => baseline.hourlyForecast ?? [], [baseline.hourlyForecast]);
   const spans = baseline.forecastSpans;
@@ -249,7 +252,7 @@ export function ForecastMatrix({
   const showSunRow = suns.some((s) => s.sunrise || s.sunset);
   const showMoonRow = moons.some((m) => m.moonrise || m.moonset || m.phase);
   const iceBlocks = mtnOverlay?.iceBlocks ?? [];
-  const hasDetails = Boolean(extras) || showSunRow || showMoonRow || iceBlocks.length > 0 || rows.some((row) => row.detail);
+  const hasDetails = Boolean(extras) || Boolean(moreLinks) || showSunRow || showMoonRow || iceBlocks.length > 0 || rows.some((row) => row.detail);
   const detailClass = showDetails ? '' : 'hidden';
   const showsModel = cells.some((cell) => cell.snowFromModel || cell.waterFromModel);
   const showsDash = cells.some((cell) => cell.snowIn == null || cell.waterIn == null);
@@ -382,17 +385,15 @@ export function ForecastMatrix({
         ) : null}
       </div>
       {hasDetails ? (
-        <div className="text-center">
-          <button
-            type="button"
-            className="fx-matrix-toggle-btn"
-            aria-expanded={showDetails}
-            aria-controls={tableId}
-            onClick={() => setShowDetails((open) => !open)}
-          >
-            {showDetails ? 'Less' : 'More'} <span aria-hidden="true">{showDetails ? '▴' : '▾'}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          className="fx-matrix-toggle-btn"
+          aria-expanded={showDetails}
+          aria-controls={tableId}
+          onClick={() => setShowDetails((open) => !open)}
+        >
+          {showDetails ? 'Less' : 'More'} <span aria-hidden="true">{showDetails ? '▴' : '▾'}</span>
+        </button>
       ) : null}
       {showDetails && iceBlocks.length > 0 ? (
         <p className="text-tag text-ink-2">
@@ -429,6 +430,7 @@ export function ForecastMatrix({
         {showsDash ? ' A dash means there is no amount that far out.' : null}
       </p>
       ) : null}
+      {moreLinks ? <div className={`px-1 ${detailClass}`}>{moreLinks}</div> : null}
     </>
   );
 }

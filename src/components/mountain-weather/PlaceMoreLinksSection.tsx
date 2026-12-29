@@ -1,6 +1,8 @@
 import { FlatCollapsible } from '@/components/mountain-weather/FlatCollapsible';
+import { PlaceNearbyPeaksList } from '@/components/mountain-weather/PlaceNearbyPeaksList';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
-import { SourceReceipt } from '@/components/mountain-weather/kit';
+import { RECEIPT_DOT, RECEIPT_WORD, receiptState } from '@/components/mountain-weather/kit';
+import type { DerivedCatalogLink } from '@/lib/pin-derived-near';
 import type { PlaceAlsoSeeLink } from '@/lib/mountain-weather/place-also-see';
 import type { PlaceGroundData } from '@/lib/mountain-weather/ground-access-types';
 import { USDM_COUNTY_DROUGHT_DEF } from '@/lib/mountain-weather/readers/usdm-county-drought';
@@ -20,11 +22,27 @@ function LinkList({ links }: { links: PlaceAlsoSeeLink[] }) {
 }
 
 function CountyDroughtBlock({ drought }: { drought: NonNullable<PlaceGroundData['drought']> }) {
+  const state = receiptState({
+    status: drought.status,
+    at: drought.issuedAt,
+    expectedEveryHours: USDM_COUNTY_DROUGHT_DEF.expectedEveryHours,
+  });
+  // The reader's own address answers in raw data, so people get the state's map page.
+  const href = drought.data
+    ? `https://droughtmonitor.unl.edu/CurrentMap/StateDroughtMonitor.aspx?${drought.data.state}`
+    : 'https://droughtmonitor.unl.edu/';
   return (
     <div className="border-t border-hairline pt-3">
-      <h3 className="text-meta font-bold">County drought</h3>
+      {/* The source is the title, so there is no separate credit line under the numbers. */}
+      <h3 className="text-meta font-bold">
+        <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${RECEIPT_DOT[state]}`} title={RECEIPT_WORD[state]} aria-hidden="true" />
+        <span className="sr-only">{RECEIPT_WORD[state]}. </span>
+        <a href={href} className="underline" target="_blank" rel="noopener noreferrer">
+          {USDM_COUNTY_DROUGHT_DEF.org}
+        </a>
+      </h3>
       {drought.status === 'error' ? (
-        <SourceErrorNote label="County drought" href={drought.sourceUrl ?? USDM_COUNTY_DROUGHT_DEF.url} />
+        <SourceErrorNote label="County drought" href={href} />
       ) : drought.data ? (
         <dl className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
           <div>
@@ -47,41 +65,40 @@ function CountyDroughtBlock({ drought }: { drought: NonNullable<PlaceGroundData[
       ) : (
         <p className="mt-2 text-sm text-ink-2">County-level drought information is unavailable for this place.</p>
       )}
-      <SourceReceipt
-        org={USDM_COUNTY_DROUGHT_DEF.org}
-        product="U.S. Drought Monitor, county statistics"
-        at={drought.issuedAt}
-        verb="updated"
-        status={drought.status}
-        expectedEveryHours={USDM_COUNTY_DROUGHT_DEF.expectedEveryHours}
-        href={drought.sourceUrl ?? USDM_COUNTY_DROUGHT_DEF.url}
-      />
     </div>
   );
 }
 
-/** Collapsed footer: reference links that do not belong on a tab, plus county drought. */
+/** Collapsed footer: nearby peaks, reference links that do not belong on a tab, plus county drought. */
 export function PlaceMoreLinksSection({
+  peaks,
   links,
   data,
 }: {
+  peaks: DerivedCatalogLink[];
   links: PlaceAlsoSeeLink[];
   data: PlaceGroundData | null;
 }) {
   const drought = data?.drought ?? null;
   const hasDrought = drought != null && (drought.data != null || drought.status !== 'error');
-  if (links.length === 0 && !hasDrought) return null;
+  if (peaks.length === 0 && links.length === 0 && !hasDrought) return null;
+  const subtitle = [peaks.length > 0 ? 'nearby peaks' : null, links.length > 0 ? 'reference links' : null, drought ? 'county drought' : null]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <section className="panel scroll-mt-20">
       <FlatCollapsible
         title="More links"
-        subtitle="DEC, drought monitor, NWS office, and other references"
+        subtitle={subtitle.charAt(0).toUpperCase() + subtitle.slice(1)}
         defaultOpen={false}
         className="[&>button]:border-t-0"
       >
-        {links.length > 0 ? <LinkList links={links} /> : null}
-        {drought ? <CountyDroughtBlock drought={drought} /> : null}
+        <div className="space-y-3">
+          <PlaceNearbyPeaksList peaks={peaks} />
+          {links.length > 0 ? <LinkList links={links} /> : null}
+          {drought ? <CountyDroughtBlock drought={drought} /> : null}
+        </div>
       </FlatCollapsible>
     </section>
   );
