@@ -39,14 +39,16 @@ test('a trace depth is not shown as thousandths, and one precipitation report sh
       snow: snow([{ label: 'Precipitation', value: '0.00 in', element: 'precip' }]),
     }),
   );
-  assert.deepEqual(view?.metrics.map((m) => m.label), ['Snow depth', 'Precip']);
+  assert.deepEqual(view?.metrics.map((m) => m.label), ['Precip']);
+  assert.equal(view?.snowDepth, '2 in');
 });
 
-test('a weather station leads with temperature, wind beside it', () => {
+test('a weather station leads with temperature, wind beside it, and snow depth as its second big number', () => {
   const view = stationCardView(row({ reading: reading({ temperature: 26, windSpeed: 4, windGust: 5, snowDepthIn: 1 }) }));
   assert.equal(view?.value, '26°F');
   assert.equal(view?.wind, '4 mph, gust 5');
-  assert.deepEqual(view?.metrics, [{ label: 'Snow on the ground', value: '1 in' }]);
+  assert.equal(view?.snowDepth, '1 in');
+  assert.deepEqual(view?.metrics, []);
 });
 
 test('wind alone is labeled, and a depth from another source keeps its own time', () => {

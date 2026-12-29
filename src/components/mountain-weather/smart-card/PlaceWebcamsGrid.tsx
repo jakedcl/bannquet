@@ -1,5 +1,6 @@
 import { RECEIPT_DOT, RECEIPT_WORD, freshnessOf, receiptState } from '@/components/mountain-weather/kit';
 import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { CameraThumbPlaceholder } from '@/components/weather/CameraThumbStill';
 import { LoopingTimelapse } from '@/components/weather/LoopingTimelapse';
 import { WebcamRefreshingStill } from '@/components/weather/WebcamRefreshingStill';
 import type { PlaceWebcamLive } from '@/lib/mountain-weather/read-place-live';
@@ -40,7 +41,7 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
   }
 
   const stillUrl = webcamCardStillUrl(webcam, row.availability?.previewUrl);
-  let picture = null;
+  let picture = <CameraThumbPlaceholder linkOnly={webcam.presentation === 'link'} fill />;
   if (data && 'imageUrl' in data) {
     picture = (
       // eslint-disable-next-line @next/next/no-img-element -- operator-hosted still, not Blob/NWS
@@ -82,6 +83,7 @@ function WebcamCard({ row }: { row: PlaceWebcamLive }) {
               <span className="sr-only">{RECEIPT_WORD[state]}. </span>
             </>
           ) : null}
+          {webcam.presentation === 'link' ? <span className="sr-only">Link only. </span> : null}
           {ago ? `${ago} · ` : ''}
           {webcam.operator}
         </span>
@@ -90,35 +92,25 @@ function WebcamCard({ row }: { row: PlaceWebcamLive }) {
   );
 }
 
-/** Place webcams as equal-height cards that wrap; cameras with no picture are a row of text links underneath. */
+/** Place webcams as equal-height cards that wrap; cameras with no picture follow with a CAMERA tile, and link-only ones are always last. */
 export function PlaceWebcamsGrid({ webcams }: { webcams: PlaceWebcamLive[] }) {
   if (webcams.length === 0) return null;
   const { cards, links } = splitWebcamsByPicture(webcams);
+  const isLinkOnly = (row: PlaceWebcamLive) => row.webcam.presentation === 'link';
+  // Link-only cameras are always the last cards, after any whose picture is just missing right now.
+  const ordered = [...cards, ...links.filter((row) => !isLinkOnly(row)), ...links.filter(isLinkOnly)];
   return (
     <section className="border-b border-hairline pb-2.5">
       <h3 className="px-2.5 py-2 font-heading text-tag font-bold uppercase tracking-wide text-ink-2 sm:px-3">
         Webcams
       </h3>
-      {cards.length > 0 ? (
-        <ThumbGrid>
-          {cards.map((row) => (
-            <li key={row.webcam.id}>
-              <WebcamCard row={row} />
-            </li>
-          ))}
-        </ThumbGrid>
-      ) : null}
-      {links.length > 0 ? (
-        <ul className={`flex flex-wrap gap-x-4 px-2.5 text-meta sm:px-3 ${cards.length > 0 ? 'mt-1.5' : ''}`}>
-          {links.map(({ webcam }) => (
-            <li key={webcam.id}>
-              <a href={webcamPagePath(webcam.id)} className="inline-block py-1.5 font-bold text-ink underline">
-                {webcam.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <ThumbGrid>
+        {ordered.map((row) => (
+          <li key={row.webcam.id}>
+            <WebcamCard row={row} />
+          </li>
+        ))}
+      </ThumbGrid>
     </section>
   );
 }

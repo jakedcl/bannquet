@@ -36,7 +36,7 @@ type WebcamCardRow = {
   availability: { previewUrl?: string | null } | null;
 };
 
-/** Cameras with something to show (still, video or live player) get a card; the rest are listed as links. */
+/** Cameras with something to show (still, video or live player) come first; the rest get a card with a placeholder tile. */
 export function splitWebcamsByPicture<T extends WebcamCardRow>(rows: T[]): { cards: T[]; links: T[] } {
   const hasPicture = ({ webcam, media, availability }: T) => {
     const data = media && media.status !== 'error' ? media.data : null;

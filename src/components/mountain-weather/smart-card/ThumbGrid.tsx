@@ -14,6 +14,9 @@ export function ThumbGrid({ children }: { children: ReactNode }) {
 export const THUMB_CARD_CLASS =
   'flex h-full w-full flex-col overflow-hidden rounded-control border border-hairline bg-page text-left no-underline';
 
+/** For cards that are all text (stations): the same white beveled look as the page's other panels. */
+export const THUMB_TEXT_CARD_CLASS = 'panel flex h-full w-full flex-col text-left no-underline';
+
 /** Small card title, so a long camera or map name stays at two or three lines. */
 export const THUMB_TITLE_CLASS = 'text-tag font-bold leading-tight text-ink';
 

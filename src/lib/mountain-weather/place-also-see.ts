@@ -1,5 +1,6 @@
 import type { MountainPlace } from '@/lib/mountain-weather/places';
 import { catalogLinksForPlace, type MoreSourceEntry } from '@/lib/mountain-weather/more-sources';
+import { isRawDataHref } from '@/lib/mountain-weather/nws-product-page';
 import { placeSnowMoreResourceLinks } from '@/lib/mountain-weather/snow-more-resource-links';
 import type { PlaceSnowData } from '@/lib/mountain-weather/snow-types';
 import type { MountainStateCode } from '@/lib/mountain-weather/slugs';
@@ -13,10 +14,13 @@ export type PlaceLinkBuckets = {
   moreLinks: PlaceAlsoSeeLink[];
 };
 
-const CUT_IDS = new Set(['iem-coop', 'ncei']);
+// The snow card already lists the office's storm totals (pns); the rest are developer or how-to pages.
+const CUT_IDS = new Set(['iem-coop', 'ncei', 'pns', 'usno-api-docs', 'prob-snow-howto']);
 
 function isCut(entry: MoreSourceEntry): boolean {
   if (CUT_IDS.has(entry.id)) return true;
+  // Raw JSON, XML and file downloads are no use to a reader.
+  if (isRawDataHref(entry.href)) return true;
   if (/^zfp-/.test(entry.id)) return true;
   if (/^sft-/.test(entry.id)) return true;
   if (/^hyd-/.test(entry.id)) return true;
@@ -26,6 +30,7 @@ function isCut(entry: MoreSourceEntry): boolean {
 function isForecastAlsoSee(entry: MoreSourceEntry): boolean {
   if (entry.id === 'mapclick') return true;
   if (entry.id === 'pfm' || entry.id === 'fwf' || entry.id === 'cpc' || entry.id === 'spc') return true;
+  if (/^afd-/.test(entry.id)) return true;
   if (/^ghwo-/.test(entry.id)) return true;
   if (/^winter-hub-/.test(entry.id)) return true;
   if (/^mountain-viewer-/.test(entry.id)) return true;

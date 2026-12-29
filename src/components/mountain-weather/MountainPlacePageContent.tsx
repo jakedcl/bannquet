@@ -3,7 +3,6 @@ import { ForecastDashboardCard } from '@/components/mountain-weather/smart-card/
 import { SnowDashboardCard } from '@/components/mountain-weather/smart-card/SnowDashboardCard';
 import { PlaceLegacyTabScroll } from '@/components/mountain-weather/PlaceLegacyTabScroll';
 import { PlaceMoreLinksSection } from '@/components/mountain-weather/PlaceMoreLinksSection';
-import { PlaceNearbyPeaksSection } from '@/components/mountain-weather/PlaceNearbyPeaksSection';
 import { Suspense, type ReactNode } from 'react';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
 import { PlaceLiveSection } from '@/components/mountain-weather/PlaceLiveSection';
@@ -226,10 +225,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
         <Stream label="More links and peaks" data={pageExtrasPromise}>
           {({ groundData, buckets }) => (
-            <>
-              <PlaceNearbyPeaksSection peaks={nearbyPeaks} />
-              <PlaceMoreLinksSection links={buckets.moreLinks} data={groundData} />
-            </>
+            <PlaceMoreLinksSection peaks={nearbyPeaks} links={buckets.moreLinks} data={groundData} />
           )}
         </Stream>
       </div>

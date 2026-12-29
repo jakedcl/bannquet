@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { readableSourceHref } from '@/lib/mountain-weather/nws-product-page';
 import type { ForecastSnippet } from '@/types/weather';
 
 /*
@@ -170,7 +171,7 @@ export function SourceReceipt({
       {href ? (
         <span>
           ·{' '}
-          <a href={href} className="font-bold underline" target="_blank" rel="noopener noreferrer">
+          <a href={readableSourceHref(href)} className="font-bold underline" target="_blank" rel="noopener noreferrer">
             {linkLabel} ›
           </a>
         </span>
@@ -219,7 +220,7 @@ export function SourceHeaderCredit({
       {href ? (
         <span>
           {' · '}
-          <a href={href} className="font-bold underline text-ink-2" target="_blank" rel="noopener noreferrer">
+          <a href={readableSourceHref(href)} className="font-bold underline text-ink-2" target="_blank" rel="noopener noreferrer">
             Original ›
           </a>
         </span>

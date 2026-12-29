@@ -15,6 +15,8 @@ export type StationCardView = {
   label: string | null;
   /** Wind, in words, beside a temperature. */
   wind: string | null;
+  /** Snow on the ground, shown as big as the main number when that number is something else. */
+  snowDepth: string | null;
   metrics: StationCardReading[];
   /** When and by whom the card's readings were made. */
   observedAt: string | null;
@@ -26,6 +28,8 @@ export type StationCardView = {
   /** A snow depth that came from another source and time than the rest of the card. */
   otherDepth: { value: string; observedAt: string } | null;
 };
+
+const SNOW_DEPTH_LABEL = /^snow (depth|on the ground)$/i;
 
 const STATE_SUFFIX = /,\s*[A-Z]{2}$/;
 
@@ -81,7 +85,8 @@ export function stationCardView({ link, snow, reading, isObserver }: UnifiedPlac
         value: weather ? (weather.temp != null ? `${weather.temp}°F` : windText!) : primary!.value,
         label: weather ? (weather.temp != null ? null : 'Wind') : primary!.label,
         wind: weather?.temp != null ? windText : null,
-        metrics,
+        snowDepth: metrics.find((m) => SNOW_DEPTH_LABEL.test(m.label))?.value ?? null,
+        metrics: metrics.filter((m) => !SNOW_DEPTH_LABEL.test(m.label)),
         observedAt: own.observedAt ?? null,
         ageMinutes: own.ageMinutes,
         stale: observationAgeLine(own).stale || own.stale,
@@ -93,14 +98,14 @@ export function stationCardView({ link, snow, reading, isObserver }: UnifiedPlac
   }
   if (fallback && fallbackDepth) {
     return {
-      value: fallbackDepth.value, label: 'Snow depth', wind: null, metrics: [], observedAt: fallback.observedAt, ageMinutes: null,
+      value: fallbackDepth.value, label: 'Snow depth', wind: null, snowDepth: null, metrics: [], observedAt: fallback.observedAt, ageMinutes: null,
       stale: fallback.stale, source: 'NOHRSC', notCurrent: false, otherDepth: null,
     };
   }
   if (snow && snow.fields.length > 0) {
     const [first, ...rest] = snow.fields;
     return {
-      value: first.value, label: first.label, wind: null, metrics: rest.map(({ label, value }) => ({ label, value })),
+      value: first.value, label: first.label, wind: null, snowDepth: null, metrics: rest.map(({ label, value }) => ({ label, value })),
       observedAt: snow.observedAt, ageMinutes: snow.ageMinutes, stale: snow.stale, source: snow.operator, notCurrent: false, otherDepth: null,
     };
   }

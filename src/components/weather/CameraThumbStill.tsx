@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { CameraIcon } from '@/components/hub/Icons';
 
 /** Fallback tile when a camera has no still, or the still fails to load. */
-export function CameraThumbPlaceholder({ linkOnly = false, large = false }: { linkOnly?: boolean; large?: boolean }) {
+export function CameraThumbPlaceholder({ linkOnly = false, large = false, fill = false }: { linkOnly?: boolean; large?: boolean; fill?: boolean }) {
+  // `fill` sits inside a card's own picture box, so it takes that box's size and frame.
+  const box = fill ? 'h-full w-full' : large ? 'well aspect-video w-full max-h-72' : 'well h-16 w-24';
   return (
-    <span className={`flex flex-col items-center justify-center gap-0.5 well bg-surface-sunken text-ink ${large ? 'aspect-video w-full max-h-72' : 'h-16 w-24'}`}>
+    <span className={`flex flex-col items-center justify-center gap-0.5 bg-surface-sunken text-ink ${box}`}>
       <CameraIcon className="h-5 w-5" />
       <span className="text-caption font-bold">{linkOnly ? 'LINK ONLY' : 'CAMERA'}</span>
     </span>
