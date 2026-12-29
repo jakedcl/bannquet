@@ -371,3 +371,17 @@
     height: 10rem;
   }
 }
+
+/* Footer room for the fixed preview. Lives here, outside the component layer, so it beats the px-/py- utilities. */
+@media (max-width: 767px) {
+  main.route-stage:has(.page-map-preview) + .site-footer .site-footer__inner {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4rem);
+  }
+}
+
+@media (min-width: 768px) {
+  /* Only as much as the 11rem map card reaches into the 72rem (max-w-6xl) column. */
+  main.route-stage:has(.page-map-preview) + .site-footer .site-footer__inner {
+    padding-right: max(1.5rem, calc(12.75rem - max(0px, (100vw - 72rem) / 2)));
+  }
+}

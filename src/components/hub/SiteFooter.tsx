@@ -6,9 +6,9 @@ import { buttonClass } from './Button';
 export function SiteFooter({ account }: { account: NavAccount }) {
   return (
     <footer className="site-footer mt-auto border-t border-hairline bg-surface-cream">
-      <div className="site-footer__inner mx-auto w-full max-w-3xl px-4 py-5 sm:py-6">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
-          <div className="min-w-0 sm:max-w-[14rem]">
+      <div className="site-footer__inner mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
             <Link href="/" className="font-heading text-sm font-bold uppercase tracking-wide text-brand no-underline">
               Bannquet
             </Link>
@@ -16,18 +16,7 @@ export function SiteFooter({ account }: { account: NavAccount }) {
               Weather, maps, fishing, and trip posts for Northeast hiking.
             </p>
           </div>
-          <nav aria-label="Site" className="min-w-0 flex-1">
-            <ul className="flex flex-wrap gap-x-3 gap-y-1 sm:justify-end">
-              {FOOTER_NAV_LINKS.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="footer-link">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="shrink-0 sm:pt-0.5">
+          <div className="shrink-0">
             {account ? (
               <Link href={settingsHref(account)} className={buttonClass('gray', 'sm')}>
                 {account.handle ? account.handle : 'Account'}
@@ -39,6 +28,17 @@ export function SiteFooter({ account }: { account: NavAccount }) {
             )}
           </div>
         </div>
+        <nav aria-label="Site" className="mt-3">
+          <ul className="flex flex-wrap gap-x-5">
+            {FOOTER_NAV_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="footer-link">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </footer>
   );
