@@ -1,7 +1,7 @@
 import { FlatCollapsible } from '@/components/mountain-weather/FlatCollapsible';
 import { PlaceNearbyPeaksList } from '@/components/mountain-weather/PlaceNearbyPeaksList';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
-import { SourceReceipt } from '@/components/mountain-weather/kit';
+import { RECEIPT_DOT, RECEIPT_WORD, receiptState } from '@/components/mountain-weather/kit';
 import type { DerivedCatalogLink } from '@/lib/pin-derived-near';
 import type { PlaceAlsoSeeLink } from '@/lib/mountain-weather/place-also-see';
 import type { PlaceGroundData } from '@/lib/mountain-weather/ground-access-types';
@@ -22,11 +22,27 @@ function LinkList({ links }: { links: PlaceAlsoSeeLink[] }) {
 }
 
 function CountyDroughtBlock({ drought }: { drought: NonNullable<PlaceGroundData['drought']> }) {
+  const state = receiptState({
+    status: drought.status,
+    at: drought.issuedAt,
+    expectedEveryHours: USDM_COUNTY_DROUGHT_DEF.expectedEveryHours,
+  });
+  // The reader's own address answers in raw data, so people get the state's map page.
+  const href = drought.data
+    ? `https://droughtmonitor.unl.edu/CurrentMap/StateDroughtMonitor.aspx?${drought.data.state}`
+    : 'https://droughtmonitor.unl.edu/';
   return (
     <div className="border-t border-hairline pt-3">
-      <h3 className="text-meta font-bold">County drought</h3>
+      {/* The source is the title, so there is no separate credit line under the numbers. */}
+      <h3 className="text-meta font-bold">
+        <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${RECEIPT_DOT[state]}`} title={RECEIPT_WORD[state]} aria-hidden="true" />
+        <span className="sr-only">{RECEIPT_WORD[state]}. </span>
+        <a href={href} className="underline" target="_blank" rel="noopener noreferrer">
+          {USDM_COUNTY_DROUGHT_DEF.org}
+        </a>
+      </h3>
       {drought.status === 'error' ? (
-        <SourceErrorNote label="County drought" href={drought.sourceUrl ?? USDM_COUNTY_DROUGHT_DEF.url} />
+        <SourceErrorNote label="County drought" href={href} />
       ) : drought.data ? (
         <dl className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
           <div>
@@ -49,15 +65,6 @@ function CountyDroughtBlock({ drought }: { drought: NonNullable<PlaceGroundData[
       ) : (
         <p className="mt-2 text-sm text-ink-2">County-level drought information is unavailable for this place.</p>
       )}
-      <SourceReceipt
-        org={USDM_COUNTY_DROUGHT_DEF.org}
-        product="U.S. Drought Monitor, county statistics"
-        at={drought.issuedAt}
-        verb="updated"
-        status={drought.status}
-        expectedEveryHours={USDM_COUNTY_DROUGHT_DEF.expectedEveryHours}
-        href={drought.sourceUrl ?? USDM_COUNTY_DROUGHT_DEF.url}
-      />
     </div>
   );
 }
