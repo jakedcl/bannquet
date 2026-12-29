@@ -112,6 +112,8 @@ test('Adirondack snow card links ADK Avy Observations', () => {
   assert.doesNotMatch(snow, /SnowLinksChips/);
   const adkNote = readFileSync(new URL('./AdirondackAvalancheCommunityNote.tsx', import.meta.url), 'utf8');
   assert.match(adkNote, /ADK_AVY_OBSERVATIONS_URL/);
+  // NY DEC does forecast the Adirondacks, so "none" is only said when its bulletin is not current.
+  assert.match(adkNote, /noCurrentForecast \? 'No current official avalanche forecast here/);
 });
 
 test('main stack order: forecast card then live strip (briefing inside forecast)', () => {

@@ -133,7 +133,14 @@ function snowTabs({
       body: (
         <>
           {avalanche ? <SnowAvalanchePlacePanel data={avalanche} /> : null}
-          {adirondacks ? <AdirondackAvalancheCommunityNote /> : null}
+          {adirondacks ? (
+            <AdirondackAvalancheCommunityNote
+              noCurrentForecast={
+                avalanche != null &&
+                !avalanche.centers.some((c) => c.status === 'error' || avalancheBulletinIsLive(c.status, c.data))
+              }
+            />
+          ) : null}
         </>
       ),
     });
