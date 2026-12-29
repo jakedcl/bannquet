@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
@@ -41,6 +42,23 @@ jobs:
           sudo ./aws/install
         fi
     - run: npm ci
+    - name: Seed source cache from last successful build
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        RUN_ID=$(gh run list --workflow=fishing-tiles.yml --branch=main --status=success --limit 1 --json databaseId --jq '.[0].databaseId')
+        if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ]; then
+          echo "No prior successful fishing tiles run; starting with an empty source cache."
+          exit 0
+        fi
+        gh run download "$RUN_ID" -n fishing-tiles -D /tmp/fishing-tiles-seed
+        mkdir -p dist/fishing-tiles/source-cache
+        if [ -d /tmp/fishing-tiles-seed/source-cache ]; then
+          cp -r /tmp/fishing-tiles-seed/source-cache/. dist/fishing-tiles/source-cache/
+          echo "Seeded source-cache from run $RUN_ID"
+        fi
     - name: Build PMTiles
       run: npm run tiles:fishing
     - uses: actions/upload-artifact@v4
@@ -49,6 +67,7 @@ jobs:
         path: |
           dist/fishing-tiles/fishing.pmtiles
           dist/fishing-tiles/fishing-counts.json
+          dist/fishing-tiles/source-cache
         retention-days: 14
     - name: Upload to R2 (optional)
       if: env.R2_ACCOUNT_ID != '' && env.R2_BUCKET != '' && env.AWS_ACCESS_KEY_ID != ''

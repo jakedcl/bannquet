@@ -12,11 +12,14 @@ import { loadFishingParkingForBackcountryTiles } from '@/lib/backcountry/merge-f
 import type { SplitBackcountryCollections } from '@/lib/backcountry/backcountry-merge';
 import { BACKCOUNTRY_POINT_KINDS } from '@/lib/maps/layers/backcountry-meta';
 import { assertPointsLayer, readTileStats } from './verify-points-layer';
+import { loadTileSourceCache, saveTileSourceCache } from '@/lib/tiles/tile-source-cache';
+import type { BackcountryLoadResult } from '@/lib/backcountry/load-result';
 
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '../..');
 const OUT_DIR = path.join(ROOT, 'dist', 'backcountry-tiles');
+const SOURCE_CACHE_DIR = path.join(OUT_DIR, 'source-cache');
 const PREVIEW_DIR = path.join(ROOT, 'public', 'backcountry-tiles-preview');
 const PREVIEW_MAX_BYTES = 4 * 1024 * 1024;
 /** Highest zoom tiled, for every layer (a fixed value keeps the points and shapes files aligned). */
@@ -99,10 +102,16 @@ async function main(): Promise<void> {
   const started = Date.now();
   mkdirSync(OUT_DIR, { recursive: true });
 
-  const { split, featureCountByKind } = await fetchBackcountryRegionForTiles({
+  const lastGood = loadTileSourceCache<BackcountryLoadResult>(SOURCE_CACHE_DIR);
+  const { split, featureCountByKind, skippedSources, sourcesForCache } = await fetchBackcountryRegionForTiles({
     gridStepDegrees: Number(process.env.BACKCOUNTRY_TILE_GRID_STEP ?? '1'),
     concurrency: Number(process.env.BACKCOUNTRY_TILE_FETCH_CONCURRENCY ?? '4'),
+    lastGood,
   });
+  saveTileSourceCache(SOURCE_CACHE_DIR, sourcesForCache);
+  if (skippedSources.length > 0) {
+    console.log(`  skipped upstream sources (kept last good where cached): ${skippedSources.join(', ')}`);
+  }
 
   const splitGeo = splitCollections(split);
   const points = [...splitGeo.points];

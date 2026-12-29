@@ -24,8 +24,9 @@ test('tile parking loaders use uncached PFR fetch (not unstable_cache)', () => {
   assert.match(pfrSrc, /loadParkingAreasForTiles[\s\S]*return fetchParking\(\)/);
 });
 
-test('fishing region tile fetch does not swallow loader errors', () => {
+test('fishing region tile fetch retries and can fall back to last good', () => {
   const src = readFileSync(join(repoRoot, 'src/lib/fishing/fetch-fishing-region-for-tiles.ts'), 'utf8');
-  assert.doesNotMatch(src, /fishing tile fetch failed[\s\S]*console\.warn/);
-  assert.doesNotMatch(src, /return null/);
+  assert.match(src, /withFetchRetry/);
+  assert.match(src, /loadFishingViewport/);
+  assert.match(src, /lastGood/);
 });

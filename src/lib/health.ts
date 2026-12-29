@@ -8,6 +8,8 @@ import { getDb, isDatabaseConfigured } from '@/db';
 
 export const HEALTH_CACHE_MS = 60_000;
 export const FEED_TIMEOUT_MS = 4_000;
+/** NWS api.weather.gov is slow to answer at times; one retry cuts flaky uptime issues. */
+export const NWS_FEED_TIMEOUT_MS = 9_000;
 
 const USER_AGENT = 'Bannquet (admin@bannquet.com)';
 
@@ -75,7 +77,7 @@ async function defaultCheckDatabase(): Promise<void> {
   await getDb().execute(sql`select 1`);
 }
 
-async function pingFeed(
+async function pingFeedOnce(
   feed: FeedDef,
   fetchImpl: typeof fetch,
   timeoutMs: number,
@@ -105,6 +107,24 @@ async function pingFeed(
       error: err instanceof Error ? err.message : String(err),
     };
   }
+}
+
+async function pingFeed(
+  feed: FeedDef,
+  fetchImpl: typeof fetch,
+  timeoutMs: number,
+): Promise<CheckResult> {
+  const feedTimeoutMs = feed.id === 'nws' ? Math.max(timeoutMs, NWS_FEED_TIMEOUT_MS) : timeoutMs;
+  const attempts = feed.id === 'nws' ? 2 : 1;
+  let last: CheckResult | undefined;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    last = await pingFeedOnce(feed, fetchImpl, feedTimeoutMs);
+    if (last.ok) return last;
+    if (attempt < attempts - 1) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
+  }
+  return last!;
 }
 
 async function runHealthChecks(options: HealthOptions, now: number): Promise<HealthReport> {

@@ -8,9 +8,9 @@ Weekly offline build of Northeast fishing official GIS as PMTiles plus legend co
 npm run tiles:fishing
 ```
 
-Needs network, `tippecanoe` on PATH (`apt install tippecanoe`). Output: `dist/fishing-tiles/fishing.pmtiles` and `fishing-counts.json`.
+Needs network, `tippecanoe` on PATH (`apt install tippecanoe`). Output: `dist/fishing-tiles/fishing.pmtiles`, `fishing-counts.json`, and `source-cache/` (per-upstream snapshots saved in the workflow artifact).
 
-Tile scripts load NY PFR parking through `loadParkingAreasForTiles()` (direct `fetchParking`, no Next.js Data Cache). Any required official source that fails during the build aborts the run — partial uploads are not published.
+Tile scripts load NY PFR parking through `loadParkingAreasForTiles()` (direct `fetchParking`, no Next.js Data Cache). Upstream GIS fetches retry with backoff; if a host still fails, that source’s last good `source-cache` layer is reused so the weekly run can finish and publish. Skipped sources are logged in the build output.
 
 ## Preview copy (optional)
 
