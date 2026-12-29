@@ -4,7 +4,6 @@ import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { readNwsAlertsActiveNe } from '@/lib/mountain-weather/readers/nws-alerts-active-ne';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { readIemLsrSnow } from '@/lib/mountain-weather/readers/iem-lsr-snow';
-import type { MountainWfo } from '@/lib/mountain-weather/nws-office';
 import { fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
 import {
   AIRNOW_NORTHEAST_BBOX,
@@ -18,7 +17,6 @@ import { stationLocation } from '@/lib/mountain-weather/station-locations';
 import type { MapObject } from '@/lib/maps/objects/types';
 import type { WeatherLazyLayerId } from '@/lib/maps/objects/weather-legend';
 const POOL = 4;
-const OFFICES: MountainWfo[] = ['BTV', 'ALY', 'GYX', 'CAR', 'OKX', 'PHI'];
 
 async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);
@@ -123,25 +121,22 @@ export async function loadWeatherMapLazyLayer(layer: WeatherLazyLayerId): Promis
         return { layer, objects };
       }
       case 'lsr-snow': {
-        const bundles = await Promise.all(OFFICES.map((office) => readIemLsrSnow(office)));
+        const reports = await readIemLsrSnow();
         const objects: MapObject[] = [];
-        for (const bundle of bundles) {
-          if (bundle.status !== 'ok' || !bundle.data) continue;
-          for (const event of bundle.data) {
-            if (event.lat == null || event.lon == null) continue;
-            objects.push(
-              pointObject(
-                'weather-lsr',
-                event.id,
-                [event.city, event.county, event.state].filter(Boolean).join(', ') || 'Snow report',
-                event.lon,
-                event.lat,
-                '/?tab=alerts&category=avalanche',
-                'IEM LSR',
-                event.magnitude != null ? `${event.magnitude} ${event.unit ?? 'in'}` : 'Snow',
-              ),
-            );
-          }
+        for (const event of (reports.status === 'ok' && reports.data) || []) {
+          if (event.lat == null || event.lon == null) continue;
+          objects.push(
+            pointObject(
+              'weather-lsr',
+              event.id,
+              [event.city, event.county, event.state].filter(Boolean).join(', ') || 'Snow report',
+              event.lon,
+              event.lat,
+              '/?tab=alerts&category=avalanche',
+              'IEM LSR',
+              event.magnitude != null ? `${event.magnitude} ${event.unit ?? 'in'}` : 'Snow',
+            ),
+          );
         }
         return { layer, objects };
       }

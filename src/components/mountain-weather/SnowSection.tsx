@@ -204,13 +204,13 @@ function OnTheGround({ data, place }: { data: PlaceSnowData; place: PlaceInfo })
 
 /** Spotter and public reports the NWS office collected: manual, by town, not by station. */
 function StormReports({ data }: { data: PlaceSnowData }) {
-  const lsrDef = iemLsrSnowSourceDef(data.office);
+  const lsrDef = iemLsrSnowSourceDef();
   const pnsDef = nwsPnsSourceDef(data.office);
   return (
     <>
       <CollapsibleSection
         title={`Storm reports (${data.lsrSnow.length})`}
-        subtitle={`Manual · Local Storm Reports · ${shortOrg(lsrDef.org)} · within ${LOCAL_SNOW_RADIUS_MI} mi, past 14 days`}
+        subtitle={`Manual · Local Storm Reports · ${shortOrg(lsrDef.org)} · latest snowfall within ${LOCAL_SNOW_RADIUS_MI} mi`}
         defaultOpen={false}
       >
         <p className="text-caption text-ink-2">

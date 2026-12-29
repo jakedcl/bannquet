@@ -2,6 +2,11 @@
 
 The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Place alerts open the right alert).
 
+## Done (2026-12-29, Snow reports near a place)
+- Snow reports on place pages and the weather map were missing local reports: the feed was asked with `wfo=`, which it ignores, so it sent the whole country cut off at 10,000 rows. It is now one request with `wfos=` for all seven offices (`iem-lsr-snow.ts`), and its date window moves with the clock.
+- A place shows the latest snowfall only (24 hours up to the newest report within 35 mi), nearest first, each spot once (`local-snow-reports.ts`). It used to show 14 days of storms, newest first.
+- A report the NWS withdrew or corrected no longer shows, and downed-tree reports no longer count as snow (`parse/iem-lsr.ts`).
+
 ## Done (2026-12-29, Place alerts open the right alert)
 - The alert strip on a place page and alert results in search open the Alerts tab scrolled to that alert, highlighted (`?alert=`, `alert-focus.ts`). Several alerts are all highlighted. An alert that has ended since gets a note. Avalanche bulletins sit below the list on these links so nothing moves the alert after it is scrolled to.
 

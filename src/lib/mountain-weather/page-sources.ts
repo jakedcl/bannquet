@@ -258,7 +258,7 @@ export async function readPageSources(
     rows.push(fromResult('snow', `avg-${i}`, `Avalanche weather, hour by hour${r.data?.point.title ? `: ${tidyLabel(r.data.point.title)}` : ''}`, 'Avalanche Weather Guidance (AVG)', def?.org ?? OFFICE_ORG[off] ?? 'National Weather Service', r, def?.url ?? '', def?.expectedEveryHours));
   }
   const pnsDef = nwsPnsSourceDef(snow.office);
-  const lsrDef = iemLsrSnowSourceDef(snow.office);
+  const lsrDef = iemLsrSnowSourceDef();
   rows.push(
     fixed(
       'snow',
