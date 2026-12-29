@@ -83,3 +83,31 @@ test('place reports exclude distant events and duplicate IDs while retaining nea
   assert.ok((rows[0].distanceMi ?? Infinity) < 35);
   assert.deepEqual(localSnowReports([], { lat: 44.1, lng: -73.9 }), []);
 });
+
+test('a corrected report replaces the original, and a retraction drops both', () => {
+  // The Dec 17, 2026 Katahdin reports: 13 in was logged at the wrong spot, zeroed there, then sent for the right one.
+  const feature = (city: string, magnitude: string, product_id: string, remark: string, typetext = 'SNOW') => ({
+    properties: { typetext, valid: '2026-12-17T17:30:00Z', city, county: 'Piscataquis', state: 'ME', magnitude, unit: 'inch', remark, product_id },
+    geometry: { coordinates: city.includes('Carry') ? [-69.58, 45.92] : [-68.89, 45.78] },
+  });
+  const parse = (features: unknown[]) =>
+    parseIemLsrSnowGeoJson(JSON.stringify({ features })).map((r) => [r.city, r.magnitude]);
+  const original = feature('9 S Mount Katahdin', '13', '202612171951-KCAR', '&&');
+  const retraction = feature('9 S Mount Katahdin', '0.0001', '202612172029-KCAR', 'Correction to previous report.');
+  const moved = feature('4 NE North East Carry', '13', '202612172030-KCAR', '&&');
+  const damage = feature('Caribou', '', '202612172031-KCAR', 'Tree down.', 'SNOW/ICE DAMAGE');
+  assert.deepEqual(parse([retraction, moved, original, damage]), [['4 NE North East Carry', 13]]);
+  assert.deepEqual(parse([original, feature('9 S Mount Katahdin', '3', '202612172029-KCAR', 'Corrected amount.')]), [['9 S Mount Katahdin', 3]]);
+  assert.deepEqual(parse([feature('9 S Mount Katahdin', '0.0001', '202612172029-KCAR', '&&')]), [['9 S Mount Katahdin', 0.0001]]);
+});
+
+test('place reports are the latest snowfall only, nearest first, each spot once', () => {
+  const at = (id: string, valid: string, lat: number) => ({ id, valid, city: id, county: null, state: 'VT', lat, lon: -72.81, magnitude: 4, unit: 'inch', remark: null });
+  const rows = localSnowReports([
+    at('far-newest', '2026-12-29T17:00:00Z', 44.8),
+    at('near', '2026-12-29T12:00:00Z', 44.58),
+    at('near-earlier', '2026-12-29T02:00:00Z', 44.58),
+    at('nearest-old-storm', '2026-12-21T12:00:00Z', 44.55),
+  ], { lat: 44.5437, lng: -72.8143 }, Date.parse('2026-12-29T21:00:00Z'));
+  assert.deepEqual(rows.map((r) => r.id), ['near', 'far-newest']);
+});

@@ -124,7 +124,7 @@ export const readPlaceSnow = cache(async function readPlaceSnow(place: MountainP
     readNohrscNortheastImages(),
     readNohrscStationSnowdepth(),
     readNwsPnsLatest(place.office),
-    readIemLsrSnow(place.office),
+    readIemLsrSnow(),
     loadMountainConditionsReport({ only: liveIds }),
     readMesonetLatest(),
     readNrcsScanSnowDepth(),

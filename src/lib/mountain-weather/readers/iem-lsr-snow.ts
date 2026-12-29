@@ -1,21 +1,8 @@
 import { cachedSourceRead, buildSourceResult, fetchSourceBody } from '@/lib/mountain-weather/fetch-source';
-import type { MountainWfo } from '@/lib/mountain-weather/nws-office';
+import { MOUNTAIN_WFO_CODES } from '@/lib/mountain-weather/nws-office';
 import { parseIemLsrSnowGeoJson } from '@/lib/mountain-weather/parse/iem-lsr';
 import type { IemLsrSnowEvent } from '@/lib/mountain-weather/snow-types';
 import type { SourceDef, SourceResult } from '@/lib/mountain-weather/source-types';
-
-function lsrDef(office: MountainWfo, sts: string, ets: string): SourceDef {
-  return {
-    id: `iem-${office.toLowerCase()}-lsr-snow`,
-    org: 'Iowa Environmental Mesonet',
-    kind: 'measured',
-    terms: 'reuse-ok',
-    url: `https://mesonet.agron.iastate.edu/geojson/lsr.py?wfo=${office}&sts=${sts}&ets=${ets}`,
-    ttlSeconds: 1800,
-    expectedEveryHours: 6,
-    season: 'winter',
-  };
-}
 
 function windowIso(): { sts: string; ets: string } {
   const ets = new Date();
@@ -23,24 +10,29 @@ function windowIso(): { sts: string; ets: string } {
   return { sts: sts.toISOString().replace(/\.\d{3}Z$/, 'Z'), ets: ets.toISOString().replace(/\.\d{3}Z$/, 'Z') };
 }
 
-const readerCache = new Map<MountainWfo, () => Promise<SourceResult<IemLsrSnowEvent[]>>>();
-
-export function readIemLsrSnow(office: MountainWfo): Promise<SourceResult<IemLsrSnowEvent[]>> {
-  let reader = readerCache.get(office);
-  if (!reader) {
-    const { sts, ets } = windowIso();
-    const def = lsrDef(office, sts, ets);
-    const load = async (): Promise<SourceResult<IemLsrSnowEvent[]>> => {
-      const fetched = await fetchSourceBody(def.url);
-      return buildSourceResult({ fetched, parse: parseIemLsrSnowGeoJson });
-    };
-    reader = cachedSourceRead({ cacheKey: [def.id, sts.slice(0, 10), 'ne-state-filter-v1'], def, read: load });
-    readerCache.set(office, reader);
-  }
-  return reader();
-}
-
-export function iemLsrSnowSourceDef(office: MountainWfo): SourceDef {
+/**
+ * The last 14 days of storm reports from every office we cover, in one request, so a place near an office boundary
+ * gets its neighbour's reports too. The parameter is `wfos`: IEM ignores `wfo` and sends the whole country, cut off
+ * at 10,000 rows, which silently drops local reports.
+ */
+export function iemLsrSnowSourceDef(): SourceDef {
   const { sts, ets } = windowIso();
-  return lsrDef(office, sts, ets);
+  return {
+    id: 'iem-lsr-snow',
+    org: 'Iowa Environmental Mesonet',
+    kind: 'measured',
+    terms: 'reuse-ok',
+    url: `https://mesonet.agron.iastate.edu/geojson/lsr.py?wfos=${MOUNTAIN_WFO_CODES.join(',')}&sts=${sts}&ets=${ets}`,
+    ttlSeconds: 1800,
+    expectedEveryHours: 6,
+    season: 'winter',
+  };
 }
+
+export const readIemLsrSnow: () => Promise<SourceResult<IemLsrSnowEvent[]>> = cachedSourceRead({
+  cacheKey: ['iem-lsr-snow', 'wfos-corrections-v1'],
+  def: iemLsrSnowSourceDef(),
+  // The URL is built on each read, so a long-running server keeps asking for the newest reports.
+  read: async () =>
+    buildSourceResult({ fetched: await fetchSourceBody(iemLsrSnowSourceDef().url), parse: parseIemLsrSnowGeoJson }),
+});

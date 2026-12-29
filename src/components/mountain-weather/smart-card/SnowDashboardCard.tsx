@@ -53,12 +53,11 @@ function StormReportRow({ e }: { e: LsrSnowEvent }) {
 }
 
 function StormReportsList({ reports }: { reports: PlaceSnowData['lsrSnow'] }) {
-  const newest = [...reports].sort((a, b) => Date.parse(b.valid) - Date.parse(a.valid));
-  const rest = newest.slice(STORM_REPORT_CAP);
+  const rest = reports.slice(STORM_REPORT_CAP);
   return (
     <>
       <ul>
-        {newest.slice(0, STORM_REPORT_CAP).map((e) => (
+        {reports.slice(0, STORM_REPORT_CAP).map((e) => (
           <StormReportRow key={e.id} e={e} />
         ))}
       </ul>
@@ -123,7 +122,7 @@ function snowTabs({
   snowpack: ReactNode;
   adirondacks: boolean;
 }): CardBriefingTab[] {
-  const lsrDef = iemLsrSnowSourceDef(data.office);
+  const lsrDef = iemLsrSnowSourceDef();
   const pnsDef = nwsPnsSourceDef(data.office);
   const tabs: CardBriefingTab[] = [];
   if (avalanche || adirondacks) {
@@ -150,7 +149,7 @@ function snowTabs({
       id: 'snow-reports',
       label: `Snow reports (${data.lsrSnow.length})`,
       body: <StormReportsList reports={data.lsrSnow} />,
-      credit: <SourceHeaderCredit org={`Within ${LOCAL_SNOW_RADIUS_MI} mi, last 14 days · ${lsrDef.org}`} href={lsrDef.url} />,
+      credit: <SourceHeaderCredit org={`Latest snowfall within ${LOCAL_SNOW_RADIUS_MI} mi, nearest first · ${lsrDef.org}`} href={lsrDef.url} />,
     });
   }
   if (data.pns) {
