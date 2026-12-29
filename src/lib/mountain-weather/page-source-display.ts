@@ -73,3 +73,24 @@ export function pageSourceLiveStripRows(rows: PageSourceRow[]): PageSourceRow[] 
     return row.key.startsWith('webcam-');
   });
 }
+
+/** One tag per feed key; when labels collide (e.g. two AVG bands), keep the freshest row. */
+export function dedupePageSourceRowsForTags(rows: PageSourceRow[]): PageSourceRow[] {
+  const byKey = new Map<string, PageSourceRow>();
+  for (const row of rows) {
+    if (!byKey.has(row.key)) byKey.set(row.key, row);
+  }
+  const byBrief = new Map<string, PageSourceRow>();
+  for (const row of byKey.values()) {
+    const brief = pageSourceBriefName(row);
+    const prev = byBrief.get(brief);
+    if (!prev) {
+      byBrief.set(brief, row);
+      continue;
+    }
+    const prevAt = prev.at ? Date.parse(prev.at) : 0;
+    const rowAt = row.at ? Date.parse(row.at) : 0;
+    if (rowAt >= prevAt) byBrief.set(brief, row);
+  }
+  return [...byBrief.values()];
+}
