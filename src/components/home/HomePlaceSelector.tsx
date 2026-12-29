@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { conditionsTabHref } from '@/lib/conditions/hub-paths';
 import {
@@ -11,12 +11,18 @@ import {
 } from '@/lib/conditions/home-place-paths';
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
 import type { MountainPlaceTabId } from '@/lib/mountain-weather/mountain-place-tabs';
-import { normalizeSearchText } from '@/lib/site-search';
-import { homePlaceRowMatchesFilter } from '@/lib/conditions/home-place-selector-filter';
+import {
+  pickerPlaceId,
+  searchPickerPlaces,
+  suggestPickerPlaces,
+  type PickerKindFilter,
+  type PickerPlace,
+} from '@/lib/conditions/home-place-selector-filter';
 import type { PlaceKind } from '@/lib/places-directory';
+import { useCommandSearch } from '@/components/search/CommandSearchContext';
 import { Icon } from '@/components/icons/Icon';
 import { buttonClass } from '@/components/hub/Button';
-import { ChevronIcon } from '@/components/hub/Icons';
+import { ChevronIcon, CloseIcon } from '@/components/hub/Icons';
 
 const PIN_KEY = 'bannquet_home_place_pins';
 const RECENT_KEY = 'bannquet_home_place_recent';
@@ -33,14 +39,9 @@ export function shouldDismissPlacePicker(
   return !root.contains(target);
 }
 
-export type HomePlaceSelectorRow = {
-  id: string;
-  name: string;
-  kind: PlaceKind;
+export type HomePlaceSelectorRow = PickerPlace & {
   href: string;
-  stateName: string;
-  sectionTitle: string;
-  mountainSlug: string | null;
+  elevationFt: number | null;
 };
 
 export type HomePlaceSelectorCurrent = {
@@ -121,8 +122,10 @@ export function placeHeroMountainHref(
   return tab === 'forecast' ? path : `${path}?tab=${tab}`;
 }
 
-function rowStorageId(row: HomePlaceSelectorRow): string {
-  return row.mountainSlug ?? row.id;
+/** "Adirondacks, NY · 5,344 ft". The icon already says what kind of place it is. */
+function rowDetail(row: HomePlaceSelectorRow): string {
+  const where = row.sectionTitle ? `${row.sectionTitle}, ${row.state.toUpperCase()}` : row.stateName;
+  return row.elevationFt != null ? `${where} · ${row.elevationFt.toLocaleString('en-US')} ft` : where;
 }
 
 function writeHomePlaceCookie(slug: string) {
@@ -172,15 +175,23 @@ function HomePlaceSelectorBody({
   placeLinkMode: PlaceHeroLinkMode;
   activeTab: MountainPlaceTabId;
 }) {
+  const router = useRouter();
+  const { setOpen: setSiteSearchOpen } = useCommandSearch();
+  const dialogId = useId();
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [kindFilter, setKindFilter] = useState<PlaceKind | 'all'>('all');
+  const [kindFilter, setKindFilter] = useState<PickerKindFilter>('all');
+  /** Highlighted row. -1 until someone types or uses the arrow keys. */
+  const [active, setActive] = useState(-1);
   const pinned = useStorageList(pinStore);
   const recent = useStorageList(recentStore);
-
-  const byId = useMemo(() => new Map(places.map((row) => [rowStorageId(row), row])), [places]);
+  /** Pins and recents as they were on opening, so starring a row does not move it. */
+  const [opened, setOpened] = useState({ pinned: EMPTY_STORAGE_LIST, recent: EMPTY_STORAGE_LIST });
 
   useEffect(() => {
     if (!placeFromUrl) return;
@@ -203,76 +214,115 @@ function HomePlaceSelectorBody({
       if (shouldDismissPlacePicker(rootRef.current, event.target)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      triggerRef.current?.focus();
     };
     document.addEventListener('mousedown', onPointer);
     document.addEventListener('keydown', onKey);
+    // On a phone the keyboard would cover the suggestions, so it waits for a tap on the field.
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) inputRef.current?.focus();
     return () => {
       document.removeEventListener('mousedown', onPointer);
       document.removeEventListener('keydown', onKey);
     };
   }, [open]);
 
-  const normalizedQuery = normalizeSearchText(query);
-
-  const filtered = useMemo(
-    () => places.filter((row) => homePlaceRowMatchesFilter(row, kindFilter, normalizedQuery)),
-    [places, kindFilter, normalizedQuery],
+  const searching = query.trim().length > 0;
+  const matches = useMemo(
+    () => searchPickerPlaces(places, { query, kind: kindFilter }),
+    [places, query, kindFilter],
+  );
+  const sections = useMemo(
+    () => suggestPickerPlaces(places, { ...opened, kind: kindFilter, currentId: current.slug }),
+    [places, opened, kindFilter, current.slug],
+  );
+  const matchesInOtherKinds = useMemo(
+    () =>
+      searching && matches.length === 0 && kindFilter !== 'all'
+        ? searchPickerPlaces(places, { query, kind: 'all' }).length
+        : 0,
+    [searching, matches, kindFilter, places, query],
   );
 
-  const pinnedRows = pinned
-    .map((id) => byId.get(id))
-    .filter((row): row is HomePlaceSelectorRow => Boolean(row))
-    .filter((row) => homePlaceRowMatchesFilter(row, kindFilter, normalizedQuery));
+  const visibleRows = searching ? matches.map((match) => match.row) : sections.flatMap((section) => section.rows);
+  const optionId = (index: number) => `${listboxId}-${index}`;
 
-  const recentRows = recent
-    .filter((id) => !pinned.includes(id) && id !== current.slug)
-    .map((id) => byId.get(id))
-    .filter((row): row is HomePlaceSelectorRow => Boolean(row))
-    .filter((row) => homePlaceRowMatchesFilter(row, kindFilter, normalizedQuery))
-    .slice(0, MAX_RECENT);
-
-  const listedAboveIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (const row of [...pinnedRows, ...recentRows]) ids.add(rowStorageId(row));
-    return ids;
-  }, [pinnedRows, recentRows]);
-
-  const browseRows = useMemo(
-    () => filtered.filter((row) => !listedAboveIds.has(rowStorageId(row))),
-    [filtered, listedAboveIds],
-  );
-
-  const togglePin = (row: HomePlaceSelectorRow, event: React.MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    const id = rowStorageId(row);
-    const next = pinned.includes(id) ? pinned.filter((item) => item !== id) : [id, ...pinned];
-    pinStore.set(next);
+  const togglePin = (row: HomePlaceSelectorRow) => {
+    const id = pickerPlaceId(row);
+    pinStore.set(pinned.includes(id) ? pinned.filter((item) => item !== id) : [id, ...pinned]);
   };
 
-  const closeList = () => {
-    setOpen(false);
-    setQuery('');
+  const showResultsFor = (nextQuery: string, nextKind: PickerKindFilter) => {
+    setQuery(nextQuery);
+    setKindFilter(nextKind);
+    setActive(nextQuery.trim() ? 0 : -1);
+    listRef.current?.scrollTo({ top: 0 });
   };
+
+  const toggleOpen = () => {
+    if (!open) {
+      setQuery('');
+      setKindFilter('all');
+      setActive(-1);
+      setOpened({ pinned, recent });
+    }
+    setOpen(!open);
+  };
+
+  const closeList = () => setOpen(false);
 
   const onPick = (row: HomePlaceSelectorRow) => {
     closeList();
-    const id = rowStorageId(row);
-    const nextRecent = [id, ...recent.filter((item) => item !== id)].slice(0, MAX_RECENT);
-    recentStore.set(nextRecent);
+    const id = pickerPlaceId(row);
+    recentStore.set([id, ...recent.filter((item) => item !== id)].slice(0, MAX_RECENT));
     if (row.mountainSlug) writeHomePlaceCookie(row.mountainSlug);
   };
+
+  const onInputKeyDown = (event: React.KeyboardEvent) => {
+    if (event.nativeEvent.isComposing || visibleRows.length === 0) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const last = visibleRows.length - 1;
+      const next = event.key === 'ArrowDown' ? (active >= last ? 0 : active + 1) : active <= 0 ? last : active - 1;
+      setActive(next);
+      document.getElementById(optionId(next))?.scrollIntoView({ block: 'nearest' });
+    } else if (event.key === 'Enter') {
+      const row = visibleRows[active];
+      if (!row) return;
+      event.preventDefault();
+      onPick(row);
+      router.push(rowPickHref(row, placeLinkMode, activeTab));
+    }
+  };
+
+  const renderRow = (row: HomePlaceSelectorRow, index: number, via: string | null = null) => (
+    <PlaceRow
+      key={pickerPlaceId(row)}
+      id={optionId(index)}
+      row={row}
+      via={via}
+      href={rowPickHref(row, placeLinkMode, activeTab)}
+      active={index === active}
+      pinned={pinned.includes(pickerPlaceId(row))}
+      current={row.mountainSlug === current.slug}
+      onHover={() => setActive(index)}
+      onPin={togglePin}
+      onPick={onPick}
+    />
+  );
+  const sectionStarts = sections.map((_, index) =>
+    sections.slice(0, index).reduce((total, section) => total + section.rows.length, 0),
+  );
 
   const shellClass =
     variant === 'hero'
       ? `relative ${open ? 'z-40' : 'z-20'}`
       : 'relative z-20';
 
-  const popoverClass =
-    variant === 'hero'
-      ? 'absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 max-h-[min(70vh,28rem)] overflow-hidden rounded-panel border-2 border-brand-dark/15 bg-page text-ink shadow-bar'
-      : 'absolute left-0 right-0 top-[calc(100%+0.35rem)] max-h-[min(70vh,28rem)] overflow-hidden rounded-panel border-2 border-brand-dark/15 bg-page shadow-bar';
+  const popoverClass = `absolute left-0 right-0 z-50 flex max-h-[min(70dvh,36rem)] flex-col overflow-hidden rounded-panel border-2 border-brand-dark/15 bg-page text-ink shadow-bar sm:right-auto sm:w-[36rem] ${
+    variant === 'hero' ? 'top-[calc(100%+0.5rem)]' : 'top-[calc(100%+0.35rem)]'
+  }`;
 
   return (
     <div ref={rootRef} className={shellClass}>
@@ -282,11 +332,12 @@ function HomePlaceSelectorBody({
           <div className="flex items-start gap-1">
             <h1 className="page-hero-title m-0 min-w-0 flex-1">
               <button
+                ref={triggerRef}
                 type="button"
                 aria-expanded={open}
-                aria-controls={listboxId}
+                aria-controls={dialogId}
                 aria-label={`${current.name}. Choose a different place`}
-                onClick={() => setOpen((value) => !value)}
+                onClick={toggleOpen}
                 className="home-place-hero-trigger ui-press flex w-full min-w-0 items-center gap-2 rounded-control py-0.5 pr-1 text-left text-on-dark"
               >
                 <span className="min-w-0 flex-1 truncate">{current.name}</span>
@@ -299,10 +350,11 @@ function HomePlaceSelectorBody({
         </>
       ) : (
         <button
+          ref={triggerRef}
           type="button"
           aria-expanded={open}
-          aria-controls={listboxId}
-          onClick={() => setOpen((value) => !value)}
+          aria-controls={dialogId}
+          onClick={toggleOpen}
           className="ui-press flex w-full min-h-12 items-center gap-3 rounded-panel border-2 border-brand-dark/20 bg-cream px-3 py-2.5 text-left shadow-sm sm:px-4"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-on-dark">
@@ -318,27 +370,59 @@ function HomePlaceSelectorBody({
 
       {open ? (
         <div
-          id={listboxId}
+          id={dialogId}
           role="dialog"
           aria-label="Choose a place"
           className={popoverClass}
         >
-          <div className="border-b border-hairline p-2">
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search mountains, rivers, coast…"
-              className="field w-full"
-              autoFocus
-            />
+          <div className="shrink-0 border-b border-hairline p-2">
+            <div className="relative">
+              <Icon
+                name="search"
+                className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-3"
+              />
+              <input
+                ref={inputRef}
+                type="text"
+                role="combobox"
+                aria-label="Search places"
+                aria-expanded
+                aria-controls={listboxId}
+                aria-autocomplete="list"
+                aria-activedescendant={visibleRows[active] ? optionId(active) : undefined}
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="go"
+                value={query}
+                onChange={(event) => showResultsFor(event.target.value, kindFilter)}
+                onKeyDown={onInputKeyDown}
+                placeholder="Search mountains, rivers, coast…"
+                className="field w-full !pl-10 !pr-11"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    showResultsFor('', kindFilter);
+                    inputRef.current?.focus();
+                  }}
+                  className="ui-press absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-control text-ink-2"
+                >
+                  <CloseIcon className="h-4 w-4" />
+                </button>
+              ) : null}
+            </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {(['all', 'mountain', 'freshwater', 'saltwater'] as const).map((kind) => (
                 <button
                   key={kind}
                   type="button"
-                  onClick={() => setKindFilter(kind)}
-                  className={`chip !min-h-8 ${kindFilter === kind ? 'bg-yellow-soft' : ''}`}
+                  aria-pressed={kindFilter === kind}
+                  onClick={() => showResultsFor(query, kind)}
+                  className="chip !min-h-8"
                 >
                   {kind === 'all' ? 'All' : kindLabel(kind)}
                 </button>
@@ -346,60 +430,54 @@ function HomePlaceSelectorBody({
             </div>
           </div>
 
-          <ul className="max-h-[min(52vh,22rem)] overflow-y-auto p-1">
-            {pinnedRows.length ? (
-              <Section title="Pinned">
-                {pinnedRows.map((row) => (
-                  <PlaceRow
-                    key={`pin-${rowStorageId(row)}`}
-                    row={row}
-                    pinned={pinned.includes(rowStorageId(row))}
-                    current={row.mountainSlug === current.slug}
-                    placeLinkMode={placeLinkMode}
-                    activeTab={activeTab}
-                    onPin={togglePin}
-                    onPick={onPick}
-                  />
-                ))}
-              </Section>
-            ) : null}
-            {recentRows.length ? (
-              <Section title="Recent">
-                {recentRows.map((row) => (
-                  <PlaceRow
-                    key={`recent-${rowStorageId(row)}`}
-                    row={row}
-                    pinned={pinned.includes(rowStorageId(row))}
-                    current={row.mountainSlug === current.slug}
-                    placeLinkMode={placeLinkMode}
-                    activeTab={activeTab}
-                    onPin={togglePin}
-                    onPick={onPick}
-                  />
-                ))}
-              </Section>
-            ) : null}
-            <Section title={pinnedRows.length || recentRows.length ? 'All places' : 'Places'}>
-              {browseRows.length ? (
-                browseRows.map((row) => (
-                  <PlaceRow
-                    key={rowStorageId(row)}
-                    row={row}
-                    pinned={pinned.includes(rowStorageId(row))}
-                    current={row.mountainSlug === current.slug}
-                    placeLinkMode={placeLinkMode}
-                    activeTab={activeTab}
-                    onPin={togglePin}
-                    onPick={onPick}
-                  />
-                ))
-              ) : (
-                <li className="px-3 py-4 text-meta text-ink-2">No places match.</li>
-              )}
-            </Section>
-          </ul>
+          <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">
+            <div id={listboxId} role="listbox" aria-label="Places">
+              {searching
+                ? matches.map((match, index) => renderRow(match.row, index, match.via))
+                : sections.map((section, sectionIndex) => (
+                    <div key={section.id} role="group" aria-label={section.title}>
+                      <p
+                        aria-hidden
+                        className="px-2 pb-1 pt-2 text-tag font-bold uppercase tracking-wide text-ink-2"
+                      >
+                        {section.title}
+                      </p>
+                      {section.rows.map((row, index) => renderRow(row, sectionStarts[sectionIndex] + index))}
+                    </div>
+                  ))}
+            </div>
+            <div aria-live="polite">
+              {searching && matches.length === 0 ? (
+                <div className="px-3 py-4 text-meta text-ink-2">
+                  <p className="[overflow-wrap:anywhere]">
+                    No {kindFilter === 'all' ? '' : `${kindLabel(kindFilter).toLowerCase()} `}places match “{query.trim()}”.
+                  </p>
+                  {matchesInOtherKinds > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => showResultsFor(query, 'all')}
+                      className="mt-1 min-h-11 font-bold text-brand underline underline-offset-2"
+                    >
+                      Show {matchesInOtherKinds} in all places
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeList();
+                        setSiteSearchOpen(true);
+                      }}
+                      className="mt-1 min-h-11 font-bold text-brand underline underline-offset-2"
+                    >
+                      Search the whole site
+                    </button>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-cream/60 px-3 py-2">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-hairline bg-cream/60 px-3 py-2">
             <Link href="/map" onClick={closeList} className="text-sm font-bold text-brand underline underline-offset-2">
               Explore on map
             </Link>
@@ -417,63 +495,78 @@ function HomePlaceSelectorBody({
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <li className="list-none">
-      <p className="px-3 pb-1 pt-2 text-tag font-bold uppercase tracking-wide text-ink-2">{title}</p>
-      <ul className="space-y-0.5">{children}</ul>
-    </li>
-  );
-}
-
 function rowPickHref(row: HomePlaceSelectorRow, mode: PlaceHeroLinkMode, tab: MountainPlaceTabId): string {
   if (row.mountainSlug) return placeHeroMountainHref(row.mountainSlug, mode, tab);
   return row.href;
 }
 
 function PlaceRow({
+  id,
   row,
+  via,
+  href,
+  active,
   pinned,
   current,
-  placeLinkMode,
-  activeTab,
+  onHover,
   onPin,
   onPick,
 }: {
+  id: string;
   row: HomePlaceSelectorRow;
+  /** The other name that matched the search, e.g. "Tuckerman Ravine". */
+  via: string | null;
+  href: string;
+  active: boolean;
   pinned: boolean;
   current: boolean;
-  placeLinkMode: PlaceHeroLinkMode;
-  activeTab: MountainPlaceTabId;
-  onPin: (row: HomePlaceSelectorRow, event: React.MouseEvent) => void;
+  onHover: () => void;
+  onPin: (row: HomePlaceSelectorRow) => void;
   onPick: (row: HomePlaceSelectorRow) => void;
 }) {
   return (
-    <li>
+    <div
+      role="presentation"
+      onMouseMove={active ? undefined : onHover}
+      className={`flex items-center rounded-control ${active ? 'bg-yellow-soft' : ''}`}
+    >
       <Link
-        href={rowPickHref(row, placeLinkMode, activeTab)}
-        onClick={() => onPick(row)}
-        className={`ui-row-press flex min-h-11 items-center gap-2 rounded-control px-2 py-1.5 no-underline ${current ? 'bg-yellow-soft' : ''}`}
+        id={id}
+        role="option"
+        aria-selected={active}
+        tabIndex={-1}
+        href={href}
+        prefetch={false}
+        onClick={(event) => {
+          // A new-tab click leaves this page, and its picker, as they are.
+          if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+          onPick(row);
+        }}
+        className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 px-2 py-1 no-underline"
       >
+        <Icon name={row.kind} label={kindLabel(row.kind)} className="h-5 w-5 shrink-0 text-brand" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-bold text-ink">{row.name}</span>
           <span className="block truncate text-caption text-ink-2">
-            {kindLabel(row.kind)} · {row.stateName}
-            {row.sectionTitle ? ` · ${row.sectionTitle}` : ''}
+            {via ? `${via} · ` : ''}
+            {rowDetail(row)}
           </span>
         </span>
-        <button
-          type="button"
-          aria-label={pinned ? 'Unpin place' : 'Pin place'}
-          aria-pressed={pinned}
-          onClick={(event) => onPin(row, event)}
-          className="ui-press flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-brand"
-        >
-          <span className="text-base leading-none" aria-hidden>
-            {pinned ? '★' : '☆'}
-          </span>
-        </button>
+        {current ? <span className="shrink-0 text-caption font-bold text-brand">Open now</span> : null}
       </Link>
-    </li>
+      <button
+        type="button"
+        aria-label={`${pinned ? 'Unpin' : 'Pin'} ${row.name}`}
+        aria-pressed={pinned}
+        // Tab reaches the star of the highlighted row only, not one stop per place.
+        tabIndex={active ? 0 : -1}
+        onClick={() => onPin(row)}
+        className="ui-press flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-brand"
+      >
+        <span className="text-base leading-none" aria-hidden>
+          {pinned ? '★' : '☆'}
+        </span>
+      </button>
+    </div>
   );
 }
