@@ -329,6 +329,19 @@
     letter-spacing: var(--tracking-label);
   }
 
+  /* Icons with no text: finger-sized squares that share the row evenly. */
+  .switcher--icons .switcher-item {
+    flex: 1 1 0;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  /* Dark on yellow: a thin white icon is hard to see there. */
+  .switcher--icons .switcher-item[aria-current="page"],
+  .switcher--icons .switcher-item[aria-pressed="true"] {
+    color: var(--color-brand-dark);
+  }
+
   /* ---- Switch (Peak Finder toggles) ---------------------------------- */
   .switch {
     padding: 4px;

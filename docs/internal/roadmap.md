@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Place picker suggestions and search).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Conditions icons in the title band).
+
+## Done (2026-12-29, Conditions icons in the title band)
+- The Conditions tab bar is gone. Stations, Places, Webcams, Radar and Alerts (back in the row) are five icons on the right of the green title band; on phones they sit in a full-width row under the title.
 
 ## Done (2026-12-29, Place picker suggestions and search)
 - Opening the green place title suggests pins, the last 3 places, 6 popular mountains and the 4 closest summits. The popular order is `config/mountain-weather/main-places.json`. A kind chip lists every place of that kind by region.
