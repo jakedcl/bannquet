@@ -1,13 +1,31 @@
 {
-  "note": "The mountains shown first on /weather/places. Everything else is found with search or a region. Ids are place ids from places.json.",
+  "note": "Best-known mountains, most popular first. The place picker suggests them from the top (skipping ones already pinned, recent or open), and equal search matches follow this order. Ids are place ids from places.json.",
   "ids": [
-    "mount-marcy",
-    "whiteface-mountain",
-    "slide-mountain",
-    "mount-mansfield",
-    "killington-peak",
     "mount-washington",
+    "mount-marcy",
+    "mount-mansfield",
+    "katahdin",
     "mount-lafayette",
-    "katahdin"
+    "whiteface-mountain",
+    "killington-peak",
+    "slide-mountain",
+    "algonquin-peak",
+    "camels-hump",
+    "hunter-mountain",
+    "mount-monadnock",
+    "cadillac-mountain",
+    "cannon-mountain",
+    "gothics",
+    "mount-adams",
+    "jay-peak",
+    "sugarloaf-mountain",
+    "mount-greylock",
+    "gunks-ridge",
+    "giant-mountain",
+    "cascade-mountain",
+    "mount-moosilauke",
+    "gore-mountain",
+    "bear-mountain",
+    "breakneck-ridge"
   ]
 }

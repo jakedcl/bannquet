@@ -1,0 +1,27 @@
+{
+  "note": "Other names people type in the place picker. `places` is keyed by place id, `regions` by the region name shown on a row. A result found this way shows the matching name.",
+  "places": {
+    "mount-washington": ["Tuckerman Ravine", "Huntington Ravine", "Presidential Range"],
+    "mount-adams": ["Presidential Range", "King Ravine"],
+    "pinkham-notch": ["Tuckerman Ravine"],
+    "mount-lafayette": ["Franconia Ridge"],
+    "cannon-mountain": ["Franconia Notch"],
+    "algonquin-peak": ["MacIntyre Range"],
+    "gothics": ["Great Range"],
+    "keene-valley": ["Great Range"],
+    "katahdin": ["Baxter State Park", "Knife Edge"],
+    "cadillac-mountain": ["Acadia National Park", "Mount Desert Island", "Bar Harbor"],
+    "mount-mansfield": ["Stowe"],
+    "smugglers-notch": ["Smuggs"],
+    "waterbury": ["Bolton Valley"],
+    "ludlow-mountain": ["Ludlow Mountain"],
+    "gunks-ridge": ["Shawangunks", "Minnewaska", "Mohonk", "New Paltz"],
+    "breakneck-ridge": ["Cold Spring"]
+  },
+  "regions": {
+    "Adirondacks": ["ADK", "Daks", "High Peaks"],
+    "Whites": ["White Mountains"],
+    "Greens": ["Green Mountains"],
+    "Catskills": ["Catskill Mountains"]
+  }
+}
