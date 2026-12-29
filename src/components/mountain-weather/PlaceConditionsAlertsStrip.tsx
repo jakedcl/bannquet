@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { alertsStripMiddleCopy } from '@/lib/conditions/alerts-strip-summary';
-import { conditionsTabHref } from '@/lib/conditions/hub-paths';
+import { alertFocusHref } from '@/lib/conditions/alert-focus';
 import { placeHazardsForAlertsStrip } from '@/lib/mountain-weather/place-nws-hazards';
 import type { WeatherHazard } from '@/types/weather';
 
@@ -17,7 +17,7 @@ export function PlaceConditionsAlertsStrip({ hazards }: { hazards: WeatherHazard
 
   return (
     <Link
-      href={conditionsTabHref('alerts')}
+      href={alertFocusHref(hazards.map((hazard) => hazard.id))}
       aria-live="polite"
       className={`flex w-full min-h-10 items-center gap-2 rounded-panel border border-hairline px-3 py-2 text-sm no-underline sm:gap-3 ${
         nwsSevere ? 'bg-danger/5' : 'bg-warn-soft/40'
@@ -46,7 +46,7 @@ export function PlaceConditionsAlertsStrip({ hazards }: { hazards: WeatherHazard
         {copy.desktopLg}
       </span>
       <span className="shrink-0 text-xs font-bold text-ink underline decoration-danger/40 underline-offset-2">
-        View alerts →
+        {hazards.length === 1 ? 'View alert →' : 'View alerts →'}
       </span>
     </Link>
   );

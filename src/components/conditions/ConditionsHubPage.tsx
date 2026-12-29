@@ -132,7 +132,7 @@ export async function ConditionsHubPage({
 
         {tab === 'alerts' ? (
           <Suspense fallback={<DirectoryAsyncFallback label="Alerts" />}>
-            <AlertsTabPanel display={params.display} category={params.category} />
+            <AlertsTabPanel display={params.display} category={params.category} alert={params.alert} />
           </Suspense>
         ) : null}
       </HubPage>

@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Place picker suggestions and search).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Place alerts open the right alert).
+
+## Done (2026-12-29, Place alerts open the right alert)
+- The alert strip on a place page and alert results in search open the Alerts tab scrolled to that alert, highlighted (`?alert=`, `alert-focus.ts`). Several alerts are all highlighted. An alert that has ended since gets a note. Avalanche bulletins sit below the list on these links so nothing moves the alert after it is scrolled to.
 
 ## Done (2026-12-29, Place picker suggestions and search)
 - Opening the green place title suggests pins, the last 3 places, 6 popular mountains and the 4 closest summits. The popular order is `config/mountain-weather/main-places.json`. A kind chip lists every place of that kind by region.
