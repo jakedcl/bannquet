@@ -93,10 +93,6 @@ export function commandItemToSearchIndexCard(item: CommandSearchItem): SearchInd
   const coords = coordsFromMapHref(item.mapHref);
   const state = parseState(item.subtitle);
   const domain = domainForCategory(item.category, item.href);
-  let href = item.href;
-  if (item.category === 'alerts' && item.id.startsWith('alert:')) {
-    href = `/?tab=alerts#${item.id.slice('alert:'.length)}`;
-  }
 
   return {
     id: item.id,
@@ -106,7 +102,7 @@ export function commandItemToSearchIndexCard(item: CommandSearchItem): SearchInd
     domain,
     state,
     badge: badgeForItem(item, type),
-    href,
+    href: item.href,
     coords,
     keywords: keywordsForItem(item),
     mapHref: item.mapHref,

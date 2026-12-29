@@ -8,6 +8,8 @@ import type { NwsAlertSummary, NwsAlertsBundle } from '@/lib/mountain-weather/ma
 import { Switcher } from '@/components/hub/Switcher';
 import { AlertsDirectoryMap } from '@/components/conditions/AlertsDirectoryMap';
 import { alertWhere } from '@/lib/mountain-weather/alert-where';
+import { ScrollToAlert } from '@/components/conditions/ScrollToAlert';
+import { alertKey, alertRowId, parseAlertFocus } from '@/lib/conditions/alert-focus';
 import { alertsTabHref } from '@/lib/conditions/hub-paths';
 import {
   alertsCategoryShowsAvalanche,
@@ -66,12 +68,16 @@ function filterBundle(bundle: NwsAlertsBundle, category: AlertsCategory): NwsAle
 export function AlertsTabPanel({
   display: displayRaw,
   category: categoryRaw,
+  alert: alertRaw,
 }: {
   display?: string | string[];
   category?: string | string[];
+  /** Alerts to scroll to and highlight, from a place page or search. */
+  alert?: string | string[];
 }) {
   const display = parseAlertsDisplay(displayRaw);
   const category = parseAlertsCategory(categoryRaw);
+  const focus = parseAlertFocus(alertRaw);
   const showNws = alertsCategoryShowsNws(category);
   const showAvalanche = alertsCategoryShowsAvalanche(category);
 
@@ -90,7 +96,8 @@ export function AlertsTabPanel({
         />
       </div>
 
-      {showAvalanche ? (
+      {/* A linked alert is scrolled to, so nothing may load in above it: avalanche bulletins go below instead. */}
+      {showAvalanche && !(focus.size > 0 && showNws) ? (
         <Suspense fallback={<DirectoryAsyncFallback label="Avalanche" />}>
           <AvalancheAlertsOverview slot={showNws ? 'top' : 'only'} />
         </Suspense>
@@ -114,20 +121,28 @@ export function AlertsTabPanel({
 
       {showNws ? (
         <Suspense fallback={<DirectoryAsyncFallback label="Alerts" />}>
-          <ActiveAlerts display={display} category={category} />
+          <ActiveAlerts display={display} category={category} focus={focus} />
         </Suspense>
       ) : null}
 
       {showAvalanche && showNws ? (
         <Suspense fallback={null}>
-          <AvalancheAlertsOverview slot="bottom" />
+          <AvalancheAlertsOverview slot={focus.size > 0 ? 'only' : 'bottom'} />
         </Suspense>
       ) : null}
     </div>
   );
 }
 
-async function ActiveAlerts({ display, category }: { display: 'list' | 'map'; category: AlertsCategory }) {
+async function ActiveAlerts({
+  display,
+  category,
+  focus,
+}: {
+  display: 'list' | 'map';
+  category: AlertsCategory;
+  focus: Set<string>;
+}) {
   const result = await readNwsAlertsActiveNe();
   if (result.status === 'error' || !result.data) {
     return <Notice>The alerts did not load. They come from the National Weather Service; try again in a minute.</Notice>;
@@ -153,18 +168,29 @@ async function ActiveAlerts({ display, category }: { display: 'list' | 'map'; ca
       </div>
     );
   }
+  const groups = ORDER.map((level) => ({ level, rows: alerts.filter((alert) => levelOf(alert.event) === level) }));
+  const firstFocused = groups.flatMap((group) => group.rows).find((alert) => focus.has(alertKey(alert.id)));
   return (
     <div className="space-y-5">
-      {ORDER.map((level) => {
-        const rows = alerts.filter((alert) => levelOf(alert.event) === level);
+      {firstFocused ? <ScrollToAlert rowId={alertRowId(firstFocused.id)} /> : null}
+      {focus.size > 0 && !firstFocused ? (
+        <Notice>The alert you opened is not in the current list. It may have ended or been replaced by a newer one.</Notice>
+      ) : null}
+      {groups.map(({ level, rows }) => {
         if (rows.length === 0) return null;
         return (
           <Card key={level} title={`${PLURAL[level]} (${rows.length})`}>
             <ul className="space-y-4">
               {rows.map((alert) => {
                 const fishing = alertWhere(alert.event) === 'Water';
+                const focused = focus.has(alertKey(alert.id));
                 return (
-                  <li key={alert.id} className="text-sm">
+                  <li
+                    key={alert.id}
+                    id={alertRowId(alert.id)}
+                    tabIndex={focused ? -1 : undefined}
+                    className={`text-sm ${focused ? 'rounded-panel border-2 border-warn bg-warn-soft p-3 outline-none' : ''}`}
+                  >
                     <p className="flex flex-wrap items-center gap-2">
                       <span className={tagClass(TAG[level])}>{level}</span>
                       {fishing ? <span className={tagClass('outline')}>FISHING</span> : null}
