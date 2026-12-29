@@ -16,12 +16,12 @@ export type AvalancheMapLayerFeature = {
 };
 
 export type AvalancheDangerBand = {
+  /** "Upper elevations", "Middle elevations" or "Lower elevations". The centers do not publish the feet. */
   name: string | null;
-  lowerFt: number | null;
-  upperFt: number | null;
   danger: string | null;
   dangerLevel: number | null;
   color: string | null;
+  /** `current` (the day it was issued for) or `tomorrow`. */
   validDay: string | null;
 };
 

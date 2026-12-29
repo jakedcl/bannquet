@@ -1,7 +1,6 @@
 import {
   pageSourceBriefName,
   dedupePageSourceRowsForTags,
-  pageSourceLiveStripRows,
   pageSourceRowState,
   pageSourceRowsForTabs,
   pageSourceTagAge,
@@ -28,15 +27,13 @@ export function PlaceSectionSourceTags({
   variant = 'forecast',
 }: {
   rows: PageSourceRow[];
-  variant: 'forecast' | 'live' | 'snow' | 'matrix';
+  variant: 'forecast' | 'snow' | 'matrix';
 }) {
   let list: PageSourceRow[];
   if (variant === 'forecast') {
     list = pageSourceRowsForTabs(rows, ['forecast']);
   } else if (variant === 'snow') {
     list = pageSourceRowsForTabs(rows, ['snow']);
-  } else if (variant === 'live') {
-    list = pageSourceLiveStripRows(rows);
   } else {
     list = rows.filter((row) => (row.key === 'grid' || row.key === 'nbm' || row.key === 'mtn') && row.status !== 'empty');
   }

@@ -41,26 +41,31 @@ function showAvalancheBindNote(reason: string): boolean {
 }
 
 function DangerBandTable({ bands }: { bands: AvalancheDangerBand[] }) {
-  if (bands.length === 0) return <p className="text-xs text-ink-2">Danger by elevation band: none reported.</p>;
+  if (bands.length === 0) return <p className="text-xs text-ink-2">Danger by elevation: none reported.</p>;
+  const today = bands.filter((band) => band.validDay !== 'tomorrow');
+  const tomorrow = bands.filter((band) => band.validDay === 'tomorrow');
+  const names = [...new Set(bands.map((band) => band.name))];
+  const rating = (list: AvalancheDangerBand[], name: string | null) => {
+    const band = list.find((item) => item.name === name);
+    if (!band?.danger) return '—';
+    return band.dangerLevel && band.dangerLevel > 0 ? `${band.danger} (${band.dangerLevel} of 5)` : band.danger;
+  };
   return (
     <table className="w-full border border-hairline text-xs">
       <thead className="bg-surface">
         <tr>
-          <th className="px-2 py-1 text-left">Band</th>
-          <th className="px-2 py-1 text-left">Elevation (ft)</th>
-          <th className="px-2 py-1 text-left">Danger</th>
-          <th className="px-2 py-1 text-left">Level</th>
+          <th className="px-2 py-1 text-left">Avalanche danger</th>
+          {/* A bulletin can be read a day late, so this names the bulletin's day, not today. */}
+          <th className="px-2 py-1 text-left">Day issued</th>
+          {tomorrow.length > 0 ? <th className="px-2 py-1 text-left">Next day</th> : null}
         </tr>
       </thead>
       <tbody>
-        {bands.map((b, i) => (
-          <tr key={i} className="border-t border-hairline">
-            <td className="px-2 py-1">{b.name ?? '—'}</td>
-            <td className="px-2 py-1">
-              {b.lowerFt ?? '—'} – {b.upperFt ?? '—'}
-            </td>
-            <td className="px-2 py-1">{b.danger ?? '—'}</td>
-            <td className="px-2 py-1">{b.dangerLevel ?? '—'}</td>
+        {names.map((name) => (
+          <tr key={name} className="border-t border-hairline">
+            <td className="px-2 py-1">{name ?? '—'}</td>
+            <td className="px-2 py-1 font-bold">{rating(today, name)}</td>
+            {tomorrow.length > 0 ? <td className="px-2 py-1">{rating(tomorrow, name)}</td> : null}
           </tr>
         ))}
       </tbody>
@@ -115,6 +120,12 @@ function IssuedExpiresLine({ data }: { data: AvalancheProductBundle }) {
       {data.author ? ` · ${data.author}` : ''}
     </p>
   );
+}
+
+/** Who wrote it and when: "Elizabeth Bois, Mount Washington Avalanche Center · Dec 27, 7:10 AM ET". */
+function discussionCredit(data: AvalancheProductBundle, org: string): string {
+  const who = data.author ? `${data.author}, ${org}` : org;
+  return data.publishedTime ? `${who} · ${formatEt(data.publishedTime)} ET` : who;
 }
 
 function CenterBlock({
@@ -173,7 +184,7 @@ function CenterBlock({
             </p>
           ) : null}
           {data.hazardDiscussion ? (
-            <CollapsibleSection title="Forecast discussion" subtitle="Forecaster discussion" defaultOpen={false}>
+            <CollapsibleSection title="Full avalanche discussion" subtitle={discussionCredit(data, productDef.org)} defaultOpen={false}>
               <p className="whitespace-pre-wrap text-sm leading-relaxed">{data.hazardDiscussion}</p>
             </CollapsibleSection>
           ) : null}
@@ -194,7 +205,7 @@ function CenterBlock({
               ) : null}
             </>
           ) : null}
-          {(live || general) && data.publishedTime ? <IssuedExpiresLine data={data} /> : null}
+          {(live || general) && data.publishedTime && !data.hazardDiscussion ? <IssuedExpiresLine data={data} /> : null}
           {data.link ? (
             <p className="text-xs">
               <a href={data.link.trim()} className="font-bold underline" target="_blank" rel="noopener noreferrer">

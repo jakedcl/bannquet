@@ -1,5 +1,6 @@
 import { RECEIPT_DOT, RECEIPT_WORD, freshnessOf, receiptState } from '@/components/mountain-weather/kit';
 import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { LoopingTimelapse } from '@/components/weather/LoopingTimelapse';
 import { WebcamRefreshingStill } from '@/components/weather/WebcamRefreshingStill';
 import type { PlaceWebcamLive } from '@/lib/mountain-weather/read-place-live';
 import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
@@ -17,9 +18,9 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
 
   if (data && 'mp4Url' in data) {
     return (
-      <video className={`${FILL} bg-black object-cover`} controls playsInline preload="metadata" src={data.mp4Url}>
-        {webcam.name}
-      </video>
+      <a href={href} tabIndex={-1} className={FILL}>
+        <LoopingTimelapse src={data.mp4Url} title={webcam.name} className={`${FILL} bg-black object-cover`} />
+      </a>
     );
   }
 

@@ -1,3 +1,4 @@
+import { LoopingTimelapse } from '@/components/weather/LoopingTimelapse';
 import { CameraThumbPlaceholder } from '@/components/weather/CameraThumbStill';
 import { DirectWebcamStill, OnDemandWebcamPlayer } from '@/components/weather/ExternalWebcamMedia';
 import { SourceErrorNote } from '@/components/mountain-weather/SourceErrorNote';
@@ -21,9 +22,12 @@ function TimelapseBlock({ media }: { media: SourceResult<AscrWhitefaceTimelapse>
   }
   return (
     <>
-      <video className="max-h-72 w-full well bg-black md:max-h-96" controls playsInline preload="metadata" src={media.data.mp4Url}>
-        Timelapse MP4
-      </video>
+      <LoopingTimelapse
+        src={media.data.mp4Url}
+        title="Whiteface summit timelapse"
+        className="max-h-72 w-full well bg-black md:max-h-96"
+        controls
+      />
       <SourceReceipt
         org={def.org}
         product="Whiteface summit timelapse"

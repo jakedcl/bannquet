@@ -1,11 +1,18 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Place page sources consolidation).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Place picker suggestions and search).
+
+## Done (2026-12-29, Place picker suggestions and search)
+- Opening the green place title suggests pins, the last 3 places, 6 popular mountains and the 4 closest summits. The popular order is `config/mountain-weather/main-places.json`. A kind chip lists every place of that kind by region.
+- Search is ranked (`home-place-selector-filter.ts`): "mt", state codes, regions ("adk"), other names (`place-aliases.json`, "tuckerman" finds Mount Washington) and small misspellings work; arrow keys and Enter pick a result. No match offers the whole-site search.
+- The Whiteface timelapse plays by itself, silent and looping, while on screen (`LoopingTimelapse.tsx`); it stays paused with controls for people who ask for less motion.
 
 ## Done (2026-12-29, Place page sources consolidation)
-- Mountain place pages show **inline source tags** (freshness dot, brief name, age) on the forecast chart, live/radar strip, and snow card instead of the footer “Sources · N active” list.
+- Mountain place pages show **inline source tags** (freshness dot, brief name, age) on the forecast chart and snow card instead of the footer “Sources · N active” list. The webcam, radar and station cards credit their own source, so that section has no tag row.
 - **Also see** rows hold tab-specific reference links (forecast, snow, nearby stations); one **More links** dropdown at the bottom holds DEC, drought monitor, NWS office home, land-manager links, and leftovers.
 - Dropped ZFP, SFT, HYD, Iowa Mesonet COOP currents, and NCEI Climate Data Online from the catalog. Cmd+K search remains in the hamburger menu only. Plattekill live stream added to webcams.
+- Alerts tab: a current avalanche bulletin (or a center that did not load) sits above every weather alert, worst danger first. When nothing is current it sits below them (`rankAvalancheCenters`).
+- Fixed: avalanche danger ratings (1 to 5 by elevation) were read as elevations in feet, so rated days showed no danger level. The bulletin card, the place pages and the high-danger strip now use the real rating; tomorrow's outlook is shown but does not count as danger now.
 
 ## Done (2026-12-28, Places cleanup, with Massachusetts and New Jersey)
 - 156 places, down from 170: 89 mountain, 44 river, 23 saltwater. Off the list: little-used or far-north spots and near-duplicates. On it: Gothics, Lake Placid, Poke-O-Moonshine, Black Dome, Indian Head, Bear Mountain, Breakneck Ridge, Mount Hunger, Mount Pisgah, Mount Snow, Mount Chocorua, North Conway, Old Speck, Saddleback, Camden Hills, Mount Greylock (MA) and Delaware Water Gap (NJ). Old links redirect (`RETIRED_PLACE_IDS`).

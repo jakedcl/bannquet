@@ -65,15 +65,6 @@ export function pageSourceRowsForTabs(rows: PageSourceRow[], tabs: PageSourceRow
   return rows.filter((row) => set.has(row.tab) && row.status !== 'empty');
 }
 
-/** Live station rows already have per-card freshness; keep webcams and radar-family feeds only. */
-export function pageSourceLiveStripRows(rows: PageSourceRow[]): PageSourceRow[] {
-  return rows.filter((row) => {
-    if (row.tab === 'radar') return true;
-    if (row.tab !== 'live') return false;
-    return row.key.startsWith('webcam-');
-  });
-}
-
 /** One tag per feed key; when labels collide (e.g. two AVG bands), keep the freshest row. */
 export function dedupePageSourceRowsForTags(rows: PageSourceRow[]): PageSourceRow[] {
   const byKey = new Map<string, PageSourceRow>();

@@ -90,6 +90,12 @@ export function AlertsTabPanel({
         />
       </div>
 
+      {showAvalanche ? (
+        <Suspense fallback={<DirectoryAsyncFallback label="Avalanche" />}>
+          <AvalancheAlertsOverview slot={showNws ? 'top' : 'only'} />
+        </Suspense>
+      ) : null}
+
       {showNws ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Switcher
@@ -112,9 +118,9 @@ export function AlertsTabPanel({
         </Suspense>
       ) : null}
 
-      {showAvalanche ? (
-        <Suspense fallback={<DirectoryAsyncFallback label="Avalanche" />}>
-          <AvalancheAlertsOverview />
+      {showAvalanche && showNws ? (
+        <Suspense fallback={null}>
+          <AvalancheAlertsOverview slot="bottom" />
         </Suspense>
       ) : null}
     </div>

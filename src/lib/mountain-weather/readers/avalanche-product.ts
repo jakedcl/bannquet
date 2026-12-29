@@ -96,7 +96,8 @@ export function readAvalancheProduct(
     const def = productDef(mapLayer);
     const load = () => loadProduct(mapLayer);
     reader = cachedSourceRead({
-      cacheKey: [def.id],
+      // Bump when the parsed shape changes, so a copy saved by an older deploy is not reused.
+      cacheKey: [def.id, 'danger-by-elevation-v2'],
       def,
       read: load,
     });

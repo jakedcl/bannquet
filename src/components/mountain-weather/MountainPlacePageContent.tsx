@@ -183,7 +183,6 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
               bundle={bundle}
               place={place}
               mapPlace={place}
-              sourceRows={pageExtras.sources.rows}
               alsoSee={pageExtras.buckets.liveAlsoSee}
             />
           )}

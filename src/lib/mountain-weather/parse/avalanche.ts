@@ -77,21 +77,37 @@ export function parseAvalancheMapLayer(text: string, centerId: AvalancheCenterId
   return out;
 }
 
+const DANGER_NAMES = ['No rating', 'Low', 'Moderate', 'Considerable', 'High', 'Extreme'];
+const DANGER_ELEVATIONS = ['upper', 'middle', 'lower'] as const;
+
+/**
+ * Each entry is one day, and `upper` / `middle` / `lower` are that day's danger ratings (1 to 5) by elevation,
+ * not elevations in feet. One band per rated elevation, highest ground first.
+ */
 function parseDangerBands(raw: unknown): AvalancheDangerBand[] {
   if (!Array.isArray(raw)) return [];
-  return raw.map((entry) => {
+  return raw.flatMap((entry) => {
     const e = asRecord(entry);
-    if (!e) return null;
-    return {
-      name: stringOrNull(e.name),
-      lowerFt: numberOrNull(e.lower),
-      upperFt: numberOrNull(e.upper),
-      danger: stringOrNull(e.danger),
-      dangerLevel: numberOrNull(e.danger_level),
-      color: stringOrNull(e.color),
-      validDay: stringOrNull(e.valid_day),
-    };
-  }).filter((b): b is AvalancheDangerBand => b !== null);
+    if (!e) return [];
+    return DANGER_ELEVATIONS.flatMap((elevation) => {
+      const level = numberOrNull(e[elevation]);
+      if (level === null || level >= DANGER_NAMES.length) return [];
+      return [{
+        name: `${elevation[0].toUpperCase()}${elevation.slice(1)} elevations`,
+        danger: DANGER_NAMES[level] ?? 'No rating',
+        dangerLevel: level,
+        color: null,
+        validDay: stringOrNull(e.valid_day),
+      }];
+    });
+  });
+}
+
+/** The worst rating for the day the bulletin was issued for. Tomorrow's outlook does not count as danger now. */
+function worstCurrentBand(bands: AvalancheDangerBand[]): AvalancheDangerBand | null {
+  return bands
+    .filter((band) => band.validDay !== 'tomorrow' && (band.dangerLevel ?? 0) > 0)
+    .reduce<AvalancheDangerBand | null>((worst, band) => ((band.dangerLevel ?? 0) > (worst?.dangerLevel ?? 0) ? band : worst), null);
 }
 
 function parseProblems(raw: unknown): AvalancheProblem[] {
@@ -105,6 +121,13 @@ function parseProblems(raw: unknown): AvalancheProblem[] {
     const loc = e.location;
     if (Array.isArray(loc)) {
       for (const row of loc) {
+        // Published as "north upper"; older products used { aspect, elevation }.
+        if (typeof row === 'string') {
+          const [aspect, elevation] = row.trim().split(/\s+/);
+          if (aspect && !aspects.includes(aspect)) aspects.push(aspect);
+          if (elevation && !elevations.includes(elevation)) elevations.push(elevation);
+          continue;
+        }
         const r = asRecord(row);
         if (!r) continue;
         const a = stringOrNull(r.aspect);
@@ -117,7 +140,7 @@ function parseProblems(raw: unknown): AvalancheProblem[] {
       problemType: stringOrNull(e.problem_type) ?? stringOrNull(e.avalanche_problem),
       name: stringOrNull(e.name),
       likelihood: stringOrNull(e.likelihood),
-      size: stringOrNull(e.size),
+      size: Array.isArray(e.size) ? [...new Set(e.size.map(String))].join(' to ') || null : stringOrNull(e.size),
       comment: proseOrNull(e.comment),
       aspects,
       elevations,
@@ -133,6 +156,7 @@ export function parseAvalancheProduct(
 ): AvalancheProductBundle {
   const doc = JSON.parse(text) as Record<string, unknown>;
   const dangerBands = parseDangerBands(doc.danger);
+  const worst = worstCurrentBand(dangerBands);
   const problems = parseProblems(doc.forecast_avalanche_problems);
   const bottomLine =
     proseOrNull(doc.bottom_line) ?? proseOrNull(doc.discussion) ?? proseOrNull(doc.advisory);
@@ -169,8 +193,8 @@ export function parseAvalancheProduct(
     hazardDiscussion,
     discussion: hazardDiscussion,
     travelAdvice: mapLayer.travelAdvice,
-    dangerLabel: dangerBands[0]?.danger ?? mapLayer.dangerLabel,
-    dangerLevel: dangerBands[0]?.dangerLevel ?? mapLayer.dangerLevel,
+    dangerLabel: worst?.danger ?? mapLayer.dangerLabel,
+    dangerLevel: worst?.dangerLevel ?? mapLayer.dangerLevel,
     dangerBands,
     problems,
     weatherData: asRecord(doc.weather_data),

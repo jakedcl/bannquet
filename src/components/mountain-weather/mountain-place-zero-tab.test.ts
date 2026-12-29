@@ -49,7 +49,8 @@ test('place page inlines source tags and also-see rows', () => {
   assert.match(page, /sourceRows=\{pageExtras\.sources\.rows\}/);
   assert.match(forecastDash, /PlaceSectionSourceTags/);
   assert.match(forecastDash, /PlaceAlsoSeeRow/);
-  assert.match(live, /PlaceSectionSourceTags/);
+  // Every webcam, radar and station card there already credits its own source.
+  assert.doesNotMatch(live, /PlaceSectionSourceTags/);
   assert.match(snowCard, /PlaceAlsoSeeRow/);
   assert.doesNotMatch(page, /PlacePageSourcesFooter/);
   assert.doesNotMatch(page, /PlaceLandAccessSection/);

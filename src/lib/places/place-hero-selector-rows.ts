@@ -16,8 +16,13 @@ export function heroSelectorRowsFromUnified(rows: UnifiedPlaceRow[]): HomePlaceS
       name: row.name,
       kind: row.kind,
       href: row.href,
+      state: row.state,
       stateName: row.stateName,
       sectionTitle: row.sectionTitle,
+      elevationFt: row.elevationFt,
+      isBase: row.isBase,
+      lat: row.lat,
+      lng: row.lng,
       mountainSlug,
     };
   });

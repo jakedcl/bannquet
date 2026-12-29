@@ -344,7 +344,7 @@ function baseCatalog(ctx: CatalogContext): MoreSourceEntry[] {
       { id: 'ny-dec-cats', scope: 'section', org: 'NY DEC', label: 'Catskill backcountry information', href: 'https://dec.ny.gov/things-to-do/hiking/catskill-backcountry-information', mode: 'link', states: ['ny'], sections: ['catskill-mountains'] },
       { id: 'nysac', scope: 'section', org: 'NY DEC', label: 'Adirondack avalanche (NYSAC)', href: NYSAC_DEC_HREF, mode: 'link', states: ['ny'], sections: ['adirondack-high-peaks', 'northern-adirondacks'] },
       { id: 'ny-fire', scope: 'state', org: 'NY DEC', label: 'Fire danger map', href: 'https://dec.ny.gov/environmental-protection/wildfires/fire-danger-map', mode: 'link', states: ['ny'] },
-      { id: 'nys-mesonet', scope: 'state', org: 'NYS Mesonet', label: 'Mesonet (personal use; link only)', href: 'https://www.nysmesonet.org/', mode: 'link', states: ['ny'] },
+      { id: 'nys-mesonet', scope: 'state', org: 'NYS Mesonet', label: 'NYS Mesonet', href: 'https://www.nysmesonet.org/', mode: 'link', states: ['ny'] },
     );
   }
   if (stateCode === 'vt') {
