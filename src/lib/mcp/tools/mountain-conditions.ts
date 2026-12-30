@@ -24,7 +24,8 @@ import {
   type McpToolResult,
 } from '@/lib/mcp/result';
 import type { MountainConditionsInput } from '@/lib/mcp/schemas';
-import { rememberTtl } from '@/lib/ttl-memo';
+import { stationWhere } from '@/lib/mcp/area';
+import { rememberUnlessPartial } from '@/lib/mcp/memo';
 
 /** NWS 12-hour forecast is 7 days: up to 14 named periods. */
 export const MOUNTAIN_FORECAST_PERIODS = 14;
@@ -45,6 +46,47 @@ const DEFAULT_SECTIONS = [
   'sky',
   'drought',
 ] as const;
+
+/** Runs a core read again once when it failed or came back empty (a cold cache right after a deploy, a slow upstream). */
+async function onceMore<T>(read: () => Promise<T>, failed: (value: T | null) => boolean): Promise<T | null> {
+  let value: T | null = null;
+  try {
+    value = await read();
+  } catch {
+    value = null;
+  }
+  if (!failed(value)) return value;
+  try {
+    return await read();
+  } catch {
+    return value;
+  }
+}
+
+const ET_DAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' });
+
+/** National Blend of Models periods summed per Eastern day: [{ day, snowIn, waterIn }]. Keeps the week in a few rows. */
+export function dailyModelTotals(
+  snow: ReadonlyArray<readonly [number, number, number]>,
+  water: ReadonlyArray<readonly [number, number, number]>,
+): Array<{ day: string; snowIn: number; waterIn: number }> {
+  const days = new Map<string, { day: string; snowIn: number; waterIn: number }>();
+  const add = (rows: ReadonlyArray<readonly [number, number, number]>, field: 'snowIn' | 'waterIn') => {
+    for (const [startMs, , value] of rows) {
+      const day = ET_DAY.format(new Date(startMs));
+      const row = days.get(day) ?? { day, snowIn: 0, waterIn: 0 };
+      row[field] += Number.isFinite(value) ? value : 0;
+      days.set(day, row);
+    }
+  };
+  add(snow, 'snowIn');
+  add(water, 'waterIn');
+  return [...days.values()].map((row) => ({
+    day: row.day,
+    snowIn: Math.round(row.snowIn * 10) / 10,
+    waterIn: Math.round(row.waterIn * 100) / 100,
+  }));
+}
 
 function stripPrefix(place: string): string {
   return place.replace(/^(mountain|peak):/i, '').trim();
@@ -70,27 +112,33 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
     if (!catalog) return unknownPlaceResult('mountain or peak');
     const canonicalId = mountainPageCanonicalId(catalog);
     const sections = new Set(input.sections ?? [...DEFAULT_SECTIONS]);
-    const cacheKey = `mcp:mountain:v4:${canonicalId}:${[...sections].sort().join(',')}`;
+    const cacheKey = `mcp:mountain:v5:${canonicalId}:${[...sections].sort().join(',')}`;
 
-    return rememberTtl(cacheKey, 5 * 60 * 1000, async () => {
+    return rememberUnlessPartial(cacheKey, 5 * 60 * 1000, async () => {
       const notes: string[] = [];
       const sources: McpSource[] = [];
       if (catalog.isBase) notes.push(`${catalog.name} is a base area, not a summit.`);
 
       const jobs = {
         forecast: sections.has('forecast') || sections.has('alerts')
-          ? readNwsGridBaseline(catalog, { alerts: sections.has('alerts') })
+          ? onceMore(
+              () => readNwsGridBaseline(catalog, { alerts: sections.has('alerts') }),
+              (result) => !result?.data,
+            )
           : Promise.resolve(null),
         mountainForecast: sections.has('mountainForecast') ? readMtnPointForPlace(canonicalId) : Promise.resolve(null),
         avalanche: sections.has('avalanche') ? readPlaceAvalanche(canonicalId) : Promise.resolve(null),
         snow: sections.has('snow') ? readPlaceSnow(catalog) : Promise.resolve(null),
         stations: sections.has('stations')
-          ? (async () => {
-              const layout = await stationsForPlace(catalog);
-              const only = new Set(stationIdsToRead(layout));
-              const report = await loadMountainConditionsReport({ only, storedFallback: true });
-              return { layout, report };
-            })()
+          ? onceMore(
+              async () => {
+                const layout = await stationsForPlace(catalog);
+                const only = new Set(stationIdsToRead(layout));
+                const report = await loadMountainConditionsReport({ only, storedFallback: true });
+                return { layout, report };
+              },
+              (result) => !result?.report.success,
+            )
           : Promise.resolve(null),
         discussion: sections.has('discussion') ? readPlaceDiscussion(canonicalId, catalog.office) : Promise.resolve(null),
         modelAmounts: sections.has('modelAmounts') ? readNbmAmounts(canonicalId) : Promise.resolve(null),
@@ -255,9 +303,12 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
               name: reading?.name ?? link.station.name,
               operator: reading?.source ?? link.station.source,
               distanceMi: link.distanceMi,
+              where: stationWhere(link, link.station.tag),
+              onSummit: link.atPlace,
               elevationDiffFt: link.stationLowerByFt == null ? null : -link.stationLowerByFt,
               temperatureF: reading?.temperature ?? null,
               wind: reading?.windSpeed != null ? `${reading.windSpeed} mph` : null,
+              gustMph: reading?.windGust ?? null,
               snowDepthIn: reading?.snowDepthIn ?? null,
               observedAt: reading?.observedAt ?? null,
               updatedAgo: updatedAgo(reading?.observedAt),
@@ -274,6 +325,12 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
             }
           }
           data.stations = stations;
+          const onSummit = stationsResult.layout.atPlace.map((link) => link.station.name);
+          data.stationSummary = onSummit.length
+            ? `On the summit: ${onSummit.join(', ')}.`
+            : stations[0]
+              ? `No weather station on the summit. Closest readings: ${stations[0].name}, ${stations[0].where}.`
+              : 'No weather station on or near this summit.';
           sources.push(sourceOf('Nearby stations', stationsResult.report.stations[0]?.observedAt ?? null, stationsResult.report.success ? 'ok' : 'error'));
         }
       }
@@ -301,18 +358,8 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
             source: 'NWS National Blend of Models',
             modeled: true,
             runAt: modelResult.data.runAt,
-            snowIn: modelResult.data.snowIn.map(([startMs, hours, value]) => ({
-              amount: value,
-              unit: 'in',
-              periodStart: new Date(startMs).toISOString(),
-              periodEnd: new Date(startMs + hours * 3600_000).toISOString(),
-            })),
-            waterIn: modelResult.data.waterIn.map(([startMs, hours, value]) => ({
-              amount: value,
-              unit: 'in',
-              periodStart: new Date(startMs).toISOString(),
-              periodEnd: new Date(startMs + hours * 3600_000).toISOString(),
-            })),
+            unit: 'in',
+            daily: dailyModelTotals(modelResult.data.snowIn, modelResult.data.waterIn),
           };
           notes.push('National Blend of Models amounts are model values, not measurements.');
         } else {
@@ -355,13 +402,16 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
       const temp = forecastResult?.data?.temperature;
       const summary = [
         `${catalog.name}${catalog.isBase ? ' (base area)' : ''} conditions.`,
-        temp != null ? `NWS now ${temp}°F.` : 'NWS forecast unavailable.',
+        temp != null ? `NWS now ${temp}°F.` : 'NWS forecast did not load this time; use the other sections.',
+        typeof data.stationSummary === 'string' ? data.stationSummary : null,
         structured.sources[0]?.updatedAgo ? `Forecast ${structured.sources[0].updatedAgo}.` : null,
         structured.bannquetUrl,
       ]
         .filter(Boolean)
         .join(' ');
-      return okResult(summary, structured);
+      const forecastMissing = (sections.has('forecast') || sections.has('alerts')) && !forecastResult?.data;
+      const stationsMissing = sections.has('stations') && !stationsResult?.report.success;
+      return { value: okResult(summary, structured), partial: forecastMissing || stationsMissing };
     });
   });
 }

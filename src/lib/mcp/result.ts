@@ -137,29 +137,42 @@ function shrinkLongestString(value: unknown): unknown | null {
   return null;
 }
 
-function trimLists(value: unknown): unknown | null {
+/** Path to the list that costs the most bytes and can still lose an item. */
+function biggestList(value: unknown, path: (string | number)[] = []): { path: (string | number)[]; bytes: number } | null {
+  let best: { path: (string | number)[]; bytes: number } | null = null;
   if (Array.isArray(value)) {
-    if (value.length <= 1) return null;
-    return value.slice(0, -1);
+    if (value.length > 1) best = { path, bytes: JSON.stringify(value).length };
+    value.forEach((child, i) => {
+      const hit = biggestList(child, [...path, i]);
+      if (hit && (!best || hit.bytes > best.bytes)) best = hit;
+    });
+    return best;
   }
   if (!value || typeof value !== 'object') return null;
+  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+    const hit = biggestList(child, [...path, key]);
+    if (hit && (!best || hit.bytes > best.bytes)) best = hit;
+  }
+  return best;
+}
+
+function dropLastAt(value: unknown, path: (string | number)[]): unknown {
+  if (path.length === 0) return (value as unknown[]).slice(0, -1);
+  const [head, ...rest] = path;
+  if (Array.isArray(value)) {
+    const copy = [...value];
+    copy[head as number] = dropLastAt(value[head as number], rest);
+    return copy;
+  }
   const record = value as Record<string, unknown>;
-  let longestKey: string | null = null;
-  let longest = 1;
-  for (const [key, child] of Object.entries(record)) {
-    if (Array.isArray(child) && child.length > longest) {
-      longest = child.length;
-      longestKey = key;
-    }
-  }
-  if (longestKey && longest > 1) {
-    return { ...record, [longestKey]: (record[longestKey] as unknown[]).slice(0, -1) };
-  }
-  for (const [key, child] of Object.entries(record)) {
-    const next = trimLists(child);
-    if (next) return { ...record, [key]: next };
-  }
-  return null;
+  return { ...record, [head as string]: dropLastAt(record[head as string], rest) };
+}
+
+/** Drops the last item of whichever list is biggest, so one bulky section cannot crowd out the others. */
+function trimLists(value: unknown): unknown | null {
+  const hit = biggestList(value);
+  if (!hit) return null;
+  return dropLastAt(value, hit.path);
 }
 
 /** Drop long text first, then list tails, until the envelope fits the size cap. */

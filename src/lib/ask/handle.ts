@@ -13,6 +13,7 @@ import {
   ASK_MAX_BODY_BYTES,
   ASK_MAX_OUTPUT_TOKENS,
   ASK_MAX_STEPS,
+  ASK_MAX_TOOL_CALLS,
   ASK_MODEL,
 } from '@/lib/ask/config';
 import { checkAskMessages } from '@/lib/ask/input';
@@ -38,6 +39,14 @@ function usageTokens(usage: {
     return 0;
   };
   return { input: read(usage?.inputTokens), output: read(usage?.outputTokens) };
+}
+
+/** Tools stay on until the call budget or the step budget runs out; then the model has to answer with what it has. */
+export function askStepSettings(stepNumber: number, callsSoFar: number): { toolChoice: 'none'; activeTools: [] } | undefined {
+  if (callsSoFar >= ASK_MAX_TOOL_CALLS || stepNumber >= ASK_MAX_STEPS - 1) {
+    return { toolChoice: 'none', activeTools: [] };
+  }
+  return undefined;
 }
 
 export async function handleAskRequest(request: Request, options: AskHandleOptions = {}): Promise<Response> {
@@ -86,7 +95,7 @@ export async function handleAskRequest(request: Request, options: AskHandleOptio
     return jsonError(503, 'Ask Bannquet is not configured.');
   }
 
-  const tools = createAskTools();
+  const { tools, callCount } = createAskTools();
   const result = streamText({
     model: options.model ?? openai(ASK_MODEL),
     instructions: ASK_INSTRUCTIONS,
@@ -96,6 +105,8 @@ export async function handleAskRequest(request: Request, options: AskHandleOptio
     }),
     tools,
     stopWhen: isStepCount(ASK_MAX_STEPS),
+    // The last step, or any step after the tool budget is spent, must be a written answer, never another lookup.
+    prepareStep: ({ stepNumber }) => askStepSettings(stepNumber, callCount()),
     maxOutputTokens: ASK_MAX_OUTPUT_TOKENS,
     providerOptions: {
       openai: {

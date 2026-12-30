@@ -84,6 +84,24 @@ export const snowReportsSchema = z
     message: 'Provide place, or lat and lng.',
   });
 
+export const areaKind = z.enum(['mountains', 'rivers', 'webcams']);
+export const areaSort = z.enum(['wind', 'gust', 'cold', 'warm', 'snow', 'elevation', 'flow', 'low', 'name']);
+
+export const areaOverviewSchema = z
+  .object({
+    area: z.string().trim().min(1).max(80).optional(),
+    lat: z.number().min(-90).max(90).optional(),
+    lng: z.number().min(-180).max(180).optional(),
+    radiusMi: z.number().min(1).max(60).optional(),
+    kind: areaKind.optional(),
+    sortBy: areaSort.optional(),
+    onlySummitStations: z.boolean().optional(),
+    limit: z.number().int().min(1).max(20).optional(),
+  })
+  .refine((value) => Boolean(value.area || (value.lat != null && value.lng != null)), {
+    message: 'Provide area, or lat and lng.',
+  });
+
 export type SearchPlacesInput = z.infer<typeof searchPlacesSchema>;
 export type FindNearbyInput = z.infer<typeof findNearbySchema>;
 export type MountainConditionsInput = z.infer<typeof mountainConditionsSchema>;
@@ -91,3 +109,4 @@ export type RiverGaugeInput = z.infer<typeof riverGaugeSchema>;
 export type FishingSpotsInput = z.infer<typeof fishingSpotsSchema>;
 export type WebcamsNearInput = z.infer<typeof webcamsNearSchema>;
 export type SnowReportsInput = z.infer<typeof snowReportsSchema>;
+export type AreaOverviewInput = z.infer<typeof areaOverviewSchema>;
