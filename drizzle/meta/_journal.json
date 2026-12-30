@@ -295,6 +295,13 @@
       "when": 1798070355863,
       "tag": "0041_catalog_git_sync_fingerprints",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798639685625,
+      "tag": "0042_ask_usage",
+      "breakpoints": true
     }
   ]
 }

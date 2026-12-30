@@ -16,15 +16,8 @@ import {
   ASK_MODEL,
 } from '@/lib/ask/config';
 import { checkAskMessages } from '@/lib/ask/input';
-import {
-  askEnabled,
-  askHasModelKey,
-  checkAskDailyCap,
-  clientIp,
-  recordAskRequest,
-  recordAskSpend,
-  takeAskToken,
-} from '@/lib/ask/rate-limit';
+import { askEnabled, askHasModelKey, clientIp, takeAskToken } from '@/lib/ask/rate-limit';
+import { checkAskDailyCap, recordAskAnswer } from '@/lib/ask/spend';
 import { createAskTools } from '@/lib/ask/tools';
 
 export type AskHandleOptions = {
@@ -59,8 +52,11 @@ export async function handleAskRequest(request: Request, options: AskHandleOptio
     });
   }
 
-  const daily = checkAskDailyCap();
+  const daily = await checkAskDailyCap();
   if (!daily.ok) {
+    if (daily.reason === 'unavailable') {
+      return jsonError(503, 'Ask Bannquet is unavailable right now.');
+    }
     return jsonError(429, 'Ask Bannquet is paused for today.');
   }
 
@@ -90,8 +86,6 @@ export async function handleAskRequest(request: Request, options: AskHandleOptio
     return jsonError(503, 'Ask Bannquet is not configured.');
   }
 
-  recordAskRequest();
-
   const tools = createAskTools();
   const result = streamText({
     model: options.model ?? openai(ASK_MODEL),
@@ -109,9 +103,14 @@ export async function handleAskRequest(request: Request, options: AskHandleOptio
         reasoningSummary: null,
       },
     },
-    onFinish: ({ usage }) => {
+    onEnd: async ({ usage, toolCalls }) => {
       const tokens = usageTokens(usage);
-      recordAskSpend(tokens.input, tokens.output);
+      await recordAskAnswer({
+        inputTokens: tokens.input,
+        outputTokens: tokens.output,
+        toolCallCount: toolCalls.length,
+        model: ASK_MODEL,
+      });
     },
   });
 

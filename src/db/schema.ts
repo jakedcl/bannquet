@@ -503,6 +503,24 @@ export const catalogMountainPeaks = pgTable(
   (table) => [primaryKey({ columns: [table.mountainPlaceId, table.peakSlug] })],
 );
 
+/**
+ * One row per answered Ask Bannquet request. No question text, IP, or user data.
+ * Daily caps and the admin spend card read COUNT/SUM over created_at.
+ */
+export const askUsage = pgTable(
+  'ask_usage',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    createdAt,
+    inputTokens: integer('input_tokens').notNull(),
+    outputTokens: integer('output_tokens').notNull(),
+    estimatedUsd: doublePrecision('estimated_usd').notNull(),
+    model: text('model').notNull(),
+    toolCallCount: integer('tool_call_count').notNull(),
+  },
+  (table) => [index('ask_usage_created_at_idx').on(table.createdAt)],
+);
+
 export const summits = pgTable(
   'summits',
   {

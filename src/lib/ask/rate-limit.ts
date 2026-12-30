@@ -1,6 +1,4 @@
 import {
-  ASK_DAILY_REQUEST_CAP,
-  ASK_DAILY_SPEND_USD_CAP,
   ASK_INPUT_USD_PER_MILLION,
   ASK_INSTANCE_PER_MINUTE,
   ASK_OUTPUT_USD_PER_MILLION,
@@ -12,28 +10,12 @@ type Bucket = { tokens: number; updatedAt: number };
 const ipBuckets = new Map<string, Bucket>();
 let instanceBucket: Bucket = { tokens: ASK_INSTANCE_PER_MINUTE, updatedAt: Date.now() };
 
-let dailyDay = utcDay(Date.now());
-let dailyRequests = 0;
-let dailySpendUsd = 0;
-
-function utcDay(now: number): string {
-  return new Date(now).toISOString().slice(0, 10);
-}
-
 function refill(bucket: Bucket, ratePerMinute: number, cap: number, now: number): Bucket {
   const elapsedMin = Math.max(0, now - bucket.updatedAt) / 60_000;
   return {
     tokens: Math.min(cap, bucket.tokens + elapsedMin * ratePerMinute),
     updatedAt: now,
   };
-}
-
-function rollDaily(now: number): void {
-  const day = utcDay(now);
-  if (day === dailyDay) return;
-  dailyDay = day;
-  dailyRequests = 0;
-  dailySpendUsd = 0;
 }
 
 export function clientIp(headers: Headers): string {
@@ -48,20 +30,10 @@ export function clientIp(headers: Headers): string {
 
 export type RateLimitResult = { ok: true } | { ok: false; retryAfterSec: number };
 
-export type DailyCapResult = { ok: true } | { ok: false; reason: 'requests' | 'spend' };
-
-/** Test-only: reset in-memory buckets and daily counters. */
+/** Test-only: reset in-memory per-IP and per-instance buckets. */
 export function resetAskRateLimit(): void {
   ipBuckets.clear();
   instanceBucket = { tokens: ASK_INSTANCE_PER_MINUTE, updatedAt: Date.now() };
-  dailyDay = utcDay(Date.now());
-  dailyRequests = 0;
-  dailySpendUsd = 0;
-}
-
-/** Test-only: read the in-memory daily counters. */
-export function askDailyUsage(): { requests: number; spendUsd: number } {
-  return { requests: dailyRequests, spendUsd: dailySpendUsd };
 }
 
 /**
@@ -87,25 +59,8 @@ export function takeAskToken(ip: string, now = Date.now()): RateLimitResult {
   return { ok: true };
 }
 
-export function checkAskDailyCap(now = Date.now()): DailyCapResult {
-  rollDaily(now);
-  if (dailyRequests >= ASK_DAILY_REQUEST_CAP) return { ok: false, reason: 'requests' };
-  if (dailySpendUsd >= ASK_DAILY_SPEND_USD_CAP) return { ok: false, reason: 'spend' };
-  return { ok: true };
-}
-
-export function recordAskRequest(now = Date.now()): void {
-  rollDaily(now);
-  dailyRequests += 1;
-}
-
 export function estimateAskSpendUsd(inputTokens: number, outputTokens: number): number {
   return (inputTokens / 1_000_000) * ASK_INPUT_USD_PER_MILLION + (outputTokens / 1_000_000) * ASK_OUTPUT_USD_PER_MILLION;
-}
-
-export function recordAskSpend(inputTokens: number, outputTokens: number, now = Date.now()): void {
-  rollDaily(now);
-  dailySpendUsd += estimateAskSpendUsd(inputTokens, outputTokens);
 }
 
 /** Kill switch: Ask stays off unless ASK_ENABLED=1. */
