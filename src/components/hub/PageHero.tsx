@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 /**
  * The green title band at the top of a page: optional yellow eyebrow, the
- * page title in white caps, an optional subtitle and something on the right
+ * page title in white, an optional subtitle and something on the right
  * (an avatar button, a primary action). Full width; `innerClassName` lines
  * the text up with the page column.
  */
@@ -24,7 +24,7 @@ export function PageHero({
   titleBlock?: ReactNode;
   innerClassName?: string;
   layout?: 'inline' | 'split';
-  /** Green-tinted mountain photo with a rounded bottom (Home, Weather hub). */
+  /** Green-tinted mountain photo (Home, Weather hub). */
   photo?: boolean;
 }) {
   const rowClass =

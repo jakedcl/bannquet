@@ -1,43 +1,26 @@
 /* Shell and page chrome: avatar frame, shared table first column, back bar and breadcrumbs, pending banner, map popups. */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .maplibregl-popup.bnqt-popup {
   z-index: 50000;
 }
 
 .maplibregl-popup.bnqt-popup .maplibregl-popup-content {
-  background: var(--color-surface-gray);
-  border: var(--border-bevel) outset var(--color-bevel);
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-panel);
-  corner-shape: squircle;
   padding: 10px 12px;
-  color: #1a1a1a;
+  color: var(--color-ink);
   max-height: min(50vh, 320px);
   overflow: auto;
-  box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.25);
-  font-family: Verdana, "Trebuchet MS", Arial, Helvetica, sans-serif;
+  box-shadow: var(--shadow-panel);
+  font-family: var(--font-sans);
 }
 
 .maplibregl-popup.bnqt-popup .maplibregl-popup-close-button {
   font-size: 24px;
   width: 44px;
   height: 44px;
-  color: #1a3009;
+  color: var(--color-brand);
   padding: 0;
 }
 
@@ -48,15 +31,10 @@
   }
 }
 
-
-
-
-
-
 .avatar-frame {
   padding: 0;
   overflow: hidden;
-  border: var(--border-control) outset var(--color-brand-dark);
+  border: var(--border-control) solid var(--color-brand-dark);
   border-radius: 9999px;
   box-shadow: var(--shadow-avatar);
   background: var(--color-surface-gray);

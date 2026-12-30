@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
-import { Tag } from '@/components/hub/Button';
 import { WindArrow, forecastFreshnessOf } from '@/components/mountain-weather/kit';
 import { BaselineError } from '@/components/mountain-weather/BasicForecastSection';
 import { ForecastMatrix } from '@/components/mountain-weather/smart-card/ForecastMatrix';
@@ -48,41 +47,35 @@ function Header({
   const todayLabel = now?.forecastPeriods?.[0]?.name?.includes('Today') ? now.forecastPeriods[0].name : 'Today';
   const updatedLine = ago ? `Updated ${ago}` : null;
 
-  const windText = [now?.windDirection, now?.windSpeed].filter(Boolean).join(' ');
-  const windWithGust =
-    windText && now?.windGust != null
-      ? `${windText} · G${Math.round(now.windGust)}`
-      : windText || null;
+  const windText = [now?.windDirection, now?.windSpeed].filter(Boolean).join(' ') || null;
 
   return (
-    <header className="border-b border-hairline px-2.5 py-2 sm:px-3 sm:py-2.5">
+    <header className="border-b border-hairline px-3 pb-2 pt-3 sm:px-4 sm:pt-4">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Tag kind="green" className="normal-case tracking-normal">
-              Forecast
-            </Tag>
-            <Tag kind="outline" className="normal-case tracking-normal">
-              <span className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden />
-              {sourceTag}
-            </Tag>
-            {updatedLine ? <span className="text-caption text-ink-3">{updatedLine}</span> : null}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-8 gap-y-3">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <span className="shrink-0 text-display-lg font-bold tabular-nums tracking-tighter text-ink">
+              {temp !== null ? `${temp}°` : '—'}
+              {temp !== null ? <span className="sr-only">F</span> : null}
+            </span>
+            <div className="min-w-0">
+              <p className="text-caption text-ink-2">{todayLabel}</p>
+              <p className="text-stat font-bold">{headline}</p>
+              {now?.feelsLike != null ? (
+                <p className="text-meta text-ink-2">Feels like {Math.round(now.feelsLike)}°F</p>
+              ) : null}
+            </div>
           </div>
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">{todayLabel}</span>
-            <span className="text-base font-bold leading-snug">{headline}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-meta leading-snug">
-            <span className="text-2xl font-bold leading-none tabular-nums text-ink">{temp !== null ? `${temp}°F` : '—'}</span>
-            {now?.feelsLike != null ? <span>Feels like {Math.round(now.feelsLike)}°F</span> : null}
-            {windWithGust ? (
-              <span className="inline-flex items-center gap-0.5">
-                <WindArrow from={now?.windDirection} className="h-3 w-3 shrink-0" />
-                {windWithGust}
-              </span>
+          <dl className="flex flex-wrap gap-x-3 gap-y-2 min-[360px]:gap-x-6">
+            {windText ? (
+              <HeaderStat label="Wind">
+                <WindArrow from={now?.windDirection} className="mr-1 h-3.5 w-3.5 shrink-0" />
+                {windText}
+              </HeaderStat>
             ) : null}
-            {now?.precipitation != null ? <span>Precip {Math.round(now.precipitation)}%</span> : null}
-          </div>
+            {now?.windGust != null ? <HeaderStat label="Gusts">{Math.round(now.windGust)} mph</HeaderStat> : null}
+            {now?.precipitation != null ? <HeaderStat label="Precip">{Math.round(now.precipitation)}%</HeaderStat> : null}
+          </dl>
         </div>
         <MapSpotLink
           map="weather"
@@ -93,8 +86,23 @@ function Header({
           className="shrink-0 text-caption font-bold underline"
         />
       </div>
+      <p className="mb-1 mt-3 flex flex-wrap items-center gap-x-1.5 text-caption text-ink-2">
+        <span className={`inline-block h-2 w-2 rounded-full ${dot}`} aria-hidden />
+        <span className="font-bold text-ink">Forecast</span>
+        <span>{sourceTag}</span>
+        {updatedLine ? <span className="whitespace-nowrap">{updatedLine}</span> : null}
+      </p>
       {children}
     </header>
+  );
+}
+
+function HeaderStat({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-caption text-ink-2">{label}</dt>
+      <dd className="flex items-center text-body font-bold min-[360px]:text-heading tabular-nums">{children}</dd>
+    </div>
   );
 }
 

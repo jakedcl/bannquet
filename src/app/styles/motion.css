@@ -1,6 +1,6 @@
 /* Shared motion: route and load transitions, dialogs, skeletons, keyframes and reduced motion. */
 
-/* Shared motion. 160ms, transform and opacity. Retro colors and bevels stay. */
+/* Shared motion. 160ms, transform and opacity. */
 :root {
   --motion: 160ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
@@ -15,7 +15,7 @@
 :is(
   button
 ):active:not(:disabled) {
-  transform: translate(1px, 1px);
+  opacity: 0.75;
 }
 
 .page-frame.route-rise {
@@ -124,7 +124,7 @@ dialog[open]::backdrop {
   height: 0.75rem;
   overflow: hidden;
   border-radius: var(--radius-tag);
-  background-image: var(--texture-skeleton);
+  background-color: var(--color-surface-gray);
 }
 
 .skeleton-bar::after {

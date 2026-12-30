@@ -27,7 +27,7 @@ export function SectionHeader({
   );
 }
 
-/** The page title: big uppercase heading with the green rule under it. */
+/** The page title: big heading with the green rule under it. */
 export function LargeTitle({
   title,
   subtitle,

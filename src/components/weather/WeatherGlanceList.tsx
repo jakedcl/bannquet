@@ -26,7 +26,7 @@ export function WeatherGlanceRow({
     <li>
       <Link href={glance.href} className="ui-row-press flex min-h-16 min-w-0 items-center gap-3 px-3.5 py-2.5 no-underline">
         {glance.icon ? (
-          <Image src={glance.icon} alt="" width={36} height={36} unoptimized className="h-9 w-9 shrink-0 rounded-tag object-cover squircle" />
+          <Image src={glance.icon} alt="" width={36} height={36} unoptimized className="h-9 w-9 shrink-0 rounded-tag object-cover" />
         ) : (
           <span className="h-9 w-9 shrink-0 rounded-tag bg-surface-gray" aria-hidden="true" />
         )}

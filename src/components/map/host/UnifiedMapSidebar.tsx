@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { chipClass } from '@/components/hub/Button';
 import { UnifiedMapSpotlightSearch } from '@/components/map/UnifiedMapSpotlightSearch';
 import { UnifiedMapLegend } from '@/components/map/UnifiedMapLegend';
 import { MapDetailContent } from '@/components/map/detail/MapDetailContent';
@@ -28,11 +29,7 @@ function BasemapPicker({
             onClick={() => {
               if (isMapBaseMode(id)) onBasemapChange(id);
             }}
-            className={
-              on
-                ? 'rounded-control bg-surface-green px-2.5 py-1.5 text-caption font-bold text-ink-on-green'
-                : 'rounded-control border border-hairline bg-surface-cream px-2.5 py-1.5 text-caption font-bold text-ink'
-            }
+            className={chipClass(on)}
           >
             {BASEMAP_LABELS[id as BasemapId]}
           </button>

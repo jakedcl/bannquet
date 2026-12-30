@@ -54,7 +54,7 @@ export function Icon({
 
 export type BadgeTone = 'green' | 'brown' | 'yellow' | 'cream';
 
-/** A glyph on a small beveled tile, for menu rows, list rows and headings. */
+/** A glyph on a small flat tile, for menu rows, list rows and headings. */
 export function IconBadge({
   name,
   tone = 'green',

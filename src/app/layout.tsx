@@ -3,8 +3,12 @@ import { ConditionsAlertsStripView } from '@/components/conditions/ConditionsAle
 import { readConditionsAlertsStripModel } from '@/lib/conditions/conditions-alerts-strip-data';
 import { getViewer } from '@/app/sign-in/actions';
 import { countPendingMembers } from '@/lib/auth/members';
+import { Arimo } from 'next/font/google';
 import './globals.css';
 import Providers from './providers';
+
+/** Stands in for Helvetica where it is not installed (Android, Windows, Linux). Not preloaded, so other devices never fetch it. */
+const arimo = Arimo({ subsets: ['latin'], variable: '--font-arimo', display: 'swap', preload: false });
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +19,7 @@ export const metadata = {
   appleWebApp: {
     capable: true,
     title: 'BANNQUET',
-    statusBarStyle: 'black',
+    statusBarStyle: 'default',
   },
   icons: {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
@@ -23,7 +27,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: '#1e4d2b',
+  themeColor: '#ffffff',
 };
 
 export default async function RootLayout({
@@ -47,7 +51,7 @@ export default async function RootLayout({
   const menuAlertsModel = await readConditionsAlertsStripModel();
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={arimo.variable} suppressHydrationWarning>
       <body className={pending ? 'has-pending' : undefined}>
         <Providers account={account}>
           <SiteChrome

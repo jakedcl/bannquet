@@ -3,8 +3,8 @@ import type { ElementType, ReactNode } from 'react';
 import { Icon, type IconName } from '@/components/icons/Icon';
 
 /**
- * A panel: rounded white box with the outset bevel and an optional green
- * title bar. `action` sits on the right of the bar (e.g. "See all ›").
+ * A panel: white box with a thin outline and an optional
+ * title row. `action` sits on the right of it (e.g. "See all ›").
  * `titleHref` makes the title a link. `tone="cream"` for notes and empty states.
  */
 export function Card({
@@ -23,7 +23,7 @@ export function Card({
 }: {
   as?: ElementType;
   title?: ReactNode;
-  /** A glyph before the title in the green bar. */
+  /** A glyph before the title. */
   icon?: IconName;
   titleHref?: string;
   action?: ReactNode;

@@ -13,12 +13,12 @@ button[data-pf-control],
   z-index: 45;
   max-width: min(18rem, calc(100% - 1rem));
   padding: 0.5rem;
-  border: 2px solid #5c3a1e;
-  background: rgba(231, 225, 212, 0.94);
-  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--color-hairline);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow-panel);
   font-size: 11px;
   line-height: 1.35;
-  color: #1a1a1a;
+  color: var(--color-ink);
   pointer-events: auto;
 }
 
@@ -26,8 +26,7 @@ button[data-pf-control],
   margin: 0 0 0.35rem;
   font-size: 10px;
   font-weight: bold;
-  text-transform: uppercase;
-  color: #5c3a1e;
+  color: var(--color-brand);
 }
 
 .peak-finder-gyro-debug-grid {
@@ -40,7 +39,7 @@ button[data-pf-control],
 .peak-finder-gyro-debug-grid dt {
   margin: 0;
   font-weight: bold;
-  color: #5c3a1e;
+  color: var(--color-brand);
 }
 
 .peak-finder-gyro-debug-grid dd {
@@ -61,8 +60,8 @@ button[data-pf-control],
   width: 100%;
   font-size: 9px;
   font-family: var(--font-mono, ui-monospace, monospace);
-  border: 1px inset #ccc;
-  background: #fff;
-  color: #1a1a1a;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  color: var(--color-ink);
 }
 
