@@ -76,8 +76,10 @@ test('map preview shows coordinates in caption', () => {
   assert.match(mapPreview, /toFixed\(4\)/);
 });
 
-test('live stations unified list with one See more toggle', () => {
-  assert.match(live, /See more stations/);
+test('all reporting stations share one scrolling row', () => {
+  assert.match(live, /<StationCards rows=\{reporting\}/);
+  assert.doesNotMatch(live, /SeeMoreToggle/);
+  assert.match(live, /<ThumbRow label="Stations">/);
   assert.match(live, /buildUnifiedPlaceStations|readPlaceLiveSection/);
   assert.match(live, /hasStationHere \? 'Stations' : 'Nearby stations'/);
   assert.doesNotMatch(live, /No station on this summit/);
@@ -131,15 +133,13 @@ test('webcams and radar strip sit above #live stations panel', () => {
   const webcamsIdx = live.indexOf('PlaceWebcamsGrid');
   const radarIdx = live.indexOf('PlaceRadarSnowMapsStrip');
   const liveIdIdx = live.indexOf('id="live"');
-  const stationsIdx = live.indexOf('See more stations');
+  const stationsIdx = live.indexOf('<StationCards rows={reporting}');
   assert.ok(webcamsIdx >= 0 && radarIdx > webcamsIdx && liveIdIdx > radarIdx && stationsIdx > liveIdIdx);
-  assert.match(webcams, /<ThumbGrid>/);
-  assert.doesNotMatch(webcams, /overflow-x-auto|flex-nowrap/);
+  assert.match(webcams, /<ThumbRow label="Webcams">/);
   assert.match(radarStrip, /id="radar"/);
   assert.match(radarStrip, /aria-label="All radars"/);
   assert.match(radarStrip, /\/weather\/radar/);
-  assert.match(radarStrip, /<ThumbGrid>/);
-  assert.doesNotMatch(radarStrip, /overflow-x-auto|flex-nowrap/);
+  assert.match(radarStrip, /<ThumbRow label="Radar and snowfall maps">/);
   assert.match(radarStrip, /<dialog/);
 });
 

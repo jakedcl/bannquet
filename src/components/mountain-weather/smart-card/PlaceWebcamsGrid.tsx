@@ -1,5 +1,6 @@
 import { RECEIPT_DOT, RECEIPT_WORD, freshnessOf, receiptState } from '@/components/mountain-weather/kit';
-import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, THUMB_TITLE_CLASS } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { ThumbRow } from '@/components/mountain-weather/smart-card/ThumbRow';
 import { CameraThumbPlaceholder } from '@/components/weather/CameraThumbStill';
 import { LoopingTimelapse } from '@/components/weather/LoopingTimelapse';
 import { WebcamRefreshingStill } from '@/components/weather/WebcamRefreshingStill';
@@ -92,7 +93,7 @@ export function WebcamCard({ row }: { row: PlaceWebcamLive }) {
   );
 }
 
-/** Place webcams as equal-height cards that wrap; cameras with no picture follow with a CAMERA tile, and link-only ones are always last. */
+/** Place webcams in a single row; cameras with no picture follow with a CAMERA tile, and link-only ones are always last. */
 export function PlaceWebcamsGrid({ webcams }: { webcams: PlaceWebcamLive[] }) {
   if (webcams.length === 0) return null;
   const { cards, links } = splitWebcamsByPicture(webcams);
@@ -104,13 +105,13 @@ export function PlaceWebcamsGrid({ webcams }: { webcams: PlaceWebcamLive[] }) {
       <h3 className="px-2.5 py-2 font-heading text-tag font-bold uppercase tracking-wide text-ink-2 sm:px-3">
         Webcams
       </h3>
-      <ThumbGrid>
+      <ThumbRow label="Webcams">
         {ordered.map((row) => (
           <li key={row.webcam.id}>
             <WebcamCard row={row} />
           </li>
         ))}
-      </ThumbGrid>
+      </ThumbRow>
     </section>
   );
 }

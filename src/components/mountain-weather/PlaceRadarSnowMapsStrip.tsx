@@ -8,7 +8,8 @@ import { buttonClass } from '@/components/hub/Button';
 import { ImageCaption } from '@/components/mountain-weather/kit';
 import { MapRemoteImage } from '@/components/mountain-weather/MapRemoteImage';
 import { OfficialMapDropdownCard } from '@/components/mountain-weather/OfficialMapDropdownCard';
-import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, THUMB_TITLE_CLASS } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { ThumbRow } from '@/components/mountain-weather/smart-card/ThumbRow';
 import type { MapsSectionProps } from '@/lib/mountain-weather/map-types';
 import {
   placeRadarSnowStripTiles,
@@ -110,11 +111,11 @@ function RadarTiles({ tiles, featured = false }: { tiles: PlaceRadarSnowStripTil
               <Icon name="more" className="h-5 w-5" />
             </Link>
           </div>
-          <ThumbGrid>
+          <ThumbRow label="Radar and snowfall maps">
             {tiles.map((tile) => (
               <StripThumb key={tile.id} tile={tile} onOpen={() => open(tile)} />
             ))}
-          </ThumbGrid>
+          </ThumbRow>
         </section>
       )}
 

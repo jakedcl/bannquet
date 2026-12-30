@@ -4,7 +4,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 
 ## In progress (2026-12-30, Shared styles)
 - The original badge sits on warm tan. Shared controls use flat colors, warm paper backgrounds and yellow for selected tabs and primary actions.
-- Home and mountain pages place the searchable mountain name beside local radar, a working camera when available and a current station. The complete lists stay below the forecast. Both views share one live data request. Camera selection favors explicit mountain matches, verified availability and scenic views. Station selection uses each network’s freshness window, proximity, elevation and measurement coverage (`place-highlights.ts`). A nearby measured snow report can stand in when no weather station is current.
+- Home and mountain pages place the searchable mountain name beside local radar, a working camera when available and a current station. Below the forecast, webcams, maps and reporting stations each scroll in one row. The right edge blurs while more cards remain. Both views share one live data request. Camera selection favors explicit mountain matches, verified availability and scenic views. Station selection uses each network’s freshness window, proximity, elevation and measurement coverage (`place-highlights.ts`). A nearby measured snow report can stand in when no weather station is current.
 - The forecast leads with temperature and conditions, followed by wind, gusts, and precipitation. The chart’s More button reveals source names, freshness dots and ages. Long place names leave room for the map link.
 
 ## Done (2026-12-30, Compact phone forecast)
