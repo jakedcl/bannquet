@@ -6,6 +6,9 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Cameras that sit on a weather station now list that station, so the station page shows them. That includes the Essex Mesonet camera, the four Mount Washington summit views on KMWN, Cannon and Wildcat resort cameras, McFarland Hill on the Acadia station, and the ten 511 cameras that share a pin with a Compass road station.
 - Metro CAMNET views use the same 25 km place match as Acadia CAMNET. Boston, Kings Point, The Battery, and Atlantic City can show the nearest of those views. Those cameras stay catalog-only so a far mountain page is not required. NorthernChateau stays catalog-only and unmatched.
 
+## Done (2026-12-30, Nearby station cards)
+- Place pages read every live station within 10 mi, not only the two picks. A nearby station with a current reading gets a card in the same scrolling row; silent ones stay as **No recent report** links. Cards are ranked by how well the station stands in for the place: closer in miles and elevation, and a current live reading ahead of a daily observer or a late report.
+
 ## In progress (2026-12-30, Shared styles)
 - The original badge sits on warm tan. Shared controls use flat colors, warm paper backgrounds and yellow for selected tabs and primary actions.
 - Home and mountain pages place the searchable mountain name beside local radar, a working camera when available and a current station. Below the forecast, webcams, maps and reporting stations each scroll in one row. The right edge blurs while more cards remain. Both views share one live data request. Camera selection favors explicit mountain matches, verified availability and scenic views. Station selection uses each network’s freshness window, proximity, elevation and measurement coverage (`place-highlights.ts`). A nearby measured snow report can stand in when no weather station is current.
