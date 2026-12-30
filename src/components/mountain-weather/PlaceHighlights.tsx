@@ -19,12 +19,16 @@ export function PlaceHighlights({ bundle, place }: { bundle: PlaceLiveSectionDat
   return (
     <aside
       aria-label="Local conditions"
-      className={`order-1 grid w-full min-w-0 gap-2 px-3 pb-3 sm:px-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center lg:justify-self-end lg:pl-0 ${columns}`}
+      className={`place-highlights order-1 grid w-full min-w-0 gap-2 px-3 pb-3 sm:px-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center lg:justify-self-end lg:pl-0 ${columns}`}
     >
-      {radar ? <FeaturedRadar tile={radar} /> : null}
-      {webcam ? <WebcamCard row={webcam} /> : null}
+      {radar || webcam ? (
+        <div className="place-featured-media sm:contents">
+          {radar ? <FeaturedRadar tile={radar} /> : null}
+          {webcam ? <WebcamCard row={webcam} /> : null}
+        </div>
+      ) : null}
       {station ? (
-        <div className={radar && webcam ? 'col-span-full sm:col-span-1' : 'min-w-0'}>
+        <div className="col-span-full min-w-0 sm:col-span-1">
           <StationCard row={station.row} view={station.view} place={place} />
         </div>
       ) : null}

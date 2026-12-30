@@ -48,8 +48,8 @@ function Header({
   const windText = [now?.windDirection, now?.windSpeed].filter(Boolean).join(' ') || null;
 
   return (
-    <header className="min-w-0 px-4 pb-2 pt-3 lg:pr-0">
-      <div className="flex items-start justify-between gap-2">
+    <header className="place-summary min-w-0 px-4 pb-2 pt-3 lg:pr-0">
+      <div className="place-readings flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-8 gap-y-3">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <span className="shrink-0 text-display-lg font-bold tabular-nums tracking-tighter text-ink">

@@ -2,6 +2,7 @@ import { RECEIPT_DOT, RECEIPT_WORD, freshnessOf, receiptState } from '@/componen
 import { THUMB_CARD_CLASS, THUMB_MEDIA_CLASS, THUMB_TITLE_CLASS } from '@/components/mountain-weather/smart-card/ThumbGrid';
 import { ThumbRow } from '@/components/mountain-weather/smart-card/ThumbRow';
 import { CameraThumbPlaceholder } from '@/components/weather/CameraThumbStill';
+import { WebcamPreviewPlayer } from '@/components/weather/WebcamPreviewPlayer';
 import { LoopingTimelapse } from '@/components/weather/LoopingTimelapse';
 import { WebcamRefreshingStill } from '@/components/weather/WebcamRefreshingStill';
 import type { PlaceWebcamLive } from '@/lib/mountain-weather/read-place-live';
@@ -28,17 +29,7 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
 
   const lockedPlayer = row.availability != null && webcamUsesStillInsteadOfIframe(webcam, row.availability);
   if (webcam.presentation === 'embed-iframe' && webcam.embedUrl && !webcam.onDemand && !lockedPlayer) {
-    return (
-      <iframe
-        title={webcam.name}
-        src={webcam.embedUrl}
-        className={`${FILL} bg-black`}
-        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-        allowFullScreen
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-      />
-    );
+    return <WebcamPreviewPlayer title={webcam.name} src={webcam.embedUrl} />;
   }
 
   const stillUrl = webcamCardStillUrl(webcam, row.availability?.previewUrl);

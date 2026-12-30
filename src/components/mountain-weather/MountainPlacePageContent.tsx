@@ -119,8 +119,8 @@ export async function MountainPlacePageContent({ selector, catalog, tab, path, t
     <>
       <PlaceLegacyTabScroll tab={tab} />
       <div className="mx-auto w-full max-w-6xl space-y-3 bg-surface pb-12">
-        <section id="forecast-dashboard" className="grid min-w-0 scroll-mt-20 grid-cols-1 gap-x-5 border-b border-hairline pt-4 lg:has-[aside]:grid-cols-2 lg:pt-5">
-          <div className="min-w-0 px-4 lg:pr-0">
+        <section id="forecast-dashboard" className="place-overview grid min-w-0 scroll-mt-20 grid-cols-1 gap-x-5 border-b border-hairline pt-4 lg:has-[aside]:grid-cols-2 lg:pt-5">
+          <div className="min-w-0 px-4 max-sm:col-span-full lg:pr-0">
             <header className="page-hero place-picker">{selector}</header>
             <Stream label="Place alerts" data={baseline}>
               {(baselineResult) =>
