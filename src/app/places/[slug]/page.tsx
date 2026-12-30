@@ -1,6 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
-import { HubPage } from '@/components/hub/Page';
 import { HomePlaceSelector } from '@/components/home/HomePlaceSelector';
 import { MountainPlacePageContent } from '@/components/mountain-weather/MountainPlacePageContent';
 import { loadPlaceHeroSelectorRows } from '@/lib/places/place-hero-selector-rows';
@@ -46,10 +45,12 @@ export default async function MountainPlacePage({
   const eyebrow = `Mountains · ${sectionTitle} · ${stateCode.toUpperCase()}${place.elevationFt != null ? ` · ${place.elevationFt.toLocaleString('en-US')} ft` : ''}`;
   return (
     <PageWrapper leaf={place.name}>
-      <HubPage
-        title={place.name}
-        width="6xl"
-        titleBlock={
+      <MountainPlacePageContent
+        catalog={catalog}
+        tab={tab}
+        path={path}
+        tabHref={tabHref}
+        selector={
           <HomePlaceSelector
             variant="hero"
             current={{ slug: canonicalId, name: place.name, badge: eyebrow }}
@@ -58,9 +59,7 @@ export default async function MountainPlacePage({
             activeTab={tab}
           />
         }
-      >
-        <MountainPlacePageContent catalog={catalog} tab={tab} path={path} tabHref={tabHref} />
-      </HubPage>
+      />
     </PageWrapper>
   );
 }

@@ -54,7 +54,7 @@ function freshnessDot(view: StationCardView): string {
 }
 
 /** One station, small: name, how far and how high, its main reading, and how old it is. The rest is on its own page. */
-function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: StationCardView; place: PlaceInfo }) {
+export function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: StationCardView; place: PlaceInfo }) {
   const here = rowIsAtPlace(row);
   const badge = here ? (place.isBase ? 'At this place' : 'Summit') : null;
   const where = [badge, badge ? stationWhere(row).replace(/^0 mi( · )?/, '') : stationWhere(row)].filter(Boolean).join(' · ');

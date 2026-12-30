@@ -30,11 +30,9 @@ type Mansfield = Awaited<ReturnType<typeof readMansfieldPack>>;
 function Header({
   place,
   baseline,
-  children,
 }: {
   place: MountainPlace;
   baseline: SourceResult<BaselineForecast>;
-  children?: ReactNode;
 }) {
   const now = baseline.data;
   const temp = now?.temperature != null ? Math.round(now.temperature) : null;
@@ -50,7 +48,7 @@ function Header({
   const windText = [now?.windDirection, now?.windSpeed].filter(Boolean).join(' ') || null;
 
   return (
-    <header className="border-b border-hairline px-3 pb-2 pt-3 sm:px-4 sm:pt-4">
+    <header className="min-w-0 px-4 pb-2 pt-3 lg:pr-0">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-8 gap-y-3">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
@@ -92,7 +90,6 @@ function Header({
         <span>{sourceTag}</span>
         {updatedLine ? <span className="whitespace-nowrap">{updatedLine}</span> : null}
       </p>
-      {children}
     </header>
   );
 }
@@ -138,14 +135,15 @@ export function ForecastDashboardCard({
   const words = buildForecastWords({ place, baseline: data, mtnPoint, rec });
 
   return (
-    <section id="forecast-dashboard" className="panel scroll-mt-20">
+    <>
       <BaselineError result={baseline} office={place.office} />
       {!baseline.data && baseline.status === 'error' ? null : (
         <>
-          <Header place={place} baseline={baseline}>
+          <Header place={place} baseline={baseline} />
+          <div className="order-2 col-span-full min-w-0 border-b border-hairline px-4 pb-3 pt-1">
             <ForecastBriefing words={words} bulletins={bulletins} />
-          </Header>
-          <div className="space-y-2 px-2 py-2 sm:px-2.5 sm:py-2.5">
+          </div>
+          <div className="order-3 col-span-full min-w-0 space-y-2 px-2 py-2 sm:px-2.5 sm:py-2.5">
             {data ? (
               <ForecastMatrix
                 baseline={data}
@@ -166,6 +164,6 @@ export function ForecastDashboardCard({
           </div>
         </>
       )}
-    </section>
+    </>
   );
 }

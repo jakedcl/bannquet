@@ -60,6 +60,14 @@ function ModalBody({ tile }: { tile: PlaceRadarSnowStripTile }) {
 
 export function PlaceRadarSnowMapsStrip({ data, place }: MapsSectionProps) {
   const tiles = placeRadarSnowStripTiles(data, place);
+  return <RadarTiles tiles={tiles} />;
+}
+
+export function FeaturedRadar({ tile }: { tile: PlaceRadarSnowStripTile }) {
+  return <RadarTiles tiles={[tile]} featured />;
+}
+
+function RadarTiles({ tiles, featured = false }: { tiles: PlaceRadarSnowStripTile[]; featured?: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState<PlaceRadarSnowStripTile | null>(null);
 
@@ -85,24 +93,30 @@ export function PlaceRadarSnowMapsStrip({ data, place }: MapsSectionProps) {
 
   return (
     <>
-      <section id="radar" className="scroll-mt-20 border-b border-hairline pb-2.5">
-        <div className="flex items-start justify-between gap-2 px-2.5 py-2 sm:px-3">
-          <h3 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Radar &amp; snowfall maps</h3>
-          <Link
-            href="/weather/radar"
-            className="ui-press flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ink"
-            aria-label="All radars"
-            title="All radars"
-          >
-            <Icon name="more" className="h-5 w-5" />
-          </Link>
-        </div>
-        <ThumbGrid>
-          {tiles.map((tile) => (
-            <StripThumb key={tile.id} tile={tile} onOpen={() => open(tile)} />
-          ))}
-        </ThumbGrid>
-      </section>
+      {featured ? (
+        <ul className="grid min-w-0">
+          <StripThumb tile={tiles[0]} onOpen={() => open(tiles[0])} />
+        </ul>
+      ) : (
+        <section id="radar" className="scroll-mt-20 border-b border-hairline pb-2.5">
+          <div className="flex items-start justify-between gap-2 px-2.5 py-2 sm:px-3">
+            <h3 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Radar &amp; snowfall maps</h3>
+            <Link
+              href="/weather/radar"
+              className="ui-press flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ink"
+              aria-label="All radars"
+              title="All radars"
+            >
+              <Icon name="more" className="h-5 w-5" />
+            </Link>
+          </div>
+          <ThumbGrid>
+            {tiles.map((tile) => (
+              <StripThumb key={tile.id} tile={tile} onOpen={() => open(tile)} />
+            ))}
+          </ThumbGrid>
+        </section>
+      )}
 
       <dialog
         ref={dialogRef}

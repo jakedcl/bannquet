@@ -3,7 +3,8 @@
 The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-30 (Compact phone forecast).
 
 ## In progress (2026-12-30, Shared styles)
-- The original badge sits on warm tan above a forest green title band. Shared controls use flat colors, warm paper backgrounds and yellow for selected tabs and primary actions.
+- The original badge sits on warm tan. Shared controls use flat colors, warm paper backgrounds and yellow for selected tabs and primary actions.
+- Home and mountain pages place the searchable mountain name beside local radar, a working camera when available and a current station. The complete lists stay below the forecast. Both views share one live data request. Camera selection favors explicit mountain matches, verified availability and scenic views. Station selection uses each network’s freshness window, proximity, elevation and measurement coverage (`place-highlights.ts`).
 - The forecast leads with temperature and conditions, followed by wind, gusts, and precipitation. The chart’s More button reveals source names, freshness dots and ages. Long place names leave room for the map link.
 
 ## Done (2026-12-30, Compact phone forecast)

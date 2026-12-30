@@ -301,7 +301,7 @@
     background-color: var(--color-brand-light);
   }
 
-  /* Main sections in the white top bar. */
+  /* Main sections in the top bar. */
   .switcher--banner {
     background: none;
   }
@@ -538,7 +538,12 @@
     color: var(--color-on-dark);
   }
 
-  /* Home hero place picker: popover hangs below the band but must sit above .directory-stack. */
+  /* The mountain picker is part of the forecast, above the scrolling chart. */
+  .page-hero.place-picker {
+    background: transparent;
+    color: var(--color-ink);
+  }
+
   .page-hero.page-hero--place-picker-open {
     position: relative;
     z-index: 45;
@@ -572,15 +577,15 @@
   }
 
   .home-place-hero-trigger:hover {
-    background: color-mix(in srgb, var(--color-brand-dark) 35%, transparent);
+    background: var(--color-brand-soft);
   }
 
   .home-place-hero-trigger:active {
-    background: color-mix(in srgb, var(--color-brand-dark) 50%, transparent);
+    background: var(--color-surface-gray);
   }
 
   .home-place-hero-trigger:focus-visible {
-    outline: 2px solid var(--color-yellow);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
 

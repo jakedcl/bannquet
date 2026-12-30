@@ -59,7 +59,7 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
   );
 }
 
-function WebcamCard({ row }: { row: PlaceWebcamLive }) {
+export function WebcamCard({ row }: { row: PlaceWebcamLive }) {
   const { webcam, media } = row;
   const { ago } = freshnessOf(media?.issuedAt);
   // The timelapse is built on its own schedule; the stills refresh at least hourly.

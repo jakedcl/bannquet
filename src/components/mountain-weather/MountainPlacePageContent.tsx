@@ -5,6 +5,7 @@ import { PlaceLegacyTabScroll } from '@/components/mountain-weather/PlaceLegacyT
 import { PlaceMoreLinksSection } from '@/components/mountain-weather/PlaceMoreLinksSection';
 import { Suspense, type ReactNode } from 'react';
 import { WeatherLoading } from '@/components/mountain-weather/WeatherLoading';
+import { PlaceHighlights } from './PlaceHighlights';
 import { PlaceLiveSection } from '@/components/mountain-weather/PlaceLiveSection';
 import { readPlaceLiveSection } from '@/lib/mountain-weather/read-place-live-section';
 import { getMountainSection, getMountainState } from '@/lib/mountain-weather/places';
@@ -41,6 +42,7 @@ import { placeShowsSnowTab } from '@/lib/mountain-weather/place-snow-tab';
 export type { MountainPlaceTabId } from '@/lib/mountain-weather/mountain-place-tabs';
 
 type ContentProps = {
+  selector: ReactNode;
   catalog: MountainPageCatalog;
   tab: MountainPlaceTabId;
   path: string;
@@ -51,7 +53,7 @@ type ContentProps = {
  * Unified single-page mountain place layout.
  * Shared by `/places/[slug]` and place-first home.
  */
-export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: ContentProps) {
+export async function MountainPlacePageContent({ selector, catalog, tab, path, tabHref }: ContentProps) {
   const { state: stateCode, sectionId, curated, ...place } = catalog;
   const stateEntry = await getMountainState(stateCode);
   if (!stateEntry) return null;
@@ -63,6 +65,7 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
 
   const baseline = readNwsGridBaseline(place);
   const sky = readPlaceSky(place);
+  const live = readPlaceLiveSection({ place, stateCode, sectionId, showSnow });
   const modelAmounts = readPlaceModelAmounts(place.id);
   const avalanche = readPlaceAvalanche(place.id);
   const ground = readPlaceGround(place, stateCode, sectionId);
@@ -115,65 +118,68 @@ export async function MountainPlacePageContent({ catalog, tab, path, tabHref }: 
   return (
     <>
       <PlaceLegacyTabScroll tab={tab} />
-      <div className="space-y-3">
-        <Stream label="Place alerts" data={baseline}>
-          {(baselineResult) =>
-            baselineResult.data?.hazards?.length ? (
-              <PlaceConditionsAlertsStrip hazards={baselineResult.data.hazards} />
-            ) : null
-          }
-        </Stream>
+      <div className="mx-auto w-full max-w-6xl space-y-3 bg-surface pb-12">
+        <section id="forecast-dashboard" className="grid min-w-0 scroll-mt-20 grid-cols-1 gap-x-5 border-b border-hairline pt-4 lg:has-[aside]:grid-cols-2 lg:pt-5">
+          <div className="min-w-0 px-4 lg:pr-0">
+            <header className="page-hero place-picker">{selector}</header>
+            <Stream label="Place alerts" data={baseline}>
+              {(baselineResult) =>
+                baselineResult.data?.hazards?.length ? (
+                  <PlaceConditionsAlertsStrip hazards={baselineResult.data.hazards} />
+                ) : null
+              }
+            </Stream>
+          </div>
+          <Suspense fallback={null}>
+            <Resolved data={live}>{(bundle) => <PlaceHighlights bundle={bundle} place={place} />}</Resolved>
+          </Suspense>
 
-        <Stream
-          label="Forecast dashboard"
-          data={Promise.all([
-            baseline,
-            sky,
-            bulletins,
-            rec,
-            allLocationsPromise,
-            mtnPoint,
-            mansfieldPack,
-            modelAmounts,
-            pageExtrasPromise,
-          ])}
-        >
-          {([
-            baselineResult,
-            skyData,
-            bulletinsData,
-            recData,
-            allFiltered,
-            mtnPointData,
-            mansfieldData,
-            modelAmountsData,
-            pageExtras,
-          ]) => (
-            <ForecastDashboardCard
-              place={place}
-              baseline={baselineResult}
-              sky={skyData}
-              bulletins={bulletinsData}
-              rec={recData}
-              allLocationsFiltered={allFiltered}
-              mtnPoint={mtnPointData}
-              mansfieldPack={mansfieldData}
-              modelAmounts={modelAmountsData?.data ?? null}
-              sourceRows={pageExtras.sources.rows}
-              alsoSee={pageExtras.buckets.forecastAlsoSee}
-            />
-          )}
-        </Stream>
+          <Stream
+            label="Forecast dashboard"
+            data={Promise.all([
+              baseline,
+              sky,
+              bulletins,
+              rec,
+              allLocationsPromise,
+              mtnPoint,
+              mansfieldPack,
+              modelAmounts,
+              pageExtrasPromise,
+            ])}
+          >
+            {([
+              baselineResult,
+              skyData,
+              bulletinsData,
+              recData,
+              allFiltered,
+              mtnPointData,
+              mansfieldData,
+              modelAmountsData,
+              pageExtras,
+            ]) => (
+              <ForecastDashboardCard
+                place={place}
+                baseline={baselineResult}
+                sky={skyData}
+                bulletins={bulletinsData}
+                rec={recData}
+                allLocationsFiltered={allFiltered}
+                mtnPoint={mtnPointData}
+                mansfieldPack={mansfieldData}
+                modelAmounts={modelAmountsData?.data ?? null}
+                sourceRows={pageExtras.sources.rows}
+                alsoSee={pageExtras.buckets.forecastAlsoSee}
+              />
+            )}
+          </Stream>
+        </section>
 
         <Stream
           label="Live readings"
           data={Promise.all([
-            readPlaceLiveSection({
-              place,
-              stateCode,
-              sectionId,
-              showSnow,
-            }),
+            live,
             pageExtrasPromise,
           ])}
         >
