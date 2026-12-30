@@ -56,6 +56,21 @@ async function withGaugeVerdict(gauge: GaugeView, now: number): Promise<GaugeVie
   }
 }
 
+export function riverGaugeSummary(gauge: {
+  name: string;
+  flowCfs: number | null;
+  flowNote: string | null;
+  updatedAgo: string | null;
+  verdict: string | null;
+  bannquetUrl: string;
+}): string {
+  const flow = gauge.flowCfs != null ? `${gauge.flowCfs} cfs` : gauge.flowNote ?? 'no flow reading';
+  const verdict = gauge.verdict
+    ? `Flow verdict: ${gauge.verdict}.`
+    : 'No flow verdict: Bannquet has no daily median to compare this gauge with.';
+  return `${gauge.name}: ${flow}${gauge.updatedAgo ? `, ${gauge.updatedAgo}` : ''}. ${verdict} USGS. ${gauge.bannquetUrl}`;
+}
+
 function gaugePayload(gauge: GaugeView, now: number) {
   return {
     site: gauge.site,
@@ -149,8 +164,6 @@ export async function getRiverGauge(input: RiverGaugeInput): Promise<McpToolResu
       notes,
       data: { gauges },
     });
-    const flow = first.flowCfs != null ? `${first.flowCfs} cfs` : first.flowNote ?? 'no flow reading';
-    const summary = `${first.name}: ${flow}${first.updatedAgo ? `, ${first.updatedAgo}` : ''}. USGS. Verdicts are Calculated. ${first.bannquetUrl}`;
-    return okResult(summary, structured);
+    return okResult(riverGaugeSummary(first), structured);
   });
 }

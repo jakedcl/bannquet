@@ -26,6 +26,13 @@ import {
 import type { MountainConditionsInput } from '@/lib/mcp/schemas';
 import { rememberTtl } from '@/lib/ttl-memo';
 
+/** NWS 12-hour forecast is 7 days: up to 14 named periods. */
+export const MOUNTAIN_FORECAST_PERIODS = 14;
+/** Mountain-point narratives cover the same week. */
+export const MOUNTAIN_NARRATIVE_PERIODS = 14;
+export const MOUNTAIN_ALERT_LIMIT = 12;
+export const MOUNTAIN_SNOW_ROWS = 8;
+
 const DEFAULT_SECTIONS = [
   'forecast',
   'mountainForecast',
@@ -63,7 +70,7 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
     if (!catalog) return unknownPlaceResult('mountain or peak');
     const canonicalId = mountainPageCanonicalId(catalog);
     const sections = new Set(input.sections ?? [...DEFAULT_SECTIONS]);
-    const cacheKey = `mcp:mountain:v3:${canonicalId}:${[...sections].sort().join(',')}`;
+    const cacheKey = `mcp:mountain:v4:${canonicalId}:${[...sections].sort().join(',')}`;
 
     return rememberTtl(cacheKey, 5 * 60 * 1000, async () => {
       const notes: string[] = [];
@@ -145,7 +152,7 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
                 wind: windText(forecast.windSpeed, forecast.windDirection),
                 windGustMph: forecast.windGust,
               },
-              periods: (forecast.forecastPeriods ?? []).slice(0, 6).map((period) => ({
+              periods: (forecast.forecastPeriods ?? []).slice(0, MOUNTAIN_FORECAST_PERIODS).map((period) => ({
                 name: period.name,
                 temperatureF: period.temperature,
                 wind: windText(period.windSpeed ?? null, period.windDirection ?? null),
@@ -165,9 +172,9 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
             ? {
                 pointName: mtnResult.data.pointName ?? mtnResult.data.loc,
                 office: mtnResult.data.office,
-                periods: narratives.slice(0, 4).map((period) => ({
+                periods: narratives.slice(0, MOUNTAIN_NARRATIVE_PERIODS).map((period) => ({
                   label: period.name,
-                  text: cutText(period.text, 300),
+                  text: cutText(period.text, 220),
                 })),
               }
             : null;
@@ -175,7 +182,7 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
       }
 
       if (sections.has('alerts')) {
-        data.alerts = (forecastResult?.data?.hazards ?? []).slice(0, 6).map((hazard) => ({
+        data.alerts = (forecastResult?.data?.hazards ?? []).slice(0, MOUNTAIN_ALERT_LIMIT).map((hazard) => ({
           event: hazard.event,
           severity: hazard.severity ?? null,
           headline: cutText(hazard.headline ?? hazard.event, 200),
@@ -208,7 +215,7 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
 
       if (sections.has('snow')) {
         if (settled[3].status === 'rejected') sources.push(sourceOf('Snow on the ground', null, 'error'));
-        const rows = (snowResult?.onTheGround ?? []).slice(0, 5).map((row) => ({
+        const rows = (snowResult?.onTheGround ?? []).slice(0, MOUNTAIN_SNOW_ROWS).map((row) => ({
           station: row.name,
           operator: row.operator,
           fields: row.fields,
@@ -294,13 +301,13 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
             source: 'NWS National Blend of Models',
             modeled: true,
             runAt: modelResult.data.runAt,
-            snowIn: modelResult.data.snowIn.slice(0, 4).map(([startMs, hours, value]) => ({
+            snowIn: modelResult.data.snowIn.map(([startMs, hours, value]) => ({
               amount: value,
               unit: 'in',
               periodStart: new Date(startMs).toISOString(),
               periodEnd: new Date(startMs + hours * 3600_000).toISOString(),
             })),
-            waterIn: modelResult.data.waterIn.slice(0, 4).map(([startMs, hours, value]) => ({
+            waterIn: modelResult.data.waterIn.map(([startMs, hours, value]) => ({
               amount: value,
               unit: 'in',
               periodStart: new Date(startMs).toISOString(),

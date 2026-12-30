@@ -58,13 +58,13 @@ export function createAskTools(): ToolSet {
     }),
     get_mountain_conditions: tool({
       description:
-        'Current conditions for a mountain or peak: forecast, mountain forecast, alerts, avalanche, snow, nearby stations, forecaster discussion, and National Blend of Models amounts marked as model.',
+        'Current conditions for a mountain or peak: the full NWS 7-day forecast periods, mountain forecast, alerts, avalanche, snow, nearby stations, forecaster discussion, and National Blend of Models amounts marked as model.',
       inputSchema: mountainConditionsSchema,
       execute: async (input) => run(() => getMountainConditions(input)),
     }),
     get_river_gauge: tool({
       description:
-        'Latest USGS river gauge reading: flow, gauge height, water temperature, trend, and a Calculated verdict.',
+        'Latest USGS river gauge reading: flow, gauge height, water temperature, trend, and a Calculated flow verdict (low, normal, or high versus the daily median). Use the verdict for fishing and river questions. If verdict is null, say there is no flow verdict.',
       inputSchema: riverGaugeSchema,
       execute: async (input) => run(() => getRiverGauge(input)),
     }),

@@ -86,6 +86,8 @@ test('an off-topic question gets the mocked scope refusal', async () => {
   const prompt = JSON.stringify(model.doStreamCalls[0] ?? {});
   assert.match(prompt, /only outdoor, weather, and place questions/i);
   assert.ok(ASK_INSTRUCTIONS.includes('Never invent numbers'));
+  assert.ok(ASK_INSTRUCTIONS.includes('flow verdict'));
+  assert.ok(ASK_INSTRUCTIONS.includes('every NWS period'));
   if (previous === undefined) delete process.env.ASK_ENABLED;
   else process.env.ASK_ENABLED = previous;
 });

@@ -23,7 +23,7 @@ All of these are in-memory on one server instance, same style as the MCP rate li
 - At most 800 output tokens.
 - Daily cap: 200 requests or about $1 of estimated token spend (`ASK_DAILY_REQUEST_CAP`, `ASK_DAILY_SPEND_USD_CAP`). The day rolls at UTC midnight.
 
-The system prompt limits answers to Bannquet outdoor data, requires source names and links from tool results, and forbids invented numbers.
+The system prompt limits answers to Bannquet outdoor data, requires source names and links from tool results, and forbids invented numbers. Weekend questions use the full NWS 7-day periods. Fishing questions use the gauge's Calculated flow verdict when there is one. Answers render as markdown: bold, lists, and links.
 
 ## Env vars Jake needs to set
 

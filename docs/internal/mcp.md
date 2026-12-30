@@ -10,8 +10,8 @@ Tool logic lives in `src/lib/mcp/` so a later chatbot can reuse it. The route is
 | --- | --- |
 | `search_places` | Mountains, peaks, river gauges, freshwater spots, saltwater spots, and webcams by name. |
 | `find_nearby` | The same kinds, plus tide stations, near a latitude and longitude. |
-| `get_mountain_conditions` | Forecast, mountain forecast, alerts, avalanche, snow, nearby stations, forecaster discussion, NBM model amounts, sun/moon, and county drought. |
-| `get_river_gauge` | Latest USGS flow, height, water temperature, trend, and a Calculated verdict. |
+| `get_mountain_conditions` | Full NWS 7-day forecast periods, mountain forecast, alerts, avalanche, snow, nearby stations, forecaster discussion, NBM model amounts, sun/moon, and county drought. |
+| `get_river_gauge` | Latest USGS flow, height, water temperature, trend, and a Calculated flow verdict versus the daily median. |
 | `get_fishing_spots` | Freshwater and saltwater spots, with the nearest tide station and the next tides. |
 | `get_webcams_near` | Webcams at or near a place. A still URL only when the camera terms allow reuse. |
 | `get_snow_reports` | CoCoRaHS snow reports and storm totals near a place or point. |

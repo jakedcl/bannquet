@@ -5,6 +5,7 @@ import { DefaultChatTransport } from 'ai';
 import { useState } from 'react';
 import { Button } from '@/components/hub/Button';
 import { Notice } from '@/components/hub/Notice';
+import { AskMarkdown } from '@/components/ask/AskMarkdown';
 import { ASK_MAX_INPUT_CHARS, ASK_TOOL_LABELS } from '@/lib/ask/config';
 
 function toolLabel(type: string): string {
@@ -56,7 +57,9 @@ export function AskChat({ enabled }: { enabled: boolean }) {
             <div className="flex flex-col gap-2 text-body text-ink">
               {message.parts.map((part, index) => {
                 if (part.type === 'text') {
-                  return (
+                  return message.role === 'assistant' ? (
+                    <AskMarkdown key={`${message.id}-text-${index}`} text={part.text} />
+                  ) : (
                     <p key={`${message.id}-text-${index}`} className="whitespace-pre-wrap">
                       {part.text}
                     </p>
