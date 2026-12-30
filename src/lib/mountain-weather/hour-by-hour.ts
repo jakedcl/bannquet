@@ -105,6 +105,22 @@ export function buildForecastHours(
   return [...summit, ...grid].sort((a, b) => a.timeMs - b.timeMs);
 }
 
+/** Days with hours when NWS sent no amounts to go by. */
+const HOURLY_DAYS_FALLBACK = 3;
+
+/**
+ * The days worth showing by the hour: today, then each full day NWS gives its own snow or water amounts for (about
+ * three). Past that NWS still lists every hour, but from much coarser steps, so those days stay AM / PM / Night.
+ */
+export function hourlyDays(hours: ForecastHour[], spans: ForecastSpans | null | undefined): Set<string> {
+  const keys = [...new Set(hours.map((h) => h.dayKey))];
+  const blocks = amountBlocks([...(spans?.snowIn ?? []), ...(spans?.waterIn ?? [])], undefined);
+  if (blocks.length === 0) return new Set(keys.slice(0, HOURLY_DAYS_FALLBACK));
+  const amountsEnd = Math.max(...blocks.map((b) => b.endMs));
+  const past = keys.findIndex((key, i) => i > 0 && hours.some((h) => h.dayKey === key && h.timeMs + HOUR_MS > amountsEnd));
+  return new Set(past === -1 ? keys : keys.slice(0, past));
+}
+
 /** How a snow or water amount sits in the hour columns. NWS gives one amount for up to 6 hours, so its cell covers them all. */
 export type HourAmountSpan = {
   /** Columns the cell covers; 0 when an earlier cell already covers this hour. */

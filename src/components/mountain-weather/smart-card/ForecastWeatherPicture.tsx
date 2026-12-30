@@ -42,7 +42,7 @@ export function ForecastWeatherPicture({ text, night }: { text: string | null; n
   const wet = icon === 'cloud_snow' || icon === 'rain' || icon === 'mix' || icon === 'storm';
   return (
     <div className={`fc-sky ${night ? 'fc-sky-night' : ''}`} aria-hidden="true">
-      <svg viewBox="0 0 44 44" className="h-10 w-10" fill="none">
+      <svg viewBox="0 0 44 44" fill="none">
         {partly || icon === 'sun' || icon === 'clear_night' ? <SunOrMoon night={night} small={partly} /> : null}
         {partly || icon === 'cloud' || icon === 'fog' || wet ? <Cloud dark={wet} /> : null}
         {icon === 'cloud_snow' ? [13, 22, 31].map((x, i) => <Flake key={x} x={x} y={i === 1 ? 39.5 : 36.5} />) : null}

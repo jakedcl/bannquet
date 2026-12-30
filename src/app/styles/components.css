@@ -1028,6 +1028,35 @@
     color: var(--color-surface);
   }
 
+  /* Later days have no hours. Phones can still open them, for the forecast words; wider screens already show those. */
+  .fc-day-plain {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    .fc-day-btn-phone {
+      display: none;
+    }
+
+    .fc-day-plain {
+      display: block;
+    }
+
+    .fc-table .fc-day-later {
+      background-color: transparent;
+      color: inherit;
+    }
+  }
+
+  .fc-day-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    font-size: var(--text-body);
+    line-height: 1;
+  }
+
   /* The name stays in view while the open day's hours scroll past. */
   .fc-day-open .fc-day-name {
     position: sticky;
@@ -1049,11 +1078,23 @@
     vertical-align: top;
   }
 
+  .fc-words {
+    display: block;
+    padding: 0.25rem 0.125rem;
+    font-size: var(--text-tag);
+    line-height: 1.25;
+  }
+
   .fc-sky {
     display: flex;
     justify-content: center;
     padding: 0.2rem 0;
     background-image: linear-gradient(to bottom, var(--color-sky-day-deep), var(--color-sky-day));
+  }
+
+  .fc-sky > svg {
+    width: 2.5rem;
+    height: 2.5rem;
   }
 
   .fc-sky-night {
@@ -1108,17 +1149,151 @@
   .fc-wind-strong { fill: var(--color-gust-strong); }
   .fc-wind-severe { fill: var(--color-gust-severe); }
 
-  .fc-next {
+  .fc-page {
     position: absolute;
     top: 0;
-    right: 0;
     z-index: 11;
-    width: 2.25rem;
-    height: 2.75rem;
-    background-image: linear-gradient(to right, transparent, var(--color-surface) 45%);
     font-size: 1.5rem;
     font-weight: 700;
     line-height: 1;
     color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .fc-next {
+    right: 0;
+    width: 2.25rem;
+    height: 2.75rem;
+    background-image: linear-gradient(to right, transparent, var(--color-surface) 45%);
+  }
+
+  .fc-prev,
+  .fc-next:disabled {
+    display: none;
+  }
+
+  /*
+   * Phones: three whole days (nine columns) fill the width. The condition words are left to the
+   * hour view, except where there is no picture for them. Opening a day goes back to wide columns.
+   */
+  @media (width < 40rem) {
+    .fc-scroll {
+      --fc-label-w: 3.7rem;
+      margin-inline: -0.5rem;
+    }
+
+    /* Both arrows sit in the empty corner above the row labels, so they never cover a day. */
+    .fc-prev,
+    .fc-next,
+    .fc-next:disabled {
+      display: block;
+      left: 0;
+      right: auto;
+      width: 1.95rem;
+      height: 3.25rem;
+      background-image: none;
+    }
+
+    .fc-next,
+    .fc-next:disabled {
+      left: 1.95rem;
+    }
+
+    .fc-page:disabled {
+      color: var(--color-hairline);
+      cursor: default;
+    }
+
+    .fx-matrix-scroll:has(.fc-compact) {
+      scroll-snap-type: x proximity;
+      scroll-padding-left: var(--fc-label-w);
+    }
+
+    .fc-compact .fc-day {
+      scroll-snap-align: start;
+    }
+
+    .fc-compact .fc-label {
+      min-width: var(--fc-label-w);
+      max-width: var(--fc-label-w);
+      padding: 0.1rem 0 0.1rem 0.25rem;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .fc-compact td.fc-label {
+      height: 1.25rem;
+    }
+
+    .fc-compact td:not(.fc-label) {
+      height: 1.5rem;
+      min-width: calc((100cqi - var(--fc-label-w)) / 9);
+      padding-inline: 0;
+      font-size: var(--text-tag);
+      letter-spacing: -0.03em;
+    }
+
+    .fc-compact td.fc-heat {
+      font-size: var(--text-caption);
+    }
+
+    .fc-compact .fc-day-btn {
+      min-height: 2.25rem;
+      padding: 0;
+    }
+
+    .fc-compact .fc-day-name:not(.fc-day-narrow) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+    }
+
+    .fc-compact .fc-day-num {
+      gap: 0.15rem;
+      font-size: inherit;
+    }
+
+    .fc-compact .fc-day-narrow {
+      font-size: var(--text-tag);
+    }
+
+    .fc-compact .fc-day-rest {
+      display: none;
+    }
+
+    .fc-compact .fc-part {
+      padding-inline: 0;
+      font-weight: 400;
+      letter-spacing: -0.05em;
+    }
+
+    .fc-compact .fc-sky > svg {
+      width: 1.625rem;
+      height: 1.625rem;
+    }
+
+    .fc-compact .fc-words {
+      overflow-wrap: anywhere;
+    }
+
+    .fc-compact .fc-words-pictured {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .fc-compact .fc-wind {
+      width: 2.25rem;
+      height: 2.25rem;
+      margin-inline: calc(50% - 1.125rem);
+    }
+
+    .fc-compact .fc-pct {
+      font-size: 0.7em;
+    }
   }
 }
