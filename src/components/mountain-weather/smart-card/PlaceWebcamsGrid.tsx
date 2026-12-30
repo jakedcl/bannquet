@@ -29,7 +29,11 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
 
   const lockedPlayer = row.availability != null && webcamUsesStillInsteadOfIframe(webcam, row.availability);
   if (webcam.presentation === 'embed-iframe' && webcam.embedUrl && !webcam.onDemand && !lockedPlayer) {
-    return <WebcamPreviewPlayer title={webcam.name} src={webcam.embedUrl} />;
+    return (
+      <a href={href} tabIndex={-1} aria-hidden="true" className={FILL}>
+        <WebcamPreviewPlayer title={webcam.name} src={webcam.embedUrl} />
+      </a>
+    );
   }
 
   const stillUrl = webcamCardStillUrl(webcam, row.availability?.previewUrl);

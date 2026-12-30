@@ -31,7 +31,7 @@ export function WebcamPreviewPlayer({ src, title }: { src: string; title: string
         <iframe
           title={title}
           src={url}
-          className="block h-full w-full bg-black"
+          className="pointer-events-none block h-full w-full bg-black"
           allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
           allowFullScreen
           referrerPolicy="no-referrer-when-downgrade"

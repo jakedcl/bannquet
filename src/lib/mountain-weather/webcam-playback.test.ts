@@ -9,8 +9,15 @@ test('preview players request muted autoplay without losing camera or channel id
     assert.equal(url.searchParams.get('channel'), 'abc');
     assert.deepEqual(url.searchParams.getAll('autoplay'), ['1']);
     assert.equal(url.searchParams.get('mute'), '1');
-    if (host !== 'g1.ipcamlive.com') assert.equal(url.searchParams.get('playsinline'), '1');
-    assert.equal(new URL(webcamPlaybackUrl(url.href, true)).searchParams.get('autoplay'), '0');
+    if (host !== 'g1.ipcamlive.com') {
+      assert.equal(url.searchParams.get('playsinline'), '1');
+      assert.equal(url.searchParams.get('controls'), '0');
+    } else {
+      assert.equal(url.searchParams.get('controls'), null);
+    }
+    const reduced = new URL(webcamPlaybackUrl(url.href, true));
+    assert.equal(reduced.searchParams.get('autoplay'), '0');
+    assert.equal(reduced.searchParams.get('controls'), null);
   }
 });
 
