@@ -47,7 +47,7 @@ Verified coordinates for cameras added in the Northeast expansion live in `confi
 - Config: `config/mountain-weather/webcams.json`
 - Library: `src/lib/mountain-weather/webcams.ts`, `src/lib/mountain-weather/place-webcams.ts`
 - Readers: `readers/asrc-whiteface-timelapse.ts`, `readers/nys-mesonet-cam.ts`, `readers/compass-ne-cctv.ts`
-- Card previews: `src/lib/mountain-weather/webcam-preview.ts` (Mesonet/Compass ingest URLs, validated YouTube thumbs, no placeholder hqdefault tiles). Place-page cards use `webcamCardStillUrl`: the operator still, else the YouTube still, with no server request
+- Card previews: `src/lib/mountain-weather/webcam-preview.ts` (Mesonet/Compass ingest URLs, validated YouTube thumbs, no placeholder hqdefault tiles). Place-page cards use `webcamCardStillUrl`: the operator still, else the YouTube still, else the picture the check found, with no server request. The card plays the live embed only when there is no still
 - Stations **Cameras** map: one pin per standalone camera row (`standaloneWebcams()`); Sugarbush lift pins use coordinates published on the resort webcams page plus small offsets where lifts share an area.
 - Pages: `/weather/webcams`, `/weather/webcams/<id>`. List and card views rank any camera with a picture first, including a link-only camera that has a still or preview (`cameraDisplayRank`).
 - Live tab: `PlaceWebcamsSection` in `src/components/mountain-weather/PlaceWebcamsSection.tsx`
