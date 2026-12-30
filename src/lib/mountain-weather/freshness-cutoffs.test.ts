@@ -8,6 +8,7 @@ import {
   isDroppedFor,
   isStaleFor,
   staleAfterMinutes,
+  stationReceiptHours,
 } from '@/lib/mountain-weather/freshness-cutoffs';
 import { storedReadingMaxAgeMinutes } from '@/lib/mountain-weather/station-store-merge';
 import { observationAgeLine } from '@/lib/mountain-weather/observation-age';
@@ -19,15 +20,16 @@ test('the cutoff table holds the agreed numbers, each with a reason', () => {
     NWS: [90, 6 * H],
     MWO: [20, 6 * H],
     NYSM: [20, 6 * H],
-    COMPASS: [60, 6 * H],
+    COMPASS: [90, 6 * H],
     WEATHERLINK: [15, 6 * H],
     AMBIENT: [15, 6 * H],
     ASRC: [60, 6 * H],
     RESORT: [null, 6 * H],
-    OBSERVER: [36 * H, 72 * H],
-    COCORAHS: [36 * H, 72 * H],
+    OBSERVER: [48 * H, 72 * H],
+    COCORAHS: [48 * H, 72 * H],
     NRCS: [3 * H, 24 * H],
-    NOHRSC: [36 * H, 96 * H],
+    NOHRSC: [48 * H, 96 * H],
+    NWS_HYD: [48 * H, 96 * H],
   };
   for (const [source, [stale, drop]] of Object.entries(expected)) {
     const row = FRESHNESS_CUTOFFS[source as keyof typeof FRESHNESS_CUTOFFS];
@@ -82,4 +84,12 @@ test('the stored-reading cap is the source drop cutoff', () => {
 test('"Live" follows the source cutoff: 45 minutes is live for NWS, not for a mesonet', () => {
   assert.equal(observationAgeLine({ ageMinutes: 45, stale: false, source: 'NWS' }).prefix, 'Live');
   assert.equal(observationAgeLine({ ageMinutes: 45, stale: false, source: 'MWO' }).prefix, 'Recorded');
+});
+
+test('a daily CoCoRaHS report is not late on the sources list after two hours', () => {
+  assert.equal(stationReceiptHours('COCORAHS') * 2 * 60, 48 * H);
+  assert.equal(stationReceiptHours('NWS_HYD') * 2 * 60, 48 * H);
+  assert.equal(stationReceiptHours('NWS') * 2 * 60, 90);
+  assert.equal(isStaleFor('COCORAHS', 40 * H), false);
+  assert.equal(isStaleFor('COCORAHS', 49 * H), true);
 });

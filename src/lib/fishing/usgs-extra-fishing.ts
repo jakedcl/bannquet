@@ -2,7 +2,7 @@ import { MOUNTAIN_GAUGES } from '@/lib/fishing/gauges';
 import { emptyFishingGisLoad, pushFishingGisFeature } from '@/lib/fishing/fishing-load-result';
 import type { FishingGisLoadResult, FishingGisProperties, FishingState } from '@/lib/fishing/fishing-gis-types';
 import { fishingUsgsExtraActiveForBbox } from '@/lib/fishing/fishing-coastal-bbox';
-import { CURRENT_READING_MS } from '@/lib/fishing/readings';
+import { USGS_STALE_AFTER_MS } from '@/lib/fishing/readings';
 import { outsideFetch } from '@/lib/outside-fetch';
 import { parseBackcountryBbox } from '@/lib/backcountry/parse-bbox';
 
@@ -120,7 +120,7 @@ export async function loadUsgsExtraFishing(options: UsgsExtraLoadOptions): Promi
     if (!meta || !STREAM_TYPES.has(meta.siteType)) continue;
 
     const readMs = parseTime(row.time);
-    const stale = readMs == null || now - readMs > CURRENT_READING_MS;
+    const stale = readMs == null || now - readMs > USGS_STALE_AFTER_MS;
     const detail = stale
       ? 'No current flow reading — USGS may be ice-affected or the gage is offline.'
       : `Flow ${formatFlow(row.value, row.unit)} · USGS, read ${row.time.replace('T', ' ').replace('+00:00', ' UTC')}`;

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { Tag } from '@/components/hub/Button';
-import { WindArrow, freshnessOf } from '@/components/mountain-weather/kit';
+import { WindArrow, forecastFreshnessOf } from '@/components/mountain-weather/kit';
 import { BaselineError } from '@/components/mountain-weather/BasicForecastSection';
 import { ForecastMatrix } from '@/components/mountain-weather/smart-card/ForecastMatrix';
 import { ForecastBriefing } from '@/components/mountain-weather/smart-card/ForecastBriefing';
@@ -39,7 +39,8 @@ function Header({
 }) {
   const now = baseline.data;
   const temp = now?.temperature != null ? Math.round(now.temperature) : null;
-  const { level, ago } = freshnessOf(baseline.issuedAt);
+  // NWS grid forecasts can sit for several hours between updates. Grey only after 12 h.
+  const { level, ago } = forecastFreshnessOf(baseline.issuedAt);
   const dot =
     level === 'fresh' ? 'bg-ok' : level === 'aging' ? 'bg-yellow-deep' : level === 'stale' ? 'bg-stale' : 'bg-stale';
   const sourceTag = nwsForecastSourceTag(place.office, 'grid');

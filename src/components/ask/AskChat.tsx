@@ -1,0 +1,123 @@
+'use client';
+
+import { useChat } from '@ai-sdk/react';
+import { DefaultChatTransport } from 'ai';
+import { useState } from 'react';
+import { Button } from '@/components/hub/Button';
+import { Notice } from '@/components/hub/Notice';
+import { AskMarkdown } from '@/components/ask/AskMarkdown';
+import { ASK_MAX_INPUT_CHARS, ASK_TOOL_LABELS } from '@/lib/ask/config';
+
+function toolLabel(type: string): string {
+  const name = type.startsWith('tool-') ? type.slice(5) : type;
+  return ASK_TOOL_LABELS[name] ?? name.replaceAll('_', ' ');
+}
+
+function askErrorText(message: string): string {
+  try {
+    const parsed = JSON.parse(message) as { error?: unknown };
+    if (parsed && typeof parsed.error === 'string' && parsed.error.trim()) return parsed.error;
+  } catch {
+    // The transport already put a plain sentence in the error message.
+  }
+  return message || 'Ask Bannquet could not answer. Try again.';
+}
+
+export function AskChat({ enabled }: { enabled: boolean }) {
+  const [input, setInput] = useState('');
+  const { messages, sendMessage, status, error, stop } = useChat({
+    transport: new DefaultChatTransport({ api: '/api/ask' }),
+  });
+  const busy = status === 'submitted' || status === 'streaming';
+
+  if (!enabled) {
+    return (
+      <Notice title="Ask is off">
+        Ask Bannquet is turned off on this site right now. Mountain, weather, snow, river, fishing, and webcam pages still work.
+      </Notice>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
+        {messages.length === 0 ? (
+          <Notice>
+            Ask about a mountain, forecast, snow, river, fishing spot, or webcam. Answers use Bannquet data and name the sources.
+          </Notice>
+        ) : null}
+        {messages.map((message) => (
+          <article
+            key={message.id}
+            className={`panel px-3.5 py-3 ${message.role === 'user' ? 'bg-surface-cream' : ''}`}
+          >
+            <p className="mb-1 font-heading text-tag font-bold uppercase tracking-wide text-ink-2">
+              {message.role === 'user' ? 'You' : 'Bannquet'}
+            </p>
+            <div className="flex flex-col gap-2 text-body text-ink">
+              {message.parts.map((part, index) => {
+                if (part.type === 'text') {
+                  return message.role === 'assistant' ? (
+                    <AskMarkdown key={`${message.id}-text-${index}`} text={part.text} />
+                  ) : (
+                    <p key={`${message.id}-text-${index}`} className="whitespace-pre-wrap">
+                      {part.text}
+                    </p>
+                  );
+                }
+                if (part.type.startsWith('tool-') && 'state' in part) {
+                  const pending = part.state !== 'output-available' && part.state !== 'output-error';
+                  return (
+                    <p key={`${message.id}-tool-${index}`} className="text-meta text-ink-2">
+                      {pending ? `checking ${toolLabel(part.type)}` : `checked ${toolLabel(part.type)}`}
+                    </p>
+                  );
+                }
+                return null;
+              })}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {error ? (
+        <Notice tone="error" title="Ask failed">
+          {askErrorText(error.message)}
+        </Notice>
+      ) : null}
+
+      <form
+        className="flex flex-col gap-2 sm:flex-row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const text = input.trim();
+          if (!text || busy) return;
+          void sendMessage({ text });
+          setInput('');
+        }}
+      >
+        <label className="sr-only" htmlFor="ask-input">
+          Question
+        </label>
+        <input
+          id="ask-input"
+          value={input}
+          maxLength={ASK_MAX_INPUT_CHARS}
+          onChange={(event) => setInput(event.target.value)}
+          disabled={busy}
+          placeholder="How windy is Mount Washington?"
+          className="min-w-0 flex-1"
+        />
+        {busy ? (
+          <Button type="button" kind="gray" onClick={() => stop()}>
+            Stop
+          </Button>
+        ) : (
+          <Button type="submit" kind="yellow" disabled={!input.trim()}>
+            Ask
+          </Button>
+        )}
+      </form>
+    </div>
+  );
+}

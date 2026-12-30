@@ -1,7 +1,7 @@
 import { nearestCatalogStationFromDb } from '@/lib/catalog/load-nearest-points';
 import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats';
 import { withVerdicts } from '@/lib/fishing/flow-verdict';
-import { parseGaugeNumber, type GaugeView } from '@/lib/fishing/readings';
+import { parseGaugeNumber, usgsReadingStatus, type GaugeView } from '@/lib/fishing/readings';
 import { loadGaugeSite, loadMountainGauges } from '@/lib/fishing/usgs';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import { loadSlimCatalog } from '@/lib/mcp/catalog-slim';
@@ -54,6 +54,21 @@ async function withGaugeVerdict(gauge: GaugeView, now: number): Promise<GaugeVie
   } catch {
     return withVerdicts([gauge], {})[0] ?? gauge;
   }
+}
+
+export function riverGaugeSummary(gauge: {
+  name: string;
+  flowCfs: number | null;
+  flowNote: string | null;
+  updatedAgo: string | null;
+  verdict: string | null;
+  bannquetUrl: string;
+}): string {
+  const flow = gauge.flowCfs != null ? `${gauge.flowCfs} cfs` : gauge.flowNote ?? 'no flow reading';
+  const verdict = gauge.verdict
+    ? `Flow verdict: ${gauge.verdict}.`
+    : 'No flow verdict: Bannquet has no daily median to compare this gauge with.';
+  return `${gauge.name}: ${flow}${gauge.updatedAgo ? `, ${gauge.updatedAgo}` : ''}. ${verdict} USGS. ${gauge.bannquetUrl}`;
 }
 
 function gaugePayload(gauge: GaugeView, now: number) {
@@ -145,12 +160,10 @@ export async function getRiverGauge(input: RiverGaugeInput): Promise<McpToolResu
     const first = gauges[0]!;
     const structured = envelope({
       path: `/fishing/${first.site}`,
-      sources: [sourceOf('USGS Water Data', first.observedAt, first.status === 'ok' || !first.status ? 'ok' : 'stale')],
+      sources: [sourceOf('USGS Water Data', first.observedAt, usgsReadingStatus(first.observedAt, now))],
       notes,
       data: { gauges },
     });
-    const flow = first.flowCfs != null ? `${first.flowCfs} cfs` : first.flowNote ?? 'no flow reading';
-    const summary = `${first.name}: ${flow}${first.updatedAgo ? `, ${first.updatedAgo}` : ''}. USGS. Verdicts are Calculated. ${first.bannquetUrl}`;
-    return okResult(summary, structured);
+    return okResult(riverGaugeSummary(first), structured);
   });
 }

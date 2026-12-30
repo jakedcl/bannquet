@@ -1,6 +1,10 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Read-only MCP server).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-30 (Ask Bannquet).
+
+## In progress (2026-12-30, Ask Bannquet)
+- `/ask` is a small public chatbot that answers mountain, weather, snow, river, fishing, and webcam questions with the read-only MCP tools, called in-process. Off unless `ASK_ENABLED=1`. Answers render markdown. Mountain conditions return the full NWS 7-day periods. River gauges include the Calculated flow verdict. Details: `docs/internal/ask.md`.
+- Stale labels now follow each source’s observation or issuance time and its real update gap. A provisional USGS reading that is an hour old is not stale, and a daily observer report stays current through the next morning.
 
 ## In progress (2026-12-29, Read-only MCP server)
 - `/api/mcp` serves seven read-only tools over Streamable HTTP: search, nearby, mountain conditions (including forecaster discussion and National Blend of Models amounts marked as model), river gauges, fishing spots with tides, webcams, and CoCoRaHS snow reports. No sign-in and no member or community data. Details: `docs/internal/mcp.md`.
