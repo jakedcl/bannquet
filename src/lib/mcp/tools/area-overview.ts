@@ -142,11 +142,13 @@ async function mountainsOverview(area: ResolvedArea, sections: AreaSection[], in
   const layouts = await Promise.all(
     places.map(async (p) => {
       const layout = await stationsForPlace({ lat: p.lat, lng: p.lng, elevationFt: p.elevationFt, isBase: p.isBase });
-      const pick = layout.atPlace[0] ?? layout.closestInElevation ?? layout.nearest ?? null;
-      return { place: p, layout, pick };
+      const candidates = [...layout.atPlace, layout.closestInElevation, layout.nearest].filter(
+        (link): link is PlaceStationLink => link != null,
+      );
+      return { place: p, layout, candidates };
     }),
   );
-  const only = new Set(layouts.flatMap((l) => (l.pick ? [l.pick.station.id] : [])));
+  const only = new Set(layouts.flatMap((l) => l.candidates.map((link) => link.station.id)));
   const report = await withDeadline(
     loadMountainConditionsReport({ only, storedFallback: true }).then((r) => r, () => null),
     STATIONS_DEADLINE_MS,
@@ -163,8 +165,14 @@ async function mountainsOverview(area: ResolvedArea, sections: AreaSection[], in
   sources.push(sourceOf('National Weather Service', newestNws, nwsMissing === places.length ? 'error' : 'ok'));
   if (nwsMissing > 0) notes.push(`NWS forecast did not load for ${nwsMissing} of ${places.length} mountains.`);
 
-  let rows: MountainRow[] = layouts.map(({ place, layout, pick }, i) => {
+  let rows: MountainRow[] = layouts.map(({ place, layout, candidates }, i) => {
     const f = nws[i]?.data;
+    // A summit station that is reporting beats one that is not; then the summit, then the best nearby pick.
+    const fresh = (link: PlaceStationLink) => {
+      const reading = byId.get(link.station.id);
+      return Boolean(reading && !reading.stale && !reading.fromStore);
+    };
+    const pick = layout.atPlace.find(fresh) ?? layout.atPlace[0] ?? candidates.find(fresh) ?? candidates[0] ?? null;
     return {
       id: place.id,
       name: place.name,
@@ -222,7 +230,8 @@ async function riversOverview(area: ResolvedArea, input: AreaOverviewInput) {
   let medians: Record<string, number> = {};
   try {
     const { month, day } = easternMonthDay(now);
-    medians = await withDeadline(loadDailyMedians(wanted.map((g) => g.site), month, day), 8_000, {});
+    // Same site list as the freshwater board, so both share one cached USGS read.
+    medians = wanted.length ? await withDeadline(loadDailyMedians(all.map((g) => g.site), month, day), 12_000, {}) : {};
   } catch {
     medians = {};
   }
