@@ -77,11 +77,16 @@ test('the nearest is the closest station on the map, shown once when it is also 
   assert.equal(mansfield.nearest, null);
 });
 
-test('only the picks and observers are read live; the collapsed list is links only', async () => {
+test('every nearby station is read live, including the ones past the two picks', async () => {
   const s = await stationsForPlace(await place('mount-lafayette'));
   const ids = stationIdsToRead(s);
   assert.ok(ids.includes('CANN') && ids.includes('NHFN1'));
-  for (const other of s.others) assert.ok(!ids.includes(other.station.id));
+  assert.ok(s.others.length > 0);
+  for (const other of s.others) assert.ok(ids.includes(other.station.id), other.station.id);
+  const washington = await stationsForPlace(await place('mount-washington'));
+  const washingtonIds = stationIdsToRead(washington);
+  assert.ok(washington.others.some((link) => link.station.id === 'AR53'));
+  for (const other of washington.others) assert.ok(washingtonIds.includes(other.station.id), other.station.id);
 });
 
 test('snow-depth-only stations do not steal weather picks', async () => {

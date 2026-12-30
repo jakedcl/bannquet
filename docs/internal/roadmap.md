@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-30 (Compact phone forecast).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-30 (Nearby station cards).
+
+## Done (2026-12-30, Nearby station cards)
+- Place pages read every live station within 10 mi, not only the two picks. A nearby station with a current reading gets a card in the same scrolling row; silent ones stay as **No recent report** links. Cards are ranked by how well the station stands in for the place: closer in miles and elevation, and a current live reading ahead of a daily observer or a late report.
 
 ## In progress (2026-12-30, Shared styles)
 - The original badge sits on warm tan. Shared controls use flat colors, warm paper backgrounds and yellow for selected tabs and primary actions.
