@@ -134,6 +134,7 @@ export function ForecastMatrix({
   mtnOverlay,
   modelAmounts,
   extras,
+  sources,
   moreLinks,
 }: {
   baseline: BaselineForecast;
@@ -143,6 +144,7 @@ export function ForecastMatrix({
   modelAmounts?: ModelAmounts | null;
   /** More forecasts for this mountain, kept under More. */
   extras?: ReactNode;
+  sources?: ReactNode;
   /** Related links, last thing under More. */
   moreLinks?: ReactNode;
 }) {
@@ -245,7 +247,12 @@ export function ForecastMatrix({
   }
 
   if (columns.length === 0) {
-    return <p className="text-sm text-ink-2">Hourly forecast not available.</p>;
+    return (
+      <>
+        <p className="text-sm text-ink-2">Hourly forecast not available.</p>
+        {sources}
+      </>
+    );
   }
 
   const dayStart = (index: number) => (index > 0 && view[index].dayKey !== view[index - 1].dayKey ? 'fc-day-start' : '');
@@ -301,7 +308,7 @@ export function ForecastMatrix({
   const showSunRow = suns.some((s) => s.sunrise || s.sunset);
   const showMoonRow = moons.some((m) => m.moonrise || m.moonset || m.phase);
   const iceBlocks = mtnOverlay?.iceBlocks ?? [];
-  const hasDetails = Boolean(extras) || Boolean(moreLinks) || showSunRow || showMoonRow || iceBlocks.length > 0 || rows.some((row) => row.detail);
+  const hasDetails = Boolean(extras) || Boolean(sources) || Boolean(moreLinks) || showSunRow || showMoonRow || iceBlocks.length > 0 || rows.some((row) => row.detail);
   const detailClass = showDetails ? '' : 'hidden';
   const showsModel = cells.some((cell) => cell.snowFromModel || cell.waterFromModel);
   const showsDash = cells.some((cell) => cell.snowIn == null || cell.waterIn == null);
@@ -480,6 +487,7 @@ export function ForecastMatrix({
         {showsDash ? ' A dash means there is no amount that far out.' : null}
       </p>
       ) : null}
+      {showDetails ? sources : null}
       {moreLinks ? <div className={`px-1 ${detailClass}`}>{moreLinks}</div> : null}
     </>
   );

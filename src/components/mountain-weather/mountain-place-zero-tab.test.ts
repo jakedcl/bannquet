@@ -46,7 +46,9 @@ test('footer sections sit below map preview', () => {
 test('place page inlines source tags and also-see rows', () => {
   assert.match(page, /placeLinkBuckets/);
   assert.match(page, /sourceRows=\{pageExtras\.sources\.rows\}/);
-  assert.match(forecastDash, /PlaceSectionSourceTags/);
+  assert.match(forecastDash, /<PlaceSectionSourceTags rows=\{sourceRows\} variant="matrix"/);
+  assert.match(forecastDash, /<ForecastMatrix[^>]*sources=\{sources\}/);
+  assert.match(forecastMatrix, /\{showDetails \? sources : null\}/);
   assert.match(forecastDash, /moreLinks=\{[^}]*<PlaceAlsoSeeRow/);
   // Every webcam, radar and station card there already credits its own source.
   assert.doesNotMatch(live, /PlaceSectionSourceTags/);

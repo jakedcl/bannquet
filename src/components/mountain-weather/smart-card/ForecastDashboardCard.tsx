@@ -133,6 +133,7 @@ export function ForecastDashboardCard({
   alsoSee?: PlaceAlsoSeeLink[];
 }) {
   const data = baseline.data;
+  const sources = sourceRows.length > 0 ? <PlaceSectionSourceTags rows={sourceRows} variant="matrix" /> : null;
   const mtnOverlay = extractMtnMatrixOverlay(mtnPoint);
   const words = buildForecastWords({ place, baseline: data, mtnPoint, rec });
 
@@ -152,15 +153,16 @@ export function ForecastDashboardCard({
                 mtnOverlay={mtnOverlay}
                 modelAmounts={modelAmounts}
                 extras={forecastSummitExtras(allLocationsFiltered, mansfieldPack)}
+                sources={sources}
                 moreLinks={alsoSee.length > 0 ? <PlaceAlsoSeeRow links={alsoSee} /> : null}
               />
             ) : (
-              <p className="text-sm text-ink-2">Forecast not available.</p>
+              <>
+                <p className="text-sm text-ink-2">Forecast not available.</p>
+                {sources}
+                <PlaceAlsoSeeRow links={alsoSee} />
+              </>
             )}
-            {sourceRows.length > 0 ? (
-              <PlaceSectionSourceTags rows={sourceRows} variant="matrix" />
-            ) : null}
-            {data ? null : <PlaceAlsoSeeRow links={alsoSee} />}
           </div>
         </>
       )}

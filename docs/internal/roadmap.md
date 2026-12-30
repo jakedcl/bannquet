@@ -4,7 +4,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 
 ## In progress (2026-12-30, Shared styles)
 - The original badge sits on warm tan above a forest green title band. Shared controls use flat colors, warm paper backgrounds and yellow for selected tabs and primary actions.
-- The forecast leads with temperature and conditions, followed by wind, gusts, precipitation and the source. Long place names leave room for the map link.
+- The forecast leads with temperature and conditions, followed by wind, gusts, and precipitation. The chart’s More button reveals source names, freshness dots and ages. Long place names leave room for the map link.
 
 ## Done (2026-12-30, Compact phone forecast)
 - On phones the place forecast chart shows three whole days (nine columns) with no cut-off day, and is about a quarter shorter. The condition words are left to the hour view (tap a day), except where a forecast has no picture. The ‹ › arrows sit in the empty top-left corner and turn whole days. The desktop layout is unchanged (`fc-compact` in `components.css`).
