@@ -10,7 +10,6 @@ export type PlaceAlsoSeeLink = { href: string; label: string };
 export type PlaceLinkBuckets = {
   forecastAlsoSee: PlaceAlsoSeeLink[];
   snowAlsoSee: PlaceAlsoSeeLink[];
-  liveAlsoSee: PlaceAlsoSeeLink[];
   moreLinks: PlaceAlsoSeeLink[];
 };
 
@@ -45,7 +44,8 @@ function isSnowAlsoSee(entry: MoreSourceEntry): boolean {
   return false;
 }
 
-function isLiveAlsoSee(entry: MoreSourceEntry): boolean {
+// The live station cards already show these readings and name their source.
+function isLiveDuplicate(entry: MoreSourceEntry): boolean {
   if (entry.id === 'cocorahs') return true;
   if (entry.id === 'nys-mesonet' || entry.id === 'mwobs-mesonet') return true;
   return false;
@@ -71,7 +71,6 @@ export function placeLinkBuckets(
 ): PlaceLinkBuckets {
   const forecastAlsoSee: PlaceAlsoSeeLink[] = [];
   const snowAlsoSee: PlaceAlsoSeeLink[] = [];
-  const liveAlsoSee: PlaceAlsoSeeLink[] = [];
   const moreLinks: PlaceAlsoSeeLink[] = [...landLinks];
 
   if (snowData) {
@@ -96,18 +95,13 @@ export function placeLinkBuckets(
       assignedHrefs.add(link.href);
       continue;
     }
-    if (isLiveAlsoSee(entry)) {
-      liveAlsoSee.push(link);
-      assignedHrefs.add(link.href);
-      continue;
-    }
+    if (isLiveDuplicate(entry)) continue;
     if (!assignedHrefs.has(link.href)) moreLinks.push(link);
   }
 
   return {
     forecastAlsoSee: dedupe(forecastAlsoSee),
     snowAlsoSee: dedupe(snowAlsoSee),
-    liveAlsoSee: dedupe(liveAlsoSee),
     moreLinks: dedupe(moreLinks),
   };
 }

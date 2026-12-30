@@ -5,14 +5,15 @@ import { catalogLinksForPlace } from '@/lib/mountain-weather/more-sources';
 import { isRawDataHref } from '@/lib/mountain-weather/nws-product-page';
 import { placeLinkBuckets } from '@/lib/mountain-weather/place-also-see';
 
-test('place link buckets put MapClick on forecast and CoCoRaHS on live', () => {
+test('place link buckets put MapClick on forecast and drop live source homepages', () => {
   const place = findMountainPlaceFromFiles('mount-marcy');
   assert.ok(place);
   const buckets = placeLinkBuckets(place.state, place.sectionId, place, null, []);
   const forecastHrefs = buckets.forecastAlsoSee.map((l) => l.href);
-  const liveHrefs = buckets.liveAlsoSee.map((l) => l.href);
   assert.ok(forecastHrefs.some((h) => h.includes('MapClick.php')));
-  assert.ok(liveHrefs.some((h) => h.includes('cocorahs.org')));
+  const all = Object.values(buckets).flat();
+  assert.ok(!all.some((l) => l.href.includes('cocorahs.org')));
+  assert.ok(!all.some((l) => /NYS Mesonet/.test(l.label)));
   assert.ok(!buckets.moreLinks.some((l) => l.label.includes('Zone Forecast')));
   assert.ok(!buckets.moreLinks.some((l) => l.label.includes('Climate Data Online')));
 });

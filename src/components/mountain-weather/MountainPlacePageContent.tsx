@@ -176,19 +176,12 @@ export async function MountainPlacePageContent({ selector, catalog, tab, path, t
           </Stream>
         </section>
 
-        <Stream
-          label="Live readings"
-          data={Promise.all([
-            live,
-            pageExtrasPromise,
-          ])}
-        >
-          {([bundle, pageExtras]) => (
+        <Stream label="Live readings" data={live}>
+          {(bundle) => (
             <PlaceLiveSection
               bundle={bundle}
               place={place}
               mapPlace={place}
-              alsoSee={pageExtras.buckets.liveAlsoSee}
             />
           )}
         </Stream>
