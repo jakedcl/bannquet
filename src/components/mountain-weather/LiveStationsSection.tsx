@@ -52,7 +52,7 @@ function freshnessDot(view: StationCardView): string {
 }
 
 /** Fresh snow is worth a line on the card. Precipitation and the rest are on the station's own page. */
-const NEW_SNOW = /new snow|snowfall/i;
+const NEW_SNOW = /new snow/i;
 
 /** One station, small: what it is (live or not), name, main reading, then age, place and source. The rest is on its own page. */
 export function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: StationCardView; place: PlaceInfo }) {
