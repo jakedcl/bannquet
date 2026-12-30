@@ -1,6 +1,7 @@
 import { loadMountainConditionsReport } from '@/lib/mountain-weather/measured-conditions';
+import { resolveMountainInput } from '@/lib/mcp/resolve-mountain';
 import { stationsForPlace, stationIdsToRead } from '@/lib/mountain-weather/place-stations';
-import { resolveMountainPageCatalog, mountainPageCanonicalId } from '@/lib/mountains/mountain-page-catalog';
+import { mountainPageCanonicalId } from '@/lib/mountains/mountain-page-catalog';
 import { readNwsGridBaseline } from '@/lib/mountain-weather/readers/nws-grid-baseline';
 import { readMtnPointForPlace } from '@/lib/mountain-weather/read-mtn-point';
 import { readPlaceAvalanche } from '@/lib/mountain-weather/read-place-avalanche';
@@ -108,7 +109,7 @@ export async function getMountainConditions(input: MountainConditionsInput): Pro
       );
     }
 
-    const catalog = await resolveMountainPageCatalog(raw);
+    const catalog = await resolveMountainInput(raw);
     if (!catalog) return unknownPlaceResult('mountain or peak');
     const canonicalId = mountainPageCanonicalId(catalog);
     const sections = new Set(input.sections ?? [...DEFAULT_SECTIONS]);

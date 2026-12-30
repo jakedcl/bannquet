@@ -231,7 +231,7 @@ async function riversOverview(area: ResolvedArea, input: AreaOverviewInput) {
   try {
     const { month, day } = easternMonthDay(now);
     // Same site list as the freshwater board, so both share one cached USGS read.
-    medians = wanted.length ? await withDeadline(loadDailyMedians(all.map((g) => g.site), month, day), 12_000, {}) : {};
+    medians = wanted.length ? await withDeadline(loadDailyMedians(all.map((g) => g.site), month, day), 16_000, {}) : {};
   } catch {
     medians = {};
   }

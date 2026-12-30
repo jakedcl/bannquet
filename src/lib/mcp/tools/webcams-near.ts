@@ -1,10 +1,11 @@
 import { webcamCatalog } from '@/lib/catalog/load-webcams.server';
-import { resolveMountainPageCatalog, mountainPageCanonicalId } from '@/lib/mountains/mountain-page-catalog';
+import { resolveMountainInput } from '@/lib/mcp/resolve-mountain';
+import { mountainPageCanonicalId } from '@/lib/mountains/mountain-page-catalog';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import { WEBCAM_RULES, webcamPosition } from '@/lib/mountain-weather/place-webcams';
 import { webcamPagePath } from '@/lib/mountain-weather/webcam-links';
 import { webcamsForPlace } from '@/lib/mountain-weather/webcams.server';
-import { canonicalPlaceId, RETIRED_PLACE_IDS } from '@/lib/mountain-weather/slugs';
+import { RETIRED_PLACE_IDS } from '@/lib/mountain-weather/slugs';
 import { bannquetUrl } from '@/lib/mcp/links';
 import { envelope, errorResult, okResult, runTool, sourceOf, unknownPlaceResult, type McpToolResult } from '@/lib/mcp/result';
 import type { WebcamsNearInput } from '@/lib/mcp/schemas';
@@ -42,7 +43,7 @@ export async function getWebcamsNear(input: WebcamsNearInput): Promise<McpToolRe
           const target = RETIRED_PLACE_IDS[raw]!;
           return errorResult(`${raw} was retired. Try ${target} or search_places.`);
         }
-        const catalog = await resolveMountainPageCatalog(canonicalPlaceId(raw));
+        const catalog = await resolveMountainInput(raw);
         if (!catalog) return unknownPlaceResult('mountain or peak');
         const placeId = mountainPageCanonicalId(catalog);
         origin = { lat: catalog.lat, lng: catalog.lng };

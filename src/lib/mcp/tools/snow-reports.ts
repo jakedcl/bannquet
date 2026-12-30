@@ -1,8 +1,8 @@
-import { resolveMountainPageCatalog } from '@/lib/mountains/mountain-page-catalog';
+import { resolveMountainInput } from '@/lib/mcp/resolve-mountain';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import { readIemLsrSnow } from '@/lib/mountain-weather/readers/iem-lsr-snow';
 import { readNohrscStationSnowdepth } from '@/lib/mountain-weather/readers/nohrsc-station-snowdepth';
-import { canonicalPlaceId, placeHref, RETIRED_PLACE_IDS } from '@/lib/mountain-weather/slugs';
+import { placeHref, RETIRED_PLACE_IDS } from '@/lib/mountain-weather/slugs';
 import { envelope, errorResult, okResult, runTool, sourceOf, unknownPlaceResult, updatedAgo, type McpToolResult } from '@/lib/mcp/result';
 import type { SnowReportsInput } from '@/lib/mcp/schemas';
 import { rememberTtl } from '@/lib/ttl-memo';
@@ -28,7 +28,7 @@ export async function getSnowReports(input: SnowReportsInput): Promise<McpToolRe
       if (raw in RETIRED_PLACE_IDS) {
         return errorResult(`${raw} was retired. Try ${RETIRED_PLACE_IDS[raw]} or search_places.`);
       }
-      const catalog = await resolveMountainPageCatalog(canonicalPlaceId(raw));
+      const catalog = await resolveMountainInput(raw);
       if (!catalog) return unknownPlaceResult('mountain or peak');
       lat = catalog.lat;
       lng = catalog.lng;

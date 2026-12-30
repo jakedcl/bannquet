@@ -38,23 +38,31 @@ export function medianSiteChunks(sites: string[], size = 10): string[][] {
   return chunks
 }
 
+/** USGS's statistics service often takes 8-10 s per request, so a short timeout lost every verdict. */
+export const MEDIAN_FETCH_TIMEOUT_MS = 15_000
+
 export async function fetchDailyMedians(sites: string[], month: number, day: number): Promise<Record<string, number>> {
-  const found: Record<string, number> = {}
-  for (const chunk of medianSiteChunks(sites)) {
-    const url = new URL('https://waterservices.usgs.gov/nwis/stat/')
-    url.searchParams.set('sites', chunk.join(','))
-    url.searchParams.set('parameterCd', '00060')
-    url.searchParams.set('statReportType', 'daily')
-    url.searchParams.set('statTypeCd', 'median')
-    url.searchParams.set('format', 'rdb')
-    const response = await outsideFetch(url, {
-      headers: { Accept: 'text/plain', 'User-Agent': 'Bannquet (admin@bannquet.com)' },
-      cache: 'no-store',
-    })
-    if (!response.ok) throw new Error(`USGS daily statistics returned ${response.status}`)
-    Object.assign(found, parseDailyMedians(await response.text(), month, day))
-  }
-  return found
+  const parts = await Promise.all(
+    medianSiteChunks(sites).map(async (chunk) => {
+      const url = new URL('https://waterservices.usgs.gov/nwis/stat/')
+      url.searchParams.set('sites', chunk.join(','))
+      url.searchParams.set('parameterCd', '00060')
+      url.searchParams.set('statReportType', 'daily')
+      url.searchParams.set('statTypeCd', 'median')
+      url.searchParams.set('format', 'rdb')
+      const response = await outsideFetch(
+        url,
+        {
+          headers: { Accept: 'text/plain', 'User-Agent': 'Bannquet (admin@bannquet.com)' },
+          cache: 'no-store',
+        },
+        MEDIAN_FETCH_TIMEOUT_MS,
+      )
+      if (!response.ok) throw new Error(`USGS daily statistics returned ${response.status}`)
+      return parseDailyMedians(await response.text(), month, day)
+    }),
+  )
+  return Object.assign({}, ...parts) as Record<string, number>
 }
 
 export const loadDailyMedians = unstable_cache(fetchDailyMedians, ['usgs-daily-median-v2'], { revalidate: 3600 })
