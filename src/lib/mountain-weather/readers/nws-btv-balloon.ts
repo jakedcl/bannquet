@@ -19,7 +19,7 @@ async function load(): Promise<SourceResult<BalloonForecast>> {
 }
 
 const readCached = cachedSourceRead({
-  cacheKey: [NWS_BTV_BALLOON_DEF.id],
+  cacheKey: [NWS_BTV_BALLOON_DEF.id, 'twice-daily-v2'],
   def: NWS_BTV_BALLOON_DEF,
   read: load,
 });

@@ -38,7 +38,7 @@ function cachedMtnFile<T>(
   parse: (text: string) => T,
 ): () => Promise<SourceResult<T>> {
   return cachedSourceRead({
-    cacheKey: [def.id, def.url],
+    cacheKey: [def.id, def.url, 'twice-daily-v2'],
     def,
     maxAgeSeconds: 2 * 3600,
     read: () => loadFile(def.id as keyof typeof TTL_DEFS, def.url, parse),
