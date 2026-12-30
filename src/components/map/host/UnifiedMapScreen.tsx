@@ -55,8 +55,8 @@ import {
   visibleItems,
   type Selection,
 } from '@/lib/maps/map-explore';
-import { mapPresetToMapType, readMapPreset, unifiedLegendValidIds } from '@/lib/maps/map-presets';
-import { previewContextLayerIds } from '@/lib/maps/map-scene/deep-link';
+import { readMapPreset, unifiedLegendValidIds } from '@/lib/maps/map-presets';
+import { mapPresetLayerIds } from '@/lib/maps/map-scene/deep-link';
 import {
   buildUnifiedMapLegendTopics,
   deriveMapStatesFromUnifiedChecked,
@@ -130,6 +130,8 @@ export function UnifiedMapScreen({
   const [checkedIds, setCheckedIds] = useState<Set<string>>(starterUnifiedCheckedIds);
   /** True once the person turns a layer on or off. Only then are the layers saved as theirs. */
   const [layersTouched, setLayersTouched] = useState(false);
+  /** True when a link without `?layers=` opens these same layers for anyone. */
+  const [plainLayers, setPlainLayers] = useState(true);
   const [storageReady, setStorageReady] = useState(false);
   const [legendTotals, setLegendTotals] = useState<UnifiedLegendTotalCounts>({
     backcountry: {},
@@ -244,8 +246,8 @@ export function UnifiedMapScreen({
     mapId: UNIFIED_MAP_LEGEND_ID,
     dynamicValidIds: dynamicLegendIds,
     enabledIds: checkedIds,
-    // The plain starting layers stay out of the address, so a copied link is short.
-    ready: storageReady && (layersTouched || !sameCheckedIds(checkedIds, starterUnifiedCheckedIds())),
+    // The starting layers and a preset's own layers stay out of the address, so a copied link is short.
+    ready: storageReady && (layersTouched || !plainLayers),
   });
 
   useEffect(() => {
@@ -274,12 +276,13 @@ export function UnifiedMapScreen({
     const preset = readMapPreset(params);
     const initial =
       urlOverride
-      ?? (preset ? previewContextLayerIds(mapPresetToMapType(preset)) : null)
+      ?? (preset ? mapPresetLayerIds(preset) : null)
       ?? (stored === null
         ? starterUnifiedCheckedIds()
         : loadUnifiedLegendCheckedIds(stored, dynamicLegendIds, communityObjects));
     queueMicrotask(() => {
       setCheckedIds(initial);
+      setPlainLayers(!urlOverride && (preset !== null || sameCheckedIds(initial, starterUnifiedCheckedIds())));
       setStorageReady(true);
     });
   }, [communityObjects, dynamicLegendIds, searchParams]);

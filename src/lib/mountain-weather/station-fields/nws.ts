@@ -87,6 +87,10 @@ export function parseNwsStation(observationsText: string, stationMetaText?: stri
       if (typeof raw === 'string' && raw) details.push({ sourceKey: key, label: key === 'stationId' ? 'Station ID' : 'Name in NWS records', value: raw });
       continue;
     }
+    if (key === 'provider') {
+      if (typeof raw === 'string' && raw) details.push({ sourceKey: key, label: 'Data provider code', value: raw });
+      continue;
+    }
     if (key === 'rawMessage') {
       if (typeof raw === 'string' && raw) details.push({ sourceKey: key, label: 'Raw report', value: raw });
       continue;
