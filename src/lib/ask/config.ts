@@ -1,9 +1,12 @@
 /** Cheap OpenAI model for Ask Bannquet. Change this one constant to switch models. */
 export const ASK_MODEL = 'gpt-6-luna';
 
-/** GPT-6 Luna list prices used only for the in-memory daily spend cap. */
+/** GPT-6 Luna list prices used only for the estimated daily spend cap. */
 export const ASK_INPUT_USD_PER_MILLION = 0.1;
 export const ASK_OUTPUT_USD_PER_MILLION = 0.5;
+
+/** How long one instance may reuse a daily Ask total before reading Postgres again. */
+export const ASK_DAILY_TOTALS_MEMO_MS = 45_000;
 
 export const ASK_MAX_STEPS = 5;
 export const ASK_MAX_TOOL_CALLS = 5;

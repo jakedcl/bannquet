@@ -4,6 +4,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 
 ## In progress (2026-12-30, Ask Bannquet)
 - `/ask` is a small public chatbot that answers mountain, weather, snow, river, fishing, and webcam questions with the read-only MCP tools, called in-process. Off unless `ASK_ENABLED=1`. Answers render markdown. Mountain conditions return the full NWS 7-day periods. River gauges include the Calculated flow verdict. Details: `docs/internal/ask.md`.
+- Shared Ask spend: each answered request writes one `ask_usage` row. The 200-request / $1 daily cap is the Postgres total across every server, with a 45-second in-memory memo. `/admin` shows today, the last 7 days, this month, and the cap.
 - Stale labels now follow each source’s observation or issuance time and its real update gap. A provisional USGS reading that is an hour old is not stale, and a daily observer report stays current through the next morning.
 
 ## In progress (2026-12-29, Read-only MCP server)
