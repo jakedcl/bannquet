@@ -27,12 +27,10 @@ export function PinsTable({ rows }: { rows: CommunityPinRow[] }) {
     {
       id: 'near',
       header: 'Area',
+      hint: 'Worked out from the pin’s position: the closest place Bannquet covers.',
       sortValue: (row) => row.near ?? '\uffff',
       cell: (row) => (row.near ? (
-        <span>
-          Near {row.near}
-          <span className="text-sm"> (derived)</span>
-        </span>
+        <span>Near {row.near}</span>
       ) : '—'),
     },
     {
@@ -47,18 +45,18 @@ export function PinsTable({ rows }: { rows: CommunityPinRow[] }) {
         return (
           <span className="block">
             {member}
-            <span className="block text-sm">Source: {row.source}</span>
+            <span className="block text-sm">{pinSourceFacetLabel('imported')}</span>
           </span>
         );
       },
     },
     {
       id: 'map',
-      header: '',
+      header: 'Map',
       sortValue: () => null,
       cell: (row) => (
         <Link href={pinMapHref(row)} className="text-sm font-bold underline whitespace-nowrap">
-          Open on map
+          Show on map
         </Link>
       ),
     },

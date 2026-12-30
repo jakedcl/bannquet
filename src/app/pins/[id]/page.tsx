@@ -41,7 +41,7 @@ export default async function PinPage({
       <PageWrapper>
         <HubPage title="Pin" width="3xl">
           <Card>
-            <p className="text-sm font-bold">Postgres is not connected, so this pin cannot be loaded.</p>
+            <p className="text-sm font-bold">The site database is not reachable, so this pin cannot be loaded.</p>
           </Card>
         </HubPage>
       </PageWrapper>

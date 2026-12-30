@@ -34,7 +34,7 @@ function LegendTopicSection({
     >
       <h3
         id={headingId}
-        className="px-1.5 pb-1 text-caption font-bold uppercase tracking-caps text-ink-2"
+        className="pb-1 text-caption font-bold uppercase tracking-caps text-ink-2"
       >
         {topic.label}
       </h3>
@@ -138,7 +138,7 @@ export function UnifiedMapLegend({
   if (embedded) {
     return (
       <section aria-label={ariaLabel} className="min-w-0">
-        <h2 className="px-1.5 pb-1 text-caption font-bold uppercase tracking-caps text-ink-2">{title}</h2>
+        <h2 className="sr-only">{title}</h2>
         {body}
         {extraControls ? <div className="mt-2 border-t border-hairline pt-2">{extraControls}</div> : null}
         {notes ? (

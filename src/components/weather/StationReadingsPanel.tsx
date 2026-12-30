@@ -12,14 +12,14 @@ function formatTime(iso: string | null | undefined): string | null {
 function FieldRow({ field }: { field: StationField }) {
   return (
     <div className="flex items-baseline justify-between gap-x-3 gap-y-0.5 py-1.5 first:pt-0 last:pb-0">
-      <dt className="min-w-0 text-meta text-ink-2">
+      <dt className="min-w-24 text-meta text-ink-2">
         <span className={field.primary ? 'font-bold text-ink' : ''}>{field.label}</span>
         {field.sensor ? <span className="block text-caption text-ink-3">{field.sensor}</span> : null}
         {field.observedAt ? <span className="block text-caption text-ink-3">at {formatTime(field.observedAt)}</span> : null}
       </dt>
-      <dd className="shrink-0 text-right text-meta tabular-nums text-ink">
+      <dd className="min-w-0 text-right [overflow-wrap:anywhere] text-meta tabular-nums text-ink">
         <span className={field.qc === 'failed' ? 'text-ink-3 line-through' : ''}>{formatStationFieldValue(field)}</span>
-        {field.qc === 'failed' ? <span className="block text-caption text-ink-3">failed QC</span> : null}
+        {field.qc === 'failed' ? <span className="block text-caption text-ink-3">did not pass checks</span> : null}
       </dd>
     </div>
   );
@@ -36,9 +36,9 @@ export function StationReadingsPanel({ fields }: { fields: StationField[] }) {
 
   return (
     <section className="panel">
-      <div className="grid grid-cols-1 divide-y divide-hairline sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-px overflow-hidden bg-hairline sm:grid-cols-2">
         {sections.map((section) => (
-          <div key={section.id} className="min-w-0 p-3 sm:p-3.5">
+          <div key={section.id} className="min-w-0 bg-surface p-3 sm:p-3.5 sm:last:odd:col-span-2">
             <h2 className="text-tag font-bold uppercase tracking-button text-ink-3">{section.title}</h2>
             <dl className="mt-2 divide-y divide-hairline">
               {section.fields.map((field, index) => (

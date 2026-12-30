@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { MountainPlacePageContent } from '@/components/mountain-weather/MountainPlacePageContent';
+import { ConditionsHubSwitcher } from '@/components/conditions/ConditionsHubSwitcher';
 import { HomePlaceSelector } from '@/components/home/HomePlaceSelector';
 import { loadPlaceHeroSelectorRows } from '@/lib/places/place-hero-selector-rows';
 import { canonicalPlaceId, placeHref } from '@/lib/mountain-weather/slugs';
@@ -45,6 +46,9 @@ export async function HomePlacePage({
 
   return (
     <PageWrapper leaf={place.name}>
+      <div className="mx-auto w-full max-w-6xl bg-surface px-3 pt-3 sm:px-4">
+        <ConditionsHubSwitcher value={null} className="w-full sm:w-fit" />
+      </div>
       <MountainPlacePageContent
         catalog={catalog}
         tab={tab}

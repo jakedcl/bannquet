@@ -110,7 +110,7 @@ export function parseNwsStation(observationsText: string, stationMetaText?: stri
               const base = numberOrNull((o.base as { value?: unknown } | undefined)?.value);
               return `${String(o.amount ?? '')}${base !== null ? ` at ${Math.round(base * 3.28084).toLocaleString('en-US')} ft` : ''}`.trim();
             }
-            return [o.intensity, o.modifier, o.weather].filter(Boolean).join(' ');
+            return [o.intensity, o.modifier, o.weather].filter(Boolean).join(' ').replaceAll('_', ' ');
           })
           .join('; ');
         fields.push({ sourceKey: key, label: humanize(key), group: 'other', value: text, unit: null });

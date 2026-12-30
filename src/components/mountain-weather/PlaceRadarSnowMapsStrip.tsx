@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Icon } from '@/components/icons/Icon';
 import { CloseIcon } from '@/components/hub/Icons';
 import { buttonClass } from '@/components/hub/Button';
 import { ImageCaption } from '@/components/mountain-weather/kit';
@@ -100,15 +99,13 @@ function RadarTiles({ tiles, featured = false }: { tiles: PlaceRadarSnowStripTil
         </ul>
       ) : (
         <section id="radar" className="scroll-mt-20 border-b border-hairline pb-2.5">
-          <div className="flex items-start justify-between gap-2 px-2.5 py-2 sm:px-3">
+          <div className="flex items-center justify-between gap-2 px-2.5 py-1 sm:px-3">
             <h3 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Radar &amp; snowfall maps</h3>
             <Link
               href="/weather/radar"
-              className="ui-press flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-ink"
-              aria-label="All radars"
-              title="All radars"
+              className="ui-press inline-flex min-h-9 shrink-0 items-center rounded-control px-1 text-caption font-bold text-ink underline"
             >
-              <Icon name="more" className="h-5 w-5" />
+              All radar maps
             </Link>
           </div>
           <ThumbRow label="Radar and snowfall maps">

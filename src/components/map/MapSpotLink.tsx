@@ -24,7 +24,7 @@ export function MapSpotLink({
   const href = mapSpotHref(map, lat, lng, zoom);
   if (!href) return null;
   return (
-    <Link href={href} title={`Show ${label} on the map`} aria-label={`Show ${label} on the map`} className={`inline-flex shrink-0 align-middle text-ink-2 hover:text-ink ${className}`}>
+    <Link href={href} title={`Show ${label} on the map`} aria-label={`Show ${label} on the map`} className={`map-spot-link inline-flex shrink-0 align-middle text-ink-2 hover:text-ink ${className}`}>
       <MapIcon className="h-4 w-4" />
     </Link>
   );

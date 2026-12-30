@@ -219,7 +219,6 @@ export async function MountainPlacePageContent({ selector, catalog, tab, path, t
           }
           pins={previewPins}
           lines={previewLines}
-          layoutReserve={false}
         />
 
         <Stream label="More links and peaks" data={pageExtrasPromise}>

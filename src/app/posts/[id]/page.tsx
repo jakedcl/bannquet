@@ -54,7 +54,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
     return (
       <PageWrapper>
         <Card title="Post">
-          <p className="text-sm font-bold">Postgres is not connected, so this post cannot be loaded.</p>
+          <p className="text-sm font-bold">The site database is not reachable, so this post cannot be loaded.</p>
         </Card>
       </PageWrapper>
     );

@@ -17,12 +17,12 @@ export function MapImageGrid({
 }) {
   if (!images.length) return null;
   const grid = (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className={`grid gap-3 ${images.length > 1 ? 'sm:grid-cols-2' : ''}`}>
       {images.map((img) => (
         <figure key={img.id} className="space-y-1">
           <figcaption className="text-xs font-bold">{img.label}</figcaption>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={img.url} alt={img.label} className="max-w-full border border-hairline bg-page" />
+          <img src={img.url} alt={img.label} className="w-full border border-hairline bg-page" />
           <ImageCaption label={img.validTimeLabel} href={img.url} />
         </figure>
       ))}

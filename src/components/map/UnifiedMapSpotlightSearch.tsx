@@ -66,25 +66,25 @@ export function UnifiedMapSpotlightSearch() {
             value={query}
             onChange={setQuery}
             onFocus={onFocus}
-            placeholder="Search places, stations, webcams, pins…"
+            placeholder="Search the map"
             label="Search the map"
           />
         </div>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="shrink-0 rounded-control border border-hairline bg-surface-cream px-2 py-2 text-tag font-bold text-ink-2 hover:bg-surface-gray"
-          aria-label="Open spotlight search"
+          className="hidden shrink-0 rounded-control border border-hairline bg-surface-cream px-2 py-2 text-tag font-bold text-ink-2 hover:bg-surface-gray md:block"
+          aria-label="Search the whole site"
         >
           ⌘K
         </button>
       </div>
-      {indexState === 'loading' ? <p className="text-caption text-ink-2">Loading search index…</p> : null}
+      {indexState === 'loading' ? <p className="text-caption text-ink-2">Loading the search…</p> : null}
       {indexState === 'error' ? (
         <p className="text-caption text-ink-2">
-          Search index did not load.{' '}
+          The search did not load.{' '}
           <button type="button" className="font-bold underline" onClick={() => setOpen(true)}>
-            Try spotlight search
+            Search the whole site
           </button>
           .
         </p>
@@ -105,9 +105,9 @@ export function UnifiedMapSpotlightSearch() {
         )
       ) : (
         <p className="text-caption text-ink-2">
-          Type to find items with a map location.{' '}
-          <Link href="/explore" className="font-bold text-ink underline-offset-2 hover:underline">
-            Full index
+          Places, stations, webcams and pins.{' '}
+          <Link href="/explore" className="font-bold text-ink underline">
+            Browse everything
           </Link>
         </p>
       )}

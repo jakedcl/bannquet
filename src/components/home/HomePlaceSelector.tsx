@@ -340,10 +340,14 @@ function HomePlaceSelectorBody({
                 onClick={toggleOpen}
                 className="home-place-hero-trigger ui-press flex w-full min-w-0 items-center gap-2 rounded-control py-0.5 pr-1 text-left text-brand"
               >
-                <span className="min-w-0 flex-1 text-balance max-[360px]:text-2xl">{current.name}</span>
-                <ChevronIcon
-                  className={`h-6 w-6 shrink-0 text-brand transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
-                />
+                <span className="min-w-0 flex-1 text-balance sm:flex-none max-[360px]:text-2xl">{current.name}</span>
+                <span
+                  aria-hidden
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 self-center rounded-control border border-hairline bg-surface px-2.5 text-caption font-bold tracking-normal text-ink"
+                >
+                  Change
+                  <ChevronIcon className={`h-3 w-3 transition-transform ${open ? '-rotate-90' : 'rotate-90'}`} />
+                </span>
               </button>
             </h1>
           </div>

@@ -1,10 +1,10 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { buttonClass } from '@/components/hub/Button';
 import { FilterPills } from '@/components/ui/FilterPills';
 import { SearchBar } from '@/components/ui/SearchBar';
-import { TableToolbar, formatTableCount } from '@/components/ui/TableToolbar';
+import { TableToolbar } from '@/components/ui/TableToolbar';
 
 export type UnifiedFilterGroup = {
   id: string;
@@ -45,8 +45,11 @@ export function UnifiedFilterBar({
   className?: string;
   children?: ReactNode;
 }) {
-  const count =
-    shown != null ? (countLabel ?? formatTableCount)(shown, total) : null;
+  // Two or more rows of filters push the list off a phone screen, so there they wait behind one button.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = useId();
+  const foldsOnPhone = groups.length > 1;
+  const activeGroups = groups.filter((group) => group.value !== 'all').length;
 
   const showReset = (hasActiveFilters ?? Boolean(query.trim() || groups.some((g) => g.value !== 'all'))) && onReset;
 
@@ -57,34 +60,40 @@ export function UnifiedFilterBar({
       total={total}
       countLabel={countLabel}
       search={
-        <div className="flex min-w-0 flex-1 items-stretch gap-2">
-          <SearchBar
-            value={query}
-            onChange={onQueryChange}
-            placeholder={searchPlaceholder}
-            label={searchLabel}
-          />
-          {query.trim() ? (
-            <button
-              type="button"
-              className={`${buttonClass('plain', 'sm')} shrink-0 self-center`}
-              onClick={() => onQueryChange('')}
-            >
-              Clear
-            </button>
-          ) : null}
-        </div>
+        <SearchBar
+          value={query}
+          onChange={onQueryChange}
+          placeholder={searchPlaceholder}
+          label={searchLabel}
+        />
+      }
+      action={
+        foldsOnPhone ? (
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls={filtersId}
+            className={`${buttonClass('gray', 'sm')} md:hidden`}
+            onClick={() => setFiltersOpen((current) => !current)}
+          >
+            Filters{activeGroups > 0 ? ` (${activeGroups})` : ''}
+          </button>
+        ) : null
       }
     >
-      {groups.map((group) => (
-        <FilterPills
-          key={group.id}
-          label={group.label}
-          value={group.value}
-          options={group.options}
-          onChange={group.onChange}
-        />
-      ))}
+      {groups.length > 0 ? (
+        <div id={filtersId} className={`table-toolbar-filters ${foldsOnPhone && !filtersOpen ? 'max-md:hidden' : ''}`}>
+          {groups.map((group) => (
+            <FilterPills
+              key={group.id}
+              label={group.label}
+              value={group.value}
+              options={group.options}
+              onChange={group.onChange}
+            />
+          ))}
+        </div>
+      ) : null}
       {children}
       {showReset ? (
         <div className="filter-pills-row">

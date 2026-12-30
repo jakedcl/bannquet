@@ -4,8 +4,7 @@ import type { DerivedCatalogLink } from '@/lib/pin-derived-near';
 import { mtnForecastListNoteForPlace, placeIdFromPlaceHref } from '@/lib/mountain-weather/mtn-point-catalog';
 
 function derivedSubtitle(link: DerivedCatalogLink): string {
-  const kind = link.kind === 'peak' ? 'Challenge peak' : 'Weather place';
-  return `${kind} (derived)`;
+  return link.kind === 'peak' ? 'Closest challenge peak' : 'Closest weather place';
 }
 
 export function DerivedNearbyCard({ link }: { link: DerivedCatalogLink }) {
@@ -22,14 +21,14 @@ export function DerivedPeakLinksCard({ title, peaks }: { title: string; peaks: D
   if (peaks.length === 0) return null;
   return (
     <Card title={title} padded={false}>
-      <p className="px-3.5 pt-2 text-sm text-ink-2">Within about 3 km (derived)</p>
+      <p className="px-3.5 pt-2 text-sm text-ink-2">Within about 2 miles of here</p>
       <ListGroup bare className="mt-1">
         {peaks.map((peak) => (
           <ListRow
             key={peak.href}
             href={peak.href}
             title={peak.name}
-            subtitle="Challenge peak (derived)"
+            subtitle="Challenge peak"
           />
         ))}
       </ListGroup>
@@ -40,7 +39,7 @@ export function DerivedPeakLinksCard({ title, peaks }: { title: string; peaks: D
 function weatherPlaceSubtitle(link: Extract<DerivedCatalogLink, { kind: 'place' }>, sameMountain: boolean): string {
   const base = sameMountain
     ? 'This mountain\'s forecast, stations, snow and radar'
-    : 'Nearest weather place within about 3 km (derived)';
+    : 'The closest weather place, within about 2 miles';
   const mtnNote = mtnForecastListNoteForPlace(placeIdFromPlaceHref(link.href));
   if (!sameMountain || !mtnNote) return base;
   return `${base} · ${mtnNote}`;

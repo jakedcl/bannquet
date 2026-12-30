@@ -29,7 +29,7 @@ export default async function PhotosPage({
   let members: Array<{ handle: string; name: string }> = [];
   let error: string | null = null;
   if (!isDatabaseConfigured()) {
-    error = 'Postgres is not connected, so photos cannot load.';
+    error = 'The site database is not reachable, so photos cannot load.';
   } else {
     try {
       const [page, people] = await Promise.all([listGalleryCached({ handle: who, before }), listPhotoMembersCached()]);

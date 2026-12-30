@@ -29,13 +29,12 @@
 .explore-marker-photo .explore-marker-face {
   border: 2px solid var(--color-surface);
   border-radius: 4px;
-  background-color: var(--color-ink);
+  background-color: var(--color-surface-gray);
   background-position: center;
   background-size: cover;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.28),
-    0 3px 8px rgba(0, 0, 0, 0.32),
-    0 8px 16px rgba(0, 0, 0, 0.22);
+    0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
 /* A pin with a photo: the thumbnail with the pin's colour as its frame. */

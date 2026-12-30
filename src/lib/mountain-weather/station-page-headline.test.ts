@@ -8,9 +8,9 @@ test('headline promotes temperature, wind, gust, direction, and humidity', () =>
   const text = readFileSync(new URL('./fixtures/stations/mwo-cann.json', import.meta.url), 'utf8');
   const parsed = parseStationResponse('MWO', text);
   const headline = buildStationHeadline(parsed.fields);
-  assert.ok(headline.parts.some((part) => part.includes('°F') || part.includes('°')));
-  assert.ok(headline.parts.some((part) => part.includes('mph')));
-  assert.ok(headline.parts.some((part) => part.includes('RH')));
-  const windPart = headline.parts.find((part) => part.includes('mph'));
-  assert.ok(windPart?.includes('gust'));
+  const stat = (label: string) => headline.stats.find((item) => item.label === label);
+  assert.ok(stat('Air temperature')?.value.includes('°'));
+  assert.ok(stat('Wind')?.value.includes('mph'));
+  assert.match(stat('Wind')?.detail ?? '', /gust .*from/i);
+  assert.ok(stat('Humidity')?.value.includes('%'));
 });

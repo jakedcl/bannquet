@@ -63,8 +63,8 @@ export function ConditionsTabViewSwitcher({
             { id: 'map', label: 'Map', href: placesHubFilterHref(state, region, kind, { view: 'map' }), icon: 'map' },
           ]}
         />
-        <Link href="/map" className="text-center text-[11px] font-bold uppercase tracking-wide text-ink-2 underline sm:text-right">
-          Full map
+        <Link href="/map" className="inline-flex min-h-8 items-center justify-center text-caption font-bold text-ink underline sm:justify-end">
+          Open the full map
         </Link>
       </div>
     );

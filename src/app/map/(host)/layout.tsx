@@ -7,7 +7,7 @@ import { MapHostShell } from '@/components/map/host/MapHostShell';
  */
 export default function MapHostLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="map-bleed hub fixed inset-x-0 top-[var(--bar-h)] bottom-0 z-0 overflow-hidden">
+    <div className="full-screen-page map-bleed hub fixed inset-x-0 top-[var(--bar-h)] bottom-0 z-0 overflow-hidden">
       <MapHostShell>{children}</MapHostShell>
     </div>
   );

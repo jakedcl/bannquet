@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { trimAskHistory } from "@/lib/ask/input";
 import { useState } from "react";
-import { Button } from "@/components/hub/Button";
+import { Button, chipClass } from "@/components/hub/Button";
 import { Notice } from "@/components/hub/Notice";
 import { AskMarkdown } from "@/components/ask/AskMarkdown";
 import { ASK_MAX_INPUT_CHARS, ASK_TOOL_LABELS } from "@/lib/ask/config";
@@ -13,6 +13,13 @@ function toolLabel(type: string): string {
   const name = type.startsWith("tool-") ? type.slice(5) : type;
   return ASK_TOOL_LABELS[name] ?? name.replaceAll("_", " ");
 }
+
+const EXAMPLES = [
+  "How windy is Mount Washington?",
+  "Where in the Adirondacks is it warmest this weekend?",
+  "How much snow is on the ground in Stowe?",
+  "Is the Ausable River high right now?",
+];
 
 type ToolLike = { type: string; state?: string };
 
@@ -91,10 +98,26 @@ export function AskChat({ enabled }: { enabled: boolean }) {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
         {messages.length === 0 ? (
-          <Notice>
-            Ask about a mountain, forecast, snow, river, fishing spot, or
-            webcam. Answers use Bannquet data and name the sources.
-          </Notice>
+          <>
+            <Notice>
+              Ask about a mountain, forecast, snow, river, fishing spot, or
+              webcam. Answers use Bannquet data and name the sources.
+            </Notice>
+            <ul aria-label="Example questions" className="flex flex-wrap gap-2">
+              {EXAMPLES.map((question) => (
+                <li key={question}>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    className={chipClass(false, "min-h-10 text-left")}
+                    onClick={() => void sendMessage({ text: question })}
+                  >
+                    {question}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : null}
         {messages.map((message, messageIndex) => {
           const toolParts = message.parts.filter(isToolPart);

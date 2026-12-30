@@ -18,6 +18,7 @@ export function TableToolbar({
   shown,
   total,
   countLabel,
+  action,
   className = '',
 }: {
   search?: ReactNode;
@@ -26,6 +27,8 @@ export function TableToolbar({
   shown?: number;
   total?: number;
   countLabel?: (shown: number, total?: number) => string;
+  /** A small control on the count's line, such as the phone Filters button. */
+  action?: ReactNode;
   className?: string;
 }) {
   const count =
@@ -38,6 +41,7 @@ export function TableToolbar({
       {search || count ? (
         <div className="table-toolbar-row">
           {search ? <div className="table-toolbar-search">{search}</div> : <div className="min-w-0 flex-1" />}
+          {action}
           {count ? (
             <p className="table-toolbar-count" aria-live="polite">
               {count}

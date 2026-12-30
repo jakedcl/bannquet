@@ -119,18 +119,18 @@ export function MapsSection({
   return (
     <div className={flatLayout ? 'divide-y divide-hairline' : 'space-y-6'}>
       <section className={`space-y-2 ${sectionPad}`}>
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h3 className="font-heading text-tag font-bold uppercase tracking-wide text-ink-2">Live radar</h3>
             {place && data.radarSiteId ? (
               <p className="mt-1 text-caption text-ink-2">
-                Nearest site: {radarSiteLabel(data.radarSiteId)} (WSR-88D) ·{' '}
+                Nearest site: {radarSiteLabel(data.radarSiteId)} ·{' '}
                 <a href={nwsRidgeLoopUrl(data.radarSiteId)} className="font-bold underline" target="_blank" rel="noopener noreferrer">
                   Full-size loop ›
                 </a>
               </p>
             ) : (
-              <p className="mt-1 text-caption text-ink-2">Northeast RIDGE mosaic when no single place is selected.</p>
+              <p className="mt-1 text-caption text-ink-2">Every Northeast radar in one picture.</p>
             )}
           </div>
           {flatLayout ? (
@@ -149,7 +149,7 @@ export function MapsSection({
             title={flatLayout ? '' : place && data.radarSite ? 'Nearest site and Northeast mosaic' : 'Northeast mosaic'}
             sourceUrl={NWS_RIDGE_NE_MOSAIC_DEF.url}
             images={radarImages}
-            refreshNote="NWS RIDGE standard loops · about every 5 minutes"
+            refreshNote="National Weather Service radar loop · about every 5 minutes"
             flat={flatLayout}
           />
         ) : (
@@ -253,9 +253,9 @@ export function MapsSection({
 
       {data.officialMaps.failedProductIds.length ? (
         <p className="text-xs text-ink-2">
-          {data.officialMaps.failedProductIds.length} configured map
-          {data.officialMaps.failedProductIds.length === 1 ? '' : 's'} failed HTTP check and{' '}
-          {data.officialMaps.failedProductIds.length === 1 ? 'was' : 'were'} skipped.
+          {data.officialMaps.failedProductIds.length}{' '}
+          {data.officialMaps.failedProductIds.length === 1 ? 'map is' : 'maps are'} left out because the source is not
+          answering right now.
         </p>
       ) : null}
     </div>

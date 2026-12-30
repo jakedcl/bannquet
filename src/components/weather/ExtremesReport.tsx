@@ -14,7 +14,7 @@ export function ExtremesReport({ report, compact = false }: { report: ExtremeRep
   return (
     <Card title="Live extremes right now">
       <p className="text-xs text-ink-2">
-        Live weather station readings — stale reports are excluded.
+        The highest and lowest live readings. Old reports are left out.
       </p>
       {!hasMeasured ? (
         <p className="text-sm font-bold">{report.error ?? 'The live extremes did not load.'}</p>
@@ -26,12 +26,9 @@ export function ExtremesReport({ report, compact = false }: { report: ExtremeRep
               <span className="block text-ink-2">
                 {stat.stationId ? (
                   <>
-                    @{' '}
                     <Link href={stationPagePath(stat.stationId)} className="underline">
                       {stat.location}
                     </Link>
-                    {' · '}
-                    {stat.stationId}
                     {stat.ageMinutes != null ? (
                       <>
                         {' · '}

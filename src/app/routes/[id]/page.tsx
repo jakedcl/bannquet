@@ -43,7 +43,7 @@ export default async function RoutePage({
       <PageWrapper>
         <HubPage title="Route" width="3xl">
           <Card>
-            <p className="text-sm font-bold">Postgres is not connected, so this route cannot be loaded.</p>
+            <p className="text-sm font-bold">The site database is not reachable, so this route cannot be loaded.</p>
           </Card>
         </HubPage>
       </PageWrapper>
