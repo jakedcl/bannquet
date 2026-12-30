@@ -7,13 +7,15 @@ import { LoopingTimelapse } from '@/components/weather/LoopingTimelapse';
 import { WebcamRefreshingStill } from '@/components/weather/WebcamRefreshingStill';
 import type { PlaceWebcamLive } from '@/lib/mountain-weather/read-place-live';
 import { ASRC_WHITEFACE_TIMELAPSE_DEF } from '@/lib/mountain-weather/readers/asrc-whiteface-timelapse';
-import { webcamUsesStillInsteadOfIframe } from '@/lib/mountain-weather/webcam-availability';
 import { splitWebcamsByPicture, webcamCardStillUrl } from '@/lib/mountain-weather/webcam-preview';
 import { webcamPagePath } from '@/lib/mountain-weather/webcams';
 
 const FILL = 'block h-full w-full';
 
-/** The picture only, always filling the 16:9 box. Credits, notes and on-demand players live on the webcam's own page. */
+/**
+ * The picture only, always filling the 16:9 box. A camera with a still shows it, so the card is never an empty player;
+ * credits, notes and the live player are on the webcam's own page.
+ */
 function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
   const { webcam, media } = row;
   const href = webcamPagePath(webcam.id);
@@ -27,8 +29,8 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
     );
   }
 
-  const lockedPlayer = row.availability != null && webcamUsesStillInsteadOfIframe(webcam, row.availability);
-  if (webcam.presentation === 'embed-iframe' && webcam.embedUrl && !webcam.onDemand && !lockedPlayer) {
+  const stillUrl = webcamCardStillUrl(webcam, row.availability?.previewUrl);
+  if (!stillUrl && webcam.presentation === 'embed-iframe' && webcam.embedUrl && !webcam.onDemand) {
     return (
       <a href={href} tabIndex={-1} aria-hidden="true" className={FILL}>
         <WebcamPreviewPlayer title={webcam.name} src={webcam.embedUrl} />
@@ -36,7 +38,6 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
     );
   }
 
-  const stillUrl = webcamCardStillUrl(webcam, row.availability?.previewUrl);
   let picture = <CameraThumbPlaceholder linkOnly={webcam.presentation === 'link'} fill />;
   if (data && 'imageUrl' in data) {
     picture = (
@@ -44,7 +45,7 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
       <img src={data.imageUrl} alt="" loading="lazy" className={`${FILL} object-cover`} />
     );
   } else if (stillUrl) {
-    picture = <WebcamRefreshingStill src={stillUrl} alt="" className={`${FILL} object-cover`} />;
+    picture = <WebcamRefreshingStill src={stillUrl} alt="" className={`${FILL} object-cover`} fallback={picture} />;
   }
 
   return (

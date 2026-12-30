@@ -28,3 +28,23 @@ test('link-only cameras are cards with a LINK ONLY tile and always come last', (
   assert.match(cards[2], />LINK ONLY</);
   assert.equal(html.match(/LINK ONLY/g)?.length, 1);
 });
+
+test('a playable camera with a still shows the still; one with none keeps its player', () => {
+  const html = renderToStaticMarkup(
+    createElement(PlaceWebcamsGrid, {
+      webcams: [
+        row('cam-ipcam', {
+          presentation: 'embed-iframe',
+          embedUrl: 'https://g1.ipcamlive.com/player/player.php?alias=a',
+          stillUrl: 'https://g1.ipcamlive.com/player/snapshot.php?alias=a',
+        }),
+        row('cam-youtube', { presentation: 'embed-iframe', embedUrl: 'https://www.youtube.com/embed/EKyk-hS9Pd4' }),
+        row('cam-player', { presentation: 'embed-iframe', embedUrl: 'https://camstreamer.com/embed/a' }),
+      ],
+    }),
+  );
+  const cards = html.split('<li').slice(1);
+  assert.match(cards[0], /<img src="https:\/\/g1\.ipcamlive\.com\/player\/snapshot\.php\?alias=a/);
+  assert.match(cards[1], /<img src="https:\/\/i\.ytimg\.com\/vi\/EKyk-hS9Pd4\/hqdefault\.jpg/);
+  assert.doesNotMatch(cards[2], /<img/);
+});
