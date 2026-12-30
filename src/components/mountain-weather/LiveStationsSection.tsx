@@ -134,7 +134,7 @@ function StationLinks({ label, rows }: { label: string; rows: UnifiedPlaceStatio
 }
 
 /**
- * Place page: webcams, radar strip, and one row of station cards (weather, snow depth and observers).
+ * Place page: webcams, radar strip, and one row of nearby station cards, ranked by fit to the place.
  */
 export function LiveStationsSection({
   data,
@@ -157,7 +157,6 @@ export function LiveStationsSection({
   const rows = buildUnifiedPlaceStations(data, snowGroundRows);
   const reporting = rows.filter((row) => stationCardView(row) !== null);
   const quiet = rows.filter((row) => stationCardView(row) === null);
-  // Stations past the picks are only listed, never read, so they are not called quiet.
   const askedIds = new Set(stationIdsToRead(data.stations).map(canonicalStationId));
   const wasAsked = (row: UnifiedPlaceStation) => row.snow !== null || askedIds.has(row.stationId);
   const hasStationHere = atPlace.length > 0 || rows.some(rowIsAtPlace);
@@ -184,7 +183,6 @@ export function LiveStationsSection({
           ) : null}
           {reporting.length > 0 ? <StationCards rows={reporting} place={place} /> : null}
           <StationLinks label="No recent report" rows={quiet.filter(wasAsked)} />
-          <StationLinks label="More stations nearby" rows={quiet.filter((row) => !wasAsked(row))} />
           {alsoSee.length > 0 ? (
             <div className="px-2.5 sm:px-3">
               <PlaceAlsoSeeRow links={alsoSee} />

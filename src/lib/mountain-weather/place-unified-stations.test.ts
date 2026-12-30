@@ -4,6 +4,7 @@ import {
   additionalSnowMetrics,
   buildUnifiedPlaceStations,
   observerHasRecentReport,
+  stationPlaceFit,
   unifiedStationIcon,
   type UnifiedPlaceStation,
 } from '@/lib/mountain-weather/place-unified-stations';
@@ -72,16 +73,19 @@ test('buildUnifiedPlaceStations merges snow into existing live station', () => {
 });
 
 test('quiet observers sort after reporting stations', () => {
-  const data = liveData({
-    nearest: link('active', 1),
-    observers: [link('quiet-obs', 0.3)],
-  });
+  const data = liveData(
+    {
+      nearest: link('active', 1),
+      observers: [link('quiet-obs', 0.3)],
+    },
+    { active: { observedAt: '2026-12-30T19:10:00Z', ageMinutes: 8, stale: false, temperature: 20 } as PlaceLiveData['readings'][string] },
+  );
   const preview = buildUnifiedPlaceStations(data, null);
-  assert.ok(preview[0]!.stationId === 'active' || preview[0]!.stationId === 'quiet-obs');
   const ranks = preview.map((r) => r.stationId);
   const activeIdx = ranks.indexOf('active');
   const quietIdx = ranks.indexOf('quiet-obs');
-  if (activeIdx >= 0 && quietIdx >= 0) assert.ok(activeIdx < quietIdx);
+  assert.ok(activeIdx >= 0 && quietIdx >= 0);
+  assert.ok(activeIdx < quietIdx);
 });
 
 test('unifiedStationIcon picks snow for snow-only rows', () => {
@@ -136,4 +140,48 @@ test('a slightly late nearby station comes before a fresh far one', () => {
   const data = liveData({ nearest: link('LKPL', 10.4) }, { LKPL: late });
   const rows = buildUnifiedPlaceStations(data, [{ ...snowRow('far', [{ label: 'Snow depth', value: '0 in', element: 'snowdepth' }]), distanceMi: 26.7 }]);
   assert.deepEqual(rows.map((r) => r.stationId), ['LKPL', 'far']);
+});
+
+function weatherLink(id: string, distanceMi: number, stationLowerByFt: number, atPlace = false): PlaceStationLink {
+  return {
+    station: { id, name: id, source: 'MWO', state: 'NH', tag: 'Mountainside', elevationFt: 4000 },
+    distanceMi,
+    stationElevationFt: 4000,
+    atPlace,
+    stationLowerByFt,
+    approximate: false,
+  };
+}
+
+function weatherReading(temp: number, extra: Partial<PlaceLiveData['readings'][string]> = {}): PlaceLiveData['readings'][string] {
+  return {
+    observedAt: '2026-12-30T19:10:00Z',
+    ageMinutes: 8,
+    stale: false,
+    temperature: temp,
+    windSpeed: 20,
+    windGust: 30,
+    ...extra,
+  } as PlaceLiveData['readings'][string];
+}
+
+test('reporting nearby stations become cards and rank by fit to the place', () => {
+  const summit = weatherLink('SUMT', 0, 0, true);
+  const roadside = weatherLink('AR53', 1.1, 986);
+  const valley = weatherLink('GORHAM', 9.8, 5196);
+  const observer = weatherLink('PINKHAM', 2.7, 3834);
+  observer.station = { ...observer.station, source: 'OBSERVER', tag: 'Weather station' };
+  const data = liveData(
+    { atPlace: [summit], others: [valley, roadside], observers: [observer] },
+    {
+      SUMT: weatherReading(5),
+      AR53: weatherReading(8),
+      GORHAM: weatherReading(22),
+      PINKHAM: weatherReading(18, { observer: true, snowDepthIn: 8 }),
+    },
+  );
+  const rows = buildUnifiedPlaceStations(data, null);
+  assert.deepEqual(rows.map((row) => row.stationId), ['SUMT', 'AR53', 'PINKHAM', 'GORHAM']);
+  assert.ok(stationPlaceFit(rows[1]!) < stationPlaceFit(rows[2]!));
+  assert.ok(stationPlaceFit(rows[2]!) < stationPlaceFit(rows[3]!));
 });

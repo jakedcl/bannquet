@@ -7,12 +7,11 @@ This page explains what the tab shows, how it picks stations, where the code liv
 ## What the tab shows, top to bottom
 
 1. **A short note** saying each station shows how far away it is and how much higher or lower. On a summit with no station on it: "No weather station on this summit. The stations below are not on it. For the summit itself, use the Forecast tab."
-2. **The picked stations** (one card each), described below. Each card shows the station's name (linked to its station page), type, source, distance, elevation and how much higher or lower, then its newest temperature, wind, gust, the station's own feels-like (only if the station reports one) and snow depth, and a shared age line (`Live · 12 min ago` or `Recorded · 6 hours ago`, greyed when stale). A station with nothing in the last day says "Not reporting right now."
+2. **One scrolling row of station cards.** Every nearby station that has a current reading gets a card: stations on the place, the elevation and nearest picks, every other live station within 10 mi, up to 3 observers, and nearby snow-depth stations. Each card shows the station's name (linked to its station page), distance and how much higher or lower, then its newest temperature, wind, gust, the station's own feels-like (only if the station reports one) and snow depth, and a shared age line (`Live · 12 min ago` or `Recorded · 6 hours ago`, greyed when stale). Cards are ordered by how well the station stands in for the place: closer in miles and elevation first, with a current live reading ahead of a daily observer or a late report. A slightly late nearby station still beats a fresh far one. A station with nothing to show is a text link under **No recent report**.
 3. **Snow depth nearby.** Up to 3 snow-table stations within 10 mi (NOHRSC, CoCoRaHS, NRCS SCAN, Mansfield HYD). They have station pages and appear on the Snow tab too; they never take the elevation or nearest weather pick.
 4. **Observer reports near here.** Up to 3 NWS cooperative observers within 10 mi: snow depth, new snow, precipitation and when they reported. Observers report once a day, so they are never one of the picks.
-5. **All other stations within 10 mi**, collapsed. Links only (no readings are fetched for these), except that the Snow section reads the mesonet ones (MWO, NYSM), because one can be the closest snow sensor (Tuckerman Headwall for Mount Washington). Snow-table stations are omitted here so the list is not flooded.
-6. **Place webcams** — explicit `placeIds` on cameras from `catalog_webcams` plus optional distance matches from `place-webcams.ts` (see `docs/internal/webcams.md`). Availability checks read `catalog_webcams`.
-7. **Road weather** is not a separate block. State road weather stations are ordinary stations of type **Road** and can be a pick like any other (labeled "Road", with a note that they sit beside a highway). Their cards add the pavement temperature and the road surface. See `docs/internal/road-stations.md`.
+5. **Place webcams** — explicit `placeIds` on cameras from `catalog_webcams` plus optional distance matches from `place-webcams.ts` (see `docs/internal/webcams.md`). Availability checks read `catalog_webcams`.
+6. **Road weather** is not a separate block. State road weather stations are ordinary stations of type **Road** and can be a pick like any other (labeled "Road", with a note that they sit beside a highway). Their cards add the pavement temperature and the road surface. See `docs/internal/road-stations.md`.
 
 **Mansfield:** MMNV1 is the summit pick; when the NWS observation has no temperature, the MMNV1 card fills it from the latest RR2 (second route). The snow stake is station `MANSFIELD-HYD` (same approximate pin as MMNV1; exact stake coordinates unverified). SCAN #2041 replaces NOHRSC `MMSV1` on the Snow tab.
 
@@ -51,7 +50,7 @@ npx tsx scripts/mountain-weather/report-place-stations.ts > docs/internal/live-t
 
 ## Where the readings come from
 
-`src/lib/mountain-weather/read-place-live.ts` asks the Stations table's own loader (`loadMountainConditionsReport({ only })` in `measured-conditions.ts`) for just the picked stations and observers. That loader reads which stations to fetch from `catalog_station_feeds`. So a station reads exactly the same on the Live tab, the Stations table and Extremes, with the same stale and "not reporting" rules. A source with no wanted station is not fetched at all. If `catalog_station_feeds` is empty, the load throws `CatalogUnavailableError`.
+`src/lib/mountain-weather/read-place-live.ts` asks the Stations table's own loader (`loadMountainConditionsReport({ only })` in `measured-conditions.ts`) for every station the place lists: the picks, observers, snow-depth stations, and every other live station within 10 mi. That loader reads which stations to fetch from `catalog_station_feeds`. So a station reads exactly the same on the Live tab, the Stations table and Extremes, with the same stale and "not reporting" rules. A source with no wanted station is not fetched at all. If `catalog_station_feeds` is empty, the load throws `CatalogUnavailableError`. The Mount Washington Observatory mesonet is one request for every station, so reading Auto Road and Cog stations on a Presidential Range page does not add a second mesonet call.
 
 ## Changing things
 
@@ -59,7 +58,7 @@ npx tsx scripts/mountain-weather/report-place-stations.ts > docs/internal/live-t
 |---|---|
 | Change a distance or elevation rule | Edit `RULES` in `place-stations.ts`, run the tests and regenerate the report. The tests in `place-stations.test.ts` pin a few examples (Lafayette, Sugarloaf, Mansfield, Mount Washington); update them if a change is meant to alter those. |
 | Add a station | Add it to the station config as before, then rerun `npx tsx scripts/mountain-weather/build-station-locations.ts` so it has a location. A station with no location is never matched. Stations whose operator publishes no coordinates go in `station-locations-hand.json` with a stated basis, flagged approximate. |
-| Change what a card shows | `src/lib/mountain-weather/station-card.ts` (what goes on the card) and `src/components/mountain-weather/LiveStationsSection.tsx` (how it looks). Stations with nothing to show become text links under the cards. |
+| Change what a card shows | `src/lib/mountain-weather/station-card.ts` (what goes on the card) and `src/components/mountain-weather/LiveStationsSection.tsx` (how it looks). Stations with nothing to show become text links under the cards. Card order is `stationPlaceFit` in `place-unified-stations.ts`. |
 | Move a block between tabs | The tab list and which block goes where is in `src/app/weather/[state]/[section]/[place]/page.tsx`. The More tab's source list is `page-sources.ts`. |
 
 ## Station distance on cards
@@ -69,6 +68,7 @@ Straight-line distance is from the place coordinates in the `mountain_weather_pl
 ## Files
 
 - `src/lib/mountain-weather/place-stations.ts`: the matching rules (and `place-stations.test.ts`).
+- `src/lib/mountain-weather/place-unified-stations.ts`: merges live, observer and snow rows into one card list and ranks them (`place-unified-stations.test.ts`).
 - `src/lib/mountain-weather/place-station-display.ts`: distance labels and flags (`place-station-display.test.ts`).
 - `src/lib/mountain-weather/read-place-live.ts`: reads the picked station reports and webcam embeds.
 - `src/lib/mountain-weather/place-webcams.ts`: webcam distance rules (`place-webcams.test.ts`, `npm run report:place-webcams`).
@@ -95,7 +95,8 @@ NOHRSC and CoCoRaHS pins from `snow-measured-bindings.json` (minus duplicates `K
 Decided with the owner on 2026-12-01:
 
 - A station is never said to measure a place unless it is on it (within 1 mi and 500 ft). Everything else says how far away and how much higher or lower it is.
-- No calculated "best station" score: two plain picks, closest in elevation and nearest. The 1,500 ft threshold and the 10 and 15 mi distances are simple cut-offs, written down here.
+- No calculated "best station" score for the old picks: two plain picks, closest in elevation and nearest. The 1,500 ft threshold and the 10 and 15 mi distances are simple cut-offs, written down here.
+- The card row now shows every nearby station that is reporting, ranked by closeness to the place (miles plus height gap) and how current the reading is (Jake, 2026-12-30).
 - Worked out on every load (not a saved match file), because it is cheap and uses only the catalog already stored for stations, pins, and the place.
 - Observers report once a day, so they do not take a pick; they get their own line.
 - The tab is named Live. Air quality is not a weather reading near the mountain, so it went to More.

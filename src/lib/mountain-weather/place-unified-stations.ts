@@ -11,6 +11,10 @@ import {
 
 /** A late report this recent still says more about the place than a fresh one from much farther away. */
 const RECENT_MINUTES = 3 * 60;
+/** 250 ft of height counts as one mile of distance, capped so a valley station is not treated as another region. */
+const ELEVATION_FT_PER_MILE = 250;
+const ELEVATION_MILES_CAP = 20;
+const UNKNOWN_ELEVATION_GAP_FT = 1500;
 
 export type UnifiedStationIcon = 'station' | 'snow' | 'observer';
 
@@ -117,6 +121,44 @@ function distanceMi(row: UnifiedPlaceStation): number {
   return row.link?.distanceMi ?? row.snow?.distanceMi ?? 999;
 }
 
+function elevationGapFt(row: UnifiedPlaceStation): number {
+  if (row.link?.stationLowerByFt != null) return Math.abs(row.link.stationLowerByFt);
+  if (row.snow?.elevationDiffFt != null) return Math.abs(row.snow.elevationDiffFt);
+  return UNKNOWN_ELEVATION_GAP_FT;
+}
+
+/** How well this station stands in for the place: miles away, plus height gap. Lower is closer. */
+export function stationCloseness(row: UnifiedPlaceStation): number {
+  return distanceMi(row) + Math.min(elevationGapFt(row) / ELEVATION_FT_PER_MILE, ELEVATION_MILES_CAP);
+}
+
+/**
+ * Extra miles added for a weaker reading. A late nearby instrument still beats a fresh far one;
+ * a daily observer or snow table sits a little behind a live sensor at the same fit.
+ */
+export function stationReliabilityPenalty(row: UnifiedPlaceStation): number {
+  const { reading, snow } = row;
+  if (reading?.fromStore) return 12;
+  if (row.isObserver) {
+    if (observerHasRecentReport(reading) && !reading?.stale) return 3;
+    if (snow?.fields.length && !snow.stale) return 3;
+    if (observerHasRecentReport(reading) || snow?.fields.length) return 10;
+    return 20;
+  }
+  if (reading && reading.observedAt && !reading.stale) return 0;
+  if (reading?.stale && reading.ageMinutes != null && reading.ageMinutes <= RECENT_MINUTES) return 2;
+  if (snow?.fields.length && !snow.stale) return 3;
+  if (reading?.stale) return 8;
+  if (snow?.fields.length) return 10;
+  if (hasLiveWeatherReading(reading)) return 2;
+  return 20;
+}
+
+/** Lower is a better card for this place: close and current first. */
+export function stationPlaceFit(row: UnifiedPlaceStation): number {
+  return stationCloseness(row) + stationReliabilityPenalty(row);
+}
+
 export function unifiedStationIcon(row: UnifiedPlaceStation): UnifiedStationIcon {
   if (row.isObserver) return 'observer';
   if (row.snow?.kind === 'manual' && !hasLiveWeatherReading(row.reading)) return 'observer';
@@ -165,8 +207,10 @@ export function buildUnifiedPlaceStations(
   }
 
   return [...byId.values()].sort((a, b) => {
-    const diff = activityRank(a) - activityRank(b);
-    if (diff !== 0) return diff;
+    const quiet = Number(activityRank(a) >= 95) - Number(activityRank(b) >= 95);
+    if (quiet !== 0) return quiet;
+    const fit = stationPlaceFit(a) - stationPlaceFit(b);
+    if (fit !== 0) return fit;
     return distanceMi(a) - distanceMi(b) || a.stationId.localeCompare(b.stationId);
   });
 }

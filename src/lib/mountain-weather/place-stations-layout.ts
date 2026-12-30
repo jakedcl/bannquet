@@ -93,7 +93,8 @@ export function placeStationLayout(all: PlaceStationLink[], place: PlacePoint): 
 
 export function stationIdsToRead(stations: PlaceStations): string[] {
   const fallback = stations.fallback ? [stations.fallback.closestInElevation, stations.fallback.nearest] : [];
-  return [...stations.atPlace, stations.closestInElevation, stations.nearest, ...fallback, ...stations.observers, ...stations.snowDepthNear]
+  const ids = [...stations.atPlace, stations.closestInElevation, stations.nearest, ...fallback, ...stations.observers, ...stations.snowDepthNear, ...stations.others]
     .filter((link): link is PlaceStationLink => link !== null)
     .map((link) => link.station.id);
+  return [...new Set(ids)];
 }

@@ -54,10 +54,10 @@ Full explanation: `docs/internal/live-tab.md`.
 
 | What | Source | How it shows |
 |---|---|---|
-| Stations at the place, or else the station closest in elevation and the nearest | Every station source (NWS, MW Mesonet, NY Mesonet, UAlbany, resorts, road), through the Stations table's loader | One card each: distance, elevation, gap, temp/wind/gust/feels-like/snow depth, shared age line; MMNV1 fills temperature from RR2 when NWS has none |
+| Stations at the place, or else the station closest in elevation and the nearest | Every station source (NWS, MW Mesonet, NY Mesonet, UAlbany, resorts, road), through the Stations table's loader | Cards in one scrolling row, ranked by closeness and how current the reading is; MMNV1 fills temperature from RR2 when NWS has none |
 | Snow depth nearby (up to 3 within 10 mi) | NOHRSC table, CoCoRaHS, NRCS SCAN, Mansfield HYD | Station cards; not weather picks |
-| Observer reports within 10 mi | NWS cooperative observers via IEM | One list, never a pick (they report once a day) |
-| Every other station within 10 mi | Station list | Collapsed list of links (snow-table stations excluded) |
+| Observer reports within 10 mi | NWS cooperative observers via IEM | Cards when they have a report, never a pick (they report once a day) |
+| Every other station within 10 mi | Station list | Read live; a card when the station has a reading, otherwise a **No recent report** link |
 | Place webcams | `webcams.json` + `place-webcams.ts` | Explicit `placeIds`, optional dynamic links within 10 km; embed or link per `docs/internal/webcams.md`. Report: `npm run report:place-webcams`. |
 
 Air quality (AirNow) moved to the More tab.
