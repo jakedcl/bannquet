@@ -35,6 +35,24 @@ async function loadBaseline(lat: number, lon: number): Promise<SourceResult<Base
   }
 }
 
+/**
+ * A saved forecast may still carry the hourly period start as `issuedAt`.
+ * Age it from NWS `updateTime` when that time is on the saved copy, and judge stale again now.
+ */
+export function withForecastIssuance(
+  saved: SourceResult<BaselineForecast>,
+  now = Date.now(),
+): SourceResult<BaselineForecast> {
+  if (!saved.data) return saved;
+  const issuedAt = saved.data.forecastIssuedAt ?? saved.issuedAt;
+  const status = saved.status === 'stale' ? 'ok' : saved.status;
+  return mergeFreshness(freshnessFromIssued(issuedAt, NWS_GRID_BASELINE_DEF.expectedEveryHours, now), {
+    ...saved,
+    issuedAt,
+    status,
+  });
+}
+
 /** NWS reissues a few times a day; a quiet page's saved copy older than this is fetched again, not shown. */
 const FORECAST_MAX_AGE_SECONDS = 6 * 3600;
 
@@ -75,7 +93,8 @@ function readerFor(placeId: string, lat: number, lon: number) {
   let reader = readers.get(key);
   if (!reader) {
     reader = cachedSourceRead({
-      cacheKey: ['nws-grid-baseline', 'grid-elev-unitCode-issued-spans-v4', placeId, String(lat), String(lon)],
+      // v5 stores NWS updateTime. v4 stored the hourly period start, which looked hours older than the issuance.
+      cacheKey: ['nws-grid-baseline', 'grid-elev-unitCode-issued-spans-v5', placeId, String(lat), String(lon)],
       def: NWS_GRID_BASELINE_DEF,
       read: () => loadBaseline(lat, lon),
       maxAgeSeconds: FORECAST_MAX_AGE_SECONDS,
@@ -98,6 +117,8 @@ export async function readNwsGridBaseline(
     options.alerts === false ? null : alertReaderFor(place.lat, place.lng)(),
   ]);
   if (!saved.data) return saved;
-  const data = forecastForHour(saved.data, Date.now());
-  return { ...saved, data: alerts?.data ? { ...data, hazards: alerts.data } : data };
+  const current = withForecastIssuance(saved);
+  if (!current.data) return current;
+  const data = forecastForHour(current.data, Date.now());
+  return { ...current, data: alerts?.data ? { ...data, hazards: alerts.data } : data };
 }

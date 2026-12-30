@@ -31,7 +31,7 @@ export async function readAllLocationsIndex(
   if (!reader) {
     const def = DEFS[office];
     reader = cachedSourceRead({
-      cacheKey: [def.id, office],
+      cacheKey: [def.id, office, 'twice-daily-v2'],
       def,
       read: () => loadAllLocations(office),
     });

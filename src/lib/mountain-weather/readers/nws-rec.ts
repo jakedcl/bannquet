@@ -90,7 +90,7 @@ function readerForOffice(office: RecOffice) {
   if (!reader) {
     const def = recDef(office);
     reader = cachedSourceRead({
-      cacheKey: [def.id, office],
+      cacheKey: [def.id, office, 'twice-daily-v2'],
       def,
       read: () => loadRecOffice(office),
     });
