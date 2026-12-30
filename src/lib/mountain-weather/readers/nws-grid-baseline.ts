@@ -12,15 +12,16 @@ async function loadBaseline(lat: number, lon: number): Promise<SourceResult<Base
   try {
     const weather = await getWeather(lat, lon);
     const data = baselineFromWeather(weather, lat, lon);
+    const issuedAt = data.forecastIssuedAt ?? data.timestamp;
     const base: SourceResult<BaselineForecast> = {
       status: 'ok',
       data,
-      issuedAt: data.timestamp,
+      issuedAt,
       validFrom: null,
       validTo: null,
       sourceUrl,
     };
-    return mergeFreshness(freshnessFromIssued(data.timestamp, NWS_GRID_BASELINE_DEF.expectedEveryHours), base);
+    return mergeFreshness(freshnessFromIssued(issuedAt, NWS_GRID_BASELINE_DEF.expectedEveryHours), base);
   } catch (err) {
     return {
       status: 'error',

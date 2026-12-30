@@ -1,6 +1,21 @@
 import { FISHING_REGIONS, type CuratedGauge, type FishingRegion } from '@/lib/fishing/gauges'
 
 export const CURRENT_READING_MS = 48 * 60 * 60 * 1000
+/**
+ * USGS instantaneous values are usually 15-minute readings, posted with a lag.
+ * A reading inside 3 hours is still the current report. Older than that is stale.
+ * `CURRENT_READING_MS` is only how long a reading may still be shown.
+ */
+export const USGS_STALE_AFTER_MS = 3 * 60 * 60 * 1000
+
+export function usgsReadingStatus(observedAt: string | null | undefined, now = Date.now()): 'ok' | 'stale' {
+  if (!observedAt) return 'stale'
+  const time = Date.parse(observedAt)
+  if (!Number.isFinite(time)) return 'stale'
+  const age = now - time
+  if (age < 0) return 'ok'
+  return age > USGS_STALE_AFTER_MS ? 'stale' : 'ok'
+}
 const SERIES_GAP_MS = 48 * 60 * 60 * 1000
 const PRIOR_TARGET_MS = 24 * 60 * 60 * 1000
 const PRIOR_TOLERANCE_MS = 3 * 60 * 60 * 1000

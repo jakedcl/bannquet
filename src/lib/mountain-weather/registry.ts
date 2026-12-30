@@ -33,7 +33,8 @@ export const NWS_GRID_BASELINE_DEF: SourceDef = {
   terms: 'reuse-ok',
   url: 'https://api.weather.gov/points/{lat},{lon}',
   ttlSeconds: 7200,
-  expectedEveryHours: 1,
+  // NWS grid forecasts are reissued through the day, and updateTime can sit for several hours.
+  expectedEveryHours: 6,
 };
 
 export const NWS_MTN_BTV_STANDARD_DEF: SourceDef = {
@@ -43,7 +44,7 @@ export const NWS_MTN_BTV_STANDARD_DEF: SourceDef = {
   terms: 'reuse-ok',
   url: 'https://www.weather.gov/source/btv/rec/mtnFcst.xml',
   ttlSeconds: 1800,
-  expectedEveryHours: 6,
+  expectedEveryHours: 12,
 };
 
 export const NWS_MTN_BTV_ENHANCED_DEF: SourceDef = {
@@ -53,7 +54,7 @@ export const NWS_MTN_BTV_ENHANCED_DEF: SourceDef = {
   terms: 'reuse-ok',
   url: 'https://www.weather.gov/source/btv/rec/mtnFcstEnhanced.xml',
   ttlSeconds: 1800,
-  expectedEveryHours: 6,
+  expectedEveryHours: 12,
 };
 
 export const NWS_MTN_ALY_STANDARD_DEF: SourceDef = {
@@ -63,7 +64,7 @@ export const NWS_MTN_ALY_STANDARD_DEF: SourceDef = {
   terms: 'reuse-ok',
   url: 'https://www.weather.gov/source/aly/rec/mtnFcst.xml',
   ttlSeconds: 1800,
-  expectedEveryHours: 6,
+  expectedEveryHours: 12,
 };
 
 export const NWS_REC_BTV_DEF: SourceDef = {
@@ -73,7 +74,7 @@ export const NWS_REC_BTV_DEF: SourceDef = {
   terms: 'reuse-ok',
   url: 'https://api.weather.gov/products/types/REC/locations/BTV',
   ttlSeconds: 1800,
-  expectedEveryHours: 6,
+  expectedEveryHours: 12,
 };
 
 export const NWS_REC_ALY_DEF: SourceDef = {
@@ -83,7 +84,7 @@ export const NWS_REC_ALY_DEF: SourceDef = {
   terms: 'reuse-ok',
   url: 'https://api.weather.gov/products/types/REC/locations/ALY',
   ttlSeconds: 1800,
-  expectedEveryHours: 6,
+  expectedEveryHours: 12,
 };
 
 export const NWS_REC_GYX_DEF: SourceDef = {
@@ -93,7 +94,7 @@ export const NWS_REC_GYX_DEF: SourceDef = {
   terms: 'reuse-ok',
   url: 'https://api.weather.gov/products/types/REC/locations/GYX',
   ttlSeconds: 1800,
-  expectedEveryHours: 6,
+  expectedEveryHours: 12,
 };
 
 export const NWS_REC_CAR_DEF: SourceDef = {
@@ -133,7 +134,8 @@ export const NWS_ALL_LOCATIONS_GYX_DEF: SourceDef = {
   terms: 'reuse-ok',
   url: 'https://www.weather.gov/source/gyx/rec/allLocations.xml',
   ttlSeconds: 1800,
-  expectedEveryHours: 3,
+  // Same mountain-forecast file as Caribou: issued about twice a day, so 3 h marked an overnight file stale.
+  expectedEveryHours: 12,
   season: 'summer',
 };
 
@@ -144,7 +146,8 @@ export const NWS_ALL_LOCATIONS_CAR_DEF: SourceDef = {
   terms: 'reuse-ok',
   url: 'https://www.weather.gov/source/car/rec/allLocations.xml',
   ttlSeconds: 1800,
-  expectedEveryHours: 3,
+  // Caribou issues the mountain forecast about twice a day, not every 3 hours.
+  expectedEveryHours: 12,
 };
 
 export const NWS_BTV_MANSFIELD_HYD_DEF: SourceDef = {
@@ -205,7 +208,7 @@ export const NWS_BTV_BALLOON_DEF: SourceDef = {
   terms: 'reuse-ok',
   url: 'https://www.weather.gov/source/btv/rec/balloon.xml',
   ttlSeconds: 1800,
-  expectedEveryHours: 6,
+  expectedEveryHours: 12,
 };
 
 const AFD_BULLETIN_BASE = {
@@ -260,7 +263,7 @@ export const NWS_MTN_ALY_ENHANCED_DEF: SourceDef = {
   terms: 'reuse-ok',
   url: 'https://www.weather.gov/source/aly/rec/mtnFcstEnhanced.xml',
   ttlSeconds: 1800,
-  expectedEveryHours: 6,
+  expectedEveryHours: 12,
 };
 
 const stationRegistry: Record<string, SourceDef> = {};

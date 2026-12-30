@@ -32,7 +32,7 @@ function recDef(office: RecOffice): SourceDef {
     terms: 'reuse-ok',
     url: `https://api.weather.gov/products/types/REC/locations/${office}`,
     ttlSeconds: 1800,
-    expectedEveryHours: 6,
+    expectedEveryHours: 12,
   };
 }
 

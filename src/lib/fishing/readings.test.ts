@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { assembleGauges, chooseSeries, formatAge, formatEastern, formatFlowDelta, type Observation, type SeriesMeta } from './readings'
+import { assembleGauges, chooseSeries, formatAge, formatEastern, formatFlowDelta, usgsReadingStatus, type Observation, type SeriesMeta } from './readings'
 
 const NOW = Date.parse('2026-10-15T16:00:00Z')
 
@@ -137,6 +137,15 @@ test('flow trend ignores a prior reading that is not about 24 hours back', () =>
     priors: [observation({ timeSeriesId: 'flow', parameterCode: '00060', value: '90', time: '2026-10-14T02:00:00Z' })],
   })
   assert.equal(views[0].trend, null)
+})
+
+test('a provisional USGS reading is current when the observation is recent', () => {
+  const now = Date.parse('2026-12-30T11:40:00Z')
+  // 20 minutes old, approval status Provisional: age decides, not the P qualifier.
+  assert.equal(usgsReadingStatus('2026-12-30T06:20:00.000-05:00', now), 'ok')
+  assert.equal(usgsReadingStatus('2026-12-30T05:15:00.000-05:00', now), 'ok')
+  assert.equal(usgsReadingStatus('2026-12-30T03:00:00.000-05:00', now), 'stale')
+  assert.equal(usgsReadingStatus(null, now), 'stale')
 })
 
 test('age and eastern clock come from the observation time', () => {

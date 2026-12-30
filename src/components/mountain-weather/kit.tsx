@@ -28,15 +28,28 @@ export function ReadingGrid({ children }: { children: ReactNode }) {
 
 export type Freshness = 'fresh' | 'aging' | 'stale' | 'unknown';
 
-/** Fresh under 1 h (green), aging under 6 h (yellow), stale after (gray). */
-export function freshnessOf(iso: string | null | undefined, now = Date.now()): { level: Freshness; ago: string | null } {
+/**
+ * Fresh under 1 h (green), aging until the stale line (yellow), stale after (gray).
+ * The default stale line is 6 h. A slower product passes its own line, so a forecast
+ * issued this morning is not greyed at midday.
+ */
+export function freshnessOf(
+  iso: string | null | undefined,
+  now = Date.now(),
+  staleAfterMinutes = 360,
+): { level: Freshness; ago: string | null } {
   if (!iso) return { level: 'unknown', ago: null };
-  const t = new Date(iso).getTime();
+  const t = Date.parse(iso);
   if (Number.isNaN(t)) return { level: 'unknown', ago: null };
   const minutes = Math.max(0, Math.round((now - t) / 60000));
   const ago = minutes < 1 ? 'just now' : minutes < 60 ? `${minutes} min ago` : minutes < 48 * 60 ? `${Math.round(minutes / 60)} hr ago` : `${Math.round(minutes / 1440)} days ago`;
-  const level: Freshness = minutes < 60 ? 'fresh' : minutes < 360 ? 'aging' : 'stale';
+  const level: Freshness = minutes < 60 ? 'fresh' : minutes < staleAfterMinutes ? 'aging' : 'stale';
   return { level, ago };
+}
+
+/** NWS grid forecast cards: grey only after 12 hours, matching twice the 6-hour update gap. */
+export function forecastFreshnessOf(iso: string | null | undefined, now = Date.now()) {
+  return freshnessOf(iso, now, 12 * 60);
 }
 
 const DOT: Record<Freshness, string> = {

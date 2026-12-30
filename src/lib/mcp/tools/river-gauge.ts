@@ -1,7 +1,7 @@
 import { nearestCatalogStationFromDb } from '@/lib/catalog/load-nearest-points';
 import { easternMonthDay, loadDailyMedians } from '@/lib/fishing/daily-stats';
 import { withVerdicts } from '@/lib/fishing/flow-verdict';
-import { parseGaugeNumber, type GaugeView } from '@/lib/fishing/readings';
+import { parseGaugeNumber, usgsReadingStatus, type GaugeView } from '@/lib/fishing/readings';
 import { loadGaugeSite, loadMountainGauges } from '@/lib/fishing/usgs';
 import { milesBetween } from '@/lib/mountain-weather/geo-miles';
 import { loadSlimCatalog } from '@/lib/mcp/catalog-slim';
@@ -160,7 +160,7 @@ export async function getRiverGauge(input: RiverGaugeInput): Promise<McpToolResu
     const first = gauges[0]!;
     const structured = envelope({
       path: `/fishing/${first.site}`,
-      sources: [sourceOf('USGS Water Data', first.observedAt, first.status === 'ok' || !first.status ? 'ok' : 'stale')],
+      sources: [sourceOf('USGS Water Data', first.observedAt, usgsReadingStatus(first.observedAt, now))],
       notes,
       data: { gauges },
     });

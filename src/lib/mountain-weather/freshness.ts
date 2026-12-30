@@ -7,9 +7,11 @@ export function freshnessFromIssued(
   now = Date.now(),
 ): Exclude<SourceStatus, 'seasonal-off' | 'link-only' | 'error'> {
   if (!issuedAt) return 'ok';
-  const issued = new Date(issuedAt).getTime();
+  // Date.parse keeps the offset on USGS and NWS timestamps (`-05:00`, `Z`). A missing time stays ok.
+  const issued = Date.parse(issuedAt);
   if (Number.isNaN(issued)) return 'ok';
   const ageHours = (now - issued) / (1000 * 60 * 60);
+  // Twice the usual interval: one missed update is still the current product.
   const staleAfter = expectedEveryHours * 2;
   return ageHours > staleAfter ? 'stale' : 'ok';
 }

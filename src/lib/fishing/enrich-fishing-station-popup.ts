@@ -8,7 +8,7 @@ import { readHarborMet, readHarborWaterLevel } from '@/lib/fishing/coops-ny-harb
 import { NOT_REPORTED_LABEL } from '@/lib/fishing/coops-ny-harbor-measured';
 import type { FishingGisKind, FishingGisProperties } from '@/lib/fishing/fishing-gis-types';
 import { outsideFetch } from '@/lib/outside-fetch';
-import { CURRENT_READING_MS } from '@/lib/fishing/readings';
+import { USGS_STALE_AFTER_MS } from '@/lib/fishing/readings';
 
 export type EnrichStationPopupInput = {
   kind: FishingGisKind;
@@ -150,7 +150,7 @@ async function enrichUsgsFlow(objectId: string): Promise<Pick<FishingGisProperti
     const value = props?.value != null ? String(props.value) : '';
     const unit = typeof props?.unit_of_measure === 'string' ? props.unit_of_measure : null;
     const readMs = time ? Date.parse(time) : NaN;
-    const stale = !time || !value || !Number.isFinite(readMs) || Date.now() - readMs > CURRENT_READING_MS;
+    const stale = !time || !value || !Number.isFinite(readMs) || Date.now() - readMs > USGS_STALE_AFTER_MS;
     if (stale) {
       return {
         detail: 'No current flow reading — USGS may be ice-affected or the gage is offline.',

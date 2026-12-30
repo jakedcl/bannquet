@@ -3,7 +3,7 @@ import { MapSpotLink } from '@/components/map/MapSpotLink';
 import { Tag } from '@/components/hub/Button';
 import { WindArrow } from '@/components/mountain-weather/kit';
 import { PlaceSunTimes } from '@/components/place/PlaceSunBar';
-import { freshnessOf } from '@/components/mountain-weather/kit';
+import { forecastFreshnessOf } from '@/components/mountain-weather/kit';
 import { nwsForecastSourceTag } from '@/lib/mountain-weather/forecast-source-tag';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import type { MountainPlace } from '@/lib/mountain-weather/places';
@@ -26,7 +26,8 @@ export function MountainPlaceForecastStrip({
 }) {
   const now = baseline.data;
   const temp = now?.temperature != null ? Math.round(now.temperature) : null;
-  const { level, ago } = freshnessOf(baseline.issuedAt);
+  // NWS grid forecasts can sit for several hours between updates. Grey only after 12 h.
+  const { level, ago } = forecastFreshnessOf(baseline.issuedAt);
   const dot =
     level === 'fresh' ? 'bg-ok' : level === 'aging' ? 'bg-yellow-deep' : level === 'stale' ? 'bg-stale' : 'bg-stale';
   const sourceTag = nwsForecastSourceTag(place.office, 'grid');

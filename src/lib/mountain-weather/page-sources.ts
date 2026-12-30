@@ -33,6 +33,7 @@ import { readBalloonForPlace } from '@/lib/mountain-weather/read-place-balloon';
 import { readOfficeBulletins } from '@/lib/mountain-weather/read-office-bulletins';
 import { readPlaceLive } from '@/lib/mountain-weather/read-place-live';
 import { stationPagePath, stationSourceLink } from '@/lib/mountain-weather/station-links';
+import { stationReceiptHours } from '@/lib/mountain-weather/freshness-cutoffs';
 import { readPlaceGround } from '@/lib/mountain-weather/read-place-ground';
 import { readAvgForPlace } from '@/lib/mountain-weather/read-place-avg';
 import { readPlaceSnow } from '@/lib/mountain-weather/read-place-snow';
@@ -184,7 +185,7 @@ export async function readPageSources(
   );
   if (mtnPoint) {
     const org = mtnPoint.data?.office === 'ALY' ? NWS_MTN_ALY_ENHANCED_DEF.org : NWS_MTN_BTV_ENHANCED_DEF.org;
-    rows.push(fromResult('forecast', 'mtn', 'Mountain forecast, hour by hour', 'Mountain Point Forecast', org, mtnPoint, NWS_MTN_BTV_ENHANCED_DEF.url, 6));
+    rows.push(fromResult('forecast', 'mtn', 'Mountain forecast, hour by hour', 'Mountain Point Forecast', org, mtnPoint, NWS_MTN_BTV_ENHANCED_DEF.url, NWS_MTN_BTV_ENHANCED_DEF.expectedEveryHours));
   }
   for (const [i, r] of (rec ?? []).entries()) {
     const off = r.data?.office ?? place.office;
@@ -224,7 +225,7 @@ export async function readPageSources(
       org: source.full,
       status: !reading ? 'error' : reading.stale ? 'stale' : 'ok',
       at: reading?.observedAt ?? null,
-      expectedEveryHours: link.station.source === 'OBSERVER' ? 24 : 1,
+      expectedEveryHours: stationReceiptHours(link.station.source),
       href: stationPagePath(link.station.id),
     });
   }
