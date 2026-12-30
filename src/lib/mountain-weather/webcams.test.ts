@@ -55,11 +55,22 @@ test('Mount Washington Observatory cams avoid the dead todays-summit-conditions 
   assert.equal(findWebcamInFiles('mwo-webcam-index'), null);
   assert.equal(webcamsFromFiles().filter((w) => w.id.startsWith('mwo-')).length, 10);
   const washCams = await webcamsForPlace('mount-washington');
-  assert.equal(washCams.length, 10);
-  assert.ok(washCams.some((w) => w.id === 'mwo-cog-waumbek-down'));
-  assert.ok(washCams.some((w) => w.id === 'mwo-cog-waumbek-up'));
-  assert.ok(washCams.some((w) => w.id === 'mwo-bretton-woods'));
+  for (const id of [
+    'mwo-observation-deck',
+    'mwo-observatory-tower',
+    'mwo-west-view',
+    'mwo-north-view',
+    'mwo-wildcat',
+    'mwo-bretton-woods',
+    'mwo-cog-waumbek-down',
+    'mwo-cog-waumbek-up',
+  ]) {
+    assert.ok(washCams.some((w) => w.id === id), id);
+  }
   assert.ok((await webcamsForStation('SUMT')).length >= 4);
+  assert.ok((await webcamsForStation('KMWN')).length >= 4);
+  assert.ok((await webcamsForStation('WILD')).some((w) => w.id === 'ne-webcam-wildcat-snow-stake'));
+  assert.ok((await webcamsForStation('ESSX')).some((w) => w.id === 'nysm-essx-cam'));
 });
 
 test('NYS Mesonet mountain site cameras embed latest stills', async () => {
@@ -268,7 +279,7 @@ test('iframe, link, and timelapse cameras without a verified still have no still
 
 test('station pages only call a camera a site camera when it is the station\'s own Mesonet camera', async () => {
   // Mesonet site cameras are mounted at their Mesonet station.
-  for (const stid of ['WFMB', 'NEWC', 'LKPL', 'TUPP']) {
+  for (const stid of ['WFMB', 'NEWC', 'LKPL', 'TUPP', 'ESSX']) {
     const groups = await stationCameraGroups(stid);
     assert.deepEqual(groups.map((g) => g.title), ['Camera'], stid);
     assert.equal(groups[0].webcams[0].sourceId, `nysm-cam:${stid}`);

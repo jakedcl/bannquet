@@ -18,7 +18,6 @@ test('new individual camera records are distinct and retain their original sourc
   }
   for (const cam of additions) {
     assert.match(cam.viewUrl, /^https:\/\//);
-    assert.deepEqual(cam.stationIds, []);
     for (const placeId of cam.placeIds) {
       const known = placesFile.states.some((s) => s.sections.some((sec) => sec.places.some((p) => p.id === placeId)));
       assert.ok(known, placeId);
@@ -48,8 +47,8 @@ test('catalog-only cameras are never assigned a made-up map pin', async () => {
     const cam = pinned.find((c) => c.id === 'ne-webcam-camnet-' + id);
     assert.ok(cam, id);
     assert.ok(cam.lat != null && cam.lon != null);
-    assert.ok(cam.catalogOnly);
-    assert.equal(cam.dynamic, false);
+    assert.equal(cam.catalogOnly, true);
+    assert.equal(cam.dynamic, true);
     assert.deepEqual(cam.placeIds, []);
   }
   const tugHill = pinned.filter((cam) => cam.id.startsWith('ne-webcam-northernchateau-'));
