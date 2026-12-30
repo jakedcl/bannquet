@@ -1,18 +1,17 @@
 import { LiveAge } from '@/components/weather/LiveAge';
 import { Notice } from '@/components/hub/Notice';
-import { Icon } from '@/components/icons/Icon';
 import { freshnessOf } from '@/components/mountain-weather/kit';
 import { canonicalStationId } from '@/lib/mountain-weather/coop-nohrsc-merge';
 import { RULES, stationIdsToRead } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
+import { StationKindLine } from '@/components/mountain-weather/StationKindLine';
 import { PlaceWebcamsGrid } from '@/components/mountain-weather/smart-card/PlaceWebcamsGrid';
 import { THUMB_CARD_CLASS, THUMB_TITLE_CLASS } from '@/components/mountain-weather/smart-card/ThumbGrid';
 import { ThumbRow } from '@/components/mountain-weather/smart-card/ThumbRow';
-import { stationCardView, stationDisplayName, stationWhere, type StationCardView } from '@/lib/mountain-weather/station-card';
+import { stationCardKind, stationCardView, stationDisplayName, stationWhere, type StationCardView } from '@/lib/mountain-weather/station-card';
 import {
   buildUnifiedPlaceStations,
   collectPlaceStationLinks,
-  unifiedStationIcon,
   type UnifiedPlaceStation,
 } from '@/lib/mountain-weather/place-unified-stations';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
@@ -52,50 +51,44 @@ function freshnessDot(view: StationCardView): string {
   return level === 'aging' ? 'bg-yellow-deep' : 'bg-stale';
 }
 
-/** One station, small: name, how far and how high, its main reading, and how old it is. The rest is on its own page. */
+/** Fresh snow is worth a line on the card. Precipitation and the rest are on the station's own page. */
+const NEW_SNOW = /new snow|snowfall/i;
+
+/** One station, small: what it is (live or not), name, main reading, then age, place and source. The rest is on its own page. */
 export function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: StationCardView; place: PlaceInfo }) {
   const here = rowIsAtPlace(row);
   const badge = here ? (place.isBase ? 'At this place' : 'Summit') : null;
   const where = [badge, badge ? stationWhere(row).replace(/^0 mi( · )?/, '') : stationWhere(row)].filter(Boolean).join(' · ');
   const faded = view.stale || view.notCurrent ? 'opacity-60' : '';
+  const newSnow = view.metrics.filter((m) => NEW_SNOW.test(m.label) && parseFloat(m.value) > 0);
+  const number = 'text-sm font-bold tabular-nums text-ink';
   return (
-    <a href={stationHref(row)} className={`${THUMB_CARD_CLASS} px-2 py-1.5`}>
-      <span className="flex items-start justify-between gap-1">
-        <span className={`min-w-0 [overflow-wrap:anywhere] ${THUMB_TITLE_CLASS}`}>{stationName(row)}</span>
-        <Icon name={unifiedStationIcon(row)} className="h-3.5 w-3.5 shrink-0 text-ink-3" strokeWidth={2} />
-      </span>
-      <span className="mt-0.5 block text-tag leading-tight text-ink-2">
-        {where}
-      </span>
-      <span className={`mt-1.5 block leading-tight ${faded}`}>
-        <span className="text-lg font-bold tabular-nums text-ink">{view.value}</span>
-        {view.label || view.wind ? <span className="ml-1.5 text-tag text-ink-2">{view.wind ?? view.label?.toLowerCase()}</span> : null}
+    <a href={stationHref(row)} className={`${THUMB_CARD_CLASS} px-2 py-1.5 text-tag leading-tight text-ink-2`}>
+      <StationKindLine {...stationCardKind(row, view)} dot={freshnessDot(view)} observedAt={view.observedAt} ageMinutes={view.ageMinutes} />
+      <span className={`mt-0.5 block [overflow-wrap:anywhere] ${THUMB_TITLE_CLASS}`}>{stationName(row)}</span>
+      <span className={`mt-0.5 block ${faded}`}>
+        <span className={number}>{view.value}</span>
+        {view.label || view.wind ? ` ${view.wind ?? view.label?.toLowerCase()}` : null}
       </span>
       {view.snowDepth ? (
-        <span className={`mt-0.5 block leading-tight ${faded}`}>
-          <span className="text-lg font-bold tabular-nums text-ink">{view.snowDepth}</span>
-          <span className="ml-1.5 text-tag text-ink-2">snow depth</span>
+        <span className={`block ${faded}`}>
+          <span className={number}>{view.snowDepth}</span> snow depth
         </span>
       ) : null}
       {view.otherDepth ? (
-        <span className="mt-0.5 block leading-tight">
-          <span className="text-lg font-bold tabular-nums text-ink">{view.otherDepth.value}</span>
-          <span className="ml-1.5 text-tag text-ink-2">
-            snow depth, NOHRSC, <LiveAge observedAt={view.otherDepth.observedAt} />
-          </span>
+        <span className="block">
+          <span className={number}>{view.otherDepth.value}</span> snow depth, NOHRSC, <LiveAge observedAt={view.otherDepth.observedAt} />
         </span>
       ) : null}
-      {view.metrics.map((m) => (
-        <span key={m.label} className={`mt-0.5 flex justify-between gap-2 text-tag leading-tight text-ink-2 ${faded}`}>
-          <span>{m.label}</span>
-          <span className="shrink-0 font-bold tabular-nums text-ink">{m.value}</span>
+      {newSnow.map((m) => (
+        <span key={m.label} className={`block ${faded}`}>
+          <span className={number}>{m.value}</span> {m.label.toLowerCase()}
         </span>
       ))}
-      <span className="mt-auto block pt-1.5 text-tag leading-tight text-ink-2">
-        <span className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${freshnessDot(view)}`} aria-hidden="true" />
+      <span className="mt-auto block pt-1">
         {view.notCurrent ? 'Not live · ' : view.stale ? 'Late · ' : ''}
         {view.observedAt || view.ageMinutes !== null ? <LiveAge observedAt={view.observedAt} ageMinutes={view.ageMinutes} /> : 'time unknown'}
-        {` · ${view.source}`}
+        {[where, row.isObserver ? '' : view.source].filter(Boolean).map((part) => ` · ${part}`).join('')}
       </span>
     </a>
   );
