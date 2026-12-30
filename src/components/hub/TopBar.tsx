@@ -45,14 +45,14 @@ function PendingBadge({ count }: { count?: number }) {
   );
 }
 
-/** The top bar: logo badge on white, desktop section links, sign-in, and the menu button. */
+/** The top bar: logo badge on warm paper, desktop section links, sign-in, and the menu button. */
 export function TopBar({ account, menuAlerts }: { account: BarAccount; menuAlerts?: ReactNode }) {
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
 
   return (
-    <header className="site-header hub-bar fixed inset-x-0 top-0 z-50 bg-surface text-ink" style={{ height: 'var(--bar-h)' }}>
+    <header className="site-header hub-bar fixed inset-x-0 top-0 z-50 bg-surface-sunken text-ink" style={{ height: 'var(--bar-h)' }}>
       <div className="mx-auto flex h-full w-full max-w-6xl items-center gap-2 max-[400px]:gap-1 px-3.5 max-[400px]:px-3 sm:px-6">
         <Suspense fallback={null}>
           <HeaderBackButton />
