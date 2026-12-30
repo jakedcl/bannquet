@@ -53,11 +53,43 @@ function freshnessDot(view: StationCardView): string {
 }
 
 /** One station, small: name, how far and how high, its main reading, and how old it is. The rest is on its own page. */
-export function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: StationCardView; place: PlaceInfo }) {
+export function StationCard({
+  row,
+  view,
+  place,
+  featured = false,
+}: {
+  row: UnifiedPlaceStation;
+  view: StationCardView;
+  place: PlaceInfo;
+  featured?: boolean;
+}) {
   const here = rowIsAtPlace(row);
   const badge = here ? (place.isBase ? 'At this place' : 'Summit') : null;
   const where = [badge, badge ? stationWhere(row).replace(/^0 mi( · )?/, '') : stationWhere(row)].filter(Boolean).join(' · ');
   const faded = view.stale || view.notCurrent ? 'opacity-60' : '';
+  if (featured) {
+    return (
+      <a
+        href={stationHref(row)}
+        className={`${THUMB_CARD_CLASS} justify-center gap-0.5 px-2 py-1.5 sm:aspect-video`}
+      >
+        <span className="flex items-start justify-between gap-1">
+          <span className={`min-w-0 [overflow-wrap:anywhere] ${THUMB_TITLE_CLASS}`}>{stationName(row)}</span>
+          <Icon name={unifiedStationIcon(row)} className="h-3.5 w-3.5 shrink-0 text-ink-3" strokeWidth={2} />
+        </span>
+        <span className={`block leading-tight ${faded}`}>
+          <span className="text-lg font-bold tabular-nums text-ink">{view.value}</span>
+          {view.label || view.wind ? (
+            <span className="ml-1.5 text-tag text-ink-2">{view.wind ?? view.label?.toLowerCase()}</span>
+          ) : null}
+        </span>
+        {view.snowDepth ? (
+          <span className={`block text-tag leading-tight text-ink-2 ${faded}`}>{view.snowDepth} snow</span>
+        ) : null}
+      </a>
+    );
+  }
   return (
     <a href={stationHref(row)} className={`${THUMB_CARD_CLASS} px-2 py-1.5`}>
       <span className="flex items-start justify-between gap-1">
