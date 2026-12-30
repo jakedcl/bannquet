@@ -2,6 +2,7 @@
 
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
+import { trimAskHistory } from '@/lib/ask/input';
 import { useState } from 'react';
 import { Button } from '@/components/hub/Button';
 import { Notice } from '@/components/hub/Notice';
@@ -26,7 +27,11 @@ function askErrorText(message: string): string {
 export function AskChat({ enabled }: { enabled: boolean }) {
   const [input, setInput] = useState('');
   const { messages, sendMessage, status, error, stop } = useChat({
-    transport: new DefaultChatTransport({ api: '/api/ask' }),
+    transport: new DefaultChatTransport({
+      api: '/api/ask',
+      // Send only the recent words of the chat, not earlier tool data, so long chats stay small.
+      prepareSendMessagesRequest: ({ messages: history }) => ({ body: { messages: trimAskHistory(history) } }),
+    }),
   });
   const busy = status === 'submitted' || status === 'streaming';
 

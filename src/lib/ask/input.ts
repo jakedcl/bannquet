@@ -13,6 +13,37 @@ export function textFromUiMessage(message: UIMessage): string {
     .trim();
 }
 
+/**
+ * The model only needs the words of earlier turns, not the tool data behind them.
+ * Keep the newest text-only messages that fit the message and character limits,
+ * always ending on the latest question. Used by the chat page before sending and
+ * by the server, so a long chat never turns into a too-large request.
+ */
+export function trimAskHistory(messages: UIMessage[]): UIMessage[] {
+  const textOnly: UIMessage[] = [];
+  for (const message of messages) {
+    if (!message || typeof message !== 'object' || !Array.isArray(message.parts)) continue;
+    if (message.role !== 'user' && message.role !== 'assistant') continue;
+    const text = textFromUiMessage(message);
+    if (!text) continue;
+    textOnly.push({ id: message.id, role: message.role, parts: [{ type: 'text', text }] } as UIMessage);
+  }
+
+  const kept: UIMessage[] = [];
+  let total = 0;
+  for (let i = textOnly.length - 1; i >= 0; i -= 1) {
+    const message = textOnly[i];
+    const length = textFromUiMessage(message).length;
+    const isLatest = kept.length === 0;
+    if (!isLatest && (kept.length >= ASK_MAX_MESSAGES || total + length > ASK_MAX_CONVERSATION_CHARS)) break;
+    kept.unshift(message);
+    total += length;
+  }
+  // The model expects the history to start with a question.
+  while (kept.length > 1 && kept[0].role !== 'user') kept.shift();
+  return kept;
+}
+
 export type AskInputCheck =
   | { ok: true; messages: UIMessage[] }
   | { ok: false; status: number; error: string };
@@ -24,33 +55,23 @@ export function checkAskMessages(value: unknown): AskInputCheck {
   if (value.length === 0) {
     return { ok: false, status: 400, error: 'Ask a question.' };
   }
-  if (value.length > ASK_MAX_MESSAGES) {
-    return { ok: false, status: 400, error: `Keep the chat to ${ASK_MAX_MESSAGES} messages.` };
-  }
-
-  const messages = value as UIMessage[];
-  let total = 0;
-  for (const message of messages) {
-    if (!message || typeof message !== 'object' || !Array.isArray(message.parts)) {
+  for (const message of value as unknown[]) {
+    if (!message || typeof message !== 'object' || !Array.isArray((message as UIMessage).parts)) {
       return { ok: false, status: 400, error: 'Each message needs parts.' };
     }
-    const text = textFromUiMessage(message);
-    if (message.role === 'user' && text.length > ASK_MAX_INPUT_CHARS) {
-      return {
-        ok: false,
-        status: 400,
-        error: `Keep each question under ${ASK_MAX_INPUT_CHARS} characters.`,
-      };
-    }
-    total += text.length;
-  }
-  if (total > ASK_MAX_CONVERSATION_CHARS) {
-    return { ok: false, status: 400, error: 'This chat is too long. Start a new question.' };
   }
 
-  const lastUser = [...messages].reverse().find((message) => message.role === 'user');
-  if (!lastUser || !textFromUiMessage(lastUser)) {
+  const messages = trimAskHistory(value as UIMessage[]);
+  const lastUser = messages[messages.length - 1];
+  if (!lastUser || lastUser.role !== 'user' || !textFromUiMessage(lastUser)) {
     return { ok: false, status: 400, error: 'Ask a question.' };
+  }
+  if (textFromUiMessage(lastUser).length > ASK_MAX_INPUT_CHARS) {
+    return {
+      ok: false,
+      status: 400,
+      error: `Keep each question under ${ASK_MAX_INPUT_CHARS} characters.`,
+    };
   }
 
   return { ok: true, messages };
