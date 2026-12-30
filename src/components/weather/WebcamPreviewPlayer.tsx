@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { CameraThumbPlaceholder } from '@/components/weather/CameraThumbStill';
 import { webcamPlaybackUrl } from '@/lib/mountain-weather/webcam-playback';
 
 /** Release offscreen players, including cards scrolled out of a horizontal row. */
@@ -26,12 +27,13 @@ export function WebcamPreviewPlayer({ src, title }: { src: string; title: string
   }, [src]);
 
   return (
-    <div ref={host} className="h-full w-full bg-surface-gray">
+    <div ref={host} className="relative h-full w-full bg-surface-sunken">
+      <CameraThumbPlaceholder fill />
       {url ? (
         <iframe
           title={title}
           src={url}
-          className="pointer-events-none block h-full w-full bg-black"
+          className="pointer-events-none absolute inset-0 block h-full w-full"
           allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
           allowFullScreen
           referrerPolicy="no-referrer-when-downgrade"

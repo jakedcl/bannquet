@@ -29,7 +29,7 @@ export async function MountainPeakCommunitySection({ placeId }: { placeId: strin
 
   const viewer = await getViewer();
   const ready = isDatabaseConfigured();
-  let error: string | null = ready ? null : 'Postgres is not connected, so who has been here cannot be loaded.';
+  let error: string | null = ready ? null : 'The site database is not reachable, so who has been here cannot be loaded.';
   let people: PeakRow[] = [];
   if (ready) {
     try {

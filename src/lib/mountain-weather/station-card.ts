@@ -1,12 +1,13 @@
 import { snowInchesText } from '@/lib/mountain-weather/snow-amount-text';
 import { observationAgeLine } from '@/lib/mountain-weather/observation-age';
-import { additionalSnowMetrics, type UnifiedPlaceStation } from '@/lib/mountain-weather/place-unified-stations';
+import { additionalSnowMetrics, unifiedStationIcon, type UnifiedPlaceStation } from '@/lib/mountain-weather/place-unified-stations';
 import {
   observerPlaceCardReadings,
   stationCardHero,
   stationCardInlineReadings,
   type StationCardReading,
 } from '@/lib/mountain-weather/station-smart-card';
+import type { StationCardKind } from '@/lib/mountain-weather/station-kind';
 import { stationSourceLink } from '@/lib/mountain-weather/station-links';
 
 export type StationCardView = {
@@ -50,6 +51,12 @@ export function stationWhere({ link, snow }: Pick<UnifiedPlaceStation, 'link' | 
   const lowerBy = link?.stationLowerByFt ?? null;
   const diff = link ? (lowerBy === null ? null : -lowerBy) : (snow?.elevationDiffFt ?? null);
   return diff === null || Math.abs(diff) < 100 ? mi : `${mi} · ${diff > 0 ? '+' : '-'}${Math.round(Math.abs(diff)).toLocaleString('en-US')} ft`;
+}
+
+/** What kind of report a card is, and whether its own weather readings can be called live at all. */
+export function stationCardKind(row: UnifiedPlaceStation, view: StationCardView): { kind: StationCardKind; canBeLive: boolean } {
+  const kind = unifiedStationIcon(row);
+  return { kind, canBeLive: kind === 'station' && row.reading !== undefined && stationCardHero(row.reading).kind === 'weather' && !view.stale && !view.notCurrent };
 }
 
 /** What a station's small card shows, or null when it has nothing to show (it is then a text link). */

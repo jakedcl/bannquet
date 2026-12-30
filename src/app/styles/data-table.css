@@ -9,6 +9,11 @@
     gap: 0.75rem;
   }
 
+  /* Room under the sentence that introduces the table. */
+  p + .table-stack {
+    margin-top: 0.75rem;
+  }
+
   /* No box of its own: the toolbar and table usually already sit in a panel. */
   .table-toolbar {
     display: flex;
@@ -81,7 +86,6 @@
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: var(--color-ink-3) transparent;
-    padding-inline-end: 0.75rem;
   }
 
   .data-table-scroll::-webkit-scrollbar {
@@ -287,6 +291,14 @@
     font-size: var(--text-meta);
   }
 
+  .data-table-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
   .search-field {
     position: relative;
     display: flex;
@@ -299,7 +311,26 @@
     width: 100%;
     min-width: 0;
     padding-left: 2.25rem;
+    padding-right: 2.5rem;
     border-radius: var(--radius-control);
+  }
+
+  /* The field has its own clear button, so browsers must not add a second one. */
+  .search-field input[type='search']::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .search-field-clear {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    width: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-ink-2);
+    cursor: pointer;
   }
 
   .search-field-icon {

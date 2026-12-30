@@ -29,7 +29,7 @@ export function PlaceHighlights({ bundle, place }: { bundle: PlaceLiveSectionDat
       ) : null}
       {station ? (
         <div className="col-span-full min-w-0 sm:col-span-1">
-          <StationCard row={station.row} view={station.view} place={place} featured />
+          <StationCard row={station.row} view={station.view} featured />
         </div>
       ) : null}
     </aside>

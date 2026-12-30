@@ -165,8 +165,10 @@ function CommandSearchPanel({ onClose }: { onClose: () => void }) {
             <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
             <input
               ref={inputRef}
-              type="search"
+              type="text"
+              inputMode="search"
               role="combobox"
+              aria-label="Search Bannquet"
               aria-expanded
               aria-controls={listId}
               aria-autocomplete="list"
@@ -175,13 +177,13 @@ function CommandSearchPanel({ onClose }: { onClose: () => void }) {
               autoCapitalize="off"
               spellCheck={false}
               enterKeyHint="search"
-              placeholder="Search mountains, waters, stations, webcams, alerts…"
+              placeholder="Mountains, rivers, stations, webcams…"
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
                 setActive(0);
               }}
-              className="!min-h-11 w-full !border-0 !bg-transparent !pl-9 !shadow-none focus:!outline-none"
+              className="!min-h-11 w-full !border-0 !bg-transparent !pl-9 !pr-12 !shadow-none focus:!outline-none"
             />
             {query ? (
               <button
@@ -281,7 +283,7 @@ function CommandSearchPanel({ onClose }: { onClose: () => void }) {
                 })}
               </ul>
             ) : (
-              <p className="px-4 py-6 text-caption text-ink-2">Type to search the index.</p>
+              <p className="px-4 py-6 text-caption text-ink-2">Type to search the site.</p>
             )}
           </div>
 
@@ -295,14 +297,14 @@ function CommandSearchPanel({ onClose }: { onClose: () => void }) {
         </div>
 
         <footer className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-hairline bg-surface-gray px-3 py-2 text-tag text-ink-2 sm:px-4">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <div className="hidden flex-wrap items-center gap-x-4 gap-y-1 md:flex">
             <span>
               <kbd className="font-bold text-ink">↑↓</kbd> Navigate
             </span>
             <span>
               <kbd className="font-bold text-ink">↵</kbd> Open
             </span>
-            <span className="hidden sm:inline">
+            <span>
               <kbd className="font-bold text-ink">⌘⇧↵</kbd> Show on map
             </span>
             <span>
@@ -310,7 +312,7 @@ function CommandSearchPanel({ onClose }: { onClose: () => void }) {
             </span>
           </div>
           <Link href="/explore" onClick={close} className="font-bold text-ink underline-offset-2 hover:underline">
-            Full explore index →
+            Browse everything ›
           </Link>
         </footer>
       </div>

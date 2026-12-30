@@ -29,7 +29,7 @@ const MAP_LABEL: Record<PagePreviewMapId, string> = {
 };
 
 /**
- * Static floating map on location pages. Phones see a chip; desktop sees a stitched topo card.
+ * Static map on location pages: a stitched topo card in the page, or in the empty side margin on very wide windows.
  * Positioning lives in `src/app/styles/map-overlay.css` (`.page-map-preview`). Tap opens `/map`.
  */
 export function PageMapPreview({
@@ -43,7 +43,6 @@ export function PageMapPreview({
   pins = [],
   lines = [],
   focusColor,
-  layoutReserve = true,
 }: {
   mapId: PagePreviewMapId;
   lat: number;
@@ -56,8 +55,6 @@ export function PageMapPreview({
   lines?: readonly PagePreviewLine[];
   /** Override focus dot color (defaults to the focus item's pin color when found). */
   focusColor?: string;
-  /** When false, skip the in-flow spacer (fixed preview only; use on stacked hub pages). */
-  layoutReserve?: boolean;
 }) {
   if (!isPreviewLatLng(lat, lng)) return null;
   const resolvedZoom = zoom ?? defaultPreviewZoom(mapId);
@@ -73,14 +70,7 @@ export function PageMapPreview({
   const aria = `Open ${label} on the ${mapName} map`;
 
   return (
-    <>
       <Link href={link} className="page-map-preview" aria-label={aria}>
-        <span className="page-map-preview__chip">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-            <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" />
-            <path d="M9 4v14M15 6v14" />
-          </svg>
-        </span>
         <span className="page-map-preview__card">
           <span className="page-map-preview__stage" aria-hidden="true">
             {view.tiles.map((tile) => {
@@ -173,12 +163,13 @@ export function PageMapPreview({
               ) : null}
             </svg>
           </span>
-          <span className="page-map-preview__credit" title={ESRI_USA_TOPO_ATTRIBUTION}>
-            {lat.toFixed(4)}, {lng.toFixed(4)} · Topo: Esri, USGS
+          <span className="page-map-preview__text">
+            <span className="page-map-preview__title">Open on the map</span>
+            <span className="page-map-preview__credit" title={ESRI_USA_TOPO_ATTRIBUTION}>
+              {lat.toFixed(4)}, {lng.toFixed(4)} · Topo: Esri, USGS
+            </span>
           </span>
         </span>
       </Link>
-      {layoutReserve ? <div className="page-map-preview-spacer" aria-hidden="true" /> : null}
-    </>
   );
 }

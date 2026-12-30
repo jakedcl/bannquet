@@ -314,11 +314,16 @@
     font-size: var(--text-body);
   }
 
-  /* Icons with no text: finger-sized squares that share the row evenly. */
-  .switcher--icons .switcher-item {
+  /* Icon over a small label, sharing the row evenly. */
+  .switcher--stacked .switcher-item {
     flex: 1 1 0;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 3.75rem;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.375rem;
+    font-size: var(--text-tag);
+    line-height: 1.2;
   }
 
   .switcher .switcher-item:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) {

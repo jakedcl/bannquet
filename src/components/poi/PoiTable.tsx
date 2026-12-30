@@ -76,7 +76,7 @@ export function PoiTable({
   const columns: DataColumn<PoiBrowseRow>[] = [
     {
       id: 'name',
-      header: 'Point of interest',
+      header: 'Place',
       sticky: true,
       sortValue: (row) => row.name,
       cell: (row) => {
@@ -124,7 +124,7 @@ export function PoiTable({
     },
     {
       id: 'reading',
-      header: 'Linked data',
+      header: 'What it has',
       sortValue: (row) => row.kind,
       cell: (row) => {
         if (row.kind === 'mountain' && row.hasForecast) {
@@ -145,11 +145,11 @@ export function PoiTable({
   ];
 
   return (
-  <>
+  <div className="table-stack">
     <UnifiedFilterBar
       query={query}
       onQueryChange={filterUrl.setQuery}
-      searchPlaceholder="Search points of interest"
+      searchPlaceholder="Place, river or town"
       shown={shown.length}
       total={rows.length}
       onReset={filterUrl.reset}
@@ -182,7 +182,7 @@ export function PoiTable({
           : []),
       ]}
     />
-    <DataTable columns={columns} rows={shown} rowKey={(row) => row.id} empty="No points of interest match." />
-  </>
+    <DataTable columns={columns} rows={shown} rowKey={(row) => row.id} empty="No places match." />
+  </div>
   );
 }

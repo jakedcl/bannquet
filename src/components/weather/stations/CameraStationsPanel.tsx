@@ -44,7 +44,7 @@ export async function CameraStationsPanel({
       <Card title={`Cameras (${baseRows.length})`}>
         {intro ? (
           <p className="mb-3 text-xs text-ink-2">
-            Every standalone camera at a glance. Open one for the full live view and operator link.
+            Open a camera for the full live view and who runs it.
           </p>
         ) : null}
         <WebcamCardsGrid primary={partitioned.primary} unavailable={partitioned.unavailable} />
@@ -57,14 +57,13 @@ export async function CameraStationsPanel({
       <Card title={`Cameras (${baseRows.length})`}>
         {intro ? (
           <p className="text-xs text-ink-2">
-            Cameras with no weather station of their own. Each is named for what it shows and who runs it. A camera mounted
-            at a weather station is on that station&rsquo;s row in Weather. Cameras without verified positions stay in the
-            list but do not have a map pin.
+            Cameras named for what they show and who runs them. A camera mounted at a weather station is on that
+            station&rsquo;s page instead.
             {primary.some((row) => row.availability === 'unknown') ? (
               <>
                 {' '}
-                <span className="font-bold">Status unknown</span> means we could not verify the embed this refresh (often a
-                temporary network issue), not that the camera is down.
+                <span className="font-bold">Status unknown</span> means we could not check the camera just now. It may
+                still be working.
               </>
             ) : null}
           </p>

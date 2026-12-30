@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function PinsPage() {
   const ready = isDatabaseConfigured();
-  let error: string | null = ready ? null : 'Postgres is not connected, so pins cannot be listed.';
+  let error: string | null = ready ? null : 'The site database is not reachable, so pins cannot be listed.';
   let rows: Awaited<ReturnType<typeof listCommunityPins>> = [];
 
   if (ready) {

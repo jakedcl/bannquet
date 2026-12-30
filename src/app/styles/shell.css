@@ -44,7 +44,7 @@
 .cell-primary {
   width: 1%;
   min-width: 7.5rem;
-  max-width: 9.5rem;
+  max-width: 11rem;
   overflow: hidden;
 }
 
@@ -93,6 +93,25 @@ td.cell-primary :is(img, .avatar-frame, svg) {
   min-width: 2rem;
   max-width: 2rem;
   min-height: 2rem;
+}
+
+/* The small "show on the map" icon keeps its size inside the first column, unlike pictures and avatars. */
+td.cell-primary .map-spot-link svg {
+  width: 1rem;
+  height: 1rem;
+  min-width: 1rem;
+  min-height: 1rem;
+}
+
+/* The icon is 16px; its tap area is about 32px. */
+.map-spot-link {
+  position: relative;
+}
+
+.map-spot-link::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem -0.5rem -0.5rem -0.375rem;
 }
 
 /* Cream bar under the header, with dark type.

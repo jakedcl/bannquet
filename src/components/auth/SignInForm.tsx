@@ -28,18 +28,16 @@ export function SignInForm({ next = '' }: { next?: string }) {
         />
       </label>
       <PasswordField name="password" label="Password" autoComplete="current-password" />
-      {state?.error ? <p className="text-sm font-bold text-red-700">{state.error}</p> : null}
+      {state?.error ? <p className="text-sm font-bold text-danger">{state.error}</p> : null}
       <SubmitButton kind="green" pendingLabel="Signing in…">Sign in</SubmitButton>
-      <p className="text-sm">
+      <div className="flex flex-wrap gap-x-5 border-t border-hairline pt-2 text-sm">
+        <Link href={next ? `/sign-up?next=${encodeURIComponent(next)}` : '/sign-up'} className="inline-flex min-h-11 items-center font-bold underline">
+          Make an account
+        </Link>
         <Link href="/forgot-password" className="inline-flex min-h-11 items-center underline">
           Forgot your password?
         </Link>
-      </p>
-      <p className="text-sm">
-        <Link href={next ? `/sign-up?next=${encodeURIComponent(next)}` : '/sign-up'} className="inline-flex min-h-11 items-center underline">
-          New here? Make an account
-        </Link>
-      </p>
+      </div>
     </form>
   );
 }

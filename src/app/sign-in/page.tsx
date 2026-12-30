@@ -35,7 +35,7 @@ export default async function SignInPage({
     <PageWrapper>
       <HubPage title="Sign in" width="lg">
         <Card>
-          {banner ? <p className="mb-4 text-sm font-bold text-red-700">{banner}</p> : null}
+          {banner ? <p className="mb-4 text-sm font-bold text-danger">{banner}</p> : null}
           <SignInForm next={next ?? ''} />
         </Card>
       </HubPage>

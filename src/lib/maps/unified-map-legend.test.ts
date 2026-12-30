@@ -10,6 +10,8 @@ import {
   defaultUnifiedCheckedIds,
   deriveMapStatesFromUnifiedChecked,
   loadUnifiedLegendCheckedIds,
+  sameCheckedIds,
+  starterUnifiedCheckedIds,
   toggleUnifiedLegendRow,
   unifiedDynamicCommunityLegendIds,
   unifiedLegendRowSelectionKind,
@@ -317,6 +319,19 @@ describe('unified map legend', () => {
     const derivedEmpty = deriveMapStatesFromUnifiedChecked(fromEmpty, []);
     assert.equal(derivedEmpty.backcountryEnabled.size, 0);
     assert.equal(derivedEmpty.fishingEnabled.size, 0);
+  });
+
+  test('a first visit starts with a few known layers, far fewer than everything', () => {
+    const starter = starterUnifiedCheckedIds();
+    const valid = unifiedLegendValidIds();
+    for (const id of starter) assert.ok(valid.has(id), id);
+    assert.ok(starter.has('challenge_peaks'));
+    assert.ok(starter.has('places'));
+    const derived = deriveMapStatesFromUnifiedChecked(starter, []);
+    assert.equal(derived.fishingEnabled.size, 0);
+    assert.equal(derived.weatherControls.points.has('stations'), false);
+    assert.equal(sameCheckedIds(starter, new Set([...starter].reverse())), true);
+    assert.equal(sameCheckedIds(starter, toggleUnifiedLegendRow(starter, 'stations')), false);
   });
 
   test('?layers= accepts collapsed-row member catalog ids', () => {

@@ -96,3 +96,7 @@ export async function resolveMountainPageCatalog(slug: string): Promise<Mountain
 export function mountainPageCanonicalId(catalog: MountainPageCatalog): string {
   return canonicalPlaceId(catalog.id);
 }
+/** One sentence for search results and link previews of a mountain page. */
+export function placePageDescription(name: string): string {
+  return `${name} forecast, live station readings, webcams, radar and snow.`;
+}

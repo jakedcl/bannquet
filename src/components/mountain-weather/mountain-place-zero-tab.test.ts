@@ -97,8 +97,12 @@ test('nearby peaks sit inside the More links dropdown with distances', () => {
   assert.match(peaks, /distanceM/);
 });
 
-test('place map preview skips layout spacer on stacked page', () => {
-  assert.match(page, /layoutReserve=\{false\}/);
+test('place map preview sits in the page and floats only beside it on very wide windows', () => {
+  const css = readFileSync(new URL('../../app/styles/map-overlay.css', import.meta.url), 'utf8');
+  const wide = css.indexOf('@media (min-width: 98rem)');
+  assert.ok(wide > 0);
+  assert.doesNotMatch(css.slice(css.indexOf('.page-map-preview {'), wide), /position: fixed/);
+  assert.match(css.slice(wide), /position: fixed/);
 });
 
 test('site footer has brand and hub nav', () => {
@@ -137,7 +141,7 @@ test('webcams and radar strip sit above #live stations panel', () => {
   assert.ok(webcamsIdx >= 0 && radarIdx > webcamsIdx && liveIdIdx > radarIdx && stationsIdx > liveIdIdx);
   assert.match(webcams, /<ThumbRow label="Webcams">/);
   assert.match(radarStrip, /id="radar"/);
-  assert.match(radarStrip, /aria-label="All radars"/);
+  assert.match(radarStrip, /All radar maps/);
   assert.match(radarStrip, /\/weather\/radar/);
   assert.match(radarStrip, /<ThumbRow label="Radar and snowfall maps">/);
   assert.match(radarStrip, /<dialog/);

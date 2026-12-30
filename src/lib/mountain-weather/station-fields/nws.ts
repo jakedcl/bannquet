@@ -87,6 +87,10 @@ export function parseNwsStation(observationsText: string, stationMetaText?: stri
       if (typeof raw === 'string' && raw) details.push({ sourceKey: key, label: key === 'stationId' ? 'Station ID' : 'Name in NWS records', value: raw });
       continue;
     }
+    if (key === 'provider') {
+      if (typeof raw === 'string' && raw) details.push({ sourceKey: key, label: 'Data provider code', value: raw });
+      continue;
+    }
     if (key === 'rawMessage') {
       if (typeof raw === 'string' && raw) details.push({ sourceKey: key, label: 'Raw report', value: raw });
       continue;
@@ -110,7 +114,7 @@ export function parseNwsStation(observationsText: string, stationMetaText?: stri
               const base = numberOrNull((o.base as { value?: unknown } | undefined)?.value);
               return `${String(o.amount ?? '')}${base !== null ? ` at ${Math.round(base * 3.28084).toLocaleString('en-US')} ft` : ''}`.trim();
             }
-            return [o.intensity, o.modifier, o.weather].filter(Boolean).join(' ');
+            return [o.intensity, o.modifier, o.weather].filter(Boolean).join(' ').replaceAll('_', ' ');
           })
           .join('; ');
         fields.push({ sourceKey: key, label: humanize(key), group: 'other', value: text, unit: null });

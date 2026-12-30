@@ -180,7 +180,6 @@ export async function MountainPlacePageContent({ selector, catalog, tab, path, t
           {(bundle) => (
             <PlaceLiveSection
               bundle={bundle}
-              place={place}
               mapPlace={place}
             />
           )}
@@ -219,7 +218,6 @@ export async function MountainPlacePageContent({ selector, catalog, tab, path, t
           }
           pins={previewPins}
           lines={previewLines}
-          layoutReserve={false}
         />
 
         <Stream label="More links and peaks" data={pageExtrasPromise}>

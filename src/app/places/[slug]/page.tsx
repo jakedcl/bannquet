@@ -7,6 +7,7 @@ import { mountainPlaceTabOf } from '@/lib/mountain-weather/mountain-place-tabs';
 import { placeHref } from '@/lib/mountain-weather/slugs';
 import {
   mountainPageCanonicalId,
+  placePageDescription,
   resolveMountainPageCatalog,
 } from '@/lib/mountains/mountain-page-catalog';
 
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!catalog) return { title: 'Place' };
   return {
     title: catalog.name,
+    description: placePageDescription(catalog.name),
     alternates: { canonical: placeHref(mountainPageCanonicalId(catalog)) },
   };
 }

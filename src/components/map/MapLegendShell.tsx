@@ -161,7 +161,9 @@ export function LegendControl({
   const countNode = loading ? (
     <span className="shrink-0 text-caption tabular-nums text-ink-3">…</span>
   ) : count !== undefined ? (
-    <span className="shrink-0 text-caption font-bold tabular-nums text-ink-3">{count}</span>
+    <span className="shrink-0 text-caption font-bold tabular-nums text-ink-3">
+      {typeof count === 'number' ? count.toLocaleString('en-US') : count}
+    </span>
   ) : null;
 
   return (

@@ -37,7 +37,7 @@ export default async function PhotoPage({
       <PageWrapper>
         <HubPage title="Photo" width="3xl">
           <Card>
-            <p className="text-sm font-bold">Postgres is not connected, so this photo cannot be loaded.</p>
+            <p className="text-sm font-bold">The site database is not reachable, so this photo cannot be loaded.</p>
           </Card>
         </HubPage>
       </PageWrapper>

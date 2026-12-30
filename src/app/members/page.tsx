@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function MembersPage() {
   const ready = isDatabaseConfigured();
-  let error: string | null = ready ? null : 'Postgres is not connected, so the member list is empty.';
+  let error: string | null = ready ? null : 'The site database is not reachable, so the member list is empty.';
   let rows: Awaited<ReturnType<typeof listApprovedMembers>> = [];
 
   if (ready) {

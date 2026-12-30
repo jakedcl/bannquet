@@ -55,12 +55,14 @@ import {
   visibleItems,
   type Selection,
 } from '@/lib/maps/map-explore';
-import { unifiedLegendValidIds } from '@/lib/maps/map-presets';
+import { readMapPreset, unifiedLegendValidIds } from '@/lib/maps/map-presets';
+import { mapPresetLayerIds } from '@/lib/maps/map-scene/deep-link';
 import {
   buildUnifiedMapLegendTopics,
-  defaultUnifiedCheckedIds,
   deriveMapStatesFromUnifiedChecked,
   loadUnifiedLegendCheckedIds,
+  sameCheckedIds,
+  starterUnifiedCheckedIds,
   toggleUnifiedLegendRow,
   unifiedDynamicCommunityLegendIds,
   UNIFIED_MAP_LEGEND_ID,
@@ -125,7 +127,11 @@ export function UnifiedMapScreen({
   );
   const communityObjects = communityData.objects;
 
-  const [checkedIds, setCheckedIds] = useState<Set<string>>(() => defaultUnifiedCheckedIds());
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(starterUnifiedCheckedIds);
+  /** True once the person turns a layer on or off. Only then are the layers saved as theirs. */
+  const [layersTouched, setLayersTouched] = useState(false);
+  /** True when a link without `?layers=` opens these same layers for anyone. */
+  const [plainLayers, setPlainLayers] = useState(true);
   const [storageReady, setStorageReady] = useState(false);
   const [legendTotals, setLegendTotals] = useState<UnifiedLegendTotalCounts>({
     backcountry: {},
@@ -240,7 +246,8 @@ export function UnifiedMapScreen({
     mapId: UNIFIED_MAP_LEGEND_ID,
     dynamicValidIds: dynamicLegendIds,
     enabledIds: checkedIds,
-    ready: storageReady,
+    // The starting layers and a preset's own layers stay out of the address, so a copied link is short.
+    ready: storageReady && (layersTouched || !plainLayers),
   });
 
   useEffect(() => {
@@ -266,18 +273,24 @@ export function UnifiedMapScreen({
     const valid = unifiedLegendValidIds(dynamicLegendIds);
     const urlOverride = readMapLayersOverride(params, valid);
     const stored = readMapLegendStoredIds(UNIFIED_MAP_LEGEND_ID);
-    const migrated = loadUnifiedLegendCheckedIds(stored, dynamicLegendIds, communityObjects);
-    const initial = urlOverride ?? migrated;
+    const preset = readMapPreset(params);
+    const initial =
+      urlOverride
+      ?? (preset ? mapPresetLayerIds(preset) : null)
+      ?? (stored === null
+        ? starterUnifiedCheckedIds()
+        : loadUnifiedLegendCheckedIds(stored, dynamicLegendIds, communityObjects));
     queueMicrotask(() => {
       setCheckedIds(initial);
+      setPlainLayers(!urlOverride && (preset !== null || sameCheckedIds(initial, starterUnifiedCheckedIds())));
       setStorageReady(true);
     });
   }, [communityObjects, dynamicLegendIds, searchParams]);
 
   useEffect(() => {
-    if (!storageReady) return;
+    if (!storageReady || !layersTouched) return;
     saveMapLegendCheckedIds(UNIFIED_MAP_LEGEND_ID, checkedIds);
-  }, [checkedIds, storageReady]);
+  }, [checkedIds, storageReady, layersTouched]);
 
   useEffect(() => {
     if (initialBasemap) setBaseMode(initialBasemap);
@@ -474,6 +487,7 @@ export function UnifiedMapScreen({
   );
 
   const onLegendToggle = useCallback((id: string) => {
+    setLayersTouched(true);
     setCheckedIds((current) => {
       const next = toggleUnifiedLegendRow(current, id);
       const spec = unifiedCollapsedRowSpec(id);

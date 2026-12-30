@@ -6,7 +6,8 @@ import {
   presetDefaultCheckedIds,
   type MapPresetId,
 } from '@/lib/maps/map-presets';
-import { migrateUnifiedLegendCheckedIds } from '@/lib/maps/unified-map-legend-migrate';
+import { ACTIVITIES } from '@/lib/activities';
+import { migrateUnifiedLegendCheckedIds, unifiedRouteActivityId } from '@/lib/maps/unified-map-legend-migrate';
 import { defaultUnifiedCheckedIds, unifiedLegendValidIds } from '@/lib/maps/unified-map-legend';
 import type { PagePreviewMapId, PagePreviewSelection } from '@/lib/maps/page-preview';
 import { defaultPreviewZoom, isPreviewLatLng } from '@/lib/maps/page-preview';
@@ -38,6 +39,16 @@ export function previewContextLayerIds(mapId: PagePreviewMapId): Set<string> {
   return new Set(
     [...defaultUnifiedCheckedIds()].filter((id) => forMap.has(id) && valid.has(id)),
   );
+}
+
+/** Layers a `/map?preset=` link opens with. */
+export function mapPresetLayerIds(preset: MapPresetId): Set<string> {
+  // The crew's own things come from live data, so the old community legend has no fixed rows to copy.
+  if (preset === 'community') return new Set(['photos', 'pins', ...ACTIVITIES.map(unifiedRouteActivityId)]);
+  const ids = previewContextLayerIds(mapPresetToMapType(preset));
+  if (preset === 'hike') ids.add('challenge_peaks');
+  if (ids.has('places')) ids.add('forecast');
+  return ids;
 }
 
 /**

@@ -72,6 +72,12 @@ export function presetDefaultCheckedIds(preset: MapPresetId, communityObjects: M
 
 export { defaultUnifiedCheckedIds, unifiedLegendValidIds } from '@/lib/maps/unified-map-legend';
 
+/** The preset named in a `/map?preset=` link, or null. */
+export function readMapPreset(params: URLSearchParams): MapPresetId | null {
+  const raw = params.get(MAP_PRESET_QUERY_PARAM);
+  return raw && isMapPresetId(raw) ? raw : null;
+}
+
 /** Build `/map` href for a preset (other query keys may be merged by callers). */
 export function mapPresetHref(preset: MapPresetId, params?: URLSearchParams): string {
   const search = new URLSearchParams(params);

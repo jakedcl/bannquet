@@ -22,7 +22,6 @@ export default async function AskPage() {
   return (
     <PageWrapper>
       <PageHero
-        eyebrow="Bannquet"
         title="Ask Bannquet"
         subtitle="Mountains, weather, snow, rivers, fishing, and webcams"
       />

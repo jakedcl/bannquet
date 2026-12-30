@@ -76,10 +76,16 @@ function windDirectionText(field: StationField): string | null {
   return `${deg} ${point}`;
 }
 
+export type StationHeadlineStat = {
+  label: string;
+  value: string;
+  /** Second line under the number, e.g. gust and direction. */
+  detail: string | null;
+};
+
 export type StationHeadline = {
-  /** Inline headline chunks (joined with · in the UI). */
-  parts: string[];
-  feelsLike: string | null;
+  /** Biggest readings first, one per tile. */
+  stats: StationHeadlineStat[];
 };
 
 /** Picks the readings that belong in the station page hero line. */
@@ -94,39 +100,35 @@ export function buildStationHeadline(fields: StationField[]): StationHeadline {
   const snowDepth = pick(fields, isSnowDepth);
   const snowfall = pick(fields, isSnowfall);
 
-  const parts: string[] = [];
+  const stats: StationHeadlineStat[] = [];
   const hasWeather = Boolean(air || wind);
 
   if (air) {
     const text = formatStationFieldValue(air);
-    parts.push(text.includes('°') ? text : `${text}°F`);
+    const feels = chill ?? heat;
+    stats.push({
+      label: 'Air temperature',
+      value: text.includes('°') ? text : `${text}°F`,
+      detail: feels ? `${chill ? 'Wind chill' : 'Heat index'} ${formatStationFieldValue(feels)}` : null,
+    });
   }
 
   if (wind) {
-    let windPart = formatStationFieldValue(wind);
     const extras: string[] = [];
     if (gust && gust !== wind) extras.push(`gust ${formatStationFieldValue(gust)}`);
     const dir = direction ? windDirectionText(direction) : null;
     if (dir) extras.push(`from ${dir}`);
-    if (extras.length > 0) windPart = `${windPart} (${extras.join(', ')})`;
-    parts.push(windPart);
+    const detail = extras.join(', ');
+    stats.push({
+      label: 'Wind',
+      value: formatStationFieldValue(wind),
+      detail: detail ? detail[0].toUpperCase() + detail.slice(1) : null,
+    });
   }
 
-  if (humidity) parts.push(`${formatStationFieldValue(humidity)} RH`);
+  if (humidity) stats.push({ label: 'Humidity', value: formatStationFieldValue(humidity), detail: null });
+  if (snowDepth) stats.push({ label: 'Snow on the ground', value: formatStationFieldValue(snowDepth), detail: null });
+  if (!hasWeather && snowfall) stats.push({ label: 'New snow', value: formatStationFieldValue(snowfall), detail: null });
 
-  if (!hasWeather) {
-    if (snowDepth) parts.push(formatStationFieldValue(snowDepth));
-    if (snowfall) parts.push(formatStationFieldValue(snowfall));
-  } else if (snowDepth) {
-    parts.push(formatStationFieldValue(snowDepth));
-  }
-
-  const feels = chill ?? heat;
-  const feelsLike = feels
-    ? chill
-      ? `Wind chill ${formatStationFieldValue(feels)}`
-      : `Heat index ${formatStationFieldValue(feels)}`
-    : null;
-
-  return { parts, feelsLike };
+  return { stats };
 }

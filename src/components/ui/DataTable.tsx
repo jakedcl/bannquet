@@ -1,9 +1,13 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import { buttonClass } from '@/components/hub/Button';
 
 /** Rows shown before "See all" on an embedded table. */
 export const TABLE_PREVIEW = 8;
+
+/** Rows a long table starts with; the rest come with "Show more" or "Show all". */
+export const TABLE_PAGE = 50;
 
 export type SortValue = string | number | null;
 
@@ -46,6 +50,7 @@ export function DataTable<T>({
 }) {
   const [sort, setSort] = useState(defaultSort ?? null);
   const [open, setOpen] = useState(false);
+  const [limit, setLimit] = useState(TABLE_PAGE);
   const sortSig = sort ? `${sort.id}:${sort.dir}` : '';
   const [pinned, setPinned] = useState<{ sig: string; keys: string[] } | null>(null);
   // Counter edits change sort values. Keep the loaded order until the user picks a sort.
@@ -70,7 +75,9 @@ export function DataTable<T>({
   }
 
   const canFold = collapsed && ordered.length > TABLE_PREVIEW;
-  const visible = canFold && !open ? ordered.slice(0, TABLE_PREVIEW) : ordered;
+  // Do not make people press a button for a handful of leftover rows.
+  const canPage = !collapsed && ordered.length > limit + 10;
+  const visible = canFold && !open ? ordered.slice(0, TABLE_PREVIEW) : canPage ? ordered.slice(0, limit) : ordered;
 
   return (
     <div>
@@ -151,6 +158,21 @@ export function DataTable<T>({
             {open ? 'Show less' : `See all (${ordered.length})`}
           </button>
         </p>
+      ) : null}
+      {canPage ? (
+        <div className="data-table-footer data-table-more">
+          <p className="tabular-nums text-ink-2" aria-live="polite">
+            Showing {limit.toLocaleString('en-US')} of {ordered.length.toLocaleString('en-US')}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={buttonClass('gray', 'sm')} onClick={() => setLimit((current) => current + TABLE_PAGE)}>
+              Show {TABLE_PAGE} more
+            </button>
+            <button type="button" className={buttonClass('plain', 'sm')} onClick={() => setLimit(ordered.length)}>
+              Show all
+            </button>
+          </div>
+        </div>
       ) : null}
     </div>
   );

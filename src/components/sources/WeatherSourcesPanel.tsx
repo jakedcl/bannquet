@@ -15,9 +15,8 @@ export async function WeatherSourcesPanel() {
   return (
     <>
       <p className="text-meta text-ink-2">
-        Every feed on Weather comes from these sources, all from government or university hosts. For whether
-        each is working right now for a place, open that place&rsquo;s More tab: &ldquo;Sources for this page&rdquo;
-        shows a live dot and the age of every source.
+        Every feed on Weather comes from these sources, all from government or university hosts. To see how fresh each one
+        is for a mountain, open that mountain and press More on its forecast: every source has a dot and its age.
       </p>
       <p className="text-meta text-ink-2">
         Each reading or image is also credited to the operator that owns the instrument or camera. When Bannquet reads a

@@ -1,6 +1,15 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-30 (Place webcam pictures).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-30 (UI polish pass).
+
+## Done (2026-12-30, UI polish pass)
+- **Conditions pages have names again.** Stations, Places, Webcams, Radar and Alerts are an icon over a small label. The same row sits at the top of the home page, and the home place name has a visible **Change** button.
+- **Nothing covers the forecast.** The small topo map on place, station, webcam, pin and photo pages is a row in the page. It floats only when the window is wide enough to have an empty margin (98rem and up).
+- **Station pages** lead with labelled numbers (air temperature, wind, humidity, snow) in place of one long sentence. Long values wrap instead of printing over their label. Each camera is listed once.
+- **Station cards say what they are.** A weather station whose reading is under an hour old opens with a green **Live weather station**; an older one says **Weather station**, and the rest say **Observer report** or **Snow report** (`station-kind.ts`). The cards are smaller: age and source share the small top line, distance follows the name, and precipitation and zero new snow are left to the station's own page (Jake).
+- **`/map` starts calm.** A first visit shows peaks, mountain forecasts, photos and routes (`starterUnifiedCheckedIds`); saved choices and `?layers=` links are unchanged. `?preset=` links now turn on their own layers. Layers are saved, and written to the address, only once someone changes them.
+- **Long tables** show 50 rows, then **Show 50 more** or **Show all**. On phones, two or more rows of filters fold behind a **Filters** button. The search box has one clear button.
+- The footer no longer shows through the map and Peak Finder. Every Conditions tab and home place has its own page title and description. Internal wording ("derived", "adk-import", "RIDGE mosaic", "Postgres") is gone from pages.
 
 ## Done (2026-12-30, Place webcam pictures)
 - Place and home webcam cards show the camera's still whenever it has one, refreshed every minute, so a slow or blocked player no longer leaves a blank card. The live player is on the camera's own page. A camera with no still keeps its muted player on the card, and a still that fails to load shows the **CAMERA** tile.
@@ -9,7 +18,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - Webcam list and card views rank any camera with a picture above the blanks, including link-only cameras that now have a still or preview. Blank link-only cards stay after embeds with no picture.
 
 ## Done (2026-12-30, Featured place cards)
-- Place and home pages show the featured radar and webcam as pictures only. The featured station card is the same compact picture-sized tile, with the station name, main reading, and snow depth when there is one.
+- Place and home pages show the featured radar and webcam as pictures only. The featured station card is the same compact picture-sized tile, with the live line, station name, main reading, and snow depth when there is one.
 
 ## Done (2026-12-30, Nearby webcam links)
 - Cameras that sit on a weather station now list that station, so the station page shows them. That includes the Essex Mesonet camera, the four Mount Washington summit views on KMWN, Cannon and Wildcat resort cameras, McFarland Hill on the Acadia station, and the ten 511 cameras that share a pin with a Compass road station.

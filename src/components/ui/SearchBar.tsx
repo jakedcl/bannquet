@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { buttonClass } from '@/components/hub/Button';
+import { CloseIcon } from '@/components/hub/Icons';
 
 export function SearchBar({
   value,
@@ -35,7 +36,6 @@ export function SearchBar({
         inputRef.current?.blur();
       }}
     >
-      <label className="sr-only">{label}</label>
       {!withButton ? <SearchIcon className="search-field-icon" /> : null}
       <input
         ref={inputRef}
@@ -45,8 +45,22 @@ export function SearchBar({
         onChange={(event) => onChange(event.target.value)}
         onFocus={onFocus}
         placeholder={placeholder}
+        aria-label={label}
         className={withButton ? 'min-w-0 flex-1' : undefined}
       />
+      {!withButton && value ? (
+        <button
+          type="button"
+          aria-label="Clear search"
+          className="search-field-clear"
+          onClick={() => {
+            onChange('');
+            inputRef.current?.focus();
+          }}
+        >
+          <CloseIcon className="h-4 w-4" />
+        </button>
+      ) : null}
       {withButton ? (
         <button
           type="submit"

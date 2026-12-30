@@ -22,10 +22,10 @@ import type { StationSource } from '@/lib/mountain-weather/stations';
 
 function CameraThumb({ webcam, imageUrl }: { webcam: WebcamDef; imageUrl: string | null }) {
   return (
-    <li className="w-24 shrink-0">
+    <li className="w-32 shrink-0">
       <a href={webcamPagePath(webcam.id)} className="block no-underline">
-        {webcam.presentation === 'link' ? <CameraThumbPlaceholder linkOnly /> : imageUrl ? <CameraThumbStill src={imageUrl} alt={webcam.name} /> : <CameraThumbPlaceholder />}
-        <span className="mt-1 block truncate text-caption text-ink-2">{webcam.name}</span>
+        {webcam.presentation === 'link' ? <CameraThumbPlaceholder linkOnly /> : imageUrl ? <CameraThumbStill src={imageUrl} alt="" /> : <CameraThumbPlaceholder />}
+        <span className="mt-1 block text-caption leading-tight text-ink-2">{webcam.name}</span>
       </a>
     </li>
   );
@@ -135,19 +135,26 @@ function StationSummaryHero({
   noLocation: string | null;
   notReportingReason: string | null;
 }) {
-  const headline = parsed ? buildStationHeadline(parsed.fields) : { parts: [] as string[], feelsLike: null };
+  const headline = parsed ? buildStationHeadline(parsed.fields) : { stats: [] };
   const aging = !stale && age !== null && staleLimit !== null && age > staleLimit / 2;
   const freshness = freshnessLabel(entry.source, stale);
 
   return (
     <section className="panel">
       <div className="p-3 sm:p-4">
-        {headline.parts.length > 0 ? (
-          <p className="text-display font-bold leading-tight tabular-nums text-ink [overflow-wrap:anywhere]">{headline.parts.join(' · ')}</p>
+        {headline.stats.length > 0 ? (
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-8">
+            {headline.stats.map((stat) => (
+              <div key={stat.label} className="min-w-0">
+                <dt className="text-caption text-ink-2">{stat.label}</dt>
+                <dd className="text-stat font-bold leading-tight tabular-nums text-ink">{stat.value}</dd>
+                {stat.detail ? <dd className="mt-0.5 text-caption tabular-nums text-ink-2">{stat.detail}</dd> : null}
+              </div>
+            ))}
+          </dl>
         ) : parsed ? (
           <p className="text-body font-bold text-ink-2">No temperature, wind, or snow in the latest report.</p>
         ) : null}
-        {headline.feelsLike ? <p className="mt-1 text-body font-bold tabular-nums text-ink-2">{headline.feelsLike}</p> : null}
 
         <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-2">
           <span className="inline-flex items-center gap-1.5 font-bold text-ink">
@@ -230,22 +237,25 @@ export async function StationView({ data, notReportingReason = null, stored = nu
           <Suspense fallback={<CameraThumbRow webcams={group.webcams} />}>
             <StationCameraThumbs webcams={group.webcams} />
           </Suspense>
-          <ul className="divide-y divide-hairline text-sm">
-            {group.webcams.map((webcam) => (
-              <li key={webcam.id} className="py-2 first:pt-0 last:pb-0">
-                <p className="font-bold">
-                  <a href={webcamPagePath(webcam.id)} className="underline">
-                    {webcam.name}
-                  </a>
-                </p>
-                <p className="text-caption text-ink-2">
-                  {webcamKindLabel(webcam.kind)} · {webcam.operator}
-                  {webcam.hostCredit ? ` · ${webcam.hostCredit}` : ''}
-                </p>
-                <p className="mt-1 text-caption text-ink-2">{webcam.about}</p>
-              </li>
-            ))}
-          </ul>
+          <details className="text-sm">
+            <summary className="inline-flex min-h-9 cursor-pointer items-center font-bold underline">About {group.webcams.length === 1 ? 'this camera' : `these ${group.webcams.length} cameras`}</summary>
+            <ul className="divide-y divide-hairline">
+              {group.webcams.map((webcam) => (
+                <li key={webcam.id} className="py-2 last:pb-0">
+                  <p className="font-bold">
+                    <a href={webcamPagePath(webcam.id)} className="underline">
+                      {webcam.name}
+                    </a>
+                  </p>
+                  <p className="text-caption text-ink-2">
+                    {webcamKindLabel(webcam.kind)} · {webcam.operator}
+                    {webcam.hostCredit ? ` · ${webcam.hostCredit}` : ''}
+                  </p>
+                  <p className="mt-1 text-caption text-ink-2">{webcam.about}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
         </Card>
       ))}
 

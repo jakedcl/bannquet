@@ -20,7 +20,7 @@ export default async function PostsPage() {
   let posts: PostSummary[] = [];
   let error: string | null = null;
   if (!isDatabaseConfigured()) {
-    error = 'Postgres is not connected, so posts cannot load.';
+    error = 'The site database is not reachable, so posts cannot load.';
   } else {
     try {
       posts = await listPostsCached();

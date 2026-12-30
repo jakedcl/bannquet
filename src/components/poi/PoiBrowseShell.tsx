@@ -69,8 +69,8 @@ function PoiBrowseShellInner({
           { id: 'map', label: 'Map', href: mapHref, icon: 'map' },
         ]}
       />
-      <Link href="/map" className="text-[11px] font-bold uppercase tracking-wide text-on-dark/85 underline">
-        Full map
+      <Link href="/map" className="inline-flex min-h-8 items-center text-caption font-bold text-on-dark underline">
+        Open the full map
       </Link>
     </div>
   );

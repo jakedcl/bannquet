@@ -343,6 +343,19 @@ export function defaultUnifiedCheckedIds(dynamicCommunityIds: Iterable<string> =
 }
 
 /**
+ * What `/map` shows on a first visit: the peaks, the mountain forecasts, and the crew's photos and routes. Every other
+ * layer is one tap away in the sidebar; starting with all of them on buries the map under dots.
+ */
+export function starterUnifiedCheckedIds(): Set<string> {
+  return new Set(['challenge_peaks', 'places', 'forecast', 'photos', ...ACTIVITIES.map(unifiedRouteActivityId)]);
+}
+
+/** Same rows on in both sets, whatever the order. */
+export function sameCheckedIds(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
+  return a.size === b.size && [...a].every((id) => b.has(id));
+}
+
+/**
  * Restore unified legend toggles from storage or URL ids.
  * `saved === null` means nothing was stored yet — use first-visit defaults.
  * An empty array means the user turned every row off.
