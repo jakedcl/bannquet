@@ -1,6 +1,10 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-30 (Nearby station cards).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-30 (Nearby webcam links).
+
+## Done (2026-12-30, Nearby webcam links)
+- Cameras that sit on a weather station now list that station, so the station page shows them. That includes the Essex Mesonet camera, the four Mount Washington summit views on KMWN, Cannon and Wildcat resort cameras, McFarland Hill on the Acadia station, and the ten 511 cameras that share a pin with a Compass road station.
+- Metro CAMNET views use the same 25 km place match as Acadia CAMNET. Boston, Kings Point, The Battery, and Atlantic City can show the nearest of those views. Those cameras stay catalog-only so a far mountain page is not required. NorthernChateau stays catalog-only and unmatched.
 
 ## Done (2026-12-30, Nearby station cards)
 - Place pages read every live station within 10 mi, not only the two picks. A nearby station with a current reading gets a card in the same scrolling row; silent ones stay as **No recent report** links. Cards are ranked by how well the station stands in for the place: closer in miles and elevation, and a current live reading ahead of a daily observer or a late report.

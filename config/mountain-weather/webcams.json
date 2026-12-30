@@ -154,7 +154,8 @@
         "mount-washington"
       ],
       "stationIds": [
-        "SUMT"
+        "SUMT",
+        "KMWN"
       ]
     },
     "mwo-observatory-tower": {
@@ -174,7 +175,8 @@
         "mount-washington"
       ],
       "stationIds": [
-        "SUMT"
+        "SUMT",
+        "KMWN"
       ]
     },
     "mwo-west-view": {
@@ -192,7 +194,8 @@
         "mount-washington"
       ],
       "stationIds": [
-        "SUMT"
+        "SUMT",
+        "KMWN"
       ],
       "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=67d0385cda262",
       "stillCredit": "IPCamLive"
@@ -663,7 +666,9 @@
       "placeIds": [
         "giant-mountain"
       ],
-      "stationIds": []
+      "stationIds": [
+        "ESSX"
+      ]
     },
     "nysm-tico-cam": {
       "name": "Ticonderoga Mesonet camera",
@@ -732,7 +737,9 @@
       "placeIds": [
         "mount-ellen"
       ],
-      "stationIds": [],
+      "stationIds": [
+        "VT028"
+      ],
       "sourceId": "compass-cctv:Vermont:BUELS GORE RWIS CCTV"
     },
     "ne511-vt-ripton-125": {
@@ -748,7 +755,9 @@
       "lon": -72.968256,
       "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Latest DOT snapshot from New England Compass CCTV feeds (refreshed on the map).",
       "placeIds": [],
-      "stationIds": [],
+      "stationIds": [
+        "NEC-1997"
+      ],
       "sourceId": "compass-cctv:Vermont:RIPTON VT-125 SNOWBOWL CCTV"
     },
     "ne511-vt-westfield-242": {
@@ -764,7 +773,9 @@
       "lon": -72.50389,
       "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Latest DOT snapshot from New England Compass CCTV feeds (refreshed on the map).",
       "placeIds": [],
-      "stationIds": [],
+      "stationIds": [
+        "VT040"
+      ],
       "sourceId": "compass-cctv:Vermont:WESTFIELD RWIS CCTV"
     },
     "ne511-vt-jay-105": {
@@ -780,7 +791,9 @@
       "lon": -72.50455,
       "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Latest DOT snapshot from New England Compass CCTV feeds (refreshed on the map).",
       "placeIds": [],
-      "stationIds": [],
+      "stationIds": [
+        "VT022"
+      ],
       "sourceId": "compass-cctv:Vermont:VT-105 WB JAY"
     },
     "ne511-vt-mendon-us4": {
@@ -796,7 +809,9 @@
       "lon": -72.8309,
       "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Latest DOT snapshot from New England Compass CCTV feeds (refreshed on the map).",
       "placeIds": [],
-      "stationIds": [],
+      "stationIds": [
+        "VT035"
+      ],
       "sourceId": "compass-cctv:Vermont:MENDON MOUNTAIN RWIS CCTV"
     },
     "ne511-vt-holly-103": {
@@ -812,7 +827,9 @@
       "lon": -72.786579,
       "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Latest DOT snapshot from New England Compass CCTV feeds (refreshed on the map).",
       "placeIds": [],
-      "stationIds": [],
+      "stationIds": [
+        "VT021"
+      ],
       "sourceId": "compass-cctv:Vermont:MOUNT HOLLY RWIS CCTV"
     },
     "ne511-vt-woodford-9": {
@@ -828,7 +845,9 @@
       "lon": -73.09439,
       "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Latest DOT snapshot from New England Compass CCTV feeds (refreshed on the map).",
       "placeIds": [],
-      "stationIds": [],
+      "stationIds": [
+        "VT014"
+      ],
       "sourceId": "compass-cctv:Vermont:WOODFORD RWIS CCTV"
     },
     "ne511-vt-searsburg-9": {
@@ -844,7 +863,9 @@
       "lon": -72.97122,
       "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Latest DOT snapshot from New England Compass CCTV feeds (refreshed on the map).",
       "placeIds": [],
-      "stationIds": [],
+      "stationIds": [
+        "NEC-1055"
+      ],
       "sourceId": "compass-cctv:Vermont:SEARSBURG RWIS CCTV"
     },
     "ne511-nh-i93-franconia": {
@@ -898,7 +919,9 @@
       "placeIds": [
         "mount-adams"
       ],
-      "stationIds": [],
+      "stationIds": [
+        "NEC-1861"
+      ],
       "sourceId": "compass-cctv:NewHampshire:115 S 4.0 CCTV AX 1"
     },
     "ne511-nh-16-gorham": {
@@ -950,7 +973,9 @@
       "lon": -70.61069,
       "about": "State DOT road camera on a mountain pass or approach. Open New England 511 to pick this camera on the map; Latest DOT snapshot from New England Compass CCTV feeds (refreshed on the map).",
       "placeIds": [],
-      "stationIds": [],
+      "stationIds": [
+        "NEC-1228"
+      ],
       "sourceId": "compass-cctv:Maine:Maine DOT - Rt. 4 SB Sandy River RWIS"
     },
     "ne511-me-26-paris": {
@@ -1802,7 +1827,9 @@
       "placeIds": [
         "pinkham-notch"
       ],
-      "stationIds": [],
+      "stationIds": [
+        "WILD"
+      ],
       "onDemand": true,
       "elevationFt": 1008,
       "stillUrl": "https://player.brownrice.com/snapshot/wildcat2",
@@ -1823,7 +1850,9 @@
       "placeIds": [
         "pinkham-notch"
       ],
-      "stationIds": [],
+      "stationIds": [
+        "WILD"
+      ],
       "onDemand": true,
       "elevationFt": 3900,
       "stillUrl": "https://player.brownrice.com/snapshot/wildcat3",
@@ -1844,7 +1873,9 @@
       "placeIds": [
         "pinkham-notch"
       ],
-      "stationIds": [],
+      "stationIds": [
+        "WILD"
+      ],
       "onDemand": true,
       "elevationFt": 1050,
       "stillUrl": "https://player.brownrice.com/snapshot/wildcat1",
@@ -1865,7 +1896,9 @@
       "placeIds": [
         "cannon-mountain"
       ],
-      "stationIds": [],
+      "stationIds": [
+        "CANN"
+      ],
       "onDemand": true,
       "elevationFt": 4042,
       "stillUrl": "https://g1.ipcamlive.com/player/snapshot.php?alias=6894a26492e8d",
@@ -3884,7 +3917,6 @@
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. Pin represents the Blue Hill Observatory site, not the exact lens.",
       "placeIds": [],
       "stationIds": [],
-      "dynamic": false,
       "catalogOnly": true,
       "elevationFt": null,
       "embedUrl": "https://origin.hazecam.net/images/main/bluehill_left.jpg",
@@ -3903,7 +3935,6 @@
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. Pin represents the Blue Hill Observatory site, not the exact lens.",
       "placeIds": [],
       "stationIds": [],
-      "dynamic": false,
       "catalogOnly": true,
       "elevationFt": null,
       "embedUrl": "https://origin.hazecam.net/images/main/bluehill_right.jpg",
@@ -3922,13 +3953,12 @@
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
       "placeIds": [],
       "stationIds": [],
+      "catalogOnly": true,
       "elevationFt": 14,
       "embedUrl": "https://origin.hazecam.net/images/main/boston_left.jpg",
       "stillUrl": "https://origin.hazecam.net/images/main/boston_left.jpg",
       "lat": 42.4687,
-      "lon": -70.9088,
-      "catalogOnly": true,
-      "dynamic": false
+      "lon": -70.9088
     },
     "ne-webcam-camnet-boston-right": {
       "name": "CAMNET — Boston (right view)",
@@ -3941,13 +3971,12 @@
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
       "placeIds": [],
       "stationIds": [],
+      "catalogOnly": true,
       "elevationFt": 14,
       "embedUrl": "https://origin.hazecam.net/images/main/boston_right.jpg",
       "stillUrl": "https://origin.hazecam.net/images/main/boston_right.jpg",
       "lat": 42.4687,
-      "lon": -70.9088,
-      "catalogOnly": true,
-      "dynamic": false
+      "lon": -70.9088
     },
     "ne-webcam-camnet-brigantine-left": {
       "name": "CAMNET — Brigantine (left view)",
@@ -3960,7 +3989,6 @@
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. Pin represents the Brigantine wildlife refuge monitoring site, not the exact lens.",
       "placeIds": [],
       "stationIds": [],
-      "dynamic": false,
       "catalogOnly": true,
       "elevationFt": null,
       "embedUrl": "https://origin.hazecam.net/images/main/brigantine_left.jpg",
@@ -3979,7 +4007,6 @@
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale. Pin represents the Brigantine wildlife refuge monitoring site, not the exact lens.",
       "placeIds": [],
       "stationIds": [],
-      "dynamic": false,
       "catalogOnly": true,
       "elevationFt": null,
       "embedUrl": "https://origin.hazecam.net/images/main/brigantine_right.jpg",
@@ -3998,13 +4025,12 @@
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
       "placeIds": [],
       "stationIds": [],
+      "catalogOnly": true,
       "elevationFt": 330,
       "embedUrl": "https://origin.hazecam.net/images/main/burlington_left.jpg",
       "stillUrl": "https://origin.hazecam.net/images/main/burlington_left.jpg",
       "lat": 44.4778,
-      "lon": -73.1988,
-      "catalogOnly": true,
-      "dynamic": false
+      "lon": -73.1988
     },
     "ne-webcam-camnet-burlington-right": {
       "name": "CAMNET — Burlington (right view)",
@@ -4017,13 +4043,12 @@
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
       "placeIds": [],
       "stationIds": [],
+      "catalogOnly": true,
       "elevationFt": 330,
       "embedUrl": "https://origin.hazecam.net/images/main/burlington_right.jpg",
       "stillUrl": "https://origin.hazecam.net/images/main/burlington_right.jpg",
       "lat": 44.4778,
-      "lon": -73.1988,
-      "catalogOnly": true,
-      "dynamic": false
+      "lon": -73.1988
     },
     "ne-webcam-camnet-nyc-left": {
       "name": "CAMNET — New York City (left view)",
@@ -4036,13 +4061,12 @@
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
       "placeIds": [],
       "stationIds": [],
+      "catalogOnly": true,
       "elevationFt": 46,
       "embedUrl": "https://origin.hazecam.net/images/main/nyc_left.jpg",
       "stillUrl": "https://origin.hazecam.net/images/main/nyc_left.jpg",
       "lat": 40.792,
-      "lon": -73.7761,
-      "catalogOnly": true,
-      "dynamic": false
+      "lon": -73.7761
     },
     "ne-webcam-camnet-nyc-right": {
       "name": "CAMNET — New York City (right view)",
@@ -4055,13 +4079,12 @@
       "about": "Visibility and weather image published by NESCAUM CAMNET approximately every 15 minutes. The operator supplies the timestamp in the image; images may be delayed or stale.",
       "placeIds": [],
       "stationIds": [],
+      "catalogOnly": true,
       "elevationFt": 46,
       "embedUrl": "https://origin.hazecam.net/images/main/nyc_right.jpg",
       "stillUrl": "https://origin.hazecam.net/images/main/nyc_right.jpg",
       "lat": 40.792,
-      "lon": -73.7761,
-      "catalogOnly": true,
-      "dynamic": false
+      "lon": -73.7761
     },
     "ne-webcam-camnet-mtwash": {
       "name": "CAMNET — Mount Washington view from Conway",
@@ -4117,7 +4140,9 @@
       "placeIds": [
         "cadillac-mountain"
       ],
-      "stationIds": [],
+      "stationIds": [
+        "ANPM1"
+      ],
       "elevationFt": 518,
       "lat": 44.377086,
       "lon": -68.2608
