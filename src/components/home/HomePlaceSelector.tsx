@@ -139,7 +139,7 @@ export type HomePlaceSelectorVariant = 'bar' | 'hero';
 export function HomePlaceSelector(props: {
   current: HomePlaceSelectorCurrent;
   places: HomePlaceSelectorRow[];
-  /** `hero` — title + picker live in the green page hero; `bar` — standalone cream card. */
+  /** `hero` — title + picker live in the forecast overview; `bar` — standalone cream card. */
   variant?: HomePlaceSelectorVariant;
   /** `home` → `/?place=`; `place` → `/places/[slug]` (default `home`). */
   placeLinkMode?: PlaceHeroLinkMode;
@@ -328,7 +328,7 @@ function HomePlaceSelectorBody({
     <div ref={rootRef} className={shellClass}>
       {variant === 'hero' ? (
         <>
-          <p className="eyebrow mb-0.5 text-yellow">{current.badge}</p>
+          <p className="eyebrow mb-0.5 text-ink-2">{current.badge}</p>
           <div className="flex items-start gap-1">
             <h1 className="page-hero-title m-0 min-w-0 flex-1">
               <button
@@ -338,11 +338,11 @@ function HomePlaceSelectorBody({
                 aria-controls={dialogId}
                 aria-label={`${current.name}. Choose a different place`}
                 onClick={toggleOpen}
-                className="home-place-hero-trigger ui-press flex w-full min-w-0 items-center gap-2 rounded-control py-0.5 pr-1 text-left text-on-dark"
+                className="home-place-hero-trigger ui-press flex w-full min-w-0 items-center gap-2 rounded-control py-0.5 pr-1 text-left text-brand"
               >
-                <span className="min-w-0 flex-1 truncate">{current.name}</span>
+                <span className="min-w-0 flex-1 text-balance max-[360px]:text-2xl">{current.name}</span>
                 <ChevronIcon
-                  className={`h-5 w-5 shrink-0 text-yellow transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
+                  className={`h-6 w-6 shrink-0 text-brand transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
                 />
               </button>
             </h1>

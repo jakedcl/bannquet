@@ -9,22 +9,11 @@
     gap: 0.75rem;
   }
 
+  /* No box of its own: the toolbar and table usually already sit in a panel. */
   .table-toolbar {
     display: flex;
     flex-direction: column;
     gap: 0.625rem;
-    padding: 0.75rem;
-    border: var(--border-control) solid var(--color-hairline);
-    border-radius: var(--radius-panel);
-    corner-shape: squircle;
-    background: var(--color-surface-cream);
-  }
-
-  @media (min-width: 768px) {
-    .table-toolbar {
-      gap: 0.5rem;
-      padding: 0.625rem 0.75rem;
-    }
   }
 
   .table-toolbar-row {
@@ -79,13 +68,10 @@
     font-weight: 600;
     color: var(--color-ink-2);
     letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
   }
 
   .data-table-card {
-    border: var(--border-control) solid var(--color-hairline);
-    border-radius: var(--radius-panel);
-    corner-shape: squircle;
+    border-top: 2px solid var(--color-rule);
     background: var(--color-surface);
     overflow: hidden;
   }
@@ -125,7 +111,7 @@
     position: sticky;
     top: 0;
     z-index: 20;
-    background: var(--color-surface-gray);
+    background: var(--color-surface);
     box-shadow: 0 1px 0 var(--color-hairline);
   }
 
@@ -144,10 +130,9 @@
     gap: 0.25rem;
     padding: 0.5rem 0.625rem;
     font: inherit;
-    font-size: var(--text-tag);
+    font-size: var(--text-caption);
     font-weight: 700;
     letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
     color: var(--color-ink-2);
     background: transparent;
     border: none;
@@ -260,15 +245,15 @@
 
   .data-table thead th.data-table-sticky {
     z-index: 30;
-    background: var(--color-surface-gray);
+    background: var(--color-surface);
   }
 
   .data-table tbody tr:hover td {
-    background: var(--color-surface-gray);
+    background: var(--color-surface-cream);
   }
 
   .data-table tbody tr:hover td.data-table-sticky {
-    background: var(--color-surface-gray);
+    background: var(--color-surface-cream);
   }
 
   @media (max-width: 767px) {
@@ -315,7 +300,6 @@
     min-width: 0;
     padding-left: 2.25rem;
     border-radius: var(--radius-control);
-    corner-shape: squircle;
   }
 
   .search-field-icon {

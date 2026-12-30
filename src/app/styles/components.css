@@ -13,10 +13,8 @@
   select,
   textarea {
     min-height: 2.5rem;
-    border: var(--border-control) solid;
-    border-color: var(--color-bevel-dark) var(--color-bevel) var(--color-bevel) var(--color-bevel-dark);
-    border-radius: var(--radius-panel);
-    corner-shape: squircle;
+    border: var(--border-control) solid var(--color-bevel);
+    border-radius: var(--radius-control);
     background-color: var(--color-surface);
     color: var(--color-ink);
     padding: 0.5rem 0.75rem;
@@ -76,21 +74,19 @@
 
 @layer components {
   /* ---- Buttons ------------------------------------------------------
-     40px tall (sm 32, lg 44), 13px bold caps. Long labels wrap and center.
-     Kinds: gray (default), yellow (primary), green, brown, danger. */
+     40px tall (sm 32, lg 44), sentence case. Long labels wrap and center.
+     Kinds: gray (white, default), yellow (the main action), green, brown
+     (green outline), danger. */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
     min-height: 2.5rem;
-    padding: 0.25rem 1.375rem;
-    border: var(--border-control) outset var(--color-bevel);
-    border-radius: var(--radius-panel);
-    corner-shape: squircle;
-    background-color: #e0e0e0;
-    background-image: var(--gradient-button);
-    box-shadow: var(--shadow-button);
+    padding: 0.25rem 1.125rem;
+    border: var(--border-control) solid var(--color-bevel);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: var(--text-button);
@@ -99,21 +95,20 @@
     letter-spacing: var(--tracking-label);
     text-align: center;
     text-decoration: none;
-    text-transform: uppercase;
     overflow-wrap: anywhere;
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    transition: transform var(--duration-fast) ease-out, filter var(--duration-fast) ease-out, box-shadow var(--duration-fast) ease-out;
+    transition: background-color var(--duration-fast) ease-out, border-color var(--duration-fast) ease-out, filter var(--duration-fast) ease-out;
   }
 
   .btn:hover {
-    filter: brightness(0.97);
+    background-color: var(--color-surface-cream);
+    border-color: var(--color-ink-3);
   }
 
   .btn:active:not(:disabled, [aria-disabled="true"]) {
-    transform: translate(1px, 1px);
-    box-shadow: var(--shadow-button-pressed);
+    background-color: var(--color-surface-gray);
   }
 
   .btn:disabled,
@@ -123,29 +118,30 @@
     filter: none;
   }
 
-  .btn-yellow {
-    border: var(--border-bevel) outset var(--color-yellow-edge);
-    background-color: var(--color-yellow-deep);
-    background-image: var(--gradient-yellow);
-    box-shadow: var(--shadow-panel-dark);
-    color: var(--color-brand-dark);
+  /* The main action on a page. */
+  .btn-yellow,
+  .btn-yellow:hover,
+  .btn-yellow:active:not(:disabled, [aria-disabled="true"]) {
+    border-color: var(--color-yellow);
+    background-color: var(--color-yellow);
+    color: var(--color-ink);
   }
 
-  .btn-green {
-    border: var(--border-bevel) outset var(--color-brand-dark);
+  .btn-green,
+  .btn-green:hover,
+  .btn-green:active:not(:disabled, [aria-disabled="true"]) {
+    border-color: var(--color-brand);
     background-color: var(--color-brand);
-    background-image: var(--gradient-green);
-    box-shadow: var(--shadow-panel-dark);
     color: var(--color-on-dark);
   }
 
-  /* Trail-sign brown with yellow lettering ("blue" is the old name). */
+  .btn-yellow:hover { filter: brightness(0.95); }
+  .btn-green:hover { filter: brightness(1.2); }
+
+  /* Second choice beside a main button: green outline ("brown" is the old name). */
   .btn-brown {
-    border: var(--border-bevel) outset var(--color-brown-dark);
-    background-color: var(--color-brown);
-    background-image: var(--gradient-brown);
-    box-shadow: var(--shadow-panel-dark);
-    color: var(--color-yellow);
+    border-color: var(--color-brand);
+    color: var(--color-brand);
   }
 
   /* Admin actions: black and yellow hazard stripes. */
@@ -217,45 +213,39 @@
     justify-content: center;
     min-height: 2.25rem;
     padding: 0 0.75rem;
-    border: var(--border-control) outset var(--color-bevel);
-    border-radius: var(--radius-panel);
-    corner-shape: squircle;
-    background-color: #e0e0e0;
-    background-image: var(--gradient-button);
+    border: var(--border-control) solid var(--color-bevel);
+    border-radius: 9999px;
+    background-color: var(--color-surface);
     color: var(--color-ink);
-    font-size: var(--text-tag);
-    font-weight: 700;
+    font-size: var(--text-caption);
+    font-weight: 500;
     letter-spacing: var(--tracking-label);
     text-decoration: none;
-    text-transform: uppercase;
     white-space: nowrap;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: transform var(--duration-fast) ease-out;
+    transition: background-color var(--duration-fast) ease-out;
   }
 
   .chip:active {
-    transform: translate(1px, 1px);
+    background-color: var(--color-surface-gray);
   }
 
   .chip-on,
   .chip[aria-pressed="true"],
   .chip[aria-current="page"] {
-    border: var(--border-bevel) outset var(--color-yellow-edge);
-    background-color: var(--color-yellow-deep);
-    background-image: var(--gradient-yellow);
-    color: var(--color-brand-dark);
+    border-color: var(--color-brand);
+    background-color: var(--color-brand);
+    color: var(--color-on-dark);
   }
 
+  /* One row of choices. The one you are on is a solid yellow block. */
   .switcher {
     display: flex;
     gap: 0.125rem;
-    padding: 0.1875rem;
-    border: var(--border-control) solid;
-    border-color: var(--color-bevel-dark) var(--color-bevel) var(--color-bevel) var(--color-bevel-dark);
+    padding: 0.25rem;
     border-radius: var(--radius-panel);
-    corner-shape: squircle;
-    background: var(--color-hairline);
+    background: var(--color-surface-sunken);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -265,68 +255,61 @@
     flex: 1 1 auto;
     align-items: center;
     justify-content: center;
-    min-height: 2.25rem;
-    padding: 0 0.3125rem;
-    border: var(--border-control) solid transparent;
+    min-height: 2.5rem;
+    padding: 0 0.625rem;
     border-radius: var(--radius-control);
-    corner-shape: squircle;
-    color: var(--color-ink);
-    font-size: var(--text-tag);
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    color: var(--color-ink-2);
+    font-size: var(--text-meta);
+    font-weight: 600;
     text-align: center;
     text-decoration: none;
-    text-transform: uppercase;
     white-space: nowrap;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--duration-fast) ease-out;
+  }
+
+  .switcher-item:hover {
+    color: var(--color-ink);
+    background-color: color-mix(in srgb, var(--color-surface) 55%, transparent);
   }
 
   /* Very narrow phones: all five place tabs still fit. */
   @media (max-width: 360px) {
-    .switcher {
-      gap: 0;
-      padding: 0.125rem;
-    }
-
-    .switcher-item {
-      padding: 0 0.1875rem;
-      letter-spacing: 0;
-    }
+    .switcher { gap: 0; padding: 0.125rem; }
+    .switcher-item { padding: 0 0.25rem; }
   }
 
-  .switcher--compact {
-    gap: 0.0625rem;
-    padding: 0.125rem;
-  }
+  .switcher--compact { padding: 0.1875rem; }
 
   .switcher--compact .switcher-item {
-    min-height: 1.75rem;
-    padding: 0 0.375rem;
-    letter-spacing: 0.01em;
+    min-height: 2rem;
+    padding: 0 0.5rem;
+    font-size: var(--text-caption);
   }
 
-  .switcher-item[aria-current="page"],
-  .switcher-item[aria-selected="true"],
-  .switcher-item[aria-pressed="true"] {
-    border: var(--border-control) outset var(--color-yellow-edge);
-    background-color: var(--color-yellow-deep);
-    background-image: var(--gradient-yellow);
-    color: var(--color-brand-dark);
+  /* On the green band. */
+  .page-hero .switcher {
+    background: var(--color-brand-dark);
   }
 
+  .page-hero .switcher-item {
+    color: var(--color-on-dark);
+  }
+
+  .page-hero .switcher-item:hover {
+    background-color: var(--color-brand-light);
+  }
+
+  /* Main sections in the top bar. */
   .switcher--banner {
-    border-color: var(--color-brand-dark);
-    background: color-mix(in srgb, var(--color-brand-dark) 28%, transparent);
+    background: none;
   }
 
   .switcher--banner .switcher-item {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0 0.25rem;
-    color: var(--color-on-dark);
-    font-size: var(--text-meta);
-    letter-spacing: var(--tracking-label);
+    flex: 0 0 auto;
+    padding: 0 1.125rem;
+    font-size: var(--text-body);
   }
 
   /* Icons with no text: finger-sized squares that share the row evenly. */
@@ -336,21 +319,18 @@
     min-height: 2.75rem;
   }
 
-  /* Dark on yellow: a thin white icon is hard to see there. */
-  .switcher--icons .switcher-item[aria-current="page"],
-  .switcher--icons .switcher-item[aria-pressed="true"] {
-    color: var(--color-brand-dark);
+  .switcher .switcher-item:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) {
+    background-color: var(--color-yellow);
+    color: var(--color-ink);
+    font-weight: 700;
   }
 
   /* ---- Switch (Peak Finder toggles) ---------------------------------- */
   .switch {
     padding: 4px;
-    border: var(--border-control) outset var(--color-bevel);
+    border: var(--border-control) solid var(--color-bevel);
     border-radius: var(--radius-control);
-    corner-shape: squircle;
-    background-color: #e0e0e0;
-    background-image: var(--gradient-button);
-    box-shadow: var(--shadow-button);
+    background-color: var(--color-surface);
     color: var(--color-ink);
     cursor: pointer;
   }
@@ -366,14 +346,13 @@
     position: relative;
     width: 2.75rem;
     height: 1.35rem;
-    border: var(--border-control) solid;
-    border-color: var(--color-bevel-dark) var(--color-bevel) var(--color-bevel) var(--color-bevel-dark);
+    border: var(--border-control) solid var(--color-bevel);
     border-radius: 9999px;
     background: var(--color-surface-sunken);
   }
 
   .switch-on .switch-track {
-    background: var(--color-brand-soft);
+    background: var(--color-brand);
   }
 
   .switch-thumb {
@@ -382,9 +361,8 @@
     left: 1px;
     width: 1rem;
     height: calc(100% - 2px);
-    border: var(--border-control) outset var(--color-surface);
+    border: var(--border-control) solid var(--color-surface);
     border-radius: 9999px;
-    background-image: var(--gradient-button);
     box-shadow: var(--shadow-avatar);
     transition: transform var(--duration-base) var(--ease-soft);
   }
@@ -417,61 +395,51 @@
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
     white-space: nowrap;
   }
 
   .tag-outline {
-    border: var(--border-control) solid var(--color-brand);
-    border-radius: var(--radius-control);
-    corner-shape: squircle;
+    border: 1px solid var(--color-brand);
+    border-radius: var(--radius-tag);
     color: var(--color-brand);
   }
 
   .tag-gray {
-    border: 1px solid var(--color-stale);
-    border-radius: var(--radius-control);
-    corner-shape: squircle;
+    border-radius: var(--radius-tag);
     background: var(--color-surface-gray);
     color: var(--color-ink);
   }
 
   .tag-green {
-    border-radius: var(--radius-control);
-    corner-shape: squircle;
+    border-radius: var(--radius-tag);
     background: var(--color-brand);
     color: var(--color-on-dark);
   }
 
   .tag-warn {
-    border: var(--border-control) solid var(--color-warn);
-    border-radius: var(--radius-control);
-    corner-shape: squircle;
+    border: 1px solid var(--color-warn);
+    border-radius: var(--radius-tag);
     background: var(--color-warn-soft);
-    color: var(--color-brown);
+    color: var(--color-ink);
   }
 
-  /* Trail-sign arrow: brown with yellow text, pointed right end. */
+  /* The loudest tag: weather warnings and watches. */
   .tag-arrow {
-    padding: 0.25rem 1.125rem 0.25rem 0.625rem;
-    background-color: var(--color-brown);
-    background-image: var(--gradient-brown);
-    color: var(--color-yellow);
-    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+    border-radius: var(--radius-tag);
+    background-color: var(--color-ink);
+    color: var(--color-on-dark);
   }
 
   /* ---- Panels ------------------------------------------------------- */
   .panel {
     min-width: 0;
     overflow: hidden;
-    border: var(--border-bevel) outset var(--color-bevel);
+    border: var(--border-bevel) solid var(--color-hairline);
     border-radius: var(--radius-panel);
-    corner-shape: squircle;
     background: var(--color-surface);
-    box-shadow: var(--shadow-panel);
   }
 
-  /* Native <dialog> shell: a raised panel, with a .panel-bar title row and a
+  /* Native <dialog> shell: a panel, with a .panel-bar title row and a
      .dialog-body that scrolls. Width: set --dialog-w on the element. */
   .dialog {
     margin: auto;
@@ -479,9 +447,8 @@
     max-height: min(40rem, calc(100% - 2rem));
     padding: 0;
     overflow: hidden;
-    border: var(--border-bevel) outset var(--color-bevel);
+    border: var(--border-bevel) solid var(--color-bevel);
     border-radius: var(--radius-sheet);
-    corner-shape: squircle;
     background: var(--color-surface-cream);
     box-shadow: var(--shadow-panel);
     color: var(--color-ink);
@@ -510,100 +477,85 @@
 
   /* Green panel (live conditions, alerts on green). */
   .panel-green {
-    border-color: var(--color-brand-dark);
+    border-color: var(--color-brand);
     background-color: var(--color-brand);
-    background-image: var(--gradient-banner);
-    box-shadow: var(--shadow-panel-dark);
     color: var(--color-on-dark);
   }
 
-  /* Green title bar with faint wood lines. Title text is always white. */
+  /* Panel heading: plain bold title over a thin rule. */
   .panel-bar {
     display: flex;
     min-width: 0;
     align-items: center;
     gap: 0.5rem;
-    min-height: 2.25rem;
-    padding: 0.4375rem 0.75rem;
-    border-bottom: var(--border-control) solid var(--color-brand-dark);
-    background-color: var(--color-brand);
-    background-image: var(--gradient-title-bar);
-    color: var(--color-on-dark);
+    min-height: 2.75rem;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid var(--color-hairline);
+    color: var(--color-ink);
     font-family: var(--font-heading);
-    font-size: var(--text-button);
+    font-size: var(--text-heading);
     font-weight: 700;
-    letter-spacing: var(--tracking-caps);
-    text-transform: uppercase;
+    line-height: 1.25;
   }
 
   .panel-bar a {
-    color: var(--color-on-dark);
+    color: inherit;
     text-decoration: none;
+  }
+
+  .panel-bar > svg {
+    color: var(--color-brand);
   }
 
   /* Inset well inside a panel (lists, numbers). */
   .well {
-    border: var(--border-control) solid;
-    border-color: var(--color-bevel-dark) var(--color-bevel) var(--color-bevel) var(--color-bevel-dark);
+    border: var(--border-control) solid var(--color-bevel);
     border-radius: var(--radius-control);
-    corner-shape: squircle;
     background: var(--color-surface);
   }
 
   /* Small cream box: reading tiles, chips of facts. */
   .tile {
-    border: var(--border-control) solid var(--color-hairline);
     border-radius: var(--radius-control);
-    corner-shape: squircle;
     background: var(--color-surface-cream);
   }
 
   /* Beige panel floating over the map (sheet, menus). */
   .ui-panel {
-    border: var(--border-bevel) outset var(--color-bevel);
+    border: 1px solid var(--color-hairline);
     border-radius: var(--radius-sheet);
-    corner-shape: squircle;
-    background: var(--color-surface-gray);
-    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.3);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-panel);
   }
 
   .ui-list > * + * {
     border-top: 1px solid var(--color-hairline);
   }
 
-  /* ---- Page hero: green band under the back bar --------------------- */
+  /* ---- Page hero: the flat green band with the page title ------------ */
   .page-hero {
-    border-bottom: 4px solid var(--color-brand-dark);
     background-color: var(--color-brand);
-    background-image: var(--gradient-banner);
     color: var(--color-on-dark);
   }
 
-  /* Home hero place picker: popover hangs below the band but must sit above .directory-stack. */
+  /* The mountain picker is part of the forecast, above the scrolling chart. */
+  .page-hero.place-picker {
+    background: transparent;
+    color: var(--color-ink);
+  }
+
   .page-hero.page-hero--place-picker-open {
     position: relative;
     z-index: 45;
   }
 
-  /* Photo hero (Home, Weather): green-tinted mountain photo,
-     rounded bottom, faint scan lines. */
+  /* Photo hero: mountain photo under an even green tint. */
   .page-hero-photo {
     position: relative;
     overflow: hidden;
-    border-bottom: 0;
-    border-radius: 0 0 var(--radius-hero) var(--radius-hero);
-    corner-shape: squircle;
     background-image: var(--gradient-hero-tint), url("/background.jpeg");
     background-position: center 40%;
     background-size: cover;
-  }
-
-  .page-hero-photo::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: var(--texture-scanlines);
   }
 
   .page-hero-photo > * {
@@ -615,9 +567,8 @@
     font-family: var(--font-heading);
     font-size: var(--text-title);
     font-weight: 700;
-    line-height: 1.15;
-    text-transform: uppercase;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     overflow-wrap: anywhere;
   }
 
@@ -626,15 +577,15 @@
   }
 
   .home-place-hero-trigger:hover {
-    background: color-mix(in srgb, var(--color-brand-dark) 35%, transparent);
+    background: var(--color-brand-soft);
   }
 
   .home-place-hero-trigger:active {
-    background: color-mix(in srgb, var(--color-brand-dark) 50%, transparent);
+    background: var(--color-surface-gray);
   }
 
   .home-place-hero-trigger:focus-visible {
-    outline: 2px solid var(--color-yellow);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
 
@@ -642,7 +593,6 @@
     font-size: var(--text-tag);
     font-weight: 700;
     letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
   }
 
   /* Section heading on the page: caps with a black rule. */
@@ -650,8 +600,8 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding-bottom: 0.375rem;
-    border-bottom: var(--border-control) solid var(--color-rule);
+    padding-top: 0.625rem;
+    border-top: 2px solid var(--color-rule);
   }
 
   /* ---- Avatar ------------------------------------------------------- */
@@ -661,10 +611,9 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: var(--border-control) outset var(--color-brand-dark);
+    border: var(--border-control) solid var(--color-brand-dark);
     border-radius: 9999px;
     background-color: var(--color-brand);
-    background-image: var(--gradient-green);
     color: var(--color-on-dark);
     font-weight: 700;
   }
@@ -679,7 +628,6 @@
     font-weight: 700;
     letter-spacing: var(--tracking-label);
     text-decoration: none;
-    text-transform: uppercase;
     color: var(--color-on-dark);
     white-space: nowrap;
   }
@@ -702,7 +650,6 @@
     font-weight: 700;
     letter-spacing: var(--tracking-label);
     text-decoration: none;
-    text-transform: uppercase;
     color: var(--color-ink-2);
   }
 
@@ -713,7 +660,6 @@
   }
 
   .site-footer .btn {
-    text-transform: uppercase;
   }
 
   .footer-mark {
@@ -791,11 +737,11 @@
   /* ---- Skeleton loading line ---------------------------------------- */
   .skeleton {
     border-radius: var(--radius-tag);
-    background-image: var(--texture-skeleton);
+    background-color: var(--color-surface-gray);
   }
 
-  /* Icon tiles (`IconBadge`): a small beveled square like the buttons, with
-     one glyph from src/components/icons. Size with --badge (default 2.5rem). */
+  /* Icon tiles (`IconBadge`): one glyph from src/components/icons on a flat
+     square. Size with --badge (default 2.5rem). */
   .icon-badge {
     display: inline-flex;
     flex-shrink: 0;
@@ -803,52 +749,29 @@
     justify-content: center;
     width: var(--badge, 2.5rem);
     height: var(--badge, 2.5rem);
-    border: var(--border-control) outset var(--color-brand-dark);
-    border-radius: calc(var(--badge, 2.5rem) * 0.28);
-    corner-shape: squircle;
-    background-color: var(--color-brand);
-    background-image: var(--gradient-green);
-    box-shadow: var(--shadow-button-tinted);
-    color: var(--color-on-dark);
-  }
-
-  .icon-badge > svg {
-    width: 62%;
-    height: 62%;
-    filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.25));
-  }
-
-  .icon-badge-brown {
-    border-color: var(--color-brown-dark);
-    background-color: var(--color-brown);
-    background-image: var(--gradient-brown);
-    color: var(--color-yellow);
-  }
-
-  .icon-badge-yellow {
-    border-color: var(--color-yellow-edge);
-    background-color: var(--color-yellow-deep);
-    background-image: var(--gradient-yellow);
-    color: var(--color-brand-dark);
-  }
-
-  .icon-badge-yellow > svg {
-    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.5));
-  }
-
-  .icon-badge-cream {
-    border-color: var(--color-bevel);
-    background-color: var(--color-surface-cream);
-    background-image: none;
+    border-radius: var(--radius-control);
+    background-color: var(--color-brand-soft);
     color: var(--color-brand);
   }
 
-  .icon-badge-cream > svg {
-    filter: none;
+  .icon-badge > svg {
+    width: 58%;
+    height: 58%;
+  }
+
+  .icon-badge-yellow {
+    background-color: var(--color-yellow);
+    color: var(--color-ink);
+  }
+
+  .icon-badge-cream {
+    background-color: var(--color-surface-gray);
   }
 
   /* Forecast matrix (place Forecast tab) */
   .fx-matrix-scroll {
+    /* Keep the absolutely positioned accessible weather words inside the scroll area. */
+    position: relative;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     container-type: inline-size;
@@ -910,7 +833,7 @@
   }
 
   .fx-matrix-granularity-boundary {
-    border-left: 2px solid color-mix(in srgb, var(--color-brown-light) 55%, var(--color-hairline));
+    border-left: 2px solid var(--color-bevel);
   }
 
   .fx-matrix-cell {
@@ -957,7 +880,7 @@
   }
 
   .fx-words-tab[aria-pressed="true"] {
-    border-bottom-color: var(--color-yellow-deep);
+    border-bottom-color: var(--color-brand);
     color: var(--color-ink);
   }
 
@@ -987,7 +910,7 @@
   }
 
   .fc-table .fc-day-start {
-    border-left: 2px solid var(--color-ink-3);
+    border-left: 1px solid var(--color-ink-3);
   }
 
   .fc-table .fc-label {

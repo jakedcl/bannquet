@@ -1,16 +1,15 @@
 import { LiveAge } from '@/components/weather/LiveAge';
 import { Notice } from '@/components/hub/Notice';
 import { Icon } from '@/components/icons/Icon';
-import { SeeMoreToggle } from '@/components/mountain-weather/SeeMoreToggle';
 import { freshnessOf } from '@/components/mountain-weather/kit';
 import { canonicalStationId } from '@/lib/mountain-weather/coop-nohrsc-merge';
 import { RULES, stationIdsToRead } from '@/lib/mountain-weather/place-stations';
 import type { PlaceLiveData } from '@/lib/mountain-weather/read-place-live';
 import { PlaceWebcamsGrid } from '@/components/mountain-weather/smart-card/PlaceWebcamsGrid';
-import { THUMB_CARD_CLASS, THUMB_TITLE_CLASS, ThumbGrid } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { THUMB_CARD_CLASS, THUMB_TITLE_CLASS } from '@/components/mountain-weather/smart-card/ThumbGrid';
+import { ThumbRow } from '@/components/mountain-weather/smart-card/ThumbRow';
 import { stationCardView, stationDisplayName, stationWhere, type StationCardView } from '@/lib/mountain-weather/station-card';
 import {
-  UNIFIED_STATIONS_PREVIEW,
   buildUnifiedPlaceStations,
   collectPlaceStationLinks,
   unifiedStationIcon,
@@ -54,7 +53,7 @@ function freshnessDot(view: StationCardView): string {
 }
 
 /** One station, small: name, how far and how high, its main reading, and how old it is. The rest is on its own page. */
-function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: StationCardView; place: PlaceInfo }) {
+export function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: StationCardView; place: PlaceInfo }) {
   const here = rowIsAtPlace(row);
   const badge = here ? (place.isBase ? 'At this place' : 'Summit') : null;
   const where = [badge, badge ? stationWhere(row).replace(/^0 mi( · )?/, '') : stationWhere(row)].filter(Boolean).join(' · ');
@@ -104,7 +103,7 @@ function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: Sta
 
 function StationCards({ rows, place }: { rows: UnifiedPlaceStation[]; place: PlaceInfo }) {
   return (
-    <ThumbGrid>
+    <ThumbRow label="Stations">
       {rows.map((row) => {
         const view = stationCardView(row);
         return view ? (
@@ -113,7 +112,7 @@ function StationCards({ rows, place }: { rows: UnifiedPlaceStation[]; place: Pla
           </li>
         ) : null;
       })}
-    </ThumbGrid>
+    </ThumbRow>
   );
 }
 
@@ -161,8 +160,6 @@ export function LiveStationsSection({
   // Stations past the picks are only listed, never read, so they are not called quiet.
   const askedIds = new Set(stationIdsToRead(data.stations).map(canonicalStationId));
   const wasAsked = (row: UnifiedPlaceStation) => row.snow !== null || askedIds.has(row.stationId);
-  const preview = reporting.slice(0, UNIFIED_STATIONS_PREVIEW);
-  const rest = reporting.slice(UNIFIED_STATIONS_PREVIEW);
   const hasStationHere = atPlace.length > 0 || rows.some(rowIsAtPlace);
 
   return (
@@ -185,15 +182,7 @@ export function LiveStationsSection({
           {collected.atPlaceSilent && collected.fallbackPicks.length > 0 ? (
             <Notice>Summit station quiet — showing nearest alternatives.</Notice>
           ) : null}
-          {preview.length > 0 ? (
-            <SeeMoreToggle
-              flat
-              moreLabel={`See more stations (${rest.length})`}
-              hidden={rest.length > 0 ? <StationCards rows={rest} place={place} /> : null}
-            >
-              <StationCards rows={preview} place={place} />
-            </SeeMoreToggle>
-          ) : null}
+          {reporting.length > 0 ? <StationCards rows={reporting} place={place} /> : null}
           <StationLinks label="No recent report" rows={quiet.filter(wasAsked)} />
           <StationLinks label="More stations nearby" rows={quiet.filter((row) => !wasAsked(row))} />
           {alsoSee.length > 0 ? (

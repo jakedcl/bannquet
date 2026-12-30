@@ -25,7 +25,7 @@ export function HeaderBackButton() {
   return (
     <button
       type="button"
-      className="ui-press flex min-h-11 shrink-0 items-center gap-0.5 rounded-control px-1.5 text-tag font-bold uppercase text-on-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow max-[400px]:px-1"
+      className="ui-press flex min-h-11 shrink-0 items-center gap-0.5 rounded-control px-1.5 text-tag font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light max-[400px]:px-1"
       aria-label="Back"
       onClick={() => {
         if (canGoBackInApp()) {

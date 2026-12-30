@@ -1,16 +1,4 @@
-import type { ReactNode } from 'react';
-
-/**
- * Wrapping grid for picture cards (place webcams, radar and snowfall maps). As many columns as fit,
- * extra cards go on new rows, and each row is only as tall as its own tallest card. Never scrolls sideways.
- */
-export function ThumbGrid({ children }: { children: ReactNode }) {
-  return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3 px-2.5 sm:px-3">{children}</ul>
-  );
-}
-
-/** White beveled card, like the page's other panels, that fills its grid cell. Picture cards put a THUMB_MEDIA_CLASS box first. */
+/** Each thumbnail fills the height of its row. */
 export const THUMB_CARD_CLASS = 'panel flex h-full w-full flex-col text-left no-underline';
 
 /** Small card title, so a long camera or map name stays at two or three lines. */

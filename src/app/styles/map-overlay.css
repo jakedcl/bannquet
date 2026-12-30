@@ -169,10 +169,10 @@
   pointer-events: auto;
 }
 
-/* Compact floating panel (Layers, Legend): same bevel, smaller radius and shadow than the big sheet look. */
+/* Compact floating panel (Layers, Legend): smaller radius than the big sheet look. */
 .map-panel {
   border-radius: var(--radius-panel);
-  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-panel);
 }
 
 /* Control buttons: one size from the layout token. */
@@ -188,11 +188,10 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: var(--border-control) outset var(--color-bevel);
+  border: var(--border-control) solid var(--color-bevel);
   border-radius: var(--radius-control);
-  corner-shape: squircle;
   background: var(--color-surface);
-  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-panel);
 }
 
 .map-ctrl-group > button {
@@ -271,14 +270,13 @@
   min-width: 2.75rem;
   min-height: 2.75rem;
   padding-inline: 0.75rem;
-  border: var(--border-control) outset var(--color-bevel);
+  border: var(--border-control) solid var(--color-bevel);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   box-shadow: var(--shadow-panel);
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--color-ink);
 }
 
@@ -286,7 +284,7 @@
   display: none;
   width: 11rem;
   overflow: hidden;
-  border: var(--border-control) outset var(--color-bevel);
+  border: var(--border-control) solid var(--color-bevel);
   border-radius: var(--radius-panel);
   background: var(--color-surface);
   box-shadow: var(--shadow-panel);

@@ -139,7 +139,7 @@ export function LegendControl({
   iconMemberIds?: readonly string[];
   onSelect: () => void;
 }) {
-  const mark = kind === 'radio' ? 'rounded-full' : 'rounded-tag squircle';
+  const mark = kind === 'radio' ? 'rounded-full' : 'rounded-tag';
   const footnote = detail ?? hint;
   const stackedNote = Boolean(footnote);
   const hasLayerIcon = rowId != null && mapLegendGlyphForRow(rowId) != null;
@@ -173,7 +173,7 @@ export function LegendControl({
       aria-label={ariaLabel}
       disabled={loading}
       onClick={onSelect}
-      className={`flex w-full rounded-control px-1.5 py-0.5 text-left transition-colors squircle hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
+      className={`flex w-full rounded-control px-1.5 py-0.5 text-left transition-colors hover:bg-surface/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${
         stackedNote ? 'flex-col gap-0.5' : 'min-h-8 items-center gap-2'
       } ${indent ? 'pl-6' : ''} ${loading ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}
     >

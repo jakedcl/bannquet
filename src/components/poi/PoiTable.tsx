@@ -83,8 +83,8 @@ export function PoiTable({
         const map = row.kind === 'mountain' ? 'weather' : 'fishing';
         return (
           <span className="flex min-w-0 flex-col gap-1">
-            <span className="flex items-center gap-2 whitespace-normal">
-              <Link href={row.href} className="min-w-0 font-bold leading-tight underline">
+            <span className="flex items-center gap-2">
+              <Link href={row.href} title={row.name} className="min-w-0 truncate font-bold leading-tight underline">
                 {row.name}
               </Link>
               {row.lat !== 0 || row.lng !== 0 ? (

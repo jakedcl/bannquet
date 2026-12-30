@@ -9,9 +9,6 @@ import {
   stationCardHero,
 } from '@/lib/mountain-weather/station-smart-card';
 
-/** One full row of cards on a wide screen, three rows of two on a phone. */
-export const UNIFIED_STATIONS_PREVIEW = 6;
-
 /** A late report this recent still says more about the place than a fresh one from much farther away. */
 const RECENT_MINUTES = 3 * 60;
 

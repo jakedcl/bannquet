@@ -45,20 +45,20 @@ function PendingBadge({ count }: { count?: number }) {
   );
 }
 
-/** The green banner: logo, desktop section links, sign-in, and the menu button. */
+/** The top bar: logo badge on warm paper, desktop section links, sign-in, and the menu button. */
 export function TopBar({ account, menuAlerts }: { account: BarAccount; menuAlerts?: ReactNode }) {
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
 
   return (
-    <header className="site-header hub-bar fixed inset-x-0 top-0 z-50 border-b-4 border-brand-dark bg-banner text-on-dark shadow-bar" style={{ height: 'var(--bar-h)' }}>
+    <header className="site-header hub-bar fixed inset-x-0 top-0 z-50 bg-surface-sunken text-ink" style={{ height: 'var(--bar-h)' }}>
       <div className="mx-auto flex h-full w-full max-w-6xl items-center gap-2 max-[400px]:gap-1 px-3.5 max-[400px]:px-3 sm:px-6">
         <Suspense fallback={null}>
           <HeaderBackButton />
         </Suspense>
         <Link href="/" aria-label="Bannquet home" className="ui-press flex min-h-11 shrink-0 items-center">
-          <Image src="/logo.png" alt="BANNQUET" width={398} height={114} priority unoptimized className="header-logo !h-[34px] max-[400px]:!h-[24px]" />
+          <Image src="/logo.png" alt="BANNQUET" width={398} height={114} priority unoptimized className="header-logo !h-[40px] max-[400px]:!h-[34px]" />
         </Link>
         <Suspense fallback={null}>
           <HeaderSectionNav account={account} />
@@ -68,7 +68,7 @@ export function TopBar({ account, menuAlerts }: { account: BarAccount; menuAlert
             <Link
               href={settingsHref(account)}
               aria-label={account.displayName ? `Profile for ${account.displayName}` : 'Your profile'}
-              className="ui-press flex min-h-11 min-w-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
+              className="ui-press flex min-h-11 min-w-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light"
             >
               <Avatar name={account.displayName ?? account.handle ?? 'Member'} src={account.avatarUrl} size={34} />
             </Link>
@@ -82,12 +82,12 @@ export function TopBar({ account, menuAlerts }: { account: BarAccount; menuAlert
           onClick={() => setOpenOn(pathname)}
           aria-label="Menu"
           aria-expanded={open}
-          className="ui-press relative flex h-11 w-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow"
+          className="ui-press relative flex h-11 w-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light"
         >
           <span className="flex w-6 flex-col items-end justify-center gap-1.5" aria-hidden="true">
-            <span className="block h-0.5 w-6 bg-on-dark" />
-            <span className="block h-0.5 w-5 bg-on-dark" />
-            <span className="block h-0.5 w-4 bg-on-dark" />
+            <span className="block h-0.5 w-6 bg-ink" />
+            <span className="block h-0.5 w-5 bg-ink" />
+            <span className="block h-0.5 w-4 bg-ink" />
           </span>
           {account?.pendingCount ? (
             <span className="absolute -right-0.5 -top-0.5"><PendingBadge count={account.pendingCount} /></span>
