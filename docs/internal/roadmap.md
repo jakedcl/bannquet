@@ -1,6 +1,9 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Conditions icons in the title band).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-29 (Read-only MCP server).
+
+## In progress (2026-12-29, Read-only MCP server)
+- `/api/mcp` serves seven read-only tools over Streamable HTTP: search, nearby, mountain conditions (including forecaster discussion and National Blend of Models amounts marked as model), river gauges, fishing spots with tides, webcams, and CoCoRaHS snow reports. No sign-in and no member or community data. Details: `docs/internal/mcp.md`.
 
 ## Done (2026-12-29, Conditions icons in the title band)
 - The Conditions tab bar is gone. Stations, Places, Webcams, Radar and Alerts (back in the row) are five icons on the right of the green title band; on phones they sit in a full-width row under the title.
