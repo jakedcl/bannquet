@@ -24,12 +24,12 @@ export function PlaceHighlights({ bundle, place }: { bundle: PlaceLiveSectionDat
       {radar || webcam ? (
         <div className="place-featured-media sm:contents">
           {radar ? <FeaturedRadar tile={radar} /> : null}
-          {webcam ? <WebcamCard row={webcam} /> : null}
+          {webcam ? <WebcamCard row={webcam} featured /> : null}
         </div>
       ) : null}
       {station ? (
-        <div className="col-span-full min-w-0 sm:col-span-1 sm:self-start">
-          <StationCard row={station.row} view={station.view} />
+        <div className="col-span-full min-w-0 sm:col-span-1">
+          <StationCard row={station.row} view={station.view} featured />
         </div>
       ) : null}
     </aside>

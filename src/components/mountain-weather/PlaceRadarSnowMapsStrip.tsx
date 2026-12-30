@@ -15,19 +15,28 @@ import {
   type PlaceRadarSnowStripTile,
 } from '@/lib/mountain-weather/place-radar-snow-strip-tiles';
 
-function StripThumb({ tile, onOpen }: { tile: PlaceRadarSnowStripTile; onOpen: () => void }) {
+function StripThumb({
+  tile,
+  onOpen,
+  caption = true,
+}: {
+  tile: PlaceRadarSnowStripTile;
+  onOpen: () => void;
+  caption?: boolean;
+}) {
   return (
     <li>
       <button
         type="button"
         onClick={onOpen}
+        aria-label={tile.title}
         className={THUMB_CARD_CLASS}
       >
         <div className={THUMB_MEDIA_CLASS}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={tile.imageUrl} alt="" className="h-full w-full object-cover object-center" />
         </div>
-        <p className={`px-2 py-1.5 ${THUMB_TITLE_CLASS}`}>{tile.title}</p>
+        {caption ? <p className={`px-2 py-1.5 ${THUMB_TITLE_CLASS}`}>{tile.title}</p> : <span className="sr-only">{tile.title}</span>}
       </button>
     </li>
   );
@@ -95,7 +104,7 @@ function RadarTiles({ tiles, featured = false }: { tiles: PlaceRadarSnowStripTil
     <>
       {featured ? (
         <ul className="grid min-w-0">
-          <StripThumb tile={tiles[0]} onOpen={() => open(tiles[0])} />
+          <StripThumb tile={tiles[0]} onOpen={() => open(tiles[0])} caption={false} />
         </ul>
       ) : (
         <section id="radar" className="scroll-mt-20 border-b border-hairline pb-2.5">

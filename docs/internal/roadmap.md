@@ -2,7 +2,7 @@
 
 The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-30 (UI polish pass).
 
-## In progress (2026-12-30, UI polish pass)
+## Done (2026-12-30, UI polish pass)
 - **Conditions pages have names again.** Stations, Places, Webcams, Radar and Alerts are an icon over a small label. The same row sits at the top of the home page, and the home place name has a visible **Change** button.
 - **Nothing covers the forecast.** The small topo map on place, station, webcam, pin and photo pages is a row in the page. It floats only when the window is wide enough to have an empty margin (98rem and up).
 - **Station pages** lead with labelled numbers (air temperature, wind, humidity, snow) in place of one long sentence. Long values wrap instead of printing over their label. Each camera is listed once.
@@ -10,6 +10,12 @@ The one place for what is done, in progress, next and later. Any session or agen
 - **`/map` starts calm.** A first visit shows peaks, mountain forecasts, photos and routes (`starterUnifiedCheckedIds`); saved choices and `?layers=` links are unchanged. `?preset=` links now turn on their own layers. Layers are saved, and written to the address, only once someone changes them.
 - **Long tables** show 50 rows, then **Show 50 more** or **Show all**. On phones, two or more rows of filters fold behind a **Filters** button. The search box has one clear button.
 - The footer no longer shows through the map and Peak Finder. Every Conditions tab and home place has its own page title and description. Internal wording ("derived", "adk-import", "RIDGE mosaic", "Postgres") is gone from pages.
+
+## Done (2026-12-30, Webcam picture rank)
+- Webcam list and card views rank any camera with a picture above the blanks, including link-only cameras that now have a still or preview. Blank link-only cards stay after embeds with no picture.
+
+## Done (2026-12-30, Featured place cards)
+- Place and home pages show the featured radar and webcam as pictures only. The featured station card is the same compact picture-sized tile, with the live line, station name, main reading, and snow depth when there is one.
 
 ## Done (2026-12-30, Nearby webcam links)
 - Cameras that sit on a weather station now list that station, so the station page shows them. That includes the Essex Mesonet camera, the four Mount Washington summit views on KMWN, Cannon and Wildcat resort cameras, McFarland Hill on the Acadia station, and the ten 511 cameras that share a pin with a Compass road station.
@@ -21,7 +27,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 ## In progress (2026-12-30, Shared styles)
 - The original badge sits on warm tan. Shared controls use flat colors, warm paper backgrounds and yellow for selected tabs and primary actions.
 - Home and mountain pages place the searchable mountain name beside local radar, a working camera when available and a current station. Below the forecast, webcams, maps and reporting stations each scroll in one row. The right edge blurs while more cards remain. Both views share one live data request. Camera selection favors explicit mountain matches, verified availability and scenic views. Station selection uses each network’s freshness window, proximity, elevation and measurement coverage (`place-highlights.ts`). A nearby measured snow report can stand in when no weather station is current.
-- On phones, captionless radar and webcam previews sit beside the forecast readings. Webcam cards ask YouTube, CamStreamer and IPCamLive for muted autoplay while in view, respecting reduced motion. YouTube previews hide player controls so the picture stays clear. On-demand players stay on the camera page. West View and Wildcat stay stills because those players only allow embedding on the Observatory site.
+- Captionless radar and webcam previews sit beside the forecast. The featured station card matches that compact size. Webcam cards ask YouTube, CamStreamer and IPCamLive for muted autoplay while in view, respecting reduced motion. YouTube previews hide player controls so the picture stays clear. On-demand players stay on the camera page. West View and Wildcat stay stills because those players only allow embedding on the Observatory site.
 - The forecast leads with temperature and conditions, followed by wind, gusts, and precipitation. The chart’s More button reveals source names, freshness dots and ages. Long place names leave room for the map link.
 
 ## Done (2026-12-30, Compact phone forecast)

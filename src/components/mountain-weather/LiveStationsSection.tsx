@@ -53,14 +53,23 @@ function freshnessDot(view: StationCardView): string {
 const NEW_SNOW = /new snow/i;
 
 /** One station, small: what it is (live or not), age and source, then name, distance and main reading. The rest is on its own page. */
-export function StationCard({ row, view }: { row: UnifiedPlaceStation; view: StationCardView }) {
+export function StationCard({
+  row,
+  view,
+  featured = false,
+}: {
+  row: UnifiedPlaceStation;
+  view: StationCardView;
+  /** At the top of the page, sized like the radar and webcam pictures beside it. */
+  featured?: boolean;
+}) {
   // A station on the place needs no distance; its name says where it is.
   const where = rowIsAtPlace(row) ? '' : stationWhere(row);
   const faded = view.stale || view.notCurrent ? 'opacity-60' : '';
   const newSnow = view.metrics.filter((m) => NEW_SNOW.test(m.label) && parseFloat(m.value) > 0);
   const number = 'text-sm font-bold tabular-nums text-ink';
   return (
-    <a href={stationHref(row)} className={`${THUMB_CARD_CLASS} px-2 py-1.5 text-tag leading-tight text-ink-2`}>
+    <a href={stationHref(row)} className={`${THUMB_CARD_CLASS} px-2 py-1.5 text-tag leading-tight text-ink-2 ${featured ? 'justify-center sm:aspect-video' : ''}`}>
       <StationKindLine
         {...stationCardKind(row, view)}
         dot={freshnessDot(view)}

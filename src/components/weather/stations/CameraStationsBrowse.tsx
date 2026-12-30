@@ -63,17 +63,17 @@ const columns: DataColumn<CameraRow>[] = [
           </Link>
         );
       }
+      if (r.previewUrl) {
+        return (
+          <Link href={r.href} aria-label={r.presentation === 'link' ? `${r.name} (link only)` : r.name}>
+            <CameraThumbStill src={r.previewUrl} alt={r.name} />
+          </Link>
+        );
+      }
       if (r.presentation === 'link') {
         return (
           <Link href={r.href} aria-label={`${r.name} (link only)`}>
             <CameraThumbPlaceholder linkOnly />
-          </Link>
-        );
-      }
-      if (r.previewUrl) {
-        return (
-          <Link href={r.href}>
-            <CameraThumbStill src={r.previewUrl} alt={r.name} />
           </Link>
         );
       }

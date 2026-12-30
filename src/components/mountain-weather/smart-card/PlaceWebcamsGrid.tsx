@@ -55,7 +55,7 @@ function WebcamThumbMedia({ row }: { row: PlaceWebcamLive }) {
   );
 }
 
-export function WebcamCard({ row }: { row: PlaceWebcamLive }) {
+export function WebcamCard({ row, featured = false }: { row: PlaceWebcamLive; featured?: boolean }) {
   const { webcam, media } = row;
   const { ago } = freshnessOf(media?.issuedAt);
   // The timelapse is built on its own schedule; the stills refresh at least hourly.
@@ -66,24 +66,30 @@ export function WebcamCard({ row }: { row: PlaceWebcamLive }) {
       <div className={THUMB_MEDIA_CLASS}>
         <WebcamThumbMedia row={row} />
       </div>
-      <a href={webcamPagePath(webcam.id)} className="block flex-1 px-2 py-1.5 no-underline">
-        <span className={`block ${THUMB_TITLE_CLASS}`}>{webcam.name}</span>
-        <span className="mt-0.5 block text-tag leading-tight text-ink-2">
-          {state ? (
-            <>
-              <span
-                className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${RECEIPT_DOT[state]}`}
-                title={RECEIPT_WORD[state]}
-                aria-hidden="true"
-              />
-              <span className="sr-only">{RECEIPT_WORD[state]}. </span>
-            </>
-          ) : null}
-          {webcam.presentation === 'link' ? <span className="sr-only">Link only. </span> : null}
-          {ago ? `${ago} · ` : ''}
-          {webcam.operator}
-        </span>
-      </a>
+      {featured ? (
+        <a href={webcamPagePath(webcam.id)} className="sr-only">
+          {webcam.name}
+        </a>
+      ) : (
+        <a href={webcamPagePath(webcam.id)} className="block flex-1 px-2 py-1.5 no-underline">
+          <span className={`block ${THUMB_TITLE_CLASS}`}>{webcam.name}</span>
+          <span className="mt-0.5 block text-tag leading-tight text-ink-2">
+            {state ? (
+              <>
+                <span
+                  className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${RECEIPT_DOT[state]}`}
+                  title={RECEIPT_WORD[state]}
+                  aria-hidden="true"
+                />
+                <span className="sr-only">{RECEIPT_WORD[state]}. </span>
+              </>
+            ) : null}
+            {webcam.presentation === 'link' ? <span className="sr-only">Link only. </span> : null}
+            {ago ? `${ago} · ` : ''}
+            {webcam.operator}
+          </span>
+        </a>
+      )}
     </div>
   );
 }
