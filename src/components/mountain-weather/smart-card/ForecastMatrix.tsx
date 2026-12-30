@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type R
 import { ForecastWeatherPicture } from '@/components/mountain-weather/smart-card/ForecastWeatherPicture';
 import { freshnessOf } from '@/components/mountain-weather/kit';
 import { WindBadge } from '@/components/mountain-weather/smart-card/WindBadge';
+import { conditionIcon } from '@/lib/icons/weather-condition';
 import { gridNumber } from '@/lib/mountain-weather/grid-display-units';
 import type { BaselineForecast } from '@/lib/mountain-weather/baseline-forecast';
 import {
@@ -16,7 +17,7 @@ import {
   type ForecastMatrixCell,
   type ForecastMatrixColumn,
 } from '@/lib/mountain-weather/forecast-matrix';
-import { buildForecastHours, buildHourColumns, type HourAmountSpan } from '@/lib/mountain-weather/hour-by-hour';
+import { buildForecastHours, buildHourColumns, hourlyDays, type HourAmountSpan } from '@/lib/mountain-weather/hour-by-hour';
 import type { ModelAmounts } from '@/types/weather';
 import type { PlaceSkyData } from '@/lib/mountain-weather/sky-types';
 import { alignMtnOverlayToColumns, type MtnMatrixColumnDetail, type MtnMatrixOverlay } from '@/lib/mountain-weather/mtn-matrix-overlay';
@@ -27,12 +28,12 @@ const OFFICE_CITY: Record<string, string> = { BTV: 'Burlington', ALY: 'Albany' }
 
 const PART_LABEL = { am: 'AM', pm: 'PM', night: 'Night' } as const;
 
-/** "0" is a forecast of none, a dash means there is no amount for that time. */
+/** "0" is a forecast of none, a dash means there is no amount for that time. Under an inch reads ".08", not "0.08". */
 function fmtInches(v: number | null): string {
   if (v == null) return '—';
   if (v <= 0) return '0';
-  if (v < 0.1) return v.toFixed(2);
-  return String(Math.round(v * 10) / 10);
+  const text = v < 0.1 ? v.toFixed(2) : String(Math.round(v * 10) / 10);
+  return text.replace(/^0(?=\.)/, '');
 }
 
 function modelRunLabel(iso: string): string {
@@ -114,6 +115,19 @@ function OpenIcon({ open }: { open: boolean }) {
   );
 }
 
+/** Day and date over its columns, with the open or close arrows when the day can be opened. */
+function DayName({ day, open }: { day: Day; open?: boolean }) {
+  return (
+    <span className={`fc-day-name ${day.span === 1 ? 'fc-day-narrow' : ''}`}>
+      {day.weekday.slice(0, 3)}
+      {day.span === 1 ? null : <span className="fc-day-rest">{day.weekday.slice(3)}</span>}
+      <span className="fc-day-num">
+        {day.dayOfMonth} {open === undefined ? null : <OpenIcon open={open} />}
+      </span>
+    </span>
+  );
+}
+
 export function ForecastMatrix({
   baseline,
   sky,
@@ -137,17 +151,19 @@ export function ForecastMatrix({
   const [nowMs] = useState(() => Date.now());
   const columns = useMemo(() => buildForecastColumns(hourly, nowMs), [hourly, nowMs]);
   const [showDetails, setShowDetails] = useState(false);
-  // One day at a time shows its hours in place of AM / PM / Night; null shows the whole week.
+  // One day at a time shows its hours in place of AM / PM / Night; null shows the whole week. Later days have no
+  // hours: on phones, opening one widens the columns so the forecast words fit.
   const [openDay, setOpenDay] = useState<string | null>(null);
-  const [canScroll, setCanScroll] = useState(false);
+  const [more, setMore] = useState({ before: false, after: false });
   const scroller = useRef<HTMLDivElement>(null);
   const tableId = useId();
   const cells = useMemo(() => buildMatrixCells(columns, hourly, spans, nowMs, modelAmounts), [columns, spans, hourly, nowMs, modelAmounts]);
   const mtnDetails = useMemo(() => alignMtnOverlayToColumns(columns, mtnOverlay), [columns, mtnOverlay]);
   const hours = useMemo(() => buildForecastHours(hourly, spans, mtnOverlay, nowMs), [hourly, spans, mtnOverlay, nowMs]);
+  const withHours = useMemo(() => hourlyDays(hours, spans), [hours, spans]);
   const openHours = useMemo(
-    () => buildHourColumns(openDay ? hours.filter((h) => h.dayKey === openDay) : [], spans, modelAmounts),
-    [hours, openDay, spans, modelAmounts],
+    () => buildHourColumns(openDay && withHours.has(openDay) ? hours.filter((h) => h.dayKey === openDay) : [], spans, modelAmounts),
+    [hours, openDay, withHours, spans, modelAmounts],
   );
   const view = columns.flatMap((col, i): ChartColumn[] => {
     const { key, dayKey, weekday, dayOfMonth } = col;
@@ -189,7 +205,11 @@ export function ForecastMatrix({
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const update = () => setCanScroll(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    const update = () => {
+      const before = el.scrollLeft > 4;
+      const after = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+      setMore((was) => (was.before === before && was.after === after ? was : { before, after }));
+    };
     const observer = new ResizeObserver(update);
     observer.observe(el);
     if (el.firstElementChild) observer.observe(el.firstElementChild);
@@ -207,6 +227,23 @@ export function ForecastMatrix({
     if (el && head) el.scrollTo({ left: head.offsetLeft - (el.querySelector<HTMLElement>('.fc-label')?.offsetWidth ?? 0) });
   }, [openDay]);
 
+  /** Turn to the next or previous set of whole days; inside a long open day, move most of a screen. */
+  function turnPage(step: 1 | -1) {
+    const el = scroller.current;
+    if (!el) return;
+    const room = el.clientWidth - (el.querySelector<HTMLElement>('.fc-label')?.offsetWidth ?? 0);
+    const starts = [...el.querySelectorAll<HTMLElement>('.fc-day')].map((day) => {
+      const left = day.offsetLeft - (el.clientWidth - room);
+      return { left, right: left + day.offsetWidth };
+    });
+    const target =
+      step === 1
+        ? starts.find((day) => day.right > el.scrollLeft + room + 4)
+        : starts.find((day) => day.left >= el.scrollLeft - room - 4);
+    const moves = target && (step === 1 ? target.left > el.scrollLeft + 4 : target.left < el.scrollLeft - 4);
+    el.scrollTo({ left: moves ? target.left : el.scrollLeft + step * room * 0.7, behavior: 'smooth' });
+  }
+
   if (columns.length === 0) {
     return <p className="text-sm text-ink-2">Hourly forecast not available.</p>;
   }
@@ -221,7 +258,19 @@ export function ForecastMatrix({
   if (matrixRowHas(cells, 'snowIn')) rows.push(amountRow('Snow in', 'snowIn', 12, 'New snow, inches'));
   if (matrixRowHas(cells, 'waterIn')) rows.push(amountRow('Water in', 'waterIn', 1.5, 'Rain plus melted snow, inches'));
   if (matrixRowHas(cells, 'precipPct')) {
-    rows.push({ label: 'Precip', title: 'Chance of rain or snow', render: (cell) => (cell.precipPct == null ? '—' : `${Math.round(cell.precipPct)}%`) });
+    rows.push({
+      label: 'Precip',
+      title: 'Chance of rain or snow',
+      render: (cell) =>
+        cell.precipPct == null ? (
+          '—'
+        ) : (
+          <>
+            {Math.round(cell.precipPct)}
+            <span className="fc-pct">%</span>
+          </>
+        ),
+    });
   }
   rows.push(heatRow('Max °F', 'maxF', 'Highest hourly temperature'));
   rows.push(heatRow('Min °F', 'minF', 'Lowest hourly temperature'));
@@ -263,9 +312,9 @@ export function ForecastMatrix({
 
   return (
     <>
-      <div className="relative">
+      <div className="fc-scroll relative">
         <div ref={scroller} className="fx-matrix-scroll" role="region" aria-label="Scrollable forecast" tabIndex={0}>
-          <table id={tableId} className="fc-table" aria-label="Forecast by day: morning, afternoon and night">
+          <table id={tableId} className={`fc-table ${openDay ? '' : 'fc-compact'}`} aria-label="Forecast by day: morning, afternoon and night">
             <thead>
               <tr>
                 <td className="fc-label" />
@@ -275,23 +324,23 @@ export function ForecastMatrix({
                     data-day={d.key}
                     scope="colgroup"
                     colSpan={d.span}
-                    className={`fc-day ${i > 0 ? 'fc-day-start' : ''} ${openDay === d.key ? 'fc-day-open' : ''}`}
+                    className={`fc-day ${i > 0 ? 'fc-day-start' : ''} ${openDay === d.key ? 'fc-day-open' : ''} ${withHours.has(d.key) ? '' : 'fc-day-later'}`}
                   >
                     <button
                       type="button"
-                      className="fc-day-btn"
+                      className={`fc-day-btn ${withHours.has(d.key) ? '' : 'fc-day-btn-phone'}`}
                       aria-expanded={openDay === d.key}
                       aria-controls={tableId}
-                      aria-label={`${d.weekday} ${d.dayOfMonth}, hour by hour`}
+                      aria-label={`${d.weekday} ${d.dayOfMonth}, ${withHours.has(d.key) ? 'hour by hour' : 'with the forecast in words'}`}
                       onClick={() => setOpenDay((open) => (open === d.key ? null : d.key))}
                     >
-                      <span className="fc-day-name">
-                        {d.span === 1 ? d.weekday.slice(0, 3) : d.weekday}
-                        <span className="flex items-center justify-center gap-1 text-base leading-none">
-                          {d.dayOfMonth} <OpenIcon open={openDay === d.key} />
-                        </span>
-                      </span>
+                      <DayName day={d} open={openDay === d.key} />
                     </button>
+                    {withHours.has(d.key) ? null : (
+                      <span className="fc-day-plain">
+                        <DayName day={d} />
+                      </span>
+                    )}
                   </th>
                 ))}
               </tr>
@@ -312,7 +361,7 @@ export function ForecastMatrix({
                 {view.map(({ key, cell, night }, i) => (
                   <td key={key} className={`fc-weather ${dayStart(i)}`}>
                     <ForecastWeatherPicture text={cell.shortForecast} night={night} />
-                    <span className="block px-0.5 py-1 text-tag leading-tight">{cell.conditionLabel}</span>
+                    <span className={`fc-words ${conditionIcon(cell.shortForecast, !night) ? 'fc-words-pictured' : ''}`}>{cell.conditionLabel}</span>
                   </td>
                 ))}
               </tr>
@@ -373,15 +422,15 @@ export function ForecastMatrix({
             </tbody>
           </table>
         </div>
-        {canScroll ? (
-          <button
-            type="button"
-            className="fc-next"
-            aria-label="Later days"
-            onClick={() => scroller.current?.scrollBy({ left: scroller.current.clientWidth * 0.7, behavior: 'smooth' })}
-          >
-            ›
-          </button>
+        {more.before || more.after ? (
+          <>
+            <button type="button" className="fc-page fc-prev" aria-label="Earlier days" disabled={!more.before} onClick={() => turnPage(-1)}>
+              ‹
+            </button>
+            <button type="button" className="fc-page fc-next" aria-label="Later days" disabled={!more.after} onClick={() => turnPage(1)}>
+              ›
+            </button>
+          </>
         ) : null}
       </div>
       {hasDetails ? (
@@ -418,7 +467,8 @@ export function ForecastMatrix({
             {summitAgo ? ` (updated ${summitAgo})` : ''} for temperature, wind and precip chance.{' '}
           </>
         ) : null}
-        {openDay ? 'NWS gives snow and water for up to 6 hours at a time, so one amount covers several hours. ' : null}
+        {openHours.length > 0 ? 'NWS gives snow and water for up to 6 hours at a time, so one amount covers several hours. ' : null}
+        {days.some((d) => !withHours.has(d.key)) ? 'Later days have no hours, because the forecast is too rough that far out. ' : null}
         Water is rain plus melted snow.
         {showsModel && modelAmounts ? (
           <>

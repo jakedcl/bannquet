@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildForecastHours, buildHourColumns } from '@/lib/mountain-weather/hour-by-hour';
+import { buildForecastHours, buildHourColumns, hourlyDays } from '@/lib/mountain-weather/hour-by-hour';
 import type { MtnMatrixOverlay } from '@/lib/mountain-weather/mtn-matrix-overlay';
 import type { ForecastSnippet, ForecastSpans } from '@/types/weather';
 
@@ -76,4 +76,17 @@ test('an amount that began before the first hour shown says since when', () => {
   const columns = buildHourColumns(buildForecastHours(grid, spans, null, late).filter((h) => h.dayKey === '2026-12-28'), spans, null);
   assert.deepEqual([columns[0].hour.label, columns[0].cell.snowIn, columns[0].snow], ['11 AM', 2.4, { span: 2, elsewhere: false, since: '7 AM' }]);
   assert.deepEqual([columns[2].hour.label, columns[2].snow], ['1 PM', { span: 6, elsewhere: false }]);
+});
+
+test('hours stop after the last full day with NWS amounts', () => {
+  const hours = buildForecastHours(grid, null, null, now); // Sunday 9 PM to Thursday 1 AM ET
+  const water = (endIso: string) =>
+    ({ snowIn: [], waterIn: [[Date.parse(endIso) - 6 * HOUR, 6, 0]] }) as unknown as ForecastSpans;
+  // Ends 7 AM Tuesday ET, so all of Monday is covered.
+  assert.deepEqual([...hourlyDays(hours, water('2026-12-29T12:00:00Z'))], ['2026-12-27', '2026-12-28']);
+  // Ends 1 AM Tuesday ET, partway through Monday night.
+  assert.deepEqual([...hourlyDays(hours, water('2026-12-29T06:00:00Z'))], ['2026-12-27']);
+  // Today always has hours; with no amounts at all, three days do.
+  assert.deepEqual([...hourlyDays(hours, water('2026-12-28T03:00:00Z'))], ['2026-12-27']);
+  assert.deepEqual([...hourlyDays(hours, null)], ['2026-12-27', '2026-12-28', '2026-12-29']);
 });

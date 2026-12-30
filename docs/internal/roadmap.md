@@ -1,6 +1,11 @@
 # Bannquet roadmap
 
-The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-30 (Ask Bannquet).
+The one place for what is done, in progress, next and later. Any session or agent should read this after `AGENTS.md`. Update it in the same PR as the work. Last updated 2026-12-30 (Compact phone forecast).
+
+## Done (2026-12-30, Compact phone forecast)
+- On phones the place forecast chart shows three whole days (nine columns) with no cut-off day, and is about a quarter shorter. The condition words are left to the hour view (tap a day), except where a forecast has no picture. The ‹ › arrows sit in the empty top-left corner and turn whole days. The desktop layout is unchanged (`fc-compact` in `components.css`).
+- Hours stop after the last full day NWS gives its own snow or water amounts for, about three days (`hourlyDays`), because NWS builds the later hours from coarse steps (Jake). Later days stay AM / PM / Night; on phones, tapping one widens the columns to show the condition words.
+- Snow and water amounts under an inch drop the leading zero at every width: .08, not 0.08 (Jake).
 
 ## In progress (2026-12-30, Ask Bannquet)
 - `/ask` is a small public chatbot that answers mountain, weather, snow, river, fishing, and webcam questions with the read-only MCP tools, called in-process. Off unless `ASK_ENABLED=1`. Answers render markdown. Mountain conditions return the full NWS 7-day periods. River gauges include the Calculated flow verdict. Details: `docs/internal/ask.md`.
