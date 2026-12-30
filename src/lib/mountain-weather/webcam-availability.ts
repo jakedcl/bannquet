@@ -325,17 +325,18 @@ export type CameraRankable = {
 
 /**
  * Display tier for webcam lists and card grids:
- * 0 = live preview available, 1 = embed without preview, 2 = link-only, 3 = unavailable.
+ * 0 = picture available, 1 = embed without preview, 2 = blank link-only, 3 = unavailable.
+ * A link-only camera with a still or preview ranks with the other pictures.
  */
 export function cameraDisplayRank(row: CameraRankable, stateOverride?: WebcamAvailabilityState): number {
   const state = stateOverride ?? row.availability ?? 'unknown';
   if (state === 'down') return 3;
-  if (row.presentation === 'link') return 2;
   if (row.previewUrl || row.stillUrl) return 0;
+  if (row.presentation === 'link') return 2;
   return 1;
 }
 
-/** Working cameras first (preview -> embed -> link-only); verified-down cameras go below. */
+/** Working cameras first (picture -> embed without preview -> blank link-only); verified-down cameras go below. */
 export function partitionCamerasForList<T extends { id: string; name: string } & CameraRankable>(
   rows: T[],
   availability: ReadonlyMap<string, WebcamAvailabilityState | WebcamAvailability>,

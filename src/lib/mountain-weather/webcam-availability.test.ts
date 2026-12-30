@@ -126,22 +126,26 @@ test('partitionCamerasForList ranks preview, embed without preview, link-only, t
     { id: 'link', name: 'Alpha Link', presentation: 'link', previewUrl: null },
     { id: 'noprev', name: 'Bravo Embed', presentation: 'embed-iframe', previewUrl: null },
     { id: 'prev', name: 'Charlie Preview', presentation: 'embed-iframe', previewUrl: 'https://example.com/p.jpg' },
+    { id: 'linkpic', name: 'Echo Link Still', presentation: 'link', previewUrl: 'https://example.com/s.jpg' },
     { id: 'down', name: 'Delta Down', presentation: 'embed-iframe', previewUrl: 'https://example.com/d.jpg' },
   ];
   const availability = new Map<string, 'up' | 'down' | 'unknown'>([
     ['link', 'up'],
     ['noprev', 'up'],
     ['prev', 'up'],
+    ['linkpic', 'up'],
     ['down', 'down'],
   ]);
   assert.equal(cameraDisplayRank(rows[2]!, 'up'), 0);
+  assert.equal(cameraDisplayRank(rows[3]!, 'up'), 0);
+  assert.equal(cameraDisplayRank({ presentation: 'link', stillUrl: 'https://example.com/still.jpg' }, 'up'), 0);
   assert.equal(cameraDisplayRank(rows[1]!, 'up'), 1);
   assert.equal(cameraDisplayRank(rows[0]!, 'up'), 2);
-  assert.equal(cameraDisplayRank(rows[3]!, 'down'), 3);
+  assert.equal(cameraDisplayRank(rows[4]!, 'down'), 3);
   const { primary, unavailable } = partitionCamerasForList(rows, availability);
   assert.deepEqual(
     primary.map((r) => r.id),
-    ['prev', 'noprev', 'link'],
+    ['prev', 'linkpic', 'noprev', 'link'],
   );
   assert.deepEqual(
     unavailable.map((r) => r.id),
