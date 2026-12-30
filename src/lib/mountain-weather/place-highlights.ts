@@ -1,5 +1,6 @@
 import { headlineWindowMinutes } from './freshness-cutoffs';
 import { milesBetween } from './geo-miles';
+import { RULES } from './place-stations-layout';
 import type { MountainPlace } from './places';
 import type { PlaceWebcamLive } from './read-place-live';
 import type { UnifiedPlaceStation } from './place-unified-stations';
@@ -58,5 +59,17 @@ export function featuredStation(rows: UnifiedPlaceStation[]) {
       bestScore = score;
     }
   }
-  return best;
+  if (best) return best;
+
+  // When weather stations are quiet, a nearby instrument can still report
+  // snow. Keep its own label, timestamp and source, even on a merged row.
+  const snowRows = rows.filter(({ snow }) =>
+    snow?.kind === 'measured' && !snow.stale && snow.observedAt && snow.fields.length &&
+    snow.distanceMi <= RULES.nearestMaxMiles,
+  ).sort((a, b) => a.snow!.distanceMi - b.snow!.distanceMi);
+  const nearest = snowRows[0];
+  if (!nearest) return null;
+  const row = { ...nearest, reading: undefined };
+  const view = stationCardView(row);
+  return view ? { row, view } : null;
 }

@@ -770,6 +770,8 @@
 
   /* Forecast matrix (place Forecast tab) */
   .fx-matrix-scroll {
+    /* Keep the absolutely positioned accessible weather words inside the scroll area. */
+    position: relative;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     container-type: inline-size;

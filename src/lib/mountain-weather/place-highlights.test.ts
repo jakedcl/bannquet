@@ -44,3 +44,15 @@ test('favor a reporting summit, then coverage, and fall back when the summit goe
   assert.equal(featuredStation([station(true, { source: 'MWO', ageMinutes: 21 }), valley])?.row, valley);
   assert.equal(featuredStation([station(true, { fromStore: true }), station(true, { observedAt: null })]), null);
 });
+
+test('a nearby measured snow report can stand in when instruments stop sending weather', () => {
+  const row = station(false, { stale: true });
+  row.snow = {
+    kind: 'measured', distanceMi: 4, observedAt: '2026-12-30T12:00:00Z', stale: false,
+    operator: 'NOHRSC', fields: [{ label: 'Snow depth', value: '8 in', element: 'snowdepth' }],
+  } as UnifiedPlaceStation['snow'];
+  assert.equal(featuredStation([row])?.view.value, '8 in');
+  assert.equal(featuredStation([row])?.view.source, 'NOHRSC');
+  assert.equal(featuredStation([row, station(false, {})])?.view.value, '0°F');
+  assert.equal(featuredStation([{ ...row, snow: { ...row.snow!, stale: true } }]), null);
+});
