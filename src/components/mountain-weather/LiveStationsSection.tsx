@@ -22,8 +22,6 @@ import type { MountainPlace } from '@/lib/mountain-weather/places';
 import { PlaceAlsoSeeRow } from '@/components/mountain-weather/PlaceAlsoSeeRow';
 import type { PlaceAlsoSeeLink } from '@/lib/mountain-weather/place-also-see';
 
-type PlaceInfo = { isBase: boolean };
-
 /** Same distance and height limits for weather stations (matched already) and snow-only rows. */
 function rowIsAtPlace({ link, snow }: UnifiedPlaceStation): boolean {
   if (link) return link.atPlace;
@@ -54,18 +52,27 @@ function freshnessDot(view: StationCardView): string {
 /** Fresh snow is worth a line on the card. Precipitation and the rest are on the station's own page. */
 const NEW_SNOW = /new snow/i;
 
-/** One station, small: what it is (live or not), name, main reading, then age, place and source. The rest is on its own page. */
-export function StationCard({ row, view, place }: { row: UnifiedPlaceStation; view: StationCardView; place: PlaceInfo }) {
-  const here = rowIsAtPlace(row);
-  const badge = here ? (place.isBase ? 'At this place' : 'Summit') : null;
-  const where = [badge, badge ? stationWhere(row).replace(/^0 mi( · )?/, '') : stationWhere(row)].filter(Boolean).join(' · ');
+/** One station, small: what it is (live or not), age and source, then name, distance and main reading. The rest is on its own page. */
+export function StationCard({ row, view }: { row: UnifiedPlaceStation; view: StationCardView }) {
+  // A station on the place needs no distance; its name says where it is.
+  const where = rowIsAtPlace(row) ? '' : stationWhere(row);
   const faded = view.stale || view.notCurrent ? 'opacity-60' : '';
   const newSnow = view.metrics.filter((m) => NEW_SNOW.test(m.label) && parseFloat(m.value) > 0);
   const number = 'text-sm font-bold tabular-nums text-ink';
   return (
     <a href={stationHref(row)} className={`${THUMB_CARD_CLASS} px-2 py-1.5 text-tag leading-tight text-ink-2`}>
-      <StationKindLine {...stationCardKind(row, view)} dot={freshnessDot(view)} observedAt={view.observedAt} ageMinutes={view.ageMinutes} />
-      <span className={`mt-0.5 block [overflow-wrap:anywhere] ${THUMB_TITLE_CLASS}`}>{stationName(row)}</span>
+      <StationKindLine
+        {...stationCardKind(row, view)}
+        dot={freshnessDot(view)}
+        observedAt={view.observedAt}
+        ageMinutes={view.ageMinutes}
+        late={view.notCurrent ? 'Not live' : view.stale ? 'Late' : null}
+        source={row.isObserver ? null : view.source}
+      />
+      <span className="mt-0.5 block [overflow-wrap:anywhere]">
+        <span className={THUMB_TITLE_CLASS}>{stationName(row)}</span>
+        {where ? <> <span className="inline-block whitespace-nowrap text-[11px]">{where}</span></> : null}
+      </span>
       <span className={`mt-0.5 block ${faded}`}>
         <span className={number}>{view.value}</span>
         {view.label || view.wind ? ` ${view.wind ?? view.label?.toLowerCase()}` : null}
@@ -85,23 +92,18 @@ export function StationCard({ row, view, place }: { row: UnifiedPlaceStation; vi
           <span className={number}>{m.value}</span> {m.label.toLowerCase()}
         </span>
       ))}
-      <span className="mt-auto block pt-1">
-        {view.notCurrent ? 'Not live · ' : view.stale ? 'Late · ' : ''}
-        {view.observedAt || view.ageMinutes !== null ? <LiveAge observedAt={view.observedAt} ageMinutes={view.ageMinutes} /> : 'time unknown'}
-        {[where, row.isObserver ? '' : view.source].filter(Boolean).map((part) => ` · ${part}`).join('')}
-      </span>
     </a>
   );
 }
 
-function StationCards({ rows, place }: { rows: UnifiedPlaceStation[]; place: PlaceInfo }) {
+function StationCards({ rows }: { rows: UnifiedPlaceStation[] }) {
   return (
     <ThumbRow label="Stations">
       {rows.map((row) => {
         const view = stationCardView(row);
         return view ? (
           <li key={row.stationId}>
-            <StationCard row={row} view={view} place={place} />
+            <StationCard row={row} view={view} />
           </li>
         ) : null;
       })}
@@ -131,14 +133,12 @@ function StationLinks({ label, rows }: { label: string; rows: UnifiedPlaceStatio
  */
 export function LiveStationsSection({
   data,
-  place,
   mapPlace,
   mapsData,
   snowGroundRows,
   alsoSee = [],
 }: {
   data: PlaceLiveData;
-  place: PlaceInfo;
   mapPlace: MountainPlace;
   mapsData: PlaceMapsData;
   snowGroundRows?: SnowGroundReading[] | null;
@@ -174,7 +174,7 @@ export function LiveStationsSection({
           {collected.atPlaceSilent && collected.fallbackPicks.length > 0 ? (
             <Notice>Summit station quiet — showing nearest alternatives.</Notice>
           ) : null}
-          {reporting.length > 0 ? <StationCards rows={reporting} place={place} /> : null}
+          {reporting.length > 0 ? <StationCards rows={reporting} /> : null}
           <StationLinks label="No recent report" rows={quiet.filter(wasAsked)} />
           {alsoSee.length > 0 ? (
             <div className="px-2.5 sm:px-3">

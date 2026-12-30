@@ -34,12 +34,10 @@ function emptyPlaceMapsData(): PlaceMapsData {
 
 export function PlaceLiveSection({
   bundle,
-  place,
   mapPlace,
   alsoSee = [],
 }: {
   bundle: PlaceLiveSectionData;
-  place: { isBase: boolean };
   mapPlace: MountainPlace;
   alsoSee?: PlaceAlsoSeeLink[];
 }) {
@@ -64,7 +62,6 @@ export function PlaceLiveSection({
       ) : null}
       <LiveStationsSection
         data={bundle.live}
-        place={place}
         mapPlace={mapPlace}
         mapsData={mapsData}
         snowGroundRows={bundle.snowGroundRows}

@@ -180,7 +180,6 @@ export async function MountainPlacePageContent({ selector, catalog, tab, path, t
           {(bundle) => (
             <PlaceLiveSection
               bundle={bundle}
-              place={place}
               mapPlace={place}
             />
           )}
