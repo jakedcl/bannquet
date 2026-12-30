@@ -65,6 +65,8 @@ function askErrorText(message: string): string {
 
 export function AskChat({ enabled }: { enabled: boolean }) {
   const [input, setInput] = useState("");
+  // Show the example question until the field is first clicked, then just "Search".
+  const [touched, setTouched] = useState(false);
   const { messages, sendMessage, status, error, stop } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/ask",
@@ -165,7 +167,8 @@ export function AskChat({ enabled }: { enabled: boolean }) {
           maxLength={ASK_MAX_INPUT_CHARS}
           onChange={(event) => setInput(event.target.value)}
           disabled={busy}
-          placeholder="How windy is Mount Washington?"
+          onFocus={() => setTouched(true)}
+          placeholder={touched ? 'Search' : 'How windy is Mount Washington?'}
           className="min-w-0 flex-1"
         />
         {busy ? (

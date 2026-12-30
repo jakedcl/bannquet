@@ -33,7 +33,9 @@
 
   input::placeholder,
   textarea::placeholder {
-    color: var(--color-ink-3);
+    /* Lighter than body text so hints read as hints, not filled-in values. */
+    color: #a29e8f;
+    opacity: 1;
   }
 
   input:focus-visible,
