@@ -185,7 +185,29 @@ dialog[open]::backdrop {
   to { transform: translateX(100%); }
 }
 
+/* Ask: one "Checking N sources" row that breathes while working and fades each new count in. */
+.ask-working {
+  animation: ask-breathe 1.6s ease-in-out infinite;
+}
+
+.ask-count {
+  display: inline-block;
+  animation: ask-count-in 260ms var(--motion-ease) both;
+}
+
+@keyframes ask-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes ask-count-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ask-working,
+  .ask-count,
   .route-rise,
   .route-fade,
   html.load-enter main.route-stage,
