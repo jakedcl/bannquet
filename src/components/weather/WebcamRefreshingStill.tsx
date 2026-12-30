@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /** Operator still that refreshes on an interval (IPCamLive snapshots, YouTube poster stills). */
 export function WebcamRefreshingStill({
@@ -20,6 +20,15 @@ export function WebcamRefreshingStill({
   const [cacheKey, setCacheKey] = useState(() => Date.now());
   const [failedKey, setFailedKey] = useState<number | null>(null);
 
+  const image = useRef<HTMLImageElement>(null);
+
+  // The server-rendered picture can fail before React is listening, so its error event is never seen.
+  useEffect(() => {
+    const node = image.current;
+    if (node?.complete && node.naturalWidth === 0) setFailedKey(cacheKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- first render only; onError covers every later picture
+  }, []);
+
   useEffect(() => {
     const id = window.setInterval(() => setCacheKey(Date.now()), refreshSeconds * 1000);
     return () => window.clearInterval(id);
@@ -32,6 +41,7 @@ export function WebcamRefreshingStill({
   return (
     // eslint-disable-next-line @next/next/no-img-element -- operator-hosted still, not Blob/NWS
     <img
+      ref={image}
       src={url}
       alt={alt}
       className={className}
