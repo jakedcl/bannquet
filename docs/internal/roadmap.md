@@ -32,6 +32,7 @@ The one place for what is done, in progress, next and later. Any session or agen
 - A place search sits beside them on wide screens: the mountain picker's search, with its list fetched on first use (`/api/places`).
 - A map icon opens the map, and the profile picture opens Community. Your own profile is in the menu and on the Community page.
 - The Stations page is titled Stations, to match its tab.
+- Place pages no longer say when the summit station is quiet; the nearby station cards speak for themselves (Jake).
 
 ## In progress (2026-12-30, Shared styles)
 - The original badge sits on warm tan. Shared controls use flat colors, warm paper backgrounds and yellow for selected tabs and primary actions.
