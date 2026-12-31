@@ -27,6 +27,13 @@ The one place for what is done, in progress, next and later. Any session or agen
 ## Done (2026-12-30, Nearby station cards)
 - Place pages read every live station within 10 mi, not only the two picks. A nearby station with a current reading gets a card in the same scrolling row; silent ones stay as **No recent report** links. Cards are ranked by how well the station stands in for the place: closer in miles and elevation, and a current live reading ahead of a daily observer or a late report.
 
+## In progress (2026-12-31, Conditions tabs in the top bar)
+- The desktop top bar holds Stations, Places, Webcams, Radar and Alerts in place of Conditions, Map and Community, so the icon rows on the home page and in the green title band are gone there. Phones keep the row on the page.
+- A place search sits beside them on wide screens: the mountain picker's search, with its list fetched on first use (`/api/places`).
+- A map icon opens the map, and the profile picture opens Community. Your own profile is in the menu and on the Community page.
+- The Stations page is titled Stations, to match its tab.
+- Place pages no longer say when the summit station is quiet; the nearby station cards speak for themselves (Jake).
+
 ## In progress (2026-12-30, Shared styles)
 - The original badge sits on warm tan. Shared controls use flat colors, warm paper backgrounds and yellow for selected tabs and primary actions.
 - Home and mountain pages place the searchable mountain name beside local radar, a working camera when available and a current station. Below the forecast, webcams, maps and reporting stations each scroll in one row. The right edge blurs while more cards remain. Both views share one live data request. Camera selection favors explicit mountain matches, verified availability and scenic views. Station selection uses each network’s freshness window, proximity, elevation and measurement coverage (`place-highlights.ts`). A nearby measured snow report can stand in when no weather station is current.

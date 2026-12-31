@@ -37,7 +37,7 @@ export function HeaderBackButton() {
       }}
     >
       {arrow}
-      <span className="max-[400px]:sr-only">Back</span>
+      <span className="max-lg:sr-only">Back</span>
     </button>
   );
 }

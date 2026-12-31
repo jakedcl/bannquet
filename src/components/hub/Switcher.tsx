@@ -45,6 +45,7 @@ export function Switcher({
   onSelect,
   className = '',
   stacked = false,
+  push = false,
 }: {
   items: SwitcherItem[];
   value: string;
@@ -53,6 +54,8 @@ export function Switcher({
   className?: string;
   /** Icon on top, small label under it, like a phone tab bar. Every item needs an icon. */
   stacked?: boolean;
+  /** Links open a new page: Back returns here and the page starts at the top. By default a link swaps the view in place. */
+  push?: boolean;
 }) {
   // A pick only counts while the page is still on the value it was made from;
   // once the new page arrives, `value` changes and the pick lapses on its own.
@@ -67,8 +70,8 @@ export function Switcher({
           <Link
             key={item.id}
             href={item.href}
-            scroll={false}
-            replace
+            scroll={push}
+            replace={!push}
             data-no-motion=""
             onClick={() => setPicked({ from: value, id: item.id })}
             aria-current={item.id === shown ? 'page' : undefined}

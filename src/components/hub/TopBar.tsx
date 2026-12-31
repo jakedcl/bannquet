@@ -12,15 +12,17 @@ import {
   menuAccordionLinks,
   menuAccountLinks,
   linkOn,
-  settingsHref,
+  siteHubId,
   type MenuSection,
   type NavAccount,
 } from '@/lib/sections';
 import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
 import { Icon, IconBadge } from '@/components/icons/Icon';
 import { iconForHref } from '@/lib/icons/page-icons';
+import { MAP_HUB_HREF } from '@/lib/maps/map-types';
 import { Avatar } from './Avatar';
 import { HeaderSectionNav } from './HeaderSectionNav';
+import { HeaderPlaceSearch } from './HeaderPlaceSearch';
 import { buttonClass } from './Button';
 import { MenuAlertsBanner } from '@/components/conditions/MenuAlertsBanner';
 import { MenuCommandSearchTrigger } from '@/components/search/MenuCommandSearchTrigger';
@@ -45,11 +47,12 @@ function PendingBadge({ count }: { count?: number }) {
   );
 }
 
-/** The top bar: logo badge on warm paper, desktop section links, sign-in, and the menu button. */
+/** The top bar: logo, the Conditions tabs and place search (desktop), the map icon, your picture (opens Community) and the menu button. */
 export function TopBar({ account, menuAlerts }: { account: BarAccount; menuAlerts?: ReactNode }) {
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
+  const hub = siteHubId(pathname, account);
 
   return (
     <header className="site-header hub-bar fixed inset-x-0 top-0 z-50 bg-surface-sunken text-ink" style={{ height: 'var(--bar-h)' }}>
@@ -61,14 +64,28 @@ export function TopBar({ account, menuAlerts }: { account: BarAccount; menuAlert
           <Image src="/logo.png" alt="BANNQUET" width={398} height={114} priority unoptimized className="header-logo !h-[40px] max-[400px]:!h-[34px]" />
         </Link>
         <Suspense fallback={null}>
-          <HeaderSectionNav account={account} />
+          <HeaderSectionNav />
         </Suspense>
-        <div className="ml-auto flex shrink-0 items-center gap-2 max-[400px]:gap-0">
+        <Suspense fallback={null}>
+          <HeaderPlaceSearch />
+        </Suspense>
+        <div className="ml-auto flex shrink-0 items-center gap-2 max-sm:gap-0">
+          <Link
+            href={MAP_HUB_HREF}
+            aria-label="Map"
+            title="Map"
+            aria-current={hub === 'map' ? 'page' : undefined}
+            className={`ui-press flex h-11 w-11 items-center justify-center rounded-control text-ink max-[340px]:hidden ${hub === 'map' ? 'bg-yellow' : ''}`}
+          >
+            <Icon name="map" className="h-6 w-6" strokeWidth={2} />
+          </Link>
           {account ? (
             <Link
-              href={settingsHref(account)}
-              aria-label={account.displayName ? `Profile for ${account.displayName}` : 'Your profile'}
-              className="ui-press flex min-h-11 min-w-11 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light"
+              href="/community"
+              aria-label="Community"
+              title="Community"
+              aria-current={hub === 'community' ? 'page' : undefined}
+              className={`ui-press flex min-h-11 min-w-11 items-center justify-center rounded-control ${hub === 'community' ? 'bg-yellow' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light`}
             >
               <Avatar name={account.displayName ?? account.handle ?? 'Member'} src={account.avatarUrl} size={34} />
             </Link>

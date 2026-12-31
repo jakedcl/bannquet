@@ -180,9 +180,6 @@ export function LiveStationsSection({
           {data.unavailable.length > 0 ? (
             <Notice tone="warn">Not answering right now: {data.unavailable.join(', ')}.</Notice>
           ) : null}
-          {collected.atPlaceSilent && collected.fallbackPicks.length > 0 ? (
-            <Notice>Summit station quiet — showing nearest alternatives.</Notice>
-          ) : null}
           {reporting.length > 0 ? <StationCards rows={reporting} /> : null}
           <StationLinks label="No recent report" rows={quiet.filter(wasAsked)} />
           {alsoSee.length > 0 ? (

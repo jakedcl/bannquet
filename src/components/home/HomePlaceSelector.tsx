@@ -133,13 +133,21 @@ function writeHomePlaceCookie(slug: string) {
   document.cookie = `${HOME_PLACE_COOKIE}=${value}; path=/; max-age=${HOME_PLACE_COOKIE_MAX_AGE_SEC}; samesite=lax`;
 }
 
-export type HomePlaceSelectorVariant = 'bar' | 'hero';
+export type HomePlaceSelectorVariant = 'bar' | 'hero' | 'nav';
+
+export type HomePlaceSelectorStatus = 'loading' | 'ready' | 'error';
+
+const NO_CURRENT: HomePlaceSelectorCurrent = { slug: '', name: '', badge: '' };
 
 /** Compact location bar with searchable curated places, pins, and recents. */
 export function HomePlaceSelector(props: {
-  current: HomePlaceSelectorCurrent;
+  /** The place on the page. Left out in the top bar. */
+  current?: HomePlaceSelectorCurrent;
   places: HomePlaceSelectorRow[];
-  /** `hero` — title + picker live in the forecast overview; `bar` — standalone cream card. */
+  /** For lists fetched after the page loads. */
+  status?: HomePlaceSelectorStatus;
+  onOpen?: () => void;
+  /** `hero` — title + picker live in the forecast overview; `bar` — standalone cream card; `nav` — a search field in the top bar. */
   variant?: HomePlaceSelectorVariant;
   /** `home` → `/?place=`; `place` → `/places/[slug]` (default `home`). */
   placeLinkMode?: PlaceHeroLinkMode;
@@ -148,10 +156,13 @@ export function HomePlaceSelector(props: {
 }) {
   const searchParams = useSearchParams();
   const searchKey = searchParams.toString();
+  const current = props.current ?? NO_CURRENT;
   return (
     <HomePlaceSelectorBody
-      key={`${props.current.slug}:${searchKey}`}
+      key={`${current.slug}:${searchKey}`}
       {...props}
+      current={current}
+      status={props.status ?? 'ready'}
       variant={props.variant ?? 'bar'}
       placeLinkMode={props.placeLinkMode ?? 'home'}
       activeTab={props.activeTab ?? 'forecast'}
@@ -163,6 +174,8 @@ export function HomePlaceSelector(props: {
 function HomePlaceSelectorBody({
   current,
   places,
+  status,
+  onOpen,
   placeFromUrl,
   variant,
   placeLinkMode,
@@ -170,6 +183,8 @@ function HomePlaceSelectorBody({
 }: {
   current: HomePlaceSelectorCurrent;
   places: HomePlaceSelectorRow[];
+  status: HomePlaceSelectorStatus;
+  onOpen?: () => void;
   placeFromUrl: string | null;
   variant: HomePlaceSelectorVariant;
   placeLinkMode: PlaceHeroLinkMode;
@@ -260,8 +275,17 @@ function HomePlaceSelectorBody({
     listRef.current?.scrollTo({ top: 0 });
   };
 
+  /** Top bar field: opens on focus, click or typing, and keeps what is typed. */
+  const openFromField = () => {
+    if (open) return;
+    onOpen?.();
+    setOpened({ pinned, recent });
+    setOpen(true);
+  };
+
   const toggleOpen = () => {
     if (!open) {
+      onOpen?.();
       setQuery('');
       setKindFilter('all');
       setActive(-1);
@@ -280,7 +304,7 @@ function HomePlaceSelectorBody({
   };
 
   const onInputKeyDown = (event: React.KeyboardEvent) => {
-    if (event.nativeEvent.isComposing || visibleRows.length === 0) return;
+    if (event.nativeEvent.isComposing || !open || visibleRows.length === 0) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const last = visibleRows.length - 1;
@@ -315,18 +339,77 @@ function HomePlaceSelectorBody({
     sections.slice(0, index).reduce((total, section) => total + section.rows.length, 0),
   );
 
+  const searchField = (
+    <div className="relative">
+      <Icon
+        name="search"
+        className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-3"
+      />
+      <input
+        ref={inputRef}
+        type="text"
+        role="combobox"
+        aria-label="Search places"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        aria-autocomplete="list"
+        aria-activedescendant={visibleRows[active] ? optionId(active) : undefined}
+        autoComplete="off"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="go"
+        value={query}
+        onFocus={variant === 'nav' ? openFromField : undefined}
+        onClick={variant === 'nav' ? openFromField : undefined}
+        onChange={(event) => {
+          if (variant === 'nav') openFromField();
+          showResultsFor(event.target.value, kindFilter);
+        }}
+        onKeyDown={onInputKeyDown}
+        placeholder={variant === 'nav' ? 'Search places' : 'Search mountains, rivers, coast…'}
+        className="field w-full !pl-10 !pr-11"
+      />
+      {query ? (
+        <button
+          type="button"
+          aria-label="Clear search"
+          onClick={() => {
+            showResultsFor('', kindFilter);
+            inputRef.current?.focus();
+          }}
+          className="ui-press absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-control text-ink-2"
+        >
+          <CloseIcon className="h-4 w-4" />
+        </button>
+      ) : null}
+    </div>
+  );
+
   const shellClass =
     variant === 'hero'
       ? `relative ${open ? 'z-40' : 'z-20'}`
       : 'relative z-20';
 
-  const popoverClass = `absolute left-0 right-0 z-50 flex max-h-[min(70dvh,36rem)] flex-col overflow-hidden rounded-panel border-2 border-brand-dark/15 bg-page text-ink shadow-bar sm:right-auto sm:w-[36rem] ${
-    variant === 'hero' ? 'top-[calc(100%+0.5rem)]' : 'top-[calc(100%+0.35rem)]'
+  const popoverClass = `absolute left-0 right-0 z-50 flex max-h-[min(70dvh,36rem)] flex-col overflow-hidden rounded-panel border-2 border-brand-dark/15 bg-page text-ink shadow-bar sm:w-[36rem] ${variant === 'nav' ? 'sm:left-auto' : 'sm:right-auto'} ${
+    variant === 'bar' ? 'top-[calc(100%+0.35rem)]' : 'top-[calc(100%+0.5rem)]'
   }`;
 
   return (
-    <div ref={rootRef} className={shellClass}>
-      {variant === 'hero' ? (
+    <div
+      ref={rootRef}
+      className={shellClass}
+      onBlur={
+        variant === 'nav'
+          ? (event) => {
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+            }
+          : undefined
+      }
+    >
+      {variant === 'nav' ? (
+        searchField
+      ) : variant === 'hero' ? (
         <>
           <p className="eyebrow mb-0.5 text-ink-2">{current.badge}</p>
           <div className="flex items-start gap-1">
@@ -380,46 +463,8 @@ function HomePlaceSelectorBody({
           className={popoverClass}
         >
           <div className="shrink-0 border-b border-hairline p-2">
-            <div className="relative">
-              <Icon
-                name="search"
-                className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-3"
-              />
-              <input
-                ref={inputRef}
-                type="text"
-                role="combobox"
-                aria-label="Search places"
-                aria-expanded
-                aria-controls={listboxId}
-                aria-autocomplete="list"
-                aria-activedescendant={visibleRows[active] ? optionId(active) : undefined}
-                autoComplete="off"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                enterKeyHint="go"
-                value={query}
-                onChange={(event) => showResultsFor(event.target.value, kindFilter)}
-                onKeyDown={onInputKeyDown}
-                placeholder="Search mountains, rivers, coast…"
-                className="field w-full !pl-10 !pr-11"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={() => {
-                    showResultsFor('', kindFilter);
-                    inputRef.current?.focus();
-                  }}
-                  className="ui-press absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-control text-ink-2"
-                >
-                  <CloseIcon className="h-4 w-4" />
-                </button>
-              ) : null}
-            </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            {variant === 'nav' ? null : searchField}
+            <div className={`flex flex-wrap gap-1.5 ${variant === 'nav' ? '' : 'mt-2'}`}>
               {(['all', 'mountain', 'freshwater', 'saltwater'] as const).map((kind) => (
                 <button
                   key={kind}
@@ -451,7 +496,11 @@ function HomePlaceSelectorBody({
                   ))}
             </div>
             <div aria-live="polite">
-              {searching && matches.length === 0 ? (
+              {status !== 'ready' ? (
+                <p className="px-3 py-4 text-meta text-ink-2">
+                  {status === 'loading' ? 'Loading places…' : 'The places list did not load. Close this and try again.'}
+                </p>
+              ) : searching && matches.length === 0 ? (
                 <div className="px-3 py-4 text-meta text-ink-2">
                   <p className="[overflow-wrap:anywhere]">
                     No {kindFilter === 'all' ? '' : `${kindLabel(kindFilter).toLowerCase()} `}places match “{query.trim()}”.
