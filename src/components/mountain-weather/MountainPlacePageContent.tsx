@@ -136,7 +136,7 @@ export async function MountainPlacePageContent({ selector, phoneTabs, catalog, t
             }
           </Resolved>
         </Suspense>
-        <section id="forecast-dashboard" className="place-overview panel grid min-w-0 scroll-mt-20 grid-cols-1 gap-x-5 sm:pt-2 lg:has-[aside]:grid-cols-2">
+        <section id="forecast-dashboard" className="place-overview panel grid min-w-0 scroll-mt-20 grid-cols-1 gap-x-5 sm:pt-2 lg:has-[aside]:grid-cols-2 xl:has-[aside]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <Suspense fallback={null}>
             <Resolved data={live}>{(bundle) => <PlaceHighlights bundle={bundle} place={place} />}</Resolved>
           </Suspense>

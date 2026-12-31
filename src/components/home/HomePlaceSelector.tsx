@@ -421,7 +421,7 @@ function HomePlaceSelectorBody({
                 aria-controls={dialogId}
                 aria-label={`${current.name}. Choose a different place`}
                 onClick={toggleOpen}
-                className="home-place-hero-trigger ui-press flex w-full min-w-0 items-center gap-2 rounded-control py-0.5 pr-1 text-left text-on-dark"
+                className="home-place-hero-trigger ui-press flex w-full min-w-0 items-center gap-2 rounded-control py-0.5 pr-1 text-left text-on-dark sm:-ml-2 sm:w-fit sm:max-w-full sm:pl-2"
               >
                 <span className="min-w-0 flex-1 text-balance sm:flex-none max-[360px]:text-2xl">{current.name}</span>
                 <span
