@@ -61,7 +61,7 @@
 }
 
 @media (width < 40rem) {
-  /* Title across the top, then readings beside two tappable pictures. */
+  /* Readings beside two tappable pictures. */
   .place-overview:has(.place-featured-media) {
     grid-template-columns: minmax(0, 1fr) 35%;
     column-gap: 0.5rem;
@@ -73,7 +73,7 @@
   }
 
   .place-readings {
-    grid-row: 2;
+    grid-row: 1;
     min-width: 0;
     padding: 0.75rem 0 0 1rem;
   }
@@ -115,7 +115,7 @@
 
   .place-featured-media {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 1;
     display: grid;
     gap: 0.375rem;
     align-self: center;

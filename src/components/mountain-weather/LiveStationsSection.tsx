@@ -69,7 +69,7 @@ export function StationCard({
   const newSnow = view.metrics.filter((m) => NEW_SNOW.test(m.label) && parseFloat(m.value) > 0);
   const number = 'text-sm font-bold tabular-nums text-ink';
   return (
-    <a href={stationHref(row)} className={`${THUMB_CARD_CLASS} px-2 py-1.5 text-tag leading-tight text-ink-2 ${featured ? 'justify-center sm:aspect-video' : ''}`}>
+    <a href={stationHref(row)} className={`${THUMB_CARD_CLASS} px-2 py-1.5 text-tag leading-tight text-ink-2 ${featured ? 'justify-center' : ''}`}>
       <StationKindLine
         {...stationCardKind(row, view)}
         dot={freshnessDot(view)}
