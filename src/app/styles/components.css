@@ -556,12 +556,6 @@
     color: var(--color-on-dark);
   }
 
-  /* The mountain picker is part of the forecast, above the scrolling chart. */
-  .page-hero.place-picker {
-    background: transparent;
-    color: var(--color-ink);
-  }
-
   .page-hero.page-hero--place-picker-open {
     position: relative;
     z-index: 45;
@@ -595,15 +589,15 @@
   }
 
   .home-place-hero-trigger:hover {
-    background: var(--color-brand-soft);
+    background: var(--color-brand-light);
   }
 
   .home-place-hero-trigger:active {
-    background: var(--color-surface-gray);
+    background: var(--color-brand-dark);
   }
 
   .home-place-hero-trigger:focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-yellow);
     outline-offset: 2px;
   }
 

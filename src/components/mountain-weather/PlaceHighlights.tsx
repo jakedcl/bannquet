@@ -19,7 +19,7 @@ export function PlaceHighlights({ bundle, place }: { bundle: PlaceLiveSectionDat
   return (
     <aside
       aria-label="Local conditions"
-      className={`place-highlights order-1 grid w-full min-w-0 gap-2 px-3 pb-3 sm:px-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center lg:justify-self-end lg:pl-0 ${columns}`}
+      className={`place-highlights order-1 grid w-full min-w-0 gap-2 px-3 pb-3 sm:px-4 lg:col-start-2 lg:row-start-1 lg:self-center lg:justify-self-end lg:pl-0 ${columns}`}
     >
       {radar || webcam ? (
         <div className="place-featured-media sm:contents">

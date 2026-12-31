@@ -43,6 +43,8 @@ export type { MountainPlaceTabId } from '@/lib/mountain-weather/mountain-place-t
 
 type ContentProps = {
   selector: ReactNode;
+  /** Phones only: the Conditions tabs, under the title in the green band. */
+  phoneTabs?: ReactNode;
   catalog: MountainPageCatalog;
   tab: MountainPlaceTabId;
   path: string;
@@ -53,7 +55,7 @@ type ContentProps = {
  * Unified single-page mountain place layout.
  * Shared by `/places/[slug]` and place-first home.
  */
-export async function MountainPlacePageContent({ selector, catalog, tab, path, tabHref }: ContentProps) {
+export async function MountainPlacePageContent({ selector, phoneTabs, catalog, tab, path, tabHref }: ContentProps) {
   const { state: stateCode, sectionId, curated, ...place } = catalog;
   const stateEntry = await getMountainState(stateCode);
   if (!stateEntry) return null;
@@ -118,18 +120,23 @@ export async function MountainPlacePageContent({ selector, catalog, tab, path, t
   return (
     <>
       <PlaceLegacyTabScroll tab={tab} />
-      <div className="mx-auto w-full max-w-6xl space-y-3 bg-surface pb-12">
-        <section id="forecast-dashboard" className="place-overview grid min-w-0 scroll-mt-20 grid-cols-1 gap-x-5 border-b border-hairline pt-4 lg:has-[aside]:grid-cols-2 lg:pt-5">
-          <div className="min-w-0 px-4 max-sm:col-span-full lg:pr-0">
-            <header className="page-hero place-picker">{selector}</header>
-            <Stream label="Place alerts" data={baseline}>
-              {(baselineResult) =>
-                baselineResult.data?.hazards?.length ? (
-                  <PlaceConditionsAlertsStrip hazards={baselineResult.data.hazards} />
-                ) : null
-              }
-            </Stream>
-          </div>
+      <header className="page-hero">
+        <div className="mx-auto w-full max-w-6xl px-4 py-3.5">
+          {selector}
+          {phoneTabs ? <div className="mt-3 md:hidden">{phoneTabs}</div> : null}
+        </div>
+      </header>
+      <div className="mx-auto w-full max-w-6xl space-y-3 px-3 pb-12 pt-3 sm:px-4 md:space-y-5 md:pt-5">
+        <Suspense fallback={null}>
+          <Resolved data={baseline}>
+            {(baselineResult) =>
+              baselineResult.data?.hazards?.length ? (
+                <PlaceConditionsAlertsStrip hazards={baselineResult.data.hazards} />
+              ) : null
+            }
+          </Resolved>
+        </Suspense>
+        <section id="forecast-dashboard" className="place-overview panel grid min-w-0 scroll-mt-20 grid-cols-1 gap-x-5 sm:pt-2 lg:has-[aside]:grid-cols-2">
           <Suspense fallback={null}>
             <Resolved data={live}>{(bundle) => <PlaceHighlights bundle={bundle} place={place} />}</Resolved>
           </Suspense>
@@ -178,10 +185,12 @@ export async function MountainPlacePageContent({ selector, catalog, tab, path, t
 
         <Stream label="Live readings" data={live}>
           {(bundle) => (
-            <PlaceLiveSection
-              bundle={bundle}
-              mapPlace={place}
-            />
+            <div className="panel">
+              <PlaceLiveSection
+                bundle={bundle}
+                mapPlace={place}
+              />
+            </div>
           )}
         </Stream>
 

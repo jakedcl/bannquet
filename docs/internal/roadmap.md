@@ -27,6 +27,9 @@ The one place for what is done, in progress, next and later. Any session or agen
 ## Done (2026-12-30, Nearby station cards)
 - Place pages read every live station within 10 mi, not only the two picks. A nearby station with a current reading gets a card in the same scrolling row; silent ones stay as **No recent report** links. Cards are ranked by how well the station stands in for the place: closer in miles and elevation, and a current live reading ahead of a daily observer or a late report.
 
+## In progress (2026-12-31, Mountain pages match the other pages)
+- Home and mountain pages have the green title band with the mountain picker in it, and white cards on tan for the forecast, live readings, snow, map and links, like Stations and the other hub pages (Jake). On phones the home page's five tabs sit in the band, under the name.
+
 ## In progress (2026-12-31, Conditions tabs in the top bar)
 - The desktop top bar holds Stations, Places, Webcams, Radar and Alerts in place of Conditions, Map and Community, so the icon rows on the home page and in the green title band are gone there. Phones keep the row on the page.
 - A place search sits beside them on wide screens: the mountain picker's search, with its list fetched on first use (`/api/places`).
