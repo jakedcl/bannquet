@@ -1,5 +1,5 @@
 import { conditionsTabHref } from '@/lib/conditions/hub-paths';
-import { COMMUNITY_LINKS, MENU_SECTIONS, SOURCES_LINK, WEATHER_SECTION_LABEL } from '@/lib/sections';
+import { COMMUNITY_LINKS, SITE_HUB_LINKS, SOURCES_LINK, WEATHER_SECTION_LABEL } from '@/lib/sections';
 
 /**
  * Site-wide search: one small index (title, kind, href, place text) that the header search box filters in the
@@ -92,9 +92,9 @@ function siteSearchSectionForMenuRow(href: string, label: string): string | null
   return null;
 }
 
-/** Hamburger hub rows plus jumps that are not menu chips but should stay searchable. */
+/** The three hubs, then the pages inside them. */
 export function siteSearchNavPages(): SiteSearchPageRow[] {
-  const rows: SiteSearchPageRow[] = MENU_SECTIONS.map((section) => ({
+  const rows: SiteSearchPageRow[] = SITE_HUB_LINKS.map((section) => ({
     label: section.label,
     href: section.href,
     section: siteSearchSectionForMenuRow(section.href, section.label),

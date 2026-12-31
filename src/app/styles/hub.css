@@ -49,15 +49,6 @@
 .ui-row-press:hover { background: var(--color-surface-cream); }
 .ui-row-press:active { background: var(--color-surface-gray); }
 
-/* Hamburger accordions: closed header toggles chips (collapse-body in components.css). */
-.menu-section-block {
-  border-radius: var(--radius-control);
-}
-.menu-section-toggle {
-  border-radius: var(--radius-control);
-  color: inherit;
-}
-
 .hub a:focus-visible,
 .hub button:focus-visible,
 .hub-bar a:focus-visible,

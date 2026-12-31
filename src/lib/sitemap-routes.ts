@@ -2,10 +2,9 @@ import { MAP_TYPES } from '@/lib/maps/map-types';
 import {
   COMMUNITY_LINKS,
   FISHING_LINKS,
-  MENU_SECTIONS,
+  SITE_HUB_LINKS,
   PEAK_FINDER_LINK,
   WEATHER_MENU_LINKS,
-  visibleLinks,
 } from '@/lib/sections';
 
 function pathOnly(href: string): string | null {
@@ -20,16 +19,7 @@ function pathOnly(href: string): string | null {
 export function publicSitemapPaths(): string[] {
   const paths = new Set<string>(['/']);
 
-  for (const section of MENU_SECTIONS) {
-    const sectionPath = pathOnly(section.href);
-    if (sectionPath) paths.add(sectionPath);
-    for (const link of visibleLinks(section.links)) {
-      const linkPath = pathOnly(link.href);
-      if (linkPath) paths.add(linkPath);
-    }
-  }
-
-  for (const link of [...COMMUNITY_LINKS, ...FISHING_LINKS, ...WEATHER_MENU_LINKS]) {
+  for (const link of [...SITE_HUB_LINKS, ...COMMUNITY_LINKS, ...FISHING_LINKS, ...WEATHER_MENU_LINKS]) {
     const linkPath = pathOnly(link.href);
     if (linkPath) paths.add(linkPath);
   }
