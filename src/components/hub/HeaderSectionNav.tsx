@@ -1,30 +1,23 @@
 'use client';
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { headerTopPillId, TOP_PILL_NAV, type NavAccount } from '@/lib/sections';
-import { Switcher } from './Switcher';
+import { ConditionsHubSwitcher } from '@/components/conditions/ConditionsHubSwitcher';
+import { headerConditionsTab } from '@/lib/sections';
 
-const INACTIVE_PILL = '__none__';
-
-/** Desktop six-pill bar on the green header (mobile uses the hamburger menu). */
-export function HeaderSectionNav({ account }: { account: NavAccount }) {
+/** Stations, Places, Webcams, Radar and Alerts in the top bar. Phones get the same row on the page instead. */
+export function HeaderSectionNav() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const search = searchParams.toString() ? `?${searchParams.toString()}` : '';
-  const active = headerTopPillId(pathname, search, account);
+  const search = useSearchParams().toString();
 
   return (
-    <nav aria-label="Main sections" className="hidden min-w-0 flex-1 items-center justify-center md:flex">
-      <Switcher
-        label="Main sections"
-        value={active ?? INACTIVE_PILL}
-        className="switcher--banner w-full max-w-[42rem]"
-        items={TOP_PILL_NAV.map((link) => ({
-          id: link.id,
-          label: link.label,
-          href: link.href,
-        }))}
+    <div className="hidden shrink-0 md:block">
+      {/* The bar outlives the page, so the key drops a pressed tab once its page has arrived. */}
+      <ConditionsHubSwitcher
+        key={`${pathname}?${search}`}
+        value={headerConditionsTab(pathname, search)}
+        className="switcher--banner switcher--bar"
+        push
       />
-    </nav>
+    </div>
   );
 }

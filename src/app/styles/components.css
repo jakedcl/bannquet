@@ -326,6 +326,17 @@
     line-height: 1.2;
   }
 
+  /* The same row inside the top bar, on its warm tan. */
+  .switcher--bar {
+    padding-block: 0;
+  }
+
+  .switcher--bar .switcher-item {
+    min-width: 4rem;
+    min-height: 3rem;
+    color: var(--color-ink);
+  }
+
   .switcher .switcher-item:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"]) {
     background-color: var(--color-yellow);
     color: var(--color-ink);

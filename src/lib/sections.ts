@@ -2,6 +2,7 @@ import { isMountainStateSlug, type MountainStateCode } from '@/lib/mountain-weat
 import { mountainWeatherPath } from '@/lib/mountain-weather/slugs';
 import { MAP_HUB_HREF } from '@/lib/maps/map-types';
 import { ALERTS_AVALANCHE_HREF, CONDITIONS_HUB_HREF, conditionsTabHref } from '@/lib/conditions/hub-paths';
+import type { ConditionsTab } from '@/lib/conditions/hub-query';
 import { REGION_OPTIONS } from '@/lib/regions';
 
 export type NavLink = {
@@ -47,6 +48,8 @@ export const CONDITIONS_DROPDOWN_LINKS: NavLink[] = [
   { href: conditionsTabHref('alerts'), label: 'Alerts' },
 ];
 
+const CONDITIONS_TABS: ConditionsTab[] = ['stations', 'places', 'webcams', 'radar', 'alerts'];
+
 /** One Sources page for the whole site, with a tab per part of it. */
 export const SOURCES_LINK: NavLink = { href: '/sources', label: 'Sources' };
 
@@ -59,29 +62,21 @@ export const COMMUNITY_LINKS: NavLink[] = [
   PEAK_FINDER_LINK,
 ];
 
-export type TopPillId = 'home' | 'map' | 'community';
+export type SiteHubId = 'home' | 'map' | 'community';
 
-export type TopPillLink = NavLink & { id: TopPillId };
-
-/** Desktop header pill bar (three destinations, no dropdowns). */
-export const TOP_PILL_NAV: TopPillLink[] = [
-  { id: 'home', href: CONDITIONS_HUB_HREF, label: WEATHER_SECTION_LABEL },
-  { id: 'map', href: MAP_HUB_HREF, label: 'Map' },
-  { id: 'community', href: '/community', label: 'Community' },
+/** The three hubs, for the footer. The top bar shows the Conditions tabs, a map icon and the profile picture instead. */
+export const SITE_HUB_LINKS: NavLink[] = [
+  { href: CONDITIONS_HUB_HREF, label: WEATHER_SECTION_LABEL },
+  { href: MAP_HUB_HREF, label: 'Map' },
+  { href: '/community', label: 'Community' },
 ];
-
-/** Desktop header main destinations (same six as {@link TOP_PILL_NAV}). */
-export const HEADER_NAV_LINKS: NavLink[] = TOP_PILL_NAV.map(({ id, ...link }) => {
-  void id;
-  return link;
-});
 
 /** Ask Bannquet lives in the footer, not the main navbar. */
 export const ASK_LINK: NavLink = { href: '/ask', label: 'Ask' };
 
 /** Site footer: top hubs, Peak Finder, a few community pages, then Sources. */
 export const FOOTER_NAV_LINKS: NavLink[] = [
-  ...HEADER_NAV_LINKS,
+  ...SITE_HUB_LINKS,
   PEAK_FINDER_LINK,
   { href: '/members', label: 'Members' },
   { href: '/photos', label: 'Photos' },
@@ -704,21 +699,19 @@ export function headerDropdownLinks(sectionHref: string): NavLink[] {
   return menuAccordionLinks(section).filter((link) => link.href !== section.href);
 }
 
-/** Which desktop header pill is active for this page, or null off the three hubs. */
-export function headerTopPillId(pathname: string, search: string, account: NavAccount = null): TopPillId | null {
-  if (pathname === '/peak-finder' || communitySection(pathname, account)) return 'community';
+/** Which hub this page belongs to, or null (sources, sign-in, own profile...). */
+export function siteHubId(pathname: string, account: NavAccount = null): SiteHubId | null {
+  if (communitySection(pathname, account)) return 'community';
   if (pathOn(pathname, MAP_HUB_HREF)) return 'map';
   if (conditionsSection(pathname)) return 'home';
-  if (pathname === CONDITIONS_HUB_HREF) return 'home';
   return null;
 }
 
-/** The header pill a pathname belongs to, or null (home, sources, sign-in, own profile...). */
-export function headerSectionFor(pathname: string, account: NavAccount = null, search = ''): NavLink | null {
-  const id = headerTopPillId(pathname, search, account);
-  if (!id) return null;
-  const pill = TOP_PILL_NAV.find((item) => item.id === id);
-  return pill ? { href: pill.href, label: pill.label } : null;
+/** The Conditions tab lit in the top bar, or null (the home mountain, the map, community...). */
+export function headerConditionsTab(pathname: string, search: string): ConditionsTab | null {
+  if (pathOn(pathname, '/weather/radar')) return 'radar';
+  if (pathOn(pathname, '/weather/alerts') || pathOn(pathname, '/weather/snow')) return 'alerts';
+  return CONDITIONS_TABS.find((tab) => linkOn(pathname, search, conditionsTabHref(tab))) ?? null;
 }
 
 /** The dropdown link for the current page: the most specific match, or null on the section page itself. */

@@ -46,7 +46,7 @@ export async function HomePlacePage({
 
   return (
     <PageWrapper leaf={place.name}>
-      <div className="mx-auto w-full max-w-6xl bg-surface px-3 pt-3 sm:px-4">
+      <div className="mx-auto w-full max-w-6xl bg-surface px-3 pt-3 sm:px-4 md:hidden">
         <ConditionsHubSwitcher value={null} className="w-full sm:w-fit" />
       </div>
       <MountainPlacePageContent

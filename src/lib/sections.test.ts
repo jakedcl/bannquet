@@ -7,10 +7,8 @@ import {
   CONDITIONS_DROPDOWN_LINKS,
   headerActiveHref,
   headerDropdownLinks,
-  headerSectionFor,
-  headerTopPillId,
+  headerConditionsTab,
   FOOTER_NAV_LINKS,
-  HEADER_NAV_LINKS,
   linkOn,
   matchSection,
   MENU_SECTIONS,
@@ -18,10 +16,11 @@ import {
   pageTrail,
   PEAK_FINDER_LINK,
   settingsHref,
+  SITE_HUB_LINKS,
+  siteHubId,
   visibleLinks,
   settingsLinks,
   SNOW_AVALANCHE_LABEL,
-  TOP_PILL_NAV,
   WEATHER_EXPLORE_MAP_LABEL,
   WEATHER_RADAR_LABEL,
   WEATHER_SECTION_LABEL,
@@ -59,14 +58,10 @@ test('every section page has a breadcrumb, including the parent', () => {
   assert.equal(pageTrail('/fishing', '', nobody).parentHref, '/');
 });
 
-test('header and footer link lists reach the main hubs', () => {
-  assert.deepEqual(
-    HEADER_NAV_LINKS.map((link) => link.href),
-    TOP_PILL_NAV.map((link) => link.href),
-  );
-  assert.deepEqual(HEADER_NAV_LINKS.map((link) => link.label), ['Conditions', 'Map', 'Community']);
+test('the footer reaches the main hubs', () => {
+  assert.deepEqual(SITE_HUB_LINKS.map((link) => link.label), ['Conditions', 'Map', 'Community']);
   const footerHrefs = FOOTER_NAV_LINKS.map((link) => link.href);
-  for (const href of TOP_PILL_NAV.map((link) => link.href).concat([PEAK_FINDER_LINK.href, '/members', '/photos', '/sources'])) {
+  for (const href of [...SITE_HUB_LINKS.map((link) => link.href), PEAK_FINDER_LINK.href, '/members', '/photos', '/sources']) {
     assert.ok(footerHrefs.includes(href), href);
   }
 });
@@ -83,25 +78,31 @@ test('hamburger lists three sections; Conditions carries directory links', () =>
   assert.equal(MENU_SECTIONS[1]?.links.length, 0);
 });
 
-test('headerTopPillId maps routes to the three pills', () => {
-  const id = (pathname: string, search = '') => headerTopPillId(pathname, search, nobody);
-  assert.equal(id('/'), 'home');
-  assert.equal(id('/', '?tab=places'), 'home');
-  assert.equal(id('/places/mount-marcy'), 'home');
-  assert.equal(id('/posts/abc'), 'community');
-  assert.equal(id('/peak-finder'), 'community');
-  assert.equal(id('/map'), 'map');
-  assert.equal(id('/sources'), null);
+test('siteHubId maps routes to the three hubs', () => {
+  const me = { handle: 'jake', role: 'admin' as const };
+  assert.equal(siteHubId('/'), 'home');
+  assert.equal(siteHubId('/places/mount-marcy'), 'home');
+  assert.equal(siteHubId('/posts/abc'), 'community');
+  assert.equal(siteHubId('/peak-finder'), 'community');
+  assert.equal(siteHubId('/user/jake', me), null);
+  assert.equal(siteHubId('/map/weather'), 'map');
+  for (const path of ['/sources', '/sign-in']) assert.equal(siteHubId(path), null, path);
 });
 
-test('headerSectionFor maps pathnames to header pills', () => {
-  const href = (p: string, search = '', a: Parameters<typeof headerSectionFor>[1] = null) =>
-    headerSectionFor(p, a, search)?.href ?? null;
-  assert.equal(href('/'), '/');
-  assert.equal(href('/', '?tab=places'), '/');
-  assert.equal(href('/community'), '/community');
-  assert.equal(href('/posts/abc'), '/community');
-  for (const p of ['/sources', '/sign-in']) assert.equal(href(p), null, p);
+test('the top bar lights the Conditions tab a page belongs to', () => {
+  assert.equal(headerConditionsTab('/', 'tab=stations'), 'stations');
+  assert.equal(headerConditionsTab('/', 'tab=stations&kind=rivers'), 'stations');
+  assert.equal(headerConditionsTab('/weather/stations/KMWN', ''), 'stations');
+  assert.equal(headerConditionsTab('/places/mount-marcy', ''), 'places');
+  assert.equal(headerConditionsTab('/fishing/01362500', ''), 'places');
+  assert.equal(headerConditionsTab('/weather/webcams/abc', ''), 'webcams');
+  assert.equal(headerConditionsTab('/weather/radar', ''), 'radar');
+  assert.equal(headerConditionsTab('/', 'tab=alerts&category=avalanche'), 'alerts');
+  assert.equal(headerConditionsTab('/weather/snow/avalanche/mwac', ''), 'alerts');
+  assert.equal(headerConditionsTab('/', ''), null);
+  assert.equal(headerConditionsTab('/', 'place=mount-marcy'), null);
+  assert.equal(headerConditionsTab('/map', ''), null);
+  assert.equal(headerConditionsTab('/community', ''), null);
 });
 
 test('the menu lists hub rows plus directory links under Conditions', () => {
