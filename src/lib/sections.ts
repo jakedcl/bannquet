@@ -32,7 +32,6 @@ export const WEATHER_RADAR_LABEL = 'Radar';
 /** Breadcrumb label for avalanche overview and legacy `/weather/snow` URLs. */
 export const SNOW_AVALANCHE_LABEL = 'Avalanche';
 
-/** Sub-pages under Conditions in the header dropdown and hamburger menu (section home is separate). */
 export const MOUNTAINS_INDEX_HREF = '/peaks';
 export const MOUNTAINS_INDEX_LABEL = 'Mountains';
 
@@ -154,41 +153,26 @@ export const FISHING_MENU_LINKS: NavLink[] = [
   ...FISHING_LINKS,
 ];
 
-/** A main row in the menu, with its sub-pages shown as small links under it. */
-export type MenuSection = NavLink & { links: NavLink[] };
-
-/** Hamburger accordion chips and header dropdowns: section home first, then its sub-pages. */
-export function menuAccordionLinks(section: MenuSection): NavLink[] {
-  return [{ href: section.href, label: section.label }, ...section.links];
-}
-
 /**
- * The menu: six top rows on mobile (Home is the logo, Sources is in the footer, the signed-in part is
- * `menuAccountLinks`). Every row is a direct link (Community sub-pages live on `/community`).
+ * The menu, on phones and desktop: one flat list, every row a direct link, named and ordered
+ * like the top bar's tabs. Community's own pages are tabs on `/community`; Sources and Ask are in
+ * the footer; the signed-in part is `menuAccountLinks`.
  */
-/** Directory tabs reachable from the hamburger under Conditions (place-first home keeps them one tap away). */
-export const CONDITIONS_EXPLORE_LINKS: NavLink[] = [
-  { href: conditionsTabHref('places'), label: 'All Places' },
-  { href: conditionsTabHref('stations'), label: 'Stations' },
-  { href: conditionsTabHref('webcams'), label: 'Webcams' },
-  { href: conditionsTabHref('radar'), label: 'Radar & Snow Maps' },
-  { href: conditionsTabHref('alerts'), label: 'Alerts & Avalanche' },
-];
-
-export const MENU_SECTIONS: MenuSection[] = [
-  { href: CONDITIONS_HUB_HREF, label: WEATHER_SECTION_LABEL, links: CONDITIONS_EXPLORE_LINKS },
-  { href: MAP_HUB_HREF, label: 'Map', links: [] },
-  { href: '/community', label: 'Community', links: [] },
+export const MENU_LINKS: NavLink[] = [
+  { href: CONDITIONS_HUB_HREF, label: 'Home' },
+  ...CONDITIONS_DROPDOWN_LINKS,
+  { href: MAP_HUB_HREF, label: 'Map' },
+  { href: '/community', label: 'Community' },
 ];
 
 /** The signed-in part of the menu. */
-export function menuAccountLinks(account: NavAccount): Array<NavLink & { note?: string }> {
+export function menuAccountLinks(account: NavAccount): NavLink[] {
   if (!account) return [];
-  const links: Array<NavLink & { note?: string }> = [];
-  if (account.handle) links.push({ href: `/user/${account.handle}`, label: 'Profile', note: 'Your peaks, posts and routes' });
-  if (account.role !== 'pending') links.push({ href: '/upload', label: 'Upload', note: 'Post, route, pin or photo' });
-  links.push({ href: '/account', label: 'Account', note: 'Edit your profile' });
-  if (account.role === 'admin') links.push({ href: '/admin', label: 'Admin', note: 'Invites and new members' });
+  const links: NavLink[] = [];
+  if (account.handle) links.push({ href: `/user/${account.handle}`, label: 'Profile' });
+  if (account.role !== 'pending') links.push({ href: '/upload', label: 'Upload' });
+  links.push({ href: '/account', label: 'Account' });
+  if (account.role === 'admin') links.push({ href: '/admin', label: 'Admin' });
   return links;
 }
 
@@ -688,17 +672,6 @@ export function matchSection(pathname: string, search: string, account: NavAccou
   return null;
 }
 
-/**
- * Sub-pages under a menu section accordion, minus the section home. Empty when
- * the section is a plain link (Now, Places, Stations, Webcams, Map) or when the
- * desktop bar no longer uses dropdowns.
- */
-export function headerDropdownLinks(sectionHref: string): NavLink[] {
-  const section = MENU_SECTIONS.find((row) => row.href === sectionHref);
-  if (!section || section.links.length === 0) return [];
-  return menuAccordionLinks(section).filter((link) => link.href !== section.href);
-}
-
 /** Which hub this page belongs to, or null (sources, sign-in, own profile...). */
 export function siteHubId(pathname: string, account: NavAccount = null): SiteHubId | null {
   if (communitySection(pathname, account)) return 'community';
@@ -712,6 +685,16 @@ export function headerConditionsTab(pathname: string, search: string): Condition
   if (pathOn(pathname, '/weather/radar')) return 'radar';
   if (pathOn(pathname, '/weather/alerts') || pathOn(pathname, '/weather/snow')) return 'alerts';
   return CONDITIONS_TABS.find((tab) => linkOn(pathname, search, conditionsTabHref(tab))) ?? null;
+}
+
+/** The menu row lit for the current page, or null (your own profile, sources, sign-in...). */
+export function menuActiveHref(pathname: string, search: string, account: NavAccount = null): string | null {
+  if (pathname === CONDITIONS_HUB_HREF && !headerConditionsTab(pathname, search)) return CONDITIONS_HUB_HREF;
+  const hub = siteHubId(pathname, account);
+  if (hub === 'map') return MAP_HUB_HREF;
+  if (hub === 'community') return '/community';
+  const tab = headerConditionsTab(pathname, search);
+  return tab ? conditionsTabHref(tab) : null;
 }
 
 /** The dropdown link for the current page: the most specific match, or null on the section page itself. */

@@ -426,9 +426,8 @@ function HomePlaceSelectorBody({
                 <span className="min-w-0 flex-1 text-balance sm:flex-none max-[360px]:text-2xl">{current.name}</span>
                 <span
                   aria-hidden
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 self-center rounded-control border border-hairline bg-surface px-2.5 text-caption font-bold tracking-normal text-ink"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center self-center rounded-control border border-hairline bg-surface text-ink"
                 >
-                  Change
                   <ChevronIcon className={`h-3 w-3 transition-transform ${open ? '-rotate-90' : 'rotate-90'}`} />
                 </span>
               </button>

@@ -6,13 +6,13 @@ import {
   conditionsSection,
   CONDITIONS_DROPDOWN_LINKS,
   headerActiveHref,
-  headerDropdownLinks,
   headerConditionsTab,
   FOOTER_NAV_LINKS,
   linkOn,
   matchSection,
-  MENU_SECTIONS,
+  MENU_LINKS,
   menuAccountLinks,
+  menuActiveHref,
   pageTrail,
   PEAK_FINDER_LINK,
   settingsHref,
@@ -68,14 +68,26 @@ test('the footer reaches the main hubs', () => {
 
 test('Conditions dropdown export lists hub tabs', () => {
   assert.equal(CONDITIONS_DROPDOWN_LINKS.length, 5);
-  assert.equal(headerDropdownLinks('/').length, 5);
   assert.ok(CONDITIONS_DROPDOWN_LINKS.some((link) => link.href.includes('tab=stations')));
 });
 
-test('hamburger lists three sections; Conditions carries directory links', () => {
-  assert.deepEqual(MENU_SECTIONS.map((section) => section.label), ['Conditions', 'Map', 'Community']);
-  assert.equal(MENU_SECTIONS[0]?.links.length, 5);
-  assert.equal(MENU_SECTIONS[1]?.links.length, 0);
+test('the menu is one flat list named like the top bar tabs', () => {
+  assert.deepEqual(MENU_LINKS.map((link) => link.label), [
+    'Home', 'Stations', 'Places', 'Webcams', 'Radar', 'Alerts', 'Map', 'Community',
+  ]);
+});
+
+test('the menu lights one row for the current page', () => {
+  const me = { handle: 'jake', role: 'admin' as const };
+  assert.equal(menuActiveHref('/', ''), '/');
+  assert.equal(menuActiveHref('/', 'place=mount-marcy'), '/');
+  assert.equal(menuActiveHref('/', 'tab=radar'), conditionsTabHref('radar'));
+  assert.equal(menuActiveHref('/places/mount-marcy', ''), conditionsTabHref('places'));
+  assert.equal(menuActiveHref('/weather/stations/KMWN', ''), conditionsTabHref('stations'));
+  assert.equal(menuActiveHref('/map/fishing', ''), '/map');
+  assert.equal(menuActiveHref('/posts/abc', ''), '/community');
+  assert.equal(menuActiveHref('/user/jake', '', me), null);
+  assert.equal(menuActiveHref('/sources', ''), null);
 });
 
 test('siteHubId maps routes to the three hubs', () => {
@@ -103,14 +115,6 @@ test('the top bar lights the Conditions tab a page belongs to', () => {
   assert.equal(headerConditionsTab('/', 'place=mount-marcy'), null);
   assert.equal(headerConditionsTab('/map', ''), null);
   assert.equal(headerConditionsTab('/community', ''), null);
-});
-
-test('the menu lists hub rows plus directory links under Conditions', () => {
-  const hrefs = MENU_SECTIONS.flatMap((section) => [section.href, ...section.links.map((link) => link.href)]);
-  assert.ok(hrefs.includes('/'));
-  assert.ok(!hrefs.includes('/explore'));
-  assert.ok(hrefs.includes(conditionsTabHref('stations')));
-  assert.deepEqual(hrefs.filter((href) => href === '/map' || href === '/community'), ['/map', '/community']);
 });
 
 test('menu pages are searchable', () => {
@@ -146,7 +150,7 @@ test('fishing lives under Conditions, outside community', () => {
 
 test('state links stay on the Conditions hub page, not in the menu', () => {
   assert.equal(WEATHER_STATE_LINKS.length, 6);
-  const menu = MENU_SECTIONS.flatMap((section) => section.links.map((link) => link.href));
+  const menu = MENU_LINKS.map((link) => link.href);
   for (const link of WEATHER_STATE_LINKS) assert.equal(menu.includes(link.href), false);
 });
 
@@ -165,12 +169,12 @@ test('headerActiveHref marks the most specific subpage', () => {
 });
 
 test('Sources is in the footer, not the menu', () => {
-  assert.equal(MENU_SECTIONS.some((section) => section.href === '/sources'), false);
+  assert.equal(MENU_LINKS.some((link) => link.href === '/sources'), false);
   assert.ok(FOOTER_NAV_LINKS.some((link) => link.href === '/sources'));
 });
 
 test('Ask is in the footer, not the menu', () => {
-  assert.equal(MENU_SECTIONS.some((section) => section.href === '/ask'), false);
+  assert.equal(MENU_LINKS.some((link) => link.href === '/ask'), false);
   assert.ok(FOOTER_NAV_LINKS.some((link) => link.href === '/ask'));
   assert.equal(pageTrail('/ask', '', nobody).parentHref, '/');
 });

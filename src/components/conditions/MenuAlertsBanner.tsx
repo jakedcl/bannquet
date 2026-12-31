@@ -6,7 +6,6 @@ import type { ReactNode } from 'react';
 export function MenuAlertsBanner({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   return (
     <div
-      className="px-4"
       onClick={(event) => {
         if ((event.target as HTMLElement).closest('a')) onClose();
       }}
