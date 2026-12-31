@@ -20,7 +20,6 @@ export async function StationsMapPanel({ view }: { view: StationsView }) {
   if (view === 'cameras') return <CameraMap />;
   if (view === 'rivers') return <RiverMap />;
   if (view === 'tides') return <TideMap />;
-  if (view === 'all') return <AllMap />;
   return <WeatherMap />;
 }
 
@@ -77,34 +76,6 @@ async function CameraMap() {
   return (
     <Suspense fallback={null}>
       <StationsDirectoryMap view="cameras" pins={cameraStationPins(rows)} placeholder="Camera, mountain or state" />
-    </Suspense>
-  );
-}
-
-async function AllMap() {
-  const cameraRows = cameraStationRows(await standaloneCameraDefs(), webcamPagePath);
-  let pins = [...tideStationPins(await tideStationRowsCatalog()), ...cameraStationPins(cameraRows)];
-  let error: string | null = null;
-  try {
-    const [report, rivers] = await Promise.all([loadWeatherExtremes(), loadRiverStationPanelRows()]);
-    pins = [
-      ...(await weatherStationPins(report.stations)),
-      ...riverStationPins(rivers.rows),
-      ...pins,
-    ];
-  } catch (err) {
-    error = loadFailed('stations', err, 'Stations did not load for the map.');
-  }
-  if (error) {
-    return (
-      <Card title="Map">
-        <Notice tone="warn">{error}</Notice>
-      </Card>
-    );
-  }
-  return (
-    <Suspense fallback={null}>
-      <StationsDirectoryMap view="all" pins={pins} placeholder="Station, camera or town" />
     </Suspense>
   );
 }

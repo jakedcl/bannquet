@@ -28,9 +28,6 @@ const PIN_KEY = 'bannquet_home_place_pins';
 const RECENT_KEY = 'bannquet_home_place_recent';
 const MAX_RECENT = 8;
 
-/** Applied to `header.page-hero` while the hero variant picker is open (stacking fix). */
-export const HOME_PLACE_HERO_PICKER_OPEN_CLASS = 'page-hero--place-picker-open';
-
 export function shouldDismissPlacePicker(
   root: { contains(node: unknown): boolean } | null,
   target: unknown,
@@ -213,15 +210,6 @@ function HomePlaceSelectorBody({
     const slug = canonicalPlaceId(placeFromUrl);
     if (slug === current.slug) writeHomePlaceCookie(slug);
   }, [placeFromUrl, current.slug]);
-
-  useEffect(() => {
-    if (variant !== 'hero') return;
-    const header = rootRef.current?.closest('header.page-hero');
-    if (!header) return;
-    if (open) header.classList.add(HOME_PLACE_HERO_PICKER_OPEN_CLASS);
-    else header.classList.remove(HOME_PLACE_HERO_PICKER_OPEN_CLASS);
-    return () => header.classList.remove(HOME_PLACE_HERO_PICKER_OPEN_CLASS);
-  }, [open, variant]);
 
   useEffect(() => {
     if (!open) return;
@@ -411,28 +399,23 @@ function HomePlaceSelectorBody({
         searchField
       ) : variant === 'hero' ? (
         <>
-          <p className="eyebrow mb-0.5 text-yellow">{current.badge}</p>
-          <div className="flex items-start gap-1">
-            <h1 className="page-hero-title m-0 min-w-0 flex-1">
-              <button
-                ref={triggerRef}
-                type="button"
-                aria-expanded={open}
-                aria-controls={dialogId}
-                aria-label={`${current.name}. Choose a different place`}
-                onClick={toggleOpen}
-                className="home-place-hero-trigger ui-press flex w-full min-w-0 items-center gap-2 rounded-control py-0.5 pr-1 text-left text-on-dark sm:-ml-2 sm:w-fit sm:max-w-full sm:pl-2"
-              >
-                <span className="min-w-0 flex-1 text-balance sm:flex-none max-[360px]:text-2xl">{current.name}</span>
-                <span
-                  aria-hidden
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center self-center rounded-control border border-hairline bg-surface text-ink"
-                >
-                  <ChevronIcon className={`h-3 w-3 transition-transform ${open ? '-rotate-90' : 'rotate-90'}`} />
-                </span>
-              </button>
-            </h1>
-          </div>
+          <h1 className="page-hero-title m-0">
+            <button
+              ref={triggerRef}
+              type="button"
+              aria-expanded={open}
+              aria-controls={dialogId}
+              aria-label={`${current.name}. Choose a different place`}
+              onClick={toggleOpen}
+              className="place-picker-row ui-press flex min-h-12 w-full min-w-0 items-center gap-3 rounded-control px-3 py-1.5 text-left text-ink sm:max-w-[36rem]"
+            >
+              <span className="min-w-0 flex-1 text-balance max-[360px]:text-2xl">{current.name}</span>
+              <ChevronIcon
+                className={`h-4 w-4 shrink-0 text-brand transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
+              />
+            </button>
+          </h1>
+          <p className="mt-1.5 px-3 text-caption text-ink-2">{current.badge}</p>
         </>
       ) : (
         <button

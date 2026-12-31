@@ -52,7 +52,9 @@ test('place page inlines source tags and also-see rows', () => {
   assert.match(forecastDash, /moreLinks=\{[^}]*<PlaceAlsoSeeRow/);
   // Every webcam, radar and station card there already credits its own source.
   assert.doesNotMatch(live, /PlaceSectionSourceTags/);
-  assert.match(snowCard, /PlaceAlsoSeeRow/);
+  // The snow card's tabs credit their own sources; its reference links are in More links.
+  assert.doesNotMatch(snowCard, /PlaceAlsoSeeRow|PlaceSectionSourceTags/);
+  assert.match(page, /snowLinks=\{buckets\.snowLinks\}/);
   assert.doesNotMatch(page, /PlacePageSourcesFooter/);
   assert.doesNotMatch(page, /PlaceLandAccessSection/);
 });

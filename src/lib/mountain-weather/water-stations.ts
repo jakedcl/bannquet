@@ -1,11 +1,10 @@
 import { COOPS_NE_TIDE_CATALOG, coopsStationHref, type CoopsLiveProduct, type CoopsTideStation } from '@/lib/fishing/coops-tide-catalog';
 import { plainWaterName, type GaugeView } from '@/lib/fishing/readings';
-import type { StationWhere } from './station-kinds';
 
 /** Which list the Stations page shows. */
-export type StationsView = 'weather' | 'rivers' | 'tides' | 'cameras' | 'all';
+export type StationsView = 'weather' | 'rivers' | 'tides' | 'cameras';
 
-export const STATIONS_VIEWS: StationsView[] = ['weather', 'rivers', 'tides', 'cameras', 'all'];
+export const STATIONS_VIEWS: StationsView[] = ['weather', 'rivers', 'tides', 'cameras'];
 
 export function parseStationsView(value: string | string[] | undefined): StationsView {
   const first = Array.isArray(value) ? value[0] : value;
@@ -95,56 +94,6 @@ export function tideStationRowsFrom(stations: readonly CoopsTideStation[]): Tide
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** One line per station for the "All" list: only what every kind has. */
-export type AllStationRow = {
-  key: string;
-  name: string;
-  kind: string;
-  where: StationWhere;
-  main: string;
-  ageMinutes: number | null;
-  observedAt: string | null;
-  href: string;
-  sourceLabel: string;
-  sourceHref: string;
-  lat: number | null;
-  lng: number | null;
-};
-
-export function riverToAll(row: RiverStationRow): AllStationRow {
-  return {
-    key: `river-${row.stationId}`,
-    name: row.name,
-    kind: 'River',
-    where: 'Water',
-    main: row.flow ?? row.height ?? row.temp ?? '—',
-    ageMinutes: row.ageMinutes,
-    observedAt: row.observedAt,
-    href: row.href,
-    sourceLabel: 'USGS',
-    sourceHref: row.sourceHref,
-    lat: row.lat,
-    lng: row.lon,
-  };
-}
-
-export function tideToAll(row: TideStationRow): AllStationRow {
-  return {
-    key: `tide-${row.stationId}`,
-    name: row.name,
-    kind: 'Tide',
-    where: 'Water',
-    main: row.instruments.join(', '),
-    ageMinutes: null,
-    observedAt: null,
-    href: row.href,
-    sourceLabel: 'NOAA',
-    sourceHref: row.sourceHref,
-    lat: row.lat,
-    lng: row.lon,
-  };
-}
-
 /** A camera with no station of its own. A camera mounted at a station is shown on that station's row instead. */
 export type CameraStationRow = {
   id: string;
@@ -183,21 +132,4 @@ export function cameraStationRows(
       lng: cam.lon,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-export function cameraToAll(row: CameraStationRow): AllStationRow {
-  return {
-    key: `camera-${row.id}`,
-    name: row.name,
-    kind: 'Camera',
-    where: 'Land',
-    main: row.manual ? 'Snow stake' : row.presentation === 'link' ? 'External camera' : 'Camera view',
-    ageMinutes: null,
-    observedAt: null,
-    href: row.href,
-    sourceLabel: row.operator,
-    sourceHref: row.viewUrl,
-    lat: row.lat,
-    lng: row.lng,
-  };
 }

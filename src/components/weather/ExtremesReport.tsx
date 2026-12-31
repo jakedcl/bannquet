@@ -1,64 +1,58 @@
 import Link from 'next/link';
-import { Card } from '@/components/hub/Card';
-import { buttonClass } from '@/components/hub/Button';
-import type { ExtremeReport } from '@/lib/weather-extremes';
+import type { ExtremeReport, ExtremeStat } from '@/lib/weather-extremes';
 import { LiveAge } from '@/components/weather/LiveAge';
 import { stationPagePath } from '@/lib/mountain-weather/station-links';
-import { conditionsTabHref } from '@/lib/conditions/hub-paths';
+import { extremeTiles, type ExtremeTileKind } from '@/lib/weather-extreme-tiles';
 
-/** The headline numbers across every live station, each naming and linking to the station that holds it. */
-export function ExtremesReport({ report, compact = false }: { report: ExtremeReport; compact?: boolean }) {
-  const hasMeasured = report.stations.length > 0 && report.stats.length > 0;
-  const missing = report.missing ?? [];
+const TILE: Record<ExtremeTileKind, { label: string; tone: string }> = {
+  warmest: { label: 'Warmest', tone: 'bg-heat-warm' },
+  coldest: { label: 'Coldest', tone: 'bg-heat-freeze' },
+  windiest: { label: 'Windiest', tone: 'bg-gust-calm' },
+  snow: { label: 'Deepest snow', tone: 'bg-snow-bar' },
+};
 
-  return (
-    <Card title="Live extremes right now">
-      <p className="text-xs text-ink-2">
-        The highest and lowest live readings. Old reports are left out.
-      </p>
-      {!hasMeasured ? (
-        <p className="text-sm font-bold">{report.error ?? 'The live extremes did not load.'}</p>
-      ) : (
-        <ul className={compact ? 'mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2' : 'mt-2 space-y-3 text-sm'}>
-          {report.stats.map((stat) => (
-            <li key={stat.label} className={compact ? 'min-w-0 text-sm' : undefined}>
-              <span className="font-bold">{stat.label}:</span> {stat.value}
-              <span className="block text-ink-2">
-                {stat.stationId ? (
-                  <>
-                    <Link href={stationPagePath(stat.stationId)} className="underline">
-                      {stat.location}
-                    </Link>
-                    {stat.ageMinutes != null ? (
-                      <>
-                        {' · '}
-                        <LiveAge observedAt={stat.observedAt} ageMinutes={stat.ageMinutes} />
-                      </>
-                    ) : null}
-                  </>
-                ) : (
-                  stat.location
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="mt-2 text-xs text-ink-2">
-        {hasMeasured ? (
-          <>
-            {report.attempted} stations.{' '}
-            {missing.length === 0 ? 'All are answering right now.' : `${missing.length} not reporting right now.`}
-          </>
-        ) : null}
-      </p>
-      {!compact ? (
-        <p className="mt-3">
-          <Link href={conditionsTabHref('stations')} className={buttonClass('green', 'md')}>
-            See all stations
-          </Link>
-        </p>
+function Tile({ kind, stat }: { kind: ExtremeTileKind; stat: ExtremeStat }) {
+  const { label, tone } = TILE[kind];
+  const className = `flex h-full min-w-0 flex-col rounded-panel p-3 text-ink no-underline ${tone}`;
+  const body = (
+    <>
+      <span className="text-caption font-bold">{label}</span>
+      <span className="text-stat font-bold tabular-nums">
+        {stat.valueMain ?? stat.value}
+        {stat.valueNote ? <span className="ml-1.5 text-caption font-normal">{stat.valueNote}</span> : null}
+      </span>
+      <span className="mt-1 text-meta font-bold leading-tight">{stat.stationName ?? stat.location}</span>
+      {stat.stationId ? (
+        <span className="text-caption">
+          {/* What kind of spot it is, so a valley reading never passes for a mountain's. */}
+          {stat.stationKind ? <span className="block">{stat.stationKind}</span> : null}
+          <LiveAge observedAt={stat.observedAt} ageMinutes={stat.ageMinutes} />
+        </span>
       ) : null}
-    </Card>
+    </>
+  );
+  return stat.stationId ? (
+    <Link href={stationPagePath(stat.stationId)} className={`ui-press ${className}`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={className}>{body}</div>
+  );
+}
+
+/** The headline numbers across every live station: one colored tile each, linking to the station that holds it. */
+export function ExtremesReport({ report }: { report: ExtremeReport }) {
+  const tiles = extremeTiles(report.stats);
+  if (tiles.length === 0) return null;
+  return (
+    <section aria-label="Live extremes right now">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {tiles.map(({ kind, stat }) => (
+          <li key={kind} className="min-w-0">
+            <Tile kind={kind} stat={stat} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
