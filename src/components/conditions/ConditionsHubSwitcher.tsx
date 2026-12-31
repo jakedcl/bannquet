@@ -4,7 +4,7 @@ import { Switcher } from '@/components/hub/Switcher';
 import type { ConditionsTab } from '@/lib/conditions/hub-query';
 import { conditionsTabHref } from '@/lib/conditions/hub-paths';
 
-/** The five Conditions pages, each an icon with its name. In the top bar from `md` up; phones get it as a full-width row on the page. */
+/** The five Conditions pages, each an icon with its name. In the top bar from `md` up; phones get it as a bar under it (`ConditionsSubnav`). */
 export function ConditionsHubSwitcher({
   value,
   className = 'switcher--banner',

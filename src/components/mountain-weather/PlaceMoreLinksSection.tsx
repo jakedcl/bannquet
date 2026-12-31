@@ -73,16 +73,18 @@ function CountyDroughtBlock({ drought }: { drought: NonNullable<PlaceGroundData[
 export function PlaceMoreLinksSection({
   peaks,
   links,
+  snowLinks,
   data,
 }: {
   peaks: DerivedCatalogLink[];
   links: PlaceAlsoSeeLink[];
+  snowLinks: PlaceAlsoSeeLink[];
   data: PlaceGroundData | null;
 }) {
   const drought = data?.drought ?? null;
   const hasDrought = drought != null && (drought.data != null || drought.status !== 'error');
-  if (peaks.length === 0 && links.length === 0 && !hasDrought) return null;
-  const subtitle = [peaks.length > 0 ? 'nearby peaks' : null, links.length > 0 ? 'reference links' : null, drought ? 'county drought' : null]
+  if (peaks.length === 0 && links.length === 0 && snowLinks.length === 0 && !hasDrought) return null;
+  const subtitle = [peaks.length > 0 ? 'nearby peaks' : null, snowLinks.length > 0 ? 'snow links' : null, links.length > 0 ? 'reference links' : null, drought ? 'county drought' : null]
     .filter(Boolean)
     .join(', ');
 
@@ -96,6 +98,12 @@ export function PlaceMoreLinksSection({
       >
         <div className="space-y-3">
           <PlaceNearbyPeaksList peaks={peaks} />
+          {snowLinks.length > 0 ? (
+            <div>
+              <h3 className="mb-1 text-meta font-bold">Snow</h3>
+              <LinkList links={snowLinks} />
+            </div>
+          ) : null}
           {links.length > 0 ? <LinkList links={links} /> : null}
           {drought ? <CountyDroughtBlock drought={drought} /> : null}
         </div>

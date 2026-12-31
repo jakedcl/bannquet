@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import PageWrapper from '@/components/ui/PageWrapper';
 import { HubPage } from '@/components/hub/Page';
 import { DirectoryAsyncFallback } from '@/components/hub/DirectoryAsync';
-import { ConditionsHubSwitcher } from '@/components/conditions/ConditionsHubSwitcher';
+import { ConditionsSubnav } from '@/components/conditions/ConditionsSubnav';
 import { ConditionsAlertsStrip } from '@/components/conditions/ConditionsAlertsStrip';
 import { ConditionsHubStripAndViewRow } from '@/components/conditions/ConditionsHubStripAndViewRow';
 import { AlertsTabPanel } from '@/components/conditions/tabs/AlertsTabPanel';
@@ -81,16 +81,12 @@ export async function ConditionsHubPage({
 
   return (
     <PageWrapper>
+      <ConditionsSubnav value={tab} />
       <HubPage
         title={conditionsHubTitle(tab)}
         subtitle={subtitle}
         width={tab === 'places' ? '5xl' : '4xl'}
         heroLayout="split"
-        trailing={
-          <div className="md:hidden">
-            <ConditionsHubSwitcher value={tab} />
-          </div>
-        }
       >
         {tab !== 'alerts' ? (
           <ConditionsHubStripAndViewRow

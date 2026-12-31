@@ -125,5 +125,5 @@ export function stationsDirectoryPopupModel(pin: StationsDirectoryPin, view: Sta
 }
 
 export function stationsMapPinColor(view: StationsView): string {
-  return PIN_COLORS[view === 'all' ? 'weather' : view] ?? PIN_COLORS.weather;
+  return PIN_COLORS[view] ?? PIN_COLORS.weather;
 }

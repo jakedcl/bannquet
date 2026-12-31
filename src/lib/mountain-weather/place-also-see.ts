@@ -9,7 +9,8 @@ export type PlaceAlsoSeeLink = { href: string; label: string };
 
 export type PlaceLinkBuckets = {
   forecastAlsoSee: PlaceAlsoSeeLink[];
-  snowAlsoSee: PlaceAlsoSeeLink[];
+  /** Snow references, under their own heading in More links. */
+  snowLinks: PlaceAlsoSeeLink[];
   moreLinks: PlaceAlsoSeeLink[];
 };
 
@@ -36,7 +37,7 @@ function isForecastAlsoSee(entry: MoreSourceEntry): boolean {
   return false;
 }
 
-function isSnowAlsoSee(entry: MoreSourceEntry): boolean {
+function isSnowLink(entry: MoreSourceEntry): boolean {
   if (entry.id === 'nohrsc-map' || entry.id === 'nohrsc-stations' || entry.id === 'nerfc-snow') return true;
   if (entry.id === 'wpc-snow-prob' || entry.id === 'wpc-snow-prob-d47' || entry.id === 'wpc-wssi') return true;
   if (entry.id === 'nysac' || entry.id === 'ny-dec-adk' || entry.id === 'ny-dec-cats') return true;
@@ -70,13 +71,13 @@ export function placeLinkBuckets(
   landLinks: PlaceAlsoSeeLink[],
 ): PlaceLinkBuckets {
   const forecastAlsoSee: PlaceAlsoSeeLink[] = [];
-  const snowAlsoSee: PlaceAlsoSeeLink[] = [];
+  const snowLinks: PlaceAlsoSeeLink[] = [];
   const moreLinks: PlaceAlsoSeeLink[] = [...landLinks];
 
   if (snowData) {
     for (const link of placeSnowMoreResourceLinks(snowData)) {
       if (link.label === 'CoCoRaHS') continue;
-      snowAlsoSee.push({ href: link.href, label: link.label });
+      snowLinks.push({ href: link.href, label: link.label });
     }
   }
 
@@ -84,14 +85,16 @@ export function placeLinkBuckets(
 
   for (const entry of catalogLinksForPlace(stateCode, sectionId, place)) {
     if (isCut(entry) || entry.mode === 'ui') continue;
+    // The snow data already links this index for the place's own office.
+    if (snowData && entry.id === 'wpc-wssi') continue;
     const link = { href: entry.href, label: entry.label };
     if (isForecastAlsoSee(entry)) {
       forecastAlsoSee.push(link);
       assignedHrefs.add(link.href);
       continue;
     }
-    if (isSnowAlsoSee(entry)) {
-      snowAlsoSee.push(link);
+    if (isSnowLink(entry)) {
+      snowLinks.push(link);
       assignedHrefs.add(link.href);
       continue;
     }
@@ -101,7 +104,7 @@ export function placeLinkBuckets(
 
   return {
     forecastAlsoSee: dedupe(forecastAlsoSee),
-    snowAlsoSee: dedupe(snowAlsoSee),
+    snowLinks: dedupe(snowLinks),
     moreLinks: dedupe(moreLinks),
   };
 }

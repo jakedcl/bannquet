@@ -64,7 +64,7 @@ export async function StationsReport({ report, initialKind }: { report: ExtremeR
 
   return (
     <div className="space-y-5">
-      <ExtremesReport report={report} compact />
+      <ExtremesReport report={report} />
 
       {!hasMeasured ? (
         <Notice tone="warn">{report.error ?? 'The stations did not load. Try again in a minute.'}</Notice>
@@ -142,7 +142,7 @@ export async function StationsReport({ report, initialKind }: { report: ExtremeR
           {hasMrg ? "Mad River Glen's stations are the resort's own public Ambient Weather stations. " : ''}
           {hasResortPage ? (
             <>
-              Killington temperatures are read from the resort&apos;s mountain report page and carry no time stamp, so they never count in the numbers above.{' '}
+              Killington temperatures are read from the resort&apos;s mountain report page and carry no time stamp, so they never count in the tiles above.{' '}
               Snow stake cameras are on the{' '}
               <Link href="/weather/webcams" className="font-bold underline">
                 Cameras

@@ -31,10 +31,14 @@ The one place for what is done, in progress, next and later. Any session or agen
 - The hamburger menu is one flat list on phones and desktop: Home, Stations, Places, Webcams, Radar, Alerts, Map, Community. The Conditions dropdown and its pills are gone, and the names match the top bar (Jake).
 - Your own pages (Profile, Upload, Account, Admin) sit below it as the same kind of row, without the small captions.
 - The alerts strip lines up with the rest of the menu, and the map icon no longer touches Sign in on phones.
-- The mountain picker's button is just an arrow; the word Change is gone (Jake).
+- The mountain name sits at the top of the forecast card, with the temperature and today's forecast. The whole row is a softly lit dropdown with a plain arrow; the green title band and the word Change are gone from home and mountain pages (Jake).
+- The snow card no longer ends in a block of source names and links. Its tabs already credit their sources; the reference links are under **Snow** in More links, without the repeat (Jake).
+- The Stations page has Weather, Rivers and Tides; the All tab is gone, and its old links open Weather (Jake).
+- Live extremes on the Stations page are four small colored tiles (warmest orange, coldest blue, windiest green, deepest snow pale blue), each with the number, station and age, in place of the long list (Jake).
+- On phones the five Conditions tabs are a full-width bar right under the top bar, on home and on the five pages (Jake).
 
 ## In progress (2026-12-31, Mountain pages match the other pages)
-- Home and mountain pages have the green title band with the mountain picker in it, and white cards on tan for the forecast, live readings, snow, map and links, like Stations and the other hub pages (Jake). On phones the home page's five tabs sit in the band, under the name.
+- Home and mountain pages have white cards on tan for the forecast, live readings, snow, map and links, like Stations and the other hub pages (Jake).
 
 ## In progress (2026-12-31, Conditions tabs in the top bar)
 - The desktop top bar holds Stations, Places, Webcams, Radar and Alerts in place of Conditions, Map and Community, so the icon rows on the home page and in the green title band are gone there. Phones keep the row on the page.

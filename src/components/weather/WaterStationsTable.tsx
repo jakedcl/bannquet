@@ -6,8 +6,8 @@ import type { DataColumn } from '@/components/ui/DataTable';
 import { CameraThumbPlaceholder, CameraThumbStill } from '@/components/weather/CameraThumbStill';
 import { LiveAge } from '@/components/weather/LiveAge';
 import { MapSpotLink } from '@/components/map/MapSpotLink';
-import { spotMapFor, type SpotMap } from '@/lib/maps/map-spot';
-import type { AllStationRow, CameraStationRow, RiverStationRow, TideStationRow } from '@/lib/mountain-weather/water-stations';
+import type { SpotMap } from '@/lib/maps/map-spot';
+import type { CameraStationRow, RiverStationRow, TideStationRow } from '@/lib/mountain-weather/water-stations';
 
 const STATE_CODES: Record<string, string> = {
   connecticut: 'CT',
@@ -82,14 +82,6 @@ const tideColumns: DataColumn<TideStationRow>[] = [
   { id: 'instruments', header: 'Measures', sortValue: (r) => r.instruments.length, cell: (r) => <span>{r.instruments.join(', ')}</span> },
 ];
 
-const allColumns: DataColumn<AllStationRow>[] = [
-  { id: 'station', header: 'Station', sticky: true, sortValue: (r) => r.name, cell: (r) => nameCell(r, r.where, { map: spotMapFor(r.where), lat: r.lat, lng: r.lng }) },
-  { id: 'kind', header: 'Kind', sortValue: (r) => r.kind, cell: (r) => <span className="whitespace-nowrap">{r.kind}</span> },
-  { id: 'main', header: 'Main reading', sortValue: (r) => r.main, cell: (r) => <span className="whitespace-nowrap">{r.main}</span> },
-  { id: 'age', header: 'Age', ...right, sortValue: (r) => r.ageMinutes, cell: ageCell },
-  { id: 'source', header: 'Source', sortValue: (r) => r.sourceLabel, cell: (r) => sourceCell(r.sourceLabel, r.sourceHref, r.sourceLabel) },
-];
-
 export function RiverStationsTable({ rows }: { rows: RiverStationRow[] }) {
   return (
     <BrowseTable
@@ -118,26 +110,6 @@ export function TideStationsTable({ rows }: { rows: TideStationRow[] }) {
       placeholder="Tide station, town or ID"
       searchText={(r) => `${r.name} ${r.stationId} ${r.state} ${stateCode(r.state) ?? ''}`}
       facets={[{ id: 'state', label: 'State', value: (r) => stateCode(r.state) }]}
-      urlSync
-      urlPreserve={['kind']}
-    />
-  );
-}
-
-export function AllStationsTable({ rows }: { rows: AllStationRow[] }) {
-  return (
-    <BrowseTable
-      rows={rows}
-      columns={allColumns}
-      rowKey={(r) => r.key}
-      empty="No stations."
-      defaultSort={{ id: 'station', dir: 'asc' }}
-      placeholder="Station, town or ID"
-      searchText={(r) => `${r.name} ${r.kind}`}
-      facets={[
-        { id: 'where', label: 'Where', value: (r) => r.where },
-        { id: 'kind', label: 'Kind', value: (r) => r.kind },
-      ]}
       urlSync
       urlPreserve={['kind']}
     />

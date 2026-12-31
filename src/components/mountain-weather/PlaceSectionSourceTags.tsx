@@ -27,13 +27,11 @@ export function PlaceSectionSourceTags({
   variant = 'forecast',
 }: {
   rows: PageSourceRow[];
-  variant: 'forecast' | 'snow' | 'matrix';
+  variant: 'forecast' | 'matrix';
 }) {
   let list: PageSourceRow[];
   if (variant === 'forecast') {
     list = pageSourceRowsForTabs(rows, ['forecast']);
-  } else if (variant === 'snow') {
-    list = pageSourceRowsForTabs(rows, ['snow']);
   } else {
     list = rows.filter((row) => (row.key === 'grid' || row.key === 'nbm' || row.key === 'mtn') && row.status !== 'empty');
   }
